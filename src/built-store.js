@@ -13,13 +13,24 @@
 // With no IndexedDB (some browsers on a file opened from disk) a built course
 // lives for the session only, and the import says so.
 // `createBuiltStore` takes its back end so tests/built-store.test.mjs runs in Node.
+import {sha256} from '@noble/hashes/sha2.js';
 import {readBuiltFile, playableFile, MAX_PLAYABLE} from './course-doc.js';
 
 const DB = 'fairway-built-courses', STORE = 'files';
 
-export async function hashOf(bytes) {
- const d = await crypto.subtle.digest('SHA-256', bytes);
- return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+// THE HASH WORKS ON EVERY PAGE (28 November 2026). The browser's own SHA-256
+// (`crypto.subtle`) exists only on a secure page -- https, localhost, a file
+// from disk -- and not in a browser that loaded the game from
+// run_fairway_server by its home-network address (http://192.168.x.x: a
+// phone, a tablet, or the server's own PC using that address), where opening
+// any built course failed with "Cannot read properties of undefined (reading
+// 'digest')" (seen in the browser on 0.9.22). There the game's own SHA-256
+// (@noble/hashes, already used by online play's room codes) gives the same
+// answer, so a course has one hash on every device. The browser's is kept where
+// it exists: it is native, and a 64 MB course is hashed in a blink.
+export async function hashOf(bytes, subtle = globalThis.crypto?.subtle) {
+ const d = subtle ? new Uint8Array(await subtle.digest('SHA-256', bytes)) : sha256(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+ return [...d].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 function idbBackend(idb) {

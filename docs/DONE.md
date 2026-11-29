@@ -25,6 +25,42 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## A phone on plain http could not open a built course (branch `built-course-on-http-phones`, 28 November 2026)
+
+Found while answering the owner's question about sending built courses
+through an online room (the owner: "leave it for now unless there is truly a
+bug preventing the game from running as expected today"). Not a TODO entry
+before; found and fixed in one pass.
+
+- **What happened.** A built course is kept by its SHA-256 (built-store.js
+  `hashOf`), which used the browser's `crypto.subtle`. A browser gives that
+  only to a secure page: https (the website's demo), localhost and a file
+  opened from disk. Any browser that loaded the game from
+  run_fairway_server by its home-network address (`http://192.168.x.x:1922`)
+  is not one -- a phone or tablet, and the server's own PC too when its
+  browser uses that address rather than `127.0.0.1` or `localhost`
+  (checked on 0.9.22's own server, 29 November 2026: secure and hashing at
+  127.0.0.1 and localhost, no `crypto.subtle` at 192.168.x.x) -- so opening any built course there -- Saved courses' Import, a
+  file dropped on the screen, a tour file carrying built courses -- failed
+  with *Cannot read properties of undefined (reading 'digest')*. Seen in the
+  browser pane on 0.9.22's own `dist/index.html` served over http on this
+  PC's LAN address; the same file on 127.0.0.1 opened, hash
+  e5aad1c49a21c14a9ff58e16. A course already on such a device would have
+  played (loading reads no hash), but a phone's storage starts empty, so it
+  never had one. Online play met the same gap on 19 November and carries its
+  own sealing for it (ONLINE_PLAY.md); the course store was missed.
+- **The fix.** `hashOf` uses the game's own SHA-256 (`@noble/hashes`, already
+  shipped for the room codes) when the page has no `crypto.subtle`, and the
+  browser's where it has one (native, so a 64 MB course stays quick on a PC).
+  The answer is identical, so every course keeps its hash: saved rounds,
+  challenges, tours and an online room still name the same course on every
+  device. tests/built-store.test.mjs holds the two equal on SHA-256's
+  standard check value, on sizes either side of a block, on an ArrayBuffer,
+  and on the builder fixture against the hash 0.9.22 gave in the browser.
+- **Rejected:** the game's own SHA-256 everywhere (simpler, but JavaScript's
+  SHA-256 is several times slower than the browser's native one on a big
+  course, for no gain on a secure page; not measured here).
+
 ## Release 0.9.22 (26 November 2026)
 
 The owner: "awesome merge this back in and build a new patch version the
