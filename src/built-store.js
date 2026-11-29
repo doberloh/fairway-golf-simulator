@@ -20,8 +20,9 @@ const DB = 'fairway-built-courses', STORE = 'files';
 
 // THE HASH WORKS ON EVERY PAGE (28 November 2026). The browser's own SHA-256
 // (`crypto.subtle`) exists only on a secure page -- https, localhost, a file
-// from disk -- and not on a phone or tablet that loaded the game from
-// run_fairway_server over the home network (http://192.168.x.x), where opening
+// from disk -- and not in a browser that loaded the game from
+// run_fairway_server by its home-network address (http://192.168.x.x: a
+// phone, a tablet, or the server's own PC using that address), where opening
 // any built course failed with "Cannot read properties of undefined (reading
 // 'digest')" (seen in the browser on 0.9.22). There the game's own SHA-256
 // (@noble/hashes, already used by online play's room codes) gives the same

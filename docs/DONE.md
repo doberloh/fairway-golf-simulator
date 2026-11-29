@@ -35,9 +35,12 @@ before; found and fixed in one pass.
 - **What happened.** A built course is kept by its SHA-256 (built-store.js
   `hashOf`), which used the browser's `crypto.subtle`. A browser gives that
   only to a secure page: https (the website's demo), localhost and a file
-  opened from disk. A phone or tablet that loaded the game from
-  run_fairway_server over the home network (`http://192.168.x.x:1922`) is
-  not one, so opening any built course there -- Saved courses' Import, a
+  opened from disk. Any browser that loaded the game from
+  run_fairway_server by its home-network address (`http://192.168.x.x:1922`)
+  is not one -- a phone or tablet, and the server's own PC too when its
+  browser uses that address rather than `127.0.0.1` or `localhost`
+  (checked on 0.9.22's own server, 29 November 2026: secure and hashing at
+  127.0.0.1 and localhost, no `crypto.subtle` at 192.168.x.x) -- so opening any built course there -- Saved courses' Import, a
   file dropped on the screen, a tour file carrying built courses -- failed
   with *Cannot read properties of undefined (reading 'digest')*. Seen in the
   browser pane on 0.9.22's own `dist/index.html` served over http on this

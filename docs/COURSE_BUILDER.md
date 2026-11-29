@@ -2453,8 +2453,9 @@ owner can overrule them:
 - Freezing: the ground types from a 1 m raster, simplified to 0.35 m.
 - A built course's file is kept by a 96-bit prefix of its SHA-256: the
   browser's own (`crypto.subtle`) where the page has it, the game's own
-  (`@noble/hashes`) where it does not -- a phone or tablet that loaded the game
-  over plain http from run_fairway_server. Same answer either way; until 28
+  (`@noble/hashes`) where it does not -- any browser that loaded the game from
+  run_fairway_server by its home-network address (a phone, a tablet, or the
+  server's own PC at 192.168.x.x rather than 127.0.0.1). Same answer either way; until 28
   November 2026 such a page could not open a built course at all
   (`tests/built-store.test.mjs`).
 - The editor: the land drawn at every stored sample to about 1 km a side,

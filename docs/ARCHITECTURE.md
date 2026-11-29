@@ -348,7 +348,7 @@ Each has cost real time. Search PROJECT_HANDOFF for the phrase in brackets.
 - A uniform can be fully plumbed and still dead; keep cue uniforms on the wiring test. [A UNIFORM CAN BE FULLY PLUMBED]
 - On a built course, anything in ground.js after the `BUILT_COURSE` block that reads a hole row's shapes (greenD, the tee pad) must read the baked field instead. [A BUILT COURSE'S MOWING READS THE BUILT EDGES]
 - The playing turf is one hue per landscape, made by `turfLadder`: a `semi`, `fringe` or `green` colour in a landscape record is not drawn. [THE PLAYING TURF IS ONE HUE]
-- A phone served over plain http has no `crypto.subtle`: hashing, sealing and signing need the game's own `@noble` fallback, with the same answer. [NOTHING A PLAYER DOES MAY LEAN ON `crypto.subtle` ALONE]
+- A browser on run_fairway_server's home-network address (a phone, or the PC itself at 192.168.x.x) has no `crypto.subtle`: hashing, sealing and signing need the game's own `@noble` fallback, with the same answer. [NOTHING A PLAYER DOES MAY LEAN ON `crypto.subtle` ALONE]
 - A fairway's two mowing passes are laid in the world, a green's in its hole; a built course takes its file's mowing, never the settings handed in. [A MOWING STYLE IS A LOOK]
 - Two built ground codes side by side meet in a staircase of the field's cells; a surface painted beside another needs its own distance (the approach's `c`), and a code is tested by a range with both ends. [A BUILT GROUND CODE IS ONE NUMBER]
 - Live floodlamps are room in every lit shader: past the card's budget the lit ground draws as nothing (floodlights.js `lampBudget`, at most 96). [A LIVE LAMP IS ROOM IN EVERY LIT SHADER]
