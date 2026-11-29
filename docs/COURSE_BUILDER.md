@@ -1021,7 +1021,8 @@ the builder has been played by a person (TODO lists what to check).
   life.
 - **`src/built-store.js`** and **main.js**: a built `.fairway` opened from
   Saved courses (Import courses from a file, or dropped on the screen) is
-  kept in IndexedDB by its hash, listed in the library with the hash as
+  kept in IndexedDB by its hash (`hashOf`, which works on a plain-http page
+  too since 28 November 2026), listed in the library with the hash as
   `settings.built`, played through the same path as any saved course, and
   saved back out as its own file; a built course has no code (it refuses one
   in plain words). The game's ground shader paints it (the `BUILT_COURSE` branch, in a built course's program only),
@@ -2450,7 +2451,12 @@ owner can overrule them:
   an edge; a patch fades into the land over 1.5 m; where two ground types
   meet, the type with the most weight among the four texels round a point.
 - Freezing: the ground types from a 1 m raster, simplified to 0.35 m.
-- A built course's file is kept by a 96-bit prefix of its SHA-256.
+- A built course's file is kept by a 96-bit prefix of its SHA-256: the
+  browser's own (`crypto.subtle`) where the page has it, the game's own
+  (`@noble/hashes`) where it does not -- a phone or tablet that loaded the game
+  over plain http from run_fairway_server. Same answer either way; until 28
+  November 2026 such a page could not open a built course at all
+  (`tests/built-store.test.mjs`).
 - The editor: the land drawn at every stored sample to about 1 km a side,
   coarser past it (under 2.2 million vertices); the surfaces edited at half a
   metre (coarser past 4096 cells a side), traced back as door 2 does since 1
