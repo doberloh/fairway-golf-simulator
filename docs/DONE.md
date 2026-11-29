@@ -25,6 +25,26 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Release 0.9.23 (29 November 2026)
+
+The owner: "merge it back in and release a patch to github and the live
+website". Version 0.9.23, the next patch number. It carries
+`built-course-on-http-phones` (the section below). Notes in
+docs/releases/v0.9.23.md, checks in DISTRIBUTION_REVIEW's addendum. The
+release's line in TODO's *Play the current build by hand* replaced 0.9.22's,
+which was (its unplayed items carried into the new line):
+
+- **Release 0.9.22** (26 November 2026: one hue for the playing turf,
+  ladder B; soft turf edges; mown slopes in the grass's colour; no clean-up
+  lap round the greens; mowing styles; the builder's Approach layer and
+  teal fringe; the green colour lab). Every smoke journey on the release
+  build is in DISTRIBUTION_REVIEW's addendum. The owner picked ladder B
+  from pictures and used the colour lab and the Approach layer on the
+  branches; nobody has played a round on ladder B (is it too dark? do the
+  greens stand out from the approach?) or tried the mowing styles. The
+  builder's outlines and big ZIPs (0.9.21) and online play (0.9.20) are
+  still unplayed (Course Builder entries and below).
+
 ## A phone on plain http could not open a built course (branch `built-course-on-http-phones`, 28 November 2026)
 
 Found while answering the owner's question about sending built courses

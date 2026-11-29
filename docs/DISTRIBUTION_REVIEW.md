@@ -2356,3 +2356,28 @@ build before each change (within 0.04 ms). Nobody has played a round on
 the new turf or tried the mowing styles; TODO, *Play the current build by
 hand*.
 
+## Addendum, 29 November 2026: v0.9.23
+
+**v0.9.23** is published at the owner's request ("merge it back in and
+release a patch to github and the live website"; a patch, so the next
+number), as "Fairway 0.9.23 (beta)", tag `v0.9.23`, not a pre-release, the
+same six files, from the merge of `release-0.9.23` into `main`, notes in
+`docs/releases/v0.9.23.md`. Content: `built-course-on-http-phones` -- a
+built course's hash falls back to the game's own SHA-256 (`@noble/hashes`,
+already shipped for online play) on a page without `crypto.subtle`, so a
+browser that loaded the game from `run_fairway_server` by its home-network
+address (a phone, a tablet, or the PC itself at 192.168.x.x) can open built
+courses; until now it could not. The hash is identical, so every course
+keeps its identity. **Generator 103, schema 48 and built 3 are unchanged**
+and the landscape fingerprints are silent. **Still one offline file**, no
+request of its own (every smoke journey checks). The game's page is
+60,743,230 bytes against 0.9.22's 60,743,172 (the library was already in
+the page); no dependency changed. Checked on the released code: the whole
+Node suite on the fix's branch (1,873 tests, 1,872 pass, one skipped, none
+failing); the game's 51 smoke journeys on the release build, 51 of 51 in one
+run; the builder's 10 of 10. On 0.9.22's own server on this PC, 127.0.0.1
+and localhost were secure and opened a built course, 192.168.x.x was not;
+the fixed build imported the course on such an address with the same hash.
+Not seen: a round on it reaching the tee there, or a real phone; TODO,
+*Play the current build by hand*.
+
