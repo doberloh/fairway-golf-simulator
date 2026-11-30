@@ -75,10 +75,17 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   Medium and High; the ring's slide to the ball in motion; a built course;
   a person playing it. **Phone's Seaside fescue stops in a visible band at
   about 16 m** (nine tiles; twenty-five, or more far blades, would answer
-  it, at a cost to measure first). **NOT measured:** the frame rate on any tier
-  (a game was on the card), so it is not yet known to be faster, which this
-  branch requires. **NOT run:** the whole Node suite (the floor and
-  phone-tier files and seven others passed). Open inside it:
+  it, at a cost to measure first). **Measured once** (30 November 2026, the
+  stage-B build against 0.9.24; RESEARCH, *The carpet's frame rate against
+  0.9.24*): faster at 21 of 24 spots; Seaside Ultra at the first tee was 11%
+  slower, since answered by ending the far scatter blades at a reach
+  (d3456630), which its builder measured faster everywhere it looked.
+  **Owed:** the session's own measurement of that build, and of every tier
+  once the native grass is settled -- the branch requires faster on every
+  tier, and three spots did not pass on the first measurement (Seaside Ultra
+  tee 1, and the iPhone 13 profile by under 3% at Parkland tee 1 and Seaside
+  tee 9). The whole Node suite passed on cdb6d61a (1,905 tests). Open inside
+  it:
   - `floor.js roughPaint` is a hand copy of ground.js's rough paint, with
     no test tying the two: a change to the paint drifts the carpet's colour.
   - A tile keeps the colours it was built with when the sun or a setting
@@ -114,7 +121,28 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   pictured; Parkland's native ground at eye height was not pictured after
   the tip colour changed; on these two landscapes the colonies lost their
   bloom heads, winter curing and spring green, which the seasons will want
-  back. Stage B, the other thirteen landscapes, is next.
+  back.
+  **Stage B put the lawn on eight more landscapes** (30a749f1: Northern
+  Woods, Southern Pines, Pacific Northwest, Mountain, Hawaiian Resort,
+  Florida Palms, Lowcountry and Gulf, California Coast; Redwood Coast an
+  explicit none). The lawn is accepted from eye height and the play camera.
+  **An independent review's nine findings are fixed** (cdb6d61a, 5f6cb984;
+  the cloud-shadow one is in DONE.md).
+  **Stage C gave each landscape its own grass families again, and its
+  native ground is NOT accepted** (a21e602d; RESEARCH, *Step 2, stage C*):
+  families with seed heads and plumes as data (floor.js `FAMILIES`), no
+  sprouts on the lawn, native grass right from eye level. But from the play
+  camera native ground reads as flat paint: Florida's white-plumed field is
+  a yellow patch, Hawaii's green fountains gold hay, Northern Woods' copper
+  clumps a brown rug, the paint's checker showing through; the colonies in
+  the rough are thin and pale beside 0.9.24's; on Low and Phone the far
+  stand is too thin to carry native ground. Pictures:
+  `bench/shots/overhaul/p3c-final-native/` against `p3c-before-native/`.
+  Being reworked: a look experiment first (the colour's ramp up the blade,
+  heads on the stand, depth, the checker, fuller colonies, the far paint's
+  tone), then the build.
+  **Still to carpet:** Prairie, Badlands, Desert Mountain, Desert Resort
+  (a scrub kind for the deserts).
   **No ring at a distance** (the owner, the same day, seeing tall old blades
   standing in a band just past Parkland's carpet): nothing taller, darker or
   sparser may start at a radius from the camera. On lawn the course-wide
