@@ -44,10 +44,11 @@ wrong, unfinished, or owed a check.
 
 ## Next feature
 
-None chosen. A fix, built courses opening on a page loaded from
-run_fairway_server by its home-network address, was released as 0.9.23 (29
-November 2026; DONE.md, *A phone on plain http could not open a built
-course*). The turf (one hue, soft edges, mowing styles, the Approach
+None chosen. A fix, a builder course's lake or sea side with real shores past
+the corners, was released as 0.9.24 (29 November 2026; DONE.md, *A lake side
+had odd shorelines*); before it, built courses opening on a page loaded from
+run_fairway_server by its home-network address, 0.9.23 (DONE.md, *A phone on
+plain http could not open a built course*). The turf (one hue, soft edges, mowing styles, the Approach
 layer, no green clean-up lap) was released as 0.9.22 (26 November 2026;
 DONE.md, *No clean-up lap round the greens* and the sections below it);
 what it left is under *Play the current build by hand*. The builder on
@@ -332,20 +333,21 @@ here is a claim of support until it is done.
     flight's end waited on something.
   - `lab.state().lastStroke` holds the last reading, with its sample count.
 
-- [ ] **Play the current build by hand** (0.9.23, 29 November 2026). What has
+- [ ] **Play the current build by hand** (0.9.24, 29 November 2026). What has
   been built and seen only in captures, measurements or smoke runs, and still
   exists in the game. The archive has each item's full list.
-  - **Release 0.9.23** (29 November 2026: a built course opens on a page
-    loaded from run_fairway_server by its home-network address, 192.168.x.x
-    -- a phone, a tablet, or the PC itself at that address). Every smoke
-    journey on the release build is in DISTRIBUTION_REVIEW's addendum. Seen
-    in the browser pane on such an address on this PC: a built course
-    imported into Saved courses with the hash a secure page gives. Not seen:
-    a round on it reaching the tee there (the pane was hidden), or any of it
-    on a real phone. Still unplayed from 0.9.22: a round on ladder B (is it
-    too dark? do the greens stand out from the approach?) and the mowing
-    styles; the builder's outlines and big ZIPs (0.9.21) and online play
-    (0.9.20) (Course Builder entries and below).
+  - **Release 0.9.24** (29 November 2026: a builder course's lake or sea
+    side has real shores past the corners -- a lake's ends rounded, the
+    sea's coast turning, two water sides joined). Every smoke journey on the
+    release build is in DISTRIBUTION_REVIEW's addendum. Seen in the game's
+    drawing on a test course and on a top-down map of Worthington; not seen
+    in the builder's Game view on the owner's draft (Course Builder, *A lake
+    or sea side's new shores*). Still unplayed from 0.9.23: a built course
+    opened over run_fairway_server's 192.168.x.x address reaching the tee,
+    or on a real phone. From 0.9.22: a round on ladder B (is it too dark? do
+    the greens stand out from the approach?) and the mowing styles; the
+    builder's outlines and big ZIPs (0.9.21) and online play (0.9.20)
+    (Course Builder entries and below).
   - **Online play, by hand** (0.9.20, BETA; docs/ONLINE_PLAY.md). A round
     with a friend in another house over the built-in relay: host and guest
     each way round; a phone that opened the game from `run_fairway_server`
@@ -548,7 +550,7 @@ here is a claim of support until it is done.
 ## Course Builder
 
 - [ ] **A lake or sea side's new shores, in the Game view** (branch
-  `lake-shorelines`, 29 November 2026). Water past a corner is now a shape:
+  `lake-shorelines`, 29 November 2026; released in 0.9.24). Water past a corner is now a shape:
   a lake's ends round off, the sea's coast turns, two water sides join. Seen
   in the game's own drawing on the test course with a lake to the north
   (`tools/capture/overhaul.mjs --built`, views `far-out` and `far-high`) and

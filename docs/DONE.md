@@ -25,6 +25,27 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Release 0.9.24 (29 November 2026)
+
+The owner: "Merge it and release a patch version along with an update to the
+live website demo". Version 0.9.24, the next patch number. It carries
+`lake-shorelines` (the section below). Notes in docs/releases/v0.9.24.md,
+checks in DISTRIBUTION_REVIEW's addendum. The release's line in TODO's *Play
+the current build by hand* replaced 0.9.23's, which was (its unplayed items
+carried into the new line):
+
+- **Release 0.9.23** (29 November 2026: a built course opens on a page
+  loaded from run_fairway_server by its home-network address, 192.168.x.x
+  -- a phone, a tablet, or the PC itself at that address). Every smoke
+  journey on the release build is in DISTRIBUTION_REVIEW's addendum. Seen
+  in the browser pane on such an address on this PC: a built course
+  imported into Saved courses with the hash a secure page gives. Not seen:
+  a round on it reaching the tee there (the pane was hidden), or any of it
+  on a real phone. Still unplayed from 0.9.22: a round on ladder B (is it
+  too dark? do the greens stand out from the approach?) and the mowing
+  styles; the builder's outlines and big ZIPs (0.9.21) and online play
+  (0.9.20) (Course Builder entries and below).
+
 ## A lake side had odd shorelines (branch `lake-shorelines`, 29 November 2026)
 
 The owner, with *A lake* chosen as one side of the Worthington draft in the

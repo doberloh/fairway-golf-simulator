@@ -2381,3 +2381,28 @@ the fixed build imported the course on such an address with the same hash.
 Not seen: a round on it reaching the tee there, or a real phone; TODO,
 *Play the current build by hand*.
 
+## Addendum, 29 November 2026: v0.9.24
+
+**v0.9.24** is published at the owner's request ("Merge it and release a
+patch version along with an update to the live website demo"; a patch, so
+the next number), as "Fairway 0.9.24 (beta)", tag `v0.9.24`, not a
+pre-release, the same six files, from the merge of `release-0.9.24` into
+`main`, notes in `docs/releases/v0.9.24.md`. Content: `lake-shorelines` --
+a builder course's lake or sea side is a shape past the corners (a lake's
+ends rounded, the sea's coast turning, two water sides joined) instead of a
+depth blended by direction, whose shores ran out from the course's corners
+as straight lines. Scenery only: **generator 103, schema 48 and built 3 are
+unchanged** and the landscape fingerprints are silent (generated courses
+have no surroundings record). **Still one offline file**, no request of its
+own (every smoke journey checks). The game's page is 60,744,026 bytes
+against 0.9.23's 60,743,230; no dependency changed. Checked on the released
+code: the whole Node suite on the fix's branch (1,874 tests, 1,873 pass,
+one skipped, none failing); the game's 51 smoke journeys on the release
+build, 51 of 51 in one run; the builder's 10 journeys, 9 of 10 in the run
+beside the game's, `builder-door-2-worthington` timing out on a click of
+Auto trace while the survey loaded with both runs on the machine, and
+passing alone straight after (229 s). Seen in the game's drawing on a test
+course with a lake side (captures) and on a top-down map of Worthington;
+not seen in the builder's Game view on the owner's draft; TODO, *Play the
+current build by hand*.
+
