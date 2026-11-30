@@ -421,7 +421,10 @@ faces of two-sided blades (`fb.blade`) round a low mound, green at the root
 and the accent toward the tip, painted by height, normals straight up (the
 game lights grass like the ground). Decoration only: vegetation.js
 `addLongGrass` plants them in colonies on the wild ground, and the near-field
-tall grass uses the first family's first model.
+tall grass uses the first family's first model. On a landscape with a carpet
+(Seaside Links and Classic Parkland, since 30 November 2026) neither: the
+colonies are patches of the carpet's blades (floor.js `COLONY`; RESEARCH.md,
+*The ground you stand on*, stage A).
 
 ### cartoon_brush
 

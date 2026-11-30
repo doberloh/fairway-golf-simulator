@@ -9368,7 +9368,10 @@ Clump heights in the game (PLACED, from these): fescue 0.55-0.8 m, marram
 plantings. Course-wide (vegetation.js `addLongGrass`, biomes.js `longGrass`):
 colonies of 8-14 clumps within 4 m, in broad drifts, on ground that allows
 grass at least 14-25 m outside the corridors; 1,800 (Island) to 7,000 (Links)
-colonies a course, scaled by the tier's grass share; no shadows. Near the
+colonies a course, scaled by the tier's grass share; no shadows (since 30
+November 2026, on a landscape with a carpet, each clump is a patch of the
+carpet's blades instead of a model: *The ground you stand on, slice 1*,
+stage A). Near the
 camera, the tall tuft (native ground, or a tall-grass biome) is now four in
 ten of its candidates as clumps of the biome's first long-grass family. All
 decoration: nothing collides, no generated ground moves.
@@ -18329,14 +18332,17 @@ causes, found in the code and confirmed by the second pictures:
   already replaced, so the varying was never written and each blade was
   darkened by whatever cloud lay over the unset position, all at once. The
   carpet's shader carries that text as a comment, so the cloud patch's
-  lines land after it. **Every other wind material -- trees, long grass, the
-  old tufts, the scatter blades, flowers -- still has the fault on the tiers
+  lines land after it (and, since stage A of step 2, the long-grass
+  colonies' and the scatter blades' on a carpet landscape). **Every other
+  wind material -- trees, the long grass and scatter blades on the other
+  landscapes, the old tufts, flowers -- still has the fault on the tiers
   with clouds (High, Ultra).** Not fixed here: it changes how every tree
   looks under a cloud, and is the owner's call.
 The tip is the root's own hue 17% redder, 12% greener and 2% less blue
-(about 13% lighter, a touch yellower) on lawn; fescue's goes 85% to the
-long-grass accent from the paint's mean, as in the first build, which sat
-well on Seaside. Each patch's value varies 3% either way.
+(about 13% lighter, a touch yellower) on lawn; fescue's goes 50% of the way
+to the long-grass accent from the paint's mean (85% until step 2 stage A,
+round 6: from the play camera the carpet read gold against the paint past
+its fade; see stage A below). Each patch's value varies 3% either way.
 
 **The numbers, all PLACED** (to be judged in pictures and measured):
 
@@ -18347,7 +18353,7 @@ well on Seaside. Each patch's value varies 3% either way.
 | a patch's footprint | its height over the drawn height, held to 0.6-1.3; turned at random, mirrored for half of them, and each side stretched 0.85-1.15 on its own, so one shape a kind never shows as a repeated bundle |
 | grid | 0.45 m cells, 36 a side, 1,296 a 16 m tile |
 | thinning on the card | every patch within 8 m (or 0.6 of the fade's start), 40% by the fade's start, over a hash band of 0.08 |
-| tip colour | lawn the root times (1.17, 1.12, 0.98); fescue 85% to the long-grass accent |
+| tip colour | lawn the root times (1.17, 1.12, 0.98); fescue 50% to the long-grass accent (85% until stage A) |
 | each patch's value | up to 3% either way |
 | the ground's normal | from heights 0.4 m either side |
 | wind | strength 0.3 (the tuft's 0.2), the gust fronts that already cross the rough |
@@ -18398,10 +18404,14 @@ at `quality.grass` 2 (High and Ultra): 646 blades drawn (its native ground)
 against 97,312 before; at Low's 0.35, 109 against 16,920. On fescue ground
 (Seaside's rough and native, Parkland's native) they keep their count but
 take the carpet fescue's height (`bladeHeight`, the same tee and carry
-fade; Seaside's were 0.5-1.75 m and more on native) and its colour: the
-paint's rough tint 42.5% toward the long-grass accent, over 0.78 for the
-blade's own root-to-tip shade, varied 6%; width 0.6 of the scatter's 1.4.
-PLACED. The sink inside the carpet stays. Seaside draws 336,541 of them at
+fade; Seaside's were 0.5-1.75 m and more on native) and its colouring:
+since stage A of step 2, the paint at the root (`roughPaint` on flat
+ground) running to the carpet fescue's tip in the blade's vertex colour,
+varied 6% (until then one flat mix, the paint's rough tint 42.5% toward
+the accent over 0.78 for the blade's shade: from the play camera it read
+differently from the carpet beside it); width 0.6 of the scatter's 1.4.
+PLACED. Since stage A they also take the clouds' shadows (the hook line in
+`sinkWithin`): until then they took none while the ground and carpet did. The sink inside the carpet stays. Seaside draws 336,541 of them at
 `quality.grass` 2.
 
 **The second pictures** (30 November 2026; `tools/capture/rough-ball.mjs`
@@ -18439,3 +18449,125 @@ grass are skipped before they are shaded depends on the card's driver: the
 carpet's extra grass pixels may be paid on top of the ground's, not instead
 of them. More grass pixels under three shadow cascades on High and Ultra may
 outweigh the sunk scatter blades.
+
+### Step 2, stage A: the long-grass colonies grown from the carpet (30 November 2026)
+
+**Why.** Beside the carpet the long-grass colonies (vegetation.js
+`addLongGrass`), Blender clump models of 145 to 576 triangles, read as
+separate green and orange bushes on a smooth lawn (`p1-c3/parkland/
+ball-play`) and as a band of dark green clumps in Seaside's fescue
+(`p1-r4/seaside/rough-eye`).
+
+**What was built.** On a landscape with a `carpet` record each clump is one
+patch of the carpet's own one-triangle blades (floor.js `KINDS.colony`,
+`colonyLawn`, `COLONY`), in place of the model. The colonies, their places,
+their clumps' places, their turns and widths and their count are what they
+were: every draw from the `:longgrass` stream is made in the same order on
+both paths, and only what is drawn at each clump changed. Each patch takes
+the paint at its own root (`roughPaint`, the carpet's), stands square to
+the ground, sways in the carpet's gust wind (strength 0.3, ground-rooted),
+casts no shadow, and is culled and sunk at the tier's `longGrassReach` as
+the models were (sunk over its last 40%; now each blade shrinks whole toward
+its own root rather than squashing in height). The carpet's clearance round
+the ball, the camera's lane and the aim line applies, measured at each
+blade's own root (a `bladeRoot` attribute), so a patch beside the aim line
+does not lean a full-height blade over it. None of the carpet's fade or
+thinning round the ball: the colonies stand course-wide, so nothing starts
+or stops at a radius from the player. Landscapes without a carpet keep the
+models exactly. On a carpet landscape the colonies' own seasonal colours
+are gone with the models: the bloom heads (a colony's accent turned the
+landscape's bloom colour in its bloom season), the winter curing of a
+family with no winter table and the spring native's extra green. They were
+colours of the colony's own; the colonies now follow the carpet's accent
+(the first family's `grassLook` in the season) and the paint.
+
+**The numbers, all PLACED:**
+
+| what | value |
+|---|---|
+| patch on fescue ground (`colony`) | 20 blades drawn at 1 m, roots over 0.45 m, lean 8-34 degrees, half-base 0.03 m, shortest blade 35% of the tallest, a blade at the patch's rim 55% shorter than one at its middle (by the square of its distance out) |
+| patch on lawn ground (`colonyLawn`) | 36 blades over 0.6 m, half-base 0.045 m (broader, as the lawn's blades); otherwise as above |
+| tip | toward the long-grass accent from the paint's mean, as the fescue carpet's: 30% of the way on fescue ground, 40% on lawn (the carpet's fescue now goes 50%) |
+| a clump's height | today's (the family's height x 0.75-1.25 x the tee and carry fade) times 1 - 0.45 x (its distance from the colony's middle over 4 m) squared: a colony thins into the carpet at its rim |
+| a clump's footprint | its height over 1 m, times today's two width draws (0.9-1.2); mirrored for half by a hash of where it stands |
+| shapes | 3 a patch kind, picked by a hash of where the clump stands |
+| value | each patch varied 3% either way (the carpet's) |
+
+The tips, by round: at the fescue's own 85% the first pictures (`p2a-r1`)
+showed tan strands on Parkland's green lawn -- another grass, not the lawn
+grown long -- and the second (`p2a-r2`) a band on Seaside oranger than the
+carpet round it: a tall blade shows the eye more of its upper half, so the
+same share reads as more accent. Hence 40% on lawn (round 2) and 60% on
+fescue (round 3); then 45% (round 5) and 30% (round 6), judged from the
+play camera (below). Parkland's lawn colonies at 20 blades over 0.45 m read
+as a few stray hairs from colony-eye (`p2a-r2`): 36 over 0.6 m from round 5.
+
+**The disc and the band from the play camera** (rounds 4-6,
+`rough-ball.mjs` on Seaside, its new stills `ball-clear` with the clouds'
+shadows off and `ball-colony` with the ball in the nearest colony). The
+coordinator read round 4's play-camera still as a darker, greener disc
+about 30 m across round the ball, a golden band past it and the paler dune
+beyond. Three causes, found in turn:
+- **The disc's darkness was a cloud's shadow.** With the clouds' shadows
+  off (`p2a-r5/ball-clear`) the ground round the ball is as light as the
+  ground past it. The scatter blades past the carpet took no cloud shadow
+  (the windMaterial hook fault above) while the ground and the carpet did;
+  they now carry the hook.
+- **The band is native ground, not a radius.** A map of the ground ahead of
+  that spot (`world.surface` in Node) shows native ground 8-20 m ahead in
+  an irregular strip, the colonies' ground; its paint is the native tint,
+  warmer than the rough's, and the ground shader paints it so past the
+  carpet too. The grass on it is now nearer that paint (fescue's tip 50%,
+  the colonies' 30%), so it is the ground's colour, not the grass's.
+- **The carpet's edge** showed as gold grass against the paint past it: the
+  carpet's fescue tip 85% to the accent and the far blades a flat mix. Now
+  every fescue blade -- carpet, far blades, colonies -- runs from the paint
+  at its root to a tip 30-50% to the accent.
+In `p2a-r6/ball-play` and `ball-colony` the disc is gone and the carpet's
+end is hard to find: a faint curve is still seen on the left, where the
+carpet fades 20-32 m from the ball. The native strip still reads as a
+golden band: it is the ground's own paint (the palette, not changed in
+this stage) under taller grass. Parkland from the play camera
+(`p2a-r7/ball-play`, `ball-colony`): no disc, no band, the colonies barely
+seen.
+
+**Triangles and draws, before and after** (floor.js `colonyBudget`: every
+colony its most, 14 clumps; before by each family's measured models, after
+by the patch; the draws are a mesh a model a part, against a mesh a shape a
+patch kind). Parkland: Low and Phone 1,316,532 triangles in 13 draws before,
+158,760 in 6 after; Medium 3,761,520 against 453,600; High and Ultra
+7,523,040 against 907,200 (36 blades a lawn patch since round 5). Seaside: Low and Phone 15,997,956 in 8 draws
+before, 1,568,000 in 3 after; Medium 45,708,444 against 4,480,000; High and
+Ultra 91,416,889 against 8,960,000. Counted on a real build (seed
+`overhaul`, nine holes, `quality.grass` 1, in Node): Seaside 162,008 clumps,
+3,240,160 triangles in 3 draws (about 33 M at the models' 204); Parkland
+9,558 clumps, 342,264 triangles in 6 draws (about 2.9 M at its families'
+298). The model triangles a family came from src/asset-meshes.js on 30
+November 2026 (floor.js `LONG_GRASS_TODAY`): tall fescue 576 and 300, fescue
+200, 160 and 322, marram 145 and 170, bluestem 180 and 144. The fragment
+work is the carpet's material's (toon, vertex and instance colour, no
+texture); the vertex work adds the clearance and one attribute. Building
+them adds a `roughPaint` a clump, and one a far fescue blade (336,541 on
+Seaside at `quality.grass` 2), to the course's wait: not measured.
+
+**The pictures** (Ultra, `tools/capture/overhaul.mjs`, views `h1-tee`,
+`rough-eye`, `rough-feet` and the new `colony-eye`: the colony nearest the
+first green, from 6 m on its far side; local, bench/shots/overhaul/):
+`p2a-r1` (both landscapes, 18 blades, the fescue's tip on lawn too),
+`p2a-r2` (both, 20 blades, the lawn patch), `p2a-r3` (Seaside, the 60%
+tip), `p2a-r4` to `p2a-r6` (`tools/capture/rough-ball.mjs`, Seaside: the
+play camera, above), `p2a-r7` (Parkland's rough-eye, colony-eye and play
+camera; Seaside's rough-eye and colony-eye at the final tips). At eye
+height no colony is seen as a bush on either landscape: Parkland's is a
+stand of the lawn grown long, a little lighter at the tips, with no
+outline; Seaside's are a stretch of taller fescue, a little more olive
+since the tips came down to 50%. From the play camera the aim line shows
+whole through a colony ahead (the models' clumps hid half of it in
+`p1-c3`). The colonies past the carpet's fade, standing on paint, were seen
+only from the eye-height views (at 30-60 m) and the play camera. Not seen:
+the ball inside a colony from beside it (`ball-colony` puts it at a
+colony's middle, but the nearest colony there stood in rough at the edge
+of its strip), High, Medium, Low and Phone, a camera in motion, the gust
+fronts crossing them. The frame rate not measured; the course's build in the captures
+(Ultra, beside a game, noisy) was 18.1-18.6 s on Parkland and 25.6-25.7 s
+on Seaside, against 16.4 and 26.2 s in `p1-r4`.

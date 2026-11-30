@@ -96,9 +96,25 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   "make sure to rework any native grasses as well in each landscape"): the
   native-grass ground gets its own carpet kind in each landscape's floor,
   and the long-grass colonies (`addLongGrass`, the Blender clump models that
-  stand course-wide and read as separate bushes beside the carpet) are
+  stand course-wide and read as separate bushes beside the carpet; on
+  Seaside Links and Classic Parkland the carpet's own blades since stage A,
+  30 November 2026) are
   reworked to belong to it -- height, colour from the paint, no visible
   hand-over. Part of step 2, landscape by landscape.
+  **Stage A is built on Parkland and Seaside** (30 November 2026; RESEARCH,
+  the stage-A part of *The ground you stand on*): a colony is a patch of the
+  carpet's own blades, rooted in the paint, in the same places as before; a
+  real Seaside course drew about 3.2 M triangles of them in 3 draws where
+  the models were about 33 M. Seen in stills on Ultra from eye height and
+  from the play camera (`bench/shots/overhaul/p2a-r6/`). Left from it: from
+  the play camera a faint curve still shows where Seaside's carpet fades
+  into the paint (step 3, the paint past the carpet, is meant to end it);
+  Seaside's native ground reads as a golden strip, which is its own paint
+  and not a ring; the ball inside a colony from the play camera was never
+  pictured; Parkland's native ground at eye height was not pictured after
+  the tip colour changed; on these two landscapes the colonies lost their
+  bloom heads, winter curing and spring green, which the seasons will want
+  back. Stage B, the other thirteen landscapes, is next.
   **No ring at a distance** (the owner, the same day, seeing tall old blades
   standing in a band just past Parkland's carpet): nothing taller, darker or
   sparser may start at a radius from the camera. On lawn the course-wide

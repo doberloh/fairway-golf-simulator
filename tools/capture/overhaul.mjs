@@ -119,6 +119,17 @@ export const VIEWS = [
    if (ok) { best = {x, z}; break; } }
   if (!best) best = {x: g.x, z: g.z - 60};
   return {x: best.x, z: best.z, yaw: Math.atan2(g.x - best.x, g.z - best.z) * 180 / Math.PI, height: 1.7, pitch: ${pitch}}; }`})),
+ // A long-grass colony close to (piece 1, step 2: the colonies grown from the
+ // carpet): the colony of four clumps or more nearest the first green
+ // (vegetation.js `longGrassSpots`, on the view), from 6 m off on its far
+ // side at eye height, looking across it toward the green. Native ground
+ // nearest the green where the landscape has no colonies.
+ {name: 'colony-eye', hole: 0, when: 'afternoon', caption: 'A long-grass colony near hole 1, eye height, from 6 m', cam: `w => { const g = w.holes[0].worldPin; let best = null, d = Infinity;
+  for (const s of window.__view.longGrassSpots || []) { const e = Math.hypot(s.x - g.x, s.z - g.z); if (e > 30 && e < d) { d = e; best = s; } }
+  for (let r = 30; r < 300 && !best; r += 6) for (let a = 0; a < 6.28; a += .15) { const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; if (w.surface(x, z) === 'native') { best = {x, z}; break; } }
+  if (!best) best = {x: g.x, z: g.z - 60};
+  const e = Math.hypot(best.x - g.x, best.z - g.z) || 1, cx = best.x + (best.x - g.x) / e * 6, cz = best.z + (best.z - g.z) / e * 6;
+  return {x: cx, z: cz, yaw: Math.atan2(best.x - cx, best.z - cz) * 180 / Math.PI, height: 1.7, pitch: -9}; }`},
  {name: 'h3-edge', hole: 2, when: 'morning', caption: 'Hole 3, the edge of the rough, morning', cam: {hole: 2, along: 140, across: 34, height: 2.2, look: 'pin', pitch: -3}},
  {name: 'h3-between', hole: 2, when: 'noon', caption: 'Hole 3, the land beside it', cam: {hole: 2, fromPin: 160, around: 95, height: 55, pitch: -18}},
  // The lighting rounds' hours (phase 5): the same side view of hole 2 at first

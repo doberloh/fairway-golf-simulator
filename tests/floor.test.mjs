@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {KINDS, SPACING, THIN, TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, clearAt, CLEAR, CLEAR_GLSL, heathShare, ringBudget, ringToday} from '../src/floor.js';
+import {KINDS, SPACING, THIN, TODAY, COLONY, LONG_GRASS_TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, clearAt, CLEAR, CLEAR_GLSL, heathShare, ringBudget, ringToday, tipRatio, colonyHeight, colonyBudget} from '../src/floor.js';
 import {BIOMES} from '../src/biomes.js';
 import {TIERS, QUALITY, PHONE} from '../src/graphics.js';
 import {allows} from '../src/grounds.js';
@@ -232,4 +232,58 @@ test('the carpet comes in under the old ring on every tier, both landscapes', ()
   const before = TODAY.heathShare * 1600 * ng / 576, after = heathShare(carpet, t, 1600, ng) * tileCandidates(carpet, t) / (t.tile * t.tile);
   assert.ok(Math.abs(before - after) < 1e-9, `${q}: ${after} cushions a square metre against ${before}`);
  }
+});
+
+// STEP 2, STAGE A: the long grass's colonies on a carpet landscape are the
+// carpet's own blades grown long (floor.js COLONY; vegetation.js addLongGrass).
+test('a colony\'s patch is the carpet\'s blades: 12 to 40 of them, shorter toward its rim, tipped the fescue\'s way and less far', () => {
+ const k = KINDS.colony, patches = Object.values(COLONY.kindOn);
+ for (const p of patches) assert.ok(KINDS[p].blades >= 12 && KINDS[p].blades <= 40, `${p}: ${KINDS[p].blades} blades`);
+ for (const b of Object.values(BIOMES)) for (const p of patches) assert.ok(!Object.values(b.carpet || {}).includes(p), `no ground grows ${p}`);
+ // Every kind a carpet ground grows has its colony patch.
+ for (const key of CARPETED) for (const n of carpetOf(BIOMES[key]).names) assert.ok(KINDS[COLONY.kindOn[n]], `${key}: a colony on ${n}`);
+ // Taller at the middle than at the rim, over many seeds: no wall at its edge.
+ let inner = 0, ni = 0, outer = 0, no = 0;
+ for (let s = 0; s < 40; s++) {
+  const {position, root} = carpetBlades('colony', 'S' + s);
+  for (let i = 0; i < k.blades; i++) {
+   const r = Math.hypot(root[i * 9], root[i * 9 + 2]), y = position[i * 9 + 7];
+   if (r < .4 * k.radius) { inner += y; ni++; } else if (r > .8 * k.radius) { outer += y; no++; }
+  }
+  // Every vertex's root is its blade's base.
+  for (let v = 0; v < k.blades * 3; v++) { const b = Math.floor(v / 3) * 9; assert.ok(Math.abs(root[v * 3] - (position[b] + position[b + 3]) / 2) < 1e-12); }
+ }
+ assert.ok(inner / ni > outer / no * 1.25, `middle ${(inner / ni).toFixed(2)} against rim ${(outer / no).toFixed(2)}`);
+ // No colour of its own: a tall blade shows more of its tip, so a colony's tip
+ // goes the same way as the fescue carpet's, less far, on either ground.
+ const mean = [.1, .2, .05], accent = [.6, .45, .2];
+ assert.deepEqual(tipRatio(KINDS.lawn, mean, accent), KINDS.lawn.tipRatio);
+ const fescueTip = tipRatio(KINDS.fescue, mean, accent), on = tipRatio(k, mean, accent), lawnTip = tipRatio(KINDS.colonyLawn, mean, accent);
+ for (const t of [on, lawnTip]) t.forEach((v, i) => assert.ok((v - 1) * (fescueTip[i] - 1) >= 0 && Math.abs(v - 1) < Math.abs(fescueTip[i] - 1))); // The kinds without a taper are as they were: a lawn patch's tallest blade still a whole unit high.
+ assert.ok(Math.max(...carpetBlades('lawn', 'FAIRWAY:carpet').position.filter((_, i) => i % 3 === 1)) > .9);
+});
+
+test('a colony\'s clump is today\'s height at its middle, never taller further out, and the rim the shortest', () => {
+ for (const [fam, u, fade] of [[.8, 0, 1], [1, 1, 1], [1.1, .5, .3]]) {
+  assert.equal(colonyHeight(fam, u, fade, 0), fam * (.75 + u * .5) * (.35 + .65 * fade), 'today\'s at the middle');
+  let last = Infinity;
+  for (let r = 0; r <= COLONY.spread; r += .1) { const h = colonyHeight(fam, u, fade, r); assert.ok(h <= last + 1e-12 && h > 0); last = h; }
+  assert.ok(Math.abs(colonyHeight(fam, u, fade, COLONY.spread) - colonyHeight(fam, u, fade, 0) * (1 - COLONY.rim)) < 1e-9);
+ }
+});
+
+test('the colonies send fewer triangles in fewer draws than the clump models did, every tier, both landscapes', () => {
+ for (const key of CARPETED) {
+  const lg = BIOMES[key].longGrass;
+  for (const [f] of lg.families) assert.ok(LONG_GRASS_TODAY[f], `${key}: ${f} counted in LONG_GRASS_TODAY`);
+  for (const q of ALL_TIERS) {
+   const b = colonyBudget(lg, TIERS[q], carpetOf(BIOMES[key]));
+   assert.ok(b.after.triangles < b.before.triangles, `${key} ${q}: ${b.after.triangles} against ${b.before.triangles}`);
+   assert.ok(b.after.draws <= b.before.draws, `${key} ${q}: ${b.after.draws} draws against ${b.before.draws}`);
+   assert.equal(b.colonies, Math.round(lg.count * (TIERS[q].grass ?? 1)), 'the same colonies');
+  }
+ }
+ // The Links' clumps averaged about 204 triangles (RESEARCH.md, 15.7 M over 77,000).
+ const s = colonyBudget(BIOMES.seaside.longGrass, {grass: 1}, carpetOf(BIOMES.seaside));
+ assert.ok(Math.abs(s.before.triangles / s.clumps - 204) < 3, `${s.before.triangles / s.clumps}`);
 });

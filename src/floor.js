@@ -35,8 +35,33 @@ export const KINDS = {
  lawn: {blades: 14, height: [.10, .18], nominal: .14, radius: .3, lean: [20, 45], half: .055, rise: .7,
   tip: 'own', tipRatio: [1.17, 1.12, .98]},
  fescue: {blades: 12, height: [.45, .8], nominal: .62, radius: .2, lean: [6, 28], half: .022, rise: .65,
-  tip: 'accent', tipShare: .85},
+  tip: 'accent', tipShare: .5},
 };
+// FESCUE'S TIP, HALF WAY (step 2 stage A, p2a-r5): at 85% to the accent the
+// carpet read gold from the play camera, 9 m up, against the paint past its
+// fade, and its edge could be pointed to. The paint past the carpet is the
+// ground's, which this stage may not change; so the grass comes nearer it.
+// THE LONG GRASS'S COLONIES ON A CARPET (step 2, stage A; COLONY below): the
+// carpet grown long, not a kind any ground grows, so in no biome's `carpet`
+// record. Its height comes from the colony's family (addLongGrass), so it has
+// no `height`; drawn at a metre. More blades over a wider, looser footprint
+// than the carpet's patch, the shortest a third of the tallest and shorter
+// still toward the rim (`taper`: a blade rooted at the rim keeps 1 - taper of
+// its height), so a patch has no edge to read as a bush. Each tip goes less
+// far to the accent than the carpet's own, because a tall blade shows the eye
+// more of its upper half: `colony` stands on fescue ground, the fescue's
+// narrow blade, its tip 30% of the way (at the fescue's then 85% the second
+// pictures, p2a-r2, Seaside, showed the colonies as a band oranger than the
+// carpet round them, a colour of their own; at 60%, p2a-r4, and 45%, p2a-r5,
+// still a gold band from the play camera -- on native ground, whose own paint
+// is warmer). `colonyLawn` on lawn ground: broader, as the lawn's
+// blades are, its tip 40% of the way (at 85% the first pictures, p2a-r1,
+// Parkland, showed tan strands on a green lawn, another grass rather than the
+// lawn grown long), and fuller -- at 20 blades over 0.45 m a colony on a lawn
+// was a few stray hairs (p2a-r2): 36 over 0.6 m. PLACED: every number.
+KINDS.colony = {blades: 20, nominal: 1, radius: .45, lean: [8, 34], half: .03, rise: .35, taper: .55,
+ tip: 'accent', tipShare: .3};
+KINDS.colonyLawn = {...KINDS.colony, blades: 36, radius: .6, half: .045, tipShare: .4};
 // THE GRID. Patches stand one to a cell of `spacing` metres, jittered
 // anywhere in the cell, so there are no rows and no holes the size of two
 // cells; a patch's footprint (radius above, 0.3 m) is wider than half the
@@ -121,10 +146,14 @@ export function carpetCell(rnd, tx, tz, tier, i) {
 // over the footprint (in metres, at the kind's nominal height), each blade
 // leaning its own way, so a patch has no centre to read as a clump. `position`
 // is three vertices a blade (two base corners, then the tip); `shade` how far
-// toward the tip's colour each vertex is: 0 at the root, 1 at the tip.
-// Seeded: the same seed gives the same patch.
+// toward the tip's colour each vertex is: 0 at the root, 1 at the tip; `root`
+// each vertex's blade root (the middle of its base), for a shader that
+// shrinks a blade toward its own root rather than the patch's centre (the
+// colonies' clearance, vegetation.js). Seeded: the same seed gives the same
+// patch. A kind's `taper` shortens its rim's blades from the draws it already
+// has, so the kinds without one are what they were.
 export function carpetBlades(kind, seed) {
- const k = KINDS[kind] || KINDS.lawn, rnd = tileRandom(seed, kind, 0), position = [], shade = [];
+ const k = KINDS[kind] || KINDS.lawn, rnd = tileRandom(seed, kind, 0), position = [], shade = [], root = [];
  const rad = Math.PI / 180;
  for (let i = 0; i < k.blades; i++) {
   // Roots: a sunflower spiral over the disc, jittered, so they fill it evenly.
@@ -132,14 +161,23 @@ export function carpetBlades(kind, seed) {
   const bx = Math.cos(ra) * r, bz = Math.sin(ra) * r;
   // Lean: any direction, the angle from upright in the kind's range.
   const a = rnd() * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-  const h = k.rise + (1 - k.rise) * rnd(), tilt = (k.lean[0] + (k.lean[1] - k.lean[0]) * rnd()) * rad;
+  const h = (k.rise + (1 - k.rise) * rnd()) * (1 - (k.taper || 0) * Math.min(1, r / k.radius) ** 2), tilt = (k.lean[0] + (k.lean[1] - k.lean[0]) * rnd()) * rad;
   const reach = Math.tan(tilt) * k.nominal * h, half = k.half * (.8 + .4 * rnd());
   // The base edge across the lean, so a blade lying over shows its face from above.
   const px = -sa * half, pz = ca * half;
   position.push(bx - px, 0, bz - pz, bx + px, 0, bz + pz, bx + ca * reach, h, bz + sa * reach);
   shade.push(0, 0, 1);
+  root.push(bx, 0, bz, bx, 0, bz, bx, 0, bz);
  }
- return {position, shade};
+ return {position, shade, root};
+}
+// The tip's colour over the root's, a ratio a channel, baked into the
+// geometry's vertex colour (vegetation.js): `own` the kind's own, `accent`
+// toward the landscape's long-grass accent from the paint's mean. `mean` and
+// `accent` linear [r, g, b].
+export function tipRatio(k, mean, accent) {
+ if (k.tip !== 'accent') return k.tipRatio;
+ return mean.map((m, i) => (m + (accent[i] - m) * k.tipShare) / Math.max(m, 1e-4));
 }
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -332,6 +370,54 @@ export function heathShare(floor, tier, tufts, nearGrass = 1) {
 export function ringBudget(floor, tier) {
  const tiles = (2 * tier.range + 1) ** 2, instances = tiles * Math.round(tileCandidates(floor, tier) * Math.min(1, tier.density));
  return {tiles, instances, triangles: instances * floor.blades, draws: tiles * floor.names.length};
+}
+// THE LONG GRASS ON A CARPET LANDSCAPE (step 2, stage A, 30 November 2026;
+// vegetation.js addLongGrass). The colonies were Blender clump models, about
+// 200 triangles each, standing beside the carpet as separate green and orange
+// bushes (bench/shots/overhaul/p1-c3/parkland/ball-play.jpg, local). On a
+// landscape with a carpet each clump is now one patch of the carpet's own
+// blades (KINDS.colony on fescue ground, colonyLawn on lawn), rooted in the
+// paint under it and tipped toward the same accent as the carpet's fescue,
+// less far, tilted to the ground, in the carpet's gust wind. The
+// same colonies in the same places from the same draws: only what is drawn
+// at each clump changed. `variants` shapes, one draw each, picked by where a
+// clump stands; `spread` the colony's radius in metres (addLongGrass's own,
+// unchanged); `rim` how much shorter a clump at the colony's rim stands than
+// one at its middle (by the square of its distance out), so a colony thins
+// into the carpet round it rather than ending at a wall. `most` the most
+// clumps a colony draws (8 to 14), for the budget's bound. `kindOn` the patch
+// a clump grows as, by the carpet's kind on the ground under it. PLACED:
+// variants, rim.
+export const COLONY = {variants: 3, spread: 4, rim: .45, most: 14, kindOn: {lawn: 'colonyLawn', fescue: 'colony'}};
+// A clump's height in metres: today's (the family's height, its draw `u`, the
+// tee and carry `fade`), times the rim's shortening at `r` metres from the
+// colony's middle.
+export const colonyHeight = (family, u, fade, r) =>
+ family * (.75 + u * .5) * (.35 + .65 * fade) * (1 - COLONY.rim * Math.min(1, r / COLONY.spread) ** 2);
+// The models the colonies drew until stage A, counted from src/asset-meshes.js
+// on 30 November 2026 (triangles a model, and its parts: a draw each, the
+// leaf and the accent): the budget's "today". Only the families the carpet
+// landscapes plant; a new carpet landscape adds its own here.
+export const LONG_GRASS_TODAY = {
+ grasstallfescue: {triangles: [576, 300], parts: [2, 1]},
+ grassfescue: {triangles: [200, 160, 322], parts: [2, 2, 2]},
+ grassmarram: {triangles: [145, 170], parts: [1, 1]},
+ grassbluestem: {triangles: [180, 144], parts: [2, 2]},
+};
+// What the colonies send, as an upper bound (every colony its most clumps;
+// the tee's thinning and the ground's refusals only lower both sides alike),
+// before and after. `quality` the tier (its `grass` share scales the count),
+// `carpet` the landscape's (carpetOf). Draws: before, a mesh a model a part;
+// after, a mesh a shape a patch kind the carpet's grounds grow.
+export function colonyBudget(longGrass, quality, carpet) {
+ const colonies = Math.round(longGrass.count * (quality?.grass ?? 1)), clumps = colonies * COLONY.most;
+ const kinds = [...new Set(carpet.names.map(n => COLONY.kindOn[n]).filter(Boolean))];
+ const fams = longGrass.families.map(([name, weight]) => ({weight, ...LONG_GRASS_TODAY[name]}));
+ const total = fams.reduce((n, f) => n + f.weight, 0);
+ const per = fams.reduce((n, f) => n + f.weight * f.triangles.reduce((a, b) => a + b, 0) / f.triangles.length, 0) / total;
+ return {colonies, clumps,
+  before: {triangles: Math.round(clumps * per), draws: fams.reduce((n, f) => n + f.parts.reduce((a, b) => a + b, 0), 0)},
+  after: {triangles: clumps * Math.max(...kinds.map(k => KINDS[k].blades)), draws: COLONY.variants * kinds.length}};
 }
 // The old ring on the same terms, for the comparison: `tufts` the landscape's
 // count a 24 m tile, `tall` whether every candidate is tall (the Links' rough),

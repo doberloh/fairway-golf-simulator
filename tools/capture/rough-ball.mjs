@@ -8,6 +8,9 @@
 // 1's pin with rough 8 m all round. Three pictures in
 // bench/shots/overhaul/<label>/<biome>/:
 //   ball-play.jpg   the play camera as a round shows it, the aim line toward the pin
+//   ball-clear.jpg  the same with the clouds' shadows off (is a dark patch a cloud?)
+//   ball-colony.jpg the ball moved to the middle of the nearest long-grass colony
+//                   (vegetation.js `longGrassSpots`), the play camera again
 //   ball-side.jpg   from 3 m to the side at knee height, looking at the ball
 //   wind-1.jpg, wind-2.jpg  the side view again, `--gap` seconds of game time
 //                   apart (the view's own clock, read back and written into
@@ -50,9 +53,36 @@ try {
  }, hourFor(biome, 'afternoon'));
  await p.waitForTimeout(4000);
  await save(p, [{file: path.join(dir, 'ball-play.jpg'), width: 1600, quality: .9}]);
+ // The same with the clouds' shadows off: is a darker patch round the ball a
+ // cloud's shadow or the grass?
+ const depth = await p.evaluate(() => { const u = window.__view.cloudUniforms; const d = u?.cloudDepth.value ?? null; if (u) u.cloudDepth.value = 0; return d; });
+ await p.waitForTimeout(600);
+ await save(p, [{file: path.join(dir, 'ball-clear.jpg'), width: 1600, quality: .9}]);
+ await p.evaluate(d => { const u = window.__view.cloudUniforms; if (u && d !== null) u.cloudDepth.value = d; }, depth);
  // Where the play camera stood: the carpet fades out 20-32 m from it (16 m on Phone).
  const play = await p.evaluate(() => { const v = window.__view, c = v.camera.position, b = v.ball.position;
   return {mode: v.config.mode, height: +(c.y - b.y).toFixed(2), fromBall: +Math.hypot(c.x - b.x, c.z - b.z).toFixed(2)}; });
+ // The ball in a long-grass colony (vegetation.js `longGrassSpots`): the
+ // colony of four clumps or more nearest the first spot, the ball at its
+ // middle, the play camera as a round shows it -- taken while the play camera
+ // is still the game's (the side view below takes it over); then the ball
+ // goes back to the first spot.
+ const colony = await p.evaluate(s => {
+  const v = window.__view; let best = null, d = Infinity;
+  for (const c of v.longGrassSpots || []) { const e = Math.hypot(c.x - s.x, c.z - s.z); if (e < d) { d = e; best = c; } }
+  if (!best) return null;
+  window.__play(v.course.toLocal(best));
+  v.aimLine.visible = true;
+  return {x: best.x, z: best.z, fromSpot: +d.toFixed(1)};
+ }, spot);
+ if (colony) {
+  await p.waitForTimeout(5000);
+  await save(p, [{file: path.join(dir, 'ball-colony.jpg'), width: 1600, quality: .9}]);
+  colony.play = await p.evaluate(() => { const v = window.__view, c = v.camera.position, b = v.ball.position;
+   return {mode: v.config.mode, height: +(c.y - b.y).toFixed(2), fromBall: +Math.hypot(c.x - b.x, c.z - b.z).toFixed(2)}; });
+  await p.evaluate(s => { const v = window.__view; window.__play(v.course.toLocal(s)); v.aimLine.visible = true; }, {x: spot.x, z: spot.z});
+  await p.waitForTimeout(3000);
+ }
  // 3 m to the side of the line to the pin, at knee height, looking at the ball.
  const side = await p.evaluate(s => {
   const dx = s.pin.x - s.x, dz = s.pin.z - s.z, L = Math.hypot(dx, dz) || 1, cx = s.x - dz / L * 3, cz = s.z + dx / L * 3;
@@ -68,7 +98,7 @@ try {
  clock.wind2 = await p.evaluate(() => window.__view.foliageTime.value);
  await save(p, [{file: path.join(dir, 'wind-2.jpg'), width: 1600, quality: .9}]);
  await p.context().close();
- fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({label, biome, tier, wind, spot, play, side, clock, errors, at: new Date().toISOString()}, null, 1));
+ fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({label, biome, tier, wind, spot, play, side, colony, clock, errors, at: new Date().toISOString()}, null, 1));
  console.log(`${biome} (${tier}): ball in the rough at ${spot.x.toFixed(1)}, ${spot.z.toFixed(1)}; play camera ${JSON.stringify(play)}; wind stills ${(clock.wind2 - clock.wind1).toFixed(2)} s of the view's clock apart; ${errors.length} error(s)`);
 } finally {
  await b.close();
