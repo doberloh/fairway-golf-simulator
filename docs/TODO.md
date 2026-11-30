@@ -79,13 +79,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   stage-B build against 0.9.24; RESEARCH, *The carpet's frame rate against
   0.9.24*): faster at 21 of 24 spots; Seaside Ultra at the first tee was 11%
   slower, since answered by ending the far scatter blades at a reach
-  (d3456630), which its builder measured faster everywhere it looked.
-  **Owed:** the session's own measurement of that build, and of every tier
-  once the native grass is settled -- the branch requires faster on every
-  tier, and three spots did not pass on the first measurement (Seaside Ultra
-  tee 1, and the iPhone 13 profile by under 3% at Parkland tee 1 and Seaside
-  tee 9). The whole Node suite passed on cdb6d61a (1,905 tests). Open inside
-  it:
+  (d3456630) and confirmed by a second measurement: Seaside faster than
+  0.9.24 on Ultra, Low and the iPhone 13 profile at all three tees.
+  **That second measurement also failed stage C's native stand on cost**:
+  processor time up on Hawaiian Resort at Low (the whole frame +5.1%) and
+  Parkland on the iPhone 13 profile (+2.4%, tee 9 slower on the card too),
+  and 1.5 to 2 s more course wait on Hawaiian Resort, Lowcountry and Florida
+  Palms. The rework's ceiling is 0.9.24's wait and processor time.
+  **Owed:** every tier measured once the native grass is settled -- the
+  branch requires faster on every tier. The whole Node suite passed on
+  cdb6d61a (1,905 tests). Open inside it:
   - `floor.js roughPaint` is a hand copy of ground.js's rough paint, with
     no test tying the two: a change to the paint drifts the carpet's colour.
   - A tile keeps the colours it was built with when the sun or a setting

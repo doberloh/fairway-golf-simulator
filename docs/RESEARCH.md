@@ -19038,8 +19038,8 @@ mesh carries `cullReach`, so the instance cull drops the squares past it.
 far blades saves 1 to 2.5%: the cost is gone.
 
 **The builder's measurement of it** (cdb6d61a plus the change against
-0.9.24, four loads; median processor / card ms, 0.9.24 then the change; NOT
-yet repeated by the session, and taken before stage C's native stand):
+0.9.24, four loads; median processor / card ms, 0.9.24 then the change;
+taken before stage C's native stand):
 
 | landscape, tier | tee 1 | tee 5 | tee 9 |
 |---|---|---|---|
@@ -19048,10 +19048,46 @@ yet repeated by the session, and taken before stage C's native stand):
 | Seaside, iPhone 13 profile | 2.80 / 1.12 -> 2.70 / 0.92 | 2.40 / 0.90 -> 2.20 / 0.76 | 2.70 / 1.28 -> 2.50 / 0.95 |
 | Parkland, Ultra | 2.70 / 2.74 -> 2.70 / 2.53 | 2.20 / 1.95 -> 2.10 / 1.85 | 2.80 / 2.46 -> 2.60 / 2.24 |
 
+(Repeated by the session below, with stage C's native stand in.)
+
 Pictures: Seaside on Ultra from the tee, behind the green and the play
 camera, before and after, mean pixel difference 1 to 2 of 255; the session
 looked at the tee pair and saw no difference. Not looked at on Low and
 High, where the blades shrink from 114 m.
+
+**The session's own measurement, with stage C's native stand in**
+(d3456630 against 0.9.24, 8:01 to 9:10 am, the card quiet, four loads;
+local log `docs/studies/fairway-1-0/measure-stageC.log`, `bench/ab/stageC-*`).
+The best-load line, card time, tees 1 / 5 / 9:
+
+| landscape, tier | card time | whole frame, mean of spots | course wait, s |
+|---|---|---|---|
+| Seaside, Ultra | -28.2% / -37.2% / -21.4% | -43.4% | 23.9 -> 23.0 |
+| Seaside, Low | -25.0% / -13.9% / -12.2% | -7.5% | 17.1 -> 16.5 |
+| Seaside, iPhone 13 profile | -19.2% / -16.9% / -11.9% | -3.8% | 19.6 -> 20.3 |
+| Hawaiian Resort, Ultra | -11.2% / -3.5% / -3.4% | -10.8% | 17.1 -> 19.0 |
+| Hawaiian Resort, Low | -14.7% / -6.5% / -4.7% | **+5.1%** | 16.0 -> 16.2 |
+| Hawaiian Resort, iPhone 13 profile | -8.8% / -2.4% / -11.2% | -4.7% | 16.9 -> 16.5 |
+| Lowcountry, Low | -13.8% / -4.4% / -2.9% | -7.5% | 17.6 -> 19.0 |
+| Parkland, Ultra | -4.8% / -3.7% / -3.8% | -4.9% | 17.2 -> 17.3 |
+| Parkland, iPhone 13 profile | -6.0% / **+0.8%** / **+11.2%** | **+2.4%** | 16.1 -> 16.5 |
+| Florida Palms, High | -2.4% / -0.7% / -4.4% | **+1.1%** | 16.7 -> 18.6 |
+
+- **The far-blade reach is confirmed**: Seaside Ultra is faster than 0.9.24
+  at all three tees, processor and card (tee 1 2.60 / 3.40 ms to 2.30 /
+  2.22; 0.9.24's worst frame 53 ms, the change's 28).
+- **Stage C's native stand costs off the card.** Card time is level or
+  faster nearly everywhere, but the processor's share rose where the stand
+  stands: Hawaii Low tee 5 1.1 to 1.2 ms on each of four loads and tee 9
+  1.4 to 1.5, the whole frame +5.1%; Florida High tee 1 3.2 to 3.4.
+  Parkland on the iPhone 13 profile is slower at tee 9 in both (card median
+  0.79 to 0.83 ms, processor 2.9 to 3.3; the best-load +11.2% leans on one
+  quick load of 0.9.24's, 0.73).
+- **And it costs wait**: about 1.5 to 2 s more course load on Hawaii Ultra,
+  Lowcountry Low and Florida High; Seaside (no stand) and Parkland level.
+- So the stand as built does not pass the branch's rule on Low or the
+  phone profile. The rework's ceiling: no more wait and no more processor
+  time than 0.9.24's scatter; the low tiers should need no far stand.
 
 **Since stage C the far blades stand only where the rough itself is
 fescue** (Seaside): on a lawn landscape native ground grows the stand, which
