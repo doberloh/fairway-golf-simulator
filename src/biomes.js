@@ -146,6 +146,11 @@ const DEFAULTS = {
  // only): {families [[family, weight, height m]], count of colonies, near
  // metres outside the corridors, leaf and accent colours}. Null: none.
  longGrass: null,
+ // THE CARPET (floor.js; Fairway 1.0, piece 1): the near ring's grass as
+ // broad cartoon blades rooted in the paint's colour, by ground type --
+ // {rough: 'lawn', native: 'fescue'}, kinds from floor.js KINDS. Drawing
+ // only: no ground, lie or surface moves. Null: the old ring of tufts.
+ carpet: null,
  // Uncleared forest or thicket round the property and between the holes
  // (stands.js). Null: the open scatter alone, as before the overhaul.
  stands: null,
@@ -813,6 +818,9 @@ const LAND = {
   title: 'Golden Age', tag: 'Tall oaks and maples along mown fairways.',
   farForest: {cover: .85, size: 11, colors: ['#3f6a30', '#4a7436', '#56803a']},
   longGrass: {families: [['grassfescue', 2, .8], ['grassbluestem', 1, 1.1]], count: 900, near: 22, leaf: '#7a8a46', accent: '#a07a3e'},
+  // Short green rough round the player, and the native ground's taller grass
+  // as fescue (the plan's table names no kind for it; PLACED).
+  carpet: {rough: 'lawn', native: 'fescue'},
   stands: {...TRAITS.northeast.stands, edge: 95, wobble: 30, patch: .05, near: 70, spacing: 13, share: .8,
    plants: [['whiteoak', .4], ['pinoak', .24], ['parkmaple', .24], ['parkpoplar', .05], ['norwayspruce', .03], ['parkelm', .04]]},
   plants: [['whiteoak', .3], ['pinoak', .2], ['parkmaple', .24], ['parkpoplar', .09], ['parkelm', .07], ['norwayspruce', .06], ['shrub', .04]],
@@ -920,6 +928,9 @@ const LAND = {
   // The rough thick with fescue and marram (the owner: "rough coastlines that are thick with fescue
   // and tall grasses"): more than twice the links' tall grass. PLACED.
   longGrass: {...TRAITS.links.longGrass, count: 16000},
+  // Knee-high golden fescue in the rough and on the dunes' native ground;
+  // the heather keeps its cushions. PLACED.
+  carpet: {rough: 'fescue', native: 'fescue'},
   stands: {edge: 70, wobble: 30, ramp: 25, patch: .12, scale: 200, near: 40, spacing: 8, share: .15,
    plants: [['gorse', .6], ['slshore', .3], ['shrub', .1]]},
   plants: [['gorse', .42], ['heather', .36], ['slshore', .12], ['nwfir', .02], ['shrub', .08]],

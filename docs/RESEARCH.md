@@ -18274,3 +18274,127 @@ edge run smooth; a mapped green's edge and the bands round it lose their
 corners. The game draws surfaces from a distance field 1.5 m a texel on a
 course this size (built-field.js), so detail finer than that never shows and
 the extra points cost nothing there.
+
+## The ground you stand on, slice 1 (29 November 2026, the fairway-1-0 branch)
+
+The near ring of grass round the camera (vegetation.js `addNearbyGrass`)
+rebuilt as a carpet on Seaside Links and Classic Parkland only; every other
+landscape draws the old tufts exactly as before. The pure module is
+`src/floor.js` (tests/floor.test.mjs). Drawn only: no ground, lie, surface
+query or generated stream changes, so no version number moves.
+
+**What was built.** A patch of one-triangle blades an instance (the tuft
+was seven blades of three triangles, 21): lawn 14 blades, broad at the base
+and pointed, their roots spread over a 0.3 m disc and each leaning 20-45
+degrees from upright in its own direction; fescue 12 narrower, nearer
+upright blades over 0.2 m. Patches stand one to a cell of a 0.45 m grid,
+anywhere in the cell, in 16 m tiles (1,296 cells, under the old 1,600
+candidates, so a tile costs no more to build); a patch is wider than its
+cell, so neighbours interlock and no rows or holes open. On the card each
+patch is kept or shrunk by a hash of where it stands against a curve: all
+of them within 8 m (6 m on Phone), falling to 40% by the fade's start, so
+the near field is thick and the rest cheaper to shade (its triangles are
+still sent). Each landscape's `carpet` record names a kind per ground:
+Parkland's rough `lawn`, its native ground `fescue`; Seaside's rough and
+native ground `fescue`. Heather keeps its cushions, at the old ring's
+cushions a square metre on every tier. The Seaside long-grass clumps in the
+ring are gone (the carpet's fescue is in their place), and so are
+Parkland's on native ground. Inside the carpet's fade the course-wide
+scatter blades sink to nothing (`sinkWithin`); wildflowers stay. The grass
+parts round the ball and shortens along the camera's lane to the ball and
+along the aim line. The Ultra forest floor's ferns and sticks keep their
+count a square metre (their per-tile counts scaled by (16/24)²).
+
+**The colour, and why the first build missed it.** The first build (six
+blades a clump at 5.6 a square metre, every clump the rough's starting
+tint, standing upright) was photographed on 29 November: separate stars on
+bare paint, and the blades darker than the paint at noon (about 115,145,80
+on 150,195,75) and paler in the afternoon (130,160,100 on 60,120,50). Three
+causes, found in the code and confirmed by the second pictures:
+- **The ground changes its tint before light**, and the blade did not: the
+  baked relief (up to 15%), the raking light from the sun's side (12%), the
+  slope's drying, the rough's 30 m patches and their drying, and the shade
+  under trees from the occlusion bake (up to 57% darker). Each patch now
+  takes the paint at its own root, computed on the processor from the same
+  fields and Graphics-panel strengths (floor.js `roughPaint`, ground.js's
+  rough path mirrored; the detail atlas's strokes, which average to one,
+  are left out). Native ground starts from its own tint at its streaks'
+  mean, 0.946.
+- **The light fell on a different slope.** The blade's normal pointed
+  straight up; the ground's follows its slope. Each patch now stands square
+  to the ground, so its up normal turns into the ground's.
+- **Every wind-moved material took the cloud shadow at an unset position**
+  (the noon fault). cloud-shadows.js writes the world position after the
+  text `#include <project_vertex>`, which windMaterial (textures.js) has
+  already replaced, so the varying was never written and each blade was
+  darkened by whatever cloud lay over the unset position, all at once. The
+  carpet's shader carries that text as a comment, so the cloud patch's
+  lines land after it. **Every other wind material -- trees, long grass, the
+  old tufts, the scatter blades, flowers -- still has the fault on the tiers
+  with clouds (High, Ultra).** Not fixed here: it changes how every tree
+  looks under a cloud, and is the owner's call.
+The tip is the root's own hue 17% redder, 12% greener and 2% less blue
+(about 13% lighter, a touch yellower) on lawn; fescue's goes 85% to the
+long-grass accent from the paint's mean, as in the first build, which sat
+well on Seaside. Each patch's value varies 3% either way.
+
+**The numbers, all PLACED** (to be judged in pictures and measured):
+
+| what | value |
+|---|---|
+| lawn | 14 blades, 0.10-0.18 m tall (drawn at 0.14), roots over a 0.30 m disc, lean 20-45 degrees, half-base 0.055 m, shortest blade 70% |
+| fescue | 12 blades, 0.45-0.80 m (drawn at 0.62), roots over 0.20 m, lean 6-28 degrees, half-base 0.022 m, shortest 65%; lawn's height at a tee's mown edge and in a tee's carry, its own clear of them |
+| a patch's footprint | its height over the drawn height, held to 0.6-1.3; turned at random, mirrored for half of them, and each side stretched 0.85-1.15 on its own, so one shape a kind never shows as a repeated bundle |
+| grid | 0.45 m cells, 36 a side, 1,296 a 16 m tile |
+| thinning on the card | every patch within 8 m (or 0.6 of the fade's start), 40% by the fade's start, over a hash band of 0.08 |
+| tip colour | lawn the root times (1.17, 1.12, 0.98); fescue 85% to the long-grass accent |
+| each patch's value | up to 3% either way |
+| the ground's normal | from heights 0.4 m either side |
+| wind | strength 0.3 (the tuft's 0.2), the gust fronts that already cross the rough |
+| ball clearance | nothing within 0.45 m of the ball (in three dimensions), whole by 1.2 m |
+| camera's lane | 35% within 0.6 m of the camera-to-ball line, whole by 1.6 m; only with the camera within 40 m of the ball and not following it in flight |
+| aim line | 35% within 0.35 m, whole by 0.9 m, for its first 30 m, easing out over the last 5 and starting 0.5 m behind the ball |
+| Phone | 1 tile each way (9 tiles), fade 10-16 m, half the cells |
+| Low | 2 each way (25), fade 20-32 m, 0.75 |
+| Medium, High, Ultra | 2 each way (25), fade 20-32 m, every cell |
+
+**What it costs, counted not measured** (`ringBudget` against `ringToday`,
+every grown patch counted as the landscape's largest kind; heather and
+forest floor ride in both and are left out). Parkland: Medium, High and
+Ultra 32,400 patches, 453,600 triangles, at most 50 draws (a lawn and a
+fescue mesh a tile); Low 340,200; Phone 81,648 triangles and 18 draws --
+against the tufts' 840,000 (420,000 on Phone) and 25 draws plus a draw a
+long-grass clump part on every tile with native ground (so a tile never
+draws more than before). Seaside: 388,800 triangles (Low 291,600, Phone
+69,984), 25 draws at most (9 on Phone), against 3,264,000 triangles of
+long-grass clumps (1,632,000 on Phone) and 25 tile draws plus one or more a
+clump part.
+
+**The pictures** (`tools/capture/overhaul.mjs`, Ultra, views `h1-tee`,
+`rough-eye`, `rough-feet`; local, bench/shots/overhaul/): `p1-s1` the first
+build, `p1-r1` patches and the paint at the root (Parkland's noon still
+darker), `p1-r2` with the cloud hook and broader lawn blades (the noon
+match), `p1-r3` with the mirroring and stretching (no bundle seen to
+repeat; Seaside's fescue still reads as tufts with paint between them
+looking down), `p1-before` the old tufts from the kept before-build.
+
+**The recorded costs the design leans on.** High, an Island tee, each
+category hidden in turn: scatter grass and flowers 1.21 ms, the near tiles
+0.17 ms; fading the far scatter blades saved nothing (1.17 ms against 1.21),
+"the cost is the blades near the player" (*F5: the three quick fixes*,
+above). Links: long grass 15.7 M triangles over 77,000 clumps, about 204 a
+clump (*The overhaul's frame rate, first pass*). The owner's iPhone: the ring
+held 36,536 clumps and 0.8 M triangles at the tee; all the grass round the
+camera off saved 8%; what is in view costs its shading, not its triangles
+(*The first figures from a real phone*).
+
+**Not measured, and not seen.** The frame rate on any tier; any tier but
+Ultra in a picture; the clearance round the ball and along the lanes (the
+capture hides the ball and the aim line), so whether the lane reads as a
+furrow; the wind's waves in motion; and whether the 32 m fade (48 m before)
+shows from a moving camera. The ground shader has one `discard` (the cup,
+ground.js, outside the Phone bake), so whether ground pixels behind the
+grass are skipped before they are shaded depends on the card's driver: the
+carpet's extra grass pixels may be paid on top of the ground's, not instead
+of them. More grass pixels under three shadow cascades on High and Ultra may
+outweigh the sunk scatter blades.

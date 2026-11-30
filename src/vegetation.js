@@ -19,6 +19,9 @@ import {regionOf} from './regions.js';
 import {SEASON_TINTS} from './season-tints.js';
 import {bareInWinter,bloomIn,UNDER_SNOW,dullInWinter,curedInWinter,SNOW_GRASS_HEIGHT,RICH,roughGreen} from './seasons.js';
 import {PALMS} from './built-world.js';
+import {carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,CLEAR,CLEAR_GLSL} from './floor.js';
+import {localReliefField} from './ground.js';
+import {GROUND_TINT} from './grounds.js';
 // The regions with wildflowers in the rough. By region: the list was of
 // landscape keys until 2 November 2026, and the keys' rename (Midwest to
 // Heartland, Mountain to Rockies, Desert to Sonoran) left only the Links with
@@ -640,6 +643,18 @@ function sinkBeyond(material,reach){
  material.onBeforeCompile=shader=>{compile(shader);shader.vertexShader=shader.vertexShader.replace('mvPosition=modelViewMatrix*mvPosition;',`float sink=1.-smoothstep(${(reach*.6).toFixed(1)},${reach.toFixed(1)},distance(mvPosition.xz,cameraPosition.xz));mvPosition.y=instanceMatrix[3].y+(mvPosition.y-instanceMatrix[3].y)*sink;mvPosition=modelViewMatrix*mvPosition;`);};
  return material;
 }
+// The other way round: nothing within `from` metres of the camera, whole
+// again by `to`. The course-wide blades inside the carpet (floor.js), where
+// the records say the blades near the player are the cost (RESEARCH.md, the
+// ground-cover ablation: fading the far ones saved nothing). Shrunk whole
+// toward the root, so a blade the wind pushes downwind does not lie as a
+// streak. Chained after the material's other patches.
+function sinkWithin(material,from,to){
+ const compile=material.onBeforeCompile,key=material.customProgramCacheKey,range=`${from.toFixed(1)},${to.toFixed(1)}`;
+ material.customProgramCacheKey=()=>key.call(material)+'-sinkwithin'+range;
+ material.onBeforeCompile=shader=>{compile(shader);shader.vertexShader=shader.vertexShader.replace('mvPosition=modelViewMatrix*mvPosition;',`vec3 sinkRoot=instanceMatrix[3].xyz;mvPosition.xyz=sinkRoot+(mvPosition.xyz-sinkRoot)*smoothstep(${range},distance(sinkRoot.xz,cameraPosition.xz));mvPosition=modelViewMatrix*mvPosition;`);};
+ return material;
+}
 // THE FADE FROM A TEE INTO THE TALL GRASS (the polish goal; the owner: "a
 // better fade into taller grass from the tee boxes on the links course").
 // The tiled grass went from short to tall at a hard 10 m from the tee's
@@ -1011,7 +1026,11 @@ function addGroundCover(view){
  // And short in a tee's carry where blades grow long (Links; carryFade).
  const tallBlades=!!biomeOf(world.settings.biome).scatter.tallGrass,bladeCarry=tallBlades?carryFade(world):null;
  for(let i=0;i<grassCount;i++){const x=(rng()-.5)*world.halfX*1.96,z=(rng()-.5)*world.halfZ*1.96;const at=world.surface(x,z);if(!allows(at,'grass')||offDrive(x,z)||world.groundCover(x,z)==='straw'||onShoreBank(world,x,z))continue;const patch=.5+.3*Math.sin(x/17+Math.sin(z/24))+.2*Math.cos(z/11);if(rng()>patch)continue;const bf=Math.min(bladeFade(x,z),tallBlades?bladeCarry(x,z):1),h=(biomeOf(world.settings.biome).scatter.bladeLength)*(.4+rng())*(at==='native'?1+.9*bf:1)*(.3+.7*bf);dummy.position.set(x,world.height(x,z),z);dummy.rotation.set(0,rng()*6.28,0);dummy.scale.set(biomeOf(world.settings.biome).scatter.bladeWidth,h,biomeOf(world.settings.biome).scatter.bladeWidth);dummy.updateMatrix();grass.push(dummy.matrix.clone());color.copy(turfGrade(biomeOf(world.settings.biome).scatter.bladeTint||world.bio.rough)).lerp(new T.Color('#d9ce85'),rng()*.3).multiplyScalar(.9+rng()*.35);grassColors.push(color.clone());const fc=wildflower(x,z);if(fc){if(flowerModels.length){const u=spotHash(x,z),fh=(.2+u*.14)*bloomSize;dummy.scale.set(fh,fh,fh);dummy.updateMatrix();flowerEntries.push({model:flowerModels[Math.floor(u*7)%flowerModels.length],owner:null,matrix:dummy.matrix.clone(),color:{leaf:stemTint,accent:fc,bark:flowerEye}});}else{dummy.position.y+=h*.8;dummy.scale.set(.1,.08,.1);dummy.updateMatrix();flowers.push(dummy.matrix.clone());flowerColors.push(fc);}}}
- const blade=new T.BufferGeometry();blade.setAttribute('position',new T.Float32BufferAttribute([-.16,0,0,0,1,0,.08,0,0,0,0,-.12,0,.85,0,0,0,.12,-.1,0,-.1,.3,.65,.1,.08,0,.08],3));groundShaded(blade,[.62,.95,.62,.62,.95,.62,.62,.95,.62]);instance(blade,groundLit(windMaterial(mat('#fff',{side:T.DoubleSide,vertexColors:true}),view,.22,true)),grass,grassColors,false);instance(new T.IcosahedronGeometry(1,0),windMaterial(mat('#fff'),view,.16),flowers,flowerColors,false);
+ const blade=new T.BufferGeometry();blade.setAttribute('position',new T.Float32BufferAttribute([-.16,0,0,0,1,0,.08,0,0,0,0,-.12,0,.85,0,0,0,.12,-.1,0,-.1,.3,.65,.1,.08,0,.08],3));groundShaded(blade,[.62,.95,.62,.62,.95,.62,.62,.95,.62]);
+ // Where the landscape has a carpet round the camera (floor.js), these blades
+ // give way to it inside its fade: sunk to nothing at its start, whole by its end.
+ const carpetFade=carpetOf(biomeOf(world.settings.biome))?floorTier(view.quality).fade:null,bladeMat=groundLit(windMaterial(mat('#fff',{side:T.DoubleSide,vertexColors:true}),view,.22,true));
+ instance(blade,carpetFade?sinkWithin(bladeMat,carpetFade[0],carpetFade[1]):bladeMat,grass,grassColors,false);instance(new T.IcosahedronGeometry(1,0),windMaterial(mat('#fff'),view,.16),flowers,flowerColors,false);
  // Drawn only to two-fifths of the long grass's reach, sinking before it
  // stops (sinkBeyond): flowers by the thousand to the horizon were 8 M
  // triangles of a Midwest frame.
@@ -1020,20 +1039,25 @@ function addGroundCover(view){
 
 // Fine grass follows the camera in cached 24 m tiles. The complete course keeps
 // its taller meadow patches; only fine blades need this near-field detail.
+// A landscape with a `carpet` record (floor.js) grows the carpet in these
+// tiles instead, 16 m on its tier's ring; the rest keep the tufts as they were.
 function addNearbyGrass(view){
- const w=view.world,offDrive=onDrive(w.homes),tileSize=24,tiles=new Map(),group=new T.Group();group.name='Living rough';view.group.add(group);
- const geometry=grassClump(7,w.seed+':clump');
- const material=groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.2,true)),dummy=new T.Object3D(),color=new T.Color();let lastKey='';
+ const bio=biomeOf(view.world.settings.biome),carpet=carpetOf(bio),ft=carpet?floorTier(view.quality):null;
+ const w=view.world,offDrive=onDrive(w.homes),tileSize=carpet?ft.tile:24,tiles=new Map(),group=new T.Group();group.name='Living rough';view.group.add(group);
+ const geometry=carpet?null:grassClump(7,w.seed+':clump');
+ const material=carpet?null:groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.2,true)),dummy=new T.Object3D(),color=new T.Color();let lastKey='';
  // Tiles are built on demand as the camera moves, so at cascade-registration
  // time this group holds no meshes and a scene walk cannot find this material.
  // Hand it over directly or the grass never samples a shadow map, and stays lit
  // at full strength inside shadows the ground beneath it is already in.
- view.lazyMaterials?.push(material);
+ if(material)view.lazyMaterials?.push(material);
  // Shrinks into the ground between 28 and 48 m out, so the edge of the ring of
  // tiles is never seen. `flat` shrinks every axis rather than only height --
- // a fallen stick has no height to lose.
- const fadeOut=(material,flat=false)=>{const compile=material.onBeforeCompile,key=material.customProgramCacheKey;material.customProgramCacheKey=()=>key.call(material)+'-fade-'+flat;material.onBeforeCompile=shader=>{compile(shader);shader.vertexShader=shader.vertexShader.replace('mvPosition=modelViewMatrix*mvPosition;',`float grassFade=1.-smoothstep(28.,48.,distance(mvPosition.xz,cameraPosition.xz));${flat?'mvPosition.xyz=instanceMatrix[3].xyz+(mvPosition.xyz-instanceMatrix[3].xyz)*grassFade;':'mvPosition.y=instanceMatrix[3].y+(mvPosition.y-instanceMatrix[3].y)*grassFade;'}mvPosition=modelViewMatrix*mvPosition;`);};return material;};
- fadeOut(material);
+ // a fallen stick has no height to lose. On a carpet landscape, over its
+ // tier's fade instead (graphics.js `floor`), and the program says so.
+ const fadeRange=carpet?`${ft.fade[0].toFixed(1)},${ft.fade[1].toFixed(1)}`:'28.,48.',fadeKey=carpet?'-'+fadeRange:'';
+ const fadeOut=(material,flat=false)=>{const compile=material.onBeforeCompile,key=material.customProgramCacheKey;material.customProgramCacheKey=()=>key.call(material)+'-fade-'+flat+fadeKey;material.onBeforeCompile=shader=>{compile(shader);shader.vertexShader=shader.vertexShader.replace('mvPosition=modelViewMatrix*mvPosition;',`float grassFade=1.-smoothstep(${fadeRange},distance(mvPosition.xz,cameraPosition.xz));${flat?'mvPosition.xyz=instanceMatrix[3].xyz+(mvPosition.xyz-instanceMatrix[3].xyz)*grassFade;':'mvPosition.y=instanceMatrix[3].y+(mvPosition.y-instanceMatrix[3].y)*grassFade;'}mvPosition=modelViewMatrix*mvPosition;`);};return material;};
+ if(material)fadeOut(material);
  // THE FOREST FLOOR (U6 in TODO): Ultra only. Low fern clumps and fallen
  // sticks, in the same tiles as the grass and from the same seeded draw, so
  // they are where they were each time the camera comes back. Decoration only:
@@ -1071,7 +1095,7 @@ function addNearbyGrass(view){
  // as a tile (instanced, with instance colours, receiving shadow), is shown only
  // while the renderer compiles (`withStandIns`).
  const standIn=(geo,mat)=>{const m=new T.InstancedMesh(geo,mat,1);dummy.position.set(0,0,0);dummy.rotation.set(0,0,0);dummy.scale.set(0,0,0);dummy.updateMatrix();m.setMatrixAt(0,dummy.matrix);m.setColorAt(0,color.set('#ffffff'));m.receiveShadow=true;m.frustumCulled=false;m.userData={noCull:true};m.visible=false;group.add(m);view.standIns?.push(m);};
- standIn(geometry,material);
+ if(material)standIn(geometry,material);
  if(floorOn){standIn(frondGeo,frondMat);standIn(stickGeo,stickMat);}
  // Building the ring in one frame is what made the camera hitch.
  //
@@ -1086,14 +1110,17 @@ function addNearbyGrass(view){
  // are BUILT one per frame from a queue ordered nearest-first, and a tile that
  // falls out of range is parked rather than thrown away. Walking back over
  // ground you just left is the common case and it used to rebuild all of it.
- const RANGE=2,CACHE=32;
+ const RANGE=carpet?ft.range:2,CACHE=32;
  const pending=[],parked=new Map();
  const keyOf=(tx,tz)=>tx+','+tz;
+ // The forest floor's counts are for a 24 m tile; a carpet's smaller tile
+ // takes its share by area, so the ferns a square metre stay as they were.
+ const floorArea=(tileSize/24)**2,FRONDS=Math.round(400*floorArea),STICKS=Math.round(90*floorArea);
  const floorTile=(tx,tz,key)=>{
-  const rng=random(w.seed+':floor:'+key),fronds=new T.InstancedMesh(frondGeo,frondMat,400),sticks=new T.InstancedMesh(stickGeo,stickMat,90);
+  const rng=random(w.seed+':floor:'+key),fronds=new T.InstancedMesh(frondGeo,frondMat,FRONDS),sticks=new T.InstancedMesh(stickGeo,stickMat,STICKS);
   let nf=0,ns=0;const tint=new T.Color(w.bio.tree),bark=new T.Color('#5b4631');
-  for(let i=0;i<490;i++){
-   const x=(tx+rng())*tileSize,z=(tz+rng())*tileSize,roll=rng(),frond=i<400;
+  for(let i=0;i<FRONDS+STICKS;i++){
+   const x=(tx+rng())*tileSize,z=(tz+rng())*tileSize,roll=rng(),frond=i<FRONDS;
    if(Math.abs(x)>w.halfX||Math.abs(z)>w.halfZ||roll>canopy(x,z)*(frond?1.9:1.1))continue;
    if(!allows(w.surface(x,z),'trees')||onShoreBank(w,x,z,false))continue;
    const s=frond?.6+rng()*.9:.35+rng()*1.3;
@@ -1115,7 +1142,9 @@ function addNearbyGrass(view){
  // one model, a mesh per part riding on the tile like the forest floor,
  // fading out with it. Four in ten of the tall candidates become a clump,
  // since a clump is many blades. PLACED: the share and the sizes.
- const lg=biomeOf(w.settings.biome).longGrass,clumpModel=lg?familyModels(lg.families[0][0])[0]:null;
+ // Not on a carpet landscape: its fescue is the carpet's own blades, a draw
+ // a kind a tile in place of a draw a model part.
+ const lg=biomeOf(w.settings.biome).longGrass,clumpModel=lg&&!carpet?familyModels(lg.families[0][0])[0]:null;
  const clumpParts=clumpModel?modelParts(clumpModel):null,clumpHeight=lg?.families[0][2]??.8;
  const clumpLook=lg?grassLook(lg,lg.families[0][0],seasonOfView(view),roughGreen(w.settings.biome,seasonOfView(view))):null;
  const clumpLeaf=clumpLook?.leaf??new T.Color('#8a9150'),clumpAccent=clumpLook?.accent??new T.Color('#d8c27a');
@@ -1144,7 +1173,130 @@ function addNearbyGrass(view){
   m.userData={noCull:true};m.receiveShadow=true;m.castShadow=false;m.computeBoundingSphere();return m;
  });
  const clumpTile=matrices=>partsTile(clumpParts,matrices,clumpLeaf,clumpAccent);
- const buildTile=(tx,tz)=>{
+ // THE CARPET (floor.js). One geometry a kind, one material for all of them:
+ // the tuft's own (toon, instance colours, lit as the ground under it, the
+ // gust's waves), no texture, plus the fade and the clearance in the vertex
+ // shader -- each clump shrunk whole toward its root, so a blade the wind
+ // pushed downwind does not lie as a streak at the ball or the ring's edge.
+ //
+ // THE CARPET'S ROOT IS THE PAINT'S COLOUR, AS THE GROUND DRAWS IT. The first
+ // build gave every patch the paint's starting tint (`tint_rough`) and stood
+ // it upright: in the pictures the blades were darker than the paint at noon
+ // and paler in the afternoon. Both materials are the same toon material
+ // under the same lights, so the difference was everything the ground does
+ // to that tint before light -- the baked relief, the raking light from the
+ // sun's side, the slope's drying, the patches, the shade under trees
+ // (floor.js roughPaint) -- and the light itself, which falls on the
+ // ground's own slope where the blade's normal pointed straight up. So each
+ // patch is coloured with the paint at its own root (floor.js roughPaint,
+ // from the same fields the ground reads), and stands square to the ground,
+ // so its up normal turns into the ground's and the light falls on both
+ // alike. The tip's colour is in the geometry's vertex colour as tip over
+ // root, so vertex colour times the patch's colour runs from the paint at the
+ // root to the tip with no work in the fragment shader. Read with each tile:
+ // the colour lab's live changes reach tiles built after them.
+ let carpetMat=null;const kindGeo={},carpetNormal=new T.Vector3(),carpetTilt=new T.Quaternion();
+ let paintAt=null;
+ if(carpet){
+  const terrainMat=view.terrain?.material,tint=terrainMat?.userData?.bake?.rough??turfGrade(w.bio.rough),cueOf=terrainMat?.userData?.cues;
+  const gt={...GROUND_TINT,...(({...bio,...(w.bio||{})}).groundTints||{})};
+  // Native grass is painted its own tint in tussock streaks that average
+  // about 0.95 of it (ground.js groundPaint).
+  const native=new T.Color(gt.native).multiplyScalar(.946);
+  const relief=w.groundGrid?localReliefField(w.groundGrid):null,occ=view.groundOcclusion;
+  const field=(x,z)=>{
+   if(!relief)return 0;const g=w.groundGrid,fx=(x+g.halfX)/g.dx,fz=(z+g.halfZ)/g.dz;
+   const i=Math.max(0,Math.min(relief.w-2,Math.floor(fx))),j=Math.max(0,Math.min(relief.h-2,Math.floor(fz))),tx=Math.max(0,Math.min(1,fx-i)),tz=Math.max(0,Math.min(1,fz-j)),f=relief.field,W=relief.w;
+   return (f[j*W+i]*(1-tx)+f[j*W+i+1]*tx)*(1-tz)+(f[(j+1)*W+i]*(1-tx)+f[(j+1)*W+i+1]*tx)*tz;
+  };
+  const shadeAt=(x,z)=>{
+   if(!occ)return 0;const fx=(x/occ.ex+1)*.5*occ.Sx-.5,fz=(z/occ.ez+1)*.5*occ.Sz-.5,i=Math.floor(fx),j=Math.floor(fz),tx=fx-i,tz=fz-j;
+   const o=(a,b)=>a<0||b<0||a>=occ.Sx||b>=occ.Sz?0:occ.occ[b*occ.Sx+a];
+   return (o(i,j)*(1-tx)+o(i+1,j)*tx)*(1-tz)+(o(i,j+1)*(1-tx)+o(i+1,j+1)*tx)*tz;
+  };
+  const cue=(k,d)=>cueOf?.[k]?.value??d;
+  paintAt=(x,z,n,surface,out)=>{
+   const base=surface==='native'?native:tint,sun=cue('sunDir',null);
+   const c=roughPaint([base.r,base.g,base.b],{x,z,relief:field(x,z),nx:n.x,ny:n.y,nz:n.z,sunX:sun?.x??-.6,sunZ:sun?.z??-.5,occ:shadeAt(x,z)},
+    {relief:cue('cueRelief',1),slope:cue('cueSlope',1),patches:cue('cuePatches',.6),shade:cue('cueShade',.6)});
+   return out.setRGB(c[0],c[1],c[2]);
+  };
+  const mean=new T.Color(tint);
+  for(const name of carpet.names){
+   const k=carpet.kinds[Object.keys(carpet.kinds).find(s=>carpet.kinds[s].kind===name)];
+   // Lawn: the root's own hue, lighter and a little yellower. Fescue: toward
+   // the long-grass accent, from the paint's mean (the first pictures' fescue).
+   const tip=k.tip==='accent'?mean.clone().lerp(clumpAccent,k.tipShare):null;
+   const ratio=tip?[tip.r/Math.max(mean.r,1e-4),tip.g/Math.max(mean.g,1e-4),tip.b/Math.max(mean.b,1e-4)]:k.tipRatio;
+   const {position,shade}=carpetBlades(name,w.seed+':carpet'),n=shade.length,normals=new Float32Array(n*3),colours=new Float32Array(n*3);
+   for(let i=0;i<n;i++){normals[i*3+1]=1;for(let c=0;c<3;c++)colours[i*3+c]=1+(ratio[c]-1)*shade[i];}
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(position,3));geo.setAttribute('normal',new T.BufferAttribute(normals,3));geo.setAttribute('color',new T.BufferAttribute(colours,3));
+   kindGeo[name]=geo;view.resources?.push(geo);
+  }
+  view.floorClear??={value:new T.Vector4(1e6,0,1e6,0)};view.floorAim??={value:new T.Vector2()};
+  // The gust's push a little freer than the tuft's .2: the carpet is what
+  // shows the waves crossing the rough. PLACED.
+  carpetMat=groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.3,true));
+  const compile=carpetMat.onBeforeCompile,key=carpetMat.customProgramCacheKey;
+  carpetMat.customProgramCacheKey=()=>key.call(carpetMat)+'-carpet-'+fadeRange;
+  carpetMat.onBeforeCompile=shader=>{compile(shader);shader.uniforms.floorClear=view.floorClear;shader.uniforms.floorAim=view.floorAim;
+   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 floorClear;uniform vec2 floorAim;\n'+CLEAR_GLSL)
+    // The thinning with distance (floor.js THIN) by a hash of where the patch
+    // stands: windMaterial's gustHash, already in this shader.
+    .replace('mvPosition=modelViewMatrix*mvPosition;',`vec3 carpetAt=instanceMatrix[3].xyz;float carpetFar=distance(carpetAt.xz,cameraPosition.xz);float carpetKeep=(1.-smoothstep(${fadeRange},carpetFar))*${thinGlsl(ft.fade[0],'carpetFar','gustHash(carpetAt.xz*1.37+vec2(.5,7.1))')}*floorClearAt(carpetAt,cameraPosition,floorClear,floorAim);mvPosition.xyz=carpetAt+(mvPosition.xyz-carpetAt)*carpetKeep;mvPosition=modelViewMatrix*mvPosition;
+// #include <project_vertex>
+`);};
+  // THE LINE ABOVE IS A HOOK, NOT AN INCLUDE. The cloud shadows (cloud-shadows.js)
+  // write their world position right after the text "#include <project_vertex>",
+  // and windMaterial has already replaced that include, so on every wind-moved
+  // material the position was never written and each blade took the cloud's
+  // shadow at an unset position -- the whole carpet darkening at once at noon
+  // in the first pictures. As a comment three's include step leaves it alone,
+  // and the cloud patch's lines land after it as real code. (Every other wind
+  // material still has the fault: RESEARCH.md, *The ground you stand on*.)
+  view.lazyMaterials?.push(carpetMat);
+  standIn(kindGeo[carpet.names[0]],carpetMat);
+ }
+ // Heather's cushions a square metre as the old ring grew them.
+ const heathP=carpet?heathShare(carpet,ft,bio.scatter.tufts,view.quality?.nearGrass??1):0;
+ // A tile is a group of one mesh a kind that grew, the heather and the forest
+ // floor: nothing empty is kept, so no mesh without instance colours is ever
+ // drawn (the B7 note below), and no draw is made for nothing.
+ const carpetTile=(tx,tz)=>{
+  const rnd=tileRandom(w.seed,tx,tz),count=tileCandidates(carpet,ft),tile=new T.Group(),heaths=[];
+  const meshes=carpet.names.map(n=>new T.InstancedMesh(kindGeo[n],carpetMat,count)),kept=meshes.map(()=>0);
+  for(let i=0;i<count;i++){
+   const s=carpetCell(rnd,tx,tz,ft,i),x=s.x,z=s.z;
+   if(Math.abs(x)>w.halfX||Math.abs(z)>w.halfZ)continue;
+   const surface=w.surface(x,z);
+   if(surface==='heather'&&heathParts){
+    if(s.roll<heathP){const h=.3+s.u*.25;dummy.position.set(x,w.height(x,z),z);dummy.rotation.set(0,s.turn,0);dummy.scale.set(h,h,h);dummy.updateMatrix();heaths.push(dummy.matrix.clone());}
+    continue;
+   }
+   const f=floorOf(bio,surface);
+   if(!f||!s.grow||offDrive(x,z)||w.groundCover(x,z)==='straw'||onShoreBank(w,x,z,false))continue;
+   // Fescue short at a tee's edge and in its carry, as the old ring's tall
+   // grass was (below); lawn is short everywhere.
+   let fade=1;
+   if(f.kind!=='lawn'){fade=nearTee(x,z);if(fade>0)fade=Math.min(fade,inCarry(x,z));}
+   const h=bladeHeight(f,fade,s.u),k=carpet.names.indexOf(f.kind),q=patchScale(f,h),y=w.height(x,z);
+   // Square to the ground (above): its normal from the heights 0.4 m either side. PLACED.
+   carpetNormal.set(w.height(x-.4,z)-w.height(x+.4,z),.8,w.height(x,z-.4)-w.height(x,z+.4)).normalize();
+   dummy.position.set(x,y,z);dummy.quaternion.setFromAxisAngle(UP,s.turn).premultiply(carpetTilt.setFromUnitVectors(UP,carpetNormal));// One shape a kind, so no two neighbours may show it alike: turned at
+   // random, mirrored for half of them and stretched a little differently
+   // along each side (from bits of draws the cell already has). PLACED: up to 15%.
+   const mirror=(s.keep*997)%1<.5?-1:1,sx=.85+.3*((s.u*613)%1),sz=.85+.3*((s.roll*389)%1);
+   dummy.scale.set(q*sx*mirror,h,q*sz);dummy.updateMatrix();
+   meshes[k].setMatrixAt(kept[k],dummy.matrix);meshes[k].setColorAt(kept[k],paintAt(x,z,carpetNormal,surface,color).multiplyScalar(s.value));kept[k]++;
+  }
+  meshes.forEach((m,k)=>{if(!kept[k]){m.dispose();return;}m.count=kept[k];m.userData={noCull:true};m.receiveShadow=true;m.computeBoundingSphere();tile.add(m);});
+  if(heaths.length)for(const m of partsTile(heathParts,heaths,heathLeaf,heathAccent))tile.add(m);
+  if(floorOn)for(const m of floorTile(tx,tz,keyOf(tx,tz)))tile.add(m);
+  tile.userData={tx,tz};tile.dispose=()=>{for(const c of tile.children)c.dispose();};
+  tile.visible=tile.children.length>0;
+  return tile;
+ };
+ const tuftTile=(tx,tz)=>{
   const key=keyOf(tx,tz),clumps=[],heaths=[];
   // Written straight into the mesh rather than cloned into arrays and copied in
   // afterwards: that was two throwaway objects per surviving blade, about 2500 a
@@ -1208,6 +1360,7 @@ function addNearbyGrass(view){
   mesh.visible=kept>0||mesh.children.length>0;
   return mesh;
  };
+ const buildTile=carpet?carpetTile:tuftTile;
  // Out of range, but probably not for long. Held with its buffers intact and
  // evicted oldest-first, so a bounded amount of memory buys back the rebuild.
  const park=(key,mesh)=>{
@@ -1220,6 +1373,7 @@ function addNearbyGrass(view){
   // Rebuilt rather than appended: a queue from where the camera used to be is a
   // list of ground it is walking away from.
   pending.length=0;
+  if(carpet){for(const t of ringTiles(cx,cz,RANGE))if(!tiles.has(t.key))pending.push(t);return;}
   for(let tz=cz-RANGE;tz<=cz+RANGE;tz++)for(let tx=cx-RANGE;tx<=cx+RANGE;tx++){
    const key=keyOf(tx,tz);
    if(!tiles.has(key))pending.push({key,tx,tz,reach:Math.max(Math.abs(tx-cx),Math.abs(tz-cz))});
@@ -1229,6 +1383,15 @@ function addNearbyGrass(view){
  // Returns whether it did any work, so warmUp can drain the queue against a time
  // budget rather than guessing at a tile count.
  view.updateGrass=()=>{
+  // Where the carpet parts this frame (floor.js CLEAR): round the ball where
+  // it is shown, along the camera's lane to it unless the camera is following
+  // it in flight, and along the aim while the aim line shows.
+  if(carpet){
+   const b=view.ball,shown=!!b?.visible,c=view.floorClear.value;
+   const p=view.camera.position,lane=shown&&!view.trackingBall&&Math.hypot(p.x-b.position.x,p.z-b.position.z)<CLEAR.lane.reach;
+   if(shown)c.set(b.position.x,b.position.y,b.position.z,lane?1:0);else c.set(1e6,0,1e6,0);
+   if(shown&&view.aimLine?.visible&&view.aimHeading)view.floorAim.value.copy(view.aimHeading);else view.floorAim.value.set(0,0);
+  }
   const cx=Math.floor(view.camera.position.x/tileSize),cz=Math.floor(view.camera.position.z/tileSize),key=keyOf(cx,cz);
   if(key!==lastKey){lastKey=key;reconcile(cx,cz);}
   // One a frame, nearest first, so the ground under the camera fills in before

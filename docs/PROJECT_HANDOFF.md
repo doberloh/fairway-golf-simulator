@@ -728,7 +728,7 @@ The traps:
 
 ## Near-field grass is built on a budget
 
-`addNearbyGrass` caches fine blades in 24 m tiles around the camera, and the way those tiles are *scheduled* is the load-bearing part.
+`addNearbyGrass` caches fine blades in 24 m tiles around the camera, and the way those tiles are *scheduled* is the load-bearing part. On a landscape with a `carpet` record (Seaside Links and Classic Parkland since 29 November 2026; `src/floor.js`) the same scheduler builds the carpet instead, in 16 m tiles on the tier's `floor` ring (below).
 
 Building the ring in one frame is what made the camera hitch. Crossing a tile boundary meant five new tiles at once — 8,000 candidate blades, each costing a `surface`, `groundCover` and `height` query against the world, then a matrix and a colour for the ~85% that survive. **Measured at 37 ms**, better than two dropped frames, every 24 m the camera travelled; the first ring of twenty-five was **127 ms**. It fired on camera movement, which is when a frame can least afford it.
 
@@ -740,6 +740,18 @@ Two things to keep in mind if you touch this:
 
 - **Parked tiles are outside `view.group`**, so the scene walk in `disposeCourse` cannot find them. They are disposed through a `view.resources` entry; remove that and each course leaks a ring of buffers.
 - **`w.surface()` is 85% of what remains** — 5.8 ms of a 6.8 ms tile, because it re-runs a nearest-hole search over every hole for all 1,600 candidates. Hoisting that per tile is the obvious next win and is not done: a 24 m tile is small against hole spacing, but it can still straddle two corridors, and `surface` is the same query physics uses for lie classification, so it wants its own change and its own verification rather than being folded in here.
+
+### THE CARPET'S ROOT IS THE PAINT'S COLOUR
+
+The carpet (`floor.js`; Fairway 1.0, piece 1, slice 1) is a patch of one-triangle blades an instance on a jittered 0.45 m grid, and what keeps it from reading as blades stuck on a flat green floor is that **each patch's root colour is the paint at that spot as the ground paints it before light** (`roughPaint`: the rough's tint, or native's, through the baked relief, the raking light, the slope's drying, the 30 m patches and the occlusion bake, each at its Graphics-panel strength), and **each patch stands square to the ground**, so its up normal is the ground's and the same light falls on both. The tip's colour is baked into the geometry's vertex colour as tip over root, so instance colour times vertex colour runs from the paint to the tip with nothing added to the fragment shader. The first build used the bare `tint_rough` and upright patches: darker than the paint at noon, paler in the afternoon (RESEARCH.md, *The ground you stand on*). What breaks it:
+
+- **`roughPaint` mirrors ground.js's rough path by hand.** Change how the ground paints its rough (a new cue, a patch scale, a drying tint) and the carpet's root drifts off the paint until `roughPaint` follows. The detail atlas's strokes are left out on purpose (they average to one).
+- **Read when a tile is built**: the colour lab, a cue moved in Graphics, or the sun's bearing reach tiles built after the change, not those already standing.
+- **The cloud shadows find their world position by the text `#include <project_vertex>`**, which windMaterial replaces. The carpet's shader carries that text as a comment line so cloud-shadows.js can hook after it; take the comment out and the whole carpet darkens at once under whatever cloud lies over an unset position. Every other wind material still has that fault.
+- **A clump shrinks whole toward its root** (edge fade, the ball's clearance, the lanes), after the wind has pushed it. Scaling only its height leaves a pushed blade lying flat as a streak downwind.
+- **No mesh in a carpet tile is empty**: a tile is a group of the kinds that grew, heather and forest floor. An instanced mesh with no colours set draws with a different program (the B7 compile above).
+- **Everything numeric is one place**: `KINDS`, `SPACING`, `THIN`, `CLEAR` and the per-tier `floor` record in graphics.js; the shader's clearance and thinning are written from `CLEAR` and `THIN` (`CLEAR_GLSL`, `thinGlsl`), and `tests/floor.test.mjs` checks the JS twin. Change the GLSL by hand and the two part ways silently.
+- **Inside the carpet's fade the course-wide scatter blades sink to nothing** (`sinkWithin`), so a landscape given a carpet must give every ground `allows(s,'grass')` a kind, or those grounds go bare near the camera.
 
 ### Adding a biome
 

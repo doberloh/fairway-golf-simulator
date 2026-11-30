@@ -625,6 +625,10 @@ export class GolfView{
   // is built, where the biome's own default supplies the opening light.
   this.daylight={...loadDaylight(),elapsedSinceSave:0};this.solar=null;this.envElevation=null;
   this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(53,1,.15,20000);this.look=new T.Vector3();this.targetPos=new T.Vector3();this.targetLook=new T.Vector3();this.config={...loadCamera()};this.freeYaw=0;this.freePitch=-.32;this.orbit={yaw:0,pitch:0,zoom:1};this.orbitAt=null;this.raycaster=new T.Raycaster();this.targets=[];this.elapsed=0;this.foliageTime={value:0};this.breeze={value:1};this.sway={value:1};
+  // Where the carpet parts (floor.js CLEAR; vegetation.js addNearbyGrass):
+  // the ball's position and whether the camera's lane to it clears, written
+  // each frame by the ring; the aim's direction, by setAim and setAimPath.
+  this.floorClear={value:new T.Vector4(1e6,0,1e6,0)};this.floorAim={value:new T.Vector2()};this.aimHeading=new T.Vector2();
   // The bearing the wind blows TOWARD, as a unit vector in world XZ -- the same
   // convention `shot-visuals.js` and `clouds.js` already use.
   this.windVec={value:new T.Vector2(0,1)};this.resources=[];this.resize();new ResizeObserver(()=>this.resize()).observe(canvas.parentElement);
@@ -3276,6 +3280,13 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   line.geometry.instanceCount=segments;
   return segments;
  }
+ // The aim's heading on the ground, start to end, for the carpet's clearance
+ // along its first metres (floor.js CLEAR.aim). A curved path keeps its
+ // chord: the clearance is a lane, not the curve. Nothing when it has no length.
+ headAim(flat,last){
+  const dx=flat[last*3]-flat[0],dz=flat[last*3+2]-flat[2],len=Math.hypot(dx,dz);
+  if(len>1e-3)this.aimHeading.set(dx/len,dz/len);else this.aimHeading.set(0,0);
+ }
  // `lift` is 15 mm for a putt (main.js), which lies on the green like the
  // putt preview line it replaced; a full shot's line clears the ground at 100.
  setAim(degrees,distance,lift=.10){
@@ -3286,6 +3297,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    flat[at]=v.x;flat[at+1]=this.course.height(p.x,p.z)+lift;flat[at+2]=v.z;
   }
   this.writeLine(this.aimLine,flat,steps+1);
+  this.headAim(flat,steps);
   this.aimRing.position.set(flat[steps*3],flat[steps*3+1],flat[steps*3+2]);
   this.aimRing.scale.setScalar(Math.min(1,Math.max(.015,distance/60)));
  }
@@ -3316,6 +3328,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    flat[at]=v.x;flat[at+1]=this.course.height(q.x,q.z)+lift;flat[at+2]=v.z;
   });
   this.writeLine(this.aimLine,flat,points.length);
+  this.headAim(flat,points.length-1);
   const last=(points.length-1)*3;
   this.aimRing.position.set(flat[last],flat[last+1],flat[last+2]);
   this.aimRing.scale.setScalar(Math.min(1,Math.max(.015,distance/60)));

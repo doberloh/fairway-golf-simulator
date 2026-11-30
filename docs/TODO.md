@@ -60,6 +60,31 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   with a tuft every half metre. Every landscape and built course. The
   heaviest on frame rate; a thinner version on a phone. The grass must part
   round the ball and the aim line.
+  **Step 1 of 5 is built on Classic Parkland and Seaside Links** (30
+  November 2026; src/floor.js, RESEARCH *The ground you stand on, slice
+  1*): the near ring's tufts are a carpet of patches on a jittered grid,
+  rooted in the paint's colour as painted, thinned with distance, and the
+  course-wide blades sink inside it. Seen in pictures on Ultra only, at noon
+  and in the afternoon (`bench/shots/overhaul/p1-r3/` against `p1-before/`);
+  three smoke journeys pass; no fingerprint moved. **NOT seen:** the grass
+  parting round the ball and along the aim line; the wind's waves; any tier
+  but Ultra; a built course. **NOT measured:** the frame rate on any tier
+  (a game was on the card), so it is not yet known to be faster, which this
+  branch requires. **NOT run:** the whole Node suite (the floor and
+  phone-tier files and seven others passed). Open inside it:
+  - `floor.js roughPaint` is a hand copy of ground.js's rough paint, with
+    no test tying the two: a change to the paint drifts the carpet's colour.
+  - A tile keeps the colours it was built with when the sun or a setting
+    moves afterwards.
+  - Seaside's fescue still shows paint between tufts when looked down on.
+    Planting strand by strand is about 13,000 instances a tile against the
+    1,600 the tile build can afford, or placement in the vertex shader with
+    the ground's height on the card (a texture the shaders have no room
+    for).
+  - Parkland's ring is up to 50 draws (two kinds a tile) where the tufts
+    were 25 and their clump parts; step 4 (one ring mesh) answers it.
+  Steps 2 to 5: every other landscape; denser paint past the carpet; one
+  ring mesh and the reach back out to 48 m; phones' exact colour.
 - [ ] **2. Sky and light by the hour.** A painted sky on every tier (Phone,
   Low and Medium have no clouds today), then morning and evening light:
   coloured shade, crowns that glow at low sun. A later stage, not decided:
@@ -104,6 +129,15 @@ outlines and its big ZIPs, with the darker grass, before it, 0.9.21 (DONE.md,
 with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
+
+- [ ] **Cloud shadows on wind-moved plants may all read one cloud** (High
+  and Ultra; reported by the builder of the 1.0 carpet, 30 November 2026,
+  NOT verified by a second reading or a picture). `cloud-shadows.js` hooks
+  onto shader text that `windMaterial` has already replaced, so trees, long
+  grass, tufts and flowers would sample the cloud shadow at an unset
+  position. The carpet's own shader keeps the text as a comment the hook
+  finds. Check it in a picture with a cloud's edge across a stand of trees
+  before changing anything: fixing it changes how every tree is shaded.
 
 - [ ] **The `online` smoke journey's "the host flies the guest's ball" step
   timed out** (25 November 2026, branch `builder-outlines`): 30 s waiting
