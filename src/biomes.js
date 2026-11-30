@@ -148,8 +148,11 @@ const DEFAULTS = {
  longGrass: null,
  // THE CARPET (floor.js; Fairway 1.0, piece 1): the near ring's grass as
  // broad cartoon blades rooted in the paint's colour, by ground type --
- // {rough: 'lawn', native: 'fescue'}, kinds from floor.js KINDS. Drawing
- // only: no ground, lie or surface moves. Null: the old ring of tufts.
+ // {rough: 'lawn', native: 'fescue'}, kinds from floor.js KINDS; a ground's
+ // entry may be {kind, height} for the landscape's own height, the record's
+ // `accent` the tips' colour, its `colonyShapes` the colonies' shapes a patch
+ // kind, and 'none' grows nothing (floor.js carpetOf).
+ // Drawing only: no ground, lie or surface moves. Null: the old ring of tufts.
  carpet: null,
  // Uncleared forest or thicket round the property and between the holes
  // (stands.js). Null: the open scatter alone, as before the overhaul.
@@ -760,7 +763,11 @@ const LAND = {
  // South's four 23) it is set 60% of the way from its fairway to its green,
  // where the other landscapes already have theirs (Prairie .59, Mountains
  // .55, Classic Parkland .62). A record change: no ground moves.
- redwood: {fringe: '#6e9a4d'},
+ // THE CARPET (floor.js; step 2, stage B): none. The course here is mown
+ // clean to the trunks and the old ring grows no tufts at all (`tufts: 0`),
+ // so any carpet would send more than today's ring, which sends nothing; its
+ // rough keeps the course-wide blades it has, which start at no radius.
+ redwood: {fringe: '#6e9a4d', carpet: {rough: 'none', native: 'none'}},
  // The Badlands (the owner, 3 November 2026; the study's plains.badlands):
  // South Dakota's White River badlands and North Dakota's Little Missouri --
  // mixed-grass prairie tables broken into banded clay. Western wheatgrass and
@@ -838,6 +845,11 @@ const LAND = {
   title: 'Long Shadows', tag: 'Tall pines, pine straw and white sand.',
   fallen: {from: ['southloblolly', 'southlongleaf', 'southwhitepine'], kind: 'pinestraw'},
   longGrass: {...TRAITS.south.longGrass, count: 1200},
+  // THE CARPET (step 2, stage B): Classic Parkland's -- a mown green rough
+  // (bermuda under the pines) as lawn; no native ground in its landform, but a
+  // built course may paint some, where the bluestem and fescue it plants grow
+  // as fescue at the kind's own height, tipped toward the South's tan. PLACED.
+  carpet: {rough: 'lawn', native: 'fescue'},
   stands: {...TRAITS.south.stands, edge: 80, wobble: 28, patch: .1, near: 55, spacing: 12, share: .8, under: {spacing: 9, plants: [['wiregrass', .5], ['longleafgrass', .3], ['yaupon', .2]]},
    plants: [['southloblolly', .48], ['southlongleaf', .36], ['southwhitepine', .16]]},
   plants: [['southloblolly', .34], ['southlongleaf', .3], ['southwhitepine', .1], ['southdogwood', .1], ['azalea', .06], ['wiregrass', .06], ['longleafgrass', .04]],
@@ -850,6 +862,10 @@ const LAND = {
  lowgulf: {landform: {...TRAITS.south.landform, cover: .68, kinds: {a: 'native'}}, groundTints: {native: '#c4b468', pinestraw: '#73683e'}, water: '#4e6a5e', inWater: ['lowcypress'],
   crownShare: .9, treeDensity: 2.2, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8ab063', roughTint: '#8aa45a', sky: '#c8d8de', temperature: 28,
   title: 'Tidewater', tag: 'Live oaks, salt marsh and tidal creeks.',
+  // THE CARPET (step 2, stage B): a mown rough as lawn; the marsh's native
+  // ground (cordgrass and bluestem, 0.6-1.5 m in life) as fescue a little
+  // taller than the kind's, under its colonies' 0.9-1.5 m. PLACED: the height.
+  carpet: {rough: 'lawn', native: {kind: 'fescue', height: [.5, .9]}},
   fallen: {from: ['southloblolly', 'lowliveoak'], kind: 'pinestraw'},
   stands: {...TRAITS.south.stands, edge: 80, wobble: 28, patch: .1, near: 55, spacing: 13, share: .7, under: {spacing: 9, plants: [['sawpalmetto', .5], ['waxmyrtle', .3], ['yaupon', .2]]},
    plants: [['lowliveoak', .5], ['southloblolly', .3], ['lowsabal', .12], ['lowcypress', .08]]},
@@ -861,6 +877,10 @@ const LAND = {
  // not a resort. Planted only from Meshy. Density and colours PLACED.
  hiresort: {crownShare: .9, treeDensity: 1.2, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8cb973', roughTint: '#8aa45a',
   title: 'Plantation Point', tag: 'Cook pines in lines, green slopes and the Pacific.',
+  // THE CARPET (step 2, stage B): a mown rough as lawn; the green slopes'
+  // native bunchgrass as fescue at the kind's height, under its colonies'
+  // 0.8-1 m. PLACED.
+  carpet: {rough: 'lawn', native: 'fescue'},
   stands: {...TRAITS.hawaii.stands, edge: 80, near: 55, patch: .25, spacing: 14, share: .5, under: {spacing: 12, plants: [['naupaka', .5], ['tiplant', .3], ['hibiscus', .2]]},
    plants: [['hicookpine', .42], ['hiironwood', .3], ['himonkeypod', .14], ['flcoconut', .14]]},
   plants: [['hicookpine', .24], ['flcoconut', .18], ['himonkeypod', .1], ['hiironwood', .12], ['naupaka', .12], ['tiplant', .08], ['hibiscus', .06], ['plumeria', .05], ['bougainvillea', .05]],
@@ -896,6 +916,15 @@ const LAND = {
  // huckleberry under them (the owner's Sahalee photographs). Puget Sound's ground and air. Planted
  // only from Meshy, the understorey hand-built. Density and colours PLACED.
  pacnw: {crownShare: .9, treeDensity: 4.4, fringe: '#6e9a44', title: 'Cedar Hollow', tag: 'Holes cut through tall fir, cedar and hemlock.',
+  // THE CARPET (step 2, stage B): a mown rough as lawn; the wet hollows'
+  // native ground grows sedge, not knee-high fescue -- its colonies stand
+  // 0.5 m -- so its fescue is shorter, under them. Its sedge was two models
+  // of one part (two draws), so its colonies are one shape a patch kind, two
+  // draws (floor.js `colonyShapes`). Its sedge's accent (#7a8a4a) is all but
+  // the lawn's own green, and the short colonies went into the lawn
+  // unseen (p2b-r1): the tips go to a lighter sedge olive. PLACED: the
+  // height, the shapes, the accent.
+  carpet: {rough: 'lawn', native: {kind: 'fescue', height: [.25, .45]}, colonyShapes: 1, accent: '#9aa65a'},
   stands: {edge: 46, wobble: 20, ramp: 18, patch: .2, scale: 260, near: 34, spacing: 9, share: .7,
    under: {spacing: 8, plants: [['fern', .55], ['huckleberry', .45]]},
    plants: [['nwfir', .34], ['nwcedar', .24], ['nwhemlock', .22], ['nwmaple', .1], ['nwalder', .1]]},
@@ -915,6 +944,10 @@ const LAND = {
   rough: '#7a8a4e', sky: '#c8d6de', temperature: 18, rockStyle: 'angular', seaStacks: 6, crownShare: .9,
   title: 'Cypress Bluff', tag: 'Cypress on the headlands above the Pacific.',
   longGrass: {...TRAITS.california.longGrass, leaf: '#8a9056', accent: '#b8a870'},
+  // THE CARPET (step 2, stage B): a mown rough as lawn; no native ground in
+  // its landform, but on a built course's the bunchgrass and fescue of the
+  // terraces as fescue at the kind's height, tipped to the coast's straw. PLACED.
+  carpet: {rough: 'lawn', native: 'fescue'},
   stands: {...TRAITS.california.stands, under: {spacing: 8, plants: [['coastalsage', .5], ['shrub', .5]]},
    plants: [['ccmpine', .4], ['cccypress', .3], ['ccliveoak', .15], ['cceuc', .15]]},
   fallen: {from: ['ccmpine', 'cctorrey', 'cccypress'], kind: 'pinestraw'},
@@ -940,6 +973,15 @@ const LAND = {
  // the high peaks (the owner's photographs; docs/studies/us-golf-courses). The Rockies' region and air.
  // Planted only from Meshy, the understorey and meadow flowers hand-built. Density PLACED.
  mountains: {crownShare: .9, treeDensity: 3.4, title: 'Timberline', tag: 'Pines, spruce and aspen under the high peaks.',
+  // THE CARPET (step 2, stage B): a mown rough as lawn; no native ground in
+  // its landform (rock and scree), but on a built course's the alpine meadow
+  // grass, shorter than its colonies' 0.4-0.6 m. The Rockies' accent, a
+  // bright seed-head yellow (#e8d36a), tipped the short alpine colonies into
+  // pale yellow tufts dotted over the lawn, each one picked out (p2b-r1,
+  // colony-eye and the play camera); at a dull meadow straw (#a8a468, p2b-r2)
+  // they went into the lawn and could not be found at all. Half way between
+  // the two: a meadow gold. PLACED: the height, the accent.
+  carpet: {rough: 'lawn', native: {kind: 'fescue', height: [.25, .45]}, accent: '#c8bc66'},
   fallen: {from: ['mtponderosa', 'mtlodge', 'mtspruce', 'nwfir'], kind: 'pinestraw'},
   stands: {edge: 45, wobble: 18, ramp: 18, patch: .2, scale: 240, near: 35, spacing: 9, share: .6,
    under: {spacing: 8, plants: [['huckleberry', .6], ['fern', .4]]},
@@ -970,6 +1012,15 @@ const LAND = {
  // which read as the Keys.
  flpalms: {sea: true, coastal: false, edgeCoast: true, inlandWater: true, shoreSand: true, ringIslands: 0, crownShare: .9, treeDensity: .7, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8cb973', roughTint: '#8aa45a',
   title: 'Palm Coast', tag: 'Tall palms, live oaks, white sand and blue water.',
+  // THE CARPET (step 2, stage B): a mown rough as lawn; the lowland's native
+  // ground (muhly and sawgrass) as fescue a little taller than the kind's,
+  // under its plume grass's 1.3 m. Its plume grass was two models of two
+  // parts (four draws), so its colonies are two shapes a patch kind
+  // (floor.js `colonyShapes`). Its plume grass's accent is the cream of its
+  // heads (#efe4c4); run up whole blades it stood as bleached white patches on
+  // the green lawn (p2b-r1, colony-eye and the play camera), so the tips go to
+  // a pale green straw instead. PLACED: the height, the shapes, the accent.
+  carpet: {rough: 'lawn', native: {kind: 'fescue', height: [.5, .9]}, colonyShapes: 2, accent: '#b0b478'},
   stands: {...TRAITS.florida.stands, edge: 90, near: 60, patch: .3, spacing: 16, share: .3, under: {spacing: 14, plants: [['sawpalmetto', .5], ['seagrape', .3], ['hibiscus', .2]]},
    plants: [['lowsabal', .32], ['lowliveoak', .26], ['flcoconut', .2], ['flroyal', .1], ['southloblolly', .12]]},
   plants: [['flcoconut', .2], ['lowsabal', .16], ['flroyal', .08], ['lowliveoak', .12], ['southloblolly', .06], ['seagrape', .1], ['sawpalmetto', .1], ['hibiscus', .05], ['bougainvillea', .04], ['sawgrass', .05], ['muhlygrass', .04]],
@@ -982,6 +1033,12 @@ const LAND = {
  // blue lakes (the owner's plan, 8 November 2026). Planted only from Meshy, the understorey hand-built;
  // jack pine, tamarack and balsam fir left with the hand-built trees. Density PLACED.
  northwoods: {crownShare: .9, fallen: {from: ['norpine', 'southwhitepine'], kind: 'pinestraw'},
+  // THE CARPET (step 2, stage B): a mown rough as lawn; the kettles' native
+  // ground as fescue at the kind's height. Its long grass is New England's,
+  // autumn's copper (#c96d36) in a summer landscape (the before pictures,
+  // p2b-before): the carpet's and colonies' tips go to a summer straw instead.
+  // PLACED: the accent.
+  carpet: {rough: 'lawn', native: 'fescue', accent: '#a8985a'},
   stands: {edge: 50, wobble: 22, ramp: 20, patch: .2, scale: 240, near: 35, spacing: 9, share: .6,
    under: {spacing: 8, plants: [['shrub', .5], ['bracken', .5]]},
    plants: [['norpine', .35], ['southwhitepine', .2], ['nobirch', .2], ['parkmaple', .15], ['whiteoak', .1]]},

@@ -810,7 +810,9 @@ function carpetPainter(view){
    {relief:cue('cueRelief',1),slope:cue('cueSlope',1),patches:cue('cuePatches',.6),shade:cue('cueShade',.6)});
   return out.setRGB(c[0],c[1],c[2]);
  };
- const lg=bio.longGrass,season=seasonOfView(view),look=lg?grassLook(lg,lg.families[0][0],season,roughGreen(w.settings.biome,season)):null;
+ // A carpet record's own `accent` (floor.js carpetOf) in place of the long
+ // grass's, still through grassLook so the season moves it.
+ const lg=bio.longGrass,own=bio.carpet?.accent,season=seasonOfView(view),look=lg?grassLook(own?{...lg,accent:own}:lg,lg.families[0][0],season,roughGreen(w.settings.biome,season)):null;
  return view.carpetPainter={paintAt,mean:new T.Color(tint),accent:look?.accent??new T.Color('#d8c27a')};
 }
 // A kind's patch as a geometry (floor.js carpetBlades): every normal up (the
@@ -910,8 +912,9 @@ function addLongGrass(view){
     dummy.position.set(x,y,z);
     dummy.scale.set(q*dummy.scale.x/(h*squeeze)*(spotHash(z,x)<.5?-1:1),hc,q*dummy.scale.z/(h*squeeze));
     dummy.updateMatrix();
-    const shapes=c.cells[patch]??=Array.from({length:COLONY.variants},()=>({matrices:[],colours:[]}));
-    const cell=shapes[Math.min(COLONY.variants-1,Math.floor(spotHash(x+.37,z-.61)*COLONY.variants))];
+    // The landscape's shape count (floor.js carpetOf `shapes`, COLONY.variants unless its record says).
+    const nShapes=carpetOf(carpetBio).shapes,shapes=c.cells[patch]??=Array.from({length:nShapes},()=>({matrices:[],colours:[]}));
+    const cell=shapes[Math.min(nShapes-1,Math.floor(spotHash(x+.37,z-.61)*nShapes))];
     cell.matrices.push(dummy.matrix.clone());
     cell.colours.push(c.painter.paintAt(x,z,c.normal,at,c.colour).multiplyScalar(1+(spotHash(x*1.7,z*.9)*2-1)*CLUMP_VALUE).clone());
     continue;

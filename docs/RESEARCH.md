@@ -18571,3 +18571,108 @@ of its strip), High, Medium, Low and Phone, a camera in motion, the gust
 fronts crossing them. The frame rate not measured; the course's build in the captures
 (Ultra, beside a game, noisy) was 18.1-18.6 s on Parkland and 25.6-25.7 s
 on Seaside, against 16.4 and 26.2 s in `p1-r4`.
+
+### Step 2, stage B, first batch: nine more landscapes (30 November 2026)
+
+**What was built.** A `carpet` record on eight more landscapes and an
+explicit none on Redwood Coast (biomes.js, the reason beside each). Their
+long-grass colonies then grow from the carpet's blades by stage A's path
+with no new code. Three drawing-only fields were added to the record, read
+by floor.js `carpetOf` (tests/floor.test.mjs): a ground's entry may be
+`{kind, height}`, the landscape's own height for that kind (read by
+`bladeHeight`, so the carpet and the far blades on that ground agree); the
+record's `accent`, the colour the tips go toward in place of the long
+grass's (vegetation.js `carpetPainter`, still through `grassLook` so the
+season moves it); and `colonyShapes`, how many shapes a colony patch kind is
+drawn in (3 unless set), so a landscape whose long grass was one or two
+cheap models does not draw more meshes than it did. No new kind, no new
+blade shape, no new sampler, no change to the fragment work. Every ground
+that grows grass (rough, native) has a kind on every carpeted landscape,
+including those whose landform makes no native ground: a built course may
+paint it anywhere, and without a kind the scatter blades would sink over
+bare paint near the camera.
+
+| landscape | rough | native | native height m | tip toward | why |
+|---|---|---|---|---|---|
+| Northern Woods | lawn | fescue | 0.45-0.8 (the kind's) | `#a8985a`, a summer straw (record `accent`) | mown rough; kettle ground's grass; its long grass is New England's autumn copper `#c96d36`, orange in a summer landscape (`p2b-before`) |
+| Southern Pines | lawn | fescue | 0.45-0.8 | the South's `#b07a3e` | Parkland's case: mown rough; no native in its landform (sand ridges, waste) |
+| Pacific Northwest | lawn | fescue | 0.25-0.45 | `#9aa65a`, a lighter sedge olive (record `accent`; round 2) | wet hollows grow sedge, its colonies 0.5 m; one colony shape a kind (its sedge was two one-part models, two draws). At its own `#7a8a4a`, all but the lawn's green, the colonies were not found (`p2b-r1`); round 2 barely changed that (below) |
+| Mountain | lawn | fescue | 0.25-0.45 | `#c8bc66`, a meadow gold (record `accent`; round 3) | mown rough; no native in its landform (rock, scree); alpine colonies 0.4-0.6 m. At its own `#e8d36a` (`p2b-r1`) the short colonies stood as pale yellow tufts each picked out; at `#a8a468` (`p2b-r2`) they vanished into the lawn |
+| Hawaiian Resort | lawn | fescue | 0.45-0.8 | its own `#a8b060` | mown rough; the green slopes' bunchgrass on native |
+| Florida Palms | lawn | fescue | 0.5-0.9 | `#b0b478`, a pale green straw (record `accent`; round 2) | mown rough; muhly and sawgrass on the lowland's native, under its plume grass's 1.3 m; two colony shapes a kind (four draws before). At its own `#efe4c4`, the plume heads' cream run up whole blades, the colonies stood as bleached white patches (`p2b-r1`) |
+| Lowcountry and Gulf | lawn | fescue | 0.5-0.9 | the South's `#b07a3e` | mown rough; the marsh's cordgrass and bluestem (0.6-1.5 m in life) under its colonies' 0.9-1.5 m |
+| California Coast | lawn | fescue | 0.45-0.8 | its own `#b8a870` | mown rough; no native in its landform |
+| Redwood Coast | none | none | - | - | mown clean to the trunks and the old ring grows no tufts (`tufts: 0`): any carpet would send more than today's ring, which sends nothing. Resolves to the old ring; its course-wide blades start at no radius |
+
+Every height, accent and shape count PLACED. The native heights are held
+under each landscape's shortest long-grass family's tallest clump (a test),
+so a colony stands out of the carpet round it.
+
+**Triangles and draws, counted not measured** (floor.js `ringBudget`
+against `ringToday` at 1,600 tufts a tile on short rough with a long-grass
+part on native, as Parkland; `colonyBudget` from each family's measured
+models, the four new families counted from `MESH_MODELS`: sedge 145 and 115
+triangles, one part each; alpine 245 and 276, two parts; bunch 255 and 284,
+two parts; plume 245 and 207, two parts). The ring is the same on all eight:
+Medium, High and Ultra 453,600 triangles against 840,000 (54%, the worst
+case on any tier), 50 draws at most against 50; Low 340,200; Phone 81,648
+and 18 draws against 420,000 and 50. The colonies, High and Ultra (Low and
+Phone are a sixth, Medium half):
+
+| landscape | before triangles, draws | after |
+|---|---|---|
+| Northern Woods | 20,144,444, 10 | 3,528,000, 6 |
+| Southern Pines | 6,906,667, 10 | 1,209,600, 6 |
+| Pacific Northwest | 9,100,000, 2 | 2,520,000, 2 (28%, the worst) |
+| Mountain | 24,228,867, 10 | 3,528,000, 6 |
+| Hawaiian Resort | 25,033,556, 10 | 3,528,000, 6 |
+| Florida Palms | 11,390,400, 4 | 1,814,400, 4 |
+| Lowcountry and Gulf | 22,892,800, 10 | 4,233,600, 6 |
+| California Coast | 31,300,500, 10 | 4,536,000, 6 |
+
+Lawn ground also draws no course-wide scatter blades (slice 1's rule), so
+the eight lose most of their 110,000 x `quality.grass` blades: not counted
+here. Redwood: unchanged (its ring empty, no long grass).
+
+**The pictures** (local, bench/shots/overhaul/): `p2b-before` from the kept
+0.9.24 build (`h1-tee`, `rough-eye`, `colony-eye`; that build has no
+`longGrassSpots`, so on Mountain and California Coast its `colony-eye`
+fell back to a fairway and is not the same view as the after); `p2b-r1`
+all nine at Ultra with `rough-ball.mjs`'s play-camera stills, `p2b-r2`
+(Mountain, Florida Palms, Pacific Northwest) and `p2b-r3` (Mountain) the
+accent rounds above;
+`p2b-low` and `p2b-phone` the final `rough-eye` on Low and Phone; the sheets
+in `p2b-sheets/` (gathered under `p2b-sheet/`). Every capture reported no
+page error. What was seen: on all eight one continuous layer of strands from
+the feet to the paint past the fade, the old field of separate tufts gone;
+from the play camera no edge, band or disc at a radius, the ball and aim
+line clear; on Low and Phone the same, no edge. The colonies read as the
+lawn grown long, tips lighter toward each landscape's accent: Northern Woods
+straw rather than the copper of the old models; Southern Pines and
+Lowcountry tan, as Parkland; Hawaiian Resort and California Coast close to
+the lawn's own colour; Florida Palms pale green straw, the plume's white
+heads gone with the models. Pine straw under the trees stays paint.
+**Not happy with:** the short colonies (Pacific Northwest's sedge, 0.5 m;
+Mountain's alpine grass, 0.4 m) are faint, a patch's footprint shrinking
+with its height (stage A's rule: a 0.4 m clump is a patch 0.24 m across),
+so their native grass is reworked but reads thin -- Pacific Northwest's
+not at all from the play camera with the ball in a colony (`p2b-r2/pacnw/
+ball-colony`), whatever the tip; a floor on that footprint (as the
+carpet's `patchScale` holds 0.6) would change the code Parkland and Seaside
+share, so it is left for the owner. Near the camera on Pacific Northwest
+the carpet's outer patches lie a few blades over the pine straw's painted
+edge (`colony-eye`). **Native ground** (`p2b-native`: a scratch copy of
+`rough-ball.mjs` putting the ball on the nearest native ground, Northern
+Woods, Pacific Northwest, Hawaiian Resort, Florida Palms, Lowcountry; sheet
+`p2b-sheets/5-native-ground-play-and-side.jpg`): one continuous stand of
+straw-gold fescue on each, the ball and aim line clear, no edge at a radius
+from the play camera; Pacific Northwest's visibly shorter. It reads close
+to Seaside's fescue on all five, because the root is the native paint and
+the native paint (its ground tint, not changed here) is gold on every one of
+them; Lowcountry's is the most orange, its tint `#c4b468` and the South's
+tan accent. Not seen: High and Medium, the seasons (no winter or spring
+capture: the carpet follows the paint, which follows the season; Northern
+Woods and Mountain winter under snow (seasons.js WINTER), as Classic
+Parkland's region does, so neither is the first carpet under snow; the
+colonies lost the models' own winter curing and bloom heads, as on Parkland
+in stage A), a moving camera. The frame rate not measured.

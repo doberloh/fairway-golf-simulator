@@ -1,21 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {KINDS, SPACING, THIN, TODAY, COLONY, LONG_GRASS_TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, clearAt, CLEAR, CLEAR_GLSL, heathShare, ringBudget, ringToday, tipRatio, colonyHeight, colonyBudget} from '../src/floor.js';
+import {KINDS, NONE, SPACING, THIN, TODAY, COLONY, LONG_GRASS_TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, clearAt, CLEAR, CLEAR_GLSL, heathShare, ringBudget, ringToday, tipRatio, colonyHeight, colonyBudget} from '../src/floor.js';
 import {BIOMES} from '../src/biomes.js';
 import {TIERS, QUALITY, PHONE} from '../src/graphics.js';
 import {allows} from '../src/grounds.js';
 
 // THE GROUND YOU STAND ON, slice 1 (floor.js): the carpet on Seaside Links
 // and Classic Parkland, and the old ring of tufts everywhere else. How it
-// LOOKS needs a graphics card; this holds its arithmetic.
-const CARPETED = ['seaside', 'parkland'];
+// LOOKS needs a graphics card; this holds its arithmetic. Step 2, stage B:
+// eight more landscapes carpeted, Redwood an explicit none (NONE), and the
+// four of the later batch still the old ring.
+const CARPETED = ['seaside', 'parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast'];
+const NONE_BY_RECORD = ['redwood'];
 const ALL_TIERS = [...QUALITY, PHONE];
 
-test('every landscape resolves to a carpet or an explicit null, and only the two have one', () => {
+test('every landscape resolves to a carpet or an explicit null, and only the carpeted ones have one', () => {
  for (const [key, b] of Object.entries(BIOMES)) {
   assert.ok('carpet' in b, `${key} says what its carpet is`);
   const c = carpetOf(b);
-  if (CARPETED.includes(key)) {
+  if (NONE_BY_RECORD.includes(key)) {
+   // A record that names nothing but NONE: the old ring, chosen, not defaulted.
+   assert.ok(b.carpet && Object.values(b.carpet).every(v => v === NONE), `${key} says none`);
+   assert.equal(c, null, `${key} keeps the old ring`);
+   assert.equal(b.scatter.tufts, 0, `${key}: the old ring it keeps grows nothing`);
+  } else if (CARPETED.includes(key)) {
    assert.ok(c, `${key} has a carpet`);
    // Every ground the rough's grass may grow on has a kind, or the scatter's
    // blades sink near the camera over bare paint.
@@ -26,6 +34,35 @@ test('every landscape resolves to a carpet or an explicit null, and only the two
  }
  assert.equal(floorOf(BIOMES.parkland, 'rough').kind, 'lawn');
  assert.equal(floorOf(BIOMES.seaside, 'rough').kind, 'fescue');
+ // Stage B's rough is a mown lawn on every one of the eight.
+ for (const key of CARPETED.slice(2)) assert.equal(floorOf(BIOMES[key], 'rough').kind, 'lawn', key);
+});
+
+// STAGE B: a ground's entry may carry the landscape's own height for its kind;
+// nothing else of the kind moves, and the record's `accent` is not a ground.
+test('a landscape\'s own height rides on its kind, and only the height', () => {
+ const b = {carpet: {rough: 'lawn', native: {kind: 'fescue', height: [.25, .45]}, accent: '#a8985a'}};
+ const c = carpetOf(b), f = floorOf(b, 'native');
+ assert.deepEqual(Object.keys(c.kinds).sort(), ['native', 'rough'], 'the accent is not a ground');
+ assert.deepEqual(f.height, [.25, .45]);
+ for (const k of ['blades', 'nominal', 'radius', 'lean', 'half', 'rise', 'tip', 'tipShare']) assert.deepEqual(f[k], KINDS.fescue[k], k);
+ assert.deepEqual(KINDS.fescue.height, [.45, .8], 'the kind itself untouched');
+ for (const u of [0, .5, 1]) { const h = bladeHeight(f, 1, u); assert.ok(h >= .25 - 1e-12 && h <= .45 + 1e-12, `${h}`); }
+ assert.equal(bladeHeight(f, 0, .5), bladeHeight(floorOf(b, 'rough'), 1, .5), 'lawn\'s height at a tee\'s edge');
+ assert.equal(carpetOf({carpet: {rough: NONE, native: NONE}}), null);
+ // A colony's shapes: the landscape's, else COLONY.variants; never a ground.
+ assert.equal(c.shapes, COLONY.variants);
+ const one = carpetOf({carpet: {rough: 'lawn', native: 'fescue', colonyShapes: 1}});
+ assert.equal(one.shapes, 1);
+ assert.deepEqual(Object.keys(one.kinds).sort(), ['native', 'rough']);
+ assert.equal(colonyBudget({count: 10, families: [['grasssedge', 1, .5]]}, {grass: 1}, one).after.draws, 2, 'a mesh a shape a patch kind');
+ // Every landscape's native carpet tops out no taller than the tallest clump
+ // its shortest long-grass family grows at a colony's middle: a colony stands
+ // out of the carpet round it, not under it.
+ for (const key of CARPETED) {
+  const nat = floorOf(BIOMES[key], 'native'), lg = BIOMES[key].longGrass;
+  assert.ok(nat.height[1] <= Math.min(...lg.families.map(([, , h]) => h)) * 1.25 + 1e-9, `${key}: native to ${nat.height[1]} m`);
+ }
 });
 
 test('every tier\'s ring covers its whole fade from anywhere in the camera\'s tile', () => {
@@ -214,10 +251,14 @@ test('the clearance is nothing at the ball, whole past its ramps, and never fall
 // 77,000) and two model parts; Parkland's native ground grows the same
 // clumps, so a tile there draws its parts too. One part is the fewest a model
 // can have, so `parts: 1` is the comparison least kind to the carpet.
-test('the carpet comes in under the old ring on every tier, both landscapes', () => {
- const today = {seaside: {tufts: 1600, tall: true, parts: 1}, parkland: {tufts: 1600, tall: false, parts: 1}};
+// Stage B's eight: 1,600 tufts a tile, short rough (`tallGrass` false), the
+// long-grass clump's parts on native ground -- as Parkland.
+test('the carpet comes in under the old ring on every tier, every carpeted landscape', () => {
+ const today = {seaside: {tufts: 1600, tall: true, parts: 1}};
  for (const key of CARPETED) for (const q of ALL_TIERS) {
-  const carpet = carpetOf(BIOMES[key]), t = floorTier(TIERS[q]), now = ringBudget(carpet, t), old = ringToday(today[key], TIERS[q].nearGrass ?? 1);
+  const was = today[key] ?? {tufts: 1600, tall: false, parts: 1};
+  assert.equal(BIOMES[key].scatter.tallGrass, was.tall, `${key}: tall grass as counted`);
+  const carpet = carpetOf(BIOMES[key]), t = floorTier(TIERS[q]), now = ringBudget(carpet, t), old = ringToday(was, TIERS[q].nearGrass ?? 1);
   assert.ok(now.triangles < old.triangles, `${key} ${q}: ${now.triangles} triangles against ${old.triangles}`);
   assert.ok(now.draws <= old.draws, `${key} ${q}: ${now.draws} draws against ${old.draws}`);
   assert.equal(BIOMES[key].scatter.tufts, 1600);
@@ -225,7 +266,7 @@ test('the carpet comes in under the old ring on every tier, both landscapes', ()
  // Medium on Parkland: well under the tufts' 840 thousand.
  const m = ringBudget(carpetOf(BIOMES.parkland), floorTier(TIERS.medium));
  assert.ok(m.triangles < .6 * 840000, `${m.triangles}`);
- assert.equal(ringToday(today.parkland).triangles, 840000);
+ assert.equal(ringToday({tufts: 1600, tall: false, parts: 1}).triangles, 840000);
  // Heather's cushions a square metre as before, on every tier.
  for (const q of ALL_TIERS) {
   const carpet = carpetOf(BIOMES.seaside), t = floorTier(TIERS[q]), ng = TIERS[q].nearGrass ?? 1;
@@ -272,7 +313,7 @@ test('a colony\'s clump is today\'s height at its middle, never taller further o
  }
 });
 
-test('the colonies send fewer triangles in fewer draws than the clump models did, every tier, both landscapes', () => {
+test('the colonies send fewer triangles in fewer draws than the clump models did, every tier, every carpeted landscape', () => {
  for (const key of CARPETED) {
   const lg = BIOMES[key].longGrass;
   for (const [f] of lg.families) assert.ok(LONG_GRASS_TODAY[f], `${key}: ${f} counted in LONG_GRASS_TODAY`);

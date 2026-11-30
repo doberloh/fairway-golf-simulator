@@ -79,14 +79,37 @@ export const TODAY = {tile: 24, range: 2, tuftTriangles: 21, clumpShare: .4, clu
 
 // A landscape's carpet, resolved: for each ground type the kind that grows
 // there. Null where the landscape has no `carpet` record: the old ring.
+//
+// STEP 2, STAGE B (30 November 2026): the other landscapes' records. A
+// ground's entry is a kind's name, or {kind, height} where the landscape's
+// own tall grass stands at its own height [shortest, tallest] in metres (the
+// Pacific Northwest's sedge is not Seaside's knee-high fescue). Only the
+// height is the landscape's: a blade's shape, count and lean stay the kind's,
+// so a landscape adds no geometry and no draw. `NONE` on a ground grows
+// nothing there; a record of nothing but NONE resolves to null, the old ring
+// (Redwood: its ring has no tufts at all, so any carpet would cost more than
+// today). The record's `accent` (not a ground) is the colour the carpet's
+// and the colonies' tips go toward in place of the long grass's own, where
+// that one is another season's or another grass's (vegetation.js
+// carpetPainter; through grassLook, so the season still moves it). Its
+// `colonyShapes` is how many shapes a colony patch kind is drawn in
+// (COLONY.variants when absent): a mesh each, so a landscape whose long grass
+// was one or two cheap models (the Pacific Northwest's sedge, two models of
+// one part, two draws) keeps its colonies to the draws it had.
+export const NONE = 'none';
+const NOT_GROUNDS = new Set(['accent', 'colonyShapes']);
 const resolved = new WeakMap();
 export function carpetOf(biome) {
  if (!biome?.carpet) return null;
  if (resolved.has(biome)) return resolved.get(biome);
  const kinds = {};
- for (const [surface, name] of Object.entries(biome.carpet)) if (KINDS[name]) kinds[surface] = {kind: name, ...KINDS[name]};
+ for (const [surface, entry] of Object.entries(biome.carpet)) {
+  if (NOT_GROUNDS.has(surface)) continue;
+  const name = typeof entry === 'string' ? entry : entry?.kind;
+  if (KINDS[name]) kinds[surface] = {kind: name, ...KINDS[name], ...(entry?.height ? {height: entry.height} : {})};
+ }
  const list = Object.values(kinds);
- const out = list.length ? {kinds, names: [...new Set(list.map(k => k.kind))], blades: Math.max(...list.map(k => k.blades))} : null;
+ const out = list.length ? {kinds, names: [...new Set(list.map(k => k.kind))], blades: Math.max(...list.map(k => k.blades)), shapes: biome.carpet.colonyShapes ?? COLONY.variants} : null;
  resolved.set(biome, out);
  return out;
 }
@@ -403,6 +426,11 @@ export const LONG_GRASS_TODAY = {
  grassfescue: {triangles: [200, 160, 322], parts: [2, 2, 2]},
  grassmarram: {triangles: [145, 170], parts: [1, 1]},
  grassbluestem: {triangles: [180, 144], parts: [2, 2]},
+ // Stage B's (30 November 2026, the same count from MESH_MODELS).
+ grasssedge: {triangles: [145, 115], parts: [1, 1]},
+ grassalpine: {triangles: [245, 276], parts: [2, 2]},
+ grassbunch: {triangles: [255, 284], parts: [2, 2]},
+ grassplume: {triangles: [245, 207], parts: [2, 2]},
 };
 // What the colonies send, as an upper bound (every colony its most clumps;
 // the tee's thinning and the ground's refusals only lower both sides alike),
@@ -417,7 +445,7 @@ export function colonyBudget(longGrass, quality, carpet) {
  const per = fams.reduce((n, f) => n + f.weight * f.triangles.reduce((a, b) => a + b, 0) / f.triangles.length, 0) / total;
  return {colonies, clumps,
   before: {triangles: Math.round(clumps * per), draws: fams.reduce((n, f) => n + f.parts.reduce((a, b) => a + b, 0), 0)},
-  after: {triangles: clumps * Math.max(...kinds.map(k => KINDS[k].blades)), draws: COLONY.variants * kinds.length}};
+  after: {triangles: clumps * Math.max(...kinds.map(k => KINDS[k].blades)), draws: (carpet.shapes ?? COLONY.variants) * kinds.length}};
 }
 // The old ring on the same terms, for the comparison: `tufts` the landscape's
 // count a 24 m tile, `tall` whether every candidate is tall (the Links' rough),
