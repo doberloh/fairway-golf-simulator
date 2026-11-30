@@ -72,6 +72,42 @@ test('one mountain stands off the side that asks for it, and nowhere else', () =
  }
 });
 
+// WATER PAST A CORNER IS A SHAPE, NOT A BLEND (the owner, 29 November 2026:
+// a lake side "has odd shorelines"). The water used to be shared with the next
+// side by direction alone, so past a corner its shore was a straight line out
+// from the corner and the beach a wedge along it: walking out from the corner
+// along one ray, the ground stayed a metre or so above the water for
+// kilometres. Now every bank is metres wide wherever it is.
+const g = world.groundGrid, sandRun = (w, sx, sz) => {
+ const relief = ringRelief(w), level = w.waterLevel ?? 0;
+ let worst = 0;
+ for (let deg = 2; deg < 90; deg += 2) {
+  const ux = Math.cos(deg * Math.PI / 180) * sx, uz = Math.sin(deg * Math.PI / 180) * sz;
+  let run = 0;
+  for (let d = 20; d <= 3000; d += 20) {
+   const x = sx * g.halfX + ux * d, z = sz * g.halfZ + uz * d, y0 = w.height(x, z), y = y0 + relief.at(x, z, d, y0);
+   run = y > level && y < level + 1.7 ? run + 20 : 0; worst = Math.max(worst, run);
+  }
+ }
+ return worst;
+};
+test('past a corner a lake ends and a sea turns, with a bank metres wide, not a wedge along a ray', () => {
+ for (const sides of [{e: 'lake'}, {e: 'sea', s: 'hills'}, {n: 'lake', w: 'range'}, {s: 'islands'}]) {
+  const w = withSides(sides);
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+   const run = sandRun(w, sx, sz);
+   // (Before: 220 to 760 m on these sides; after, 60 m at most.)
+   assert.ok(run <= 150, `${JSON.stringify(sides)}, corner ${sx},${sz}: ${run} m of beach along one line out from the corner`);
+  }
+ }
+ // Water beside water meets in one arc round the corner: the lakes' band is
+ // wet straight out from the corner, as is the sea.
+ for (const kind of ['lake', 'sea']) {
+  const w = withSides({n: kind, e: kind}), relief = ringRelief(w), x = g.halfX + 500, z = -g.halfZ - 500, y0 = w.height(x, z);
+  assert.ok(y0 + relief.at(x, z, 707, y0) < (w.waterLevel ?? 0) - 1, `${kind} beside ${kind}: 700 m out from the corner is under water`);
+ }
+});
+
 test('a lake has a far shore, height scales the relief, and the ring has no step at a corner', () => {
  const lake = withSides({e: 'lake'});
  const water = past(lake, 'e', 400, 1100), shore = past(lake, 'e', 2600, 6000);

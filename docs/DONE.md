@@ -25,6 +25,54 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## A lake side had odd shorelines (branch `lake-shorelines`, 29 November 2026)
+
+The owner, with *A lake* chosen as one side of the Worthington draft in the
+builder's Game view: "the resulting lake has odd shorelines", with two
+pictures -- the lake's end a straight edge running away from the course with
+a sharp corner, and a broad wedge of sand beside it. **The cause:** past a
+corner `sidedRelief` shared everything with the next side by direction alone
+(the squares of how far a point lies past each side), the water's depth
+included. Along any one line out from the course's corner that share is
+constant, so the shore past every corner was such a line, out to the horizon,
+and the beach between the two lines where the ground crosses the water and
+1.7 m above it widened with distance. The sea had the same fault: its coast
+left the corner as a ray. A top-down map of the ring (a scratch script
+painting the ring's triangles by height against the water) showed it for a
+lake side and a sea beside a lake. **Was it water?** Yes: the grey, grainy
+sheet in the pictures is the water seen from high up, reflecting the pale
+sky; from 45 m over the shore it reads blue.
+
+**The fix** (landscape-edge.js `wetOf`): water is a shape on the plan. Each
+side of water says how wet a point is from how far out it lies from the
+ground's edge and how far past the end of that edge; the land sides still
+blend as before, and wet ground is laid at the water's depth over them. A
+lake beside land ends in an oval cap past the corner, its tip 100 to 400 m
+out; the sea beside land turns, its coast bending away as a bay narrowing to
+the course; water beside water wraps round in one arc (a sea beside a lake
+turns instead, or the open sea would flood the lake's far shore at the
+corner). Every bank is 120 m wide; the lake's far shore was 400 m.
+
+**On the way:** the first cap was a parabola laid on the band (`past` times
+1 + 3t^2): from above the lake came out star-shaped, its tips pointed and
+its near shore meeting the cap at a corner; a half ellipse tangent to both
+shores replaced it. The turning coast first carried its wobble along
+`across`, which near the end of the turn runs almost along the coast, so the
+bays pushed the shore along itself and the far coast looked ruled; it is now
+measured square to itself. The first capture "after" was taken on a stale
+capture build (`tools/capture/build-hooked.mjs` not rerun) and showed the
+old ends; those pictures are kept as the before
+(`bench/shots/overhaul/lake-shore-before`, local).
+
+Checked: the new test in surround-sides (beach along one ray out from a
+corner: 220 to 760 m before, 60 m at most after, limit 150 m; two lakes, or
+two seas, wet straight out from their corner) fails on the old code and
+passes; the five surroundings suites; the whole Node suite; the biome
+fingerprints are unchanged (built courses only; scenery, so no
+`BUILT_VERSION`); the `builder-surroundings` journey; captures of the test
+course with a lake to the north, `far-out` and `far-high`. Not seen: the
+owner's Worthington draft, or any big course, in the Game view (TODO).
+
 ## Release 0.9.23 (29 November 2026)
 
 The owner: "merge it back in and release a patch to github and the live

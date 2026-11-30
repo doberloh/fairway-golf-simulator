@@ -148,6 +148,13 @@ to"; surround-sides.js, docs/SURROUNDINGS.md). An optional field of the course:
 - **One big mountain a course**: a second side that asks for `mountain` gets
   a range. `lake` is water for about 1.5 km and then a far shore of low hills;
   `islands` is the sea with a few islets.
+- **Water past a corner is a shape, not a blend** (29 November 2026; the
+  owner: a lake side "has odd shorelines"): a lake beside land ends in an
+  oval cap past the corner, the sea beside land turns its coast away as a
+  bay, and two sides of water join in one arc round the corner. Until then
+  each corner shared the water with the next side by direction, so the shore
+  ran out from the course's corner as a straight line with a widening wedge
+  of beach. PROJECT_HANDOFF, *A COURSE'S OWN SURROUNDINGS*.
 - **It travels beside `treePlan`** through the editor, the kept draft, Back to
   2D and door 2's course (PROJECT_HANDOFF, *A COURSE'S OWN SURROUNDINGS*).
 - Every number is PLACED.
@@ -182,7 +189,8 @@ from records; water from stored outlines and levels; trees from the list; the
 landscape's far ring past the property, with the landscape's own trees on it.
 **When the file has a `surround`** (12 November 2026) the world carries it as
 `world.surround`: the far ring is raised side by side by it
-(landscape-edge.js `sidedRelief`, corners blended), and the trees past the
+(landscape-edge.js `sidedRelief`, the land's corners blended, the water a
+shape of its own), and the trees past the
 line follow its `cover`. A side of water (`sea`, `islands`, `lake`) makes the
 world one with a sea (`bio.sea`) even on a landscape that has none; unless
 the file has a sea of its own, the water stands 2.5 m under the lowest ground
@@ -2506,7 +2514,11 @@ owner can overrule them:
 - A course's own surroundings (12 November 2026): the nine kinds and their
   heights (hills 160 m, a range 850 m, the one mountain 900 m, mesas 240 m);
   Height 0.3 to 2; a sea 2.5 m under the lowest ground of the land; a shore
-  starting 40 to 300 m past the property; a lake about 1.5 km across; one
+  starting 40 to 300 m past the property; a lake about 1.5 km across; a
+  lake's end past a corner an oval cap 0.6 of its half-width long, its tip
+  100 to 400 m past the corner; a sea's coast past a corner bending out by
+  the square of the distance past it over 600 m, times 0.5 to 1.5; banks
+  120 m wide (29 November 2026); one
   mountain a course; the Trees choices as cover 0, 0.2, 0.5 and 0.9; no undo
   step for the block.
 

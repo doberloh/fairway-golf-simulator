@@ -547,6 +547,15 @@ here is a claim of support until it is done.
 
 ## Course Builder
 
+- [ ] **A lake or sea side's new shores, in the Game view** (branch
+  `lake-shorelines`, 29 November 2026). Water past a corner is now a shape:
+  a lake's ends round off, the sea's coast turns, two water sides join. Seen
+  in the game's own drawing on the test course with a lake to the north
+  (`tools/capture/overhaul.mjs --built`, views `far-out` and `far-high`) and
+  from above in a top-down map of every pairing; the `builder-surroundings`
+  journey passes. Not seen by the owner, and not on a big course: open the
+  Worthington draft with a lake side in the builder's Game view and fly to
+  both ends of it.
 - [ ] **A big LIDAR ZIP, by hand** (branch `builder-big-zips`, 22 November
   2026). The owner's 6.2 GB West Virginia ZIP of zLAS now opens a part at a
   time and is named in the file list (zLAS, with Esri's LAS Optimizer,

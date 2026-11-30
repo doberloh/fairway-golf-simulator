@@ -282,9 +282,11 @@ horizon.
   - **One big mountain** -- on one side only; ask for it on a second side and
     that side gets a mountain range.
   - **Mesas** -- flat-topped tables with cliffs.
-  - **The sea**
+  - **The sea** -- beside a side of land, its coast curves round the corner.
   - **Sea and islands**
-  - **A lake** -- water, with a far shore of low hills beyond it.
+  - **A lake** -- water, with a far shore of low hills beyond it; its ends
+    round off just past the corners. Two sides of water next to each other
+    join round the corner.
 - **Height**: how high the hills, ranges and mesas stand, from about a third
   of their usual height to twice it.
 - **Trees**: how wooded the land round the course is -- As the landscape, No
