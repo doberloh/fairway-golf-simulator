@@ -66,9 +66,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   rooted in the paint's colour as painted, thinned with distance, and the
   course-wide blades sink inside it. Seen in pictures on Ultra only, at noon
   and in the afternoon (`bench/shots/overhaul/p1-r3/` against `p1-before/`);
-  three smoke journeys pass; no fingerprint moved. **NOT seen:** the grass
-  parting round the ball and along the aim line; the wind's waves; any tier
-  but Ultra; a built course. **NOT measured:** the frame rate on any tier
+  three smoke journeys pass; no fingerprint moved. Seen since in stills
+  (`p1-c3/`, `p1-r4/`, `p1-r4-low/`, `p1-r4-phone/`; tools/capture/
+  rough-ball.mjs): the ball in the rough from the play camera and from knee
+  height, the aim line clear, the ring centred on the ball when a play
+  camera stands back from it; Low and Phone; the tips moving between two
+  stills; no band of old blades past Parkland's carpet. **NOT seen:**
+  Medium and High; the ring's slide to the ball in motion; a built course;
+  a person playing it. **Phone's Seaside fescue stops in a visible band at
+  about 16 m** (nine tiles; twenty-five, or more far blades, would answer
+  it, at a cost to measure first). **NOT measured:** the frame rate on any tier
   (a game was on the card), so it is not yet known to be faster, which this
   branch requires. **NOT run:** the whole Node suite (the floor and
   phone-tier files and seven others passed). Open inside it:
@@ -85,6 +92,18 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     were 25 and their clump parts; step 4 (one ring mesh) answers it.
   Steps 2 to 5: every other landscape; denser paint past the carpet; one
   ring mesh and the reach back out to 48 m; phones' exact colour.
+  **Native grasses too, in every landscape** (the owner, 30 November 2026:
+  "make sure to rework any native grasses as well in each landscape"): the
+  native-grass ground gets its own carpet kind in each landscape's floor,
+  and the long-grass colonies (`addLongGrass`, the Blender clump models that
+  stand course-wide and read as separate bushes beside the carpet) are
+  reworked to belong to it -- height, colour from the paint, no visible
+  hand-over. Part of step 2, landscape by landscape.
+  **No ring at a distance** (the owner, the same day, seeing tall old blades
+  standing in a band just past Parkland's carpet): nothing taller, darker or
+  sparser may start at a radius from the camera. On lawn the course-wide
+  scatter blades go altogether; on fescue they take the carpet's height and
+  colour.
 - [ ] **2. Sky and light by the hour.** A painted sky on every tier (Phone,
   Low and Medium have no clouds today), then morning and evening light:
   coloured shade, crowns that glow at low sun. A later stage, not decided:

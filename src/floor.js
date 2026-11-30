@@ -206,53 +206,92 @@ function dryTurf(c, tint, a) {
  d = d.map(v => Math.max(0, l + (v - l) * s));
  return c.map((v, i) => v + (d[i] - v) * a);
 }
+// Its numbers, every one ground.js's own for the rough (kind 0), kept here
+// once so tests/floor.test.mjs can find each in ground.js's shader text: a
+// number changed there and not here fails the test.
+export const PAINT = {
+ relief: .15,                                        // LOCAL RELIEF, BAKED: the rough's gain
+ rake: {gain: 2.6, lo: .88, hi: 1.12, old: [-.6, -.5], ease: [.05, .25]}, // DIRECTIONAL RELIEF
+ dry: {from: .07, to: .30, parched: [1.22, 1, .45], green: 2.5},          // SLOPE DRIES OUT
+ patch: {scale: 30, amp: .18, mix: [.62, .38], o1: [17.3, -4.1], o2: [-8.2, 21.7], k2: 2.7, o3: [3.3, 9.9], k3: 3.1,
+  dryAmt: .5, dryTint: [1.1, 1.02, .76], dryRamp: [.55, .85], lush: [.9, 1.04, .94], lushRamp: [.58, .88], lushShare: .8}, // PATCHES
+ shade: [.95, .9, .78],                              // SOFT OCCLUSION
+};
 export function roughPaint(c, at, cues) {
+ const P = PAINT;
  let t = [...c];
  const mul = (k) => { t = t.map((v, i) => v * (Array.isArray(k) ? k[i] : k)); };
  // The baked relief (ground.js, LOCAL RELIEF, BAKED).
- mul(1 + Math.max(-1, Math.min(1, at.relief)) * .15 * cues.relief);
+ mul(1 + Math.max(-1, Math.min(1, at.relief)) * P.relief * cues.relief);
  // The raking light from the sun's side (DIRECTIONAL RELIEF).
  let ny = at.ny; const nx = at.ny < 0 ? -at.nx : at.nx, nz = at.ny < 0 ? -at.nz : at.nz; ny = Math.abs(ny);
- const ol = Math.hypot(.6, .5), sl = Math.hypot(at.sunX, at.sunZ) + 1e-9, e = smooth(.05, .25, sl);
- let bx = -.6 / ol + (at.sunX / sl - -.6 / ol) * e, bz = -.5 / ol + (at.sunZ / sl - -.5 / ol) * e;
+ const [ox, oz] = P.rake.old, ol = Math.hypot(ox, oz), sl = Math.hypot(at.sunX, at.sunZ) + 1e-9, e = smooth(P.rake.ease[0], P.rake.ease[1], sl);
+ let bx = ox / ol + (at.sunX / sl - ox / ol) * e, bz = oz / ol + (at.sunZ / sl - oz / ol) * e;
  const bl = Math.hypot(bx, bz) || 1; bx /= bl; bz /= bl;
- mul(1 + (Math.min(1.12, Math.max(.88, 1 + (nx * bx + nz * bz) * 2.6)) - 1) * cues.relief);
+ mul(1 + (Math.min(P.rake.hi, Math.max(P.rake.lo, 1 + (nx * bx + nz * bz) * P.rake.gain)) - 1) * cues.relief);
  // The slope's drying, as far as the turf is green (SLOPE DRIES OUT).
- const slope = Math.hypot(nx, nz) / Math.max(ny, 1e-3), dry = smooth(.07, .30, slope);
- const lum = dot(t, W), green = Math.min(1, Math.max(0, (t[1] - Math.max(t[0], t[2])) / Math.max(lum, 1e-3) * 2.5));
- t = dryTurf(t, [1.22, 1, .45], dry * green * cues.slope);
- // The rough's patches (PATCHES, the rough's row: 30 m, .18, drying .5).
- const s = 30, n1 = patchNoise(at.x / s + 17.3, at.z / s - 4.1), n2 = patchNoise(at.x / s * 2.7 - 8.2, at.z / s * 2.7 + 21.7), n3 = patchNoise(at.x / (s * 3.1) + 3.3, at.z / (s * 3.1) + 9.9);
- mul(1 + ((n1 * .62 + n2 * .38) - .5) * 2 * .18 * cues.patches);
- t = dryTurf(t, [1.1, 1.02, .76], smooth(.55, .85, n3) * .5 * cues.patches);
- const lush = smooth(.58, .88, 1 - n3) * .5 * .8 * cues.patches;
- t = t.map((v, i) => v + (v * [.9, 1.04, .94][i] - v) * lush);
+ const slope = Math.hypot(nx, nz) / Math.max(ny, 1e-3), dry = smooth(P.dry.from, P.dry.to, slope);
+ const lum = dot(t, W), green = Math.min(1, Math.max(0, (t[1] - Math.max(t[0], t[2])) / Math.max(lum, 1e-3) * P.dry.green));
+ t = dryTurf(t, P.dry.parched, dry * green * cues.slope);
+ // The rough's patches (PATCHES, the rough's row).
+ const q = P.patch, s = q.scale, n1 = patchNoise(at.x / s + q.o1[0], at.z / s + q.o1[1]), n2 = patchNoise(at.x / s * q.k2 + q.o2[0], at.z / s * q.k2 + q.o2[1]), n3 = patchNoise(at.x / (s * q.k3) + q.o3[0], at.z / (s * q.k3) + q.o3[1]);
+ mul(1 + ((n1 * q.mix[0] + n2 * q.mix[1]) - .5) * 2 * q.amp * cues.patches);
+ t = dryTurf(t, q.dryTint, smooth(q.dryRamp[0], q.dryRamp[1], n3) * q.dryAmt * cues.patches);
+ const lush = smooth(q.lushRamp[0], q.lushRamp[1], 1 - n3) * q.dryAmt * q.lushShare * cues.patches;
+ t = t.map((v, i) => v + (v * q.lush[i] - v) * lush);
  // The shade under trees and rocks (SOFT OCCLUSION).
  const occ = at.occ * cues.shade;
- mul([1 - occ * .95, 1 - occ * .9, 1 - occ * .78]);
+ mul(P.shade.map(k => 1 - occ * k));
  return t;
 }
 
 // THE CLEARANCE: grass parts round the ball and shortens where it would hide
-// the shot. All PLACED (the plan). `ball` from 0 within .45 m of the ball
-// (in three dimensions, so a ball in the air parts nothing) to full by 1.2 m.
-// `lane` between the camera and the ball: to 35% within .6 m of that line,
-// full by 1.6 m -- 35%, not nothing, so it does not read as a furrow. `aim`
+// the shot. All PLACED. `ball` round the ball, measured in three dimensions
+// so a ball in the air parts nothing (below). `lane` between the camera and
+// the ball: to 20% within .6 m of that line, full by 1.6 m -- not nothing, so
+// it does not read as a furrow. `aim`
 // along the aim line's first 30 m (easing out over the last 5): 35% within
 // .35 m, full by .9 m. The lane only while the camera stands within `reach`
 // metres of the ball (vegetation.js sets the switch): the play camera, not a
 // view from across the hole drawing a strip through the grass at its feet.
+//
+// THE BALL'S PATCH, SECOND LOOK (the first ball pictures, 30 November 2026):
+// nothing within 1.2 m read on Seaside's fescue as a mown disc round the ball.
+// Now nothing only under the ball (`clear`, gone within .12 m, back by .3 m),
+// and round it a trampled patch at `keep` of the height out to `from`, whole
+// by `to` (the second ball pictures: .3 to 1.4 m still read as a disc); and
+// the lane to the camera kept at 20%, not 35%, so the play camera sees over
+// the knee-high fescue in front of the ball. The lane is the play camera's
+// only: not a free camera's (vegetation.js).
 export const CLEAR = {
- ball: {from: .45, to: 1.2},
- lane: {from: .6, to: 1.6, keep: .35, reach: 40},
+ ball: {clear: [.12, .3], keep: .45, from: .35, to: 1},
+ lane: {from: .6, to: 1.6, keep: .2, reach: 40},
  aim: {from: .35, to: .9, keep: .35, length: 30, end: 5, behind: .5},
 };
+// WHERE THE RING STANDS (the first ball pictures): the play camera stands
+// about 23 m behind the ball and 9 m up, so a ring round the camera faded out
+// (20-32 m) just where the ball lay, and the player looked at bare paint round
+// it. The ring -- its tiles, its fade, its thinning -- is centred on the ball
+// while the ball is shown and the camera stands within the lane's reach of it
+// and is not following it in flight; otherwise on the camera. The centre
+// moves toward its target by `follow` of the way a frame, so the switch at a
+// shot is a slide, not a jump; past `snap` metres (a new hole) it jumps. PLACED.
+export const FOCUS = {follow: .12, snap: 60};
+export function focusTarget(cam, ball, shown, tracking) {
+ return shown && !tracking && Math.hypot(cam.x - ball.x, cam.z - ball.z) < CLEAR.lane.reach ? {x: ball.x, z: ball.z} : {x: cam.x, z: cam.z};
+}
+export function focusStep(focus, target) {
+ const d = Math.hypot(target.x - focus.x, target.z - focus.z);
+ if (d > FOCUS.snap || d < 1e-3) return {x: target.x, z: target.z};
+ return {x: focus.x + (target.x - focus.x) * FOCUS.follow, z: focus.z + (target.z - focus.z) * FOCUS.follow};
+}
 // 0..1, the share of its height a patch rooted at (x, y, z) keeps. `ball` is
 // {x, y, z, lane}: lane 0 turns the camera's lane off (no ball shown, or the
 // camera following a ball in flight). `aim` is a unit {x, z}, or {0, 0} for none.
 export function clearAt(x, y, z, cam, ball, aim) {
  const C = CLEAR;
- const fb = smooth(C.ball.from, C.ball.to, Math.hypot(x - ball.x, y - ball.y, z - ball.z));
+ const db = Math.hypot(x - ball.x, y - ball.y, z - ball.z);
+ const fb = smooth(C.ball.clear[0], C.ball.clear[1], db) * (C.ball.keep + (1 - C.ball.keep) * smooth(C.ball.from, C.ball.to, db));
  let fl = 1;
  if (ball.lane > 0) {
   const vx = ball.x - cam.x, vz = ball.z - cam.z, t = Math.min(1, Math.max(0, ((x - cam.x) * vx + (z - cam.z) * vz) / Math.max(vx * vx + vz * vz, 1e-4)));
@@ -267,7 +306,7 @@ export function clearAt(x, y, z, cam, ball, aim) {
 // ball's xyz and the lane switch, `floorAim` the aim's unit xz (renderer.js).
 const g = n => n.toFixed(3);
 export const CLEAR_GLSL = `float floorClearAt(vec3 p,vec3 cam,vec4 ball,vec2 aim){
- float fb=smoothstep(${g(CLEAR.ball.from)},${g(CLEAR.ball.to)},distance(p,ball.xyz));
+ float db=distance(p,ball.xyz),fb=smoothstep(${g(CLEAR.ball.clear[0])},${g(CLEAR.ball.clear[1])},db)*(${g(CLEAR.ball.keep)}+${g(1 - CLEAR.ball.keep)}*smoothstep(${g(CLEAR.ball.from)},${g(CLEAR.ball.to)},db));
  vec2 v=ball.xz-cam.xz;float t=clamp(dot(p.xz-cam.xz,v)/max(dot(v,v),1e-4),0.,1.);
  float fl=mix(1.,${g(CLEAR.lane.keep)}+${g(1 - CLEAR.lane.keep)}*smoothstep(${g(CLEAR.lane.from)},${g(CLEAR.lane.to)},length(p.xz-cam.xz-v*t)),step(.5,ball.w));
  vec2 d=p.xz-ball.xz;float s=dot(d,aim);

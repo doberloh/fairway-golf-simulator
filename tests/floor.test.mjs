@@ -114,6 +114,52 @@ test('the paint at a spot is the tint on flat open ground with no patches, and f
  for (const x of [0, 13.7, -250]) { const p = patchNoise(x / 30, x / 7); assert.ok(p >= 0 && p <= 1); }
 });
 
+// THE HAND COPY CANNOT DRIFT SILENTLY (floor.js roughPaint mirrors ground.js's
+// rough path). Every number in floor.js PAINT is looked for in ground.js's
+// shader text, in the expression it comes from. A number changed on one side
+// only fails here. What it does not catch: a new term added to the rough's
+// path, terms reordered, a changed formula around the same numbers, or a
+// Graphics-panel default -- those still need roughPaint read beside ground.js.
+test('roughPaint\'s numbers are the ground shader\'s own, in the expressions they come from', async () => {
+ const {PAINT} = await import('../src/floor.js');
+ const fs = await import('node:fs');
+ const src = fs.readFileSync(new URL('../src/ground.js', import.meta.url), 'utf8');
+ // A number as GLSL may write it: .3, 0.30, 1., 30.0, -4.1.
+ const n = v => { const s = Math.abs(v).toString(), [i, d = ''] = s.split('.'); return (v < 0 ? '-' : '') + (i === '0' ? '0?' : i) + '\\.' + d + '0*'; };
+ const P = PAINT, q = P.patch, v3 = a => `vec3\\(${a.map(n).join(',')}\\)`, v2 = a => `vec2\\(${a.map(n).join(',')}\\)`;
+ const want = {
+  'baked relief': `\\(kind==4\\.\\?\\.07:${n(P.relief)}\\)\\*cueRelief`,
+  'raking light': `clamp\\(1\\.\\+relief\\*${n(P.rake.gain)},${n(P.rake.lo)},${n(P.rake.hi)}\\)`,
+  'its old bearing': `oldBearing=normalize\\(${v2(P.rake.old)}\\)`,
+  'its ease': `smoothstep\\(${n(P.rake.ease[0])},${n(P.rake.ease[1])},length\\(fromSun\\)\\)`,
+  'slope drying': `smoothstep\\(kind==0\\.\\?${n(P.dry.from)}:\\.025,kind==0\\.\\?${n(P.dry.to)}:`,
+  'how green': `max\\(lum,1e-3\\)\\*${n(P.dry.green)}`,
+  'parched': `parched=${v3(P.dry.parched)}`,
+  'patch scale': `kind==5\\.\\?9\\.:${n(q.scale)};`,
+  'patch amp': `kind==5\\.\\?\\.11:${n(q.amp)};`,
+  'patch noise': `patchNoise\\(wp/s\\+${v2(q.o1)}\\),n2=patchNoise\\(wp/s\\*${n(q.k2)}\\+${v2(q.o2)}\\),n3=patchNoise\\(wp/\\(s\\*${n(q.k3)}\\)\\+${v2(q.o3)}\\)`,
+  'patch mix': `n1\\*${n(q.mix[0])}\\+n2\\*${n(q.mix[1])}`,
+  'patch drying': `dryAmt=kind==0\\.\\?${n(q.dryAmt)}:`,
+  'its tint': `dryTurf\\(turf,${v3(q.dryTint)},smoothstep\\(${n(q.dryRamp[0])},${n(q.dryRamp[1])},n3\\)`,
+  'lusher': `turf\\*${v3(q.lush)},smoothstep\\(${n(q.lushRamp[0])},${n(q.lushRamp[1])},1\\.-n3\\)\\*dryAmt\\*${n(q.lushShare)}\\*cuePatches`,
+  'shade': `1\\.-occ\\*${v3(P.shade)}`,
+ };
+ for (const [what, re] of Object.entries(want)) assert.match(src, new RegExp(re), `${what}: ground.js no longer says what floor.js PAINT says`);
+});
+
+test('the ring centres on the ball in play, else the camera, and slides between', async () => {
+ const {focusTarget, focusStep, FOCUS} = await import('../src/floor.js');
+ const cam = {x: 0, z: 0}, ball = {x: 20, z: 10};
+ assert.deepEqual(focusTarget(cam, ball, true, false), {x: 20, z: 10});
+ assert.deepEqual(focusTarget(cam, ball, false, false), cam, 'no ball shown');
+ assert.deepEqual(focusTarget(cam, ball, true, true), cam, 'following it in flight');
+ assert.deepEqual(focusTarget(cam, {x: 200, z: 0}, true, false), cam, 'too far from the camera');
+ let f = {x: 0, z: 0};
+ for (let i = 0; i < 60; i++) { const next = focusStep(f, ball); assert.ok(Math.hypot(next.x - ball.x, next.z - ball.z) <= Math.hypot(f.x - ball.x, f.z - ball.z) + 1e-9); f = next; }
+ assert.ok(Math.hypot(f.x - 20, f.z - 10) < .1, 'arrives');
+ assert.deepEqual(focusStep({x: 0, z: 0}, {x: FOCUS.snap + 5, z: 0}), {x: FOCUS.snap + 5, z: 0}, 'a new hole jumps');
+});
+
 test('a patch is seeded, its kind\'s blades, no taller than one, rooted on the ground', () => {
  for (const kind of Object.keys(KINDS)) {
   const a = carpetBlades(kind, 'FAIRWAY:carpet'), b = carpetBlades(kind, 'FAIRWAY:carpet'), c = carpetBlades(kind, 'OTHER:carpet'), B = KINDS[kind].blades;

@@ -18351,8 +18351,9 @@ well on Seaside. Each patch's value varies 3% either way.
 | each patch's value | up to 3% either way |
 | the ground's normal | from heights 0.4 m either side |
 | wind | strength 0.3 (the tuft's 0.2), the gust fronts that already cross the rough |
-| ball clearance | nothing within 0.45 m of the ball (in three dimensions), whole by 1.2 m |
-| camera's lane | 35% within 0.6 m of the camera-to-ball line, whole by 1.6 m; only with the camera within 40 m of the ball and not following it in flight |
+| ball clearance | in three dimensions: nothing within 0.12 m of the ball, back by 0.3 m, a trampled patch at 45% of the height out to 0.35 m, whole by 1.0 m (first 0 to 0.45 m and whole by 1.2 m: on Seaside's fescue a mown disc; then 30% to 0.5 m and whole by 1.4 m: still a disc) |
+| camera's lane | 20% within 0.6 m of the camera-to-ball line, whole by 1.6 m (35% at first: the play camera's line of sight crossed knee-high fescue); only for a play camera (not free) within 40 m of the ball and not following it in flight |
+| the ring's centre | the ball while it is shown, the camera within 40 m of it and not following it in flight; else the camera; sliding 12% of the way a frame, jumping past 60 m. The play camera stands about 23 m behind the ball and 9 m up, so a ring on the camera faded out (20-32 m) just where the ball lay |
 | aim line | 35% within 0.35 m, whole by 0.9 m, for its first 30 m, easing out over the last 5 and starting 0.5 m behind the ball |
 | Phone | 1 tile each way (9 tiles), fade 10-16 m, half the cells |
 | Low | 2 each way (25), fade 20-32 m, 0.75 |
@@ -18388,11 +18389,51 @@ held 36,536 clumps and 0.8 M triangles at the tee; all the grass round the
 camera off saved 8%; what is in view costs its shading, not its triangles
 (*The first figures from a real phone*).
 
-**Not measured, and not seen.** The frame rate on any tier; any tier but
-Ultra in a picture; the clearance round the ball and along the lanes (the
-capture hides the ball and the aim line), so whether the lane reads as a
-furrow; the wind's waves in motion; and whether the 32 m fade (48 m before)
-shows from a moving camera. The ground shader has one `discard` (the cup,
+**The course-wide blades on a carpet landscape** (vegetation.js
+addGroundCover; the owner saw them in `p1-r3` as tall dark spikes standing
+in a band just past the carpet's edge, about 32 m out). On lawn ground none
+are drawn at any distance; the draw from the stream is made exactly as
+before, so not one wildflower moves. Parkland, seed `overhaul`, nine holes,
+at `quality.grass` 2 (High and Ultra): 646 blades drawn (its native ground)
+against 97,312 before; at Low's 0.35, 109 against 16,920. On fescue ground
+(Seaside's rough and native, Parkland's native) they keep their count but
+take the carpet fescue's height (`bladeHeight`, the same tee and carry
+fade; Seaside's were 0.5-1.75 m and more on native) and its colour: the
+paint's rough tint 42.5% toward the long-grass accent, over 0.78 for the
+blade's own root-to-tip shade, varied 6%; width 0.6 of the scatter's 1.4.
+PLACED. The sink inside the carpet stays. Seaside draws 336,541 of them at
+`quality.grass` 2.
+
+**The second pictures** (30 November 2026; `tools/capture/rough-ball.mjs`
+for the ball, `overhaul.mjs --tier` for the tiers; local, under
+bench/shots/overhaul/):
+- **The ball in the rough** (`p1-c1` to `p1-c3`, Ultra): from the play
+  camera the ball and the aim line show on both landscapes; from 3 m to the
+  side at knee height the first clearance read as a mown disc in the fescue,
+  the second still as a smaller one, the third as a trampled patch with the
+  ball half hidden from the side, as a ball in fescue is. The lawn hides
+  nothing. Whether the lane reads as a furrow from the play camera: not seen
+  to (it runs toward the camera, foreshortened).
+- **The wind** (Seaside's fescue, two stills 0.8-0.9 s of the view's clock
+  apart, `wind-1`, `wind-2`): the blades move between them, by a few
+  pixels at the tips and none at the roots, which the shader does by
+  construction (the push grows with height above the root). Gust fronts in
+  motion not judged from two stills.
+- **Low and Phone** (`p1-r4-low`, `p1-r4-phone`, h1-tee and rough-eye):
+  Low reads as one surface on both landscapes, no edge seen. Phone's lawn
+  reads as a surface near the camera and fades into the painted-picture
+  ground with no line; its roots sit on that paint about as on Ultra's.
+  Phone's fescue on Seaside ends in a visible band at about 16 m: knee-high
+  fescue, then paint with the long-grass colonies, the far blades too few at
+  Phone's `quality.grass` 0.35 to carry it on. Not fixed: only a wider ring
+  (two tiles each way, 25 not 9) or more far blades would, both costs on the
+  tier that can least pay them; the owner's call.
+- **Ultra after the blade fix** (`p1-r4`): no band past the carpet on
+  either landscape at h1-tee or rough-eye.
+
+**Not measured, and not seen.** The frame rate on any tier; High and Medium
+in a picture; the carpet from a moving camera (the focus's slide at a shot,
+the 32 m fade); the gust fronts crossing the carpet. The ground shader has one `discard` (the cup,
 ground.js, outside the Phone bake), so whether ground pixels behind the
 grass are skipped before they are shaded depends on the card's driver: the
 carpet's extra grass pixels may be paid on top of the ground's, not instead

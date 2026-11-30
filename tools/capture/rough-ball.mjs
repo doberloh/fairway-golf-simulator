@@ -1,0 +1,76 @@
+// THE BALL IN THE ROUGH (Fairway 1.0, piece 1: the carpet's clearance and its
+// wind). overhaul.mjs hides the ball and the aim line; this puts the ball in
+// the rough and shows both, through the capture build's `__play` hook.
+//
+//   node tools/capture/rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5]
+//
+// The spot is the rough-eye view's (overhaul.mjs): the nearest place to hole
+// 1's pin with rough 8 m all round. Three pictures in
+// bench/shots/overhaul/<label>/<biome>/:
+//   ball-play.jpg   the play camera as a round shows it, the aim line toward the pin
+//   ball-side.jpg   from 3 m to the side at knee height, looking at the ball
+//   wind-1.jpg, wind-2.jpg  the side view again, `--gap` seconds of game time
+//                   apart (the view's own clock, read back and written into
+//                   meta.json): do the blades move, the tips and not the roots?
+// Needs the capture build first: node tools/capture/build-hooked.mjs. Goes
+// through the GPU gate as a picture job (`whileGaming: 'alone'`) and is logged.
+import fs from 'node:fs';
+import path from 'node:path';
+import {launch, openGame, save, HIDE_HUD, hourFor} from './capture.mjs';
+import {gpuGate, logRun, readCard} from '../gpu-gate.mjs';
+
+const argv = process.argv.slice(2);
+const opt = (name, d) => { const i = argv.indexOf(name); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
+const tier = opt('--tier', 'ultra'), wind = Number(opt('--wind', 15)), gap = Number(opt('--gap', .5));
+const [label, biome] = argv;
+if (!label || !biome) throw Error('usage: node tools/capture/rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5]');
+const dir = path.join('bench', 'shots', 'overhaul', label, biome);
+fs.mkdirSync(dir, {recursive: true});
+const card = gpuGate({goal: 'fairway-1-0', cap: Infinity, restMin: 0, utilMax: 30, tempMax: 80, lookSeconds: 5, whileGaming: 'alone'});
+const started = new Date().toISOString(), errors = [], clock = {};
+const b = await launch();
+try {
+ const p = await openGame(b, {width: 1600, height: 900, density: 1, quality: tier});
+ p.on('pageerror', e => errors.push(`page error: ${e.message}`));
+ p.on('console', m => { if (m.type() === 'error') errors.push(`console.error: ${m.text().slice(0, 300)}`); });
+ await p.evaluate(c => window.lab.course(c), {biome, holes: 9, seed: 'overhaul', wind});
+ await p.addStyleTag({content: HIDE_HUD});
+ // The spot, and the ball put on it in the hole's own frame; the shot set up
+ // toward the pin as a round would.
+ const spot = await p.evaluate(at => {
+  const v = window.__view, w = v.world, g = w.holes[0].worldPin; v.daylight.hour = at; v.daylight.rate = 0;
+  let best = null;
+  for (let r = 60; r < 260 && !best; r += 10) for (let a = 0; a < 6.28; a += .2) { const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; let ok = w.surface(x, z) === 'rough';
+   for (let k = 0; k < 8 && ok; k++) ok = w.surface(x + Math.cos(k * .785) * 8, z + Math.sin(k * .785) * 8) === 'rough';
+   if (ok) { best = {x, z}; break; } }
+  if (!best) best = {x: g.x, z: g.z - 60};
+  window.__play(v.course.toLocal(best));
+  v.aimLine.visible = true;
+  return {...best, pin: g};
+ }, hourFor(biome, 'afternoon'));
+ await p.waitForTimeout(4000);
+ await save(p, [{file: path.join(dir, 'ball-play.jpg'), width: 1600, quality: .9}]);
+ // Where the play camera stood: the carpet fades out 20-32 m from it (16 m on Phone).
+ const play = await p.evaluate(() => { const v = window.__view, c = v.camera.position, b = v.ball.position;
+  return {mode: v.config.mode, height: +(c.y - b.y).toFixed(2), fromBall: +Math.hypot(c.x - b.x, c.z - b.z).toFixed(2)}; });
+ // 3 m to the side of the line to the pin, at knee height, looking at the ball.
+ const side = await p.evaluate(s => {
+  const dx = s.pin.x - s.x, dz = s.pin.z - s.z, L = Math.hypot(dx, dz) || 1, cx = s.x - dz / L * 3, cz = s.z + dx / L * 3;
+  window.lab.camera({x: cx, z: cz, yaw: Math.atan2(s.x - cx, s.z - cz) * 180 / Math.PI, height: .5, pitch: -9});
+  window.__view.aimLine.visible = true;
+  return {cx, cz};
+ }, spot);
+ await p.waitForTimeout(2500);
+ await save(p, [{file: path.join(dir, 'ball-side.jpg'), width: 1600, quality: .9}]);
+ clock.wind1 = await p.evaluate(() => window.__view.foliageTime.value);
+ await save(p, [{file: path.join(dir, 'wind-1.jpg'), width: 1600, quality: .9}]);
+ await p.waitForTimeout(gap * 1000);
+ clock.wind2 = await p.evaluate(() => window.__view.foliageTime.value);
+ await save(p, [{file: path.join(dir, 'wind-2.jpg'), width: 1600, quality: .9}]);
+ await p.context().close();
+ fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({label, biome, tier, wind, spot, play, side, clock, errors, at: new Date().toISOString()}, null, 1));
+ console.log(`${biome} (${tier}): ball in the rough at ${spot.x.toFixed(1)}, ${spot.z.toFixed(1)}; play camera ${JSON.stringify(play)}; wind stills ${(clock.wind2 - clock.wind1).toFixed(2)} s of the view's clock apart; ${errors.length} error(s)`);
+} finally {
+ await b.close();
+ logRun({goal: 'fairway-1-0', what: `rough-ball ${label}: ${biome} (${tier})`, started, before: card, after: readCard(), result: errors.length ? `${errors.length} errors` : 'ok'});
+}
