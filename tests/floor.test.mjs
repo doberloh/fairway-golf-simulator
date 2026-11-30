@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {KINDS, NONE, SPACING, THIN, TODAY, COLONY, LONG_GRASS_TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, clearAt, CLEAR, CLEAR_GLSL, heathShare, ringBudget, ringToday, tipRatio, colonyHeight, colonyBudget} from '../src/floor.js';
+import {KINDS, NONE, SPACING, THIN, TODAY, COLONY, LONG_GRASS_TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, clearAt, CLEAR, CLEAR_GLSL, heathShare, patchBudget, ringToday, tipRatio, colonyHeight, colonyBudget, DECOR, decorFade, decorRange, wildSoft, blendedPatch, tipGroups, TIP_MERGE, paintMoved, REPAINT, patchShader} from '../src/floor.js';
 import {BIOMES} from '../src/biomes.js';
 import {TIERS, QUALITY, PHONE} from '../src/graphics.js';
 import {allows} from '../src/grounds.js';
@@ -186,11 +186,23 @@ test('roughPaint\'s numbers are the ground shader\'s own, in the expressions the
 
 test('the ring centres on the ball in play, else the camera, and slides between', async () => {
  const {focusTarget, focusStep, FOCUS} = await import('../src/floor.js');
- const cam = {x: 0, z: 0}, ball = {x: 20, z: 10};
- assert.deepEqual(focusTarget(cam, ball, true, false), {x: 20, z: 10});
- assert.deepEqual(focusTarget(cam, ball, false, false), cam, 'no ball shown');
- assert.deepEqual(focusTarget(cam, ball, true, true), cam, 'following it in flight');
- assert.deepEqual(focusTarget(cam, {x: 200, z: 0}, true, false), cam, 'too far from the camera');
+ const cam = {x: 0, z: 0}, ball = {x: 20, z: 10}, at = t => ({x: t.x, z: t.z});
+ assert.deepEqual(at(focusTarget(cam, ball, {shown: true})), {x: 20, z: 10});
+ assert.deepEqual(at(focusTarget(cam, ball, {shown: false})), cam, 'no ball shown');
+ assert.deepEqual(at(focusTarget(cam, ball, {shown: true, tracking: true})), cam, 'following it in flight');
+ assert.deepEqual(at(focusTarget(cam, {x: 200, z: 0}, {shown: true})), cam, 'too far from the camera');
+ // The review: never for free flight, the overview or the menu's camera.
+ assert.deepEqual(at(focusTarget(cam, ball, {shown: true, play: false})), cam, 'a free camera keeps its own ring');
+ // Hysteresis: joins inside 40 m, leaves only past FOCUS.leave.
+ assert.ok(FOCUS.leave > CLEAR.lane.reach);
+ const mid = {x: (CLEAR.lane.reach + FOCUS.leave) / 2, z: 0};
+ assert.equal(focusTarget(cam, mid, {shown: true, onBall: false}).onBall, false, 'not joined between the lines');
+ assert.equal(focusTarget(cam, mid, {shown: true, onBall: true}).onBall, true, 'not left between the lines');
+ assert.equal(focusTarget(cam, {x: FOCUS.leave + 1, z: 0}, {shown: true, onBall: true}).onBall, false, 'left past the far line');
+ // A camera wandering about the 40 m line does not swap the ring frame by frame.
+ let on = false, swaps = 0;
+ for (let i = 0; i < 200; i++) { const t = focusTarget(cam, {x: CLEAR.lane.reach + Math.sin(i * .7) * 3, z: 0}, {shown: true, onBall: on}); if (t.onBall !== on) swaps++; on = t.onBall; }
+ assert.ok(swaps <= 1, `${swaps} swaps`);
  let f = {x: 0, z: 0};
  for (let i = 0; i < 60; i++) { const next = focusStep(f, ball); assert.ok(Math.hypot(next.x - ball.x, next.z - ball.z) <= Math.hypot(f.x - ball.x, f.z - ball.z) + 1e-9); f = next; }
  assert.ok(Math.hypot(f.x - 20, f.z - 10) < .1, 'arrives');
@@ -258,21 +270,113 @@ test('the carpet comes in under the old ring on every tier, every carpeted lands
  for (const key of CARPETED) for (const q of ALL_TIERS) {
   const was = today[key] ?? {tufts: 1600, tall: false, parts: 1};
   assert.equal(BIOMES[key].scatter.tallGrass, was.tall, `${key}: tall grass as counted`);
-  const carpet = carpetOf(BIOMES[key]), t = floorTier(TIERS[q]), now = ringBudget(carpet, t), old = ringToday(was, TIERS[q].nearGrass ?? 1);
+  const carpet = carpetOf(BIOMES[key]), t = floorTier(TIERS[q]), now = patchBudget(carpet, t), old = ringToday(was, TIERS[q].nearGrass ?? 1);
   assert.ok(now.triangles < old.triangles, `${key} ${q}: ${now.triangles} triangles against ${old.triangles}`);
   assert.ok(now.draws <= old.draws, `${key} ${q}: ${now.draws} draws against ${old.draws}`);
   assert.equal(BIOMES[key].scatter.tufts, 1600);
  }
  // Medium on Parkland: well under the tufts' 840 thousand.
- const m = ringBudget(carpetOf(BIOMES.parkland), floorTier(TIERS.medium));
+ const m = patchBudget(carpetOf(BIOMES.parkland), floorTier(TIERS.medium));
  assert.ok(m.triangles < .6 * 840000, `${m.triangles}`);
  assert.equal(ringToday({tufts: 1600, tall: false, parts: 1}).triangles, 840000);
- // Heather's cushions a square metre as before, on every tier.
+});
+
+// THE REVIEW'S FINDING A: the cushions, the ferns and the far heath's domes
+// fade on one range from the ring's centre, reaching as far as 0.9.24's 48 m
+// or the carpet's own edge, whichever is further, and the ring carrying them
+// reaches it -- over no more ground than the old ring of 24 m tiles covered,
+// so no more cushions or ferns are built than were.
+test('the heath and the forest floor fade where 0.9.24\'s did, on a ring that reaches them and no bigger than the old one', () => {
+ assert.deepEqual(DECOR.fade, [28, 48], '0.9.24\'s cushions and ferns, and the far heath\'s grow-in');
+ const oldSide = (2 * TODAY.range + 1) * TODAY.tile;
  for (const q of ALL_TIERS) {
-  const carpet = carpetOf(BIOMES.seaside), t = floorTier(TIERS[q]), ng = TIERS[q].nearGrass ?? 1;
-  const before = TODAY.heathShare * 1600 * ng / 576, after = heathShare(carpet, t, 1600, ng) * tileCandidates(carpet, t) / (t.tile * t.tile);
-  assert.ok(Math.abs(before - after) < 1e-9, `${q}: ${after} cushions a square metre against ${before}`);
+  const t = floorTier(TIERS[q]), [d0, d1] = decorFade(t);
+  assert.ok(d1 >= 48 && d1 >= t.fade[1], `${q}: the heath ends at ${d1} m`);
+  assert.ok(d0 >= t.fade[0] && d0 < d1, `${q}: starts at ${d0} m`);
+  // From anywhere in the centre's tile the ring holds the whole fade.
+  assert.ok(decorRange(t) * t.tile >= d1, `${q}: ring reaches ${decorRange(t) * t.tile} m of ${d1}`);
+  assert.ok(decorRange(t) >= t.range, `${q}: the carpet's own tiles inside it`);
+  const side = (2 * decorRange(t) + 1) * t.tile;
+  assert.ok(side <= oldSide, `${q}: ${side} m a side against the old ring's ${oldSide}`);
+  // Cushions: the old ring's count a square metre, over no more ground.
+  const carpet = carpetOf(BIOMES.seaside), ng = TIERS[q].nearGrass ?? 1;
+  const before = TODAY.heathShare * 1600 * ng * (2 * TODAY.range + 1) ** 2;
+  const after = heathShare(carpet, t, 1600, ng) * tileCandidates(carpet, t) * (2 * decorRange(t) + 1) ** 2;
+  assert.ok(after <= before + 1e-6, `${q}: ${after.toFixed(0)} cushion candidates in the ring against ${before}`);
  }
+});
+
+// THE REVIEW'S FINDING D: across the band where the ground's paint blends
+// rough into native (ground.js wildSoft, .34-.66 of the field), the patches
+// rise out of the lawn rather than standing at the lie's .5 as a wall.
+test('across the rough\'s edge with native ground the grass rises with the paint, not at a line', () => {
+ assert.equal(wildSoft(.34), 0); assert.equal(wildSoft(.66), 1); assert.ok(Math.abs(wildSoft(.5) - .5) < 1e-12);
+ const fr = floorOf(BIOMES.parkland, 'rough'), fn = floorOf(BIOMES.parkland, 'native');
+ // Every share from rough to native: the mean height over many patches rises
+ // smoothly, with no step bigger than the share's own step allows.
+ let last = null;
+ for (let s = 0; s <= 1.0001; s += .02) {
+  let h = 0, natives = 0; const N = 400;
+  for (let i = 0; i < N; i++) { const p = blendedPatch(fr, fn, s, 1, (i * .618) % 1, (i + .5) / N); h += p.h / N; natives += p.native ? 1 / N : 0; }
+  assert.ok(Math.abs(natives - Math.min(1, s)) < .01, `share ${s.toFixed(2)}: ${natives} native patches`);
+  if (last !== null) assert.ok(h >= last - 1e-9 && h - last < .02, `share ${s.toFixed(2)}: ${h.toFixed(3)} after ${last.toFixed(3)}`);
+  last = h;
+ }
+ // At either end, the ground's own kind at its own height.
+ const u = .3, rough = blendedPatch(fr, fn, 0, 1, u, .5), native = blendedPatch(fr, fn, 1, 1, u, .5);
+ assert.equal(rough.floor.kind, 'lawn'); assert.equal(rough.h, bladeHeight(fr, 1, u));
+ assert.equal(native.floor.kind, 'fescue'); assert.equal(native.h, bladeHeight(fn, 1, u));
+ // A tee's mown edge still holds the native grass down to the lawn's height.
+ assert.equal(blendedPatch(fr, fn, 1, 0, u, .5).h, bladeHeight(fr, 1, u));
+ assert.equal(blendedPatch(null, null, .5, 1, u, .5), null);
+});
+
+// THE REVIEW'S FINDING E: a tip worked out against the ground it grows on.
+test('a tip is worked out against its own ground, and two grounds share a mesh only where their tips agree', () => {
+ const green = [.11, .25, .06], gold = [.43, .35, .1], accent = [.35, .2, .05];
+ const onGold = tipRatio(KINDS.fescue, gold, accent);
+ // Halfway from the gold root toward the accent: no channel past the accent.
+ gold.forEach((g, i) => { const tip = g * onGold[i]; assert.ok(Math.abs(tip - (g + (accent[i] - g) * KINDS.fescue.tipShare)) < 1e-12); });
+ // The green rough's ratio on the gold root went about twice as red.
+ assert.ok(tipRatio(KINDS.fescue, green, accent)[0] > 1.5 && onGold[0] < 1, 'the old orange tip');
+ const {groups, of} = tipGroups([{key: 'rough', kind: 'fescue', ratio: tipRatio(KINDS.fescue, green, accent)}, {key: 'native', kind: 'fescue', ratio: onGold}]);
+ assert.equal(groups.length, 2); assert.notEqual(of.rough, of.native);
+ const same = tipGroups([{key: 'rough', kind: 'fescue', ratio: [1, 1, 1]}, {key: 'native', kind: 'fescue', ratio: [1 + TIP_MERGE / 2, 1, 1]}]);
+ assert.equal(same.groups.length, 1, 'agreeing tips share one mesh');
+ assert.equal(tipGroups([{key: 'rough', kind: 'lawn', ratio: [1, 1, 1]}, {key: 'native', kind: 'fescue', ratio: [1, 1, 1]}]).groups.length, 2, 'never across kinds');
+});
+
+// THE REVIEW'S FINDING C: when the paint has moved enough to paint again.
+test('the paint is read again when a cue or the rough moves, or the sun turns past its step', () => {
+ const a = {relief: 1, slope: 1, patches: .6, shade: .6, r: .1, g: .2, b: .05, nr: .4, ng: .3, nb: .1, sunX: -.6, sunZ: -.5};
+ assert.equal(paintMoved(a, {...a}), false);
+ assert.equal(paintMoved(null, a), true);
+ for (const k of ['relief', 'slope', 'patches', 'shade', 'r', 'g', 'b']) assert.equal(paintMoved(a, {...a, [k]: a[k] + .01}), true, k);
+ const turn = deg => { const t = Math.atan2(a.sunZ, a.sunX) + deg * Math.PI / 180, l = Math.hypot(a.sunX, a.sunZ); return {...a, sunX: Math.cos(t) * l, sunZ: Math.sin(t) * l}; };
+ assert.equal(paintMoved(a, turn(REPAINT.sunTurn * .5)), false, 'a small turn of the sun');
+ assert.equal(paintMoved(a, turn(REPAINT.sunTurn * 1.5)), true, 'past the step');
+ assert.equal(paintMoved(a, {...a, sunX: .6 * .5, sunZ: .5 * .5}), true, 'the other side of the sky');
+});
+
+// The colonies' "before" is the models' own count, read from the shipped
+// meshes (src/asset-meshes.js through mesh-assets.js), not a number this file
+// agrees with itself about.
+test('the long grass\'s old models are counted from the meshes themselves', async () => {
+ const {familyModels, modelParts} = await import('../src/mesh-assets.js');
+ for (const [family, rec] of Object.entries(LONG_GRASS_TODAY)) {
+  const models = familyModels(family);
+  assert.equal(models.length, rec.triangles.length, `${family}: ${models.length} models`);
+  models.forEach((name, i) => {
+   const parts = modelParts(name), tris = parts.reduce((s, p) => s + (p.geometry.index ? p.geometry.index.count : p.geometry.attributes.position.count) / 3, 0);
+   assert.equal(tris, rec.triangles[i], `${name}: ${tris} triangles`);
+   assert.equal(parts.length, rec.parts[i], `${name}: ${parts.length} parts`);
+  });
+ }
+});
+
+test('a shader patch that finds nothing to replace says so', () => {
+ assert.equal(patchShader('a b c', 'b', 'x'), 'a x c');
+ assert.throws(() => patchShader('a b c', 'q', 'x', 'the test'), /the test found no "q"/);
 });
 
 // STEP 2, STAGE A: the long grass's colonies on a carpet landscape are the

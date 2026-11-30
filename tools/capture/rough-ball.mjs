@@ -24,9 +24,13 @@ import {gpuGate, logRun, readCard} from '../gpu-gate.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (name, d) => { const i = argv.indexOf(name); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const tier = opt('--tier', 'ultra'), wind = Number(opt('--wind', 15)), gap = Number(opt('--gap', .5));
+// `--ground native`: the ball on native ground, 8 m of it all round; `--ground
+// edge`: the ball on rough with native ground 6 to 20 m ahead toward the pin,
+// so the play camera looks across the edge between them (the review's
+// finding D, 30 November 2026). Default `rough`.
+const tier = opt('--tier', 'ultra'), wind = Number(opt('--wind', 15)), gap = Number(opt('--gap', .5)), ground = opt('--ground', 'rough');
 const [label, biome] = argv;
-if (!label || !biome) throw Error('usage: node tools/capture/rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5]');
+if (!label || !biome) throw Error('usage: node tools/capture/rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5] [--ground rough|native|edge]');
 const dir = path.join('bench', 'shots', 'overhaul', label, biome);
 fs.mkdirSync(dir, {recursive: true});
 const card = gpuGate({goal: 'fairway-1-0', cap: Infinity, restMin: 0, utilMax: 30, tempMax: 80, lookSeconds: 5, whileGaming: 'alone'});
@@ -40,17 +44,20 @@ try {
  await p.addStyleTag({content: HIDE_HUD});
  // The spot, and the ball put on it in the hole's own frame; the shot set up
  // toward the pin as a round would.
- const spot = await p.evaluate(at => {
+ const spot = await p.evaluate(([at, ground]) => {
   const v = window.__view, w = v.world, g = w.holes[0].worldPin; v.daylight.hour = at; v.daylight.rate = 0;
   let best = null;
-  for (let r = 60; r < 260 && !best; r += 10) for (let a = 0; a < 6.28; a += .2) { const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; let ok = w.surface(x, z) === 'rough';
-   for (let k = 0; k < 8 && ok; k++) ok = w.surface(x + Math.cos(k * .785) * 8, z + Math.sin(k * .785) * 8) === 'rough';
+  const on = ground === 'native' ? 'native' : 'rough', round = ground === 'edge' ? 3 : 8;
+  for (let r = 60; r < (ground === 'rough' ? 260 : 600) && !best; r += 10) for (let a = 0; a < 6.28; a += .2) { const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; let ok = w.surface(x, z) === on;
+   for (let k = 0; k < 8 && ok; k++) ok = w.surface(x + Math.cos(k * .785) * round, z + Math.sin(k * .785) * round) === on;
+   if (ok && ground === 'edge') { const d = Math.hypot(g.x - x, g.z - z), ux = (g.x - x) / d, uz = (g.z - z) / d; ok = false; for (let s = 6; s <= 20 && !ok; s += 2) ok = w.surface(x + ux * s, z + uz * s) === 'native'; }
    if (ok) { best = {x, z}; break; } }
+  const found = best !== null;
   if (!best) best = {x: g.x, z: g.z - 60};
   window.__play(v.course.toLocal(best));
   v.aimLine.visible = true;
-  return {...best, pin: g};
- }, hourFor(biome, 'afternoon'));
+  return {...best, pin: g, ground, found};
+ }, [hourFor(biome, 'afternoon'), ground]);
  await p.waitForTimeout(4000);
  await save(p, [{file: path.join(dir, 'ball-play.jpg'), width: 1600, quality: .9}]);
  // The same with the clouds' shadows off: is a darker patch round the ball a

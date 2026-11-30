@@ -356,7 +356,10 @@ export function groundMaterial(view,palette){
  const occ=occlusionAtlas(w,extent.x,extent.y,Sx,Sz),coverBytes=new Uint8Array(Sx*Sz*4);
  // Kept for the forest floor (U6, vegetation.js), which grows where the canopy
  // is: the trees' and rocks' share alone, never the houses' (occlusion.js).
- view.groundOcclusion={occ:occ.plants||occ,Sx,Sz,ex:extent.x,ez:extent.y};
+ // `all`: the whole bake, houses too -- the red channel below, which the
+ // carpet's paint copy reads (vegetation.js carpetPainter), so a blade by a
+ // house is as shaded as the ground under it.
+ view.groundOcclusion={occ:occ.plants||occ,all:occ,Sx,Sz,ex:extent.x,ez:extent.y};
  for(let k=0;k<Sx*Sz;k++){coverBytes[k*4]=Math.round(occ[k]*255);coverBytes[k*4+1]=Math.round(owners[k*4+1]*255);}
  // Green: fallen needles or leaves (course.js `fallenField`), the bytes the
  // lie reads -- strawChannel above computes the same 0/1 at the same centres,

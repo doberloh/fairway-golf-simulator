@@ -18331,13 +18331,16 @@ causes, found in the code and confirmed by the second pictures:
   text `#include <project_vertex>`, which windMaterial (textures.js) has
   already replaced, so the varying was never written and each blade was
   darkened by whatever cloud lay over the unset position, all at once. The
-  carpet's shader carries that text as a comment, so the cloud patch's
-  lines land after it (and, since stage A of step 2, the long-grass
-  colonies' and the scatter blades' on a carpet landscape). **Every other
-  wind material -- trees, the long grass and scatter blades on the other
-  landscapes, the old tufts, flowers -- still has the fault on the tiers
-  with clouds (High, Ultra).** Not fixed here: it changes how every tree
-  looks under a cloud, and is the owner's call.
+  carpet's shader carried that text as a comment, so the cloud patch's
+  lines landed after it. **Fixed for every wind material on 30 November
+  2026** (the review's finding H): the position is written at
+  `<fog_vertex>`, which nothing replaces, so trees, long grass, tufts,
+  scatter blades, flowers, ferns and the far heath's domes take the shadow
+  where they stand on High and Ultra, and the comment lines are gone. It
+  changes how every tree looks under a cloud: until then all the foliage on
+  a course dimmed together when a cloud's shadow crossed one point (in
+  practice probably the course's middle, if the unwritten varying read as
+  zero) and none of it darkened under the shadow on the ground beside it.
 The tip is the root's own hue 17% redder, 12% greener and 2% less blue
 (about 13% lighter, a touch yellower) on lawn; fescue's goes 50% of the way
 to the long-grass accent from the paint's mean (85% until step 2 stage A,
@@ -18365,7 +18368,7 @@ its fade; see stage A below). Each patch's value varies 3% either way.
 | Low | 2 each way (25), fade 20-32 m, 0.75 |
 | Medium, High, Ultra | 2 each way (25), fade 20-32 m, every cell |
 
-**What it costs, counted not measured** (`ringBudget` against `ringToday`,
+**What it costs, counted not measured** (`ringBudget`, since the review `patchBudget`, against `ringToday`,
 every grown patch counted as the landscape's largest kind; heather and
 forest floor ride in both and are left out). Parkland: Medium, High and
 Ultra 32,400 patches, 453,600 triangles, at most 50 draws (a lawn and a
@@ -18608,7 +18611,7 @@ Every height, accent and shape count PLACED. The native heights are held
 under each landscape's shortest long-grass family's tallest clump (a test),
 so a colony stands out of the carpet round it.
 
-**Triangles and draws, counted not measured** (floor.js `ringBudget`
+**Triangles and draws, counted not measured** (floor.js `ringBudget`, now `patchBudget`
 against `ringToday` at 1,600 tufts a tile on short rough with a long-grass
 part on native, as Parkland; `colonyBudget` from each family's measured
 models, the four new families counted from `MESH_MODELS`: sedge 145 and 115
@@ -18676,3 +18679,73 @@ Woods and Mountain winter under snow (seasons.js WINTER), as Classic
 Parkland's region does, so neither is the first carpet under snow; the
 colonies lost the models' own winter curing and bloom heads, as on Parkland
 in stage A), a moving camera. The frame rate not measured.
+
+### The review's fixes (30 November 2026)
+
+An independent review of the carpet (cd17e18b) found eight faults; all but
+the colonies' bloom heads and each family's look (left for the native
+grasses' rework) are fixed here. Numbers PLACED unless said.
+
+- **The heath opened a band past the ball.** The heather's cushions and
+  Ultra's ferns and sticks took the carpet's fade (20-32 m; Phone 10-16 m)
+  measured from the camera, while the tiles ringed the ball and the far
+  heath's domes grew in over 28-48 m from the camera. From the play camera
+  (23 m behind the ball) Seaside's cushions were at 84% at the ball and gone
+  9 m past it, the domes under half height until about 38 m from the camera;
+  Ultra's ferns stopped at 32 m where 0.9.24 drew them to 48. Now all three
+  fade on 0.9.24's 28-48 m, or the carpet's own fade where it reaches
+  further (never, on today's tiers), from the ring's centre (floor.js
+  `DECOR`), and the ring of tiles runs 3 tiles each way where they ride
+  (112 m a side, the old ring's was 120), the outer row carrying no carpet.
+- **The ring went to the ball in free flight**, and swapped between camera
+  and ball for a camera standing about 40 m off. Now a play camera's only,
+  and held on the ball to 48 m (`FOCUS.leave`).
+- **Colours went stale.** Moving a Graphics cue or a colour-lab swatch left
+  every built tile, colony and far blade in the old paint; the sun's bearing
+  moves all day with the clock. Now the paint is read again when a cue or
+  the rough's tint moves at all, or the sun's bearing turns 3 degrees (the
+  raking light reads only the bearing: at 3 degrees a rough slope's tone
+  moves under 3%). What it costs when it fires: the ring rebuilt one tile a
+  frame (as walking does, the old tile drawn until its successor is in), and
+  the colonies and far blades repainted 12,000 instances a frame, about 3 ms
+  (Seaside on High: about 0.7 M instances, so about a second of frames, none
+  held).
+- **The paint copy left out the houses' shade**: it read the forest floor's
+  plants-only occlusion, so by a house a blade was up to about 40% lighter
+  than the ground under it (the bake's house pool 0.7 at the wall, times the
+  default shade cue 0.6, times 0.95). Now the cover texture's own.
+- **A hard line of tall grass against the lawn** at the rough's edge with
+  native ground (p2b sheet 5, five landscapes): the ground paints native over
+  the rough through a soft edge, .34 to .66 of the gated field, and the lie
+  switches at .5; the carpet asked the lie. Now the native's share of the
+  paint picks the patch's kind (a hash against the share), mixes its height
+  between the two grounds' and its root colour between their bases, for the
+  carpet, the far blades and the colonies' colour. The gate's distance to
+  the nearest corridor was 2 microseconds a blade (1.4 s of Seaside's load
+  on High); it is now read from a 4 m grid filled as asked. Against the
+  exact share over 200,000 rough and native spots: mean error 0.0002 on
+  Seaside, under 0.0001 on Parkland and Hawaii; 110 spots in 200,000 on
+  Seaside off by more than .05 (8 on Hawaii), where two corridors' nearest
+  distances meet; the colour moved 0.017 at most on Seaside, 0.055 on
+  Hawaii, 0.078 on Parkland (linear, 0-1), on a handful of blades.
+- **The spring bloom's flecks are not copied**: they are flowers painted on
+  the ground between the blades, and a blade tinted toward a flower's colour
+  would be pastel grass, not a flower. Documented, not built.
+- **A gold root went orange at the tip.** The tip ratio was worked out
+  against the rough's mean for every ground: Parkland's fescue on native
+  ground took the green rough's ratio, about (2.0, 0.88, 0.92) -- a gold root
+  went about twice as red. Now against the base of the ground the patch
+  grows on; two grounds whose ratios agree within 0.04 a channel share a
+  geometry and a mesh. Seaside's rough and native do not agree, so its
+  colonies draw six meshes, not three. No landscape's colours were retuned.
+- **The load's paint cost.** `roughPaint` rewritten in scalars, the same
+  numbers to the last bit over 200,000 random spots: 0.16 microseconds a
+  call, was 0.91. With the grid above, the carpet's painting at load on High
+  (Node, this PC): Seaside 0.4 s for 676,000 blades and colony patches (was
+  about 1.6 s with the exact share), Parkland 46 ms, Hawaii 67 ms. The whole
+  vegetation build on Seaside High is about 8 s in Node either way.
+- **Nothing held that vegetation.js used floor.js.** Every shader text the
+  carpet replaces now goes through `patchShader`, which throws on a miss, and
+  tests/carpet-wiring.test.mjs compiles every carpet material against
+  three's own toon shader. The colonies' "before" triangles are read from
+  the shipped models, and `ringBudget` is `patchBudget`, the patches only.

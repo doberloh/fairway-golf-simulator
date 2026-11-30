@@ -681,6 +681,28 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
   has: mesh => meshes.includes(mesh),
   // Something changed that the camera test cannot see: a tree hidden or shown.
   dirty() { stale = true; },
+  // NEW COLOURS FOR A CULLED MESH'S INSTANCES (vegetation.js, the carpet's
+  // colonies and far blades when the ground's paint moves). `fn(i, matrices,
+  // offset, out)` is asked for instance i -- its index as built -- with its
+  // matrix at matrices[offset..offset+15], and writes [r, g, b] into out.
+  // Instances `from` to `to` in the cull's own order, so a caller can spread a
+  // big mesh over frames; the buffers are rewritten once the last is done.
+  // Returns the instance count. A mesh the cull does not hold is recoloured in
+  // its own buffer.
+  recolour(mesh, fn, from = 0, to = Infinity) {
+   const r = records.find(q => q.mesh === mesh), out = [0, 0, 0];
+   if (!r) {
+    const n = mesh.count, m = mesh.instanceMatrix.array, col = mesh.instanceColor?.array;
+    if (!col) return n;
+    for (let i = from, e = Math.min(to, n); i < e; i++) { fn(i, m, i * 16, out); col[i * 3] = out[0]; col[i * 3 + 1] = out[1]; col[i * 3 + 2] = out[2]; }
+    if (to >= n) mesh.instanceColor.needsUpdate = true;
+    return n;
+   }
+   if (!r.srcColour) return r.n;
+   for (let k = from, e = Math.min(to, r.n); k < e; k++) { fn(r.order[k], r.src, k * 16, out); r.srcColour[k * 3] = out[0]; r.srcColour[k * 3 + 1] = out[1]; r.srcColour[k * 3 + 2] = out[2]; }
+   if (to >= r.n) stale = true;
+   return r.n;
+  },
   // Everything back in the buffer, for a render from somewhere else.
   showAll() { all = true; write(); stale = true; },
   // EVERY MESH VISIBLE FOR A SHADER COMPILE. three's compile skips a hidden

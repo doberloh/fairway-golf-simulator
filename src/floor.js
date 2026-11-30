@@ -257,15 +257,19 @@ export function patchNoise(x, y) {
  const a = hashGround(i, j), b = hashGround(i + 1, j), c = hashGround(i, j + 1), d = hashGround(i + 1, j + 1);
  return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy;
 }
-const W = [.3, .59, .11];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+// Written in scalars, into the array it is given (G, 30 November 2026): the
+// first version made a dozen small arrays a call, and a Seaside course on
+// High asks it about three quarters of a million times as it loads.
 function dryTurf(c, tint, a) {
- let d = [c[0] * tint[0], c[1] * tint[1], c[2] * tint[2]];
- const l = dot(c, W) * 1.04, k = l / Math.max(dot(d, W), 1e-4);
- d = d.map(v => v * k);
- const c0 = Math.max(...c) - Math.min(...c), c1 = Math.max(...d) - Math.min(...d), s = Math.min(1, c0 / Math.max(c1, 1e-4));
- d = d.map(v => Math.max(0, l + (v - l) * s));
- return c.map((v, i) => v + (d[i] - v) * a);
+ if (!(a > 0)) return c;
+ const r = c[0], gg = c[1], b = c[2];
+ let dr = r * tint[0], dg = gg * tint[1], db = b * tint[2];
+ const l = (.3 * r + .59 * gg + .11 * b) * 1.04, k = l / Math.max(.3 * dr + .59 * dg + .11 * db, 1e-4);
+ dr *= k; dg *= k; db *= k;
+ const c0 = Math.max(r, gg, b) - Math.min(r, gg, b), c1 = Math.max(dr, dg, db) - Math.min(dr, dg, db), s = Math.min(1, c0 / Math.max(c1, 1e-4));
+ dr = Math.max(0, l + (dr - l) * s); dg = Math.max(0, l + (dg - l) * s); db = Math.max(0, l + (db - l) * s);
+ c[0] = r + (dr - r) * a; c[1] = gg + (dg - gg) * a; c[2] = b + (db - b) * a;
+ return c;
 }
 // Its numbers, every one ground.js's own for the rough (kind 0), kept here
 // once so tests/floor.test.mjs can find each in ground.js's shader text: a
@@ -278,31 +282,32 @@ export const PAINT = {
   dryAmt: .5, dryTint: [1.1, 1.02, .76], dryRamp: [.55, .85], lush: [.9, 1.04, .94], lushRamp: [.58, .88], lushShare: .8}, // PATCHES
  shade: [.95, .9, .78],                              // SOFT OCCLUSION
 };
-export function roughPaint(c, at, cues) {
- const P = PAINT;
- let t = [...c];
- const mul = (k) => { t = t.map((v, i) => v * (Array.isArray(k) ? k[i] : k)); };
+export function roughPaint(c, at, cues, out = [0, 0, 0]) {
+ const P = PAINT, t = out;
  // The baked relief (ground.js, LOCAL RELIEF, BAKED).
- mul(1 + Math.max(-1, Math.min(1, at.relief)) * P.relief * cues.relief);
+ const lift = 1 + Math.max(-1, Math.min(1, at.relief)) * P.relief * cues.relief;
+ t[0] = c[0] * lift; t[1] = c[1] * lift; t[2] = c[2] * lift;
  // The raking light from the sun's side (DIRECTIONAL RELIEF).
  let ny = at.ny; const nx = at.ny < 0 ? -at.nx : at.nx, nz = at.ny < 0 ? -at.nz : at.nz; ny = Math.abs(ny);
- const [ox, oz] = P.rake.old, ol = Math.hypot(ox, oz), sl = Math.hypot(at.sunX, at.sunZ) + 1e-9, e = smooth(P.rake.ease[0], P.rake.ease[1], sl);
+ const ox = P.rake.old[0], oz = P.rake.old[1], ol = Math.hypot(ox, oz), sl = Math.hypot(at.sunX, at.sunZ) + 1e-9, e = smooth(P.rake.ease[0], P.rake.ease[1], sl);
  let bx = ox / ol + (at.sunX / sl - ox / ol) * e, bz = oz / ol + (at.sunZ / sl - oz / ol) * e;
  const bl = Math.hypot(bx, bz) || 1; bx /= bl; bz /= bl;
- mul(1 + (Math.min(P.rake.hi, Math.max(P.rake.lo, 1 + (nx * bx + nz * bz) * P.rake.gain)) - 1) * cues.relief);
+ const rake = 1 + (Math.min(P.rake.hi, Math.max(P.rake.lo, 1 + (nx * bx + nz * bz) * P.rake.gain)) - 1) * cues.relief;
+ t[0] *= rake; t[1] *= rake; t[2] *= rake;
  // The slope's drying, as far as the turf is green (SLOPE DRIES OUT).
  const slope = Math.hypot(nx, nz) / Math.max(ny, 1e-3), dry = smooth(P.dry.from, P.dry.to, slope);
- const lum = dot(t, W), green = Math.min(1, Math.max(0, (t[1] - Math.max(t[0], t[2])) / Math.max(lum, 1e-3) * P.dry.green));
- t = dryTurf(t, P.dry.parched, dry * green * cues.slope);
+ const lum = .3 * t[0] + .59 * t[1] + .11 * t[2], green = Math.min(1, Math.max(0, (t[1] - Math.max(t[0], t[2])) / Math.max(lum, 1e-3) * P.dry.green));
+ dryTurf(t, P.dry.parched, dry * green * cues.slope);
  // The rough's patches (PATCHES, the rough's row).
  const q = P.patch, s = q.scale, n1 = patchNoise(at.x / s + q.o1[0], at.z / s + q.o1[1]), n2 = patchNoise(at.x / s * q.k2 + q.o2[0], at.z / s * q.k2 + q.o2[1]), n3 = patchNoise(at.x / (s * q.k3) + q.o3[0], at.z / (s * q.k3) + q.o3[1]);
- mul(1 + ((n1 * q.mix[0] + n2 * q.mix[1]) - .5) * 2 * q.amp * cues.patches);
- t = dryTurf(t, q.dryTint, smooth(q.dryRamp[0], q.dryRamp[1], n3) * q.dryAmt * cues.patches);
+ const tone = 1 + ((n1 * q.mix[0] + n2 * q.mix[1]) - .5) * 2 * q.amp * cues.patches;
+ t[0] *= tone; t[1] *= tone; t[2] *= tone;
+ dryTurf(t, q.dryTint, smooth(q.dryRamp[0], q.dryRamp[1], n3) * q.dryAmt * cues.patches);
  const lush = smooth(q.lushRamp[0], q.lushRamp[1], 1 - n3) * q.dryAmt * q.lushShare * cues.patches;
- t = t.map((v, i) => v + (v * q.lush[i] - v) * lush);
- // The shade under trees and rocks (SOFT OCCLUSION).
+ for (let i = 0; i < 3; i++) t[i] += (t[i] * q.lush[i] - t[i]) * lush;
+ // The shade under trees, rocks and houses (SOFT OCCLUSION).
  const occ = at.occ * cues.shade;
- mul(P.shade.map(k => 1 - occ * k));
+ for (let i = 0; i < 3; i++) t[i] *= 1 - occ * P.shade[i];
  return t;
 }
 
@@ -337,9 +342,19 @@ export const CLEAR = {
 // and is not following it in flight; otherwise on the camera. The centre
 // moves toward its target by `follow` of the way a frame, so the switch at a
 // shot is a slide, not a jump; past `snap` metres (a new hole) it jumps. PLACED.
-export const FOCUS = {follow: .12, snap: 60};
-export function focusTarget(cam, ball, shown, tracking) {
- return shown && !tracking && Math.hypot(cam.x - ball.x, cam.z - ball.z) < CLEAR.lane.reach ? {x: ball.x, z: ball.z} : {x: cam.x, z: cam.z};
+//
+// ONLY FOR A PLAY CAMERA, AND NOT FLICKERING AT THE LINE (the review, 30
+// November 2026). A free-flight camera within 40 m of the ball drew the ring
+// at the ball and left bare paint at its own feet; and a camera standing about
+// 40 m off swapped the ring between itself and the ball frame by frame. Now
+// `play` must be true (vegetation.js: not free flight, not the overview, not
+// the menu's circling camera), and once on the ball the ring stays there until
+// the camera is `leave` metres off (PLACED: 48, against the 40 m it joins at).
+// `state.onBall` carries the choice from frame to frame.
+export const FOCUS = {follow: .12, snap: 60, leave: 48};
+export function focusTarget(cam, ball, {shown, tracking, play = true, onBall = false} = {}) {
+ const d = Math.hypot(cam.x - ball.x, cam.z - ball.z), on = !!shown && !tracking && play && d < (onBall ? FOCUS.leave : CLEAR.lane.reach);
+ return on ? {x: ball.x, z: ball.z, onBall: true} : {x: cam.x, z: cam.z, onBall: false};
 }
 export function focusStep(focus, target) {
  const d = Math.hypot(target.x - focus.x, target.z - focus.z);
@@ -376,6 +391,93 @@ export const CLEAR_GLSL = `float floorClearAt(vec3 p,vec3 cam,vec4 ball,vec2 aim
  return min(fb,min(fl,fa));
 }`;
 
+// THE HEATH AND THE FOREST FLOOR ON A CARPET LANDSCAPE (the review, 30
+// November 2026). The carpet's tiles carry the heather's cushions and Ultra's
+// ferns and sticks, and these took the carpet's fade (20-32 m, Phone 10-16 m)
+// measured from the CAMERA while the tiles ringed the BALL; the far heath's
+// domes still grew in over 28-48 m from the camera. From the play camera, 23 m
+// behind the ball on Seaside, the cushions were gone 9 m past the ball and the
+// domes barely begun: a band with no heath in it; and Ultra's ferns stopped at
+// 32 m where 0.9.24 drew them to 48. Now the cushions, the ferns and sticks
+// and the domes' grow-in all fade on one range from the ring's centre
+// (floorFocus): 0.9.24's 28-48 m, or the carpet's own fade where that reaches
+// further, and the ring of tiles carrying them reaches its end (`decorRange`
+// tiles each way; the carpet itself still grows only `range` each way).
+export const DECOR = {fade: [28, 48]};
+export const decorFade = tier => [Math.max(DECOR.fade[0], tier.fade[0]), Math.max(DECOR.fade[1], tier.fade[1])];
+export const decorRange = tier => Math.max(tier.range, Math.ceil(decorFade(tier)[1] / tier.tile));
+
+// THE EDGE BETWEEN ROUGH AND NATIVE GROUND (the review; the owner's sheet
+// bench/shots/overhaul/p2b-sheets/5-native-ground-play-and-side.jpg, local:
+// a hard line of tall gold grass against the lawn on five landscapes). The
+// ground paints native ground over the rough by its gated field through
+// `wildSoft` (ground.js: smoothstep .34-.66), while the lie -- and so the
+// carpet, which asked `surface` -- switches at .5. `nativeShare` is the
+// paint's share at a spot (vegetation.js reads the field and the gate); the
+// colour under a patch is the rough's and the native's mixed by it, and its
+// height and kind follow it (`blendedPatch`), so the tall grass rises out of
+// the lawn across the band the paint blends over.
+export const wildSoft = f => smooth(.34, .66, f);
+// A patch at a spot with native share `share`: its kind is the native's where
+// `pick` (0..1, a hash of the patch) falls under the share, else the rough's,
+// so the band is a dither of the two; its height the two kinds' heights at
+// draw `u` mixed by the share, so it rises evenly whichever kind it is. `fr`
+// and `fn` are the rough's and the native's floors (floorOf); `fade` the tee
+// and carry fade, which lawn ignores (bladeHeight). Null where neither grows.
+export function blendedPatch(fr, fn, share, fade, u, pick) {
+ const s = Math.min(1, Math.max(0, share));
+ if (!fr && !fn) return null;
+ const hr = fr ? bladeHeight(fr, fade, u) : 0, hn = fn ? bladeHeight(fn, fade, u) : 0;
+ const floor = !fn ? fr : !fr ? fn : pick < s ? fn : fr;
+ const h = !fn ? hr : !fr ? hn : hr + (hn - hr) * s;
+ return {floor, h, native: floor === fn && !!fn};
+}
+
+// THE TIP, WORKED OUT AGAINST THE GROUND IT GROWS ON (the review: Parkland's
+// fescue on native ground took a tip ratio worked out against the green
+// rough's mean, so a gold root went about twice as red at the tip -- orange).
+// A patch's geometry carries tip over root, so it is made once for each kind
+// and ground base whose ratios differ; two whose ratios agree within `merge`
+// in every channel share one, and so one mesh a tile. PLACED: .04.
+export const TIP_MERGE = .04;
+export function tipGroups(entries) {
+ // entries: [{key, kind, ratio}] -> {groups: [{kind, ratio}], of: {key: index}}
+ const groups = [], of = {};
+ for (const e of entries) {
+  let i = groups.findIndex(g => g.kind === e.kind && g.ratio.every((v, c) => Math.abs(v - e.ratio[c]) <= TIP_MERGE));
+  if (i < 0) { i = groups.length; groups.push({kind: e.kind, ratio: e.ratio}); }
+  of[e.key] = i;
+ }
+ return {groups, of};
+}
+
+// WHEN THE PAINT HAS MOVED UNDER A BUILT TILE (the review: tiles, colonies and
+// far blades keep the colour they were painted with). The Graphics panel's
+// cues and the colour lab's rough change in a frame; the sun turns all day.
+// The paint is read again when any cue or tint moves, or the sun's bearing
+// has turned `sunTurn` degrees since (the raking light reads only its bearing:
+// at 3 degrees a rough slope's tone moves under 3%). PLACED.
+export const REPAINT = {sunTurn: 3};
+export function paintMoved(a, b) {
+ if (!a || !b) return true;
+ for (const k of ['relief', 'slope', 'patches', 'shade', 'r', 'g', 'b', 'nr', 'ng', 'nb']) if (Math.abs((a[k] ?? 0) - (b[k] ?? 0)) > 1e-6) return true;
+ const la = Math.hypot(a.sunX, a.sunZ), lb = Math.hypot(b.sunX, b.sunZ);
+ if ((la < 1e-6) !== (lb < 1e-6)) return true;
+ if (la < 1e-6) return false;
+ const cos = (a.sunX * b.sunX + a.sunZ * b.sunZ) / (la * lb);
+ return cos < Math.cos(REPAINT.sunTurn * Math.PI / 180);
+}
+
+// A SHADER PATCH THAT CANNOT MISS SILENTLY. Every text the carpet's
+// materials replace in a three.js shader goes through this: a target that is
+// not there (three renamed a chunk, another patch replaced it first) throws,
+// so the program fails to build where a test or the console can see it,
+// instead of drawing the grass without the change.
+export function patchShader(source, target, replacement, what = 'a carpet patch') {
+ if (!source.includes(target)) throw new Error(`Fairway: ${what} found no "${target}" in its shader`);
+ return source.replace(target, replacement);
+}
+
 // Heather keeps its cushions inside the carpet (vegetation.js, the old ring's
 // heather), at the old ring's cushions a square metre: the old share of its
 // candidates, over the carpet's cells a square metre. `tufts` is the
@@ -385,14 +487,17 @@ export function heathShare(floor, tier, tufts, nearGrass = 1) {
  return Math.min(1, old / (tileCandidates(floor, tier) / (tier.tile * tier.tile)));
 }
 
-// WHAT THE RING COSTS, as an upper bound: every patch the tier grows, each of
-// the landscape's largest kind. Instances are patches, triangles theirs
-// (sent, whether or not the distance thinning draws them), draws one mesh a
-// kind a tile. Heather's cushions and Ultra's forest floor ride on a tile in
-// both rings at the same counts a square metre, and are counted in neither.
-export function ringBudget(floor, tier) {
+// WHAT THE CARPET'S OWN PATCHES COST, as an upper bound: every patch the tier
+// grows, each of the landscape's largest kind. Instances are patches,
+// triangles theirs (sent, whether or not the distance thinning draws them),
+// draws at most one mesh a ground a tile (a tip group a ground, tipGroups).
+// ONLY THE PATCHES (renamed from ringBudget, the review): the heather's
+// cushions and Ultra's forest floor ride on the tiles at the old ring's counts
+// a square metre over a ring no larger than the old one (decorRange; tested),
+// and the course-wide blades are the scatter's, not the ring's.
+export function patchBudget(floor, tier) {
  const tiles = (2 * tier.range + 1) ** 2, instances = tiles * Math.round(tileCandidates(floor, tier) * Math.min(1, tier.density));
- return {tiles, instances, triangles: instances * floor.blades, draws: tiles * floor.names.length};
+ return {tiles, instances, triangles: instances * floor.blades, draws: tiles * Object.keys(floor.kinds).length};
 }
 // THE LONG GRASS ON A CARPET LANDSCAPE (step 2, stage A, 30 November 2026;
 // vegetation.js addLongGrass). The colonies were Blender clump models, about
@@ -436,16 +541,17 @@ export const LONG_GRASS_TODAY = {
 // the tee's thinning and the ground's refusals only lower both sides alike),
 // before and after. `quality` the tier (its `grass` share scales the count),
 // `carpet` the landscape's (carpetOf). Draws: before, a mesh a model a part;
-// after, a mesh a shape a patch kind the carpet's grounds grow.
+// after, at most a mesh a shape a ground the carpet grows on (a patch kind
+// and its tip, tipGroups: two grounds whose tips agree share one).
 export function colonyBudget(longGrass, quality, carpet) {
  const colonies = Math.round(longGrass.count * (quality?.grass ?? 1)), clumps = colonies * COLONY.most;
- const kinds = [...new Set(carpet.names.map(n => COLONY.kindOn[n]).filter(Boolean))];
+ const kinds = [...new Set(carpet.names.map(n => COLONY.kindOn[n]).filter(Boolean))], grounds = Object.keys(carpet.kinds).length;
  const fams = longGrass.families.map(([name, weight]) => ({weight, ...LONG_GRASS_TODAY[name]}));
  const total = fams.reduce((n, f) => n + f.weight, 0);
  const per = fams.reduce((n, f) => n + f.weight * f.triangles.reduce((a, b) => a + b, 0) / f.triangles.length, 0) / total;
  return {colonies, clumps,
   before: {triangles: Math.round(clumps * per), draws: fams.reduce((n, f) => n + f.parts.reduce((a, b) => a + b, 0), 0)},
-  after: {triangles: clumps * Math.max(...kinds.map(k => KINDS[k].blades)), draws: (carpet.shapes ?? COLONY.variants) * kinds.length}};
+  after: {triangles: clumps * Math.max(...kinds.map(k => KINDS[k].blades)), draws: (carpet.shapes ?? COLONY.variants) * grounds}};
 }
 // The old ring on the same terms, for the comparison: `tufts` the landscape's
 // count a 24 m tile, `tall` whether every candidate is tall (the Links' rough),
