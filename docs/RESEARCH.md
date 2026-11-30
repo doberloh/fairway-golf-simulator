@@ -15905,6 +15905,17 @@ fading in over 900 m; a sea bed 8 m under the water and a lake's 5 m, the
 shore starting 40 to 300 m out by a 500 m noise; a lake's water out to
 1,100 to 1,500 m, hills of 110 m beyond; five islets on a side of sea and islands; the
 sea 2.5 m under the lowest ground of the land when the file names none.
+Since 29 November 2026 the water past a corner is a shape of its own, also
+all PLACED: banks 120 m wide everywhere (the near shore's, as before; the far
+shore's was 400 m); a lake's far shore at its middle, 1,300 m plus 0 to 780 m
+by noise; a lake beside land ends in a half ellipse as wide as the lake and
+0.6 of its half-width long, its tip 100 to 400 m past the corner by a 400 m
+noise (further where the cap is longer); the sea's coast beside land bends out
+by past^2 / 600 m, times 0.5 to 1.5 by a 1.2 km noise. Measured on seed SIDES
+(Classic Parkland, 9 holes), walking out from each corner along rays 2 degrees
+apart: the longest run of ground 0 to 1.7 m above the water (beach) on one
+ray was 220 to 760 m before and 0 to 60 m after, over a lake side, a sea
+beside hills, a lake beside a range and sea and islands.
 
 What went wrong on the way is in SURROUNDINGS.md, rounds 2 to 4 and 8, and
 PROJECT_HANDOFF, *THE SURROUNDINGS ARE THE COURSE'S OWN TREES, AS PICTURES*.

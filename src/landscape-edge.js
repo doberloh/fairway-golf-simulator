@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {biomeOf} from './biomes.js';
 import {fbm,hash,saltOf,carvedField,landformOf,massifHeading} from './landforms.js';
-import {SURROUND_SIDES,SIDE_ANGLE} from './surround-sides.js';
+import {SURROUND_SIDES,SIDE_ANGLE,waterSide} from './surround-sides.js';
 // Join the detailed ground's exact perimeter vertices to progressively wider
 // landscape rings. No overlapping rectangular backdrop or exposed tile edge.
 //
@@ -27,7 +27,8 @@ import {SURROUND_SIDES,SIDE_ANGLE} from './surround-sides.js';
 // course-doc.js): each side one of SURROUND_KINDS, `auto` being whatever the
 // landscape itself raises there. North is -z, east +x, as the builder's plan
 // is drawn. A point past a side takes that side's kind; past a corner, the
-// two sides' by the squares of how far it lies past each, so nothing steps.
+// two sides' by the squares of how far it lies past each, so nothing steps --
+// the land only: water is a shape on the plan (`wetOf` in `sidedRelief`).
 //
 //  flat      the course's own country carried on, nothing added
 //  hills     rolling hills, 160 m
@@ -54,26 +55,93 @@ function sidedRelief(w,sur,{auto,peaks,mesas,massif,isles}){
  const sShore=saltOf(w.settings.seed,'shore'),bay=(x,z)=>260*fbm(x/500,z/500,sShore,2);
  const rolling=(x,z)=>Math.abs(Math.sin(x/520+Math.sin(z/430)))*.55+Math.abs(Math.sin(z/680+x/810))*.3+Math.abs(Math.sin(x/173-z/230))*.15;
  const mountainSide=SURROUND_SIDES.find(k=>sur.sides[k]==='mountain');
- const kindAt=(side,x,z,d,y0,cell)=>{
+ // What a side raises out of the ground. A side of water raises nothing here
+ // but what stands in or beyond it (a lake's far hills, the islets): its
+ // water is a shape on the plan, `wetOf` below.
+ const landOf=(side,x,z,d,y0,cell)=>{
   const kind=sur.sides[side]??'auto',rise=ss(d,0,900);
   switch(kind==='mountain'&&side!==mountainSide?'range':kind){
-   case 'flat':return 0;
+   case 'flat':case 'sea':case 'islands':return 0;
    case 'hills':return 160*H*rolling(x,z)*rise;
    case 'range':return 850*H*peaks(x,z,cell)*rise;
    case 'mountain':return 900*H*massif(x,z)*rise;
    case 'mesas':return 240*H*mesas(x,z)*rise;
-   // Water asks for a level, not a lift: the ground as it stands is `y0`
-   // (the ring passes it; without it a side of water adds nothing).
-   case 'sea':{if(y0===undefined)return 0;const b=bay(x,z);return (level-8-y0)*ss(d,40+b,160+b);}
-   case 'islands':{if(y0===undefined)return 0;const b=bay(x,z);return (level-8-y0)*ss(d,40+b,160+b)+(isles?isles(x,z):0);}
-   case 'lake':{if(y0===undefined)return 0;const b=bay(x,z),far=3*bay(x+900,z-700);return (level-5-y0)*ss(d,40+b,160+b)*(1-ss(d,1100+far,1500+far))+110*H*rolling(x,z)*ss(d,1400+far,2600+far);}
+   case 'lake':{const far=3*bay(x+900,z-700);return 110*H*rolling(x,z)*ss(d,1400+far,2600+far);}
    default:return auto(x,z,d,y0,cell);
   }
+ };
+ // WATER IS A SHAPE ON THE PLAN, NOT A BLENDED HEIGHT (the owner, 29 November
+ // 2026, on a lake side in the builder: "the resulting lake has odd
+ // shorelines"). Until then a side of water was one more lift in the corner
+ // blend below: past a corner its depth was shared with the next side by
+ // direction alone, so the water met the land along a straight line running
+ // out from the course's corner to the horizon, with a wedge of beach that
+ // widened with distance -- a lake 1.5 km across with two ruled ends, a sea
+ // whose coast left the corner as a ray. Now each side of water says how
+ // wet a point is, in its own frame: `across` metres out from the ground's
+ // edge and `past` metres beyond the end of that edge. Its banks are metres
+ // wide wherever they are, and its wet ground is laid at the water's depth
+ // over whatever the sides raise (`relief` below).
+ //  - A lake whose neighbour is land ENDS: past the corner the band closes in
+ //    an oval cap as wide as the lake and 0.6 of its half-width long, its tip
+ //    100 to 400 m past the corner by a noise (or further, where the cap is
+ //    longer: a cap never starts short of the corner).
+ //  - The sea's coast whose neighbour is land TURNS: past the corner the shore
+ //    bends away (out by past^2 / 600 m, times 0.5 to 1.5 by a 1.2 km noise),
+ //    so it rounds the corner and runs off between the two sides as a bay
+ //    narrowing toward the course, instead of along a ray.
+ //  - Water beside water WRAPS: past the corner `across` is the distance from
+ //    the corner itself, so the two sides' shores meet in one arc. A sea beside
+ //    a lake treats the lake as land (the sea turns, the lake wraps into it),
+ //    or the open sea would flood the lake's far shore at the corner.
+ // PLACED: every number. `level` and `y0` as before: without the ground under
+ // it (tests, tools) a side of water adds nothing.
+ const DEPTH={sea:8,islands:8,lake:5},sEnd=saltOf(w.settings.seed,'lake-end');
+ const gx=w.groundGrid?.halfX??w.halfX,gz=w.groundGrid?.halfZ??w.halfZ;
+ // The two neighbours of each side: toward -along, toward +along.
+ const NEXT={e:['n','s'],w:['n','s'],n:['w','e'],s:['w','e']};
+ const wetOf=(side,x,z)=>{
+  const kind=sur.sides[side],depth=DEPTH[kind];if(!depth)return 0;
+  const ew=side==='e'||side==='w',along=ew?z:x;
+  let across=ew?(side==='e'?x:-x)-gx:(side==='s'?z:-z)-gz,past=Math.abs(along)-(ew?gz:gx);
+  if(across<=0)return 0;
+  const next=sur.sides[NEXT[side][along<0?0:1]],lake=kind==='lake';
+  if(past>0&&waterSide(next)&&(lake||next!=='lake')){across=Math.hypot(across,past);past=0;}
+  const near=40+bay(x,z);
+  // (The sea's turning coast is measured square to itself -- its slope
+  // `lean` -- so its bank stays 120 m wide and its bays push it sideways,
+  // not along itself, where it runs nearly straight out.)
+  if(!lake){
+   if(past<=0)return ss(across,near,near+120);
+   const wob=.5+fbm(x/1200,z/1200,sEnd+1,2),lean=Math.hypot(1,past*wob/300);
+   return ss((across-40-past*past/600*wob)/lean-bay(x,z),0,120);
+  }
+  // The lake: a band from its near shore to its far one, and past a corner
+  // with land an oval cap -- a half ellipse as wide as the lake, `cap` metres
+  // long, tangent to both shores, starting `start` metres past the corner.
+  // `inside` is metres in from the shore, the bank 120 m wide as the near
+  // shore's always was.
+  const inner=near+60,outer=1300+3*bay(x+900,z-700),mid=(inner+outer)/2,half=Math.max(100,(outer-inner)/2);
+  const cap=.6*half,start=Math.max(0,100+300*fbm(x/400,z/400,sEnd,2)-cap),over=Math.max(0,past-start)/cap;
+  const inside=(1-Math.hypot((across-mid)/half,over))*half;
+  return ss(inside,-60,60);
  };
  return (x,z,distance,y0,cell)=>{
   const qx=Math.max(0,Math.abs(x)-w.halfX),qz=Math.max(0,Math.abs(z)-w.halfZ),a=qx*qx,b=qz*qz,t=a+b;
   if(t<=0)return 0;
-  return (a?a/t*kindAt(x>0?'e':'w',x,z,distance,y0,cell):0)+(b?b/t*kindAt(z>0?'s':'n',x,z,distance,y0,cell):0);
+  // Every side but water: past a side its kind, past a corner the two
+  // sides' by the squares of how far the point lies past each.
+  const sx=x>0?'e':'w',sz=z>0?'s':'n',wa=a/t,wb=b/t;
+  const land=(wa?wa*landOf(sx,x,z,distance,y0,cell):0)+(wb?wb*landOf(sz,x,z,distance,y0,cell):0);
+  if(y0===undefined)return land;
+  const isle=isles?(sur.sides[sx]==='islands'?wa:0)+(sur.sides[sz]==='islands'?wb:0):0;
+  // The water: wet anywhere any side's water reaches, at the depth of the
+  // sides wet there. (A point past one side is wet only by that side or the
+  // two it meets at its ends.)
+  let dry=1,deep=0,sum=0;
+  for(const side of SURROUND_SIDES){const k=wetOf(side,x,z);if(k>0){dry*=1-k;deep+=k*DEPTH[sur.sides[side]];sum+=k;}}
+  const wet=1-dry,lift=land*dry;
+  return (wet>0?(level-deep/sum-y0)*wet:0)+lift+(isle?isle*isles(x,z):0);
  };
 }
 export function ringRelief(w){

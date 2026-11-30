@@ -1129,7 +1129,9 @@ islands* or *A lake* -- with **Height** (how high the hills, ranges and mesas
 stand, from about a third to twice their usual) and **Trees** (*As the
 landscape*, *No trees*, *A few*, *Half wooded*, *Thick woods*). It is
 scenery: nothing on the course changes. A side of water stands below the
-lowest of your land, so it never floods a hole; one big mountain stands on
+lowest of your land, so it never floods a hole; a lake's ends round off
+just past the corners, the sea's coast curves round them, and two sides of
+water next to each other join into one; one big mountain stands on
 one side only, and a second side that asks for it gets a range. Press Game
 view to see it. It is saved in the .fairway file, the game draws it, and it
 has no Undo step. (Added 12 November 2026; pressed in the builder's own page

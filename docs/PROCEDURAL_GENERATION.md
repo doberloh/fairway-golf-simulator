@@ -373,7 +373,10 @@ order:
    on each side** (`surround`, surround-sides.js; `sidedRelief`): the
    landscape's own, open country, rolling hills (160 m), a range (850 m), one
    big mountain (900 m), mesas (240 m), the sea, sea and islands, or a lake
-   with a far shore; corners blend, and a shore wanders 40 to 300 m out.
+   with a far shore; the land's corners blend, the water is a shape of its
+   own (a lake's ends rounded past the corners, the sea's coast turning,
+   water beside water joined round the corner), and a shore wanders 40 to
+   300 m out.
    COURSE_BUILDER.md, *A course's own surroundings*. **A peaked range has
    crags** (13 November 2026, `crags`): a ridged noise over four scales, 320
    m down to 40 m, up to about a quarter of the range's lift, none on a
