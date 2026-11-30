@@ -91,8 +91,12 @@ end at its merge. RULES_HISTORY.md, *The 1.0 work*.
   - **Two agents at most, never two writing the same files.** They work in
     this checkout on this branch: no worktree, no branch of their own, no
     commit, no push.
-  - **An agent runs no job while a game is on the card.** With no game it
-    may run its own test files, inside the ten-file limit.
+  - **While a game is on the card, one agent at most runs jobs, one at a
+    time and only the light kind** -- a syntax check (`node --check`), a
+    single test file -- and the session runs nothing meanwhile: still one
+    job at a time. Builds and every browser job (smoke, a capture) stay the
+    session's. With no game an agent may run its own test files, inside the
+    ten-file limit.
   - **An agent's report is not proof.** Its change is read and its tests are
     run by the session before the work is called done (*Built is not
     working*).
