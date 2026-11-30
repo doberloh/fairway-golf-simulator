@@ -48,8 +48,9 @@ wrong, unfinished, or owed a check.
 
 **The 1.0 work** (the owner, 29 November 2026; branch `fairway-1-0`;
 AGENTS.md, *The 1.0 work is on `fairway-1-0`*). Five pieces, chosen from an
-idea hunt; **the order is the owner's and not yet chosen, and nothing is
-built**. The owner follows it on a page whose source is
+idea hunt; **piece 1 is the only one chosen** (the owner, 29 November 2026,
+to spare tokens); the others wait. The owner follows it on a page whose
+source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
 from the hunt are in IDEAS.md, marked 29 November 2026.
 
@@ -79,9 +80,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   of the change. Needs shots kept by club across sessions. Launch-monitor
   first, and a real monitor through the bridge is still unplayed (*Only the
   owner can check*).
-- [ ] **Each piece that changes the look ends with a frame-rate pass on every
-  tier**, before and after; a pass that waited for a free card is listed on
-  the page until run.
+- [ ] **Every graphics change leaves the frame rate better on every tier**
+  (the owner, 29 November 2026), measured against the build before it; the
+  build before piece 1 is `bench/ab/1-0-before/index.html` (local, 0.9.24).
+  A change not yet measured, because a game was on the card, is listed on
+  the page as not measured.
 - [ ] **The memory lines in `tools/gpu-gate.mjs` are PLACED** (2 GB of RAM
   free, 4 and 8 GB of commit left): measure what a test file, a build and a
   smoke run take, and set them from that. The gate prints the reading and

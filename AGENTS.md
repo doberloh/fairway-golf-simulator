@@ -29,8 +29,17 @@ Five big pieces the owner chose from an idea hunt, all on the one branch
 `fairway-1-0` until the owner merges it: the ground you stand on, sky and
 light by the hour, built courses in their real place, Game Night, and the
 Combine and Coach (TODO.md, *Fairway 1.0*). **The order is the owner's**, one
-piece at a time. These terms are the branch's and end at its merge.
-RULES_HISTORY.md, *The 1.0 work*.
+piece at a time: **piece 1, the ground, is the only one chosen** (29 November
+2026); the others wait for the owner's word. These terms are the branch's and
+end at its merge. RULES_HISTORY.md, *The 1.0 work*.
+
+- **Spend the session's own tokens sparingly, and delegate as much as can
+  be** (the owner, 29 November 2026: "I'm very concerned about not finishing
+  this work with the tokens i have while using fable ... delegate as much as
+  you can"). An Opus agent maps the code, drafts the plan, builds and drafts
+  the documentation; the session decides, runs the jobs, reads the change and
+  the pictures, and commits. It does not read a long file itself when an
+  agent's map with file and line will do.
 
 - **The owner follows it on a page, and the page is kept current** (the
   owner: "As we work through all of these, i want the artifact updated").
@@ -38,10 +47,15 @@ RULES_HISTORY.md, *The 1.0 work*.
   never committed); publish that same file again after every step that
   changes where a piece stands, what is waiting on the owner, or what was
   seen and not seen. Every idea from the hunt stays on it, picked or not.
-- **A piece that changes the look ends with a frame-rate pass on every
-  tier**, measured before and after (the owner, 29 November 2026). Frame
-  measurements still wait for a free card, so a pass that is owed is listed
-  on the page until it has run.
+- **Every graphics change leaves the frame rate better than it found it, on
+  every tier** (the owner, 29 November 2026: "for the graphics passes I would
+  prefer IMPROVED framerates after each change"). Held is not enough: a
+  change draws less than what it replaces or brings its own saving, and is
+  measured against the build before it (`tools/frame-ab.mjs`, four rounds,
+  the best-load line; the build before piece 1 is kept in
+  `bench/ab/1-0-before/`). Frame measurements still wait for a free card, so
+  a change whose measurement is owed is listed on the page as not yet
+  measured, never as faster.
 - **Beside a game, a job is low and memory aware** (the owner: the same
   methods as the Multiplayer session, and "We can do testing and GPU use
   while I'm gaming, but it needs to be low usage and be memory and overhead
@@ -66,14 +80,14 @@ RULES_HISTORY.md, *The 1.0 work*.
     owner is back.**
 - **The session coordinates and Opus agents build** (the owner asked whether
   that was better, and to codify it if so). It is, for part of the work:
-  - **The session keeps** each piece's design, anything where the judgement
-    is the work (how it looks, shaders, the generator, the ball), the review
-    of every change, every job (builds, tests, smoke, captures, benches),
-    the documentation, the page and the commits.
-  - **Opus agents (`model: "opus"`) build** what can be written down exactly:
-    a rules module with its Node test, research with its sources, reading
-    the code, one landscape's pass from a recipe the session has set. The
-    brief names the files, what done looks like and what is ruled out.
+  - **The session keeps** the decisions on each piece's design and look, the
+    review of every change, every job (builds, tests, smoke, captures,
+    benches), the page and the commits.
+  - **Opus agents (`model: "opus"`) do the rest**: mapping the code, drafting
+    a plan, building (shaders and drawing code too, from a design the
+    session has chosen), research with its sources, the documentation's
+    first draft. The brief names the files, what done looks like and what is
+    ruled out.
   - **Two agents at most, never two writing the same files.** They work in
     this checkout on this branch: no worktree, no branch of their own, no
     commit, no push.

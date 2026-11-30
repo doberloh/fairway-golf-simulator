@@ -776,3 +776,16 @@ anyway, so agents cannot test in parallel. Hence the session keeps the
 design, the judging, the jobs and the review, and two agents at most build.
 It lifts the pacing kept since 4 November 2026 (one main agent unless the
 owner asks) for this branch only, because here the owner asked.
+
+**The same night, narrower and cheaper.** Having read the page, the owner:
+"I'm very concerned about not finishing this work with the tokens i have
+while using fable. So maybe lets just do goal number 1 and delegate as much
+as you can ... Also for the graphics passes I would prefer IMPROVED
+framerates after each change." Three changes to the branch's terms: only
+piece 1 (the ground) is chosen; the split moved further toward the agents,
+who now map, plan, build and draft while the session decides, runs jobs and
+reviews; and "a frame-rate pass at the end of a piece" became "every
+graphics change leaves the frame rate better, on every tier". The last one
+shapes the design, not only the checking: thicker grass has to draw less
+than the scatter it replaces. A copy of the game from before piece 1 is kept
+(`bench/ab/1-0-before/`, local) as what each change is measured against.
