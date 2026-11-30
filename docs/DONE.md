@@ -25,6 +25,34 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Known wrong: a cloud's shadow on what the wind moves (branch `fairway-1-0`, 30 November 2026)
+
+- [x] **Cloud shadows on wind-moved plants all read one cloud** (High and
+  Ultra; in 0.9.24 and before). Reported by the builder of the 1.0 carpet,
+  confirmed by an independent review, fixed in commit 5f6cb984 and SEEN in
+  pictures the same day. The cause: `windMaterial` (textures.js) replaces
+  `#include <project_vertex>`, and `applyCloudShadows` runs last, so its
+  vertex replace matched nothing and `vCloudWorld` was never written. Every
+  wind-moved material (trees, tufts, long grass, scatter blades, flowers,
+  ferns, far heath domes) read the cloud shadow at the world's centre.
+  The fix hooks `<fog_vertex>`, which every such material still carries
+  (`CLOUD_HOOK`, cloud-shadows.js); `tests/cloud-shadows-wind.test.mjs`
+  fails if a wind-moved material compiles without the varying written.
+  - **What the bug looked like** (Parkland, High, noon, one cloud's soft edge
+    held across a stand of 45 trees; before = 30a749f1, after = cdb6d61a):
+    with the world's centre in sun, the cloud darkened the ground and left
+    every tree on it sunlit; with the centre in shadow, every tree in view
+    dimmed by the same amount, including those on ground the shadow did not
+    reach. After the fix the trees dim where the ground does.
+  - **The first pictures proved nothing**: taken at noon with no cloud's
+    shadow in view, before and after were identical. The second set stopped
+    every cloud's drift and moved one cloud until its edge crossed the stand,
+    at the shipped strength (.55), with a difference panel against the same
+    frame without the cloud. Pictures and the script are local
+    (`bench/shots/cloud-proof/`, `docs/studies/fairway-1-0/cloud-proof.mjs`).
+  - Not seen: in a played round, and on Ultra (the pictures are High; the
+    code path is the same).
+
 ## Release 0.9.24 (29 November 2026)
 
 The owner: "Merge it and release a patch version along with an update to the

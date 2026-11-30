@@ -165,15 +165,6 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
 
-- [ ] **Cloud shadows on wind-moved plants may all read one cloud** (High
-  and Ultra; reported by the builder of the 1.0 carpet, 30 November 2026,
-  NOT verified by a second reading or a picture). `cloud-shadows.js` hooks
-  onto shader text that `windMaterial` has already replaced, so trees, long
-  grass, tufts and flowers would sample the cloud shadow at an unset
-  position. The carpet's own shader keeps the text as a comment the hook
-  finds. Check it in a picture with a cloud's edge across a stand of trees
-  before changing anything: fixing it changes how every tree is shaded.
-
 - [ ] **The `online` smoke journey's "the host flies the guest's ball" step
   timed out** (25 November 2026, branch `builder-outlines`): 30 s waiting
   for the guest's stroke on the host's card, once in the full run and once
