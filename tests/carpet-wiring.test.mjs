@@ -5,6 +5,8 @@ import {world} from './worlds.mjs';
 import {addVegetation, farBladeReach, FAR_BLADE_REACH} from '../src/vegetation.js';
 import {TIERS} from '../src/graphics.js';
 import {floorTier, decorFade, decorRange, KINDS, tipRatio, FAMILIES, PACK, carpetOf, colonyKind, colonyBudget, familyColour, unpackColony} from '../src/floor.js';
+import {standKind, colonyKindFor, nativeUnder, underRatio, floorOf, THIN} from '../src/floor.js';
+import {PHONE} from '../src/graphics.js';
 import {BIOMES} from '../src/biomes.js';
 
 // THE CARPET AS VEGETATION.JS WIRES IT (the review, 30 November 2026). The
@@ -45,8 +47,15 @@ test('every material the carpet patches compiles, with floor.js\'s own text in i
   assert.ok(shaders.some(s => s.includes('floorClearAt(carpetAt,cameraPosition,floorClear,floorAim)') && s.includes('carpetFar=distance(carpetAt.xz,floorFocus)')), `${settings.biome}: the carpet's clearance and fade`);
   const colony = materialsOf(long).map(compiled);
   assert.ok(colony.length && colony.every(s => s.includes('floorClearAt(bladeAt,cameraPosition,floorClear,floorAim)')), `${settings.biome}: the colonies' clearance`);
-  // The course-wide blades give way to the carpet from its centre.
+  // The course-wide blades give way to the carpet from its centre. Only
+  // where the rough itself is fescue (Seaside): a lawn landscape draws none,
+  // and since the native look no native stand past the carpet either.
   const t = floorTier(TIERS.high), blades = materialsOf(view.group).map(compiled).filter(s => s.includes('sinkRoot'));
+  if (settings.biome !== 'seaside') {
+   assert.equal(blades.length, 0, `${settings.biome}: far blades on a lawn landscape`);
+   assert.ok(Math.hypot(view.floorFocus.value.x - at.x, view.floorFocus.value.y - at.z) < 1, `${settings.biome}: the ring is not on the ball`);
+   continue;
+  }
   assert.ok(blades.length && blades.every(s => s.includes(`smoothstep(${t.fade[0].toFixed(1)},${t.fade[1].toFixed(1)},distance(sinkRoot.xz,floorFocus))`)), `${settings.biome}: the far blades' sink`);
   // And end at their reach (the PERF-SEASIDE study): sunk over its last 40%
   // from the camera, and culled past it, so nothing stops at a line. The
@@ -111,22 +120,24 @@ test('a landscape with no carpet keeps the old ring\'s text exactly', () => {
 // not the green rough's, each blade at its own point on the family's run.
 test('Parkland\'s native stand is tipped against the native ground', () => {
  const {view} = build(PARKLAND);
- const p = view.carpetPainter, stand = p.tipped.filter(t => t.kind === 'grasstallfescue');
+ // Its family's STAND kind since the native look (floor.js standKind).
+ const SK = standKind('grasstallfescue'), p = view.carpetPainter, stand = p.tipped.filter(t => t.kind === SK);
  assert.ok(stand.length && stand.every(t => t.ground === 'native'), 'a native geometry tipped against the rough');
- assert.equal(KINDS.grasstallfescue.tip, 'family');
+ assert.equal(KINDS[SK].tip, 'family');
  for (const {geo} of stand) {
-  const c = geo.attributes.color, {shade, mix} = geo.userData;
+  const c = geo.attributes.color, {shade, mix, dim} = geo.userData;
   if (!mix) continue; // the far blades' geometry: one ratio, the run's middle
   let tips = 0;
   for (let v = 0; v < shade.length; v++) if (shade[v] === 1) {
-   const r = p.tipFor('grasstallfescue', 'native', mix[v]);
-   assert.ok(Math.abs(c.getX(v) - r[0]) < 1e-6 && Math.abs(c.getY(v) - r[1]) < 1e-6 && Math.abs(c.getZ(v) - r[2]) < 1e-6, 'the geometry carries another ratio');
+   // A head's vertices are shaded toward its base (`dim`) and take its own colour (mix 2).
+   const r = p.tipFor(SK, 'native', mix[v]), d = dim ? dim[v] : 1;
+   assert.ok(Math.abs(c.getX(v) - r[0] * d) < 1e-6 && Math.abs(c.getY(v) - r[1] * d) < 1e-6 && Math.abs(c.getZ(v) - r[2] * d) < 1e-6, 'the geometry carries another ratio');
    tips++;
   }
   assert.ok(tips > 0);
  }
  // Not the green rough's ratio, which ran a gold root about twice as red.
- const ratio = p.tipFor('grasstallfescue', 'native'), rough = p.tipFor('grasstallfescue', 'rough');
+ const ratio = p.tipFor(SK, 'native'), rough = p.tipFor(SK, 'rough');
  assert.ok(rough[0] - ratio[0] > .2, `rough ${rough[0].toFixed(2)} against native ${ratio[0].toFixed(2)}`);
  const a = p.accent;
  assert.ok(a.r > 0 && tipRatio(KINDS.fescue, [1, 1, 1], [a.r, a.g, a.b]).length === 3);
@@ -140,14 +151,22 @@ test('each landscape\'s colonies grow in their own families\' looks', () => {
   const {view} = build({seed: 'CARPET-W', holes: 9, biome}), bio = BIOMES[biome], lg = bio.longGrass;
   const meshes = named(view, 'Long grass').children.filter(m => m.isInstancedMesh), carpet = carpetOf(bio);
   const families = new Set(meshes.map(m => m.geometry.userData.kind));
-  for (const kind of families) assert.ok(lg.families.some(([f]) => colonyKind(f) === kind), `${biome}: ${kind} is not one of its families`);
+  // Its families' kinds for this tier and landscape (floor.js colonyKindFor:
+  // Seaside's stage C's, a stand landscape's the full clump on High).
+  for (const kind of families) assert.ok(lg.families.some(([f]) => colonyKindFor(f, TIERS.high, carpet) === kind), `${biome}: ${kind} is not one of its families`);
   assert.ok(meshes.length <= carpet.shapes * lg.families.length, `${biome}: ${meshes.length} meshes`);
   assert.ok(meshes.length <= colonyBudget(lg, TIERS.high, carpet).before.draws, `${biome}: more draws than the models'`);
   const looks = view.carpetPainter.looks;
   for (const m of meshes) {
-   const {kind, mix, head} = m.geometry.userData, family = KINDS[kind].family, look = looks.get(family), c = m.geometry.attributes.color;
+   const {kind, mix, head} = m.geometry.userData, k = KINDS[kind], family = k.family, look = looks.get(family), c = m.geometry.attributes.color;
+   // A stand landscape's clump (the native look): its head's own colour
+   // shaded toward the base, its body darker and richer than the leaf.
+   const dim = m.geometry.userData.dim;
+   const lum = x => .3 * x[0] + .59 * x[1] + .11 * x[2];
    for (let v = 0; v < mix.length; v += 7) {
-    const want = head[v] ? look.accent : familyColour(look, mix[v]);
+    let want = head[v] ? (k.headColour ?? look.accent) : familyColour(look, mix[v]);
+    if (k.body && !head[v]) { const l = lum(want); want = want.map(x => Math.max(0, (l + (x - l) * k.body.sat) * k.body.gain)); }
+    if (k.body && head[v]) want = want.map(x => x * dim[v]);
     assert.ok(Math.abs(c.getX(v) - want[0]) < 1e-5 && Math.abs(c.getY(v) - want[1]) < 1e-5 && Math.abs(c.getZ(v) - want[2]) < 1e-5, `${biome} ${kind}: vertex ${v} is not its family's colour`);
    }
    // Its heads are its family's: none where the family has none.
@@ -168,20 +187,57 @@ test('each landscape\'s colonies grow in their own families\' looks', () => {
  }
 });
 
-// STAGE C, the coordinator's sprouts: native ground past the carpet is the
-// family's stand, spending no more than 0.9.24's course-wide blade count, and
-// no single scatter blade stands on it.
-test('native ground past the carpet is its family\'s stand, within the old blade count', () => {
- for (const biome of ['hiresort', 'pacnw']) {
-  const {view} = build({seed: 'CARPET-W', holes: 9, biome}), bio = BIOMES[biome];
-  const stand = named(view, 'Native stand'), count = Math.round(bio.scatter.grass * TIERS.high.grass);
-  assert.ok(stand && stand.count > 0, `${biome}: no native stand`);
-  assert.equal(stand.geometry.userData.mix?.length > 0, true, 'the family\'s own colouring');
-  assert.equal(stand.userData.cullReach, TIERS.high.longGrassReach, 'culled where the colonies are');
-  assert.ok(view.groundBlades.drawn + view.groundBlades.natives <= count, `${biome}: ${view.groundBlades.drawn + view.groundBlades.natives} against ${count}`);
-  assert.equal(view.groundBlades.drawn, 0, `${biome}: single blades on native ground`);
-  const s = compiled(stand.material);
-  assert.ok(s.includes('sinkRoot') && s.includes('float sink='), 'sunk inside the carpet and past the reach');
+// THE NATIVE LOOK (30 November 2026): native ground past the carpet carries
+// its stand's colour in the ground's own paint (ground.js nativeFar), so no
+// far stand is built on any tier -- stage C's cost Hawaii Low 5.1% of its
+// frame and 1.5 to 2 s of a course's wait -- and no single scatter blade
+// stands on native ground either: 0.9.24's course-wide count of
+// `scatter.grass x quality.grass` is not spent at all there.
+test('native ground past the carpet grows no far stand on any tier, and no blades', () => {
+ for (const biome of ['hiresort', 'flpalms']) for (const q of ['high', 'low', PHONE]) {
+  const {view} = build({seed: 'CARPET-W', holes: 9, biome}, TIERS[q]), bio = BIOMES[biome];
+  assert.equal(named(view, 'Native stand'), null, `${biome} ${q}: a far stand`);
+  const count = Math.round(bio.scatter.grass * TIERS[q].grass);
+  assert.ok(view.groundBlades.drawn + view.groundBlades.natives <= count, `${biome} ${q}: more blades than 0.9.24's scatter`);
+  assert.equal(view.groundBlades.drawn, 0, `${biome} ${q}: single blades on native ground`);
+  assert.equal(view.groundBlades.natives, 0, `${biome} ${q}: native patches past the carpet`);
+ }
+});
+
+// THE GROUND UNDER A STAND (the native look's build round): the ratio the
+// ground shader paints native ground with is the one the carpet painter
+// roots its blades in, both from floor.js underRatio and the landscape's
+// record; and the distance tint follows the carpet's own thinning and fade.
+test('the ground under a stand and the roots on it take the same under-tint, and the far tint follows the carpet\'s thinning', async () => {
+ const fs = await import('node:fs');
+ const text = fs.readFileSync(new URL('../src/ground.js', import.meta.url), 'utf8');
+ assert.ok(text.includes('vec3 farTint=nativeUnder*mix(nativeFarTint,vec3(1.),farKeep);') && text.includes('return gt_native*farTint*'), 'the ground shader paints native ground with the under-tint and the far tint');
+ assert.ok(text.includes('farKeep=(1.-(1.-nativeFarFade.w)*smoothstep(nativeFarFade.x,nativeFarFade.y,farD))*(1.-smoothstep(nativeFarFade.y,nativeFarFade.z,farD))'), 'the far tint is the carpet\'s thinning and fade, floor.js THIN');
+ for (const biome of ['hiresort', 'seaside']) {
+  const nativeFar = {under: {value: new T.Vector3(1, 1, 1)}, tint: {value: new T.Vector3(1, 1, 1)}, fade: {value: new T.Vector4()}, focus: {value: new T.Vector2()}};
+  const {view} = build({seed: 'CARPET-W', holes: 9, biome}, TIERS.high, {terrain: {material: {userData: {nativeFar}}}});
+  const p = view.carpetPainter, bio = BIOMES[biome], u = nativeUnder(bio);
+  if (!u) { assert.deepEqual(nativeFar.under.value.toArray(), [1, 1, 1], `${biome}: no under-tint`); assert.deepEqual(nativeFar.tint.value.toArray(), [1, 1, 1]); continue; }
+  const k = KINDS[floorOf(bio, 'native').key], look = p.looks.get(k.family);
+  // The painter's native base is the paint's, times the shader's own ratio,
+  // and that ratio is floor.js underRatio's from that paint and the leaf.
+  const base = p.bases.value[1].toArray(), shader = nativeFar.under.value.toArray(), paint = base.map((b, i) => b / shader[i]);
+  underRatio(paint, look.leaf, u).forEach((v, i) => assert.ok(Math.abs(shader[i] - v) < 1e-6, `${biome}: the shader's ratio is not the roots'`));
+  assert.ok(shader.some(v => Math.abs(v - 1) > .05), `${biome}: no under-tint at ${u}`);
+  const t = floorTier(TIERS.high);
+  assert.deepEqual(nativeFar.fade.value.toArray(), [Math.min(THIN.near, t.fade[0] * .6), t.fade[0], t.fade[1], THIN.far]);
+  assert.equal(nativeFar.focus.value, view.floorFocus.value, 'centred where the carpet is');
+ }
+});
+
+// The colonies on Low and Phone send no more triangles than HEAD's (d3456630,
+// measured 30 November 2026, seed overhaul): Parkland on a phone is the
+// tightest frame measured.
+test('the colonies on Low and Phone send no more triangles than before the native look', () => {
+ const HEAD_LOW = {flpalms: 227936, hiresort: 424590, lowgulf: 374004, parkland: 107966};
+ for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
+  const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
+  assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);
  }
 });
 
@@ -208,7 +264,11 @@ test('when a ground cue moves, the tiles are rebuilt and the colonies and far bl
  assert.equal(view.carpetPainter.version, v0 + 1, 'the move was not seen');
  assert.ok(ring().length >= built && ring().every(t => t.userData.version === v0 + 1), 'a tile kept the old paint');
  assert.notDeepEqual(snap(long), before.long, 'the colonies kept the old paint');
- assert.ok(blades.length && blades.every((m, i) => snap(m).some((v, k) => v !== before.blades[i][k])), 'the far blades kept the old paint');
+ // Parkland's rough is lawn and its native ground grows no far stand (the
+ // native look): no far blades to repaint. Seaside's are checked by the
+ // first test's materials and repainted through the same `repaints`.
+ assert.equal(blades.length, 0, 'far blades on a lawn landscape');
+ assert.ok(view.carpetPainter.repaints.length > 0, 'nothing repaints the colonies');
  // The sun turned past the step paints again; a small turn does not.
  const sun = cues.sunDir.value, turn = deg => { const t = Math.atan2(sun.z, sun.x) + deg * Math.PI / 180, l = Math.hypot(sun.x, sun.z); sun.set(Math.cos(t) * l, sun.y, Math.sin(t) * l); };
  turn(1); grow(view, 3); assert.equal(view.carpetPainter.version, v0 + 1, 'a 1 degree turn repainted');

@@ -141,9 +141,35 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   the rough are thin and pale beside 0.9.24's; on Low and Phone the far
   stand is too thin to carry native ground. Pictures:
   `bench/shots/overhaul/p3c-final-native/` against `p3c-before-native/`.
-  Being reworked: a look experiment first (the colour's ramp up the blade,
-  heads on the stand, depth, the checker, fuller colonies, the far paint's
-  tone), then the build.
+  **The native look's build round is a second checkpoint, better and still
+  NOT accepted** (30 November 2026; RESEARCH, *The native look from the play
+  camera*): the
+  colour reaches the blade by a quarter of its height, heads have shapes of
+  their own, the ground under a stand is painted toward its family (`under`
+  on the carpet record), the far stand is gone on every tier (the vegetation
+  build is back within 0.3 s of 0.9.24's in Node) and the colonies are
+  fuller on Medium and up. Seen in stills (`bench/shots/overhaul/
+  p6-sheets/`, 0.9.24 beside d3456630 beside now, High and Low): Lowcountry
+  is a gold hay field with copper flecks, Northern Woods copper-brown,
+  Parkland a pale meadow, Seaside unchanged, no band or ring out to 140 m.
+  **Wrong, and owed before it is accepted:**
+  - **Native ground lost its place from outside.** From the fairway and from
+    above (`p6-sheets/outside-flpalms.jpg`, `outside-hiresort.jpg`) Florida's
+    gold waste and Hawaii's sand read as green as the rough beside them, and
+    the 2D map still shows them gold. The paint is the landscape's colour and
+    the map's; the grass has to read on top of it, not repaint it.
+  - A lighter stripe runs from the camera to the ball wherever a stand is
+    cleared for the aim lane (Florida, Lowcountry, Hawaii).
+  - Hawaii is a flat lime with no clump body; Florida's plumes are flat
+    slivers at eye level; Northern Woods' colonies in the rough are bright
+    orange; colonies everywhere are thinner than 0.9.24's, and on Low on
+    Southern Pines and Mountain barely show.
+  - Pacific Northwest's native ground was not seen (the camera spot is
+    behind trees). Phone was seen in one still of Hawaii, not while the
+    camera moves.
+  - The repaint of Seaside's far blades when a ground cue moves lost its
+    test when Parkland stopped drawing any (tests/carpet-wiring.test.mjs).
+  - Its frame rate is not yet measured.
   **Still to carpet:** Prairie, Badlands, Desert Mountain, Desert Resort
   (a scrub kind for the deserts).
   **No ring at a distance** (the owner, the same day, seeing tall old blades

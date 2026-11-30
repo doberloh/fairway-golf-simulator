@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FAR_NATIVE, nativePlan, nativeHash} from '../src/floor.js';
+import {NATIVE_LOOK, STAND, HEAD_DIM, standKind, rampShown, rampAt, colonyKindFor, nativeStreak, nativeUnder, underRatio} from '../src/floor.js';
 import {FAMILIES, FAMILY_TIP, HEAD_TRIANGLES, HEAD_UP, PACK, STRAW, colonyKind, kindTriangles, leadFamily, colonyFoot, familyColour, packColony, unpackColony, colonyTip, COLONY_COLOUR_GLSL, strawShare, strawKeep} from '../src/floor.js';
 import {KINDS, NONE, SPACING, THIN, TODAY, COLONY, LONG_GRASS_TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, clearAt, CLEAR, CLEAR_GLSL, heathShare, patchBudget, ringToday, tipRatio, colonyHeight, colonyBudget, DECOR, decorFade, decorRange, wildSoft, blendedPatch, tipGroups, TIP_MERGE, paintMoved, REPAINT, patchShader} from '../src/floor.js';
 import {BIOMES} from '../src/biomes.js';
@@ -67,8 +68,13 @@ test('a landscape\'s own height rides on its kind, and only the height', () => {
   const nat = floorOf(BIOMES[key], 'native'), lg = BIOMES[key].longGrass;
   assert.ok(nat.height[1] <= Math.min(...lg.families.map(([, , h]) => h)) * 1.25 + 1e-9, `${key}: native to ${nat.height[1]} m`);
   // STAGE C: the native ground grows the landscape's leading family's stand,
-  // still a fescue kind to everything that asks the kind.
-  assert.equal(nat.key, leadFamily(lg), `${key}: its native carpet is ${nat.key}, its leading family ${leadFamily(lg)}`);
+  // still a fescue kind to everything that asks the kind. Since the native
+  // look (the build round), a lawn-rough landscape's is that family's STAND
+  // kind (standKind: its head, ramp and look); Seaside, whose rough is
+  // fescue, keeps the family's own carpet shape.
+  const lawnRough = BIOMES[key].carpet.rough === 'lawn';
+  assert.equal(nat.key, lawnRough ? standKind(leadFamily(lg)) : leadFamily(lg), `${key}: its native carpet is ${nat.key}, its leading family ${leadFamily(lg)}`);
+  assert.equal(KINDS[nat.key].family, leadFamily(lg));
   assert.equal(nat.kind, 'fescue');
   assert.equal(nat.blades, KINDS[nat.key].blades);
   assert.ok(!('accent' in BIOMES[key].carpet), `${key}: stage B's accent override is gone`);
@@ -579,4 +585,54 @@ test('the colonies send fewer triangles in fewer draws than the clump models did
  // The Links' clumps averaged about 204 triangles (RESEARCH.md, 15.7 M over 77,000).
  const s = colonyBudget(BIOMES.seaside.longGrass, {grass: 1}, carpetOf(BIOMES.seaside));
  assert.ok(Math.abs(s.before.triangles / s.clumps - 204) < 3, `${s.before.triangles / s.clumps}`);
+});
+
+// THE NATIVE LOOK (the experiment and its build round, 30 November 2026;
+// RESEARCH.md, *The native look from the play camera*).
+test('a stand shows its family\'s colour from above, its head within the lawn\'s triangles, and only where the rough is lawn', () => {
+ // A one-triangle blade shows a third of its tip straight, 77% at a ramp of 4.
+ assert.ok(Math.abs(rampShown(1) - 1 / 3) < 1e-12);
+ assert.ok(Math.abs(rampShown(4) - .7708) < 1e-3);
+ const root = [.5, .4, .2], tip = [.1, .5, .1];
+ rampAt(root, tip, .25, 4).forEach((v, i) => assert.ok(Math.abs(v - tip[i]) < 1e-12, 'the tip colour by a quarter of the way up'));
+ assert.deepEqual(rampAt(root, tip, 0, 4), root, 'the root the paint');
+ for (const f of Object.keys(FAMILIES)) {
+  const k = KINDS[standKind(f)], s = STAND[f];
+  assert.ok(kindTriangles(k) <= KINDS.lawn.blades, `${f}: ${kindTriangles(k)} triangles a stand patch, over the lawn's ${KINDS.lawn.blades} the ring's budget counts`);
+  assert.equal(k.family, f);
+  assert.equal(k.ramp, NATIVE_LOOK.ramp);
+  if (s.head) {
+   assert.ok(HEAD_TRIANGLES[k.head.shape] <= 4 && HEAD_TRIANGLES[k.head.shape] >= 1, `${f}: its head ${k.head.shape}`);
+   assert.ok(k.headShare > 0 && k.headShare <= 1);
+   // Its head drawn, within the patch's height, with its own colour where it has one.
+   const p = carpetBlades(standKind(f), 'NATIVE');
+   const heads = p.head.reduce((n, h) => n + h, 0) / 3;
+   assert.equal(heads, HEAD_TRIANGLES[k.head.shape] * k.head.stems, `${f}: head triangles`);
+   for (let v = 0; v < p.shade.length; v++) if (p.head[v]) { assert.equal(p.mix[v], k.headColour ? 2 : 1); assert.ok(p.dim[v] >= HEAD_DIM - 1e-9 && p.dim[v] <= 1 + 1e-9); assert.ok(p.position[v * 3 + 1] <= 1 + 1e-9); }
+   if (k.headColour) { const r = tipRatio(k, [.4, .4, .2], {leaf: [.1, .3, .1], accent: [.5, .3, .1]}, 2); r.forEach((v, i) => assert.ok(Math.abs(v * [.4, .4, .2][i] - k.headColour[i]) < 1e-9, 'a head takes its own colour')); }
+  }
+  // A stand landscape's colony on Low and Phone sends no more triangles than stage C's clump.
+  const base = KINDS[colonyKind(f)], look = KINDS[colonyKind(f) + ':look'], full = KINDS[colonyKind(f) + ':full'];
+  assert.ok(kindTriangles(look) <= kindTriangles(base), `${f}: look ${kindTriangles(look)} over stage C's ${kindTriangles(base)}`);
+  assert.equal(kindTriangles(full), kindTriangles(look), `${f}: the full clump broader, not more triangles`);
+  assert.equal(base.ramp, undefined, `${f}: stage C's colony (Seaside's) untouched`);
+ }
+ // Which colony kind a tier and landscape draws.
+ const park = carpetOf(BIOMES.parkland), sea = carpetOf(BIOMES.seaside);
+ assert.equal(colonyKindFor('grassfescue', TIERS.low, park), 'grassfescue:colony:look');
+ assert.equal(colonyKindFor('grassfescue', TIERS[PHONE], park), 'grassfescue:colony:look');
+ assert.equal(colonyKindFor('grassfescue', TIERS.high, park), 'grassfescue:colony:full');
+ for (const q of [...QUALITY, PHONE]) assert.equal(colonyKindFor('grassfescue', TIERS[q], sea), 'grassfescue:colony', `Seaside ${q}: unchanged`);
+ // Seaside's native ground keeps stage C's carpet, its streaks and no under-tint.
+ assert.equal(floorOf(BIOMES.seaside, 'native').key, 'grassfescue');
+ assert.equal(nativeStreak(BIOMES.seaside), .3);
+ assert.equal(nativeUnder(BIOMES.seaside), 0);
+ assert.equal(nativeStreak(BIOMES.hiresort), NATIVE_LOOK.streak);
+ // The under-tint: the ratio takes the paint `under` of the way to the leaf.
+ const base = [.5, .4, .2], leaf = [.2, .4, .1], r = underRatio(base, leaf, .65);
+ base.forEach((b, i) => assert.ok(Math.abs(b * r[i] - (b + (leaf[i] - b) * .65)) < 1e-12));
+ assert.deepEqual(underRatio(base, leaf, 0), [1, 1, 1]);
+ assert.equal(nativeUnder(BIOMES.hiresort), .65, 'Hawaii: green, its record says');
+ // The far stand is gone on every tier (the native look: the ground's tint carries the colour).
+ assert.equal(NATIVE_LOOK.farStand.low, 0); assert.equal(NATIVE_LOOK.farStand.high, 0);
 });

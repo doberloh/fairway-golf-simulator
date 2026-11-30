@@ -831,7 +831,7 @@ const LAND = {
   // as its leading family's stand, tall fescue (stage C). Its three families'
   // colonies drew 13 meshes as models and six as stage A's patches: two
   // shapes a family, six (the processor walks each mesh). PLACED.
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grasstallfescue'}, colonyShapes: 2},
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grasstallfescue', under: .35}, colonyShapes: 2},
   stands: {...TRAITS.northeast.stands, edge: 95, wobble: 30, patch: .05, near: 70, spacing: 13, share: .8,
    plants: [['whiteoak', .4], ['pinoak', .24], ['parkmaple', .24], ['parkpoplar', .05], ['norwayspruce', .03], ['parkelm', .04]]},
   plants: [['whiteoak', .3], ['pinoak', .2], ['parkmaple', .24], ['parkpoplar', .09], ['parkelm', .07], ['norwayspruce', .06], ['shrub', .04]],
@@ -870,7 +870,7 @@ const LAND = {
   // ground (cordgrass and bluestem, 0.6-1.5 m in life) as its leading
   // family's stand, bluestem (stage C), under its colonies' 0.9-1.5 m.
   // PLACED: the height.
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbluestem', height: [.5, .9]}},
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbluestem', height: [.5, .9], under: .15}},
   fallen: {from: ['southloblolly', 'lowliveoak'], kind: 'pinestraw'},
   stands: {...TRAITS.south.stands, edge: 80, wobble: 28, patch: .1, near: 55, spacing: 13, share: .7, under: {spacing: 9, plants: [['sawpalmetto', .5], ['waxmyrtle', .3], ['yaupon', .2]]},
    plants: [['lowliveoak', .5], ['southloblolly', .3], ['lowsabal', .12], ['lowcypress', .08]]},
@@ -884,8 +884,10 @@ const LAND = {
   title: 'Plantation Point', tag: 'Cook pines in lines, green slopes and the Pacific.',
   // THE CARPET (step 2, stage B): a mown rough as lawn; the green slopes'
   // native bunchgrass as its leading family's stand (stage C), under its
-  // colonies' 0.8-1 m. PLACED.
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbunch'}},
+  // colonies' 0.8-1 m. PLACED. `under`: the ground under the stand painted
+  // that share of the way to its family's leaf (floor.js nativeUnder; the
+  // native-look build round: gold sand between the blades read as hay).
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbunch', under: .65}},
   stands: {...TRAITS.hawaii.stands, edge: 80, near: 55, patch: .25, spacing: 14, share: .5, under: {spacing: 12, plants: [['naupaka', .5], ['tiplant', .3], ['hibiscus', .2]]},
    plants: [['hicookpine', .42], ['hiironwood', .3], ['himonkeypod', .14], ['flcoconut', .14]]},
   plants: [['hicookpine', .24], ['flcoconut', .18], ['himonkeypod', .1], ['hiironwood', .12], ['naupaka', .12], ['tiplant', .08], ['hibiscus', .06], ['plumeria', .05], ['bougainvillea', .05]],
@@ -930,7 +932,7 @@ const LAND = {
   // colonies went into the lawn unseen; the fault was their footprint
   // (floor.js COLONY.seen), so its sedge has its own accent again. PLACED:
   // the height, the shapes.
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grasssedge', height: [.25, .45]}, colonyShapes: 2},
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grasssedge', height: [.25, .45], under: .6}, colonyShapes: 2},
   stands: {edge: 46, wobble: 20, ramp: 18, patch: .2, scale: 260, near: 34, spacing: 9, share: .7,
    under: {spacing: 8, plants: [['fern', .55], ['huckleberry', .45]]},
    plants: [['nwfir', .34], ['nwcedar', .24], ['nwhemlock', .22], ['nwmaple', .1], ['nwalder', .1]]},
@@ -1025,7 +1027,7 @@ const LAND = {
   // the cream of its heads (#efe4c4) to a pale green straw, since run up
   // whole blades it stood as bleached white patches (p2b-r1); since stage C
   // the cream is the plumes' alone. PLACED: the height.
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassplume', height: [.5, .9]}},
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassplume', height: [.5, .9], under: .45}},
   stands: {...TRAITS.florida.stands, edge: 90, near: 60, patch: .3, spacing: 16, share: .3, under: {spacing: 14, plants: [['sawpalmetto', .5], ['seagrape', .3], ['hibiscus', .2]]},
    plants: [['lowsabal', .32], ['lowliveoak', .26], ['flcoconut', .2], ['flroyal', .1], ['southloblolly', .12]]},
   plants: [['flcoconut', .2], ['lowsabal', .16], ['flroyal', .08], ['lowliveoak', .12], ['southloblolly', .06], ['seagrape', .1], ['sawpalmetto', .1], ['hibiscus', .05], ['bougainvillea', .04], ['sawgrass', .05], ['muhlygrass', .04]],
@@ -1043,7 +1045,7 @@ const LAND = {
   // copper (#c96d36) is its own again: stage B turned it to a summer straw,
   // and the copper bluestem was what 0.9.24's Northern Woods looked like
   // (p2b-before).
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassfescue'}},
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassfescue', under: .3}},
   stands: {edge: 50, wobble: 22, ramp: 20, patch: .2, scale: 240, near: 35, spacing: 9, share: .6,
    under: {spacing: 8, plants: [['shrub', .5], ['bracken', .5]]},
    plants: [['norpine', .35], ['southwhitepine', .2], ['nobirch', .2], ['parkmaple', .15], ['whiteoak', .1]]},

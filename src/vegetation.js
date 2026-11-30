@@ -19,7 +19,7 @@ import {regionOf} from './regions.js';
 import {SEASON_TINTS} from './season-tints.js';
 import {bareInWinter,bloomIn,UNDER_SNOW,dullInWinter,curedInWinter,SNOW_GRASS_HEIGHT,RICH,roughGreen} from './seasons.js';
 import {PALMS} from './built-world.js';
-import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE} from './floor.js';
+import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN} from './floor.js';
 import {localReliefField} from './ground.js';
 import {GROUND_TINT} from './grounds.js';
 // The regions with wildflowers in the rough. By region: the list was of
@@ -917,6 +917,26 @@ function carpetPainter(view){
  // The native channel's raw field at a spot, or -1 off it: a cheap first look
  // before `shareAt` (addGroundCover's native patches; shareAt is 0 below .34).
  const nativeField=ch?(x,z)=>Math.abs(x)<wild.ex&&Math.abs(z)<wild.ez?wildAt(wild,ch,x,z):-1:null;
+ // NATIVE GROUND UNDER A STAND (floor.js nativeUnder, underRatio; ground.js
+ // nativeFar): the native base this painter paints roots with goes the
+ // landscape's `under` share toward its stand's family's leaf, as the ground
+ // shader's does at every distance (the same ratio, set on its uniform here),
+ // so roots still match. And as the carpet thins, from where its thinning
+ // starts to its fade's end and from its own centre (the same Vector2 as
+ // `floorFocus`), the ground goes NATIVE_LOOK.cover of the way further to
+ // what the stand's blades show from above (floor.js standSeen), so near and
+ // far average alike and no tier needs a far stand. A built course has no
+ // field and a landscape without a stand no record: both ratios stay 1.
+ const fnF=floorOf(bio,'native'),fnK=fnF?.key?.endsWith(':stand')?KINDS[fnF.key]:null,nf=terrainMat?.userData?.nativeFar;
+ if(fnK&&looks.has(fnK.family)){
+  const look=looks.get(fnK.family),u=underRatio([native.r,native.g,native.b],look.leaf,nativeUnder(bio));
+  native.setRGB(native.r*u[0],native.g*u[1],native.b*u[2]);syncBases();now=reads();
+  if(nf){
+   view.floorFocus??={value:new T.Vector2()};nf.focus.value=view.floorFocus.value;nf.under.value.set(u[0],u[1],u[2]);
+   const ft=floorTier(view.quality),r=standSeen(fnK,[native.r,native.g,native.b],look,NATIVE_LOOK.cover);
+   nf.tint.value.set(r[0],r[1],r[2]);nf.fade.value.set(Math.min(THIN.near,ft.fade[0]*.6),ft.fade[0],ft.fade[1],THIN.far);
+  }
+ }
  const painter={paintAt,shareAt,tipFor,accent,looks,tipped,bases,nativeField,version:0,repaints:[],
   // True, and the reading taken again, when the paint has moved (floor.js paintMoved).
   refresh(){const next=reads();if(!paintMoved(now,next))return false;now=next;painter.version++;syncBases();for(const t of tipped)writeTip(t.geo,(v=>tipFor(t.kind,t.ground,v)));return true;}};
@@ -927,10 +947,14 @@ function carpetPainter(view){
 // leaf-to-accent share (`userData.mix`) giving its ratio.
 function writeTip(geo,tip){
  const shade=geo.userData.shade,mix=geo.userData.mix,c=geo.attributes.color,fixed=typeof tip==='function'&&!mix?tip():tip;
+ // The root over the paint: 1 but where the native look darkens it (floor.js NATIVE_LOOK.rootDark).
+ // A head's shade toward its base (floor.js carpetBlades `dim`), on a stand's.
+ const D=geo.userData.rootDark??1,dim=geo.userData.dim;
  let last=NaN,ratio=fixed;
  for(let i=0;i<shade.length;i++){
   if(typeof fixed==='function'&&mix[i]!==last){last=mix[i];ratio=fixed(last);}
-  c.setXYZ(i,1+(ratio[0]-1)*shade[i],1+(ratio[1]-1)*shade[i],1+(ratio[2]-1)*shade[i]);
+  const s=dim?dim[i]:1;
+  c.setXYZ(i,(D+(ratio[0]-D)*shade[i])*s,(D+(ratio[1]-D)*shade[i])*s,(D+(ratio[2]-D)*shade[i])*s);
  }
  c.needsUpdate=true;
 }
@@ -943,30 +967,63 @@ function writeTip(geo,tip){
 // geometry since stage C: colonyGeometry below.) A family's stand (floor.js FAMILIES) tips each blade its own way along the
 // family's leaf-to-accent run (`userData.mix`).
 function bladeGeometry(name,seed,painter,ground){
- const {position,shade,mix}=carpetBlades(name,seed),n=shade.length,normals=new Float32Array(n*3);
+ const {position,shade,mix,hide,dim}=carpetBlades(name,seed),n=shade.length,normals=new Float32Array(n*3);
  for(let i=0;i<n;i++)normals[i*3+1]=1;
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(position,3));geo.setAttribute('normal',new T.BufferAttribute(normals,3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));
- geo.userData.shade=shade;if(KINDS[name]?.tip==='family')geo.userData.mix=mix;
+ // The ramp, the heads' share and the root's darkening (floor.js bladeRampOf):
+ // on every carpet geometry, the lawn's too (its ramp 1: drawn as before).
+ geo.setAttribute('bladeRamp',new T.BufferAttribute(bladeRampOf(KINDS[name],shade,hide),4));
+ geo.userData.shade=shade;geo.userData.rootDark=KINDS[name]?.rootDark??1;if(KINDS[name]?.tip==='family')geo.userData.mix=mix;
+ if((KINDS[name]?.ramp??1)>1&&KINDS[name]?.head)geo.userData.dim=dim;
  writeTip(geo,t=>painter.tipFor(name,ground,t));painter.tipped.push({geo,kind:name,ground});
  return geo;
 }
+// THE RAMP AND THE HEADS' SHARE ON A BLADE MATERIAL (floor.js NATIVE_LOOK,
+// bladeRampOf, RAMP_FRAGMENT): every geometry it draws carries `bladeRamp`.
+// `root` the GLSL for the paint at the root (the instance colour, or the
+// colonies' unpacked paint, which they set in their own colour code: null).
+// `show` a GLSL float, 1 where this patch shows its heads (headShowGlsl), or
+// null: a stem and its head are shrunk to the patch's root where it is 0.
+function rampMaterial(material,root='instanceColor',show=null,tag=''){
+ const compile=material.onBeforeCompile,key=material.customProgramCacheKey;
+ material.customProgramCacheKey=()=>key.call(material)+'-ramp'+tag;
+ material.onBeforeCompile=shader=>{compile(shader);
+  let v=patchShader(shader.vertexShader,'#include <common>','#include <common>\n'+RAMP_VERTEX_DECL,'the ramp');
+  if(root)v=patchShader(v,'#include <color_vertex>',`#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n${rampVertex(root)}\n#else\n${rampVertex('vec3(1.)')}\n#endif`,'the ramp');
+  if(show)v=patchShader(v,'mvPosition=modelViewMatrix*mvPosition;',`{vec3 headAt=instanceMatrix[3].xyz;mvPosition.xyz=headAt+(mvPosition.xyz-headAt)*mix(1.,${show},bladeRamp.z);}mvPosition=modelViewMatrix*mvPosition;`,'the heads');
+  shader.vertexShader=v;
+  shader.fragmentShader=patchShader(patchShader(shader.fragmentShader,'#include <common>','#include <common>\n'+RAMP_FRAGMENT_DECL,'the ramp'),'#include <color_fragment>',RAMP_FRAGMENT,'the ramp');};
+ return material;
+}
+// The native look's drift (floor.js NATIVE_LOOK), and whether a ground's
+// floor is a lawn-rough landscape's native stand (floor.js standKind), the
+// only ground it moves.
+const DRIFT=NATIVE_LOOK.drift,isStand=f=>!!f?.key?.endsWith(':stand');
 // A family's colony patch as a geometry (floor.js colonyKind, carpetBlades):
 // every normal up, each vertex's colour the family's own -- its blade's tip
 // along the leaf-to-accent run, a head's the accent -- for the colonies'
 // shader to run from the paint at the root (floor.js COLONY_COLOUR_GLSL);
 // `bladeRoot` each vertex's blade root, its y 1 on a head (the bloom's).
 function colonyGeometry(kind,seed,look){
- const {position,shade,root,mix,head}=carpetBlades(kind,seed),n=shade.length,normals=new Float32Array(n*3),colour=new Float32Array(n*3);
- const L=[look.leaf.r,look.leaf.g,look.leaf.b],A=[look.accent.r,look.accent.g,look.accent.b];
+ const {position,shade,root,mix,head,dim}=carpetBlades(kind,seed),n=shade.length,normals=new Float32Array(n*3),colour=new Float32Array(n*3);
+ const L=[look.leaf.r,look.leaf.g,look.leaf.b],A=[look.accent.r,look.accent.g,look.accent.b],k=KINDS[kind];
+ // A stand landscape's colony (floor.js COLONY_LOOK, COLONY_BODY): its own
+ // head colour, shaded toward the head's base, and a body darker and richer
+ // than the leaf. Stage C's kind (Seaside) has none of these.
+ const H=k.headColour??A,body=k.body,lum=c=>.3*c[0]+.59*c[1]+.11*c[2];
  for(let i=0;i<n;i++){
   normals[i*3+1]=1;
-  const c=head[i]?A:familyColour({leaf:L,accent:A},mix[i]);
+  let c=head[i]?H:familyColour({leaf:L,accent:A},mix[i]);
+  if(body&&!head[i]){const l=lum(c);c=c.map(v=>Math.max(0,(l+(v-l)*body.sat)*body.gain));}
+  if(body&&head[i])c=c.map(v=>v*dim[i]);
   colour[i*3]=c[0];colour[i*3+1]=c[1];colour[i*3+2]=c[2];
   root[i*3+1]=head[i];
  }
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(position,3));geo.setAttribute('normal',new T.BufferAttribute(normals,3));geo.setAttribute('color',new T.BufferAttribute(colour,3));
  geo.setAttribute('bladeRoot',new T.Float32BufferAttribute(root,3));
- geo.userData={kind,mix,head};
+ // The ramp (floor.js bladeRampOf; the colony kind's `ramp`, NATIVE_LOOK.colonyRamp).
+ geo.setAttribute('bladeRamp',new T.BufferAttribute(bladeRampOf(KINDS[kind],shade,null),4));
+ geo.userData={kind,mix,head,dim};
  return geo;
 }
 // The tip groups of a landscape's patch kinds on its grounds (floor.js
@@ -994,7 +1051,9 @@ function tipGroupsOf(painter,grounds,kindOf){
 // landscape's bloom colours this season (up to PACK.bloom).
 function colonyMaterial(view,reach,bases,bloom){
  view.floorClear??={value:new T.Vector4(1e6,0,1e6,0)};view.floorAim??={value:new T.Vector2()};
- const m=groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.3,true));
+ // The ramp (floor.js NATIVE_LOOK.colonyRamp): its root the unpacked paint,
+ // set in the colonies' colour code.
+ const m=rampMaterial(groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.3,true)),null,null,'-colony');
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,sink=reach?`(1.-smoothstep(${(reach*.6).toFixed(1)},${reach.toFixed(1)},distance(colonyAt.xz,cameraPosition.xz)))`:'1.';
  const blooms={value:Array.from({length:PACK.bloom},(_,i)=>{const c=new T.Color(bloom?.[Math.min(i,bloom.length-1)]??'#ffffff');return new T.Vector3(c.r,c.g,c.b);})};
  m.customProgramCacheKey=()=>key.call(m)+'-colony-c'+reach;
@@ -1072,7 +1131,7 @@ function addLongGrass(view){
     // Not shrunk away from pine straw as the carpet is: tried in the tuning
     // round, it dropped 16% of Lowcountry's clumps (they stood on straw as the
     // models did), and the colonies keep 0.9.24's places and counts.
-    const c=colony,patch=KINDS[colonyKind(kind.family)],hc=colonyHeight(kind.height,u,fade,r),q=colonyFoot(patch,hc),y=world.height(x,z);
+    const c=colony,patch=KINDS[colonyKindFor(kind.family,view.quality,carpetOf(carpetBio))],hc=colonyHeight(kind.height,u,fade,r),q=colonyFoot(patch,hc),y=world.height(x,z);
     c.normal.set(world.height(x-.4,z)-world.height(x+.4,z),.8,world.height(x,z-.4)-world.height(x,z+.4)).normalize();
     dummy.quaternion.setFromAxisAngle(UP,dummy.rotation.y).premultiply(c.tilt.setFromUnitVectors(UP,c.normal));
     dummy.position.set(x,y,z);
@@ -1089,6 +1148,21 @@ function addLongGrass(view){
     c.painter.paintAt(x,z,c.normal,share,c.colour).multiplyScalar(colonyValue(x,z));
     const p=packColony([c.colour.r,c.colour.g,c.colour.b],bloomCode,share,tl,c.packed);
     cell.colours.push(new T.Color(p[0],p[1],p[2]));
+    // A SATELLITE CLUMP (floor.js NATIVE_LOOK.satellite; the full kind, from
+    // Medium up): beside a share of clumps, by hashes of where the clump
+    // stands -- no draw from the stream, so nothing else moves -- a second,
+    // a little shorter, 0.45-0.85 m off, where the ground allows long grass.
+    if(patch.satellite&&spotHash(x*1.7+3.1,z*1.3-2.2)<patch.satellite){
+     const sa=spotHash(z+9.1,x-4.4)*6.28,sr=.45+.4*spotHash(x-7.7,z+1.9),sx=x+Math.cos(sa)*sr,sz=z+Math.sin(sa)*sr,sat=world.surface(sx,sz);
+     if(allows(sat,'grass')&&!offDrive(sx,sz)&&!onShoreBank(world,sx,sz,false)&&Math.min(byTee(sx,sz),carry(sx,sz))>=fade){
+      const ss=c.painter.shareAt(sx,sz,sat);
+      dummy.position.set(sx,world.height(sx,sz),sz);dummy.rotateY(sa);dummy.scale.multiplyScalar(.85);dummy.updateMatrix();
+      cell.matrices.push(dummy.matrix.clone());cell.shares.push(ss);cell.codes.push(bloomCode,tl);
+      c.painter.paintAt(sx,sz,c.normal,ss,c.colour).multiplyScalar(colonyValue(sx,sz));
+      const ps=packColony([c.colour.r,c.colour.g,c.colour.b],bloomCode,ss,tl,c.packed);
+      cell.colours.push(new T.Color(ps[0],ps[1],ps[2]));
+     }
+    }
     continue;
    }
    entries.push({model,owner:null,matrix:dummy.matrix.clone(),color:{leaf:tint,accent}});
@@ -1103,7 +1177,7 @@ function addLongGrass(view){
   const mat=colonyMaterial(view,reach,colony.painter.bases,bloom?.colours);let clumps=0,draws=0,triangles=0;
   for(const [family,shapes] of Object.entries(colony.cells))shapes.forEach(({matrices,colours,shares,codes},i)=>{
    if(!matrices.length)return;
-   const patch=colonyKind(family),geo=colonyGeometry(patch,world.seed+':colony:'+family+':'+i,looks.get(family));view.resources?.push(geo);triangles+=matrices.length*kindTriangles(KINDS[patch]);
+   const patch=colonyKindFor(family,view.quality,carpetOf(carpetBio)),geo=colonyGeometry(patch,world.seed+':colony:'+family+':'+i,looks.get(family));view.resources?.push(geo);triangles+=matrices.length*kindTriangles(KINDS[patch]);
    const mesh=new T.InstancedMesh(geo,mat,matrices.length);
    matrices.forEach((m,k)=>{mesh.setMatrixAt(k,m);mesh.setColorAt(k,colours[k]);});
    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -1416,9 +1490,12 @@ function addGroundCover(view){
   // other ground costs one lookup. A built course has no field: none.
   let natives=0;
   if(nativeFar){
-   const nf=painter.nativeField,ex=world.halfX,ez=world.halfZ,carryF=carryFade(world),budget=Math.max(0,grassCount-drawn);
+   // A share of the count (floor.js NATIVE_LOOK.farStand: none past the carpet
+   // on the lower tiers, where the ground's own tint carries the colour).
+   const standShare=(view.quality?.grass??1)>=2?NATIVE_LOOK.farStand.high:NATIVE_LOOK.farStand.low;
+   const nf=painter.nativeField,ex=world.halfX,ez=world.halfZ,carryF=carryFade(world),budget=Math.round(Math.max(0,grassCount-drawn)*standShare);
    let area=0;
-   for(let z=-ez+2;z<ez;z+=4)for(let x=-ex+2;x<ex;x+=4){if(nf(x,z)<=.34)continue;const s=world.surface(x,z);if(s==='rough'||s==='native')area+=16*painter.shareAt(x,z,s);}
+   if(budget>0)for(let z=-ez+2;z<ez;z+=4)for(let x=-ex+2;x<ex;x+=4){if(nf(x,z)<=.34)continue;const s=world.surface(x,z);if(s==='rough'||s==='native')area+=16*painter.shareAt(x,z,s);}
    const plan=nativePlan(budget,area);
    if(plan){
     const S=plan.spacing,salt=Math.floor(tileRandom(world.seed,'native',0)()*1e6),m=[],cs=[],sh=[],va=[];
@@ -1432,13 +1509,17 @@ function addGroundCover(view){
      // footprint grown only as far as the share (the blend band thins,
      // shortens and narrows into the lawn: no enlarged tuft stands on it),
      // short at a tee and its carry.
-     const fade=Math.min(bladeFade(x,z),carryF(x,z)),p=blendedPatch(fr,fn,share,fade,nativeHash(i,j,salt+3),0),q=patchScale(fn,p.h)*(1+(plan.scale-1)*share),v=1+(nativeHash(i,j,salt+4)*2-1)*CLUMP_VALUE;
-     dummy.position.set(x,world.height(x,z),z);dummy.rotation.set(0,nativeHash(i,j,salt+5)*6.28,0);dummy.scale.set(q*(nativeHash(i,j,salt+6)<.5?-1:1),p.h,q);dummy.updateMatrix();
+     // The drift (floor.js NATIVE_LOOK.drift) in its height and in `v`, its
+     // stored tone, so a repaint keeps it.
+     const dr=isStand(fn)&&(DRIFT.height||DRIFT.tone)?driftAt(x,z):0;
+     const fade=Math.min(bladeFade(x,z),carryF(x,z)),p=blendedPatch(fr,fn,share,fade,nativeHash(i,j,salt+3),0),q=patchScale(fn,p.h)*(1+(plan.scale-1)*share),v=(1+(nativeHash(i,j,salt+4)*2-1)*CLUMP_VALUE)*(1+DRIFT.tone*dr);
+     dummy.position.set(x,world.height(x,z),z);dummy.rotation.set(0,nativeHash(i,j,salt+5)*6.28,0);dummy.scale.set(q*(nativeHash(i,j,salt+6)<.5?-1:1),p.h*(1+DRIFT.height*dr),q);dummy.updateMatrix();
      m.push(dummy.matrix.clone());sh.push(share);va.push(v);cs.push(painter.paintAt(x,z,UP,share,color).multiplyScalar(v).clone());
     }
     if(m.length){
      const reach=view.quality?.longGrassReach??0,geo=bladeGeometry(farKind(fn.key),world.seed+':native-far',painter,'native');
-     const nmat=sinkBeyond(sinkWithin(groundLit(windMaterial(mat('#fff',{side:T.DoubleSide,vertexColors:true}),view,.3,true)),carpetFade[0],carpetFade[1],view.floorFocus),reach);
+     // The ramp and the heads' share as on the carpet's stand (floor.js NATIVE_LOOK).
+     const hs=KINDS[fn.key]?.headShare??0,nmat=sinkBeyond(sinkWithin(rampMaterial(groundLit(windMaterial(mat('#fff',{side:T.DoubleSide,vertexColors:true}),view,.3,true)),'instanceColor',hs?headShowGlsl(hs,'instanceMatrix[3]'):null,'-stand'+hs),carpetFade[0],carpetFade[1],view.floorFocus),reach);
      const mesh=instance(geo,nmat,m,cs,false);mesh.name='Native stand';if(reach)mesh.userData.cullReach=reach;natives=m.length;
      const share=Uint8Array.from(sh,s=>Math.round(s*255)),vary=Float32Array.from(va),c=new T.Color();
      painter.repaints.push({mesh,paint:(k,mm,o,out)=>{painter.paintAt(mm[o+12],mm[o+14],UP,share[k]/255,c).multiplyScalar(vary[k]);out[0]=c.r;out[1]=c.g;out[2]=c.b;}});
@@ -1653,14 +1734,17 @@ function addNearbyGrass(view){
   view.floorClear??={value:new T.Vector4(1e6,0,1e6,0)};view.floorAim??={value:new T.Vector2()};view.floorFocus??={value:new T.Vector2()};
   // The gust's push a little freer than the tuft's .2: the carpet is what
   // shows the waves crossing the rough. PLACED.
-  carpetMat=groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.3,true));
+  // The ramp (floor.js NATIVE_LOOK; the lawn's is 1, drawn as before), and a
+  // stand's heads on a share of its patches, kept past the thinning (below).
+  carpetMat=rampMaterial(groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.3,true)),'instanceColor',null,'-carpet');
+  const headShare=fn?KINDS[fn.key]?.headShare??0:0;
   const compile=carpetMat.onBeforeCompile,key=carpetMat.customProgramCacheKey;
-  carpetMat.customProgramCacheKey=()=>key.call(carpetMat)+'-carpet-'+fadeRange;
+  carpetMat.customProgramCacheKey=()=>key.call(carpetMat)+'-carpet-'+fadeRange+'-h'+headShare;
   carpetMat.onBeforeCompile=shader=>{compile(shader);shader.uniforms.floorClear=view.floorClear;shader.uniforms.floorAim=view.floorAim;shader.uniforms.floorFocus=view.floorFocus;
    shader.vertexShader=patchShader(patchShader(shader.vertexShader,'#include <common>','#include <common>\nuniform vec4 floorClear;uniform vec2 floorAim;uniform vec2 floorFocus;\n'+CLEAR_GLSL,'the carpet'),
     // The thinning with distance (floor.js THIN) by a hash of where the patch
     // stands: windMaterial's gustHash, already in this shader.
-    'mvPosition=modelViewMatrix*mvPosition;',`vec3 carpetAt=instanceMatrix[3].xyz;float carpetFar=distance(carpetAt.xz,floorFocus);float carpetKeep=(1.-smoothstep(${fadeRange},carpetFar))*${thinGlsl(ft.fade[0],'carpetFar','gustHash(carpetAt.xz*1.37+vec2(.5,7.1))')}*floorClearAt(carpetAt,cameraPosition,floorClear,floorAim);mvPosition.xyz=carpetAt+(mvPosition.xyz-carpetAt)*carpetKeep;mvPosition=modelViewMatrix*mvPosition;`,'the carpet');};
+    'mvPosition=modelViewMatrix*mvPosition;',`vec3 carpetAt=instanceMatrix[3].xyz;float carpetFar=distance(carpetAt.xz,floorFocus);float carpetThin=${thinGlsl(ft.fade[0],'carpetFar','gustHash(carpetAt.xz*1.37+vec2(.5,7.1))')};float carpetKeep=(1.-smoothstep(${fadeRange},carpetFar))*mix(carpetThin,${headShowGlsl(headShare,'carpetAt')},bladeRamp.z)*floorClearAt(carpetAt,cameraPosition,floorClear,floorAim);mvPosition.xyz=carpetAt+(mvPosition.xyz-carpetAt)*carpetKeep;mvPosition=modelViewMatrix*mvPosition;`,'the carpet');};
   view.lazyMaterials?.push(carpetMat);
   standIn(tipGeo[0],carpetMat);
  }
@@ -1715,7 +1799,10 @@ function addNearbyGrass(view){
    // paint there picks the kind and mixes the height (floor.js blendedPatch).
    const share=painter.shareAt(x,z,surface),p=blendedPatch(fr,fn,share,fade,s.u,(s.turn*157.3)%1);
    if(!p)continue;
-   const h=p.h*strawK,k=tips.of[p.native?'native':'rough']??0,q=patchScale(p.floor,p.h)*strawK,y=w.height(x,z);
+   // The stand's drift in height and tone (floor.js NATIVE_LOOK.drift), the
+   // far stand's the same at the same spot.
+   const dr=p.native&&isStand(p.floor)&&(DRIFT.height||DRIFT.tone)?driftAt(x,z):0;
+   const h=p.h*strawK*(1+DRIFT.height*dr),k=tips.of[p.native?'native':'rough']??0,q=patchScale(p.floor,p.h)*strawK,y=w.height(x,z);
    // Square to the ground (above): its normal from the heights 0.4 m either side. PLACED.
    carpetNormal.set(w.height(x-.4,z)-w.height(x+.4,z),.8,w.height(x,z-.4)-w.height(x,z+.4)).normalize();
    dummy.position.set(x,y,z);dummy.quaternion.setFromAxisAngle(UP,s.turn).premultiply(carpetTilt.setFromUnitVectors(UP,carpetNormal));// One shape a kind, so no two neighbours may show it alike: turned at
@@ -1723,7 +1810,10 @@ function addNearbyGrass(view){
    // along each side (from bits of draws the cell already has). PLACED: up to 15%.
    const mirror=(s.keep*997)%1<.5?-1:1,sx=.85+.3*((s.u*613)%1),sz=.85+.3*((s.roll*389)%1);
    dummy.scale.set(q*sx*mirror,h,q*sz);dummy.updateMatrix();
-   meshes[k].setMatrixAt(kept[k],dummy.matrix);meshes[k].setColorAt(kept[k],painter.paintAt(x,z,carpetNormal,share,color).multiplyScalar(s.value));kept[k]++;
+   meshes[k].setMatrixAt(kept[k],dummy.matrix);meshes[k].setColorAt(kept[k],painter.paintAt(x,z,carpetNormal,share,color).multiplyScalar(s.value*(1+DRIFT.tone*dr)));
+   // And between two colours of its family (floor.js STAND `hue`: Northern Woods copper to straw).
+   const hue=dr&&p.floor.hue;if(hue)meshes[k].instanceColor.setXYZ(kept[k],color.r*(1+hue[0]*dr),color.g*(1+hue[1]*dr),color.b*(1+hue[2]*dr));
+   kept[k]++;
   }
   meshes.forEach((m,k)=>{if(!kept[k]){m.dispose();return;}m.count=kept[k];m.userData={noCull:true};m.receiveShadow=true;m.computeBoundingSphere();tile.add(m);});
   if(heaths.length)for(const m of partsTile(heathParts,heaths,heathLeaf,heathAccent))tile.add(m);

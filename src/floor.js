@@ -150,14 +150,128 @@ export const colonyKind = family => `${family}:colony`;
 // specks (p3c-r2, Northern Woods). PLACED.
 export const FAR_WIDE = 2.5;
 export const farKind = family => `${family}:far`;
+// THE NATIVE LOOK FROM THE PLAY CAMERA (piece 1, the native-look experiment,
+// 30 November 2026; docs/studies/fairway-1-0/NATIVE-LOOK.md, local). Stage C's
+// stand read as flat paint from the play camera, 9 m up and 23 m back: a blade
+// is one triangle whose colour runs straight from the paint at its root to its
+// tip, and a triangle has most of its area low down (its mean is a third of
+// the way up), so a tip 70% of the way to the family's colour showed about a
+// quarter of it -- gold paint on every native ground. Each lever below began
+// at stage C's value; the experiment's variants V0-V6 are in
+// NATIVE-LOOK.md and RESEARCH.md, *The native look from the play camera*.
+// Everything here applies only where native ground grows a STAND -- a
+// landscape whose rough is lawn (`standKind`, carpetOf); Seaside, whose rough
+// is fescue, keeps stage C's carpet and colonies exactly.
+//  `ramp`      a stand blade reaches its tip colour by 1/ramp of its height,
+//              worked in the fragment shader from the blade's own shade
+//              (RAMP_FRAGMENT): a blade shows 77% of its tip colour, not 33%;
+//  `tipShare`  how far a stand's tip goes from the paint to the family's colour;
+//  `drift`     {height, tone}: patch-to-patch drift from a field metres across;
+//  `rootDark`  the root's colour over the paint (an occlusion at the base);
+//  `streak`    the ground's native streaks' strength under a stand (ground.js;
+//              .3 is the ground's own, every landscape without a stand keeps it:
+//              the 0.28 x 1.1 m cells read as a woven checker between blades);
+//  `colonyRamp` the same ramp for the colonies' look and full kinds;
+//  `satellite` from Medium up, the share of colony clumps that grow a second
+//              clump beside them (vegetation.js addLongGrass), so a colony
+//              reads as a tuft from the play camera;
+//  `cover`     how much of the native ground the near stand covers as the play
+//              camera sees it: the distance tint (ground.js nativeFar) takes the
+//              ground this share of the way to the blades' own colour as the
+//              carpet thins, so near and far average the same;
+//  `farStand`  {low, high}: the share of stage C's far stand (FAR_NATIVE) grown
+//              under High and on High and Ultra. 0 on every tier since the
+//              native-look experiment (the measured course wait and Low's
+//              processor time; the ground's tint carries the colour instead).
+// Every number PLACED.
+export const NATIVE_LOOK = {stand: true, ramp: 4, tipShare: 1, heads: true, drift: {height: .25, tone: .1}, rootDark: .75, streak: .06, colonyRamp: 4, satellite: .33, cover: .55, farStand: {low: 0, high: 0}};
+// A colour as linear [r, g, b] from sRGB hex (floor.js is pure: no three.js).
+const linear = hex => [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+// Each family's stand on a lawn-rough landscape's native ground: its blades
+// (with its head, no more triangles a patch than the lawn's 14, which
+// patchBudget already counts for every ring), its leaf-to-accent run, its
+// head and the share of patches that carry one, and the head's own colour
+// (sRGB; null: the family's accent). `half` a broader blade where the family's
+// was too fine to cover its ground from the play camera (Hawaii: gold sand
+// showed between). `hue` how the drift moves a patch between two colours of
+// the family [r, g, b] a unit of drift (Northern Woods: copper to straw).
+// `tip` the family's own tipShare where the full colour was too strong
+// (Northern Woods' fescue ran to a neon orange against the pines, p6-r1).
+// Every number PLACED, judged in the build round's pictures (p6).
+export const STAND = {
+ grassfescue: {blades: 10, mix: [0, .4], tip: .65, head: {stems: 1, shape: 'wisp'}, share: .5, colour: '#a8683c', hue: [-.1, .06, .2]},
+ grasstallfescue: {blades: 10, mix: [.1, .45], head: {stems: 1, shape: 'wisp'}, share: .6, colour: '#cdbb8e'},
+ grassbluestem: {blades: 11, mix: [.6, 1], head: {stems: 1, shape: 'finger'}, share: .6, colour: '#a8582c'},
+ grassmarram: {blades: 12, mix: [.3, .75], head: {stems: 1, shape: 'spike'}, share: .5, colour: null},
+ grassbunch: {blades: 10, mix: [0, .25], head: {stems: 1, shape: 'brush'}, share: .35, colour: '#cdb98a', half: .036},
+ grassalpine: {blades: 11, mix: [.1, .4], head: {stems: 1, shape: 'flower'}, share: .7, colour: null},
+ grassplume: {blades: 10, mix: [0, .2], head: {stems: 1, shape: 'lens'}, share: .6, colour: '#e8dfc4'},
+ grasssedge: {blades: 14, mix: [.1, .5], head: null, share: 0, colour: null},
+ grasswheat: {blades: 12, mix: [.1, .5], head: {stems: 1, shape: 'spike'}, share: .5, colour: null},
+ grassgrama: {blades: 13, mix: [.1, .5], head: {stems: 1, shape: 'comb'}, share: .5, colour: null},
+};
+// Each family's colony on a stand landscape (the `look` kind on Low and Phone,
+// and the `full` kind from Medium up): the head the stand has, at the
+// colonies' own count of stems, with blades taken away so a clump sends no
+// more triangles than stage C's (Low and Phone colony triangles at most
+// HEAD's); its body's run toward the leaf, and `body` [gain, saturation]: a
+// colony's blades darker and richer than the leaf, which over the lit lawn
+// read as pale ghost fountains (p4n-v5 colony-eye). The full kind's blades
+// `wide` times broader and its footprint `spread` wider. PLACED.
+export const COLONY_LOOK = {
+ grassfescue: {blades: 22, mix: [.1, .5]},
+ grasstallfescue: {blades: 22, mix: [.1, .45]},
+ grassbluestem: {blades: 22, mix: [.3, .75]},
+ grassmarram: {blades: 22},
+ grassbunch: {blades: 26, mix: [0, .3]},
+ grassalpine: {blades: 22},
+ grassplume: {blades: 18, mix: [0, .12]},
+ grasssedge: {blades: 30},
+ grasswheat: {blades: 26},
+ grassgrama: {blades: 28},
+};
+// (p6-r2: at saturation 1.3 Northern Woods' copper colonies went neon
+// orange against the pines; 1.1.)
+export const COLONY_BODY = {gain: .82, sat: 1.1, wide: 1.35, spread: 1.15};
+export const standKind = family => `${family}:stand`;
+// The ground's native streaks' strength on a landscape (ground.js): the
+// ground's own .3 unless its native ground grows a stand (NATIVE_LOOK.streak).
+export const nativeStreak = biome => carpetOf(biome)?.kinds.native?.key?.endsWith(':stand') ? NATIVE_LOOK.streak : .3;
+// THE GROUND UNDER A STAND (the coordinator, the build round): native ground
+// that grows a stand is painted `under` of the way from its palette paint
+// toward its family's leaf, at every distance and on every tier (ground.js
+// nativeUnder; the carpet painter's native base the same, so roots still
+// match), from the landscape's carpet record (biomes.js `carpet.native.under`;
+// the palette and the 2D maps unchanged). A thin stand on gold sand is not the
+// owner's native grass. `underRatio` the ratio a channel: `base` the native
+// paint, `leaf` the family's leaf, linear [r, g, b] each.
+export const nativeUnder = biome => carpetOf(biome)?.kinds.native?.under ?? 0;
+export const underRatio = (base, leaf, under) => base.map((b, i) => 1 + (leaf[i] / Math.max(b, 1e-4) - 1) * under);
+// The colony kind a tier draws on a landscape: stage C's on one with no stand
+// (Seaside), else the look kind on Low and Phone and the full kind from Medium
+// up (Low and Phone send no more colony triangles than stage C: Parkland on a
+// phone is the tightest frame measured).
+export const colonyKindFor = (family, quality, carpet) => !carpet?.kinds.native?.key?.endsWith(':stand') ? colonyKind(family)
+ : colonyKind(family) + ((quality?.grass ?? 1) >= 1 ? ':full' : ':look');
 for (const [name, f] of Object.entries(FAMILIES)) {
  const look = {splay: f.splay, droop: f.droop, mix: f.mix, tip: 'family', family: name};
  KINDS[name] = {...look, ...f.carpet, tipShare: FAMILY_TIP};
  KINDS[farKind(name)] = {...KINDS[name], half: f.carpet.half * FAR_WIDE};
  KINDS[colonyKind(name)] = {...look, ...f.colony, head: f.head};
+ const s = STAND[name], c = COLONY_LOOK[name], L = NATIVE_LOOK, heads = L.heads && s.head, colour = s.colour ? linear(s.colour) : null;
+ const colonyHead = f.head && s.head ? {stems: f.head.stems, shape: s.head.shape} : f.head;
+ KINDS[colonyKind(name) + ':look'] = {...KINDS[colonyKind(name)], blades: c.blades, ...(c.mix ? {mix: c.mix} : {}), head: colonyHead, headColour: colour, ramp: L.colonyRamp, body: COLONY_BODY};
+ KINDS[colonyKind(name) + ':full'] = {...KINDS[colonyKind(name) + ':look'], half: f.colony.half * COLONY_BODY.wide, radius: f.colony.radius * COLONY_BODY.spread, satellite: L.satellite};
+ KINDS[standKind(name)] = {...KINDS[name], mix: s.mix, tipShare: s.tip ?? L.tipShare, ramp: L.ramp, rootDark: L.rootDark, ...(s.half ? {half: s.half} : {}), hue: s.hue ?? null,
+  ...(heads ? {blades: s.blades, head: s.head, headShare: s.share, headColour: colour} : {})};
+ KINDS[farKind(standKind(name))] = {...KINDS[standKind(name)], half: KINDS[standKind(name)].half * FAR_WIDE};
 }
-// Triangles a head of each shape draws.
-export const HEAD_TRIANGLES = {foot: 3, plume: 3, flower: 3, spike: 2, panicle: 2, comb: 1};
+// Triangles a head of each shape draws. The stand's and the stand
+// landscapes' colonies' (the build round): `lens` Florida's plume, two crossed
+// feathery lenses; `finger` bluestem's turkey foot, three thin fingers;
+// `wisp` fescue's nodding panicle, two arching branches of two segments;
+// `brush` bunch grass's buff bottlebrush, two crossed narrow spindles.
+export const HEAD_TRIANGLES = {foot: 3, plume: 3, flower: 3, spike: 2, panicle: 2, comb: 1, tuft: 2, lens: 4, finger: 3, wisp: 4, brush: 4};
 // A kind's triangles a patch: a blade each, and its heads (the budgets count them).
 export const kindTriangles = k => k.blades + (k.head ? k.head.stems * HEAD_TRIANGLES[k.head.shape] : 0);
 // THE LANDSCAPE'S LEADING FAMILY: its first long-grass family, as 0.9.24's near
@@ -211,12 +325,16 @@ const resolved = new WeakMap();
 export function carpetOf(biome) {
  if (!biome?.carpet) return null;
  if (resolved.has(biome)) return resolved.get(biome);
- const kinds = {};
+ const kinds = {}, rough = biome.carpet.rough, lawnRough = (typeof rough === 'string' ? rough : rough?.kind) === 'lawn';
  for (const [surface, entry] of Object.entries(biome.carpet)) {
   if (NOT_GROUNDS.has(surface)) continue;
   const name = typeof entry === 'string' ? entry : entry?.kind, family = name === 'fescue' && FAMILIES[entry?.family] ? entry.family : null;
   if (!KINDS[name]) continue;
-  kinds[surface] = family ? {...KINDS[family], kind: name, key: family, ...(entry.height ? {height: entry.height} : {})}
+  // The native-look experiment: a lawn-rough landscape's native ground grows
+  // its family's stand kind (NATIVE_LOOK.stand); Seaside, whose rough is
+  // fescue, keeps stage C's.
+  const key = family && NATIVE_LOOK.stand && lawnRough && surface === 'native' ? standKind(family) : family;
+  kinds[surface] = family ? {...KINDS[key], kind: name, key, ...(entry.height ? {height: entry.height} : {}), ...(key !== family && entry.under ? {under: entry.under} : {})}
    : {kind: name, key: name, ...KINDS[name], ...(entry?.height ? {height: entry.height} : {})};
  }
  const list = Object.values(kinds);
@@ -298,7 +416,10 @@ export function carpetCell(rnd, tx, tz, tier, i) {
 export function carpetBlades(kind, seed) {
  const k = typeof kind === 'object' ? kind : KINDS[kind] || KINDS.lawn, name = typeof kind === 'object' ? kind.key ?? kind.family ?? 'kind' : kind;
  const rnd = tileRandom(seed, name, 0), position = [], shade = [], root = [], mix = [], head = [];
- const rad = Math.PI / 180, stems = k.head?.stems ?? 0, leafTop = k.leafTop ?? 1, up = k.head ? HEAD_UP[k.head.shape] / (k.head.shape === 'flower' ? k.nominal : 1) : 0;
+ const rad = Math.PI / 180, stems = k.head?.stems ?? 0, leafTop = k.leafTop ?? 1, size = k.headSize ?? 1, up = k.head ? HEAD_UP[k.head.shape] * size / (k.head.shape === 'flower' ? k.nominal : 1) : 0;
+ // `hide` 1 on a stem's and its head's vertices: a stand shows its heads on
+ // a share of its patches (NATIVE_LOOK.heads), the rest hide them on the card.
+ const hide = [], dim = [];
  const frac = v => v - Math.floor(v);
  for (let i = 0; i < k.blades; i++) {
   // Roots: a sunflower spiral over the disc, jittered, so they fill it evenly.
@@ -331,18 +452,29 @@ export function carpetBlades(kind, seed) {
   // from the family's most to the accent: leaf-green stems left the heads
   // floating over the clump from eye height (p3c-t1, Parkland's tall fescue).
   const t = !k.mix ? 0 : stem ? (k.mix[1] + 1) / 2 : k.mix[0] + (k.mix[1] - k.mix[0]) * (.55 * rank + .45 * frac(i * .618034 + r * 31.7));
-  mix.push(t, t, t); head.push(0, 0, 0);
-  if (stem) headAt(k, tx, y, tz, ca, sa, position, a);
-  if (stem) for (let v = position.length / 3 - shade.length; v > 0; v--) { shade.push(1); root.push(bx, 0, bz); mix.push(1); head.push(1); }
+  mix.push(t, t, t); head.push(0, 0, 0); hide.push(stem ? 1 : 0, stem ? 1 : 0, stem ? 1 : 0); dim.push(1, 1, 1);
+  if (stem) {
+   const from = position.length;
+   headAt(k, tx, y, tz, ca, sa, position, a);
+   // A head drawn larger about the stem's top (a stand's, to read from the play camera).
+   if (size !== 1) for (let v = from; v < position.length; v += 3) { position[v] = tx + (position[v] - tx) * size; position[v + 1] = y + (position[v + 1] - y) * size; position[v + 2] = tz + (position[v + 2] - tz) * size; }
+   // A head's own colour where its kind has one (mix 2: floor.js tipRatio),
+   // and a little shade toward its base (`dim`, by how far a vertex is from
+   // the stem's top over the head's farthest: HEAD_DIM at the stem, 1 at its tips).
+   let far = 1e-6; for (let v = from; v < position.length; v += 3) far = Math.max(far, Math.hypot(position[v] - tx, (position[v + 1] - y) * k.nominal, position[v + 2] - tz));
+   for (let v = from; v < position.length; v += 3) { shade.push(1); root.push(bx, 0, bz); mix.push(k.headColour ? 2 : 1); head.push(1); hide.push(1); dim.push(HEAD_DIM + (1 - HEAD_DIM) * Math.min(1, Math.hypot(position[v] - tx, (position[v + 1] - y) * k.nominal, position[v + 2] - tz) / far)); }
+  }
  }
- return {position, shade, root, mix, head};
+ return {position, shade, root, mix, head, hide, dim};
 }
 // How far a head rises over its stem's top, in the patch's height (a flower's
 // in metres, over the kind's nominal height: a flower is a size, not a share
 // of the clump). PLACED from the models: bluestem's fingers rise .09 of the
 // clump, a plume about a fifth, a spike .16; a panicle and a comb hang from
 // the stem's top.
-export const HEAD_UP = {foot: .09, plume: .22, flower: .04, spike: .16, panicle: 0, comb: 0};
+// A head's colour at its stem over its tips' (carpetBlades `dim`). PLACED: .7.
+export const HEAD_DIM = .7;
+export const HEAD_UP = {foot: .09, plume: .22, flower: .04, spike: .16, panicle: 0, comb: 0, tuft: .24, lens: .28, finger: .12, wisp: .04, brush: .22};
 // A head's triangles at a stem's tip (x, y, z), its lean (ca, sa) and angle
 // `a`, pushed onto `position`. Sizes in metres at the kind's nominal height
 // (N); every one PLACED from the models' builders: bluestem's fingers .06 of
@@ -375,6 +507,45 @@ function headAt(k, x, y, z, ca, sa, position, a) {
    tri(P, at(cb * .05 * N - sb * .015, -.02, sb * .05 * N + cb * .015), at(cb * .09 * N, -.09, sb * .09 * N));
   } break;
   case 'comb': tri(P, at(px * .08 * N, -.03, pz * .08 * N), at(ca * .01 * N, -.06, sa * .01 * N)); break;
+  // A stand's head (the native-look experiment): two flames crossed at right
+  // angles, each a triangle 7 cm across at the stem's top narrowing to a
+  // point a quarter of the patch's height up and nodding the stem's way, so
+  // one faces any camera -- a plume or a seed tuft that reads as a dab of its
+  // colour at 30 m, where the colonies' feathers and fingers are under a
+  // pixel. (First drawn as fans opening upward: from eye height they read as
+  // paper cones, p4n-v6-high ball-side.)
+  // THE BUILD ROUND'S HEADS (the coordinator: "not paper arrowheads"; a shape
+  // of each family's own in four triangles or fewer). Sizes in metres across
+  // at the kind's nominal height, heights in the patch's. PLACED.
+  // Florida's plume: two feathery lenses crossed at right angles, narrow at
+  // the stem, widest two-fifths up (4 cm across), tapering to a tip 28% of
+  // the patch up, nodding 12% of the patch out the stem's way (p6-r1: 6 cm
+  // across and nodding 7% still read as flat paper diamonds at eye height). Hawaii's
+  // bottlebrush the same in narrower spindles (3.6 cm), widest half way.
+  case 'lens': case 'brush': {
+   const lens = k.head.shape === 'lens', w = lens ? .02 : .018, up = lens ? .28 : .22, at2 = lens ? .4 : .5, nod = (lens ? .12 : .03) * N;
+   for (let j = 0; j < 2; j++) {
+    const b = a + j * Math.PI / 2 + .4, cb = Math.cos(b), sb = Math.sin(b), mx = ca * nod * at2, mz = sa * nod * at2;
+    const L = at(-sb * w + mx, up * at2, cb * w + mz), R = at(sb * w + mx, up * at2, -cb * w + mz), T = at(ca * nod, up, sa * nod);
+    tri(P, L, T); tri(P, T, R);
+   }
+  } break;
+  // Bluestem's turkey foot: three thin fingers spread from the stem's top.
+  case 'finger': for (let j = 0; j < 3; j++) {
+   const b = a + (j - 1) * .55, cb = Math.cos(b), sb = Math.sin(b), w = .007;
+   tri(at(-sb * w, 0, cb * w), at(sb * w, 0, -cb * w), at(cb * .05 * N, .12, sb * .05 * N));
+  } break;
+  // Fescue's nodding panicle: two branches, each rising out a little and then
+  // arching down, as two thin segments.
+  case 'wisp': for (let j = 0; j < 2; j++) {
+   const b = a + (j - .5) * 1.2, cb = Math.cos(b), sb = Math.sin(b), w = .008, M = at(cb * .045 * N, .04, sb * .045 * N), E = at(cb * .09 * N, -.05, sb * .09 * N);
+   tri(at(-sb * w, 0, cb * w), at(sb * w, 0, -cb * w), M);
+   tri([M[0] - sb * w, M[1], M[2] + cb * w], [M[0] + sb * w, M[1], M[2] - cb * w], E);
+  } break;
+  case 'tuft': for (let j = 0; j < 2; j++) {
+   const b = a + j * Math.PI / 2 + .4, cb = Math.cos(b), sb = Math.sin(b), w = .035, lean = .06 * N;
+   tri(at(-sb * w, -.03, cb * w), at(sb * w, -.03, -cb * w), at(ca * lean, .24, sa * lean));
+  } break;
  }
 }
 // The tip's colour over the root's, a ratio a channel, baked into the
@@ -388,8 +559,10 @@ function headAt(k, x, y, z, ca, sa, position, a) {
 export const familyColour = (look, t) => look.leaf.map((l, i) => l + (look.accent[i] - l) * t);
 export function tipRatio(k, mean, accent, t) {
  if (k.tip === 'family') {
-  const target = familyColour(accent, t ?? (k.mix[0] + k.mix[1]) / 2);
-  return mean.map((m, i) => (m + (target[i] - m) * k.tipShare) / Math.max(m, 1e-4));
+  // A head with a colour of its own carries a share of 2 (carpetBlades), and
+  // takes that colour whole, whatever its blades' tipShare.
+  const own = t > 1.5 && k.headColour, target = own ? k.headColour : familyColour(accent, Math.min(1, t ?? (k.mix[0] + k.mix[1]) / 2)), share = own ? 1 : k.tipShare;
+  return mean.map((m, i) => (m + (target[i] - m) * share) / Math.max(m, 1e-4));
  }
  if (k.tip !== 'accent') return k.tipRatio;
  return mean.map((m, i) => (m + (accent[i] - m) * k.tipShare) / Math.max(m, 1e-4));
@@ -410,6 +583,50 @@ export function bladeHeight(floor, fade, u) {
 // The patch's footprint scale for a height: its shape is drawn at the kind's
 // nominal height, and a shorter patch is a smaller one. PLACED: .6 to 1.3.
 export const patchScale = (floor, h) => Math.min(1.3, Math.max(.6, h / floor.nominal));
+
+// THE RAMP, ON THE CARD (NATIVE_LOOK.ramp). A blade's vertex colour still runs
+// from the root's (the paint, times `rootDark`) to its tip's, but the fragment
+// takes the run `ramp` times as fast from the root and holds the tip's colour
+// above it, so a blade shows its family's colour over most of its area. Each
+// vertex of a blade carries `bladeRamp`: x its shade (0 root, 1 tip or head),
+// y the shade times the ramp, z 1 on a stem or head (`hide`), w the root's
+// darkening. With ramp 1 and rootDark 1 the colour is the vertex colour as
+// three draws it. `rampAt` the JS twin the tests check: the colour at shade
+// `s` of a blade whose vertex colours are `root` and `tip`.
+export function bladeRampOf(k, shade, hide) {
+ const n = shade.length, out = new Float32Array(n * 4), K = k?.ramp ?? 1, D = k?.rootDark ?? 1;
+ for (let i = 0; i < n; i++) { out[i * 4] = shade[i]; out[i * 4 + 1] = shade[i] * K; out[i * 4 + 2] = hide?.[i] ?? 0; out[i * 4 + 3] = D; }
+ return out;
+}
+// The share of its tip colour a one-triangle blade shows from above, area-
+// weighted (its width at height s is 1 - s), for a ramp K: 1/3 when straight,
+// .77 at a ramp of 4.
+export const rampShown = K => K <= 1 ? 1 / 3 : 1 - 1 / K + 1 / (3 * K * K);
+// THE STAND SEEN FROM ABOVE (V6): the paint's ratio, a channel each, that
+// takes the native paint `share` of the way to what the stand shows -- its
+// blades' colour at the middle of their leaf-to-accent run, `tipShare` of the
+// way from the paint, shown by the ramp's share. `mean` the native base,
+// `look` the family's {leaf, accent}, linear [r, g, b] each.
+export function standSeen(k, mean, look, share) {
+ const t = familyColour(look, (k.mix[0] + k.mix[1]) / 2), s = rampShown(k.ramp ?? 1) * (k.tipShare ?? FAMILY_TIP);
+ return mean.map((m, i) => 1 + ((m + (t[i] - m) * s) / Math.max(m, 1e-4) - 1) * share);
+}
+export const rampAt = (root, tip, s, K) => root.map((r, i) => r + (tip[i] - r) * Math.min(1, s * K));
+export const RAMP_VERTEX_DECL = 'attribute vec4 bladeRamp;varying vec3 vRampRoot;varying vec2 vRamp;';
+export const rampVertex = root => `vRampRoot=${root}*bladeRamp.w;vRamp=bladeRamp.xy;`;
+export const RAMP_FRAGMENT_DECL = 'varying vec3 vRampRoot;varying vec2 vRamp;';
+export const RAMP_FRAGMENT = `#if defined(USE_COLOR)||defined(USE_COLOR_ALPHA)
+ diffuseColor.rgb*=vRampRoot+(vColor.rgb-vRampRoot)*(min(1.,vRamp.y)/max(vRamp.x,1e-4));
+#endif`;
+// A stand's heads on a share of its patches, by a hash of where the patch
+// stands (windMaterial's gustHash): 1 where this patch shows them.
+export const headShowGlsl = (share, at) => `step(gustHash(${at}.xz*2.71+vec2(3.1,1.7)),${share.toFixed(3)})`;
+// THE DRIFT (NATIVE_LOOK.drift): -1..1 from a field 7 m and 3 m across, so
+// the stand rises and darkens in drifts patch to patch, not one flat tone.
+export function driftAt(x, z) {
+ const d = (patchNoise(x / 7 + 11.3, z / 7 - 5.1) * .65 + patchNoise(x / 2.9 - 3.7, z / 2.9 + 8.2) * .35 - .5) * 2.6;
+ return Math.max(-1, Math.min(1, d));
+}
 
 // THINNING WITH DISTANCE, ON THE CARD. Every patch within `near` metres,
 // falling to `far` of them by the fade's start, so the ground at the
@@ -768,8 +985,10 @@ export const COLONY_COLOUR_GLSL = `#if defined(USE_INSTANCING_COLOR)&&defined(US
  vec3 colonyTarget=bladeRoot.y>.5&&colonyQ.x>.5?colonyBloom[int(min(colonyQ.x,${PACK.bloom.toFixed(1)}))-1]:color;
  vec3 colonyTipAt=colonyTarget*clamp(colonyPaint/max(colonyGround,vec3(1e-4)),.25,3.)*(1.+(colonyQ.z/${PACK.vary.toFixed(1)}-.5)*${(2 * PACK.tint).toFixed(3)});
  vColor=vec4(mix(colonyPaint,colonyTipAt,step(1e-5,position.y)),1.);
+ vRampRoot=colonyPaint*bladeRamp.w;vRamp=bladeRamp.xy;
 #else
  #include <color_vertex>
+ vRampRoot=vec3(1.);vRamp=vec2(1.);
 #endif`;
 
 // PINE STRAW'S EDGE (stage C; the Pacific Northwest's colony-eye in p2b-r1:

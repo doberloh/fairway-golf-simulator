@@ -18804,8 +18804,12 @@ camera; a colour of its own above the root it may and should have.
   matrix and the colour in step (instance-cull.js).
 - **Native ground grows its leading family's stand** (its first, as
   0.9.24's near ring grew; `carpet.native.family`), at the family's height
-  unless the record gives one, its tips 70% of the way from the paint to
-  the family's colour, each blade at its own point on the run.
+  unless the record gives one, each blade at its own point on the run. As
+  stage C built it, the tips went 70% of the way from the paint to the
+  family's colour, with no heads. Since the native look (below), on a
+  landscape whose rough is lawn, it is the family's STAND kind: its own run,
+  its tip colour by a quarter of the way up, its head, and a ground painted
+  toward it.
 - **Short families are found**: a clump keeps the footprint of one 0.45 m
   tall whatever its height (`COLONY.seen`); stage A drew a 0.4 m clump 0.24 m
   across.
@@ -18818,9 +18822,17 @@ camera; a colour of its own above the root it may and should have.
   committed carpet, `p3-r1/hiresort/ball-play` from a clean copy, local:
   past the carpet's fade native ground was gold paint with sparse green
   sprouts, thick only near the ball). On a landscape whose rough is lawn
-  the course-wide scatter blades no longer stand on native ground at all;
-  their whole count, 0.9.24's `scatter.grass x quality.grass`, is spent
-  there as patches of the family's stand (`FAR_NATIVE`, `nativePlan`): a
+  the course-wide scatter blades no longer stand on native ground at all.
+  **A DEAD END, removed by the native look (30 November 2026):** stage C
+  spent their whole count, 0.9.24's `scatter.grass x quality.grass`,
+  there as a FAR STAND of the family's patches (`FAR_NATIVE`, `nativePlan`,
+  the mesh "Native stand"). Measured against 0.9.24 it cost off the card:
+  Hawaii Low's whole frame +5.1% (processor 1.1 to 1.2 ms at tee 5 on every
+  load), Parkland on the phone profile +2.4%, and 1.5 to 2 s of course wait
+  on Hawaii Ultra, Lowcountry Low and Florida High. It also could not carry
+  the ground on Low and Phone (coverage 0.22 on Lowcountry, 0.51 on Hawaii).
+  The ground's own paint now carries the stand's colour past the carpet,
+  and no tier builds a far stand (`NATIVE_LOOK.farStand` 0). What it was: a
   jittered grid from its own hash, up to 3 a square metre, each grown wide
   enough that together they cover the ground 1.2 times over (at most 3 times
   the carpet's patch), blades 2.5 times the carpet's breadth (at 40 m a
@@ -18918,7 +18930,9 @@ far stand would not carry them past the carpet); Northern Woods' reads
 copper. The Pacific Northwest's native still is blocked by trees at the
 spot `rough-ball.mjs` picks. Not seen: High, Medium, Low and Phone in a
 picture (Low and Phone's stand is thin by the count above), a moving
-camera, the frame rate.
+camera, the frame rate. (The coordinator's verdict on this round, from the
+play camera: native ground read as flat paint with a woven checker, three
+rounds running. The native look below is what answered it.)
 
 **Each landscape's native grass:**
 
@@ -18948,8 +18962,9 @@ against 24.2 M; Hawaii 3.3 M against 25.0 M; Florida 1.7 M against 11.4 M;
 Lowcountry 4.0 M against 22.9 M; California 4.3 M against 31.3 M. Against
 stage B's patches the colonies send more (Seaside 13.4 M against 9.0 M: 26
 to 30 blades and heads a clump against 20), and the same meshes or fewer
-(Florida three against four). The native stand past the carpet is new on
-the eight lawn-rough landscapes: on High, seed FAIRWAY, Lowcountry 174,000
+(Florida three against four). The native stand past the carpet (the dead
+end above: none is built since the native look, whose counts are below) was
+new on the eight lawn-rough landscapes: on High, seed FAIRWAY, Lowcountry 174,000
 patches over 47 ha of native share (0.47 a square metre, each grown to the
 widest), Hawaii 220,000 over 18 ha, the Pacific Northwest 67,000 and
 Parkland 63,000 (both at the cap); every one within the course-wide blade
@@ -19090,6 +19105,169 @@ The best-load line, card time, tees 1 / 5 / 9:
   time than 0.9.24's scatter; the low tiers should need no far stand.
 
 **Since stage C the far blades stand only where the rough itself is
-fescue** (Seaside): on a lawn landscape native ground grows the stand, which
-ends at the long grass's reach through `sinkBeyond`. On High the two
-distances are the same 190 m, which `carpet-wiring` asserts.
+fescue** (Seaside). On a lawn landscape, native ground past the carpet
+grew stage C's far stand, which ended at the long grass's reach through
+`sinkBeyond`, the same 190 m on High. Since the native look it grows
+nothing there: its colour is the ground's own paint. `carpet-wiring`
+asserts that no tier builds a far stand.
+
+### The native look from the play camera (30 November 2026)
+
+**Why.** From the play camera (23 m behind the ball and 9 m up: the camera a
+round is played from), stage C's native ground read as flat paint, three
+rounds running. Florida's plume field was a yellow patch with a woven
+checker. Hawaii's green clumps had become gold hay. Northern Woods' copper
+had become a brown rug. From eye height the same stand looked right
+(`p3c-final-native/*/ball-side`). The owner's direction holds: one continuous
+planted layer, no separate bushes, nothing that starts at a radius, and each
+landscape's own grass.
+
+**What was wrong** (diagnosed by reading the code, then confirmed in
+pictures, `p4n-*`, local):
+- **(a) The woven checker** was the ground shader's native "streaky tussocks"
+  (ground.js `groundPaint`, the last branch): a hashed tone per 0.28 x 1.1 m
+  cell, from .82 to 1.12. It was not the paint's 30 m patches, `roughPaint`,
+  or the far stand's layout. The roots never carried it, because
+  `roughPaint` uses its mean, .946. The stand matched the paint and so failed
+  to cover it. It also shows on the sand between 0.9.24's clumps.
+- **(b) The lighter rectangles** beside the ball in Hawaii's ball-side were
+  the same cells seen from knee height, where the clearance shortens the
+  grass: present in variant V3, gone in V4 (`p4n-sheets/hiresort-high-2`).
+- **(c) The colour ramp was linear.** A one-triangle blade's colour runs
+  straight from root to tip, and the triangle's area at height s is
+  2(1 - s), so the area-weighted colour is a third of the way to the tip. A
+  tip 70% of the way to the family's colour showed about **23%** of it on
+  screen. Reaching the tip colour by a quarter of the height and holding it
+  shows **77%** (floor.js `rampShown`: 1 - 1/K + 1/(3K²), K = 4).
+
+**The experiment** (one change a step on Florida, then the other three;
+NATIVE-LOOK.md, local):
+- V1 the ramp, with a tip share of 1 and each family's own run for its
+  stand: the colour appeared.
+- V2 heads on a share of the stand's patches: Florida's plume field came back.
+- V3 drift and a darker root: a little depth.
+- V4 the streaks weakened under a stand: the weave was gone.
+- V5 the colonies' ramp and fuller clumps.
+- V6 no far stand: the ground's own paint tinted past the carpet.
+The coordinator took V6.
+
+**The build round.** What is in the code now; every number is PLACED and
+was judged in pictures, `p6-sheets`, local:
+- **A stand kind for every family** (floor.js `STAND`, `standKind`), used on
+  native ground wherever the rough is lawn. Seaside keeps stage C's.
+  - Its leaf-to-accent run: fescue 0-.4 with its tip only .65 of the way
+    (Northern Woods' copper read neon at 1); tall fescue .1-.45; bluestem
+    .6-1; bunch grass 0-.25 with blades .036 m half-wide (Hawaii's were
+    too fine to cover their ground); plume 0-.2; alpine .1-.4; sedge .1-.5.
+  - Northern Woods' drift also moves its hue between copper and straw
+    (`hue` [-.1, .06, .2] a unit of drift).
+  - Ramp 4, tip share 1, root .75 of the paint, drift ±25% in height and
+    ±10% in tone from a field 7 m and 3 m across.
+  - Streak strength .06 under a stand. The ground's own .3 stays everywhere
+    else, and the expression keeps its mean, so no other ground moved.
+- **Heads**, one stem a patch, each within the lawn's 14 triangles a patch
+  (the stem is one of the blades):
+
+  | family | head | triangles | share of patches | colour |
+  |---|---|---|---|---|
+  | plume | `lens`: two crossed feathery lenses, 4 cm across two-fifths up, 28% of the patch tall, nodding 12% | 4 | .6 | `#e8dfc4` |
+  | bluestem | `finger`: three thin fingers | 3 | .6 | `#a8582c` |
+  | fescue | `wisp`: two arching branches | 4 | .5 | `#a8683c` |
+  | tall fescue | `wisp` | 4 | .6 | `#cdbb8e` |
+  | bunch | `brush`: two crossed spindles, 3.6 cm across | 4 | .35 | `#cdb98a` |
+  | alpine | flower cups | 3 | .7 | accent |
+
+  - A head's colour runs from .7 at its stem to 1 at its tips (`HEAD_DIM`).
+  - Heads thin after the blades: hidden per patch by a hash, kept past the
+    distance thinning, gone at the carpet's fade.
+  - First drawn as fans opening upward 7 cm across, which read as paper
+    cones from eye height. Lenses 6 cm across nodding 7% still read as
+    paper diamonds.
+- **The ground under a stand** (floor.js `nativeUnder`, `underRatio`; each
+  landscape's `carpet.native.under`). Native ground is painted this share of
+  the way from its palette paint to its family's leaf, at every distance and
+  on every tier: Hawaii .65, the Pacific Northwest .6, Florida .45,
+  Parkland .35, Northern Woods .3, Lowcountry .15, Seaside none. The
+  palette and the 2D maps are untouched, and the carpet painter roots its
+  blades in the same ratio.
+- **The distance tint** (`NATIVE_LOOK.cover` .55). As the carpet thins,
+  from where its thinning starts (`THIN`) to its fade's end, from where the
+  carpet is centred, the ground goes .55 of the way further to the colour
+  the stand's blades show from above (`standSeen`). Near and far then
+  average alike.
+- **Colonies on a stand landscape** (`COLONY_LOOK`, `COLONY_BODY`,
+  `colonyKindFor`):
+  - Every tier: ramp 4, the stand's head shapes at the colonies' own stem
+    counts, and blades .82 as bright and 1.1 as saturated as the leaf.
+    (At 1.3, Northern Woods' copper went neon.)
+  - Low and Phone (the `look` kind): blades taken away so a clump sends no
+    more triangles than stage C's.
+  - Medium and up (the `full` kind): blades 1.35 times as broad, footprints
+    1.15 times as wide, and a satellite clump beside 33% of clumps. The
+    satellite is placed by hashes, with no draw from the stream.
+- **No far stand on any tier.**
+
+**What it costs, counted** (Node, seed overhaul; HEAD is d3456630):
+- **The ring:** its bound is unchanged, 32,400 patches and 453,600
+  triangles at most on High, 24,300 on Low, because every stand has at most
+  the lawn's 14 triangles a patch. A stand patch draws 14 where stage C's
+  drew 10 to 14.
+- **The far stand is gone.** HEAD built Florida's at 219,335 patches (2.63 M
+  triangles) on High and 38,459 on Low, and Hawaii's at 217,663 (3.05 M)
+  and 38,081.
+- **Colony triangles, High, HEAD to now:**
+
+  | landscape | HEAD | now |
+  |---|---|---|
+  | Florida | 1.31 M | 1.74 M |
+  | Hawaii | 2.43 M | 3.22 M |
+  | Lowcountry | 2.17 M | 2.87 M |
+  | Parkland | 0.62 M | 0.83 M |
+  | Northern Woods | 1.57 M | 2.07 M |
+
+  All are still far under 0.9.24's models. On Low and Phone they are
+  unchanged: Florida 227,936, Hawaii 424,590, Lowcountry 374,004, Parkland
+  107,966, Northern Woods 268,442. Seaside's are unchanged on every tier
+  (9.27 M on Ultra).
+- **The vegetation build in Node** (median of three, the owner's PC, the
+  card quiet):
+
+  | landscape, tier | 0.9.24 (7cb106b4) | HEAD | now |
+  |---|---|---|---|
+  | Florida, High | 0.85 s | 1.69 s | 0.87 s |
+  | Hawaii, High | 1.02 s | 2.06 s | 1.07 s |
+  | Lowcountry, High | 1.02 s | 1.93 s | 1.14 s |
+  | Parkland, High | 0.85 s | 1.09 s | 0.82 s |
+  | Hawaii, Low | 0.20 s | 0.45 s | 0.22 s |
+
+  That is within 0.3 s of 0.9.24 everywhere.
+- **New work on the card**, NOT measured:
+  - the ramp: a min, a max and a divide per carpet and colony blade
+    fragment (the lawn's included, where it changes nothing);
+  - the tint: a distance and two smoothsteps per native-ground fragment.
+
+**Seen and not seen:**
+- **Seen**, all ten carpet landscapes from the play camera, at High and Low.
+  The stills are ball-play, ball-side, ball-colony and colony-eye, beside
+  0.9.24 and HEAD, with no page errors.
+  - Florida reads as a green meadow under cream plumes.
+  - Hawaii reads green, with the gold gone.
+  - Northern Woods reads copper-brown.
+  - The Pacific Northwest reads dark green, as far as its blocked spot
+    shows.
+  - Parkland's native reads greener.
+  - Seaside is unchanged.
+  - Mountain's colonies are yellow-flowered tufts.
+- **Phone:** Hawaii's ground takes the under-tint.
+- **A native run of 140 m** (Lowcountry) and 92 m (Hawaii), High and Low,
+  from the play camera, eye height and 18 m up: no band and no ring. On
+  Hawaii the native ground ends against the darker lawn rough as the paint
+  always blended (`wildSoft`).
+- **Still wrong:**
+  - Florida's lens heads are still flat and pale from eye height.
+  - The stand's blades carry less body than 0.9.24's clumps from 23 m.
+  - The lane to the camera still shows as a lighter path on Lowcountry's gold.
+  - The colonies are thinner than 0.9.24's clumps.
+- **Not seen:** Medium and Ultra, a moving camera, the seasons, and the
+  frame rate. The Phone ground bake paints the distance tint from the focus
+  at the time it paints a square, which is not checked in motion.

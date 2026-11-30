@@ -5,6 +5,7 @@ import * as T from 'three';
 import {fairwayWidth,teePad,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND,BEACH_RISE,BEACH_FADE,GREEN_RAMP,BAND_ROUND} from './course.js';
 import {CUP_RADIUS} from './physics.js';
 import {biomeOf} from './biomes.js';
+import {nativeStreak} from './floor.js';
 import {occlusionAtlas} from './occlusion.js';
 import {BLOWOUT_NEAR,BLOWOUT_RAMP,BLOWOUT_WATER} from './blowouts.js';
 import {WILD_WATER} from './landforms.js';
@@ -349,6 +350,18 @@ export function groundMaterial(view,palette){
  // from, and the rough's colour, which the pictures are cleared to so their
  // edges fade into rough rather than black.
  m.userData.bake={eye:{value:new T.Vector3()},rough:colors.tint_rough.value};
+ // NATIVE GROUND UNDER A STAND (the native-look build round; floor.js
+ // nativeUnder, NATIVE_LOOK.cover): `under` the ratio a channel native
+ // ground is painted toward its stand's family at every distance (the
+ // landscape's carpet record), and `tint` the further ratio toward the colour
+ // the stand's blades show from above, taken as the carpet thins -- from
+ // where its thinning starts to its fade's end, measured from where the
+ // carpet is centred, by the share of the stand the thinning has taken -- so
+ // the far ground and the near stand average alike and no tier needs a far
+ // stand. `fade` [thinning starts, fade starts, fade ends, the thinning's
+ // floor] (floor.js THIN, the tier's fade). vegetation.js sets them all (the
+ // focus is the carpet's own `floorFocus`); untouched, both ratios are 1.
+ m.userData.nativeFar={under:{value:new T.Vector3(1,1,1)},tint:{value:new T.Vector3(1,1,1)},fade:{value:new T.Vector4(1e6,1.5e6,2e6,1)},focus:{value:new T.Vector2()}};
  // THE COVER TEXTURE: soft occlusion under trees and round boulders in red
  // (U1; occlusion.js, which says why it is not a texture of its own) and the
  // straw in green, linearly filtered. Bytes, not floats: a quarter of the
@@ -412,7 +425,7 @@ export function groundMaterial(view,palette){
   Object.assign(shader.uniforms,colors,cues,{bakeEye:m.userData.bake.eye,bankTint:{value:new T.Color(bio.bank)},streamCount:{value:streamCount},owners:{value:ownersTex},cover:{value:coverTex},detail:{value:detailTex},tables:{value:tables.texture},tableRows:{value:tables.rows},curveSpan:{value:span},extent:{value:extent},rows:{value:N},rock:{value:new T.Color(w.bio.rock)},// NAMED, NOT NUMBERED. This was an index into a four-element array, so a
    // biome not in the list landed on -1 and took whichever branch that turned
    // out to be -- silently, and only visible by looking at the ground.
-   speckleRock:{value:bio.speckleRock?1:0},altitudeRock:{value:bio.altitudeRock?1:0},litterAmount:{value:bio.litter?1:0},litterVary:{value:bio.litterVary??1},seaBeach:{value:bio.sea?1:0},seaAt:{value:bio.sea?w.waterLevel??0:0},beachOwn:{value:bio.beachTint?1:0},beachTint:{value:new T.Color(bio.beachTint||"#000000")},blowoutOn:{value:blow?1:0},
+   speckleRock:{value:bio.speckleRock?1:0},altitudeRock:{value:bio.altitudeRock?1:0},litterAmount:{value:bio.litter?1:0},litterVary:{value:bio.litterVary??1},nativeStreak:{value:nativeStreak(biomeOf(w.settings.biome))},nativeUnder:m.userData.nativeFar.under,nativeFarTint:m.userData.nativeFar.tint,nativeFarFade:m.userData.nativeFar.fade,nativeFarFocus:m.userData.nativeFar.focus,seaBeach:{value:bio.sea?1:0},seaAt:{value:bio.sea?w.waterLevel??0:0},beachOwn:{value:bio.beachTint?1:0},beachTint:{value:new T.Color(bio.beachTint||"#000000")},blowoutOn:{value:blow?1:0},
    // The overhaul's ground types: which type each channel holds (GROUND_CODE),
    // the gate each starts at, and the colours they paint with.
    ...wildUniforms(w,!!wild,!!fallen),field:{value:fieldTex},fieldOn:{value:sandField&&!built?1:0},builtB:{value:builtBTex},builtC:{value:builtCTex},mowStyle:{value:mowStyleOf(w.settings)},builtFringe:{value:w.settings.fringe??2},gt_path:{value:new T.Color(w.bio.mapTurf?.path??GROUNDS.path.map)},gt_road:{value:new T.Color(GROUNDS.road.map)},...farForestUniforms(bio,view.quality?.surround?.reach??5000,w.surround?.cover),farProp:{value:new T.Vector2(w.halfX,w.halfZ)},
@@ -464,7 +477,7 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  uniform vec3 tint_rough,tint_semi,tint_fairway,tint_fringe,tint_green,tint_sand,rock;
  // The overhaul's ground types (GROUND_CODE above; landforms.js).
  uniform float wildOn,fallenOn,ringFloor,ringFace,ringFaceFrom;uniform vec4 wildKinds;uniform vec2 wildGateA,wildGateB,wildGateF;uniform vec4 perch0A,perch0B,perch1A,perch1B;
- uniform float heightBase;uniform float litterVary;uniform vec3 gt_rock,gt_coral,gt_scree,gt_hardpan,gt_waste,gt_pinestraw,gt_litter,gt_heather,gt_native;
+ uniform float heightBase;uniform float litterVary;uniform float nativeStreak;uniform vec3 nativeUnder,nativeFarTint;uniform vec4 nativeFarFade;uniform vec2 nativeFarFocus;uniform vec3 gt_rock,gt_coral,gt_scree,gt_hardpan,gt_waste,gt_pinestraw,gt_litter,gt_heather,gt_native;
  uniform float bloomOn;uniform vec3 bloomA,bloomB;
  uniform float strataOn,strataSpacing;uniform vec4 strataShares;uniform vec3 st_a,st_b,st_c,st_d;
  /* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float hashGround(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -611,9 +624,17 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
    float bloom=step(.7,hashGround(floor(q/.3)))*cushion*blooms;
    return mix(mat,gt_heather*1.35,bloom*.8);
   }
-  // Native grass: streaky tussocks.
+  // Native grass: streaky tussocks. nativeStreak is their strength about the
+  // same mean (.3, .82 to 1.12, everywhere but under a lawn-rough landscape's
+  // native stand: floor.js nativeStreak, the native-look experiment -- the
+  // 0.28 x 1.1 m cells read as a woven checker from the play camera between
+  // the stand's blades).
   float streak=hashGround(floor(vec2(q.x/.28,q.y/1.1)));
-  return gt_native*(.82+.3*streak)*(.9+.15*patchNoise(q/4.));
+  // Under a stand, toward its family; and as the carpet thins, toward what
+  // its blades show (nativeFar above).
+  float farD=distance(q,nativeFarFocus),farKeep=(1.-(1.-nativeFarFade.w)*smoothstep(nativeFarFade.x,nativeFarFade.y,farD))*(1.-smoothstep(nativeFarFade.y,nativeFarFade.z,farD));
+  vec3 farTint=nativeUnder*mix(nativeFarTint,vec3(1.),farKeep);
+  return gt_native*farTint*(.97+nativeStreak*(streak-.5))*(.9+.15*patchNoise(q/4.));
  }
  // The colour's soft edge either side of the 0.5 the lie switches at (round
  // 2: .42-.58 left hard-edged blobs of heather on the links).
