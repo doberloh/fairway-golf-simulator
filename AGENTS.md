@@ -92,9 +92,12 @@ end at its merge. RULES_HISTORY.md, *The 1.0 work*.
     this checkout on this branch: no worktree, no branch of their own, no
     commit, no push.
   - **While a game is on the card, one agent at most runs jobs, one at a
-    time and only the light kind** -- a syntax check (`node --check`), a
-    single test file -- and the session runs nothing meanwhile: still one
-    job at a time. Builds and every browser job (smoke, a capture) stay the
+    time, and the session runs nothing meanwhile**: still one job at a time.
+    A syntax check or a single test file always; a build or a capture of its
+    own work only when the session's brief hands it that loop (look work
+    converges faster when the builder sees its own pictures), under the same
+    reading of the card and the memory before each job, and for a stated
+    number of rounds. Smoke, the whole suite and frame measurements stay the
     session's. With no game an agent may run its own test files, inside the
     ten-file limit.
   - **An agent's report is not proof.** Its change is read and its tests are
