@@ -23,6 +23,62 @@ tests, look at visual changes in the browser, and build before updating
 archives. Physical launch-monitor testing waits until requested. A TODO entry
 is not permission to widen an unrelated task.
 
+## The 1.0 work is on `fairway-1-0` (from 29 November 2026)
+
+Five big pieces the owner chose from an idea hunt, all on the one branch
+`fairway-1-0` until the owner merges it: the ground you stand on, sky and
+light by the hour, built courses in their real place, Game Night, and the
+Combine and Coach (TODO.md, *Fairway 1.0*). **The order is the owner's**, one
+piece at a time. These terms are the branch's and end at its merge.
+RULES_HISTORY.md, *The 1.0 work*.
+
+- **The owner follows it on a page, and the page is kept current** (the
+  owner: "As we work through all of these, i want the artifact updated").
+  Its source is `docs/studies/fairway-1-0/fairway-1-0-work.html` (local,
+  never committed); publish that same file again after every step that
+  changes where a piece stands, what is waiting on the owner, or what was
+  seen and not seen. Every idea from the hunt stays on it, picked or not.
+- **A piece that changes the look ends with a frame-rate pass on every
+  tier**, measured before and after (the owner, 29 November 2026). Frame
+  measurements still wait for a free card, so a pass that is owed is listed
+  on the page until it has run.
+- **Beside a game, a job is low and memory aware** (the owner: "We can do
+  testing and GPU use while I'm gaming, but it needs to be low usage and be
+  memory and overhead aware to not crash things"). This adds to *One job at a
+  time while the owner games*, below:
+  - **Read the card and the memory before every job**: `node
+    tools/gpu-gate.mjs` prints both. Memory "tight" (under 8 GB of commit
+    left): a light job only, one test file or one build. "No room" (under
+    4 GB of commit, or 2 GB of RAM free): start nothing; wait, or tell the
+    owner. All three figures are PLACED.
+  - **One thread, and the lightest job that answers the question**: the test
+    files for what changed (`npm run test:changed -- --jobs 1`) before the
+    whole suite, the smoke journeys touched before all of them, a capture at
+    screen size and on the tier in question, never 4K.
+  - **Never beside a game:** a frame measurement or profile (the numbers
+    would mean nothing), the software-renderer smoke run (it took the
+    machine down on 13 October 2026), two browsers at once.
+  - `node tools/gpu-watch.mjs` runs beside any graphics job, and what was
+    started is closed before the next job starts.
+- **The session coordinates and Opus agents build** (the owner asked whether
+  that was better, and to codify it if so). It is, for part of the work:
+  - **The session keeps** each piece's design, anything where the judgement
+    is the work (how it looks, shaders, the generator, the ball), the review
+    of every change, every job (builds, tests, smoke, captures, benches),
+    the documentation, the page and the commits.
+  - **Opus agents (`model: "opus"`) build** what can be written down exactly:
+    a rules module with its Node test, research with its sources, reading
+    the code, one landscape's pass from a recipe the session has set. The
+    brief names the files, what done looks like and what is ruled out.
+  - **Two agents at most, never two writing the same files.** They work in
+    this checkout on this branch: no worktree, no branch of their own, no
+    commit, no push.
+  - **An agent runs no job while a game is on the card.** With no game it
+    may run its own test files, inside the ten-file limit.
+  - **An agent's report is not proof.** Its change is read and its tests are
+    run by the session before the work is called done (*Built is not
+    working*).
+
 ## Online play is main's (merged 21 November 2026, released as 0.9.20)
 
 Live rounds with friends in other houses (docs/ONLINE_PLAY.md; BETA in the
@@ -334,7 +390,9 @@ It holds in every turn, goal and branch, and needs no asking.
   counters; **one program taking 15% or more by itself is a game**. **Not
   `nvidia-smi`'s busy figure**: this card idles at a third of its clock, where
   a launcher and a chat window read 18 to 50% (RULES_HISTORY.md, *The gate
-  read an idle card as busy*).
+  read an idle card as busy*). The same command prints the memory's room
+  (since 29 November 2026): the commit left is what runs out first here, and
+  a test run dies of it with RAM to spare.
 - **Never more than 10 Node test files at once, gaming or not** (the owner,
   22 November 2026: "only run max 10 node tests at a time"). `tools/test.mjs`
   holds `--jobs` to 10 by itself; `node --test` run directly takes

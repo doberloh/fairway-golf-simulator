@@ -68,6 +68,39 @@ open list before the 11 November 2026 prune*.
   or it rebuilds differently; too few shots falls back to an ordinary
   course. Large: it is generation (fingerprint, bench, old saves).
   (Claude, asked by the owner for one standout feature, 29 October 2026)
+  The Combine and Coach (TODO.md, *Fairway 1.0*) would build the store of
+  shots by club that this needs first.
+- **The Short Course: a par-3 course and a putting course.** A par-3 course
+  of 9 or 18 holes from 70 to 190 yards in any landscape, a round in 20
+  minutes; and a putting course, 18 holes across one huge rolling green,
+  putter only. Every format, and online. The cheapest of the hunt's play
+  ideas and the one that reaches phone and casual players best, but less
+  golf, not more. The par-3 course is one schema setting on `course-plan.js`'s
+  par draw (a `SCHEMA_VERSION` bump; `GENERATOR_VERSION` only if the
+  fingerprints say old seeds moved); the putting course is a world of its
+  own module, as the range is. Medium. (The 1.0 idea hunt, 29 November 2026)
+- **Everyone plays at once, online.** In a room, each golfer plays at their
+  own pace on their own screen, friends' balls appear as they hit, and the
+  group meets at the scorecard after each hole: a four-ball in 45 minutes.
+  Stroke play, Stableford and skins only. The deepest change of the hunt:
+  `round.active` is one golfer throughout main.js and play-order.js today.
+  Nobody has played online yet, so whether waiting is the real pain is not
+  known. Large. (The 1.0 idea hunt, 29 November 2026)
+- **Road to the Tour: a career.** Start as a club golfer on your own sim
+  handicap and play up through a club championship, qualifiers and Q-school
+  to the Fairway Tour and its majors, with a world ranking among the 150
+  rivals; only scores promote; playoffs played on the course (today
+  `drawPlayoff` draws them). A pure `career.js` over tournament.js and
+  tour.js. It is structure on a tour nobody has played, and the field's
+  rounds are drawn numbers. Medium. (The 1.0 idea hunt, 29 November 2026)
+- **Side games for a group of friends**: Wolf, Nassau, greenies. Rules in
+  pure modules beside skins.js. Small to medium. (The 1.0 idea hunt, 29
+  November 2026)
+- **A room hands a built course to its guests.** Today every guest must have
+  the file already. The relay is sized for it ("a built course goes in 32 KB
+  pieces"): a 3 to 9 MB course in under half a minute, an 87 to 99 MB one in
+  about five. Plumbing, not a headline. Medium. (Left for later at 0.9.23;
+  the 1.0 idea hunt, 29 November 2026)
 
 ## Practice
 
@@ -99,6 +132,14 @@ open list before the 11 November 2026 prune*.
 - **Share a shot as a clip.** Record the last shot from the canvas as a short
   video to save and share -- an ace, a long putt. Good for word of mouth.
   Small to medium; check the cost on a weak machine. (Claude, 16 October 2026)
+- **The highlights show.** At round complete, a minute or so of the round's
+  best shots from the TV cameras with captions ("148 yards, 7 iron, to 4
+  feet"), then Save video. The shot log already keeps each shot's launch
+  numbers and end point (rival.js `shotNumbers`), so any shot flies again
+  exactly; strokes-gained.js can rank them. A bigger version of this
+  section's share-a-shot, kept replays and three highlights. Recording on an
+  iPhone and from a file on disk is unproven; Endless keeps no shot log.
+  Small to medium. (The 1.0 idea hunt, 29 November 2026)
 - **Replays you can keep and control**: save shots, pause, scrub, choose the
   camera, kept apart from score and undo, with a size bound. Medium. (was:
   *Replay persistence and controls*)
@@ -118,10 +159,30 @@ open list before the 11 November 2026 prune*.
   already over main by. The inverted hull is now on the tee furniture only
   (0.8 cm, rounds 16-17), where it costs nothing; on trees and rocks it would
   double their geometry. Medium; wants a profile. (Claude, 26 October 2026)
+- **Ink and paint: the whole game as a moving illustration.** The outlines
+  above taken all the way: ink lines round trees, rocks, bunkers and ridges,
+  brush-stroke shade in place of smooth shade, flat poster skies. The most
+  distinctive single screenshot of the 1.0 idea hunt, and the only full
+  restyle in it, so a gamble on taste and the owner's call. A full-screen
+  pass on depth and normals on every tier (bloom.js already draws Ultra
+  through a 4-sample target, so smooth edges can survive); Phone and Low
+  would need a cheap version or none. Large. (The 1.0 idea hunt, 29 November
+  2026)
+- **Living weather.** The day changes as a round is played: the wind gusts
+  and swings between shots, a front can arrive on the back nine, rain softens
+  and slows the greens hole by hole; the course of the week has a forecast,
+  the same on every copy. A pure `weather.js` giving wind and wetness from
+  the seed, hole and stroke, so an online guest and a friend's code fly the
+  same ball; challenges stay on fixed weather so a medal stays one test.
+  Many simulator owners play with wind off, and a gust nobody could see
+  feels unfair (how a gust is shown would be PLACED). Its look overlaps *Rain
+  and a wet course* below and the later stage of TODO's *Fairway 1.0* piece
+  2. Large. (The 1.0 idea hunt, 29 November 2026)
 - **Rain and a wet course.** Rain to look at, and a course that plays wet:
   softer, slower greens and less roll. The firmness and green-speed settings
   already do the playing half; the drawing half costs frames and wants a
-  profile. Medium. (Claude, 16 October 2026)
+  profile. Medium. (Claude, 16 October 2026) Named as the later stage of
+  TODO's *Fairway 1.0* piece 2 (sky and light), not yet decided.
 - **Greens that read at midday**, five options in order of payoff: a smooth
   lighting ramp for the putting surface alone (the four-step toon ramp clamps
   a near-flat green to one brightness above about 48 degrees of sun); cross-cut

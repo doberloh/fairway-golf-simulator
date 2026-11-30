@@ -721,3 +721,46 @@ node tests at a time?" AGENTS.md says so beside the gaming rule, and
 corrected at the same time: it named `--test-concurrency=1`, which
 `tools/test.mjs` refuses as an unknown flag (it had failed that way on 20
 November); the runner's flag is `--jobs 1`.
+
+## The 1.0 work (29 November 2026)
+
+The owner asked for "the next big thing": graphics "10-20x better", or built
+courses far more like the real place, the ideas to come from Fable 5.2. Two
+agents hunted, reading only (the owner was in a game), one on the look and
+built courses and one on play; fourteen candidates were culled to five, and
+the owner took all five as the 1.0 work on one branch, `fairway-1-0`, with a
+page to follow it by and three rules of its own.
+
+**The page.** "Please turn this into an artifact that we can reference ...
+As we work through all of these, i want the artifact updated." Every idea
+from the hunt is on it, picked or not, by the owner's word ("make sure to
+include all of the ideas that we have here"). Its source is local, under
+`docs/studies/fairway-1-0/`, like every report made for the owner.
+
+**Low and memory aware beside a game.** "We can do testing and GPU use while
+I'm gaming, but it needs to be low usage and be memory and overhead aware to
+not crash things." The permanent rule already allowed one job beside a game
+and already read the card; nothing read the memory. That evening the machine
+had 4.6 GB of RAM free and 6.9 GB of commit left of 63.2, with a game, a
+browser and the chat app open -- the state in which test files have died
+with "Fatal process out of memory" while RAM was still free. So
+`tools/gpu-gate.mjs` prints the memory beside the card and says whether
+there is room (`roomFor`), and the branch's rule names what a light job is.
+**PLACED: the three lines (2 GB of RAM free, 4 and 8 GB of commit left).**
+Nothing measured what a test file, a build or a browser job needs; the
+figures are a first guess for the owner to overrule. The gate does not hold
+a job back on memory by itself -- `gpuGate` is unchanged -- so the reading
+is a step in the rule, not a lock.
+
+**Who builds.** "Would it be better to have opus agents doing the work and
+you just coordinating? Lets codify that if that's the best as well." The
+answer given was a split, not a yes. For: five large pieces would not fit in
+one conversation's memory, an agent's reading stays out of it, and work that
+can be written down exactly (a rules module and its test) comes back
+checkable. Against: an agent knows only its brief, its report reads as
+confident whether right or wrong, the look of the game is judged in pictures
+and cannot be handed over as a brief, and beside a game only one job may run
+anyway, so agents cannot test in parallel. Hence the session keeps the
+design, the judging, the jobs and the review, and two agents at most build.
+It lifts the pacing kept since 4 November 2026 (one main agent unless the
+owner asks) for this branch only, because here the owner asked.

@@ -44,7 +44,51 @@ wrong, unfinished, or owed a check.
 
 ## Next feature
 
-None chosen. A fix, a builder course's lake or sea side with real shores past
+### Fairway 1.0
+
+**The 1.0 work** (the owner, 29 November 2026; branch `fairway-1-0`;
+AGENTS.md, *The 1.0 work is on `fairway-1-0`*). Five pieces, chosen from an
+idea hunt; **the order is the owner's and not yet chosen, and nothing is
+built**. The owner follows it on a page whose source is
+`docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
+from the hunt are in IDEAS.md, marked 29 November 2026.
+
+- [ ] **1. The ground you stand on.** Unmown ground as a thick carpet of
+  grass that moves with the wind, fescue on links and prairie, scrub and
+  stones on desert, a step where mown meets unmown; in place of flat paint
+  with a tuft every half metre. Every landscape and built course. The
+  heaviest on frame rate; a thinner version on a phone. The grass must part
+  round the ball and the aim line.
+- [ ] **2. Sky and light by the hour.** A painted sky on every tier (Phone,
+  Low and Medium have no clouds today), then morning and evening light:
+  coloured shade, crowns that glow at low sun. A later stage, not decided:
+  overcast, showers and a wet course (IDEAS.md, *Rain and a wet course*).
+- [ ] **3. Built courses in their real place.** Three parts: the real
+  horizon round a built course in place of one kind of scenery a side; the
+  real colours of its unmown ground as broad tones; real buildings and
+  bridges. **To prove first:** that the builder's page can fetch height data
+  for the country round a course. **The owner's calls:** colours read from
+  aerial pictures in shared course files; a real course's clubhouse, after
+  clubhouses left generated courses on 8 November 2026.
+- [ ] **4. Game Night.** One screen that runs an evening for a group: quick
+  games in turn, one ball each, a score across games and a winner. Up to
+  four golfers as a round is today; more is extra work, and the owner's
+  call.
+- [ ] **5. The Combine and Coach.** A set test of about 40 shots scored out
+  of 100 with a line a skill, then drills for the weakest part and a chart
+  of the change. Needs shots kept by club across sessions. Launch-monitor
+  first, and a real monitor through the bridge is still unplayed (*Only the
+  owner can check*).
+- [ ] **Each piece that changes the look ends with a frame-rate pass on every
+  tier**, before and after; a pass that waited for a free card is listed on
+  the page until run.
+- [ ] **The memory lines in `tools/gpu-gate.mjs` are PLACED** (2 GB of RAM
+  free, 4 and 8 GB of commit left): measure what a test file, a build and a
+  smoke run take, and set them from that. The gate prints the reading and
+  holds nothing back on it; whether `gpuGate` should wait on memory too is
+  open.
+
+Before it: a fix, a builder course's lake or sea side with real shores past
 the corners, was released as 0.9.24 (29 November 2026; DONE.md, *A lake side
 had odd shorelines*); before it, built courses opening on a page loaded from
 run_fairway_server by its home-network address, 0.9.23 (DONE.md, *A phone on
@@ -741,6 +785,11 @@ here is a claim of support until it is done.
   heading)
 
 ## Housekeeping
+
+- [ ] **The documents disagree on how many challenges there are**: 27 in
+  ARCHITECTURE.md's line for `src/challenges.js`, 36 and "99 medals" in
+  PLAYING.md. Count them from the table and correct whichever is wrong.
+  (Found by the 1.0 idea hunt, 29 November 2026; not settled.)
 
 - [ ] **What the rebuilt ball still owes** (merged and released as 0.9.13, 12
   November 2026; all 41 smoke journeys passed on the released build that
