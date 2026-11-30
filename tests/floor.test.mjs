@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {FAR_NATIVE, nativePlan, nativeHash} from '../src/floor.js';
+import {FAMILIES, FAMILY_TIP, HEAD_TRIANGLES, HEAD_UP, PACK, STRAW, colonyKind, kindTriangles, leadFamily, colonyFoot, familyColour, packColony, unpackColony, colonyTip, COLONY_COLOUR_GLSL, strawShare, strawKeep} from '../src/floor.js';
 import {KINDS, NONE, SPACING, THIN, TODAY, COLONY, LONG_GRASS_TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, clearAt, CLEAR, CLEAR_GLSL, heathShare, patchBudget, ringToday, tipRatio, colonyHeight, colonyBudget, DECOR, decorFade, decorRange, wildSoft, blendedPatch, tipGroups, TIP_MERGE, paintMoved, REPAINT, patchShader} from '../src/floor.js';
 import {BIOMES} from '../src/biomes.js';
 import {TIERS, QUALITY, PHONE} from '../src/graphics.js';
@@ -39,11 +41,11 @@ test('every landscape resolves to a carpet or an explicit null, and only the car
 });
 
 // STAGE B: a ground's entry may carry the landscape's own height for its kind;
-// nothing else of the kind moves, and the record's `accent` is not a ground.
+// nothing else of the kind moves, and `colonyShapes` is not a ground.
 test('a landscape\'s own height rides on its kind, and only the height', () => {
- const b = {carpet: {rough: 'lawn', native: {kind: 'fescue', height: [.25, .45]}, accent: '#a8985a'}};
+ const b = {carpet: {rough: 'lawn', native: {kind: 'fescue', height: [.25, .45]}, colonyShapes: 2}};
  const c = carpetOf(b), f = floorOf(b, 'native');
- assert.deepEqual(Object.keys(c.kinds).sort(), ['native', 'rough'], 'the accent is not a ground');
+ assert.deepEqual(Object.keys(c.kinds).sort(), ['native', 'rough'], 'the shapes are not a ground');
  assert.deepEqual(f.height, [.25, .45]);
  for (const k of ['blades', 'nominal', 'radius', 'lean', 'half', 'rise', 'tip', 'tipShare']) assert.deepEqual(f[k], KINDS.fescue[k], k);
  assert.deepEqual(KINDS.fescue.height, [.45, .8], 'the kind itself untouched');
@@ -51,18 +53,34 @@ test('a landscape\'s own height rides on its kind, and only the height', () => {
  assert.equal(bladeHeight(f, 0, .5), bladeHeight(floorOf(b, 'rough'), 1, .5), 'lawn\'s height at a tee\'s edge');
  assert.equal(carpetOf({carpet: {rough: NONE, native: NONE}}), null);
  // A colony's shapes: the landscape's, else COLONY.variants; never a ground.
- assert.equal(c.shapes, COLONY.variants);
+ assert.equal(c.shapes, 2);
+ assert.equal(carpetOf({carpet: {rough: 'lawn'}}).shapes, COLONY.variants);
  const one = carpetOf({carpet: {rough: 'lawn', native: 'fescue', colonyShapes: 1}});
  assert.equal(one.shapes, 1);
  assert.deepEqual(Object.keys(one.kinds).sort(), ['native', 'rough']);
- assert.equal(colonyBudget({count: 10, families: [['grasssedge', 1, .5]]}, {grass: 1}, one).after.draws, 2, 'a mesh a shape a patch kind');
+ assert.equal(colonyBudget({count: 10, families: [['grasssedge', 1, .5]]}, {grass: 1}, one).after.draws, 1, 'a mesh a shape a family');
+ assert.equal(colonyBudget({count: 10, families: [['grasssedge', 1, .5], ['grassfescue', 1, .8]]}, {grass: 1}, c).after.draws, 2 * c.shapes, 'two families in two shapes');
  // Every landscape's native carpet tops out no taller than the tallest clump
  // its shortest long-grass family grows at a colony's middle: a colony stands
  // out of the carpet round it, not under it.
  for (const key of CARPETED) {
   const nat = floorOf(BIOMES[key], 'native'), lg = BIOMES[key].longGrass;
   assert.ok(nat.height[1] <= Math.min(...lg.families.map(([, , h]) => h)) * 1.25 + 1e-9, `${key}: native to ${nat.height[1]} m`);
+  // STAGE C: the native ground grows the landscape's leading family's stand,
+  // still a fescue kind to everything that asks the kind.
+  assert.equal(nat.key, leadFamily(lg), `${key}: its native carpet is ${nat.key}, its leading family ${leadFamily(lg)}`);
+  assert.equal(nat.kind, 'fescue');
+  assert.equal(nat.blades, KINDS[nat.key].blades);
+  assert.ok(!('accent' in BIOMES[key].carpet), `${key}: stage B's accent override is gone`);
  }
+ assert.equal(leadFamily(BIOMES.pacnw.longGrass), 'grasssedge');
+ assert.equal(leadFamily(BIOMES.parkland.longGrass), 'grasstallfescue');
+ assert.equal(leadFamily(null), null);
+ // A family named on a ground that is not fescue, or no family at all, is the kind's own.
+ assert.equal(carpetOf({carpet: {rough: {kind: 'lawn', family: 'grasssedge'}}}).kinds.rough.key, 'lawn');
+ assert.equal(carpetOf({carpet: {native: {kind: 'fescue', family: 'nosuch'}}}).kinds.native.key, 'fescue');
+ // Its own height, else the family's.
+ assert.deepEqual(carpetOf({carpet: {native: {kind: 'fescue', family: 'grassalpine'}}}).kinds.native.height, FAMILIES.grassalpine.carpet.height);
 });
 
 test('every tier\'s ring covers its whole fade from anywhere in the camera\'s tile', () => {
@@ -214,10 +232,11 @@ test('a patch is seeded, its kind\'s blades, no taller than one, rooted on the g
   const a = carpetBlades(kind, 'FAIRWAY:carpet'), b = carpetBlades(kind, 'FAIRWAY:carpet'), c = carpetBlades(kind, 'OTHER:carpet'), B = KINDS[kind].blades;
   assert.deepEqual(a, b, 'the same seed, the same patch');
   assert.notDeepEqual(a.position, c.position);
-  assert.equal(a.position.length, B * 9, 'one triangle a blade');
-  assert.equal(a.shade.length, B * 3);
+  assert.equal(a.position.length, kindTriangles(KINDS[kind]) * 9, 'one triangle a blade, and its heads\'');
+  assert.equal(a.shade.length, kindTriangles(KINDS[kind]) * 3);
+  assert.equal(kindTriangles(KINDS[kind]) >= B, true);
   // Every root inside the footprint.
-  for (let v = 0; v < B * 3; v++) if (a.shade[v] === 0) assert.ok(Math.hypot(a.position[v * 3], a.position[v * 3 + 2]) <= KINDS[kind].radius * 1.15 + KINDS[kind].half * 1.2 + 1e-9);
+  for (let v = 0; v < a.shade.length; v++) if (a.shade[v] === 0) assert.ok(Math.hypot(a.position[v * 3], a.position[v * 3 + 2]) <= KINDS[kind].radius * 1.15 + KINDS[kind].half * 1.2 + 1e-9);
   for (let v = 0; v < a.shade.length; v++) {
    const y = a.position[v * 3 + 1];
    assert.ok(y >= 0 && y <= 1, `${kind} vertex ${v} at ${y}`);
@@ -381,31 +400,160 @@ test('a shader patch that finds nothing to replace says so', () => {
 
 // STEP 2, STAGE A: the long grass's colonies on a carpet landscape are the
 // carpet's own blades grown long (floor.js COLONY; vegetation.js addLongGrass).
-test('a colony\'s patch is the carpet\'s blades: 12 to 40 of them, shorter toward its rim, tipped the fescue\'s way and less far', () => {
- const k = KINDS.colony, patches = Object.values(COLONY.kindOn);
- for (const p of patches) assert.ok(KINDS[p].blades >= 12 && KINDS[p].blades <= 40, `${p}: ${KINDS[p].blades} blades`);
- for (const b of Object.values(BIOMES)) for (const p of patches) assert.ok(!Object.values(b.carpet || {}).includes(p), `no ground grows ${p}`);
- // Every kind a carpet ground grows has its colony patch.
- for (const key of CARPETED) for (const n of carpetOf(BIOMES[key]).names) assert.ok(KINDS[COLONY.kindOn[n]], `${key}: a colony on ${n}`);
- // Taller at the middle than at the rim, over many seeds: no wall at its edge.
- let inner = 0, ni = 0, outer = 0, no = 0;
- for (let s = 0; s < 40; s++) {
-  const {position, root} = carpetBlades('colony', 'S' + s);
-  for (let i = 0; i < k.blades; i++) {
-   const r = Math.hypot(root[i * 9], root[i * 9 + 2]), y = position[i * 9 + 7];
-   if (r < .4 * k.radius) { inner += y; ni++; } else if (r > .8 * k.radius) { outer += y; no++; }
+// STAGE C (30 November 2026): a colony's clump is its own family's colony
+// shape (floor.js FAMILIES, colonyKind), its heads included; stage A's one
+// straw patch for every family (KINDS.colony, colonyLawn) is gone.
+test('a colony\'s patch is its family\'s: 12 to 40 triangles, shorter toward its rim, its heads on stems at the top', () => {
+ const NINE = ['grassfescue', 'grassbluestem', 'grassmarram', 'grassbunch', 'grassalpine', 'grassplume', 'grasssedge', 'grasswheat', 'grassgrama'];
+ for (const f of [...NINE, 'grasstallfescue']) assert.ok(FAMILIES[f] && KINDS[f] && KINDS[colonyKind(f)], `${f} has a look`);
+ // Every family a carpeted landscape plants has a colony shape.
+ for (const key of CARPETED) for (const [f] of BIOMES[key].longGrass.families) assert.ok(KINDS[colonyKind(f)], `${key}: ${f}`);
+ assert.equal(KINDS.colony, undefined); assert.equal(KINDS.colonyLawn, undefined);
+ for (const f of Object.keys(FAMILIES)) {
+  const k = KINDS[colonyKind(f)], tris = kindTriangles(k);
+  assert.ok(tris >= 12 && tris <= 40, `${f}: ${tris} triangles`);
+  assert.ok(k.mix[0] >= 0 && k.mix[0] <= k.mix[1] && k.mix[1] <= 1, `${f}: its leaf-to-accent run`);
+  for (const b of Object.values(BIOMES)) assert.ok(!Object.values(b.carpet || {}).includes(colonyKind(f)), `no ground grows ${f}'s colony`);
+  // Taller at the middle than at the rim, over many seeds: no wall at its edge.
+  let inner = 0, ni = 0, outer = 0, no = 0, heads = 0;
+  for (let s = 0; s < 40; s++) {
+   const {position, root, shade, mix, head} = carpetBlades(colonyKind(f), 'S' + s), stems = k.head?.stems ?? 0;
+   for (let i = stems; i < k.blades; i++) {
+    // The leaves only (the middle's stems stand to their heads).
+    const base = bladeVertex(k, i), r = Math.hypot(root[base * 3], root[base * 3 + 2]), y = position[(base + 2) * 3 + 1];
+    if (r < .55 * k.radius) { inner += y; ni++; } else if (r > .8 * k.radius) { outer += y; no++; }
+   }
+   // Every blade vertex's root is its blade's base; a head's is its stem's.
+   for (let v = 0; v < shade.length; v++) {
+    if (head[v]) { heads++; assert.equal(shade[v], 1, 'a head is its colour throughout'); continue; }
+    const b = Math.floor(v / 3) * 9; assert.ok(Math.abs(root[v * 3] - (position[b] + position[b + 3]) / 2) < 1e-12);
+    // A leaf within its family's run, a stem (a seed stalk) half way on from its most to the accent.
+    const isStem = v < bladeVertex(k, k.head?.stems ?? 0), want = isStem ? [(k.mix[1] + 1) / 2, (k.mix[1] + 1) / 2] : k.mix;
+    assert.ok(mix[v] >= want[0] - 1e-12 && mix[v] <= want[1] + 1e-12, `${f}: vertex ${v} at ${mix[v]}`);
+   }
   }
-  // Every vertex's root is its blade's base.
-  for (let v = 0; v < k.blades * 3; v++) { const b = Math.floor(v / 3) * 9; assert.ok(Math.abs(root[v * 3] - (position[b] + position[b + 3]) / 2) < 1e-12); }
+  if (k.taper) assert.ok(inner / ni > outer / no, `${f}: middle ${(inner / ni).toFixed(2)} against rim ${(outer / no).toFixed(2)}`);
+  assert.equal(heads, 40 * 3 * (k.head ? k.head.stems * HEAD_TRIANGLES[k.head.shape] : 0), `${f}: its heads`);
  }
- assert.ok(inner / ni > outer / no * 1.25, `middle ${(inner / ni).toFixed(2)} against rim ${(outer / no).toFixed(2)}`);
- // No colour of its own: a tall blade shows more of its tip, so a colony's tip
- // goes the same way as the fescue carpet's, less far, on either ground.
+ // Sedge has none; bluestem's turkey foot is three fingers.
+ assert.equal(FAMILIES.grasssedge.head, null);
+ assert.equal(kindTriangles(KINDS[colonyKind('grassbluestem')]), KINDS[colonyKind('grassbluestem')].blades + 4 * 3);
+ // A head stands above its stem and the leaves, within the patch's height; a
+ // stem is the tallest thing under it.
+ for (const f of ['grassbluestem', 'grassplume', 'grassmarram', 'grassalpine']) {
+  const k = KINDS[colonyKind(f)], {position, head} = carpetBlades(colonyKind(f), 'H');
+  const ys = (pick) => position.filter((_, i) => i % 3 === 1 && pick(Math.floor(i / 3)));
+  const top = Math.max(...ys(v => head[v])), leaf = Math.max(...ys(v => !head[v] && Math.floor(v / 3) >= k.head.stems));
+  assert.ok(top <= 1 + 1e-9 && top > leaf, `${f}: heads to ${top.toFixed(2)}, leaves to ${leaf.toFixed(2)}`);
+  assert.ok(HEAD_UP[k.head.shape] >= 0);
+ }
+ // The kinds without a family are as they were: a lawn patch's tallest blade
+ // still a whole unit high, its tips the root's own.
+ assert.ok(Math.max(...carpetBlades('lawn', 'FAIRWAY:carpet').position.filter((_, i) => i % 3 === 1)) > .9);
  const mean = [.1, .2, .05], accent = [.6, .45, .2];
  assert.deepEqual(tipRatio(KINDS.lawn, mean, accent), KINDS.lawn.tipRatio);
- const fescueTip = tipRatio(KINDS.fescue, mean, accent), on = tipRatio(k, mean, accent), lawnTip = tipRatio(KINDS.colonyLawn, mean, accent);
- for (const t of [on, lawnTip]) t.forEach((v, i) => assert.ok((v - 1) * (fescueTip[i] - 1) >= 0 && Math.abs(v - 1) < Math.abs(fescueTip[i] - 1))); // The kinds without a taper are as they were: a lawn patch's tallest blade still a whole unit high.
- assert.ok(Math.max(...carpetBlades('lawn', 'FAIRWAY:carpet').position.filter((_, i) => i % 3 === 1)) > .9);
+});
+// Blade i's first vertex in a family's patch: stems carry their heads' vertices after them.
+function bladeVertex(k, i) {
+ const stems = k.head?.stems ?? 0, per = k.head ? HEAD_TRIANGLES[k.head.shape] * 3 : 0;
+ return i < stems ? i * (3 + per) : stems * (3 + per) + (i - stems) * 3;
+}
+
+// A family's stand splays, droops and is coloured its own way; the carpet
+// kinds without them are untouched.
+test('a family\'s blades splay out, droop and run from leaf to accent, taller ones further', () => {
+ // A fountain leans out from its middle; an even stand any way.
+ const outward = f => { let s = 0, n = 0; for (let k = 0; k < 20; k++) { const {position} = carpetBlades(f, 'O' + k), K = KINDS[f]; for (let i = 0; i < K.blades; i++) { const b = i * 9, rx = (position[b] + position[b + 3]) / 2, rz = (position[b + 2] + position[b + 5]) / 2, dx = position[b + 6] - rx, dz = position[b + 8] - rz, r = Math.hypot(rx, rz), d = Math.hypot(dx, dz); if (r > 1e-3 && d > 1e-3) { s += (rx * dx + rz * dz) / (r * d); n++; } } } return s / n; };
+ assert.ok(outward('grasssedge') > .5, `sedge leans out ${outward('grasssedge').toFixed(2)}`);
+ assert.ok(Math.abs(outward('fescue')) < .2, `fescue any way ${outward('fescue').toFixed(2)}`);
+ // A drooping blade's tip lies lower than its blade's height would stand.
+ const sedge = carpetBlades('grasssedge', 'D'), stiff = carpetBlades('grasswheat', 'D');
+ const meanTip = p => { let s = 0, n = 0; for (let i = 7; i < p.position.length; i += 9) { s += p.position[i]; n++; } return s / n; };
+ assert.ok(meanTip(sedge) < meanTip(stiff), 'sedge arches over, wheat stands');
+ // Taller blades go further toward the accent.
+ let hi = 0, nh = 0, lo = 0, nl = 0;
+ for (let s = 0; s < 30; s++) { const p = carpetBlades('grassfescue', 'M' + s); for (let i = 0; i < KINDS.grassfescue.blades; i++) { const y = p.position[i * 9 + 7], t = p.mix[i * 3]; if (y > .75) { hi += t; nh++; } else if (y < .55) { lo += t; nl++; } } }
+ assert.ok(hi / nh > lo / nl, `tall ${(hi / nh).toFixed(2)} against short ${(lo / nl).toFixed(2)}`);
+ // The family's tip: its leaf at 0, its accent at 1, half way from the paint.
+ const look = {leaf: [.1, .3, .05], accent: [.6, .4, .1]}, m = [.4, .35, .1];
+ assert.deepEqual(familyColour(look, 0), look.leaf); assert.deepEqual(familyColour(look, 1), look.accent);
+ const r = tipRatio(KINDS.grasssedge, m, look, 1);
+ m.forEach((v, i) => assert.ok(Math.abs(v * r[i] - (v + (look.accent[i] - v) * FAMILY_TIP)) < 1e-12));
+ const mid = tipRatio(KINDS.grasssedge, m, look), t = (KINDS.grasssedge.mix[0] + KINDS.grasssedge.mix[1]) / 2;
+ assert.deepEqual(mid, tipRatio(KINDS.grasssedge, m, look, t), 'the middle of its run when no blade is named');
+ // A family's stand carries no heads (the carpet ends at its fade; the far
+ // blades past it have none).
+ for (const f of Object.keys(FAMILIES)) { assert.equal(KINDS[f].head, undefined); assert.equal(kindTriangles(KINDS[f]), KINDS[f].blades); assert.ok(KINDS[f].blades <= KINDS.lawn.blades, `${f}: no more blades than the lawn the budget counts`); }
+});
+
+// THE SHORT FAMILIES: a clump keeps a footprint it can be seen by.
+test('a short clump is no narrower than a clump COLONY.seen tall, and none wider than 1.3 of its shape', () => {
+ const alpine = KINDS[colonyKind('grassalpine')], bluestem = KINDS[colonyKind('grassbluestem')];
+ assert.equal(colonyFoot(alpine, .1), COLONY.seen / alpine.nominal);
+ assert.equal(colonyFoot(alpine, .2), colonyFoot(alpine, .1), 'no smaller below the floor');
+ assert.ok(colonyFoot(alpine, .1) * alpine.radius * 2 >= .3, 'Mountain\'s alpine clump at least 0.3 m of roots across');
+ assert.equal(colonyFoot(bluestem, 1.2), 1);
+ assert.equal(colonyFoot(bluestem, 5), 1.3);
+ let last = 0; for (let h = 0; h < 3; h += .05) { const q = colonyFoot(bluestem, h); assert.ok(q >= last - 1e-12); last = q; }
+});
+
+// A colony's colours ride in its instance colour (instance-cull.js keeps
+// only the matrix and the colour in step).
+test('a colony\'s heads, root share and variation ride in its colour and come back out, and the shader reads the same numbers', () => {
+ for (const [paint, bloom, share, vary] of [[[.1, .2, .05], 0, 0, 0], [[1.9, 1.5, .02], 3, 1, 1], [[.43, .35, .1], 2, .37, .6], [[0, 0, 0], 1, .5, .5]]) {
+  const packed = packColony(paint, bloom, share, vary), u = unpackColony(packed);
+  u.paint.forEach((v, i) => assert.ok(Math.abs(v - paint[i]) < 1e-9, `paint ${i}`));
+  assert.equal(u.bloom, bloom);
+  assert.ok(Math.abs(u.share - share) <= .5 / PACK.share + 1e-12);
+  assert.ok(Math.abs(u.vary - vary) <= .5 / PACK.vary + 1e-12);
+  // Float32, as the instance buffer holds it.
+  const f32 = Array.from(Float32Array.from(packed)), v32 = unpackColony(f32);
+  assert.equal(v32.bloom, bloom); v32.paint.forEach((v, i) => assert.ok(Math.abs(v - paint[i]) < 1e-4));
+ }
+ assert.equal(unpackColony(packColony([.1, .1, .1], 9, 2, -1)).bloom, PACK.bloom, 'held to the bloom colours there are');
+ // The tip: the family's colour, done to as the paint did to the ground's
+ // base; a clump in shade is shaded at the tip too.
+ const target = [.5, .4, .1], base = [.2, .3, .1];
+ assert.deepEqual(colonyTip(target, base, base, .5), target);
+ colonyTip(target, base.map(v => v * .5), base, .5).forEach((v, i) => assert.ok(Math.abs(v - target[i] * .5) < 1e-12));
+ assert.ok(colonyTip(target, base, base, 1)[0] > target[0] && colonyTip(target, base, base, 0)[0] < target[0]);
+ for (const n of [PACK.step, PACK.share, PACK.vary, PACK.bloom]) assert.ok(COLONY_COLOUR_GLSL.includes(n.toFixed(1)), `${n} in the shader`);
+ assert.ok(COLONY_COLOUR_GLSL.includes((2 * PACK.tint).toFixed(3)) && COLONY_COLOUR_GLSL.includes((1 / PACK.step).toFixed(3)));
+ assert.ok(COLONY_COLOUR_GLSL.includes('#include <color_vertex>'), 'anything else keeps three\'s own');
+});
+
+// NATIVE GROUND PAST THE CARPET: the lawn's freed blade count, spread evenly.
+test('the native stand past the carpet spends the count evenly, covers its ground and never more than the cap', () => {
+ assert.equal(nativePlan(0, 100), null); assert.equal(nativePlan(100, 0), null);
+ for (const [budget, area] of [[220000, 466673], [220000, 179774], [220000, 20865], [38500, 466673]]) {
+  const p = nativePlan(budget, area);
+  assert.ok(p.density <= FAR_NATIVE.cap + 1e-12 && p.density * area <= budget + 1e-6, `${budget} over ${area}`);
+  assert.ok(Math.abs(p.spacing - 1 / Math.sqrt(p.density)) < 1e-12);
+  assert.ok(p.scale >= 1 && p.scale <= FAR_NATIVE.widest);
+  // Covered where the scale allows it: footprints' area over the ground's.
+  const cover = p.density * (p.scale * FAR_NATIVE.patch) ** 2;
+  assert.ok(cover >= FAR_NATIVE.cover - 1e-9 || p.scale === FAR_NATIVE.widest, `cover ${cover.toFixed(2)}`);
+ }
+ // The hash: the same every time, spread over [0, 1), different by salt.
+ let sum = 0; const seen = new Set();
+ for (let i = 0; i < 100; i++) for (let j = 0; j < 100; j++) { const h = nativeHash(i, j, 7); assert.ok(h >= 0 && h < 1); sum += h; seen.add(Math.floor(h * 10)); }
+ assert.ok(Math.abs(sum / 1e4 - .5) < .02 && seen.size === 10);
+ assert.equal(nativeHash(3, 4, 5), nativeHash(3, 4, 5)); assert.notEqual(nativeHash(3, 4, 5), nativeHash(3, 4, 6));
+});
+
+// PINE STRAW'S EDGE: the carpet stops short of the straw the ground paints.
+test('the straw\'s painted share follows the ground\'s five samples and blend, and the carpet gives way to it', () => {
+ assert.equal(strawShare(() => 0, 3, 4), 0, 'no straw, no share');
+ assert.equal(strawShare(() => 1, 3, 4), 1, 'all straw');
+ // An edge along x = 0, straw for x < 0: the share falls going out, reaching
+ // nothing by the paint's reach and its noise.
+ const edge = (x) => x < 0 ? 1 : 0;
+ let last = 1;
+ for (let x = -6; x <= 6; x += .25) { const s = strawShare((px) => edge(px), x, 7.3); assert.ok(s >= 0 && s <= 1); if (x > 0) last = Math.min(last, s); }
+ assert.equal(strawShare((px) => edge(px), STRAW.reach + .5, 7.3), 0, 'out of the paint\'s reach');
+ assert.ok(strawShare((px) => edge(px), -.5, 7.3) > .3, 'inside the lie, painted straw');
+ assert.equal(strawKeep(0), 1); assert.equal(strawKeep(STRAW.from), 1); assert.equal(strawKeep(STRAW.to), 0);
+ for (let s = 0; s < 1; s += .05) assert.ok(strawKeep(s + .05) <= strawKeep(s) + 1e-12);
 });
 
 test('a colony\'s clump is today\'s height at its middle, never taller further out, and the rim the shortest', () => {

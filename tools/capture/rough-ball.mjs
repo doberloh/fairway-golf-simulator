@@ -28,7 +28,9 @@ const opt = (name, d) => { const i = argv.indexOf(name); if (i < 0) return d; co
 // edge`: the ball on rough with native ground 6 to 20 m ahead toward the pin,
 // so the play camera looks across the edge between them (the review's
 // finding D, 30 November 2026). Default `rough`.
-const tier = opt('--tier', 'ultra'), wind = Number(opt('--wind', 15)), gap = Number(opt('--gap', .5)), ground = opt('--ground', 'rough');
+// `--build <index.html>`: another capture build (stage C's before pictures
+// from the kept 0.9.24 build, bench/shots/dist-1-0-before/index.html).
+const tier = opt('--tier', 'ultra'), wind = Number(opt('--wind', 15)), gap = Number(opt('--gap', .5)), ground = opt('--ground', 'rough'), build = opt('--build', undefined);
 const [label, biome] = argv;
 if (!label || !biome) throw Error('usage: node tools/capture/rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5] [--ground rough|native|edge]');
 const dir = path.join('bench', 'shots', 'overhaul', label, biome);
@@ -37,7 +39,7 @@ const card = gpuGate({goal: 'fairway-1-0', cap: Infinity, restMin: 0, utilMax: 3
 const started = new Date().toISOString(), errors = [], clock = {};
 const b = await launch();
 try {
- const p = await openGame(b, {width: 1600, height: 900, density: 1, quality: tier});
+ const p = await openGame(b, {width: 1600, height: 900, density: 1, quality: tier, ...(build ? {game: build} : {})});
  p.on('pageerror', e => errors.push(`page error: ${e.message}`));
  p.on('console', m => { if (m.type() === 'error') errors.push(`console.error: ${m.text().slice(0, 300)}`); });
  await p.evaluate(c => window.lab.course(c), {biome, holes: 9, seed: 'overhaul', wind});

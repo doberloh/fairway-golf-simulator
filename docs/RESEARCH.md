@@ -18481,8 +18481,11 @@ models exactly. On a carpet landscape the colonies' own seasonal colours
 are gone with the models: the bloom heads (a colony's accent turned the
 landscape's bloom colour in its bloom season), the winter curing of a
 family with no winter table and the spring native's extra green. They were
-colours of the colony's own; the colonies now follow the carpet's accent
-(the first family's `grassLook` in the season) and the paint.
+colours of the colony's own; the colonies followed the carpet's accent
+(the first family's `grassLook` in the season) and the paint -- until stage
+C (below), which gave every family its own look again, heads, bloom and
+curing included: "no colour of its own" was the wrong rule for a native
+grass.
 
 **The numbers, all PLACED:**
 
@@ -18607,7 +18610,10 @@ bare paint near the camera.
 | California Coast | lawn | fescue | 0.45-0.8 | its own `#b8a870` | mown rough; no native in its landform |
 | Redwood Coast | none | none | - | - | mown clean to the trunks and the old ring grows no tufts (`tufts: 0`): any carpet would send more than today's ring, which sends nothing. Resolves to the old ring; its course-wide blades start at no radius |
 
-Every height, accent and shape count PLACED. The native heights are held
+Every height, accent and shape count PLACED. **The four record accents and
+every native row's "fescue" were undone by stage C (below)**: each native
+ground now grows its leading family's stand, and every landscape's long
+grass has its own accent again. The native heights are held
 under each landscape's shortest long-grass family's tallest clump (a test),
 so a colony stands out of the carpet round it.
 
@@ -18684,7 +18690,7 @@ in stage A), a moving camera. The frame rate not measured.
 
 An independent review of the carpet (cd17e18b) found eight faults; all but
 the colonies' bloom heads and each family's look (left for the native
-grasses' rework) are fixed here. Numbers PLACED unless said.
+grasses' rework, stage C below) are fixed here. Numbers PLACED unless said.
 
 - **The heath opened a band past the ball.** The heather's cushions and
   Ultra's ferns and sticks took the carpet's fade (20-32 m; Phone 10-16 m)
@@ -18737,7 +18743,8 @@ grasses' rework) are fixed here. Numbers PLACED unless said.
   went about twice as red. Now against the base of the ground the patch
   grows on; two grounds whose ratios agree within 0.04 a channel share a
   geometry and a mesh. Seaside's rough and native do not agree, so its
-  colonies draw six meshes, not three. No landscape's colours were retuned.
+  colonies drew six meshes, not three (since stage C a colony mesh is a
+  family and a shape, the ground worked out on the card: still six). No landscape's colours were retuned.
 - **The load's paint cost.** `roughPaint` rewritten in scalars, the same
   numbers to the last bit over 200,000 random spots: 0.16 microseconds a
   call, was 0.91. With the grid above, the carpet's painting at load on High
@@ -18749,3 +18756,218 @@ grasses' rework) are fixed here. Numbers PLACED unless said.
   tests/carpet-wiring.test.mjs compiles every carpet material against
   three's own toon shader. The colonies' "before" triangles are read from
   the shipped models, and `ringBudget` is `patchBudget`, the patches only.
+
+### Step 2, stage C: each landscape's own native grass (30 November 2026)
+
+**Why.** Stage B put the lawn right on eight more landscapes and flattened
+every native grass to the same straw (`p2b-sheets` 1, 2 and 5): Northern
+Woods' copper bluestem, Florida's white plumes and Mountain's yellow alpine
+heads were gone, the Pacific Northwest's sedge could not be found, and every
+native ground was the same gold hay. The fault was the plan's rule "no colour
+of its own", which stage A wrote for the carpet's own fescue and stage B
+applied to every family. What a native grass may not have is a bush
+outline, a hard edge against the lawn, or a start at a radius from the
+camera; a colour of its own above the root it may and should have.
+
+**What was built** (floor.js `FAMILIES`, vegetation.js `addLongGrass`,
+`colonyGeometry`, `colonyMaterial`, `addGroundCover`'s native stand):
+- **A family is a blade kind with a look**, read from its Blender builder
+  (tools/blender/cartoon_grass.py, cartoon_prairiegrass.py): blades, height,
+  lean, how far they splay out from the middle (a tussock's fountain) or lean
+  any way (an even stand), how far the tip droops and runs on, how much of a
+  blade its accent covers (the models' `tip_from`, as a run from the
+  family's leaf colour to its accent across the patch's blades, taller ones
+  further), and its head on a few of the middle blades, made stems: three
+  copper fingers for bluestem's turkey foot, a feathery diamond for plume
+  grass, a flat star for alpine's flower, a narrow spike for marram and
+  wheat, two drooping branches for fescue's, tall fescue's and bunch grass's
+  panicles, an eyelash for grama; none for sedge. Each family has a
+  `carpet` shape (the stand native ground grows; no heads) and a `colony`
+  shape (a clump of a colony, with heads).
+- **A colony is a stand of its families**, each clump its own family's
+  colony shape, in the same places and counts from the same draws as
+  before (every draw from the `:longgrass` stream in the same order; the
+  tint's three draws now kept as numbers). The look is the family's
+  (`familyLooks`: `grassLook` in the season, spring's extra native green,
+  the curing of a family with no winter in a snowy winter, as the models
+  had it) in the geometry's vertex colour, one mesh a family a shape; the
+  root is the paint, and three things of each clump's own ride in its
+  instance colour above the paint (floor.js `PACK`): its heads' colour (the
+  landscape's bloom in 70% of a spring bloom's colonies, as the models'
+  `head`), the native share at its root, and its tint's variation (the
+  models' leaf lightness draw, up to 8% either way). The colonies' shader
+  (`COLONY_COLOUR_GLSL`, in place of three's `color_vertex`) works out what
+  the paint did to the ground's base colour there and does the same to the
+  family's colour, so a clump in shade is shaded at the tip too -- the old
+  tip ratio's arithmetic, against the root's own mix of rough and native
+  rather than one ground's. Not a new attribute: the cull keeps only the
+  matrix and the colour in step (instance-cull.js).
+- **Native ground grows its leading family's stand** (its first, as
+  0.9.24's near ring grew; `carpet.native.family`), at the family's height
+  unless the record gives one, its tips 70% of the way from the paint to
+  the family's colour, each blade at its own point on the run.
+- **Short families are found**: a clump keeps the footprint of one 0.45 m
+  tall whatever its height (`COLONY.seen`); stage A drew a 0.4 m clump 0.24 m
+  across.
+- **Each landscape's own accent is back**: stage B's record `accent`
+  overrides on Northern Woods (`#a8985a` over the copper `#c96d36`), the
+  Pacific Northwest (`#9aa65a` over `#7a8a4a`), Mountain (`#c8bc66` over
+  `#e8d36a`) and Florida Palms (`#b0b478` over `#efe4c4`) are gone, and the
+  field with them.
+- **Native ground past the carpet** (the coordinator's picture of the
+  committed carpet, `p3-r1/hiresort/ball-play` from a clean copy, local:
+  past the carpet's fade native ground was gold paint with sparse green
+  sprouts, thick only near the ball). On a landscape whose rough is lawn
+  the course-wide scatter blades no longer stand on native ground at all;
+  their whole count, 0.9.24's `scatter.grass x quality.grass`, is spent
+  there as patches of the family's stand (`FAR_NATIVE`, `nativePlan`): a
+  jittered grid from its own hash, up to 3 a square metre, each grown wide
+  enough that together they cover the ground 1.2 times over (at most 3 times
+  the carpet's patch), blades 2.5 times the carpet's breadth (at 40 m a
+  carpet blade was under a pixel and the stand read as specks, `p3c-r2`),
+  kept by the native share, at the share's mix of the lawn's and the
+  native's height and grown only as far as the share, none under a share
+  of .15, so the blend band into the lawn thins, shortens and narrows
+  rather than dotting sprouts about; sunk inside the carpet and culled and
+  sunk at the long-grass reach as the colonies are.
+- **Pine straw's edge** (the Pacific Northwest, `p2b-r1` colony-eye): the
+  carpet asked the lie, which switches at the fallen field's .5, while the
+  ground paints straw from five samples 3 m apart plus a noise, well outside
+  it. Now each carpet patch near straw shrinks away as the painted share
+  rises (`strawShare`, `STRAW`: whole below .05, gone by .4); asked only on
+  a carpet tile with straw within reach. The colonies do not: tried, it
+  dropped 16% of Lowcountry's clumps, which stood on straw as the models
+  did, and the colonies keep 0.9.24's places and counts.
+
+**The families, all PLACED** (heights in metres; a stand is the carpet's
+patch on native ground, a clump a colony's; triangles a clump with heads):
+
+| family | stand blades, height | clump blades + head triangles | splay, droop | leaf to accent | head |
+|---|---|---|---|---|---|
+| fescue | 12, 0.45-0.8 | 26 + 4 | .5, .35 | .35-.95 | 2 panicles |
+| tall fescue | 12, 0.4-0.75 | 28 + 6 (leaves to 75%) | .6, .55 | .2-.6 | 3 panicles on tall stems |
+| bluestem | 10, 0.5-0.9 | 22 + 12 | .25, .12 | .3-.8 | 4 turkey feet (3 fingers), copper |
+| marram | 12, 0.5-0.9 | 22 + 4 | .7, .06 | .3-.75 | 2 pale spikes |
+| bunch | 14, 0.4-0.75 | 30 + 4 | .85, .55 | .3-.9 | 2 panicles |
+| alpine | 12, 0.2-0.4 | 22 + 15 | .8, .3 | .1-.4 | 5 yellow cups of 3 petals |
+| plume | 12, 0.5-0.9 | 22 + 12 | .6, .25 | .05-.3 | 4 cream plumes of 3 feathers |
+| sedge | 14, 0.25-0.45 | 30 + 0 | .85, .55 | .1-.5 | none |
+| wheat | 12, 0.4-0.7 | 26 + 6 | .2, .1 | .1-.5 | 3 ears |
+| grama | 14, 0.15-0.3 | 28 + 3 | .7, .45 | .1-.5 | 3 combs |
+
+Wheat and grama grow on no carpeted landscape (only the Badlands plants
+them, from its models). Blade widths: a stand's 2.8-6.4 cm across at its
+base, a clump's 5.6-11 cm; a head's stem is 60% of a leaf's breadth and
+coloured half way from the family's most to its accent, a seed stalk.
+
+**The rounds** (local, bench/shots/overhaul/: `p3c-r1`..`r3`, `p3c-t1`,
+`p3c-final`, each with `-edge` and `-native`, the play camera from
+`rough-ball.mjs --ground edge|native`; the scripts in
+bench/shots/p3c-base/, local). What each changed:
+- Round 1 (Northern Woods): the colonies' shader wrote a vec3 to three
+  r186's vec4 `vColor` and did not compile (a test now holds it).
+- Round 1 again and 2 (Northern Woods, Hawaii, Lowcountry): copper and
+  heads back, but a colony read as a few stray hairs (18 blades, 2.4 cm
+  across): blades a third more and a third broader. The native stand past
+  the carpet first drawn: at 40 m a 2-3 cm blade is under a pixel, so the
+  stand read as specks; its blades 2.5 times as broad (`FAR_WIDE`). Every
+  native ground still read as the paint's gold hay at the stand's tip half
+  way: `FAMILY_TIP` .5 to .7. Bluestem on a lawn vanished (its tips 10-50%
+  to the accent, green on green): .3-.8.
+- The tuning round (`p3c-t1`, nine landscapes; Mountain's, Florida's,
+  Parkland's and the Pacific Northwest's first judged from round 1):
+  Mountain's flowers, a flat diamond, read as yellow confetti from eye
+  height: an open cup of three petals, and its tussocks .1-.4 to the accent
+  so they show on the lawn; Florida's plumes, a two-triangle diamond, read
+  as paper flags floating over their clumps: three narrow feathers on
+  stems half as broad again; Parkland's tall fescue panicles floated as
+  orange flecks: straw-coloured stems and leaves to 75% of the clump; the
+  Pacific Northwest's colonies lay over pine straw's painted edge like the
+  carpet, and giving way to it was tried and undone (above). In the blend band the stand's patches
+  stood at the full enlarged footprint whatever the share: grown only as
+  far as the share, and none under a share of .15 (by share fifths,
+  Hawaii's stand is 88% at a full share, Lowcountry's 97%).
+Northern Woods took four rounds, the others three (counting the first one
+each was judged from).
+
+**What the last round shows** (`p3c-final`, one build, every capture
+without a page error; the sheets `p3c-sheets/1`-`4`, 0.9.24 from the kept
+build beside it: colony-eye, and the play camera with the ball at the
+rough/native edge and on native ground -- on Mountain, Southern Pines and
+California Coast, with no native ground, in the rough and in a colony; the
+0.9.24 build has no `longGrassSpots`, so its colony stills are missing).
+The colonies are their families again: Northern Woods' copper fescue and
+bluestem with seed heads, Mountain's green tussocks under yellow cups,
+Florida's green blades under cream plumes on straw stems, Parkland's tall
+fescue with nodding panicles, Lowcountry's and Southern Pines' copper
+bluestem, the Pacific Northwest's darker arching sedge, Hawaii's and
+California's fountains of straw-tipped bunch grass; none reads as a bush
+outline, all as loose strands, sparser and smaller than 0.9.24's models.
+The spring stills show the bloom back in the heads (Node: 34% of Northern
+Woods' colonies and 69% of Parkland's carry a bloom colour, against the
+35% and 70% the models' rule gives); the winter still on Northern Woods
+shows them cured and shortened under snow; Florida's winter has no snow
+and is its summer. Native ground: one stand from the ball out, no band, no
+disc, no sprouts, its edge into the lawn soft, and past the carpet the same
+stand on High and Ultra. **Not as the owner remembers it**: on native
+ground the root is the native paint, gold on every landscape (the palette,
+not changed here), so Hawaii's, Lowcountry's and Florida's stands still
+read as gold-green hay where 0.9.24 stood green clumps on gold paint, and
+Florida's native ground carries no plumes (a stand has no heads: the
+far stand would not carry them past the carpet); Northern Woods' reads
+copper. The Pacific Northwest's native still is blocked by trees at the
+spot `rough-ball.mjs` picks. Not seen: High, Medium, Low and Phone in a
+picture (Low and Phone's stand is thin by the count above), a moving
+camera, the frame rate.
+
+**Each landscape's native grass:**
+
+| landscape | native ground's stand | colonies (weights) | colony meshes, 0.9.24's |
+|---|---|---|---|
+| Seaside Links | fescue | fescue 4, marram 2 | 6, 8 |
+| Classic Parkland | tall fescue | tall fescue 2, fescue 2, bluestem 1 | 6 (two shapes a family), 13 |
+| Northern Woods | fescue | fescue 2, bluestem 1 | 6, 10 |
+| Southern Pines | bluestem (none in its landform) | bluestem 1, fescue 2 | 6, 10 |
+| Pacific Northwest | sedge, 0.25-0.45 | sedge | 2, 2 |
+| Mountain | alpine, 0.25-0.45 (none in its landform) | alpine 3, fescue 2 | 6, 10 |
+| Hawaiian Resort | bunch | bunch 2, fescue 1 | 6, 10 |
+| Florida Palms | plume, 0.5-0.9 | plume | 3, 4 |
+| Lowcountry and Gulf | bluestem, 0.5-0.9 | bluestem 2, fescue 2 | 6, 10 |
+| California Coast | bunch (none in its landform) | bunch 2, fescue 2 | 6, 10 |
+
+**What it costs, counted** (floor.js `patchBudget`, `colonyBudget`, heads
+counted; `bench/shots/p3c-base/budget.mjs`, local). The carpet's patches are
+unchanged: a stand has no more blades than the lawn's 14, so the ring is
+454k triangles on Medium, High and Ultra against the old tufts' 840k (54%,
+the worst case on any tier), 82k on Phone against 420k, the same draws. The
+colonies, High and Ultra against 0.9.24's models (Low and Phone a sixth,
+Medium half): Seaside 13.4 M against 91.4 M; Parkland 0.86 M against 7.5 M;
+Northern Woods 3.3 M against 20.1 M; Southern Pines 1.1 M against 6.9 M; the
+Pacific Northwest 2.1 M against 9.1 M (23%, the worst); Mountain 3.6 M
+against 24.2 M; Hawaii 3.3 M against 25.0 M; Florida 1.7 M against 11.4 M;
+Lowcountry 4.0 M against 22.9 M; California 4.3 M against 31.3 M. Against
+stage B's patches the colonies send more (Seaside 13.4 M against 9.0 M: 26
+to 30 blades and heads a clump against 20), and the same meshes or fewer
+(Florida three against four). The native stand past the carpet is new on
+the eight lawn-rough landscapes: on High, seed FAIRWAY, Lowcountry 174,000
+patches over 47 ha of native share (0.47 a square metre, each grown to the
+widest), Hawaii 220,000 over 18 ha, the Pacific Northwest 67,000 and
+Parkland 63,000 (both at the cap); every one within the course-wide blade
+count it replaces (220,000 on High, 38,500 on Low and Phone), one mesh,
+12-14 triangles a patch (Lowcountry 1.7 M, Hawaii 3.1 M triangles to the
+long-grass reach). On Low and Phone (`quality.grass` .35, 38,500 patches)
+the stand cannot carry the ground: it covers Hawaii's native ground about
+half (0.51) and Lowcountry's a fifth (0.22), and Medium Lowcountry's 0.62,
+against 1.2 on High and Ultra (`nativePlan`; `p3c-base/stand.mjs`, local);
+there the paint shows between its patches past the carpet. The course's
+wait, measured in Node on the owner's PC, High, seed FAIRWAY, the whole
+vegetation build against the copy of the code at cdb6d61a: Lowcountry
+2.74 s against 1.72, Hawaii 2.82 against 1.83, Seaside 6.33 against 5.76
+(Seaside builds no stand: its rough is fescue; its colonies' patches are
+bigger); a carpet tile builds in what it did (4.7, 5.1 and 3.8 ms against
+4.7, 5.6 and 3.7). Instances the cull walks: the stand is one mesh of
+174,000 patches on Lowcountry and 218,000 on Hawaii, where 0.9.24's scatter
+drew about 66,000 and 99,000 single blades that passed its filters (all
+within its `scatter.grass x quality.grass` of 220,000). Seaside's colonies
+are 13.4 M triangles at most against stage B's 9.0 M. Not measured: the
+frame rate -- these two are the numbers to measure first.

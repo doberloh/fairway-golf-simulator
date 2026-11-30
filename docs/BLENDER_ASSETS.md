@@ -422,9 +422,17 @@ and the accent toward the tip, painted by height, normals straight up (the
 game lights grass like the ground). Decoration only: vegetation.js
 `addLongGrass` plants them in colonies on the wild ground, and the near-field
 tall grass uses the first family's first model. On a landscape with a carpet
-(Seaside Links and Classic Parkland, since 30 November 2026) neither: the
-colonies are patches of the carpet's blades (floor.js `COLONY`; RESEARCH.md,
-*The ground you stand on*, stage A).
+neither: Seaside Links and Classic Parkland since 30 November 2026, and since
+stage B the eight more on a lawn rough (Northern Woods, Southern Pines,
+Pacific Northwest, Mountain, Hawaiian Resort, Florida Palms, Lowcountry and
+Gulf, California Coast). There the colonies are patches of one-triangle
+blades -- since stage C each family's own, read from these builders: its
+height, how broad and how drooping its blades, how much of each blade its
+accent covers (`tip_from`) and its heads (floor.js `FAMILIES`; RESEARCH.md,
+*The ground you stand on*, stage C). So the models still draw only on the
+landscapes without a carpet (the Prairie, the Badlands; Desert Mountain and
+Desert Resort's bunch grass; Redwood has none), and a change to a model's
+look reaches the carpeted ten only through `FAMILIES`, by hand.
 
 ### cartoon_brush
 

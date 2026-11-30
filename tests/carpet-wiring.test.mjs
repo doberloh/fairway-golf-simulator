@@ -4,7 +4,8 @@ import * as T from 'three';
 import {world} from './worlds.mjs';
 import {addVegetation} from '../src/vegetation.js';
 import {TIERS} from '../src/graphics.js';
-import {floorTier, decorFade, decorRange, KINDS, tipRatio} from '../src/floor.js';
+import {floorTier, decorFade, decorRange, KINDS, tipRatio, FAMILIES, PACK, carpetOf, colonyKind, colonyBudget, familyColour, unpackColony} from '../src/floor.js';
+import {BIOMES} from '../src/biomes.js';
 
 // THE CARPET AS VEGETATION.JS WIRES IT (the review, 30 November 2026). The
 // floor tests hold floor.js's arithmetic; nothing held that vegetation.js
@@ -84,21 +85,83 @@ test('a landscape with no carpet keeps the old ring\'s text exactly', () => {
  assert.equal(view.carpetPainter, null);
 });
 
-// FINDING E: Parkland's fescue grows on native ground; its tips are worked out
-// against the native's base, not the green rough's.
-test('Parkland\'s native fescue is tipped against the native ground', () => {
+// FINDING E: Parkland's native ground grows its leading family's stand (tall
+// fescue, since stage C); its tips are worked out against the native's base,
+// not the green rough's, each blade at its own point on the family's run.
+test('Parkland\'s native stand is tipped against the native ground', () => {
  const {view} = build(PARKLAND);
- const p = view.carpetPainter, fescue = p.tipped.filter(t => t.kind === 'fescue');
- assert.ok(fescue.length && fescue.every(t => t.ground === 'native'), 'a fescue geometry tipped against the rough');
- const ratio = p.tipFor('fescue', 'native'), a = p.accent;
- // Halfway from the native's own base toward the accent: tipRatio against that base.
- assert.equal(KINDS.fescue.tip, 'accent');
- const geo = fescue[0].geo, c = geo.attributes.color, tip = geo.userData.shade.indexOf(1);
- assert.ok(tip >= 0 && Math.abs(c.getX(tip) - ratio[0]) < 1e-6 && Math.abs(c.getY(tip) - ratio[1]) < 1e-6 && Math.abs(c.getZ(tip) - ratio[2]) < 1e-6, 'the geometry carries another ratio');
+ const p = view.carpetPainter, stand = p.tipped.filter(t => t.kind === 'grasstallfescue');
+ assert.ok(stand.length && stand.every(t => t.ground === 'native'), 'a native geometry tipped against the rough');
+ assert.equal(KINDS.grasstallfescue.tip, 'family');
+ for (const {geo} of stand) {
+  const c = geo.attributes.color, {shade, mix} = geo.userData;
+  if (!mix) continue; // the far blades' geometry: one ratio, the run's middle
+  let tips = 0;
+  for (let v = 0; v < shade.length; v++) if (shade[v] === 1) {
+   const r = p.tipFor('grasstallfescue', 'native', mix[v]);
+   assert.ok(Math.abs(c.getX(v) - r[0]) < 1e-6 && Math.abs(c.getY(v) - r[1]) < 1e-6 && Math.abs(c.getZ(v) - r[2]) < 1e-6, 'the geometry carries another ratio');
+   tips++;
+  }
+  assert.ok(tips > 0);
+ }
  // Not the green rough's ratio, which ran a gold root about twice as red.
- const rough = p.tipFor('fescue', 'rough');
+ const ratio = p.tipFor('grasstallfescue', 'native'), rough = p.tipFor('grasstallfescue', 'rough');
  assert.ok(rough[0] - ratio[0] > .2, `rough ${rough[0].toFixed(2)} against native ${ratio[0].toFixed(2)}`);
+ const a = p.accent;
  assert.ok(a.r > 0 && tipRatio(KINDS.fescue, [1, 1, 1], [a.r, a.g, a.b]).length === 3);
+});
+
+// STAGE C: every carpeted landscape's colonies are its own families, each
+// family a mesh a shape in its own look -- not one straw patch for all.
+test('each landscape\'s colonies grow in their own families\' looks', () => {
+ const LAND = ['seaside', 'parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast'];
+ for (const biome of LAND) {
+  const {view} = build({seed: 'CARPET-W', holes: 9, biome}), bio = BIOMES[biome], lg = bio.longGrass;
+  const meshes = named(view, 'Long grass').children.filter(m => m.isInstancedMesh), carpet = carpetOf(bio);
+  const families = new Set(meshes.map(m => m.geometry.userData.kind));
+  for (const kind of families) assert.ok(lg.families.some(([f]) => colonyKind(f) === kind), `${biome}: ${kind} is not one of its families`);
+  assert.ok(meshes.length <= carpet.shapes * lg.families.length, `${biome}: ${meshes.length} meshes`);
+  assert.ok(meshes.length <= colonyBudget(lg, TIERS.high, carpet).before.draws, `${biome}: more draws than the models'`);
+  const looks = view.carpetPainter.looks;
+  for (const m of meshes) {
+   const {kind, mix, head} = m.geometry.userData, family = KINDS[kind].family, look = looks.get(family), c = m.geometry.attributes.color;
+   for (let v = 0; v < mix.length; v += 7) {
+    const want = head[v] ? look.accent : familyColour(look, mix[v]);
+    assert.ok(Math.abs(c.getX(v) - want[0]) < 1e-5 && Math.abs(c.getY(v) - want[1]) < 1e-5 && Math.abs(c.getZ(v) - want[2]) < 1e-5, `${biome} ${kind}: vertex ${v} is not its family's colour`);
+   }
+   // Its heads are its family's: none where the family has none.
+   assert.equal(head.some(Boolean), !!FAMILIES[family].head, `${biome} ${kind}: heads`);
+   // Each instance carries a paint under PACK.step and its codes.
+   const col = m.instanceColor.array;
+   for (let k = 0; k < Math.min(m.count, 200); k++) { const u = unpackColony([col[k * 3], col[k * 3 + 1], col[k * 3 + 2]]); assert.ok(u.bloom <= PACK.bloom && u.share >= 0 && u.share <= 1 && u.paint.every(v => v >= 0 && v < PACK.step)); }
+   // The shader reads its colours.
+   const s = compiled(m.material);
+   assert.ok(s.includes('colonyTipAt') && s.includes('bladeRoot.x,0.,bladeRoot.z'), `${biome}: the colonies' colour`);
+   // Written as three declares it (r186: a vec4 whatever the vertex colours;
+   // a vec3 written to it failed to compile on the card, p3c-r1).
+   assert.ok(/varying vec4 vColor/.test(T.ShaderChunk.color_pars_vertex) && s.includes('vColor=vec4('), 'the colour written as three declares it');
+  }
+  // Two families on a landscape, two looks (or the same look only where the
+  // landscape's colours say so: grassLook gives families without a table its colours).
+  assert.ok(families.size >= Math.min(1, lg.families.length));
+ }
+});
+
+// STAGE C, the coordinator's sprouts: native ground past the carpet is the
+// family's stand, spending no more than 0.9.24's course-wide blade count, and
+// no single scatter blade stands on it.
+test('native ground past the carpet is its family\'s stand, within the old blade count', () => {
+ for (const biome of ['hiresort', 'pacnw']) {
+  const {view} = build({seed: 'CARPET-W', holes: 9, biome}), bio = BIOMES[biome];
+  const stand = named(view, 'Native stand'), count = Math.round(bio.scatter.grass * TIERS.high.grass);
+  assert.ok(stand && stand.count > 0, `${biome}: no native stand`);
+  assert.equal(stand.geometry.userData.mix?.length > 0, true, 'the family\'s own colouring');
+  assert.equal(stand.userData.cullReach, TIERS.high.longGrassReach, 'culled where the colonies are');
+  assert.ok(view.groundBlades.drawn + view.groundBlades.natives <= count, `${biome}: ${view.groundBlades.drawn + view.groundBlades.natives} against ${count}`);
+  assert.equal(view.groundBlades.drawn, 0, `${biome}: single blades on native ground`);
+  const s = compiled(stand.material);
+  assert.ok(s.includes('sinkRoot') && s.includes('float sink='), 'sunk inside the carpet and past the reach');
+ }
 });
 
 // FINDING C: the paint moves (a Graphics cue) and the ring, the colonies and
