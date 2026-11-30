@@ -19111,6 +19111,37 @@ grew stage C's far stand, which ended at the long grass's reach through
 nothing there: its colour is the ground's own paint. `carpet-wiring`
 asserts that no tier builds a far stand.
 
+**The session's measurement of the native look's build round** (bebdb686
+against 0.9.24, 1:08 to 1:35 pm, the card quiet, four loads; local log
+`docs/studies/fairway-1-0/measure-p6.log`, `bench/ab/p6-*`; the six spots
+that were tightest or failed above). The best-load line, card time, tees
+1 / 5 / 9:
+
+| landscape, tier | card time | whole frame, mean of spots | course wait, s |
+|---|---|---|---|
+| Hawaiian Resort, Low | -14.5% / -6.3% / -4.1% | **0.0%** (0.77 ms both) | 9.87 -> 9.51 |
+| Hawaiian Resort, Ultra | -13.0% / -11.1% / -11.5% | -17.3% | **11.67 -> 11.68** |
+| Lowcountry, Low | -11.2% / -4.7% / -2.7% | -8.3% | 10.15 -> 10.04 |
+| Florida Palms, High | -6.4% / -2.9% / -7.2% | -4.3% | 11.15 -> 10.88 |
+| Parkland, Ultra | -9.8% / -8.4% / -7.6% | not claimed | 11.20 -> 11.09 |
+| Parkland, iPhone 13 profile | -12.3% / -3.9% / -2.6% | -2.4% | **9.38 -> 9.65** |
+
+- **The stand's cost off the card is gone**: processor time is equal or
+  lower at every spot, and the 1.5 to 2 s of extra wait on Hawaii Ultra,
+  Lowcountry Low and Florida High is gone (no far stand on any tier).
+- **Three spots are level, not faster**, so the branch's rule is not yet met
+  there: Hawaii Low over the whole frame; Hawaii Ultra's wait; Parkland on
+  the iPhone 13 profile, whose wait is 0.3 s more at the median (inside the
+  spread between loads) and whose card MEDIAN at tees 5 and 9 is +4.0% and
+  +5.9% while its best load is faster.
+- **Parkland Ultra's whole frame is not claimed.** The tool reads -35.6%,
+  but 0.9.24 ran in its slow mode on three of its four loads (the
+  unexplained one load in four, above); the best-load card line is the
+  comparison.
+- The waits read about 10 s here against about 17 s in the morning for both
+  builds: other load on the machine then. Compare a build with its
+  neighbour in the same run, never across runs.
+
 ### The native look from the play camera (30 November 2026)
 
 **Why.** From the play camera (23 m behind the ball and 9 m up: the camera a
@@ -19170,11 +19201,11 @@ was judged in pictures, `p6-sheets`, local:
 
   | family | head | triangles | share of patches | colour |
   |---|---|---|---|---|
-  | plume | `lens`: two crossed feathery lenses, 4 cm across two-fifths up, 28% of the patch tall, nodding 12% | 4 | .6 | `#e8dfc4` |
+  | plume | `lens`: two crossed feathery lenses, 4 cm across two-fifths up, 28% of the patch tall, nodding 12% (the tussock round: 10 cm across 30% up, 30% tall, nodding 10%) | 4 | .6 (tussock round .8) | `#e8dfc4` (tussock round `#f6f0e0`, .78 at the stem) |
   | bluestem | `finger`: three thin fingers | 3 | .6 | `#a8582c` |
   | fescue | `wisp`: two arching branches | 4 | .5 | `#a8683c` |
   | tall fescue | `wisp` | 4 | .6 | `#cdbb8e` |
-  | bunch | `brush`: two crossed spindles, 3.6 cm across | 4 | .35 | `#cdb98a` |
+  | bunch | `brush`: two crossed spindles, 3.6 cm across | 4 | .35 (tussock round .5) | `#cdb98a` |
   | alpine | flower cups | 3 | .7 | accent |
 
   - A head's colour runs from .7 at its stem to 1 at its tips (`HEAD_DIM`).
@@ -19189,12 +19220,18 @@ was judged in pictures, `p6-sheets`, local:
   on every tier: Hawaii .65, the Pacific Northwest .6, Florida .45,
   Parkland .35, Northern Woods .3, Lowcountry .15, Seaside none. The
   palette and the 2D maps are untouched, and the carpet painter roots its
-  blades in the same ratio.
+  blades in the same ratio. **A dead end, reversed in the tussock round
+  (below):** from the fairway and from above, Florida's gold waste and
+  Hawaii's sand read as green as the rough beside them while the 2D map
+  still showed them gold, so a player could no longer see a different lie
+  coming. Every `under` is now 0 but the Pacific Northwest's .05.
 - **The distance tint** (`NATIVE_LOOK.cover` .55). As the carpet thins,
   from where its thinning starts (`THIN`) to its fade's end, from where the
   carpet is centred, the ground goes .55 of the way further to the colour
   the stand's blades show from above (`standSeen`). Near and far then
-  average alike.
+  average alike. Since the tussock round each landscape sets its own share
+  (`carpet.native.far`) under the cap, and on a tussock stand the painted
+  tussocks replace it.
 - **Colonies on a stand landscape** (`COLONY_LOOK`, `COLONY_BODY`,
   `colonyKindFor`):
   - Every tier: ramp 4, the stand's head shapes at the colonies' own stem
@@ -19250,20 +19287,21 @@ was judged in pictures, `p6-sheets`, local:
 - **Seen**, all ten carpet landscapes from the play camera, at High and Low.
   The stills are ball-play, ball-side, ball-colony and colony-eye, beside
   0.9.24 and HEAD, with no page errors.
-  - Florida reads as a green meadow under cream plumes.
-  - Hawaii reads green, with the gold gone.
+  - Florida reads as a green meadow under cream plumes (the under-tint's
+    green: wrong from outside, reversed in the tussock round below).
+  - Hawaii reads green, with the gold gone (the same).
   - Northern Woods reads copper-brown.
   - The Pacific Northwest reads dark green, as far as its blocked spot
     shows.
   - Parkland's native reads greener.
   - Seaside is unchanged.
   - Mountain's colonies are yellow-flowered tufts.
-- **Phone:** Hawaii's ground takes the under-tint.
+- **Phone:** Hawaii's ground took the under-tint (gone since the tussock round).
 - **A native run of 140 m** (Lowcountry) and 92 m (Hawaii), High and Low,
   from the play camera, eye height and 18 m up: no band and no ring. On
   Hawaii the native ground ends against the darker lawn rough as the paint
   always blended (`wildSoft`).
-- **Still wrong:**
+- **Still wrong** (each taken up in the tussock round, below):
   - Florida's lens heads are still flat and pale from eye height.
   - The stand's blades carry less body than 0.9.24's clumps from 23 m.
   - The lane to the camera still shows as a lighter path on Lowcountry's gold.
@@ -19271,3 +19309,167 @@ was judged in pictures, `p6-sheets`, local:
 - **Not seen:** Medium and Ultra, a moving camera, the seasons, and the
   frame rate. The Phone ground bake paints the distance tint from the focus
   at the time it paints a square, which is not checked in motion.
+
+**The tussock round (30 November 2026; p7, local sheets in
+`bench/shots/overhaul/p7-sheets/`).** The coordinator's review of the build
+round found three things wrong, and one rule:
+
+- **The paint is the landscape's and the map's.** The under-tint (above) was
+  a dead end. Seen from the fairway and from above
+  (`p6-sheets/outside-flpalms.jpg`, `outside-hiresort.jpg`), Florida's gold
+  waste and Hawaii's sand read as green as the rough beside them, while the
+  2D map still showed them gold: a player could not see a different lie
+  coming. Why it happened: the under-tint moved the paint toward the leaf at
+  every distance, and the far tint moved it a further .55 of the way to what
+  the stand shows, so on Hawaii the far native paint stood .65 + of the way to
+  the leaf. The rule since: far from the camera the native paint stays nearer
+  its palette colour than the rough's, and moves no more than `NATIVE_CAP`
+  (PLACED .25) of the way from the palette colour to the stand's leaf,
+  measured as the distance moved over the distance from palette to leaf in
+  linear RGB (`paintDrift`; tests/carpet-wiring.test.mjs, from the uniforms
+  vegetation.js sets, default season). Every `under` is now 0 but the Pacific
+  Northwest's .05 (kept so the test of the roots' ratio still has one to
+  check), and each landscape sets its far tint's share (`carpet.native.far`,
+  PLACED): Parkland .4, Southern Pines .48, Lowcountry .4, Northern Woods .3,
+  the Pacific Northwest .28, Mountain the default .55, the California coast
+  .65 (a tussock share, below). The far paint's figures:
+
+  | landscape | toward the leaf | bound by the cap? |
+  |---|---|---|
+  | Parkland | .237 | yes (.55 gave .296) |
+  | Northern Woods | .223 | yes: its leaf is near its native paint, so a small change is a large share |
+  | Southern Pines | .233 | yes (.55 gave .267) |
+  | Pacific Northwest | .232 | yes (the .6 under-tint alone was .6) |
+  | Mountain | .213 | no |
+  | Hawaii | .215 | yes (the first painted tussocks, solid to .55 of their radius and .55 of the way to their colour, gave .283) |
+  | Florida | .210 | yes (the same, .276) |
+  | Lowcountry | .234 | yes (.15 and .55 gave .404) |
+  | California coast | .199 | yes (.322 at the first painted tussocks) |
+
+  Outside views beside 0.9.24 (`p7-sheets/outside-*.jpg`): Florida's and
+  Hawaii's native ground is gold again from the tee, from behind the green
+  and from above, a shade greener than 0.9.24's.
+- **The read from the play camera comes from tussocks.** Thin blades spread
+  evenly over sand average to sand; 0.9.24's clumps read because they were
+  dark masses with sand between. A family may now grow in tussocks (floor.js
+  STAND `share`, `clump`, `TUSSOCK`, `standGrows`; the lever the last four's
+  `scrub` kind is to reuse with a `share` and no `clump`): the ground is cut
+  into cells `clump` metres square, each holding one tussock whose centre
+  lies in the middle `jitter` of the cell and whose radius is
+  `clump x sqrt(share / pi)` times .75 to 1.25, all from one integer hash of
+  the cell. A grid point grows a patch only inside a tussock, drawn half way
+  (`gather`) toward its centre, so three or four patches stand as one clump.
+  Inside a tussock a patch has body: blades .065 (plume) and .085 (bunch) m
+  half-wide fanned from a root circle .12 and .16 m across, darker at the root
+  (`rootDark` .55) and darker and richer than the leaf above (`tone`: plume
+  gain .64 saturation 1.25, bunch .7 and 1.05), heads on 80% (plume) and 50%
+  (bunch) of patches, still 14 triangles a patch at most. Florida (plume) and
+  Hawaii and the California coast (bunch) grow tussocks: share .65, cells 1.1
+  m, jitter .8, gather .5: 3.6 patches a tussock, 59% of the grid's points
+  (overlapping tussocks share points, so a little under the share). First tried at share .5 in 1.2 m cells with gather .45 and the
+  stand's own blades (p7-r1): tussocks of 3.6 thin pale lime sprigs that read
+  from the play camera as scattered sprouts, not 0.9.24's masses. Every number
+  PLACED, judged in p7-r1 to p7-r4.
+- **Past the carpet the ground paints the tussocks.** No geometry (the far
+  stand stays a dead end). In the native branch of the ground shader
+  (ground.js, `TUSSOCK_GLSL` `tussockPaint`), each of the four cells round a
+  spot paints its tussock as a soft disc of radius `gather x radius + .3` m
+  (solid to .25 of it, each at its own strength from .5 to 1 by its hash), in
+  the family's leaf times .8 taken .8 of the way from the
+  paint (the record's `far` where it has one), times how far the carpet has
+  let that tussock go: the carpet thins whole tussocks by their cell's own
+  hash and their centre's distance (the tussock material's vertex shader), so
+  the paint takes up exactly the tussocks the carpet drops. The JS twin and
+  the GLSL use one 32-bit unsigned hash (the multiply-and-shift mix ground.js
+  `coverHash` already used, its three constants; no outside source was read
+  for it this round), tested equal to exact integer arithmetic, and the
+  four-cell search is exact while `jitter / 2 + largest radius / clump < 1`
+  (tested against a 25-cell search). The blobs' contrast eases to their mean
+  (the painted share, sampled from the JS twin: .24 at share .65) as a blob's
+  pixel footprint grows: the footprint of a ground pixel `d` metres off seen
+  from `h` metres up is about `d^2 x .0012 / h` (a pixel's angle, PLACED),
+  eased from .25 to .7 of the blob's radius. From the play camera (9 m up)
+  that is about 30 to 50 m. It replaces the far tint on tussock landscapes;
+  a landscape without tussocks pays one compare.
+- **The lane.** Shrinking a patch whole to 20% along the camera's lane took
+  its footprint with its height and bared the paint as a lighter stripe to
+  the ball. Now each blade shrinks toward its own root (the carpet geometry's
+  `bladeRoot`), the footprint whole, and only as far as the eye's line to the
+  ball needs: no taller than .75 of the sight line's height .4 m nearer the
+  ball, never under .14 m, the lawn's height (`CLEAR.lane`, `carpetClearAt`,
+  PLACED). First tried at .14 m along the whole lane (p7-r3): Lowcountry's
+  knee-high bluestem still showed a short stripe of stubble to the ball. The
+  test holds the ball in sight: every patch on the lane's line, as tall as any
+  carpet grows (Seaside's .8 m fescue, a stand's top with its drift, 1.13 m),
+  stays under the line from a 9 m eye 23 m back to the ball's top. The
+  colonies keep their own lane (each blade to 20% toward its root).
+- **Heads and colonies.** Florida's plume is two crossed lenses 10 cm across,
+  widest 30% up, 30% of the patch tall, cream (`#f6f0e0` at .78) at the stem
+  to near white at the tip; 4 triangles as before. **The colonies still
+  fail** (p7-r3 stills): fescue's colonies on every stand landscape are
+  browner (gain .74, saturation .8, mix .08-.4, `COLONY_LOOK`), but Northern
+  Woods' flecks in the rough stayed bright orange (probably its bluestem's,
+  which this did not touch); on Low and Phone every stand landscape's
+  colonies are 1.6 times as broad and 1.2 times as wide a clump
+  (`COLONY_BODY.lowWide`, `lowSpread`) at the same triangles (Southern Pines
+  88,354 and Mountain 203,711 on Low and Phone, pinned), and Southern Pines'
+  and Mountain's still barely show. Not built (the capture rounds ran out),
+  only proposed: a tone of Northern Woods' own over all its colonies, heads
+  included (gain about .72, saturation .7), in place of fescue's; and on Low
+  and Phone colonies twice as broad and brighter than High's body (gain about
+  1.05, saturation 1.3).
+- **Still failing at the round's end: an edge at a radius on Hawaii** (p7-r4,
+  `p7-sheets/long-hiresort.jpg`, play camera and eye height, High and Low):
+  the green standing tussocks end a few metres past the ball and the sand
+  beyond reads nearly bare. Two causes, measured from the numbers: (1) the
+  paint takes up a tussock as the carpet lets it go, 8 to 32 m past the ball,
+  31 to 55 m from the play camera's eye; and the contrast ease runs out over
+  about 32 to 53 m from a 9 m eye, so a painted tussock never shows at full
+  strength (at 53 m a blob is still about 3 pixels deep and 17 wide: the ease
+  is early; a candidate is .6 to 1.6 of the radius, full to about 49 m and at
+  the mean by about 80 m, not tried). (2) Standing blades seen from low down
+  cover far more of the ground than flat discs of the same footprint, so the
+  near field reads greener than any paint under the cap can (rule 1 against
+  "no ring": the coordinator's call). Florida's long view shows the
+  tussocks fading into gold with distance, less sharply.
+- **What it costs, counted** (Node, seed overhaul, the ring round a ball on
+  native ground with the play camera 23 m back; median of three vegetation
+  builds; docs/studies/fairway-1-0/p7-counts.mjs, local):
+
+  | landscape, tier | stand triangles bebdb686 | now | vegetation build 0.9.24 / bebdb686 / now |
+  |---|---|---|---|
+  | Florida, High | 129,626 | 75,236 | .83 / .90 / .87 s |
+  | Florida, Low | 97,174 | 56,994 | .17 / .18 / .18 s |
+  | Florida, Phone | 53,746 | 31,500 | .16 / .18 / .17 s |
+  | Hawaii, High | 195,720 | 116,116 | .98 / 1.09 / 1.08 s |
+  | Hawaii, Low | 147,280 | 87,486 | .20 / .21 / .20 s |
+  | Hawaii, Phone | 48,874 | 28,546 | .19 / .21 / .20 s |
+
+  Lowcountry, Northern Woods and Parkland unchanged (continuous stands).
+  Colony triangles unchanged on every tier and landscape counted (Florida,
+  Hawaii, Lowcountry, Northern Woods, Parkland, Southern Pines, Mountain).
+  The painted tussocks' share (`tussockArea`, 360,000 samples of the JS
+  twin) costs about 54 ms once a course where the ground has a material
+  (not in the Node figures). New work on the card, NOT measured: on a tussock
+  landscape's native ground, four cell hashes, four discs and a smoothstep per
+  fragment until the ease is done; on a tussock patch's vertices, a four-cell
+  owner search; on every carpet vertex, the lane's sight line.
+- **Seen and not seen (p7):** seen in stills, 0 page errors: Florida, Hawaii
+  and Lowcountry from the play camera and knee height at High and Low on the
+  final build (r4); Northern Woods and Parkland the same on the r3 build (the
+  final lane not pictured there); all six from outside beside 0.9.24 (Florida
+  and Hawaii on the final build, the other four on r3); the long views on
+  Florida and Hawaii, High and Low; Seaside's lane on its fescue rough (not
+  the same spot as bebdb686's still). NOT seen: the Pacific Northwest from the
+  play camera (both spots tried stand under trees; its native ground seen only
+  in the outside `arch-native` view, a continuous sedge stand, left
+  continuous); the California coast, which now grows tussocks too (its lead
+  family is bunch grass); Phone in a browser (the `GROUND_BAKE` branch of the
+  new ground text has not compiled on a card); Medium and Ultra; a moving
+  camera; the seasons; the frame rate.
+- **What did not work, and why** (p7-r3): the painted tussocks first had a
+  firm edge (solid to .55 of the radius) and one strength. From 18 m up on
+  Low they read as polka dots on the gold: a jittered grid of equal discs.
+  Softer edges (.25) and a strength per tussock from its hash broke the
+  pattern, and the smaller painted share let their colour go further (.8 of
+  the way) under the same cap.

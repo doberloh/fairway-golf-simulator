@@ -30,7 +30,11 @@ const opt = (name, d) => { const i = argv.indexOf(name); if (i < 0) return d; co
 // finding D, 30 November 2026). Default `rough`.
 // `--build <index.html>`: another capture build (stage C's before pictures
 // from the kept 0.9.24 build, bench/shots/dist-1-0-before/index.html).
+// `--seed`, `--hole`: another course, or the spot found from another hole's
+// pin (the Pacific Northwest's spot from hole 1 on seed overhaul stands behind
+// trees, p6). Defaults: seed overhaul, the first hole.
 const tier = opt('--tier', 'ultra'), wind = Number(opt('--wind', 15)), gap = Number(opt('--gap', .5)), ground = opt('--ground', 'rough'), build = opt('--build', undefined);
+const seed = opt('--seed', 'overhaul'), hole = Number(opt('--hole', 0));
 const [label, biome] = argv;
 if (!label || !biome) throw Error('usage: node tools/capture/rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5] [--ground rough|native|edge]');
 const dir = path.join('bench', 'shots', 'overhaul', label, biome);
@@ -42,12 +46,12 @@ try {
  const p = await openGame(b, {width: 1600, height: 900, density: 1, quality: tier, ...(build ? {game: build} : {})});
  p.on('pageerror', e => errors.push(`page error: ${e.message}`));
  p.on('console', m => { if (m.type() === 'error') errors.push(`console.error: ${m.text().slice(0, 300)}`); });
- await p.evaluate(c => window.lab.course(c), {biome, holes: 9, seed: 'overhaul', wind});
+ await p.evaluate(c => window.lab.course(c), {biome, holes: 9, seed, wind});
  await p.addStyleTag({content: HIDE_HUD});
  // The spot, and the ball put on it in the hole's own frame; the shot set up
  // toward the pin as a round would.
- const spot = await p.evaluate(([at, ground]) => {
-  const v = window.__view, w = v.world, g = w.holes[0].worldPin; v.daylight.hour = at; v.daylight.rate = 0;
+ const spot = await p.evaluate(([at, ground, hole]) => {
+  const v = window.__view, w = v.world, g = w.holes[Math.min(hole, w.holes.length - 1)].worldPin; v.daylight.hour = at; v.daylight.rate = 0;
   let best = null;
   const on = ground === 'native' ? 'native' : 'rough', round = ground === 'edge' ? 3 : 8;
   for (let r = 60; r < (ground === 'rough' ? 260 : 600) && !best; r += 10) for (let a = 0; a < 6.28; a += .2) { const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; let ok = w.surface(x, z) === on;
@@ -59,7 +63,7 @@ try {
   window.__play(v.course.toLocal(best));
   v.aimLine.visible = true;
   return {...best, pin: g, ground, found};
- }, [hourFor(biome, 'afternoon'), ground]);
+ }, [hourFor(biome, 'afternoon'), ground, hole]);
  await p.waitForTimeout(4000);
  await save(p, [{file: path.join(dir, 'ball-play.jpg'), width: 1600, quality: .9}]);
  // The same with the clouds' shadows off: is a darker patch round the ball a
@@ -107,7 +111,7 @@ try {
  clock.wind2 = await p.evaluate(() => window.__view.foliageTime.value);
  await save(p, [{file: path.join(dir, 'wind-2.jpg'), width: 1600, quality: .9}]);
  await p.context().close();
- fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({label, biome, tier, wind, spot, play, side, colony, clock, errors, at: new Date().toISOString()}, null, 1));
+ fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({label, biome, tier, seed, hole, wind, spot, play, side, colony, clock, errors, at: new Date().toISOString()}, null, 1));
  console.log(`${biome} (${tier}): ball in the rough at ${spot.x.toFixed(1)}, ${spot.z.toFixed(1)}; play camera ${JSON.stringify(play)}; wind stills ${(clock.wind2 - clock.wind1).toFixed(2)} s of the view's clock apart; ${errors.length} error(s)`);
 } finally {
  await b.close();

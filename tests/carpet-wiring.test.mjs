@@ -6,6 +6,7 @@ import {addVegetation, farBladeReach, FAR_BLADE_REACH} from '../src/vegetation.j
 import {TIERS} from '../src/graphics.js';
 import {floorTier, decorFade, decorRange, KINDS, tipRatio, FAMILIES, PACK, carpetOf, colonyKind, colonyBudget, familyColour, unpackColony} from '../src/floor.js';
 import {standKind, colonyKindFor, nativeUnder, underRatio, floorOf, THIN} from '../src/floor.js';
+import {NATIVE_CAP, paintDrift, tussockArea, tussockOwner, tussockT, TUSSOCK, TUSSOCK_GLSL} from '../src/floor.js';
 import {PHONE} from '../src/graphics.js';
 import {BIOMES} from '../src/biomes.js';
 
@@ -44,7 +45,9 @@ test('every material the carpet patches compiles, with floor.js\'s own text in i
   grow(view);
   const rough = named(view, 'Living rough'), long = named(view, 'Long grass');
   const ring = materialsOf(rough).concat(view.lazyMaterials), shaders = [...new Set(ring)].map(compiled);
-  assert.ok(shaders.some(s => s.includes('floorClearAt(carpetAt,cameraPosition,floorClear,floorAim)') && s.includes('carpetFar=distance(carpetAt.xz,floorFocus)')), `${settings.biome}: the carpet's clearance and fade`);
+  assert.ok(shaders.some(s => s.includes('floorClearAt(carpetAt,cameraPosition,vec4(floorClear.xyz,0.),floorAim)') && s.includes('carpetFar=distance(carpetAt.xz,floorFocus)')), `${settings.biome}: the carpet's clearance and fade`);
+  // The lane lowers, it does not shrink a patch whole (floor.js carpetClearAt).
+  assert.ok(shaders.some(s => s.includes('-carpetBlade)*floorLaneHeight(carpetAt,cameraPosition,floorClear,length(instanceMatrix[1].xyz))') && s.includes('attribute vec3 bladeRoot;')), `${settings.biome}: the lane's height`);
   const colony = materialsOf(long).map(compiled);
   assert.ok(colony.length && colony.every(s => s.includes('floorClearAt(bladeAt,cameraPosition,floorClear,floorAim)')), `${settings.biome}: the colonies' clearance`);
   // The course-wide blades give way to the carpet from its centre. Only
@@ -213,8 +216,10 @@ test('the ground under a stand and the roots on it take the same under-tint, and
  const text = fs.readFileSync(new URL('../src/ground.js', import.meta.url), 'utf8');
  assert.ok(text.includes('vec3 farTint=nativeUnder*mix(nativeFarTint,vec3(1.),farKeep);') && text.includes('return gt_native*farTint*'), 'the ground shader paints native ground with the under-tint and the far tint');
  assert.ok(text.includes('farKeep=(1.-(1.-nativeFarFade.w)*smoothstep(nativeFarFade.x,nativeFarFade.y,farD))*(1.-smoothstep(nativeFarFade.y,nativeFarFade.z,farD))'), 'the far tint is the carpet\'s thinning and fade, floor.js THIN');
- for (const biome of ['hiresort', 'seaside']) {
-  const nativeFar = {under: {value: new T.Vector3(1, 1, 1)}, tint: {value: new T.Vector3(1, 1, 1)}, fade: {value: new T.Vector4()}, focus: {value: new T.Vector2()}};
+ // The painted tussocks (p7): floor.js's own GLSL, in the native branch only.
+ assert.ok(text.includes('${TUSSOCK_GLSL}') && text.includes('tussockPaint(q,nativeTussock.xy,nativeFarFocus,nativeFarFade)') && text.includes('farTint=nativeUnder*mix(vec3(1.),nativeTussockTint,tuft);'), 'the ground paints the tussocks from floor.js');
+ for (const biome of ['pacnw', 'seaside']) {
+  const nativeFar = {under: {value: new T.Vector3(1, 1, 1)}, tint: {value: new T.Vector3(1, 1, 1)}, fade: {value: new T.Vector4()}, focus: {value: new T.Vector2()}, tussock: {value: new T.Vector4(1, 1, 0, 0)}, tussockTint: {value: new T.Vector3(1, 1, 1)}};
   const {view} = build({seed: 'CARPET-W', holes: 9, biome}, TIERS.high, {terrain: {material: {userData: {nativeFar}}}});
   const p = view.carpetPainter, bio = BIOMES[biome], u = nativeUnder(bio);
   if (!u) { assert.deepEqual(nativeFar.under.value.toArray(), [1, 1, 1], `${biome}: no under-tint`); assert.deepEqual(nativeFar.tint.value.toArray(), [1, 1, 1]); continue; }
@@ -223,10 +228,71 @@ test('the ground under a stand and the roots on it take the same under-tint, and
   // and that ratio is floor.js underRatio's from that paint and the leaf.
   const base = p.bases.value[1].toArray(), shader = nativeFar.under.value.toArray(), paint = base.map((b, i) => b / shader[i]);
   underRatio(paint, look.leaf, u).forEach((v, i) => assert.ok(Math.abs(shader[i] - v) < 1e-6, `${biome}: the shader's ratio is not the roots'`));
-  assert.ok(shader.some(v => Math.abs(v - 1) > .05), `${biome}: no under-tint at ${u}`);
+  assert.ok(shader.some(v => Math.abs(v - 1) > .01), `${biome}: no under-tint at ${u}`);
   const t = floorTier(TIERS.high);
   assert.deepEqual(nativeFar.fade.value.toArray(), [Math.min(THIN.near, t.fade[0] * .6), t.fade[0], t.fade[1], THIN.far]);
   assert.equal(nativeFar.focus.value, view.floorFocus.value, 'centred where the carpet is');
+ }
+});
+
+// THE PAINT IS THE LANDSCAPE'S AND THE MAP'S (p7, the coordinator; floor.js
+// NATIVE_CAP). On every landscape whose native ground grows a stand, the
+// native paint as the ground draws it far from the camera -- the palette's
+// native colour, times the under-tint, times the far tint or the painted
+// tussocks' mean, from the uniforms vegetation.js sets -- stays nearer the
+// palette's native colour than the rough's, and moves no more than the cap of
+// the way from the palette colour to the stand's leaf.
+const STAND_LANDS = ['parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast'];
+const drifts = {};
+test('native ground keeps its own colour far off: nearer its palette than the rough\'s, and under the cap toward the leaf', () => {
+ const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+ for (const biome of STAND_LANDS) {
+  const nativeFar = {under: {value: new T.Vector3(1, 1, 1)}, tint: {value: new T.Vector3(1, 1, 1)}, fade: {value: new T.Vector4()}, focus: {value: new T.Vector2()}, tussock: {value: new T.Vector4(1, 1, 0, 0)}, tussockTint: {value: new T.Vector3(1, 1, 1)}};
+  const {view} = build({seed: 'CARPET-W', holes: 9, biome}, TIERS.low, {terrain: {material: {userData: {nativeFar}}}});
+  const bio = BIOMES[biome], k = KINDS[floorOf(bio, 'native').key], p = view.carpetPainter;
+  assert.ok(floorOf(bio, 'native').key.endsWith(':stand'), `${biome}: a stand`);
+  const leaf = p.looks.get(k.family).leaf, pal = p.nativePalette, rough = p.bases.value[0].toArray();
+  const u = nativeFar.under.value.toArray(), tu = nativeFar.tussock.value;
+  let far = nativeFar.tint.value.toArray();
+  if (k.clump > 0) {
+   // The far tint gives way to the painted tussocks, their mean the JS twin's.
+   assert.deepEqual(far, [1, 1, 1], `${biome}: a far tint under the tussocks`);
+   assert.equal(tu.w, 1); assert.ok(Math.abs(tu.z - tussockArea(k)) < 1e-6); assert.equal(tu.x, k.clump);
+   far = nativeFar.tussockTint.value.toArray().map(v => 1 + (v - 1) * tu.z);
+  } else assert.equal(tu.w, 0, `${biome}: tussocks painted on a continuous stand`);
+  const drawn = pal.map((c, i) => c * u[i] * far[i]), drift = paintDrift(pal, drawn, leaf);
+  drifts[biome] = drift;
+  assert.ok(drift <= NATIVE_CAP + 1e-9, `${biome}: the far native paint moves ${drift.toFixed(3)} of the way to the leaf (cap ${NATIVE_CAP})`);
+  assert.ok(d3(drawn, pal) < d3(drawn, rough), `${biome}: the far native paint is nearer the rough's colour than its own`);
+ }
+ // The numbers, for the report (RESEARCH.md).
+ console.log('far native drift toward the leaf:', Object.entries(drifts).map(([b, d]) => `${b} ${d.toFixed(3)}`).join(', '));
+});
+
+// A tussock stand's patches thin a whole tussock at a time on the card, from
+// floor.js's own GLSL, and only on its own material.
+test('Florida\'s and Hawaii\'s stands grow in tussocks, fewer patches than a continuous stand, thinned whole on the card', () => {
+ for (const biome of ['flpalms', 'hiresort']) {
+  const {w, view, ball, camera} = build({seed: 'CARPET-W', holes: 9, biome}), at = onRough(w, 'native');
+  ball.position.set(at.x, w.height(at.x, at.z), at.z); camera.position.set(at.x - 23, w.height(at.x, at.z) + 9, at.z);
+  grow(view);
+  const k = KINDS[floorOf(BIOMES[biome], 'native').key];
+  assert.ok(k.clump > 0, `${biome}: a tussock kind`);
+  // The tiles' meshes (not the one-instance stand-in that compiles the material).
+  const meshes = []; named(view, 'Living rough').traverse(o => { if (o.isInstancedMesh && o.parent?.userData?.tx !== undefined && o.material?.customProgramCacheKey?.().includes('-tussock')) meshes.push(o); });
+  assert.ok(meshes.length, `${biome}: no tussock meshes`);
+  const s = compiled(meshes[0].material);
+  assert.ok(s.includes(TUSSOCK_GLSL) && s.includes(`tussockOwner(carpetAt.xz,${tussockT(k)})`), `${biome}: the carpet thins by floor.js's tussock`);
+  // Every patch stands in its tussock, drawn in toward its centre.
+  const m = new T.Matrix4(), v = new T.Vector3();
+  for (const mesh of meshes) for (let i = 0; i < mesh.count; i += 5) {
+   mesh.getMatrixAt(i, m); v.setFromMatrixPosition(m);
+   const o = tussockOwner(v.x, v.z, k);
+   assert.ok(o && Math.hypot(v.x - o.x, v.z - o.z) <= o.r * (TUSSOCK.gather + .01), `${biome}: a patch outside its tussock`);
+  }
+  // The lawn's material is not the tussocks'.
+  const lawn = []; named(view, 'Living rough').traverse(o => { if (o.isInstancedMesh && o.material?.customProgramCacheKey?.().includes('-carpet-') && !o.material.customProgramCacheKey().includes('-tussock')) lawn.push(o); });
+  assert.ok(lawn.length && !compiled(lawn[0].material).includes('tussockOwner'), `${biome}: the lawn pays for the tussocks`);
  }
 });
 
@@ -234,7 +300,9 @@ test('the ground under a stand and the roots on it take the same under-tint, and
 // measured 30 November 2026, seed overhaul): Parkland on a phone is the
 // tightest frame measured.
 test('the colonies on Low and Phone send no more triangles than before the native look', () => {
- const HEAD_LOW = {flpalms: 227936, hiresort: 424590, lowgulf: 374004, parkland: 107966};
+ // Southern Pines and Mountain pinned at bebdb686's (p7, counted the same way):
+ // their colonies on Low were made broader, not more.
+ const HEAD_LOW = {flpalms: 227936, hiresort: 424590, lowgulf: 374004, parkland: 107966, southpines: 88354, mountains: 203711};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);
@@ -244,9 +312,10 @@ test('the colonies on Low and Phone send no more triangles than before the nativ
 // FINDING C: the paint moves (a Graphics cue) and the ring, the colonies and
 // the far blades are painted again.
 test('when a ground cue moves, the tiles are rebuilt and the colonies and far blades repainted', () => {
+ for (const settings of [PARKLAND, SEASIDE]) {
  const cues = {cueRelief: {value: 1}, cueSlope: {value: 1}, cuePatches: {value: .6}, cueShade: {value: .6}, sunDir: {value: new T.Vector3(-.6, .7, -.5).normalize()}};
  // The painter reads the terrain material's cues, as the renderer's does.
- const {w, view, ball, camera} = build(PARKLAND, TIERS.high, {terrain: {material: {userData: {cues}}}}), at = onRough(w);
+ const {w, view, ball, camera} = build(settings, TIERS.high, {terrain: {material: {userData: {cues}}}}), at = onRough(w);
  ball.position.set(at.x, w.height(at.x, at.z), at.z); camera.position.set(at.x - 23, w.height(at.x, at.z) + 9, at.z);
  grow(view);
  const ring = () => named(view, 'Living rough').children.filter(t => t.userData.version !== undefined && t.userData.grow);
@@ -265,14 +334,20 @@ test('when a ground cue moves, the tiles are rebuilt and the colonies and far bl
  assert.ok(ring().length >= built && ring().every(t => t.userData.version === v0 + 1), 'a tile kept the old paint');
  assert.notDeepEqual(snap(long), before.long, 'the colonies kept the old paint');
  // Parkland's rough is lawn and its native ground grows no far stand (the
- // native look): no far blades to repaint. Seaside's are checked by the
- // first test's materials and repainted through the same `repaints`.
- assert.equal(blades.length, 0, 'far blades on a lawn landscape');
+ // native look): no far blades to repaint. Seaside's rough is fescue and
+ // still draws them course-wide: every one of its far blade meshes painted
+ // again (p7: this check went missing when Parkland stopped drawing any).
+ if (settings === PARKLAND) assert.equal(blades.length, 0, 'far blades on a lawn landscape');
+ else {
+  assert.ok(blades.length > 0, 'Seaside draws no far blades');
+  blades.forEach((m, i) => assert.notDeepEqual(snap(m), before.blades[i], 'a far blade mesh kept the old paint'));
+ }
  assert.ok(view.carpetPainter.repaints.length > 0, 'nothing repaints the colonies');
  // The sun turned past the step paints again; a small turn does not.
  const sun = cues.sunDir.value, turn = deg => { const t = Math.atan2(sun.z, sun.x) + deg * Math.PI / 180, l = Math.hypot(sun.x, sun.z); sun.set(Math.cos(t) * l, sun.y, Math.sin(t) * l); };
  turn(1); grow(view, 3); assert.equal(view.carpetPainter.version, v0 + 1, 'a 1 degree turn repainted');
  turn(5); grow(view, 3); assert.equal(view.carpetPainter.version, v0 + 2, 'a 6 degree turn did not');
+ }
 });
 
 // FINDING B: a free camera keeps the ring at its own feet.

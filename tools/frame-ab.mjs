@@ -83,6 +83,14 @@ const SPOTS = {
  play1: {hole: 0, view: 'player'},
  play5: {hole: 4, view: 'player'},
  play9: {hole: 8, view: 'player'},
+ // ON NATIVE GROUND (Fairway 1.0, piece 1, 30 November 2026): the tees show
+ // little native ground, so what a landscape's native stand and its painted
+ // ground cost never reached a tee's figure. The free camera at eye height on
+ // the nearest spot to hole 1's pin with native ground 8 m all round (the
+ // rough-ball capture's search), looking at the pin. Needs both builds to be
+ // capture builds (tools/capture/build-hooked.mjs: the search reads the
+ // world through `__view`); a landscape with no such spot is an error.
+ native: {ground: 'native'},
  // THE MENUS (the 1.0 polish, 27 October 2026: no cost anywhere, the menus
  // included). Measured before any course is loaded, over the menu's own
  // backdrop: the main menu, and the sheets that drew the tiny turning models
@@ -250,6 +258,21 @@ async function measureBuild(file, tag, round) {
    if (s.hole !== undefined) await page.evaluate(n => window.lab.hole(n), s.hole);
    if (s.view) await page.evaluate(v => window.lab.view(v), s.view);
    if (s.camera) await page.evaluate(o => window.lab.camera(o), s.camera);
+   if (s.ground) {
+    const at = await page.evaluate(on => {
+     const w = window.__view?.world; if (!w) return {error: 'not a capture build (no __view): build both with tools/capture/build-hooked.mjs'};
+     const g = w.holes[0].worldPin;
+     for (let r = 60; r < 600; r += 10) for (let a = 0; a < 6.28; a += .2) {
+      const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; let ok = w.surface(x, z) === on;
+      for (let k = 0; k < 8 && ok; k++) ok = w.surface(x + Math.cos(k * .785) * 8, z + Math.sin(k * .785) * 8) === on;
+      if (ok) return {x, z, yaw: Math.atan2(g.x - x, g.z - z) * 180 / Math.PI};
+     }
+     return {error: `no ${on} ground 8 m all round within 600 m of hole 1's pin`};
+    }, s.ground);
+    if (at.error) throw Error(`spot ${name}: ${at.error}`);
+    const pose = await page.evaluate(o => window.lab.camera(o), {x: at.x, z: at.z, height: 1.8, yaw: at.yaw, pitch: -6});
+    out.poses = {...(out.poses ?? {}), [name]: pose ?? at};
+   }
    await measure(name);
   }
   out.errors = errors;

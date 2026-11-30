@@ -152,24 +152,48 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   p6-sheets/`, 0.9.24 beside d3456630 beside now, High and Low): Lowcountry
   is a gold hay field with copper flecks, Northern Woods copper-brown,
   Parkland a pale meadow, Seaside unchanged, no band or ring out to 140 m.
+  Measured against 0.9.24 (RESEARCH, *The carpet's frame rate against
+  0.9.24*): nothing slower on the card, the morning's extra wait gone, three
+  spots only level (Hawaii Low's whole frame, Hawaii Ultra's wait, Parkland
+  on the iPhone 13 profile).
+  **The tussock round is a third checkpoint, better again and still NOT
+  accepted** (30 November 2026; RESEARCH, *The native look from the play
+  camera*, the tussock round; pictures `bench/shots/overhaul/p7-sheets/`).
+  The build round's under-tint was a dead end: it painted Florida's gold
+  waste and Hawaii's sand as green as the rough from the fairway and from
+  above, against the 2D map. The rule since: **the paint is the landscape's
+  colour and the map's; the grass reads on top of it** (floor.js
+  `NATIVE_CAP`, a test on all nine stand landscapes). Florida's and Hawaii's
+  native grass now grows in tussocks with bare ground between, painted on as
+  soft blobs past the carpet; the aim lane lowers the grass instead of
+  baring a stripe; Florida's plumes are fuller. Seen in stills: Florida and
+  Hawaii gold again from outside; Florida's waste reads as 0.9.24's did,
+  tussocks with white plumes on gold; Lowcountry a gold hay field with no
+  stripe; Northern Woods copper hay; Parkland a pale meadow.
   **Wrong, and owed before it is accepted:**
-  - **Native ground lost its place from outside.** From the fairway and from
-    above (`p6-sheets/outside-flpalms.jpg`, `outside-hiresort.jpg`) Florida's
-    gold waste and Hawaii's sand read as green as the rough beside them, and
-    the 2D map still shows them gold. The paint is the landscape's colour and
-    the map's; the grass has to read on top of it, not repaint it.
-  - A lighter stripe runs from the camera to the ball wherever a stand is
-    cleared for the aim lane (Florida, Lowcountry, Hawaii).
-  - Hawaii is a flat lime with no clump body; Florida's plumes are flat
-    slivers at eye level; Northern Woods' colonies in the rough are bright
-    orange; colonies everywhere are thinner than 0.9.24's, and on Low on
-    Southern Pines and Mountain barely show.
-  - Pacific Northwest's native ground was not seen (the camera spot is
-    behind trees). Phone was seen in one still of Hawaii, not while the
-    camera moves.
-  - The repaint of Seaside's far blades when a ground cue moves lost its
-    test when Parkland stopped drawing any (tests/carpet-wiring.test.mjs).
-  - Its frame rate is not yet measured.
+  - **Hawaii: the tussocks stop reading about 10 m past the ball**
+    (`p7-sheets/long-hiresort.jpg`), though every one still stands out to 12
+    m and half of them at 18 (counted: `docs/studies/fairway-1-0/
+    p7-keepstats.mjs`, local). So the fault is the tussock, not the paint:
+    flat lime stars on sand where 0.9.24 had dark green mounds. Owed: an
+    upright, dark-rooted, deeper green tussock; a gentler thinning of whole
+    tussocks; the painted blobs kept at full strength further out.
+  - Colonies in the rough: Northern Woods' flecks are still bright orange;
+    on Low, Southern Pines' and Mountain's are fainter than at the last
+    checkpoint and far fainter than 0.9.24's.
+  - A tussock patch is drawn up to about 0.3 m toward its tussock's centre,
+    and only its paint is read again there: whether one can root on a
+    fairway or bunker edge is not checked.
+  - The painted tussocks' share is sampled when a course loads (about 54 ms,
+    the builder's figure): owed as a constant, since Hawaii's wait was only
+    level with 0.9.24's.
+  - **Not seen:** Phone in a browser (the phone branch of the new ground
+    text has never compiled on a card); the long view on Lowcountry,
+    Northern Woods and Parkland with the lighter far tint; the final lane on
+    Northern Woods and Parkland; Medium and Ultra; a moving camera; the
+    seasons; the California coast's tussocks (a built course's only). The
+    Pacific Northwest's native ground is seen only in shade under its trees
+    and from outside, which is where it grows.
   **Still to carpet:** Prairie, Badlands, Desert Mountain, Desert Resort
   (a scrub kind for the deserts).
   **No ring at a distance** (the owner, the same day, seeing tall old blades
