@@ -18971,3 +18971,89 @@ drew about 66,000 and 99,000 single blades that passed its filters (all
 within its `scatter.grass x quality.grass` of 220,000). Seaside's colonies
 are 13.4 M triangles at most against stage B's 9.0 M. Not measured: the
 frame rate -- these two are the numbers to measure first.
+
+### The carpet's frame rate against 0.9.24, and the far blades' reach (30 November 2026)
+
+**The first measurement** (the owner's PC, the card quiet, 3:12 to 4:03 am;
+`tools/frame-ab.mjs`, four loads a build, 600 frames to settle, 400 timed,
+tees 1, 5 and 9; A = 0.9.24, `bench/ab/1-0-before`; B = the stage-B
+checkpoint, commit 30a749f1; the best-load line, card time, minus is
+faster):
+
+| landscape, tier | tee 1 | tee 5 | tee 9 |
+|---|---|---|---|
+| Parkland, Ultra | -4.2% | -4.4% | -4.3% |
+| Parkland, High | -8.6% | -3.9% | -3.7% |
+| Parkland, Medium | -12.2% | -4.1% | -3.5% |
+| Parkland, Low | -16.1% | -7.3% | -5.3% |
+| Parkland, iPhone 13 profile | +0.6% | -3.4% | -5.2% |
+| Seaside, Ultra | **+11.1%** | -16.0% | -3.4% |
+| Seaside, Low | -25.1% | -9.1% | -3.9% |
+| Seaside, iPhone 13 profile | -16.1% | -7.0% | +2.6% |
+
+Faster at 21 of 24 spots. Seaside's course wait was level (24.1 s against
+24.4 s). Seaside Ultra at tee 1 was the real failure, and worse with the
+review's fixes in (cdb6d61a: 3.40 ms processor and 3.50 ms card against
+2.70 and 3.01, while drawing 11.9 M triangles against 16.8 M in 313 draws
+against 324).
+
+**Where Seaside's frame went** (`tools/frame-variants.mjs --variants
+tools/variants/seaside-carpet.mjs`, cdb6d61a, Ultra, card time saved when
+the thing is hidden, tee 1 / tee 5): the course-wide scatter blades 11.5% /
+8.5%; the long-grass colonies 7.4% / 7.2%; the carpet's own patches 3.5% /
+5.1%; the heather cushions, the far heath domes and the blades' taking
+shadows, nothing measurable. A processor profile of the unminified build
+found no game function hot: the extra time was in the browser's own draw
+calls (`uniform4fv` 0.357 ms against 0.200; `uniform1fv` 0.113 and
+`uniform2fv` 0.057, both new).
+
+**The far blades were the whole gap** (an Opus agent on a clean copy of
+cdb6d61a; the study and its logs are local,
+`docs/studies/fairway-1-0/PERF-SEASIDE.md`, `bench/ab/fb-*`, `reach-*`).
+`tools/variants/far-blades-ab.mjs` finds the course-wide blades by shape (an
+instanced nine-vertex blade with over 20,000 places), so one file runs on
+both builds. Seaside Ultra tee 1, hiding them: 0.9.24 2.55 / 3.08 ms
+(processor / card) to 2.50 / 2.90 (-6% card); cdb6d61a 3.40 / 3.62 to 2.40 /
+2.24 (-38%). Half as wide: +0 to 3%. Taking no shadow: 0 to +1%. So not
+their pixels and not their shadows. Not uploads either: a page probe read
+18 KB of buffer uploads a frame on both builds and no repaint cycle; the
+two programs differ only by `sinkWithin`'s lines and the cloud shadow's
+position, and the fragment shaders are identical. Of about 200,000 blades
+held at tee 1, about 150,000 in view stood past 260 m (81,000 past 600 m),
+a pixel or two each.
+
+- **NOT explained:** why the same number of blades cost 0.2 ms on 0.9.24 and
+  0.3 to 1.4 ms on cdb6d61a, varying from one page load to the next.
+- **NOT explained:** about one load in four runs slow on BOTH builds (0.9.24
+  tee 5 at 2.4 / 2.7 ms on a fast load, 4.3 / 4.6 on a slow one). Read fast
+  loads against fast: the best-load line.
+
+**What was built** (vegetation.js; the carpet landscapes only): `sinkWithin`
+takes a fifth argument, `beyond`: the blades also shrink whole toward the
+root from 60% of it out to all of it from the camera, and each far-blade
+mesh carries `cullReach`, so the instance cull drops the squares past it.
+`farBladeReach(quality) = max(longGrassReach, FAR_BLADE_REACH)`.
+**PLACED: `FAR_BLADE_REACH` = 190 m**, so nothing starts to shrink within
+114 m on any tier (Ultra 260 m, shrinking from 156 m). After it, hiding the
+far blades saves 1 to 2.5%: the cost is gone.
+
+**The builder's measurement of it** (cdb6d61a plus the change against
+0.9.24, four loads; median processor / card ms, 0.9.24 then the change; NOT
+yet repeated by the session, and taken before stage C's native stand):
+
+| landscape, tier | tee 1 | tee 5 | tee 9 |
+|---|---|---|---|
+| Seaside, Ultra | 2.90 / 3.07 -> 2.40 / 2.24 | 4.30 / 4.63 -> 2.30 / 2.15 | 5.10 / 5.26 -> 2.90 / 2.69 |
+| Seaside, Low | 1.70 / 0.73 -> 1.30 / 0.55 | 1.20 / 0.56 -> 1.20 / 0.48 | 1.60 / 0.74 -> 1.40 / 0.65 |
+| Seaside, iPhone 13 profile | 2.80 / 1.12 -> 2.70 / 0.92 | 2.40 / 0.90 -> 2.20 / 0.76 | 2.70 / 1.28 -> 2.50 / 0.95 |
+| Parkland, Ultra | 2.70 / 2.74 -> 2.70 / 2.53 | 2.20 / 1.95 -> 2.10 / 1.85 | 2.80 / 2.46 -> 2.60 / 2.24 |
+
+Pictures: Seaside on Ultra from the tee, behind the green and the play
+camera, before and after, mean pixel difference 1 to 2 of 255; the session
+looked at the tee pair and saw no difference. Not looked at on Low and
+High, where the blades shrink from 114 m.
+
+**Since stage C the far blades stand only where the rough itself is
+fescue** (Seaside): on a lawn landscape native ground grows the stand, which
+ends at the long grass's reach through `sinkBeyond`. On High the two
+distances are the same 190 m, which `carpet-wiring` asserts.

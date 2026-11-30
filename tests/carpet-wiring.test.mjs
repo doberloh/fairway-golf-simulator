@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {world} from './worlds.mjs';
-import {addVegetation} from '../src/vegetation.js';
+import {addVegetation, farBladeReach, FAR_BLADE_REACH} from '../src/vegetation.js';
 import {TIERS} from '../src/graphics.js';
 import {floorTier, decorFade, decorRange, KINDS, tipRatio, FAMILIES, PACK, carpetOf, colonyKind, colonyBudget, familyColour, unpackColony} from '../src/floor.js';
 import {BIOMES} from '../src/biomes.js';
@@ -48,8 +48,29 @@ test('every material the carpet patches compiles, with floor.js\'s own text in i
   // The course-wide blades give way to the carpet from its centre.
   const t = floorTier(TIERS.high), blades = materialsOf(view.group).map(compiled).filter(s => s.includes('sinkRoot'));
   assert.ok(blades.length && blades.every(s => s.includes(`smoothstep(${t.fade[0].toFixed(1)},${t.fade[1].toFixed(1)},distance(sinkRoot.xz,floorFocus))`)), `${settings.biome}: the far blades' sink`);
+  // And end at their reach (the PERF-SEASIDE study): sunk over its last 40%
+  // from the camera, and culled past it, so nothing stops at a line. The
+  // scatter blades carry it in sinkWithin's own line; the native stand, which
+  // gives way to the carpet the same way, through sinkBeyond at the long
+  // grass's reach.
+  const reach = farBladeReach(TIERS.high), stand = TIERS.high.longGrassReach;
+  const ownSink = `*(1.-smoothstep(${(reach * .6).toFixed(1)},${reach.toFixed(1)},distance(sinkRoot.xz,cameraPosition.xz)))`, standSink = `float sink=1.-smoothstep(${(stand * .6).toFixed(1)},${stand.toFixed(1)},distance(mvPosition.xz,cameraPosition.xz))`;
+  assert.ok(blades.every(s => s.includes(ownSink) || s.includes(standSink)), `${settings.biome}: the far blades' reach`);
+  assert.equal(stand, reach, 'High: the native stand and the far blades end at one distance, as the mesh check below assumes');
+  const far = []; view.group.traverse(o => { if (o.isInstancedMesh && o.material?.customProgramCacheKey?.().includes('sinkwithin')) far.push(o); });
+  assert.ok(far.length && far.every(o => o.userData.cullReach === reach), `${settings.biome}: a far blade mesh the cull does not stop at the reach`);
   // The ring centred on the ball (a play camera 23 m off).
   assert.ok(Math.hypot(view.floorFocus.value.x - at.x, view.floorFocus.value.y - at.z) < 1, `${settings.biome}: the ring is not on the ball`);
+ }
+});
+
+// The far blades' reach is the long grass's, but nothing thins within about
+// 100 m on any tier: the sink starts at 60% of it.
+test('the far blades reach the long grass\'s reach, and never start sinking inside 100 m', () => {
+ for (const [name, q] of Object.entries(TIERS)) {
+  const r = farBladeReach(q);
+  assert.ok(r >= (q.longGrassReach ?? 0) && r >= FAR_BLADE_REACH, `${name}: ${r}`);
+  assert.ok(r * .6 >= 100, `${name}: sinks from ${r * .6} m`);
  }
 });
 

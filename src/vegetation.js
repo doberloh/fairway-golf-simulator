@@ -658,13 +658,34 @@ function sinkBeyond(material,reach){
 // the ground-cover ablation: fading the far ones saved nothing). Shrunk whole
 // toward the root, so a blade the wind pushes downwind does not lie as a
 // streak. Chained after the material's other patches.
-function sinkWithin(material,from,to,focus){
+//
+// `beyond` (metres, 0 for none): AND shrunk whole toward the root between 60%
+// of it and it from the camera, as sinkBeyond does the colonies, so the cull
+// can drop the squares past it (instance-cull.js `cullReach`) with nothing
+// stopping at a line. FAR_BLADE_REACH says why.
+function sinkWithin(material,from,to,focus,beyond=0){
  const compile=material.onBeforeCompile,key=material.customProgramCacheKey,range=`${from.toFixed(1)},${to.toFixed(1)}`;
- material.customProgramCacheKey=()=>key.call(material)+'-sinkwithin'+range;
+ const far=beyond?`*(1.-smoothstep(${(beyond*.6).toFixed(1)},${beyond.toFixed(1)},distance(sinkRoot.xz,cameraPosition.xz)))`:'';
+ material.customProgramCacheKey=()=>key.call(material)+'-sinkwithin'+range+(beyond?'-beyond'+beyond:'');
  material.onBeforeCompile=shader=>{compile(shader);shader.uniforms.floorFocus=focus;
-  shader.vertexShader=patchShader(patchShader(shader.vertexShader,'#include <common>','#include <common>\nuniform vec2 floorFocus;','the far blades'),'mvPosition=modelViewMatrix*mvPosition;',`vec3 sinkRoot=instanceMatrix[3].xyz;mvPosition.xyz=sinkRoot+(mvPosition.xyz-sinkRoot)*smoothstep(${range},distance(sinkRoot.xz,floorFocus));mvPosition=modelViewMatrix*mvPosition;`,'the far blades');};
+  shader.vertexShader=patchShader(patchShader(shader.vertexShader,'#include <common>','#include <common>\nuniform vec2 floorFocus;','the far blades'),'mvPosition=modelViewMatrix*mvPosition;',`vec3 sinkRoot=instanceMatrix[3].xyz;mvPosition.xyz=sinkRoot+(mvPosition.xyz-sinkRoot)*smoothstep(${range},distance(sinkRoot.xz,floorFocus))${far};mvPosition=modelViewMatrix*mvPosition;`,'the far blades');};
  return material;
 }
+// HOW FAR THE CARPET LANDSCAPES' COURSE-WIDE BLADES ARE DRAWN (the PERF-
+// SEASIDE study, 30 November 2026). 0.9.24 drew them to the fog: from
+// Seaside's first tee about 150,000 of the 200,000 held in view stood past
+// 260 m, a pixel or two each, and hiding them all took the frame from 3.6 to
+// 2.2 ms of card time and 3.4 to 2.4 ms of processor time on Ultra -- the
+// whole of the carpet build's gap to 0.9.24 there. Width made no difference
+// (half as wide: +0 to 3%), so not their pixels; why the same count cost
+// 0.2 ms on 0.9.24 and up to 1.4 ms here is not known (one page load to the
+// next it varied from 0.3 to 1.4 ms). Drawing fewer of them removed it all
+// the same. They now end where the long grass's colonies end, at the tier's
+// `longGrassReach`, sunk over its last 40%; but never nearer than
+// FAR_BLADE_REACH, so on Phone, Low and Medium (90 to 130 m) nothing thins
+// within about 100 m of the camera. PLACED: 190 m.
+export const FAR_BLADE_REACH = 190;
+export const farBladeReach = quality => Math.max(quality?.longGrassReach ?? 0, FAR_BLADE_REACH);
 // THE FADE FROM A TEE INTO THE TALL GRASS (the polish goal; the owner: "a
 // better fade into taller grass from the tee boxes on the links course").
 // The tiled grass went from short to tall at a hard 10 m from the tee's
@@ -1376,13 +1397,14 @@ function addGroundCover(view){
   // On a carpet landscape: the paint at the root, the tip of the ground it
   // grows on at the top (CARPET BLADES, above), a mesh a tip group, each
   // painted again when the ground's paint moves (addNearbyGrass).
-  const sunk=sinkWithin(bladeMat,carpetFade[0],carpetFade[1],view.floorFocus),p=blade.attributes.position,shade=[];
+  const reach=farBladeReach(view.quality);
+  const sunk=sinkWithin(bladeMat,carpetFade[0],carpetFade[1],view.floorFocus,reach),p=blade.attributes.position,shade=[];
   for(let i=0;i<p.count;i++)shade.push(Math.min(1,p.getY(i)));
   let drawn=0;
   farGroups.forEach((g,i)=>{
    if(!g.matrices.length)return;
    const geo=blade.clone();geo.userData.shade=shade;writeTip(geo,painter.tipFor(farTips.groups[i].kind,farTips.groups[i].ground));painter.tipped.push({geo,kind:farTips.groups[i].kind,ground:farTips.groups[i].ground});
-   const mesh=instance(geo,sunk,g.matrices,g.colours,false);drawn+=g.matrices.length;
+   const mesh=instance(geo,sunk,g.matrices,g.colours,false);drawn+=g.matrices.length;mesh.userData.cullReach=reach;
    const share=Uint8Array.from(g.shares,s=>Math.round(s*255)),vary=Float32Array.from(g.vary,v=>1+(v*2-1)*FAR_FESCUE.vary),c=new T.Color();
    painter.repaints.push({mesh,paint:(k,m,o,out)=>{painter.paintAt(m[o+12],m[o+14],UP,share[k]/255,c).multiplyScalar(vary[k]);out[0]=c.r;out[1]=c.g;out[2]=c.b;}});
   });
