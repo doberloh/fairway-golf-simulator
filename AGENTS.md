@@ -42,15 +42,17 @@ RULES_HISTORY.md, *The 1.0 work*.
   tier**, measured before and after (the owner, 29 November 2026). Frame
   measurements still wait for a free card, so a pass that is owed is listed
   on the page until it has run.
-- **Beside a game, a job is low and memory aware** (the owner: "We can do
-  testing and GPU use while I'm gaming, but it needs to be low usage and be
-  memory and overhead aware to not crash things"). This adds to *One job at a
-  time while the owner games*, below:
+- **Beside a game, a job is low and memory aware** (the owner: the same
+  methods as the Multiplayer session, and "We can do testing and GPU use
+  while I'm gaming, but it needs to be low usage and be memory and overhead
+  aware to not crash things"). Tests, smoke and captures do run beside a
+  game. This adds to *One job at a time while the owner games*, below:
   - **Read the card and the memory before every job**: `node
     tools/gpu-gate.mjs` prints both. Memory "tight" (under 8 GB of commit
-    left): a light job only, one test file or one build. "No room" (under
-    4 GB of commit, or 2 GB of RAM free): start nothing; wait, or tell the
-    owner. All three figures are PLACED.
+    left, the usual reading with a game open): the job in its lightest form
+    only -- one test file, one build, one smoke journey, one capture. "No
+    room" (under 4 GB of commit, or 2 GB of RAM free): start nothing; wait,
+    or tell the owner. All three figures are PLACED.
   - **One thread, and the lightest job that answers the question**: the test
     files for what changed (`npm run test:changed -- --jobs 1`) before the
     whole suite, the smoke journeys touched before all of them, a capture at
@@ -60,6 +62,8 @@ RULES_HISTORY.md, *The 1.0 work*.
     machine down on 13 October 2026), two browsers at once.
   - `node tools/gpu-watch.mjs` runs beside any graphics job, and what was
     started is closed before the next job starts.
+  - **Any crash, lost card or graphics trouble stops graphics work until the
+    owner is back.**
 - **The session coordinates and Opus agents build** (the owner asked whether
   that was better, and to codify it if so). It is, for part of the work:
   - **The session keeps** each piece's design, anything where the judgement

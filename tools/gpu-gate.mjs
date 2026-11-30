@@ -104,8 +104,11 @@ export function mayStart({load, smi, temp, utilMax, tempMax, others = 0, whileGa
 // out of memory", with the commit short and RAM to spare).
 //
 //  - 'none': do not start a job; wait, or tell the owner;
-//  - 'tight': a light job only -- one test file, one build; no browser job
-//    (smoke, a capture, the pane game) and no whole test suite;
+//  - 'tight': one job in its lightest form -- one test file, one build, one
+//    smoke journey, one capture at screen size; never a whole test suite or
+//    every journey. (With a game open this is the usual reading, and the
+//    owner allows testing and graphics work beside a game: tight is not a
+//    stop.)
 //  - 'ok': any one job.
 //
 // PLACED, all three figures (GB): nothing measured what each kind of job
@@ -226,5 +229,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.join(ROOT, 'tools'
  console.log(said.ok ? 'quiet: no game, so no limit (and a measurement may start under the strictest limits, 10%, 60 °C)' : 'a measurement would wait: ' + said.why + ' -- one job at a time while the owner games');
  const m = readMemory(), room = roomFor(m);
  console.log(`memory: ${m.free} GB free of ${m.total}` + (m.commitLeft == null ? '' : `; ${m.commitLeft} GB of commit left of ${m.commitLimit}`)
-  + (room.room === 'ok' ? ' -- room for a job' : room.room === 'tight' ? ` -- tight, ${room.why}: a light job only (one test file, one build)` : ` -- no room, ${room.why}: do not start a job`));
+  + (room.room === 'ok' ? ' -- room for a job' : room.room === 'tight' ? ` -- tight, ${room.why}: one job in its lightest form (one test file, one build, one smoke journey, one capture)` : ` -- no room, ${room.why}: do not start a job`));
 }

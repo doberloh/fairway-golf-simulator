@@ -29,8 +29,9 @@ ahead freely. Frame measurements (`frame-ab` and the other frame tools, the
 profile) still wait for a quiet card, because a game skews their timings.
 The same command prints the memory's room (RAM free and the commit left);
 on the `fairway-1-0` branch a job beside a game is also the lightest that
-answers the question, and none starts when there is no room (AGENTS.md, *The
-1.0 work is on `fairway-1-0`*).
+answers the question -- one test file, one build, one smoke journey, one
+capture when memory is tight -- and none starts when there is no room
+(AGENTS.md, *The 1.0 work is on `fairway-1-0`*).
 
 **GitHub** runs `npm test`, the ground check, and three smoke journeys (`boot`,
 `range`, `endless-round`) under a software renderer on every push

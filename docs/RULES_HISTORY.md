@@ -737,15 +737,27 @@ from the hunt is on it, picked or not, by the owner's word ("make sure to
 include all of the ideas that we have here"). Its source is local, under
 `docs/studies/fairway-1-0/`, like every report made for the owner.
 
-**Low and memory aware beside a game.** "We can do testing and GPU use while
-I'm gaming, but it needs to be low usage and be memory and overhead aware to
-not crash things." The permanent rule already allowed one job beside a game
-and already read the card; nothing read the memory. That evening the machine
+**Low and memory aware beside a game.** "For GPU usage, i want you to use
+the same methods that we have been using over in the other session named
+"multiplayer". We can do testing and GPU use while I'm gaming, but it needs
+to be low usage and be memory and overhead aware to not crash things." That
+session's methods, read back from it, were the online-play branch's terms of
+19 November: one job at a time, on one thread, while the owner plays; the
+check for a game before every job; no frame-rate measuring beside a game;
+any crash or graphics trouble stops graphics work until the owner is back.
+All but the last had since become the permanent rule, and tests, smoke and
+captures ran beside games under it; the last is in the branch's terms again.
+The permanent rule already read the card; nothing read the memory. That evening the machine
 had 4.6 GB of RAM free and 6.9 GB of commit left of 63.2, with a game, a
 browser and the chat app open -- the state in which test files have died
 with "Fatal process out of memory" while RAM was still free. So
 `tools/gpu-gate.mjs` prints the memory beside the card and says whether
-there is room (`roomFor`), and the branch's rule names what a light job is.
+there is room (`roomFor`), and the branch's rule names a job's lightest
+form. **"Tight" is not a stop**: 6.8 GB of commit left is the ordinary
+reading with a game open, and a first wording that kept every browser job
+out of it would have forbidden what the owner had just allowed. Tight means
+one test file, one build, one smoke journey or one capture; only "no room"
+starts nothing.
 **PLACED: the three lines (2 GB of RAM free, 4 and 8 GB of commit left).**
 Nothing measured what a test file, a build or a browser job needs; the
 figures are a first guess for the owner to overrule. The gate does not hold
