@@ -176,13 +176,15 @@ open list before the 11 November 2026 prune*.
   same ball; challenges stay on fixed weather so a medal stays one test.
   Many simulator owners play with wind off, and a gust nobody could see
   feels unfair (how a gust is shown would be PLACED). Its look overlaps *Rain
-  and a wet course* below and the later stage of TODO's *Fairway 1.0* piece
-  2. Large. (The 1.0 idea hunt, 29 November 2026)
+  and a wet course* below. Large. (The 1.0 idea hunt, 29 November 2026)
+  **Part of TODO's *Fairway 1.0* piece 2 since 1 December 2026** (the
+  owner: "together. Move the weather pieces to piece 2"); not started.
 - **Rain and a wet course.** Rain to look at, and a course that plays wet:
   softer, slower greens and less roll. The firmness and green-speed settings
   already do the playing half; the drawing half costs frames and wants a
-  profile. Medium. (Claude, 16 October 2026) Named as the later stage of
-  TODO's *Fairway 1.0* piece 2 (sky and light), not yet decided.
+  profile. Medium. (Claude, 16 October 2026) **Part of TODO's *Fairway
+  1.0* piece 2 (sky and light) since 1 December 2026**, by the owner's
+  word; not started.
 - **Greens that read at midday**, five options in order of payoff: a smooth
   lighting ramp for the putting surface alone (the four-step toon ramp clamps
   a near-flat green to one brightness above about 48 degrees of sun); cross-cut

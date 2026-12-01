@@ -49,7 +49,9 @@ wrong, unfinished, or owed a check.
 **The 1.0 work** (the owner, 29 November 2026; branch `fairway-1-0`;
 AGENTS.md, *The 1.0 work is on `fairway-1-0`*). Five pieces, chosen from an
 idea hunt; **piece 1 is the only one chosen** (the owner, 29 November 2026,
-to spare tokens); the others wait. The owner follows it on a page whose
+to spare tokens); the others wait. **Piece 2 is next, and not until the
+owner says** (1 December 2026); pieces 3 to 5 are not to be raised until
+the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
 from the hunt are in IDEAS.md, marked 29 November 2026.
@@ -367,24 +369,49 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     faster than 0.9.24 on Low and High. The deserts still miss the rule.
 
   **Owed:**
-  - **The desert lawns are still slower than 0.9.24 on the card** (Low +5
-    to +10%, High +1 to +2%; about 0.05 ms a frame on this card). What a
-    drawn blade's cost is made of is not found: five shadow taps were not
-    it. Next: the sizing variants (the carpet's fragment as one flat
-    colour, no wind, the haze at the vertex, half the blades twice as
-    wide far out), then the owner's choice if nothing recovers it.
+  - **The desert lawns: the owner's exception** (1 December 2026:
+    "option a. there was no grass before, it makes sense. please do carry
+    over any optimizations from other landscapes though"). The full lawn
+    stays on Desert Resort and Desert Mountain though it reads slower
+    than 0.9.24 on the card (Low +5 to +10%, High +1 to +2%; about 0.05
+    ms a frame on this card). Every saving is shared code and already
+    applies there. **What the cost is made of is found** (eleven
+    one-part-off builds, RESEARCH, *The sizing experiments*): not the
+    pixels (a lawn that draws none costs the same), not uploads (none),
+    not the draws (10); 6 to 8 of the 8 to 10 points on Low are the
+    carpet's vertex program as a whole. **Owed: the exact slimming of
+    that program, for every landscape, no change of picture** (in hand),
+    then its measurement.
+  - **All fifteen landscapes are measured on Low and High since the
+    contrast** (RESEARCH, *The seven landscapes not measured since the
+    contrast*): on the card thirteen are faster than or level with
+    0.9.24, the two deserts are the exception above. Seaside High read
+    +10 / +17 / +23% on the whole frame uncapped and is level with the
+    rate held at 60 (`frame-ab --paced`, new): the uncapped reading was
+    the harness's processor-held mode. Hawaii High and Lowcountry High's
+    whole frames are not claimed for the same reason, the other way.
   - On Low the lawn in deep tree shade shows a scatter of light specks
     (the blades' lighter tips, the contrast's stop `stronger`, at three
     quarters of a pixel a point): seen in Parkland's grove stills, in the
     build before the card's round too. Not shown to the owner.
   - Redwood Low's whole frame: +8 / 0 / +4% in both runs, 13 more draws
-    than 0.9.24 at tee 1. Not traced.
-  - The other eight landscapes since the rough's contrast, the last five
-    carpets and the eased end.
+    than 0.9.24 at tee 1. Not traced, and an uncapped Low whole frame is
+    the wrong measure (above): owed a `--paced` run.
   - Ultra, Medium and the phone profile.
+  - The processor's work a frame (`--paced`) on any cell but Seaside
+    High.
   - A moving camera and a played round; the rough and native spots.
-  - The trees' saving (`NEAR_UNSEEN`) measured with and without.
-  - The whole Node suite on 39f8926b.
+  - The trees' saving (`NEAR_UNSEEN`) with and without, measured on
+    Desert Resort only (6 to 11 points on Low).
+  - Something uploads 28 KB a frame in 5 `bufferSubData` calls at a still
+    camera on Desert Resort Low, lawn or no lawn (gl-count, 1 December
+    2026). Not traced; not known whether 0.9.24 does.
+  - **The owner's look choices of 1 December 2026, being built:**
+    Mountain's meadow in its own soft alpine green-gold; Hawaii's native
+    grass a deeper, less yellow green with taller seed heads, to be shown
+    before and after. Kept as they are by the owner the same day: the
+    Pacific Northwest's native grass under trees (9.4% of a course), and
+    both tree warnings.
   - The plan's items 7 to 12, not built
     (`docs/studies/fairway-1-0/PERF-PLAN.md`, local).
   - The see-through trees' extra dissolve copies and the tree-in-the-way
@@ -411,7 +438,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
 
   Owed:
   - the frame rate with and without its saving (`NEAR_UNSEEN`: whole trees
-    behind the camera only within 25 m), on every tier against 0.9.24;
+    behind the camera only within 25 m) on every tier against 0.9.24:
+    measured on Desert Resort only (1 December 2026: worth 6 to 11 points
+    of card time on Low, 1 to 2 on High; RESEARCH, *Attribution on the two
+    deserts and Redwood*);
   - whether that saving visibly changes an off-screen tree's shadow shape
     on a turn;
   - seen by the owner in a round, a moving camera included;
@@ -430,8 +460,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   colour.
 - [ ] **2. Sky and light by the hour.** A painted sky on every tier (Phone,
   Low and Medium have no clouds today), then morning and evening light:
-  coloured shade, crowns that glow at low sun. A later stage, not decided:
-  overcast, showers and a wet course (IDEAS.md, *Rain and a wet course*).
+  coloured shade, crowns that glow at low sun. **Weather is part of this
+  piece** (the owner, 1 December 2026: "together. Move the weather pieces
+  to piece 2"): overcast, showers and a wet course, and wind and rain that
+  change during a round (IDEAS.md, *Rain and a wet course* and the weather
+  idea above it, both marked as this piece's). **Next after piece 1, and
+  not started until the owner says** ("piece 2 next but not until i say
+  so").
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and

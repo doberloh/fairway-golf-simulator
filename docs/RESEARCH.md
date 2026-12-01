@@ -20726,7 +20726,205 @@ is slower and three change nothing. Parkland, measured for the first
 time since the contrast and the eased end, is faster than 0.9.24 on both
 tiers; it has no figure from before the round, so none of that is put
 down to it. **Still open: what a drawn blade's 9 to 11 points on Low are
-made of** (the sizing variants, below when run).
+made of** (the sizing experiments, next).
+
+**The sizing experiments, first set** (1 December 2026, 7:32 to 8:15 am;
+six measuring builds of e1868218, each one file swapped in a capture
+build, `docs/studies/fairway-1-0/perf-variants/`, local, nothing
+committed; Desert Resort, each against 0.9.24, four loads, tees 1 / 5 /
+9). Each switches off one part of what a blade costs:
+
+| build | what is off | Low, card work | High, card work |
+|---|---|---|---|
+| none (the control) | nothing | +8 / +9 / +7% | (+1 / +1 / +2%, the card build) |
+| flat | the carpet's fragment is one flat colour: no light, shadow, haze | +8 / +10 / +8% | 0 / 0 / 0% |
+| nowind | the blades' wind | +9 / +11 / +9% | |
+| novert | the blades' colour work at the vertex (place and size kept) | +7 / +11 / +7% | |
+| hazev | the haze and cloud shade at the vertex (`CARPET_HAZE_AT_VERTEX`) | +7 / +9 / +6% | |
+| half | past 10 to 14 m half the blades, each survivor twice as wide | +5 / +8 / +5% | +1 / +1 / +3% |
+| (lawn off, the attribution run) | no blades | -2 / -1 / -5% | +1 / 0 / -1% |
+
+What it says:
+- **On Low the cost is not the blades' shading, at the pixel or at the
+  vertex.** Flat, no wind, no vertex colour and the haze at the vertex
+  each recover nothing (inside a point either way). `CARPET_HAZE_AT_VERTEX`
+  stays off: about 1 point at best, not drawn or looked at.
+- **On High it is the pixel's chain and nothing else**: flat is level with
+  0.9.24. High's gap is 1 to 2 points, about 0.02 ms.
+- **The lawn is a small share of the triangles sent.** At tee 1 on Low
+  0.9.24 sends 6.75 M triangles a frame, the card build 6.71 M, the build
+  with no lawn 6.62 M: the lawn is about 90 thousand triangles of 6.7
+  million (1.3%), and reads as about 0.045 ms of a 0.56 ms frame (8%). So
+  a lawn triangle costs about six times the frame's average one, or the
+  reading is not the card's work (the second set, below).
+- **Half the far blades at twice the width reads 3 points better on Low
+  and nothing on High, and the 3 points are inside the spread between
+  loads** (the second set, below). It still sends every triangle; the
+  dropped ones are collapsed at the vertex, so it never tested sending
+  fewer. Seen from the play camera on Desert
+  Resort, Low: close to the full lawn, a little smoother far out, a faint
+  ring where the near 10 m is more textured. A look change, so the
+  owner's choice, not a default.
+- What is left is how the blades' pixels are drawn and what they do to
+  the ground drawn after them (the carpet has render order 0, the ground
+  1). The carpet's material is opaque, with no alpha test, no
+  alpha-to-coverage and no discard, double-sided and drawn once; it is in
+  no shadow, mirror or other pass; nothing of it is uploaded a frame
+  (`thinTiles` sets `count` and `visible` only). The second set, below,
+  separates the blades' own pixels from the ground's.
+
+**The seven landscapes not measured since the contrast** (8:15 to 9:35
+am, e1868218's capture build against 0.9.24, the same method):
+
+| landscape, tier | card work, tees 1 / 5 / 9 | whole frame, tees 1 / 5 / 9 | draws A > B | load, s, A > B |
+|---|---|---|---|---|
+| Prairie, Low | -18 / -14 / -13% | 0 / -2 / 0% | 244 > 230 | 12.6 > 12.5 |
+| Prairie, High | -6 / -10 / -9% | -4 / -10 / -9% | 330 > 316 | 10.9 > 10.8 |
+| Badlands, Low | -16 / -16 / -20% | +3 / -5 / 0% | 192 > 191 | 16.0 > 14.3 |
+| Badlands, High | -19 / -15 / -16% | -20 / -15 / -15% | 276 > 275 | 12.2 > 12.4 |
+| Seaside Links, Low | -26 / -18 / -18% | -3 / -6 / -3% | 236 > 212 | 11.3 > 11.7 |
+| Seaside Links, High | not claimed (below) | **+10 / +17 / +23%** | 322 > 310 | 16.5 > 16.3 |
+| California Coast, Low | -17 / -13 / -15% | -3 / +4 / -4% | 294 > 283 | 10.0 > 10.1 |
+| California Coast, High | -10 / -8 / -8% | -4 / -7 / -4% | 462 > 444 | 11.3 > 11.3 |
+| Florida Palms, Low | -20 / -19 / -28% | -3 / -4 / -5% | 300 > 255 | 9.6 > 9.6 |
+| Florida Palms, High | -12 / -10 / -12% | -2 / -4 / -2% | 446 > 422 | 11.2 > 11.1 |
+| Lowcountry and Gulf, Low | -16 / -14 / -10% | -7 / -7 / -1% | 264 > 251 | 10.5 > 10.2 |
+| Lowcountry and Gulf, High | -11 / -9 / -10% | not claimed | 434 > 417 | 12.0 > 11.9 |
+| Northern Woods, Low | -17 / -23 / -12% | +1 / +1 / +5% | 296 > 295 | 10.0 > 9.8 |
+| Northern Woods, High | -7 / -8 / -7% | -7 / -8 / -7% | 451 > 459 | 12.3 > 12.4 |
+
+On the card every one of the seven is faster than 0.9.24 on Low (10 to
+28%) and, Seaside aside, on High (6 to 19%). No course load moved outside
+the 2 to 4 s a cell moves between runs. Lowcountry High's whole frame
+read -19 / -19 / -15% with 0.9.24 held up on the processor's side on all
+four loads (card 87 to 96% busy) and the new build card-bound: two modes,
+not the change, so not claimed (as Hawaii High before it).
+
+**Seaside Links on High is slower in this harness, on the processor's
+side, and why is not known.** Four loads, then eight more (9:37 to 9:50
+am, `bench/ab/card8-seaside-high.json`, local):
+
+| | 0.9.24 | e1868218 |
+|---|---|---|
+| loads card-bound (at tee 1: 99 to 100% busy, 340 W and up) | 8 of 12 | 0 of 12 |
+| loads held up on the processor's side (card 60 to 88% busy) | 4 of 12 | 12 of 12 (card 60 to 72% busy, 240 to 275 W) |
+| median frame, tee 1 / 5 / 9, ms (the eight loads) | 2.2 / 1.9 / 1.6 card-bound; 3.0 / 2.7 / 3.4 held | 2.6 / 2.5 / 3.2 |
+| script a frame at tee 1, ms | 2.4 card-bound, 3.1 held | 2.7 |
+| triangles a frame, tee 1 / 5 / 9, M | 14.5 / 10.2 / 10.4 | 9.5 / 7.4 / 8.7 |
+| card time read, tee 9, ms | 2.33 card-bound, 3.5 to 3.7 held | 3.2 to 3.4 |
+
+The new build sends a third fewer triangles and 12 fewer draws, and its
+card is a third idle; the frame is longer all the same, because every
+load runs in the mode TODO calls *A load of the game runs in one of two
+modes* (above, *Neither reading below was the build*). The card time
+read there is the span the frame's commands took to arrive, not the
+card's work, so no card figure is claimed for the cell either way. Other
+High cells flip the other way in the same run (Hawaii and Lowcountry:
+0.9.24 held, the new build card-bound) and Prairie is held in both. A
+reading to test, not a finding: with the rate uncapped the frame is set
+by the slower of the processor and the card, the processor-bound state
+costs more a frame than the same work does when the card is the limit,
+and a build that cuts the card's work below the processor's flips into
+it. Whether the new build's own work on the main thread is up on Seaside
+High is NOT known from these columns. On Low, where both builds are
+processor-bound, Seaside's whole frame is 3 to 6% shorter.
+
+**The sizing experiments, second set** (9:50 to 10:18 am; four more
+measuring builds, the same method, Desert Resort). The suspect going in:
+a field of thin blades drawn before the ground leaves no screen tile
+covered, so the card cannot skip the ground behind them.
+
+| build | what changes | Low, card work | High, card work |
+|---|---|---|---|
+| zero | every blade collapsed to no area at the vertex: draws, buffers and vertex work kept, no pixel drawn | +10 / +15 / +12% | |
+| quarter | every blade at a quarter of its area, the same triangles | +12 / +16 / +14% | |
+| late | the carpet's tiles drawn after the ground (render order 2) | +7 / +9 / +7% | +4 / +5 / +5% |
+| latenodepth | as late, and the blades write no depth | +6 / +8 / +7% | |
+
+What it says:
+- **The suspect is wrong, and so is every pixel-side reading.** A lawn
+  that draws no pixel at all costs what the full lawn costs. Drawing the
+  carpet after the ground recovers nothing on Low and is 3 points WORSE
+  on High; not built.
+- **No drawn variant of either set separates from the control.** Raw card
+  medians a load at tee 1: no lawn 0.62 to 0.63 ms, the .12 lawn 0.63 to
+  0.64, every drawn variant 0.66 to 0.72, and one build's four loads
+  spread from 0.66 to 0.71. The 3 points put down to `half` above and the
+  3 to 5 points zero and quarter read worse are inside that spread; none
+  is a finding.
+- **The cost follows the number of instances sent.** The .12 lawn makes
+  the same 324 draws at tee 1 as the full one (no lawn: 314) and costs
+  nothing; the full lawn's about 6,400 patches cost about 0.05 ms.
+- **On Low the card is not the limit in either build** (55 to 66% busy,
+  the main thread about 1.0 ms a frame against a card reading of 0.56
+  to 0.61), so the Low card column is partly the span the frame's
+  commands took to arrive (as Seaside High above). The deserts' High
+  cells are card-bound (99 to 100% busy) and read +1 to +2%.
+- Left standing: plain vertex throughput (the lawn's 90 thousand
+  triangles share no vertex, 270 thousand vertex runs through a heavier
+  vertex program than a tree's, in a frame of 6.7 M mostly indexed
+  triangles at three quarters of a pixel a point), or something sent a
+  frame in proportion to instances. Next: the whole vertex chain off at
+  once, and a count of what is uploaded a frame.
+
+**The third set: the vertex chain is the cost** (10:31 to 10:36 am).
+- **What is sent a frame** (a count, not a timing:
+  `docs/studies/fairway-1-0/gl-count.mjs`, local; Desert Resort, Low, tee
+  1, a still camera, 120 frames at 60 a second, the WebGL calls wrapped):
+  with the lawn 16,093 instances a frame in 268 instanced draws, without
+  it 9,712 in 258. So the lawn is 6,381 patches in 10 draws. It uploads
+  nothing: `bufferSubData` is 5.36 calls and 28.5 KB a frame with the
+  lawn, 5.37 and 29.0 KB without. The second suspect is out.
+- **minvert**: the carpet's whole program replaced by the blade's bare
+  place (the same blades kept and thinned; no wind, lane, colour, world
+  point, haze, cloud, shadow coordinates, normals or view vectors; one
+  constant colour). Desert Resort, Low, card work against 0.9.24: **+2 /
+  +3 / 0%**, where the control reads +8 / +9 / +7%. Raw medians a load
+  at tee 1: 0.64 to 0.65 ms against 0.9.24's 0.63 to 0.64, every load.
+- So **6 to 8 of the lawn's 8 to 10 points on Low are its vertex
+  program's chain as a whole**; the 2 to 3 left are the vertices fetched
+  and assembled. The flat fragment alone recovered nothing, and no wind
+  and no vertex colour each took out too thin a slice to read: the cost
+  is spread across the chain (three's normal transform, the world
+  points, the shadow coordinates, the view vectors and the carpet's own
+  lane, clear and focus terms), which is why taking one part off at a
+  time never found it.
+- What it allows: an exact slimming of the carpet's vertex program, for
+  every landscape and with no change of picture (in hand; recorded below
+  when built and measured). What it does not change: on 1 December 2026
+  the owner ruled on the deserts' lawns with the figures above ("option
+  a. there was no grass before, it makes sense. please do carry over any
+  optimizations from other landscapes though"): the full lawn stays and
+  its miss is accepted (AGENTS.md, the one named exception;
+  RULES_HISTORY, *The 1.0 work*).
+
+**Seaside High with the rate held at 60** (10:19 to 10:30 am;
+`tools/frame-ab.mjs --paced`, new that morning: the two browser switches
+that lift the frame rate are left off, and it prints the main thread's
+script and task time a frame, CDP's ScriptDuration and TaskDuration over
+the timed frames; four loads, both builds at 16.7 ms a frame and 2,520
+MHz):
+
+| spot | script a frame, ms, 0.9.24 > e1868218 (medians) | the four loads, 0.9.24 | the four loads, e1868218 | triangles |
+|---|---|---|---|---|
+| tee 1 | 2.26 > 2.30 (+2%) | 2.26 2.28 2.15 1.99 | 2.28 2.30 2.49 2.21 | -35% |
+| tee 5 | 2.11 > 2.19 (+4%) | 2.11 1.93 2.12 1.85 | 2.15 2.19 2.27 2.04 | -28% |
+| tee 9 | 2.41 > 2.36 (-2%) | 2.37 2.41 2.43 2.13 | 2.36 2.39 2.34 2.28 | -17% |
+
+At a frame rate a screen shows, the new build's main thread does the
+same work a frame as 0.9.24's on Seaside High to within the spread
+between loads (by the means of four it is 7 and 8% up at tees 1 and 5
+and level at tee 9; 0.1 to 0.15 ms of a 16.7 ms frame, not separated
+from that spread). **The uncapped harness's +10 / +17 / +23% was the
+processor-held mode, not the build's work**, and the reading above
+stands as the explanation: cutting the card's work flipped the cell into
+it. The card is 14 to 20% busy when paced, so its column there (-24 /
+-18 / -18%) is again the span of the commands and is not claimed.
+**Lesson for every later measurement: an uncapped whole-frame or script
+column compares two builds only when both are in the same mode (the
+card as busy in one as in the other); on Low this card is never the
+limit, so the Low card column carries the processor's time in it; the
+processor's work is compared with `--paced`.**
 
 **Checks on 39f8926b**: `npm run build`, then the full smoke run (5:00 to
 5:23 am, 1 December 2026): 50 of 51 journeys passed in 1,389 s. The one

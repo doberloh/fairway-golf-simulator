@@ -65,7 +65,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.join(ROOT, 'tools'
   if (!only && (again || !fs.existsSync(file))) {
    const args = ['tools/frame-ab.mjs', '--goal', String(flag('goal', '')), '--cap', '1000', '--util', String(flag('util', 30)), '--temp', String(flag('temp', 75)), '--rest', String(flag('rest', 1)),
     '--a', String(flag('a')), '--b', String(flag('b')), '--rounds', String(flag('rounds', 2)), '--biome', biome, '--tier', tier, '--spots', SPOTS, '--label', `${LABEL}-${biome}-${tier}`,
-    ...(flag('settle', null) ? ['--settle', String(flag('settle'))] : []), ...(flag('frames', null) ? ['--frames', String(flag('frames'))] : [])];
+    ...(flag('settle', null) ? ['--settle', String(flag('settle'))] : []), ...(flag('frames', null) ? ['--frames', String(flag('frames'))] : []),
+    // --paced: frame-ab at the display's 60 a second, its main-thread work compared (frame-ab.mjs PACED).
+    ...(flag('paced', false) ? ['--paced'] : [])];
    const r = spawnSync(process.execPath, args, {cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20});
    if (r.status !== 0 || !fs.existsSync(file)) { console.log(`${biome} ${tier}: the run failed -- ${(r.stderr || r.stdout || '').trim().split(/\r?\n/).slice(-2).join(' / ')}`); continue; }
   }

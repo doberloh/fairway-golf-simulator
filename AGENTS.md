@@ -30,8 +30,11 @@ Five big pieces the owner chose from an idea hunt, all on the one branch
 light by the hour, built courses in their real place, Game Night, and the
 Combine and Coach (TODO.md, *Fairway 1.0*). **The order is the owner's**, one
 piece at a time: **piece 1, the ground, is the only one chosen** (29 November
-2026); the others wait for the owner's word. These terms are the branch's and
-end at its merge. RULES_HISTORY.md, *The 1.0 work*.
+2026); the others wait for the owner's word. **Piece 2 is next, and does not
+start until the owner says** (1 December 2026: "piece 2 next but not until i
+say so"); weather belongs to piece 2 ("together. Move the weather pieces to
+piece 2"). These terms are the branch's and end at its merge.
+RULES_HISTORY.md, *The 1.0 work*.
 
 - **Spend the session's own tokens sparingly, and delegate as much as can
   be** (the owner, 29 November 2026: "I'm very concerned about not finishing
@@ -55,7 +58,12 @@ end at its merge. RULES_HISTORY.md, *The 1.0 work*.
   the best-load line; the build before piece 1 is kept in
   `bench/ab/1-0-before/`). Frame measurements still wait for a free card, so
   a change whose measurement is owed is listed on the page as not yet
-  measured, never as faster.
+  measured, never as faster. **The owner's one exception** (1 December
+  2026: "option a. there was no grass before, it makes sense. please do
+  carry over any optimizations from other landscapes though"): Desert
+  Resort and Desert Mountain keep their full green lawns although 0.9.24
+  drew almost no grass there, and get every saving the other landscapes
+  get. It excuses those two lawns, nothing else.
 - **Beside a game, a job is low and memory aware** (the owner: the same
   methods as the Multiplayer session, and "We can do testing and GPU use
   while I'm gaming, but it needs to be low usage and be memory and overhead

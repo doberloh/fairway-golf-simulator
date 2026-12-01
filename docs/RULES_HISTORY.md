@@ -789,3 +789,21 @@ graphics change leaves the frame rate better, on every tier". The last one
 shapes the design, not only the checking: thicker grass has to draw less
 than the scatter it replaces. A copy of the game from before piece 1 is kept
 (`bench/ab/1-0-before/`, local) as what each change is measured against.
+
+**The desert lawns, and what comes next (1 December 2026).** A night of
+measurement (RESEARCH, *The carpet's performance pass*) left every
+landscape level with or faster than 0.9.24 on the card except the two
+deserts, whose roughs the owner had ruled green ("desert courses do have
+green rough", "All of the rough"). 0.9.24 drew almost no grass there, so
+the lawn is more than it replaced whatever is done to a blade; two rounds
+of performance work and ten one-part-off experiments did not close 5 to
+10% on Low and 1 to 2% on High, about a twentieth of a millisecond a
+frame. Offered four ways out (the full lawn with the miss allowed, fewer
+and broader far blades, a thin lawn, no blades), the owner: "option a.
+there was no grass before, it makes sense. please do carry over any
+optimizations from other landscapes though." So the rule has one named
+exception, two lawns, and it is not a precedent for a change that adds
+cost where 0.9.24 already drew something. The same message set the order:
+"piece 2 next but not until i say so", and weather "together. Move the
+weather pieces to piece 2"; pieces 3 to 5 are not to be raised until the
+owner does.
