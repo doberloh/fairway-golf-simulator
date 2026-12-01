@@ -20946,14 +20946,35 @@ MHz):
 | tee 5 | 2.11 > 2.19 (+4%) | 2.11 1.93 2.12 1.85 | 2.15 2.19 2.27 2.04 | -28% |
 | tee 9 | 2.41 > 2.36 (-2%) | 2.37 2.41 2.43 2.13 | 2.36 2.39 2.34 2.28 | -17% |
 
-At a frame rate a screen shows, the new build's main thread does the
-same work a frame as 0.9.24's on Seaside High to within the spread
-between loads (by the means of four it is 7 and 8% up at tees 1 and 5
-and level at tee 9; 0.1 to 0.15 ms of a 16.7 ms frame, not separated
-from that spread). **The uncapped harness's +10 / +17 / +23% was the
-processor-held mode, not the build's work**, and the reading above
-stands as the explanation: cutting the card's work flipped the cell into
-it. The card is 14 to 20% busy when paced, so its column there (-24 /
+By the means of four the new build is 7 and 8% up at tees 1 and 5 and
+level at tee 9. Four more loads and four Low cells whose uncapped whole
+frame had read slower (12:30 to 1:28 pm, label `paced2`, B still e1868218's capture build;
+script a frame, the median of four, 0.9.24 > new):
+
+| cell | tee 1 | tee 5 | tee 9 | by the means of four |
+|---|---|---|---|---|
+| Seaside, High (second four) | 1.97 > 2.03 (+3%) | 1.79 > 2.05 (+15%) | 2.11 > 2.21 (+4%) | +7 / +12 / +4% |
+| Redwood Coast, Low | 2.01 > 2.15 (+7%) | 1.79 > 1.93 (+8%) | 2.00 > 2.11 (+6%) | +6 / +2 / +2% |
+| Northern Woods, Low | 1.59 > 1.76 (+10%) | 1.37 > 1.40 (+3%) | 1.60 > 1.62 (+1%) | +9 / +5 / +2% |
+| Southern Pines, Low | 1.33 > 1.35 (+2%) | 1.12 > 1.12 (0%) | 1.34 > 1.36 (+1%) | +1 / 0 / +3% |
+| Desert Resort, Low | 1.64 > 1.70 (+3%) | 1.47 > 1.46 (0%) | 1.67 > 1.60 (-4%) | +4 / -1 / -1% |
+
+**So the processor's side is not level everywhere: the new build's main
+thread does more a frame on Seaside High (3 to 15%, both runs the same
+way, 0.05 to 0.26 ms of a 16.7 ms frame), on Redwood Coast Low (6 to 8%
+by the medians) and at Northern Woods' first tee (10%); Southern Pines
+and Desert Resort are level.** That misses the rework's ceiling (0.9.24's
+processor time; TODO) on those cells. Where it goes is not traced:
+candidates from the code are the carpet's step every frame
+(vegetation.js `stepGrass`: `floorClear`, the focus, `painter.refresh`'s
+compare), `thinTiles`' search a carpet mesh, Seaside's 49-tile heather
+ring (about 98 heath meshes and 49 groups for three to walk), four more
+uniforms a carpet draw, and Redwood's 13 more draws. Owed: a
+`--cpuprofile` of both builds on Seaside High, by function. **The
+uncapped harness's +10 / +17 / +23% was still mostly the processor-held
+mode** (it is three times what the paced runs show), and the reading
+above stands as the explanation of that: cutting the card's work flipped
+the cell into it. The card is 14 to 20% busy when paced, so its column there (-24 /
 -18 / -18%) is again the span of the commands and is not claimed.
 **Lesson for every later measurement: an uncapped whole-frame or script
 column compares two builds only when both are in the same mode (the
@@ -21014,6 +21035,16 @@ accent `#a8b060`.
   `height: [.5, .9]` (from the bunch carpet's 0.4 to 0.75 m). The owner's
   under-tint .65 and far tint .55 (p8, "Green") are kept.
   `TRAITS.hawaii` is untouched.
+- **It is course-wide, not the native ground alone.** A landscape's
+  `longGrass` is its colonies in the rough too, so Hawaii's tufts in the
+  rough changed with it: bright lime sprigs before, a duller green with
+  tan seed stalks after, and 0.25 m taller (the looks set's rough stills,
+  `looks1440-44ad2b29-rough-high/hiresort` against
+  `looks1440-41bb05ce-rough-high/hiresort`, local). This is the spill
+  that was dropped on Mountain; here it was not caught until after the
+  first pictures went to the owner, who was then shown the rough pair and
+  told. Keeping it to the native ground would take the stand colour per
+  ground in IDEAS.md.
 - **Not changed: the heads themselves.** Their colour, share and size are
   floor.js `STAND.grassbunch` (a tan `#cdb98a` brush on 35% of patches),
   shared with California Coast and the two deserts. A Hawaii-only head

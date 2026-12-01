@@ -375,7 +375,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     stays on Desert Resort and Desert Mountain though it reads slower
     than 0.9.24 on the card (Low +5 to +10%, High +1 to +2%; about 0.05
     ms a frame on this card). Every saving is shared code and already
-    applies there. **What the cost is made of is found** (fifteen
+    applies there (checked in the code, 1 December 2026: no switch of the
+    two rounds is keyed by landscape; the deserts' rough is the same
+    `lawn` kind as Parkland's, 18 and 26 carpet draws at the rough spot
+    on Low against Parkland's 22; Mountain's ground-program fix answered
+    a third ground slot only Mountain names). **What the cost is made of is found** (fifteen
     measuring builds, RESEARCH, *The sizing experiments*): not the
     pixels (a lawn that draws none costs the same), not uploads (none),
     not the draws (10); 6 to 8 of the 8 to 10 points on Low are the
@@ -402,8 +406,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     than 0.9.24 at tee 1. Not traced, and an uncapped Low whole frame is
     the wrong measure (above): owed a `--paced` run.
   - Ultra, Medium and the phone profile.
-  - The processor's work a frame (`--paced`) on any cell but Seaside
-    High.
+  - **The main thread does more a frame than 0.9.24's on some cells**
+    (`--paced`, 1 December 2026; RESEARCH, *Seaside High with the rate
+    held at 60*): Seaside High +3 to +15% (two runs), Redwood Coast Low
+    +6 to +8%, Northern Woods Low's first tee +10%; Southern Pines Low
+    and Desert Resort Low level. 0.05 to 0.26 ms of a 16.7 ms frame on
+    this machine; a larger share on a slow processor. The rework's
+    ceiling is 0.9.24's processor time, so this is a miss, not yet
+    traced. Owed: a `--cpuprofile` of both builds on Seaside High by
+    function, the fix, and `--paced` on the other landscapes and tiers.
   - A moving camera and a played round; the rough and native spots.
   - The trees' saving (`NEAR_UNSEEN`) with and without, measured on
     Desert Resort only (6 to 11 points on Low).
@@ -414,15 +425,27 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     stills only** (RESEARCH, *Mountain's meadow and Hawaii's native
     grass*): Mountain's meadow on an olive paint of its own (the blades
     keep the region's colours: recolouring them dulled the rough's yellow
-    flower clumps course-wide, and a stand colour per ground in floor.js
-    `carpetOf` would be the way to separate them, not built); Hawaii's
+    flower clumps course-wide; a colour for each ground is in IDEAS.md);
+    Hawaii's
     native grass a deeper green, taller, with a pink-buff accent (its
     seed heads keep the shared tan of floor.js `STAND.grassbunch`).
-    **Owed: the owner's yes or no on both from the pictures sent**; on
-    Low both read yellower than on High; not seen from above, on Medium,
-    Ultra or the phone, or in motion. Kept as they are by the owner the
-    same day: the Pacific Northwest's native grass under trees (9.4% of a
-    course), and both tree warnings.
+    **Hawaii's change is course-wide**: the tufts in its rough take the
+    same colours and went from bright lime to a duller green with tan
+    stalks; the owner was shown that pair too.
+    **The owner passed both from the pictures the same day** (Mountain:
+    "option a"; Hawaii: "it looks like you did some recoloring. That
+    looks good to me now"). On Low both read yellower than on High; not
+    seen from above, on Medium, Ultra or the phone, or in motion.
+  - **The Pacific Northwest's native grass under trees: joined into
+    groves** (the owner, 1 December 2026, having first said keep: "i like
+    the looks of it, but i want the patches to feel more connected
+    instead of just adding under every tree. Can we do a better job of
+    combining into one shape so it doesnt look like bubbles under the
+    trees? Maybe only add it if there are a certain amount of trees close
+    to one another?"). Being built: none for a lone tree or a pair, one
+    smooth shape a grove. A generation change on `pacnw` (its share will
+    fall from 9.4%). Owed: before and after from above and from the play
+    camera, for the owner.
   - The plan's items 7 to 12, not built
     (`docs/studies/fairway-1-0/PERF-PLAN.md`, local).
   - The see-through trees' extra dissolve copies and the tree-in-the-way
@@ -446,6 +469,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     a word on the lie's line, a ring on the tree and the aim line dimmed past
     it (round-hud.js, tree-way.js, renderer.js; the owner: "The tree warning
     looks good").
+
+  **Leaves are to slow or stop a ball** (the owner, 1 December 2026, asked
+  whether leaves alone should warn when only a trunk stops a ball: "c. Make
+  the leaves slow/stop a ball (but have some level of randomness to it like
+  real life. And keep both warnings."). A ball-physics change: a pure rule
+  with its own tests, its randomness seeded so every screen in a room flies
+  the same ball. Being planned (`docs/studies/fairway-1-0/LEAVES-PLAN.md`,
+  local); not built. Both warnings stay.
 
   Owed:
   - the frame rate with and without its saving (`NEAR_UNSEEN`: whole trees
@@ -690,7 +721,13 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   headless Chrome with the frame rate uncapped, so it may be the harness and
   not what a player gets. Every frame comparison needs four loads a build
   until it is understood. docs/history/SURROUNDINGS.md, *A load runs in one
-  of two modes*.
+  of two modes*. **A reading, and a tool, since 1 December 2026** (RESEARCH,
+  *Seaside High with the rate held at 60*): uncapped, the frame is set by
+  the slower of the processor and the card, the processor-bound state
+  costs more a frame, and a build that asks less of the card can flip a
+  cell into it (Seaside High, 12 loads of 12). Not proven as the cause.
+  `tools/frame-ab.mjs --paced` holds the rate at 60 and compares the main
+  thread's work without it.
 - [ ] **The `phone-portrait` smoke journey failed once** (19 November 2026,
   the full run on the camera build): "one tap further moved the target 0.30
   yd, not 1" -- the aim pad steps a foot inside 20 yd, so the tap on the

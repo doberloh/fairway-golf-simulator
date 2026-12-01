@@ -207,6 +207,18 @@ open list before the 11 November 2026 prune*.
   would suit real taper and limbs. Rough cost: 30 credits a tree, plus joining two
   models in tools/blender/meshy_game.py. Noticed by Claude, 6 November 2026.
 
+- **A grass colour for each kind of ground, and seed heads for each landscape.**
+  A landscape has one long-grass leaf and one accent, shared by its native stand
+  and the clumps in its rough, and the stand's seed heads (colour, share, size)
+  are one table for every landscape that grows that grass. So Mountain's meadow
+  could only take a paint of its own under blades the rough shares, and
+  Hawaii's heads stay the tan of California Coast's and the deserts'. What: a
+  stand colour in a landscape's carpet record for each ground, and a head
+  colour beside it. Cost: small; floor.js `carpetOf`, `STAND` and one KINDS
+  entry, plus pictures. No draw or blade more. Noticed while building the
+  owner's two colours, 1 December 2026 (RESEARCH, *Mountain's meadow and
+  Hawaii's native grass*).
+
 ## Under the hood
 
 - **Near shadows cast by a tree's middle version.** In the nearest shadow
