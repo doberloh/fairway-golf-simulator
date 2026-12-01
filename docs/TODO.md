@@ -201,8 +201,25 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     blends in. Maybe it needs to be darkened a bit." Offered two ways, the
     owner chose: "more light and dark within the grass makes sense to me",
     the average colour unchanged (so no darker disc round the ball), and
-    "a little variance to native grass colors as well". Owed on the lawn
-    and on every stand, with a long view.
+    "a little variance to native grass colors as well". **Built (RESEARCH,
+    *The rough's contrast*), not seen played:** the lawn's darker root and
+    lighter tip, each blade and patch its own brightness, a little variance
+    in every native stand, at three stops (floor.js `CONTRAST_STOPS`), the
+    average colour proven unchanged at each (tests/carpet-contrast.test.mjs).
+    `stronger` is drawn, the session's pick from stills
+    (`bench/shots/overhaul/contrast-sheets/pick-*`, local) pending the
+    owner's: the only stop that reads as grass from the play camera. Colour
+    only, so cost-neutral by construction: not measured, and not to be
+    called faster. Owed or open:
+    - Hawaii's native stand still reads as one lime field from the play
+      camera; the variance did not answer it.
+    - From 18 m up the carpet's texture ends where the carpet thins into
+      flat paint (no disc, no line). One number in ground.js would carry
+      it on: the rough's atlas strength `.3` toward .38, or its patch scale
+      30 toward 12 (with floor.js `PAINT`). Owed a before and after.
+    - Seaside's fescue rough is unchanged (its taller blades need their own
+      balance).
+    - Not seen: Medium and Ultra, a moving camera, Phone at the stops.
   - **Pacific Northwest's native ground needs rework**: "doesn't appear to
     have any grass at all in the native grass area? ... the pictures are
     also off of the playable landscape." Found (local,

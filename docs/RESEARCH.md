@@ -19850,3 +19850,103 @@ every 6 m (native3-shares.mjs), shares of the property:
   Coast's drift, 54 m from hole 6's line, is bunchgrass with pale heads at
   knee height and an olive-gold patch with a soft edge from above. Not
   seen: Low and Phone, other seeds, the stands past the carpet's reach.
+
+### The rough's contrast: more light and dark, its average the paint's (30 November 2026)
+
+**Why.** The owner, on the play-camera stills of the lawn rough: "I think the
+rough is a little hard to see in some of the pictures because it blends in",
+and of the two ways offered, "more light and dark within the grass makes
+sense to me. Maybe it makes sense to add a little variance to native grass
+colors as well?" His standing rules held: thin fine blades, nothing chunky or
+patchy, and nothing darker (or lighter) starting at a radius, so the carpet's
+AVERAGE must stay the paint's. The study is
+docs/studies/fairway-1-0/ROUGH-CONTRAST.md (local), with its scripts beside it
+(`contrast-measure.mjs`, `contrast-solve.mjs`, `contrast-disc.mjs`).
+
+**What was wrong, measured** (real lawn patches from floor.js rasterised in
+colour as a ratio to the paint; light, shadow and the tone curve left out,
+since the same normal lights blade and ground, vegetation.js `groundLit`):
+- **Resolution is not it.** From the play camera (23 m back, 9 m up, 53
+  degrees over 900 rows) a pixel is 2.5 cm across at the ball and 5.7 cm at
+  the carpet's end, 55 m out; a lawn blade's base (5-20 cm, typically 11) is a
+  pixel wide only at about 107 m, its mean width at about 53 m. (vegetation.js
+  had said a 15 cm blade at 35 m is under a pixel: at 35 m it is about 4
+  pixels tall and 3 wide; the comment is corrected.)
+- **The carpet was smoother than the ground it hid.** The ground multiplies
+  the rough by the detail atlas (+-30%: s.d. 6.3% at 1 cm, 2.0% at 0.45 m,
+  0.8% at 1.5 m, measured from src/turf-detail.js); the roots are painted
+  without it (`roughPaint` leaves it out, as it averages to one), and every
+  blade in a patch shared one root and one tip, the patches differing only by
+  +-3% (`CLUMP_VALUE`). At the ball, s.d. between screen pixels: bare ground
+  5.2%, the blades in the paint's own colour 3.3%, the carpet 4.3%; between
+  0.45 m patches 2.0%, 1.0%, 1.7%.
+- **And 2.3% lighter than the paint** at the ball (+2.9% 8 m past, +1.1% at
+  24 m, 0 past the fade; Low +1.8 to 2.2%, Phone +1.0 to 1.3%): a root at the
+  paint under a tip 12% lighter. A faint lighter disc nobody had noticed.
+
+**What was built** (floor.js `CONTRAST_STOPS`, `CONTRAST`, `lawnAt`,
+`bladeSpread`, `patchColour`, `RUN_CAP`; vegetation.js `writeTip`,
+`bladeGeometry`, the carpet tile's instance colour). Every multiplier averages
+exactly 1; no triangle, draw, attribute or shader text is added (the programs
+compiled for Parkland's rough and native ground and Hawaii's native ground
+are identical before and after, `contrast-programs.mjs`; the carpet's
+triangles the same). Three stops, one named setting (`CONTRAST`) choosing
+the one drawn: `stronger`, the coordinator's pick from the pick sheets (the
+only stop that reads as grass from the play camera, where the owner had said
+the rough "blends in"), pending the owner's eye. All PLACED:
+
+| lever | medium | strong | stronger |
+|---|---|---|---|
+| lawn root (`rootDark`, was 1) | .92 | .90 | .87 |
+| lawn tip (`tipRatio`, was [1.17, 1.12, .98]), the lift that balances the root at the ball | [1.191, 1.135, .978] | [1.222, 1.157, .974] | [1.288, 1.203, .966] |
+| each lawn blade its own brightness (`spread`, centred by area) | +-15% | +-20% | +-25% |
+| each lawn patch its own brightness (`mottle`, the cell's own value draw; was CLUMP_VALUE's 3%) | +-8% | +-12% | +-16% |
+| a patch's lean with it (`warm`, r, g, b a unit: lighter a touch yellower) | .03, 0, -.045 | .04, 0, -.06 | .053, 0, -.08 |
+| stand blades (`spread`, also in the ramp's root colour) | +-10% | +-14% | +-14% |
+| stand patches (`mottle`, was 3%) | +-6% | +-9% | +-9% |
+| stand drift tone (was .1; height kept at .25) | .13 | .16 | .16 |
+| stand drift along the family's own leaf-to-accent run (`run`; fescue keeps its `hue`) | .12 | .16 | .16 |
+| the most the run may move a channel a unit of drift (`runCap`) | .06 | .075 | .075 |
+
+The stands' run (`mix`) is also widened about its middle at every stop: tall
+fescue .05-.5, alpine .05-.45, sedge .05-.55 (the far tint reads only the
+middle). The run's cap: at an uncapped .12 Florida's cream-over-green plume
+stood as a dark green blotch beside the ball (contrast round 1); capped, gone.
+The tip of strong and stronger was found over flat paint
+(`contrast-solve.mjs`), medium's over the atlas (within .2% of flat). A slow
+1-3 m drift on the lawn alone was rejected: it would stop where the carpet
+does. Seaside's fescue rough is unchanged (its blades are taller and cover
+more; its root and tip would need balancing again).
+
+**The proof** (tests/carpet-contrast.test.mjs, every stop): the lawn
+rasterised over flat paint, unthinned, from 13 degrees to overhead, and with
+the card's thinning, fade and each tier's density 0-24 m past the ball,
+averages the paint within 1% (PLACED): medium 0.999-1.006, strong 0.998-1.005,
+stronger 0.997-1.007. At 9.3 degrees a whole unthinned carpet measures 1.009
+to 1.014 (a dark root under a light tip is lighter edge-on); the play camera
+looks that low only 32 m past the ball, where the carpet has gone. Contrast,
+s.d. between screen pixels at the ball (2.7% before): medium 6.4%, strong
+8.6%, stronger 11.0%; between 0.45 m patches 2.2%, 3.1%, 4.0%; between 1.5 m
+blocks 0.9%, 1.3%, 1.7% (the bare ground's atlas 0.8%). Each blade's spread
+averages 1 by area, each patch's colour 1 within .5% over a tile and 1% over
+an 8 m circle, every family's stand moves its average under 1%.
+
+**The pictures** (bench/shots/overhaul/contrast-sheets/, local: pick-*.jpg;
+BEFORE is the same working tree with c92be11b's floor.js and vegetation.js
+swapped in). At eye height the lawn reads as grass at every stop: light and
+dark blades, nothing chunky. From the play camera medium is only faintly
+more textured than before; strong a little more; **stronger is the first that
+reads as grass from 9 m up**, a fine mottle over the whole carpet, not blotchy.
+From 18 m up the mottle eases out with the carpet's thinning into the flat
+paint past it -- no darker disc, but the texture does end with the carpet.
+Hawaii's stand barely changes at either stand stop from the play camera: it
+still reads as one lime field. **The disc check** (ground within 8 m of the
+ball over 40-60 m out, from the stills, the play camera's own projection):
+the rough's near ground went 2.0-2.6% darker against an unmoved far ground at
+every stop (Parkland High .977, .975, .974; Low .982, .980, .979; Southern
+Pines .978, .976, .976; Parkland's long view at stronger .980) -- the old
+2.3% lighter disc going away, almost the same at all three stops, so the
+stronger levers move the mean by 0.3% at most; that the new mean is the
+paint's rests on the rasteriser. Hawaii's native near ground .988 at medium,
+.979 at strong and stronger. Not seen: Medium and Ultra, motion, Phone after
+round 1, Seaside, other seeds.

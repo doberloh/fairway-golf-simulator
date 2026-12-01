@@ -136,7 +136,7 @@ test('Parkland\'s native stand is tipped against the native ground', () => {
   let tips = 0;
   for (let v = 0; v < shade.length; v++) if (shade[v] === 1) {
    // A head's vertices are shaded toward its base (`dim`) and take its own colour (mix 2).
-   const r = p.tipFor(SK, 'native', mix[v]), d = dim ? dim[v] : 1;
+   const r = p.tipFor(SK, 'native', mix[v]), d = (dim ? dim[v] : 1) * (geo.userData.spread ? geo.userData.spread[v] : 1);
    assert.ok(Math.abs(c.getX(v) - r[0] * d) < 1e-6 && Math.abs(c.getY(v) - r[1] * d) < 1e-6 && Math.abs(c.getZ(v) - r[2] * d) < 1e-6, 'the geometry carries another ratio');
    tips++;
   }

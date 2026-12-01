@@ -31,12 +31,61 @@
 // hue made lighter and yellower by `tipRatio` (red, green, blue), 'accent'
 // toward the landscape's long-grass accent by `tipShare`. Every number
 // PLACED, to be judged in pictures.
+// THE CONTRAST'S STOPS (below, THE ROUGH'S CONTRAST): the lawn's levers and
+// the native stands' (`stand`, NATIVE_LOOK) at three strengths, one named
+// setting, CONTRAST, picks the stop drawn. Each stop's tip is the lift that
+// brings the play camera's mean at the ball back to the paint with its own
+// root, spread and mottle in (docs/studies/fairway-1-0/contrast-solve.mjs,
+// over flat paint; medium's was found over the atlas and is within .2% of
+// flat). tests/carpet-contrast.test.mjs holds every stop's mean within 1% and
+// its contrast above its own floor. The stands have two strengths ("a
+// little"): medium's, and strong's at both strong and stronger. `runCap` the
+// most a stand's run may move a channel a unit of drift (a cream-over-green
+// family -- Florida's plume -- read as a dark green blotch at an uncapped
+// .12). Every number PLACED (30 November 2026).
+const STAND_MEDIUM = {spread: .1, mottle: .06, run: .12, tone: .13, runCap: .06};
+const STAND_STRONG = {spread: .14, mottle: .09, run: .16, tone: .16, runCap: .075};
+export const CONTRAST_STOPS = {
+ medium: {rootDark: .92, tipRatio: [1.191, 1.135, .978], spread: .15, mottle: .08, warm: [.03, 0, -.045], floor: .05, stand: STAND_MEDIUM},
+ strong: {rootDark: .90, tipRatio: [1.222, 1.157, .974], spread: .2, mottle: .12, warm: [.04, 0, -.06], floor: .07, stand: STAND_STRONG},
+ stronger: {rootDark: .87, tipRatio: [1.288, 1.203, .966], spread: .25, mottle: .16, warm: [.053, 0, -.08], floor: .09, stand: STAND_STRONG},
+};
+// THE STOP DRAWN. PLACED: 'stronger' (the coordinator's pick, 30 November
+// 2026, from the pick sheets, pending the owner's eye: medium and strong
+// still read close to flat paint from the play camera, where the owner had
+// said the rough "blends in"; stronger is the first that reads as grass
+// from 9 m up).
+export const CONTRAST = 'stronger';
+// The lawn kind at a stop (its contrast levers over the lawn's shape).
+export const lawnAt = stop => { const {floor, stand, ...lever} = CONTRAST_STOPS[stop]; return {...LAWN_SHAPE, ...lever}; };
+const LAWN_SHAPE = {blades: 14, height: [.10, .18], nominal: .14, radius: .3, lean: [20, 45], half: .055, rise: .7, tip: 'own'};
 export const KINDS = {
- lawn: {blades: 14, height: [.10, .18], nominal: .14, radius: .3, lean: [20, 45], half: .055, rise: .7,
-  tip: 'own', tipRatio: [1.17, 1.12, .98]},
+ lawn: lawnAt(CONTRAST),
  fescue: {blades: 12, height: [.45, .8], nominal: .62, radius: .2, lean: [6, 28], half: .022, rise: .65,
   tip: 'accent', tipShare: .5},
 };
+// THE ROUGH'S CONTRAST (30 November 2026; the owner: "more light and dark
+// within the grass"; docs/studies/fairway-1-0/ROUGH-CONTRAST.md, local; the
+// numbers are the stop's, CONTRAST_STOPS above). The lawn read as flat paint from the play camera: the
+// carpet averaged 2.3% LIGHTER than the paint (a root at the paint, a lit tip)
+// and was smoother than the ground it hid -- its roots skip the ground's
+// detail atlas, and every blade of a patch shared one root and one tip. Now,
+// with every multiplier averaging exactly 1 so the carpet's mean stays the
+// paint's at every distance and on every tier (tests/carpet-contrast.test.mjs
+// rasterises it within 1% from the play camera, 18 m up and overhead):
+//  `rootDark` the root's colour over the paint, darker in the gaps;
+//  `tipRatio` the tip lifted to balance it (the lift that brings the play
+//             camera's mean at the ball back to the paint, found by the study's
+//             rasteriser with the levers below in; it was [1.17, 1.12, .98]);
+//  `spread`   each blade its own brightness, +- this, centred by area so a
+//             patch averages 1 (`bladeSpread`; vegetation.js writeTip);
+//  `mottle`   each patch its own brightness, +- this, from the cell's own
+//             value draw (carpetCell `value`, uniform: exact mean 1), in place
+//             of CLUMP_VALUE's 3% (`patchColour`);
+//  `warm`     with it a lean per channel [r, g, b] a unit, a lighter patch a
+//             touch yellower, a darker one a touch bluer.
+// Colour only: no triangle, draw, attribute or shader text added. Every
+// number PLACED.
 // FESCUE'S TIP, HALF WAY (step 2 stage A, p2a-r5): at 85% to the accent the
 // carpet read gold from the play camera, 9 m up, against the paint past its
 // fade, and its edge could be pointed to. The paint past the carpet is the
@@ -184,7 +233,19 @@ export const farKind = family => `${family}:far`;
 //              native-look experiment (the measured course wait and Low's
 //              processor time; the ground's tint carries the colour instead).
 // Every number PLACED.
-export const NATIVE_LOOK = {stand: true, ramp: 4, tipShare: 1, heads: true, drift: {height: .25, tone: .1}, rootDark: .75, streak: .06, colonyRamp: 4, satellite: .33, cover: .55, farStand: {low: 0, high: 0}};
+// THE STAND'S VARIANCE (30 November 2026, the owner: "add a little variance
+// to native grass colors as well"; ROUGH-CONTRAST.md section 4): the drift's
+// tone .1 to .13 (its height kept: nothing taller at a radius), and `vary`:
+// `spread` each blade +- its share (centred by area, in the root's ramp
+// colour too: bladeRampOf), `mottle` each patch +- its share (the cell's own
+// value draw, for CLUMP_VALUE's 3%), `run` the drift moving a patch along
+// its family's own leaf-to-accent run, this share of the run a unit of drift
+// (fescue keeps its own `hue`). Each averages 1. PLACED.
+// (Since the stops: the tone and `vary` are the stop's, CONTRAST_STOPS `stand`:
+// .13 and spread .1, mottle .06, run .12 at medium; .16 and .14, .09, .16 at
+// strong and stronger.)
+export const NATIVE_LOOK = {stand: true, ramp: 4, tipShare: 1, heads: true, drift: {height: .25, tone: CONTRAST_STOPS[CONTRAST].stand.tone}, rootDark: .75, streak: .06, colonyRamp: 4, satellite: .33, cover: .55, farStand: {low: 0, high: 0},
+ vary: CONTRAST_STOPS[CONTRAST].stand};
 // A colour as linear [r, g, b] from sRGB hex (floor.js is pure: no three.js).
 const linear = hex => [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 // Each family's stand on a lawn-rough landscape's native ground: its blades
@@ -209,15 +270,19 @@ const linear = hex => [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2
 // past the carpet -- were taken out in p8 at the owner's word, 30 November
 // 2026: "I prefer the thinner blade grasses"; RESEARCH.md, the tussock round.)
 // Every number PLACED, judged in the build round's pictures (p6).
+// (30 November 2026, the stand's variance: tall fescue's, alpine's and
+// sedge's `mix` widened .05 at each end, about the same middle, so the far
+// tint, which reads only the middle (standSeen), is unmoved. Fescue, bluestem,
+// plume and bunch have no room at one end and keep theirs. PLACED.)
 export const STAND = {
  grassfescue: {blades: 10, mix: [0, .4], tip: .65, head: {stems: 1, shape: 'wisp'}, heads: .5, colour: '#a8683c', hue: [-.1, .06, .2]},
- grasstallfescue: {blades: 10, mix: [.1, .45], head: {stems: 1, shape: 'wisp'}, heads: .6, colour: '#cdbb8e'},
+ grasstallfescue: {blades: 10, mix: [.05, .5], head: {stems: 1, shape: 'wisp'}, heads: .6, colour: '#cdbb8e'},
  grassbluestem: {blades: 11, mix: [.6, 1], head: {stems: 1, shape: 'finger'}, heads: .6, colour: '#a8582c'},
  grassmarram: {blades: 12, mix: [.3, .75], head: {stems: 1, shape: 'spike'}, heads: .5, colour: null},
  grassbunch: {blades: 10, mix: [0, .25], head: {stems: 1, shape: 'brush'}, heads: .35, colour: '#cdb98a', half: .036},
- grassalpine: {blades: 11, mix: [.1, .4], head: {stems: 1, shape: 'flower'}, heads: .7, colour: null},
+ grassalpine: {blades: 11, mix: [.05, .45], head: {stems: 1, shape: 'flower'}, heads: .7, colour: null},
  grassplume: {blades: 10, mix: [0, .2], head: {stems: 1, shape: 'lens'}, heads: .6, colour: '#f6f0e0', dim: .78},
- grasssedge: {blades: 14, mix: [.1, .5], head: null, heads: 0, colour: null},
+ grasssedge: {blades: 14, mix: [.05, .55], head: null, heads: 0, colour: null},
  grasswheat: {blades: 12, mix: [.1, .5], head: {stems: 1, shape: 'spike'}, heads: .5, colour: null},
  grassgrama: {blades: 13, mix: [.1, .5], head: {stems: 1, shape: 'comb'}, heads: .5, colour: null},
 };
@@ -318,6 +383,7 @@ for (const [name, f] of Object.entries(FAMILIES)) {
  KINDS[colonyKind(name) + ':look'] = {...KINDS[colonyKind(name)], blades: c.blades, ...(c.mix ? {mix: c.mix} : {}), head: colonyHead, headColour: colour, ramp: L.colonyRamp, body: {...COLONY_BODY, gain: COLONY_BODY.lowGain, sat: COLONY_BODY.lowSat}};
  KINDS[colonyKind(name) + ':full'] = {...KINDS[colonyKind(name) + ':look'], body: COLONY_BODY, half: f.colony.half * COLONY_BODY.wide, radius: f.colony.radius * COLONY_BODY.spread, satellite: L.satellite};
  KINDS[standKind(name)] = {...KINDS[name], mix: s.mix, tipShare: s.tip ?? L.tipShare, ramp: L.ramp, rootDark: L.rootDark, ...(s.half ? {half: s.half} : {}), hue: s.hue ?? null,
+  spread: L.vary.spread, mottle: L.vary.mottle, run: s.hue ? 0 : L.vary.run, driftTone: L.vary.tone, runCap: L.vary.runCap,
   ...(s.share != null ? {share: s.share} : {}),
   ...(heads ? {blades: s.blades, head: s.head, headShare: s.heads, headColour: colour, ...(s.dim ? {headDim: s.dim} : {})} : {})};
  KINDS[farKind(standKind(name))] = {...KINDS[standKind(name)], half: KINDS[standKind(name)].half * FAR_WIDE};
@@ -661,11 +727,65 @@ export const patchScale = (floor, h) => Math.min(1.3, Math.max(.6, h / floor.nom
 // darkening. With ramp 1 and rootDark 1 the colour is the vertex colour as
 // three draws it. `rampAt` the JS twin the tests check: the colour at shade
 // `s` of a blade whose vertex colours are `root` and `tip`.
-export function bladeRampOf(k, shade, hide) {
+// `spread` (bladeSpread), each vertex's blade brightness: it goes into the
+// root's darkening as well as the vertex colour (vegetation.js writeTip), or
+// on a ramp of 4 the fragment would multiply the difference near the root by
+// the ramp and show a blade's spread four times over there (ROUGH-CONTRAST.md).
+export function bladeRampOf(k, shade, hide, spread = null) {
  const n = shade.length, out = new Float32Array(n * 4), K = k?.ramp ?? 1, D = k?.rootDark ?? 1;
- for (let i = 0; i < n; i++) { out[i * 4] = shade[i]; out[i * 4 + 1] = shade[i] * K; out[i * 4 + 2] = hide?.[i] ?? 0; out[i * 4 + 3] = D; }
+ for (let i = 0; i < n; i++) { out[i * 4] = shade[i]; out[i * 4 + 1] = shade[i] * K; out[i * 4 + 2] = hide?.[i] ?? 0; out[i * 4 + 3] = D * (spread ? spread[i] : 1); }
  return out;
 }
+// EACH BLADE ITS OWN BRIGHTNESS (THE ROUGH'S CONTRAST, `spread`): a factor a
+// vertex for a patch made by carpetBlades, `1 + spread x (2u - 1)` with u from
+// the blade's place in the patch (no new draw, so no patch changes shape),
+// then divided by its area-weighted mean over the leaf blades so the patch
+// averages exactly 1. Stems and heads (`hide`) keep 1: a head is its own
+// colour. Null for a kind without one.
+export function bladeSpread(k, blades) {
+ if (!k?.spread) return null;
+ const {position, hide} = blades, n = position.length / 3, f = new Float32Array(n).fill(1), N = k.nominal ?? 1;
+ const frac = v => v - Math.floor(v), tris = [];
+ let j = 0, area = 0, sum = 0;
+ for (let t = 0; t * 3 < n; t++) {
+  if (hide?.[t * 3]) continue;
+  const p = i => [position[(t * 3 + i) * 3], position[(t * 3 + i) * 3 + 1] * N, position[(t * 3 + i) * 3 + 2]];
+  const a = p(0), b = p(1), c = p(2), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  const A = Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2, v = 1 + k.spread * (frac(j++ * .618034 + .137) * 2 - 1);
+  tris.push([t, v]); area += A; sum += A * v;
+ }
+ const m = sum / Math.max(area, 1e-12);
+ for (const [t, v] of tris) f[t * 3] = f[t * 3 + 1] = f[t * 3 + 2] = v / m;
+ return f;
+}
+// A PATCH'S OWN COLOUR over the paint, [r, g, b] (the instance colour's
+// multiplier; vegetation.js carpetTile): `value` the cell's value draw
+// (carpetCell: 1 +- CLUMP_VALUE, uniform), `dr` the drift there (driftAt; 0
+// off a stand), `look` the family's {leaf, accent} (linear) for a stand's
+// `run`. A kind with a `mottle` takes that share of the same draw in place of
+// CLUMP_VALUE's, leaning per channel by `warm`; a stand's drift darkens it by
+// NATIVE_LOOK.drift.tone and moves it between two colours by its `hue`, or
+// along its family's run by `run`. Every term is symmetric about 1 in its
+// draw, so a carpet averages the paint (tests/carpet-contrast.test.mjs). A
+// kind with none of them is exactly as before: value x (1 + tone x dr).
+export function patchColour(k, value, dr = 0, look = null, out = [0, 0, 0]) {
+ const t = (value - 1) / CLUMP_VALUE, m = k?.mottle, w = k?.warm, d = 1 + (k?.driftTone ?? NATIVE_LOOK.drift.tone) * dr;
+ for (let i = 0; i < 3; i++) out[i] = (m ? 1 + t * (m + (w ? w[i] : 0)) : value) * d;
+ if (dr && k?.hue) for (let i = 0; i < 3; i++) out[i] *= 1 + k.hue[i] * dr;
+ else if (dr && k?.run && look && k.mix) {
+  // Linear in the drift, so it averages 1; its step held so no channel moves
+  // more than RUN_CAP a unit of drift (a family whose accent is far from its
+  // leaf -- Florida's cream plume over green -- read as a dark green blotch at
+  // the full run, contrast round 1).
+  const a = familyColour(look, (k.mix[0] + k.mix[1]) / 2), slope = look.leaf.map((l, i) => (look.accent[i] - l) / Math.max(a[i], 1e-4));
+  const step = Math.min(k.run, (k.runCap ?? RUN_CAP) / Math.max(1e-6, ...slope.map(Math.abs)));
+  for (let i = 0; i < 3; i++) out[i] *= 1 + slope[i] * step * dr;
+ }
+ return out;
+}
+// The most a stand's run may move a channel a unit of drift: the stop's
+// (CONTRAST_STOPS `stand.runCap`). PLACED: .06 at medium, .075 at strong.
+export const RUN_CAP = CONTRAST_STOPS[CONTRAST].stand.runCap;
 // The share of its tip colour a one-triangle blade shows from above, area-
 // weighted (its width at height s is 1 - s), for a ramp K: 1/3 when straight,
 // .77 at a ramp of 4.

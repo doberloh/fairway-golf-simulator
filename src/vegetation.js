@@ -20,7 +20,7 @@ import {regionOf} from './regions.js';
 import {SEASON_TINTS} from './season-tints.js';
 import {bareInWinter,bloomIn,UNDER_SNOW,dullInWinter,curedInWinter,SNOW_GRASS_HEIGHT,RICH,roughGreen} from './seasons.js';
 import {PALMS} from './built-world.js';
-import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare} from './floor.js';
+import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare,bladeSpread,patchColour} from './floor.js';
 import {localReliefField} from './ground.js';
 import {GROUND_TINT} from './grounds.js';
 // The regions with wildflowers in the rough. By region: the list was of
@@ -967,11 +967,13 @@ function writeTip(geo,tip){
  const shade=geo.userData.shade,mix=geo.userData.mix,c=geo.attributes.color,fixed=typeof tip==='function'&&!mix?tip():tip;
  // The root over the paint: 1 but where the native look darkens it (floor.js NATIVE_LOOK.rootDark).
  // A head's shade toward its base (floor.js carpetBlades `dim`), on a stand's.
- const D=geo.userData.rootDark??1,dim=geo.userData.dim;
+ // And each blade's own brightness (floor.js bladeSpread, THE ROUGH'S CONTRAST),
+ // here so a repaint keeps it; bladeRamp's root carries it too (bladeRampOf).
+ const D=geo.userData.rootDark??1,dim=geo.userData.dim,spread=geo.userData.spread;
  let last=NaN,ratio=fixed;
  for(let i=0;i<shade.length;i++){
   if(typeof fixed==='function'&&mix[i]!==last){last=mix[i];ratio=fixed(last);}
-  const s=dim?dim[i]:1;
+  const s=(dim?dim[i]:1)*(spread?spread[i]:1);
   c.setXYZ(i,(D+(ratio[0]-D)*shade[i])*s,(D+(ratio[1]-D)*shade[i])*s,(D+(ratio[2]-D)*shade[i])*s);
  }
  c.needsUpdate=true;
@@ -985,7 +987,7 @@ function writeTip(geo,tip){
 // geometry since stage C: colonyGeometry below.) A family's stand (floor.js FAMILIES) tips each blade its own way along the
 // family's leaf-to-accent run (`userData.mix`).
 function bladeGeometry(name,seed,painter,ground){
- const {position,shade,mix,hide,dim,root}=carpetBlades(name,seed),n=shade.length,normals=new Float32Array(n*3);
+ const blades=carpetBlades(name,seed),{position,shade,mix,hide,dim,root}=blades,n=shade.length,normals=new Float32Array(n*3),spread=bladeSpread(KINDS[name],blades);
  for(let i=0;i<n;i++)normals[i*3+1]=1;
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(position,3));geo.setAttribute('normal',new T.BufferAttribute(normals,3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));
  // Each vertex's blade root (floor.js carpetBlades `root`): the lane to the
@@ -993,8 +995,8 @@ function bladeGeometry(name,seed,painter,ground){
  geo.setAttribute('bladeRoot',new T.Float32BufferAttribute(root,3));
  // The ramp, the heads' share and the root's darkening (floor.js bladeRampOf):
  // on every carpet geometry, the lawn's too (its ramp 1: drawn as before).
- geo.setAttribute('bladeRamp',new T.BufferAttribute(bladeRampOf(KINDS[name],shade,hide),4));
- geo.userData.shade=shade;geo.userData.rootDark=KINDS[name]?.rootDark??1;if(KINDS[name]?.tip==='family')geo.userData.mix=mix;
+ geo.setAttribute('bladeRamp',new T.BufferAttribute(bladeRampOf(KINDS[name],shade,hide,spread),4));
+ geo.userData.shade=shade;geo.userData.rootDark=KINDS[name]?.rootDark??1;if(KINDS[name]?.tip==='family')geo.userData.mix=mix;if(spread)geo.userData.spread=spread;
  if((KINDS[name]?.ramp??1)>1&&KINDS[name]?.head)geo.userData.dim=dim;
  writeTip(geo,t=>painter.tipFor(name,ground,t));painter.tipped.push({geo,kind:name,ground});
  return geo;
@@ -1433,9 +1435,12 @@ function addGroundCover(view){
  // CARPET BLADES (floor.js; the owner, 30 November 2026, of Parkland's first
  // carpet pictures: tall dark spikes in a band just past where the carpet
  // ended). On a landscape with a carpet these blades follow its kind. On
- // LAWN ground none at all, at any distance: past the carpet a lawn is paint,
- // a 15 cm blade at 35 m is under a pixel, and these near blades were the
- // measured cost (RESEARCH.md, the ground-cover ablation). On FESCUE ground
+ // LAWN ground none at all, at any distance: past the carpet a lawn is paint
+ // (not because a blade is under a pixel there -- from the play camera a
+ // lawn blade's 11 cm base is a pixel wide only at about 107 m, its mean
+ // width at about 53 m, ROUGH-CONTRAST.md -- but because a blade of the
+ // paint's own colour adds nothing paint cannot show), and these near blades
+ // were the measured cost (RESEARCH.md, the ground-cover ablation). On FESCUE ground
  // they take the carpet fescue's height (floor.js bladeHeight, the same tee
  // and carry fade) and the carpet fescue's own colouring: the paint at the
  // root (carpetPainter, on flat ground: the blade is not tilted) running to
@@ -1744,7 +1749,7 @@ function addNearbyGrass(view){
  // the colour lab's live changes reach tiles built after them.
  // Read with each tile, and every tile, colony and far blade painted again
  // when the paint moves (carpetPainter refresh; updateGrass below).
- let carpetMat=null;const tipGeo=[],carpetNormal=new T.Vector3(),carpetTilt=new T.Quaternion();
+ let carpetMat=null;const tipGeo=[],carpetNormal=new T.Vector3(),carpetTilt=new T.Quaternion(),pc3=[0,0,0];
  let painter=null,tips=null;const fr=carpet?floorOf(bio,'rough'):null,fn=carpet?floorOf(bio,'native'):null;
  view.grassTopAt=null; // the aim line's lift: set below on a carpet landscape, none on another course
 
@@ -1859,9 +1864,13 @@ function addNearbyGrass(view){
    // along each side (from bits of draws the cell already has). PLACED: up to 15%.
    const mirror=(s.keep*997)%1<.5?-1:1,sx=.85+.3*((s.u*613)%1),sz=.85+.3*((s.roll*389)%1);
    dummy.scale.set(q*sx*mirror,h,q*sz);dummy.updateMatrix();
-   meshes[k].setMatrixAt(kept[k],dummy.matrix);meshes[k].setColorAt(kept[k],painter.paintAt(x,z,carpetNormal,share,color).multiplyScalar(s.value*(1+DRIFT.tone*dr)));
-   // And between two colours of its family (floor.js STAND `hue`: Northern Woods copper to straw).
-   const hue=dr&&p.floor.hue;if(hue)meshes[k].instanceColor.setXYZ(kept[k],color.r*(1+hue[0]*dr),color.g*(1+hue[1]*dr),color.b*(1+hue[2]*dr));
+   // The paint times the patch's own colour (floor.js patchColour): its value
+   // or the lawn's and the stand's mottle, the drift's tone, and a stand's move
+   // between two colours of its family (`hue`, Northern Woods copper to straw)
+   // or along its family's own run (`run`). THE ROUGH'S CONTRAST.
+   const pc=patchColour(p.floor,s.value,dr,p.native?painter.looks.get(p.floor.family):null,pc3);
+   painter.paintAt(x,z,carpetNormal,share,color);color.setRGB(color.r*pc[0],color.g*pc[1],color.b*pc[2]);
+   meshes[k].setMatrixAt(kept[k],dummy.matrix);meshes[k].setColorAt(kept[k],color);
    kept[k]++;
   }
   meshes.forEach((m,k)=>{if(!kept[k]){m.dispose();return;}m.count=kept[k];m.userData={noCull:true};m.receiveShadow=true;m.computeBoundingSphere();tile.add(m);});
