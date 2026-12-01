@@ -47,7 +47,7 @@ import {isoWeek,weekIndex,weekKey,weeklySettings,weeklyBiome,recordWeekly,bestEv
 import {ACHIEVEMENTS,achievement,blankProgress,markOnce,sandSave,holeAchievements,roundAchievements,countedAchievements,earn,progressOf} from './achievements.js';
 import {ballPixels} from './ball-finishes.js';
 import {customizeClubs,manualLaunch,CLUB_KINDS,MAX_BAG,MAX_CLUB_NAME,stockBag,bagClubs} from './clubs.js';
-import {swingLaunch,shapedLaunch,monitorLie,strikeZone,fullCarry,previewTrack,puttRange,targetShare,longestReach,swingZoom,lieFactor,LIE_SPIN,LIE_NAMES,DIFFICULTIES,difficultyOf,DEFAULT_SHAPE,CURVES,HEIGHTS,SPIN_STEPS,shortGame,heightName,curveName,spinName,OVERSWING,carryShare,clampDot,dotSpin,SPIN_DOT} from './swing-meter.js';
+import {swingLaunch,shapedLaunch,monitorLie,strikeZone,fullCarry,previewTrack,previewFlight,puttRange,targetShare,longestReach,swingZoom,lieFactor,LIE_SPIN,LIE_NAMES,DIFFICULTIES,difficultyOf,DEFAULT_SHAPE,CURVES,HEIGHTS,SPIN_STEPS,shortGame,heightName,curveName,spinName,OVERSWING,carryShare,clampDot,dotSpin,SPIN_DOT} from './swing-meter.js';
 import {startStroke,strokeMove,strokeEffect,strokeWords,leanFor,padSize,pullShare,strokeLayers,pulled,STROKE,heightOf,followShare,throughDone,endStroke,idealPush,tempoGauge,shapeNow,cellOf,shapeY} from './swing-stroke.js';
 import {surfaceLabel,isGround,GROUNDS} from './grounds.js';
 import {puttingConfig,scoreText,sumScores,GIMME,puttingFieldsFor,puttingName,awardWords} from './putting.js';
@@ -60,7 +60,8 @@ import {projectorFov,standForFov,aspectName} from './projector.js';
 import {loadCamera,saveCamera,cameraRig,DEFAULT_CAMERA} from './camera-prefs.js';
 import {effectiveTextSize,applyTextSize,maxTextSize,uiZoom,TEXT_SIZE} from './ui-scale.js';
 import {ROUND_KEYS,toolsFor,helpKeys,swingStrip,COACH_STEPS} from './keys.js';
-import {holeSlab,conditions,cameraName,leaveText,clubPanel,golferCards,keyHints,hudScale,compactScale,sheetScale,parScore,standings,xpThisRound,handicapLine,roundResult} from './round-hud.js';
+import {holeSlab,conditions,cameraName,leaveText,clubPanel,golferCards,keyHints,hudScale,compactScale,sheetScale,parScore,standings,xpThisRound,handicapLine,roundResult,treeWayText} from './round-hud.js';
+import {flightOnHole,treeInFlight,treeWayShown} from './flight-trees.js';
 import {holeNames} from './hole-names.js';
 import {crestSvg} from './crest.js';
 import {yardageBook} from './yardage-book.js';
@@ -2549,6 +2550,9 @@ function updateAim(){const c=clubs[$('club').value];
  puttPreview=null;
  const putt=c.code==='PT',range=aimRange??(putt?Math.max(.1,distance()):c.carry*YARD);aimPoint=aimTarget(round.position,aim,range);view.aimRing.visible=true;
  if(rangeMode&&course?.greens&&onMat()&&!flight)followAimGreen();
+ // A tree in the way, found before the line is written so the view can dim
+ // the line past it (findTreeWay, below).
+ setTreeWay(putt?null:findTreeWay(c,range));
  // A curved shape is drawn curved, so a draw is seen to bend before it is hit.
  const track=armed?null:shapeTrack(c,range);
  // A putt's line lies on the green, 15 mm up, like the preview line did.
@@ -2556,10 +2560,33 @@ function updateAim(){const c=clubs[$('club').value];
  // THE AIM, READABLE: the angle and the aim point's distance, on #world for the
  // smoke journeys (the old aim box that showed them is gone).
  $('world').dataset.aim=aim.toFixed(1);$('world').dataset.aimYards=(range/YARD).toFixed(1);
- if(putt)drawLie();
+ drawLie();
  drawMeterScale();
  hideComputerAim();
 }
+// A TREE IN THE WAY OF THE SHOT (Fairway 1.0, 30 November 2026; the owner:
+// "we need to make it clear if the tree is in between the ball and the aim
+// point so users dont make mistakes"). The rule is flight-trees.js's: the
+// club's swing with this shape flown once on level ground (swing-meter.js
+// `previewFlight`, kept like `shapeTrack`'s), laid on the aim as the line is,
+// against the trees within the circle and 40 m (PLACED). Shown by the word
+// beside the lie (drawLie, round-hud.js `treeWayText`) and a ring where the
+// flight meets the tree (tree-way.js, through view.setTreeWay); which kinds
+// show is flight-trees.js TREE_WAY_SHOWN. Not on a putt, not for a computer
+// golfer (its aim is not shown either), and cleared while a ball is in the air.
+var treeWay=null,flightCache=new Map();
+function findTreeWay(c,range){
+ if(!round||!course||flight||computerUp())return null;
+ const trees=course.world?.trees||course.trees;if(!trees?.length)return null;
+ const launch=shapedLaunch(c,shotShape,{short:isShortGame()}),key=[c.speed,launch.vla,launch.spin,launch.axis].join();
+ let base=flightCache.get(key);
+ if(!base){if(flightCache.size>60)flightCache.clear();base=previewFlight(c,launch,c.speed);flightCache.set(key,base);}
+ const o=round.position,points=flightOnHole(base,{origin:o,aim,range,ground:course.height(o.x,o.z)});
+ const ball=course.world?course.toWorld(o):o,reach=range+40,near=[];
+ for(const t of trees)if(Math.abs(t.x-ball.x)<reach&&Math.abs(t.z-ball.z)<reach&&Math.hypot(t.x-ball.x,t.z-ball.z)<reach)near.push(course.world?{...t,...course.toLocal(t)}:t);
+ return treeWayShown(treeInFlight(points,near));
+}
+function setTreeWay(hit){treeWay=hit;view?.setTreeWay?.(hit);}
 // A COMPUTER GOLFER'S AIM IS NOT SHOWN (the owner, 19 November 2026: "Do not
 // show their aim line. It makes it look like they are aiming to miss when
 // they do"). A computer golfer's aim carries its miss (golfer.js plans the
@@ -3185,7 +3212,9 @@ function drawLie(){
  // Grass takes a wedge's spin as well (the flyer, swing-meter.js `lieSpin`).
  const cost=f<1?`${name} · −${Math.round((1-f)*100)}% ball speed${LIE_SPIN.loss[lie]?' · wedges spin less':''}`:`${name} · full ball speed`;
  const meter=$('lieReadout');
- if(meter){meter.innerHTML=`<span>LIE</span> ${escape(cost)}`;meter.classList.toggle('penalty',f<1);}
+ // A tree in the way rides on the same line, after the lie (findTreeWay).
+ const way=treeWayText(treeWay);
+ if(meter){meter.innerHTML=`<span>LIE</span> ${escape(cost)}${way?` <b class="tree-way ${way.kind}">${escape(way.text)}</b>`:''}`;meter.classList.toggle('penalty',f<1);meter.dataset.treeWay=way?way.kind:'';}
  const mon=$('monLie');
  if(mon){const off=f<1&&!round.monitorLie;mon.innerHTML=`<span>LIE</span> ${escape(off?`${name} · no penalty (switched off)`:cost)}`;mon.classList.toggle('penalty',f<1&&!off);}
 }
@@ -3498,7 +3527,7 @@ function takeShot(data=null,struck=null){
  // (`preflyComputerShot`), is this one only if it is this exact shot.
  const pre=struck?.flown,ahead=pre?.result&&pre.course===course&&pre.floodlit===!!view.floodlit&&JSON.stringify(pre.shot)===JSON.stringify(shot);
  const result=ahead?pre.result:flyShot(shot,lie,c);result.puttStroke=lie==='green';if(struck?.cpu)cpuFlownAhead[ahead?0:1]++;
- latest={shot,result,player:round.player.name,typed:!!data};priorShot=lastShot;lastShot={...latest,hole:round.hole,putting:lie==='green',aim,club:c.label,kind:c.kind,aimAt:aimPoint?{x:aimPoint.x,z:aimPoint.z}:null,aimDist:aimRange};shotInputs.set(`${round.uid}:${round.hole}:${round.active}`,data||remote?.typed?'monitor':'meter');flight={result,elapsed:0,index:0,origin:shot.origin,record:lastShot,tv:ahead&&pre.tv?pre.tv:shotCameraPlan(result,course)};view.hitEffects(shot.origin,aim,lie,shot.speed);gameAudio?.strike({kind:c.kind,ballMs:shot.speed,monitor:!!data});lastShot.pinOut=lie==='green'||c.code==='PT';lastShot.poles=!!view.floodlit;showLiveResult();view.setTrail([]);view.aimLine.visible=false;view.aimRing.visible=false;updateHUD();
+ latest={shot,result,player:round.player.name,typed:!!data};priorShot=lastShot;lastShot={...latest,hole:round.hole,putting:lie==='green',aim,club:c.label,kind:c.kind,aimAt:aimPoint?{x:aimPoint.x,z:aimPoint.z}:null,aimDist:aimRange};shotInputs.set(`${round.uid}:${round.hole}:${round.active}`,data||remote?.typed?'monitor':'meter');setTreeWay(null);flight={result,elapsed:0,index:0,origin:shot.origin,record:lastShot,tv:ahead&&pre.tv?pre.tv:shotCameraPlan(result,course)};view.hitEffects(shot.origin,aim,lie,shot.speed);gameAudio?.strike({kind:c.kind,ballMs:shot.speed,monitor:!!data});lastShot.pinOut=lie==='green'||c.code==='PT';lastShot.poles=!!view.floodlit;showLiveResult();view.setTrail([]);view.aimLine.visible=false;view.aimRing.visible=false;updateHUD();
  onlineStruck({shot,club:c,typed:!!data||!!remote?.typed,remote});
  return true;
 }
@@ -3586,7 +3615,7 @@ function finishShot(){
 function replayShot(record=lastShot,label='LAST SHOT REPLAY'){
  stopTour();if(!record||flight||dropState)return;
  cancelAdvance();closePanel();closeShotList();const camera={...view.config};
- flight={result:record.result,elapsed:0,index:0,replay:true,camera,aim:record.aim,origin:record.shot.origin,record};
+ setTreeWay(null);flight={result:record.result,elapsed:0,index:0,replay:true,camera,aim:record.aim,origin:record.shot.origin,record};
  view.config.follow=true;view.setHole(worldHole(record.hole),true);flight.tv=shotCameraPlan(record.result,view.course);gameAudio?.strike({kind:record.kind,ballMs:record.shot.speed,monitor:!!record.typed});view.setPutting(round.putting);view.setBall(record.shot.origin);view.setCamera(record.shot.origin,record.aim,true);view.setTrail([]);view.hitEffects(record.shot.origin,record.aim,view.course.surface(record.shot.origin.x,record.shot.origin.z),record.shot.speed);view.aimLine.visible=false;view.aimRing.visible=false;view.lowerFlag?.();showLiveResult();$('flightLabel').textContent=label;updateExplorer();updateHUD();
 }
 // The friend's score on this hole, under the golfer's own (rival.js).

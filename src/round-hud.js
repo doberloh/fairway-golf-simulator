@@ -86,6 +86,18 @@ export function clubPanel(club) {
  };
 }
 
+// A TREE IN THE WAY OF THE SHOT (Fairway 1.0, 30 November 2026;
+// flight-trees.js): the word beside the lie. A trunk is a strong warning --
+// the ball will probably stop there; a crown a quiet note -- in this game the
+// ball passes through leaves. `hit` is flight-trees.js's verdict as shown
+// (`treeWayShown`), or null for nothing to say.
+export const TREE_WAY_WORDS = Object.freeze({trunk: 'Tree in the way', crown: 'Through the branches'});
+export function treeWayText(hit) {
+ const kind = hit?.kind;
+ if (kind !== 'trunk' && kind !== 'crown') return null;
+ return {text: TREE_WAY_WORDS[kind], kind, strong: kind === 'trunk'};
+}
+
 // A score against par as a card shows it: "E", "+3", "−2" (a real minus), and
 // whether it is under par -- the one red that is the same in every biome.
 export function parScore(rel, played = true) {

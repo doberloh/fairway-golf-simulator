@@ -240,20 +240,33 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   me). I'm thinking trees should become semi transparent when we are close,
   dont obstruct the camera view at all, and dont remove their shadows, and
   we need to make it clear if the tree is in between the ball and the aim
-  point"). Built on `fairway-1-0`, NOT yet switched on, committed, smoked
-  or measured: a cleared tree is drawn see-through and keeps its shadow
-  (instance-cull.js); only a tree that can be in the picture is cleared
-  (camera-tours.js); a pure rule finds a tree on the shot's path
-  (flight-trees.js), shown as a word on the lie's line and a ring on the
-  tree (round-hud.js, tree-way.js; the owner: "The tree warning looks
-  good"). Owed: the few lines in vegetation.js and renderer.js that switch
-  it on; its docs (a draft is in `docs/studies/fairway-1-0/
-  trees-docs-draft.md`, local); smoke; the frame rate with and without its
-  saving (whole trees behind the camera only within 25 m), which can change
-  an off-screen tree's shadow shape on a turn; the upright phone layout,
-  not seen; rocks, logs and houses in the way are still hidden outright.
+  point"). Built and switched on on `fairway-1-0` (30 November 2026), not
+  yet committed, smoked or measured. What it does:
+  - a cleared tree is drawn see-through and keeps its shadow
+    (instance-cull.js, vegetation.js);
+  - only a tree that can be in the picture is cleared (camera-tours.js
+    `viewClearing`);
+  - a pure rule finds a tree on the shot's path (flight-trees.js), shown as
+    a word on the lie's line, a ring on the tree and the aim line dimmed past
+    it (round-hud.js, tree-way.js, renderer.js; the owner: "The tree warning
+    looks good").
+
+  Owed:
+  - smoke (hud-reachable and its phone runs, pull-push, a computer group,
+    the range, monitor, a round, no-late-shaders);
+  - the frame rate with and without its saving (`NEAR_UNSEEN`: whole trees
+    behind the camera only within 25 m), on every tier against 0.9.24;
+  - whether that saving visibly changes an off-screen tree's shadow shape
+    on a turn;
+  - seen by the owner in a round, a moving camera included;
+  - rocks, logs and houses in the way are still hidden outright, shadow and
+    all;
+  - the bay's lens shift is not counted in `crownInPicture`;
+  - a phone held sideways with the word moved over the club box (seen only
+    in the row, where the meter's shape name lay across it).
+
   The owner's open call: whether leaves alone should warn (only trunks stop
-  a ball today).
+  a ball today; one setting, flight-trees.js `TREE_WAY_SHOWN`).
   **No ring at a distance** (the owner, the same day, seeing tall old blades
   standing in a band just past Parkland's carpet): nothing taller, darker or
   sparser may start at a radius from the camera. On lawn the course-wide

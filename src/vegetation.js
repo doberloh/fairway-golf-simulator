@@ -1,5 +1,6 @@
 import {darkenBy} from './species.js';
-import {cameraInsideTree,treeBlocksView,viewBlocker,keepsCleared,VIEW_CLEAR_REACH,VIEW_CONE} from './camera-tours.js';
+import {cameraInsideTree,treeBlocksView,viewBlocker,keepsCleared,VIEW_CLEAR_REACH,VIEW_CONE,viewClearing,viewHalfTan} from './camera-tours.js';
+import {SEE_LEVEL} from './instance-cull.js';
 import * as T from 'three';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {FAR_SHAPES} from './far-woods.js';
@@ -324,7 +325,9 @@ function addModelSpecies(view,kind,trees){
   // still casts its shadow on the ground and everything else.
   if(mesh.geometry.attributes.flex&&mesh.userData.role==='leaf')mesh.receiveShadow=false;
   const hidden=new Uint8Array(matrices.length);mesh.userData.cullHidden=hidden;
-  view.treeInstances.push({mesh,matrices,owners,hidden});
+  // A TREE IS SEE-THROUGH WHERE THE CAMERA CLEARS IT, its shadow kept
+  // (instance-cull.js SEE_LEVEL); rocks, logs and houses are hidden as before.
+  mesh.userData.seeThrough=true;view.treeInstances.push({mesh,matrices,owners,hidden});
  });
  return true;
 }
@@ -410,7 +413,7 @@ function addSpecies(view,kind,trees){
    }
   }
  }
- const instance=(geo,material,matrices,colors,cast=true)=>{if(!matrices.length){geo.dispose();return;}const mesh=new T.InstancedMesh(geo,material,matrices.length);matrices.forEach((m,i)=>{mesh.setMatrixAt(i,m);if(colors)mesh.setColorAt(i,colors[i]);});const owners=matrices===trunkMatrices?trunkOwners:matrices===branchMatrices?branchOwners:leafOwners;if(material===materials.bark||material===materials.leaf){const root=new Float32Array(owners.length*4);owners.forEach((t,i)=>root.set([t.x,t.y,t.z,t.h],i*4));geo.setAttribute('treeRoot',new T.InstancedBufferAttribute(root,4));}const hidden=new Uint8Array(matrices.length);mesh.userData.cullHidden=hidden;view.treeInstances.push({mesh,matrices,owners,hidden});mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.castShadow=cast;mesh.receiveShadow=true;mesh.computeBoundingSphere();group.add(mesh);return mesh;};
+ const instance=(geo,material,matrices,colors,cast=true)=>{if(!matrices.length){geo.dispose();return;}const mesh=new T.InstancedMesh(geo,material,matrices.length);matrices.forEach((m,i)=>{mesh.setMatrixAt(i,m);if(colors)mesh.setColorAt(i,colors[i]);});const owners=matrices===trunkMatrices?trunkOwners:matrices===branchMatrices?branchOwners:leafOwners;if(material===materials.bark||material===materials.leaf){const root=new Float32Array(owners.length*4);owners.forEach((t,i)=>root.set([t.x,t.y,t.z,t.h],i*4));geo.setAttribute('treeRoot',new T.InstancedBufferAttribute(root,4));}const hidden=new Uint8Array(matrices.length);mesh.userData.cullHidden=hidden;mesh.userData.seeThrough=true;view.treeInstances.push({mesh,matrices,owners,hidden});mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.castShadow=cast;mesh.receiveShadow=true;mesh.computeBoundingSphere();group.add(mesh);return mesh;};
  const trunkGeo=new T.CylinderGeometry(.62,1,1,real?12:Math.max(5,Math.round(6*(view.quality?.foliage??1))),['palm','hala'].includes(kind)?12:1);if(['palm','hala'].includes(kind)){const p=trunkGeo.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)+Math.sin((p.getY(i)+.5)*Math.PI)*1.8);trunkGeo.computeVertexNormals();}instance(trunkGeo,materials.bark,trunkMatrices);
  instance(new T.CylinderGeometry(.65,1,1,5),kind==='cactus'?mat(world.bio.tree):materials.bark,branchMatrices,null,real);
  let leafGeo;
@@ -424,7 +427,7 @@ function addSpecies(view,kind,trees){
  instance(leafGeo,materials.leaf,leafMatrices,leafColors);
  }
 export function addVegetation(view){
- view.treeInstances=[];view.viewBlockers=[];let lastHidden=new Set(),lastMode='',held=null,last=new T.Vector3(Infinity,Infinity,Infinity),lastLook=new T.Vector3(Infinity,Infinity,Infinity);const zero=new T.Matrix4().makeScale(0,0,0);
+ view.treeInstances=[];view.viewBlockers=[];let lastHidden=new Map(),lastMode='',held=null,last=new T.Vector3(Infinity,Infinity,Infinity),lastLook=new T.Vector3(Infinity,Infinity,Infinity);const zero=new T.Matrix4().makeScale(0,0,0);
  // An instance is drawn unless the camera is standing inside that tree.
  // The trees by 32 m square, and how far one can reach the camera: its crown
  // (cameraInsideTree) or, off the line to what the camera looks at, VIEW_CLEAR_REACH
@@ -461,37 +464,46 @@ export function addVegetation(view){
   if(mode!=='free')held=null;
   lastMode=mode;
   last.copy(view.camera.position);lastLook.copy(look);
-  // Trees between the play camera and what it looks at go too (camera-tours.js
-  // treeBlocksView) -- not in free flight or the overview, where trees are the
-  // view -- and so does anything else in the way (`viewBlockers`). The main
-  // menu's circling camera clears them too (`view.orbiting`, main.js): it
-  // sat inside a fir that filled the frame (audit 2).
+  // Trees between the play camera and what it looks at go too -- not in free
+  // flight or the overview, where trees are the view -- and so does anything
+  // else in the way (`viewBlockers`). The main menu's circling camera clears
+  // them too (`view.orbiting`, main.js): it sat inside a fir that filled the
+  // frame (audit 2).
+  // ONLY WHAT CAN BE IN THE PICTURE, AND HOW (Fairway 1.0, 30 November 2026;
+  // the owner: "Trees off camera are also disappearing with their shadows"):
+  // camera-tours.js `viewClearing`, by the picture's own width, says 'inside'
+  // (the camera in the crown) or 'line' (on the line to the ball or to what is
+  // looked at); a tree behind the camera or outside the picture is left alone.
+  // The answer is a level for the cull (instance-cull.js SEE_LEVEL): a tree
+  // is drawn see-through at it, its shadow whole; 1 is the default, the line's.
   const clearView=(mode&&mode!=='free'&&mode!=='overview')||!!view.orbiting;
-  const target=view.ball?.visible?view.ball.position:look;
-  const blocks=t=>cameraInsideTree(view.camera.position,t)||(clearView&&(treeBlocksView(view.camera.position,target,t)||treeBlocksView(view.camera.position,look,t)));
+  const halfTan=viewHalfTan(view.camera.fov,view.camera.aspect),ball=view.ball?.visible?view.ball.position:null;
+  const level=t=>{const how=viewClearing(view.camera.position,look,ball,t,halfTan,clearView);return how==='inside'?SEE_LEVEL.inside:how?1:0;};
   // ONLY THE TREES THAT COULD BE IN THE WAY (the frame-rate goal, 9 November
   // 2026): a tree blocks the camera only standing within its crown's reach of
   // it, or within VIEW_CLEAR_REACH of it and a crown and a cone off the line
   // (camera-tours.js) -- so the trees in squares that far round the camera,
   // never every tree on the course: 45,000 a frame on Dinosaur Mountain, a
   // millisecond and a half of every moving frame. The same trees come out.
-  const hidden=new Set(nearCamera(view.camera.position).filter(blocks));
+  // Each cleared owner and its level.
+  const hidden=new Map();for(const t of nearCamera(view.camera.position)){const l=level(t);if(l)hidden.set(t,l);}
   const others=new Set();for(const b of view.viewBlockers)for(const o of b.owners)others.add(o);
-  for(const o of others)if(blocks(o))hidden.add(o);
-  if(keepsCleared(held,view.camera.position))for(const o of held.owners)hidden.add(o);else held=null;
+  for(const o of others){const l=level(o);if(l)hidden.set(o,l);}
+  if(keepsCleared(held,view.camera.position)){for(const [o,l] of held.owners)if(!hidden.has(o))hidden.set(o,l);}else held=null;
   // Only the trees whose state changed are touched: each owner's instances
   // are found through `placesOf`, not by walking every instance of every mesh
-  // (105,000 on Dinosaur Mountain, every moving frame).
-  const flip=new Set();for(const o of hidden)if(!lastHidden.has(o))flip.add(o);for(const o of lastHidden)if(!hidden.has(o))flip.add(o);
+  // (105,000 on Dinosaur Mountain, every moving frame). A changed level (the
+  // line to the camera's own crown) is a change too.
+  const flip=new Set();for(const [o,l] of hidden)if(lastHidden.get(o)!==l)flip.add(o);for(const o of lastHidden.keys())if(!hidden.has(o))flip.add(o);
   lastHidden=hidden;
   const places=placesOf();
   // A batch added since (a new mesh starts with nothing hidden): every hidden
   // owner is set again, so none of it shows inside the camera.
-  if(fresh){fresh=false;for(const o of hidden)flip.add(o);}
+  if(fresh){fresh=false;for(const o of hidden.keys())flip.add(o);}
   if(!flip.size)return;
   const touched=new Set();
   for(const o of flip)for(const [batch,i] of places.get(o)??[]){
-   const hide=hidden.has(o)?1:0;
+   const hide=hidden.get(o)??0;
    if(hide===batch.hidden[i])continue;
    // A culled mesh no longer holds instance i at index i -- the cull packs
    // what is in view to the front -- so there it is the flag that hides the
@@ -842,7 +854,7 @@ function carpetPainter(view){
  const native=new T.Color(gt.native).multiplyScalar(.946);
  const relief=w.groundGrid?localReliefField(w.groundGrid):null,occBake=view.groundOcclusion,occ=occBake&&{...occBake,occ:occBake.all??occBake.occ};
  // The native ground's channel of the wild field (landforms.js), and its gate.
- const lf=w.landform,wild=w.wild,ch=lf&&wild?['a','b'].find(k=>lf.kinds?.[k]==='native'):null,gate=ch?lf.gates?.[ch]:null;
+ const lf=w.landform,wild=w.wild,ch=lf&&wild?['a','b','c'].find(k=>lf.kinds?.[k]==='native'&&wild[k]):null,gate=ch?lf.gates?.[ch]:null;
  // THE GATE'S DISTANCE, FROM A COARSE GRID (G, 30 November 2026): the
  // distance to the nearest hole's corridor, asked per blade, was 2
  // microseconds a call -- 1.4 s of Seaside's load on High, whose native
@@ -1818,8 +1830,12 @@ function addNearbyGrass(view){
    const f=floorOf(bio,surface);
    if(!f||!s.grow||offDrive(x,z)||(!fallen&&w.groundCover(x,z)==='straw')||onShoreBank(w,x,z,false))continue;
    // Shrunk away toward the straw's painted edge, gone where the paint is
-   // straw: no blade lies over it (floor.js STRAW).
-   const strawK=straw?strawKeep(strawShare(fallenSample,x,z)):1;
+   // straw: no blade lies over it (floor.js STRAW). Not on native ground:
+   // there the ground paints native over the needles (ground.js), and the
+   // straw rule left 10 to 15% of the Pacific Northwest's native ground bare
+   // paint under its conifers (30 November 2026; RESEARCH.md, *Native grass
+   // where there was none*).
+   const strawK=straw&&surface!=='native'?strawKeep(strawShare(fallenSample,x,z)):1;
    if(strawK<.05)continue;
    // Fescue short at a tee's edge and in its carry, as the old ring's tall
    // grass was (below); lawn is short everywhere (bladeHeight).

@@ -44,6 +44,68 @@ export const viewBlocker=(x,y,z,width,height)=>({x,y,z,r:Math.max(.2,width/2),h:
 export const HOLD_UNTIL_MOVED=2;
 export const keepsCleared=(held,camera)=>!!held&&Math.hypot(camera.x-held.x,camera.y-held.y,camera.z-held.z)<HOLD_UNTIL_MOVED;
 export function cameraInsideTree(camera,t){const radius=t.r*1.9+1.5;return Math.hypot(camera.x-t.x,camera.z-t.z)<radius&&camera.y>t.y-.5&&camera.y<t.y+t.h*1.18+2;}
+// ONLY WHAT IS IN THE PICTURE IS CLEARED (Fairway 1.0, 30 November 2026; the
+// owner: "Trees off camera are also disappearing with their shadows (like if
+// a tree is behind me)"). The two tests above clear by a fixed cone (VIEW_CONE,
+// a 16:9 picture's width) and, for the camera's own tree, by a ring round it
+// that knows no direction -- so a tree behind the camera, or beside it outside
+// a narrow picture (a phone held upright is about 26 degrees across), was
+// cleared too, and its shadow with it. These take the picture's real width
+// and leave such a tree alone: solid, its shadow whole. Pure; vegetation.js
+// clearCameraTrees calls them (Fairway 1.0, phase T2). The old two stay, with
+// their numbers, until it does.
+// The tangent of the picture's half-width, from three's vertical fov in
+// degrees and its aspect.
+export const viewHalfTan=(fov,aspect)=>Math.tan(fov*Math.PI/360)*aspect;
+// The camera inside the crown itself. PLACED: the crown's radius times 1.1
+// and half a metre, in the band from the foot to just over the top (the old
+// test's band).
+export const CROWN_INSIDE=Object.freeze({scale:1.1,pad:.5});
+export function cameraInCrown(camera,t){return Math.hypot(camera.x-t.x,camera.z-t.z)<t.r*CROWN_INSIDE.scale+CROWN_INSIDE.pad&&camera.y>t.y-.5&&camera.y<t.y+t.h*1.18+2;}
+// Can any of the crown be in the picture? In front of the camera (along the
+// flat line to what it looks at) and no further to the side than the
+// picture's half-width at that distance, counting the crown's width. A crown
+// straddling the camera's own plane counts while its front edge is ahead.
+// SIDEWAYS A CROWN IS WIDER THAN ITS RECORD (seen 30 November 2026, Northern
+// Woods, the play camera inside a pine: a white pine 8 m to its side, its
+// centre 1.4 m ahead, stayed solid and filled a third of the picture -- its
+// drawn crown reaches past `r*1.2+1`). PLACED: `r*1.5+1.5` across; the
+// forward edge keeps `r*1.2+1`, so a tree behind the camera is still left
+// alone.
+export const CROWN_ACROSS=Object.freeze({scale:1.5,pad:1.5});
+export function crownInPicture(camera,look,t,halfTan){
+ const fx=look.x-camera.x,fz=look.z-camera.z,fl=Math.hypot(fx,fz);if(fl<1e-6)return true;
+ const ux=fx/fl,uz=fz/fl,dx=t.x-camera.x,dz=t.z-camera.z,along=dx*ux+dz*uz,across=Math.abs(dx*uz-dz*ux);
+ if(along+t.r*1.2+1<=0)return false;
+ return across-(t.r*CROWN_ACROSS.scale+CROWN_ACROSS.pad)<=Math.max(0,along)*halfTan;
+}
+// The line test with the picture's own width in place of VIEW_CONE, and only
+// for a crown that can be in the picture.
+export function treeBlocksPicture(camera,target,look,t,halfTan){
+ if(!crownInPicture(camera,look,t,halfTan))return false;
+ const dx=target.x-camera.x,dz=target.z-camera.z,len2=dx*dx+dz*dz;if(len2<1)return false;
+ const u=((t.x-camera.x)*dx+(t.z-camera.z)*dz)/len2;if(u<=0||u>=1)return false;
+ const along=u*Math.sqrt(len2);if(along>VIEW_CLEAR_REACH)return false;
+ const px=camera.x+dx*u,pz=camera.z+dz*u,off=Math.hypot(t.x-px,t.z-pz);
+ const big=t.r*1.5/Math.max(1,along)>VIEW_BIG;
+ const width=t.r*1.2+1+(big?along*halfTan:0);
+ if(off>width)return false;
+ const lineY=camera.y+(target.y-camera.y)*u;
+ return t.y+t.h*1.1>lineY&&t.y<lineY+2;
+}
+// How a tree is cleared for this camera: 'inside' (the camera stands in its
+// crown, or within the old ring with the crown in the picture), 'line' (on
+// the line to the ball or to what is looked at; play views only, `onLine`),
+// or null -- left alone. vegetation.js turns 'inside' and 'line' into the
+// see-through levels (instance-cull.js SEE_LEVEL).
+export function viewClearing(camera,look,ball,t,halfTan,onLine=true){
+ if(cameraInCrown(camera,t))return 'inside';
+ if(cameraInsideTree(camera,t)&&crownInPicture(camera,look,t,halfTan))return 'inside';
+ if(!onLine)return null;
+ if(ball&&treeBlocksPicture(camera,ball,look,t,halfTan))return 'line';
+ if(treeBlocksPicture(camera,look,look,t,halfTan))return 'line';
+ return null;
+}
 // The hole flyover.
 //
 // This is the main menu's camera, put over a hole you are playing: a wide slow

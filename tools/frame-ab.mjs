@@ -38,6 +38,7 @@ import path from 'node:path';
 import {gpuGate, logRun, readCard} from './gpu-gate.mjs';
 import {DEVICES, gpuScale, cpuThrottle} from './devices.mjs';
 import {diffPng} from './png-diff.mjs';
+import {nativeSpot} from './capture/native-spot.mjs';
 import {execFile} from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1'), '..');
@@ -86,8 +87,12 @@ const SPOTS = {
  // ON NATIVE GROUND (Fairway 1.0, piece 1, 30 November 2026): the tees show
  // little native ground, so what a landscape's native stand and its painted
  // ground cost never reached a tee's figure. The free camera at eye height on
- // the nearest spot to hole 1's pin with native ground 8 m all round (the
- // rough-ball capture's search), looking at the pin. Needs both builds to be
+ // the rough-ball capture's native spot (tools/capture/native-spot.mjs:
+ // inside the property, nearest a hole's centre line, a fairway in sight),
+ // looking at that fairway. In its first measurements (the tussock
+ // checkpoint, 93bbcaa5) it was the nearest native ground to hole 1's pin at
+ // any bearing, which on the Pacific Northwest lay outside the property:
+ // those figures are another spot's. Needs both builds to be
  // capture builds (tools/capture/build-hooked.mjs: the search reads the
  // world through `__view`); a landscape with no such spot is an error.
  native: {ground: 'native'},
@@ -259,16 +264,17 @@ async function measureBuild(file, tag, round) {
    if (s.view) await page.evaluate(v => window.lab.view(v), s.view);
    if (s.camera) await page.evaluate(o => window.lab.camera(o), s.camera);
    if (s.ground) {
-    const at = await page.evaluate(on => {
+    const at = await page.evaluate(([on, rule]) => {
      const w = window.__view?.world; if (!w) return {error: 'not a capture build (no __view): build both with tools/capture/build-hooked.mjs'};
-     const g = w.holes[0].worldPin;
+     if (on === 'native') { const s = new Function('return ' + rule)()(w); if (!s.found) return {error: `no native spot on the playable part: ${s.reason}`}; return {x: s.x, z: s.z, yaw: Math.atan2(s.aim.x - s.x, s.aim.z - s.z) * 180 / Math.PI, open: s.open}; }
+     const g = w.holes[0].worldPin, inside = (x, z) => Math.abs(x) <= w.halfX - 10 && Math.abs(z) <= w.halfZ - 10;
      for (let r = 60; r < 600; r += 10) for (let a = 0; a < 6.28; a += .2) {
-      const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; let ok = w.surface(x, z) === on;
+      const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; let ok = inside(x, z) && w.surface(x, z) === on;
       for (let k = 0; k < 8 && ok; k++) ok = w.surface(x + Math.cos(k * .785) * 8, z + Math.sin(k * .785) * 8) === on;
       if (ok) return {x, z, yaw: Math.atan2(g.x - x, g.z - z) * 180 / Math.PI};
      }
-     return {error: `no ${on} ground 8 m all round within 600 m of hole 1's pin`};
-    }, s.ground);
+     return {error: `no ${on} ground 8 m all round within 600 m of hole 1's pin, inside the property`};
+    }, [s.ground, nativeSpot.toString()]);
     if (at.error) throw Error(`spot ${name}: ${at.error}`);
     const pose = await page.evaluate(o => window.lab.camera(o), {x: at.x, z: at.z, height: 1.8, yaw: at.yaw, pitch: -6});
     out.poses = {...(out.poses ?? {}), [name]: pose ?? at};

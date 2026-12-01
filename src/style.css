@@ -1189,6 +1189,13 @@ html,body{overscroll-behavior:none}
 .lie-readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;font-size:11.5px;color:var(--ink-dim);padding:2px 16px 8px}
 .lie-readout>span{font-size:8.5px;letter-spacing:.8px;color:var(--ink-faint)}
 .lie-readout.penalty{color:#ff8f80}
+/* A tree in the way of the shot (Fairway 1.0; main.js findTreeWay), after the
+   lie on the same line: a trunk is a white chip, the strong warning, white and
+   dark like the ring where the flight meets it (tree-way.js); a crown -- the
+   ball passes through leaves -- a quiet note in the line's own colour. PLACED. */
+.lie-readout .tree-way{white-space:nowrap;font-style:normal}
+.lie-readout .tree-way.trunk{background:#fff;color:#14161a;padding:0 .45em;font-weight:800}
+.lie-readout .tree-way.crown{color:inherit;opacity:.72;font-weight:600}
 @keyframes read-pulse{0%,40%{color:#f0c674}100%{color:var(--ink-faint)}}
 .monitor-panel .lie-readout{padding:0}
 /* A tile's red note: what the lie took off the number beside it (shot-data.js). */

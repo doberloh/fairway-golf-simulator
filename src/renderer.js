@@ -89,6 +89,7 @@ import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWate
 import {makeBloom} from './bloom.js';
 import {hideForProbe,restoreAfterProbe} from './water-bodies.js';
 import {reliefShade,reliefOverlay} from './map-relief.js';
+import {makeTreeWay,AIM_PAST_OPACITY} from './tree-way.js';
 // The interface font, for text painted onto a canvas: the same one the page
 // uses (style.css --font-ui), so a sign on the course matches the HUD over it.
 const UI_FONT='system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
@@ -1363,6 +1364,11 @@ export class GolfView{
   // golfers' four hues, the rings' white and the lit ring's pink (PLACED:
   // no source fixes a sim's aim colour). The landing circle matches it.
   this.aimLine=add(new Line2(new LineGeometry(),new LineMaterial({color:AIM_COLOUR,linewidth:3.5,transparent:true,opacity:.95,depthWrite:false})));
+  // A TREE IN THE WAY (Fairway 1.0, 30 November 2026; tree-way.js, main.js
+  // findTreeWay): the ring where the shot meets it, shown only with the aim
+  // line, and the line past it dimmed -- a second line, a child of the first,
+  // so it hides with it (`writeAim`).
+  this.aimPast=new Line2(new LineGeometry(),new LineMaterial({color:AIM_COLOUR,linewidth:3.5,transparent:true,opacity:AIM_PAST_OPACITY,depthWrite:false}));this.aimPast.visible=false;this.aimLine.add(this.aimPast);this.treeWay=makeTreeWay(this.aimLine);add(this.treeWay.object);this.setTreeWay=h=>this.treeWay.set(h,this.course);
   this.effects=createShotEffects(this);add(this.effects.group);
   // The live tracer, its comet head and its bright core (tracer styles,
   // Phase 5; setTracer). White materials: the colour is in the vertices, and
@@ -1519,7 +1525,8 @@ export class GolfView{
  // `forCompile`): a hidden mesh is skipped, and was built mid-play when it
  // first came into view (the hole-out flyover).
  asDrawn(fn){
-  const run=()=>this.cull?this.cull.forCompile(fn):fn();
+  // (And the tree-in-the-way ring, hidden until a shot meets a tree.)
+  const go=()=>this.cull?this.cull.forCompile(fn):fn(),run=()=>this.treeWay?this.treeWay.warm(go):go();
   if(!this.bloom)return run();
   const was=this.renderer.getRenderTarget();
   this.bloom.begin(this.renderer);
@@ -2065,6 +2072,9 @@ export class GolfView{
  probeCapture(fresh,fn){
   this.cull?.showAll();
   const shown=hideForProbe(this.waterBodies);
+  // The tree-in-the-way ring draws over everything (no depth test): never in
+  // a pond's photograph.
+  const wayShown=this.treeWay?.object.visible;if(this.treeWay)this.treeWay.object.visible=false;
   // The sky follows the camera, shrunk to fit its far plane (see the frame
   // loop); a probe taken from a pond far from the camera would be outside it.
   // Full size and centred for the probes, put back after.
@@ -2078,6 +2088,7 @@ export class GolfView{
   finally{
    shadows.autoUpdate=autoUpdate;shadows.needsUpdate=needsUpdate;
    restoreAfterProbe(shown);
+   if(this.treeWay)this.treeWay.object.visible=wayShown;
    if(this.sky){this.sky.position.copy(skyAt);this.sky.scale.setScalar(skySize);}
   }
  }
@@ -3241,6 +3252,10 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
 
  // Scratch space for a line's points, grown when a longer one is asked for and
  // reused for every write after that.
+ // The aim line bright to a tree in the way and dimmed past it (tree-way.js
+ // aimSplit), on the points as written -- lifted over tall grass (`aimLift`)
+ // -- so the two halves share the point where they meet.
+ writeAim(flat,count){const k=this.treeWay?this.treeWay.split(flat,count):count;this.writeLine(this.aimLine,flat,k);if(this.aimPast){this.aimPast.visible=k<count;if(k<count)this.writeLine(this.aimPast,flat.subarray((k-1)*3),count-k+1);}}
  aimScratch(points){
   if(!this._aimScratch||this._aimScratch.length<points*3)this._aimScratch=new Float32Array(points*3);
   return this._aimScratch;
@@ -3307,7 +3322,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    const p=aimTarget(start,degrees,distance*i/steps),v=this.course.toWorld(p),at=i*3;
    flat[at]=v.x;flat[at+1]=this.course.height(p.x,p.z)+this.aimLift(v.x,v.z,lift,distance*i/steps);flat[at+2]=v.z;
   }
-  this.writeLine(this.aimLine,flat,steps+1);
+  this.writeAim(flat,steps+1);
   this.aimRing.position.set(flat[steps*3],flat[steps*3+1],flat[steps*3+2]);
   this.aimRing.scale.setScalar(Math.min(1,Math.max(.015,distance/60)));
  }
@@ -3338,7 +3353,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    const v=this.course.toWorld(q),at=i*3;
    flat[at]=v.x;flat[at+1]=this.course.height(q.x,q.z)+this.aimLift(v.x,v.z,lift,Math.hypot(q.x-q0.x,q.z-q0.z));flat[at+2]=v.z;
   });
-  this.writeLine(this.aimLine,flat,points.length);
+  this.writeAim(flat,points.length);
   const last=(points.length-1)*3;
   this.aimRing.position.set(flat[last],flat[last+1],flat[last+2]);
   this.aimRing.scale.setScalar(Math.min(1,Math.max(.015,distance/60)));

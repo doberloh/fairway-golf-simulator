@@ -297,6 +297,14 @@ export function previewTrack(club, launch, speed) {
  const r = fly(club, launch, speed, curveCompensation(club, launch, speed)), l = landing(r);
  return r.points.slice(0, l.i + 1).filter((_, i, a) => i % 4 === 0 || i === a.length - 1).map(p => ({x: p.x, z: p.z}));
 }
+// The same flight WITH ITS HEIGHT (Fairway 1.0, 30 November 2026): the ball's
+// centre above the level ground it was flown on, to where it lands, every
+// fourth sample -- what flight-trees.js asks whether a tree stands in the way.
+// The same flight, start and samples as previewTrack, so the two agree.
+export function previewFlight(club, launch, speed) {
+ const r = fly(club, launch, speed, curveCompensation(club, launch, speed)), l = landing(r);
+ return r.points.slice(0, l.i + 1).filter((_, i, a) => i % 4 === 0 || i === a.length - 1).map(p => ({x: p.x, y: p.y, z: p.z}));
+}
 
 // A PUTT'S BAR IS IN DISTANCE OF ROLL on a flat green at today's Stimp: full is
 // as far as the putter's full stroke rolls today.

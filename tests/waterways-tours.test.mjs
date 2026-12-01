@@ -155,6 +155,43 @@ test('a tree in the way of the ball is cleared from the view, one beside it is n
  assert(!treeBlocksView(cam, ball, {x: 0, z: 8, y: 0, h: 1, r: 1}));
 });
 
+test('only a tree that can be in the picture is cleared: never behind the camera, never beside it outside the picture (Fairway 1.0)', async () => {
+ const {viewClearing, viewHalfTan, cameraInCrown, crownInPicture, cameraInsideTree} = await import('../src/camera-tours.js');
+ const cam = {x: 0, y: 8, z: 0}, ball = {x: 0, y: 0, z: 24}, look = {x: 0, y: 2, z: 40};
+ const wide = viewHalfTan(53, 16 / 9), upright = viewHalfTan(53, 390 / 844);
+ assert.ok(Math.abs(wide - .885) < .01 && upright < .25, `half-widths ${wide}, ${upright}`);
+ // Behind the camera, out of its crown: the old ring cleared it; now left alone.
+ const behind = {x: 0, z: -7, y: 0, h: 14, r: 4};
+ assert.ok(cameraInsideTree(cam, behind), 'the old ring cleared it');
+ assert.equal(viewClearing(cam, look, ball, behind, wide), null);
+ assert.equal(viewClearing(cam, look, ball, behind, upright), null);
+ // Beside the camera: in a 16:9 picture it fills a side and is cleared; outside
+ // an upright phone's picture it is left alone.
+ const beside = {x: 6, z: 4, y: 0, h: 14, r: 2};
+ assert.ok(crownInPicture(cam, look, beside, wide) && !crownInPicture(cam, look, beside, upright));
+ assert.equal(viewClearing(cam, look, ball, beside, wide), 'line');
+ assert.equal(viewClearing(cam, look, ball, beside, upright), null);
+ // Just ahead and to the side of the camera, its crown wider than its record
+ // (Northern Woods, 30 November 2026: a white pine 8.2 m across, 1.4 m ahead):
+ // in a 16:9 picture.
+ assert.equal(viewClearing(cam, look, ball, {x: 8.2, z: 1.4, y: -12.7, h: 31.3, r: 4.9}, wide), 'inside');
+ // The camera inside the crown: always, whichever way it looks.
+ const crown = {x: 20, z: 30, y: 5, h: 18, r: 5}, inside = {x: 22, y: 15, z: 31};
+ assert.ok(cameraInCrown(inside, crown));
+ for (const at of [{x: 22, y: 15, z: 100}, {x: 22, y: 15, z: -100}, {x: 100, y: 15, z: 31}]) assert.equal(viewClearing(inside, at, null, crown, upright), 'inside');
+ // Above the crown, or under its foot: not inside.
+ assert.ok(!cameraInCrown({x: 20, y: 40, z: 30}, crown) && !cameraInCrown({x: 20, y: 0, z: 30}, crown));
+ // On the line to the ball within 30 m, as before, on any picture.
+ const onLine = {x: 0, z: 8, y: 0, h: 14, r: 3};
+ assert.equal(viewClearing(cam, look, ball, onLine, wide), 'line');
+ assert.equal(viewClearing(cam, look, ball, onLine, upright), 'line');
+ // Not in a view that clears only what the camera stands in (free flight).
+ assert.equal(viewClearing(cam, look, ball, onLine, wide, false), null);
+ // Past the 30 m reach on the line, or under it: left alone.
+ assert.equal(viewClearing(cam, {x: 0, y: 2, z: 80}, {x: 0, y: 0, z: 70}, {x: 0, z: 40, y: 0, h: 14, r: 3}, wide), null);
+ assert.equal(viewClearing(cam, look, ball, {x: 0, z: 8, y: 0, h: 1, r: 1}, wide), null);
+});
+
 test('a boulder, a house or a log in the way is cleared like a tree; one under the line is not (UI/UX pass V2)', async () => {
  const {treeBlocksView, viewBlocker} = await import('../src/camera-tours.js');
  const cam = {x: 0, y: 3, z: 0}, ball = {x: 0, y: 0, z: 24};

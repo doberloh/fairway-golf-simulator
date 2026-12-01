@@ -5,7 +5,11 @@
 //   node tools/capture/rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5]
 //
 // The spot is the rough-eye view's (overhaul.mjs): the nearest place to hole
-// 1's pin with rough 8 m all round. Three pictures in
+// 1's pin with rough 8 m all round, 10 m or more inside the property line.
+// With `--ground native` it is native-spot.mjs's instead: the native ground a
+// player meets -- nearest a hole's centre line, a fairway in sight, in the open
+// if any -- and the shot aimed at that fairway; none on the course, no stills.
+// Three pictures in
 // bench/shots/overhaul/<label>/<biome>/:
 //   ball-play.jpg   the play camera as a round shows it, the aim line toward the pin
 //   ball-clear.jpg  the same with the clouds' shadows off (is a dark patch a cloud?)
@@ -21,10 +25,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {launch, openGame, save, HIDE_HUD, hourFor} from './capture.mjs';
 import {gpuGate, logRun, readCard} from '../gpu-gate.mjs';
+import {nativeSpot} from './native-spot.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (name, d) => { const i = argv.indexOf(name); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-// `--ground native`: the ball on native ground, 8 m of it all round; `--ground
+// `--ground native`: the ball on native ground, 8 m of it all round, where a
+// player meets it (native-spot.mjs; meta.json's `spot.open` says whether a
+// tree's crown is over it, `spot.found: false` and no stills when there is
+// none on the course); `--ground
 // edge`: the ball on rough with native ground 6 to 20 m ahead toward the pin,
 // so the play camera looks across the edge between them (the review's
 // finding D, 30 November 2026). Default `rough`.
@@ -51,21 +59,43 @@ try {
  await p.evaluate(c => window.lab.course(c), {biome, holes: 9, seed, wind});
  await p.addStyleTag({content: HIDE_HUD});
  // The spot, and the ball put on it in the hole's own frame; the shot set up
- // toward the pin as a round would.
- const spot = await p.evaluate(([at, ground, hole]) => {
+ // toward the pin as a round would (rough, edge), or toward the fairway the
+ // native spot sees (native). Never past the property line: surface() answers
+ // out to the ground grid's edge, 150 m further, where the carpet grows nothing
+ // (the Pacific Northwest's native stills of 30 November 2026 stood 5 m past it).
+ const spot = await p.evaluate(([at, ground, hole, ruleSource]) => {
   const v = window.__view, w = v.world, g = w.holes[Math.min(hole, w.holes.length - 1)].worldPin; v.daylight.hour = at; v.daylight.rate = 0;
+  const INSET = 10, inside = (x, z) => Math.abs(x) <= w.halfX - INSET && Math.abs(z) <= w.halfZ - INSET;
+  if (ground === 'native') {
+   const s = new Function('return ' + ruleSource)()(w);
+   if (!s.found) return {ground, found: false, reason: s.reason, pin: g};
+   // The play camera stands where setUpTurn put it, facing the pin (__play
+   // sets `aim` after it and updateAim moves only the line), so it is set
+   // again along the aim: the fairway the spot sees.
+   const L = v.course.toLocal({x: s.x, z: s.z}), A = v.course.toLocal(s.aim), aim = Math.atan2(A.x - L.x, A.z - L.z) * 180 / Math.PI;
+   window.__play(L, aim); v.setCamera(L, aim, true);
+   v.aimLine.visible = true;
+   return {...s, aimDeg: +aim.toFixed(1), toward: s.aim, pin: g, ground};
+  }
   let best = null;
-  const on = ground === 'native' ? 'native' : 'rough', round = ground === 'edge' ? 3 : 8;
-  for (let r = 60; r < (ground === 'rough' ? 260 : 600) && !best; r += 10) for (let a = 0; a < 6.28; a += .2) { const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; let ok = w.surface(x, z) === on;
-   for (let k = 0; k < 8 && ok; k++) ok = w.surface(x + Math.cos(k * .785) * round, z + Math.sin(k * .785) * round) === on;
+  const round = ground === 'edge' ? 3 : 8;
+  for (let r = 60; r < (ground === 'rough' ? 260 : 600) && !best; r += 10) for (let a = 0; a < 6.28; a += .2) { const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; let ok = inside(x, z) && w.surface(x, z) === 'rough';
+   for (let k = 0; k < 8 && ok; k++) ok = w.surface(x + Math.cos(k * .785) * round, z + Math.sin(k * .785) * round) === 'rough';
    if (ok && ground === 'edge') { const d = Math.hypot(g.x - x, g.z - z), ux = (g.x - x) / d, uz = (g.z - z) / d; ok = false; for (let s = 6; s <= 20 && !ok; s += 2) ok = w.surface(x + ux * s, z + uz * s) === 'native'; }
    if (ok) { best = {x, z}; break; } }
   const found = best !== null;
   if (!best) best = {x: g.x, z: g.z - 60};
   window.__play(v.course.toLocal(best));
   v.aimLine.visible = true;
-  return {...best, pin: g, ground, found};
- }, [hourFor(biome, 'afternoon'), ground, hole]);
+  return {...best, toward: g, pin: g, ground, found};
+ }, [hourFor(biome, 'afternoon'), ground, hole, nativeSpot.toString()]);
+ // No native ground a player meets: no stills, the reason in meta.json, and a
+ // clean exit so a loop over landscapes carries on.
+ if (!spot.found && ground === 'native') {
+  await p.context().close();
+  fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({label, biome, tier, seed, hole, wind, spot, errors, at: new Date().toISOString()}, null, 1));
+  console.log(`${biome} (${tier}): no native spot on the playable part -- ${spot.reason}; no stills`);
+ } else {
  await p.waitForTimeout(4000);
  await save(p, [{file: path.join(dir, 'ball-play.jpg'), width: 1600, quality: .9}]);
  // The same with the clouds' shadows off: is a darker patch round the ball a
@@ -95,12 +125,13 @@ try {
   await save(p, [{file: path.join(dir, 'ball-colony.jpg'), width: 1600, quality: .9}]);
   colony.play = await p.evaluate(() => { const v = window.__view, c = v.camera.position, b = v.ball.position;
    return {mode: v.config.mode, height: +(c.y - b.y).toFixed(2), fromBall: +Math.hypot(c.x - b.x, c.z - b.z).toFixed(2)}; });
-  await p.evaluate(s => { const v = window.__view; window.__play(v.course.toLocal(s)); v.aimLine.visible = true; }, {x: spot.x, z: spot.z});
+  await p.evaluate(s => { const v = window.__view, L = v.course.toLocal(s); if (s.aimDeg != null) { window.__play(L, s.aimDeg); v.setCamera(L, s.aimDeg, true); } else window.__play(L); v.aimLine.visible = true; }, {x: spot.x, z: spot.z, aimDeg: spot.aimDeg});
   await p.waitForTimeout(3000);
  }
- // 3 m to the side of the line to the pin, at knee height, looking at the ball.
+ // 3 m to the side of the line to the pin (native: to the fairway it aims
+ // at), at knee height, looking at the ball.
  const side = await p.evaluate(s => {
-  const dx = s.pin.x - s.x, dz = s.pin.z - s.z, L = Math.hypot(dx, dz) || 1, cx = s.x - dz / L * 3, cz = s.z + dx / L * 3;
+  const dx = s.toward.x - s.x, dz = s.toward.z - s.z, L = Math.hypot(dx, dz) || 1, cx = s.x - dz / L * 3, cz = s.z + dx / L * 3;
   window.lab.camera({x: cx, z: cz, yaw: Math.atan2(s.x - cx, s.z - cz) * 180 / Math.PI, height: .5, pitch: -9});
   window.__view.aimLine.visible = true;
   return {cx, cz};
@@ -114,7 +145,8 @@ try {
  await save(p, [{file: path.join(dir, 'wind-2.jpg'), width: 1600, quality: .9}]);
  await p.context().close();
  fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({label, biome, tier, seed, hole, wind, spot, play, side, colony, clock, errors, at: new Date().toISOString()}, null, 1));
- console.log(`${biome} (${tier}): ball in the rough at ${spot.x.toFixed(1)}, ${spot.z.toFixed(1)}; play camera ${JSON.stringify(play)}; wind stills ${(clock.wind2 - clock.wind1).toFixed(2)} s of the view's clock apart; ${errors.length} error(s)`);
+ console.log(`${biome} (${tier}): ball on ${ground} at ${spot.x.toFixed(1)}, ${spot.z.toFixed(1)}${ground === 'native' ? ` (${spot.open ? 'open' : 'under trees'}, ${spot.fromCentre} m from hole ${spot.hole + 1}'s centre line, ${spot.fromEdge} m inside the property line)` : ''}; play camera ${JSON.stringify(play)}; wind stills ${(clock.wind2 - clock.wind1).toFixed(2)} s of the view's clock apart; ${errors.length} error(s)`);
+ }
 } finally {
  await b.close();
  logRun({goal: 'fairway-1-0', what: `rough-ball ${label}: ${biome} (${tier})`, started, before: card, after: readCard(), result: errors.length ? `${errors.length} errors` : 'ok'});

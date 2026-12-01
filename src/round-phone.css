@@ -484,6 +484,11 @@
  /* Sideways the bar stands under the golfers, the map under it -- off the
     top centre, where MENU sat on the pin's yards (round 2). */
  #world[data-mode=play]:not(.aim-view) .minimap{top:112px!important;height:118px!important}
+ /* A tree in the way over the club box as upright (below): in the row,
+    sideways, the meter's shape name ("PITCHING WEDGE · NORMAL") lay across
+    it (seen 30 November 2026, Classic Parkland at 844 x 390). */
+ #world[data-mode=play] .club-control>.lie-readout .tree-way{position:absolute;left:0;bottom:calc(100% + 6px);padding:3px 8px;font-size:11px;line-height:1.2}
+ #world[data-mode=play] .club-control>.lie-readout .tree-way.crown{background:var(--panel);opacity:1;color:var(--soft)}
 }
 @container app (max-width:560px) and (min-height:501px){
  /* Upright: the golfers top right, as on every other screen, and the wind
@@ -502,4 +507,10 @@
  /* As wide as the screen allows, at most 366 (round 5: 366 ran 3 px off
     each side of a 360-wide phone). */
  #world[data-mode=play] .swing-meter{width:min(366px,calc(100% - 24px))!important}
+ /* A TREE IN THE WAY (Fairway 1.0, 30 November 2026; main.js findTreeWay)
+    sits just over the box, not in its first row: in the row it widened the
+    box under the aim pad, which hid it (seen upright, Classic Parkland). A
+    crown's quiet note takes the panel's ground to read over the grass. */
+ #world[data-mode=play] .club-control>.lie-readout .tree-way{position:absolute;left:0;bottom:calc(100% + 6px);padding:3px 8px;font-size:11px;line-height:1.2}
+ #world[data-mode=play] .club-control>.lie-readout .tree-way.crown{background:var(--panel);opacity:1;color:var(--soft)}
 }

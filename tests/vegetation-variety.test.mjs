@@ -155,7 +155,7 @@ test("a tee shot's carry is kept clear of tall grass, and only the carry",()=>{
 // camera is hidden and comes back when the camera leaves -- checked since 9
 // November 2026, when the check started looking only at the trees near the
 // camera and touching only the trees whose state changed (the frame-rate goal).
-test('a tree the camera stands in is hidden, and shown again when it leaves', () => {
+test('a tree the camera stands in is cleared at the inside level, and solid again when it leaves', () => {
  const world = generateWorld({seed: 'CAMERA-TREE', biome: 'pacnw', holes: 9});
  const view = {world, style: 'cartoon', group: new T.Group(), treeInstances: [], quality: {foliage: 1, grass: 1}, resources: [], config: {mode: 'free'}};
  addVegetation(view);
@@ -163,7 +163,11 @@ test('a tree the camera stands in is hidden, and shown again when it leaves', ()
  const hiddenOf = t => view.treeInstances.flatMap(b => b.owners.map((o, i) => o === t ? b.hidden[i] : null)).filter(v => v !== null);
  view.camera = {position: new T.Vector3(tree.x, tree.y + tree.h * .6, tree.z)}; view.look = new T.Vector3(tree.x + 50, tree.y + 5, tree.z);
  view.clearCameraTrees();
- assert.ok(hiddenOf(tree).length && hiddenOf(tree).every(v => v === 1), 'the tree round the camera is hidden');
+ // Since Fairway 1.0 (30 November 2026) the flag is a level: the camera's own
+ // crown is see-through at SEE_LEVEL.inside, its shadow kept (instance-cull.js).
+ assert.ok(hiddenOf(tree).length && hiddenOf(tree).every(v => v === 14), 'the tree round the camera is cleared at the inside level');
+ // Every tree mesh asks to be see-through rather than hidden.
+ assert.ok(view.treeInstances.every(b => b.mesh.userData.seeThrough === true));
  const far = world.trees.find(t => Math.hypot(t.x - tree.x, t.z - tree.z) > 300);
  assert.ok(hiddenOf(far).every(v => v === 0), 'a tree 300 m off is not');
  view.camera.position.set(tree.x + 400, tree.y + 200, tree.z); view.look.set(tree.x + 450, tree.y, tree.z);

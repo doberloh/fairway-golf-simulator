@@ -19642,3 +19642,109 @@ not happen."
   Phone on Hawaii and Florida (on the gold build); the long views on
   Lowcountry, Northern Woods and Parkland. Not seen: Medium and Ultra, a
   moving camera, the seasons, the frame rate, Phone on the green build.
+
+### Trees near the camera: see-through, their shadows kept; a tree in the way (30 November 2026)
+
+**The owner's report** (30 November 2026): "Trees off camera are also
+disappearing with their shadows (like if a tree is behind me). I'm thinking
+trees should become semi transparent when we are close, dont obstruct the
+camera view at all, and dont remove their shadows, and we need to make it
+clear if the tree is in between the ball and the aim point so users dont
+make mistakes."
+
+**Why the shadow went.**
+- The play camera's clearing (vegetation.js `clearCameraTrees`, since 21
+  October) hid a tree by a flag the instance cull reads.
+- The cull's `write()` then left the tree out of the picture, every shadow
+  map's prefix and the far maps' caster.
+- The two tests that set the flag measured no direction:
+  - the ring round the camera, `r*1.9+1.5` (9.1 m for a 4 m crown), in every
+    mode;
+  - a fixed 16:9 cone, `VIEW_CONE` 0.9.
+- The view cull was not the cause. It keeps every square within 60 m (Phone
+  15 m); past that it stretches each square's box away from the sun by its
+  shadow before testing it.
+- The same was true in 0.9.24.
+- Seen on Classic Parkland and Northern Woods (seed overhaul, hole 1, High
+  and Low): with a tree 7 m behind the play camera, its shadow over the ball
+  was missing in 0.9.24 and is there now.
+
+**The see-through.** The swap's screen-pattern dissolve, in a small mesh of
+its own per mesh (at most 64 trees, PLACED), drawn with the fade copy of the
+material.
+- Levels (PLACED): 13 of 16 pixels dropped on the line to the ball, 14 with
+  the camera inside the crown. "dont obstruct the camera view at all" asks
+  for the ball and the target to read through it.
+- Rejected again, for the reasons of 9 November:
+  - true transparency (sorting a crown's own lobes);
+  - the dissolve on every tree material (6.1% of an Ultra frame on the
+    Redwood Coast);
+  - routing see-through trees through the existing fade mesh, which on
+    purpose casts nothing for a near crown fading out.
+- **The shadow is whole at no cost.** three's shadow pass uses its own depth
+  material, so the dissolve never reaches it. (three 0.186
+  `WebGLShadowMap.getDepthMaterial` copies only the map, alphaMap and
+  alphaTest, never onBeforeCompile.)
+- **The pattern.** The 4x4 ordered pattern was compared with the swap's
+  hash: the ordered one reads as an even halftone, lighter in the sky; the
+  hash reads grainier. The ordered one was chosen, alone. Its threshold is
+  bit arithmetic, not a table: the fade program's fragment text grew by 135
+  characters and its vertex text by 90.
+
+**What a see-through tree costs**, counted in the T1 captures (seed overhaul,
+hole 1, High and Low alike):
+- One draw per part (a painted tree is two, bark and leaves) and the model's
+  own triangles: about 12,500 for a Parkland maple or pin oak, 6,200 to
+  12,500 on Northern Woods. A hidden tree cost nothing.
+- The play camera cleared one to four trees at each spot: 2 to 8 draws,
+  12,000 to 51,000 triangles.
+- The same triangles again in each shadow map that takes the tree:
+  - Low, Medium and Phone: the one map.
+  - High and Ultra: the nearest map. For painted middle-version trees the
+    far two are served by the caster as extra instances, with no new draw.
+- A draw in the god-ray mask on High and Ultra while the sun is in shot.
+- **The payer** (`NEAR_UNSEEN`): squares in the 60 m ring out of the widened
+  view past 25 m (PLACED) are drawn as their far version. Two to five such
+  squares at the T1 spots. Its frame measurement against 0.9.24 is owed.
+
+**Only what is in the picture is cleared** (camera-tours.js, PLACED):
+- The camera in the crown, `r*1.1+.5`.
+- The old ring only for a crown in the picture: counted `r*1.2+1` ahead and
+  `r*1.5+1.5` across (`CROWN_ACROSS`). Across was `r*1.2+1` until the
+  capture with the camera inside a Northern Woods pine: a white pine 8.2 m
+  to the side and 1.4 m ahead stayed solid and filled a third of the
+  picture, since a drawn crown reaches past its record. The change was
+  checked against the world's trees there, not re-photographed.
+- The picture's half-width from three's fov and aspect: `tan(26.5 deg)` x
+  16/9 = 0.885 at a desk, 0.23 for a phone held upright (390 x 844), against
+  VIEW_CONE's 0.9 for both.
+- The line test is otherwise unchanged (30 m, crown x1.2 + 1 m, VIEW_BIG).
+- Not counted: the bay's lens shift (`filmOffset`). The test is flat, so a
+  crown wholly under the picture's foot still counts.
+
+**A tree in the way** (flight-trees.js), PLACED:
+- The flight is the club's swing on level ground in still air, as the curved
+  aim line is. Wind, slope and the swing's spread are left out.
+- Its height is scaled with the circle, as its length is.
+- Trunk: within `trunkRadius` + the ball's radius + 0.75 m of the pole,
+  below the top.
+- Crown: within the crown's radius below the top. In this game the ball
+  passes through: physics.js makes every tree a pole of `trunkRadius`
+  (`h*0.027`, 0.14-3.6 m) from its foot to its top, and crowns stop nothing.
+- Plants under 2 m are never in the way.
+- Trees considered: within the circle and 40 m.
+- Examples, seed overhaul, hole 1:
+  - Classic Parkland: a wedge 45 m short of a 22 m pin oak, aimed at it, met
+    it as `trunk` at 43.6 m, 20 m up.
+  - Northern Woods: a 9-iron aimed at a tree 45 m out met another tree's
+    crown first, at 27.3 m.
+  - The game's own verdict, read back from the HUD, matched these.
+- Shown (PLACED):
+  - the word on the lie's line: "Tree in the way" on a white chip,
+    "Through the branches" quietly;
+  - a ring where the flight meets the tree, white with dark edges, outer
+    radius 2.4% of the distance to the camera (about 22 pixels on a
+    900-pixel picture), the crown's at 0.75 times the size and 55% opacity;
+  - the aim line past the tree at 30%.
+- Both kinds are shown; whether leaves should warn at all is the owner's to
+  decide (flight-trees.js `TREE_WAY_SHOWN`).
