@@ -285,12 +285,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     `THINNER.<key>.on` in src/biomes.js, off. Southern Pines' waste adds
     14 draws a ring; Desert Mountain's hardpan scrub is a second mesh a
     tile. Whichever is slower than 0.9.24 goes to its thinner version.
-  - **Winter on the two desert landscapes.** `WINTER_OF` in src/seasons.js
-    names Desert Resort by an old key (`desertresort`; its record is
-    `dresort`), so the owner's "Winter should stay green" has not reached
-    it since the rename, and Desert Mountain now copies it: both go
-    dormant straw in winter. One line; it changes Desert Resort's winter,
-    so it waits for the owner's word.
+  - Winter on the two desert landscapes is fixed (the owner: "Stay Green.
+    Winter in the desert doesn't change on golf courses."); not seen in a
+    winter round.
   - **The line where the carpet ends** (the owner, shown Badlands at knee
     height: "Yes, fix it"). **Built (RESEARCH, *The carpet's end*), not
     seen played:** the regular rough's light and dark eases to the paint

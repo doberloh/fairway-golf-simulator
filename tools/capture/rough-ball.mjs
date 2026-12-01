@@ -45,6 +45,11 @@ const tier = opt('--tier', 'ultra'), wind = Number(opt('--wind', 15)), gap = Num
 // `--colony-at x,z`: the ball-colony still at that spot (a build with no
 // `longGrassSpots`, such as 0.9.24's, beside another build's colony; p8).
 const seed = opt('--seed', 'overhaul'), hole = Number(opt('--hole', 0)), colonyAt = opt('--colony-at', null)?.split(',').map(Number) ?? null;
+// `--size WxH`: the picture's size (the owner, 30 November 2026: "can we at
+// least take 1440p screenshots?"; 2560x1440 for pictures he will look at).
+// Default 1600x900, the lightest that answers a look question beside a game.
+const [W, H] = String(opt('--size', '1600x900')).split('x').map(Number);
+if (!(W > 0 && H > 0)) throw Error('--size wants WxH, for example 2560x1440');
 const [label, biome] = argv;
 if (!label || !biome) throw Error('usage: node tools/capture/rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5] [--ground rough|native|edge]');
 const dir = path.join('bench', 'shots', 'overhaul', label, biome);
@@ -53,7 +58,7 @@ const card = gpuGate({goal: 'fairway-1-0', cap: Infinity, restMin: 0, utilMax: 3
 const started = new Date().toISOString(), errors = [], clock = {};
 const b = await launch();
 try {
- const p = await openGame(b, {width: 1600, height: 900, density: 1, quality: tier, ...(build ? {game: build} : {})});
+ const p = await openGame(b, {width: W, height: H, density: 1, quality: tier, ...(build ? {game: build} : {})});
  p.on('pageerror', e => errors.push(`page error: ${e.message}`));
  p.on('console', m => { if (m.type() === 'error') errors.push(`console.error: ${m.text().slice(0, 300)}`); });
  await p.evaluate(c => window.lab.course(c), {biome, holes: 9, seed, wind});
@@ -97,12 +102,12 @@ try {
   console.log(`${biome} (${tier}): no native spot on the playable part -- ${spot.reason}; no stills`);
  } else {
  await p.waitForTimeout(4000);
- await save(p, [{file: path.join(dir, 'ball-play.jpg'), width: 1600, quality: .9}]);
+ await save(p, [{file: path.join(dir, 'ball-play.jpg'), width: W, quality: .9}]);
  // The same with the clouds' shadows off: is a darker patch round the ball a
  // cloud's shadow or the grass?
  const depth = await p.evaluate(() => { const u = window.__view.cloudUniforms; const d = u?.cloudDepth.value ?? null; if (u) u.cloudDepth.value = 0; return d; });
  await p.waitForTimeout(600);
- await save(p, [{file: path.join(dir, 'ball-clear.jpg'), width: 1600, quality: .9}]);
+ await save(p, [{file: path.join(dir, 'ball-clear.jpg'), width: W, quality: .9}]);
  await p.evaluate(d => { const u = window.__view.cloudUniforms; if (u && d !== null) u.cloudDepth.value = d; }, depth);
  // Where the play camera stood: the carpet fades out 20-32 m from it (16 m on Phone).
  const play = await p.evaluate(() => { const v = window.__view, c = v.camera.position, b = v.ball.position;
@@ -122,7 +127,7 @@ try {
  }, [spot, colonyAt]);
  if (colony) {
   await p.waitForTimeout(5000);
-  await save(p, [{file: path.join(dir, 'ball-colony.jpg'), width: 1600, quality: .9}]);
+  await save(p, [{file: path.join(dir, 'ball-colony.jpg'), width: W, quality: .9}]);
   colony.play = await p.evaluate(() => { const v = window.__view, c = v.camera.position, b = v.ball.position;
    return {mode: v.config.mode, height: +(c.y - b.y).toFixed(2), fromBall: +Math.hypot(c.x - b.x, c.z - b.z).toFixed(2)}; });
   await p.evaluate(s => { const v = window.__view, L = v.course.toLocal(s); if (s.aimDeg != null) { window.__play(L, s.aimDeg); v.setCamera(L, s.aimDeg, true); } else window.__play(L); v.aimLine.visible = true; }, {x: spot.x, z: spot.z, aimDeg: spot.aimDeg});
@@ -137,12 +142,12 @@ try {
   return {cx, cz};
  }, spot);
  await p.waitForTimeout(2500);
- await save(p, [{file: path.join(dir, 'ball-side.jpg'), width: 1600, quality: .9}]);
+ await save(p, [{file: path.join(dir, 'ball-side.jpg'), width: W, quality: .9}]);
  clock.wind1 = await p.evaluate(() => window.__view.foliageTime.value);
- await save(p, [{file: path.join(dir, 'wind-1.jpg'), width: 1600, quality: .9}]);
+ await save(p, [{file: path.join(dir, 'wind-1.jpg'), width: W, quality: .9}]);
  await p.waitForTimeout(gap * 1000);
  clock.wind2 = await p.evaluate(() => window.__view.foliageTime.value);
- await save(p, [{file: path.join(dir, 'wind-2.jpg'), width: 1600, quality: .9}]);
+ await save(p, [{file: path.join(dir, 'wind-2.jpg'), width: W, quality: .9}]);
  await p.context().close();
  fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({label, biome, tier, seed, hole, wind, spot, play, side, colony, clock, errors, at: new Date().toISOString()}, null, 1));
  console.log(`${biome} (${tier}): ball on ${ground} at ${spot.x.toFixed(1)}, ${spot.z.toFixed(1)}${ground === 'native' ? ` (${spot.open ? 'open' : 'under trees'}, ${spot.fromCentre} m from hole ${spot.hole + 1}'s centre line, ${spot.fromEdge} m inside the property line)` : ''}; play camera ${JSON.stringify(play)}; wind stills ${(clock.wind2 - clock.wind1).toFixed(2)} s of the view's clock apart; ${errors.length} error(s)`);

@@ -20025,13 +20025,15 @@ PLACED):
   tan, so the desert floor and the light do not move. The 2D map's ground
   follows the rough (green), its other grounds their own map colours. Its
   seasons are Desert Resort's (`GREEN.dmountain` = `GREEN.dresort`, .2 / .25
-  / .1). **Winter:** both go the desert region's dormant straw: seasons.js
-  `WINTER_OF` names Desert Resort by its old key `desertresort`, while its
-  record's key is `dresort`, so the owner's "Winter should stay green" (5
-  November) has not reached Desert Resort since the keys were renamed. Not
-  changed here (it moves Desert Resort's winter); a one-line fix, the
-  owner's call. A record and colour change: `tools/biome-fingerprint.mjs
-  --check` below.
+  / .1). **Winter:** both stay green. seasons.js `WINTER_OF` had named Desert
+  Resort by its old key `desertresort`, while its record's key is `dresort`,
+  so the owner's "Winter should stay green" (5 November) had not reached
+  Desert Resort since the keys were renamed, and both wintered as the
+  desert's dormant straw. Asked that night, the owner: "Stay Green. Winter in
+  the desert doesn't change on golf courses." `WINTER_OF` now names `dresort`
+  and `dmountain` (tests/seasons.test.mjs holds both, and that another
+  desert-region landscape still goes dormant). A record and colour change:
+  `tools/biome-fingerprint.mjs --check` below.
 - **`scrub`** (floor.js KINDS), on Desert Mountain's hardpan only since the
   green rough: seven one-triangle blades a patch, 0.2-0.4 m (round 1:
   0.12-0.3), half-width 1.6 cm, a little splay and droop, no head, a ramp of

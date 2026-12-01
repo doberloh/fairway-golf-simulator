@@ -70,7 +70,13 @@ export const WINTER = {
 // A landscape that winters unlike its region: a Las Vegas resort is overseeded and
 // stays green (the owner, 5 November 2026: "Winter should stay green"; the USGA
 // says water limits are ending full overseeding there: RESEARCH).
-export const WINTER_OF = {desertresort: 'green'};
+// The landscape's own key is `dresort` since the rename (the regions' table
+// maps the old `desertresort` to it), so the line above had stopped reaching
+// it and Desert Resort wintered as the desert's dormant straw. Desert
+// Mountain's rough is green grass too since 30 November 2026, and the owner,
+// asked that night whether the two should stay green in winter: "Stay Green.
+// Winter in the desert doesn't change on golf courses."
+export const WINTER_OF = {desertresort: 'green', dresort: 'green', dmountain: 'green'};
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
 // HOW GREEN EACH LANDSCAPE'S ROUGH IS, SPRING, SUMMER AND AUTUMN (the owner, 4

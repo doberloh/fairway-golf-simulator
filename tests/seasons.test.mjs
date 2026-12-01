@@ -184,3 +184,17 @@ test('no evergreen turns in autumn: every conifer and palm is on the list or has
  }
  for (const k of ['cedar', 'tanoak', 'seedling', 'swordfern']) assert.ok(EVERGREEN.has(k), k);
 });
+
+// The owner, 30 November 2026: "Stay Green. Winter in the desert doesn't
+// change on golf courses." WINTER_OF had named Desert Resort by a key it no
+// longer has, so the landscape wintered as its region's dormant straw.
+test('the two desert landscapes stay green in winter, by the key their records carry', async () => {
+ const {regionOf} = await import('../src/regions.js');
+ for (const k of ['dresort', 'dmountain']) {
+  assert.equal(BIOMES[k].key, k, `${k}'s record carries its own key`);
+  assert.deepEqual(seasonPalette(BIOMES[k], 'winter', regionOf(k)), {}, `${k} changes in winter`);
+ }
+ // Another desert-region landscape still goes dormant: the rule is theirs alone.
+ const other = Object.keys(BIOMES).find(k => !['dresort', 'dmountain'].includes(k) && regionOf(k) === 'desert' && BIOMES[k].studio !== false && !BIOMES[k].hidden);
+ if (other) assert.notDeepEqual(seasonPalette(BIOMES[other], 'winter', 'desert'), {}, `${other} should still winter as the desert does`);
+});
