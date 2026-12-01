@@ -20,7 +20,7 @@ import {regionOf} from './regions.js';
 import {SEASON_TINTS} from './season-tints.js';
 import {bareInWinter,bloomIn,UNDER_SNOW,dullInWinter,curedInWinter,SNOW_GRASS_HEIGHT,RICH,roughGreen} from './seasons.js';
 import {PALMS} from './built-world.js';
-import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare,bladeSpread,patchColour,groundTone} from './floor.js';
+import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare,bladeSpread,patchColour,groundTone,easeRange,easeGlsl} from './floor.js';
 import {localReliefField,groundTints} from './ground.js';
 import {GROUND_TINT} from './grounds.js';
 // The regions with wildflowers in the rough. By region: the list was of
@@ -1788,7 +1788,7 @@ function addNearbyGrass(view){
  // the colour lab's live changes reach tiles built after them.
  // Read with each tile, and every tile, colony and far blade painted again
  // when the paint moves (carpetPainter refresh; updateGrass below).
- let carpetMat=null;const tipGeo=[],carpetNormal=new T.Vector3(),carpetTilt=new T.Quaternion(),pc3=[0,0,0];
+ let carpetMats=[];const tipGeo=[],carpetNormal=new T.Vector3(),carpetTilt=new T.Quaternion(),pc3=[0,0,0];
  let painter=null,tips=null,edges=[];const fr=carpet?floorOf(bio,'rough'):null,fn=carpet?floorOf(bio,'native'):null;
  view.grassTopAt=null; // the aim line's lift: set below on a carpet landscape, none on another course
 
@@ -1805,15 +1805,24 @@ function addNearbyGrass(view){
   // shows the waves crossing the rough. PLACED.
   // The ramp (floor.js NATIVE_LOOK; the lawn's is 1, drawn as before), and a
   // stand's heads on a share of its patches, kept past the thinning (below).
-  carpetMat=rampMaterial(groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.3,true)),'instanceColor',null,'-carpet');
   // (The native stand's: no other ground's kind carries heads.)
   const headShare=fn?KINDS[fn.key]?.headShare??0:0;
+  // THE CONTRAST EASES OUT BEFORE THE CARPET ENDS (floor.js EASE, easeGlsl;
+  // the carpet's end, 30 November 2026): the regular rough's tip groups
+  // (a kind with `ease`: the lawn, the Badlands' grama) draw with a second
+  // carpet material whose blades' light and dark go to the paint's with
+  // distance from the ring's centre; every other group with the first. A
+  // program more on a landscape with both, no draw more: a tile already
+  // draws a mesh a tip group.
+  const easeKind=tips.groups.map(t=>KINDS[t.kind]?.ease?KINDS[t.kind]:null),easeAt=easeRange(ft);
   // The grounds past rough and native that the paint blends over the rough
   // here and the carpet follows (the last five: hardpan, waste), from the
   // landform's own list; a built course has none (its lie decides).
   edges=['hardpan','waste'].filter(g=>Object.values(w.landform?.kinds??{}).includes(g));
-  const compile=carpetMat.onBeforeCompile,key=carpetMat.customProgramCacheKey;
-  carpetMat.customProgramCacheKey=()=>key.call(carpetMat)+'-carpet-'+fadeRange+'-h'+headShare+'-lane';
+  const makeCarpet=ek=>{
+  const carpetMat=rampMaterial(groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.3,true)),'instanceColor',null,'-carpet');
+  const compile=carpetMat.onBeforeCompile,key=carpetMat.customProgramCacheKey,eased=ek?easeGlsl(ek,easeAt):'';
+  carpetMat.customProgramCacheKey=()=>key.call(carpetMat)+'-carpet-'+fadeRange+'-h'+headShare+'-lane'+(ek?'-ease'+eased:'');
   carpetMat.onBeforeCompile=shader=>{compile(shader);shader.uniforms.floorClear=view.floorClear;shader.uniforms.floorFocus=view.floorFocus;
    shader.vertexShader=patchShader(patchShader(shader.vertexShader,'#include <common>','#include <common>\nattribute vec3 bladeRoot;uniform vec4 floorClear;uniform vec2 floorFocus;\n'+CLEAR_GLSL,'the carpet'),
     // The thinning with distance (floor.js THIN) by a hash of where the patch
@@ -1823,9 +1832,15 @@ function addNearbyGrass(view){
     // CLEAR.lane; p7): shortened, its footprint whole, and a blade the wind
     // pushed shortened with its push, not left lying as a streak. Nothing
     // is cleared for the ball or the aim (p8: the owner saw both).
-    'mvPosition=modelViewMatrix*mvPosition;',`vec3 carpetAt=instanceMatrix[3].xyz;float carpetFar=distance(carpetAt.xz,floorFocus);float carpetThin=${thinGlsl(ft.fade[0],'carpetFar','gustHash(carpetAt.xz*1.37+vec2(.5,7.1))')};float carpetKeep=(1.-smoothstep(${fadeRange},carpetFar))*mix(carpetThin,${headShowGlsl(headShare,'carpetAt')},bladeRamp.z);vec3 carpetBlade=carpetAt+((instanceMatrix*vec4(bladeRoot.x,0.,bladeRoot.z,1.)).xyz-carpetAt)*carpetKeep;mvPosition.xyz=carpetBlade+(carpetAt+(mvPosition.xyz-carpetAt)*carpetKeep-carpetBlade)*floorLaneHeight(carpetAt,cameraPosition,floorClear,length(instanceMatrix[1].xyz));mvPosition=modelViewMatrix*mvPosition;`,'the carpet');};
+    'mvPosition=modelViewMatrix*mvPosition;',`vec3 carpetAt=instanceMatrix[3].xyz;float carpetFar=distance(carpetAt.xz,floorFocus);${eased}float carpetThin=${thinGlsl(ft.fade[0],'carpetFar','gustHash(carpetAt.xz*1.37+vec2(.5,7.1))')};float carpetKeep=(1.-smoothstep(${fadeRange},carpetFar))*mix(carpetThin,${headShowGlsl(headShare,'carpetAt')},bladeRamp.z);vec3 carpetBlade=carpetAt+((instanceMatrix*vec4(bladeRoot.x,0.,bladeRoot.z,1.)).xyz-carpetAt)*carpetKeep;mvPosition.xyz=carpetBlade+(carpetAt+(mvPosition.xyz-carpetAt)*carpetKeep-carpetBlade)*floorLaneHeight(carpetAt,cameraPosition,floorClear,length(instanceMatrix[1].xyz));mvPosition=modelViewMatrix*mvPosition;`,'the carpet');};
   view.lazyMaterials?.push(carpetMat);
-  standIn(tipGeo[0],carpetMat);
+  return carpetMat;
+  };
+  // One material a distinct eased kind (the lawn's and grama's numbers are the
+  // stop's, so a landscape has one), and the plain one for the rest.
+  const plain=easeKind.some(k=>!k)?makeCarpet(null):null,easeMats=new Map();
+  carpetMats=easeKind.map(k=>{if(!k)return plain;const s=easeGlsl(k,easeAt);if(!easeMats.has(s))easeMats.set(s,makeCarpet(k));return easeMats.get(s);});
+  carpetMats.forEach((m,k)=>{if(carpetMats.indexOf(m)===k)standIn(tipGeo[k],m);});
   // THE AIM LINE RIDES ON THE GRASS (p8: the aim no longer clears a line
   // through it). The carpet's tallest top at a spot, in metres over the
   // ground: on rough and native ground the tallest patch its kinds grow there
@@ -1868,7 +1883,7 @@ function addNearbyGrass(view){
  };
  const carpetTile=(tx,tz,reach=0)=>{
   const grow=reach<=ft.range,rnd=tileRandom(w.seed,tx,tz),count=tileCandidates(carpet,ft),tile=new T.Group(),heaths=[];
-  const meshes=grow?tipGeo.map(g=>new T.InstancedMesh(g,carpetMat,count)):[],kept=meshes.map(()=>0);
+  const meshes=grow?tipGeo.map((g,k)=>new T.InstancedMesh(g,carpetMats[k],count)):[],kept=meshes.map(()=>0);
   // Pine straw's painted edge (floor.js strawShare): asked only on a tile
   // with straw within its reach, so open rough pays nothing (it asked the lie,
   // `groundCover`, a patch until stage C). A built course has no field: the lie.

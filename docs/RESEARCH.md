@@ -19901,8 +19901,9 @@ numbers are PLACED:
 
 | lever | medium | strong | stronger |
 |---|---|---|---|
-| lawn root (`rootDark`, was 1) | .92 | .90 | .87 |
-| lawn tip (`tipRatio`, was [1.17, 1.12, .98]), the lift that balances the root at the ball | [1.191, 1.135, .978] | [1.222, 1.157, .974] | [1.288, 1.203, .966] |
+| lawn root (`rootDark`, was 1) | .92, **.98 since the carpet's end** | .90, **.975** | .87, **.97** |
+| lawn tip (`tipRatio`, was [1.17, 1.12, .98]), the lift that balances the root at the ball | [1.191, 1.135, .978], **[1.034, 1.024, .996]** | [1.222, 1.157, .974], **[1.042, 1.03, .995]** | [1.288, 1.203, .966], **[1.051, 1.036, .994]** |
+| (the carpet's end, below: seen low a blade shows its tip, so the strong root and tip read about 6% lighter and yellower than the paint at 3 degrees; now gentle, and the mottle eases to the paint with distance on the card) | | | |
 | each lawn blade its own brightness (`spread`, centred by area) | +-15% | +-20% | +-25% |
 | each lawn patch its own brightness (`mottle`, the cell's own value draw; was CLUMP_VALUE's 3%) | +-8% | +-12% | +-16% |
 | a patch's lean with it (`warm`, r, g, b a unit: lighter a touch yellower) | .03, 0, -.045 | .04, 0, -.06 | .053, 0, -.08 |
@@ -20199,3 +20200,104 @@ back) and at knee height, High and Low:
 **`tools/biome-fingerprint.mjs --check`** (once, at the end): "1 biome
 record(s) changed: dmountain"; "The GROUND is unchanged, so no
 GENERATOR_VERSION bump is owed". Not saved (the coordinator's step).
+
+### The carpet's end: no line where the blades stop (30 November 2026)
+
+**Why.** The owner, shown Badlands at knee height
+(`last5-r2-now-high/badlands/ball-side`): the textured blades stop a few
+car-lengths out and the ground goes smooth along a visible line. Asked
+whether it bothered him: "Yes, fix it". His rule: nothing taller, darker or
+sparser may start at a radius from the camera. Notes and pictures:
+docs/studies/fairway-1-0/edge-notes.md, bench/shots/overhaul/edge-sheets/
+(local).
+
+**What the line was, measured** (the rasteriser of tests/carpet-contrast-raster.mjs,
+now with the paint's own grain -- the rough's detail atlas as ground.js reads
+it, held back by how much ground a pixel covers -- and the knee-height
+still's ground probed in Node, `edge-probe.mjs`):
+- **A tip's colour seen low.** The stronger stop's dark root (.87) under a tip
+  29% redder and 20% greener was balanced for the play camera (21 degrees);
+  at 3 degrees a blade shows its tip, and the carpet read 5.8% lighter and
+  yellower than the paint it ended on (1.5 degrees: 6.9%). The carpet before
+  the contrast was 6.6% lighter there too.
+- **A texture step.** At knee height (an eye about 1.25 m up) the carpet's
+  s.d. between screen pixels fell from 11.5% at 24 m to 5.1% at 28 m and 2.0%
+  at 32 m: 6.4 points in 4 m.
+- **A slope that packs it into a line.** At the Badlands spot the ground on
+  the frame's left falls away at nearly the eye's own angle -- 1.1 m down at
+  10 m, 2.4 at 20, 3.9 at 30 -- so everything from about 20 m to 40 m lies in
+  about 11 pixel rows. Wherever the blades are taken away by distance, they
+  are taken away inside those rows. No crest hides anything there.
+
+**What was tried and did not do it alone** (round 1): the stops' root and tip
+made gentle, and the shrink started at 12 m rather than 20 (Phone 6). The
+yellow went, but the line stayed at that spot: a longer fade in distance is
+still a dozen rows on such a slope. The longer shrink was reverted (it also
+shortened the play camera's carpet from 12 m).
+
+**What was built** (all PLACED):
+- **The stops' root and tip are gentle** (floor.js `CONTRAST_STOPS`): roots
+  .98, .975, .97 and tips lifted .2, .25, .3 of the old [1.17, 1.12, .98] -
+  1, balanced at the play camera's 21 degrees (edge-measure.mjs): within 1% of
+  the paint from 3 degrees to overhead, 1.8% at 1.5. The light and dark is
+  blade against blade and patch against patch (`spread` ±25%, `mottle` ±16% at
+  stronger, unchanged), which every angle sees alike. Pixel-to-pixel s.d. at
+  the ball over flat paint: 10.3% at stronger (it was 11.0).
+- **The regular rough's light and dark eases to the paint before the carpet
+  ends** (floor.js `EASE` {from .25, to .8} of the fade's end: High, Medium,
+  Ultra and Low 8 to 25.6 m from the ring's centre, Phone 4 to 12.8;
+  `easeGlsl`): each blade's colour times its patch's mottle goes to the
+  paint's own colour (the instance colour) with distance, so the last blades
+  the 20-32 m shrink takes are the paint's colour, lit as the paint. The
+  mottle moved onto the card (a hash of where the patch stands) because the
+  instance colour carries the paint. On the lawn and the Badlands' grama
+  only (`ease`): the native stands' tips are their family's colour and their
+  ground is tinted toward it as they thin, so they keep the plain material.
+  **Shader text: 182 characters in the CARPET's vertex shader** (one
+  smoothstep, one hash, one mix), none in the ground's program; a second
+  carpet program on a landscape with both kinds, no draw, triangle, attribute
+  or texture added.
+- **The paint's grain was not changed.** The atlas strength .3 to .38 closed
+  only about a point of the texture step in the rasteriser and moves native
+  ground, pine straw, litter and heather with it; the rough's PATCHES scale
+  is a far scale and does not answer a blade-scale step. Both left alone.
+
+**The proof** (tests/carpet-contrast.test.mjs, the carpet's end): the lawn at
+the stop drawn over the paint with its grain, in 4 m bands outward from the
+ring's centre, on High, Low and Phone, from knee height, the play camera and
+a slope seen at a constant 10 degrees (the Badlands case): the mean within
+1% of the paint in every band and within .2% past the carpet; the texture
+falling at most 5 points from one band to the next (PLACED; the line the
+owner saw fell 6.4); and from the fade's start on, the carpet's texture
+within 1.5 points of the bare paint's own at the same view (PLACED: this is
+what a slope packs into a few rows). High, knee height, s.d. by band: 13.4,
+14.6, 12.8, 8.3, 4.5, 2.1, 2.1, 1.9 % at 4 to 32 m (before: 16.4, 14.4,
+13.9, 11.5, 5.1, 2.0 at 8 to 32); on the slope from 24 m 3.9-4.4 against the
+paint's 3.9; Phone's carpet, ending at 16 m, eases by 12 m (10.6, 8.3, 4.8,
+4.2 at 4 to 16).
+
+**The pictures** (edge-sheets/, before = a capture build of HEAD 0fe222c9):
+- **Badlands, knee height, High**: the hard edge of bright yellow blades
+  against smooth paint is gone; the last blades are the paint's colour and
+  the edge blurs (enlarged crop `crop-badlands-knee.jpg`). A faint edge
+  remains at that spot, the blades a shade darker than the paint 20-40 m off
+  on a slope turned to the sun.
+- **Parkland and Desert Resort, knee height, High and Low**: the textured
+  carpet now thins and pales into the paint; the lighter textured band at
+  mid distance before is gone.
+- **Play camera, High and Low**: much as before; the texture past about 15 m
+  from the ball is a little softer.
+- **Phone, knee height**: the carpet's 16 m end eases rather than stops.
+- **Parkland's long view**: eye height eases into the paint; 18 m up and the
+  play camera as before.
+**The disc check** (ground within 8 m of the ball over 40-60 m out, ball-clear,
+the play camera): the near ground moved +0.4 to +1.3% against an unmoved far
+ground (Parkland High .007, Low .006, Phone .006; Badlands .005, .004; Desert
+Resort .013, .010; Parkland's long view .005): the gentler root. Under the
+1.5% the test allows at grazing angles, over the rasteriser's 0.1-0.7%.
+
+**Not seen**: the native stands' end (unchanged: their far tint is set for
+the view from above, and seen low a stand shows its tip -- a step of its own,
+not taken on); Medium and Ultra; motion; Seaside's fescue rough (no ease).
+The fingerprint check was not run (memory tight beside the owner's game;
+nothing that generates ground was touched).

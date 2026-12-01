@@ -47,10 +47,23 @@
 // .12). Every number PLACED (30 November 2026).
 const STAND_MEDIUM = {spread: .1, mottle: .06, run: .12, tone: .13, runCap: .06};
 const STAND_STRONG = {spread: .14, mottle: .09, run: .16, tone: .16, runCap: .075};
+// THE CARPET'S END (the owner, 30 November 2026, shown Badlands at knee
+// height -- the textured blades stopping along a line a few car-lengths out:
+// "Yes, fix it"; docs/studies/fairway-1-0/edge-notes.md, local). Seen low,
+// a blade shows its TIP: at 3 degrees the stronger stop's dark root under a
+// tip 29% redder and 20% greener read 5.8% lighter and yellower than the paint
+// it ended on (balanced only for the play camera, 21 degrees). So the stops'
+// root and tip are now gentle -- the light and dark comes from blade against
+// blade and patch against patch (`spread`, `mottle`), which every angle sees
+// alike -- each root a little under the paint and each tip the old ratio's
+// lift scaled down to balance it (.2, .25, .3 of [1.17, 1.12, .98] - 1): the
+// mean within 1% of the paint from 3 degrees to overhead, and 1.8% at 1.5
+// (edge-measure.mjs). PLACED. (Were: roots .92, .90, .87; tips [1.191, 1.135,
+// .978], [1.222, 1.157, .974], [1.288, 1.203, .966].)
 export const CONTRAST_STOPS = {
- medium: {rootDark: .92, tipRatio: [1.191, 1.135, .978], spread: .15, mottle: .08, warm: [.03, 0, -.045], floor: .05, stand: STAND_MEDIUM},
- strong: {rootDark: .90, tipRatio: [1.222, 1.157, .974], spread: .2, mottle: .12, warm: [.04, 0, -.06], floor: .07, stand: STAND_STRONG},
- stronger: {rootDark: .87, tipRatio: [1.288, 1.203, .966], spread: .25, mottle: .16, warm: [.053, 0, -.08], floor: .09, stand: STAND_STRONG},
+ medium: {rootDark: .98, tipRatio: [1.034, 1.024, .996], spread: .15, mottle: .08, warm: [.03, 0, -.045], floor: .05, stand: STAND_MEDIUM},
+ strong: {rootDark: .975, tipRatio: [1.042, 1.03, .995], spread: .2, mottle: .12, warm: [.04, 0, -.06], floor: .07, stand: STAND_STRONG},
+ stronger: {rootDark: .97, tipRatio: [1.051, 1.036, .994], spread: .25, mottle: .16, warm: [.053, 0, -.08], floor: .09, stand: STAND_STRONG},
 };
 // THE STOP DRAWN: 'stronger', the owner's choice from the pick sheets (30
 // November 2026: "Keep stronger"). Medium and strong still read close to
@@ -60,7 +73,36 @@ export const CONTRAST = 'stronger';
 // A colour as linear [r, g, b] from sRGB hex, hoisted for the kinds below.
 function linearOf(hex) { return [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }); }
 // The lawn kind at a stop (its contrast levers over the lawn's shape).
-export const lawnAt = stop => { const {floor, stand, ...lever} = CONTRAST_STOPS[stop]; return {...LAWN_SHAPE, ...lever}; };
+export const lawnAt = stop => { const {floor, stand, ...lever} = CONTRAST_STOPS[stop]; return {...LAWN_SHAPE, ...lever, ease: true}; };
+// THE CONTRAST EASES OUT BEFORE THE CARPET ENDS (the carpet's end, 30
+// November 2026; edge-notes.md, local). On ground falling away from a low eye
+// -- the Badlands' knee-height still -- everything from about 12 m to 40 m
+// lies in a dozen pixel rows, so wherever the carpet shrinks away it ends
+// there in a line: textured blades against smooth paint. No distance fade can
+// be soft in a dozen rows. So on the regular rough (`ease`: the lawn and the
+// Badlands' grama, not the native stands, whose tips are their family's
+// colour and whose ground is tinted toward it as they thin) every blade's
+// light and dark eases to the paint's own colour with distance from the
+// ring's centre, from `from` to `to` of the fade's end (High 9.6 to 24 m,
+// Phone 4.8 to 12), before the shrink (the fade) takes the blades away: the
+// last blades are the paint's colour, lit as the paint, and nothing is left
+// to end. The patch's mottle moves onto the card for these kinds (a hash of
+// where the patch stands, `easeGlsl`), since the instance colour carries the
+// paint with it; the mean holds (each term averages 1, and easing toward the
+// paint mixes two means of 1). PLACED.
+export const EASE = {from: .25, to: .8};
+export const easeRange = tier => [tier.fade[1] * EASE.from, tier.fade[1] * EASE.to];
+// The patch's mottle on the card: 1 + (hash x 2 - 1) x (mottle + warm), the
+// same spread as the cell's value draw gave (`patchColour`), by
+// windMaterial's gustHash at the patch's root.
+export const easeMottle = (k, h) => [0, 1, 2].map(i => 1 + (h * 2 - 1) * (k.mottle + (k.warm ? k.warm[i] : 0)));
+// The GLSL, after three's colour (vColor = vertex colour x instance colour,
+// the paint): the blade's colour times its mottle, eased toward the paint.
+// `range` [from, to] in metres; `carpetFar` and `carpetAt` the carpet's own.
+export const easeGlsl = (k, range) => {
+ const g = n => n.toFixed(3), m = [0, 1, 2].map(i => g(k.mottle + (k.warm ? k.warm[i] : 0)));
+ return `float carpetE=1.-smoothstep(${g(range[0])},${g(range[1])},carpetFar);vColor.rgb=mix(instanceColor.rgb,vColor.rgb*(1.+(gustHash(carpetAt.xz*3.71+vec2(1.3,.2))*2.-1.)*vec3(${m.join(',')})),carpetE);`;
+};
 const LAWN_SHAPE = {blades: 14, height: [.10, .18], nominal: .14, radius: .3, lean: [20, 45], half: .055, rise: .7, tip: 'own'};
 // THE BADLANDS' GRAMA ROUGH (the last five, round 2, 30 November 2026; the
 // coordinator on round 1: its grama read as flat olive paint from the play
@@ -74,7 +116,7 @@ const LAWN_SHAPE = {blades: 14, height: [.10, .18], nominal: .14, radius: .3, le
 // rasterises it, as the lawn's). PLACED.
 const GRAMA_SHAPE = {blades: 14, height: [.15, .3], nominal: .22, radius: .2, lean: [25, 50], half: .028, rise: .6, splay: .7, droop: .45, tip: 'own'};
 export const GRAMA_LIFT = 1;
-export const gramaAt = stop => { const {floor, stand, ...lever} = CONTRAST_STOPS[stop]; return {...GRAMA_SHAPE, ...lever, tipRatio: lever.tipRatio.map(r => 1 + (r - 1) * GRAMA_LIFT)}; };
+export const gramaAt = stop => { const {floor, stand, ...lever} = CONTRAST_STOPS[stop]; return {...GRAMA_SHAPE, ...lever, tipRatio: lever.tipRatio.map(r => 1 + (r - 1) * GRAMA_LIFT), ease: true}; };
 export const KINDS = {
  lawn: lawnAt(CONTRAST),
  grama: gramaAt(CONTRAST),
@@ -840,7 +882,9 @@ export function bladeSpread(k, blades) {
 // kind with none of them is exactly as before: value x (1 + tone x dr).
 export function patchColour(k, value, dr = 0, look = null, out = [0, 0, 0]) {
  const t = (value - 1) / CLUMP_VALUE, m = k?.mottle, w = k?.warm, d = 1 + (k?.driftTone ?? NATIVE_LOOK.drift.tone) * dr;
- for (let i = 0; i < 3; i++) out[i] = (m ? 1 + t * (m + (w ? w[i] : 0)) : value) * d;
+ // A kind whose contrast eases out (`ease`) takes its mottle on the card
+ // (easeGlsl), so its instance colour is the paint alone.
+ for (let i = 0; i < 3; i++) out[i] = (k?.ease ? 1 : m ? 1 + t * (m + (w ? w[i] : 0)) : value) * d;
  if (dr && k?.hue) for (let i = 0; i < 3; i++) out[i] *= 1 + k.hue[i] * dr;
  else if (dr && k?.run && look && k.mix) {
   // Linear in the drift, so it averages 1; its step held so no channel moves

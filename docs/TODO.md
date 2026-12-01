@@ -292,8 +292,22 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     dormant straw in winter. One line; it changes Desert Resort's winter,
     so it waits for the owner's word.
   - **The line where the carpet ends** (the owner, shown Badlands at knee
-    height: "Yes, fix it"): the paint past the carpet is to take a grain
-    matching the grass on every landscape.
+    height: "Yes, fix it"). **Built (RESEARCH, *The carpet's end*), not
+    seen played:** the regular rough's light and dark eases to the paint
+    before the carpet ends (floor.js `EASE`, `easeGlsl`), and the contrast
+    stops' root and tip are gentle, since the old dark root under a bright
+    tip read 6% lighter and yellower than the paint from a low eye. Seen in
+    stills (`bench/shots/overhaul/edge-sheets/`, local), knee height and
+    the play camera, High, Low and one Phone. Still owed:
+    - A faint edge remains where the ground falls away under a low eye
+      (Badlands' spot).
+    - A native stand does not ease: seen low it still has an end of its
+      own. Owed a look at knee height on a stand landscape, and the same
+      cure if it shows.
+    - It adds a second carpet program on a landscape with both a lawn and
+      a stand (182 characters of shader text, the carpet's only): not
+      measured.
+    - Not seen: Medium and Ultra, a moving camera, Seaside's fescue.
   - Not seen: Medium and Ultra; Phone except Desert Resort and Redwood; a
     moving camera; other seeds; the seasons; Desert Mountain's hardpan
     scrub close up (the builder: a few read as small starbursts).

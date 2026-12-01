@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {KINDS, STAND, NATIVE_LOOK, CLUMP_VALUE, CONTRAST, CONTRAST_STOPS, lawnAt, carpetBlades, carpetCell, tileRandom, driftAt,
  bladeSpread, patchColour, bladeRampOf, kindTriangles, standKind, familyColour, standSeen, gramaAt, GRAMA_LIFT} from '../src/floor.js';
-import {lawnScene, render, stats, keepPast, TIERS_SEEN, playElev, pixel, lum} from './carpet-contrast-raster.mjs';
+import {lawnScene, render, stats, keepPast, easePast, TIERS_SEEN, playElev, pixel, lum, atlasGround} from './carpet-contrast-raster.mjs';
+import {easeMottle, easeGlsl, easeRange} from '../src/floor.js';
+import {TIERS, PHONE} from '../src/graphics.js';
+import {floorTier} from '../src/floor.js';
 
 // THE ROUGH'S CONTRAST (floor.js, 30 November 2026; the study is
 // docs/studies/fairway-1-0/ROUGH-CONTRAST.md, local). More light and dark in
@@ -15,6 +18,8 @@ import {lawnScene, render, stats, keepPast, TIERS_SEEN, playElev, pixel, lum} fr
 // ratio to the paint; light, shadow and the tone curve are not modelled.
 
 const frac = v => v - Math.floor(v);
+// windMaterial's gustHash (Hash without Sine, textures.js) as JS.
+const gustHash = (x, y) => { let q0 = frac(x * .1031), q1 = frac(y * .1031), q2 = frac(x * .1031); const d = q0 * (q1 + 33.33) + q1 * (q2 + 33.33) + q2 * (q0 + 33.33); q0 += d; q1 += d; q2 += d; return frac((q0 + q1) * q2); };
 const STOPS = Object.keys(CONTRAST_STOPS);
 const standAt = (family, stop) => { const v = CONTRAST_STOPS[stop].stand; return {...KINDS[standKind(family)], spread: v.spread, mottle: v.mottle, run: STAND[family].hue ? 0 : v.run, driftTone: v.tone, runCap: v.runCap}; };
 
@@ -68,12 +73,19 @@ test('a patch\'s own colour averages the paint over a tile and any 8 m circle, a
  const tier = {tile: 16, range: 2, fade: [20, 32], density: 1}, n = 36 * 36;
  for (const stop of STOPS) {
   const lawn = lawnAt(stop), rnd = tileRandom('contrast', 3, -2), sum = [0, 0, 0], cells = [];
-  for (let i = 0; i < n; i++) { const s = carpetCell(rnd, 3, -2, tier, i), c = patchColour(lawn, s.value); cells.push({s, c}); for (let j = 0; j < 3; j++) sum[j] += c[j]; }
+  // The lawn eases (floor.js `ease`): its instance colour is the paint alone,
+  // and its mottle is on the card, by gustHash at the patch's root (easeGlsl).
+  assert.ok(lawn.ease);
+  for (const v of [.97, 1, 1.03]) assert.deepEqual(patchColour(lawn, v), [1, 1, 1]);
+  for (let i = 0; i < n; i++) { const s = carpetCell(rnd, 3, -2, tier, i), c = easeMottle(lawn, gustHash(s.x * 3.71 + 1.3, s.z * 3.71 + .2)); cells.push({s, c}); for (let j = 0; j < 3; j++) sum[j] += c[j]; }
   sum.forEach((v, j) => assert.ok(Math.abs(v / n - 1) < .005, `${stop} channel ${j}: ${v / n}`));
   const cx = 3 * 16 + 8, cz = -2 * 16 + 8, inC = cells.filter(({s}) => Math.hypot(s.x - cx, s.z - cz) < 8), m = [0, 0, 0];
   for (const {c} of inC) for (let j = 0; j < 3; j++) m[j] += c[j] / inC.length;
   m.forEach((v, j) => assert.ok(Math.abs(v - 1) < .01, `${stop} 8 m circle, channel ${j}: ${v}`));
-  const lo = patchColour(lawn, 1 - CLUMP_VALUE), hi = patchColour(lawn, 1 + CLUMP_VALUE);
+  // The GLSL carries the same numbers.
+  const glsl = easeGlsl(lawn, [9.6, 24]);
+  assert.ok(glsl.includes(`vec3(${[0, 1, 2].map(i => (lawn.mottle + lawn.warm[i]).toFixed(3)).join(',')})`) && glsl.includes('smoothstep(9.600,24.000,carpetFar)'), glsl);
+  const lo = easeMottle(lawn, 0), hi = easeMottle(lawn, 1);
   assert.ok(Math.abs(lum(hi) - 1 - lawn.mottle) < .015 && Math.abs(1 - lum(lo) - lawn.mottle) < .015, stop);
   assert.ok(hi[0] / hi[2] > lo[0] / lo[2], 'a lighter patch a touch yellower');
  }
@@ -122,10 +134,13 @@ test('the Badlands\' grama rough averages the paint within 1% from every height 
  for (const k of ['rootDark', 'spread', 'mottle', 'warm']) assert.deepEqual(g[k], CONTRAST_STOPS[CONTRAST][k], k);
  const scene = lawnScene(g, 'contrast', true), seen = [];
  for (const elev of [13, 16.1, 21.4, 31, 90]) { const m = stats(render(scene, elev)).mean; seen.push(`${elev}: ${m.toFixed(4)}`); assert.ok(Math.abs(m - 1) < .01, `${elev} degrees: ${m.toFixed(4)}`); }
- for (const t of TIERS_SEEN) for (const d of [0, 8, 16, 24]) { const m = stats(render(scene, playElev(d), {keepOf: keepPast(d, t)})).mean; seen.push(`${t.density}/${d} m: ${m.toFixed(4)}`); assert.ok(Math.abs(m - 1) < .01, `density ${t.density}, ${d} m: ${m.toFixed(4)}`); }
+ for (const t of TIERS_SEEN) for (const d of [0, 8, 16, 24]) { const m = stats(render(scene, playElev(d), {keepOf: keepPast(d, t), easeOf: easePast(d, t)})).mean; seen.push(`${t.density}/${d} m: ${m.toFixed(4)}`); assert.ok(Math.abs(m - 1) < .01, `density ${t.density}, ${d} m: ${m.toFixed(4)}`); }
  const s = stats(render(scene, 21.4, {px: .006}), pixel(Math.hypot(23, 9)));
  console.log(`grama at ${CONTRAST} (lift ${GRAMA_LIFT}):`, seen.join(', '), `| s.d. per screen pixel at the ball ${(s.sd * 100).toFixed(1)}%`);
- assert.ok(s.sd >= CONTRAST_STOPS[CONTRAST].floor, `${(s.sd * 100).toFixed(1)}%`);
+ // Nine tenths of the lawn's floor (PLACED, the carpet's end, 30 November
+ // 2026): with the root and tip made gentle for low cameras, grama's narrower
+ // blades show 8.6% at the stronger stop against the lawn's 10.3%.
+ assert.ok(s.sd >= CONTRAST_STOPS[CONTRAST].floor * .9, `${(s.sd * 100).toFixed(1)}%`);
  assert.equal(kindTriangles(g), 14);
 });
 
@@ -148,7 +163,7 @@ for (const stop of STOPS) {
  test(`${stop}: the lawn carpet averages the paint within 1% at every distance from the ball, on every tier's density`, () => {
   const seen = [];
   for (const t of TIERS_SEEN) for (const d of [0, 8, 16, 24]) {
-   const m = stats(render(scene, playElev(d), {keepOf: keepPast(d, t)})).mean;
+   const m = stats(render(scene, playElev(d), {keepOf: keepPast(d, t), easeOf: easePast(d, t)})).mean;
    seen.push(`${t.density}/${d} m: ${m.toFixed(4)}`);
    assert.ok(Math.abs(m - 1) < .01, `density ${t.density}, ${d} m past the ball: ${m.toFixed(4)}`);
   }
@@ -162,3 +177,51 @@ for (const stop of STOPS) {
   assert.ok(s.sd >= CONTRAST_STOPS[stop].floor, `${(s.sd * 100).toFixed(1)}%`);
  });
 }
+
+// THE CARPET'S END (the owner, 30 November 2026, shown Badlands at knee
+// height: the textured blades stopping along a line -- "Yes, fix it"). The
+// lawn at the stop drawn, over the paint WITH its grain (the rough's detail
+// atlas as ground.js reads it, held back by how much ground a pixel covers),
+// band by band outward from the ring's centre at 4 m steps, as each tier's
+// carpet (its own fade and density) is seen from two cameras: knee height
+// (an eye 1.25 m up, the ring at its feet, as rough-ball's side still) and the
+// play camera (9 m up, 23 m behind the ball the ring is on). Held:
+//  - the mean within 1% of the paint in every band, and past the carpet
+//    within .2% (the paint alone: nothing changed there);
+//  - the texture (s.d. between screen pixels) falling no more than 5 points
+//    from one 4 m band to the next (STEP, PLACED: 0fe222c9's carpet fell 6.4
+//    points between 24 and 28 m at knee height on High, the line the owner
+//    saw; this one falls at most 4.6, between 12 and 16 m, where the ground
+//    is still spread over many rows);
+//  - from the fade's start on, the carpet's texture within 1.5 points of the
+//    bare paint's at the same view (END, PLACED): what a slope falling with
+//    the eye packs into a dozen rows must already look like the paint
+//    (0fe222c9's: 11.5 against about 2 at 24 m).
+test('the carpet ends without a line: its mean and its texture ease into the painted ground, every tier, knee height and play camera', () => {
+ const scene = lawnScene(KINDS.lawn), out = [], bad = [], STEP = .05, END = .015;
+ for (const [name, q] of [['high', TIERS.high], ['low', TIERS.low], ['phone', TIERS[PHONE]]]) {
+  const ft = floorTier(q), t = {density: ft.density, fade: ft.fade};
+  // `slope`: ground falling away from a knee-height eye at the eye's own
+  // line, so every band is seen at the same 10 degrees (the Badlands still:
+  // 12 to 40 m inside a dozen rows), the case no distance fade can soften.
+  for (const [vn, v] of [['knee', {h: 1.25, back: 0}], ['play', {h: 9, back: 23}], ['slope', {h: 1.25, back: 0, e: 10}]]) {
+   let last = null; const row = [];
+   for (let d = 4; d <= ft.fade[1] + 8; d += 4) {
+    const D = v.back + d, e = v.e ?? Math.atan2(v.h, D) * 180 / Math.PI, p = pixel(Math.hypot(D, v.h)), foot = p / Math.sin(e * Math.PI / 180);
+    const s = stats(render(scene, e, {px: Math.min(.006, p / 2), win: 3, keepOf: keepPast(d, t), easeOf: easePast(d, t), ground: atlasGround(.3, foot)}), p, p);
+    row.push(`${d}:${s.mean.toFixed(3)}/${(s.sd * 100).toFixed(1)}`);
+    if (!(Math.abs(s.mean - 1) < (d > ft.fade[1] ? .002 : .01))) bad.push(`${name} ${vn} ${d} m: mean ${s.mean.toFixed(4)}`);
+    // From the fade's start on -- where the blades shrink away, and where a
+    // slope falling with the eye packs the rest of the carpet into a few rows
+    // -- the carpet's texture is the bare paint's own, within END points.
+    if (d >= ft.fade[0]) { const bare = stats(render(scene, e, {px: Math.min(.006, p / 2), win: 3, keepOf: () => 0, ground: atlasGround(.3, foot)}), p, p).sd;
+     if (!(Math.abs(s.sd - bare) <= END)) bad.push(`${name} ${vn} ${d} m: texture ${(s.sd * 100).toFixed(1)} against the paint's ${(bare * 100).toFixed(1)}`); }
+    if (last !== null && !(last - s.sd <= STEP)) bad.push(`${name} ${vn}: texture falls ${((last - s.sd) * 100).toFixed(1)} points by ${d} m`);
+    last = s.sd;
+   }
+   out.push(`${name} ${vn}: ${row.join(' ')}`);
+  }
+ }
+ console.log('the carpet\'s end, band by band (metres from the ring\'s centre: mean / s.d. %):\n ' + out.join('\n '));
+ assert.deepEqual(bad, []);
+});

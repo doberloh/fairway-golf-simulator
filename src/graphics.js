@@ -143,6 +143,11 @@ export const TIERS = {
   // each tile's grid of patches grown (at most all of them). Every tier's ring
   // reaches its fade's end from anywhere in the camera's tile
   // (tests/floor.test.mjs). PLACED, to be measured: Low three quarters.
+  // (The carpet's end, 30 November 2026: the regular rough's light and dark
+  // eases to the paint's from .3 to .75 of the fade's end, floor.js EASE,
+  // before this fade shrinks its blades away. A shrink from 12 m was tried
+  // first, round 1: on ground falling away from a low eye it still ended in a
+  // line.)
   floor: {tile: 16, range: 2, fade: [20, 32], density: .75},
   godRays: 0,
   clouds: 0,
