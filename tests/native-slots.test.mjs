@@ -5,6 +5,7 @@ import {generateWorld, BIOMES} from '../src/course.js';
 import {landformOf, wildField, wildAt} from '../src/landforms.js';
 import {standsOf} from '../src/stands.js';
 import {GROUND_PLANTS} from '../src/species.js';
+import {groveClusters} from '../src/groves.js';
 import {groundMaterial, HOLE_ATLAS} from '../src/ground.js';
 
 // NATIVE GRASS ON THREE MORE LANDSCAPES (the owner, 30 November 2026: "add to
@@ -24,7 +25,7 @@ import {groundMaterial, HOLE_ATLAS} from '../src/ground.js';
 const gate = (near, ramp) => ({near, ramp});
 const NO_MEADOW = lf => ({...lf, meadow: undefined, kinds: {a: lf.kinds.a, b: lf.kinds.b}, gates: {a: lf.gates.a, b: lf.gates.b}});
 const NO_DRIFT = lf => ({...lf, drift: undefined, kinds: {a: lf.kinds.a}, gates: {a: lf.gates.a}});
-const NO_UNDER = lf => ({...lf, under: undefined, gates: {...lf.gates, b: gate(8, 10)}}); // the Northwest's gate before generator 104
+const NO_UNDER = lf => ({...lf, groves: undefined, gates: {...lf.gates, b: gate(8, 10)}}); // the Northwest's gate before generator 104
 function trial(key, change, fn) {
  const was = BIOMES[key].landform;
  BIOMES[key].landform = change(was);
@@ -44,7 +45,7 @@ test('the records: Mountain names the third slot, the coast its drift, the North
  assert.deepEqual(m.kinds, {a: 'rock', b: 'scree', c: 'native'}, 'Mountain keeps its rock and scree');
  assert.ok(m.meadow > 0 && m.gates.c.ramp > 0);
  assert.equal(c.kinds.b, 'native'); assert.ok(c.drift > 0);
- assert.equal(n.kinds.b, 'native'); assert.ok(n.under > 0);
+ assert.equal(n.kinds.b, 'native'); assert.ok(n.groves?.min >= 3 && n.groves.link > 0, 'the Northwest\'s groves'); assert.equal(n.under, undefined, 'no circle under every tree (generator 105)');
  assert.ok(!Object.values(BIOMES).some(b => b.landform?.kinds?.c && b.landform?.kinds?.floor), 'a third slot and a floor on one record');
 });
 
@@ -112,7 +113,10 @@ function centreDistance(w) {
   return best;
  };
 }
-test('the Pacific Northwest: native grass under the rough\'s trees, straw under the forest\'s, and some within 40 m of play', () => {
+// (Generator 105: in groves, not under every tree -- groves.js; the grove rule's
+// own checks are tests/groves.test.mjs. Here, on a real course: a grove's
+// trees stand on native ground, a rough tree far from any grove stands on rough.)
+test('the Pacific Northwest: native grass under the rough\'s groves, straw under the forest\'s, and some within 40 m of play', () => {
  const settings = {seed: 'overhaul', biome: 'pacnw', holes: 9, trees: 60, homes: true};
  const STEP = 3, near = w => {
   const cl = centreDistance(w); let n = 0;
@@ -126,9 +130,28 @@ test('the Pacific Northwest: native grass under the rough\'s trees, straw under 
  const inRough = big.filter(t => stands.at(t.x, t.z, w.nearest(t.x, t.z).d) < .5);
  const onNative = inRough.filter(t => w.surface(t.x, t.z) === 'native');
  const forest = big.filter(t => fallen.has(t.kind) && t.shade < .72 && stands.at(t.x, t.z, w.nearest(t.x, t.z).d) >= .5);
- assert.ok(onNative.length > inRough.length / 2, `only ${onNative.length} of ${inRough.length} rough trees stand on native ground`);
+ const G = w.landform.groves ?? BIOMES.pacnw.landform.groves, inGrove = new Set(groveClusters(inRough, G).flat());
+ // A grove tree past the gate's reach (12 m from the corridor's edge) stands on native ground.
+ // And clear of water (landforms.js WILD_WATER, 12 m: the ground stays rough
+ // there whatever channel b holds, as it always has), asked as points on rings to 13 m.
+ const nearWater = t => [3, 6, 9, 13].some(r => Array.from({length: 16}, (_, k) => k * Math.PI / 8).some(a => w.surface(t.x + r * Math.cos(a), t.z + r * Math.sin(a)) === 'water'));
+ const groveTrees = [...inGrove].filter(t => w.nearest(t.x, t.z).d > 12 && !nearWater(t));
+ assert.ok(groveTrees.length > 0, 'no grove in the rough');
+ // (Not rough or straw: a path, a bunker or rock may still hold a point, as they did.)
+ assert.ok(!groveTrees.some(t => ['rough', 'pinestraw'].includes(w.surface(t.x, t.z))), `${groveTrees.filter(t => ['rough', 'pinestraw'].includes(w.surface(t.x, t.z))).length} of ${groveTrees.length} grove trees on rough or straw`);
+ // A rough tree with no grove tree within the shape's reach lays nothing: its
+ // ground is what the same course without groves gives it (the bogs' own
+ // native ground on channel b stays; trees are planted before either bake).
+ const bare = trial('pacnw', lf => ({...lf, groves: undefined}), () => generateWorld(settings));
+ const lone = inRough.filter(t => !inGrove.has(t) && ![...inGrove].some(g => Math.hypot(g.x - t.x, g.z - t.z) < G.reach));
+ assert.ok(lone.length > 0, 'no lone tree to check');
+ // (Native only where the bare course is native too: without groves the rough's trees lay straw again.)
+ assert.ok(lone.every(t => w.surface(t.x, t.z) !== 'native' || bare.surface(t.x, t.z) === 'native'), 'native ground under a lone tree');
  assert.ok(forest.some(t => w.surface(t.x, t.z) === 'pinestraw'), 'no forest conifer stands on straw');
- assert.ok(!inRough.some(t => w.surface(t.x, t.z) === 'pinestraw'), 'straw under a rough tree');
+ // A rough tree lays no straw (generator 105: none of them, grove or not); straw
+ // under one is a forest tree's oval reaching it (up to 1.82 crowns out).
+ const layers = big.filter(t => fallen.has(t.kind) && t.shade < .72 && !inRough.includes(t));
+ assert.ok(inRough.filter(t => w.surface(t.x, t.z) === 'pinestraw').every(t => layers.some(f => Math.hypot(f.x - t.x, f.z - t.z) < f.r * 1.9)), 'straw under a rough tree that no forest tree laid');
  assert.ok(haAfter > haBefore, `native near play ${haBefore} -> ${haAfter} ha`);
  console.log(`pacnw overhaul (9 holes): native within 40 m of a centre line ${haBefore.toFixed(2)} -> ${haAfter.toFixed(2)} ha; native ${pc(share(surfaces(before), 'native'))} -> ${pc(share(surfaces(w), 'native'))}; ${onNative.length} of ${inRough.length} rough trees stand on native ground`);
 });

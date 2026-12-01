@@ -248,17 +248,20 @@ it), and gated by distance outside the corridor; the lie (`surface`) and the
 ground shader read the same bytes and switch at 0.5, asking a, b, the third,
 the floor, then fallen needles.
 Fallen needles and leaves under the trees (`fallen`) are baked the same way
-after planting and play as pine straw or leaves. A landform with `under` (the
-Pacific Northwest, generator 104) lays native grass into channel b after
-planting as well: every tree standing in the rough -- not in a stand, not a
-feature or ground plant -- marks a circle of `under` (1.5) times its crown
-radius, and those trees lay no straw (landforms.js `underBake`, course.js).
+after planting and play as pine straw or leaves. A landform with `groves` (the
+Pacific Northwest, generator 105; a circle under every rough tree, `under`,
+under 104) lays native grass into channel b after planting as well: the trees
+standing in the rough -- not in a stand, not a feature or ground plant -- that
+chain three or more within 18 m of one another lay one smooth shape round the
+grove, and bands along a tree line; a lone tree or an isolated pair lays none,
+and none of the rough's trees lays straw (groves.js `groveMask`, landforms.js
+`underBake`, course.js).
 Native ground since generator 104 (30 November 2026): Mountain's crags carry
 meadows on the third slot (`meadow`: broad 110 m drifts where the slope eases,
 faded from 15% to 30% rise over run, off the crags, the scattered trees
 thinned there), rock and scree where they were; California Coast's terraces
 carry drifts of bunchgrass on channel b (`steps` `drift` .65, trees thinned in
-them); the Pacific Northwest's rough has native grass under its trees. Rock is decided from the
+them); the Pacific Northwest's rough has native grass under its trees (in groves and bands since 105). Rock is decided from the
 finished ground's steepness, so a crag the corridor fade has flattened is
 grass, not a flat rock decal.
 

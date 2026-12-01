@@ -1300,7 +1300,25 @@ const TERRAIN = {
   // into channel b, and no pine straw (course.js, landforms.js underBake). The gate is brought in from
   // 8/10 so the clumps nearest play carry it (9.4% of the property native, was 1.1%; measured,
   // docs/studies/fairway-1-0/NATIVE-ON-THREE.md section 7). PLACED: 1.5, the gate.
-  under: 1.5,
+  // IN GROVES, NOT BUBBLES (the owner, 1 December 2026: "combining into one shape so it doesnt look
+  // like bubbles under the trees ... only add it if there are a certain amount of trees close to one
+  // another"; generator 105): `under` (a circle of 1.5 crowns under every rough tree) gave way to
+  // `groves` (groves.js): `min` rough trees or more chained trunk to trunk within `link` m make a
+  // grove, a lone tree or a pair lays none; a grove's ground is one smooth shape, each tree a bump
+  // falling to 0 at `reach` m and the ground where they sum past `level` (a lone grove tree's edge
+  // about 8.7 m out, about one crown past the outer trunks), the level wobbled `wobble` either way by
+  // a `scale` m noise so no edge is a circle's arc, pockets under `fill` m2 filled. PLACED: all of it.
+  // (Round 1's link of 11 m put 4-14% of the rough's trees in a grove -- their nearest neighbour is
+  // 11-12 m off at the median -- and the native share fell from 9.4% to under 1%.)
+  // B, BANDS ALONG THE TREE LINES (the owner chose it on 1 December 2026, "B for PNW", from pictures of
+  // both, bench/shots/overhaul/g1-* and g2-*, local): 3 rough trees or more chained within 18 m make a
+  // grove, so a row of edge trees 11-18 m apart joins into one wavy ribbon of native grass along the
+  // tree line; the bumps broader (14 m) and the level higher (.45, wobbled .4 either way) so the band
+  // holds between trees 18 m apart and a lone grove tree's edge stays about 8 m out. A lone tree and an
+  // isolated pair still lay none. 9.5% of the property native over eight courses (generator 104's
+  // circles 9.4%). NOT CHOSEN, A: {link: 14, min: 4, reach: 13, level: .3, wobble: .5}, 5.4% -- one
+  // patch a grove too, but the tree lines along the holes lost nearly all their native grass.
+  groves: {link: 18, min: 3, reach: 14, level: .45, wobble: .4, scale: 18, fill: 900},
   kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 12), b: gate(2, 6)}}, hills: {base: 26, severity: 40, reach: 70}},
  // California Coast: Monterey's marine terraces, a metre taller (PLACED, so the two differ while
  // both stand).

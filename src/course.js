@@ -26,6 +26,7 @@ export {BIOMES, biomeOf} from './biomes.js';
 import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
 import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading} from './landforms.js';
+import {groveMask} from './groves.js';
 import {standsOf,standSites,choose} from './stands.js';
 import {allows,isNatural} from './grounds.js';
 // FNV-1a-style string seed hash, then Mulberry32: Tommy Ettinger (CC0),
@@ -3052,23 +3053,25 @@ export function* generateWorldSteps(settings={},options={}){
  // from those bytes too, so grass is kept off exactly the ground that plays
  // as straw. Before the overhaul the patches were only paint, and only under
  // pine, spruce and cedar.
- // NATIVE GRASS UNDER THE ROUGH'S CLUMPS (the landform's `under`; the owner,
+ // NATIVE GRASS UNDER THE ROUGH'S GROVES (the landform's `groves`; the owner,
  // 30 November 2026: "PNW native grass would mostly be under clumps of trees
- // in the rough"; docs/studies/fairway-1-0/NATIVE-ON-THREE.md section 7):
- // every tree standing in the rough -- not a feature, not a ground plant,
- // outside the stands (stands.js `at` under one half) -- lays a circle of
- // `under` times its crown radius into channel b, which must hold native
- // ground, after planting (landforms.js underBake). Those trees lay no pine
- // straw below, or a ring of straw lie would stand round the grass (a straw
- // oval reaches 1.82 crowns across). The gate on channel b still holds it off
- // the corridors. No landscape without `under` asks anything here, so none
- // other moves. PLACED: `under` (the record's).
- const under=bio.landform?.under,roughTrees=new Set();
- if(under>0&&wild&&stands&&landform.kinds?.b==='native'){
+ // in the rough"; docs/studies/fairway-1-0/NATIVE-ON-THREE.md section 7; and
+ // 1 December 2026, of a circle under every tree: "combining into one shape so
+ // it doesnt look like bubbles under the trees"): the trees standing in the
+ // rough -- not a feature, not a ground plant, outside the stands (stands.js
+ // `at` under one half) -- that make a grove lay one shape of native ground
+ // round it into channel b, which must hold native ground, after planting
+ // (groves.js groveMask, landforms.js underBake); a lone tree or a pair lays
+ // none. None of the rough's trees lays pine straw below, grove or not, as
+ // under generator 104: a straw oval under a lone tree was the bubble again,
+ // and a ring of straw lie would stand round a grove's grass. The gate on
+ // channel b still holds it off the corridors. No landscape without `groves`
+ // asks anything here, so none other moves. PLACED: the record's numbers.
+ const groves=bio.landform?.groves,roughTrees=new Set();
+ if(groves&&wild&&stands&&landform.kinds?.b==='native'){
   for(const t of trees)if(!t.feature&&!GROUND_PLANTS.has(t.kind)&&stands.at(t.x,t.z,nearest(t.x,t.z).d)<.5)roughTrees.add(t);
-  const C=24,cells=new Map();
-  for(const t of roughTrees){const R=(t.r||0)*under;for(let i=Math.floor((t.x-R)/C);i<=Math.floor((t.x+R)/C);i++)for(let j=Math.floor((t.z-R)/C);j<=Math.floor((t.z+R)/C);j++){const k=i+','+j;if(!cells.has(k))cells.set(k,[]);cells.get(k).push(t);}}
-  underBake(wild,(x,z)=>(cells.get(Math.floor(x/C)+','+Math.floor(z/C))||[]).some(t=>Math.hypot(t.x-x,t.z-z)<(t.r||0)*under));
+  const gs=saltOf(s.seed,'groves'),{mask}=groveMask([...roughTrees],groves,wild,(x,z)=>fbm(x/groves.scale,z/groves.scale,gs,2));
+  underBake(wild,(x,z)=>mask[Math.min(wild.Sz-1,Math.floor((z/wild.ez+1)*.5*wild.Sz))*wild.Sx+Math.min(wild.Sx-1,Math.floor((x/wild.ex+1)*.5*wild.Sx))]===1);
  }
  const fallenFrom=new Set(bio.fallen?.from||[]);
  const straw=trees.filter(t=>fallenFrom.has(t.kind)&&t.shade<.72&&!roughTrees.has(t)).map(t=>({x:t.x,z:t.z,rx:t.r*(1.1+t.shade),rz:t.r*(.85+t.shade),phase:t.shade*6.28}));

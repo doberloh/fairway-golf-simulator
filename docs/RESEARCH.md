@@ -19854,6 +19854,11 @@ every 6 m (native3-shares.mjs), shares of the property:
   knee height and an olive-gold patch with a soft edge from above. Not
   seen: Low and Phone, other seeds, the stands past the carpet's reach.
 
+**The Pacific Northwest's circle under every rough tree lasted one day**:
+since generator 105 (1 December 2026) its native grass lies in groves and
+bands (*The Pacific Northwest's native grass in groves and bands*, below).
+What this section says of `under` and of its 9.4% is generator 104's.
+
 ### The rough's contrast: more light and dark, its average the paint's (30 November 2026)
 
 **Why.** The owner, on the play-camera stills of the lawn rough: "I think the
@@ -21062,3 +21067,51 @@ record's own tints unchanged (it had none before; the check that no
 bloom tint is added stands). Pictures:
 `bench/shots/overhaul/before-native-*/`, `lk1-*` (Hawaii's after, and
 Mountain's dropped round), `lk2-*` (Mountain's after), local.
+
+### The Pacific Northwest's native grass in groves and bands (1 December 2026, generator 105)
+
+The owner, of generator 104's circle of native grass under every tree in
+the Pacific Northwest's rough: "i like the looks of it, but i want the
+patches to feel more connected instead of just adding under every tree.
+Can we do a better job of combining into one shape so it doesnt look like
+bubbles under the trees? Maybe only add it if there are a certain amount
+of trees close to one another?"
+
+**The rule** (src/groves.js, a pure module; course.js calls it where
+`under` was; the record is `TERRAIN.pacnw.landform.groves`). The rough's
+trees (the same selection as 104: not a feature, not a ground plant,
+outside the stands) are chained trunk to trunk: `min` or more within
+`link` metres of one another make a grove. Each grove tree adds a smooth
+bump that falls to 0 at `reach` metres; the native ground is where the
+bumps sum past `level`, the level wobbled `wobble` either way by a `scale`
+metre noise (its own salt) so no edge is one tree's arc; pockets of rough
+under `fill` m2 inside a shape are filled. A lone tree or an isolated pair
+lays nothing. The mask goes into channel b through the same `underBake`
+as 104, so the corridor gate, the water hold and every other exclusion
+stand, and the lie, the paint, the carpet, the map and the data textures
+read the same bytes. None of the rough's trees lays pine straw, grove or
+not, as under 104.
+
+**Two versions were built and shown to the owner from above on two
+holes; all numbers PLACED:**
+
+| | `link`, `min` | `reach`, `level`, `wobble` | native share of the property, eight courses | from above |
+|---|---|---|---|---|
+| A | 14 m, 4 | 13 m, .3, .5 | 5.4% (2.96 to 9.32% a course) | one patch under each real grove; the rows of trees along the tree lines, 11 to 15 m apart, lose nearly all of theirs |
+| **B, chosen** | 18 m, 3 | 14 m, .45, .4 | 9.5% | the tree lines' trees join into continuous wavy bands; a grove is one larger shape |
+| (104, circles) | | | 9.4% | a scalloped circle under every tree |
+
+The owner: "B for PNW". Tried on the way: `link` 11 with `min` 4 left
+under 1% (the rough trees' nearest neighbour is 11 to 12 m off at the
+median, so few chain); `link` 20 with `min` 3 came to 12.2% and `link` 18
+with `level` .4 to 9.9%, both over 104's share. `scale` 18 m and `fill`
+900 m2 in both. Moved the Pacific Northwest's ground only (the
+fingerprint check). Pictures: `bench/shots/overhaul/gb-*` (before), `g1-*`
+(A), `g2-*` (B), local.
+
+Seen in stills only (High, from above on three holes, the play camera and
+knee height on native ground and in the rough): no circle's arc, bands
+with a soft wavy edge, the native field at the play camera as before;
+conifers on plain rough stand without a needle bed, which reads
+acceptable in this look. Not seen: straight down as on the map, Low,
+Medium, Ultra, a round played on it.

@@ -442,10 +442,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     instead of just adding under every tree. Can we do a better job of
     combining into one shape so it doesnt look like bubbles under the
     trees? Maybe only add it if there are a certain amount of trees close
-    to one another?"). Being built: none for a lone tree or a pair, one
-    smooth shape a grove. A generation change on `pacnw` (its share will
-    fall from 9.4%). Owed: before and after from above and from the play
-    camera, for the owner.
+    to one another?"). Built two ways and shown from above on two holes
+    (src/groves.js, generator 105): A, groves of four or more only (5.4%
+    of a course, tree lines left with almost none), and B, tree-line
+    trees joined into bands and one shape a grove (9.5%). **The owner
+    chose B** ("B for PNW"). Not committed yet; not seen from the play
+    camera by the coordinator, on Low, or in a round.
   - The plan's items 7 to 12, not built
     (`docs/studies/fairway-1-0/PERF-PLAN.md`, local).
   - The see-through trees' extra dissolve copies and the tree-in-the-way
@@ -475,8 +477,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   the leaves slow/stop a ball (but have some level of randomness to it like
   real life. And keep both warnings."). A ball-physics change: a pure rule
   with its own tests, its randomness seeded so every screen in a room flies
-  the same ball. Being planned (`docs/studies/fairway-1-0/LEAVES-PLAN.md`,
-  local); not built. Both warnings stay.
+  the same ball. The rule is written and tested by itself (src/leaves.js,
+  tests/leaves.test.mjs, tools/leaves-bench.mjs; plan in
+  `docs/studies/fairway-1-0/LEAVES-PLAN.md`, local) at three strengths,
+  and **the owner chose Real** from the bench's table (a 7-iron through
+  the middle of an oak: 18% untouched, 87% out the far side, a median of
+  36 yards lost). Being wired into the game; not committed, not played.
+  Both warnings stay; off on the range, in practice challenges, for putts
+  and every preview.
 
   Owed:
   - the frame rate with and without its saving (`NEAR_UNSEEN`: whole trees
