@@ -228,10 +228,29 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     only (it still plays as sand); new native ground on Mountain and
     California Coast, which moves a seed's course there (`GENERATOR_VERSION`
     and its line, bench `--since`, the version notice on old rounds).
-    Mountain's two wild-ground channels are both taken (rock, scree); the
-    owner: "add the third slot, keep the scree", so a third slot is owed,
-    general, costing nothing where it is not used. Plan (local):
-    `docs/studies/fairway-1-0/NATIVE-ON-THREE.md`.
+    Mountain's two wild-ground channels were both taken (rock, scree); the
+    owner: "add the third slot, keep the scree".
+    **Built for California Coast, Mountain and the Pacific Northwest
+    (generator 104; RESEARCH, *Native ground on three more landscapes*)**:
+    about 4.0%, 3.3% and 9.4% of a course (the Northwest's under and round
+    the trees in its rough, 1.1% before). Seen only in one High capture
+    round on seed overhaul (`bench/shots/overhaul/native-sheets/`); not
+    played. Owed:
+    - The frame rate against 0.9.24 on Mountain and the Pacific Northwest
+      at least, Low and High: instances rise where pine straw became native
+      (up to about 970 more sedge patches round a ball under a Northwest
+      clump), and Mountain takes one more texture sample per wild-ground
+      pixel.
+    - Mountain's meadow reads as a pale yellow wash from the play camera
+      and from above: a native tint of its own is the owner's call (it
+      would move tests/seasons.test.mjs:139).
+    - The Northwest's native ground under a clump looks like flat gold
+      paint from 45 m up; check it from the cameras a player uses.
+    - Southern Pines' wiregrass on its sand waste: drawn only, not built
+      (plan, local: `docs/studies/fairway-1-0/NATIVE-ON-THREE.md`,
+      section 4).
+    - Not seen: Low and Phone, other seeds, Ultra, the builder's Mountain
+      layers in the app, the version notice on an old saved round.
   **Still to carpet:** Prairie, Badlands, Desert Mountain, Desert Resort
   (a scrub kind for the deserts), and Redwood Coast's rough (it was to keep
   the old scatter; the owner said all courses).

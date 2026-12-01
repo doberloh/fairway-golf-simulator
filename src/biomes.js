@@ -958,12 +958,15 @@ const LAND = {
  calcoast: {sea: true, edgeCoast: true, coastSeek: true, shoreSand: false, hills: {base: 16, severity: 45, reach: 50}, treeDensity: 1.6,
   // Sandstone cliffs at the sea, the coast line just outside the eastern holes (course.js `cliffCoast`).
   cliffCoast: {offset: 46, width: 11, cove: 24, flute: 3.5, ribs: 0},
-  groundTints: {rock: '#c09a6a'},
+  // Native: a dry gold between its rough and its long grass's accent, for the terraces'
+  // bunchgrass (30 November 2026). PLACED.
+  groundTints: {rock: '#c09a6a', native: '#a99c62'},
   rough: '#7a8a4e', sky: '#c8d6de', temperature: 18, rockStyle: 'angular', seaStacks: 6, crownShare: .9,
   title: 'Cypress Bluff', tag: 'Cypress on the headlands above the Pacific.',
   longGrass: {...TRAITS.california.longGrass, leaf: '#8a9056', accent: '#b8a870'},
-  // THE CARPET (step 2, stage B): a mown rough as lawn; no native ground in
-  // its landform, but on a built course's the terraces' bunchgrass, its
+  // THE CARPET (step 2, stage B): a mown rough as lawn; native ground in its
+  // landform's drifts since 30 November 2026 (TERRAIN below), and on a built
+  // course's, the terraces' bunchgrass, its
   // leading family, as a stand (stage C), on green ground: Hawaii's treatment
   // (p8, the coordinator: it follows Hawaii's family; floor.js OWNER_TINTED),
   // its .65 under-tint and .55 far tint. PLACED.
@@ -994,8 +997,9 @@ const LAND = {
  // the high peaks (the owner's photographs; docs/studies/us-golf-courses). The Rockies' region and air.
  // Planted only from Meshy, the understorey and meadow flowers hand-built. Density PLACED.
  mountains: {crownShare: .9, treeDensity: 3.4, title: 'Timberline', tag: 'Pines, spruce and aspen under the high peaks.',
-  // THE CARPET (step 2, stage B): a mown rough as lawn; no native ground in
-  // its landform (rock and scree), but on a built course's the alpine meadow
+  // THE CARPET (step 2, stage B): a mown rough as lawn; native ground in its
+  // landform's meadows since 30 November 2026 (the third slot beside rock and
+  // scree, TERRAIN below), and on a built course's, the alpine meadow
   // grass's stand, shorter than its colonies' 0.4-0.6 m. Stage B ran the
   // Rockies' seed-head yellow (#e8d36a) up whole blades (pale yellow tufts,
   // p2b-r1), then dulled it to a meadow gold of its own; since stage C the
@@ -1183,7 +1187,14 @@ const TERRAIN = {
  // Pacific Northwest: Puget Sound's glacial ground, its hummocks a metre taller (PLACED, so the two
  // differ while both stand: no two landscapes may share their ground).
  pacnw: {landform: {type: 'glacial', hummock: 14, hummockX: 170, hummockZ: 800, cell: 260, chance: .3, radius: [30, 70], size: [4, 9], esker: 300, eskerHeight: 0, reach: 70,
-  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 12), b: gate(8, 10)}}, hills: {base: 26, severity: 40, reach: 70}},
+  // NATIVE GRASS UNDER THE ROUGH'S CLUMPS OF TREES (the owner, 30 November 2026: "if there is no native
+  // grass on generated courses in PNW, lets add that"; "PNW native grass would mostly be under clumps of
+  // trees in the rough"): every tree standing in the rough lays native grass 1.5 crowns round its trunk
+  // into channel b, and no pine straw (course.js, landforms.js underBake). The gate is brought in from
+  // 8/10 so the clumps nearest play carry it (9.4% of the property native, was 1.1%; measured,
+  // docs/studies/fairway-1-0/NATIVE-ON-THREE.md section 7). PLACED: 1.5, the gate.
+  under: 1.5,
+  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 12), b: gate(2, 6)}}, hills: {base: 26, severity: 40, reach: 70}},
  // California Coast: Monterey's marine terraces, a metre taller (PLACED, so the two differ while
  // both stand).
  // Seaside Links: the links region's dunes, a little broader (PLACED, so it differs from Scottish
@@ -1192,11 +1203,21 @@ const TERRAIN = {
  // photographs): taller dunes, smaller hummocks, a sharp rumple over all of it, more marram.
  seaside: {landform: {...TRAITS.links.landform, scale: 160, hummock: 22, height: 8, rugged: 1.6, marram: .38}},
  calcoast: {landform: {type: 'steps', scale: 380, height: 13, steps: 3, riser: .18, from: .3, to: .85, ledge: .3, reach: 60,
-  kinds: {a: 'rock'}, gates: {a: gate(10, 10)}}},
+  // Broad drifts of bunchgrass on the terraces (the owner, 30 November 2026, of Southern Pines, Mountain
+  // and California Coast: "add to all three"): the recipe's channel b drift, a 110 m noise, its scattered
+  // trees thinned in it (landforms.js `steps`); 4.0% of the property (NATIVE-ON-THREE.md section 2).
+  // PLACED: .65, the gate (Parkland's channel b gate).
+  drift: .65, kinds: {a: 'rock', b: 'native'}, gates: {a: gate(10, 10), b: gate(12, 12)}}},
  // Mountain: the Rockies' crags, a little lower and gentler round the holes (PLACED, and apart from the
  // Rockies' own while both stand).
  mountains: {landform: {type: 'crags', scale: 320, height: 62, steps: 4, from: .45, cluster: .42, scree: true, reach: 120, jag: .55,
-  kinds: {a: 'rock', b: 'scree'}, gates: {a: gate(14, 18), b: gate(10, 14)}}, hills: {base: 60, severity: 150, reach: 90}},
+  // MEADOWS ON THE THIRD GROUND SLOT, rock and scree kept (the owner, 30 November 2026: "add to all
+  // three", then "add the third slot, keep the scree"): native grass where a 110 m noise passes
+  // `meadow`, where the slope eases and off the crags (landforms.js `crags`; LANDSCAPE_RESEARCH:
+  // "meadow where the slope eases"); 3.3% of the property (NATIVE-ON-THREE.md section 8). PLACED:
+  // .6, the gate (Parkland's native gate).
+  meadow: .6,
+  kinds: {a: 'rock', b: 'scree', c: 'native'}, gates: {a: gate(14, 18), b: gate(10, 14), c: gate(12, 12)}}, hills: {base: 60, severity: 150, reach: 90}},
  // Prairie and Sand Hills: the Sand Hills' dunes, a touch broader and lower (PLACED, and apart from
  // the Sand Hills' own while both stand).
  prairie: {landform: {type: 'dunes', scale: 260, hummock: 50, height: 13, marram: .5, heather: 0,

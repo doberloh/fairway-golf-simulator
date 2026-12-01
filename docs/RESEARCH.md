@@ -19748,3 +19748,105 @@ hole 1, High and Low alike):
   - the aim line past the tree at 30%.
 - Both kinds are shown; whether leaves should warn at all is the owner's to
   decide (flight-trees.js `TREE_WAY_SHOWN`).
+
+### Native ground on three more landscapes (30 November 2026, generator 104)
+
+The owner, 30 November 2026, of the landscapes with no native grass ground:
+"for some of these courses without native grass would it make sense to add
+it", then "add to all three" (Southern Pines, Mountain, California Coast);
+of Mountain, "add the third slot, keep the scree"; of the Pacific Northwest,
+"if there is no native grass on generated courses in PNW, lets add that" and
+"PNW native grass would mostly be under clumps of trees in the rough".
+Southern Pines' wiregrass on its waste is drawing only and not in this
+generator change (open). The plan, the options weighed and the scripts are
+local: docs/studies/fairway-1-0/NATIVE-ON-THREE.md, native3-*.mjs.
+
+Measured on 3 seeds (FINGER-1, FINGER-2, NATIVE-3), 18 holes, the property
+every 6 m (native3-shares.mjs), shares of the property:
+
+- **California Coast** (`steps` `drift` on channel b, a 110 m noise; gate
+  12/12, Parkland's channel b gate; its scattered trees thinned by .6 in the
+  drifts): native 18.1% at `drift` .5, 12.2 at .55, 7.5 at .6, **4.0 at .65
+  (chosen)**, 1.7 at .7; at .65 rough 46.2 -> 44.3%, pine straw 28.7 ->
+  26.6%. About half the new native (2.1 of 4.0 points) lies on the
+  fallen-needle field, against 8-9% on the Pacific Northwest and Northern
+  Woods before. The low end because the native stand was measured too dear
+  on the frame (8edd1f62). Colour `groundTints.native '#a99c62'`. PLACED:
+  .65, .6, the gate, the colour. No outside source in the docs for
+  California's terrace grassland (bunchgrass): owed.
+- **Mountain** (a third ground slot, `c`, with `meadow` .6: the 110 m noise,
+  faded as the slope rises from 15% to 30% rise over run and off the crags'
+  massif, its scattered trees thinned by .6; gate 12/12): **native 3.3%**
+  (5.6% at .55), rock 10.9% and scree 1.4% unchanged point for point
+  (tests/native-slots.test.mjs), rough 51.8 -> 51.2%, pine straw 26.5 ->
+  23.9%. An overlay estimate before building had said 3.5%. Rejected: native
+  as `floor` (59.2% of the property native, pine straw 26.5 -> 0.9%, and the
+  far ring would be painted with it, ground.js `ringFloor`); meadow in
+  scree's place on channel b (the owner kept the scree). PLACED: .6, the
+  slope fade, the massif fade, the thinning, the gate; LANDSCAPE_RESEARCH
+  ("meadow where the slope eases") the only grounding.
+- **The Pacific Northwest.** Before: 0.8-2.6 ha of native ground a nine
+  (0.5-1.6% of the property), all kettle bogs (glacial channel b), 90-100%
+  of it inside the forest belt, none within 40 m of a hole's centre line,
+  and on two seeds of three no spot of it in the open with a fairway in
+  sight; Parkland has 0.30-0.67 ha in the open (the PACNW-NATIVE study,
+  local, checkpoint 93bbcaa5). Its picture that started this was taken 5 m
+  past the property line, where the carpet grows nothing. Now: every tree
+  standing in the rough (760-832 a nine, outside the stands; corridor
+  distance median 25-29 m, crown radius median 4.4 m) lays native grass 1.5
+  crowns round its trunk into channel b after planting, and no pine straw
+  (`under` 1.5; channel b's gate brought from 8/10 to 2/6 m, since at 8/10
+  most of the grass under the clumps nearest play was gated away: 0.33-0.60
+  ha within 40 m of a centre line against 0.88-1.40 ha, overlay estimate).
+  **Native 9.4% of the property** (was 1.1%), rough 51.1 -> 47.1%, pine
+  straw 38.1 -> 33.8%, only 0.3 points of native left on the needle field.
+  Seed `overhaul`, nine holes: native within 40 m of a centre line 0.00 ->
+  0.65 ha, and 656 of its 761 trees in the rough stand on native ground.
+  1.5 crowns is the drip line and the unmown ring round a trunk; a clump of
+  three to five trees merges into a patch 15-30 m across; 2 crowns would add
+  half as much again and begin to join clumps into bands. Rejected: more or
+  bigger bogs (clearings in the forest, and kettles also sink the ground and
+  clear trees), open meadows (estimated before the owner placed the grass
+  under trees: `drift` .65 on glacial would add 4.6-7.8 ha, 0.8-1.2 ha of it
+  open), and moving the forest's start ("holes cut through tall fir").
+  PLACED: 1.5, the gate.
+- **The carpet's straw rule yields on native ground** (vegetation.js
+  carpetTile): it shrank and refused patches by the fallen-needle FIELD, not
+  the lie, so native ground lying on the field (where the lie and the paint
+  both rank native over straw) showed bare paint -- 10-15% of the Northwest's
+  bog ground and 8-12% of Northern Woods' before, and half of California
+  Coast's new drifts. Now native grows its stand there. Counted round a ball
+  under a clump on the Northwest (carpet cells within 8 m of the 1,012 a
+  High ring offers, overlay before the bake, seed overhaul / PROFILE /
+  FAIRWAY): about 42 / 731 / 223 grew grass before (the rest pine straw,
+  which grows nothing), about 1,012 / 955 / 1,012 after -- up to about 970
+  more sedge patches round the ball. That is the frame cost, with one more
+  texture sample a wild-ground pixel on Mountain's program: owed a frame-ab
+  measurement on Low and High; not yet measured.
+- **Generation time** (tools/gen-time.mjs, 18 holes, 3 seeds, median; the
+  same machine, nothing else running): the Pacific Northwest 4.32 -> 4.26
+  s, Mountain 4.22 -> 4.11 s, California Coast 4.04 -> 4.02 s -- no change
+  past the noise (each range spans about 1.4 s). The under-tree bake timed
+  alone (native3-baketime.mjs, 18 holes): 15-26 ms to choose the 1,750-1,964
+  trees in the rough and 60-64 ms to bake about a million texels; fewer
+  trees thinned in the meadows and drifts pay for Mountain's and the
+  coast's third noise.
+- **The generator bench** (tools/bench.mjs --tier full, 70 courses): every
+  invariant zero before and after; the only counts that moved are the
+  trees and plants checked (305,117 -> 300,043 tree-in-a-tee-shot checks,
+  743,897 -> 738,823 plants seated, the thinning) and the surround's far
+  sites (4,875,029 -> 4,873,121); every median the same.
+- **Seen in pictures** (one capture round, High, afternoon, seed overhaul,
+  9 holes, against 0.9.24's build at the same spots; local,
+  bench/shots/overhaul/native-sheets/): the Northwest's spot under a clump
+  of three cedars and firs, 36 m from hole 4's line, was pine straw in
+  0.9.24 and is now a dark sedge stand with gold paint where the sun falls
+  -- grass under trees at the play camera and at knee height; from 45 m
+  back and 30 m up the ground under the clump reads as flat pale gold
+  paint between the shadows. Mountain's meadow, 50 m from hole 1's line
+  on gentle ground between the rock and the fairway, reads at knee height
+  as short alpine grass with yellow flowers, and from the play camera and
+  above as a pale yellow-gold wash, brighter than its rough. California
+  Coast's drift, 54 m from hole 6's line, is bunchgrass with pale heads at
+  knee height and an olive-gold patch with a soft edge from above. Not
+  seen: Low and Phone, other seeds, the stands past the carpet's reach.

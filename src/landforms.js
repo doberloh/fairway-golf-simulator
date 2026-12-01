@@ -267,6 +267,17 @@ const RECIPES = {
    return terrace(Math.max(0, Math.min(1, m + bend + .07 * (fbm(x / 47, z / 47, s2 + 9, 2) - .5) * 2)), steps);
   };
   const rough = (x, z) => jag ? jag * (.2 * (ridged(x / 23, z / 23, s4 + 5, 2) - .4) + .08 * (ridged(x / 9, z / 9, s4 + 6, 2) - .4)) * smooth(.1, .6, massif(x, z)) : 0;
+  // THE MEADOW (`o.meadow`, the third ground slot `c`; the owner, 30 November
+  // 2026: "add the third slot, keep the scree"): broad drifts of native grass
+  // where a 110 m noise passes `meadow`, faded out as the ground steepens from
+  // 15% to 30% rise over run ("meadow where the slope eases",
+  // LANDSCAPE_RESEARCH, Mountain) and kept off the crags by the massif. Its
+  // own salt, so no other value moves; none without `meadow`. PLACED: the
+  // scale, the slope fade, the massif fade (docs/studies/fairway-1-0/
+  // NATIVE-ON-THREE.md section 8).
+  const sm = saltOf(seed, 'meadow');
+  const meadowNoise = (x, z) => smooth(o.meadow, o.meadow + .2, fbm(x / 110, z / 110, sm, 2));
+  const meadow = (x, z, m, slope) => meadowNoise(x, z) * (1 - smooth(.15, .3, slope)) * (1 - smooth(.25, .6, m));
   return {
    needsSlope: true,
    lift: (x, z) => o.height * (band(x, z).h + rough(x, z)),
@@ -277,7 +288,9 @@ const RECIPES = {
    // finished ground's gradient (rise over run), so a squashed crag is grass.
    raw: (x, z, y, slope = 0) => {
     const m = massif(x, z);
-    if (m <= 0) return [0, 0];
+    // The meadow lies mostly OUTSIDE the crag clusters, so it is asked before
+    // this early return, or it would grow only inside them.
+    if (m <= 0) return o.meadow ? [0, 0, meadow(x, z, 0, slope)] : [0, 0];
     // THE POLISH GOAL'S BANDING (`o.jag`): rock read off each terrace step's
     // riser striped every slope -- rock, grass, rock, grass, a ring a step --
     // with straight edges between. Here rock is where the finished ground is
@@ -293,7 +306,7 @@ const RECIPES = {
      const summit = smooth(.86, .97, m) * smooth(.2, .4, slope) * (o.summitRock ?? 1);
      const rock = Math.max(face, outcrop, summit);
      const scree = o.scree ? smooth(.16, .26, slope) * (1 - smooth(t - .02, t + .1, slope)) * smooth(.04, .25, m) * smooth(.35, .55, n2) : 0;
-     return [rock, scree];
+     return o.meadow ? [rock, scree, meadow(x, z, m, slope)] : [rock, scree];
     }
     const {f} = band(x, z);
     const face = smooth(.55, .78, f) * smooth(.02, .12, m) * smooth(.42, .7, slope);
@@ -301,9 +314,13 @@ const RECIPES = {
     const rock = Math.max(face, summit * (o.summitRock ?? 1));
     const patch = fbm(x / 31, z / 31, s2, 2);
     const scree = o.scree ? smooth(.12, .3, f) * (1 - smooth(.5, .62, f)) * smooth(.04, .2, m) * smooth(.18, .32, slope) * smooth(.3, .5, patch) : 0;
-    return [rock, scree];
+    return o.meadow ? [rock, scree, meadow(x, z, m, slope)] : [rock, scree];
    },
-   treeKeep: (x, z) => 1 - .85 * smooth(.25, .75, massif(x, z)),
+   // The scattered trees thin by .6 in a meadow (as prairie's do), so it reads
+   // as an open park between the stands. Asked with (x, z) only, so by the
+   // noise, not the slope. PLACED: .6, and the narrower ramp (.12).
+   treeKeep: o.meadow ? (x, z) => (1 - .85 * smooth(.25, .75, massif(x, z))) * (1 - .6 * smooth(o.meadow, o.meadow + .12, fbm(x / 110, z / 110, sm, 2)))
+    : (x, z) => 1 - .85 * smooth(.25, .75, massif(x, z)),
   };
  },
  // THE BADLANDS (the owner, 3 November 2026: "I would prefer the landscape to
@@ -489,7 +506,11 @@ const RECIPES = {
     const {f} = at(x, z);
     return [smooth(.6, .85, f) * smooth(o.ledge ?? .3, (o.ledge ?? .3) + .2, slope) * smooth(.02, .1, hill(x, z)), o.drift ? smooth(o.drift, o.drift + .2, fbm(x / 110, z / 110, s2 + 3, 2)) : 0];
    },
-   treeKeep: () => 1,
+   // The scattered trees thin by .6 in the drifts (as prairie's do; California
+   // Coast's grassland terraces, 30 November 2026), so they read as open
+   // grassland with the cypress and pines at their edges. None without
+   // `drift` (the Redwood Coast). PLACED: .6, the narrower ramp (.12).
+   treeKeep: o.drift ? (x, z) => 1 - .6 * smooth(o.drift, o.drift + .12, fbm(x / 110, z / 110, s2 + 3, 2)) : () => 1,
   };
  },
  // KARST: the Inner Bluegrass -- a gently rolling upland, local relief under
@@ -785,6 +806,9 @@ const NONE = {lift: () => 0, raw: () => [0, 0], treeKeep: () => 1};
 export function landformOf(bio, seed) {
  const o = bio.landform;
  if (!o || !RECIPES[o.type]) return {...NONE, kinds: {}, gates: {}};
+ // THE THIRD SLOT AND THE FLOOR SHARE THE GROUND SHADER'S THIRD PAINT LAYER
+ // (ground.js paintCode's z; NATIVE-ON-THREE.md section 8): one or the other.
+ if (o.kinds?.c && o.kinds?.floor) throw new Error(`landform ${o.type}: kinds.c and kinds.floor share one paint layer; a record may name only one`);
  return {...RECIPES[o.type](o, seed), kinds: o.kinds || {}, gates: o.gates || {}, reach: o.reach};
 }
 
@@ -794,18 +818,39 @@ export function landformOf(bio, seed) {
 // channel. `height(x, z)` is asked only by a recipe that needs it.
 // A recipe that `needsSlope` is also handed the finished ground's gradient
 // there, rise over run, from heights 1.5 m either side, and the height function.
+// THE THIRD SLOT, `c` (30 November 2026; NATIVE-ON-THREE.md section 8): a
+// recipe may return a third value, kept only when the record names `kinds.c`
+// -- a field without one is the two arrays it always was, and no more memory.
 export function wildField(recipe, ex, ez, height) {
  const {Sx, Sz} = ownerAtlasSize(ex, ez), a = new Uint8Array(Sx * Sz), b = new Uint8Array(Sx * Sz);
- if (!recipe.kinds.a && !recipe.kinds.b) return null;
+ if (!recipe.kinds.a && !recipe.kinds.b && !recipe.kinds.c) return null;
+ const c = recipe.kinds.c ? new Uint8Array(Sx * Sz) : null;
  const E = 1.5;
  for (let j = 0; j < Sz; j++) for (let i = 0; i < Sx; i++) {
   const x = ((i + .5) / Sx * 2 - 1) * ex, z = ((j + .5) / Sz * 2 - 1) * ez;
   const slope = recipe.needsSlope ? Math.hypot(height(x + E, z) - height(x - E, z), height(x, z + E) - height(x, z - E)) / (2 * E) : 0;
-  const [ra, rb] = recipe.raw(x, z, recipe.needsHeight ? height(x, z) : undefined, slope, height);
+  const [ra, rb, rc = 0] = recipe.raw(x, z, recipe.needsHeight ? height(x, z) : undefined, slope, height);
   a[j * Sx + i] = Math.round(Math.max(0, Math.min(1, ra)) * 255);
   b[j * Sx + i] = Math.round(Math.max(0, Math.min(1, rb)) * 255);
+  if (c) c[j * Sx + i] = Math.round(Math.max(0, Math.min(1, rc)) * 255);
  }
- return {Sx, Sz, ex, ez, a, b};
+ return c ? {Sx, Sz, ex, ez, a, b, c} : {Sx, Sz, ex, ez, a, b};
+}
+
+// NATIVE GRASS UNDER THE ROUGH'S CLUMPS OF TREES (the landform's `under`; the
+// owner, 30 November 2026: "PNW native grass would mostly be under clumps of
+// trees in the rough"; NATIVE-ON-THREE.md section 7). Laid into channel b
+// after the trees are planted -- the field is baked before any tree exists --
+// as the fallen needles are baked (fallenBake, below): 255 at every texel
+// centre `inside(x, z)` says, the bake's own bytes kept elsewhere (max), so
+// the bogs stay. The lie, the paint and the carpet all read channel b.
+export function underBake(field, inside) {
+ const {Sx, Sz, ex, ez, b} = field;
+ for (let j = 0; j < Sz; j++) for (let i = 0; i < Sx; i++) {
+  const x = ((i + .5) / Sx * 2 - 1) * ex, z = ((j + .5) / Sz * 2 - 1) * ez;
+  if (inside(x, z)) b[j * Sx + i] = 255;
+ }
+ return field;
 }
 
 // Read back as a linear texture filter reads it: texel centres at (i+.5)/S.
@@ -892,6 +937,9 @@ export function wildGround(field, recipe, x, z, d, open = 0) {
  const g = q => Math.max(wildGate(d, q), q ? open : 0);
  if (kinds.a && wildAt(field, 'a', x, z) * g(gates.a) >= .5) return kinds.a;
  if (kinds.b && wildAt(field, 'b', x, z) * g(gates.b) >= .5) return kinds.b;
+ // The third slot after b, so a and b keep every point they hold (Mountain's
+ // rock and scree) and c takes only what would have been rough or straw.
+ if (kinds.c && field.c && wildAt(field, 'c', x, z) * g(gates.c) >= .5) return kinds.c;
  if (kinds.floor && g(gates.floor) >= .5) return kinds.floor;
  return null;
 }

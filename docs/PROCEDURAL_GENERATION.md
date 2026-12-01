@@ -240,11 +240,25 @@ The relief is added to the raw landform and fades to nothing toward the
 corridors over the recipe's `reach` -- not with the tee area's returned relief,
 which stood crests in tee shots -- so the holes are never touched. Its ground
 types (rock, scree, hardpan, waste sand, heather, native grass, coral) are two
-channels and a floor, baked once onto the ground atlas's grid exactly as the
-Lakeshore blowouts are, and gated by distance outside the corridor; the lie
-(`surface`) and the ground shader read the same bytes and switch at 0.5.
+channels, a third that a record may name (`kinds.c`, since 30 November 2026;
+Mountain's meadows), and a floor -- never both the third and a floor, which
+share one paint layer -- baked once onto the ground atlas's grid exactly as
+the Lakeshore blowouts are (the third array made only for a record that names
+it), and gated by distance outside the corridor; the lie (`surface`) and the
+ground shader read the same bytes and switch at 0.5, asking a, b, the third,
+the floor, then fallen needles.
 Fallen needles and leaves under the trees (`fallen`) are baked the same way
-after planting and play as pine straw or leaves. Rock is decided from the
+after planting and play as pine straw or leaves. A landform with `under` (the
+Pacific Northwest, generator 104) lays native grass into channel b after
+planting as well: every tree standing in the rough -- not in a stand, not a
+feature or ground plant -- marks a circle of `under` (1.5) times its crown
+radius, and those trees lay no straw (landforms.js `underBake`, course.js).
+Native ground since generator 104 (30 November 2026): Mountain's crags carry
+meadows on the third slot (`meadow`: broad 110 m drifts where the slope eases,
+faded from 15% to 30% rise over run, off the crags, the scattered trees
+thinned there), rock and scree where they were; California Coast's terraces
+carry drifts of bunchgrass on channel b (`steps` `drift` .65, trees thinned in
+them); the Pacific Northwest's rough has native grass under its trees. Rock is decided from the
 finished ground's steepness, so a crag the corridor fade has flattened is
 grass, not a flat rock decal.
 

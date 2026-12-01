@@ -536,7 +536,14 @@ export const SCHEMA_VERSION=48;
 // 103: No barn and silo in the south, no ruin in the desert (the owner's answers on the status page's
 //     Models to check, 9 November 2026: "Take both of these out of the game"; biomes.js WORLD.south and
 //     WORLD.desert `story`). Moved Southern Pines, Lowcountry and Gulf, Desert Mountain and Desert Resort.
-export const GENERATOR_VERSION=103;
+// 104: Native grass ground on three landscapes (the owner, 30 November 2026: "add to all three", "add the
+//     third slot, keep the scree", "PNW native grass would mostly be under clumps of trees in the rough"):
+//     California Coast's terraces carry drifts of bunchgrass on channel b (landforms.js `steps` `drift`
+//     .65, its scattered trees thinned there); Mountain keeps its rock and scree and gains meadows on a
+//     third ground slot, `c` (`crags` `meadow` .6); the Pacific Northwest's rough grows native grass under
+//     its trees (`under` 1.5 crowns, channel b's gate 2/6 m, no pine straw under those trees). Moved
+//     California Coast, Mountain and the Pacific Northwest.
+export const GENERATOR_VERSION=104;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

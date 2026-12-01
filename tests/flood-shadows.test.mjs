@@ -41,6 +41,11 @@ test('the ground shader declares the samplers this budget was measured with', ()
  // (26 November 2026: the other, `builtC`, a built course's approach, on a
  // built course's program only -- seven there, the count every tier's
  // floodlights were measured to link with; a generated course keeps six.)
+ // (30 November 2026: a generated course with a third ground slot, `WILD_C`
+ // -- Mountain's meadow -- declares `builtC` as a built course's program does
+ // and binds its field there: seven, the same measured count. Its patch
+ // repeats no declaration, so this count holds; tests/native-slots.test.mjs
+ // checks the compiled text.)
  assert.equal(groundSamplers(), 7);
 });
 

@@ -5,7 +5,7 @@ import * as T from 'three';
 import {fairwayWidth,teePad,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND,BEACH_RISE,BEACH_FADE,GREEN_RAMP,BAND_ROUND} from './course.js';
 import {CUP_RADIUS} from './physics.js';
 import {biomeOf} from './biomes.js';
-import {nativeStreak} from './floor.js';
+import {nativeStreak,patchShader} from './floor.js';
 import {occlusionAtlas} from './occlusion.js';
 import {BLOWOUT_NEAR,BLOWOUT_RAMP,BLOWOUT_WATER} from './blowouts.js';
 import {WILD_WATER} from './landforms.js';
@@ -45,6 +45,16 @@ function turfDetailTexture(view) {
 // landforms.js). A number per type, because a uniform cannot hold a name;
 // `groundPaint` in the shader below draws each.
 export const GROUND_CODE = {rock: 1, coral: 2, scree: 3, hardpan: 4, waste: 5, pinestraw: 6, litter: 7, heather: 8, native: 9};
+// THE THIRD GROUND SLOT'S PATCHES (30 November 2026; docs/studies/fairway-1-0/
+// NATIVE-ON-THREE.md section 8), applied to a WILD_C program only (below, the
+// end of groundMaterial's onBeforeCompile): `builtC` declared as a built
+// course's program declares it, and the floor layer's share (fz) times the
+// third field read from it. floor.js patchShader throws if either text is gone.
+export const WILD_C_PATCHES = [
+ ['#ifdef BUILT_COURSE\nuniform', '#if 1\nuniform'],
+ ['float fz=wildOn>.5&&wildKinds.z>.5?max(', 'float fz=wildOn>.5&&wildKinds.z>.5?texture2D(builtC,(wp/extent+1.)*.5).r*max('],
+];
+export const wildCPatch = text => WILD_C_PATCHES.reduce((s, [from, to]) => patchShader(s, from, to, 'the third ground slot'), text);
 // The colours each type paints with, before its pattern: from the biome's own
 // palette where it has one (its rock, its sand, its rough), otherwise these.
 // A biome can override any of them (`groundTints` in biomes.js). PLACED.
@@ -66,7 +76,11 @@ function wildUniforms(w, hasWild, hasFallen) {
  const tints = groundTints({...biomeOf(w.settings.biome), ...(w.bio || {})}); // w.bio: the round's season (seasons.js)
  return {
   wildOn: {value: hasWild ? 1 : 0}, fallenOn: {value: hasFallen ? 1 : 0},
-  wildKinds: {value: new T.Vector4(code(kinds.a), code(kinds.b), code(kinds.floor), code(w.bio.fallen?.kind))},
+  // The third place holds the floor or the third slot `c` (30 November 2026):
+  // a record names one or the other (landforms.js landformOf), as both are
+  // painted in this one layer. The far ring's `ringFloor` below reads the
+  // floor alone, so it is never painted with the third slot.
+  wildKinds: {value: new T.Vector4(code(kinds.a), code(kinds.b), code(kinds.c ?? kinds.floor), code(w.bio.fallen?.kind))},
   // The far ring's ground (the far-landscape goal): the landscape's floor
   // carried past the course's ground, and its rock on the ring's steep faces.
   ringFloor: {value: hasWild ? code(kinds.floor) : 0}, ringFace: {value: code(biomeOf(w.settings.biome).ringFace)},
@@ -77,7 +91,7 @@ function wildUniforms(w, hasWild, hasFallen) {
   // going past the property line), narrower in the shader so its grass stays grass.
   ringFaceFrom: {value: biomeOf(w.settings.biome).ringCarve ? .9 : biomeOf(w.settings.biome).ringMesas ? .86 : .74},
   ...farFaceUniforms(biomeOf(w.settings.biome)),
-  wildGateA: {value: gate(gates.a)}, wildGateB: {value: gate(gates.b)}, wildGateF: {value: gate(gates.floor)},
+  wildGateA: {value: gate(gates.a)}, wildGateB: {value: gate(gates.b)}, wildGateF: {value: gate(gates.c ?? gates.floor)},
   // Up to two rock-tee outcrops (course.js, *Tees up on the rock*): centre and long axis, then
   // half-length, half-width and whether it is there.
   ...Object.fromEntries([0, 1].flatMap(i => { const p = w.perches?.[i]; return [['perch' + i + 'A', {value: p ? new T.Vector4(p.cx, p.cz, p.ux, p.uz) : new T.Vector4()}], ['perch' + i + 'B', {value: new T.Vector4(p?.L ?? 1, p?.r ?? 1, p ? 1 : 0, 0)}]]; })),
@@ -407,12 +421,24 @@ export function groundMaterial(view,palette){
  builtBTex.minFilter=builtBTex.magFilter=T.LinearFilter;builtBTex.needsUpdate=true;view.resources.push(builtBTex);
  // The approach's own distance, one byte a texel (a single texel, outside,
  // when none is painted: about 4 MB less on a big course with none).
- const builtCTex=new T.DataTexture(built?.c??new Uint8Array(1),built?.c?built.Sx:1,built?.c?built.Sz:1,T.RedFormat,T.UnsignedByteType);
+ // THE THIRD GROUND SLOT RIDES ON THIS SAMPLER (30 November 2026; the owner:
+ // "add the third slot, keep the scree"): a generated course whose landform
+ // names `kinds.c` (landforms.js wildField; Mountain's meadow) binds the third
+ // field's bytes here -- one byte a texel, linear, as the approach is. A
+ // built course has no wild field and a generated one no approach, so the
+ // two never meet; every other course binds what it bound before.
+ const wildC=!built&&!!wild?.c,cBytes=built?.c??(wildC?wild.c:null);
+ const builtCTex=new T.DataTexture(cBytes??new Uint8Array(1),cBytes?(built?.c?built.Sx:Sx):1,cBytes?(built?.c?built.Sz:Sz):1,T.RedFormat,T.UnsignedByteType);
  builtCTex.unpackAlignment=1;builtCTex.minFilter=builtCTex.magFilter=T.LinearFilter;builtCTex.needsUpdate=true;view.resources.push(builtCTex);
  // A built course's branch is in a built course's program only: the one more
  // call of groundPaint it holds (see groundPaint IS CALLED TWICE) cost every
  // generated course a second on every program.
  if(built)m.defines={...m.defines,BUILT_COURSE:1};
+ // The third slot's program (its two patches, end of onBeforeCompile) is the
+ // landscape's own: a define, so it is its own program key, and never with a
+ // built course's (both would read `builtC`).
+ if(wildC)m.defines={...m.defines,WILD_C:1};
+ if(m.defines?.BUILT_COURSE&&m.defines?.WILD_C)throw new Error('ground: BUILT_COURSE and WILD_C both read builtC');
  // THE PHONE TIER'S GROUND (graphics.js `phoneGround`; the owner, 15 November
  // 2026: phones only): savings that change no pixel, fixed when the material
  // is made, so no other tier's program is touched (tests/phone-tier.test.mjs).
@@ -1856,5 +1882,14 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  return;
 #endif
  `);
+ // THE THIRD SLOT'S TWO PATCHES, on its own program only (WILD_C, above), so
+ // every other landscape's ground text is what it was to the character: the
+ // branch once lost half a second of load to text added to every landscape.
+ // One declares `builtC` as a built course's program does (the replacement
+ // repeats no sampler declaration, so tests/flood-shadows.test.mjs's count
+ // holds at seven, the count every tier's floodlights link with); the other
+ // reads the floor layer's share from it, the field times its gate as fx and
+ // fy are -- one more sample, inside the wild-ground branch only.
+ if(wildC)shader.fragmentShader=wildCPatch(shader.fragmentShader);
  };m.customProgramCacheKey=()=> 'continuous-cartoon-ground-v87';return m;
 }
