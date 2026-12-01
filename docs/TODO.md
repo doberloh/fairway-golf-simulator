@@ -169,7 +169,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   **The round after it (thin blades again) is the state now, and is NOT
   accepted or measured:**
   - The frame rate and both waits against 0.9.24, every tier: owed. The
-    builder's own load runs read level on a noisy machine.
+    builder's own load runs read level on a noisy machine. (Measured since
+    at tee spots on seven landscapes, Low and High only, 1 December 2026:
+    below, *The performance pass*.)
   - Colonies in the rough: Southern Pines' and Mountain's are still much
     fainter on Low than 0.9.24's yellow-green tufts. Northern Woods' are
     copper-brown now.
@@ -257,7 +259,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       at least, Low and High: instances rise where pine straw became native
       (up to about 970 more sedge patches round a ball under a Northwest
       clump), and Mountain takes one more texture sample per wild-ground
-      pixel.
+      pixel. **Measured 1 December 2026 at tees 1, 5 and 9 on Low and
+      High** (below, *The performance pass*): both faster than 0.9.24 on
+      the card at every tee, and Mountain's course wait (19 to 20 s before
+      the pass) level with 0.9.24 again. Still owed: the native spots
+      themselves (the sedge under a Northwest clump), Medium, Ultra and
+      the phone profile.
     - Mountain's meadow reads as a pale yellow wash from the play camera
       and from above: a native tint of its own is the owner's call (it
       would move tests/seasons.test.mjs:139).
@@ -285,6 +292,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     `THINNER.<key>.on` in src/biomes.js, off. Southern Pines' waste adds
     14 draws a ring; Desert Mountain's hardpan scrub is a second mesh a
     tile. Whichever is slower than 0.9.24 goes to its thinner version.
+    **Measured 1 December 2026 at tee spots on Low and High** (below, *The
+    performance pass*): Desert Resort and Desert Mountain still slower on
+    the card after the pass, Redwood Coast level, Southern Pines faster.
+    Medium, Ultra, the phone profile and the rough and native spots owed.
   - Winter on the two desert landscapes is fixed (the owner: "Stay Green.
     Winter in the desert doesn't change on golf courses."); not seen in a
     winter round.
@@ -303,20 +314,92 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       cure if it shows.
     - It adds a second carpet program on a landscape with both a lawn and
       a stand (182 characters of shader text, the carpet's only): not
-      measured.
+      measured. Gone since: the performance pass made the plain and the
+      eased carpet one program (39f8926b, below).
     - Not seen: Medium and Ultra, a moving camera, Seaside's fescue.
   - Not seen: Medium and Ultra; Phone except Desert Resort and Redwood; a
     moving camera; other seeds; the seasons; Desert Mountain's hardpan
     scrub close up (the builder: a few read as small starbursts).
   - The old ring's code (`tuftTile`) is reached by no landscape now; left
     in place, to be removed once the measurements are in.
+  **The performance pass (39f8926b, 1 December 2026) and the night's
+  measurement** (RESEARCH, *The carpet's performance pass*, and its
+  *Measured on the card*). A tile draws only the patches the thinning can
+  show, a blade with nothing left skips the wind, the plain and eased
+  carpet are one program, the ring is out of the god rays' sun mask, and
+  Mountain's third ground slot shares the one ground program: the plan's
+  items 1 to 6 and 13, drawing only, no version number. Measured against
+  0.9.24 on seven landscapes, Low and High, at tees 1, 5 and 9 with a
+  still free camera, before the pass (44ad2b29) and after it:
+  - Mountain's course load is fixed: 19.3 s (Low) and 20.3 s (High)
+    before, 10.0 and 11.7 s after, level with 0.9.24's 10.0 and 11.4. No
+    other load difference is read: 0.9.24's own median load moved 2.2 to
+    4.4 s between the two runs.
+  - Faster than 0.9.24 on the card: Mountain, the Pacific Northwest and
+    Southern Pines on Low and High, Hawaii on Low. Hawaii High reads much
+    faster but 0.9.24 looks to have run slow there; not claimed. Redwood
+    Coast level on the card.
+  - **Still slower than 0.9.24 on the card, against the owner's rule:
+    the two desert lawns.** Desert Resort Low +8 / +11 / +8% (was +9 /
+    +16 / +12%), High +2 / +2 / +3%; Desert Mountain Low +6 / +9 / +8%
+    (was +11 / +13 / +13%), High +4 / +3 / +3%. The pass cut what is sent
+    by about a third and the card moved 1 to 5 points, so the cost is in
+    the blades drawn; more sending work or fewer draws (item 7) will not
+    close it.
+  - Checks: `npm run build` and the full smoke run, 50 of 51 (`look`,
+    below in *Known wrong*); the changed files' tests, 763, none failing;
+    fingerprints unchanged. `THIN_SORT`'s new thinning seen in stills
+    only (Desert Mountain, High): no difference to the eye.
+
+  - **Where the deserts' cost is** (the attribution run, the same
+    morning): with no lawn both are 1 to 5% FASTER than 0.9.24 on Low and
+    level on High, so the lawn is the whole gap (10 to 13 points on Low, 2
+    to 3 on High); the thinner lawn (`THINNER`, .12) is only level, not
+    faster; the trees' saving (`NEAR_UNSEEN`) is worth 6 to 11 points on
+    Desert Resort Low; Redwood's whole-frame gap is its lawn's ten tile
+    draws.
+  - **The card's round** (the same morning; RESEARCH, *The card's
+    round*): the haze's and clouds' world point as two matrix-vector
+    products, a dark point light skipped on every lit pixel, the lane's
+    early out, and one shadow tap in the carpet's program. Measured: about
+    1 point (Desert Resort Low +8 / +10 / +8%, Desert Mountain Low +5 / +8
+    / +7%, High +1 to +2%). Parkland, first measured since the contrast:
+    faster than 0.9.24 on Low and High. The deserts still miss the rule.
+
+  **Owed:**
+  - **The desert lawns are still slower than 0.9.24 on the card** (Low +5
+    to +10%, High +1 to +2%; about 0.05 ms a frame on this card). What a
+    drawn blade's cost is made of is not found: five shadow taps were not
+    it. Next: the sizing variants (the carpet's fragment as one flat
+    colour, no wind, the haze at the vertex, half the blades twice as
+    wide far out), then the owner's choice if nothing recovers it.
+  - On Low the lawn in deep tree shade shows a scatter of light specks
+    (the blades' lighter tips, the contrast's stop `stronger`, at three
+    quarters of a pixel a point): seen in Parkland's grove stills, in the
+    build before the card's round too. Not shown to the owner.
+  - Redwood Low's whole frame: +8 / 0 / +4% in both runs, 13 more draws
+    than 0.9.24 at tee 1. Not traced.
+  - The other eight landscapes since the rough's contrast, the last five
+    carpets and the eased end.
+  - Ultra, Medium and the phone profile.
+  - A moving camera and a played round; the rough and native spots.
+  - The trees' saving (`NEAR_UNSEEN`) measured with and without.
+  - The whole Node suite on 39f8926b.
+  - The plan's items 7 to 12, not built
+    (`docs/studies/fairway-1-0/PERF-PLAN.md`, local).
+  - The see-through trees' extra dissolve copies and the tree-in-the-way
+    ring's two programs at load: not cut.
+  - `THIN_SORT` not seen in motion.
+  - The dead `tuftTile` code, still in place.
 - [ ] **Trees near the camera** (the owner, 30 November 2026: "Trees off
   camera are also disappearing with their shadows (like if a tree is behind
   me). I'm thinking trees should become semi transparent when we are close,
   dont obstruct the camera view at all, and dont remove their shadows, and
   we need to make it clear if the tree is in between the ball and the aim
-  point"). Built and switched on on `fairway-1-0` (30 November 2026), not
-  yet committed, smoked or measured. What it does:
+  point"). Built and switched on on `fairway-1-0` (c92be11b, 30 November
+  2026). Every smoke journey has run on it twice (51 of 51 on 30 November;
+  50 of 51 on 39f8926b, 1 December, the one failure the `look` flake in
+  *Known wrong*). Its saving is not measured by itself. What it does:
   - a cleared tree is drawn see-through and keeps its shadow
     (instance-cull.js, vegetation.js);
   - only a tree that can be in the picture is cleared (camera-tours.js
@@ -327,8 +410,6 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     looks good").
 
   Owed:
-  - smoke (hud-reachable and its phone runs, pull-push, a computer group,
-    the range, monitor, a round, no-late-shaders);
   - the frame rate with and without its saving (`NEAR_UNSEEN`: whole trees
     behind the camera only within 25 m), on every tier against 0.9.24;
   - whether that saving visibly changes an off-screen tree's shadow shape
@@ -587,7 +668,18 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   green alone. The grass change touches no ball code. **And 25 November
   2026** on the 0.9.21 release build, 50 of 51 in the full run (the failing
   step not kept: only the run's last lines were saved); passed 2 of 2 alone
-  straight after.
+  straight after. **And 1 December 2026** (`fairway-1-0`, 39f8926b, the
+  carpet's performance pass; 50 of 51 in the full run, 1,389 s): a
+  different step, "an animated frame moves, and the Flourishes tab plays
+  one" -- "the flourish preview drew 25 pixels" (threshold 30). Run alone
+  straight after, it failed once the old way, "six putts from two yards and
+  the ball never dropped", on Granite Spire Vista Golf Club, seed
+  PELICAN-8282-2, hole 2 of an Endless run; then passed 3 of 3 alone. **This
+  time the screenshot showed the round already on hole 2
+  with the hole-out's XP card up**: the ball HAD dropped, and the step
+  missed the flourish (it waits 3 s after each putt for
+  `#flourish:not([hidden])`). So at least this failure is the step's wait,
+  not a putt that never dropped.
 - [ ] **The `no-late-shaders` smoke journey failed once** on round F3's build
   (Ultra, a drawn Lowcountry nine, seed HOLLOW-1812: one lit shader built 142
   ms after the course appeared), passed ten times alone, and passed in the

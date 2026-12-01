@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {regionOf} from './regions.js';
+import {INSTANCED_WORLD_POINT} from './world-point.js';
 
 // Height fog, and the mist that pools in the hollows at dawn.
 //
@@ -377,10 +378,25 @@ export function applyMistTo(material, uniforms) {
    // be applied or every instance but the first reports the wrong position.
    .replace('#include <fog_vertex>', `#include <fog_vertex>
    #ifdef USE_INSTANCING
-    vMistWorld=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+    vMistWorld=${INSTANCED_WORLD_POINT};
    #else
     vMistWorld=(modelMatrix*vec4(transformed,1.)).xyz;
    #endif`);
+  // AT THE VERTEX, where the material asks (world-point.js
+  // CARPET_HAZE_AT_VERTEX, the carpet): applyMist is affine in the colour, so
+  // its value on black and on white give it whole -- the colour times K plus C.
+  if (this.userData.hazeAtVertex) {
+   shader.vertexShader = shader.vertexShader
+    .replace('#include <common>\nvarying vec3 vMistWorld;', '#include <common>\nvarying vec3 vMistWorld;' + MIST_GLSL.replace('varying vec3 vMistWorld;', '') + '\nvarying float vMistK;varying vec3 vMistC;')
+    .replace(`vMistWorld=(modelMatrix*vec4(transformed,1.)).xyz;
+   #endif`, `vMistWorld=(modelMatrix*vec4(transformed,1.)).xyz;
+   #endif
+   vMistC=applyMist(vec3(0.));vMistK=applyMist(vec3(1.)).r-vMistC.r;`);
+   shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vMistK;varying vec3 vMistC;')
+    .replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb=gl_FragColor.rgb*vMistK+vMistC;');
+   return;
+  }
   // KNOWN BROKEN -- this half blanks the scene. See the note at the top of the
   // file. The vertex half above is proven innocent; the cause is somewhere in
   // the two replacements below.

@@ -98,6 +98,8 @@ Every command is in COMMAND_CHEAT_SHEET.md.
 - `src/shot-data.js`, `src/shot-views.js`, `src/dispersion.js` -- what a shot shows, its plots, grouping by club
 - `src/plays-like.js` -- what the shot to the hole plays like, from two flights of the ball model
 - `src/flight-trees.js` -- a tree in the way of the shot: the club's flight with its height (swing-meter.js `previewFlight`) laid on the aim (`flightOnHole`), the first tree it meets, `trunk` or `crown` (`treeInFlight`), and which kinds the player is shown, one setting (`TREE_WAY_SHOWN`, `treeWayShown`); pure; main.js `findTreeWay` wires it, round-hud.js `treeWayText` words it -- PROJECT_HANDOFF *A TREE IN THE WAY IS A PICTURE OF THE SHOT*
+- `src/world-point.js` -- the instanced world point the haze and the cloud shadows write (`WORLD_POINT_ONCE`), and the carpet's per-vertex haze switch (`CARPET_HAZE_AT_VERTEX`, off); pure
+- `src/light-skip.js` -- a dark point light skipped in three's and CSM's lights chunk (`POINT_LIGHT_SKIP`, `skipDarkPointLights`); pure; renderer.js applies it at load and after each CSM (PROJECT_HANDOFF, *`lights_fragment_begin` carries the dark-point-light test*)
 - `src/tree-way.js` -- the ring where that flight meets the tree and the aim line's split, dimmed past it (`makeTreeWay`, `aimSplit`); renderer.js `setTreeWay`
 
 **Playing a round**

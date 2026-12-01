@@ -61,20 +61,34 @@ async function shoot(browser, game, tag, tier, biome) {
  await take('play', 150);
  await frames(page, 10);
  const again = path.join(OUT, `${tier}-${biome}-${tag}-play-again.png`); await page.screenshot({path: again});
+ // A TREE'S SHADOW ACROSS THE LAWN: the ball on rough 7 m from a tree (the
+ // first in the world's list with rough there), the play camera behind it as
+ // a round sets it, so a shade's edge crosses the carpet near the ball; then
+ // the ball back on the spot.
+ const shadeAt = await page.evaluate(() => {
+  const v = window.__view, w = v.world, trees = w.trees || [];
+  for (const t of trees) for (let a = 0; a < 6.28; a += .5) { const x = t.x + Math.cos(a) * 7, z = t.z + Math.sin(a) * 7; if (w.surface(x, z) === 'rough' && Math.abs(x) < w.halfX - 20 && Math.abs(z) < w.halfZ - 20) { window.__play(v.course.toLocal({x, z})); v.aimLine.visible = true; return {x: +x.toFixed(1), z: +z.toFixed(1)}; } }
+  return null;
+ });
+ if (shadeAt) { await take('shade', 150); await page.evaluate(s => { const v = window.__view; window.__play(v.course.toLocal(s)); v.aimLine.visible = true; }, spot); await frames(page, 60); }
  await page.evaluate(s => { const dx = s.toward.x - s.x, dz = s.toward.z - s.z, L = Math.hypot(dx, dz) || 1, cx = s.x - dz / L * 3, cz = s.z + dx / L * 3; window.lab.camera({x: cx, z: cz, yaw: Math.atan2(s.x - cx, s.z - cz) * 180 / Math.PI, height: .5, pitch: -9}); window.__view.aimLine.visible = true; }, spot);
  await take('knee', 150);
  await page.evaluate(() => window.lab.camera({hole: 0, along: 150, height: 40, look: 'pin'}));
  await take('fly', 150);
- if (tier === 'high' || tier === 'ultra') { await page.evaluate(() => window.lab.camera({hole: 0, along: 60, height: 3, look: 'sun', pitch: 'sun'})); await take('sun', 150); }
+ if (tier === 'high' || tier === 'ultra') {
+  await page.evaluate(() => window.lab.camera({hole: 0, along: 60, height: 3, look: 'sun', pitch: 'sun'})); await take('sun', 150);
+  // From above, where the clouds' shadows lie on the course (High and Ultra draw clouds).
+  await page.evaluate(() => window.lab.camera({hole: 2, along: 120, height: 160, look: 'pin', pitch: -35})); await take('over', 150);
+ }
  await page.context().close();
- return {shots, again, errors, spot: {x: +spot.x.toFixed(1), z: +spot.z.toFixed(1)}};
+ return {shots, again, errors, spot: {x: +spot.x.toFixed(1), z: +spot.z.toFixed(1)}, shadeAt};
 }
 
 const report = {};
 const browser = await launch();
 try {
  for (const tier of TIERS) for (const biome of BIOMES) {
-  const a = await shoot(browser, A, 'A', tier, biome), b = await shoot(browser, B, 'B', tier, biome), r = {spot: a.spot, errors: {A: a.errors, B: b.errors}, views: {}};
+  const a = await shoot(browser, A, 'A', tier, biome), b = await shoot(browser, B, 'B', tier, biome), r = {spot: a.spot, shadeAt: a.shadeAt, errors: {A: a.errors, B: b.errors}, views: {}};
   r.still = diffPng(a.shots.play, a.again).share;
   for (const view of Object.keys(a.shots)) {
    // Every pixel that differs at all (threshold 0), and those past frame-look's 24.

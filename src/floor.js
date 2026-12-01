@@ -1014,6 +1014,26 @@ export function tileShown(hashes, near, fade, heads = false) {
  while (lo < hi) { const m = (lo + hi) >> 1; if (hashes[m] < bound) lo = m + 1; else hi = m; }
  return lo;
 }
+// ONE SHADOW TAP FOR A BLADE (the carpet's performance pass, 1 December 2026;
+// the coordinator's item 1). three's PCF shadow (shadowmap_pars_fragment's
+// 2D `getShadow`) is five hardware-compare taps on a Vogel disk turned by a
+// per-pixel noise, each tap a 2x2 compare: on a blade a few pixels wide that is
+// five reads, a hash and five sines and cosines a pixel, to soften an edge the
+// blade is narrower than. The carpet's fragment takes ONE hardware-compare
+// tap at the point itself (still a 2x2 bilinear compare): its blades' shadow
+// edges are a little harder than the ground's under them -- by about the
+// tier's radius, 1 texel on Low, 1.4 on High (renderer.js shadowRadius) -- and
+// nothing else changes. The only change of picture in this pass's items 1 to 5
+// besides the thinning hash. PLACED: one tap. CARPET_ONE_TAP false is the five.
+// The cube (point light) shadows below the 2D one are left as they are.
+export const CARPET_ONE_TAP = true;
+const TAP_FROM = 'float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', TAP_TO = ') * 0.2;';
+export const ONE_TAP = 'shadow = texture( shadowMap, vec3( shadowCoord.xy, shadowCoord.z ) );';
+export function oneTapShadow(chunk) {
+ const a = chunk.indexOf(TAP_FROM), b = a < 0 ? -1 : chunk.indexOf(TAP_TO, a);
+ if (a < 0 || b < 0 || !chunk.slice(a, b).includes('vogelDiskSample( 4, 5, phi )')) throw new Error('Fairway: three\'s five-tap PCF shadow not found in shadowmap_pars_fragment');
+ return chunk.slice(0, a) + ONE_TAP + chunk.slice(b + TAP_TO.length);
+}
 // THE COVER LEVER (STAND `share`): whether a patch of kind `k` grows at a cell
 // with its `keep` draw on a tier of `density` -- the tier's density times the
 // kind's share, so a lower tier still grows a subset where they stood.
@@ -1231,12 +1251,19 @@ export function laneHeightAt(x, z, h, cam, ball) {
 // The same, as GLSL for the carpet's and the colonies' vertex shaders:
 // `floorClear` is the ball's xyz and the lane switch (renderer.js).
 const g = n => n.toFixed(3);
+// THE LANE'S EARLY OUT (the carpet's performance pass, 1 December 2026; the
+// coordinator's item 5): with the lane off (`ball.w` 0: no ball shown, a free
+// camera, a ball in flight) the height was worked out in full and then
+// multiplied by `step(.5, ball.w)`, 0: it returned exactly 1. It returns 1
+// first now, on a uniform, so every vertex takes the same branch.
+// LANE_EARLY_OUT false is the text before.
+export const LANE_EARLY_OUT = true;
 export const CLEAR_GLSL = `float floorLaneAt(vec3 p,vec3 cam,vec4 ball){
  vec2 v=ball.xz-cam.xz;float L=max(length(v),1e-3),raw=dot(p.xz-cam.xz,v)/(L*L),t=clamp(raw,0.,1.);
  return (1.-smoothstep(${g(CLEAR.lane.from)},${g(CLEAR.lane.to)},length(p.xz-cam.xz-v*t)))*(1.-smoothstep(0.,${g(CLEAR.lane.past)},(raw-1.)*L))*step(.5,ball.w);
 }
 float floorLaneHeight(vec3 p,vec3 cam,vec4 ball,float h){
- vec2 v=ball.xz-cam.xz;float L=length(v),t=clamp(dot(p.xz-cam.xz,v)/max(L*L,1e-4),0.,1.);
+ ${LANE_EARLY_OUT ? 'if(ball.w<.5)return 1.;' : ''}vec2 v=ball.xz-cam.xz;float L=length(v),t=clamp(dot(p.xz-cam.xz,v)/max(L*L,1e-4),0.,1.);
  float sight=.043+max(0.,(1.-t)*L-${g(CLEAR.lane.lean)})*max(cam.y-ball.y-.043,0.)/max(L,1e-3);
  return 1.+(min(1.,max(${g(CLEAR.lane.height)},${g(CLEAR.lane.sight)}*sight)/max(h,1e-3))-1.)*floorLaneAt(p,cam,ball);}`;
 

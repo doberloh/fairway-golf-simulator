@@ -6,6 +6,9 @@ import {addVegetation} from '../src/vegetation.js';
 import {TIERS, PHONE} from '../src/graphics.js';
 import {THIN, THIN_SORT, THIN_HASH_GLSL, thinHash, thinAt, tileShown, tileNear, floorTier, tileRandom, carpetCell, easeValues, easeGlsl, EASE_GLSL, KINDS, floorOf, blendedPatch} from '../src/floor.js';
 import {BIOMES} from '../src/biomes.js';
+import {CARPET_ONE_TAP, ONE_TAP, oneTapShadow, LANE_EARLY_OUT, CLEAR_GLSL} from '../src/floor.js';
+import {POINT_LIGHT_SKIP, skipDarkPointLights, applyPointLightSkip} from '../src/light-skip.js';
+import {CSMShader} from 'three/addons/csm/CSMShader.js';
 
 // THE CARPET'S PERFORMANCE PASS (1 December 2026; docs/studies/fairway-1-0/
 // PERF-PLAN.md items 1, 2, 3, 5 and 6). What each change promises: the ring
@@ -158,4 +161,65 @@ test('a lawn landscape\'s scatter blades: every one the old test drew is still d
    assert.ok(!b || b.floor.kind === 'lawn' || b.floor.share != null, `${biome}: a blade the old loop drew at ${x}, ${z}`);
   }
  }
+});
+
+// THE CARD'S SECOND ROUND (1 December 2026): what a drawn blade costs.
+
+test('the carpet takes one shadow tap, three\'s chunk otherwise whole; every other material keeps five', () => {
+ assert.ok(CARPET_ONE_TAP);
+ const chunk = T.ShaderChunk.shadowmap_pars_fragment, one = oneTapShadow(chunk);
+ const count = (s, t) => s.split(t).length - 1;
+ assert.equal(count(one, ONE_TAP), 1);
+ // The 2D getShadow's five taps gone; the point lights' cube shadow (its own
+ // noise-turned taps) left as it was.
+ assert.equal(count(one, 'interleavedGradientNoise( gl_FragCoord.xy )'), count(chunk, 'interleavedGradientNoise( gl_FragCoord.xy )') - 1);
+ assert.ok(!one.includes('vogelDiskSample( 4, 5, phi ) * radius, shadowCoord.z )'));
+ assert.equal(chunk.length - one.length > 0, true);
+ assert.throws(() => oneTapShadow('nothing here'));
+ // In the carpet's program: the chunk inlined, one tap; the global chunk untouched.
+ const {w, view, ball, camera} = build({seed: 'CARPET-W', holes: 9, biome: 'parkland'}), at = onGround(w);
+ ball.position.set(at.x, w.height(at.x, at.z), at.z); camera.position.set(at.x - 23, w.height(at.x, at.z) + 9, at.z);
+ for (let i = 0; i < 30; i++) view.updateGrass();
+ for (const m of new Set(carpetMeshes(view).map(m => m.material))) {
+  const f = compiled(m).fragmentShader;
+  assert.ok(f.includes(ONE_TAP) && !f.includes('#include <shadowmap_pars_fragment>'));
+  assert.ok(m.customProgramCacheKey().endsWith('-tap1'));
+ }
+ assert.ok(!T.ShaderChunk.shadowmap_pars_fragment.includes(ONE_TAP), 'the shared chunk changed');
+});
+
+// three's own loop unrolling (WebGLProgram.js unrollLoops), to see the skip
+// survive it: the light count put in, then the loop's body repeated.
+const unroll = (s, n) => s.replace(/NUM_POINT_LIGHTS/g, String(n)).replace(/#pragma unroll_loop_start\s+for\s*\(\s*int\s+i\s*=\s*(\d+)\s*;\s*i\s*<\s*(\d+)\s*;\s*i\s*\+\+\s*\)\s*{([\s\S]+?)}\s+#pragma unroll_loop_end/g,
+ (_, a, b, body) => { let out = ''; for (let i = +a; i < +b; i++) out += body.replace(/\[\s*i\s*\]/g, `[ ${i} ]`).replace(/UNROLLED_LOOP_INDEX/g, i); return out; });
+test('a dark point light is skipped, in three\'s lights chunk and CSM\'s, with nothing else changed', () => {
+ assert.ok(POINT_LIGHT_SKIP);
+ for (const [what, chunk] of [['three', T.ShaderChunk.lights_fragment_begin], ['CSM', CSMShader.lights_fragment_begin]]) {
+  const s = skipDarkPointLights(chunk);
+  assert.equal(skipDarkPointLights(s), s, `${what}: applied twice`);
+  const test = 'if ( any( greaterThan( pointLight.color, vec3( 0.0 ) ) ) ) {';
+  assert.equal(s.split(test).length - 1, 1, what);
+  // Only the point lights' block grew: the text before it and after it as they were.
+  const at = s.indexOf('#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )');
+  assert.equal(s.slice(0, at), chunk.slice(0, at), `${what}: before the block`);
+  const tail = '#pragma unroll_loop_end', a = s.indexOf(tail, at), b = chunk.indexOf(tail, at);
+  assert.equal(s.slice(a), chunk.slice(b), `${what}: after the block`);
+  // Unrolled for two point lights: two bodies, each its test and its braces matched.
+  const u = unroll(s.slice(at, a + tail.length), 2);
+  assert.ok(u.includes('pointLight = pointLights[ 0 ];') && u.includes('pointLight = pointLights[ 1 ];'), what);
+  assert.equal(u.split(test).length - 1, 2, `${what}: a test a light`);
+  assert.ok(!u.includes('#pragma unroll_loop'), `${what}: the loop did not unroll`);
+  const opens = (u.match(/{/g) || []).length, closes = (u.match(/}/g) || []).length;
+  assert.equal(opens, closes, `${what}: braces`);
+ }
+ // Idempotent on the chunk object, as renderer.js applies it at load and after each CSM.
+ const chunks = {lights_fragment_begin: T.ShaderChunk.lights_fragment_begin};
+ applyPointLightSkip(chunks); const once = chunks.lights_fragment_begin; applyPointLightSkip(chunks);
+ assert.equal(chunks.lights_fragment_begin, once);
+});
+
+test('the lane returns at once when it is off', () => {
+ assert.ok(LANE_EARLY_OUT);
+ const body = CLEAR_GLSL.slice(CLEAR_GLSL.indexOf('float floorLaneHeight('));
+ assert.ok(body.slice(body.indexOf('{') + 1).trimStart().startsWith('if(ball.w<.5)return 1.;'));
 });

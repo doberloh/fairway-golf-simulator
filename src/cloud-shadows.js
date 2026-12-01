@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {MAX_CLOUDS} from './clouds.js';
+import {INSTANCED_WORLD_POINT} from './world-point.js';
 
 // The shadow a cloud casts on the course.
 //
@@ -99,10 +100,25 @@ export function applyCloudShadows(material, uniforms) {
    // or every instance but the first reports the wrong position.
    .replace(CLOUD_HOOK, `${CLOUD_HOOK}
    #ifdef USE_INSTANCING
-    vCloudWorld=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+    vCloudWorld=${INSTANCED_WORLD_POINT};
    #else
     vCloudWorld=(modelMatrix*vec4(transformed,1.)).xyz;
    #endif`);
+  // AT THE VERTEX, where the material asks (world-point.js
+  // CARPET_HAZE_AT_VERTEX, the carpet): the cloud's shade worked out at each
+  // corner and only applied in the fragment, where sun arrives as before.
+  if (this.userData.hazeAtVertex) {
+   shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>' + SHADOW_GLSL + '\nvarying float vCloudShade;')
+    .replace(`vCloudWorld=(modelMatrix*vec4(transformed,1.)).xyz;
+   #endif`, `vCloudWorld=(modelMatrix*vec4(transformed,1.)).xyz;
+   #endif
+   vCloudShade=cloudShadowAt(vCloudWorld);`);
+   shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vCloudShade;')
+    .replace('#include <lights_fragment_end>', 'if(any(greaterThan(reflectedLight.directDiffuse,vec3(0.))))reflectedLight.directDiffuse*=vCloudShade;\n#include <lights_fragment_end>');
+   return;
+  }
   shader.fragmentShader = shader.fragmentShader
    .replace('#include <common>', '#include <common>\nvarying vec3 vCloudWorld;' + SHADOW_GLSL)
    // After the lights have accumulated, where "how much sun reaches here" is a

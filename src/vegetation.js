@@ -20,8 +20,9 @@ import {regionOf} from './regions.js';
 import {SEASON_TINTS} from './season-tints.js';
 import {bareInWinter,bloomIn,UNDER_SNOW,dullInWinter,curedInWinter,SNOW_GRASS_HEIGHT,RICH,roughGreen} from './seasons.js';
 import {PALMS} from './built-world.js';
-import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare,bladeSpread,patchColour,groundTone,easeRange,easeValues,EASE_GLSL,EASE_GLSL_DECL,THIN_HASH_GLSL,THIN_SORT,thinHash,thinHashAt,tileNear,tileShown} from './floor.js';
+import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare,bladeSpread,patchColour,groundTone,easeRange,easeValues,EASE_GLSL,EASE_GLSL_DECL,THIN_HASH_GLSL,THIN_SORT,CARPET_ONE_TAP,oneTapShadow,thinHash,thinHashAt,tileNear,tileShown} from './floor.js';
 import {localReliefField,groundTints} from './ground.js';
+import {CARPET_HAZE_AT_VERTEX} from './world-point.js';
 import {GROUND_TINT} from './grounds.js';
 // The regions with wildflowers in the rough. By region: the list was of
 // landscape keys until 2 November 2026, and the keys' rename (Midwest to
@@ -1847,7 +1848,10 @@ function addNearbyGrass(view){
   const compile=carpetMat.onBeforeCompile,key=carpetMat.customProgramCacheKey,ev=easeValues(ek,easeAt);
   const easeU={carpetEase:{value:new T.Vector3(...ev.ease)},carpetEaseMottle:{value:new T.Vector3(...ev.mottle)}};
   carpetMat.userData.carpetEase=easeU;
-  carpetMat.customProgramCacheKey=()=>key.call(carpetMat)+'-carpet-'+fadeRange+'-h'+headShare+'-lane-easeu-early'+(THIN_SORT?'-bits':'');
+  // The haze and the clouds' shade at the blades' corners (world-point.js
+  // CARPET_HAZE_AT_VERTEX, off unless measured): mist.js and cloud-shadows.js read this.
+  if(CARPET_HAZE_AT_VERTEX)carpetMat.userData.hazeAtVertex=true;
+  carpetMat.customProgramCacheKey=()=>key.call(carpetMat)+'-carpet-'+fadeRange+'-h'+headShare+'-lane-easeu-early'+(THIN_SORT?'-bits':'')+(CARPET_ONE_TAP?'-tap1':'')+(CARPET_HAZE_AT_VERTEX?'-hazev':'');
   carpetMat.onBeforeCompile=shader=>{compile(shader);shader.uniforms.floorClear=view.floorClear;shader.uniforms.floorFocus=view.floorFocus;Object.assign(shader.uniforms,easeU);
    shader.vertexShader=patchShader(patchShader(patchShader(shader.vertexShader,'#include <common>','#include <common>\nattribute vec3 bladeRoot;uniform vec4 floorClear;uniform vec2 floorFocus;'+EASE_GLSL_DECL+'\n'+THIN_HASH_GLSL+'\n'+CLEAR_GLSL,'the carpet'),
     // THE KEEP BEFORE THE WIND (the carpet's performance pass, item 2): the
@@ -1864,7 +1868,10 @@ function addNearbyGrass(view){
     // laneHeightAt, CLEAR.lane; p7): shortened, its footprint whole, and a
     // blade the wind pushed shortened with its push, not left lying as a
     // streak. Nothing is cleared for the ball or the aim (p8: the owner saw both).
-    'mvPosition=modelViewMatrix*mvPosition;',`vec3 carpetBlade=carpetAt+((instanceMatrix*vec4(bladeRoot.x,0.,bladeRoot.z,1.)).xyz-carpetAt)*carpetKeep;mvPosition.xyz=carpetBlade+(carpetAt+(mvPosition.xyz-carpetAt)*carpetKeep-carpetBlade)*floorLaneHeight(carpetAt,cameraPosition,floorClear,length(instanceMatrix[1].xyz));mvPosition=modelViewMatrix*mvPosition;`,'the carpet');};
+    'mvPosition=modelViewMatrix*mvPosition;',`vec3 carpetBlade=carpetAt+((instanceMatrix*vec4(bladeRoot.x,0.,bladeRoot.z,1.)).xyz-carpetAt)*carpetKeep;mvPosition.xyz=carpetBlade+(carpetAt+(mvPosition.xyz-carpetAt)*carpetKeep-carpetBlade)*floorLaneHeight(carpetAt,cameraPosition,floorClear,length(instanceMatrix[1].xyz));mvPosition=modelViewMatrix*mvPosition;`,'the carpet');
+   // ONE SHADOW TAP A BLADE (floor.js CARPET_ONE_TAP, oneTapShadow): three's
+   // shadow chunk, its five-tap PCF made one tap, in this program's text only.
+   if(CARPET_ONE_TAP)shader.fragmentShader=patchShader(shader.fragmentShader,'#include <shadowmap_pars_fragment>',oneTapShadow(T.ShaderChunk.shadowmap_pars_fragment),'the carpet\'s shadow tap');};
   view.lazyMaterials?.push(carpetMat);
   return carpetMat;
   };

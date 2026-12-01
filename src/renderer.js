@@ -83,6 +83,11 @@ import {CSM} from 'three/addons/csm/CSM.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeGodRays} from './godrays.js';
 import {applyCloudShadows,cloudShadowUniforms,packCloudShadows,allCloudShadows} from './cloud-shadows.js';
+import {applyPointLightSkip} from './light-skip.js';
+// A dark point light (the ball's glow by day) costs no pixel anything: three's
+// stock lights chunk, before any program is built (light-skip.js). CSM puts its
+// own chunk in when it is made, so makeCascades applies it again.
+applyPointLightSkip(T.ShaderChunk);
 import {makeClouds,applyCloudFade} from './clouds.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
@@ -647,6 +652,9 @@ export class GolfView{
    maxFar:this.quality.shadowFar,mode:'custom',customSplitsCallback:this.cascadeSplitter(),shadowMapSize:this.quality.shadow.size,
    shadowBias:this.quality.shadowBias.constant,lightIntensity:intensity,
    lightDirection:sunDir.clone().negate().normalize(),lightMargin:CASCADE_SUNWARD});
+  // CSM has just put its own lights chunk in three's place: the dark point
+  // light's skip goes into it too (light-skip.js), before any program is built.
+  applyPointLightSkip(T.ShaderChunk);
   for(const light of this.csm.lights){light.color.copy(color);light.shadow.normalBias=this.quality.shadowBias.normal;light.shadow.radius=this.shadowRadius(this.quality.shadow.radius);}this.applyNearShadow();
   this.sun.castShadow=false;this.sun.intensity=0;
  }

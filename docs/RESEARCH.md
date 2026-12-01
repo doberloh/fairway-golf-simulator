@@ -20484,8 +20484,254 @@ each load.
   this, or `THIN_SORT` false (the exact build: the tile cut past the fade
   only, about 16% of the draws at most and far less of what is sent).
 
-**Not seen or not measured**: no frame measurement (the coordinator's, on
-`bench/shots/dist-perf/index.html`); Medium and Ultra pictures; motion (the
+**Not seen or not measured** (when the parts above were written): no frame
+measurement (the coordinator's, on `bench/shots/dist-perf/index.html`; now
+below, *Measured on the card*); Medium and Ultra pictures; motion (the
 clock was held); the god rays with the sun low behind tall native grass at
 knee height; the see-through copies and the tree-way ring's two programs
 left as they are.
+
+**`THIN_SORT`'s look, seen by the coordinator**: the builder's before and
+after stills for Desert Mountain on High (`bench/shots/perf-look/final/`,
+local). The knee-height pair is the same picture; the play camera's
+difference image shows changed pixels only in a band of the carpet's
+middle distance (a different random set of patches thinned, the same
+number), and no difference shows in the picture itself. Not seen in
+motion.
+
+**Measured on the card** (1 December 2026). Two runs of
+tools/frame-sweep.mjs (which runs tools/frame-ab.mjs), `--rounds 4
+--settle 600 --frames 400`, at the spots `tee1`, `tee5` and `tee9` (a free
+still camera at tees 1, 5 and 9). A is 0.9.24 with the capture hooks
+(`bench/shots/dist-1-0-before/index.html`, local), B the branch's build
+with them. No game on the card, the owner asleep. The seven landscapes most
+at risk (the full lawns, the new native ground, the waste), Low and High.
+Card time is the "card at full clock" (work) figure; the whole frame is
+the page's main-thread time. Negative is faster than 0.9.24. Draws are at
+tee 1; the load is the course load's median, A > B. Tables:
+`docs/studies/fairway-1-0/table-night.txt` and `table-perf.txt` (local).
+
+**Before the pass** (run "night": B = 44ad2b29, 1:28 to 2:50 am):
+
+| landscape, tier | card work, tees 1 / 5 / 9 | whole frame, tees 1 / 5 / 9 | draws A > B | load, s, A > B |
+|---|---|---|---|---|
+| Desert Mountain, Low | +11 / +13 / +13% | -5 / -2 / -5% | 288 > 287 | 13.8 > 14.4 |
+| Desert Mountain, High | +5 / +3 / +4% | +4 / +3 / +5% | 399 > 402 | 13.5 > 13.7 |
+| Desert Resort, Low | +9 / +16 / +12% | +4 / +3 / 0% | 335 > 325 | 10.8 > 11.6 |
+| Desert Resort, High | +4 / +5 / +4% | +3 / +4 / +5% | 531 > 524 | 10.6 > 12.3 |
+| Hawaii, Low | -15 / -10 / -7% | -4 / +2 / 0% | 256 > 238 | 10.4 > 12.9 |
+| Hawaii, High | -36 / -8 / -37% | -33 / -23 / -35% | 396 > 390 | 12.3 > 11.8 |
+| Mountain, Low | -14 / -7 / -14% | -1 / -1 / +8% | 344 > 345 | 10.6 > 19.3 |
+| Mountain, High | -5 / -5 / -7% | -7 / -6 / -6% | 456 > 460 | 15.8 > 20.3 |
+| Pacific Northwest, Low | -12 / -12 / -3% | -2 / -2 / -1% | 289 > 291 | 10.1 > 10.9 |
+| Pacific Northwest, High | -5 / -3 / -1% | -4 / -2 / -1% | 405 > 407 | 14.1 > 12.3 |
+| Redwood Coast, Low | +4 / -3 / +6% | +8 / +1 / +4% | 343 > 357 | 12.6 > 11.3 |
+| Redwood Coast, High | 0 / -1 / +1% | 0 / -1 / 0% | 447 > 461 | 15.1 > 14.6 |
+| Southern Pines, Low | -14 / -9 / -5% | +3 / +2 / 0% | 229 > 227 | 10.0 > 10.4 |
+| Southern Pines, High | -4 / -3 / -3% | -5 / -4 / -3% | 377 > 379 | 13.5 > 12.3 |
+
+**After the pass** (run "perf": B = 39f8926b, 3:35 to 4:55 am):
+
+| landscape, tier | card work, tees 1 / 5 / 9 | whole frame, tees 1 / 5 / 9 | draws A > B | load, s, A > B |
+|---|---|---|---|---|
+| Desert Mountain, Low | +6 / +9 / +8% | +1 / +7 / +2% | 288 > 284 | 11.6 > 11.7 |
+| Desert Mountain, High | +4 / +3 / +3% | +3 / +3 / +3% | 399 > 399 | 12.9 > 12.5 |
+| Desert Resort, Low | +8 / +11 / +8% | 0 / +2 / -3% | 335 > 324 | 9.3 > 9.0 |
+| Desert Resort, High | +2 / +2 / +3% | +2 / +1 / +3% | 531 > 523 | 13.3 > 12.5 |
+| Hawaii, Low | -18 / -15 / -12% | -1 / +1 / +6% | 256 > 237 | 11.6 > 12.2 |
+| Hawaii, High | -36 / -23 / -29% | -31 / -23 / -35% | 396 > 389 | 11.7 > 11.5 |
+| Mountain, Low | -17 / -12 / -18% | -5 / -3 / +1% | 344 > 344 | 10.0 > 10.0 |
+| Mountain, High | -8 / -8 / -9% | -8 / -8 / -9% | 456 > 459 | 11.4 > 11.7 |
+| Pacific Northwest, Low | -15 / -15 / -7% | 0 / 0 / -2% | 289 > 290 | 10.2 > 9.8 |
+| Pacific Northwest, High | -3 / -4 / -3% | -5 / -4 / -3% | 405 > 406 | 11.7 > 11.8 |
+| Redwood Coast, Low | -1 / -6 / +2% | +8 / 0 / +4% | 343 > 356 | 10.3 > 10.7 |
+| Redwood Coast, High | -1 / -2 / +1% | -1 / -1 / +1% | 448 > 460 | 11.8 > 11.7 |
+| Southern Pines, Low | -16 / -10 / -6% | +3 / +2 / +6% | 229 > 226 | 10.6 > 10.4 |
+| Southern Pines, High | -6 / -5 / -3% | -6 / -6 / -5% | 377 > 378 | 10.8 > 10.7 |
+
+What the two runs say:
+- **Mountain's course load is fixed by item 13**: 19.3 s on Low and 20.3 s
+  on High before the pass, 10.0 and 11.7 s after, level with 0.9.24's 10.0
+  and 11.4.
+- **The load column's noise floor.** A is the same 0.9.24 build in both
+  runs, and its own median load moved between them: Mountain High 15.8
+  then 11.4 s, Desert Resort High 10.6 then 13.3 s, Desert Mountain Low
+  13.8 then 11.6 s. So a load difference under about 3 to 4 s is not read;
+  only Mountain's fix clears it. Every other load difference, either way,
+  is no difference seen, never faster. The first run's load column looks
+  disturbed (the looks captures had only just ended and an agent was
+  editing); not traced.
+- **The whole frame on Low is noisy too**: it swings about 6 points between
+  the runs with no code reason (Hawaii tee 9 0% then +6%, Southern Pines
+  tee 9 0% then +6%). Redwood Low's +8 / 0 to 1 / +4% is the only
+  repeatable one (the same in both runs), with 13 more draws than 0.9.24
+  at tee 1 (343 > 356). Not traced.
+- **Faster than 0.9.24 on the card after the pass**: Mountain (Low -17 /
+  -12 / -18%, High -8 / -8 / -9%), the Pacific Northwest (Low -15 / -15 /
+  -7%, High -3 / -4 / -3%), Southern Pines (Low -16 / -10 / -6%, High -6 /
+  -5 / -3%), Hawaii Low (-18 / -15 / -12%). Hawaii High reads -36 / -23 /
+  -29%, but 0.9.24 looks to have run in its slow mode there in both runs,
+  so it is not claimed. Redwood Coast is level on the card (Low -1 / -6 /
+  +2%, High -1 / -2 / +1%).
+- **Still slower than 0.9.24 on the card: the two desert lawns**, which
+  misses the owner's rule ("for the graphics passes I would prefer IMPROVED
+  framerates after each change"). Desert Resort Low +8 / +11 / +8% (was +9
+  / +16 / +12%), High +2 / +2 / +3% (was +4 / +5 / +4%); Desert Mountain
+  Low +6 / +9 / +8% (was +11 / +13 / +13%), High +4 / +3 / +3% (was +5 / +3
+  / +4%). On this card (an RTX 4090), card work, A > B, tees 1 / 5 / 9:
+  Desert Resort Low 0.559 > 0.606, 0.431 > 0.480, 0.495 > 0.534 ms; Desert
+  Mountain Low 0.520 > 0.551, 0.423 > 0.461, 0.543 > 0.588 ms; Desert
+  Resort High 2.046 > 2.090, 1.547 > 1.574, 1.870 > 1.920 ms. The whole
+  frame on Desert Resort Low is level (1.133 > 1.132 ms at tee 1).
+- **The reading**: the pass cut the triangles sent by about a third on
+  these lawns (the counts above) and the card time moved only 1 to 5
+  points, so what is left is in what is DRAWN -- the blades themselves --
+  not in what is sent. 0.9.24's ring grew 150 tufts a tile on the two
+  deserts, a tenth of the others', so any lawn there draws more than it
+  replaced. More work on the sending, or fewer draw calls (the plan's item
+  7), will not close it.
+- **Drawing the ground after the carpet is not available as a saving**: it
+  already is (renderer.js: the terrain and the far ground have
+  `renderOrder` 1, the carpet 0), so the ground's pixels under blades are
+  already skipped by the depth test.
+- **Scope**: tee spots with a still free camera only. Nothing measured with
+  a moving camera, in a played round, at a rough or native spot, on Ultra,
+  Medium or the phone profile, or on the other eight landscapes since the
+  rough's contrast, the last five carpets and the eased end went in.
+
+**Attribution on the two deserts and Redwood** (1 December 2026, 5:26 to
+6:20 am; the same method, A still 0.9.24): three experiment builds of
+39f8926b, each one source file swapped through
+`tools/capture/build-hooked.mjs`'s `SWAP` and nothing committed -- the lawn
+off (`THINNER` on at share 0, which grows no patch: vegetation.js asks
+`shareGrows`), the thinner lawn (`THINNER` on at its PLACED shares, .12 /
+.12 / .2), and the full lawn with the trees' saving off (`NEAR_UNSEEN`
+false).
+
+| build, landscape, tier | card work, tees 1 / 5 / 9 | whole frame, tees 1 / 5 / 9 | draws A > B | load, s, A > B |
+|---|---|---|---|---|
+| lawn off, Desert Resort, Low | -2 / -1 / -5% | 0 / -7 / -7% | 335 > 314 | 8.8 > 8.9 |
+| lawn off, Desert Mountain, Low | -2 / -2 / -1% | 0 / +1 / +4% | 288 > 276 | 11.3 > 11.7 |
+| lawn off, Redwood Coast, Low | -4 / -11 / -2% | +2 / +2 / +1% | 343 > 346 | 10.5 > 10.8 |
+| lawn off, Desert Resort, High | +1 / 0 / -1% | +3 / -1 / 0% | 531 > 513 | 10.9 > 11.2 |
+| thinner lawn, Desert Resort, Low | 0 / 0 / -4% | +1 / 0 / -2% | 335 > 324 | 9.5 > 9.7 |
+| thinner lawn, Desert Mountain, Low | -2 / 0 / -1% | +5 / +6 / +3% | 288 > 284 | 12.3 > 12.7 |
+| thinner lawn, Redwood Coast, Low | -2 / -10 / 0% | +7 / +4 / +2% | 343 > 356 | 11.0 > 11.2 |
+| thinner lawn, Desert Resort, High | +1 / 0 / 0% | +3 / +2 / +2% | 531 > 523 | 9.6 > 9.5 |
+| trees' saving off, Desert Resort, Low | +14 / +18 / +19% | +7 / +6 / +5% | 335 > 334 | 12.5 > 12.1 |
+| trees' saving off, Desert Resort, High | +4 / +3 / +4% | +4 / -1 / 0% | 531 > 527 | 13.4 > 13.2 |
+
+What it says:
+- **The lawn is the whole gap on the deserts.** With no lawn both are
+  faster than 0.9.24 on Low (-1 to -5%); with the full lawn they are +6 to
+  +11%. So a full lawn costs the card about 10 to 13 points there on Low,
+  and 2 to 3 on High, where Desert Resort with no lawn is only level with
+  0.9.24 (+1 / 0 / -1%): High has no margin of its own to spend.
+- **The thinner lawn is only level, not faster**: 0 to -4% on Low, +1 to 0%
+  on High. A twelfth of the blades costs about 2 points. It is not a way
+  under 0.9.24 by itself, and it is a change of look.
+- **The trees' saving is real and now measured** (`NEAR_UNSEEN`,
+  instance-cull.js): with it off Desert Resort is +14 / +18 / +19% on Low
+  against +8 / +11 / +8% with it on, so it is worth 6 to 11 points of card
+  time on Low at these tees, and about 1 to 2 on High (+4 / +3 / +4%
+  against +2 / +2 / +3%). One landscape, tee spots only.
+- **Redwood Coast's lawn costs 3 to 5 points on Low** (-4 / -11 / -2% with
+  none against -1 / -6 / +2%), and its whole-frame gap follows its draws:
+  346 at tee 1 with no lawn (+2 / +2 / +1%), 356 with either lawn (+7 / +4
+  / +2% thinner, +8 / 0 / +4% full). The lawn's ten tile draws are that
+  gap, which fewer draws a ring (the plan's item 7) would answer; thinning
+  the lawn does not, since `share` removes points, not tiles.
+- So what must fall is the cost of a DRAWN blade's pixels, or the frame
+  must find the same points elsewhere. *The card's round*, next, is where
+  that went.
+
+**The card's round** (1 December 2026, built and measured the same
+morning). A read of the carpet's material (the builder's, from the code,
+not measured): its base is `MeshToonMaterial`, double-sided, and every
+pixel of a blade runs every lit material's chain -- three's five-tap soft
+shadow (`PCFShadowMap`: each tap a 2x2 hardware compare, on a disc turned
+by a per-pixel hash; one 512 map on Low, three cascades on High), the
+hemisphere and sun through the toon gradient map, the ball's point light
+(in every program at intensity 0 by day), the haze, on High and Ultra the
+loop over up to 16 cloud discs, fog and the tone mapping. The ring is in
+no pass but the main one (no shadow casting, no pre-pass, no mirror, and
+out of the sun mask since the pass). No discard, so the depth test still
+rejects early; trees draw before the carpet and the ground after both
+(material ids, then `renderOrder`). Built, each behind an exported switch:
+
+1. **The world point once** (world-point.js `WORLD_POINT_ONCE`,
+   `INSTANCED_WORLD_POINT`): the haze's and the clouds' world point of an
+   instanced vertex was written `modelMatrix*instanceMatrix*vec4(...)`,
+   which GLSL evaluates as a 4x4 by 4x4 product and then the vector, on
+   every vertex of every instanced plant, twice on High and Ultra. It is
+   two matrix-vector products now, the order three's own `worldpos_vertex`
+   uses. Three's `worldPosition` is not reused: it is declared only under
+   three's own conditions. The same point to float rounding.
+2. **A dark point light costs nothing** (light-skip.js `POINT_LIGHT_SKIP`,
+   `skipDarkPointLights`): the ball's glow light is 0 by day (`lamplight`
+   is `smoothstep(10, -2, elevation)`, daylight.js) and stays in the scene
+   because hiding it would change three's light count, part of every
+   program's key. Each point light's loop body in three's
+   `lights_fragment_begin`, and in CSM's own copy of it, now runs only
+   while that light's colour is not black; renderer.js applies it at load
+   and again after each `new CSM`. No define or light count changes, so
+   nothing is rebuilt at dusk; lit, the same lines run in the same order.
+3. **The lane's early out** (floor.js `LANE_EARLY_OUT`): with the lane
+   off the blade's lane height returned 1 after the whole sum; it returns
+   1 first.
+4. **One shadow tap for a blade** (floor.js `CARPET_ONE_TAP`,
+   `oneTapShadow`; PLACED): in the carpet's program only, three's shadow
+   chunk is inlined with the five taps made one hardware-compare tap at
+   the point. Every other material keeps five. The only item that changes
+   a picture.
+5. **The haze and the clouds' shade at a blade's corners**
+   (world-point.js `CARPET_HAZE_AT_VERTEX`): written and tested as text,
+   OFF, never drawn or measured.
+
+Stills, the clock held, against 39f8926b's build (the builder's;
+`bench/shots/perf-look/card-exact/` and `card/`, local): items 1 to 3
+differ from it by 12 to 88 pixels a 1600 x 900 picture on Desert Resort,
+Low and High, the sun and cloud views included -- what two loads of one
+build differ by (12 to 72). The one tap changes pixels only where a
+shadow's edge crosses the grass: 1.5 to 6.3% of the pixels in Low's
+widest soft-edge views (Parkland inside a grove), 0.25 to 0.96% on High,
+by a mean of 0.01 to 0.25 of 255. The coordinator opened Parkland Low's
+pair inside the grove: the same picture to the eye. (Seen in both of
+that pair, and not this round's: on Low the lawn in deep tree shade
+carries a scatter of light specks, the blades' lighter tips at three
+quarters of a pixel a point. Open; TODO.)
+
+**Measured** (6:36 to 7:19 am, the same method, A still 0.9.24; "exact"
+is the build with items 1 to 3 and the five taps):
+
+| build, landscape, tier | card work, tees 1 / 5 / 9 | whole frame, tees 1 / 5 / 9 | draws A > B | load, s, A > B |
+|---|---|---|---|---|
+| exact, Desert Resort, Low | +9 / +11 / +9% | +6 / +6 / +2% | 335 > 324 | 8.8 > 9.1 |
+| all four, Desert Resort, Low | +8 / +10 / +8% | +2 / -2 / +3% | 335 > 324 | 8.9 > 8.8 |
+| all four, Desert Mountain, Low | +5 / +8 / +7% | +1 / +7 / +3% | 288 > 284 | 11.4 > 11.5 |
+| all four, Desert Resort, High | +1 / +1 / +2% | +1 / +4 / 0% | 531 > 523 | 9.5 > 9.5 |
+| all four, Desert Mountain, High | +2 / +2 / +1% | +2 / +2 / +1% | 399 > 399 | 12.4 > 12.7 |
+| all four, Redwood Coast, Low | 0 / -5 / +3% | +2 / +2 / +3% | 343 > 356 | 10.2 > 10.2 |
+| all four, Parkland, Low | -22 / -16 / -15% | +2 / -1 / 0% | 270 > 260 | 10.0 > 9.9 |
+| all four, Parkland, High | -9 / -7 / -7% | -10 / -6 / -6% | 403 > 401 | 11.9 > 12.1 |
+
+What it says: **the round is worth about a point, and the deserts still
+miss the rule.** Items 1 to 3 show nothing on Low (Desert Resort +9 / +11
+/ +9% against the pass's +8 / +11 / +8%: inside the noise); the one tap
+is about 1 point on Low; High came down 1 to 2 points (Desert Resort +2 /
++2 / +3% to +1 / +1 / +2%, Desert Mountain +4 / +3 / +3% to +2 / +2 /
++1%). So five shadow taps were not the bulk of a blade's cost, and the
+read of the fragment chain above did not find it. All four stay in: none
+is slower and three change nothing. Parkland, measured for the first
+time since the contrast and the eased end, is faster than 0.9.24 on both
+tiers; it has no figure from before the round, so none of that is put
+down to it. **Still open: what a drawn blade's 9 to 11 points on Low are
+made of** (the sizing variants, below when run).
+
+**Checks on 39f8926b**: `npm run build`, then the full smoke run (5:00 to
+5:23 am, 1 December 2026): 50 of 51 journeys passed in 1,389 s. The one
+failure was `look`, "the flourish preview drew 25 pixels" (its threshold
+30); alone straight after it failed once a different way (the hole-out
+flourish step; TODO, *The `look` smoke journey failed once*), then passed
+3 of 3. The changed files' tests: 763, none failing; the fingerprint check
+unchanged. The whole Node suite has not been run on 39f8926b.
