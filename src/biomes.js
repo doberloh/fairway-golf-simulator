@@ -757,6 +757,16 @@ INTERFACE.california = {panel: 'rgba(36,30,14,.88)', a1: '#fef08a', a2: '#ca8a04
 WORLD.california = {...WORLD.midwest, clubhouse: 'adobe', path: 'asphalt', bridge: 'wood',
  story: {walls: null, ruins: ['chapel']}, life: {grazers: ['deer', 3], heron: true},
  colours: {...WORLD.midwest.colours, clubhouse: {stone: '#efe6d4', bark: '#6a5040', accent: '#b4553a', dirt: '#3a2c24', leaf: '#3a2c24'}}};
+// THE THINNER FALLBACKS (the last five, 30 November 2026; the owner: "for the
+// graphics passes I would prefer IMPROVED framerates after each change"). A
+// lawn where 0.9.24's ring grew little or nothing sends more triangles than it
+// did (Desert Resort and Desert Mountain: 150 tufts a tile, a tenth of the
+// others'; Redwood: none, only the course-wide blades the lawn frees), counted
+// in RESEARCH.md, *The carpet on the last five*. Each is ONE setting: `on`
+// false draws the full lawn (the coordinator's A, until the owner's frame
+// measurement), true the same lawn at `share` of the grid's points (floor.js
+// shareGrows) on every tier. PLACED: the shares.
+export const THINNER = {dresort: {on: false, share: .12}, redwood: {on: false, share: .2}, dmountain: {on: false, share: .12}};
 const LAND = {
  // THE FRINGE TELLS FROM THE FAIRWAY (26 November 2026; the owner, a fringe
  // painted over a whole fairway in the builder: "fringe and fairway looking
@@ -765,11 +775,16 @@ const LAND = {
  // South's four 23) it is set 60% of the way from its fairway to its green,
  // where the other landscapes already have theirs (Prairie .59, Mountains
  // .55, Classic Parkland .62). A record change: no ground moves.
- // THE CARPET (floor.js; step 2, stage B): none. The course here is mown
- // clean to the trunks and the old ring grows no tufts at all (`tufts: 0`),
- // so any carpet would send more than today's ring, which sends nothing; its
- // rough keeps the course-wide blades it has, which start at no radius.
- redwood: {fringe: '#6e9a4d', carpet: {rough: 'none', native: 'none'}},
+ // THE CARPET (floor.js; the last five, 30 November 2026, the owner: "We are
+ // making sure we add the 'carpet' for just the regular rough to all courses
+ // right?"): a mown lawn on its rough, and on native ground (none in its
+ // landform; a built course may paint some) the same lawn, since it has no
+ // long grass to grow a stand of. Until then an explicit none (stage B): the
+ // old ring grew no tufts here (`tufts: 0`), so any carpet sends more than it
+ // did; what it frees is the course-wide scatter blades, which a lawn draws
+ // none of. The pine-straw rule keeps its patches off the painted needles.
+ // `share` the thinner fallback, THINNER below. PLACED.
+ redwood: {fringe: '#6e9a4d', carpet: {rough: {kind: 'lawn', ...(THINNER.redwood.on ? {share: THINNER.redwood.share} : {})}, native: 'lawn'}},
  // The Badlands (the owner, 3 November 2026; the study's plains.badlands):
  // South Dakota's White River badlands and North Dakota's Little Missouri --
  // mixed-grass prairie tables broken into banded clay. Western wheatgrass and
@@ -802,6 +817,15 @@ const LAND = {
   // grey, the red fossil soils and the white ash, 1.8 m a bed. PLACED.
   strata: {spacing: 1.8, colors: ['#d4b0a0', '#a8a49c', '#b06a50', '#ece6dc'], shares: [.3, .2, .08, .035]},
   longGrass: {...TRAITS.plains.longGrass, families: [['grasswheat', 3, .8], ['grassgrama', 2, .35]], leaf: '#8a9a7a', accent: '#c0b080'},
+  // THE CARPET (the last five, 30 November 2026): the rough IS the prairie
+  // here, so it grows the short-grass prairie itself, blue grama 0.15-0.3 m
+  // (floor.js `grama`: grama's blade shape with the rough's contrast levers;
+  // round 1's grama in its family colours read as flat olive paint from the
+  // play camera), the course-wide blades past it at its height and colour,
+  // ended at the far-blade reach as Seaside's. Its native ground (none in its
+  // landform; a built course may paint some) its leading family's,
+  // wheatgrass, under its shortest colonies. PLACED: the heights.
+  carpet: {rough: 'grama', native: {kind: 'fescue', family: 'grasswheat', height: [.25, .4]}},
   farForest: {cover: .05, size: 7, scrub: true, paint: .3, colors: ['#4e6458', '#5a6c58', '#6a7a5a']},
   // Round 2 (the first capture): the plains' stands at .3 walled the holes
   // in green woods; the badlands are open grass, junipers dotted in the
@@ -859,7 +883,15 @@ const LAND = {
   // (bermuda under the pines) as lawn; no native ground in its landform, but a
   // built course may paint some, where its leading family, bluestem, grows
   // as a stand at the family's height (stage C). PLACED.
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbluestem', far: .48}},
+  // WIREGRASS ON THE WASTE (the last five, 30 November 2026; the owner: "add
+  // to all three"): Pinehurst's sandy waste grows wiregrass in sparse bunches
+  // with sand between. Drawn only: the waste still plays as sand and
+  // grounds.js ALLOWS.waste.grass stays false (flipping it would grow the
+  // deserts' waste). The nearest family, bunch grass, in its fine carpet
+  // shape (not the stand's broader blades) with the stands' variance, 0.3 to
+  // 0.5 m (the wiregrass model's own 0.3-0.6 m), on a quarter of the grid's
+  // points. PLACED: the height and the share.
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbluestem', far: .48}, waste: {kind: 'fescue', family: 'grassbunch', height: [.3, .5], share: .25, vary: true}},
   stands: {...TRAITS.south.stands, edge: 80, wobble: 28, patch: .1, near: 55, spacing: 12, share: .8, under: {spacing: 9, plants: [['wiregrass', .5], ['longleafgrass', .3], ['yaupon', .2]]},
    plants: [['southloblolly', .48], ['southlongleaf', .36], ['southwhitepine', .16]]},
   plants: [['southloblolly', .34], ['southlongleaf', .3], ['southwhitepine', .1], ['southdogwood', .1], ['azalea', .06], ['wiregrass', .06], ['longleafgrass', .04]],
@@ -907,6 +939,29 @@ const LAND = {
  // Desert Resort the flatter desert. Planted from Meshy; cholla, ocotillo, agave and the desert shrubs
  // are still hand-built. Density PLACED.
  dmountain: {treeDensity: 1.2, title: 'Granite Crags', tag: 'Holes winding through rocky granite hills and saguaros.',
+  // A GREEN ROUGH (the last five, 30 November 2026; the owner, shown the
+  // rough as tan desert floor with sparse scrub on it: "desert courses do have
+  // green rough.", and of how much: "All of the rough"). Watered, mown rough
+  // as Desert Resort's, the desert past it. Its colour is the rough step of
+  // its OWN turf ladder: its fairway's hue and saturation (the emerald
+  // `#357846`, h 135, s 38.7, l 33.9) moved as Desert Resort's rough sits off
+  // its fairway (hue -12.6, lightness +9.2): h 122.6, l 43.1, its saturation
+  // Desert Resort's rough's own 34.5 (at the fairway's +2.7, 41.4, `#409b44`
+  // was greener than the seasons' rich green `#4f8a34`, so its spring would
+  // have dulled it: tests/seasons.test.mjs). Until now the desert palette's tan `#b99967`, which three other
+  // things read and keep: the hardpan's tint was derived from it (ground.js
+  // groundTints: the rough toward `#efd9a8` by .22), pinned here at that
+  // colour so the desert floor does not turn green; and the sky's bounce
+  // light (renderer.js), pinned at the tan. A record and colour change, no
+  // ground: tools/biome-fingerprint.mjs's GROUND half stays. PLACED.
+  rough: '#48944b', groundTints: {rock: '#b07a50', hardpan: '#c7aa79'}, light: {...TRAITS.desert.light, bounce: '#b99967'},
+  // THE CARPET (the last five): the lawn on all of its rough (the first
+  // round's sparse `scrub` on a tan rough, undone by the owner's word above),
+  // and the scrub only on the hardpan between the knobs, sparse and fine,
+  // rooted in the pan's paint; its native ground (none in its landform) its
+  // bunch grass. `THINNER.dmountain` the thinner lawn, one setting. PLACED:
+  // .06 of the hardpan's points (0.3 patches a square metre).
+  carpet: {rough: {kind: 'lawn', ...(THINNER.dmountain.on ? {share: THINNER.dmountain.share} : {})}, native: {kind: 'fescue', family: 'grassbunch', far: .3}, hardpan: {kind: 'scrub', share: .06}},
   stands: {...TRAITS.desert.stands, share: .55, spacing: 11, under: {spacing: 8, plants: [['creosote', .4], ['brittlebush', .25], ['agave', .15], ['jojoba', .2]]},
    plants: [['dtmesquite', .3], ['dtpaloverde', .3], ['dtsaguaro', .25], ['cholla', .15]]},
   plants: [['dtsaguaro', .2], ['dtpaloverde', .15], ['dtmesquite', .12], ['cholla', .1], ['ocotillo', .08], ['agave', .08], ['creosote', .12], ['brittlebush', .08], ['jojoba', .07]],
@@ -920,6 +975,12 @@ const LAND = {
   altitude: 700, temperature: 33, rockStyle: 'angular', treeDensity: 2, crownShare: .9, arid: false, sandLand: false, dust: false, speckleRock: false,
   title: 'Desert Oasis', tag: 'Tall pines, willows and palms on watered green.',
   longGrass: {...TRAITS.desert.longGrass, count: 300},
+  // THE CARPET (the last five, 30 November 2026): its watered rough a mown
+  // lawn, ending as the paint does where the watering stops (the hardpan grows
+  // nothing, as in 0.9.24); its native ground (none in its landform) its bunch
+  // grass's stand. The lawn sends several times what 0.9.24's sparse desert
+  // ring did: THINNER.dresort is the thinner version, one setting. PLACED.
+  carpet: {rough: {kind: 'lawn', ...(THINNER.dresort.on ? {share: THINNER.dresort.share} : {})}, native: {kind: 'fescue', family: 'grassbunch', far: .3}},
   stands: {...TRAITS.desert.stands, edge: 60, patch: .22, near: 40, spacing: 13, under: {spacing: 9, plants: [['creosote', .7], ['brittlebush', .3]]},
    plants: [['creosote', .5], ['brittlebush', .14], ['dtmesquite', .16], ['drafghan', .1], ['africansumac', .1]]},
   plants: [['drafghan', .22], ['draleppo', .16], ['drolive', .1], ['dtmesquite', .07], ['drfan', .08], ['drdate', .06], ['drwillow', .06], ['oleander', .06], ['africansumac', .05], ['pampasgrass', .03], ['creosote', .04], ['bougainvillea', .03], ['brittlebush', .04]],
@@ -1019,6 +1080,22 @@ const LAND = {
  // Its wild ground and tall grass green up in spring (`springNative`, seasons.js; the owner, 8 November 2026).
  prairie: {crownShare: .9, treeDensity: .3, blowouts: .25, springNative: .55, title: 'Blowout Ridge', tag: 'Grassed dunes under a big sky, a few cedars.',
   fallen: {from: ['prcedar'], kind: 'pinestraw'},
+  // THE CARPET (the last five, 30 November 2026): a mown rough as lawn, and
+  // on the dunes' native ground its leading family's stand, big bluestem
+  // (copper-topped fingers), under its shortest colonies (fescue's 0.7 m).
+  // PLACED: the height and the far tint. `feather` (round 2): round 1's stand
+  // ended at a hard straight edge against the lawn where a tee holds its
+  // carry rough inside the native field (the lie and the paint both cut
+  // there, 0.9.24's tufts too); the stand now thins and shortens into the
+  // lawn over 3 m either way (floor.js carpetOf). PLACED: 3 m.
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbluestem', height: [.45, .85], far: .4, feather: 3}},
+  // Its long grass's accent a tawny gold (the last five, round 2; the
+  // coordinator on round 1: the plains' copper `#b8743c` run up the whole
+  // stand -- bluestem's blades go most of the way to the accent -- read as
+  // "traffic-cone orange" against the gold native paint). A dry bluestem
+  // field; the turkey-foot heads keep their copper (floor.js STAND). The
+  // colonies take it too: the same grass. A record change, no ground. PLACED.
+  longGrass: {...TRAITS.plains.longGrass, accent: '#b08a48'},
   farForest: {cover: .04, size: 8, scrub: true, paint: .3, colors: ['#5d6a38', '#6e7a3e', '#7f8a44']},
   stands: {edge: 60, wobble: 25, ramp: 25, patch: .01, scale: 260, near: 45, spacing: 12, share: 0,
    under: {spacing: 9, plants: [['shrub', .7], ['prairieforbs', .3]]},

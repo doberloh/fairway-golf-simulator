@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FAR_NATIVE, nativePlan, nativeHash} from '../src/floor.js';
 import {NATIVE_LOOK, STAND, HEAD_DIM, standKind, rampShown, rampAt, colonyKindFor, nativeStreak, nativeUnder, underRatio} from '../src/floor.js';
-import {shareGrows, laneAt, laneHeightAt} from '../src/floor.js';
+import {shareGrows, laneAt, laneHeightAt, varyKind} from '../src/floor.js';
 import {FAMILIES, FAMILY_TIP, HEAD_TRIANGLES, HEAD_UP, PACK, STRAW, colonyKind, kindTriangles, leadFamily, colonyFoot, familyColour, packColony, unpackColony, colonyTip, COLONY_COLOUR_GLSL, strawShare, strawKeep} from '../src/floor.js';
 import {KINDS, NONE, SPACING, THIN, TODAY, COLONY, LONG_GRASS_TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, CLEAR, CLEAR_GLSL, heathShare, patchBudget, ringToday, tipRatio, colonyHeight, colonyBudget, DECOR, decorFade, decorRange, wildSoft, blendedPatch, tipGroups, TIP_MERGE, paintMoved, REPAINT, patchShader} from '../src/floor.js';
 import {BIOMES} from '../src/biomes.js';
@@ -12,34 +12,33 @@ import {allows} from '../src/grounds.js';
 // THE GROUND YOU STAND ON, slice 1 (floor.js): the carpet on Seaside Links
 // and Classic Parkland, and the old ring of tufts everywhere else. How it
 // LOOKS needs a graphics card; this holds its arithmetic. Step 2, stage B:
-// eight more landscapes carpeted, Redwood an explicit none (NONE), and the
-// four of the later batch still the old ring.
-const CARPETED = ['seaside', 'parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast'];
-const NONE_BY_RECORD = ['redwood'];
+// eight more landscapes carpeted. The last five (30 November 2026): Prairie,
+// Badlands, Desert Mountain, Desert Resort and Redwood Coast, so every
+// landscape has a carpet and none keeps the old ring (NONE is named by none).
+const STAGE_B = ['seaside', 'parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast'];
+const LAST_FIVE = ['prairie', 'badlands', 'dmountain', 'dresort', 'redwood'];
+const CARPETED = [...STAGE_B, ...LAST_FIVE];
+// The landscapes whose rough is not a mown lawn, and what it is.
+// (Desert Mountain's rough was `scrub` for one round: a lawn since the owner's
+// "desert courses do have green rough.", 30 November 2026.)
+const ROUGH_NOT_LAWN = {seaside: 'fescue', badlands: 'grama'};
 const ALL_TIERS = [...QUALITY, PHONE];
 
-test('every landscape resolves to a carpet or an explicit null, and only the carpeted ones have one', () => {
+test('every landscape has a carpet, a kind on rough and native, and none keeps the old ring', () => {
+ assert.deepEqual(Object.keys(BIOMES).sort(), [...CARPETED].sort(), 'a landscape this file does not know');
  for (const [key, b] of Object.entries(BIOMES)) {
-  assert.ok('carpet' in b, `${key} says what its carpet is`);
   const c = carpetOf(b);
-  if (NONE_BY_RECORD.includes(key)) {
-   // A record that names nothing but NONE: the old ring, chosen, not defaulted.
-   assert.ok(b.carpet && Object.values(b.carpet).every(v => v === NONE), `${key} says none`);
-   assert.equal(c, null, `${key} keeps the old ring`);
-   assert.equal(b.scatter.tufts, 0, `${key}: the old ring it keeps grows nothing`);
-  } else if (CARPETED.includes(key)) {
-   assert.ok(c, `${key} has a carpet`);
-   // Every ground the rough's grass may grow on has a kind, or the scatter's
-   // blades sink near the camera over bare paint.
-   for (const s of ['rough', 'native']) assert.ok(allows(s, 'grass') && floorOf(b, s), `${key} grows something on ${s}`);
-   assert.equal(floorOf(b, 'heather'), null, 'heather keeps its cushions');
-   assert.equal(floorOf(b, 'fairway'), null);
-  } else assert.equal(c, null, `${key} keeps the old ring`);
+  assert.ok(c, `${key} has a carpet`);
+  assert.ok(Object.values(b.carpet).every(v => v !== NONE), `${key}: NONE is named by no landscape since the last five`);
+  // Every ground the rough's grass may grow on has a kind, or the scatter's
+  // blades sink near the camera over bare paint.
+  for (const s of ['rough', 'native']) assert.ok(allows(s, 'grass') && floorOf(b, s), `${key} grows something on ${s}`);
+  assert.equal(floorOf(b, 'heather'), null, 'heather keeps its cushions');
+  assert.equal(floorOf(b, 'fairway'), null);
+  assert.equal(floorOf(b, 'rough').kind, ROUGH_NOT_LAWN[key] ?? 'lawn', `${key}: its rough`);
  }
- assert.equal(floorOf(BIOMES.parkland, 'rough').kind, 'lawn');
- assert.equal(floorOf(BIOMES.seaside, 'rough').kind, 'fescue');
- // Stage B's rough is a mown lawn on every one of the eight.
- for (const key of CARPETED.slice(2)) assert.equal(floorOf(BIOMES[key], 'rough').kind, 'lawn', key);
+ // A record of nothing but NONE still resolves to the old ring (no landscape's).
+ assert.equal(carpetOf({carpet: {rough: NONE, native: NONE}}), null);
 });
 
 // STAGE B: a ground's entry may carry the landscape's own height for its kind;
@@ -67,13 +66,15 @@ test('a landscape\'s own height rides on its kind, and only the height', () => {
  // out of the carpet round it, not under it.
  for (const key of CARPETED) {
   const nat = floorOf(BIOMES[key], 'native'), lg = BIOMES[key].longGrass;
+  // Redwood has no long grass (the last five): its native ground is its lawn.
+  if (!lg) { assert.equal(key, 'redwood'); assert.equal(nat.kind, 'lawn'); continue; }
   assert.ok(nat.height[1] <= Math.min(...lg.families.map(([, , h]) => h)) * 1.25 + 1e-9, `${key}: native to ${nat.height[1]} m`);
   // STAGE C: the native ground grows the landscape's leading family's stand,
   // still a fescue kind to everything that asks the kind. Since the native
   // look (the build round), a lawn-rough landscape's is that family's STAND
   // kind (standKind: its head, ramp and look); Seaside, whose rough is
   // fescue, keeps the family's own carpet shape.
-  const lawnRough = BIOMES[key].carpet.rough === 'lawn';
+  const lawnRough = floorOf(BIOMES[key], 'rough').kind === 'lawn';
   assert.equal(nat.key, lawnRough ? standKind(leadFamily(lg)) : leadFamily(lg), `${key}: its native carpet is ${nat.key}, its leading family ${leadFamily(lg)}`);
   assert.equal(KINDS[nat.key].family, leadFamily(lg));
   assert.equal(nat.kind, 'fescue');
@@ -291,20 +292,98 @@ test('no grass is cleared for the ball, the aim or the camera: only heights lowe
 // can have, so `parts: 1` is the comparison least kind to the carpet.
 // Stage B's eight: 1,600 tufts a tile, short rough (`tallGrass` false), the
 // long-grass clump's parts on native ground -- as Parkland.
-test('the carpet comes in under the old ring on every tier, every carpeted landscape', () => {
+test('the carpet comes in under the old ring on every tier, every stage B landscape', () => {
  const today = {seaside: {tufts: 1600, tall: true, parts: 1}};
- for (const key of CARPETED) for (const q of ALL_TIERS) {
+ for (const key of STAGE_B) for (const q of ALL_TIERS) {
   const was = today[key] ?? {tufts: 1600, tall: false, parts: 1};
   assert.equal(BIOMES[key].scatter.tallGrass, was.tall, `${key}: tall grass as counted`);
   const carpet = carpetOf(BIOMES[key]), t = floorTier(TIERS[q]), now = patchBudget(carpet, t), old = ringToday(was, TIERS[q].nearGrass ?? 1);
   assert.ok(now.triangles < old.triangles, `${key} ${q}: ${now.triangles} triangles against ${old.triangles}`);
-  assert.ok(now.draws <= old.draws, `${key} ${q}: ${now.draws} draws against ${old.draws}`);
+  // Southern Pines' wiregrass (the last five) is a third mesh on a tile that
+  // holds waste: one draw a tile over the old ring's bound, said here rather
+  // than hidden (counted at its waste, 38 draws against 0.9.24's 24; RESEARCH).
+  const extra = key === 'southpines' ? now.tiles : 0;
+  assert.ok(now.draws <= old.draws + extra, `${key} ${q}: ${now.draws} draws against ${old.draws}`);
   assert.equal(BIOMES[key].scatter.tufts, 1600);
  }
  // Medium on Parkland: well under the tufts' 840 thousand.
  const m = patchBudget(carpetOf(BIOMES.parkland), floorTier(TIERS.medium));
  assert.ok(m.triangles < .6 * 840000, `${m.triangles}`);
  assert.equal(ringToday({tufts: 1600, tall: false, parts: 1}).triangles, 840000);
+});
+
+// THE LAST FIVE (30 November 2026): a ring wholly of each one's rough, against
+// 0.9.24's ring at the landscape's OWN tufts a tile (the deserts' 150, a tenth
+// of the others'; Redwood's none) plus the course-wide blades the carpet frees
+// there (a lawn, or a kind with a share of its own, draws none: three
+// triangles each, `scatter.grass x quality.grass` at most). Over it, pinned
+// with their numbers so they cannot grow unnoticed: Desert Resort's full lawn
+// on every tier and Redwood's on Low and Medium (the coordinator's A, waiting
+// on the owner's frame measurement); biomes.js THINNER's version of each comes
+// in under on every tier. The real builds' counts, three spots a landscape,
+// are RESEARCH.md's *The carpet on the last five*.
+test('the last five against 0.9.24\'s own ring and the blades they free, every tier, the full lawns pinned', async () => {
+ const {THINNER} = await import('../src/biomes.js');
+ const FULL = {phone: 81648, low: 340200, medium: 453600, high: 453600, ultra: 453600};
+ const OVER = {dresort: FULL, dmountain: FULL, redwood: {low: 340200, medium: 453600}};
+ const old = (key, q) => { const b = BIOMES[key], r = floorOf(b, 'rough'), frees = r.kind === 'lawn' || r.share != null;
+  return ringToday({tufts: b.scatter.tufts, tall: false, parts: 1}, TIERS[q].nearGrass ?? 1).triangles + (frees ? Math.round(b.scatter.grass * TIERS[q].grass) * 3 : 0); };
+ for (const key of LAST_FIVE) for (const q of ALL_TIERS) {
+  const now = patchBudget(carpetOf(BIOMES[key]), floorTier(TIERS[q]), 'rough'), was = old(key, q), pin = OVER[key]?.[q];
+  if (pin) assert.equal(now.triangles, pin, `${key} ${q}: the full lawn's ${now.triangles} triangles moved from the pinned ${pin}`);
+  else assert.ok(now.triangles < was, `${key} ${q}: ${now.triangles} triangles against 0.9.24's ${was}`);
+  if (THINNER[key]) {
+   const thin = carpetOf({carpet: {...BIOMES[key].carpet, rough: {kind: 'lawn', share: THINNER[key].share}}}), t = patchBudget(thin, floorTier(TIERS[q]), 'rough');
+   assert.ok(t.triangles < was, `${key} ${q}: the thinner fallback's ${t.triangles} against ${was}`);
+  }
+ }
+ // The switches are off: the full lawns are drawn (A) until the owner measures.
+ assert.equal(THINNER.dresort.on, false); assert.equal(THINNER.redwood.on, false); assert.equal(THINNER.dmountain.on, false);
+ assert.equal(floorOf(BIOMES.dresort, 'rough').share, undefined);
+});
+
+// THE LAST FIVE'S NEW PIECES: the desert's scrub kind, a record's share and
+// vary, and the paint on hardpan and waste read from the ground shader's text.
+test('the scrub is seven fine blades of the bunch grass\'s look, sparse by its record, one mesh on rough and hardpan', () => {
+ const k = KINDS.scrub;
+ assert.equal(kindTriangles(k), 7); assert.equal(k.head, undefined);
+ assert.ok(k.half <= .022 && k.height[1] <= .45, 'fine and knee high at most');
+ assert.ok(k.tipColour.every(v => v >= 0 && v <= 1));
+ assert.equal(k.tip, 'colour'); assert.equal(k.oneMesh, true);
+ // Its tip the fixed grey-green the whole way from the paint (round 3).
+ tipRatio(k, [.4, .3, .2]).forEach((r, i) => assert.ok(Math.abs(r * [.4, .3, .2][i] - k.tipColour[i]) < 1e-12));
+ const dm = BIOMES.dmountain;
+ // Only on the hardpan since the owner's green rough (the rough is a lawn).
+ assert.equal(floorOf(dm, 'hardpan').share, .06); assert.equal(floorOf(dm, 'hardpan').key, 'scrub');
+ assert.equal(floorOf(dm, 'rough').key, 'lawn');
+ // A record's `vary` is the family's carpet shape with the stands' variance and nothing else.
+ const g = floorOf(BIOMES.badlands, 'rough');
+ // Badlands' rough (round 2): grama's shape with the lawn's levers at the stop drawn.
+ assert.equal(g.key, 'grama'); assert.deepEqual(g.height, [.15, .3]); assert.equal(g.tip, 'own');
+ for (const f of ['blades', 'lean', 'splay', 'droop', 'radius']) assert.deepEqual(g[f], FAMILIES.grassgrama.carpet[f] ?? FAMILIES.grassgrama[f], f);
+ for (const f of ['rootDark', 'spread', 'mottle', 'warm']) assert.deepEqual(g[f], KINDS.lawn[f], f);
+ assert.equal(kindTriangles(g), 14, 'no more than the lawn');
+ // A family entry's `vary`: the family's carpet shape with the stands' variance and nothing else.
+ const v = KINDS[varyKind('grassgrama')];
+ for (const f of ['blades', 'half', 'lean', 'splay', 'droop', 'mix', 'radius']) assert.deepEqual(v[f], KINDS.grassgrama[f], f);
+ assert.ok(v.spread > 0 && v.mottle > 0 && !v.ramp && !v.head && v.tipShare > KINDS.grassgrama.tipShare);
+ const sp = floorOf(BIOMES.southpines, 'waste');
+ assert.equal(sp.key, 'grassbunch:vary'); assert.equal(sp.share, .25); assert.deepEqual(sp.height, [.3, .5]);
+ assert.equal(allows('waste', 'grass'), false, 'the waste still grows nothing for the generator');
+ // Seaside's plain family kind is untouched.
+ assert.equal(KINDS.grassfescue.spread, undefined);
+});
+test('the paint on hardpan and waste is the ground shader\'s own pattern', async () => {
+ const {GROUND_TONE, groundTone} = await import('../src/floor.js');
+ const src = (await import('node:fs')).readFileSync(new URL('../src/ground.js', import.meta.url), 'utf8');
+ const h = GROUND_TONE.hardpan, s = GROUND_TONE.waste, n = v => String(v).replace(/^0/, '');
+ assert.ok(src.includes(`gt_hardpan*(${n(h.base)}+${n(h.amp)}*patchNoise(q/${h.scale}.))`), 'the hardpan\'s tone');
+ assert.ok(src.includes(`sin((q.x*${n(s.kx)}+q.y*${n(s.kz)})*${s.freq}+patchNoise(q/${s.scale}.)*${s.warp}.);return gt_waste*(${n(s.base)}+${n(s.amp)}*r)`), 'the waste\'s ripple');
+ for (const [x, z] of [[0, 0], [13.2, -7.7], [-140, 52]]) {
+  const t = groundTone('hardpan', x, z), r = groundTone('waste', x, z);
+  assert.ok(t >= h.base && t <= h.base + h.amp); assert.ok(r >= s.base - s.amp && r <= s.base + s.amp);
+  assert.equal(groundTone('rough', x, z), 1);
+ }
 });
 
 // THE REVIEW'S FINDING A: the cushions, the ferns and the far heath's domes
@@ -414,7 +493,7 @@ test('a colony\'s patch is its family\'s: 12 to 40 triangles, shorter toward its
  const NINE = ['grassfescue', 'grassbluestem', 'grassmarram', 'grassbunch', 'grassalpine', 'grassplume', 'grasssedge', 'grasswheat', 'grassgrama'];
  for (const f of [...NINE, 'grasstallfescue']) assert.ok(FAMILIES[f] && KINDS[f] && KINDS[colonyKind(f)], `${f} has a look`);
  // Every family a carpeted landscape plants has a colony shape.
- for (const key of CARPETED) for (const [f] of BIOMES[key].longGrass.families) assert.ok(KINDS[colonyKind(f)], `${key}: ${f}`);
+ for (const key of CARPETED) for (const [f] of BIOMES[key].longGrass?.families ?? []) assert.ok(KINDS[colonyKind(f)], `${key}: ${f}`);
  assert.equal(KINDS.colony, undefined); assert.equal(KINDS.colonyLawn, undefined);
  for (const f of Object.keys(FAMILIES)) {
   const k = KINDS[colonyKind(f)], tris = kindTriangles(k);
@@ -575,6 +654,7 @@ test('a colony\'s clump is today\'s height at its middle, never taller further o
 test('the colonies send fewer triangles in fewer draws than the clump models did, every tier, every carpeted landscape', () => {
  for (const key of CARPETED) {
   const lg = BIOMES[key].longGrass;
+  if (!lg) continue; // Redwood: no long grass
   for (const [f] of lg.families) assert.ok(LONG_GRASS_TODAY[f], `${key}: ${f} counted in LONG_GRASS_TODAY`);
   for (const q of ALL_TIERS) {
    const b = colonyBudget(lg, TIERS[q], carpetOf(BIOMES[key]));

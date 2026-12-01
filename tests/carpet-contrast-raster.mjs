@@ -16,10 +16,12 @@ const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
 export const pixel = R => R * 53 / 900 * Math.PI / 180;
 
 // A lawn kind `lawn` (KINDS.lawn, or a stop of it) made ready to draw.
-export function lawnScene(lawn, seed = 'contrast') {
- const geo = carpetBlades({...lawn, key: 'lawn'}, seed + ':carpet'), spread = bladeSpread(lawn, geo), nb = geo.shade.length / 3, rnd = tileRandom(seed, 0, 0), patches = [];
+// `own` (the last five): a kind of the lawn's colouring on another shape at
+// its own height (floor.js `grama`), its patches at that height.
+export function lawnScene(lawn, seed = 'contrast', own = false) {
+ const geo = carpetBlades({...lawn, key: own ? 'grama' : 'lawn'}, seed + ':carpet'), spread = bladeSpread(lawn, geo), nb = geo.shade.length / 3, rnd = tileRandom(seed, 0, 0), patches = [];
  for (let i = 0; i < 36 * 36; i++) {
-  const s = carpetCell(rnd, 0, 0, TIER, i), h = bladeHeight({kind: 'lawn'}, 1, s.u), q = patchScale(lawn, h);
+  const s = carpetCell(rnd, 0, 0, TIER, i), h = bladeHeight(own ? {kind: 'grama', height: lawn.height} : {kind: 'lawn'}, 1, s.u), q = patchScale(lawn, h);
   const mirror = (s.keep * 997) % 1 < .5 ? -1 : 1, sx = .85 + .3 * ((s.u * 613) % 1), sz = .85 + .3 * ((s.roll * 389) % 1);
   patches.push({...s, h, sx: q * sx * mirror, sz: q * sz, colour: patchColour(lawn, s.value)});
  }

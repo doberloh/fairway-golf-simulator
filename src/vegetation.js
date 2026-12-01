@@ -20,8 +20,8 @@ import {regionOf} from './regions.js';
 import {SEASON_TINTS} from './season-tints.js';
 import {bareInWinter,bloomIn,UNDER_SNOW,dullInWinter,curedInWinter,SNOW_GRASS_HEIGHT,RICH,roughGreen} from './seasons.js';
 import {PALMS} from './built-world.js';
-import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare,bladeSpread,patchColour} from './floor.js';
-import {localReliefField} from './ground.js';
+import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare,bladeSpread,patchColour,groundTone} from './floor.js';
+import {localReliefField,groundTints} from './ground.js';
 import {GROUND_TINT} from './grounds.js';
 // The regions with wildflowers in the rough. By region: the list was of
 // landscape keys until 2 November 2026, and the keys' rename (Midwest to
@@ -812,7 +812,11 @@ export const grassLook=(rec,family,season,green=0)=>{const own=SEASON_TINTS[fami
 function familyLooks(view){
  const w=view.world,rec=biomeOf(w.settings.biome).longGrass,season=seasonOfView(view),out=new Map();
  if(!rec)return out;
- for(const [family] of rec.families){
+ // And a family a carpet record names on a ground of its own (the last five:
+ // Southern Pines' wiregrass, the bunch grass, on its waste), in the
+ // landscape's colours as grassLook gives any family.
+ const named=Object.values(carpetOf(biomeOf(w.settings.biome))?.kinds??{}).map(k=>KINDS[k.key]?.family).filter(f=>f&&!rec.families.some(([g])=>g===f));
+ for(const [family] of [...rec.families,...[...new Set(named)].map(f=>[f])]){
   const cured=view.snowTops&&!SEASON_TINTS[family]?.winter,look=grassLook(rec,family,season,Math.min(1,roughGreen(w.settings.biome,season)+(season==='spring'?w.bio.springNative??0:0)));
   if(cured){look.leaf=new T.Color(curedInWinter(`#${look.leaf.getHexString(T.SRGBColorSpace)}`));look.accent=new T.Color(curedInWinter(`#${look.accent.getHexString(T.SRGBColorSpace)}`));}
   out.set(family,look);
@@ -866,7 +870,10 @@ function carpetPainter(view){
  // more than .05 (where two corridors' nearest distances meet), the colour
  // moved 0.055 at most (linear). Seaside's load 0.4 s rather than 1.6 s on
  // the owner's PC. PLACED: 4 m.
- const DGRID=4,gx=ch?Math.ceil(2*wild.ex/DGRID)+2:0,gz=ch?Math.ceil(2*wild.ez/DGRID)+2:0,dgrid=ch?new Float32Array(gx*gz).fill(NaN):null;
+ // (Built wherever there is a field, not only a native channel: the last
+ // five's third grounds read it too, groundShareAt. Filled lazily, so a
+ // landscape that asks nothing pays nothing.)
+ const DGRID=4,gx=wild?Math.ceil(2*wild.ex/DGRID)+2:0,gz=wild?Math.ceil(2*wild.ez/DGRID)+2:0,dgrid=wild?new Float32Array(gx*gz).fill(NaN):null;
  const dCorner=(i,j)=>{const k=j*gx+i;let d=dgrid[k];if(d!==d){d=dgrid[k]=w.nearest(i*DGRID-wild.ex,j*DGRID-wild.ez).d;}return d;};
  const dAt=(x,z)=>{const fx=(x+wild.ex)/DGRID,fz=(z+wild.ez)/DGRID,i=Math.max(0,Math.min(gx-2,Math.floor(fx))),j=Math.max(0,Math.min(gz-2,Math.floor(fz))),tx=fx-i,tz=fz-j;
   return (dCorner(i,j)*(1-tx)+dCorner(i+1,j)*tx)*(1-tz)+(dCorner(i,j+1)*(1-tx)+dCorner(i+1,j+1)*tx)*tz;};
@@ -884,6 +891,21 @@ function carpetPainter(view){
   if(!lie&&raw>=.5){if(exact)return 0;const e=v*wildGate(w.nearest(x,z).d,gate);return e>=.5?0:wildSoft(e);}
   return lie?Math.max(.5,wildSoft(raw)):wildSoft(raw);
  };
+ // A third ground's share of the paint at a spot (the last five), as the
+ // ground shader blends it over the rough: its channel's field (none for the
+ // `floor` slot, whose share is its gate alone) times its gate on the
+ // distance to the nearest hole, through wildSoft. Held to at least .5 on the
+ // ground itself and under .5 off it, as `shareAt` holds native. A built
+ // course has no field: its lie.
+ const chOf=g=>lf?['a','b','c','floor'].find(k=>lf.kinds?.[k]===g&&(k==='floor'||wild?.[k])):null;
+ const groundShareAt=(x,z,ground,surface)=>{
+  const lie=surface===ground?1:0,c=chOf(ground);
+  if(!c||!wild||Math.abs(x)>=wild.ex||Math.abs(z)>=wild.ez||(surface!=='rough'&&surface!==ground))return lie;
+  const gate3=lf.gates?.[c],v=c==='floor'?1:wildAt(wild,c,x,z);
+  if(v<=.34&&c!=='floor')return lie;
+  const s=wildSoft(v*wildGate(dAt(x,z),gate3));
+  return lie?Math.max(.5,s):Math.min(.49,s);
+ };
  const field=(x,z)=>{
   if(!relief)return 0;const g=w.groundGrid,fx=(x+g.halfX)/g.dx,fz=(z+g.halfZ)/g.dz;
   const i=Math.max(0,Math.min(relief.w-2,Math.floor(fx))),j=Math.max(0,Math.min(relief.h-2,Math.floor(fz))),tx=Math.max(0,Math.min(1,fx-i)),tz=Math.max(0,Math.min(1,fz-j)),f=relief.field,W=relief.w;
@@ -900,10 +922,17 @@ function carpetPainter(view){
  const reads=()=>{const sun=cue('sunDir',null);return {relief:cue('cueRelief',1),slope:cue('cueSlope',1),patches:cue('cuePatches',.6),shade:cue('cueShade',.6),r:tint.r,g:tint.g,b:tint.b,nr:native.r,ng:native.g,nb:native.b,sunX:sun?.x??-.6,sunZ:sun?.z??-.5};};
  let now=reads();
  const base=[0,0,0],out3=[0,0,0],spot={x:0,z:0,relief:0,nx:0,ny:1,nz:0,sunX:0,sunZ:0,occ:0};
+ // THE THIRD GROUNDS (the last five, 30 November 2026): hardpan and waste,
+ // whose paint is the ground shader's tint for them (ground.js groundTints, in
+ // the round's season) times their pattern's tone at the spot (floor.js
+ // groundTone), run through the rough's path as the shader runs it. `ground3`
+ // names one, `share3` its share of the paint there (groundShareAt).
+ const tints3=groundTints({...bio,...(w.bio||{})}),third={hardpan:tints3.hardpan,waste:tints3.waste};
  // `share` the native ground's share there (shareAt), 0 rough to 1 native.
- const paintAt=(x,z,n,share,out)=>{
+ const paintAt=(x,z,n,share,out,ground3=null,share3=0)=>{
   const s=share||0;
   base[0]=tint.r+(native.r-tint.r)*s;base[1]=tint.g+(native.g-tint.g)*s;base[2]=tint.b+(native.b-tint.b)*s;
+  if(ground3&&share3>0){const c=third[ground3],t=groundTone(ground3,x,z);base[0]+=(c.r*t-base[0])*share3;base[1]+=(c.g*t-base[1])*share3;base[2]+=(c.b*t-base[2])*share3;}
   spot.x=x;spot.z=z;spot.relief=field(x,z);spot.nx=n.x;spot.ny=n.y;spot.nz=n.z;spot.sunX=now.sunX;spot.sunZ=now.sunZ;spot.occ=shadeAt(x,z);
   const c=roughPaint(base,spot,now,out3);
   return out.setRGB(c[0],c[1],c[2]);
@@ -918,7 +947,7 @@ function carpetPainter(view){
  const looks=new Map([...familyLooks(view)].map(([f,l])=>[f,{leaf:[l.leaf.r,l.leaf.g,l.leaf.b],accent:[l.accent.r,l.accent.g,l.accent.b]}]));
  // A kind's tip ratio on a ground: against that ground's own base colour; a
  // family's at `t` along its leaf-to-accent run (the middle when not given).
- const tipFor=(kind,ground,t)=>{const m=ground==='native'?native:tint,k=KINDS[kind];return tipRatio(k,[m.r,m.g,m.b],k.tip==='family'?looks.get(k.family)??{leaf:[accent.r,accent.g,accent.b],accent:[accent.r,accent.g,accent.b]}:[accent.r,accent.g,accent.b],t);};
+ const tipFor=(kind,ground,t)=>{const m=ground==='native'?native:third[ground]??tint,k=KINDS[kind];return tipRatio(k,[m.r,m.g,m.b],k.tip==='family'?looks.get(k.family)??{leaf:[accent.r,accent.g,accent.b],accent:[accent.r,accent.g,accent.b]}:[accent.r,accent.g,accent.b],t);};
  // Every geometry made with a tip, to be rewritten when the rough's tint moves.
  const tipped=[];
  // The two grounds' base colours, for the colonies' shader (floor.js
@@ -955,7 +984,7 @@ function carpetPainter(view){
    nf.tint.value.set(r[0],r[1],r[2]);nf.fade.value.set(Math.min(THIN.near,ft.fade[0]*.6),ft.fade[0],ft.fade[1],THIN.far);
   }
  }
- const painter={paintAt,shareAt,tipFor,accent,looks,tipped,bases,nativeField,nativePalette,version:0,repaints:[],
+ const painter={paintAt,shareAt,groundShareAt,tipFor,accent,looks,tipped,bases,nativeField,nativePalette,version:0,repaints:[],
   // True, and the reading taken again, when the paint has moved (floor.js paintMoved).
   refresh(){const next=reads();if(!paintMoved(now,next))return false;now=next;painter.version++;syncBases();for(const t of tipped)writeTip(t.geo,(v=>tipFor(t.kind,t.ground,v)));return true;}};
  return view.carpetPainter=painter;
@@ -1055,7 +1084,12 @@ function colonyGeometry(kind,seed,look,tone=null){
 // tipGroups): `kindOf(ground)` the kind a ground grows (the carpet's, or a
 // colony's patch). Returns {groups: [{kind, ground}], of: {ground: index}}.
 function tipGroupsOf(painter,grounds,kindOf){
- const entries=grounds.map(g=>({key:g,kind:kindOf(g),ratio:painter.tipFor(kindOf(g),g)})).filter(e=>e.kind);
+ // A kind that asks for one mesh on every ground (floor.js KINDS.scrub
+ // `oneMesh`: Desert Mountain's rough and hardpan) takes the first ground's
+ // ratio on all of them, so they share a geometry and a draw a tile; its
+ // roots are still each ground's own paint.
+ const first=new Map();
+ const entries=grounds.map(g=>{const k=kindOf(g),own=k&&KINDS[k]?.oneMesh?(first.get(k)??(first.set(k,g),g)):g;return {key:g,kind:k,ratio:k?painter.tipFor(k,own):null};}).filter(e=>e.kind);
  const {groups,of}=tipGroups(entries);
  return {groups:groups.map((gr,i)=>({kind:gr.kind,ground:entries.find(e=>of[e.key]===i).key})),of};
 }
@@ -1486,7 +1520,10 @@ function addGroundCover(view){
   // Every draw above is made whatever the ground, so no flower moves (CARPET BLADES, above).
   if(carpetBio){
    const share=painter.shareAt(x,z,at),p=nativeFar&&share>0?null:blendedPatch(fr,fn,share,bf,hu,spotHash(x*.73+5.1,z*1.31-2.7));
-   if(!p||p.floor.kind==='lawn')bladesSkipped++;
+   // Not on a lawn, nor on a kind with a cover of its own (the last five:
+   // Desert Mountain's scrub, whose ground is paint between its patches, so a
+   // single blade past the carpet would be a sprout on paint).
+   if(!p||p.floor.kind==='lawn'||p.floor.share!=null)bladesSkipped++;
    else{const g=farGroups[farTips.of[p.native?'native':'rough']??0];dummy.scale.set(FAR_FESCUE.width,p.h,FAR_FESCUE.width);dummy.updateMatrix();g.matrices.push(dummy.matrix.clone());g.shares.push(share);g.vary.push(vv);g.colours.push(painter.paintAt(x,z,UP,share,color).multiplyScalar(1+(vv*2-1)*FAR_FESCUE.vary).clone());}
   }else{dummy.scale.set(biomeOf(world.settings.biome).scatter.bladeWidth,hOld,biomeOf(world.settings.biome).scatter.bladeWidth);dummy.updateMatrix();grass.push(dummy.matrix.clone());color.copy(turfGrade(biomeOf(world.settings.biome).scatter.bladeTint||world.bio.rough)).lerp(new T.Color('#d9ce85'),cv*.3).multiplyScalar(.9+vv*.35);grassColors.push(color.clone());}
   const fc=wildflower(x,z);if(fc){if(flowerModels.length){const u=spotHash(x,z),fh=(.2+u*.14)*bloomSize;dummy.scale.set(fh,fh,fh);dummy.updateMatrix();flowerEntries.push({model:flowerModels[Math.floor(u*7)%flowerModels.length],owner:null,matrix:dummy.matrix.clone(),color:{leaf:stemTint,accent:fc,bark:flowerEye}});}else{dummy.position.y+=hOld*.8;dummy.scale.set(.1,.08,.1);dummy.updateMatrix();flowers.push(dummy.matrix.clone());flowerColors.push(fc);}}}
@@ -1585,7 +1622,9 @@ function recolourInstances(view,mesh,paint,from,to){
 // Fine grass follows the camera in cached 24 m tiles. The complete course keeps
 // its taller meadow patches; only fine blades need this near-field detail.
 // A landscape with a `carpet` record (floor.js) grows the carpet in these
-// tiles instead, 16 m on its tier's ring; the rest keep the tufts as they were.
+// tiles instead, 16 m on its tier's ring. Every landscape has one since the
+// last five (30 November 2026); the tufts (`tuftTile`) are kept, exactly as
+// 0.9.24 drew them, for a biome without a record, which none is today.
 function addNearbyGrass(view){
  const bio=biomeOf(view.world.settings.biome),carpet=carpetOf(bio),ft=carpet?floorTier(view.quality):null;
  const w=view.world,offDrive=onDrive(w.homes),tileSize=carpet?ft.tile:24,tiles=new Map(),group=new T.Group();group.name='Living rough';view.group.add(group);
@@ -1750,7 +1789,7 @@ function addNearbyGrass(view){
  // Read with each tile, and every tile, colony and far blade painted again
  // when the paint moves (carpetPainter refresh; updateGrass below).
  let carpetMat=null;const tipGeo=[],carpetNormal=new T.Vector3(),carpetTilt=new T.Quaternion(),pc3=[0,0,0];
- let painter=null,tips=null;const fr=carpet?floorOf(bio,'rough'):null,fn=carpet?floorOf(bio,'native'):null;
+ let painter=null,tips=null,edges=[];const fr=carpet?floorOf(bio,'rough'):null,fn=carpet?floorOf(bio,'native'):null;
  view.grassTopAt=null; // the aim line's lift: set below on a carpet landscape, none on another course
 
  if(carpet){
@@ -1767,7 +1806,12 @@ function addNearbyGrass(view){
   // The ramp (floor.js NATIVE_LOOK; the lawn's is 1, drawn as before), and a
   // stand's heads on a share of its patches, kept past the thinning (below).
   carpetMat=rampMaterial(groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.3,true)),'instanceColor',null,'-carpet');
+  // (The native stand's: no other ground's kind carries heads.)
   const headShare=fn?KINDS[fn.key]?.headShare??0:0;
+  // The grounds past rough and native that the paint blends over the rough
+  // here and the carpet follows (the last five: hardpan, waste), from the
+  // landform's own list; a built course has none (its lie decides).
+  edges=['hardpan','waste'].filter(g=>Object.values(w.landform?.kinds??{}).includes(g));
   const compile=carpetMat.onBeforeCompile,key=carpetMat.customProgramCacheKey;
   carpetMat.customProgramCacheKey=()=>key.call(carpetMat)+'-carpet-'+fadeRange+'-h'+headShare+'-lane';
   carpetMat.onBeforeCompile=shader=>{compile(shader);shader.uniforms.floorClear=view.floorClear;shader.uniforms.floorFocus=view.floorFocus;
@@ -1788,10 +1832,16 @@ function addNearbyGrass(view){
   // (their tops at the draw's highest, mixed by the native share as the
   // patches are, short at a tee's edge and in its carry as they are), 0 on a
   // lawn or anything else. renderer.js setAim lifts a full shot's line to it.
+  // The last five: any ground with a kind, and a kind with a cover of its own
+  // (scrub, wiregrass) at its tallest only as far as twice its share allows,
+  // so the line does not float its tallest patch's height over the paint
+  // between sparse patches. PLACED.
   view.grassTopAt=(x,z)=>{
-   const surface=w.surface(x,z);if(surface!=='rough'&&surface!=='native')return 0;
+   const surface=w.surface(x,z),turf=surface==='rough'||surface==='native',own=turf?null:floorOf(bio,surface);if(!turf&&!own)return 0;
    let fade=1;if(tall){fade=nearTee(x,z);if(fade>0)fade=Math.min(fade,inCarry(x,z));}
-   const s=painter.shareAt(x,z,surface),top=f=>f&&f.kind!=='lawn'?bladeHeight(f,fade,1):0;
+   const top=f=>f&&f.kind!=='lawn'?bladeHeight(f,fade,1)*Math.min(1,(f.share??1)*2):0;
+   if(!turf)return top(own);
+   const s=painter.shareAt(x,z,surface);
    return top(fr)*(1-s)+top(fn)*s;
   };
  }
@@ -1806,7 +1856,7 @@ function addNearbyGrass(view){
  // drawn (the B7 note below), and no draw is made for nothing.
  // `reach` the tile's ring (floor.js ringTiles): past the carpet's own range
  // a tile carries only the heath and the forest floor.
- const tall=(fr&&fr.kind!=='lawn')||(fn&&fn.kind!=='lawn');
+ const tall=!!carpet&&Object.values(carpet.kinds).some(k=>k.kind!=='lawn');
  // The fallen needles' field (course.js fallenField) the ground paints straw
  // from, and whether any of it lies within the paint's reach of a tile.
  const fallen=w.fallenField,fallenSample=fallen?(x,z)=>Math.abs(x)<fallen.ex&&Math.abs(z)<fallen.ez?wildAt(fallen,'g',x,z):0:null;
@@ -1823,6 +1873,24 @@ function addNearbyGrass(view){
   // with straw within its reach, so open rough pays nothing (it asked the lie,
   // `groundCover`, a patch until stage C). A built course has no field: the lie.
   const straw=grow&&fallen&&strawNear(tx,tz);
+  // A NATIVE EDGE FEATHERED (the last five, round 2; floor.js carpetOf
+  // `feather`, Prairie's record). Where the native ground's lie and paint
+  // step at a line -- Prairie's tees hold their carry rough inside the native
+  // field, and both the lie and the paint cut there, so round 1's bluestem
+  // stood as a wall against the lawn -- the stand's kind and height follow
+  // the native share averaged over `feather` metres either way (a box blur of
+  // the share on a 1.5 m grid over the tile and its margin: about 230 lookups
+  // a tile, against the tile's 1,296 cells), so it shortens and thins into the
+  // lawn over a few metres on both sides. The root keeps the paint's own
+  // share. PLACED: the grid's 1.5 m.
+  const featherAt=grow&&fn?.feather>0?(()=>{
+   const F=fn.feather,S=1.5,ox=tx*tileSize-F,oz=tz*tileSize-F,N=Math.ceil((tileSize+2*F)/S)+1,R=Math.max(1,Math.round(F/S)),g=new Float32Array(N*N),b=new Float32Array(N*N),c=new Float32Array(N*N);
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=ox+i*S,z=oz+j*S,s=w.surface(x,z);g[j*N+i]=s==='rough'||s==='native'?painter.shareAt(x,z,s):0;}
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++){let t=0,n=0;for(let k=Math.max(0,i-R);k<=Math.min(N-1,i+R);k++){t+=g[j*N+k];n++;}b[j*N+i]=t/n;}
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++){let t=0,n=0;for(let k=Math.max(0,j-R);k<=Math.min(N-1,j+R);k++){t+=b[k*N+i];n++;}c[j*N+i]=t/n;}
+   return (x,z)=>{const fx=Math.max(0,Math.min(N-1.001,(x-ox)/S)),fz=Math.max(0,Math.min(N-1.001,(z-oz)/S)),i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j;
+    return (c[j*N+i]*(1-u)+c[j*N+i+1]*u)*(1-v)+(c[(j+1)*N+i]*(1-u)+c[(j+1)*N+i+1]*u)*v;};
+  })():null;
   for(let i=0;i<(grow||heathParts?count:0);i++){
    const s=carpetCell(rnd,tx,tz,ft,i),x=s.x,z=s.z;
    if(Math.abs(x)>w.halfX||Math.abs(z)>w.halfZ)continue;
@@ -1832,7 +1900,19 @@ function addNearbyGrass(view){
     continue;
    }
    if(!grow)continue;
-   const f=floorOf(bio,surface);
+   // THE THIRD GROUNDS (the last five, 30 November 2026): where the paint
+   // blends hardpan or waste over the rough (painter.groundShareAt), a patch
+   // is that ground's by a hash of the cell against its share there, and
+   // otherwise the rough's (or native's), on either side of the lie's line, so
+   // the carpet thins across the band as the paint does; its root is the
+   // blended paint. A ground with no kind (Desert Resort's hardpan) grows
+   // nothing for its share: the lawn gives way to the pan as the paint does.
+   // Landscapes with neither ground in their landform are as they were.
+   const turf=surface==='rough'||surface==='native';
+   let g3=null,s3=0;
+   for(const g of edges){const v=painter.groundShareAt(x,z,g,surface);if(v>s3){s3=v;g3=g;}}
+   if(!turf&&!g3){if(!floorOf(bio,surface))continue;g3=surface;s3=1;}
+   const third=!!g3&&((s.roll*733.1)%1)<s3,f=third?floorOf(bio,g3):turf?floorOf(bio,surface):fr;
    if(!f||!s.grow||offDrive(x,z)||(!fallen&&w.groundCover(x,z)==='straw')||onShoreBank(w,x,z,false))continue;
    // Shrunk away toward the straw's painted edge, gone where the paint is
    // straw: no blade lies over it (floor.js STRAW). Not on native ground:
@@ -1848,15 +1928,16 @@ function addNearbyGrass(view){
    if(tall){fade=nearTee(x,z);if(fade>0)fade=Math.min(fade,inCarry(x,z));}
    // Across the rough's edge with native ground, the native's share of the
    // paint there picks the kind and mixes the height (floor.js blendedPatch).
-   const share=painter.shareAt(x,z,surface),p=blendedPatch(fr,fn,share,fade,s.u,(s.turn*157.3)%1);
+   const share=turf?painter.shareAt(x,z,surface):0,p=third?{floor:f,h:bladeHeight(f,fade,s.u),native:false}:blendedPatch(fr,fn,featherAt&&turf?featherAt(x,z):share,fade,s.u,(s.turn*157.3)%1);
    if(!p)continue;
-   // A kind with its own cover (floor.js STAND `share`, shareGrows; the last
-   // four's scrub): only that share of the grid's points, point by point.
-   if(p.native&&p.floor.share!=null&&!shareGrows(p.floor,s.keep,ft.density))continue;
+   // A kind with its own cover (floor.js shareGrows, a record's `share`: the
+   // last five's scrub and wiregrass, a thinner fallback): only that share of
+   // the grid's points, point by point, on whichever ground.
+   if(p.floor.share!=null&&!shareGrows(p.floor,s.keep,ft.density))continue;
    // The stand's drift in height and tone (floor.js NATIVE_LOOK.drift), the
    // far stand's the same at the same spot.
    const dr=p.native&&isStand(p.floor)&&(DRIFT.height||DRIFT.tone)?driftAt(x,z):0;
-   const h=p.h*strawK*(1+DRIFT.height*dr),k=tips.of[p.native?'native':'rough']??0,q=patchScale(p.floor,p.h)*strawK,y=w.height(x,z);
+   const h=p.h*strawK*(1+DRIFT.height*dr),k=tips.of[third?g3:p.native?'native':'rough']??0,q=patchScale(p.floor,p.h)*strawK,y=w.height(x,z);
    // Square to the ground (above): its normal from the heights 0.4 m either side. PLACED.
    carpetNormal.set(w.height(x-.4,z)-w.height(x+.4,z),.8,w.height(x,z-.4)-w.height(x,z+.4)).normalize();
    dummy.position.set(x,y,z);dummy.quaternion.setFromAxisAngle(UP,s.turn).premultiply(carpetTilt.setFromUnitVectors(UP,carpetNormal));// One shape a kind, so no two neighbours may show it alike: turned at
@@ -1869,7 +1950,7 @@ function addNearbyGrass(view){
    // between two colours of its family (`hue`, Northern Woods copper to straw)
    // or along its family's own run (`run`). THE ROUGH'S CONTRAST.
    const pc=patchColour(p.floor,s.value,dr,p.native?painter.looks.get(p.floor.family):null,pc3);
-   painter.paintAt(x,z,carpetNormal,share,color);color.setRGB(color.r*pc[0],color.g*pc[1],color.b*pc[2]);
+   painter.paintAt(x,z,carpetNormal,share,color,g3,s3);color.setRGB(color.r*pc[0],color.g*pc[1],color.b*pc[2]);
    meshes[k].setMatrixAt(kept[k],dummy.matrix);meshes[k].setColorAt(kept[k],color);
    kept[k]++;
   }

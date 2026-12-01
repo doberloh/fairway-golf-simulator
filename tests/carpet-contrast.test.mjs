@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {KINDS, STAND, NATIVE_LOOK, CLUMP_VALUE, CONTRAST, CONTRAST_STOPS, lawnAt, carpetBlades, carpetCell, tileRandom, driftAt,
- bladeSpread, patchColour, bladeRampOf, kindTriangles, standKind, familyColour, standSeen} from '../src/floor.js';
+ bladeSpread, patchColour, bladeRampOf, kindTriangles, standKind, familyColour, standSeen, gramaAt, GRAMA_LIFT} from '../src/floor.js';
 import {lawnScene, render, stats, keepPast, TIERS_SEEN, playElev, pixel, lum} from './carpet-contrast-raster.mjs';
 
 // THE ROUGH'S CONTRAST (floor.js, 30 November 2026; the study is
@@ -110,6 +110,23 @@ test('nothing added: the same triangles a patch', () => {
   'grassalpine:stand': 14, 'grassplume:stand': 14, 'grasssedge:stand': 14, 'grasswheat:stand': 14, 'grassgrama:stand': 14};
  for (const [k, n] of Object.entries(want)) assert.equal(kindTriangles(KINDS[k]), n, k);
  for (const stop of STOPS) assert.equal(kindTriangles(lawnAt(stop)), 14, stop);
+});
+
+// THE BADLANDS' GRAMA ROUGH (the last five, round 2): grama's blade shape and
+// height with the lawn's levers at the stop drawn, its tip's lift scaled
+// (floor.js GRAMA_LIFT) so the play camera's mean is the paint's; held as the
+// lawn is, at the stop drawn.
+test('the Badlands\' grama rough averages the paint within 1% from every height and distance, and carries light and dark', () => {
+ const g = gramaAt(CONTRAST);
+ assert.deepEqual(KINDS.grama, g);
+ for (const k of ['rootDark', 'spread', 'mottle', 'warm']) assert.deepEqual(g[k], CONTRAST_STOPS[CONTRAST][k], k);
+ const scene = lawnScene(g, 'contrast', true), seen = [];
+ for (const elev of [13, 16.1, 21.4, 31, 90]) { const m = stats(render(scene, elev)).mean; seen.push(`${elev}: ${m.toFixed(4)}`); assert.ok(Math.abs(m - 1) < .01, `${elev} degrees: ${m.toFixed(4)}`); }
+ for (const t of TIERS_SEEN) for (const d of [0, 8, 16, 24]) { const m = stats(render(scene, playElev(d), {keepOf: keepPast(d, t)})).mean; seen.push(`${t.density}/${d} m: ${m.toFixed(4)}`); assert.ok(Math.abs(m - 1) < .01, `density ${t.density}, ${d} m: ${m.toFixed(4)}`); }
+ const s = stats(render(scene, 21.4, {px: .006}), pixel(Math.hypot(23, 9)));
+ console.log(`grama at ${CONTRAST} (lift ${GRAMA_LIFT}):`, seen.join(', '), `| s.d. per screen pixel at the ball ${(s.sd * 100).toFixed(1)}%`);
+ assert.ok(s.sd >= CONTRAST_STOPS[CONTRAST].floor, `${(s.sd * 100).toFixed(1)}%`);
+ assert.equal(kindTriangles(g), 14);
 });
 
 for (const stop of STOPS) {

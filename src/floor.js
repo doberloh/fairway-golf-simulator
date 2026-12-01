@@ -4,7 +4,9 @@
 // cartoon blades in patches that interlock, each rooted in the paint's own
 // colour as the ground draws it at that spot, so the gaps between them read
 // as grass. A landscape says what grows on each ground type in its `carpet`
-// record (biomes.js); one without keeps the old ring exactly.
+// record (biomes.js). Since the last five (30 November 2026) every landscape
+// has one; a biome without one would keep the old ring exactly (vegetation.js
+// tuftTile), a path no landscape or built course reaches today.
 //
 // Pure: no DOM, no three.js. vegetation.js and renderer.js wire it in; the
 // numbers live here once, and the shader's clearance and thinning are
@@ -50,19 +52,60 @@ export const CONTRAST_STOPS = {
  strong: {rootDark: .90, tipRatio: [1.222, 1.157, .974], spread: .2, mottle: .12, warm: [.04, 0, -.06], floor: .07, stand: STAND_STRONG},
  stronger: {rootDark: .87, tipRatio: [1.288, 1.203, .966], spread: .25, mottle: .16, warm: [.053, 0, -.08], floor: .09, stand: STAND_STRONG},
 };
-// THE STOP DRAWN. PLACED: 'stronger' (the coordinator's pick, 30 November
-// 2026, from the pick sheets, pending the owner's eye: medium and strong
-// still read close to flat paint from the play camera, where the owner had
-// said the rough "blends in"; stronger is the first that reads as grass
-// from 9 m up).
+// THE STOP DRAWN: 'stronger', the owner's choice from the pick sheets (30
+// November 2026: "Keep stronger"). Medium and strong still read close to
+// flat paint from the play camera, where the owner had said the rough
+// "blends in"; stronger is the first that reads as grass from 9 m up.
 export const CONTRAST = 'stronger';
+// A colour as linear [r, g, b] from sRGB hex, hoisted for the kinds below.
+function linearOf(hex) { return [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }); }
 // The lawn kind at a stop (its contrast levers over the lawn's shape).
 export const lawnAt = stop => { const {floor, stand, ...lever} = CONTRAST_STOPS[stop]; return {...LAWN_SHAPE, ...lever}; };
 const LAWN_SHAPE = {blades: 14, height: [.10, .18], nominal: .14, radius: .3, lean: [20, 45], half: .055, rise: .7, tip: 'own'};
+// THE BADLANDS' GRAMA ROUGH (the last five, round 2, 30 November 2026; the
+// coordinator on round 1: its grama read as flat olive paint from the play
+// camera, the owner's "it blends in" again). The landscape's ROUGH, so the
+// rough's treatment: blue grama's blade shape and height (FAMILIES
+// .grassgrama's carpet, its blades twice as broad so they cover from 9 m up)
+// with the lawn's contrast levers at the stop drawn -- its root the paint
+// darkened, its tip the paint's own hue lightened, each blade and patch its
+// own brightness -- the tip's lift scaled by `GRAMA_LIFT` so the play camera's
+// mean is the paint's for this shape (tests/carpet-contrast.test.mjs
+// rasterises it, as the lawn's). PLACED.
+const GRAMA_SHAPE = {blades: 14, height: [.15, .3], nominal: .22, radius: .2, lean: [25, 50], half: .028, rise: .6, splay: .7, droop: .45, tip: 'own'};
+export const GRAMA_LIFT = 1;
+export const gramaAt = stop => { const {floor, stand, ...lever} = CONTRAST_STOPS[stop]; return {...GRAMA_SHAPE, ...lever, tipRatio: lever.tipRatio.map(r => 1 + (r - 1) * GRAMA_LIFT)}; };
 export const KINDS = {
  lawn: lawnAt(CONTRAST),
+ grama: gramaAt(CONTRAST),
  fescue: {blades: 12, height: [.45, .8], nominal: .62, radius: .2, lean: [6, 28], half: .022, rise: .65,
   tip: 'accent', tipShare: .5},
+ // THE DESERT FLOOR'S SCRUB (the last five, 30 November 2026; PIECE-1-LAST-FOUR,
+ // local): desert bunchgrass and low scrub on Desert Mountain's rough and
+ // hardpan, as sparse fine blades -- seven one-triangle blades a patch, knee
+ // high at most, splaying a little from a middle, their tips along the
+ // landscape's bunch grass's own leaf-to-accent run (grey-green to dry straw)
+ // so a patch reads as a dot of dry grass on the grit, not a blob. One shape
+ // (the plan's broader bursage "mound" was dropped: broad blades read as
+ // blobs, and a second shape is a second mesh a tile). Sparse by the kind,
+ // not the tier: the record gives each ground its `share` (shareGrows). The
+ // ramp shows half again as much of the tip as a straight blade (rampShown),
+ // the root a little darker than the paint; the stands' variance (spread,
+ // mottle; mean 1). `oneMesh`: its tip worked out against the first ground's
+ // base on every ground it grows on (vegetation.js tipGroupsOf), so rough
+ // and hardpan share one mesh a tile (two drew 29 to 37 against 0.9.24's 18;
+ // RESEARCH.md, *The carpet on the last five*). Every number PLACED.
+ // (Round 1, last5-r1: 0.12-0.3 m at mix .1-.7, tip .75, ramp 2 and root
+ // .85, on .14 of the rough's points, the patches were pale straw on tan grit,
+ // not found from the play camera -- "invisible is not" sparse, the
+ // coordinator. Round 2: taller, toward the bunch grass's grey-green leaf
+ // over a darker root, on .2 of the points. Still not found: the desert's
+ // bunch-grass leaf `#a9a06a` is the grit's own tan. Round 3, on the hardpan
+ // only since the rough went green: a fixed grey-green of creosote and
+ // bursage, `#66714a`, the whole way, darker than the pan so it reads as a
+ // dot of plant on it.)
+ scrub: {oneMesh: true, blades: 7, height: [.2, .4], nominal: .3, radius: .16, lean: [12, 40], half: .016, rise: .55, splay: .5, droop: .25,
+  tip: 'colour', tipColour: linearOf('#66714a'), tipShare: 1, ramp: 3, rootDark: .7, spread: STAND_STRONG.spread, mottle: STAND_STRONG.mottle},
 };
 // THE ROUGH'S CONTRAST (30 November 2026; the owner: "more light and dark
 // within the grass"; docs/studies/fairway-1-0/ROUGH-CONTRAST.md, local; the
@@ -124,9 +167,9 @@ export const KINDS = {
 // as degrees from upright: .18 about 10, .5 about 27, .9 about 42, 1 about
 // 45) and from the before pictures (bench/shots/overhaul/p2b-before, local).
 // The heights are each family's own clump (biomes.js gives each landscape's)
-// and, for the carpet stand, under it. Wheat and grama grow on no carpeted
-// landscape (the Badlands keeps their models): they are here so every family
-// has a look the day one does. The blade counts are a little over half a
+// and, for the carpet stand, under it. Wheat and grama were here so every
+// family had a look the day one grew: since the last five (30 November 2026)
+// grama is the Badlands' rough (`varyKind`) and wheat its native ground. The blade counts are a little over half a
 // model's and the blades two to three times as broad (stage C's rounds:
 // p3c-r1 at a third, a colony read as a few stray hairs).
 export const FAMILIES = {
@@ -261,8 +304,8 @@ const linear = hex => [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2
 // `heads` the share of patches that show a head (it was `share` until p7,
 // which gave `share` to the cover lever below); `dim` a head's colour at its
 // stem over its tips (HEAD_DIM where not given).
-// THE COVER LEVER (p7; kept in p8 for the last four's `scrub` kind,
-// PIECE-1-LAST-FOUR): `share`, the share of the grid's points that grow a
+// THE COVER LEVER (p7; kept in p8 for the desert's `scrub` kind, built with
+// the last five, which set it from a ground's record entry): `share`, the share of the grid's points that grow a
 // patch of this kind -- a kind's own cover, not the tier's -- point by point
 // by the cell's own `keep` draw against the tier's density times the share
 // (`shareGrows`), so a lower tier still grows a subset. No family sets it.
@@ -325,6 +368,8 @@ export const COLONY_LOOK = {
 // C's clump did (the pinned test). PLACED.
 export const COLONY_BODY = {gain: .82, sat: 1.1, wide: 1.35, spread: 1.15, lowGain: 1.05, lowSat: 1.3, lowSatellite: .5};
 export const standKind = family => `${family}:stand`;
+export const varyKind = family => `${family}:vary`;
+export const VARY_TIP = .85; // PLACED (the last five, round 2)
 // The ground's native streaks' strength on a landscape (ground.js): the
 // ground's own .3 unless its native ground grows a stand (NATIVE_LOOK.streak).
 export const nativeStreak = biome => carpetOf(biome)?.kinds.native?.key?.endsWith(':stand') ? NATIVE_LOOK.streak : .3;
@@ -387,6 +432,16 @@ for (const [name, f] of Object.entries(FAMILIES)) {
   ...(s.share != null ? {share: s.share} : {}),
   ...(heads ? {blades: s.blades, head: s.head, headShare: s.heads, headColour: colour, ...(s.dim ? {headDim: s.dim} : {})} : {})};
  KINDS[farKind(standKind(name))] = {...KINDS[standKind(name)], half: KINDS[standKind(name)].half * FAR_WIDE};
+ // The family's carpet shape with the stands' variance (the last five: a
+ // ground's record entry `vary: true`; Badlands' grama rough, Southern Pines'
+ // wiregrass on its waste): each blade and each patch its own brightness,
+ // averaging 1, and nothing else of stage C's kind moved -- no ramp, no head,
+ // so the course-wide blades past the carpet (one tip ratio, no ramp) average
+ // as it does. PLACED: the stands' strong stop.
+ // Its tip `VARY_TIP` of the way to the family's colour, not stage C's .7
+ // (round 1: Southern Pines' wiregrass went grey in a tree's shadow on the
+ // white sand; a touch more of its own colour).
+ KINDS[varyKind(name)] = {...KINDS[name], spread: L.vary.spread, mottle: L.vary.mottle, tipShare: VARY_TIP};
 }
 // Triangles a head of each shape draws. The stand's and the stand
 // landscapes' colonies' (the build round): `lens` Florida's plume, two crossed
@@ -435,8 +490,8 @@ export const TODAY = {tile: 24, range: 2, tuftTriangles: 21, clumpShare: .4, clu
 // height is the landscape's: a blade's shape, count and lean stay the kind's,
 // so a landscape adds no geometry and no draw. `NONE` on a ground grows
 // nothing there; a record of nothing but NONE resolves to null, the old ring
-// (Redwood: its ring has no tufts at all, so any carpet would cost more than
-// today). Its `colonyShapes` is how many shapes each family's colony patch
+// (Redwood's record said so until the last five, 30 November 2026: it is a
+// lawn now, and no landscape names NONE). Its `colonyShapes` is how many shapes each family's colony patch
 // is drawn in (COLONY.variants when absent): a mesh each, so a landscape
 // whose long grass was one or two cheap models (the Pacific Northwest's
 // sedge, two models of one part, two draws) keeps its colonies to the draws
@@ -449,6 +504,17 @@ export const TODAY = {tile: 24, range: 2, tuftTriangles: 21, clumpShare: .4, clu
 // the blend at the rough's edge); `key` is what its geometry is made from.
 // Stage B's record `accent` (a colour every tip went toward in place of the
 // long grass's own) is gone: it dulled each landscape's grass to straw.
+//
+// THE LAST FIVE (30 November 2026): an entry may also carry `share`, the
+// share of the grid's points that grow a patch on that ground (shareGrows;
+// Desert Mountain's scrub, Southern Pines' wiregrass, a landscape's thinner
+// fallback), and a family entry `vary: true`, the family's carpet shape with
+// the stands' variance (varyKind). A record may name grounds past rough and
+// native (`hardpan`, `waste`): vegetation.js carpetTile grows them in their
+// own paint (groundTone) and their own tip group. And a native entry's
+// `feather` (metres): its stand's kind and height follow the native share
+// averaged over that far either way, where the lie and the paint step at a
+// line (Prairie's tees hold their carry rough inside its native field).
 export const NONE = 'none';
 const NOT_GROUNDS = new Set(['colonyShapes', 'colonyTone']);
 const resolved = new WeakMap();
@@ -463,9 +529,10 @@ export function carpetOf(biome) {
   // The native-look experiment: a lawn-rough landscape's native ground grows
   // its family's stand kind (NATIVE_LOOK.stand); Seaside, whose rough is
   // fescue, keeps stage C's.
-  const key = family && NATIVE_LOOK.stand && lawnRough && surface === 'native' ? standKind(family) : family;
-  kinds[surface] = family ? {...KINDS[key], kind: name, key, ...(entry.height ? {height: entry.height} : {}), ...(key !== family && entry.under ? {under: entry.under} : {}), ...(key !== family && entry.far != null ? {far: entry.far} : {})}
-   : {kind: name, key: name, ...KINDS[name], ...(entry?.height ? {height: entry.height} : {})};
+  const stand = family && NATIVE_LOOK.stand && lawnRough && surface === 'native', key = stand ? standKind(family) : family && entry.vary ? varyKind(family) : family;
+  const share = entry?.share != null ? {share: entry.share} : {};
+  kinds[surface] = family ? {...KINDS[key], kind: name, key, ...(entry.height ? {height: entry.height} : {}), ...(stand && entry.under ? {under: entry.under} : {}), ...(stand && entry.far != null ? {far: entry.far} : {}), ...(entry.feather ? {feather: entry.feather} : {}), ...share}
+   : {kind: name, key: name, ...KINDS[name], ...(entry?.height ? {height: entry.height} : {}), ...share};
  }
  const list = Object.values(kinds);
  const out = list.length ? {kinds, names: [...new Set(list.map(k => k.kind))], blades: Math.max(...list.map(k => k.blades)), triangles: Math.max(...list.map(kindTriangles)), shapes: biome.carpet.colonyShapes ?? COLONY.variants, colonyTone: biome.carpet.colonyTone ?? null} : null;
@@ -698,6 +765,9 @@ export function tipRatio(k, mean, accent, t) {
   const own = t > 1.5 && k.headColour, target = own ? k.headColour : familyColour(accent, Math.min(1, t ?? (k.mix[0] + k.mix[1]) / 2)), share = own ? 1 : k.tipShare;
   return mean.map((m, i) => (m + (target[i] - m) * share) / Math.max(m, 1e-4));
  }
+ // A kind's own fixed colour (`tip: 'colour'`, `tipColour` linear [r, g, b];
+ // the desert's scrub, round 3), `tipShare` of the way from the paint.
+ if (k.tip === 'colour') return mean.map((m, i) => (m + (k.tipColour[i] - m) * k.tipShare) / Math.max(m, 1e-4));
  if (k.tip !== 'accent') return k.tipRatio;
  return mean.map((m, i) => (m + (accent[i] - m) * k.tipShare) / Math.max(m, 1e-4));
 }
@@ -883,6 +953,22 @@ export const PAINT = {
   dryAmt: .5, dryTint: [1.1, 1.02, .76], dryRamp: [.55, .85], lush: [.9, 1.04, .94], lushRamp: [.58, .88], lushShare: .8}, // PATCHES
  shade: [.95, .9, .78],                              // SOFT OCCLUSION
 };
+// THE PAINT ON HARDPAN AND WASTE (the last five, 30 November 2026). The ground
+// shader paints a wild ground's own pattern over the rough's tint and then
+// runs the rough's whole path over it (ground.js: the layers are painted with
+// `kind` still 0, before LOCAL RELIEF, the raking light, the slope's drying,
+// the PATCHES row and SOFT OCCLUSION), so the paint under a blade there is
+// roughPaint of the ground's own colour times its pattern's tone at the spot:
+// hardpan `gt_hardpan*(.93+.1*patchNoise(q/7.))` (its faint cracks, 6% on a
+// few percent of the ground, left out), waste `gt_waste*(.95+.05*r)` with r
+// its ripple. `groundTone` that tone, 1 on any other ground. Its numbers are
+// ground.js's (tests/floor.test.mjs finds them in the shader's text).
+export const GROUND_TONE = {hardpan: {base: .93, amp: .1, scale: 7}, waste: {base: .95, amp: .05, kx: .8, kz: .35, freq: 2.4, scale: 5, warp: 4}};
+export function groundTone(surface, x, z) {
+ if (surface === 'hardpan') { const h = GROUND_TONE.hardpan; return h.base + h.amp * patchNoise(x / h.scale, z / h.scale); }
+ if (surface === 'waste') { const s = GROUND_TONE.waste; return s.base + s.amp * Math.sin((x * s.kx + z * s.kz) * s.freq + patchNoise(x / s.scale, z / s.scale) * s.warp); }
+ return 1;
+}
 export function roughPaint(c, at, cues, out = [0, 0, 0]) {
  const P = PAINT, t = out;
  // The baked relief (ground.js, LOCAL RELIEF, BAKED).
@@ -1144,8 +1230,12 @@ export function heathShare(floor, tier, tufts, nearGrass = 1) {
 // cushions and Ultra's forest floor ride on the tiles at the old ring's counts
 // a square metre over a ring no larger than the old one (decorRange; tested),
 // and the course-wide blades are the scatter's, not the ring's.
-export function patchBudget(floor, tier) {
- const tiles = (2 * tier.range + 1) ** 2, instances = tiles * Math.round(tileCandidates(floor, tier) * Math.min(1, tier.density));
+// `ground` (the last five): a ring wholly of that ground, its kind's own
+// triangles and its `share` (shareGrows) -- Desert Mountain's scrub on rough;
+// without it, every patch of the landscape's largest kind, as before.
+export function patchBudget(floor, tier, ground = null) {
+ const k = ground ? floor.kinds[ground] : null, tiles = (2 * tier.range + 1) ** 2, instances = tiles * Math.round(tileCandidates(floor, tier) * Math.min(1, tier.density) * (k?.share ?? 1));
+ if (k) return {tiles, instances, triangles: instances * kindTriangles(k), draws: tiles};
  return {tiles, instances, triangles: instances * (floor.triangles ?? floor.blades), draws: tiles * Object.keys(floor.kinds).length};
 }
 // THE LONG GRASS ON A CARPET LANDSCAPE (step 2, stage A, 30 November 2026;
@@ -1301,6 +1391,10 @@ export const LONG_GRASS_TODAY = {
  grassalpine: {triangles: [245, 276], parts: [2, 2]},
  grassbunch: {triangles: [255, 284], parts: [2, 2]},
  grassplume: {triangles: [245, 207], parts: [2, 2]},
+ // The last five's (30 November 2026, Badlands): the heaviest models on any
+ // landscape, read from the meshes as the test does.
+ grasswheat: {triangles: [904, 675], parts: [2, 2]},
+ grassgrama: {triangles: [1092, 810], parts: [2, 2]},
 };
 // What the colonies send, as an upper bound (every colony its most clumps;
 // the tee's thinning and the ground's refusals only lower both sides alike),

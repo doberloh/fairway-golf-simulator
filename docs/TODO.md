@@ -206,9 +206,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     lighter tip, each blade and patch its own brightness, a little variance
     in every native stand, at three stops (floor.js `CONTRAST_STOPS`), the
     average colour proven unchanged at each (tests/carpet-contrast.test.mjs).
-    `stronger` is drawn, the session's pick from stills
-    (`bench/shots/overhaul/contrast-sheets/pick-*`, local) pending the
-    owner's: the only stop that reads as grass from the play camera. Colour
+    `stronger` is drawn: the only stop that reads as grass from the play
+    camera, and the owner's choice from the pick sheets ("Keep stronger";
+    `bench/shots/overhaul/contrast-sheets/pick-*`, local). Colour
     only, so cost-neutral by construction: not measured, and not to be
     called faster. Owed or open:
     - Hawaii's native stand still reads as one lime field from the play
@@ -268,9 +268,37 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       section 4).
     - Not seen: Low and Phone, other seeds, Ultra, the builder's Mountain
       layers in the app, the version notice on an old saved round.
-  **Still to carpet:** Prairie, Badlands, Desert Mountain, Desert Resort
-  (a scrub kind for the deserts), and Redwood Coast's rough (it was to keep
-  the old scatter; the owner said all courses).
+  **Every landscape is carpeted now (RESEARCH, *The carpet on the last
+  five*), none of it measured or played:** Prairie (lawn, a bluestem
+  stand feathered into it), Badlands (blue grama as its rough, with the
+  rough's contrast), Desert Resort and Redwood Coast (lawn), Desert
+  Mountain (the owner: "desert courses do have green rough" and "All of
+  the rough": a green lawn on green paint, its record's colour changed, no
+  ground moved), and Southern Pines' wiregrass on its sand waste (drawn
+  only). The owner accepted Prairie and Badlands from stills ("Yes, good")
+  and the session's reads of Desert Resort, Redwood and the wiregrass.
+  Owed:
+  - **The frame rate, every tier, against 0.9.24.** Counted, the full lawn
+    draws several times its landscape's old rough on Desert Resort, Desert
+    Mountain and Redwood Coast (Desert Resort Low 165,088 triangles sent
+    against 33,411); a thinner lawn for each is behind
+    `THINNER.<key>.on` in src/biomes.js, off. Southern Pines' waste adds
+    14 draws a ring; Desert Mountain's hardpan scrub is a second mesh a
+    tile. Whichever is slower than 0.9.24 goes to its thinner version.
+  - **Winter on the two desert landscapes.** `WINTER_OF` in src/seasons.js
+    names Desert Resort by an old key (`desertresort`; its record is
+    `dresort`), so the owner's "Winter should stay green" has not reached
+    it since the rename, and Desert Mountain now copies it: both go
+    dormant straw in winter. One line; it changes Desert Resort's winter,
+    so it waits for the owner's word.
+  - **The line where the carpet ends** (the owner, shown Badlands at knee
+    height: "Yes, fix it"): the paint past the carpet is to take a grain
+    matching the grass on every landscape.
+  - Not seen: Medium and Ultra; Phone except Desert Resort and Redwood; a
+    moving camera; other seeds; the seasons; Desert Mountain's hardpan
+    scrub close up (the builder: a few read as small starbursts).
+  - The old ring's code (`tuftTile`) is reached by no landscape now; left
+    in place, to be removed once the measurements are in.
 - [ ] **Trees near the camera** (the owner, 30 November 2026: "Trees off
   camera are also disappearing with their shadows (like if a tree is behind
   me). I'm thinking trees should become semi transparent when we are close,

@@ -98,8 +98,12 @@ test('every landscape\'s rough has its green for three seasons, and spring is it
  }
  const wine = biomeOf('calcoast');
  for (const season of ['spring', 'summer']) assert.ok(greenness(seasonPalette(wine, season, 'california').rough) > 15, `wine country's rough is green in ${season}`);
- assert.ok(greenness(seasonPalette(biomeOf('dmountain'), 'spring', 'desert').rough) < 30, 'a desert stays a desert');
- assert.deepEqual(seasonPalette(biomeOf('dmountain'), 'summer', 'desert'), {}, 'its summer is its record');
+ // Until 30 November 2026 Desert Mountain's rough was the desert floor ("a
+ // desert stays a desert", its summer its record). The owner: "desert courses
+ // do have green rough."; "All of the rough": its watered rough now takes
+ // Desert Resort's seasons, and is green spring and summer.
+ assert.deepEqual(GREEN.dmountain, GREEN.dresort, 'Desert Mountain\'s rough greens as Desert Resort\'s');
+ for (const season of ['spring', 'summer']) assert.ok(greenness(seasonPalette(biomeOf('dmountain'), season, 'desert').rough) > 15, `Desert Mountain's rough is green in ${season}`);
  assert.ok(far(seasonPalette(biomeOf('hawaii'), 'summer', 'hawaii').rough, RICH) < far(biomeOf('hawaii').rough, RICH));
 });
 

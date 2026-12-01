@@ -13767,7 +13767,9 @@ falls, with no source taken**: California greenest in spring and watered through
 summer; the wet East and South rich till autumn; the Plains and Texas a spring
 flush, cured by July; the mountains and Alaska green late; the North-west's
 coasts and the links holding, a links' fescue left tawny; the deserts a touch,
-as their rough is the desert floor. New England's record is its autumn
+as their rough is the desert floor (Desert Mountain's since 30 November 2026
+is green lawn and takes Desert Resort's numbers: *The carpet on the last
+five*). New England's record is its autumn
 (`leafFall`), so its autumn is the record as it stands. Its summer was the same
 until the owner read this ("make it real summer. Autumn can just be real
 autumn"): now a green rough (.55), summer woods on the hills, a white sun in
@@ -18608,7 +18610,7 @@ bare paint near the camera.
 | Florida Palms | lawn | fescue | 0.5-0.9 | `#b0b478`, a pale green straw (record `accent`; round 2) | mown rough; muhly and sawgrass on the lowland's native, under its plume grass's 1.3 m; two colony shapes a kind (four draws before). At its own `#efe4c4`, the plume heads' cream run up whole blades, the colonies stood as bleached white patches (`p2b-r1`) |
 | Lowcountry and Gulf | lawn | fescue | 0.5-0.9 | the South's `#b07a3e` | mown rough; the marsh's cordgrass and bluestem (0.6-1.5 m in life) under its colonies' 0.9-1.5 m |
 | California Coast | lawn | fescue | 0.45-0.8 | its own `#b8a870` | mown rough; no native in its landform |
-| Redwood Coast | none | none | - | - | mown clean to the trunks and the old ring grows no tufts (`tufts: 0`): any carpet would send more than today's ring, which sends nothing. Resolves to the old ring; its course-wide blades start at no radius |
+| Redwood Coast | none (a lawn since the last five, below) | none (lawn since) | - | - | mown clean to the trunks and the old ring grows no tufts (`tufts: 0`): any carpet would send more than today's ring, which sends nothing. Resolved to the old ring until *The carpet on the last five* (30 November 2026), at the owner's word that every course gets the carpet |
 
 Every height, accent and shape count PLACED. **The four record accents and
 every native row's "fescue" were undone by stage C (below)**: each native
@@ -18641,7 +18643,8 @@ Phone are a sixth, Medium half):
 
 Lawn ground also draws no course-wide scatter blades (slice 1's rule), so
 the eight lose most of their 110,000 x `quality.grass` blades: not counted
-here. Redwood: unchanged (its ring empty, no long grass).
+here. Redwood: unchanged at stage B (its ring empty, no long grass); a lawn
+since *The carpet on the last five*.
 
 **The pictures** (local, bench/shots/overhaul/): `p2b-before` from the kept
 0.9.24 build (`h1-tee`, `rough-eye`, `colony-eye`; that build has no
@@ -19891,9 +19894,10 @@ exactly 1; no triangle, draw, attribute or shader text is added (the programs
 compiled for Parkland's rough and native ground and Hawaii's native ground
 are identical before and after, `contrast-programs.mjs`; the carpet's
 triangles the same). Three stops, one named setting (`CONTRAST`) choosing
-the one drawn: `stronger`, the coordinator's pick from the pick sheets (the
-only stop that reads as grass from the play camera, where the owner had said
-the rough "blends in"), pending the owner's eye. All PLACED:
+the one drawn: `stronger`, the owner's choice from the pick sheets (30
+November 2026: "Keep stronger"; the only stop that reads as grass from the
+play camera, where the owner had said the rough "blends in"). The levers'
+numbers are PLACED:
 
 | lever | medium | strong | stronger |
 |---|---|---|---|
@@ -19950,3 +19954,248 @@ stronger levers move the mean by 0.3% at most; that the new mean is the
 paint's rests on the rasteriser. Hawaii's native near ground .988 at medium,
 .979 at strong and stronger. Not seen: Medium and Ultra, motion, Phone after
 round 1, Seaside, other seeds.
+
+### The carpet on the last five (30 November 2026)
+
+**Why.** The owner: "We are making sure we add the 'carpet' for just the
+regular rough to all courses right?", and of native grass on three
+landscapes, "add to all three". Five landscapes still drew 0.9.24's ring of
+tufts (Redwood's an explicit none), and Southern Pines' sandy waste grew
+nothing. Plans (local): `docs/studies/fairway-1-0/PIECE-1-LAST-FOUR.md`,
+`ROUGH-CONTRAST.md` section 5, `NATIVE-ON-THREE.md` section 4; the
+coordinator's decisions over them. Drawn only: no ground, lie, surface or
+generated draw moves (`tools/biome-fingerprint.mjs --check`, below), and no
+version number.
+
+**What was built** (biomes.js records, floor.js, vegetation.js; every number
+PLACED):
+
+| landscape | rough | native | third ground |
+|---|---|---|---|
+| Prairie | lawn | big bluestem's stand, 0.45-0.85 m (under fescue's 0.7 m colonies x 1.25), far tint .4, feathered 3 m at a stepped edge; its long grass's accent tawny gold `#b08a48` (was the plains' `#b8743c`) | - |
+| Badlands | `grama`: blue grama's blade shape, 0.15-0.3 m, blades 2.8 cm across at the base, with the lawn's contrast levers at the stop drawn (its course-wide blades kept, ended at `FAR_BLADE_REACH`, as Seaside's) | wheatgrass, 0.25-0.4 m (built courses only) | hardpan bare, as 0.9.24 |
+| Desert Mountain | lawn on all of it, green (round 3, the owner, below; rounds 1-2 drew a sparse `scrub` on a tan rough); `THINNER.dmountain` .12 behind one switch, off | bunch grass's stand, far tint .3 (built courses only) | hardpan: `scrub` on .06 (about 0.3 patches a square metre) |
+| Desert Resort | lawn (the coordinator's A); `THINNER.dresort` .12 behind one switch, off | bunch grass's stand, far tint .3 (built courses only) | hardpan bare: the lawn gives way to the pan across the paint's band |
+| Redwood Coast | lawn; `THINNER.redwood` .2 behind one switch, off | lawn (no long grass to grow a stand of) | - |
+| Southern Pines | (lawn, unchanged) | (unchanged) | waste: wiregrass as bunch grass's fine carpet shape with the stands' variance and its tip .85 of the way to its colour (`VARY_TIP`; stage C's .7 went grey in a tree's shadow on the white sand), 0.3-0.5 m, on .25 of the points, sand between |
+
+- **Round 2's three** (the coordinator on round 1's High play stills):
+  **Prairie's** stand ended at a hard, nearly straight edge against the lawn
+  beside a tee: there the native lie and its paint both step from native to
+  rough within 2 m (`docs/studies/fairway-1-0/last5-edge.mjs`, local: the
+  painter's share goes .9 to 0 across one 2 m cell all along it; 0.9.24's
+  tufts stopped at the same line), not a tile's edge and not the blend
+  (`blendedPatch` followed the paint faithfully). A record's `feather`
+  (Prairie's 3 m): the stand's kind and height follow the native share box-
+  blurred over 3 m on a 1.5 m grid a tile (about 230 lookups a tile), so it
+  thins and shortens into the lawn on both sides; the root keeps the paint's
+  own share. The paint's own step is the ground's and stays. Its copper ran
+  "traffic-cone orange": the long grass's accent is now a tawny gold, its far
+  paint's drift toward the leaf .168 (cap .25). **Badlands' grama** in its
+  family colours read as flat olive paint: it is now the rough's treatment,
+  `grama` (floor.js `gramaAt`): the lawn's levers at the stop drawn on grama's
+  shape, the tip's lift the lawn's own (`GRAMA_LIFT` 1: the rasteriser's mean
+  at the play camera 1.0019, by elevation 0.999-1.005, by tier and distance
+  0.999-1.003; lifts .8 to 1.8 tried, `last5-grama-solve.log`), the s.d. per
+  screen pixel at the ball 9.1% against the stop's floor of 9%.
+  **Desert Mountain's scrub** could not be seen: taller (0.2-0.4 m), toward
+  the bunch grass's grey-green leaf (mix 0-.4, the whole way, ramp 3) over a
+  root at .7 of the paint, on .2 of the rough's points, the most whose ring
+  sends fewer triangles than 0.9.24's on Medium, High and Ultra -- and was
+  still bare tan from the play camera. Superseded by round 3: the owner gave
+  Desert Mountain a green rough (below).
+
+- **Desert Mountain's rough is green** (round 3). Shown round 2's still, the
+  owner: "desert courses do have green rough."; asked how much, "All of the
+  rough". It is mown lawn on all of its rough, as Desert Resort's watered
+  rough, the desert past it. Its rough is 5.0-7.7% of the property (seed
+  overhaul: hardpan 59.5%, rock 24.1, rough 5.5, waste 4.3, fairway 3.4,
+  semi 1.5; FAIRWAY: rough 7.7; DESERT-2: rough 5.0), a band beside the
+  fairways whose rough and semi run 10.5 m, 15 m and 25 m at the quartiles
+  (`last5-dm-rough.mjs`, local). Its paint was the desert palette's tan
+  `#b99967` (biomes.js PALETTES.desert), which the 2D map's ground, the
+  hardpan's default tint and the sky's bounce light also read. Now `#48944b`:
+  the rough step of its own turf ladder -- its fairway's hue (135.2) moved as
+  Desert Resort's rough sits off its fairway (-12.6 hue, +9.2 lightness, to
+  43.1) at Desert Resort's rough's saturation 34.5. At the fairway's
+  saturation +2.7 (`#409b44`) it was greener than the seasons' rich green, so
+  its spring would have dulled it (tests/seasons.test.mjs). The hardpan's tint
+  is pinned at what it was derived as (`#c7aa79`) and the bounce light at the
+  tan, so the desert floor and the light do not move. The 2D map's ground
+  follows the rough (green), its other grounds their own map colours. Its
+  seasons are Desert Resort's (`GREEN.dmountain` = `GREEN.dresort`, .2 / .25
+  / .1). **Winter:** both go the desert region's dormant straw: seasons.js
+  `WINTER_OF` names Desert Resort by its old key `desertresort`, while its
+  record's key is `dresort`, so the owner's "Winter should stay green" (5
+  November) has not reached Desert Resort since the keys were renamed. Not
+  changed here (it moves Desert Resort's winter); a one-line fix, the
+  owner's call. A record and colour change: `tools/biome-fingerprint.mjs
+  --check` below.
+- **`scrub`** (floor.js KINDS), on Desert Mountain's hardpan only since the
+  green rough: seven one-triangle blades a patch, 0.2-0.4 m (round 1:
+  0.12-0.3), half-width 1.6 cm, a little splay and droop, no head, a ramp of
+  3, roots .7 of the paint, the stands' spread and mottle. Its tip: round 1
+  and 2 went along the desert's bunch-grass run, whose leaf `#a9a06a` is the
+  grit's own tan, and could not be found from the play camera or barely at
+  knee height; round 3 takes a fixed grey-green `#66714a` (creosote, bursage)
+  the whole way (`tip: 'colour'`). One shape: the plan's
+  broader "bursage mound" was dropped (broad blades read as blobs, and a
+  second shape is a second mesh a tile). `oneMesh`: its tip ratio is the
+  first ground's on every ground, so rough and hardpan share one mesh a tile
+  (two meshes drew 29 to 37 a ring against 0.9.24's 18; one draws 23 to 25).
+  Round 1's colour (mix .1-.7, tip .75, ramp 2, root .85) was pale straw on
+  tan grit and not found from the play camera; round 2's is above.
+- **A record's `share` on any ground** (`shareGrows`, no longer gated on
+  native), and `vary: true` -> `varyKind(family)`: an override on the
+  resolved kind would not reach the geometry, which is made from
+  `KINDS[key]`.
+- **Third grounds** (vegetation.js `carpetTile`, `groundShareAt`): where the
+  ground paints hardpan or waste over the rough, its share there is worked
+  out as the shader works it (the channel's field times its gate on the
+  distance to the nearest hole, the `floor` slot's gate alone, through
+  `wildSoft`), each cell is the third ground's by a hash against that share
+  and the rough's otherwise, on both sides of the lie's line, and the root is
+  the blended paint. The paint on hardpan and waste (floor.js `groundTone`,
+  `GROUND_TONE`): ground.js paints a wild ground's pattern with `kind` still
+  0, so the rough's whole path (relief, raking light, drying, patches,
+  occlusion) runs over it; the root is `roughPaint` of `gt_hardpan x (.93 +
+  .1 patchNoise(q/7))` or `gt_waste x (.95 + .05 r)`, the tints from
+  ground.js `groundTints` (now exported). Hardpan's faint cracks (6% darker on
+  a few percent of it) are left out. A test finds the numbers in ground.js.
+- **The bunch grass's look on Southern Pines** (vegetation.js `familyLooks`):
+  a family a carpet record names that is not one of the landscape's long
+  grasses gets `grassLook` in the landscape's colours, not the painter's
+  fallback (bluestem's copper on white sand).
+- **The aim line** (`grassTopAt`) answers on any ground with a kind; a kind
+  with a share of its own at its tallest only as far as twice its share
+  (scrub to 0.16 m, wiregrass 0.25 m) so the line does not float a patch's
+  height over the paint between patches. PLACED.
+- **The far blades** stay off a kind with a share (Desert Mountain's 711 on
+  High go): past the carpet its ground is paint, and a single blade there is
+  a sprout on paint.
+- **`LONG_GRASS_TODAY`** gains wheatgrass (904 and 675 triangles, two parts
+  each) and blue grama (1,092 and 810), read from the meshes by the test.
+- **The old ring** (vegetation.js `tuftTile`) is reached by no landscape and
+  no built course (a built course draws its landscape's carpet). Its code is
+  kept for a biome without a record. Not removed: a separate decision.
+
+**Counted, not measured** (`docs/studies/fairway-1-0/last5-counts.mjs`, local,
+logs `last5-counts.log`, `last5-counts2.log`: real builds in Node of this
+tree and of 0.9.24's copy, seed overhaul, nine holes, the ball at a spot and
+the play camera 23 m behind and 9 m up, the ring grown round it; triangles
+SENT (every instance's), DRAWN (each weighted by its fade, and on the carpet
+its thinning: what the card rasterises), and draws; the course-wide scatter
+blades' and the long grass's triangles, the whole course's). Spots: `rough`
+nearest hole 1's pin with rough 8 m round; `third` the most of the added
+ground within 12 m (Prairie native, Badlands and the deserts hardpan,
+Southern Pines waste); `tee` hole 1's tee. Medium, High and Ultra grow the
+same ring; they differ in the course-wide counts. 0.9.24 -> now:
+
+| landscape, tier | ring at rough: sent / drawn / draws | at the third ground | at the tee | scatter blades, tri | long grass, tri |
+|---|---|---|---|---|---|
+| Prairie, Phone | 398,178 / 92,316 / 31 -> 69,594 / 11,391 / 9 | 1,031,898 / 367,614 / 57 -> 79,688 / 11,938 / 10 | 558,423 / 173,888 / 43 -> 81,634 / 11,999 / 9 | 47,976 -> 0 | 3,644,698 -> 568,036 |
+| Prairie, Low | 804,795 / 185,600 / 31 -> 300,510 / 57,771 / 25 | 2,047,332 / 723,066 / 57 -> 326,676 / 65,092 / 32 | 1,116,294 / 349,494 / 43 -> 325,178 / 66,099 / 26 | 47,976 -> 0 | 3,644,698 -> 568,036 |
+| Prairie, Medium (High, Ultra) | the same -> 401,184 / 76,892 / 25 | -> 436,464 / 87,917 / 32 | -> 434,882 / 87,983 / 26 | 136,461 (274,113) -> 0 | 10,564,672 (21,148,146) -> 2,211,338 (4,413,264) |
+| Badlands, Phone | 345,198 / 96,329 / 23 -> 80,094 / 11,793 / 9 | 283,479 / 110,820 / 25 -> 50,932 / 6,919 / 9 | 395,703 / 132,588 / 25 -> 77,896 / 10,032 / 9 | 30,951 -> 30,951 | 8,717,581 -> 322,793 |
+| Badlands, Low | 690,690 / 193,690 / 23 -> 332,584 / 65,274 / **25** | 568,785 / 221,350 / 25 -> 215,292 / 42,745 / 25 | 792,204 / 265,049 / 25 -> 329,658 / 61,113 / 25 | 30,951 -> 30,951 | 8,717,581 -> 322,793 |
+| Badlands, Medium (High, Ultra) | the same -> 444,360 / 87,971 / **25** | -> 286,300 / 56,930 / 25 | -> 440,944 / 81,775 / 25 | 88,395 (176,946), the same, now ended at 190 m on High | 24,479,470 (49,222,393) -> 905,944 (1,825,673) |
+| Desert Mountain, Phone, A (green lawn) | 15,393 / 6,585 / 18 -> **54,705 / 11,766** / 12 | 3,507 / 801 / 12 -> **4,872** / 313 / 11 | 19,026 / 9,236 / 17 -> **75,754 / 11,573** / 9 | 420 -> 0 | 14,895 -> 1,848 |
+| Desert Mountain, Low, A | 30,744 / 13,105 / 18 -> **179,179 / 53,314 / 30** | 6,804 / 1,708 / 12 -> **22,099 / 4,153 / 30** | 38,409 / 19,054 / 18 -> **257,803 / 62,554 / 37** | 420 -> 0 | 14,895 -> 1,848 |
+| Desert Mountain, Medium (High, Ultra), A | the same -> **241,402 / 71,425 / 30** | -> **29,498 / 5,521 / 30** | -> **342,923 / 82,815 / 37** | 1,011 (2,133) -> 0 | 31,204 (76,480) -> 5,304 (12,546) |
+| Desert Mountain, Phone, B (.12) | -> 6,965 / 1,282 / 11 | -> 2,380 / 313 / 11 | -> 9,128 / 1,316 / 9 | | |
+| Desert Mountain, Low, B | -> 24,409 / 6,672 / **29** | -> **9,933 / 2,032 / 30** | -> 33,061 / 7,601 / **37** | | |
+| Desert Mountain, Medium+, B | -> **32,396** / 8,922 / **29** | -> **13,440 / 2,778 / 30** | -> **44,569** / 10,136 / **37** | | |
+| (Desert Mountain, rounds 1-2: scrub on a tan rough at .14, one mesh) | Low -> 15,393 / 3,937 / 23 | -> 9,170 / 1,912 / 24 | -> 20,377 / 4,451 / 25 | | |
+| Desert Resort, Phone, A | 16,758 / 6,144 / 17 -> **45,794 / 11,528** / 8 | nothing either (hardpan) | 26,565 / 10,597 / 21 -> **78,932 / 11,999** / 9 | 882 -> 0 | 3,205 -> 374 |
+| Desert Resort, Low, A | 33,411 / 12,099 / 19 -> **165,088 / 50,897 / 21** | - | 52,332 / 20,771 / 21 -> **321,580 / 64,672 / 25** | 882 -> 0 | 3,205 -> 374 |
+| Desert Resort, Medium (High, Ultra), A | the same -> **220,626 / 68,188 / 21** | - | -> **429,926 / 86,069 / 25** | 2,412 (4,935) -> 0 | 8,340 (22,864) -> 1,394 (3,638) |
+| Desert Resort, Phone, B (.12) | -> 5,446 / 1,344 / 8 | - | -> 10,108 / 1,802 / 9 | | |
+| Desert Resort, Low, B | -> 20,006 / 6,044 / **20** | - | -> 39,774 / 8,264 / **25** | | |
+| Desert Resort, Medium+, B | -> 26,726 / 8,396 / **20** | - | -> 51,898 / 10,760 / **25** | | |
+| Redwood, Phone, A | 0 -> **51,170** / 10,735 / **8** | - | 0 -> **70,140** / 11,400 / **9** | 21,321 -> 0 | none |
+| Redwood, Low, A | 0 -> **203,924 / 47,019 / 24** | - | 0 -> **283,262 / 57,977 / 25** | 21,321 -> 0 | none |
+| Redwood, Medium (High, Ultra), A | 0 -> **272,566** / 63,047 / **25** | - | 0 -> **379,526** / 77,147 / **25** | 61,578 (123,450) -> 0 | none |
+| Redwood, Phone, B (.2) | -> 9,898 / 2,057 / **8** | - | -> 14,448 / 2,697 / **9** | | |
+| Redwood, Low, B | -> **40,978** / 9,318 / **24** | - | -> **56,994** / 11,842 / **25** | | |
+| Redwood, Medium+, B | -> 54,334 / 12,401 / **24** | - | -> 75,978 / 15,675 / **25** | | |
+| Southern Pines (waste), Phone | (rough unchanged by this) | 262,920 / 70,829 / 24 -> 39,564 / 3,265 / 15 | | 35,214 -> 0 (lawn since stage B) | 579,524 -> 86,686 (stage C) |
+| Southern Pines (waste), Low | | 524,076 / 141,091 / 24 -> 203,322 / 21,029 / **38** | | | |
+| Southern Pines (waste), Medium+ | | -> 269,584 / 27,740 / **38** | | | |
+
+(0.9.24's DRAWN weights its tufts by their 28-48 m fade from the camera only;
+its tufts had no thinning. Redwood's blades and 0.9.24's drawn counts are its
+whole course's: they are drawn to the fog. Bold: more than 0.9.24 there.)
+
+- **Prairie, Badlands**: under 0.9.24 on every tier in triangles, sent and
+  drawn, at every spot, and the colonies a fifth to a fiftieth (Badlands'
+  wheat and grama models were the heaviest on any landscape). **Badlands'
+  draws at its rough are 25 against 23** (its 24 m tiles left two empty; the
+  carpet's 16 m tiles all hold rough there).
+- **Desert Mountain** (green lawn, round 3): like Desert Resort's, the full
+  lawn (A) sends 4 to 9 times 0.9.24's ring and draws 2 to 5 times its
+  triangles; **B (.12) draws fewer triangles than 0.9.24 at every spot and
+  tier but sends a little more on Medium and up and at the hardpan, and
+  draws 29 to 37 against 18** (a lawn mesh and a scrub mesh a tile: the
+  scrub on hardpan is the second; 0.9.24 grew nothing on hardpan). Levers:
+  the hardpan share (.06; 0 grows none and saves the second mesh), and slice
+  4's one ring mesh. (Rounds 1-2's scrub rough: fewer triangles at rough and
+  tee, 23 to 25 draws.)
+- **Desert Resort**: the full lawn (A) sends 5 to 8 times 0.9.24's ring and
+  draws 4 times its triangles; **B sends and draws less than 0.9.24 on every
+  tier, with up to 4 draws more at the tee** (25 against 21). A is drawn
+  until the owner's measurement (`THINNER.dresort.on`).
+- **Redwood**: 0.9.24 drew no ring there, only course-wide blades it frees
+  (21,321 triangles on Phone and Low, 61,578 Medium, 123,450 High and Ultra,
+  all drawn to the fog). The full lawn draws fewer triangles than that on
+  Phone, High and Ultra but **sends more on every tier and draws more on Low
+  and level on Medium, in 8 to 25 draws against 1**. B (.2) draws a tenth to
+  a half of what was freed on every tier, sends less on Phone, Medium, High
+  and Ultra, **sends 41 to 57 thousand against 21 thousand on Low**, and
+  keeps the draws. Neither is known faster on any tier until it is measured.
+- **Southern Pines' waste**: far fewer triangles, **14 more draws** a ring
+  where it holds waste (the wiregrass is its own mesh); tests/floor.test.mjs
+  allows it one draw a tile and says so.
+
+**Not measured**: no frame on any tier (a game was on the card all evening;
+`tools/frame-ab.mjs` owed, every one of the six).
+
+**The pictures** (local, `bench/shots/overhaul/last5-r1-*` round 1 and
+`last5-r2-*` round 2; sheets in `bench/shots/overhaul/last5-sheets/`; the
+stills from `tools/capture/rough-ball.mjs` and, for hardpan and waste,
+`docs/studies/fairway-1-0/last5-ground-ball.mjs`; 0.9.24 from
+`bench/shots/dist-1-0-before`; round 3 `last5-r3-*`; sheets `r2-*`, `r3-*`). Every capture
+reported no page error. What they show, from the play camera (9 m up, 23 m
+back) and at knee height, High and Low:
+- **Desert Resort** (round 1): a continuous fine lawn with a light mottle on
+  the watered rough, the ball sitting down in it, no ring or edge at a
+  radius; at the pan the lawn ends where the paint does. The coordinator
+  passed it. The trees dotted up the mountainside behind its green read as
+  floating in 0.9.24's still at the same spot too: not this change's.
+- **Redwood Coast** (round 1): a continuous lawn, the painted needle patches
+  bare as before, nothing cleared round the ball. Passed.
+- **Prairie**: round 1's bluestem was a saturated orange and ended at a
+  straight wall against the lawn beside a tee; round 2 (tawny accent,
+  `feather` 3 m) the owner accepted: "Yes, good".
+- **Badlands**: round 1's grama in its family colours was flat olive paint
+  from the play camera; round 2's `grama` (the rough's contrast) reads as
+  grass. The owner: "Yes, good".
+- **Desert Mountain**: rounds 1 and 2 drew scrub on the tan rough that could
+  not be found from the play camera (bare tan round the ball) and barely at
+  knee height. Round 3: all its rough green lawn -- from the play camera a
+  continuous green rough to the desert's edge, the hole from behind its green
+  and from above a green ribbon round the fairway in the pale desert; and
+  the hardpan's scrub in grey-green now shows as sparse fine tufts on the pan
+  from the play camera and at knee height (not clumps; a few read as little
+  starbursts close up).
+- **Southern Pines' waste**: thin fine wiregrass with sand between from the
+  play camera; at knee height its bunches splay as fountains; where the paint
+  blends waste into rough the lawn's patches in that band are pale, rooted in
+  the sand's share of the paint. The coordinator passed it; round 2 took its
+  tip a touch further toward its own colour (it went grey in shadow).
+- **Not seen**: Medium and Ultra, Phone on anything but Desert Resort and
+  Redwood (round 1), motion, other seeds, seasons (Desert Mountain's spring
+  and winter: winter is the desert's dormant straw, above), the frame rate.
+
+**`tools/biome-fingerprint.mjs --check`** (once, at the end): "1 biome
+record(s) changed: dmountain"; "The GROUND is unchanged, so no
+GENERATOR_VERSION bump is owed". Not saved (the coordinator's step).

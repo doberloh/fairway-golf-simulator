@@ -108,17 +108,53 @@ test('Seaside\'s cushions and its far heath fade on one range from the ring\'s c
  assert.ok(far > 0, `no tiles at the ring's outer row (${r} each way)`);
 });
 
-// A landscape with no carpet draws its near ring as 0.9.24 did: the camera's
-// 28-48 m. (Every landscape with heather has a carpet now; the Prairie's
-// tufts and long-grass clumps are the old ring's.)
-test('a landscape with no carpet keeps the old ring\'s text exactly', () => {
- const {view} = build({seed: 'DUNE-7', holes: 9, biome: 'prairie'});
- const near = view.lazyMaterials.map(compiled);
- assert.ok(near.length && near.every(s => s.includes('float grassFade=1.-smoothstep(28.,48.,distance(mvPosition.xz,cameraPosition.xz));')), 'the old ring\'s fade moved');
- assert.ok(near.every(s => !s.includes('floorFocus')));
- const heath = named(view, 'Far heath');
- if (heath) assert.ok(/heathStand=smoothstep\(28\.0,48\.0,heathD\)/.test(compiled(heath.material)));
- assert.equal(view.carpetPainter, null);
+// THE LAST FIVE (30 November 2026): every landscape has a carpet, so the old
+// ring (vegetation.js tuftTile, 0.9.24's tufts in 24 m tiles fading 28-48 m
+// from the camera) is reached by none -- not by a built course either, which
+// draws its landscape's. Its code is kept for a biome without a record. Until
+// then this test built Prairie and held the old ring's text; now it holds
+// that each of the last five builds, grows and compiles the carpet on High,
+// Low and Phone, round a ball on its rough and on the ground the change adds.
+const LAST_FIVE = {prairie: 'native', badlands: 'rough', dmountain: 'hardpan', dresort: 'rough', redwood: 'rough', southpines: 'waste'};
+test('every landscape grows a carpet: the last five and Southern Pines\' waste compile on High, Low and Phone', () => {
+ for (const b of Object.keys(BIOMES)) assert.ok(carpetOf(BIOMES[b]), `${b}: the old ring`);
+ for (const [biome, ground] of Object.entries(LAST_FIVE)) for (const q of ['high', 'low', PHONE]) {
+  const {w, view, ball, camera} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
+  const at = (() => { try { return onRough(w, ground); } catch { return onRough(w); } })();
+  ball.position.set(at.x, w.height(at.x, at.z), at.z); camera.position.set(at.x - 23, w.height(at.x, at.z) + 9, at.z);
+  grow(view);
+  assert.ok(view.carpetPainter, `${biome} ${q}: no carpet`);
+  const rough = named(view, 'Living rough'), shaders = [...new Set(materialsOf(rough).concat(view.lazyMaterials))].map(compiled);
+  assert.ok(shaders.some(s => s.includes('carpetFar=distance(carpetAt.xz,floorFocus)')), `${biome} ${q}: the carpet's fade`);
+  assert.ok(shaders.every(s => !s.includes('float grassFade=1.-smoothstep(28.,48.,distance(mvPosition.xz,cameraPosition.xz));')), `${biome} ${q}: the old ring's fade`);
+  let patches = 0; rough.traverse(o => { if (o.isInstancedMesh && o.parent?.userData?.grow) patches += o.count; });
+  assert.ok(patches > 0, `${biome} ${q}: nothing grew round the ball`);
+ }
+ // Desert Mountain's scrub (on its hardpan only since its green rough) is one mesh a tile (floor.js `oneMesh`).
+ const {view} = build({seed: 'overhaul', holes: 9, biome: 'dmountain'});
+ assert.equal(view.carpetPainter.tipped.filter(t => t.kind === 'scrub').length, 1, 'scrub drawn in more than one mesh a tile');
+ assert.equal(floorOf(BIOMES.dmountain, 'rough').kind, 'lawn', 'Desert Mountain\'s rough is green lawn (the owner)');
+});
+// Southern Pines' waste grows its wiregrass in the waste's own paint, and the aim line rides on it.
+test('Southern Pines\' wiregrass grows on its waste, rooted in the sand\'s paint, its own mesh', () => {
+ const {w, view, ball, camera} = build({seed: 'overhaul', holes: 9, biome: 'southpines'}), at = onRough(w, 'waste');
+ ball.position.set(at.x, w.height(at.x, at.z), at.z); camera.position.set(at.x - 23, w.height(at.x, at.z) + 9, at.z);
+ grow(view);
+ const p = view.carpetPainter, wire = p.tipped.filter(t => t.ground === 'waste');
+ assert.equal(wire.length, 1); assert.equal(wire[0].kind, 'grassbunch:vary');
+ let n = 0, light = 0; named(view, 'Living rough').traverse(o => { if (o.isInstancedMesh && o.geometry === wire[0].geo) for (let i = 0; i < o.count; i++) { n++; const c = o.instanceColor.array; light += (c[i * 3] + c[i * 3 + 1] + c[i * 3 + 2]) / 3; } });
+ assert.ok(n > 0, 'no wiregrass round the ball');
+ // Rooted in the sand's pale paint, not the green rough's (#6d8a46 is about .15 linear).
+ assert.ok(light / n > .35, `the wiregrass's roots average ${(light / n).toFixed(3)}`);
+ assert.ok(view.grassTopAt(at.x, at.z) > .2, 'the aim line lies under the wiregrass');
+ assert.ok(p.looks.has('grassbunch'), 'the bunch grass has no look of its own here');
+});
+// Badlands' grama rough keeps Seaside's far blades, ended at their reach.
+test('Badlands\' grama rough keeps the course-wide blades, ended at the far-blade reach', () => {
+ const {view} = build({seed: 'overhaul', holes: 9, biome: 'badlands'});
+ const far = []; view.group.traverse(o => { if (o.isInstancedMesh && o.material?.customProgramCacheKey?.().includes('sinkwithin')) far.push(o); });
+ assert.ok(far.length && far.every(o => o.userData.cullReach === farBladeReach(TIERS.high)), 'blades drawn to the fog');
+ assert.ok(view.groundBlades.drawn > 0);
 });
 
 // FINDING E: Parkland's native ground grows its leading family's stand (tall
@@ -152,7 +188,8 @@ test('Parkland\'s native stand is tipped against the native ground', () => {
 // STAGE C: every carpeted landscape's colonies are its own families, each
 // family a mesh a shape in its own look -- not one straw patch for all.
 test('each landscape\'s colonies grow in their own families\' looks', () => {
- const LAND = ['seaside', 'parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast'];
+ // (Redwood has no long grass: no colonies.)
+ const LAND = ['seaside', 'parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast', 'prairie', 'badlands', 'dmountain', 'dresort'];
  for (const biome of LAND) {
   const {view} = build({seed: 'CARPET-W', holes: 9, biome}), bio = BIOMES[biome], lg = bio.longGrass;
   const meshes = named(view, 'Long grass').children.filter(m => m.isInstancedMesh), carpet = carpetOf(bio);
@@ -249,7 +286,7 @@ test('the ground under a stand and the roots on it take the same under-tint, and
 // to the stand's leaf -- except where the owner chose green over that rule
 // (floor.js OWNER_TINTED, p8, 30 November 2026): there the test records his
 // choice instead, the under-tint he was shown, so it cannot drift unnoticed.
-const STAND_LANDS = ['parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast'];
+const STAND_LANDS = ['parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast', 'prairie', 'dresort', 'dmountain'];
 const drifts = {};
 test('the owner\'s green stays at the tint he chose, on exactly the landscapes he chose it for', () => {
  assert.deepEqual(Object.keys(OWNER_TINTED).sort(), ['calcoast', 'flpalms', 'hiresort']);
@@ -301,9 +338,10 @@ test('Florida\'s and Hawaii\'s stands are fine and continuous again, and the aim
   }
   assert.ok(natives > 0 && fairway, `${biome}: no ground checked`);
  }
- // A landscape with no carpet has no grass top: the line lies as it always did.
- const {view} = build({seed: 'DUNE-7', holes: 9, biome: 'prairie'});
- assert.equal(view.grassTopAt, null);
+ // (Until the last five a landscape with no carpet, Prairie, had no grass top;
+ // every landscape has one now, and Prairie's bluestem lifts the line.)
+ const {w, view} = build({seed: 'overhaul', holes: 9, biome: 'prairie'}), at = onRough(w, 'native');
+ assert.ok(view.grassTopAt(at.x, at.z) > .3, 'Prairie\'s native stand under the aim line');
 });
 
 

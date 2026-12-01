@@ -59,7 +59,9 @@ export const wildCPatch = text => WILD_C_PATCHES.reduce((s, [from, to]) => patch
 // palette where it has one (its rock, its sand, its rough), otherwise these.
 // A biome can override any of them (`groundTints` in biomes.js). PLACED.
 // The defaults are grounds.js GROUND_TINT (seasons.js snows them).
-function groundTints(bio) {
+// Exported for the carpet's painter (vegetation.js carpetPainter: the roots on
+// hardpan and waste, the last five, 30 November 2026).
+export function groundTints(bio) {
  const c = v => new T.Color(v), t = {...GROUND_TINT, ...(bio.groundTints || {})};
  return {
   rock: c(t.rock ?? bio.rock), coral: c(t.coral), scree: c(t.scree ?? bio.rock).lerp(c('#ffffff'), t.scree ? 0 : .14),
