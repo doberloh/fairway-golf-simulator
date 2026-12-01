@@ -99,6 +99,20 @@ export const easeMottle = (k, h) => [0, 1, 2].map(i => 1 + (h * 2 - 1) * (k.mott
 // The GLSL, after three's colour (vColor = vertex colour x instance colour,
 // the paint): the blade's colour times its mottle, eased toward the paint.
 // `range` [from, to] in metres; `carpetFar` and `carpetAt` the carpet's own.
+// ONE PROGRAM FOR THE PLAIN AND THE EASED CARPET (the carpet's performance
+// pass, 1 December 2026; PERF-PLAN.md item 3): the numbers are uniforms, so
+// the eased material and the plain one (`carpetEase.z` 0: the colour left as
+// three made it) are one program with two sets of values, where they were two
+// programs of 60 to 130 ms each to compile. `easeValues` the numbers, rounded
+// as the shader text rounded them (three places), so the card reads what it
+// read before. `carpetEase` = (from, to, on), `carpetEaseMottle` the mottle
+// and warm per channel.
+const r3 = n => Math.round(n * 1000) / 1000;
+export const easeValues = (k, range) => k ? {ease: [r3(range[0]), r3(range[1]), 1], mottle: [0, 1, 2].map(i => r3(k.mottle + (k.warm ? k.warm[i] : 0)))} : {ease: [0, 0, 0], mottle: [0, 0, 0]};
+export const EASE_GLSL_DECL = 'uniform vec3 carpetEase;uniform vec3 carpetEaseMottle;';
+export const EASE_GLSL = `if(carpetEase.z>.5){float carpetE=1.-smoothstep(carpetEase.x,carpetEase.y,carpetFar);vColor.rgb=mix(instanceColor.rgb,vColor.rgb*(1.+(gustHash(carpetAt.xz*3.71+vec2(1.3,.2))*2.-1.)*carpetEaseMottle),carpetE);}`;
+// The text it replaced, for a test's comparison of the two (it is the same
+// arithmetic on the same numbers).
 export const easeGlsl = (k, range) => {
  const g = n => n.toFixed(3), m = [0, 1, 2].map(i => g(k.mottle + (k.warm ? k.warm[i] : 0)));
  return `float carpetE=1.-smoothstep(${g(range[0])},${g(range[1])},carpetFar);vColor.rgb=mix(instanceColor.rgb,vColor.rgb*(1.+(gustHash(carpetAt.xz*3.71+vec2(1.3,.2))*2.-1.)*vec3(${m.join(',')})),carpetE);`;
@@ -944,6 +958,62 @@ export const thinGlsl = (fadeStart, d, h) => {
  const g = n => n.toFixed(3), near = Math.min(THIN.near, fadeStart * .6);
  return `smoothstep(0.,${g(THIN.band)},(1.-${g(1 - THIN.far)}*smoothstep(${g(near)},${g(fadeStart)},${d}))*${g(1 + THIN.band)}-${h})`;
 };
+// THE THINNING DRAWN ONLY WHERE IT CAN SHOW (the carpet's performance pass, 1
+// December 2026; docs/studies/fairway-1-0/PERF-PLAN.md item 1). A patch
+// shows only while its hash is under `thinKeep(d) x (1 + band)` (thinAt), and
+// the keep never rises with distance, so every patch a tile can show this
+// frame has its hash under that bound at the tile's NEAREST point to the
+// ring's centre. vegetation.js carpetTile writes each tile's patches in the
+// order of their hash and draws only the front of the list up to the bound
+// (`tileShown`); a tile wholly past the fade's end draws nothing.
+// THE HASH IS EXACT ON BOTH SIDES. windMaterial's gustHash, which the
+// thinning read until now, is float arithmetic that amplifies a last-digit
+// difference to tenths of its value (its products reach about 20,000), so the
+// card's answer cannot be copied in JavaScript: an integer hash of the bits
+// of the patch's own position (the float32 the instance matrix holds, read
+// back exactly by the card) gives the same 24-bit number in both. A different
+// hash thins a different, equally random set of patches: the one thing this
+// change alters in a picture (`THIN_SORT` false is the build before: the
+// gustHash, and only the tiles past the fade dropped). PLACED: the hash's
+// constants (murmur3's and golden-ratio mixers).
+export const THIN_SORT = true;
+const hashF32 = new Float32Array(1), hashU32 = new Uint32Array(hashF32.buffer);
+export function thinHash(x, z) {
+ hashF32[0] = x; const ux = hashU32[0];
+ hashF32[0] = z; const uz = hashU32[0];
+ let h = Math.imul(ux ^ 0x9e3779b9, 0x85ebca6b);
+ h ^= h >>> 13;
+ h = Math.imul(h ^ uz, 0xc2b2ae35);
+ h ^= h >>> 16;
+ h = Math.imul(h, 0x27d4eb2f);
+ h ^= h >>> 15;
+ return (h >>> 8) / 16777216;
+}
+// The same, as GLSL ES 3.00 (WebGL 2: floatBitsToUint), step for step.
+export const THIN_HASH_GLSL = `float carpetHash(vec2 p){uvec2 u=floatBitsToUint(p);uint h=(u.x^0x9e3779b9u)*0x85ebca6bu;h^=h>>13u;h=(h^u.y)*0xc2b2ae35u;h^=h>>16u;h*=0x27d4eb2fu;h^=h>>15u;return float(h>>8u)*(1./16777216.);}`;
+// The thinning's hash at a patch rooted at `at` (a GLSL vec3), as the carpet's
+// shader reads it.
+export const thinHashAt = at => THIN_SORT ? `carpetHash(${at}.xz)` : `gustHash(${at}.xz*1.37+vec2(.5,7.1))`;
+// How far a tile [x0, x1] x [z0, z1] lies from the ring's centre (fx, fz) at its nearest.
+export const tileNear = (fx, fz, x0, z0, x1, z1) => Math.hypot(Math.max(x0 - fx, 0, fx - x1), Math.max(z0 - fz, 0, fz - z1));
+// The patches of a tile to draw: `hashes` its patches' hashes in rising
+// order, `near` its nearest distance, `fade` the tier's [start, end], `heads`
+// whether its kind carries heads the material may show (a stand's heads are
+// not thinned: vegetation.js, `mix(carpetThin, headShow, bladeRamp.z)`), so
+// such a tile is cut only past the fade's end. `MARGIN` covers float32 on the
+// card against float64 here (the keep in the shader is rounded to three
+// places, thinGlsl, which these numbers are). PLACED: .001 of the hash, .01 m.
+export const SHOWN_MARGIN = {hash: .001, metres: .01};
+export function tileShown(hashes, near, fade, heads = false) {
+ const n = hashes.length;
+ if (near > fade[1] + SHOWN_MARGIN.metres) return 0;
+ if (heads || !THIN_SORT) return n;
+ const bound = thinKeep(Math.max(0, near - SHOWN_MARGIN.metres), fade[0]) * (1 + THIN.band) + SHOWN_MARGIN.hash;
+ if (bound >= 1) return n;
+ let lo = 0, hi = n;
+ while (lo < hi) { const m = (lo + hi) >> 1; if (hashes[m] < bound) lo = m + 1; else hi = m; }
+ return lo;
+}
 // THE COVER LEVER (STAND `share`): whether a patch of kind `k` grows at a cell
 // with its `keep` draw on a tier of `density` -- the tier's density times the
 // kind's share, so a lower tier still grows a subset where they stood.

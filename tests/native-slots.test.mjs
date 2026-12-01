@@ -5,7 +5,7 @@ import {generateWorld, BIOMES} from '../src/course.js';
 import {landformOf, wildField, wildAt} from '../src/landforms.js';
 import {standsOf} from '../src/stands.js';
 import {GROUND_PLANTS} from '../src/species.js';
-import {groundMaterial, HOLE_ATLAS, wildCPatch} from '../src/ground.js';
+import {groundMaterial, HOLE_ATLAS} from '../src/ground.js';
 
 // NATIVE GRASS ON THREE MORE LANDSCAPES (the owner, 30 November 2026: "add to
 // all three", "add the third slot, keep the scree", "PNW native grass would
@@ -147,23 +147,27 @@ function programOf(w) {
  m.onBeforeCompile(s, null);
  return {m, s};
 }
-test('the third slot is its own program: the others\' text untouched, Mountain\'s the two patches, never with a built course\'s', () => {
- const plain = programOf(generateWorld({seed: 'PROGRAM', biome: 'parkland', holes: 9}));
- const coast = programOf(generateWorld({seed: 'PROGRAM', biome: 'calcoast', holes: 9}));
- const mountain = programOf(generateWorld({seed: 'PROGRAM', biome: 'mountains', holes: 9}));
- assert.ok(!plain.m.defines?.WILD_C && !coast.m.defines?.WILD_C);
- assert.equal(coast.s.fragmentShader, plain.s.fragmentShader, 'a landscape without the slot has the common text');
- assert.ok(!plain.s.fragmentShader.includes('texture2D(builtC,(wp'));
- assert.ok(mountain.m.defines.WILD_C && !mountain.m.defines.BUILT_COURSE, 'WILD_C, and never with BUILT_COURSE');
- assert.equal(mountain.s.fragmentShader, wildCPatch(plain.s.fragmentShader), 'Mountain\'s text is the common text with the two patches');
+// THE THIRD SLOT IS NOT A PROGRAM OF ITS OWN (the carpet's performance pass,
+// 1 December 2026): from 30 November to 1 December Mountain compiled its own
+// ground program (`WILD_C`), and its course load went from 10.6 to 19.3 s on
+// Low. Now every generated landscape has one text and one set of defines,
+// and Mountain's third field rides in the surface field's green byte,
+// switched on by `wildFieldC`.
+test('the third slot shares the one ground program: one text, Mountain\'s field in the surface field\'s green', () => {
+ const worlds = {plain: generateWorld({seed: 'PROGRAM', biome: 'parkland', holes: 9}), coast: generateWorld({seed: 'PROGRAM', biome: 'calcoast', holes: 9}), mountain: generateWorld({seed: 'PROGRAM', biome: 'mountains', holes: 9})};
+ const {plain, coast, mountain} = Object.fromEntries(Object.entries(worlds).map(([k, w]) => [k, programOf(w)]));
+ for (const p of [plain, coast, mountain]) assert.deepEqual(Object.keys(p.m.defines ?? {}).sort(), Object.keys(plain.m.defines ?? {}).sort(), 'the same defines');
+ assert.equal(coast.s.fragmentShader, plain.s.fragmentShader);
+ assert.equal(mountain.s.fragmentShader, plain.s.fragmentShader, 'Mountain\'s text is the common text');
  assert.equal(mountain.s.vertexShader, plain.s.vertexShader);
- // The patches declare no sampler of their own (tests/flood-shadows.test.mjs counts the source).
- const count = t => [...t.matchAll(/uniform\s+sampler2D\s+([^;]+);/g)].reduce((n, m) => n + m[1].split(',').length, 0);
- assert.equal(count(mountain.s.fragmentShader), count(plain.s.fragmentShader));
- // Its third field is what binds to builtC: one byte a texel, the atlas's size.
- const tex = mountain.s.uniforms.builtC.value;
- assert.equal(tex.image.width * tex.image.height, tex.image.data.length);
- assert.ok(tex.image.data.length > 1, 'the third field is bound');
- assert.equal(plain.s.uniforms.builtC.value.image.data.length, 1, 'nothing bound where there is no third field');
- console.log(`the ground's fragment text: ${plain.s.fragmentShader.length} characters; Mountain's ${mountain.s.fragmentShader.length} (+${mountain.s.fragmentShader.length - plain.s.fragmentShader.length})`);
+ assert.ok(plain.s.fragmentShader.includes('(wildFieldC>.5?texture2D(field,(wp/extent+1.)*.5).g:1.)*max('));
+ assert.ok(!plain.s.fragmentShader.includes('texture2D(builtC,(wp'));
+ assert.equal(plain.s.uniforms.wildFieldC.value, 0); assert.equal(coast.s.uniforms.wildFieldC.value, 0); assert.equal(mountain.s.uniforms.wildFieldC.value, 1);
+ // Mountain's third field, byte for byte, in the green of a field the atlas's size; its red the surface field's own.
+ const w = worlds.mountain, f = mountain.s.uniforms.field.value.image, c = w.wild.c, sand = w.surfaceField?.Sx === w.wild.Sx ? w.surfaceField.data : null;
+ assert.equal(f.width * f.height * 4, f.data.length);
+ assert.equal(f.width * f.height, c.length);
+ for (let k = 0; k < c.length; k++) { assert.equal(f.data[k * 4 + 1], c[k]); if (sand) assert.equal(f.data[k * 4], sand[k * 4]); }
+ assert.equal(plain.s.uniforms.builtC.value.image.data.length, 1, 'nothing bound to builtC on a generated course');
+ console.log(`the ground's fragment text: ${plain.s.fragmentShader.length} characters, every generated landscape`);
 });

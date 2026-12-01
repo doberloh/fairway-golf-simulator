@@ -20,7 +20,7 @@ import {regionOf} from './regions.js';
 import {SEASON_TINTS} from './season-tints.js';
 import {bareInWinter,bloomIn,UNDER_SNOW,dullInWinter,curedInWinter,SNOW_GRASS_HEIGHT,RICH,roughGreen} from './seasons.js';
 import {PALMS} from './built-world.js';
-import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare,bladeSpread,patchColour,groundTone,easeRange,easeGlsl} from './floor.js';
+import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare,bladeSpread,patchColour,groundTone,easeRange,easeValues,EASE_GLSL,EASE_GLSL_DECL,THIN_HASH_GLSL,THIN_SORT,thinHash,thinHashAt,tileNear,tileShown} from './floor.js';
 import {localReliefField,groundTints} from './ground.js';
 import {GROUND_TINT} from './grounds.js';
 // The regions with wildflowers in the rough. By region: the list was of
@@ -1500,10 +1500,14 @@ function addGroundCover(view){
  // rough is lawn and the native ground a family's stand, the native ground
  // takes the whole blade count as patches of that stand, below; none of the
  // scatter's single blades stand on it (they read as sprouts on paint).
- let nativeFar=false;
+ let nativeFar=false,lawnOnly=false;
  if(carpetBio){
   painter=carpetPainter(view);fr=floorOf(carpetBio,'rough');fn=floorOf(carpetBio,'native');
   nativeFar=fr?.kind==='lawn'&&!!fn&&fn.key!==fn.kind&&!!painter.nativeField;
+  // Every scatter blade is skipped where the rough is a lawn and the native
+  // ground either has its stand past the carpet (`nativeFar`: none of the
+  // scatter on it), no kind, a lawn, or a cover of its own (below).
+  lawnOnly=fr?.kind==='lawn'&&(nativeFar||!fn||fn.kind==='lawn'||fn.share!=null);
   farTips=tipGroupsOf(painter,['rough','native'].filter(g=>floorOf(carpetBio,g)&&floorOf(carpetBio,g).kind!=='lawn'),g=>floorOf(carpetBio,g).key);
   farGroups=farTips.groups.map(()=>({matrices:[],colours:[],shares:[],vary:[]}));
  }
@@ -1518,7 +1522,12 @@ function addGroundCover(view){
  const tallBlades=!!biomeOf(world.settings.biome).scatter.tallGrass,bladeCarry=tallBlades?carryFade(world):null;
  for(let i=0;i<grassCount;i++){const x=(rng()-.5)*world.halfX*1.96,z=(rng()-.5)*world.halfZ*1.96;const at=world.surface(x,z);if(!allows(at,'grass')||offDrive(x,z)||world.groundCover(x,z)==='straw'||onShoreBank(world,x,z))continue;const patch=.5+.3*Math.sin(x/17+Math.sin(z/24))+.2*Math.cos(z/11);if(rng()>patch)continue;const bf=Math.min(bladeFade(x,z),tallBlades?bladeCarry(x,z):1),hu=rng();const hOld=(biomeOf(world.settings.biome).scatter.bladeLength)*(.4+hu)*(at==='native'?1+.9*bf:1)*(.3+.7*bf);dummy.position.set(x,world.height(x,z),z);dummy.rotation.set(0,rng()*6.28,0);const cv=rng(),vv=rng();
   // Every draw above is made whatever the ground, so no flower moves (CARPET BLADES, above).
-  if(carpetBio){
+  // (On a lawn landscape every blade is skipped -- `lawnOnly` -- and was
+  // until now after asking the native share, the blend and their hash: up to
+  // 220,000 times on High. Not asked now; every rng() draw above is made as
+  // before, so not one flower moves. The performance pass, item 5.)
+  if(carpetBio&&lawnOnly)bladesSkipped++;
+  else if(carpetBio){
    const share=painter.shareAt(x,z,at),p=nativeFar&&share>0?null:blendedPatch(fr,fn,share,bf,hu,spotHash(x*.73+5.1,z*1.31-2.7));
    // Not on a lawn, nor on a kind with a cover of its own (the last five:
    // Desert Mountain's scrub, whose ground is paint between its patches, so a
@@ -1608,6 +1617,10 @@ function addGroundCover(view){
 // owner's PC (G: a repaint is ~0.3 microseconds), so a slider moved on Seaside
 // High repaints its ~0.7 M over about a second without a held frame. PLACED.
 const REPAINT_CHUNK=12000;
+// Whether the ring of grass round the ball (addNearbyGrass's 'Living rough':
+// the carpet, the heather's cushions, Ultra's ferns) is drawn into the god
+// rays' sun mask (godrays.js). The performance pass, item 4: false.
+export const RING_SUN_MASK=false;
 // Instances `from` to `to` of a mesh painted by `paint(i, matrices, offset,
 // out)`: through the cull, which holds the colours of what it culls
 // (instance-cull.js recolour), else in the mesh's own buffer. Returns its count.
@@ -1628,6 +1641,12 @@ function recolourInstances(view,mesh,paint,from,to){
 function addNearbyGrass(view){
  const bio=biomeOf(view.world.settings.biome),carpet=carpetOf(bio),ft=carpet?floorTier(view.quality):null;
  const w=view.world,offDrive=onDrive(w.homes),tileSize=carpet?ft.tile:24,tiles=new Map(),group=new T.Group();group.name='Living rough';view.group.add(group);
+ // NOT IN THE GOD RAYS' SUN MASK (the carpet's performance pass, item 4;
+ // godrays.js `noSunMask`): the mask draws the scene again in one black
+ // material, which carries none of the carpet's shrinking, so every patch of
+ // every tile went into it at full size on every frame with the sun in shot
+ // (High and Ultra). RING_SUN_MASK false leaves the ring out of it.
+ if(!RING_SUN_MASK)group.userData.noSunMask=true;
  const geometry=carpet?null:grassClump(7,w.seed+':clump');
  const material=carpet?null:groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.2,true)),dummy=new T.Object3D(),color=new T.Color();let lastKey='';
  // Tiles are built on demand as the camera moves, so at cascade-registration
@@ -1788,7 +1807,7 @@ function addNearbyGrass(view){
  // the colour lab's live changes reach tiles built after them.
  // Read with each tile, and every tile, colony and far blade painted again
  // when the paint moves (carpetPainter refresh; updateGrass below).
- let carpetMats=[];const tipGeo=[],carpetNormal=new T.Vector3(),carpetTilt=new T.Quaternion(),pc3=[0,0,0];
+ let carpetMats=[],carpetHeads=[];const tipGeo=[],carpetNormal=new T.Vector3(),carpetTilt=new T.Quaternion(),pc3=[0,0,0];
  let painter=null,tips=null,edges=[];const fr=carpet?floorOf(bio,'rough'):null,fn=carpet?floorOf(bio,'native'):null;
  view.grassTopAt=null; // the aim line's lift: set below on a carpet landscape, none on another course
 
@@ -1811,9 +1830,10 @@ function addNearbyGrass(view){
   // the carpet's end, 30 November 2026): the regular rough's tip groups
   // (a kind with `ease`: the lawn, the Badlands' grama) draw with a second
   // carpet material whose blades' light and dark go to the paint's with
-  // distance from the ring's centre; every other group with the first. A
-  // program more on a landscape with both, no draw more: a tile already
-  // draws a mesh a tip group.
+  // distance from the ring's centre; every other group with the first. No
+  // draw more (a tile already draws a mesh a tip group), and since the
+  // performance pass no program more: the two share one, the ease's numbers
+  // uniforms (makeCarpet below).
   const easeKind=tips.groups.map(t=>KINDS[t.kind]?.ease?KINDS[t.kind]:null),easeAt=easeRange(ft);
   // The grounds past rough and native that the paint blends over the rough
   // here and the carpet follows (the last five: hardpan, waste), from the
@@ -1821,25 +1841,39 @@ function addNearbyGrass(view){
   edges=['hardpan','waste'].filter(g=>Object.values(w.landform?.kinds??{}).includes(g));
   const makeCarpet=ek=>{
   const carpetMat=rampMaterial(groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,.3,true)),'instanceColor',null,'-carpet');
-  const compile=carpetMat.onBeforeCompile,key=carpetMat.customProgramCacheKey,eased=ek?easeGlsl(ek,easeAt):'';
-  carpetMat.customProgramCacheKey=()=>key.call(carpetMat)+'-carpet-'+fadeRange+'-h'+headShare+'-lane'+(ek?'-ease'+eased:'');
-  carpetMat.onBeforeCompile=shader=>{compile(shader);shader.uniforms.floorClear=view.floorClear;shader.uniforms.floorFocus=view.floorFocus;
-   shader.vertexShader=patchShader(patchShader(shader.vertexShader,'#include <common>','#include <common>\nattribute vec3 bladeRoot;uniform vec4 floorClear;uniform vec2 floorFocus;\n'+CLEAR_GLSL,'the carpet'),
+  // The eased end's numbers as this material's own uniforms (floor.js
+  // easeValues, EASE_GLSL): the plain material and the eased one are the same
+  // program text, so ONE program (the carpet's performance pass, item 3).
+  const compile=carpetMat.onBeforeCompile,key=carpetMat.customProgramCacheKey,ev=easeValues(ek,easeAt);
+  const easeU={carpetEase:{value:new T.Vector3(...ev.ease)},carpetEaseMottle:{value:new T.Vector3(...ev.mottle)}};
+  carpetMat.userData.carpetEase=easeU;
+  carpetMat.customProgramCacheKey=()=>key.call(carpetMat)+'-carpet-'+fadeRange+'-h'+headShare+'-lane-easeu-early'+(THIN_SORT?'-bits':'');
+  carpetMat.onBeforeCompile=shader=>{compile(shader);shader.uniforms.floorClear=view.floorClear;shader.uniforms.floorFocus=view.floorFocus;Object.assign(shader.uniforms,easeU);
+   shader.vertexShader=patchShader(patchShader(patchShader(shader.vertexShader,'#include <common>','#include <common>\nattribute vec3 bladeRoot;uniform vec4 floorClear;uniform vec2 floorFocus;'+EASE_GLSL_DECL+'\n'+THIN_HASH_GLSL+'\n'+CLEAR_GLSL,'the carpet'),
+    // THE KEEP BEFORE THE WIND (the carpet's performance pass, item 2): the
+    // fade, the thinning and a stand's heads need only the instance, so they
+    // are worked out before windMaterial's gusts, and a blade they keep none
+    // of leaves the picture there (all three of its corners share the
+    // patch's keep and its `bladeRamp.z`): the wind's noise and the lane are
+    // never computed for it. It ended at a point before, which draws nothing.
     // The thinning with distance (floor.js THIN) by a hash of where the patch
-    // stands: windMaterial's gustHash, already in this shader. Whole toward
-    // the patch's root only for the fade and the thinning; then each blade
-    // toward its own root in the camera's lane (floor.js laneHeightAt,
-    // CLEAR.lane; p7): shortened, its footprint whole, and a blade the wind
-    // pushed shortened with its push, not left lying as a streak. Nothing
-    // is cleared for the ball or the aim (p8: the owner saw both).
-    'mvPosition=modelViewMatrix*mvPosition;',`vec3 carpetAt=instanceMatrix[3].xyz;float carpetFar=distance(carpetAt.xz,floorFocus);${eased}float carpetThin=${thinGlsl(ft.fade[0],'carpetFar','gustHash(carpetAt.xz*1.37+vec2(.5,7.1))')};float carpetKeep=(1.-smoothstep(${fadeRange},carpetFar))*mix(carpetThin,${headShowGlsl(headShare,'carpetAt')},bladeRamp.z);vec3 carpetBlade=carpetAt+((instanceMatrix*vec4(bladeRoot.x,0.,bladeRoot.z,1.)).xyz-carpetAt)*carpetKeep;mvPosition.xyz=carpetBlade+(carpetAt+(mvPosition.xyz-carpetAt)*carpetKeep-carpetBlade)*floorLaneHeight(carpetAt,cameraPosition,floorClear,length(instanceMatrix[1].xyz));mvPosition=modelViewMatrix*mvPosition;`,'the carpet');};
+    // stands (floor.js thinHashAt: the bits of its position, THIN_SORT).
+    'vec4 mvPosition=vec4(transformed,1.0);',`vec3 carpetAt=instanceMatrix[3].xyz;float carpetFar=distance(carpetAt.xz,floorFocus);${EASE_GLSL}float carpetThin=${thinGlsl(ft.fade[0],'carpetFar',thinHashAt('carpetAt'))};float carpetKeep=(1.-smoothstep(${fadeRange},carpetFar))*mix(carpetThin,${headShowGlsl(headShare,'carpetAt')},bladeRamp.z);if(carpetKeep<=0.){gl_Position=vec4(0.,0.,2.,1.);return;}vec4 mvPosition=vec4(transformed,1.0);`,'the carpet\'s keep'),
+    // Whole toward the patch's root only for the fade and the thinning; then
+    // each blade toward its own root in the camera's lane (floor.js
+    // laneHeightAt, CLEAR.lane; p7): shortened, its footprint whole, and a
+    // blade the wind pushed shortened with its push, not left lying as a
+    // streak. Nothing is cleared for the ball or the aim (p8: the owner saw both).
+    'mvPosition=modelViewMatrix*mvPosition;',`vec3 carpetBlade=carpetAt+((instanceMatrix*vec4(bladeRoot.x,0.,bladeRoot.z,1.)).xyz-carpetAt)*carpetKeep;mvPosition.xyz=carpetBlade+(carpetAt+(mvPosition.xyz-carpetAt)*carpetKeep-carpetBlade)*floorLaneHeight(carpetAt,cameraPosition,floorClear,length(instanceMatrix[1].xyz));mvPosition=modelViewMatrix*mvPosition;`,'the carpet');};
   view.lazyMaterials?.push(carpetMat);
   return carpetMat;
   };
   // One material a distinct eased kind (the lawn's and grama's numbers are the
-  // stop's, so a landscape has one), and the plain one for the rest.
+  // stop's, so a landscape has one), and the plain one for the rest: since the
+  // performance pass all of them one program, their numbers uniforms.
   const plain=easeKind.some(k=>!k)?makeCarpet(null):null,easeMats=new Map();
-  carpetMats=easeKind.map(k=>{if(!k)return plain;const s=easeGlsl(k,easeAt);if(!easeMats.has(s))easeMats.set(s,makeCarpet(k));return easeMats.get(s);});
+  carpetMats=easeKind.map(k=>{if(!k)return plain;const s=JSON.stringify(easeValues(k,easeAt));if(!easeMats.has(s))easeMats.set(s,makeCarpet(k));return easeMats.get(s);});
+  carpetHeads=tips.groups.map(t=>(KINDS[t.kind]?.head?.stems??0)>0&&headShare>0);
   carpetMats.forEach((m,k)=>{if(carpetMats.indexOf(m)===k)standIn(tipGeo[k],m);});
   // THE AIM LINE RIDES ON THE GRASS (p8: the aim no longer clears a line
   // through it). The carpet's tallest top at a spot, in metres over the
@@ -1881,9 +1915,18 @@ function addNearbyGrass(view){
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(f.g[j*f.Sx+i])return true;
   return false;
  };
+ let scratch=null;
  const carpetTile=(tx,tz,reach=0)=>{
   const grow=reach<=ft.range,rnd=tileRandom(w.seed,tx,tz),count=tileCandidates(carpet,ft),tile=new T.Group(),heaths=[];
-  const meshes=grow?tipGeo.map((g,k)=>new T.InstancedMesh(g,carpetMats[k],count)):[],kept=meshes.map(()=>0);
+  // THE TILE'S PATCHES GATHERED FIRST, THEN WRITTEN (the carpet's performance
+  // pass, items 1 and 6): a tip group's patches go into scratch arrays as they
+  // grow, then into a mesh of exactly as many as grew (it was a mesh of all
+  // 1,296 cells a group, its count pulled back: about 99 KB a mesh, most of it
+  // empty, sent to the card whole), in the order of their thinning hash
+  // (floor.js thinHash, tileShown), so the frame can draw only the front of
+  // the list the thinning can show at the tile's distance (`thinTiles` below).
+  scratch??=tipGeo.map(()=>({m:new Float32Array(count*16),c:new Float32Array(count*3),h:new Float32Array(count),o:new Uint32Array(count)}));
+  const kept=grow?tipGeo.map(()=>0):[];
   // Pine straw's painted edge (floor.js strawShare): asked only on a tile
   // with straw within its reach, so open rough pays nothing (it asked the lie,
   // `groundCover`, a patch until stage C). A built course has no field: the lie.
@@ -1909,12 +1952,17 @@ function addNearbyGrass(view){
   for(let i=0;i<(grow||heathParts?count:0);i++){
    const s=carpetCell(rnd,tx,tz,ft,i),x=s.x,z=s.z;
    if(Math.abs(x)>w.halfX||Math.abs(z)>w.halfZ)continue;
+   // A cell the tier's density does not grow grows nothing but a heather
+   // cushion (which reads every cell's `roll`): skipped before any question
+   // of the world (the performance pass, item 6; it was asked at the patch's
+   // last test, below, after the surface and the third grounds' shares).
+   if(!s.grow&&!heathParts)continue;
    const surface=w.surface(x,z);
    if(surface==='heather'&&heathParts){
     if(s.roll<heathP){const h=.3+s.u*.25;dummy.position.set(x,w.height(x,z),z);dummy.rotation.set(0,s.turn,0);dummy.scale.set(h,h,h);dummy.updateMatrix();heaths.push(dummy.matrix.clone());}
     continue;
    }
-   if(!grow)continue;
+   if(!grow||!s.grow)continue;
    // THE THIRD GROUNDS (the last five, 30 November 2026): where the paint
    // blends hardpan or waste over the rough (painter.groundShareAt), a patch
    // is that ground's by a hash of the cell against its share there, and
@@ -1966,10 +2014,22 @@ function addNearbyGrass(view){
    // or along its family's own run (`run`). THE ROUGH'S CONTRAST.
    const pc=patchColour(p.floor,s.value,dr,p.native?painter.looks.get(p.floor.family):null,pc3);
    painter.paintAt(x,z,carpetNormal,share,color,g3,s3);color.setRGB(color.r*pc[0],color.g*pc[1],color.b*pc[2]);
-   meshes[k].setMatrixAt(kept[k],dummy.matrix);meshes[k].setColorAt(kept[k],color);
-   kept[k]++;
+   const sc=scratch[k],j=kept[k]++;dummy.matrix.toArray(sc.m,j*16);sc.c[j*3]=color.r;sc.c[j*3+1]=color.g;sc.c[j*3+2]=color.b;
+   // The hash of the position the card will read (the float32 just written).
+   sc.h[j]=thinHash(sc.m[j*16+12],sc.m[j*16+14]);
   }
-  meshes.forEach((m,k)=>{if(!kept[k]){m.dispose();return;}m.count=kept[k];m.userData={noCull:true};m.receiveShadow=true;m.computeBoundingSphere();tile.add(m);});
+  // Each group's patches in rising hash (THIN_SORT; the build before kept the
+  // order they grew in), into a mesh of exactly as many.
+  for(let k=0;k<kept.length;k++){
+   const n=kept[k];if(!n)continue;
+   const sc=scratch[k],ord=sc.o.subarray(0,n);for(let i=0;i<n;i++)ord[i]=i;
+   if(THIN_SORT)ord.sort((a,b)=>sc.h[a]-sc.h[b]);
+   const m=new T.InstancedMesh(tipGeo[k],carpetMats[k],n),ma=m.instanceMatrix.array,col=new Float32Array(n*3),hs=new Float32Array(n);
+   for(let i=0;i<n;i++){const o=ord[i];ma.set(sc.m.subarray(o*16,o*16+16),i*16);col[i*3]=sc.c[o*3];col[i*3+1]=sc.c[o*3+1];col[i*3+2]=sc.c[o*3+2];hs[i]=sc.h[o];}
+   m.instanceColor=new T.InstancedBufferAttribute(col,3);
+   // `thin` the hashes in the mesh's order, `heads` a group the thinning may not cut.
+   m.userData={noCull:true,thin:hs,heads:carpetHeads[k]};m.receiveShadow=true;m.computeBoundingSphere();tile.add(m);
+  }
   if(heaths.length)for(const m of partsTile(heathParts,heaths,heathLeaf,heathAccent))tile.add(m);
   if(floorOn)for(const m of floorTile(tx,tz,keyOf(tx,tz)))tile.add(m);
   // `version` the paint it was painted with, `grow` whether it carries carpet.
@@ -2066,9 +2126,22 @@ function addNearbyGrass(view){
   }
   pending.sort((a,b)=>a.reach-b.reach);
  };
+ // ONLY WHAT THE THINNING CAN SHOW IS DRAWN (the carpet's performance pass,
+ // item 1; floor.js tileShown): each live tile's meshes draw the front of
+ // their hash-ordered patches up to the bound at the tile's nearest point to
+ // the ring's centre this frame, and a tile wholly past the fade's end draws
+ // nothing (no draw). Every frame, after the centre has moved: a distance and
+ // a binary search a mesh. Nothing is written to the card.
+ const thinTiles=()=>{
+  const f=view.floorFocus.value;
+  for(const tile of tiles.values()){
+   const {tx,tz}=tile.userData,d=tileNear(f.x,f.y,tx*tileSize,tz*tileSize,(tx+1)*tileSize,(tz+1)*tileSize);
+   for(const m of tile.children){const h=m.userData.thin;if(!h)continue;const n=tileShown(h,d,ft.fade,m.userData.heads);m.count=n;m.visible=n>0;}
+  }
+ };
  // Returns whether it did any work, so warmUp can drain the queue against a time
  // budget rather than guessing at a tile count.
- view.updateGrass=()=>{
+ const stepGrass=()=>{
   // Where the carpet parts this frame (floor.js CLEAR): round the ball where
   // it is shown, and along the camera's lane to it unless the camera is
   // following it in flight. Not along the aim (p8).
@@ -2114,6 +2187,7 @@ function addNearbyGrass(view){
   if(view.frameWork)view.frameWork.tiles++;
   return true;
  };
+ view.updateGrass=carpet?()=>{const did=stepGrass();thinTiles();return did;}:stepGrass;
  // Parked tiles are out of the group, so the scene walk in disposeCourse cannot
  // find them. Without this they leak a rebuild's worth of buffers per course.
  view.resources?.push({dispose:()=>{for(const mesh of parked.values())mesh.dispose();parked.clear();}});

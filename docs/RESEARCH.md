@@ -20303,3 +20303,189 @@ the view from above, and seen low a stand shows its tip -- a step of its own,
 not taken on); Medium and Ultra; motion; Seaside's fescue rough (no ease).
 The fingerprint check was not run (memory tight beside the owner's game;
 nothing that generates ground was touched).
+
+### The carpet's performance pass (1 December 2026)
+
+**Why.** The owner: "for the graphics passes I would prefer IMPROVED
+framerates after each change" and "The game needs to perform for 1.0
+release". The night's measurement (44ad2b29 against 0.9.24, four loads a
+build, tees 1, 5, 9) found the course load slower -- Mountain Low 10.6 to
+19.3 s, High 15.8 to 20.3 s -- and the full lawns slower on the card
+(Desert Resort Low +9 / +16 / +12%, Desert Mountain Low +11 / +13 / +13%,
+Redwood Low +4 / -3 / +6%). The plan, from reading the code with no
+numbers: docs/studies/fairway-1-0/PERF-PLAN.md (local). Built here: its
+items 1 to 6 and 13. Drawing only: no ground, lie or generated draw moves,
+no version number.
+
+**What was built** (every number PLACED where it is made):
+
+1. **A tile draws only the patches the thinning can show** (floor.js
+   `thinHash`, `THIN_HASH_GLSL`, `tileShown`, `tileNear`, `THIN_SORT`;
+   vegetation.js `carpetTile`, `thinTiles`). Each tip group's patches are
+   written in rising order of their thinning hash, and each frame a mesh
+   draws the front of the list up to `thinKeep` at the tile's nearest point
+   to the ring's centre, times 1.08 (the band), plus a margin of .001 (and
+   .01 m); a tile wholly past the fade's end draws nothing. A group whose
+   kind carries heads the material shows (a stand's: heads are not thinned)
+   is cut only past the fade. **The thinning's hash changed**: windMaterial's
+   `gustHash` is float arithmetic whose products reach about 20,000, so a
+   last-digit difference between the card and JavaScript (an FMA, a
+   reordering) moves it by tenths and no copy of it could be trusted to
+   bound what the card shows; the new hash is an integer hash (murmur3's
+   and the golden ratio's mixers) of the BITS of the patch's float32
+   position, which the card reads back exactly (`floatBitsToUint`, WebGL 2),
+   so JavaScript and the card agree to the bit (tests/carpet-perf.test.mjs
+   runs the GLSL text as uint arithmetic against `thinHash` on 20,000
+   points). It thins a different, equally random set of patches: the one
+   change in a picture (below). `THIN_SORT` false is the build before, with
+   only the past-the-fade cut.
+2. **The keep before the wind**: the fade, the thinning and the heads'
+   share are worked out at the top of windMaterial's block, and a blade
+   with none left is sent out of the picture and the vertex shader returns,
+   so its two gust noises (eight hashes) and the lane are never run. It
+   ended at a point before, which draws nothing.
+3. **One program for the plain and the eased carpet**: the eased end's
+   numbers are uniforms (`carpetEase`, `carpetEaseMottle`; floor.js
+   `easeValues`, `EASE_GLSL`), rounded to three places as the text was.
+4. **The ring out of the god rays' sun mask** (vegetation.js
+   `RING_SUN_MASK` false, the group's `noSunMask`): the mask's black
+   override material carries none of the carpet's shrinking, so it drew
+   every patch of every tile at full size on every frame with the sun in
+   shot (High and Ultra).
+5. **No carpet questions for scatter blades a lawn never draws**: on a
+   landscape whose rough is a lawn and whose native ground has its stand,
+   no kind, a lawn or a cover of its own, every course-wide blade was
+   skipped after asking the native share, the blend and their hash; now
+   they are not asked. Every `rng()` draw is made as before.
+6. **The density check first, and tiles of exactly what grew**: a cell the
+   tier's density does not grow is skipped before any world query (it was
+   tested last), and each tile mesh holds exactly its patches (it was all
+   1,296 cells' worth, about 99 KB a mesh, its count pulled back).
+13. **Mountain's third ground slot shares the one ground program** (ground.js;
+   PROJECT_HANDOFF *THE THIRD GROUND SLOT*): it was a program of its own
+   (`WILD_C`, its field bound as `builtC`), and the ground program is the
+   dearest compile in the game. Its field rides in the surface field's
+   green byte now (surface-field.js writes only red), behind a uniform,
+   `wildFieldC`. Every generated landscape's ground text grew by **67
+   characters** (`,wildFieldC` in a declaration, and `(wildFieldC>.5?
+   texture2D(field,(wp/extent+1.)*.5).g:1.)*` before the floor layer's share)
+   and is one text again: 97,362 characters before three's prefix.
+
+**Counted in Node** (docs/studies/fairway-1-0/perf-counts.mjs, local, logs
+`perf-counts-before.log` and `-after.log`; seed overhaul, nine holes, the
+ball at hole 1's rough spot -- Southern Pines on its sand -- and the play
+camera 23 m behind and 9 m up; HEAD 207b7f09 against this change; triangles
+SENT, DRAWN by each patch's own hash, carpet draws, carpet programs):
+
+| landscape, tier | sent | drawn by hash | draws | programs |
+|---|---|---|---|---|
+| Parkland (Hawaii the same), Phone | 81,088 -> 55,454 (-32%) | 11,874 -> 11,889 | 9 -> 9 | 2 -> 1 |
+| Parkland, Low | 321,202 -> 182,490 (-43%) | 65,563 -> 66,313 | 25 -> 22 | 2 -> 1 |
+| Parkland, High | 428,246 -> 243,558 (-43%) | 87,879 -> 88,431 | 25 -> 22 | 2 -> 1 |
+| Desert Mountain, Phone | 54,705 -> 40,152 (-27%) | 11,595 -> 11,810 | 12 -> 10 | 2 -> 1 |
+| Desert Mountain, Low | 179,179 -> 113,155 (-37%) | 53,327 -> 53,195 | 30 -> 26 | 2 -> 1 |
+| Desert Mountain, High | 241,402 -> 151,984 (-37%) | 71,615 -> 70,981 | 30 -> 26 | 2 -> 1 |
+| Desert Resort, Phone | 45,794 -> 39,522 (-14%) | 11,712 -> 11,603 | 8 -> 8 | 2 -> 1 |
+| Desert Resort, Low | 165,088 -> 108,094 (-35%) | 51,058 -> 51,281 | 21 -> 18 | 2 -> 1 |
+| Desert Resort, High | 220,626 -> 144,200 (-35%) | 68,553 -> 68,518 | 21 -> 18 | 2 -> 1 |
+| Redwood, Phone | 51,170 -> 33,558 (-34%) | 10,872 -> 10,904 | 8 -> 8 | 1 -> 1 |
+| Redwood, Low | 203,924 -> 116,816 (-43%) | 47,138 -> 47,178 | 24 -> 21 | 1 -> 1 |
+| Redwood, High | 272,566 -> 156,114 (-43%) | 63,248 -> 63,292 | 25 -> 22 | 1 -> 1 |
+| Southern Pines' sand, Phone | 39,564 -> 18,956 (-52%) | 3,236 -> 3,183 | 15 -> 13 | 2 -> 1 |
+| Southern Pines' sand, Low | 203,322 -> 84,616 (-58%) | 20,857 -> 21,121 | 38 -> 32 | 2 -> 1 |
+| Southern Pines' sand, High | 269,584 -> 111,916 (-58%) | 27,525 -> 27,827 | 38 -> 32 | 2 -> 1 |
+
+What is drawn stays within 1% (the old hash read in float64 here, so its
+column is itself approximate); what is sent falls by a seventh to more than
+half. Of what is still sent, the patches past the fade within a partly near
+tile and those thinned away now skip the wind (item 2): not counted. The
+carpet's vertex text is 4,845 characters, one program, against 4,348
+(plain) and 4,530 (eased), two programs: +497 and +315 (the hash function,
+the early out, the uniforms and their branch).
+
+**A tile's build, and the vegetation at load** (perf-counts.mjs: the ring
+grown from nothing round the rough spot, ms a tile, median of three, the
+card quiet; perf-loadtime.mjs: `addVegetation` whole and the ring filled
+from the first tee, median of three, beside a capture job on the card):
+- a tile: Parkland Phone 3.19 -> 2.30 ms, Low 3.15 -> 2.91, High 3.43 ->
+  3.61; Desert Resort Phone 3.05 -> 1.86, Low 3.18 -> 2.62; Redwood Phone
+  2.89 -> 1.82, Low 2.92 -> 2.39; High level within the noise (the density
+  check saves only where density is under 1).
+- `addVegetation`: 0.9.24 / HEAD / now -- Parkland Low 176 / 177 / 173 ms,
+  High 857 / 832 / 855; Hawaii Low 197 / 225 / 214, High 1,046 / 1,097 /
+  1,075; Desert Resort Low 66 / 67 / 70, High 163 / 164 / 161; Mountain Low
+  213 / 226 / 224, High 1,108 / 1,049 / 1,034. The ring's fill: 92 / 79-85 /
+  70-89 ms on Parkland, 9 / 85-89 / 76-94 on Desert Resort (0.9.24 grew
+  almost nothing there), about 95 / 80-87 / 72-93 on Mountain. **The
+  vegetation is not where the course load went**: item 5's saving is under
+  the noise (tens of milliseconds at most), and the carpet's ring costs
+  about what 0.9.24's did but on Desert Resort, where it is 70-85 ms more.
+
+**What each course load links** (tools/capture/programs-probe.mjs: the main
+menu, then the course; programs created during the course load; capture
+builds of 0.9.24, HEAD 44ad2b29 and this change; one load each, beside
+another capture job, so the waits are rough):
+
+| landscape, tier | programs: 0.9.24 / HEAD / now | ground programs | course load and 60 frames, s |
+|---|---|---|---|
+| Parkland Low | 148 / 148 / 147 | common, all three | 12.5 / 12.4 / 16.0 |
+| Hawaii Low | 149 / 149 / 148 | common | 11.3 / 9.3 / 14.2 |
+| Desert Resort Low | 145 / 145 / 142 | common | 9.9 / 12.1 / 10.4 |
+| Mountain Low | 151 / 151 / 148 | common / **WILD_C** / common | 11.2 / **17.9** / 9.9 |
+| Parkland High | 150 / 156 / 153 | common | 10.9 / 18.1 / 10.7 |
+| Hawaii High | 153 / 156 / 153 | common | 14.2 / 13.5 / 12.7 |
+| Desert Resort High | 150 / 154 / 150 | common | 9.4 / 12.8 / 9.6 |
+| Mountain High | 153 / 159 / 156 | common / **WILD_C** / common | 10.9 / **17.6** / 12.3 |
+
+Single loads beside another job: read only Mountain's 7 to 8 s, which the
+night's own measurement also showed. Against 0.9.24 every load relinks
+about 150 programs (the course's materials are made again), and the
+difference is in which:
+- **Mountain's two ground programs were WILD_C variants** (the course and
+  its second ground variant): a text no other landscape had, compiled
+  afresh where every other landscape's text was the menu's. Gone.
+- **The ring**: 0.9.24's eight tuft, clump and blade programs went; the
+  carpet's two (now one material's pair; HEAD four) and the colonies' two
+  came.
+- **The swap's dissolve copies carry the see-through's text** (`vSee`):
+  the same copies, one or two more of them on High and Desert Resort Low
+  (a see-through mesh on a record that had no fade copy). Not cut.
+- **The tree in the way's ring**: two programs (`USE_COLOR` without
+  instancing, MeshBasicMaterial). Small; not cut.
+
+**The pictures, compared pixel for pixel** (tools/capture/perf-look.mjs:
+two capture builds, the renderer's clock held at zero as frame-look holds
+it, 1600 x 900 PNGs; the play camera on the rough spot, knee height 3 m to
+the side, the free camera 40 m over hole 1, and on High into the sun;
+`bench/shots/perf-look/<label>/`, local). The before build is
+`bench/shots/dist-looks-44ad2b29`, whose drawing code is HEAD's (207b7f09
+changed only the seasons and a capture tool). **Two loads of ONE build
+differ** by 12 to 72 pixels in a picture (0.0008 to 0.005%, label
+`control`): single specks scattered over sky and ground, a different place
+each load.
+- **Items 2, 3, 5, 6 and 13, with item 1's tile cut but not its new hash**
+  (`THIN_SORT` false; label `exact`): Parkland, Hawaii, Desert Mountain,
+  Southern Pines' sand and Mountain, on High, Low and Phone, every view: 1
+  to 136 pixels (0.0001 to 0.0094%), the same scattered specks, none
+  gathered on the grass or Mountain's meadows. Exact.
+- **Item 4** (label `mask`: the build above against the same with the ring
+  out of the mask; Parkland, Hawaii, Southern Pines, High, into the sun):
+  0.0013 to 0.0026% at the sun view, within the two-load noise: the god
+  rays are not changed by the grass at these spots.
+- **Item 1's new hash** (label `final`: the whole change, Parkland and
+  Desert Mountain, High, Low, Phone): the play camera 6.2 to 9.5% of pixels
+  on High and Low and 2.3 to 2.8% on the Phone (mean difference 0.2 to 0.8
+  of 255), knee height 1.2 to 1.9%, the sun view 1.2% on Parkland; the free
+  camera 40 m up within the noise. The changed pixels lie in the thinning's
+  band only -- none within about 8 m of the ball (the Phone's 6), where
+  nothing thins -- patch by patch: a different random set of patches stands
+  in the 8 to 32 m band, as many of them (the count above). The two play
+  stills side by side read alike to the eye. Decision for the coordinator:
+  this, or `THIN_SORT` false (the exact build: the tile cut past the fade
+  only, about 16% of the draws at most and far less of what is sent).
+
+**Not seen or not measured**: no frame measurement (the coordinator's, on
+`bench/shots/dist-perf/index.html`); Medium and Ultra pictures; motion (the
+clock was held); the god rays with the sun low behind tall native grass at
+knee height; the see-through copies and the tree-way ring's two programs
+left as they are.
