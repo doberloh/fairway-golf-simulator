@@ -20889,14 +20889,49 @@ What it says:
   points, the shadow coordinates, the view vectors and the carpet's own
   lane, clear and focus terms), which is why taking one part off at a
   time never found it.
-- What it allows: an exact slimming of the carpet's vertex program, for
-  every landscape and with no change of picture (in hand; recorded below
-  when built and measured). What it does not change: on 1 December 2026
-  the owner ruled on the deserts' lawns with the figures above ("option
-  a. there was no grass before, it makes sense. please do carry over any
-  optimizations from other landscapes though"): the full lawn stays and
-  its miss is accepted (AGENTS.md, the one named exception;
-  RULES_HISTORY, *The 1.0 work*).
+- On 1 December 2026 the owner ruled on the deserts' lawns with the
+  figures above ("option a. there was no grass before, it makes sense.
+  please do carry over any optimizations from other landscapes though"):
+  the full lawn stays and its miss is accepted (AGENTS.md, the one named
+  exception; RULES_HISTORY, *The 1.0 work*). Every saving of the two
+  rounds is shared code and applies to the deserts as to the rest. The
+  fourth set, next, asked whether the vertex chain could be trimmed for
+  every landscape with no change of picture.
+
+**The fourth set: the exact trim recovers nothing, and the cost does not
+add up part by part** (10:59 to 11:19 am; the same method). Built back up
+from minvert, and the exact trim measured:
+
+| build | the carpet's vertex program | Low, card work | raw median a load at tee 1, ms |
+|---|---|---|---|
+| minvert | the bare place of each blade | +2 / +3 / 0% | 0.64 to 0.65 |
+| min+vary | minvert, writing the real program's full set of varyings (no work behind them) | +3 / +5 / +1% | 0.64 to 0.65 |
+| min+lit | minvert and three's lit chain (normal, view and world position, shadow coordinates, the haze's world point); none of the carpet's own terms | +6 / +8 / +6% | 0.67 to 0.68 |
+| min+wind | the real program with three's lit chain taken out: the gusts, heads, lane, clear, focus and colour only | +9 / +10 / +9% | 0.67 to 0.71 |
+| slim-all | the real program with the exact trim: the normal as one column of the instance matrix (every patch normal is (0,1,0)) and the haze's world point shared with three's | +7 / +10 / +7% | 0.67 to 0.68 |
+| none (the control) | the real program | +8 / +9 / +7% | 0.67 to 0.69 |
+
+(0.9.24 reads 0.63 to 0.64 in every one of these runs.)
+- **The exact trim is not built**: slim-all is the control to within a
+  point. The copies and the test written for it stay in
+  `docs/studies/fairway-1-0/perf-variants/` (local). No exact cut of the
+  shadow coordinates exists: Low reads its one, and on High the cascade is
+  chosen at the pixel.
+- **Carrying the varyings is about a point.**
+- **Either half of the program alone brings back most of the cost**:
+  three's chain without the carpet's terms 4 to 5 points of the 6 to 8,
+  the carpet's terms without three's chain all of them. The parts do not
+  add; taking any one out (the first set), or one whole half, recovers
+  little or nothing, and only taking out both does. So nothing short of a
+  much lighter program as a whole, or fewer instances, recovers it. The
+  larger restructurings that would (per-patch terms computed once a patch
+  by a transform-feedback pass, or patches' roots ordered first behind an
+  index buffer) are not built: on this card the whole of it is 0.04 to
+  0.05 ms a frame on Low, on a tier where the card is not the limit, and
+  the owner has ruled on the deserts.
+- **What this card cannot say** is what the carpet's vertex work costs a
+  weak card, where it may be a larger share. Owed: the phone profile and
+  a real weak device before 1.0 (TODO).
 
 **Seaside High with the rate held at 60** (10:19 to 10:30 am;
 `tools/frame-ab.mjs --paced`, new that morning: the two browser switches
@@ -20932,4 +20967,67 @@ failure was `look`, "the flourish preview drew 25 pixels" (its threshold
 30); alone straight after it failed once a different way (the hole-out
 flourish step; TODO, *The `look` smoke journey failed once*), then passed
 3 of 3. The changed files' tests: 763, none failing; the fingerprint check
-unchanged. The whole Node suite has not been run on 39f8926b.
+unchanged. The whole Node suite ran on the card's round's tree (e1868218):
+1,980 tests, none failing.
+
+### Mountain's meadow and Hawaii's native grass: the owner's colours (1 December 2026)
+
+Two choices from the owner's decisions list of 1 December 2026, both
+`src/biomes.js` records and nothing else; no ground moves (the fingerprint
+check: every landscape unchanged), no blade, clump, draw, program or
+texture is added. Every value is PLACED, judged in stills.
+
+**Mountain's meadow** ("give it its own soft alpine green-gold"). The
+meadow (the third native slot, 3.3% of the property) read as a pale
+yellow wash from the play camera, brighter than the rough round it. Two
+causes: it had no paint of its own, so it took the default native straw
+(grounds.js `GROUND_TINT`, `#b3a35a`), and the alpine stand's flower heads
+and tips run to the region's lemon accent (`#e8d36a`).
+- Built: `groundTints: {native: '#757244'}`, an olive paint, on the
+  `mountains` record; and `far: .14` on its native carpet entry, because
+  with the paint nearer the leaf the default .55 carried the far paint
+  about .9 of the way to the leaf, over floor.js `NATIVE_CAP` (at .14 the
+  drift is 0.231 against the cap's 0.25; tests/carpet-wiring.test.mjs).
+- **Tried and dropped: recolouring the blades too.** Round 1 also gave
+  the long grass an olive leaf (`#62743c`, from `#6f8a48`) and a
+  straw-gold accent (`#b09a55`). It read best on the meadow, but a
+  landscape has one leaf and one accent, the colonies in the rough take
+  them too, and the rough's yellow alpine flower clumps went dull
+  course-wide. The owner asked for the meadow only. A carpet record has
+  no colour of its own for its stand (floor.js `carpetOf`); a stand colour
+  per ground there would separate them, and is not built.
+- Seen (High, 2560 by 1440, play camera and knee height; Low, play
+  camera): a muted olive green-gold flecked with small yellow flowers, no
+  longer a wash; still a touch warmer and brighter than the rough nearest
+  the camera, and clearly a different ground; the rough's clumps the same
+  as before. On Low it reads more yellow-olive than on High. Not seen:
+  from above, Medium, Ultra, the phone, motion.
+
+**Hawaii's native grass** ("a deeper, less yellow green with taller seed
+heads", to be shown before and after). From the play camera the stand
+read as one flat lime field: leaf `#6a9a44`, its tips running to a lime
+accent `#a8b060`.
+- Built on the `hiresort` record: a `longGrass` of its own with leaf
+  `#4a8040` and accent `#c8a88a` (a pink-buff the stand's tips, the
+  patch-to-patch drift and the colonies' seed stalks run toward), the
+  colonies 1.25 and 1.05 m (from 1 and 0.8); the native carpet entry
+  `height: [.5, .9]` (from the bunch carpet's 0.4 to 0.75 m). The owner's
+  under-tint .65 and far tint .55 (p8, "Green") are kept.
+  `TRAITS.hawaii` is untouched.
+- **Not changed: the heads themselves.** Their colour, share and size are
+  floor.js `STAND.grassbunch` (a tan `#cdb98a` brush on 35% of patches),
+  shared with California Coast and the two deserts. A Hawaii-only head
+  would take a head colour in the carpet record passed through
+  `carpetOf`, and one KINDS entry; not built.
+- Seen (the same views): the lime is gone on High, a deeper green with
+  fine tan heads scattered through it, texture from the play camera; at
+  knee height thin blades with diamond heads, not clumps. On Low it is
+  less lime than before but lighter and more khaki than High. The heads
+  are tan; the pink-buff shows only in stalks and tips. Shown to the
+  owner 1 December 2026; the owner's yes or no is awaited.
+
+tests/seasons.test.mjs: Mountain in spring is now checked to keep the
+record's own tints unchanged (it had none before; the check that no
+bloom tint is added stands). Pictures:
+`bench/shots/overhaul/before-native-*/`, `lk1-*` (Hawaii's after, and
+Mountain's dropped round), `lk2-*` (Mountain's after), local.

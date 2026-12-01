@@ -927,7 +927,19 @@ const LAND = {
   // colonies' 0.8-1 m. PLACED. The ground under it is green by the owner's
   // choice (p8, 30 November 2026, shown gold beside green: "Green"): the
   // build round's .65 under-tint and .55 far tint (floor.js OWNER_TINTED).
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbunch', under: .65, far: .55}},
+  // THE DEEPER GREEN AND TALLER SEED HEADS (the owner, 1 December 2026, from
+  // the decisions list: "a deeper, less yellow green with taller seed heads").
+  // The stand read as one flat lime field from the play camera: the leaf
+  // `#6a9a44` ran its tips toward a lime accent `#a8b060`. Guinea grass under
+  // natal and fountain grass heads instead: a deeper, bluer leaf; a pink-buff
+  // accent, which the stand's tips and patch-to-patch drift and the colonies'
+  // seed stalks run toward (the heads keep floor.js STAND's tan brush and
+  // copper wisp, a table the other landscapes share); the stand a little
+  // taller (the bunch carpet's 0.4-0.75 m) and the colonies' heads standing
+  // higher over it. Colours, heights only: no blade, clump or draw more; the
+  // under-tint and far tint the owner chose are kept. PLACED.
+  longGrass: {...TRAITS.hawaii.longGrass, families: [['grassbunch', 2, 1.25], ['grassfescue', 1, 1.05]], leaf: '#4a8040', accent: '#c8a88a'},
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbunch', height: [.5, .9], under: .65, far: .55}},
   stands: {...TRAITS.hawaii.stands, edge: 80, near: 55, patch: .25, spacing: 14, share: .5, under: {spacing: 12, plants: [['naupaka', .5], ['tiplant', .3], ['hibiscus', .2]]},
    plants: [['hicookpine', .42], ['hiironwood', .3], ['himonkeypod', .14], ['flcoconut', .14]]},
   plants: [['hicookpine', .24], ['flcoconut', .18], ['himonkeypod', .1], ['hiironwood', .12], ['naupaka', .12], ['tiplant', .08], ['hibiscus', .06], ['plumeria', .05], ['bougainvillea', .05]],
@@ -1066,7 +1078,25 @@ const LAND = {
   // p2b-r1), then dulled it to a meadow gold of its own; since stage C the
   // yellow is the alpine grass's flowers again, its blades green (floor.js
   // FAMILIES). PLACED: the height.
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassalpine', height: [.25, .45]}},
+  // `far` .14 (1 December 2026): with the olive paint below nearer its leaf,
+  // the default .55 moved the far paint about .9 of the way to the leaf, over
+  // floor.js NATIVE_CAP (tests/carpet-wiring.test.mjs). PLACED.
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassalpine', height: [.25, .45], far: .14}},
+  // THE MEADOW'S OWN ALPINE GREEN-GOLD (the owner, 1 December 2026, from the
+  // decisions list: "give it its own soft alpine green-gold"). The meadow read
+  // as a pale yellow wash from the play camera and from above, brighter than
+  // the rough round it: its paint was the default native straw (grounds.js
+  // GROUND_TINT `#b3a35a`) and the alpine stand's flowers and tips ran to the
+  // Rockies' lemon seed-head yellow (`#e8d36a`). Late-summer sedge and fescue
+  // instead: an olive paint, no brighter than the rough beside it and still
+  // warmer than it. Round 1 also gave the long grass an olive leaf
+  // (`#62743c`) and a straw-gold accent (`#b09a55`), which read well on the
+  // meadow, but the accent is the colonies' too and dulled the rough's yellow
+  // alpine clumps course-wide, and the owner asked for the meadow only: a
+  // carpet record has no colour of its own for its stand (floor.js carpetOf),
+  // so the blades keep the region's (bench/shots/overhaul/lk1-*, local). A
+  // record change: no ground moves. PLACED: the paint.
+  groundTints: {native: '#757244'},
   fallen: {from: ['mtponderosa', 'mtlodge', 'mtspruce', 'nwfir'], kind: 'pinestraw'},
   stands: {edge: 45, wobble: 18, ramp: 18, patch: .2, scale: 240, near: 35, spacing: 9, share: .6,
    under: {spacing: 8, plants: [['huckleberry', .6], ['fern', .4]]},

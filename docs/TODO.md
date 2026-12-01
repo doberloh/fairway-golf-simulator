@@ -375,13 +375,17 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     stays on Desert Resort and Desert Mountain though it reads slower
     than 0.9.24 on the card (Low +5 to +10%, High +1 to +2%; about 0.05
     ms a frame on this card). Every saving is shared code and already
-    applies there. **What the cost is made of is found** (eleven
-    one-part-off builds, RESEARCH, *The sizing experiments*): not the
+    applies there. **What the cost is made of is found** (fifteen
+    measuring builds, RESEARCH, *The sizing experiments*): not the
     pixels (a lawn that draws none costs the same), not uploads (none),
     not the draws (10); 6 to 8 of the 8 to 10 points on Low are the
-    carpet's vertex program as a whole. **Owed: the exact slimming of
-    that program, for every landscape, no change of picture** (in hand),
-    then its measurement.
+    carpet's vertex program as a whole, and its parts do not add up:
+    either half alone brings most of the cost back. **The exact trim was
+    measured at nothing and is not built**; only a much lighter program
+    as a whole (large) or fewer blades would recover it. Left there:
+    0.04 to 0.05 ms a frame on this card. **Owed: what the carpet's
+    vertex work costs a weak card** (the phone profile, a real weak
+    device), which this card cannot say.
   - **All fifteen landscapes are measured on Low and High since the
     contrast** (RESEARCH, *The seven landscapes not measured since the
     contrast*): on the card thirteen are faster than or level with
@@ -406,12 +410,19 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - Something uploads 28 KB a frame in 5 `bufferSubData` calls at a still
     camera on Desert Resort Low, lawn or no lawn (gl-count, 1 December
     2026). Not traced; not known whether 0.9.24 does.
-  - **The owner's look choices of 1 December 2026, being built:**
-    Mountain's meadow in its own soft alpine green-gold; Hawaii's native
-    grass a deeper, less yellow green with taller seed heads, to be shown
-    before and after. Kept as they are by the owner the same day: the
-    Pacific Northwest's native grass under trees (9.4% of a course), and
-    both tree warnings.
+  - **The owner's look choices of 1 December 2026, built and seen in
+    stills only** (RESEARCH, *Mountain's meadow and Hawaii's native
+    grass*): Mountain's meadow on an olive paint of its own (the blades
+    keep the region's colours: recolouring them dulled the rough's yellow
+    flower clumps course-wide, and a stand colour per ground in floor.js
+    `carpetOf` would be the way to separate them, not built); Hawaii's
+    native grass a deeper green, taller, with a pink-buff accent (its
+    seed heads keep the shared tan of floor.js `STAND.grassbunch`).
+    **Owed: the owner's yes or no on both from the pictures sent**; on
+    Low both read yellower than on High; not seen from above, on Medium,
+    Ultra or the phone, or in motion. Kept as they are by the owner the
+    same day: the Pacific Northwest's native grass under trees (9.4% of a
+    course), and both tree warnings.
   - The plan's items 7 to 12, not built
     (`docs/studies/fairway-1-0/PERF-PLAN.md`, local).
   - The see-through trees' extra dissolve copies and the tree-in-the-way
