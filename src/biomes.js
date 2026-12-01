@@ -892,10 +892,10 @@ const LAND = {
   title: 'Plantation Point', tag: 'Cook pines in lines, green slopes and the Pacific.',
   // THE CARPET (step 2, stage B): a mown rough as lawn; the green slopes'
   // native bunchgrass as its leading family's stand (stage C), under its
-  // colonies' 0.8-1 m. PLACED. No under-tint (p7: the build round's .65
-  // painted its sand green from outside, against the map; its bunch grass
-  // grows in tussocks on the sand instead, floor.js STAND `share`, `clump`).
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbunch'}},
+  // colonies' 0.8-1 m. PLACED. The ground under it is green by the owner's
+  // choice (p8, 30 November 2026, shown gold beside green: "Green"): the
+  // build round's .65 under-tint and .55 far tint (floor.js OWNER_TINTED).
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbunch', under: .65, far: .55}},
   stands: {...TRAITS.hawaii.stands, edge: 80, near: 55, patch: .25, spacing: 14, share: .5, under: {spacing: 12, plants: [['naupaka', .5], ['tiplant', .3], ['hibiscus', .2]]},
    plants: [['hicookpine', .42], ['hiironwood', .3], ['himonkeypod', .14], ['flcoconut', .14]]},
   plants: [['hicookpine', .24], ['flcoconut', .18], ['himonkeypod', .1], ['hiironwood', .12], ['naupaka', .12], ['tiplant', .08], ['hibiscus', .06], ['plumeria', .05], ['bougainvillea', .05]],
@@ -964,11 +964,10 @@ const LAND = {
   longGrass: {...TRAITS.california.longGrass, leaf: '#8a9056', accent: '#b8a870'},
   // THE CARPET (step 2, stage B): a mown rough as lawn; no native ground in
   // its landform, but on a built course's the terraces' bunchgrass, its
-  // leading family, as a stand (stage C), in tussocks since p7 (floor.js
-  // STAND `share`, `clump`), painted past the carpet `far` .65 of the way to
-  // its colour (its leaf is near its native paint, so the cap, floor.js
-  // NATIVE_CAP, allows less than Hawaii's). PLACED.
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbunch', far: .65}},
+  // leading family, as a stand (stage C), on green ground: Hawaii's treatment
+  // (p8, the coordinator: it follows Hawaii's family; floor.js OWNER_TINTED),
+  // its .65 under-tint and .55 far tint. PLACED.
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassbunch', under: .65, far: .55}},
   stands: {...TRAITS.california.stands, under: {spacing: 8, plants: [['coastalsage', .5], ['shrub', .5]]},
    plants: [['ccmpine', .4], ['cccypress', .3], ['ccliveoak', .15], ['cceuc', .15]]},
   fallen: {from: ['ccmpine', 'cctorrey', 'cccypress'], kind: 'pinestraw'},
@@ -1039,11 +1038,11 @@ const LAND = {
   // parts (four draws); one family in three shapes is three. Stage B dulled
   // the cream of its heads (#efe4c4) to a pale green straw, since run up
   // whole blades it stood as bleached white patches (p2b-r1); since stage C
-  // the cream is the plumes' alone. PLACED: the height. No under-tint (p7:
-  // the build round's .45 painted its gold waste as green as the rough from
-  // the fairway; its wiregrass grows in tussocks on the gold instead, floor.js
-  // STAND `share`, `clump`).
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassplume', height: [.5, .9]}},
+  // the cream is the plumes' alone. PLACED: the height. The ground under it is
+  // green by the owner's choice (p8, 30 November 2026, shown gold beside
+  // green: "Green"): the build round's .45 under-tint and .55 far tint
+  // (floor.js OWNER_TINTED).
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassplume', height: [.5, .9], under: .45, far: .55}},
   stands: {...TRAITS.florida.stands, edge: 90, near: 60, patch: .3, spacing: 16, share: .3, under: {spacing: 14, plants: [['sawpalmetto', .5], ['seagrape', .3], ['hibiscus', .2]]},
    plants: [['lowsabal', .32], ['lowliveoak', .26], ['flcoconut', .2], ['flroyal', .1], ['southloblolly', .12]]},
   plants: [['flcoconut', .2], ['lowsabal', .16], ['flroyal', .08], ['lowliveoak', .12], ['southloblolly', .06], ['seagrape', .1], ['sawpalmetto', .1], ['hibiscus', .05], ['bougainvillea', .04], ['sawgrass', .05], ['muhlygrass', .04]],
@@ -1063,7 +1062,10 @@ const LAND = {
   // (p2b-before).
   // No under-tint and a lighter far tint (p7, floor.js NATIVE_CAP: its leaf is
   // near its native paint, so the cap allows the least of any landscape).
-  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassfescue', far: .3}},
+  // `colonyTone` (p8): its colonies in the rough read as bright orange flecks
+  // beside its stand's copper-brown, fescue's and bluestem's alike; darker
+  // and duller, heads included (floor.js carpetOf). PLACED.
+  carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grassfescue', far: .3}, colonyTone: {gain: .72, sat: .7}},
   stands: {edge: 50, wobble: 22, ramp: 20, patch: .2, scale: 240, near: 35, spacing: 9, share: .6,
    under: {spacing: 8, plants: [['shrub', .5], ['bracken', .5]]},
    plants: [['norpine', .35], ['southwhitepine', .2], ['nobirch', .2], ['parkmaple', .15], ['whiteoak', .1]]},

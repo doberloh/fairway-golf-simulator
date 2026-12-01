@@ -156,46 +156,104 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   0.9.24*): nothing slower on the card, the morning's extra wait gone, three
   spots only level (Hawaii Low's whole frame, Hawaii Ultra's wait, Parkland
   on the iPhone 13 profile).
-  **The tussock round is a third checkpoint, better again and still NOT
-  accepted** (30 November 2026; RESEARCH, *The native look from the play
-  camera*, the tussock round; pictures `bench/shots/overhaul/p7-sheets/`).
-  The build round's under-tint was a dead end: it painted Florida's gold
-  waste and Hawaii's sand as green as the rough from the fairway and from
-  above, against the 2D map. The rule since: **the paint is the landscape's
-  colour and the map's; the grass reads on top of it** (floor.js
-  `NATIVE_CAP`, a test on all nine stand landscapes). Florida's and Hawaii's
-  native grass now grows in tussocks with bare ground between, painted on as
-  soft blobs past the carpet; the aim lane lowers the grass instead of
-  baring a stripe; Florida's plumes are fuller. Seen in stills: Florida and
-  Hawaii gold again from outside; Florida's waste reads as 0.9.24's did,
-  tussocks with white plumes on gold; Lowcountry a gold hay field with no
-  stripe; Northern Woods copper hay; Parkland a pale meadow.
-  **Wrong, and owed before it is accepted:**
-  - **Hawaii: the tussocks stop reading about 10 m past the ball**
-    (`p7-sheets/long-hiresort.jpg`), though every one still stands out to 12
-    m and half of them at 18 (counted: `docs/studies/fairway-1-0/
-    p7-keepstats.mjs`, local). So the fault is the tussock, not the paint:
-    flat lime stars on sand where 0.9.24 had dark green mounds. Owed: an
-    upright, dark-rooted, deeper green tussock; a gentler thinning of whole
-    tussocks; the painted blobs kept at full strength further out.
-  - Colonies in the rough: Northern Woods' flecks are still bright orange;
-    on Low, Southern Pines' and Mountain's are fainter than at the last
-    checkpoint and far fainter than 0.9.24's.
-  - A tussock patch is drawn up to about 0.3 m toward its tussock's centre,
-    and only its paint is read again there: whether one can root on a
-    fairway or bunker edge is not checked.
-  - The painted tussocks' share is sampled when a course loads (about 54 ms,
-    the builder's figure): owed as a constant, since Hawaii's wait was only
-    level with 0.9.24's.
-  - **Not seen:** Phone in a browser (the phone branch of the new ground
-    text has never compiled on a card); the long view on Lowcountry,
-    Northern Woods and Parkland with the lighter far tint; the final lane on
-    Northern Woods and Parkland; Medium and Ultra; a moving camera; the
-    seasons; the California coast's tussocks (a built course's only). The
-    Pacific Northwest's native ground is seen only in shade under its trees
-    and from outside, which is where it grows.
+  **The tussock round (93bbcaa5) was a third checkpoint and a wrong turn**
+  (30 November 2026; RESEARCH, *The native look from the play camera*):
+  Florida's and Hawaii's native grass in clumps on bare gold, the session
+  steering back toward 0.9.24's look. The owner rejected the clumps (below),
+  so they are out again. It also cost wait: measured against 0.9.24 (local
+  log `docs/studies/fairway-1-0/measure-p7.log`), start to the main menu
+  went 13.52 to 14.06 s on Hawaii at Low and a course load 9.33 to 9.76 s,
+  because its tussock text sat in every landscape's ground program (one
+  ground program takes 2.5 to 2.9 s to compile on this card, the builder's
+  figure). Kept from it: the `native` spot in `tools/frame-ab.mjs`.
+  **The round after it (thin blades again) is the state now, and is NOT
+  accepted or measured:**
+  - The frame rate and both waits against 0.9.24, every tier: owed. The
+    builder's own load runs read level on a noisy machine.
+  - Colonies in the rough: Southern Pines' and Mountain's are still much
+    fainter on Low than 0.9.24's yellow-green tufts. Northern Woods' are
+    copper-brown now.
+  - From the play camera a small lighter spot the size of the ball's ring
+    sits at the ball (the lane's lowering in front of it).
+  - **Not seen:** Phone on the green build; a moving camera; Medium and
+    Ultra; the seasons; smoke.
+  **The owner's review of the third checkpoint** (30 November 2026, about
+  3:45 and 5:00 pm) overturns part of it and adds work:
+  - **No chunky clumps.** "The native grasses ... still look like chunky
+    clumps. Florida and hawaii resort in particular ... I prefer the thinner
+    blade grasses ... like the florida palms bebdb686 build." The tussocks
+    come out; thin continuous stands go back. Shown both grounds under them
+    on Florida and Hawaii (`bench/shots/overhaul/p8-sheets/choice-*.jpg`),
+    the owner chose "Green": the ground tinted toward the grass, over the
+    session's own rule that native ground keeps the map's gold. The rule
+    stays only where he was not shown the choice.
+  - **No cleared line.** "The line of cleared grasses still looks like its
+    there. Looks like its on the aim line? Please make sure that does not
+    happen." And later, of a knee-height still: "i still, see the cleared
+    grass around the ball and aim line. Dont lose that fix." So no grass is
+    cleared, bared or shrunk whole anywhere, for the ball, the aim or the
+    camera's lane; only a blade between the eye and the ball lowers toward
+    its own root under the sight line; the aim line rides on top of tall
+    grass; a test pins it.
+  - **The rough carpet goes on every landscape, and must be seen.** "We are
+    making sure we add the 'carpet' for just the regular rough to all
+    courses right? I think the rough is a little hard to see ... because it
+    blends in. Maybe it needs to be darkened a bit." Offered two ways, the
+    owner chose: "more light and dark within the grass makes sense to me",
+    the average colour unchanged (so no darker disc round the ball), and
+    "a little variance to native grass colors as well". Owed on the lawn
+    and on every stand, with a long view.
+  - **Pacific Northwest's native ground needs rework**: "doesn't appear to
+    have any grass at all in the native grass area? ... the pictures are
+    also off of the playable landscape." Found (local,
+    `docs/studies/fairway-1-0/PACNW-NATIVE.md`): the capture put the ball
+    5 m OUTSIDE the property, where the ground still answers "native" and
+    the carpet grows nothing. On its real native ground (a bog edge 30 m
+    from the first fairway) the sedge grows on every cell and reads as
+    grass (`bench/shots/overhaul/pacnw-study/`). Owed: the capture's spot
+    rule (inside the property, in the open, near a hole's line) in
+    `tools/capture/rough-ball.mjs`; and a real gap it found: on native
+    ground under conifers the carpet's pine-straw rule refuses patches the
+    paint shows as native, bare on 10 to 15% of the Northwest's native
+    ground and 8 to 12% of Northern Woods'. The Northwest has little native
+    ground near play (0.8 to 2.6 ha a course, nearly all in the forest
+    belt), and the owner: "if there is no native grass on generated courses
+    in PNW, lets add that ... PNW native grass would mostly be under clumps
+    of trees in the rough." Owed: native ground under and round the clumps
+    of trees in its rough, which moves every Northwest seed
+    (`GENERATOR_VERSION`, with Mountain and California Coast).
+  - **Native grass where there is none** ("for some of these courses
+    without native grass would it make sense to add it"): the owner's answer,
+    "add to all three". Owed: wiregrass on Southern Pines' sand waste, drawn
+    only (it still plays as sand); new native ground on Mountain and
+    California Coast, which moves a seed's course there (`GENERATOR_VERSION`
+    and its line, bench `--since`, the version notice on old rounds).
+    Mountain's two wild-ground channels are both taken (rock, scree); the
+    owner: "add the third slot, keep the scree", so a third slot is owed,
+    general, costing nothing where it is not used. Plan (local):
+    `docs/studies/fairway-1-0/NATIVE-ON-THREE.md`.
   **Still to carpet:** Prairie, Badlands, Desert Mountain, Desert Resort
-  (a scrub kind for the deserts).
+  (a scrub kind for the deserts), and Redwood Coast's rough (it was to keep
+  the old scatter; the owner said all courses).
+- [ ] **Trees near the camera** (the owner, 30 November 2026: "Trees off
+  camera are also disappearing with their shadows (like if a tree is behind
+  me). I'm thinking trees should become semi transparent when we are close,
+  dont obstruct the camera view at all, and dont remove their shadows, and
+  we need to make it clear if the tree is in between the ball and the aim
+  point"). Built on `fairway-1-0`, NOT yet switched on, committed, smoked
+  or measured: a cleared tree is drawn see-through and keeps its shadow
+  (instance-cull.js); only a tree that can be in the picture is cleared
+  (camera-tours.js); a pure rule finds a tree on the shot's path
+  (flight-trees.js), shown as a word on the lie's line and a ring on the
+  tree (round-hud.js, tree-way.js; the owner: "The tree warning looks
+  good"). Owed: the few lines in vegetation.js and renderer.js that switch
+  it on; its docs (a draft is in `docs/studies/fairway-1-0/
+  trees-docs-draft.md`, local); smoke; the frame rate with and without its
+  saving (whole trees behind the camera only within 25 m), which can change
+  an off-screen tree's shadow shape on a turn; the upright phone layout,
+  not seen; rocks, logs and houses in the way are still hidden outright.
+  The owner's open call: whether leaves alone should warn (only trunks stop
+  a ball today).
   **No ring at a distance** (the owner, the same day, seeing tall old blades
   standing in a band just past Parkland's carpet): nothing taller, darker or
   sparser may start at a radius from the camera. On lawn the course-wide

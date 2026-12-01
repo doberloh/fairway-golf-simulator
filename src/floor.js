@@ -198,34 +198,25 @@ const linear = hex => [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2
 // `tip` the family's own tipShare where the full colour was too strong
 // (Northern Woods' fescue ran to a neon orange against the pines, p6-r1).
 // `heads` the share of patches that show a head (it was `share` until p7,
-// which gave `share` to the clump lever below).
+// which gave `share` to the cover lever below); `dim` a head's colour at its
+// stem over its tips (HEAD_DIM where not given).
+// THE COVER LEVER (p7; kept in p8 for the last four's `scrub` kind,
+// PIECE-1-LAST-FOUR): `share`, the share of the grid's points that grow a
+// patch of this kind -- a kind's own cover, not the tier's -- point by point
+// by the cell's own `keep` draw against the tier's density times the share
+// (`shareGrows`), so a lower tier still grows a subset. No family sets it.
+// (p7's tussocks -- patches gathered into clumps on 1.1 m cells and painted
+// past the carpet -- were taken out in p8 at the owner's word, 30 November
+// 2026: "I prefer the thinner blade grasses"; RESEARCH.md, the tussock round.)
 // Every number PLACED, judged in the build round's pictures (p6).
-//
-// TUSSOCKS (p7, 30 November 2026; RESEARCH.md, *The native look from the play
-// camera*, the tussock round). A thin stand spread evenly over sand averages
-// to sand from the play camera; 0.9.24's clumps read because they were dark
-// masses with sand between. A family may grow in tussocks: `share` the share
-// of the grid's points that grow a patch (the CLUMP LEVER: a kind's own
-// cover, not the tier's), and `clump` the cell in metres a tussock stands in
-// (TUSSOCK, tussockOwner): points within a tussock's radius of its centre
-// grow, the rest are bare paint. A kind with a `share` and no `clump` (the
-// last four's `scrub`, PIECE-1-LAST-FOUR) thins point by point instead
-// (`shareKeep`). `body` the tussock's own blade shape over the stand's: a
-// tight base, broad blades fanned out; `rootDark` its own darker root; `dim`
-// its head's colour at the stem over its tips (HEAD_DIM where not given);
-// `tone` {gain, sat} its blades darker and richer than the leaf (p7's first
-// tussocks read as pale lime sprigs beside 0.9.24's dark clumps).
-// Every number PLACED (p7).
 export const STAND = {
  grassfescue: {blades: 10, mix: [0, .4], tip: .65, head: {stems: 1, shape: 'wisp'}, heads: .5, colour: '#a8683c', hue: [-.1, .06, .2]},
  grasstallfescue: {blades: 10, mix: [.1, .45], head: {stems: 1, shape: 'wisp'}, heads: .6, colour: '#cdbb8e'},
  grassbluestem: {blades: 11, mix: [.6, 1], head: {stems: 1, shape: 'finger'}, heads: .6, colour: '#a8582c'},
  grassmarram: {blades: 12, mix: [.3, .75], head: {stems: 1, shape: 'spike'}, heads: .5, colour: null},
- grassbunch: {blades: 10, mix: [0, .25], head: {stems: 1, shape: 'brush'}, heads: .5, colour: '#cdb98a', half: .036,
-  share: .65, clump: 1.1, body: {radius: .16, half: .085, lean: [25, 58], rise: .55}, rootDark: .55, tone: {gain: .7, sat: 1.05}},
+ grassbunch: {blades: 10, mix: [0, .25], head: {stems: 1, shape: 'brush'}, heads: .35, colour: '#cdb98a', half: .036},
  grassalpine: {blades: 11, mix: [.1, .4], head: {stems: 1, shape: 'flower'}, heads: .7, colour: null},
- grassplume: {blades: 10, mix: [0, .2], head: {stems: 1, shape: 'lens'}, heads: .8, colour: '#f6f0e0', dim: .78,
-  share: .65, clump: 1.1, body: {radius: .12, half: .065, lean: [10, 34], rise: .55}, rootDark: .55, tone: {gain: .64, sat: 1.25}},
+ grassplume: {blades: 10, mix: [0, .2], head: {stems: 1, shape: 'lens'}, heads: .6, colour: '#f6f0e0', dim: .78},
  grasssedge: {blades: 14, mix: [.1, .5], head: null, heads: 0, colour: null},
  grasswheat: {blades: 12, mix: [.1, .5], head: {stems: 1, shape: 'spike'}, heads: .5, colour: null},
  grassgrama: {blades: 13, mix: [.1, .5], head: {stems: 1, shape: 'comb'}, heads: .5, colour: null},
@@ -238,12 +229,12 @@ export const STAND = {
 // colony's blades darker and richer than the leaf, which over the lit lawn
 // read as pale ghost fountains (p4n-v5 colony-eye). The full kind's blades
 // `wide` times broader and its footprint `spread` wider. PLACED.
-// `body` a family's own [gain, saturation] over COLONY_BODY's: Northern Woods'
-// fescue colonies read as bright orange flecks in the rough beside the
-// copper-brown of its stand (p6), so fescue's colonies are browner (p7; seen
-// in p7-r3 and NOT enough: Northern Woods' flecks are still orange). PLACED.
+// (p7 made fescue's colonies browner on every landscape, gain .74 and
+// saturation .8: Northern Woods' flecks stayed orange and Southern Pines'
+// and Mountain's fescue went fainter on Low. p8 takes it out for a tone of
+// Northern Woods' own, its carpet record's `colonyTone`.)
 export const COLONY_LOOK = {
- grassfescue: {blades: 22, mix: [.08, .4], body: {gain: .74, sat: .8}},
+ grassfescue: {blades: 22, mix: [.1, .5]},
  grasstallfescue: {blades: 22, mix: [.1, .45]},
  grassbluestem: {blades: 22, mix: [.3, .75]},
  grassmarram: {blades: 22},
@@ -259,8 +250,15 @@ export const COLONY_LOOK = {
 // `lowWide`, `lowSpread` the look kind's (Low and Phone) blades and footprint
 // over stage C's (p7: on Low, Southern Pines' and Mountain's colonies barely
 // showed beside 0.9.24's; broader, not more triangles, which a test pins).
-// Seen in p7-r3 and NOT enough: they still barely show on Low. PLACED.
-export const COLONY_BODY = {gain: .82, sat: 1.1, wide: 1.35, spread: 1.15, lowWide: 1.6, lowSpread: 1.2};
+// At 1.6 and 1.2 (p7-r3) they still barely showed, darker than the lit lawn
+// at the High body's colour; and broader blades are chunkier, which the owner
+// turned down (p8, 30 November 2026). So p8 makes them read by colour and
+// count, the blades as fine as stage C's: `lowGain`, `lowSat` brighter and
+// richer than High's body, and a satellite clump beside `lowSatellite` of
+// them (the full kind's own, placed by hashes), each clump's blades cut so
+// that a clump and its share of satellites send no more triangles than stage
+// C's clump did (the pinned test). PLACED.
+export const COLONY_BODY = {gain: .82, sat: 1.1, wide: 1.35, spread: 1.15, lowGain: 1.05, lowSat: 1.3, lowSatellite: .5};
 export const standKind = family => `${family}:stand`;
 // The ground's native streaks' strength on a landscape (ground.js): the
 // ground's own .3 unless its native ground grows a stand (NATIVE_LOOK.streak).
@@ -282,20 +280,28 @@ export const underRatio = (base, leaf, under) => base.map((b, i) => 1 + (leaf[i]
 // beside them from the fairway and from above, while the 2D map still showed
 // them gold: a player could no longer see a different lie coming. The rule
 // now: the native paint as the ground draws it far from the camera (the
-// palette's native colour times the under-tint times the far tint, or the
-// painted tussocks' mean) stays nearer the palette's native colour than the
+// palette's native colour times the under-tint times the far tint) stays
+// nearer the palette's native colour than the
 // rough's, and moves no more than `NATIVE_CAP` of the way from the palette
 // colour to the stand's leaf (`paintDrift`: the distance moved over the
 // distance from palette to leaf, linear RGB). tests/carpet-wiring.test.mjs
-// holds it on every landscape whose native ground grows a stand, from the
-// uniforms vegetation.js actually sets. PLACED: .25.
+// holds it, from the uniforms vegetation.js actually sets, on every landscape
+// whose native ground grows a stand EXCEPT those in OWNER_TINTED. PLACED: .25.
+// The rule is the coordinator's, not the owner's: shown Florida and Hawaii
+// gold under the cap beside green at the build round's tint (p8, 30
+// November 2026, p8-sheets/choice-*.jpg), the owner chose "Green".
 export const NATIVE_CAP = .25;
+// THE OWNER'S GREEN (p8, 30 November 2026): the landscapes whose native
+// ground is tinted toward its grass by the owner's word, each with the
+// under-tint he was shown, so the number cannot drift unnoticed. The
+// California coast follows Hawaii's family and was given Hawaii's treatment
+// by the coordinator (not shown to the owner). The far tint is the build
+// round's .55 on all three.
+export const OWNER_TINTED = {flpalms: .45, hiresort: .65, calcoast: .65};
 const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const paintDrift = (palette, drawn, leaf) => dist3(drawn, palette) / Math.max(dist3(leaf, palette), 1e-6);
-// The far tint's share on a landscape: its record's `far`, else NATIVE_LOOK.cover;
-// on a tussock stand, how far a painted tussock goes toward the family's
-// colour: its record's `far`, else TUSSOCK.toward.
-export const nativeFarShare = biome => carpetOf(biome)?.kinds.native?.far ?? (carpetOf(biome)?.kinds.native?.clump > 0 ? TUSSOCK.toward : NATIVE_LOOK.cover);
+// The far tint's share on a landscape: its record's `far`, else NATIVE_LOOK.cover.
+export const nativeFarShare = biome => carpetOf(biome)?.kinds.native?.far ?? NATIVE_LOOK.cover;
 // The colony kind a tier draws on a landscape: stage C's on one with no stand
 // (Seaside), else the look kind on Low and Phone and the full kind from Medium
 // up (Low and Phone send no more colony triangles than stage C: Parkland on a
@@ -309,11 +315,10 @@ for (const [name, f] of Object.entries(FAMILIES)) {
  KINDS[colonyKind(name)] = {...look, ...f.colony, head: f.head};
  const s = STAND[name], c = COLONY_LOOK[name], L = NATIVE_LOOK, heads = L.heads && s.head, colour = s.colour ? linear(s.colour) : null;
  const colonyHead = f.head && s.head ? {stems: f.head.stems, shape: s.head.shape} : f.head;
- KINDS[colonyKind(name) + ':look'] = {...KINDS[colonyKind(name)], blades: c.blades, ...(c.mix ? {mix: c.mix} : {}), head: colonyHead, headColour: colour, ramp: L.colonyRamp, body: {...COLONY_BODY, ...(c.body ?? {})},
-  half: f.colony.half * COLONY_BODY.lowWide, radius: f.colony.radius * COLONY_BODY.lowSpread};
- KINDS[colonyKind(name) + ':full'] = {...KINDS[colonyKind(name) + ':look'], half: f.colony.half * COLONY_BODY.wide, radius: f.colony.radius * COLONY_BODY.spread, satellite: L.satellite};
- KINDS[standKind(name)] = {...KINDS[name], mix: s.mix, tipShare: s.tip ?? L.tipShare, ramp: L.ramp, rootDark: s.rootDark ?? L.rootDark, ...(s.half ? {half: s.half} : {}), ...(s.body ?? {}), hue: s.hue ?? null, ...(s.tone ? {tone: s.tone} : {}),
-  ...(s.share != null ? {share: s.share, clump: s.clump ?? 0} : {}),
+ KINDS[colonyKind(name) + ':look'] = {...KINDS[colonyKind(name)], blades: c.blades, ...(c.mix ? {mix: c.mix} : {}), head: colonyHead, headColour: colour, ramp: L.colonyRamp, body: {...COLONY_BODY, gain: COLONY_BODY.lowGain, sat: COLONY_BODY.lowSat}};
+ KINDS[colonyKind(name) + ':full'] = {...KINDS[colonyKind(name) + ':look'], body: COLONY_BODY, half: f.colony.half * COLONY_BODY.wide, radius: f.colony.radius * COLONY_BODY.spread, satellite: L.satellite};
+ KINDS[standKind(name)] = {...KINDS[name], mix: s.mix, tipShare: s.tip ?? L.tipShare, ramp: L.ramp, rootDark: L.rootDark, ...(s.half ? {half: s.half} : {}), hue: s.hue ?? null,
+  ...(s.share != null ? {share: s.share} : {}),
   ...(heads ? {blades: s.blades, head: s.head, headShare: s.heads, headColour: colour, ...(s.dim ? {headDim: s.dim} : {})} : {})};
  KINDS[farKind(standKind(name))] = {...KINDS[standKind(name)], half: KINDS[standKind(name)].half * FAR_WIDE};
 }
@@ -325,6 +330,14 @@ for (const [name, f] of Object.entries(FAMILIES)) {
 export const HEAD_TRIANGLES = {foot: 3, plume: 3, flower: 3, spike: 2, panicle: 2, comb: 1, tuft: 2, lens: 4, finger: 3, wisp: 4, brush: 4};
 // A kind's triangles a patch: a blade each, and its heads (the budgets count them).
 export const kindTriangles = k => k.blades + (k.head ? k.head.stems * HEAD_TRIANGLES[k.head.shape] : 0);
+// The look kind's (Low and Phone) blades and satellites (COLONY_BODY,
+// p8): a clump and its share of satellites send no more triangles than stage
+// C's clump, its heads kept, at least 6 blades. The full kind keeps COLONY_LOOK's.
+for (const name of Object.keys(FAMILIES)) {
+ const base = KINDS[colonyKind(name)], look = KINDS[colonyKind(name) + ':look'];
+ look.blades = Math.max(6, Math.floor(kindTriangles(base) / (1 + COLONY_BODY.lowSatellite)) - (kindTriangles(look) - look.blades));
+ look.satellite = COLONY_BODY.lowSatellite;
+}
 // THE LANDSCAPE'S LEADING FAMILY: its first long-grass family, as 0.9.24's near
 // ring grew on tall ground (vegetation.js, the old ring's `clumpModel`) and the
 // carpet painter takes the tip of. Its native ground's carpet is that
@@ -371,7 +384,7 @@ export const TODAY = {tile: 24, range: 2, tuftTriangles: 21, clumpShare: .4, clu
 // Stage B's record `accent` (a colour every tip went toward in place of the
 // long grass's own) is gone: it dulled each landscape's grass to straw.
 export const NONE = 'none';
-const NOT_GROUNDS = new Set(['colonyShapes']);
+const NOT_GROUNDS = new Set(['colonyShapes', 'colonyTone']);
 const resolved = new WeakMap();
 export function carpetOf(biome) {
  if (!biome?.carpet) return null;
@@ -389,7 +402,7 @@ export function carpetOf(biome) {
    : {kind: name, key: name, ...KINDS[name], ...(entry?.height ? {height: entry.height} : {})};
  }
  const list = Object.values(kinds);
- const out = list.length ? {kinds, names: [...new Set(list.map(k => k.kind))], blades: Math.max(...list.map(k => k.blades)), triangles: Math.max(...list.map(kindTriangles)), shapes: biome.carpet.colonyShapes ?? COLONY.variants} : null;
+ const out = list.length ? {kinds, names: [...new Set(list.map(k => k.kind))], blades: Math.max(...list.map(k => k.blades)), triangles: Math.max(...list.map(kindTriangles)), shapes: biome.carpet.colonyShapes ?? COLONY.variants, colonyTone: biome.carpet.colonyTone ?? null} : null;
  resolved.set(biome, out);
  return out;
 }
@@ -526,7 +539,7 @@ export function carpetBlades(kind, seed) {
 // the stem's top.
 // A head's colour at its stem over its tips' (carpetBlades `dim`). PLACED: .7.
 export const HEAD_DIM = .7;
-export const HEAD_UP = {foot: .09, plume: .22, flower: .04, spike: .16, panicle: 0, comb: 0, tuft: .24, lens: .3, finger: .12, wisp: .04, brush: .22};
+export const HEAD_UP = {foot: .09, plume: .22, flower: .04, spike: .16, panicle: 0, comb: 0, tuft: .24, lens: .28, finger: .12, wisp: .04, brush: .22};
 // A head's triangles at a stem's tip (x, y, z), its lean (ca, sa) and angle
 // `a`, pushed onto `position`. Sizes in metres at the kind's nominal height
 // (N); every one PLACED from the models' builders: bluestem's fingers .06 of
@@ -570,14 +583,15 @@ function headAt(k, x, y, z, ca, sa, position, a) {
   // of each family's own in four triangles or fewer). Sizes in metres across
   // at the kind's nominal height, heights in the patch's. PLACED.
   // Florida's plume: two feathery lenses crossed at right angles, narrow at
-  // the stem, widest 30% of the way up, tapering to a tip 30% of the patch
-  // up, nodding 10% of the patch out the stem's way. p6's lenses (4 cm
-  // across, widest two-fifths up) read as flat slivers at knee height, and
-  // p7's first (7 cm) still did: 10 cm across and fuller low down, cream at the stem to near white at
-  // the tip (STAND `colour`, `dim`). Hawaii's bottlebrush the same in
-  // narrower spindles (3.6 cm), widest half way. PLACED.
+  // the stem, widest two-fifths up (4 cm across), tapering to a tip 28% of
+  // the patch up, nodding 12% of the patch out the stem's way: the slim plume
+  // of the build round (bebdb686), the one the owner liked (p8). p7 made it 10
+  // cm across and fuller, which went with the tussocks; its colour stays,
+  // cream at the stem to near white at the tip (STAND `colour`, `dim`).
+  // Hawaii's bottlebrush the same in narrower spindles (3.6 cm), widest half
+  // way. PLACED.
   case 'lens': case 'brush': {
-   const lens = k.head.shape === 'lens', w = lens ? .05 : .018, up = lens ? .3 : .22, at2 = lens ? .3 : .5, nod = (lens ? .1 : .03) * N;
+   const lens = k.head.shape === 'lens', w = lens ? .02 : .018, up = lens ? .28 : .22, at2 = lens ? .4 : .5, nod = (lens ? .12 : .03) * N;
    for (let j = 0; j < 2; j++) {
     const b = a + j * Math.PI / 2 + .4, cb = Math.cos(b), sb = Math.sin(b), mx = ca * nod * at2, mz = sa * nod * at2;
     const L = at(-sb * w + mx, up * at2, cb * w + mz), R = at(sb * w + mx, up * at2, -cb * w + mz), T = at(ca * nod, up, sa * nod);
@@ -615,10 +629,7 @@ export function tipRatio(k, mean, accent, t) {
  if (k.tip === 'family') {
   // A head with a colour of its own carries a share of 2 (carpetBlades), and
   // takes that colour whole, whatever its blades' tipShare.
-  const own = t > 1.5 && k.headColour, share = own ? 1 : k.tipShare;
-  let target = own ? k.headColour : familyColour(accent, Math.min(1, t ?? (k.mix[0] + k.mix[1]) / 2));
-  // A tussock's body darker and richer than the leaf (STAND `tone`).
-  if (!own && k.tone) { const l = .3 * target[0] + .59 * target[1] + .11 * target[2]; target = target.map(c => Math.max(0, (l + (c - l) * k.tone.sat) * k.tone.gain)); }
+  const own = t > 1.5 && k.headColour, target = own ? k.headColour : familyColour(accent, Math.min(1, t ?? (k.mix[0] + k.mix[1]) / 2)), share = own ? 1 : k.tipShare;
   return mean.map((m, i) => (m + (target[i] - m) * share) / Math.max(m, 1e-4));
  }
  if (k.tip !== 'accent') return k.tipRatio;
@@ -699,123 +710,10 @@ export const thinGlsl = (fadeStart, d, h) => {
  const g = n => n.toFixed(3), near = Math.min(THIN.near, fadeStart * .6);
  return `smoothstep(0.,${g(THIN.band)},(1.-${g(1 - THIN.far)}*smoothstep(${g(near)},${g(fadeStart)},${d}))*${g(1 + THIN.band)}-${h})`;
 };
-
-// THE TUSSOCKS, PLACED AND PAINTED (p7, 30 November 2026; STAND `share`,
-// `clump`). The ground is cut into cells `clump` metres square; each cell
-// holds one tussock, its centre anywhere in the middle `jitter` of the cell
-// and its radius `size` [least, range] times the radius that grows `share`
-// of the grid's points (clump x sqrt(share / pi)), from one integer hash of
-// the cell (`tussockHash`: exact in JS and in GLSL's 32-bit unsigned
-// arithmetic, so the carpet's JS and the card agree to the bit). A point
-// belongs to the tussock whose radius it lies deepest inside, of the four
-// cells round it (the jitter and the largest radius keep every tussock within
-// reach of those four: tested). A carpet patch on a tussock kind grows only
-// inside a tussock, drawn `gather` of the way in toward its centre, so three
-// or four patches stand as one clump with bare paint between.
-//
-// PAST THE CARPET, THE GROUND PAINTS THEM (ground.js, the native branch): the
-// same tussocks as soft blobs `pad` metres wider than their gathered patches
-// (`soft` of the radius solid, each at its own strength from 1 - `vary` to 1
-// by its hash, `tussockTone`), in the family's colour (`toward` of the way
-// from the paint to `shade` times the leaf), each painted only as far as the
-// carpet has let its patches go -- whole tussocks thin together (their cell's
-// own hash, `thin`), so a tussock the carpet drops is the one the paint
-// takes up. Their contrast eases to their mean as a blob's pixel footprint
-// grows (`pixel` radians a pixel, the footprint of a ground pixel d metres
-// off seen from h metres up being about d squared times `pixel` over h;
-// `ease` the footprint over a blob's radius over which it goes), so nothing
-// shimmers far off and the mean is what rule 1 holds. Every number PLACED.
-export const TUSSOCK = {jitter: .8, size: [.75, .5], gather: .5, pad: .3, soft: .25, vary: .5, toneStep: 7.31, offset: 8192, pixel: .0012, ease: [.25, .7], shade: .8, toward: .8};
-export function tussockHash(i, j) {
- let h = (Math.imul((i + TUSSOCK.offset) | 0, 374761393) + Math.imul((j + TUSSOCK.offset) | 0, 668265263)) | 0;
- h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
- return h >>> 0;
-}
-// A kind's tussock radius at the middle of its size range.
-export const tussockRadius = k => k.clump * Math.sqrt(k.share / Math.PI);
-// Cell (i, j)'s tussock: its centre, radius and thinning hash (0..1).
-export function tussockCell(i, j, k) {
- const h = tussockHash(i, j), C = k.clump, T = TUSSOCK;
- const ux = (h & 1023) / 1023, uz = ((h >>> 10) & 1023) / 1023, ur = ((h >>> 20) & 1023) / 1023;
- return {i, j, x: (i + .5 + T.jitter * (ux - .5)) * C, z: (j + .5 + T.jitter * (uz - .5)) * C, r: tussockRadius(k) * (T.size[0] + T.size[1] * ur), thin: (Math.imul(h, 2654435761) >>> 8) / 16777216};
-}
-// The tussock a point belongs to, or null: of the four cells round it, the one
-// whose radius it lies deepest inside.
-export function tussockOwner(x, z, k) {
- const bi = Math.floor(x / k.clump - .5), bj = Math.floor(z / k.clump - .5);
- let best = null, q = 1;
- for (let dj = 0; dj < 2; dj++) for (let di = 0; di < 2; di++) {
-  const c = tussockCell(bi + di, bj + dj, k), d = Math.hypot(x - c.x, z - c.z) / c.r;
-  if (d < q) { q = d; best = c; }
- }
- return best;
-}
-// A painted tussock's own strength, 1 - vary to 1, from its hash (p7-r3:
-// equal discs with a firm edge read from 18 m up as polka dots).
-export const tussockTone = h => 1 - TUSSOCK.vary + TUSSOCK.vary * ((h * TUSSOCK.toneStep) % 1);
-// A painted tussock's radius (metres) for a tussock of radius r.
-export const tussockPaintRadius = r => TUSSOCK.gather * r + TUSSOCK.pad;
-// The share of a tussock's patches the carpet still draws `d` metres from its
-// centre (floor.js THIN, the tier's fade [start, end]) for its hash `h`.
-export const tussockKeep = (d, fade, h) => (1 - smooth(fade[0], fade[1], d)) * thinAt(d, fade[0], h);
-// How much a spot is painted as a tussock (0..1): the strongest of the four
-// cells round it, each its soft disc times the share its carpet let go.
-// `focus` the carpet's centre {x, z}; past the carpet (or with no focus) 1.
-export function tussockPaint(x, z, k, focus = null, fade = null) {
- const bi = Math.floor(x / k.clump - .5), bj = Math.floor(z / k.clump - .5);
- let a = 0;
- for (let dj = 0; dj < 2; dj++) for (let di = 0; di < 2; di++) {
-  const c = tussockCell(bi + di, bj + dj, k), rp = tussockPaintRadius(c.r);
-  const s = (1 - smooth(TUSSOCK.soft * rp, rp, Math.hypot(x - c.x, z - c.z))) * tussockTone(c.thin);
-  const let_ = focus && fade ? 1 - tussockKeep(Math.hypot(c.x - focus.x, c.z - focus.z), fade, c.thin) : 1;
-  a = Math.max(a, s * let_);
- }
- return a;
-}
-// The painted tussocks' mean cover past the carpet, sampled from the JS twin
-// (60 m square, every 10 cm; once a kind).
-const areas = new Map();
-export function tussockArea(k) {
- const key = `${k.clump}:${k.share}`;
- if (areas.has(key)) return areas.get(key);
- let sum = 0, n = 0;
- for (let z = .05; z < 60; z += .1) for (let x = .05; x < 60; x += .1) { sum += tussockPaint(x, z, k); n++; }
- areas.set(key, sum / n);
- return sum / n;
-}
-// Whether a stand patch at a cell grows, and where: null where it does not,
-// else {x, z, owner} -- drawn in toward its tussock's centre on a tussock kind
-// (and null where that would hand it to another tussock, so the card's lookup
-// from where it stands finds the one that placed it), thinned point by point
-// on a kind with a `share` and no `clump` (the cell's own `keep` draw against
-// the tier's density times the share, so a lower tier still grows a subset).
-export function standGrows(k, x, z, keep, density) {
- if (k.share == null) return keep < density ? {x, z, owner: null} : null;
- if (!(k.clump > 0)) return keep < density * k.share ? {x, z, owner: null} : null;
- if (!(keep < density)) return null;
- const o = tussockOwner(x, z, k);
- if (!o) return null;
- const gx = o.x + (x - o.x) * TUSSOCK.gather, gz = o.z + (z - o.z) * TUSSOCK.gather, o2 = tussockOwner(gx, gz, k);
- return o2 && o2.i === o.i && o2.j === o.j ? {x: gx, z: gz, owner: o} : null;
-}
-// The same in GLSL, for the carpet's vertex shader (the owner, to thin whole
-// tussocks) and the ground's native branch (the paint). `T` (clump, radius at
-// the middle of the size range); `F` (thinning starts, fade starts, fade ends,
-// the thinning's floor), as ground.js's nativeFarFade.
-const gg = n => n.toFixed(4);
-export const TUSSOCK_GLSL = `uint tussockHash(ivec2 c){uint h=uint(c.x+${TUSSOCK.offset})*374761393u+uint(c.y+${TUSSOCK.offset})*668265263u;h=(h^(h>>13u))*1274126177u;h^=h>>16u;return h;}
-vec4 tussockCell(ivec2 c,vec2 T){uint h=tussockHash(c);vec3 u=vec3(float(h&1023u),float((h>>10u)&1023u),float((h>>20u)&1023u))/1023.;
- return vec4((vec2(c)+.5+${gg(TUSSOCK.jitter)}*(u.xy-.5))*T.x,T.y*(${gg(TUSSOCK.size[0])}+${gg(TUSSOCK.size[1])}*u.z),float((h*2654435761u)>>8u)/16777216.);}
-vec4 tussockOwner(vec2 p,vec2 T){ivec2 b=ivec2(floor(p/T.x-.5));vec4 best=vec4(0.);float q=1.;
- for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec4 c=tussockCell(b+ivec2(i,j),T);float d=distance(p,c.xy)/c.z;if(d<q){q=d;best=c;}}
- return best;}
-float tussockKeep(float d,vec4 F,float h){return (1.-smoothstep(F.y,F.z,d))*smoothstep(0.,${gg(THIN.band)},(1.-(1.-F.w)*smoothstep(F.x,F.y,d))*${gg(1 + THIN.band)}-h);}
-float tussockPaint(vec2 p,vec2 T,vec2 focus,vec4 F){ivec2 b=ivec2(floor(p/T.x-.5));float a=0.;
- for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec4 c=tussockCell(b+ivec2(i,j),T);float rp=${gg(TUSSOCK.gather)}*c.z+${gg(TUSSOCK.pad)};
-  a=max(a,(1.-smoothstep(${gg(TUSSOCK.soft)}*rp,rp,distance(p,c.xy)))*(${gg(1 - TUSSOCK.vary)}+${gg(TUSSOCK.vary)}*fract(c.w*${gg(TUSSOCK.toneStep)}))*(1.-tussockKeep(distance(c.xy,focus),F,c.w)));}
- return a;}`;
-// The vec2 T a kind's tussocks are written with.
-export const tussockT = k => `vec2(${gg(k.clump)},${gg(tussockRadius(k))})`;
+// THE COVER LEVER (STAND `share`): whether a patch of kind `k` grows at a cell
+// with its `keep` draw on a tier of `density` -- the tier's density times the
+// kind's share, so a lower tier still grows a subset where they stood.
+export const shareGrows = (k, keep, density) => keep < density * (k.share ?? 1);
 
 // THE PAINT AT A SPOT, as the ground shader paints the rough before light
 // (ground.js, the rough's path through the colour fragment, kind 0): the
@@ -911,7 +809,8 @@ export function roughPaint(c, at, cues, out = [0, 0, 0]) {
 // by `to` (the second ball pictures: .3 to 1.4 m still read as a disc); and
 // the lane to the camera kept at 20%, not 35%, so the play camera sees over
 // the knee-high fescue in front of the ball. The lane is the play camera's
-// only: not a free camera's (vegetation.js).
+// only: not a free camera's (vegetation.js). (The 20% and the aim's 35%
+// below are history: p7 and p8 replaced both.)
 //
 // THE LANE SHORTENS, IT DOES NOT BARE (p7, 30 November 2026). Shrinking a
 // patch whole to 20% took its footprint with its height, so wherever a stand
@@ -921,16 +820,41 @@ export function roughPaint(c, at, cues, out = [0, 0, 0]) {
 // root, and stand no taller there than the line from the camera's eye to the
 // ball's top allows: `sight` of that line's height `lean` metres nearer the
 // ball (a blade's tip leans up to about that far), and never less than
-// `height`, about the lawn's own (`carpetClearAt`; the ball's own patch,
-// `ball`, still shrinks whole). Lowering the whole lane to the lawn's height
-// (p7's first round) still read as a stripe on Lowcountry's knee-high
-// bluestem; only the last few metres before the ball need it. `keep` is the
-// colonies' lane, which still shrinks each blade toward its root. PLACED:
-// height .14 (the lawn's nominal), sight .75, lean .4.
+// `height`, about the lawn's own (`laneHeightAt`). Lowering the whole lane to
+// the lawn's height (p7's first round) still read as a stripe on Lowcountry's
+// knee-high bluestem; only the last few metres before the ball need it.
+// PLACED: height .14 (the lawn's nominal), sight .75, lean .4. Since p8 the
+// colonies take the same lane, each blade toward its own root.
+//
+// NO CLEARED LINE ALONG THE AIM (p8, 30 November 2026; the owner: "The line
+// of cleared grasses still looks like its there. Looks like its on the aim
+// line? Please make sure that does not happen."). Until p8 the aim's first 30
+// m shrank every patch within .35-.9 m of it to 35% (`aim`), a bare line out
+// past the ball in every still. Gone from the carpet and the colonies alike:
+// nothing is cleared, shrunk or lowered for the aim. The aim line rides on
+// the grass instead (renderer.js setAim, vegetation.js `grassTopAt`).
+//
+// NOTHING IS CLEARED, BARED OR SHRUNK WHOLE, ANYWHERE (p8, 30 November 2026;
+// the owner on a knee-height still with a bare disc round the ball and a bare
+// strip along the aim: "i still, see the cleared grass around the ball and
+// aim line. Dont lose that fix."). The ball's own trampled patch (`ball`:
+// nothing within .12-.3 m, 45% out to .35-1 m, every patch shrunk whole) is
+// gone too. What remains is the lane alone: a blade standing between the
+// play camera's eye and the ball is lowered toward its own root, its
+// footprint whole, only as far as the sight line to the ball's top needs, and
+// only on the camera's side of the ball (the lane fades out over `past`
+// metres beyond it). At a low close camera the ball may sit down in the grass
+// with blades in front of it: a lie in the rough. The lane's band is
+// narrowed to `from`-`to` metres either side of the eye's line (it was .6-1.6
+// m): the eye's line needs a ball's width and a leaning blade's. Do not put a
+// clearing back to help the ball show; the white ring marks it. With the
+// ball's patch gone, the lane's floor `height` is no longer the lawn's .14
+// (which stood a lawn-high blade over the ball's top just in front of it)
+// but .03: a blade right before the ball goes almost to its root, a few
+// centimetres of the lane wide, and rises with the sight line from there.
+// PLACED: from .3, to .9, past .3, height .03.
 export const CLEAR = {
- ball: {clear: [.12, .3], keep: .45, from: .35, to: 1},
- lane: {from: .6, to: 1.6, keep: .2, reach: 40, height: .14, sight: .75, lean: .4},
- aim: {from: .35, to: .9, keep: .35, length: 30, end: 5, behind: .5},
+ lane: {from: .3, to: .9, past: .3, reach: 40, height: .03, sight: .75, lean: .4},
 };
 // WHERE THE RING STANDS (the first ball pictures): the play camera stands
 // about 23 m behind the ball and 9 m up, so a ring round the camera faded out
@@ -959,28 +883,14 @@ export function focusStep(focus, target) {
  if (d > FOCUS.snap || d < 1e-3) return {x: target.x, z: target.z};
  return {x: focus.x + (target.x - focus.x) * FOCUS.follow, z: focus.z + (target.z - focus.z) * FOCUS.follow};
 }
-// 0..1, the share of its height a patch rooted at (x, y, z) keeps. `ball` is
-// {x, y, z, lane}: lane 0 turns the camera's lane off (no ball shown, or the
-// camera following a ball in flight). `aim` is a unit {x, z}, or {0, 0} for none.
-export function clearAt(x, y, z, cam, ball, aim) {
- const C = CLEAR;
- const db = Math.hypot(x - ball.x, y - ball.y, z - ball.z);
- const fb = smooth(C.ball.clear[0], C.ball.clear[1], db) * (C.ball.keep + (1 - C.ball.keep) * smooth(C.ball.from, C.ball.to, db));
- let fl = 1;
- if (ball.lane > 0) {
-  const vx = ball.x - cam.x, vz = ball.z - cam.z, t = Math.min(1, Math.max(0, ((x - cam.x) * vx + (z - cam.z) * vz) / Math.max(vx * vx + vz * vz, 1e-4)));
-  fl = C.lane.keep + (1 - C.lane.keep) * smooth(C.lane.from, C.lane.to, Math.hypot(x - cam.x - vx * t, z - cam.z - vz * t));
- }
- const dx = x - ball.x, dz = z - ball.z, s = dx * aim.x + dz * aim.z, on = aim.x * aim.x + aim.z * aim.z;
- const inside = smooth(-C.aim.behind, 0, s) * (1 - smooth(C.aim.length - C.aim.end, C.aim.length, s)) * on;
- const fa = 1 + (C.aim.keep + (1 - C.aim.keep) * smooth(C.aim.from, C.aim.to, Math.hypot(dx - aim.x * s, dz - aim.z * s)) - 1) * inside;
- return Math.min(fb, fl, fa);
-}
-// 0..1, how far into the camera's lane a spot stands (1 on its line).
+// 0..1, how far into the camera's lane a spot stands (1 on its line, between
+// the eye and the ball; fading out over CLEAR.lane.past metres beyond the
+// ball). `ball` is {x, y, z, lane}: lane 0 turns the lane off (no ball shown,
+// or the camera following a ball in flight).
 export function laneAt(x, z, cam, ball) {
  if (!(ball.lane > 0)) return 0;
- const vx = ball.x - cam.x, vz = ball.z - cam.z, t = Math.min(1, Math.max(0, ((x - cam.x) * vx + (z - cam.z) * vz) / Math.max(vx * vx + vz * vz, 1e-4)));
- return 1 - smooth(CLEAR.lane.from, CLEAR.lane.to, Math.hypot(x - cam.x - vx * t, z - cam.z - vz * t));
+ const vx = ball.x - cam.x, vz = ball.z - cam.z, L = Math.max(Math.hypot(vx, vz), 1e-3), raw = ((x - cam.x) * vx + (z - cam.z) * vz) / (L * L), t = Math.min(1, Math.max(0, raw));
+ return (1 - smooth(CLEAR.lane.from, CLEAR.lane.to, Math.hypot(x - cam.x - vx * t, z - cam.z - vz * t))) * (1 - smooth(0, CLEAR.lane.past, (raw - 1) * L));
 }
 // The tallest a patch may stand in the lane at (x, z): the eye's line to the
 // ball's top (ball radius .043 m, `cam.y` the eye's height) CLEAR.lane.lean
@@ -991,29 +901,19 @@ export function laneCap(x, z, cam, ball) {
  const sight = .043 + Math.max(0, (1 - t) * L - C.lean) * Math.max((cam.y ?? 0) - (ball.y ?? 0) - .043, 0) / Math.max(L, 1e-3);
  return Math.max(C.height, C.sight * sight);
 }
-// A carpet patch `h` metres tall rooted at (x, y, z): `whole` the share it
-// shrinks to whole (the ball's patch and the aim; not the lane), `height` the
-// further share of its height it keeps in the lane, each blade toward its own
-// root (its footprint whole): no taller than `laneCap` on the lane's line.
-export function carpetClearAt(x, y, z, h, cam, ball, aim) {
- const whole = clearAt(x, y, z, cam, {...ball, lane: 0}, aim), lane = laneAt(x, z, cam, ball);
- return {whole, height: 1 + (Math.min(1, laneCap(x, z, cam, ball) / Math.max(h, 1e-3)) - 1) * lane};
+// The share of its height a carpet patch or colony clump `h` metres tall
+// rooted at (x, z) keeps, each blade lowered toward its own root (its
+// footprint never shrinks): no taller than `laneCap` on the lane's line, and
+// whole everywhere else.
+export function laneHeightAt(x, z, h, cam, ball) {
+ return 1 + (Math.min(1, laneCap(x, z, cam, ball) / Math.max(h, 1e-3)) - 1) * laneAt(x, z, cam, ball);
 }
-// The same, as GLSL for the carpet's vertex shader: `floorClear` is the
-// ball's xyz and the lane switch, `floorAim` the aim's unit xz (renderer.js).
+// The same, as GLSL for the carpet's and the colonies' vertex shaders:
+// `floorClear` is the ball's xyz and the lane switch (renderer.js).
 const g = n => n.toFixed(3);
-export const CLEAR_GLSL = `float floorClearAt(vec3 p,vec3 cam,vec4 ball,vec2 aim){
- float db=distance(p,ball.xyz),fb=smoothstep(${g(CLEAR.ball.clear[0])},${g(CLEAR.ball.clear[1])},db)*(${g(CLEAR.ball.keep)}+${g(1 - CLEAR.ball.keep)}*smoothstep(${g(CLEAR.ball.from)},${g(CLEAR.ball.to)},db));
- vec2 v=ball.xz-cam.xz;float t=clamp(dot(p.xz-cam.xz,v)/max(dot(v,v),1e-4),0.,1.);
- float fl=mix(1.,${g(CLEAR.lane.keep)}+${g(1 - CLEAR.lane.keep)}*smoothstep(${g(CLEAR.lane.from)},${g(CLEAR.lane.to)},length(p.xz-cam.xz-v*t)),step(.5,ball.w));
- vec2 d=p.xz-ball.xz;float s=dot(d,aim);
- float inside=smoothstep(${g(-CLEAR.aim.behind)},0.,s)*(1.-smoothstep(${g(CLEAR.aim.length - CLEAR.aim.end)},${g(CLEAR.aim.length)},s))*dot(aim,aim);
- float fa=mix(1.,${g(CLEAR.aim.keep)}+${g(1 - CLEAR.aim.keep)}*smoothstep(${g(CLEAR.aim.from)},${g(CLEAR.aim.to)},length(d-aim*s)),inside);
- return min(fb,min(fl,fa));
-}
-float floorLaneAt(vec3 p,vec3 cam,vec4 ball){
- vec2 v=ball.xz-cam.xz;float t=clamp(dot(p.xz-cam.xz,v)/max(dot(v,v),1e-4),0.,1.);
- return (1.-smoothstep(${g(CLEAR.lane.from)},${g(CLEAR.lane.to)},length(p.xz-cam.xz-v*t)))*step(.5,ball.w);
+export const CLEAR_GLSL = `float floorLaneAt(vec3 p,vec3 cam,vec4 ball){
+ vec2 v=ball.xz-cam.xz;float L=max(length(v),1e-3),raw=dot(p.xz-cam.xz,v)/(L*L),t=clamp(raw,0.,1.);
+ return (1.-smoothstep(${g(CLEAR.lane.from)},${g(CLEAR.lane.to)},length(p.xz-cam.xz-v*t)))*(1.-smoothstep(0.,${g(CLEAR.lane.past)},(raw-1.)*L))*step(.5,ball.w);
 }
 float floorLaneHeight(vec3 p,vec3 cam,vec4 ball,float h){
  vec2 v=ball.xz-cam.xz;float L=length(v),t=clamp(dot(p.xz-cam.xz,v)/max(L*L,1e-4),0.,1.);

@@ -627,8 +627,8 @@ export class GolfView{
   this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(53,1,.15,20000);this.look=new T.Vector3();this.targetPos=new T.Vector3();this.targetLook=new T.Vector3();this.config={...loadCamera()};this.freeYaw=0;this.freePitch=-.32;this.orbit={yaw:0,pitch:0,zoom:1};this.orbitAt=null;this.raycaster=new T.Raycaster();this.targets=[];this.elapsed=0;this.foliageTime={value:0};this.breeze={value:1};this.sway={value:1};
   // Where the carpet parts (floor.js CLEAR; vegetation.js addNearbyGrass):
   // the ball's position and whether the camera's lane to it clears, written
-  // each frame by the ring; the aim's direction, by setAim and setAimPath.
-  this.floorClear={value:new T.Vector4(1e6,0,1e6,0)};this.floorAim={value:new T.Vector2()};this.aimHeading=new T.Vector2();
+  // each frame by the ring.
+  this.floorClear={value:new T.Vector4(1e6,0,1e6,0)};
   // The bearing the wind blows TOWARD, as a unit vector in world XZ -- the same
   // convention `shot-visuals.js` and `clouds.js` already use.
   this.windVec={value:new T.Vector2(0,1)};this.resources=[];this.resize();new ResizeObserver(()=>this.resize()).observe(canvas.parentElement);
@@ -3280,12 +3280,23 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   line.geometry.instanceCount=segments;
   return segments;
  }
- // The aim's heading on the ground, start to end, for the carpet's clearance
- // along its first metres (floor.js CLEAR.aim). A curved path keeps its
- // chord: the clearance is a lane, not the curve. Nothing when it has no length.
- headAim(flat,last){
-  const dx=flat[last*3]-flat[0],dz=flat[last*3+2]-flat[2],len=Math.hypot(dx,dz);
-  if(len>1e-3)this.aimHeading.set(dx/len,dz/len);else this.aimHeading.set(0,0);
+ // A full shot's line over the carpet's tall grass (p8, 30 November 2026).
+ // Until p8 the carpet cleared a line through the grass along the aim's first
+ // 30 m so the line showed; the owner saw that cleared line ("Please make sure
+ // that does not happen"), so nothing is cleared now and the line rides on the
+ // grass instead: lifted, where it crosses rough or native ground growing
+ // fescue or a stand, to the tallest top the carpet grows there
+ // (vegetation.js `grassTopAt`; 0 on a lawn and every other ground, and off a
+ // carpet landscape). It follows the ground as before, so it never cuts a
+ // hill or a bunker's lip; a tree stands where it stood. A putt's 15 mm line
+ // (on a green: no grass) is never lifted.
+ // It leaves the ball at the ball's own lift and climbs to the grass top over
+ // its first metres (`along`, metres from the ball; p8-r1: lifted from the
+ // start it floated half a metre over the ball). PLACED: .5 to 3 m.
+ aimLift(x,z,lift,along){
+  if(!(lift>=.1&&this.grassTopAt))return lift;
+  const t=Math.min(1,Math.max(0,(along-.5)/2.5)),rise=t*t*(3-2*t);
+  return Math.max(lift,this.grassTopAt(x,z)*rise);
  }
  // `lift` is 15 mm for a putt (main.js), which lies on the green like the
  // putt preview line it replaced; a full shot's line clears the ground at 100.
@@ -3294,10 +3305,9 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   const flat=this.aimScratch(steps+1);
   for(let i=0;i<=steps;i++){
    const p=aimTarget(start,degrees,distance*i/steps),v=this.course.toWorld(p),at=i*3;
-   flat[at]=v.x;flat[at+1]=this.course.height(p.x,p.z)+lift;flat[at+2]=v.z;
+   flat[at]=v.x;flat[at+1]=this.course.height(p.x,p.z)+this.aimLift(v.x,v.z,lift,distance*i/steps);flat[at+2]=v.z;
   }
   this.writeLine(this.aimLine,flat,steps+1);
-  this.headAim(flat,steps);
   this.aimRing.position.set(flat[steps*3],flat[steps*3+1],flat[steps*3+2]);
   this.aimRing.scale.setScalar(Math.min(1,Math.max(.015,distance/60)));
  }
@@ -3323,12 +3333,12 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // Same line, so it writes the same way: two writers replacing and rewriting the
   // one geometry would undo each other's buffer every time the club changed.
   const flat=this.aimScratch(points.length);
+  const q0=points[0];
   points.forEach((q,i)=>{
    const v=this.course.toWorld(q),at=i*3;
-   flat[at]=v.x;flat[at+1]=this.course.height(q.x,q.z)+lift;flat[at+2]=v.z;
+   flat[at]=v.x;flat[at+1]=this.course.height(q.x,q.z)+this.aimLift(v.x,v.z,lift,Math.hypot(q.x-q0.x,q.z-q0.z));flat[at+2]=v.z;
   });
   this.writeLine(this.aimLine,flat,points.length);
-  this.headAim(flat,points.length-1);
   const last=(points.length-1)*3;
   this.aimRing.position.set(flat[last],flat[last+1],flat[last+2]);
   this.aimRing.scale.setScalar(Math.min(1,Math.max(.015,distance/60)));

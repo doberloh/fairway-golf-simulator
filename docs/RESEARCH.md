@@ -19311,8 +19311,15 @@ was judged in pictures, `p6-sheets`, local:
   at the time it paints a square, which is not checked in motion.
 
 **The tussock round (30 November 2026; p7, local sheets in
-`bench/shots/overhaul/p7-sheets/`).** The coordinator's review of the build
-round found three things wrong, and one rule:
+`bench/shots/overhaul/p7-sheets/`).** **The tussocks below are a DEAD END,
+taken out in p8 (the next section) at the owner's word, 30 November 2026,
+about 3:45 pm: "The native grasses on some of the builds still look like
+chunky clumps. Florida and hawaii resort in particular ... I prefer the
+thinner blade grasses in some of the screenshots i have seen like the florida
+palms bebdb686 build."** The coordinator had steered toward 0.9.24's clumps;
+the owner wants the fine blades. The rule (the paint's identity, NATIVE_CAP)
+and the lane's lowering by each blade's root stay. The coordinator's review
+of the build round found three things wrong, and one rule:
 
 - **The paint is the landscape's and the map's.** The under-tint (above) was
   a dead end. Seen from the fairway and from above
@@ -19473,3 +19480,165 @@ round found three things wrong, and one rule:
   Softer edges (.25) and a strength per tussock from its hash broke the
   pattern, and the smaller painted share let their colour go further (.8 of
   the way) under the same cap.
+
+**The fine stand again, and no cleared line (p8, 30 November 2026, from
+about 4 pm; local sheets in `bench/shots/overhaul/p8-sheets/`).** The
+owner's two notes on the p7 sheets, the same afternoon: the native grasses
+"look like chunky clumps ... I prefer the thinner blade grasses ... like the
+florida palms bebdb686 build", and "The line of cleared grasses still looks
+like its there. Looks like its on the aim line? Please make sure that does
+not happen."
+
+- **The tussocks came out** (Florida, Hawaii, the California coast): their
+  native ground grows the build round's (bebdb686) continuous stand again,
+  its fine blades, slim heads (Florida's plume 4 cm across, 28% of the patch
+  tall, nodding 12%: bebdb686's shape; p7's cream-to-near-white colour kept,
+  `#f6f0e0`, .78 at the stem), its colour reached by a quarter of the blade.
+  Gone with them: the painted tussocks in the ground shader (two uniforms and
+  the tussock hash and search in every ground program), the second carpet
+  material, the painted share's sampling, the broad `body` and `tone`, and
+  their tests. Kept: the cover lever `share` without `clump`, point by point
+  (`shareGrows`, for the last four's scrub kind; no family sets it), with a
+  test; the lane's lowering by each blade's own root; the cap and its test.
+  - Before the owner's word, p8 had begun on Hawaii's tussock (upright, a
+    darker root shown by a slower ramp, 0.9.24's deeper green), a gentler
+    whole-tussock thinning, a later contrast ease, the painted share as a
+    constant and a re-check of patches drawn in toward a tussock's centre
+    (a 0.9 m Florida patch could root up to 0.3 m onto a fairway or bunker
+    edge). None of it was pictured; all of it went with the tussocks.
+- **The wait p7 added.** The coordinator measured p7 against 0.9.24 on
+  Hawaii Low: start to main menu 13.52 to 14.06 s, a course load 9.33 to
+  9.76 s (bebdb686 had been level). Timed directly (a fresh context,
+  compile and link waited on, p8-compile.mjs): a ground program costs about
+  2.5 to 2.9 s to compile on this card and every landscape's carried p7's
+  tussock text; a tussock carpet program 60 to 130 ms. With the tussocks
+  out the ground shader's text is bebdb686's again (its diff is two comment
+  lines). The coordinator's loop (tools/frame-ab.mjs, Hawaii Low, three
+  loads a build, `bench/ab/p8-wait-*`), on a slower afternoon than his (here
+  0.9.24 itself started in 14.7 s, there in 13.5):
+  - p8-wait-1, the tussocks still in but their ground text behind a define
+    only a tussock landscape set (Hawaii is one, and is the menu's
+    backdrop): start to menu 14.93 against 15.99 s, course load 14.02
+    against 16.34 s (0.9.24 first). Slower.
+  - p8-wait-2, the tussocks out: start to menu 14.71 against 15.02 s (runs
+    14.65, 14.71, 14.89 against 15.15, 14.34, 15.02: overlapping), course
+    load 14.88 against 14.15 s (13.06, 14.88, 16.77 against 14.15, 14.63,
+    13.98). Course load not slower; start to menu a third of a second
+    slower by the median, within the runs' spread.
+  - The final build (green, nothing cleared), twice: p8-wait-3 start to menu
+    13.54 against 14.93 s (runs 15.34, 13.47, 13.54 against 15.49, 14.93,
+    14.65), course load 12.09 against 12.62 s (12.63, 9.40, 12.09 against
+    14.46, 10.50, 12.62) -- the machine's own spread over a second; and
+    p8-wait-4, quieter: start to menu 14.23 against 14.36 s (13.89, 14.23,
+    14.33 against 14.28, 14.39, 14.36), course load 12.49 against 12.50 s
+    (12.16, 12.65, 12.49 against 12.50, 12.12, 13.03). Course load level;
+    start to menu about a tenth of a second slower by the median in the
+    quieter run. Not settled on this machine; the coordinator's quieter
+    runs decide it. The ground's text is bebdb686's, which he measured level.
+- **The ground's colour under a thin stand: the owner chose GREEN** on
+  Florida and Hawaii (30 November 2026, "Green", from
+  `p8-sheets/choice-flpalms.jpg` and `choice-hiresort.jpg`). He was shown
+  GOLD, no under-tint and the far tint under the cap (Florida `far` .4,
+  Hawaii .35; far paint .239 and .243 of the way to the leaf), beside GREEN,
+  bebdb686's (Florida under .45, Hawaii .65, far .55; .585 and .756 of the
+  way, nearer the rough than their own colour). The identity rule (the paint
+  is the landscape's and the map's, NATIVE_CAP) was the coordinator's, made in
+  the tussock round; the owner chose green over it on these two. It still
+  holds on the landscapes he was not shown (Parkland, Northern Woods,
+  Southern Pines, the Pacific Northwest, Mountain, Lowcountry); the
+  California coast, of Hawaii's family, takes Hawaii's green by the
+  coordinator's word. floor.js `OWNER_TINTED` lists the three with the
+  under-tints chosen, and the test holds them there. The green runs at every
+  distance (the under-tint) and the far tint follows the carpet's thinning,
+  as bebdb686 had it.
+- **No cleared line along the aim.** Until p8 the aim's first 30 m shrank
+  every carpet patch and colony blade within .35-.9 m of it to 35%
+  (`CLEAR.aim`): the line the owner saw past the ball. It is gone from the
+  carpet and the colonies; nothing is cleared, shrunk or lowered for the
+  aim. **The owner then ruled out every visible clearing** (30 November 2026,
+  on a knee-height still with a bare disc round the ball and a bare strip
+  along the aim: "i still, see the cleared grass around the ball and aim
+  line. Dont lose that fix."). The ball's own trampled patch went too
+  (`CLEAR.ball`: nothing within .12-.3 m of the ball and every patch to 45%
+  out to .35-1 m, shrunk whole). What remains for the ball is the camera's
+  lane alone: a blade standing between the play camera's eye and the ball is
+  lowered toward its own root, its footprint whole, only as far as the sight
+  line to the ball's top needs, inside a band .3-.9 m either side of the
+  eye's line (it was .6-1.6 m) that fades out .3 m past the ball, so nothing
+  is lowered on the aim's side; the floor of that lowering is .03 m (it was
+  the lawn's .14, which with the ball's patch gone stood a blade over the
+  ball's top), all PLACED. At a low close camera the ball may sit down in the
+  grass with blades in front of it: a lie in the rough. **Do not put a
+  clearing back to help the ball show**; the white ring marks it. A test pins
+  it: CLEAR holds the lane alone, no shader shrinks a patch for the ball or
+  the aim, and nothing is lowered round the ball or along the aim's side.
+  The aim line rides on the grass instead: renderer.js `setAim` (and
+  `setAimPath`) lift a full shot's line, where it crosses rough or native
+  ground growing fescue or a stand, to the tallest top the carpet grows
+  there (vegetation.js `grassTopAt`: the kinds' tallest draw, mixed by the
+  native share, short at a tee's edge and in its carry), never below its
+  own 10 cm, climbing to it over the first .5 to 3 m from the ball
+  (PLACED: lifted from the start it floated half a metre over the ball in
+  p8-r1's first stills); it still follows the ground, so it cuts no hill or bunker lip,
+  and trees stand where they stood. Chosen over drawing the line over the
+  blades only (a render-order or depth trick) because it is a few lines in
+  the line's own code and changes no other drawing. The colonies now take
+  the carpet's lane (each blade toward its root, only as low as the eye's
+  line to the ball needs) in place of their 20%.
+- **Colonies, thin and fine.** Northern Woods' colonies take a tone of the
+  landscape's own (`carpet.colonyTone`: gain .72, saturation .7, heads
+  included), for its orange flecks. On Low and Phone every stand landscape's
+  colonies read by colour and count, not broader blades (p7's 1.6 times as
+  broad went, the owner having turned down chunky grass): brighter and
+  richer than High's body (gain 1.05, saturation 1.3), a satellite clump
+  beside half of them, and each clump's blades cut so a clump and its share
+  of satellites send no more triangles than stage C's (fescue 12 blades,
+  bluestem and tall fescue 10, alpine 9, plume 6: the pinned test holds).
+  p7's fescue toning on every landscape (gain .74, saturation .8) went: it
+  dimmed Southern Pines' and Mountain's fescue on Low and left Northern
+  Woods orange. All PLACED.
+- **The Phone bake and the paint.** On Phone the ground is painted into
+  squares of 32, 128 and 512 m (ground-bake.js, 1,024 texels) and the
+  course's, repainted when the camera's centre has moved a quarter of a
+  square's side (8, 32, 128 m) or the sun has turned 2 degrees; `bakeEye`,
+  the eye the painter is told, is the camera at that moment. Only the far
+  tint's fade reads the carpet's centre, which moves with the ball; between
+  repaints the far ground keeps the fade it was painted with, a quarter of
+  a square's side out of date at most. (p7's painted tussocks also eased by
+  the eye's distance; frozen at a stale eye they would have kept their
+  contrast or their mean for up to 32 m on the 128 m square. Gone.)
+- **What it costs, counted** (Node, seed overhaul, the ring round a ball on
+  native ground with the play camera 23 m back; median of three vegetation
+  builds; "drawn" is the triangles the card keeps after the thinning and the
+  fade, the expected share; docs/studies/fairway-1-0/p8-counts.mjs, local):
+
+  | landscape, tier | stand triangles sent bebdb686 / p7 / now | drawn bebdb686 / p7 / now |
+  |---|---|---|
+  | Florida, High | 129,626 / 75,222 / 129,626 | 69,035 / 40,751 / 69,035 |
+  | Florida, Low | 97,174 / 56,980 / 97,174 | 51,717 / 30,710 / 51,717 |
+  | Hawaii, High | 195,720 / 116,102 / 195,720 | 78,026 / 46,411 / 78,026 |
+  | Hawaii, Low | 147,280 / 87,472 / 147,280 | 58,820 / 34,996 / 58,820 |
+
+  The stand is bebdb686's again, so its counts are bebdb686's exactly (the
+  tussocks' saving went with them). Colony triangles on Low and Phone are at
+  or under bebdb686's pins: Florida 227,936 to 220,528, Hawaii 424,590 to
+  418,616, Northern Woods 268,442 to 264,584, Parkland 107,966 to 107,054,
+  Southern Pines 88,354 to 86,686, Mountain 203,711 to 197,552; High
+  unchanged. Vegetation builds within a few hundredths of a second of
+  bebdb686's on every landscape and tier counted (Hawaii High 1.22 / 1.17 /
+  1.20 s). The ground's text is bebdb686's; each carpet and colony vertex
+  carries p7's lane (a sight line and a band) and the carpet geometry its
+  `bladeRoot`; the ball's patch and the aim's strip are gone from both. Not
+  measured on the card: frame rate (the coordinator's).
+- **Seen and not seen (p8):** seen in stills, 0 page errors: the gold and
+  green choice on Florida and Hawaii (High and Low, outside views); the final
+  green build on Florida and Hawaii from the play camera and knee height
+  (High), the play camera (Low) and the long views (High and Low), beside
+  0.9.24 (`p8-sheets/final-*.jpg`); nothing cleared for the ball or the aim
+  from the play camera and knee height on Lowcountry, Parkland, Northern
+  Woods, the Pacific Northwest (under its trees) and Seaside's fescue rough
+  (`r3-noclear-*.jpg`, on the build before green, the same clearing code);
+  the colonies (Southern Pines and Mountain at Low, Northern Woods at High);
+  Phone on Hawaii and Florida (on the gold build); the long views on
+  Lowcountry, Northern Woods and Parkland. Not seen: Medium and Ultra, a
+  moving camera, the seasons, the frame rate, Phone on the green build.

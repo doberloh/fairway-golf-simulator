@@ -34,7 +34,9 @@ const opt = (name, d) => { const i = argv.indexOf(name); if (i < 0) return d; co
 // pin (the Pacific Northwest's spot from hole 1 on seed overhaul stands behind
 // trees, p6). Defaults: seed overhaul, the first hole.
 const tier = opt('--tier', 'ultra'), wind = Number(opt('--wind', 15)), gap = Number(opt('--gap', .5)), ground = opt('--ground', 'rough'), build = opt('--build', undefined);
-const seed = opt('--seed', 'overhaul'), hole = Number(opt('--hole', 0));
+// `--colony-at x,z`: the ball-colony still at that spot (a build with no
+// `longGrassSpots`, such as 0.9.24's, beside another build's colony; p8).
+const seed = opt('--seed', 'overhaul'), hole = Number(opt('--hole', 0)), colonyAt = opt('--colony-at', null)?.split(',').map(Number) ?? null;
 const [label, biome] = argv;
 if (!label || !biome) throw Error('usage: node tools/capture/rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5] [--ground rough|native|edge]');
 const dir = path.join('bench', 'shots', 'overhaul', label, biome);
@@ -80,14 +82,14 @@ try {
  // middle, the play camera as a round shows it -- taken while the play camera
  // is still the game's (the side view below takes it over); then the ball
  // goes back to the first spot.
- const colony = await p.evaluate(s => {
-  const v = window.__view; let best = null, d = Infinity;
-  for (const c of v.longGrassSpots || []) { const e = Math.hypot(c.x - s.x, c.z - s.z); if (e < d) { d = e; best = c; } }
+ const colony = await p.evaluate(([s, fixed]) => {
+  const v = window.__view; let best = fixed ? {x: fixed[0], z: fixed[1]} : null, d = fixed ? Math.hypot(fixed[0] - s.x, fixed[1] - s.z) : Infinity;
+  if (!fixed) for (const c of v.longGrassSpots || []) { const e = Math.hypot(c.x - s.x, c.z - s.z); if (e < d) { d = e; best = c; } }
   if (!best) return null;
   window.__play(v.course.toLocal(best));
   v.aimLine.visible = true;
   return {x: best.x, z: best.z, fromSpot: +d.toFixed(1)};
- }, spot);
+ }, [spot, colonyAt]);
  if (colony) {
   await p.waitForTimeout(5000);
   await save(p, [{file: path.join(dir, 'ball-colony.jpg'), width: 1600, quality: .9}]);

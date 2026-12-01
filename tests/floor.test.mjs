@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FAR_NATIVE, nativePlan, nativeHash} from '../src/floor.js';
 import {NATIVE_LOOK, STAND, HEAD_DIM, standKind, rampShown, rampAt, colonyKindFor, nativeStreak, nativeUnder, underRatio} from '../src/floor.js';
-import {TUSSOCK, TUSSOCK_GLSL, tussockTone, tussockHash, tussockCell, tussockOwner, tussockPaint, tussockPaintRadius, tussockRadius, tussockArea, tussockT, standGrows, laneAt, carpetClearAt} from '../src/floor.js';
+import {shareGrows, laneAt, laneHeightAt} from '../src/floor.js';
 import {FAMILIES, FAMILY_TIP, HEAD_TRIANGLES, HEAD_UP, PACK, STRAW, colonyKind, kindTriangles, leadFamily, colonyFoot, familyColour, packColony, unpackColony, colonyTip, COLONY_COLOUR_GLSL, strawShare, strawKeep} from '../src/floor.js';
-import {KINDS, NONE, SPACING, THIN, TODAY, COLONY, LONG_GRASS_TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, clearAt, CLEAR, CLEAR_GLSL, heathShare, patchBudget, ringToday, tipRatio, colonyHeight, colonyBudget, DECOR, decorFade, decorRange, wildSoft, blendedPatch, tipGroups, TIP_MERGE, paintMoved, REPAINT, patchShader} from '../src/floor.js';
+import {KINDS, NONE, SPACING, THIN, TODAY, COLONY, LONG_GRASS_TODAY, carpetOf, floorOf, floorTier, ringTiles, gridSide, tileCandidates, tileRandom, carpetCell, carpetBlades, bladeHeight, thinAt, thinGlsl, roughPaint, patchNoise, CLEAR, CLEAR_GLSL, heathShare, patchBudget, ringToday, tipRatio, colonyHeight, colonyBudget, DECOR, decorFade, decorRange, wildSoft, blendedPatch, tipGroups, TIP_MERGE, paintMoved, REPAINT, patchShader} from '../src/floor.js';
 import {BIOMES} from '../src/biomes.js';
 import {TIERS, QUALITY, PHONE} from '../src/graphics.js';
 import {allows} from '../src/grounds.js';
@@ -261,27 +261,27 @@ test('a patch is seeded, its kind\'s blades, no taller than one, rooted on the g
  }
 });
 
-test('the clearance is nothing at the ball, whole past its ramps, and never falls going away', () => {
- const ball = {x: 10, y: 5, z: 20, lane: 1}, cam = {x: 10, z: 12}, aim = {x: 1, z: 0};
- assert.equal(clearAt(10, 5, 20, cam, ball, aim), 0);
- // Away from the ball on the side away from the camera, square to the aim.
- let last = -1;
- for (let d = 0; d <= 4; d += .05) {
-  const f = clearAt(10, 5, 20 + d, cam, ball, aim);
-  assert.ok(f >= last - 1e-12, `${f} after ${last} at ${d} m`);
-  last = f;
+// NOTHING IS CLEARED, BARED OR SHRUNK WHOLE, ANYWHERE (p8, the owner, 30
+// November 2026: "i still, see the cleared grass around the ball and aim line.
+// Dont lose that fix."). No whole-shrink numbers for the ball or the aim, no
+// such function, nothing in the shader; past the ball (the aim's side) and off
+// the eye's line nothing is even lowered; only heights lower, between the eye
+// and the ball, inside the sight-line cap.
+test('no grass is cleared for the ball, the aim or the camera: only heights lower, between the eye and the ball', async () => {
+ const F = await import('../src/floor.js');
+ assert.deepEqual(Object.keys(CLEAR), ['lane'], 'a clearing came back into CLEAR');
+ assert.equal(F.clearAt, undefined); assert.equal(F.carpetClearAt, undefined);
+ assert.ok(!/aim|floorClearAt/i.test(CLEAR_GLSL), 'the shader clears again');
+ const eye = 9, ball = {x: 0, y: 0, z: 0, lane: 1}, cam = {x: -23, y: eye, z: 0};
+ // Round the ball and all along the aim's side, every patch at full height.
+ for (let a = 0; a < 6.28; a += .2) for (let r = .05; r < 30; r += .37) {
+  const x = Math.cos(a) * r, z = Math.sin(a) * r;
+  if (x >= CLEAR.lane.past + .01 || Math.abs(z) >= CLEAR.lane.to + .01) assert.equal(laneHeightAt(x, z, 1, cam, ball), 1, `lowered at ${x.toFixed(2)}, ${z.toFixed(2)}`);
  }
- assert.ok(last > 1 - 1e-9, `${last} past the ramps`);
- // A ball in the air, the camera following it, parts nothing under it.
- assert.ok(clearAt(10, 5, 20, cam, {...ball, y: 9, lane: 0}, {x: 0, z: 0}) > 1 - 1e-9);
- // The lane and the aim shorten, never to nothing.
- const lane = clearAt(10, 5, 15, cam, ball, {x: 0, z: 0}), along = clearAt(25, 5, 20, cam, ball, aim);
- assert.ok(Math.abs(lane - CLEAR.lane.keep) < 1e-9, `the lane keeps ${lane}`);
- assert.ok(Math.abs(along - CLEAR.aim.keep) < 1e-9, `the aim keeps ${along}`);
- assert.ok(clearAt(10, 5, 15, cam, {...ball, lane: 0}, {x: 0, z: 0}) > 1 - 1e-9, 'no lane while the camera follows the ball');
- assert.ok(clearAt(10 + CLEAR.aim.length + 1, 5, 20, cam, ball, aim) > 1 - 1e-9, 'past the aim\'s first metres');
+ // On the aim's side of the ball, along any heading, nothing at all.
+ for (let d = CLEAR.lane.past + .01; d < 40; d += .5) assert.equal(laneHeightAt(d, 0, 1, cam, ball), 1, `lowered ${d} m past the ball`);
  // The shader is written from the same numbers.
- for (const n of [CLEAR.ball.from, CLEAR.ball.to, CLEAR.lane.from, CLEAR.lane.to, CLEAR.aim.from, CLEAR.aim.to, CLEAR.aim.length]) assert.ok(CLEAR_GLSL.includes(n.toFixed(3)), `${n} in the shader`);
+ for (const n of [CLEAR.lane.from, CLEAR.lane.to, CLEAR.lane.past]) assert.ok(CLEAR_GLSL.includes(n.toFixed(3)), `${n} in the shader`);
 });
 
 // Today's side: tufts at 1,600 a 24 m tile; on the Links' tall rough four in
@@ -601,7 +601,7 @@ test('a stand shows its family\'s colour from above, its head within the lawn\'s
   const k = KINDS[standKind(f)], s = STAND[f];
   assert.ok(kindTriangles(k) <= KINDS.lawn.blades, `${f}: ${kindTriangles(k)} triangles a stand patch, over the lawn's ${KINDS.lawn.blades} the ring's budget counts`);
   assert.equal(k.family, f);
-  assert.equal(k.ramp, NATIVE_LOOK.ramp);
+  assert.equal(k.ramp, s.ramp ?? NATIVE_LOOK.ramp);
   if (s.head) {
    assert.ok(HEAD_TRIANGLES[k.head.shape] <= 4 && HEAD_TRIANGLES[k.head.shape] >= 1, `${f}: its head ${k.head.shape}`);
    assert.ok(k.headShare > 0 && k.headShare <= 1);
@@ -614,8 +614,10 @@ test('a stand shows its family\'s colour from above, its head within the lawn\'s
   }
   // A stand landscape's colony on Low and Phone sends no more triangles than stage C's clump.
   const base = KINDS[colonyKind(f)], look = KINDS[colonyKind(f) + ':look'], full = KINDS[colonyKind(f) + ':full'];
-  assert.ok(kindTriangles(look) <= kindTriangles(base), `${f}: look ${kindTriangles(look)} over stage C's ${kindTriangles(base)}`);
-  assert.equal(kindTriangles(full), kindTriangles(look), `${f}: the full clump broader, not more triangles`);
+  // p8: a look clump and its share of satellites, no more than stage C's clump.
+  assert.ok(kindTriangles(look) * (1 + look.satellite) <= kindTriangles(base), `${f}: look ${kindTriangles(look)} and ${look.satellite} satellites over stage C's ${kindTriangles(base)}`);
+  assert.equal(look.half, base.half, `${f}: the look kind's blades as fine as stage C's (p8: not broader)`);
+  assert.equal(kindTriangles(full), kindTriangles(base), `${f}: the full clump broader, not more triangles`);
   assert.equal(base.ramp, undefined, `${f}: stage C's colony (Seaside's) untouched`);
  }
  // Which colony kind a tier and landscape draws.
@@ -635,128 +637,77 @@ test('a stand shows its family\'s colour from above, its head within the lawn\'s
  assert.deepEqual(underRatio(base, leaf, 0), [1, 1, 1]);
  // (p7: the under-tint no longer repaints a landscape's native ground; the
  // cap on what it may do is held in tests/carpet-wiring.test.mjs.)
- assert.ok(nativeUnder(BIOMES.hiresort) <= .2, 'Hawaii: its sand stays sand');
- assert.ok(nativeUnder(BIOMES.flpalms) <= .2, 'Florida: its waste stays gold');
+ // (p8: the owner chose green on Florida and Hawaii; tests/carpet-wiring.test.mjs
+ // holds the tints he chose, floor.js OWNER_TINTED.)
+ assert.equal(nativeUnder(BIOMES.hiresort), .65, 'Hawaii: green, the owner chose');
+ assert.equal(nativeUnder(BIOMES.flpalms), .45, 'Florida: green, the owner chose');
  // The far stand is gone on every tier (the native look: the ground's tint carries the colour).
  assert.equal(NATIVE_LOOK.farStand.low, 0); assert.equal(NATIVE_LOOK.farStand.high, 0);
 });
 
-// THE TUSSOCKS (p7; floor.js TUSSOCK). The JS that places a tussock and the
-// GLSL that paints one past the carpet (ground.js) and thins it (the
-// carpet's vertex shader) must find the same tussock at every spot.
-const TUFTED = Object.keys(FAMILIES).map(f => KINDS[standKind(f)]).filter(k => k.clump > 0);
-test('a tussock is found from the four cells round a spot, the same one a search of twenty-five finds', () => {
- assert.ok(TUFTED.length >= 2, 'Florida\'s plume and Hawaii\'s bunch grass grow in tussocks');
- for (const k of TUFTED) {
-  // Every tussock and its painted blob within reach of the four cells round any spot in it.
-  const rMax = tussockRadius(k) * (TUSSOCK.size[0] + TUSSOCK.size[1]), rp = tussockPaintRadius(rMax);
-  assert.ok(TUSSOCK.jitter / 2 + Math.max(rMax, rp) / k.clump < 1, `${k.family}: a tussock reaches past its neighbours`);
-  const brute = (x, z) => { let best = null, q = 1; const ci = Math.floor(x / k.clump), cj = Math.floor(z / k.clump);
-   for (let j = cj - 2; j <= cj + 2; j++) for (let i = ci - 2; i <= ci + 2; i++) { const c = tussockCell(i, j, k), d = Math.hypot(x - c.x, z - c.z) / c.r; if (d < q) { q = d; best = c; } }
-   return best; };
-  const rnd = tileRandom('TUSSOCK', 0, 0);
-  for (let n = 0; n < 20000; n++) {
-   const x = (rnd() - .5) * 1600, z = (rnd() - .5) * 1600, a = tussockOwner(x, z, k), b = brute(x, z);
-   assert.equal(a && `${a.i},${a.j}`, b && `${b.i},${b.j}`, `${k.family} at ${x}, ${z}`);
+// THE COVER LEVER (STAND `share`; kept in p8 for the last four's scrub kind):
+// a kind with its own cover grows that share of the grid's points, point by
+// point, and a lower tier grows a subset of a higher one's. No family sets it
+// since the tussocks went (p8).
+test('a kind with its own share grows that share of the points, a lower tier a subset', () => {
+ for (const f of Object.keys(FAMILIES)) assert.equal(KINDS[standKind(f)].share, undefined, `${f}: a cover of its own`);
+ const t = floorTier(TIERS.high), scrub = {share: .3}, n = tileCandidates(null, t);
+ let s = 0, all = 0;
+ for (let tile = 0; tile < 3; tile++) {
+  const rnd = tileRandom('SCRUB', tile, 0);
+  for (let i = 0; i < n; i++) {
+   const c = carpetCell(rnd, tile, 0, t, i), hi = shareGrows(scrub, c.keep, 1), lo = shareGrows(scrub, c.keep, .75);
+   if (lo) assert.ok(hi, 'a lower density grows a subset');
+   all++; if (hi) s++;
   }
  }
+ assert.ok(Math.abs(s / all - .3) < .03, `${(s / all).toFixed(3)} of the points grow`);
+ assert.equal(shareGrows({}, .99, 1), true, 'no share: every point the tier grows');
 });
 
-test('the tussock hash is the GLSL\'s 32-bit unsigned arithmetic, and the shader is written from the same numbers', () => {
- // The GLSL's expression worked in exact integers, mod 2^32.
- const M = 2n ** 32n, u = v => ((v % M) + M) % M;
- const glsl = (i, j) => { let h = u(BigInt(i + TUSSOCK.offset) * 374761393n + BigInt(j + TUSSOCK.offset) * 668265263n); h = u((h ^ (h >> 13n)) * 1274126177n); h = h ^ (h >> 16n); return h; };
- const rnd = tileRandom('HASH', 0, 0);
- for (let n = 0; n < 3000; n++) {
-  const i = Math.floor((rnd() - .5) * 4000), j = Math.floor((rnd() - .5) * 4000), h = glsl(i, j);
-  assert.equal(BigInt(tussockHash(i, j)), h, `cell ${i}, ${j}`);
-  // The thinning hash: the GLSL's (h * 2654435761u) >> 8u over 2^24.
-  assert.equal(tussockCell(i, j, TUFTED[0]).thin, Number(u(h * 2654435761n) >> 8n) / 16777216);
- }
- for (const s of [`uint(c.x+${TUSSOCK.offset})*374761393u+uint(c.y+${TUSSOCK.offset})*668265263u`, '(h^(h>>13u))*1274126177u', 'h^=h>>16u', '(h*2654435761u)>>8u', 'h&1023u', '(h>>10u)&1023u', '(h>>20u)&1023u'])
-  assert.ok(TUSSOCK_GLSL.includes(s), `${s} in the shader`);
- for (const n of [TUSSOCK.jitter, TUSSOCK.size[0], TUSSOCK.size[1], TUSSOCK.gather, TUSSOCK.pad, TUSSOCK.soft, TUSSOCK.vary, 1 - TUSSOCK.vary, TUSSOCK.toneStep, THIN.band, 1 + THIN.band]) assert.ok(TUSSOCK_GLSL.includes(n.toFixed(4)), `${n} in the shader`);
- for (const k of TUFTED) assert.equal(tussockT(k), `vec2(${k.clump.toFixed(4)},${tussockRadius(k).toFixed(4)})`);
-});
 
-test('a tussock stand grows about its share of the grid\'s points, two to four patches a tussock, bare paint between, a lower tier a subset', () => {
- const t = floorTier(TIERS.high);
- for (const k of TUFTED) {
-  let all = 0, grown = 0; const per = new Map();
-  for (let tz = 0; tz < 3; tz++) for (let tx = 0; tx < 3; tx++) {
-   const rnd = tileRandom('TUFT', tx, tz), n = tileCandidates(null, t);
-   for (let i = 0; i < n; i++) {
-    const c = carpetCell(rnd, tx, tz, t, i), g = standGrows(k, c.x, c.z, c.keep, 1), low = standGrows(k, c.x, c.z, c.keep, .75);
-    all++;
-    if (low) assert.ok(g && g.x === low.x && g.z === low.z, 'a lower density grows a subset, where it stood');
-    if (!g) continue;
-    grown++;
-    const key = `${g.owner.i},${g.owner.j}`; per.set(key, (per.get(key) ?? 0) + 1);
-    // Drawn in toward its centre, and still that tussock's from where it stands.
-    const o = tussockOwner(g.x, g.z, k);
-    assert.ok(o.i === g.owner.i && o.j === g.owner.j);
-    assert.ok(Math.hypot(g.x - g.owner.x, g.z - g.owner.z) <= TUSSOCK.gather * g.owner.r + 1e-9);
-   }
-  }
-  const share = grown / all, mean = grown / per.size;
-  assert.ok(Math.abs(share - k.share) < .1, `${k.family}: ${share.toFixed(3)} of the points grow, its share ${k.share}`);
-  assert.ok(mean >= 2 && mean <= 4.5, `${k.family}: ${mean.toFixed(2)} patches a tussock`);
-  // Painted past the carpet: a share of the ground, not all of it.
-  const a = tussockArea(k);
-  assert.ok(a > .15 && a < .55, `${k.family}: painted cover ${a.toFixed(3)}`);
-  // A kind without a clump thins point by point by its share (the last four's scrub).
-  const scrub = {share: .3, clump: 0};
-  let s = 0; const r2 = tileRandom('SCRUB', 0, 0);
-  for (let i = 0; i < 4000; i++) { const c = carpetCell(r2, 0, 0, t, i % tileCandidates(null, t)); if (standGrows(scrub, c.x, c.z, c.keep, 1)) s++; }
-  assert.ok(Math.abs(s / 4000 - .3) < .05);
- }
- // The tussocks' painted blob: none where the carpet still draws the tussock,
- // all of it where the carpet has let it go.
- const k = TUFTED[0], fade = floorTier(TIERS.high).fade;
- for (let n = 0; n < 200; n++) {
-  const c = tussockCell(n, 3, k), focus = {x: c.x, z: c.z};
-  assert.ok(tussockPaint(c.x, c.z, k, focus, fade) < .5, 'painted where its patches still stand');
-  assert.ok(tussockPaint(c.x, c.z, k, {x: c.x + fade[1] + 1, z: c.z}, fade) >= tussockTone(c.thin) - 1e-9, 'painted whole past the carpet');
- }
-});
-
-// THE LANE (p7): the carpet keeps its footprint in the camera's lane and is no
-// taller there than the lawn, and nothing in it stands above the line from
-// the play camera to the ball, however tall the stand.
-test('the lane lowers the carpet to the lawn\'s height, footprint whole, and no patch in it hides the ball', () => {
- const eye = 9, ball = {x: 0, y: 0, z: 0, lane: 1}, cam = {x: -23, y: eye, z: 0}, none = {x: 0, z: 0};
+// THE LANE (p7, p8): in the camera's lane each blade is lowered toward its own
+// root (the patch's footprint never shrinks), and nothing in it stands above
+// the line from the play camera's eye to the ball's top, however tall the
+// stand: the only thing done for the ball since the owner ruled out every
+// clearing.
+test('the lane lowers blades only under the eye\'s line to the ball, and no patch in it hides the ball', () => {
+ const eye = 9, ball = {x: 0, y: 0, z: 0, lane: 1}, cam = {x: -23, y: eye, z: 0};
  // The tallest patch any carpet grows: a stand's top height with its drift, the Links' fescue.
  let H = KINDS.fescue.height[1];
  for (const key of CARPETED) for (const s of ['rough', 'native']) { const f = floorOf(BIOMES[key], s); if (f) H = Math.max(H, f.height?.[1] ?? 0); }
  H *= 1 + NATIVE_LOOK.drift.height;
  for (let x = -22.5; x < 0; x += .02) for (const o of [0, .03, .1, .3]) {
-  const c = carpetClearAt(x, 0, o, H, cam, ball, none), kept = H * c.whole * c.height;
+  const kept = H * laneHeightAt(x, o, H, cam, ball);
   const sight = .043 + (-x) * (eye - .043) / 23;
   // Under the line from the eye to the ball's top, for a patch on that line
-  // or within a ball's width of it (one farther aside is not between them);
-  // and where it stands taller than the lawn, under that line CLEAR.lane.lean
-  // nearer the ball too, room for a blade leaning toward it. (At the lawn's
-  // height it is as tall as the lawn rough round any ball.)
+  // or within a ball's width of it (one farther aside is not between them),
+  // with room for a blade leaning CLEAR.lane.lean toward the ball.
   const leant = .043 + Math.max(0, -x - CLEAR.lane.lean) * (eye - .043) / 23;
-  if (o <= .03 && kept > CLEAR.lane.height * c.whole + 1e-9) assert.ok(kept <= leant + 1e-9, `${kept} over the leaning line ${leant} at ${-x}`);
-  if (o <= .03) assert.ok(kept <= sight, `a ${H.toFixed(2)} m patch ${(-x).toFixed(2)} m before the ball keeps ${kept.toFixed(3)} m over a sight line at ${sight.toFixed(3)} m`);
-  if (o === 0) assert.ok(H * c.height <= Math.max(CLEAR.lane.height, CLEAR.lane.sight * leant) + 1e-9, 'on the lane\'s line no taller than the lawn or the sight line allows');
-  if (o === 0 && -x < CLEAR.lane.lean + .3) assert.ok(H * c.height <= CLEAR.lane.height + 1e-9, 'the lawn\'s height just before the ball');
-  if (-x > CLEAR.ball.to + .01) assert.equal(c.whole, 1, 'its footprint whole in the lane');
+  if (o <= .03) assert.ok(kept <= Math.max(sight * CLEAR.lane.sight, CLEAR.lane.height) + 1e-9 && kept <= sight + 1e-9, `a ${H.toFixed(2)} m patch ${(-x).toFixed(2)} m before the ball keeps ${kept.toFixed(3)} m over a sight line at ${sight.toFixed(3)} m`);
+  if (o === 0) assert.ok(kept <= Math.max(CLEAR.lane.height, CLEAR.lane.sight * leant) + 1e-9, 'on the lane\'s line no taller than the sight line allows');
  }
  // Off the lane, as tall as it grows; no lane (the camera following the ball), nothing lowered.
- assert.equal(carpetClearAt(-10, 0, 3, H, cam, ball, none).height, 1);
- assert.equal(carpetClearAt(-10, 0, 0, H, cam, {...ball, lane: 0}, none).height, 1);
+ assert.equal(laneHeightAt(-10, 3, H, cam, ball), 1);
+ assert.equal(laneHeightAt(-10, 0, H, cam, {...ball, lane: 0}), 1);
  assert.equal(laneAt(-10, 0, cam, {...ball, lane: 0}), 0);
  assert.ok(Math.abs(laneAt(-10, 0, cam, ball) - 1) < 1e-12);
  // The shader is written from the same numbers.
  for (const n of [CLEAR.lane.height, CLEAR.lane.sight, CLEAR.lane.lean]) assert.ok(CLEAR_GLSL.includes('float floorLaneHeight(') && CLEAR_GLSL.includes(n.toFixed(3)), `${n} in the shader`);
  // Far back along the lane a stand keeps its height: no stripe to the camera.
- assert.equal(carpetClearAt(-15, 0, 0, 1, cam, ball, none).height, 1);
+ assert.equal(laneHeightAt(-15, 0, 1, cam, ball), 1);
 });
 
-// FLORIDA'S PLUME (p7): fuller, cream to near white, still four triangles.
-test('Florida\'s plume is cream at the stem and near white at the tip, in four triangles', () => {
+// FLORIDA'S PLUME (p7's colour on the build round's slim shape, p8): cream to
+// near white, four triangles, no wider than 4 cm a side of its stem.
+test('Florida\'s plume is slim, cream at the stem and near white at the tip, in four triangles', () => {
+ {
+  const p = carpetBlades(standKind('grassplume'), 'SLIM'), k = KINDS[standKind('grassplume')];
+  // The head's width across its own axis, at the kind's nominal height: two lenses 4 cm across.
+  const xs = []; for (let v = 0; v < p.shade.length; v++) if (p.head[v]) xs.push([p.position[v * 3], p.position[v * 3 + 2]]);
+  const w = Math.max(...xs.map(a => Math.max(...xs.map(b => Math.hypot(a[0] - b[0], a[1] - b[1])))));
+  assert.ok(w < .2 && k.head.shape === 'lens', `the plume spans ${w.toFixed(3)} m across`);
+ }
  const k = KINDS[standKind('grassplume')];
  assert.equal(k.head.shape, 'lens'); assert.equal(HEAD_TRIANGLES.lens, 4);
  assert.ok(k.headDim > HEAD_DIM && k.headDim < 1, 'a cream base, not tan');
