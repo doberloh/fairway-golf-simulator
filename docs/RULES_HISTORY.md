@@ -763,6 +763,12 @@ Nothing measured what a test file, a build or a browser job needs; the
 figures are a first guess for the owner to overrule. The gate does not hold
 a job back on memory by itself -- `gpuGate` is unchanged -- so the reading
 is a step in the rule, not a lock.
+**Permanent since 2 December 2026.** It was written as the 1.0 branch's,
+and that branch's terms end at its merge. Having moved the work page's rule
+out of them, the owner: "and the same for the 'beside a game a job is low
+and memory aware'". It now stands, word for word, in AGENTS.md's *One job at
+a time while the owner games; otherwise no limit*, on every branch; the 1.0
+section keeps one line pointing there.
 
 **Who builds.** "Would it be better to have opus agents doing the work and
 you just coordinating? Lets codify that if that's the best as well." The

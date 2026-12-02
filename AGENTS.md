@@ -62,28 +62,9 @@ RULES_HISTORY.md, *The 1.0 work*.
   Resort and Desert Mountain keep their full green lawns although 0.9.24
   drew almost no grass there, and get every saving the other landscapes
   get. It excuses those two lawns, nothing else.
-- **Beside a game, a job is low and memory aware** (the owner: the same
-  methods as the Multiplayer session, and "We can do testing and GPU use
-  while I'm gaming, but it needs to be low usage and be memory and overhead
-  aware to not crash things"). Tests, smoke and captures do run beside a
-  game. This adds to *One job at a time while the owner games*, below:
-  - **Read the card and the memory before every job**: `node
-    tools/gpu-gate.mjs` prints both. Memory "tight" (under 8 GB of commit
-    left, the usual reading with a game open): the job in its lightest form
-    only -- one test file, one build, one smoke journey, one capture. "No
-    room" (under 4 GB of commit, or 2 GB of RAM free): start nothing; wait,
-    or tell the owner. All three figures are PLACED.
-  - **One thread, and the lightest job that answers the question**: the test
-    files for what changed (`npm run test:changed -- --jobs 1`) before the
-    whole suite, the smoke journeys touched before all of them, a capture at
-    screen size and on the tier in question, never 4K.
-  - **Never beside a game:** a frame measurement or profile (the numbers
-    would mean nothing), the software-renderer smoke run (it took the
-    machine down on 13 October 2026), two browsers at once.
-  - `node tools/gpu-watch.mjs` runs beside any graphics job, and what was
-    started is closed before the next job starts.
-  - **Any crash, lost card or graphics trouble stops graphics work until the
-    owner is back.**
+- **Beside a game, a job is low and memory aware**: permanent since 2
+  December 2026, in *One job at a time while the owner games; otherwise no
+  limit*, below. It began as this branch's.
 - **The session coordinates and Opus agents build** (the owner asked whether
   that was better, and to codify it if so). It is, for part of the work:
   - **The session keeps** the decisions on each piece's design and look, the
@@ -475,6 +456,30 @@ It holds in every turn, goal and branch, and needs no asking.
   bench, one Blender job, or the game in the browser pane -- never two at once,
   and no subagents running jobs beside it. A game that starts mid-run: let the
   current job finish, then carry on one at a time.
+- **Beside a game, a job is low and memory aware. Permanent, on every
+  branch** (the owner, 29 November 2026, of the 1.0 work: "We can do testing
+  and GPU use while I'm gaming, but it needs to be low usage and be memory
+  and overhead aware to not crash things"; 2 December 2026, asked to make it
+  a rule that outlives that branch: "and the same for the 'beside a game a
+  job is low and memory aware'"). Tests, smoke and captures do run beside a
+  game; this says how. RULES_HISTORY.md, *The 1.0 work*.
+  - **Read the card and the memory before every job**: `node
+    tools/gpu-gate.mjs` prints both. Memory "tight" (under 8 GB of commit
+    left, the usual reading with a game open): the job in its lightest form
+    only -- one test file, one build, one smoke journey, one capture. "No
+    room" (under 4 GB of commit, or 2 GB of RAM free): start nothing; wait,
+    or tell the owner. All three figures are PLACED.
+  - **One thread, and the lightest job that answers the question**: the test
+    files for what changed (`npm run test:changed -- --jobs 1`) before the
+    whole suite, the smoke journeys touched before all of them, a capture at
+    screen size and on the tier in question, never 4K.
+  - **Never beside a game:** a frame measurement or profile (the numbers
+    would mean nothing), the software-renderer smoke run (it took the
+    machine down on 13 October 2026), two browsers at once.
+  - `node tools/gpu-watch.mjs` runs beside any graphics job, and what was
+    started is closed before the next job starts.
+  - **Any crash, lost card or graphics trouble stops graphics work until the
+    owner is back.**
 - **No game: let it rip.** Smoke, captures, the pane game, profiles, benches,
   Blender, parallel test runs and parallel agents run without asking, as many
   at once as the work needs.
