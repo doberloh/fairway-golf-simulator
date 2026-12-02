@@ -27,7 +27,7 @@ import {playChip,CHIP_MOMENTS,CHIP_INTERFACE,CHIP_LEVELS} from './chiptune.js';
 // their sign-off for exactly these (chiptune.js CHIP_SIGNED_OFF).
 const FAMILY_C_SCORES=new Set(['ace','eagle','birdie','par','bogey']);
 const CHIP_GAIN=CHIP_LEVELS.moment,UI_GAIN=CHIP_LEVELS.ui;
-import {crownRadius} from './species.js';
+import {crownShape,crownDepth} from './leaves.js';
 import {GROUNDS} from './grounds.js';
 import {regionOf} from './regions.js';
 
@@ -69,21 +69,25 @@ const CONTACT={green:'green',fringe:'fringe',fairway:'fairway',tee:'tee',semi:'s
 // Below this, a contact is too soft to hear and is skipped (m/s).
 const QUIET=.8;
 
-// THE CANOPY IS NOT A COLLIDER. A ball flies through leaves untouched (the
-// physics collides with trunks only), but it still makes a sound there: each
-// tree whose crown the flight passes through, once, at the moment it enters.
-// Crowns are taken from the middle of the tree to its top (PLACED).
-export function canopyContacts(points,allTrees,toWorld){
+// A BALL THROUGH A CROWN RUSTLES: each tree whose crown the flight passes
+// through, once, at the moment it enters. The crown is the leaves' own shape
+// (leaves.js `crownShape`, since 1 December 2026; it was the middle of the
+// tree to its top), so a punch under the branches is silent. When the leaves
+// touched the ball (physics.js's own contacts marked `leaf`, passed as
+// `contacts`), those are its sounds, and that crown adds no rustle of its own.
+export function canopyContacts(points,allTrees,toWorld,contacts=[]){
  const out=[],seen=new Set();
  // Only trees near the flight at all: a box round it, as wide as a big crown.
  let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;for(const q of points){const w=toWorld(q);x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);z0=Math.min(z0,w.z);z1=Math.max(z1,w.z);}
- const trees=allTrees.filter(t=>t.x>x0-40&&t.x<x1+40&&t.z>z0-40&&t.z<z1+40);
+ const shapes=allTrees.filter(t=>t.x>x0-40&&t.x<x1+40&&t.z>z0-40&&t.z<z1+40).map(crownShape).filter(Boolean);
+ const struck=contacts.filter(c=>c.leaf).map(c=>({...toWorld(c),y:c.y}));
+ for(let j=0;j<shapes.length;j++)if(struck.some(c=>crownDepth(shapes[j],c.x,c.y,c.z)!=null))seen.add(j);
  for(let i=0;i<points.length;i+=2){
   const q=points[i],w=toWorld(q);
-  for(let j=0;j<trees.length;j++){
-   if(seen.has(j))continue;const t=trees[j],r=crownRadius(t);
-   if(!r||Math.abs(w.x-t.x)>r||Math.abs(w.z-t.z)>r)continue;
-   if(Math.hypot(w.x-t.x,w.z-t.z)<r&&q.y>t.y+t.h*.45&&q.y<t.y+t.h){seen.add(j);out.push({t:q.t,what:'canopy',speed:q.v||20,x:q.x,y:q.y,z:q.z});}
+  for(let j=0;j<shapes.length;j++){
+   if(seen.has(j))continue;const s=shapes[j];
+   if(Math.abs(w.x-s.x)>s.r||Math.abs(w.z-s.z)>s.r)continue;
+   if(crownDepth(s,w.x,q.y,w.z)!=null){seen.add(j);out.push({t:q.t,what:'canopy',speed:q.v||20,x:q.x,y:q.y,z:q.z});}
   }
  }
  return out;

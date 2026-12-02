@@ -407,9 +407,28 @@ In the air it is integrated at 240 steps a second (midpoint), the same at any
 frame rate. At each touchdown `bounce` is called. When a bounce comes back off
 the ground slower than 0.3 m/s (a hop 5 mm high, Penner's own switch) the ball
 is on the ground and slides or rolls from there. A ball whose path crosses the
-hole is handed to `cupSim` and handed back when it leaves or rests. Trees,
+hole is handed to `cupSim` and handed back when it leaves or rests. Trunks,
 rocks, poles and standing flagsticks are vertical cylinders; houses, club
 buildings, walls and bridge decks are boxes.
+
+**Leaves** (since 1 December 2026, src/leaves.js; RESEARCH *Leaves that slow
+or stop a ball*). A caller may pass `leaves`, a strength: the game plays
+`real`. Then, on every air step, the ball's path through a tree's crown
+builds up leaf depth: distance flown times the crown's density, heavier
+toward the middle. At seeded thresholds the ball meets something:
+
+- leaves and twigs: keeps 86-97% of its speed, turned up to 5 degrees;
+- a branch: keeps 45-80%, turned up to 20 degrees;
+- a limb: keeps 8-30%, knocked back and down, so it usually drops under the
+  tree.
+
+Each crossing is seeded by the shot's gridded numbers and the tree's place,
+so every screen flies the same ball. Only a round's shot passes `leaves`:
+not the range, not a practice challenge, never a putt, never a preview.
+Without it nothing changes, to the bit (tests/leaves-wiring.test.mjs). The
+result carries `leafHits`, and each encounter is a contact marked `leaf`:
+`canopy` for leaves or a branch, `trunk` for a limb. Every number is PLACED;
+no published measurement exists.
 
 A ball that lands with backspin left and stops still has that spin, and the
 ground then drags it backwards: that is how a ball comes back. A ball that
@@ -429,6 +448,12 @@ passes as before (148 of 148).
 
 ## Things the model does not do
 
+- **A ball staying up in a tree.** One that loses nearly all its speed in a
+  crown falls out of it instead. No rate is published, and staying up would
+  need the lost-ball rules in mid-flight.
+- **Bare trees in winter.** Leaves are on all year; the Season setting is
+  looks only.
+- **Wind inside a crown.**
 - **Grain.** Putting with or against the grain moves a Stimpmeter roll by
   24 to 30 in (Penn State). No published directional model exists.
 - **Wet, dew, time of day.** The three conditions are the player's to set.

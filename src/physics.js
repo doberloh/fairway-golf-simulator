@@ -11,6 +11,7 @@ import {bounce} from './bounce.js';
 import {CUP_RADIUS as CUP_R, CUP_DEPTH, CUP, cupSim} from './cup.js';
 import {NO_TRUNK} from './species.js';
 import {pastBoundary} from './roads.js';
+import {crowns, shotKey, treeKey} from './leaves.js';
 export {G, R, MASS, MPH, YARD, AERO, airDensity, coefficients};
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const CUP_RADIUS=.053975;
@@ -143,7 +144,11 @@ export function outOfBounds(course,x,z){
 // ball in the air; `roll` (m/s) starts a ball on the ground already rolling, as
 // a Stimpmeter releases it, instead of struck and sliding.
 // `options`: {turf (the three conditions, turf.js), wind [x,y,z] at 10 m,
-// altitude, temperature, flagsticks {current}, poles, dt}.
+// altitude, temperature, flagsticks {current}, poles, dt, leaves}.
+// `leaves`: a strength (leaves.js LEVELS: 'light', 'real', 'harsh') when the
+// tree crowns may slow or stop this ball; absent or null, the flight is
+// exactly what it was before leaves existed. Only a round's shot passes it
+// (leaves.js `leavesFor`); a preview never does.
 export function simulateShot(shot,course,options={}){
  const dt=options.dt||1/240, rad=Math.PI/180, yaw=(shot.aim-shot.hla)*rad, pitch=shot.vla*rad;
  let v=[Math.sin(yaw)*Math.cos(pitch)*shot.speed,Math.sin(pitch)*shot.speed,Math.cos(yaw)*Math.cos(pitch)*shot.speed];
@@ -192,6 +197,15 @@ export function simulateShot(shot,course,options={}){
  const pinIn=!!(options.flagsticks&&options.flagsticks.current);
  for(const source of solids){if(!(source.radius??trunkRadius(source)))continue;const tree=course.world?{...source,...course.toLocal(source)}:source,key=Math.floor(tree.x/cellSize)+','+Math.floor(tree.z/cellSize);if(!treeCells.has(key))treeCells.set(key,[]);treeCells.get(key).push(tree);}
  const treesAt=(p)=>{const result=[],x=Math.floor(p[0]/cellSize),z=Math.floor(p[2]/cellSize);for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++)result.push(...(treeCells.get(i+','+j)||[]));return result;};
+ // LEAVES (leaves.js, 1 December 2026): the crowns this flight can meet, each
+ // crossing seeded by the shot's own numbers and the tree's WORLD place, so
+ // every screen flies the same ball. Run on air steps only (below).
+ let leafWalk=null,leafHits=0;
+ if(options.leaves){
+  const level=typeof options.leaves==='string'||typeof options.leaves==='object'?options.leaves:undefined;
+  const list=(course.world?.trees||course.trees||[]).filter(t=>t.h>=2);
+  leafWalk=crowns(course.world?list.map(t=>({...t,...course.toLocal(t),leafKey:treeKey(t)})):list,{key:shotKey(shot),level,keyOf:t=>t.leafKey??treeKey(t)});
+ }
  // Houses, club buildings, field walls and bridge decks are oriented boxes in
  // one shared grid. A bridge's deck is 22 cm deep with a floor: a ball can pass
  // beneath it.
@@ -234,6 +248,9 @@ export function simulateShot(shot,course,options={}){
    airAcceleration(vm,om,air,above+vm[1]*dt/2,a2);
    for(let i=0;i<3;i++){p[i]+=vm[i]*dt;v[i]+=a2[i]*dt;}
    const f=spinDecay(hypot(v[0],v[1],v[2]),dt,air.rho);om[0]*=f;om[1]*=f;om[2]*=f;
+   // Through a crown: leaves, a branch or a limb, each a contact for the
+   // sound (`leaf`: canopy for leaves and branches, trunk for a limb).
+   if(leafWalk)for(const e of leafWalk.step(old,p,v,om)){leafHits++;contacts.push({t,what:e.kind==='limb'?'trunk':'canopy',speed:hypot(e.before[0],e.before[1],e.before[2]),x:p[0],y:p[1],z:p[2],leaf:e.kind});}
   }else rested=groundStep(course,p,v,w,dt,turf,skidTotal);
   // THE HOLE comes before the ground, because it is the one place the ground
   // is not there. A ball whose path this step crosses the opening -- rolling,
@@ -361,7 +378,7 @@ export function simulateShot(shot,course,options={}){
   if(options.untilLanding&&carry!==null&&(detailed||step%4===0))break;
  }
  points.push({x:p[0],y:p[1],z:p[2],t});
- return {points,end:{x:p[0],y:p[1],z:p[2]},carry:carry??0,hang:hang??0,total:hypot(p[0]-start[0],p[2]-start[2]),apex,time:t,landingSpeed,descentAngle,landingSpin,bounces,skid:skidTotal.value,holed,lipped,hazard,treeHits,homeHits,flagHits,contacts,onGreen:course.surface(p[0],p[2])==='green'};
+ return {points,end:{x:p[0],y:p[1],z:p[2]},carry:carry??0,hang:hang??0,total:hypot(p[0]-start[0],p[2]-start[2]),apex,time:t,landingSpeed,descentAngle,landingSpin,bounces,skid:skidTotal.value,holed,lipped,hazard,treeHits,homeHits,flagHits,leafHits,contacts,onGreen:course.surface(p[0],p[2])==='green'};
 }
 // What the DEVICE says about itself, from a status frame. `parseLaunchMessage`
 // returns null for these and the readiness never reached the browser, so the

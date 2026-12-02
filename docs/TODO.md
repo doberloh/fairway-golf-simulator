@@ -101,9 +101,18 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     the ground's height on the card (a texture the shaders have no room
     for).
   - Parkland's ring is up to 50 draws (two kinds a tile) where the tufts
-    were 25 and their clump parts; step 4 (one ring mesh) answers it.
-  Steps 2 to 5: every other landscape; denser paint past the carpet; one
-  ring mesh and the reach back out to 48 m; phones' exact colour.
+    were 25 and their clump parts. (Step 4, one ring mesh, would have
+    answered it; the owner removed that step on 1 December 2026, below.)
+  Steps 2 to 5 as they ended (1 December 2026): 2, every other landscape,
+  done; 3, denser paint past the carpet, done another way (the far
+  ground's own colour and the eased end); **4, one ring mesh and the reach
+  back out to 48 m, REMOVED by the owner** ("no lets just remove the
+  carpet in one go step", told it was two to three days for under 1% of a
+  frame: the card's cost follows blades, not draws, a thin lawn making the
+  same draws for nothing; one draw loses each tile's own culling and
+  thinning; and it would not pay for more reach, which is more blades).
+  The carpet's reach stays about 32 m. In IDEAS.md, *Turned down*. 5,
+  phones' exact colour, not started.
   **Native grasses too, in every landscape** (the owner, 30 November 2026:
   "make sure to rework any native grasses as well in each landscape"): the
   native-grass ground gets its own carpet kind in each landscape's floor,
@@ -412,9 +421,19 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     +6 to +8%, Northern Woods Low's first tee +10%; Southern Pines Low
     and Desert Resort Low level. 0.05 to 0.26 ms of a 16.7 ms frame on
     this machine; a larger share on a slow processor. The rework's
-    ceiling is 0.9.24's processor time, so this is a miss, not yet
-    traced. Owed: a `--cpuprofile` of both builds on Seaside High by
-    function, the fix, and `--paced` on the other landscapes and tiers.
+    ceiling is 0.9.24's processor time, so this was a miss. **Traced and
+    mostly fixed the same day** (RESEARCH, *The processor's fixes*): a
+    profile by function put it on three.js walking more objects, most of
+    them the see-through copies of tree meshes kept in the scene while
+    empty, and the ring's tile groups; a copy is now in the scene only
+    while it holds trees (`SEE_COPIES_ON_DEMAND`) and a tile is a record,
+    not a group (`FLAT_TILES`). After: Redwood Coast Low and Northern
+    Woods Low level with 0.9.24. **Still open: Seaside High, 3 to 7% up
+    (0.06 to 0.15 ms)**, browser work the profile cannot name. Owed: what
+    that is; `--paced` on the other landscapes and tiers; the fixes seen
+    in motion (a tree turning see-through as the camera comes up to it).
+    The fixed build matches the unfixed one to the eye, not to the bit
+    (at most 0.024% of a view's pixels, by under 1 in 255).
   - A moving camera and a played round; the rough and native spots.
   - The trees' saving (`NEAR_UNSEEN`) with and without, measured on
     Desert Resort only (6 to 11 points on Low).
@@ -448,7 +467,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     trees joined into bands and one shape a grove (9.5%). **The owner
     chose B** ("B for PNW"). Not committed yet; not seen from the play
     camera by the coordinator, on Low, or in a round.
-  - The plan's items 7 to 12, not built
+  - The plan's item 7 (fewer draws a ring) is removed with step 4, by
+    the owner, 1 December 2026; its items 8 to 12 are not built
     (`docs/studies/fairway-1-0/PERF-PLAN.md`, local).
   - The see-through trees' extra dissolve copies and the tree-in-the-way
     ring's two programs at load: not cut.
@@ -472,19 +492,52 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     it (round-hud.js, tree-way.js, renderer.js; the owner: "The tree warning
     looks good").
 
-  **Leaves are to slow or stop a ball** (the owner, 1 December 2026, asked
-  whether leaves alone should warn when only a trunk stops a ball: "c. Make
-  the leaves slow/stop a ball (but have some level of randomness to it like
-  real life. And keep both warnings."). A ball-physics change: a pure rule
-  with its own tests, its randomness seeded so every screen in a room flies
-  the same ball. The rule is written and tested by itself (src/leaves.js,
-  tests/leaves.test.mjs, tools/leaves-bench.mjs; plan in
-  `docs/studies/fairway-1-0/LEAVES-PLAN.md`, local) at three strengths,
-  and **the owner chose Real** from the bench's table (a 7-iron through
-  the middle of an oak: 18% untouched, 87% out the far side, a median of
-  36 yards lost). Being wired into the game; not committed, not played.
-  Both warnings stay; off on the range, in practice challenges, for putts
-  and every preview.
+  **Leaves slow or stop a ball**, built and wired at Real (the owner, 1
+  December 2026: "c. Make the leaves slow/stop a ball (but have some level of
+  randomness to it like real life. And keep both warnings.", then, shown
+  three strengths, "Real for the leaves"; RESEARCH *Leaves that slow or stop
+  a ball*).
+  - **The rule**: src/leaves.js. It is pure and seeded by the shot's own
+    numbers and the tree, so every screen flies the same ball. physics.js
+    `simulateShot` runs it on air steps when a caller passes `leaves`.
+  - **Who passes it**: main.js `flyShot` (a person's, a monitor's and a
+    computer golfer's shot alike; not on the range, not in a practice
+    challenge, never a putt), `rivalTrails`, and ai/golfer.js's full shots in
+    Node. No preview does.
+  - **One crown for all three**: the warning (flight-trees.js), the rustle
+    (audio.js `canopyContacts`) and the physics. A punch under the branches
+    neither warns nor rustles.
+  - **`CONIFERS` and `PALMS` moved into species.js**; built-world.js
+    re-exports them.
+  - **Tests**: leaves 11, leaves-wiring 5 (six flights pinned to the bit
+    from before), flight-trees 9, sound 14, rival 13, round-matrix 16,
+    ai-golfer 8, challenge-virtual 37, all passing.
+  - **tools/leaves-bench.mjs at Real**: a 7-iron through the middle of an oak
+    meets nothing 18% of the time, comes out the far side 87%, drops under
+    the tree 6%, and loses a median of 36 yd.
+  - **The computer golfers** (tools/ai-bench.mjs with and without
+    `--no-leaves`) scored the same within 0.2 strokes at every handicap,
+    meeting leaves 0.5 to 2 times a round.
+
+  Owed for the leaves:
+  - not played by a person;
+  - driven in a browser only by the smoke journeys (1 December 2026: 49
+    of 51 in the full run, the two online journeys failing on a lost
+    relay connection and passing alone after; in them a host's and a
+    guest's screens fly the same shots and their rounds agree), none of
+    which aims a ball at a crown on purpose: nobody has watched leaves
+    stop a ball in the game;
+  - no word on the shot when leaves stop a ball (a trunk hit shows none
+    either): sound only;
+  - the warning's graded words (`crownOdds`) are offered and not built;
+  - big crowns (live oak, banyan, monkeypod) are nearly walls through the
+    middle (a 7-iron: 6% meet nothing, 32% drop under it);
+  - a chip into a spruce's lowest branches drops under it two times in
+    three;
+  - the computer golfers plan blind to trees (their scores did not move on
+    the bench), so teaching them a punch-out is undecided;
+  - the stored tour ratings (`fairway-ratings-v1`) carry no version, so
+    courses rated before leaves keep those ratings.
 
   Owed:
   - the frame rate with and without its saving (`NEAR_UNSEEN`: whole trees
@@ -501,8 +554,6 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - a phone held sideways with the word moved over the club box (seen only
     in the row, where the meter's shape name lay across it).
 
-  The owner's open call: whether leaves alone should warn (only trunks stop
-  a ball today; one setting, flight-trees.js `TREE_WAY_SHOWN`).
   **No ring at a distance** (the owner, the same day, seeing tall old blades
   standing in a band just past Parkland's carpet): nothing taller, darker or
   sparser may start at a radius from the camera. On lawn the course-wide
@@ -736,6 +787,15 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   cell into it (Seaside High, 12 loads of 12). Not proven as the cause.
   `tools/frame-ab.mjs --paced` holds the rate at 60 and compares the main
   thread's work without it.
+- [ ] **The `online` and `online-group` smoke journeys failed once, the
+  relay's connection lost mid-round** (1 December 2026, the full run on the
+  leaves and processor-fix tree: 49 of 51). The failure's screenshot shows
+  the host's screen with "ONLINE · RECONNECTING" and "Guest lost their
+  connection. Their turn waits for them." Both passed alone straight after
+  (2 of 2 in 408 s), every step of each, the two screens' rounds agreeing.
+  Read as the network or the relay at that moment, not the game; not
+  proven. If it happens again, keep the run's whole output (this one was
+  cut to its last lines) and note the relay's close codes.
 - [ ] **The `phone-portrait` smoke journey failed once** (19 November 2026,
   the full run on the camera build): "one tap further moved the target 0.30
   yd, not 1" -- the aim pad steps a foot inside 20 yd, so the tap on the

@@ -62,6 +62,7 @@ import {effectiveTextSize,applyTextSize,maxTextSize,uiZoom,TEXT_SIZE} from './ui
 import {ROUND_KEYS,toolsFor,helpKeys,swingStrip,COACH_STEPS} from './keys.js';
 import {holeSlab,conditions,cameraName,leaveText,clubPanel,golferCards,keyHints,hudScale,compactScale,sheetScale,parScore,standings,xpThisRound,handicapLine,roundResult,treeWayText} from './round-hud.js';
 import {flightOnHole,treeInFlight,treeWayShown} from './flight-trees.js';
+import {leavesFor} from './leaves.js';
 import {holeNames} from './hole-names.js';
 import {crestSvg} from './crest.js';
 import {yardageBook} from './yardage-book.js';
@@ -261,7 +262,10 @@ function rivalTrails(){
   rivalCache.holes.set(h,rival.shots[h].map(s=>{
    const f=shotFrom(s);
    let points=[];
-   try{const r=simulateShot(f.shot,course,{wind,altitude:course.bio.altitude,temperature:course.bio.temperature,turf,poles:f.poles?view.poles:null,flagsticks:{current:f.flagstick}});
+   // Leaves as flyShot had them: a friend's challenge is a round's card (never
+   // the range or a practice challenge), and its flagstick flag is exactly
+   // "not a putt" (`pinOut`), so nothing new travels in the code.
+   try{const r=simulateShot(f.shot,course,{wind,altitude:course.bio.altitude,temperature:course.bio.temperature,turf,poles:f.poles?view.poles:null,flagsticks:{current:f.flagstick},leaves:leavesFor({putt:!f.flagstick})});
     points=r.points.map(p=>({x:p.x,y:p.y,z:p.z}));
     if(Math.hypot(r.end.x-f.end.x,r.end.z-f.end.z)>.05)points.push({x:f.end.x,y:course.height(f.end.x,f.end.z),z:f.end.z});}catch{}
    return {points,shape:RIVAL_LINE};
@@ -3464,7 +3468,10 @@ function flyShot(shot,lie,c){
   poles:view.floodlit?view.poles:null,
   // This hole's flagstick is in unless the ball is on the green (setPinOut) or
   // the putter is in hand (liftFlag): exactly when it is drawn standing.
-  flagsticks:{current:lie!=='green'&&c.code!=='PT'}});
+  flagsticks:{current:lie!=='green'&&c.code!=='PT'},
+  // LEAVES slow or stop the ball (leaves.js, 1 December 2026), seeded by the
+  // shot's own numbers: not on the range, not in a practice challenge, never a putt.
+  leaves:leavesFor({range:rangeMode,challenge:!!challenge,putt:lie==='green'||c.code==='PT'})});
 }
 // A COMPUTER GOLFER'S FLIGHT, FLOWN AHEAD (18 November 2026): its shot is
 // known for the whole pre-shot moment, so the ball is flown in one frame of
@@ -3654,7 +3661,7 @@ const cardedSeats=()=>round.cards.map(c=>Number.isFinite(c?.[round.hole]));
 let gameAudio=null,lastSoundScene=0;
 function soundsOf(r,h){
  if(r._sounds)return r._sounds;
- const list=[...(r.contacts||[]),...canopyContacts(r.points||[],view.world?.trees||[],q=>h.toWorld(q))];
+ const list=[...(r.contacts||[]),...canopyContacts(r.points||[],view.world?.trees||[],q=>h.toWorld(q),r.contacts||[])];
  // The cup's own rattle comes from the hole's contacts (cup.js); a ball that
  // slid in too gently to make one still gets the drop.
  if(r.holed&&!list.some(c=>c.what==='cup'))list.push({t:r.time,what:'cup',speed:1,...r.end});

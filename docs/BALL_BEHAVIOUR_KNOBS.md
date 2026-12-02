@@ -114,6 +114,26 @@ landing angle and time in the air, not only carry.
 | `dt` | the cup's time step. Not a tuning knob |
 | `FLAGSTICK_HIT_R`, `FLAGSTICK_HOLE_R` (`src/physics.js`) | the stick a ball meets: 0.75 in across in the air, 0.5 in inside the hole. The drawn stick (`FLAGSTICK_TOP_R`, `FLAGSTICK_BASE_R`) is wider and is the picture only; at the drawn inch nothing could be holed with it in |
 
+## Trees — `LEAVES`, `LEVELS` in `src/leaves.js`
+
+Every number here is PLACED: no published measurement exists (RESEARCH,
+*Leaves that slow or stop a ball*). Measure with `node
+tools/leaves-bench.mjs` before and after. A trunk's bounce is not here: it is
+the 1.3 and the 0.4 in physics.js `simulateShot`'s trunk block.
+
+| Knob | What it changes |
+|---|---|
+| `DEFAULT_LEVEL` | the strength the game plays: `real` (the owner's choice, 1 December 2026), `light` or `harsh`. The one switch for all trees |
+| `LEVELS.<level>.density.<class>` | encounters a metre through a crown of that class (spire, broadleaf, palm, open, pine): how many balls get through untouched |
+| `LEVELS.<level>.limb`, `LEAVES.limb`, `LEAVES.limbScale` | how often a ball meets a limb and drops under the tree, more toward the middle |
+| `LEAVES.branch`, `LEAVES.branchExtra` | the branches' share of encounters (more in a spire) |
+| `LEAVES.kept` | the share of speed kept after leaves, a branch or a limb |
+| `LEAVES.turn`, `LEAVES.slowTurn` | how far off line leaves and branches knock a ball, more for a slow one |
+| `LEAVES.spinKept` | the spin kept after each kind |
+| `LEAVES.weight` | how much denser a crown's middle is than its edge |
+| `LEAVES.base` | where a crown starts above the foot, by class: what a punch can pass under |
+| `PINE_KINDS`, `OPEN_KINDS`, `NO_CROWN`; species.js `CONIFERS`, `PALMS` | which class a species' crown is |
+
 ## Things that are NOT knobs
 
 - **The Stimp.** A released ball runs exactly the reading at any `ROLL`

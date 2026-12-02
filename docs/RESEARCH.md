@@ -6501,10 +6501,13 @@ synthesiser, moved from the lab unchanged, and the report now inlines it):
   the landing camera watches. A contact under 0.8 m/s is skipped (PLACED). A
   frame that jumps more than half a second (a skip) plays nothing. Rocks and
   a lit floodlight mast use the rock, Haunted Hollow's props the trunk.
-- **The canopy is not a collider** -- the physics stops at trunks -- but a ball
-  flying through leaves still rustles: once per tree whose crown the flight
-  passes through, between 45% and 100% of the tree's height, within its crown
-  radius (`canopyContacts`, PLACED band).
+- **A ball flying through leaves rustles**: once per tree whose crown the
+  flight passes through (`canopyContacts`). Since 1 December 2026 the crown is
+  leaves.js's shape (*Leaves that slow or stop a ball*). Until then it was a
+  PLACED band from 45% to 100% of the tree's height, within its crown radius,
+  when the canopy was not a collider. A crown whose leaves touched the ball
+  makes those encounters' own sounds instead: the rustle for leaves or a
+  branch, the trunk's knock for a limb.
 - **The cup** as the ball drops; **the score sting** as the hole-out banner
   lands, by the same names scoring.js uses (a decimal-putting score plays the
   nearest whole score's sting).
@@ -19731,9 +19734,14 @@ hole 1, High and Low alike):
 - Its height is scaled with the circle, as its length is.
 - Trunk: within `trunkRadius` + the ball's radius + 0.75 m of the pole,
   below the top.
-- Crown: within the crown's radius below the top. In this game the ball
-  passes through: physics.js makes every tree a pole of `trunkRadius`
-  (`h*0.027`, 0.14-3.6 m) from its foot to its top, and crowns stop nothing.
+- Crown: inside leaves.js's crown shape, tested every 25 cm along the flight.
+  That is a cone from 0.15 of the height for a spire, an ellipsoid from
+  0.35-0.8 for the rest, with radius `crownRadius`. It is the shape the
+  ball's leaves fly through (*Leaves that slow or stop a ball*), so a punch
+  under the branches is not warned. Until 1 December 2026 it was a cylinder
+  of `t.r` from the foot to the top, and crowns stopped nothing; the trunk
+  is still a pole of `trunkRadius` (`h*0.027`, 0.14-3.6 m) from its foot to
+  its top.
 - Plants under 2 m are never in the way.
 - Trees considered: within the circle and 40 m.
 - Examples, seed overhaul, hole 1:
@@ -19749,8 +19757,8 @@ hole 1, High and Low alike):
     radius 2.4% of the distance to the camera (about 22 pixels on a
     900-pixel picture), the crown's at 0.75 times the size and 55% opacity;
   - the aim line past the tree at 30%.
-- Both kinds are shown; whether leaves should warn at all is the owner's to
-  decide (flight-trees.js `TREE_WAY_SHOWN`).
+- Both kinds are shown (flight-trees.js `TREE_WAY_SHOWN`); the owner, 1
+  December 2026: "keep both warnings".
 
 ### Native ground on three more landscapes (30 November 2026, generator 104)
 
@@ -20643,9 +20651,14 @@ What it says:
 - **Redwood Coast's lawn costs 3 to 5 points on Low** (-4 / -11 / -2% with
   none against -1 / -6 / +2%), and its whole-frame gap follows its draws:
   346 at tee 1 with no lawn (+2 / +2 / +1%), 356 with either lawn (+7 / +4
-  / +2% thinner, +8 / 0 / +4% full). The lawn's ten tile draws are that
-  gap, which fewer draws a ring (the plan's item 7) would answer; thinning
-  the lawn does not, since `share` removes points, not tiles.
+  / +2% thinner, +8 / 0 / +4% full). The lawn's ten tile draws were read
+  as that gap, which fewer draws a ring (the plan's item 7) would answer;
+  thinning the lawn does not, since `share` removes points, not tiles.
+  (Read again that afternoon: with the rate held at 60 Redwood Low's gap
+  was the see-through tree copies three walked every frame, and went with
+  them, *The processor's fixes* below; the uncapped whole frame is the
+  wrong measure on Low. One ring mesh was taken out of the plan by the
+  owner the same day: TODO, IDEAS *Turned down*.)
 - So what must fall is the cost of a DRAWN blade's pixels, or the frame
   must find the same points elsewhere. *The card's round*, next, is where
   that went.
@@ -20987,6 +21000,64 @@ card as busy in one as in the other); on Low this card is never the
 limit, so the Low card column carries the processor's time in it; the
 processor's work is compared with `--paced`.**
 
+**The processor's fixes** (1 December 2026, afternoon). A profile by
+function, paced at 60, on two unminified capture builds (0.9.24's source
+at main 7cb106b4 and 392d850c; `frame-ab --paced --cpuprofile --scene`,
+four loads; `bench/ab/prof-*.json`, local), Seaside High and Redwood Low:
+- **The grass's own step never reaches the profile's top forty** (its
+  cut-off 0.011 ms a frame): `stepGrass`, `thinTiles` and
+  `painter.refresh` are each under that. The suspects read from the code
+  (the step every frame, the carpet's extra uniforms, the heather ring's
+  frustum tests) are not supported.
+- **Seaside High, new minus old, ms a frame at tees 1 / 5 / 9:** three's
+  own functions +0.32 / +0.16 / +0.13, about half of it
+  `updateMatrixWorld` (+0.16 / +0.10 / +0.12), `projectObject` lower by
+  0.03 to 0.08; and `(program)`, the browser's work outside any function,
+  +0.29 / +0.33 / +0.24 on every load, which the profile cannot name.
+- **Redwood Low:** +0.02 to +0.04 each in three's per-draw bookkeeping,
+  `updateMatrixWorld` and `projectObject`; `(program)` level.
+- **The objects walked** (the scene census): Seaside 425 meshes to 446,
+  and 49 tile groups the census does not count; of the new build's, 61
+  are see-through copies of tree meshes (instance-cull.js: one a
+  hideable mesh, empty unless a tree is being cleared, never culled).
+  Redwood 480 to 605: 124 of the 125 more are see-through copies.
+
+Built, each behind an exported switch and each to change no picture:
+- `SEE_COPIES_ON_DEMAND` (instance-cull.js): a see-through copy is in
+  the scene only while it holds trees to draw; emptied, it leaves its
+  parent and keeps its buffers (a first version released them, which
+  would have re-sent them each time the camera came up to a tree; sent
+  back); every compile path still shows every copy (`forCompile`), so no
+  shader is first compiled mid-round; its matrix is the identity, set
+  once. A hidden carrier in the cull's root holds the copies' materials
+  for the walks that register and dispose them.
+- `FLAT_TILES` (vegetation.js): a ring tile is a record of its meshes,
+  not a `Group`; the meshes hang straight from 'Living rough' with
+  `matrixAutoUpdate` off at the identity.
+
+Checked (bench/shots/dist-fix against the same tree with both switches
+off): pixel for pixel over six views of Seaside, Redwood and Parkland on
+High and Low (tools/capture/perf-look.mjs, label `fix`), the builds differ
+in at most 0.024% of a view's pixels (most views under 0.005%) by a mean
+of 0.002 of 255 or less, where two stills of one build differ in none:
+the same to the eye, not the same to the bit; the cause (most likely the
+order equal-depth pixels are drawn in, the meshes having left their
+groups) is not traced. Measured, 0.9.24 against the tree with the fixes,
+paced, script a frame by the median of four (2:57 to 3:31 pm):
+
+| cell | before the fixes | after |
+|---|---|---|
+| Seaside, High | +3 / +15 / +4% and +2 / +4 / -2% | +7 / +7 / +3% (2.13 > 2.28, 1.99 > 2.12, 2.30 > 2.36 ms) |
+| Redwood Coast, Low | +7 / +8 / +6% | +1 / -1 / -1% |
+| Northern Woods, Low | +10 / +3 / +1% | +1 / -2 / +5% |
+
+**Redwood Coast and Northern Woods are level with 0.9.24 on the
+processor's side; Seaside High is still 3 to 7% up** (0.06 to 0.15 ms of
+a 16.7 ms frame), which fits the profile: what is left there is
+`(program)`. Still owed: what that is (ablation builds paced, or a Chrome
+trace with native categories), and `--paced` on the other landscapes and
+tiers.
+
 **Checks on 39f8926b**: `npm run build`, then the full smoke run (5:00 to
 5:23 am, 1 December 2026): 50 of 51 journeys passed in 1,389 s. The one
 failure was `look`, "the flourish preview drew 25 pixels" (its threshold
@@ -21115,3 +21186,251 @@ with a soft wavy edge, the native field at the play camera as before;
 conifers on plain rough stand without a needle bed, which reads
 acceptable in this look. Not seen: straight down as on the map, Low,
 Medium, Ultra, a round played on it.
+
+### Leaves that slow or stop a ball (1 December 2026)
+
+The owner, 1 December 2026, answering whether leaves should do anything: "c.
+Make the leaves slow/stop a ball (but have some level of randomness to it like
+real life. And keep both warnings." Shown the three strengths below: "Real for
+the leaves". Built on `fairway-1-0`. The rule is src/leaves.js; the flight's
+side is physics.js `simulateShot` with `leaves`. PROJECT_HANDOFF *LEAVES ARE
+SEEDED BY THE SHOT AND THE TREE*; the plan is
+`docs/studies/fairway-1-0/LEAVES-PLAN.md` (local).
+
+**No published measurement was found of a golf ball's speed loss, deflection
+or drop through a tree crown.** Nor was anything found on:
+
+- how that depends on ball speed;
+- the outer leaves against the middle near big limbs;
+- leaf-on against bare trees;
+- how often a ball stays up in a tree.
+
+Nothing documented was found for GSPro, TGC 2019, PGA Tour 2K, Trackman
+Virtual Golf or E6. **So every tuning number in leaves.js (`LEAVES`,
+`LEVELS`) is PLACED.** The sources set only the ranking between kinds of tree
+and the rough size of the effect.
+
+**Read, and what was taken:**
+
+- **Golf Digest's Rock Ridge test**, read in the Australian Golf Digest
+  reprint, https://www.australiangolfdigest.com.au/?p=24514.
+  - Method: a scratch golfer (Joel Beall) at Rock Ridge Country Club,
+    Newtown, Connecticut, hit 10 balls into each of six trees from a spot
+    where a reasonable shot had to pass through the tree to reach the green.
+    He aimed at whatever gap he judged best. Each ball's finish was lasered to
+    the flagstick, scored as the share of the distance to the flag covered.
+  - Average / median by tree: white pine 80.20% / 79.90%; oak 51.72% /
+    75.82%; sugar maple 46.80% / 51.92%; red maple 36.92% / 22.65%; spruce
+    21.28% / 10.83%; red cedar 12.30% / 3.74%.
+  - All 60 balls: average 41.54%, median 40.81%; 2 of 60 on the green
+    (3.33%); two white-pine shots within 10 ft of the flag; one spruce 6-iron
+    went about 30 yd.
+  - Not reported: how many came straight down, deflected or passed
+    untouched.
+  - **Taken**: the ranking (open pine kindest, oak and the maples next,
+    spruce, red cedar nearly a wall) and the rough sizes.
+  - **Not taken as a target**: it is a best-gap rate scored against the flag,
+    not a rate through the middle, and 10 balls a tree is a small sample.
+- **Rhett Allain, "MythBusters - a tree is 90% air"**, Dot Physics, 9 October
+  2008, https://scienceblogs.com/dotphysics/2008/10/09/mythbusters-a-tree-is-90-air.
+  It has no figures. **Taken**: what matters is the scattering cross-section
+  along the ball's path, not the share of the crown's volume that is air. A
+  crown that is 90% air can stop most balls because the path through it is
+  metres long. Hence the rule's leaf depth: path length times density, with an
+  exponential chance of meeting nothing.
+- **PGA 2000 (Sierra) course-library thread**,
+  https://golfsimclubhouse.com/forum/viewtopic.php?p=12218. The only game
+  with documented tree values found:
+  - trunks "Solid-Round-Verticle", restitution 40, slip 95: "Ball ricochets
+    off in a different direction without losing much speed";
+  - branches "Pass Thru-Flat", restitution 25, slip 30: "Ball generally holds
+    its line but loses most of its speed";
+  - leaves: no values given.
+
+  The values were chosen over ten years earlier, for reasons not remembered.
+  **Taken**: only that games have long split solid trunks from pass-through,
+  slowed branches.
+
+**Could not be fetched.** Search summaries only, unverified:
+
+- **Golf Digest's original**,
+  https://www.golfdigest.com/story/are-trees-really-90-percent-air-an-investigation
+  (HTTP 403). The same test as the reprint; the summary gave the same 41.5%.
+- **Today's Golfer, "Are trees really 90% air?"**,
+  https://www.todays-golfer.com/features/golfs-biggest-questions-answered/are-trees-really-90-air/
+  (HTTP 402; the old todaysgolfer.co.uk address redirects there). Summary
+  only: 60 balls into six tree types, and "only five of the 60 balls got
+  within 10 yards" of the tester's estimate of an untouched ball's finish.
+  Tree names, method and per-tree results were not seen.
+- **MythBusters (2008), "trees are 90% air"**, through a search summary of
+  https://golf.swingbyswing.com/lifestyle/try-hit-tree/ (the host did not
+  resolve). Secondhand: Tory Belleci got 27 of 100 balls through a tree at
+  Pebble Beach and the air cannon 24 of 100, "about 25% air". The tree, the
+  distance and what "through" meant are unknown.
+- **linkscorner.org course-editing threads**,
+  https://linkscorner.org/phpBB/viewtopic.php?p=12032 (HTTP 403). Summary
+  only: a tree set "All Pass Through" gives "no hard bounces anywhere, only
+  the ball being slowed down, according to the density and dampening
+  settings". Fan posts; which game is uncertain.
+- **golfsimulatorforum.com's GSPro thread**,
+  https://golfsimulatorforum.com/forum/skytrak/408170-gspro, and the **EA
+  Sports PGA Tour forum**,
+  https://forums.ea.com/discussions/pga-tour-franchise-discussion-en/ball-physics-issue-when-driving-and-putting/8328911.
+  Opinions only. One user said a grazed tree in SkyTrak's software drops the
+  ball dead, while GSPro looks more realistic "from the videos". Another
+  complained that a dense tree and one leafy branch play alike, and that a
+  real ball sometimes passes through untouched.
+
+Owed: the Golf Digest and Today's Golfer pages saved under `docs/sources/`,
+and the MythBusters episode found.
+
+**Read and rejected:**
+
+- **Yaghoobian and Mittal, "A computational approach for predicting plant
+  canopy induced wind effects on the trajectory of golf shots"**, *Sports
+  Engineering* 21(1):1-10, 2018, doi 10.1007/s12283-017-0239-9 (abstract:
+  https://ame.fsu.edu/data/publication-list/a-computational-approach-for-predicting-plant-canopy-induced-wind-effects-on-the-trajectory-of-golf-shots/;
+  Springer's text is behind a sign-in). It covers the wind trees make
+  (Augusta's 12th), not a ball through a crown.
+- **Light through canopies (Beer-Lambert gap fraction, leaf area density)**,
+  for example
+  https://nature.berkeley.edu/biometlab/espm129/notes/Lecture_8_Solar_Radiation_Transfer_through_Vegetation_part_1_Notes_2014.pdf
+  (a search summary).
+  - Taken: the form, where the chance of crossing untouched falls off
+    exponentially with path length times density.
+  - Rejected as numbers: they are for a light ray, not a 42.7 mm ball, which
+    is stopped by twigs a ray slips past and pushes through leaves a ray
+    cannot.
+  - Real canopies are clumped, so the law overstates blocking.
+  - No table of leaf area density for single crowns was found. One source
+    noted laser scanning saturates above about 3 m2/m3.
+- **Game-engine pages** (SpeedTree leaf collision, Unreal forums): about
+  building colliders, nothing on golf.
+
+**The rule (all PLACED):**
+
+- **The crown.** A spire (spruce, fir, hemlock, cedar, cypress, juniper,
+  redwood, Cook pine) is a cone from 0.15 of the tree's height to its top. A
+  pine (the open pines, larch, tamarack, casuarina) is an ellipsoid from
+  0.45, a broadleaf from 0.35, a palm from 0.8, and an open tree (aspen,
+  birch, mesquite, palo verde, eucalyptus, olive and others) from 0.4. The
+  radius is `crownRadius`. Cacti, ground plants, ocotillo and anything under
+  2 m have no crown.
+- **Leaf depth.** The ball adds distance flown times the strength's density
+  for its class, weighted from 0.4 at the crown's skin to 1.6 at its axis.
+- **Encounters.** One comes each time the depth passes an exponential random
+  threshold, at most 12 a crossing.
+  - A limb: a share of 0.03 at the skin to 0.18 at the axis, times the class
+    (broadleaf 1, pine 1.3, open 0.7, spire 0.5, palm 0.3) and the strength.
+    The ball keeps 8-30% of its speed, is knocked back off a face within 70
+    degrees of head-on and pointed down by up to half its speed, and keeps
+    30% of its spin.
+  - A branch: a share of 0.25 at the skin to 0.45 at the axis, plus 0.15 in a
+    spire. It keeps 45-80% of its speed, is turned up to 20 degrees and keeps
+    60% of its spin.
+  - Leaves and twigs: all the rest. They keep 86-97% of the speed, turn the
+    ball up to 5 degrees and keep 92% of its spin.
+  - Turns grow for a slow ball: times 35 m/s divided by its speed, between
+    0.7 and 2.
+- **The seed.** Each crossing is seeded by the gridded shot's numbers, the
+  tree's world place to the centimetre and the flight's count of entries into
+  that tree.
+- **The warning and the rustle** read the same crown (flight-trees.js,
+  audio.js `canopyContacts`).
+
+**The three strengths**, encounters a metre at weight 1, and the limb factor:
+
+| Strength | Spire | Broadleaf | Palm | Open | Pine | Limb factor |
+|---|---|---|---|---|---|---|
+| light | 0.30 | 0.065 | 0.06 | 0.04 | 0.035 | 0.5 |
+| **real (chosen)** | 0.60 | 0.13 | 0.12 | 0.08 | 0.07 | 1 |
+| harsh | 0.96 | 0.21 | 0.19 | 0.13 | 0.11 | 1.5 |
+
+**Measured** (`node tools/leaves-bench.mjs --level real`, 1,000 seeds a row).
+Its flights are aero.js's own air step, as `simulateShot` steps it, and match
+`simulateShot`'s carry to 0.1 yd. The clean carries are 140.2 yd for a 7-iron,
+254.0 for a driver, 88.4 for a wedge and 88.8 for a punch (PLACED launch: 90
+mph, 8 degrees, 4,000 rpm).
+
+The bench's own choices (PLACED): the tree stands where the clean flight has
+flown 35% of its carry, with its crown's widest at the flight's height there;
+"outer third" moves it aside by 0.83 of the crown's radius.
+
+Each cell gives the share untouched / out the far side (landed past the crown)
+/ dropped under it, then the median carry lost:
+
+| Shot, line | Oak (r 6 m) | Spruce (r 3.5 m) | White pine (r 5 m) | Palm (r 4 m) | Live oak (r 15 m) |
+|---|---|---|---|---|---|
+| 7-iron, middle | 18 / 87 / 6%, 36 yd | 4 / 83 / 9%, 68 yd | 45 / 90 / 3%, 7 yd | 44 / 98 / 0%, 8 yd | 6 / 66 / 32%, 60 yd |
+| 7-iron, outer third | 65 / 98 / 1%, 0 yd | 35 / 99 / 0%, 12 yd | 84 / 99 / 0%, 0 yd | 80 / 100 / 0%, 0 yd | 45 / 97 / 2%, 7 yd |
+| driver, middle | 20 / 88 / 2%, 56 yd | 4 / 85 / 4%, 123 yd | 49 / 94 / 1%, 7 yd | 44 / 98 / 0%, 15 yd | 4 / 71 / 25%, 121 yd |
+| driver, outer third | 61 / 99 / 0%, 0 yd | 41 / 98 / 0%, 20 yd | 79 / 99 / 0%, 0 yd | 80 / 100 / 0%, 0 yd | 40 / 97 / 1%, 17 yd |
+| wedge, middle | 21 / 87 / 9%, 19 yd | 3 / 78 / 13%, 43 yd | 47 / 94 / 3%, 4 yd | 47 / 98 / 0%, 3.5 yd | 5 / 60 / 37%, 36 yd |
+| wedge, outer third | 64 / 98 / 1%, 0 yd | 35 / 98 / 1%, 8.5 yd | 82 / 99 / 0%, 0 yd | 80 / 100 / 0%, 0 yd | 42 / 96 / 2%, 5 yd |
+| punch, middle | 21 / 84 / 15%, 25 yd | 4 / 78 / 17%, 46 yd | 49 / 90 / 7%, 0 yd | 38 / 97 / 2%, 9 yd | 2 / 37 / 62%, 47 yd |
+| punch, outer third | 63 / 97 / 1%, 0 yd | 41 / 98 / 1%, 9 yd | 81 / 99 / 0%, 0 yd | 76 / 100 / 0%, 0 yd | 30 / 86 / 6%, 11 yd |
+
+- The 10th to 90th percentile of carry lost for a 7-iron through the middle
+  of an oak is 0 to 88 yd; through a spruce, 19 to 91.
+- A chip (PLACED: 16 m/s, 38 degrees, 4,000 rpm, 25.8 yd) coming down into a
+  12 m spruce's lowest branches meets nothing 5% of the time and drops under
+  it 67%, with a median 1.7 yd lost.
+- Light and harsh, the same bench the same day (the 7-iron through the
+  middle; untouched / out the far side / dropped under it, median carry
+  lost), as the owner saw them beside Real:
+
+  | tree | light | harsh |
+  |---|---|---|
+  | oak (r 6 m) | 43 / 96 / 2%, 7.9 yd | 9 / 70 / 18%, 61.1 yd |
+  | oak, outer third | 80 / 100 / 0%, 0 yd | 46 / 96 / 1%, 6.1 yd |
+  | spruce (r 3.5 m) | 17 / 96 / 1%, 43.9 yd | 0 / 61 / 26%, 82.8 yd |
+  | white pine (r 5 m) | 66 / 98 / 0%, 0 yd | 31 / 82 / 5%, 33.0 yd |
+  | palm (r 4 m) | 65 / 100 / 0%, 0 yd | 28 / 94 / 1%, 19.0 yd |
+  | live oak (r 15 m) | 21 / 90 / 10%, 27.7 yd | 1 / 40 / 57%, 81.7 yd |
+
+  Light is kinder and harsh harsher at every row (tests/leaves.test.mjs holds
+  the order in clean passes and speed kept). The other shots' rows:
+  `node tools/leaves-bench.mjs --level light` and `--level harsh`.
+
+**The computer golfers**, before and after (`node tools/ai-bench.mjs --jobs
+4`, with and without `--no-leaves`, six courses, 24 rounds a band, the same
+seeds): average over par, without leaves / with:
+
+| Handicap | 0 | 5 | 10 | 15 | 20 | 25 | 30 |
+|---|---|---|---|---|---|---|---|
+| without | 4.2 | 10.4 | 13.6 | 16.4 | 21.1 | 22.0 | 26.7 |
+| with | 4.2 | 10.3 | 13.7 | 16.2 | 21.1 | 21.9 | 26.6 |
+
+- They met leaves 0.5 to 2.1 times a round.
+- No hole had 4 or more strokes from under one tree.
+- No invariant broke; checks within tolerance were 54 of 70 without leaves,
+  55 with. `CAL` was not re-fitted.
+- They plan blind to trees, trunks included.
+
+**Decisions** (the coordinator and the owner, 1 December 2026):
+
+- Realism decides the edge cases (the owner's standing instruction of 11
+  November): **no floor on a crown's base** (a chip into a spruce's skirt is
+  slowed), and **no cap on the path** through a big crown (a live oak through
+  the middle is nearly a wall).
+- **Off** on the range, in a practice challenge (a medal stays one test) and
+  for a putt. Off in every preview (aim line, plays-like, club calibration,
+  `rollPreview`, the golfer's trial putts, the lab).
+- **Bare winter trees off**: the Season setting stays looks only, and
+  `today` differs by machine.
+- **No settings switch**: it would have to travel in a friend's challenge
+  code and be the host's in a room.
+- **No version number moved.** No ground moved, so not `GENERATOR_VERSION`;
+  no setting, so not `SCHEMA_VERSION`. Not `BUILT_VERSION` either: a built
+  course's world does not change, the change is the same on generated
+  courses, and the build stamp already keeps two versions apart online and in
+  a friend's challenge. A saved round keeps its balls at rest.
+- **A repeated identical swing repeats its leaves** (a full, well-timed swing
+  with the aim unmoved after a mulligan), accepted: the seed comes from the
+  shot alone, so nothing travels.
+- **No word on the shot** when leaves stop a ball (a trunk hit shows none
+  either): sound only.
+- The warning's graded words (`crownOdds`) are offered, not built.
+
+**Not seen**: nothing of this has been played in the game or driven in a
+browser.

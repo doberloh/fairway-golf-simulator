@@ -78,7 +78,7 @@ Putting offers four modes, set in two places that share one copy of the setting:
 
 **A tree in the way.** When the shot you have set up would meet a tree before it lands, the lie's line says so:
 - **Tree in the way**, on a white chip: the shot meets a trunk, and the ball will probably stop there.
-- **Through the branches**, quietly: the shot goes through leaves, which in Fairway the ball passes through.
+- **Through the branches**, quietly: the shot goes through a tree's leaves, which can slow the ball, knock it off line or drop it under the tree, by chance, as real trees do: thick conifers stop most balls, open pines and palms let about half through untouched. Under the branches (a low punch) or over the top, nothing is shown, and the leaves do not touch the ball. Leaves play in a round, not on the range or in a practice challenge, and never on a putt.
 
 A white ring marks where the shot meets the tree, and the aim line is dimmed past it. On a phone the word sits just above the club box. The shot is read as your club's swing with the shape you chose, on level ground in still air, so wind and slope can still change it. Putts and computer golfers' turns show nothing.
 

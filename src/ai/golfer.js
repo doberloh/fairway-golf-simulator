@@ -24,6 +24,7 @@
 // the hole, the stroke), so a reload or a mulligan replays the same shots
 // (SPEC 2, *Undo and mulligans do not reroll them*).
 import {simulateShot, outOfBounds} from '../physics.js';
+import {leavesFor} from '../leaves.js';
 import {turfConfig} from '../turf.js';
 import {bagClubs, stockBag} from '../clubs.js';
 import {swingLaunchSteps, targetShareSteps, swingZoom, fullCarry, shapedLaunch, shortGame, puttSpeedFor, lieFactor, DEFAULT_SHAPE} from '../swing-meter.js';
@@ -72,7 +73,9 @@ export function runSteps(it) { let r; while (!(r = it.next()).done); return r.va
 // TROUBLE REMEMBERED (planSteps): how near counts as "here", what a club that
 // found trouble from here costs, and how many penalties before the safe shot.
 const TROUBLE_REACH = 30, TROUBLE_COST = 1.5, TROUBLE_GIVE_UP = 3;
-export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', settings = {}, name = '', bag: ownBag = null} = {}) {
+// `leaves: false` flies its own full shots without leaves (tools/ai-bench.mjs
+// --no-leaves, to measure what they cost); the game never passes it.
+export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', settings = {}, name = '', bag: ownBag = null, leaves = true} = {}) {
  const skill = skillFor(handicap, traits), bag = ownBag || golferBag(skill), clubs = bagClubs(bag);
  const turf = turfConfig(settings.turf), wind = h => localWind(settings, h.rotation || 0);
  const list = Object.entries(clubs).filter(([id]) => id !== 'putter');
@@ -346,7 +349,9 @@ export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', set
   if (!Number.isFinite(aim)) throw Error(`computer golfer: aim is ${aim} (club ${c.kind}, target ${JSON.stringify(target)})`);
   let result = null;
   if (fly) {
-   try { result = simulateShot({origin: {...from}, aim, ...launch}, h, {...air(h), turf, flagsticks: {current: true}}); }
+   // Leaves as the game's flyShot has them for a full shot (leaves.js), so a
+   // rating flown here and a turn flown in the game agree.
+   try { result = simulateShot({origin: {...from}, aim, ...launch}, h, {...air(h), turf, flagsticks: {current: true}, leaves: leaves ? leavesFor({putt: lie === 'green'}) : null}); }
    catch (e) { throw Error(`computer golfer's shot failed in the ball model: ${e.message}; from ${JSON.stringify(from)} (${lie}), aim ${aim}, launch ${JSON.stringify(launch)}, club ${c.kind}, mishit ${mishit}`); }
   }
   return {result, before: out.before * Math.max(.15, launch.speed / Math.max(1e-6, out.shot.speed)), club: p.id, kind: c.kind, launch, aim, target: p.target, plan: short ? 'short' : p.target.x === h.pin.x && p.target.z === h.pin.z ? 'pin' : 'layup', mishit};

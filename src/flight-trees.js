@@ -8,8 +8,11 @@
 //          margin of the pole, below the tree's top: the ball will probably
 //          stop or turn there. Only trunks are solid in this game (physics.js:
 //          every tree is a pole of `trunkRadius` from its foot to its top).
-//   crown  the flight goes through the crown's radius below its top, clear of
-//          the pole: in this game the ball passes through the leaves.
+//   crown  the flight goes through the crown, clear of the pole: the leaves
+//          may slow or stop the ball (leaves.js, since 1 December 2026). The
+//          crown is leaves.js's own shape (`crownShape`, `crownDepth`), the
+//          one the physics flies through, so a punch under the branches is
+//          not warned and a ball the leaves touch is a ball that was.
 // Both are reported; how each is shown is the interface's business.
 //
 // A PICTURE OF THE SHOT, NOT A FORECAST, as the curved aim line is (main.js
@@ -21,6 +24,7 @@
 // Pure: no DOM, no three.js. tests/flight-trees.test.mjs.
 import {R} from './aero.js';
 import {trunkRadius} from './physics.js';
+import {crownShape, crownDepth} from './leaves.js';
 
 // PLACED: how far either side of the pole a flight still counts as meeting
 // it (a swing's spread, the ball's bounce off a limb), and the smallest plant
@@ -76,6 +80,17 @@ function heightIn(a, b, s0, s1, low, high) {
  return Math.abs(dy) < 1e-9 ? s0 : Math.min(s1, Math.max(s0, (edge - a.y) / dy));
 }
 
+// The first parameter in [s0, s1] at which the segment is inside the crown
+// (leaves.js's shape), stepped every 25 cm, or null.
+function inCrown(a, b, s0, s1, crown) {
+ const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) * (s1 - s0), n = Math.max(1, Math.ceil(len / .25));
+ for (let k = 0; k <= n; k++) {
+  const s = s0 + (s1 - s0) * k / n;
+  if (crownDepth(crown, a.x + (b.x - a.x) * s, a.y + (b.y - a.y) * s, a.z + (b.z - a.z) * s) != null) return s;
+ }
+ return null;
+}
+
 // The first tree the flight meets: {tree, kind: 'trunk' | 'crown', at: {x, y,
 // z}, along: metres flown over the ground to it, trunk: the first trunk the
 // flight meets, this tree's or one beyond it (null when none)}; or null when
@@ -91,10 +106,10 @@ export function treeInFlight(points, trees, rules = FLIGHT_TREES) {
  const start = points[0], near = [];
  for (const t of trees) {
   if (!((t.h ?? 0) >= rules.minHeight)) continue;
-  const pole = trunkRadius(t) > 0 ? trunkRadius(t) + R + rules.trunkMargin : 0, reach = Math.max(t.r ?? 0, pole);
+  const pole = trunkRadius(t) > 0 ? trunkRadius(t) + R + rules.trunkMargin : 0, crown = crownShape(t), reach = Math.max(crown?.r ?? 0, pole);
   if (t.x + reach < x0 || t.x - reach > x1 || t.z + reach < z0 || t.z - reach > z1) continue;
   if (pole && Math.hypot(start.x - t.x, start.z - t.z) < trunkRadius(t) + R) continue;
-  near.push({t, pole, crown: t.r ?? 0});
+  near.push({t, pole, crown});
  }
  if (!near.length) return null;
  let first = null, trunk = null, flown = 0;
@@ -107,15 +122,15 @@ export function treeInFlight(points, trees, rules = FLIGHT_TREES) {
     const span = inside(a, b, t.x, t.z, n.pole), s = span && heightIn(a, b, span[0], span[1], foot, top);
     if (s != null && (!bestTrunk || s < bestTrunk.s)) bestTrunk = {t, s};
    }
-   if (!first && n.crown > 0) {
-    const span = inside(a, b, t.x, t.z, n.crown), s = span && heightIn(a, b, span[0], span[1], foot, top);
+   if (!first && n.crown) {
+    const span = inside(a, b, t.x, t.z, n.crown.r), s = span && inCrown(a, b, span[0], span[1], n.crown);
     if (s != null && (!best || s < best.s)) best = {t, s};
    }
   }
   const point = s => ({x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s, z: a.z + (b.z - a.z) * s});
   if (bestTrunk && !trunk) trunk = {tree: bestTrunk.t, at: point(bestTrunk.s), along: flown + len * bestTrunk.s};
-  // The crown's circle holds the pole's, so the first tree met is the first
-  // crown met; a trunk met in this segment with no crown first counts too.
+  // The first tree met is the first crown or trunk met, whichever comes
+  // first: under a crown's base the pole is met with no leaves before it.
   if (!first) {
    const crownS = best ? best.s : Infinity, trunkS = bestTrunk ? bestTrunk.s : Infinity;
    if (crownS <= trunkS && best) first = {tree: best.t, s: best.s};

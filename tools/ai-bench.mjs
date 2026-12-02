@@ -14,6 +14,7 @@
 //   node tools/ai-bench.mjs --jobs 1           one thread (the owner is gaming)
 //   node tools/ai-bench.mjs --bands 0,15,30 --courses 3 --rounds 2   quicker
 //   node tools/ai-bench.mjs --save             also write bench/ai-baseline.json
+//   node tools/ai-bench.mjs --no-leaves        the golfers' shots without leaves (leaves.js)
 //
 // Exits non-zero when an invariant is broken; a check outside its tolerance
 // is printed, not fatal (the calibration is a judgement, RESEARCH).
@@ -28,19 +29,28 @@ const YARD = .9144, FOOT = .3048;
 // Six courses over six landscapes, the starting course's figures (PLACED).
 const LANDS = ['pacnw', 'prairie', 'seaside', 'parkland', 'flpalms', 'dmountain'];
 
-async function play({settings, handicap, rounds, seed}) {
+async function play({settings, handicap, rounds, seed, leaves = true}) {
  const {generateWorld} = await import('../src/course.js');
  const {Round} = await import('../src/game.js');
  const {computerGolfer, lieAt} = await import('../src/ai/golfer.js');
  const {playHole} = await import('../src/ai/play.js');
  const {scratchStrokes, lieClass} = await import('../src/ai/strokes.js');
+ const {crownShape} = await import('../src/leaves.js');
+ // STUCK IN THE WOODS (leaves, 1 December 2026): the crown a ball lies under,
+ // if any, in the hole's frame; a hole where a golfer plays more than three
+ // strokes from under one tree is counted.
+ const crownsOf = new Map();
+ const underTree = (h, p) => {
+  if (!crownsOf.has(h)) crownsOf.set(h, (h.world?.trees || h.trees || []).map(t => crownShape(h.world ? {...t, ...h.toLocal(t)} : t)).filter(Boolean));
+  return crownsOf.get(h).find(s => Math.abs(p.x - s.x) < s.r && Math.abs(p.z - s.z) < s.r && Math.hypot(p.x - s.x, p.z - s.z) < s.r) || null;
+ };
  globalThis.__aiWorld ||= new Map();
  const key = JSON.stringify(settings);
  if (!globalThis.__aiWorld.has(key)) globalThis.__aiWorld.set(key, generateWorld(settings));
  const w = globalThis.__aiWorld.get(key);
- const out = {rounds: [], drives: [], approach: [], short: [], sand: [], firstPutts: [], awful: 0, penalties: 0, pickups: 0, stuck: 0, holes: 0, fairways: [0, 0], gir: [0, 0], putts: 0};
+ const out = {rounds: [], drives: [], approach: [], short: [], sand: [], firstPutts: [], awful: 0, penalties: 0, pickups: 0, stuck: 0, holes: 0, woods: 0, leafHits: 0, fairways: [0, 0], gir: [0, 0], putts: 0};
  for (let k = 0; k < rounds; k++) {
-  const g = computerGolfer({handicap, seed: `${seed}-${k}`, settings});
+  const g = computerGolfer({handicap, seed: `${seed}-${k}`, settings, leaves});
   // The tee a golfer of this handicap plays: the set nearest 6,900 yd less
   // 35 yd a stroke (PLACED: scratch about 6,900, a 15 about 6,375, a 30
   // about 5,850 -- the lengths the statistics' golfers mostly play).
@@ -52,12 +62,16 @@ async function play({settings, handicap, rounds, seed}) {
   for (let i = 0; i < w.holes.length; i++) {
    const h = w.holes[i];
    let strokes = 0, firstPutt = null, puttsHere = 0, onGreenAt = null, teeShot = true;
+   const under = new Map();
    const res = playHole(r, h, [g], {onTurn: t => {
     if (t.kind === 'relief') { out.penalties++; return; }
     // Five over par it picks up and drops by the green (ai/play.js).
     if (t.kind === 'pickup') { out.pickups++; return; }
     const {shot, from, lie} = t, end = shot.result.end, holed = shot.result.holed, hazard = shot.result.hazard;
     strokes++;
+    out.leafHits += shot.result.leafHits || 0;
+    const tree = underTree(h, from);
+    if (tree) under.set(tree, (under.get(tree) || 0) + 1);
     const d0 = Math.hypot(h.pin.x - from.x, h.pin.z - from.z), d1 = Math.hypot(h.pin.x - end.x, h.pin.z - end.z);
     const endLie = holed ? 'holed' : hazard ? 'trouble' : lieAt(h, end.x, end.z);
     // Shot value against a scratch golfer (Broadie's "awful" is -0.8 or worse).
@@ -80,6 +94,7 @@ async function play({settings, handicap, rounds, seed}) {
     if (lc === 'sand' && yd < 50 && !hazard) out.sand.push(frl);
    }});
    out.holes++;
+   if ([...under.values()].some(n => n > 3)) out.woods++;
    if (!res.complete) out.stuck++;
    const score = r.cards[0][i] ?? strokes;
    if (firstPutt != null) out.firstPutts.push({ft: firstPutt / FOOT, putts: puttsHere});
@@ -110,7 +125,10 @@ if (!isMainThread) {
  // One job per course and band, so a worker builds each course once
  // (courses go to workers in order, a worker keeps what it built).
  const list = [];
- for (const settings of courses) for (const handicap of bands) list.push({settings, handicap, rounds, seed: `b${handicap}-${settings.seed}`});
+ // --no-leaves: the golfers' full shots fly without leaves (leaves.js), to
+ // measure what the leaves cost them; the game always has them.
+ const leaves = !args.includes('--no-leaves');
+ for (const settings of courses) for (const handicap of bands) list.push({settings, handicap, rounds, seed: `b${handicap}-${settings.seed}`, leaves});
  const t0 = Date.now(), results = new Array(list.length);
  let next = 0;
  await Promise.all(Array.from({length: Math.min(jobs, list.length)}, () => new Promise((resolve, reject) => {
@@ -171,7 +189,7 @@ if (!isMainThread) {
    check('two putts on average from (ft)', twoPuttAt(fp), lerp(TARGETS.twoPutt, hcp), .2, true),
    check('awful shots a round', sum('awful') / nRounds, lerp(TARGETS.awful, hcp), 1),
   ];
-  const info = {avgOverPar: avg, fairways: fw[0] / fw[1], putts: sum('putts') / nRounds, penalties: sum('penalties') / nRounds, pickups: sum('pickups') / nRounds, stuck: sum('stuck'), n: {rounds: nRounds, drives: drives.length, approach: all('approach').length, short: all('short').length, sand: all('sand').length, putts: fp.length}};
+  const info = {avgOverPar: avg, fairways: fw[0] / fw[1], putts: sum('putts') / nRounds, penalties: sum('penalties') / nRounds, pickups: sum('pickups') / nRounds, stuck: sum('stuck'), woods: sum('woods'), leafHits: sum('leafHits') / nRounds, n: {rounds: nRounds, drives: drives.length, approach: all('approach').length, short: all('short').length, sand: all('sand').length, putts: fp.length}};
   if (info.stuck) { broken++; console.log(`INVARIANT: ${info.stuck} holes left unfinished at handicap ${hcp}`); }
   if (prevScores.length && avg < prevScores[prevScores.length - 1].avg - .5) { broken++; console.log(`INVARIANT: handicap ${hcp} averages ${avg.toFixed(1)} over par, better than handicap ${prevScores[prevScores.length - 1].h} (${prevScores[prevScores.length - 1].avg.toFixed(1)})`); }
   prevScores.push({h: hcp, avg});
@@ -180,7 +198,7 @@ if (!isMainThread) {
  }
  const f = v => !Number.isFinite(v) ? '  --  ' : Math.abs(v) < 1 ? v.toFixed(3) : v.toFixed(1);
  for (const [hcp, info, checks] of rows) {
-  console.log(`\nHandicap ${hcp}: ${info.n.rounds} rounds, ${f(info.avgOverPar)} over par on average, ${f(info.putts)} putts, ${(info.fairways * 100).toFixed(0)}% fairways, ${f(info.penalties)} penalties a round, ${f(info.pickups)} holes picked up`);
+  console.log(`\nHandicap ${hcp}: ${info.n.rounds} rounds, ${f(info.avgOverPar)} over par on average, ${f(info.putts)} putts, ${(info.fairways * 100).toFixed(0)}% fairways, ${f(info.penalties)} penalties a round, ${f(info.pickups)} holes picked up, ${f(info.leafHits)} leaf encounters a round, ${info.woods} hole(s) with 4+ strokes from under one tree`);
   for (const c of checks) console.log(`  ${c.ok ? 'ok  ' : 'MISS'} ${c.name.padEnd(36)} ${f(c.got).padStart(7)}  want ${f(c.want)}`);
  }
  const misses = rows.reduce((s, [, , c]) => s + c.filter(x => !x.ok).length, 0), total = rows.reduce((s, [, , c]) => s + c.length, 0);

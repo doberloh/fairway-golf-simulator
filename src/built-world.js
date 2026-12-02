@@ -32,7 +32,7 @@ import {placeHole} from './routing.js';
 import {DEFAULT_COURSE} from './settings-schema.js';
 import {TREE_STRIDE, TREE_ROLES, CREEK_FIELDS} from './course-doc.js';
 import {streamIndex} from './streams.js';
-import {GROUND_PLANTS, TREE_SIZE, tallHeight, crownRadius} from './species.js';
+import {GROUND_PLANTS, TREE_SIZE, tallHeight, crownRadius, CONIFERS, PALMS} from './species.js';
 import {BUILT_FIELD, BUILT_CHANNELS, BUILT_GROUND_CODE, fieldSize, bakeBuiltField} from './built-field.js';
 export {BUILT_FIELD, BUILT_CHANNELS, BUILT_GROUND_CODE, fieldSize, bakeBuiltField};
 import {rng} from './course-plan.js';
@@ -243,11 +243,12 @@ export function rockFrom([x, z, size, shape, turn], y) {
 // WHAT A SURVEY DOES MEASURE IS HEIGHT, and a model is scaled to a tree's height
 // with its own proportions kept, so a smoke tree standing 15 m is a bush the size
 // of a house (`fitsHeight`; RESEARCH, *A survey sees a shape, not a species*).
-export const CONIFERS = new Set(['norpine', 'bdjuniper', 'prcedar', 'mtponderosa', 'mtlodge', 'mtspruce', 'slshore', 'cccypress', 'ccmpine', 'cctorrey', 'nwfir', 'nwcedar', 'nwhemlock', 'drafghan', 'draleppo', 'hicookpine', 'pine', 'cedar', 'spruce', 'fir', 'hemlock', 'redcedar', 'redwood', 'youngredwood', 'lodgepole', 'bluespruce', 'whitepine', 'balsamfir', 'longleafpine', 'loblollypine', 'slashpine', 'baldcypress', 'ashejuniper', 'rmjuniper', 'aleppopine', 'afghanpine', 'norwayspruce', 'lowcypress', 'southloblolly', 'southlongleaf', 'southwhitepine', 'alligatorjuniper', 'montereycypress', 'montereypine', 'torreypine', 'ponderosa', 'sugarpine', 'incensecedar', 'redfir', 'noblefir', 'westernlarch', 'westernjuniper', 'utahjuniper', 'pinyonpine', 'easternredcedar', 'shortleafpine', 'pitchpine', 'redpine', 'jackpine', 'tamarack', 'blackspruce', 'sitkaspruce', 'shorepine', 'cookpine']);
+// CONIFERS and PALMS live in species.js (1 December 2026, so physics can read
+// them without the generator); re-exported here for this file's importers.
+export {CONIFERS, PALMS};
 // Flowers are never a stored shrub (the Heartland pack: its shrubs drew as
 // prairie flowers).
 const FLOWERS = new Set(['columbine', 'lupine', 'prairieforbs', 'douglasiris']);
-export const PALMS = new Set(['drdate', 'drfan', 'flcoconut', 'flroyal', 'lowsabal', 'palm', 'hala', 'royalpalm', 'travelerspalm', 'cabbagepalm', 'fanpalm', 'datepalm']);
 // The species in `list` a tree of height `h` can be: none it would tower over by
 // more than a quarter of the species' tallest, and none under half its shortest
 // (PLACED, both). The two ends differ on purpose. A tree too tall for its model

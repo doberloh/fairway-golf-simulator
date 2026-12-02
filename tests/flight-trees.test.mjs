@@ -59,6 +59,21 @@ test('which kinds are shown is one setting: both by default; crowns off leaves t
  assert.equal(treeWayShown(null), null);
 });
 
+test('the crown is the leaves\' own shape: a punch under the branches and a spire\'s narrow top are clear', async () => {
+ const {crownShape} = await import('../src/leaves.js');
+ const low = Array.from({length: 61}, (_, i) => ({x: 0, y: 3, z: i}));
+ const t = tree(2, 30); // an oak 15 m tall: its crown starts 5.25 m up
+ assert.ok(crownShape(t).base > 3);
+ assert.equal(treeInFlight(low, [t]), null, 'under the branches, clear of the pole');
+ assert.equal(treeInFlight(low.map(p => ({...p, y: 9})), [t])?.kind, 'crown', 'through the leaves');
+ // A spruce narrows to its top: 1.5 m off its axis near the top is clear.
+ const spruce = {x: 1.5, z: 30, y: 0, h: 20, r: 3.5, kind: 'spruce'};
+ assert.equal(treeInFlight(low.map(p => ({...p, y: 18})), [spruce]), null);
+ assert.equal(treeInFlight(low.map(p => ({...p, y: 6})), [spruce])?.kind, 'crown');
+ // A cactus has no crown, only its pole.
+ assert.equal(treeInFlight(low.map(p => ({...p, y: 4})), [{x: 2.5, z: 30, y: 0, h: 10, r: 2, kind: 'cactus'}]), null);
+});
+
 test('a tree landed into on the way down counts', () => {
  const hit = treeInFlight(arc(), [tree(0, 195)]);
  assert.equal(hit?.kind, 'trunk');
