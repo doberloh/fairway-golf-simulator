@@ -21594,5 +21594,7 @@ dotted lines there were not reported on either way.
 **Also seen in those captures, and this branch's**: on the Phone tier
 0.9.24 scatters golden fescue tufts across Seaside's rough at any
 distance, and this branch has none past the carpet's 16 m, so a links
-from above or far off is bare paint (`crop1ab.png`, 0.9.24 left). The
-owner's call (TODO).
+from above or far off is bare paint (`crop1ab.png`, 0.9.24 left).
+Offered a thin far scatter on the Phone tier only, measured on the phone
+before it stayed, the owner chose on 2 December 2026 to leave it ("Leave
+it"); IDEAS, *Turned down*.
