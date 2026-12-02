@@ -847,3 +847,25 @@ page's source is, and that every idea from the hunt stays on it), and *One
 branch per journey* points to the section in one line. One thing was added
 that neither place said: what happens to a page when its journey merges (a
 last update, then it stands as the record).
+
+**The page's shape, the same morning.** Kept current by adding, the page
+had grown the way a log does: each update was a new dated paragraph above
+the last, so the section headed "Decisions for you" held three sets of the
+owner's answers, a list of what each had set in motion, and the ten
+original questions, with nothing open among them; the measurements section
+read the same way. The owner: "it looks like the decisions section has
+turned into a log as well. decisions section should be very clear and
+concise with OPEN questions only, decisions that have been made can be
+moved into a collapsed decision log ... The same should go for other
+sections explaining work. Only show the latest updates and move the rest
+into a collapsed history section. Also it would be really cool if i could
+update my answers in the doc directly." So an update replaces what is
+shown and folds the old text away; answered questions go to a collapsed
+decision log, one line each; and the page takes answers itself, kept in
+its own store and read by the session before it works. One limit was set
+that the owner did not ask for and can lift: an answer on the page never
+by itself permits a merge, a push, a release or anything that cannot be
+undone; those are read back in chat first. The page's store is data the
+session reads, and a page can be shared; an irreversible step taken on a
+row in a store, with nobody having said it in the conversation, is the
+kind of mistake that cannot be taken back.

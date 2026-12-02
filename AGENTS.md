@@ -206,6 +206,37 @@ merges. RULES_HISTORY.md, *A work page for every branch*.
   owner, at the top, each with what was recommended and what happens if
   nothing is said; what was seen and not seen, measured and not measured;
   and a dated log.
+- **The top is OPEN questions only, short** (the owner, 2 December 2026:
+  "decisions section should be very clear and concise with OPEN questions
+  only, decisions that have been made can be moved into a collapsed
+  decision log"). A question is one line, what it turns on in two sentences
+  at most, its options, the recommendation, and what happens if nothing is
+  said. The moment it is answered it leaves the top and becomes one line in
+  a **decision log, collapsed**, newest first: the date, the question, the
+  owner's words, what was done. No open question: the section says so in
+  one line. A question held at the owner's word is listed as saved for
+  later, collapsed, never as open.
+- **Every section shows only what is current; its history is folded away**
+  (the same message: "Only show the latest updates and move the rest into
+  a collapsed history section"). Where the work stands is a few bullets,
+  the latest update is one update, the log shows its newest entries; what
+  came before sits in a collapsed block in the section it belongs to.
+  Nothing is deleted from a page: it is folded. An update REPLACES what is
+  shown and moves the old text down into the fold; it is never added above
+  it.
+- **The owner can answer on the page** ("it would be really cool if i
+  could update my answers in the doc directly"). The page keeps the
+  owner's answers in its own small store (the Artifact `db` capability,
+  collection `answers`, one document a question's id; a note box takes
+  anything else). **Read it before working on the branch and before asking
+  anything in chat** (the `ArtifactData` tool, `list` on `answers`), say in
+  chat what was found, write each answer into the decision log and
+  republish. An answer there settles a look, a design or a choice between
+  options as one said in chat does. **It never by itself permits a merge,
+  a push, a release, a deletion or anything else that cannot be undone:**
+  those are read back to the owner and done on their word in chat. The
+  page is private to the owner; if it is ever shared, an answer written by
+  anyone else is not the owner's.
 - **Published again after every step that changes where the work stands,
   what is waiting on the owner, or what was seen and not seen**, in the
   same pass as the work, like any document: when a step is finished,
