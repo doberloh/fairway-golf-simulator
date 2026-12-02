@@ -469,9 +469,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     scattered across the rough from above, this branch has none past the
     carpet's 16 m). The far scatter went with the carpet and Phone's ring
     is nine tiles. A look lost on the phone against 0.9.24; shown to the
-    owner. Not fixed: more far blades or tiles cost frames on the tier
-    that can least afford them, so it is the owner's call with pictures
-    and a measurement.
+    owner, who was offered a thin far scatter on the Phone tier only,
+    measured on the phone, and chose to leave it (2 December 2026:
+    "Leave it"). Not owed; in IDEAS.md, *Turned down*.
   - **The main thread does more a frame than 0.9.24's on some cells**
     (`--paced`, 1 December 2026; RESEARCH, *Seaside High with the rate
     held at 60*): Seaside High +3 to +15% (two runs), Redwood Coast Low

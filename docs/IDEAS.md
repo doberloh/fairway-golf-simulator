@@ -442,6 +442,8 @@ pack again, with its credit put back in ATTRIBUTION.md.
 
 One line each: the idea, when, and the owner's reason.
 
+- **A thin far scatter of fescue on the Phone tier** (to put back the tufts 0.9.24 scattered across a links' rough at any distance; since the 1.0 work's carpet, Seaside's rough on a phone is bare paint past the carpet's 16 m) (2 December 2026). Offered with a side-by-side picture and a measurement on the owner's phone before it stayed; the owner: "Leave it". No reason given; the cost would have fallen on the tier that can least afford it.
+
 - **The grass carpet drawn in one go** (one ring mesh in place of a mesh a tile, to pay for a longer reach; step 4 of the 1.0 work's piece 1) (1 December 2026). Removed by the owner ("no lets just remove the carpet in one go step") on being told it was two to three days of work for under 1% of a frame by estimate: measured that morning, the card's cost follows the blades drawn and not the draws, the processor's share of 10 to 50 draws is about 0.03 to 0.1 ms, one draw loses each tile's culling and thinning, and a longer reach is more blades. RESEARCH, *The carpet's performance pass*.
 
 - **Leaderboards for the course of the week** (20 October 2026). Scrapped by the owner after seeing the three ways to do it: friends' scores swapped as codes, a public board on the website (a service to run and moderate), or the game posting scores itself (breaks "nothing ever sent anywhere").
