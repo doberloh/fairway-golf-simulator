@@ -814,6 +814,25 @@ cost where 0.9.24 already drew something. The same message set the order:
 weather pieces to piece 2"; pieces 3 to 5 are not to be raised until the
 owner does.
 
+## The owner's three devices (2 December 2026)
+
+Asked what was left on the 1.0 work's first piece, the session listed among
+it "nothing measured on a modest computer", a few minutes of the owner's
+phone on the old release and on the new one "so the release can say whether
+a phone got faster or slower", and, in TODO, entries going back weeks that
+owed a frame rate on "a real phone, an iPad and a weak laptop" and on "any
+Android phone". The owner: "I dont have a 'medium spec machine' I only have
+my desktop, a mac mini, and my iphone. Can we add rules about testing that i
+just wont be able to test on devices other than those. so dont ask or add to
+any todo." And of the phone comparison: "i dont need to do a comparison on
+phone between the two versions, its better i can tell." An entry that can
+never be closed makes the open list longer and no truer, and asking for it
+again each release spends the owner's patience on nothing. So the entries
+that needed another device were taken out of TODO that day, not moved to
+DONE (they were never done), and the rule is that such a check is named
+once, where the claim it would have tested is made, as a limit of what is
+known.
+
 ## A work page for every branch (1 December 2026)
 
 The 1.0 branch had a page from its first day because the owner asked for

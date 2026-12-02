@@ -583,6 +583,33 @@ job easier and then i dont need to copy paste things back to you."
 - **Stop it before the turn ends.** It also stops by itself after
   `--minutes` (30 by default). Check that the port is free.
 
+## The owner's devices are a desktop, a Mac mini and an iPhone
+
+**Permanent** (the owner, 2 December 2026: "I dont have a 'medium spec
+machine' I only have my desktop, a mac mini, and my iphone. Can we add rules
+about testing that i just wont be able to test on devices other than those.
+so dont ask or add to any todo."). RULES_HISTORY.md, *The owner's three
+devices*.
+
+- **Never ask the owner to test on anything else**, and never plan work
+  around a check on another device: a modest or weak computer, a laptop, an
+  Android phone, an iPad or tablet, an older iPhone.
+- **Never add a TODO entry, a page item or an "owed" line for a check that
+  needs a device the owner does not have.** If such a check cannot be made,
+  say so once where the claim is made ("not measured on a weak computer, and
+  cannot be here") and leave it there. It is a limit of what is known, not
+  work that is owed.
+- **What stands in for them is this desktop**: the tiers (Phone and Low for
+  a weak machine), the phone profile and the software renderer in the
+  frame tools. A figure from one of those is called what it is, an estimate
+  of a device, never a reading from one.
+- **The three devices are asked for sparingly, and only when a capture here
+  cannot answer**: the iPhone through the test copy (*A test copy may report
+  back*, above), the Mac mini and the desktop by the owner playing. The
+  owner's own look at two versions is their call to make; do not ask for a
+  measured comparison of an old release against a new one on their device
+  ("its better i can tell").
+
 ## Built is not working
 
 **A feature not seen working in the game is reported as not seen**: in the
