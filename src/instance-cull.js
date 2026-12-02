@@ -42,6 +42,21 @@ export const seeLevel = v => v <= 1 ? SEE_LEVEL.line : Math.min(FADE_STEPS - 1, 
 // The most see-through trees a mesh holds at once; past it a tree is hidden
 // as before. PLACED: the camera clears a handful.
 export const SEE_MAX = 64;
+// THE SEE-THROUGH MESHES ARE IN THE SCENE ONLY WHILE THEY HOLD TREES (the
+// processor's side, 1 December 2026: a profile of Seaside High and Redwood Low
+// against 0.9.24 found them the largest part of the objects three walks every
+// frame -- 61 on Seaside, 124 on Redwood, nearly always empty -- and the
+// matrix walk the largest named cost of the difference). Each is added to its
+// mesh's parent when its count goes above 0 and taken out, its card buffers
+// released, when it returns to 0; it is put in for every compile
+// (`forCompile`), as it was made visible for one before. Its transform is the
+// identity, set once (`matrixAutoUpdate` false): the trees it holds are
+// copied from its mesh's own instance matrices, which are in the parent's
+// space as its mesh's are, and nothing ever moves it. Its material is held,
+// for the renderer's cascade, mist and cloud registration and for disposal,
+// by one hidden carrier in the root (`see-through materials`). False is the
+// build before, every copy always in the scene, for measuring.
+export const SEE_COPIES_ON_DEMAND = true;
 const SEE_BASE = 32;
 // The ordered threshold's index, 0-15, as GLSL over `q` (the pixel mod 4)
 // and `a` (q.x ^ q.y); the same precedence in JavaScript, which is how the
@@ -544,6 +559,7 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
  // into every map the cull told it about -- except a map a far caster serves
  // (`caster`, which holds these trees too), and past the nearest for a plant
  // whose shadow is near work (`shadowNear`).
+ const seeMaterials = new Set();
  for (const r of records) {
   r.seeFrom = r.mesh.userData.farOf ?? r.mesh;
   if (!r.mesh.userData.cullHidden || Array.isArray(r.mesh.material) || r.rootAttr) continue;
@@ -560,9 +576,33 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
    if (r.shadowNear && k > 0 || r.caster && k >= (tune.thinShadowsFrom ?? thinShadowsFrom)) this.count = 0;
   };
   see.onAfterShadow = restore;
-  r.mesh.parent.add(see);
   r.see = see;
+  if (!SEE_COPIES_ON_DEMAND) { r.mesh.parent.add(see); continue; }
+  r.seeParent = r.mesh.parent;
+  see.matrixAutoUpdate = false; see.updateMatrix();
+  seeMaterials.add(see.material);
  }
+ // The carrier (SEE_COPIES_ON_DEMAND): hidden, so no render, compile or
+ // census walks it; a scene walk of materials finds the copies' through it.
+ if (seeMaterials.size) {
+  const carrier = new T.Object3D();
+  carrier.name = 'see-through materials'; carrier.visible = false; carrier.matrixAutoUpdate = false;
+  carrier.material = [...seeMaterials];
+  root.add(carrier);
+ }
+ // A copy in its mesh's parent or out of it. Out, it keeps its card buffers,
+ // so refilling it uploads only what changed, as before. Released only when
+ // the course is: the renderer's disposal walks the scene, disposing each
+ // instanced mesh it meets and every material, so a copy out of the scene
+ // then is disposed with its material (the carrier's), or its buffers would
+ // be left on the card.
+ const seeIn = (r, on) => {
+  const s = r.see;
+  if (!SEE_COPIES_ON_DEMAND || !s || (s.parent === r.seeParent) === on) return;
+  if (on) { r.seeParent.add(s); s.matrixWorldNeedsUpdate = true; }
+  else r.seeParent.remove(s);
+ };
+ if (SEE_COPIES_ON_DEMAND) for (const r of records) if (r.see) r.see.material.addEventListener('dispose', () => { if (r.see.parent !== r.seeParent) r.see.dispose(); });
  const visible = new Uint8Array(boxes.length).fill(1);
  // Low's share of each square's trees (`thinTrees`), 1 where all are drawn.
  const keep = new Float32Array(boxes.length).fill(1);
@@ -743,7 +783,7 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
    }
    if (r.see) {
     const s = r.see;
-    s.count = so; s.visible = so > 0;
+    s.count = so; s.visible = so > 0; seeIn(r, so > 0);
     const sm = s.instanceMatrix, sc = s.instanceColor;
     sm.clearUpdateRanges(); sm.addUpdateRange(0, so * 16); sm.needsUpdate = true;
     sc.clearUpdateRanges(); sc.addUpdateRange(0, so * 3); sc.needsUpdate = true;
@@ -815,6 +855,8 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
   },
   // Everything back in the buffer, for a render from somewhere else.
   showAll() { all = true; write(); stale = true; },
+  // A mesh's see-through mesh, in the scene or out of it (SEE_COPIES_ON_DEMAND).
+  seeMesh(mesh) { return records.find(q => q.mesh === mesh)?.see ?? null; },
   // EVERY MESH VISIBLE FOR A SHADER COMPILE. three's compile skips a hidden
   // object, and the cull hides any mesh with nothing in view -- and starts
   // every far twin hidden -- so a tree first in view during the hole-out
@@ -825,10 +867,11 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
   // instance counts are untouched -- a compile needs only the object.
   forCompile(fn) {
    const stand = r => r.twin ?? (r.casts ? r.caster : null);
-   const was = records.map(r => [r.mesh.visible, stand(r) ? stand(r).visible : null, r.fade ? r.fade.visible : null, r.see ? r.see.visible : null]);
-   for (const r of records) { r.mesh.visible = true; if (stand(r)) stand(r).visible = true; if (r.fade) r.fade.visible = true; if (r.see) r.see.visible = true; }
+   // (A see-through mesh out of the scene is put in for it, and taken out after.)
+   const was = records.map(r => [r.mesh.visible, stand(r) ? stand(r).visible : null, r.fade ? r.fade.visible : null, r.see ? r.see.visible : null, r.see ? r.see.count > 0 : null]);
+   for (const r of records) { r.mesh.visible = true; if (stand(r)) stand(r).visible = true; if (r.fade) r.fade.visible = true; if (r.see) { r.see.visible = true; seeIn(r, true); } }
    try { return fn(); }
-   finally { records.forEach((r, i) => { r.mesh.visible = was[i][0]; if (stand(r)) stand(r).visible = was[i][1]; if (r.fade) r.fade.visible = was[i][2]; if (r.see) r.see.visible = was[i][3]; }); }
+   finally { records.forEach((r, i) => { r.mesh.visible = was[i][0]; if (stand(r)) stand(r).visible = was[i][1]; if (r.fade) r.fade.visible = was[i][2]; if (r.see) { r.see.visible = was[i][3]; seeIn(r, was[i][4]); } }); }
   },
   // `lights`: the shadow-casting lights to sort for, nearest map first (the
   // cascades, or the one sun). Their shadow cameras must already be placed for

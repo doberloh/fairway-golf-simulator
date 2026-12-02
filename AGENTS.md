@@ -195,6 +195,30 @@ the owner says "merge it back", across every request, fix and topic in it.
 - **During:** everything goes on that branch. No sub-branches, no new branch
   because the topic changed; if unsure, keep it on the branch and say so.
 - **Never commit to `main` directly**, however small the change.
+- **Every journey has a work page, kept current without being asked**
+  (the owner, 1 December 2026: "Make sure you add a rule that we always
+  have a work document that is updated as work completes for each branch
+  in the agents.md. Then i dont need to keep asking."). RULES_HISTORY.md,
+  *A work page for every branch*.
+  - **Made when the branch is made**, before the first change: its source
+    under `docs/studies/<branch>/` (local, never committed), published as
+    an Artifact, the link given to the owner and kept in the journey's
+    memory note. A journey of one small fix needs only a short one.
+  - **It holds:** the plan with a status on every step; work added along
+    the way, listed beside the plan with its own status; what is waiting
+    on the owner, at the top, each with what was recommended and what
+    happens if nothing is said; what was seen and not seen, measured and
+    not measured; and a dated log.
+  - **Updated in the same pass as the work**, like any document: when a
+    step is finished, added, dropped or changes status, its line on the
+    page changes and the page is published again before the reply that
+    reports it. A step's status is never left at an earlier state while
+    newer sections say otherwise: after any update, read the plan's own
+    lines again.
+  - **An answer from the owner is written onto it at once**, and a
+    question that has been answered is marked answered or folded away, so
+    the page never shows a settled question as open.
+  - Every time on the page comes from `date`, never typed.
 - **When done: verify, say what is on the branch, and stop. Do not merge.** The
   branch is how the owner reviews (the app's Changes pane shows it whole; a
   merge empties it). Being finished is not permission to land it.

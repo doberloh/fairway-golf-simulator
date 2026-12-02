@@ -35,6 +35,8 @@ const grow = (view, frames = 80) => { for (let i = 0; i < frames; i++) view.upda
 const materialsOf = root => { const out = new Set(); root.traverse(o => { if (o.material) out.add(o.material); }); return [...out]; };
 const named = (view, name) => { let g = null; view.group.traverse(o => { if (o.name === name) g = o; }); return g; };
 const compiled = m => { const s = toon(); m.onBeforeCompile(s, null); return s.vertexShader; };
+// The ring's live tiles: records (vegetation.js FLAT_TILES), or its tile groups as before.
+const ringTilesOf = view => { const r = named(view, 'Living rough'); return r.userData.tiles ? [...r.userData.tiles.values()] : r.children; };
 
 const SEASIDE = {seed: 'DUNE-7', holes: 9, biome: 'seaside'}, PARKLAND = {seed: 'CARPET-W', holes: 9, biome: 'parkland'};
 
@@ -104,7 +106,7 @@ test('Seaside\'s cushions and its far heath fade on one range from the ring\'s c
  // The ring of tiles is decorRange each way round the focus, so cushions stand out to the fade's end.
  const ft = floorTier(TIERS.high), r = decorRange(ft), cx = Math.floor(view.floorFocus.value.x / ft.tile), cz = Math.floor(view.floorFocus.value.y / ft.tile);
  let far = 0;
- named(view, 'Living rough').children.forEach(tile => { if (tile.userData.tx !== undefined && Math.max(Math.abs(tile.userData.tx - cx), Math.abs(tile.userData.tz - cz)) === r) far++; });
+ ringTilesOf(view).forEach(tile => { if (tile.userData.tx !== undefined && Math.max(Math.abs(tile.userData.tx - cx), Math.abs(tile.userData.tz - cz)) === r) far++; });
  assert.ok(far > 0, `no tiles at the ring's outer row (${r} each way)`);
 });
 
@@ -127,7 +129,7 @@ test('every landscape grows a carpet: the last five and Southern Pines\' waste c
   const rough = named(view, 'Living rough'), shaders = [...new Set(materialsOf(rough).concat(view.lazyMaterials))].map(compiled);
   assert.ok(shaders.some(s => s.includes('carpetFar=distance(carpetAt.xz,floorFocus)')), `${biome} ${q}: the carpet's fade`);
   assert.ok(shaders.every(s => !s.includes('float grassFade=1.-smoothstep(28.,48.,distance(mvPosition.xz,cameraPosition.xz));')), `${biome} ${q}: the old ring's fade`);
-  let patches = 0; rough.traverse(o => { if (o.isInstancedMesh && o.parent?.userData?.grow) patches += o.count; });
+  let patches = 0; for (const t of ringTilesOf(view)) if (t.userData?.grow) for (const o of t.meshes ?? t.children) if (o.isInstancedMesh) patches += o.count;
   assert.ok(patches > 0, `${biome} ${q}: nothing grew round the ball`);
  }
  // Desert Mountain's scrub (on its hardpan only since its green rough) is one mesh a tile (floor.js `oneMesh`).
@@ -367,7 +369,7 @@ test('when a ground cue moves, the tiles are rebuilt and the colonies and far bl
  const {w, view, ball, camera} = build(settings, TIERS.high, {terrain: {material: {userData: {cues}}}}), at = onRough(w);
  ball.position.set(at.x, w.height(at.x, at.z), at.z); camera.position.set(at.x - 23, w.height(at.x, at.z) + 9, at.z);
  grow(view);
- const ring = () => named(view, 'Living rough').children.filter(t => t.userData.version !== undefined && t.userData.grow);
+ const ring = () => ringTilesOf(view).filter(t => t.userData.version !== undefined && t.userData.grow);
  const long = named(view, 'Long grass').children.find(m => m.isInstancedMesh);
  const blades = []; view.group.traverse(o => { if (o.isInstancedMesh && o.material?.customProgramCacheKey?.().includes('sinkwithin')) blades.push(o); });
  const snap = m => Float32Array.from(m.instanceColor.array.subarray(0, 60));

@@ -1618,6 +1618,18 @@ function addGroundCover(view){
 // owner's PC (G: a repaint is ~0.3 microseconds), so a slider moved on Seaside
 // High repaints its ~0.7 M over about a second without a held frame. PLACED.
 const REPAINT_CHUNK=12000;
+// A CARPET TILE IS A RECORD, NOT A GROUP (the processor's side, 1 December
+// 2026: the profile of Seaside High against 0.9.24 counted the ring's 49 tile
+// groups among the objects three walks every frame). A tile's meshes go
+// straight into 'Living rough', each with its transform the identity, set
+// once (`matrixAutoUpdate` false: its patches' places are in its instance
+// matrices, in the ring's own space, and a tile never moves -- one built
+// again is new meshes); the tile is {meshes, userData, dispose}. The ring's
+// group carries its live tiles as `userData.tiles` (the tests read them).
+// Draw order is unchanged: a tile group had renderOrder 0, as the ring's own
+// group has, so the order three sorts each mesh by is the same 0. False is
+// the build before, a T.Group a tile, for measuring.
+export const FLAT_TILES=true;
 // Whether the ring of grass round the ball (addNearbyGrass's 'Living rough':
 // the carpet, the heather's cushions, Ultra's ferns) is drawn into the god
 // rays' sun mask (godrays.js). The performance pass, item 4: false.
@@ -1924,7 +1936,9 @@ function addNearbyGrass(view){
  };
  let scratch=null;
  const carpetTile=(tx,tz,reach=0)=>{
-  const grow=reach<=ft.range,rnd=tileRandom(w.seed,tx,tz),count=tileCandidates(carpet,ft),tile=new T.Group(),heaths=[];
+  const grow=reach<=ft.range,rnd=tileRandom(w.seed,tx,tz),count=tileCandidates(carpet,ft),heaths=[];
+  // A record of its meshes (FLAT_TILES), or a group as before.
+  const tile=FLAT_TILES?{meshes:[]}:new T.Group(),put=FLAT_TILES?m=>{m.matrixAutoUpdate=false;m.updateMatrix();tile.meshes.push(m);}:m=>tile.add(m);
   // THE TILE'S PATCHES GATHERED FIRST, THEN WRITTEN (the carpet's performance
   // pass, items 1 and 6): a tip group's patches go into scratch arrays as they
   // grow, then into a mesh of exactly as many as grew (it was a mesh of all
@@ -2035,12 +2049,14 @@ function addNearbyGrass(view){
    for(let i=0;i<n;i++){const o=ord[i];ma.set(sc.m.subarray(o*16,o*16+16),i*16);col[i*3]=sc.c[o*3];col[i*3+1]=sc.c[o*3+1];col[i*3+2]=sc.c[o*3+2];hs[i]=sc.h[o];}
    m.instanceColor=new T.InstancedBufferAttribute(col,3);
    // `thin` the hashes in the mesh's order, `heads` a group the thinning may not cut.
-   m.userData={noCull:true,thin:hs,heads:carpetHeads[k]};m.receiveShadow=true;m.computeBoundingSphere();tile.add(m);
+   m.userData={noCull:true,thin:hs,heads:carpetHeads[k]};m.receiveShadow=true;m.computeBoundingSphere();put(m);
   }
-  if(heaths.length)for(const m of partsTile(heathParts,heaths,heathLeaf,heathAccent))tile.add(m);
-  if(floorOn)for(const m of floorTile(tx,tz,keyOf(tx,tz)))tile.add(m);
+  if(heaths.length)for(const m of partsTile(heathParts,heaths,heathLeaf,heathAccent))put(m);
+  if(floorOn)for(const m of floorTile(tx,tz,keyOf(tx,tz)))put(m);
   // `version` the paint it was painted with, `grow` whether it carries carpet.
-  tile.userData={tx,tz,grow,version:painter.version};tile.dispose=()=>{for(const c of tile.children)c.dispose();};
+  tile.userData={tx,tz,grow,version:painter.version};
+  if(FLAT_TILES){tile.dispose=()=>{for(const c of tile.meshes)c.dispose();};return tile;}
+  tile.dispose=()=>{for(const c of tile.children)c.dispose();};
   tile.visible=tile.children.length>0;
   return tile;
  };
@@ -2109,10 +2125,15 @@ function addNearbyGrass(view){
   return mesh;
  };
  const buildTile=carpet?carpetTile:tuftTile;
+ // A tile into the ring and out of it: a record's meshes one by one
+ // (FLAT_TILES), a group or a tuft tile's mesh whole.
+ const show=t=>{if(!t.meshes){group.add(t);return;}for(const m of t.meshes){group.add(m);m.matrixWorldNeedsUpdate=true;}};
+ const unshow=t=>{if(!t.meshes){group.remove(t);return;}for(const m of t.meshes)group.remove(m);};
+ if(carpet&&FLAT_TILES)group.userData.tiles=tiles;
  // Out of range, but probably not for long. Held with its buffers intact and
  // evicted oldest-first, so a bounded amount of memory buys back the rebuild.
  const park=(key,mesh)=>{
-  group.remove(mesh);parked.set(key,mesh);
+  unshow(mesh);parked.set(key,mesh);
   while(parked.size>CACHE){const oldest=parked.keys().next().value;parked.get(oldest).dispose();parked.delete(oldest);}
  };
  let focusOnBall=false,repaintQueue=[];
@@ -2143,7 +2164,7 @@ function addNearbyGrass(view){
   const f=view.floorFocus.value;
   for(const tile of tiles.values()){
    const {tx,tz}=tile.userData,d=tileNear(f.x,f.y,tx*tileSize,tz*tileSize,(tx+1)*tileSize,(tz+1)*tileSize);
-   for(const m of tile.children){const h=m.userData.thin;if(!h)continue;const n=tileShown(h,d,ft.fade,m.userData.heads);m.count=n;m.visible=n>0;}
+   for(const m of tile.meshes??tile.children){const h=m.userData.thin;if(!h)continue;const n=tileShown(h,d,ft.fade,m.userData.heads);m.count=n;m.visible=n>0;}
   }
  };
  // Returns whether it did any work, so warmUp can drain the queue against a time
@@ -2183,13 +2204,13 @@ function addNearbyGrass(view){
   const next=pending.shift();
   if(!next)return false;
   const held=parked.get(next.key);
-  if(held&&fresh(held,next.reach)){parked.delete(next.key);tiles.set(next.key,held);group.add(held);return true;}
+  if(held&&fresh(held,next.reach)){parked.delete(next.key);tiles.set(next.key,held);show(held);return true;}
   if(held){parked.delete(next.key);held.dispose();}
   const mesh=buildTile(next.tx,next.tz,next.reach);
   // The tile it replaces (painted with paint since moved, or carrying carpet
   // it no longer should), drawn until now.
-  const old=tiles.get(next.key);if(old){group.remove(old);old.dispose();}
-  tiles.set(next.key,mesh);group.add(mesh);
+  const old=tiles.get(next.key);if(old){unshow(old);old.dispose();}
+  tiles.set(next.key,mesh);show(mesh);
   // Counted for Watch this device (renderer.js `frameWork`): what a slow frame did.
   if(view.frameWork)view.frameWork.tiles++;
   return true;

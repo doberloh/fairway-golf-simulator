@@ -807,3 +807,23 @@ cost where 0.9.24 already drew something. The same message set the order:
 "piece 2 next but not until i say so", and weather "together. Move the
 weather pieces to piece 2"; pieces 3 to 5 are not to be raised until the
 owner does.
+
+## A work page for every branch (1 December 2026)
+
+The 1.0 branch had a page from its first day because the owner asked for
+one ("As we work through all of these, i want the artifact updated"), and
+its rule lived in that branch's terms. Through a night and a day of work
+the page's newest sections were kept up (the measurements, the decisions,
+the log) while the plan itself, piece 1's five steps, still read "Step 1 of
+5 being built ... Last five being built. Not measured" a day after all five
+had been settled, and work added along the way (the trees, the groves, the
+leaves, the performance rounds) appeared only in the log. The owner, having
+answered the same ten questions twice because the page still showed them
+as open: "it also looks like you have not updated the statuses of the plan
+section of piece 1 in the work document. Please do that and also add other
+work you have done into there as well. Make sure you add a rule that we
+always have a work document that is updated as work completes for each
+branch in the agents.md. Then i dont need to keep asking." So the page is
+every journey's, not one branch's; its plan's own lines are part of what an
+update touches; added work gets a line and a status beside the plan; and an
+answered question is marked answered at once.

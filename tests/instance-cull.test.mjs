@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {cullInstances} from '../src/instance-cull.js';
+import {cullInstances, SEE_COPIES_ON_DEMAND} from '../src/instance-cull.js';
+import {switchedOff} from './switched-off.mjs';
 
 // A 1 km square of "trees" 20 m apart, each coloured by its own position so a
 // matrix that travels without its colour is caught.
@@ -101,14 +102,16 @@ test('a cleared tree on a mesh that asks is see-through, not hidden, and keeps i
  const hidden = new Uint8Array(spots.length), inside = spots.findIndex(([x, z]) => x === 0 && z === -500), line = spots.findIndex(([x, z]) => x === 20 && z === -480);
  hidden[inside] = 14; hidden[line] = 1; mesh.userData.cullHidden = hidden; mesh.userData.seeThrough = true;
  mesh.castShadow = true;
- const cull = cullInstances(group), see = group.children.find(o => o.userData.seeOf === mesh);
+ const cull = cullInstances(group), see = cull.seeMesh(mesh);
  assert.ok(see && see.count === 0 && !see.visible, 'a see-through mesh, empty until something is cleared');
+ assert.equal(see.parent, SEE_COPIES_ON_DEMAND ? null : group, 'an empty see-through mesh is in the scene only on the old path');
  assert.ok(see.castShadow, 'it casts');
  assert.ok(String(see.material.customProgramCacheKey()).endsWith('-thinfade'), 'the dissolve\'s copy of the material, no new kind');
  cull.update(cam, null, [light]);
  assert.ok(!held(mesh).some(t => t.x === 0 && t.z === -500), 'not in the solid mesh');
  assert.equal(see.count, 2);
  assert.ok(see.visible);
+ assert.equal(see.parent, group, 'a see-through mesh holding trees is in its mesh\'s parent');
  // Each carries its own colour and its level above the swap's: 32 + 14 and 32 + 13.
  const got = held(see).map(t => ({x: t.x, z: t.z, level: Math.floor(t.r * .25 + .001), r: t.r - Math.floor(t.r * .25 + .001) * 4, g: t.g}));
  const a = got.find(t => t.x === 0), b = got.find(t => t.x === 20);
@@ -119,9 +122,25 @@ test('a cleared tree on a mesh that asks is see-through, not hidden, and keeps i
  assert.equal(shadowCount(see, new T.SpotLight()), 2);
  assert.equal(see.count, 2, 'the count is put back after the shadow pass');
  // Back to solid: in the solid mesh again, the see-through mesh empty.
+ let released = 0; see.addEventListener('dispose', () => released++);
+ const buffers = [see.instanceMatrix, see.instanceColor, see.geometry];
  hidden[inside] = 0; hidden[line] = 0; cull.dirty(); cull.update(cam, null, [light]);
  assert.ok(held(mesh).some(t => t.x === 0 && t.z === -500));
  assert.equal(see.count, 0);
+ assert.equal(see.parent, SEE_COPIES_ON_DEMAND ? null : group, 'emptied, it leaves the scene');
+ // Emptied, it keeps its buffers (nothing released, the same attributes and
+ // geometry); refilled, the same attributes are written again, not new ones.
+ assert.equal(released, 0, 'an emptied see-through mesh was released');
+ const version = see.instanceMatrix.version;
+ hidden[inside] = 14; cull.dirty(); cull.update(cam, null, [light]);
+ assert.equal(see.parent, group); assert.equal(see.count, 1);
+ assert.deepEqual([see.instanceMatrix, see.instanceColor, see.geometry], buffers, 'refilled with new buffers');
+ assert.ok(see.instanceMatrix.version > version, 'refilled without an upload of the same buffer');
+ assert.equal(released, 0);
+ // Released only with the course: out of the scene when its material is disposed.
+ hidden[inside] = 0; cull.dirty(); cull.update(cam, null, [light]);
+ see.material.dispose();
+ assert.equal(released, SEE_COPIES_ON_DEMAND ? 1 : 0, 'an out-of-scene copy left on the card at disposal');
  assert.ok(SEE_MAX >= 16);
 });
 
@@ -143,12 +162,41 @@ test('a mesh that does not ask keeps the old hide, and the see-through mesh is w
  const {group, mesh, spots} = field(), cam = camera();
  const hidden = new Uint8Array(spots.length), inside = spots.findIndex(([x, z]) => x === 0 && z === -500);
  hidden[inside] = 1; mesh.userData.cullHidden = hidden;
- const cull = cullInstances(group), see = group.children.find(o => o.userData.seeOf === mesh);
+ const cull = cullInstances(group), see = cull.seeMesh(mesh);
  cull.update(cam, null);
  assert.ok(!held(mesh).some(t => t.x === 0 && t.z === -500));
  assert.equal(see.count, 0);
- let shown = false; cull.forCompile(() => { shown = see.visible; });
- assert.ok(shown && !see.visible, 'shown for the compile, then put back');
+ // In the scene and shown for the compile (three's compile walks the visible
+ // scene), then put back as it was: out of it again on demand.
+ let shown = false, inScene = false; cull.forCompile(() => { shown = see.visible; inScene = see.parent === group; });
+ assert.ok(shown && inScene && !see.visible, 'shown for the compile, then put back');
+ assert.equal(see.parent, SEE_COPIES_ON_DEMAND ? null : group);
+});
+
+// THE SEE-THROUGH MESHES ON DEMAND (1 December 2026): out of the scene while
+// empty, their transform the identity and fixed, their material still found by
+// a walk of the scene (the renderer registers cascades, mist and clouds that
+// way, and disposes by it); SEE_COPIES_ON_DEMAND false is the build before.
+test('an empty see-through mesh is out of the scene, its material still found by a scene walk; off, every one stays in', async () => {
+ assert.equal(SEE_COPIES_ON_DEMAND, true);
+ const check = (cullWith, onDemand) => {
+  const {group, mesh, spots} = field();
+  mesh.userData.cullHidden = new Uint8Array(spots.length); mesh.userData.seeThrough = true;
+  const cull = cullWith(group), see = cull.seeMesh(mesh);
+  const mats = new Set(); group.traverse(o => { for (const m of [o.material ?? []].flat()) mats.add(m); });
+  assert.ok(mats.has(see.material), 'its material is found by a walk of the scene');
+  const carrier = group.children.find(o => o.name === 'see-through materials');
+  if (!onDemand) { assert.equal(see.parent, group); assert.ok(see.matrixAutoUpdate); assert.equal(carrier, undefined); return; }
+  assert.equal(see.parent, null);
+  assert.ok(!see.matrixAutoUpdate && see.matrix.equals(new T.Matrix4()), 'the identity, fixed');
+  assert.ok(carrier && !carrier.visible && !carrier.isMesh, 'one hidden carrier, not a mesh');
+  let walked = 0; group.traverseVisible(o => { if (o === carrier) walked++; });
+  assert.equal(walked, 0, 'no render or compile walk reaches the carrier');
+ };
+ check(cullInstances, true);
+ // The build before: the module with its switch off.
+ const off = await switchedOff('instance-cull.js', 'export const SEE_COPIES_ON_DEMAND = true;', 'export const SEE_COPIES_ON_DEMAND = false;');
+ check(off.cullInstances, false);
 });
 
 test('the near ring keeps every square, but out of the view past 25 m they are its far version (NEAR_UNSEEN)', async () => {

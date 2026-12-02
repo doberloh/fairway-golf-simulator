@@ -9,6 +9,7 @@ import {BIOMES} from '../src/biomes.js';
 import {CARPET_ONE_TAP, ONE_TAP, oneTapShadow, LANE_EARLY_OUT, CLEAR_GLSL} from '../src/floor.js';
 import {POINT_LIGHT_SKIP, skipDarkPointLights, applyPointLightSkip} from '../src/light-skip.js';
 import {CSMShader} from 'three/addons/csm/CSMShader.js';
+import {switchedOff} from './switched-off.mjs';
 
 // THE CARPET'S PERFORMANCE PASS (1 December 2026; docs/studies/fairway-1-0/
 // PERF-PLAN.md items 1, 2, 3, 5 and 6). What each change promises: the ring
@@ -32,6 +33,8 @@ const onGround = (w, kind = 'rough') => {
 };
 const named = (view, name) => { let g = null; view.group.traverse(o => { if (o.name === name) g = o; }); return g; };
 const carpetMeshes = view => { const out = []; named(view, 'Living rough').traverse(o => { if (o.isInstancedMesh && o.userData.thin) out.push(o); }); return out; };
+// The tile a ring mesh belongs to: a record holding it (FLAT_TILES), else its group.
+const tileOf = (view, m) => { const tiles = named(view, 'Living rough').userData.tiles; if (tiles) for (const t of tiles.values()) if (t.meshes.includes(m)) return t; return m.parent; };
 
 // THE HASH, JAVASCRIPT AGAINST THE GLSL: the GLSL text run step by step as
 // uint arithmetic (a 32-bit multiply wraps, a shift is logical), so the two
@@ -109,7 +112,7 @@ test('the built ring: each tile\'s patches in hash order, exactly as many as gre
     assert.equal(hs[i], thinHash(a[i * 16 + 12], a[i * 16 + 14]), 'the hash of the position the card reads');
     if (THIN_SORT && i) assert.ok(hs[i] >= hs[i - 1], `${biome}: in hash order`);
    }
-   const {tx, tz} = m.parent.userData, near = tileNear(f.x, f.y, tx * 16, tz * 16, (tx + 1) * 16, (tz + 1) * 16);
+   const {tx, tz} = tileOf(view, m).userData, near = tileNear(f.x, f.y, tx * 16, tz * 16, (tx + 1) * 16, (tz + 1) * 16);
    assert.equal(m.count, tileShown(hs, near, ft.fade, m.userData.heads));
    assert.equal(m.visible, m.count > 0);
    cut += n - m.count;
@@ -216,6 +219,55 @@ test('a dark point light is skipped, in three\'s lights chunk and CSM\'s, with n
  const chunks = {lights_fragment_begin: T.ShaderChunk.lights_fragment_begin};
  applyPointLightSkip(chunks); const once = chunks.lights_fragment_begin; applyPointLightSkip(chunks);
  assert.equal(chunks.lights_fragment_begin, once);
+});
+
+// A CARPET TILE IS A RECORD, NOT A GROUP (vegetation.js FLAT_TILES; the
+// processor's side, 1 December 2026). The ring holds its meshes directly,
+// each fixed at the identity, and holds the same meshes, in the same order,
+// with the same draw settings as the build before (FLAT_TILES false, the
+// module loaded with its switch off), after the ring has re-centred.
+test('the ring holds no group a tile: the same meshes, order and settings as before, each fixed at the identity', async () => {
+ const {FLAT_TILES} = await import('../src/vegetation.js');
+ assert.equal(FLAT_TILES, true);
+ const before = await switchedOff('vegetation.js', 'export const FLAT_TILES=true;', 'export const FLAT_TILES=false;');
+ assert.equal(before.FLAT_TILES, false);
+ const grown = (add, settings) => {
+  const w = world(settings), ball = {visible: true, position: new T.Vector3()}, camera = {position: new T.Vector3()};
+  const view = {world: w, style: 'cartoon', group: new T.Group(), treeInstances: [], quality: TIERS.high, resources: [], lazyMaterials: [], standIns: [], camera, ball, config: {mode: 'play'}};
+  add(view);
+  const at = onGround(w);
+  ball.position.set(at.x, w.height(at.x, at.z), at.z); camera.position.set(at.x - 23, w.height(at.x, at.z) + 9, at.z);
+  for (let i = 0; i < 120; i++) view.updateGrass();
+  // Re-centred: the ball 40 m on (tiles parked, new ones built), then back (parked ones taken back).
+  ball.position.x += 40; camera.position.x += 40; for (let i = 0; i < 120; i++) view.updateGrass();
+  ball.position.x -= 40; camera.position.x -= 40; for (let i = 0; i < 120; i++) view.updateGrass();
+  const ring = named(view, 'Living rough'), stand = new Set(view.standIns), drawn = [];
+  ring.traverse(o => { if (o.isMesh && !stand.has(o)) drawn.push(o); });
+  return {view, ring, drawn, stand};
+ };
+ const look = m => ({geo: m.geometry.attributes.position.count, n: m.count, visible: m.visible, renderOrder: m.renderOrder, cast: m.castShadow, receive: m.receiveShadow, culled: m.frustumCulled, layers: m.layers.mask,
+  userData: Object.keys(m.userData).sort().join(), material: m.material.customProgramCacheKey?.() ?? m.material.type, matrices: Array.from(m.instanceMatrix.array.subarray(0, 64)), colours: Array.from(m.instanceColor?.array.subarray(0, 12) ?? [])});
+ for (const settings of [{seed: 'DUNE-7', holes: 9, biome: 'seaside'}, {seed: 'CARPET-W', holes: 9, biome: 'parkland'}]) {
+  const now = grown(addVegetation, settings), then = grown(before.addVegetation, settings);
+  // No group a tile: everything in the ring is a mesh straight under it.
+  assert.ok(now.ring.children.every(o => o.isMesh), `${settings.biome}: something other than a mesh in the ring`);
+  assert.ok(then.ring.children.some(o => o.isGroup), `${settings.biome}: the build before had tile groups`);
+  // Every tile mesh fixed at the identity, at renderOrder 0, and in a live tile.
+  const live = new Set([...now.ring.userData.tiles.values()].flatMap(t => t.meshes));
+  for (const m of now.drawn) {
+   assert.ok(!m.matrixAutoUpdate && m.matrix.equals(new T.Matrix4()), `${settings.biome}: a tile mesh not fixed at the identity`);
+   assert.equal(m.renderOrder, 0);
+   assert.ok(live.has(m), `${settings.biome}: a mesh in the ring that no live tile holds`);
+  }
+  assert.equal(live.size, now.drawn.length, `${settings.biome}: a live tile's mesh not in the ring`);
+  // The same meshes in the same order, drawn alike; the tiles the same.
+  assert.equal(now.drawn.length, then.drawn.length, `${settings.biome}: meshes`);
+  now.drawn.forEach((m, i) => assert.deepEqual(look(m), look(then.drawn[i]), `${settings.biome}: mesh ${i}`));
+  const tilesOf = v => [...v].map(t => `${t.userData.tx},${t.userData.tz},${t.userData.grow},${t.userData.version}`).sort();
+  assert.deepEqual(tilesOf(now.ring.userData.tiles.values()), tilesOf(then.ring.children.filter(o => o.isGroup)));
+  // Every group above a mesh is drawn in renderOrder 0, as each tile group was.
+  for (const r of [now, then]) for (const m of r.drawn) for (let p = m.parent; p; p = p.parent) if (p.isGroup) assert.equal(p.renderOrder, 0);
+ }
 });
 
 test('the lane returns at once when it is off', () => {
