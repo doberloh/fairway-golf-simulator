@@ -6,7 +6,7 @@
 // with every constant's source; tools/ball-bench.mjs scores it against real
 // measurements.
 import {G, R, MASS, MPH, YARD, AERO, airDensity, coefficients, makeAir, airAcceleration, spinDecay} from './aero.js';
-import {turfOf, rollDecelerationAt, slideFriction, restitution, ROLL} from './turf.js';
+import {turfOf, rollDecelerationAt, rollAt, slideFriction, restitution} from './turf.js';
 import {bounce} from './bounce.js';
 import {CUP_RADIUS as CUP_R, CUP_DEPTH, CUP, cupSim} from './cup.js';
 import {NO_TRUNK} from './species.js';
@@ -297,7 +297,7 @@ export function simulateShot(shot,course,options={}){
     else om=prevOm;
     const row=turfOf('green',turf);
     if(carry===null&&wasRolling)carry=0;
-    const out=cupSim({p,v,w:om},hole,{t:t-dt,rollAt:s=>row.c*Math.pow(Math.max(s,ROLL.floor),ROLL.power),slide:row.slide,e:restitution(row,Math.max(.2,Math.abs(v[1]))),pin:pinIn?FLAGSTICK_HOLE_R:0});
+    const out=cupSim({p,v,w:om},hole,{t:t-dt,rollAt:s=>rollAt(row,s),slide:row.slide,e:restitution(row,Math.max(.2,Math.abs(v[1]))),pin:pinIn?FLAGSTICK_HOLE_R:0});
     for(const c of out.contacts)contacts.push(c);
     for(const q of out.points)points.push(q);
     flagHits+=out.pinHits;t=out.t;

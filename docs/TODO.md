@@ -65,7 +65,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   on 30 November 2026: no cleared grass round the ball or along the aim.)
   **Where it stands, 1 December 2026: built on every landscape and
   committed (d99a0867), not played by anyone.** Of the plan's five steps:
-  1 and 2 done, 3 done another way, 4 removed by the owner, 5 not started
+  1 and 2 done, 3 done another way, 4 and 5 removed by the owner
   (below). Added along the way and done: the rough's contrast, green
   lawns on the two deserts, native ground on three more landscapes, the
   Pacific Northwest's groves and bands, Mountain's and Hawaii's colours,
@@ -121,8 +121,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   frame: the card's cost follows blades, not draws, a thin lawn making the
   same draws for nothing; one draw loses each tile's own culling and
   thinning; and it would not pay for more reach, which is more blades).
-  The carpet's reach stays about 32 m. In IDEAS.md, *Turned down*. 5,
-  phones' exact colour, not started.
+  The carpet's reach stays about 32 m. In IDEAS.md, *Turned down*. **5,
+  phones' exact colour, REMOVED by the owner** on 2 December 2026 ("dont
+  worry about color match on phones. remove that"); in IDEAS.md, *Turned
+  down*.
   **Native grasses too, in every landscape** (the owner, 30 November 2026:
   "make sure to rework any native grasses as well in each landscape"): the
   native-grass ground gets its own carpet kind in each landscape's floor,
@@ -341,8 +343,6 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - Not seen: Medium and Ultra; Phone except Desert Resort and Redwood; a
     moving camera; other seeds; the seasons; Desert Mountain's hardpan
     scrub close up (the builder: a few read as small starbursts).
-  - The old ring's code (`tuftTile`) is reached by no landscape now; left
-    in place, to be removed once the measurements are in.
   **The performance pass (39f8926b, 1 December 2026) and the night's
   measurement** (RESEARCH, *The carpet's performance pass*, and its
   *Measured on the card*). A tile draws only the patches the thinning can
@@ -406,9 +406,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     either half alone brings most of the cost back. **The exact trim was
     measured at nothing and is not built**; only a much lighter program
     as a whole (large) or fewer blades would recover it. Left there:
-    0.04 to 0.05 ms a frame on this card. **Owed: what the carpet's
-    vertex work costs a weak card** (the phone profile, a real weak
-    device), which this card cannot say.
+    0.04 to 0.05 ms a frame on this card. What it costs a weak card is
+    not measured, and cannot be here: the owner's devices are a desktop,
+    a Mac mini and an iPhone (the phone profile on this desktop gives an
+    estimate only).
   - **All fifteen landscapes are measured on Low and High since the
     contrast** (RESEARCH, *The seven landscapes not measured since the
     contrast*): on the card thirteen are faster than or level with
@@ -424,13 +425,24 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - Redwood Low's whole frame: +8 / 0 / +4% in both runs, 13 more draws
     than 0.9.24 at tee 1. Not traced, and an uncapped Low whole frame is
     the wrong measure (above): owed a `--paced` run.
-  - Ultra and Medium, and the phone against 0.9.24. **The owner's iPhone
-    has run the final build once** (1 December 2026, 6.6 minutes on
-    Seaside through the test copy; RESEARCH, *The owner's iPhone, first
+  - **Medium and Ultra are measured since 2 December 2026** (RESEARCH,
+    *Medium and Ultra on the final grass*; six landscapes, tees 1, 5 and
+    9, four loads). Ultra: all six faster than or level with 0.9.24 on
+    the card (Parkland, Seaside, the Northwest and Hawaii 13 to 44%
+    faster; Redwood 2 to 6%; Desert Resort 0 to 3%). Medium: four faster
+    (5 to 22%), Redwood level (-3 to +1%, 5 to 13 more draws), Desert
+    Resort 4% slower (the owner's exception). The other nine landscapes
+    are not measured on those two tiers. A course's load on Medium read
+    0.5 to 1.3 s longer on four of the six, between loads of one build
+    that differ by up to 5 s; level on Ultra; not a clean reading, not
+    traced. **The owner's
+    iPhone has run the final build once** (1 December 2026, 6.6 minutes
+    on Seaside through the test copy; RESEARCH, *The owner's iPhone, first
     readings*): 55 to 60 frames a second, about a dozen frames a minute
-    over 50 ms while playing, no error. There is no 0.9.24 reading from
-    that phone, so nothing says better or worse: owed, the same minutes
-    on 0.9.24's copy at one sitting.
+    over 50 ms while playing, no error. No 0.9.24 reading from that phone
+    exists, and none is owed: the owner's word (2 December 2026: "i dont
+    need to do a comparison on phone between the two versions, its better
+    i can tell").
   - **Seen by the owner on that phone, in Course Studio on Seaside: "weird
     terrain bands around sand traps and maybe on hole boundaries"** (a
     dashed ring a few metres outside each bunker and rows of dots across
@@ -530,7 +542,6 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - The see-through trees' extra dissolve copies and the tree-in-the-way
     ring's two programs at load: not cut.
   - `THIN_SORT` not seen in motion.
-  - The dead `tuftTile` code, still in place.
 - [ ] **Trees near the camera** (the owner, 30 November 2026: "Trees off
   camera are also disappearing with their shadows (like if a tree is behind
   me). I'm thinking trees should become semi transparent when we are close,
@@ -566,6 +577,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     neither warns nor rustles.
   - **`CONIFERS` and `PALMS` moved into species.js**; built-world.js
     re-exports them.
+  - **No word on the shot when leaves stop a ball**, sound only, as a
+    trunk hit shows none either: decided by the owner (2 December 2026:
+    "no words on screen if a tree or its leaves stop a ball is fine").
   - **Tests**: leaves 11, leaves-wiring 5 (six flights pinned to the bit
     from before), flight-trees 9, sound 14, rival 13, round-matrix 16,
     ai-golfer 8, challenge-virtual 37, all passing.
@@ -584,12 +598,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     happened, one ball dropped under the fir, each shot repeating exactly
     on a second load; RESEARCH) and by the smoke journeys (51 of 51 on
     the dist with the crowns kept), none of which aims at a crown; the
-    capture hooks cannot read a shot's `leafHits` or contacts (a
-    `window.__lastShot` hook in tools/capture/build-hooked.mjs would):
-    the encounters were inferred from the flight's speed. No person has
+    encounters were inferred from the flight's speed, as the capture
+    hooks could not then read a shot's `leafHits` or contacts
+    (`window.__lastShot()` in tools/capture/build-hooked.mjs reads them
+    since 2 December 2026, not yet used in a capture). No person has
     watched or heard it;
-  - no word on the shot when leaves stop a ball (a trunk hit shows none
-    either): sound only;
   - the warning's graded words (`crownOdds`) are offered and not built;
   - big crowns (live oak, banyan, monkeypod) are nearly walls through the
     middle (a 7-iron: 6% meet nothing, 32% drop under it);
@@ -758,7 +771,6 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
     November, held "until its figures are good"; they are now).
   - **45 a second sustained** (the owner's first target) needs about half
     the sustained frame cut.
-  - **No Android has been tried.** One Watch this device run would say much.
   - **Not seen by the owner:** the slope grid and flow on by default on the
     PC (main.js `READING_DEFAULT`), the green lines' new width on a desktop
     (unchanged at one pixel a point), Measure and Watch this device on the
@@ -872,22 +884,28 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   journey cannot be replayed (it rolls every setting with `Math.random`):
   that wants the full settings printed on failure and a lab hook the
   lobby uses in place of rolling (a src change, not made).
-- [ ] **`tools/frame-sweep.mjs` stops when a goal's name has logged 1,000
-  card runs** (1 December 2026: "This goal has used the 1000 GPU runs its
-  caller allowed", and the sweep printed only "the run failed"). The cap
-  is from the days a goal's use of the card was rationed; the permanent
-  rule (19 November 2026) has no such ration, and the gate's real checks
-  (a game on the card, its heat) are separate. Got round that evening by
-  naming the goal afresh (`fairway-1-0-dec`). Owed: the sweep's fixed
-  `--cap 1000` gone or made a flag, and its failure line printing the
-  gate's own message.
-- [ ] **A drive can creep down a fairway at about 0.6 m/s for 30 s and
-  more after it lands** (found 1 December 2026 while tracing the smoke
-  failure above; docs/studies/fairway-1-0/online-smoke-long-roll.mjs,
-  local, shows where a long drive's time goes). In the ball model before
-  this branch, the same with and without leaves. A player watches it on
-  "Skip to where it stops"; a second screen in an online round plays it
-  out in real time. Looks wrong; not traced.
+- [ ] **A drive crept down a fairway at about 0.6 m/s for 30 s and more:
+  fixed 2 December 2026** (RESEARCH, *A drive that crept down the
+  fairway*). Fairway and tee now sit a crawling ball down (turf.js `floor`
+  1.0 m/s, `sit` 0.15, both PLACED); their rolling at 1 m/s and above is
+  unchanged to the bit, so a Stimpmeter on them reads about 7% under the
+  table (3.63 / 4.56 / 5.77 ft, PLACED). Over 1,569 drives on 80
+  Surprise-me courses: rolls over 20 s 5.1% to 1.4%, over 30 s 2.4% to
+  0.6%, over 10 s under 1 m/s 5.3% to 0.8%, at the 70 s cap 12 drives to
+  none; flat-fairway totals 0.04 to 0.15 yd shorter; putts identical; the
+  computer golfers 55 of 70 checks before and after
+  (docs/studies/fairway-1-0/creep-survey.mjs, local). **Still open:**
+  drives still run long, faster than 1 m/s, down fairways steeper than the
+  steepest a ball rests on (22.1 / 17.6 / 13.9%, soft / medium / firm,
+  PLACED) -- that is the slope, not a crawl (nine of 1,569 over 30 s);
+  **driven once in the built game by script** (that drive: 64.75 s of
+  roll and still moving before, 4.09 s and at rest after, as the Node
+  survey said) **and not watched by a person.** One to watch: course SOLSTICE-8770 (Prairie,
+  9 holes, Surprise-me settings; its course code is printed by
+  docs/studies/fairway-1-0/creep-watch.mjs, local), hole 6, medium fairways, a
+  driver at 141.2 mph, 13.1 deg, 2,980 rpm down the fairway: it should stop
+  about 4 s after landing, where before it crept back toward the tee for a
+  minute.
 - [ ] **The `phone-portrait` smoke journey failed once** (19 November 2026,
   the full run on the camera build): "one tap further moved the target 0.30
   yd, not 1" -- the aim pad steps a foot inside 20 yd, so the tap on the
@@ -976,7 +994,7 @@ here is a claim of support until it is done.
   landscapes. Owed: a round on a few landscapes -- is the course too dark,
   do greens read from the approach, is the slope still easy to see on
   mown ground (`inHue` at .55 of the old strength), and do the 15 cm edges
-  look soft and not smeared, on the PC and a phone. The ladder is two
+  look soft and not smeared, on the PC and the owner's iPhone. The ladder is two
   numbers and four steps in turf-ladder.js.
 
 - [ ] **The pull-and-push swing, on the owner's iPhone** (branch
@@ -1013,7 +1031,7 @@ here is a claim of support until it is done.
     in the builder's Game view on the owner's draft (Course Builder, *A lake
     or sea side's new shores*). Still unplayed from 0.9.23: a built course
     opened over run_fairway_server's 192.168.x.x address reaching the tee,
-    or on a real phone. From 0.9.22: a round on ladder B (is it too dark? do
+    or on the owner's iPhone. From 0.9.22: a round on ladder B (is it too dark? do
     the greens stand out from the approach?) and the mowing styles; the
     builder's outlines and big ZIPs (0.9.21) and online play (0.9.20)
     (Course Builder entries and below).
@@ -1105,7 +1123,7 @@ here is a claim of support until it is done.
     trees from above and the green lines): the Phone setting on the other
     thirteen landscapes; the green reading on by default on the PC, and the
     downhill markers' new speeds there; Measure and Watch this device on a
-    PC; any Android phone.
+    PC.
   - **The surroundings and the faster trees** (0.9.15; the owner signed off
     the look on 13 November and found every landscape faster on the branch
     the same night; the released build has two changes after that, neither
@@ -1115,8 +1133,9 @@ here is a claim of support until it is done.
     tree**: look for a shadow missing or doubled across a valley. The
     builder's Surroundings block has not been used by a person. Eleven of
     the fifteen landscapes' final pictures were not looked at one by one.
-    **Frame rate was measured on one desktop graphics card only**: no
-    phone, no laptop, no machine without a graphics card.
+    **Frame rate was measured on one desktop graphics card only**; a
+    laptop or a machine without a graphics card cannot be measured here
+    (the owner's devices are a desktop, a Mac mini and an iPhone).
   - **The rebuilt ball** (0.9.13; the owner played the branch on 12 November
     and said it "feels way better", naming no single check): the hole-out
     banner, the cameras and the cup sound against a ball that now falls and
@@ -1197,14 +1216,10 @@ here is a claim of support until it is done.
   bridge with `FAIRWAY_HTTP_HOST` set to the computer's address, open
   `http://<address>:1922` on the phone, Launch monitor, Connect bridge, arm,
   hit. (was: same heading)
-- [ ] **run_fairway_server on a real Mac and a Linux machine.** Built and
-  tested on Windows only. (was: same heading)
-- [ ] **A real phone, an iPad and a weak laptop: the frame rate.** No real
-  phone's graphics have been measured; Report a problem shows the tier and
-  frame rate, so the test produces numbers to state honestly on the page. Low
-  against main on a machine with no graphics card (`profile.mjs --only weak`)
-  is also unmeasured, and is asked for first, every time. (was: same heading;
-  *Low on a weak machine, measured against main*)
+- [ ] **run_fairway_server on the owner's Mac mini.** Built and tested on
+  Windows only; Linux cannot be tried here (the owner's devices are a
+  desktop, a Mac mini and an iPhone). (was: *run_fairway_server on a real
+  Mac and a Linux machine*)
 - [ ] **Other browsers, and what the smoke test does not walk:** Safari,
   Firefox and Edge opening the file (and keeping a saved course's picture when
   it is opened straight from disk); a multi-player stroke round to the end,

@@ -9,6 +9,9 @@
 //   node tools/ball-bench.mjs --set green.mu=.5,.3,.2 --set ROLL.power=.4
 //        the same with a constant changed for this run (nothing is written):
 //        <surface>.<column> in turf.js's table, ROLL.*, CUP.*, AERO.*, TILT.*, SEVERITY.*
+//        (fairway.floor and fairway.sit, tee.* the same, move the fairway's
+//        crawl and shorten its Stimp reading; c is not rescaled. ROLL.floor moves
+//        the greens' and the collars'.)
 //   node tools/ball-bench.mjs --shot 120,16.3,7097[,surface[,slope%]]
 //        one shot (mph, launch deg, rpm), hop by hop, on each firmness
 //   node tools/ball-bench.mjs --land 22,51,9100[,surface[,slope%]]

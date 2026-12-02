@@ -154,7 +154,8 @@ const DEFAULTS = {
  // FAMILIES: the landscape's leading family, its first), the record's
  // `colonyShapes` the colonies' shapes a family, and 'none' grows nothing
  // (floor.js carpetOf).
- // Drawing only: no ground, lie or surface moves. Null: the old ring of tufts.
+ // Drawing only: no ground, lie or surface moves. Null: no near ring (the old
+ // ring of tufts was removed on 2 December 2026; every landscape has a record).
  carpet: null,
  // Uncleared forest or thicket round the property and between the holes
  // (stands.js). Null: the open scatter alone, as before the overhaul.

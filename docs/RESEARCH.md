@@ -4818,8 +4818,9 @@ most needs it -- never stepping down.
 target to step down, 6% to count as steady, 0.6 s ignored after a change while
 render targets reallocate, and the 85/72/60/50% steps. They are the usual
 shape of such controllers rather than numbers from a source. Nobody has run it
-on a real phone yet; that is the first thing to check (TODO, *A real phone,
-an iPad and a weak laptop*).
+on a real phone yet; that is the first thing to check, on the owner's iPhone
+(no other phone or tablet can be tried here: the owner's devices are a
+desktop, a Mac mini and an iPhone, 2 December 2026).
 
 **Checked in the built game** (High, PNW nine, 1600x900, processor slowed
 eightfold through the browser's own throttling): pixel ratio 1 -> 0.72 in 2 s,
@@ -8093,8 +8094,8 @@ processor time, which a weak laptop has least of); triangles were shown nearly
 free on this path in *A grove grown from nothing*. High gains 1-3% triangles
 and no draws. NOT MEASURED: the software-rasteriser arm (`--only weak`), left
 alone because a CPU-only smoke run took the owner's machine down on 13
-October; nor any real weak laptop (TODO, *A real phone, an iPad and a weak
-laptop*).
+October; nor any real weak laptop, which cannot be measured here (the
+owner's devices are a desktop, a Mac mini and an iPhone).
 
 ## The 1.0 interface: palettes, contrast and the canvas (17 October 2026)
 
@@ -8385,8 +8386,9 @@ multiplied by the geometric mean of the compute ratio and the memory-bandwidth
 ratio against the RTX 4090. That factor is PLACED -- a frame here is partly
 shading and partly shadow-map and overdraw traffic, and peak figures flatter
 phones against desktops -- so it ranks changes and suggests which tier a
-device can hold; it is never a number to promise. The real check stays a real
-device (TODO, *A real phone, an iPad and a weak laptop*).
+device can hold; it is never a number to promise. The one real check here is
+the owner's iPhone; other devices cannot be measured (the owner's devices are
+a desktop, a Mac mini and an iPhone, 2 December 2026).
 
 | Device | GPU FP32 | Bandwidth | Geekbench 6 single-core |
 | --- | --- | --- | --- |
@@ -15384,7 +15386,7 @@ Low draws nearly as much as Medium: no tier setting reached the trees on a built
   off in every measurement here) would take some of the ground's share in real play. Closing the gap
   is not a setting: it is a tier made for phones and weak laptops -- a cheaper ground shader, a
   fraction of the trees' far versions, one shadow map or none -- which changes the look the most and is
-  the owner's call. The real check is a real device (TODO, *A real phone, an iPad and a weak laptop*).
+  the owner's call. The one real check here is the owner's iPhone; a weak laptop cannot be measured (the owner's devices are a desktop, a Mac mini and an iPhone, 2 December 2026).
 - **The final build** (9 November 2026, 16:00, ab6 against the starting build, Dinosaur Mountain, six
   views): Low 7.4 to 1.3 ms a frame (-82%), Medium 8.8 to 2.8 (-68%), High 15.3 to 6.2 (-60%), Ultra
   20.0 to 8.2 (-59%). With the clock stopped (frame-look, High and Ultra) 0.04-3.7% of pixels differ by
@@ -20092,8 +20094,9 @@ PLACED):
 - **`LONG_GRASS_TODAY`** gains wheatgrass (904 and 675 triangles, two parts
   each) and blue grama (1,092 and 810), read from the meshes by the test.
 - **The old ring** (vegetation.js `tuftTile`) is reached by no landscape and
-  no built course (a built course draws its landscape's carpet). Its code is
-  kept for a biome without a record. Not removed: a separate decision.
+  no built course (a built course draws its landscape's carpet). Its code
+  was kept for a biome without a record then, and removed on 2 December
+  2026: a biome without a record now grows no near ring.
 
 **Counted, not measured** (`docs/studies/fairway-1-0/last5-counts.mjs`, local,
 logs `last5-counts.log`, `last5-counts2.log`: real builds in Node of this
@@ -20948,8 +20951,10 @@ from minvert, and the exact trim measured:
   0.05 ms a frame on Low, on a tier where the card is not the limit, and
   the owner has ruled on the deserts.
 - **What this card cannot say** is what the carpet's vertex work costs a
-  weak card, where it may be a larger share. Owed: the phone profile and
-  a real weak device before 1.0 (TODO).
+  weak card, where it may be a larger share. Not measured on a weak
+  device, and cannot be here: the owner's devices are a desktop, a Mac
+  mini and an iPhone (2 December 2026). The phone profile on this desktop
+  gives an estimate only.
 
 **Seaside High with the rate held at 60** (10:19 to 10:30 am;
 `tools/frame-ab.mjs --paced`, new that morning: the two browser switches
@@ -21085,9 +21090,9 @@ holes, then Course Studio; 6.6 minutes, eight frame reports:
 - The layout readings show nothing visible past the screen's sides (the
   only elements reaching past are hidden ones).
 - **There is no reading of 0.9.24 from this phone, so none of this says
-  faster or slower than the last release.** Owed: the same few minutes on
-  0.9.24's copy (`--page bench/ab/1-0-before/index.html`) at the same
-  sitting.
+  faster or slower than the last release.** None is owed: the owner
+  (2 December 2026: "i dont need to do a comparison on phone between the
+  two versions, its better i can tell").
 - Seen by the owner on it and not by any capture: dashed rings round
   bunkers and rows of dots across the rough in Course Studio on Seaside
   (TODO; being traced).
@@ -21100,6 +21105,47 @@ flourish step; TODO, *The `look` smoke journey failed once*), then passed
 3 of 3. The changed files' tests: 763, none failing; the fingerprint check
 unchanged. The whole Node suite ran on the card's round's tree (e1868218):
 1,980 tests, none failing.
+
+**Medium and Ultra on the final grass** (2 December 2026, 11:51 am to
+1:04 pm; `frame-sweep --goal fairway-1-0-dec --rounds 4 --settle 600
+--frames 400 --spots tee1,tee5,tee9 --label final`, 0.9.24's capture build
+against the tree's, which had the old ring's dead code removed and nothing
+else that draws; no game on the card). Six landscapes: Parkland, Seaside,
+Desert Resort, Redwood, the Pacific Northwest, Hawaii. Card work at full
+clock, B against A, tee 1 / 5 / 9, real card:
+
+| Landscape | Medium | Ultra |
+|---|---|---|
+| Parkland | -15 / -9 / -10% | -40 / -19 / -42% |
+| Seaside | -21 / -15 / -22% | -25 / -21 / -44% |
+| Pacific Northwest | -8 / -9 / -5% | -13 / -25 / -20% |
+| Hawaii | -13 / -8 / -11% | -15 / -17 / -18% |
+| Redwood | -1 / -3 / +1% | -2 / -6 / -3% |
+| Desert Resort | +4 / +4 / +4% | 0 / -3 / -1% |
+
+- **Ultra: all six faster than or level with 0.9.24.** Its whole frames are
+  0.2 to 1.4 ms shorter at every spot (Parkland tee 1: 3.89 to 2.49 ms).
+- **Medium: four faster, Redwood level, Desert Resort 4% slower** (1.25 to
+  1.31 ms at tee 1: 0.04 to 0.06 ms a frame, the full lawn the owner
+  excepted on 1 December). Redwood draws 5 to 13 more calls than 0.9.24 at
+  each tee and is level, not faster: the branch's rule is not met there by
+  a margin, as on High.
+- **Medium's whole-frame column is not readable**: the frame is 1.0 to 2.2
+  ms, the card 99% busy on Desert Resort, Redwood, the Northwest and
+  Hawaii, and the differences are 0.2 ms or less either way (Desert Resort
+  tee 1: 1.52 to 1.69 ms, its processor medians 1.2 and 1.3 ms). On
+  Parkland and Seaside the card was 71 to 96% busy, so their Medium card
+  figures carry some of the processor's time.
+- **Load time**: Ultra level (+0.03 s over the six). Medium's median read
+  +1.0 s over the six; by the mean of four loads, Desert Resort +0.5,
+  Seaside +0.7, Parkland +1.0, Redwood +1.3 s, between loads of ONE build
+  that range 9.8 to 15.5 s (Desert Resort, A). Not a clean reading at four
+  loads and not traced.
+- Not measured on Medium or Ultra: the other nine landscapes, a moving
+  camera, `--paced`.
+- `night-table.mjs` (local) trips on `bench/ab/final-profile.json`, an
+  older file that shares the label's prefix; the figures above are the
+  sweep's own log lines.
 
 ### Mountain's meadow and Hawaii's native grass: the owner's colours (1 December 2026)
 
@@ -21598,3 +21644,185 @@ from above or far off is bare paint (`crop1ab.png`, 0.9.24 left).
 Offered a thin far scatter on the Phone tier only, measured on the phone
 before it stayed, the owner chose on 2 December 2026 to leave it ("Leave
 it"); IDEAS, *Turned down*.
+
+### A drive that crept down the fairway (2 December 2026)
+
+The owner, 2 December 2026: "ive noticed the drive creeping on fairways
+happening. Lets add a fix to that on this branch please." Found the day
+before while tracing a smoke failure: after a drive lands, the ball can
+creep down the fairway at about 0.6 m/s for 30 s and more. It is in the ball
+model before this branch, with or without leaves.
+
+**How often and where.** 1,569 driver tee shots (the online smoke journey's
+fixed ball: 141.2 mph, 13.1 deg, 2,980 rpm) on 80 Surprise-me courses,
+every par 4 and 5, each under soft, medium and firm course conditions
+(docs/studies/fairway-1-0/creep-survey.mjs, local; 1,557 ended without a
+hazard). Roll from first touchdown to rest over 20 s: 2.7 / 4.0 / 8.5% of
+drives (soft / medium / firm); over 30 s: 1.0 / 2.1 / 4.1%; 0.8% never
+stopped and met the model's 70 s cap. Every creep of 10 s or more (66) was
+on fairway, none in semi-rough or rough. By landscape (drives over 20 s, the
+three conditions together): High resort 11 of 108, Prairie 12 of 105,
+Desert Resort 12 of 136, Northwoods 9 of 200, Badlands 8 of 126, Mountain 8
+of 93, Pacific Northwest 7 of 117, Redwood Coast 4 of 99, Classic Parkland
+3 of 93, Desert Mountain 3 of 69, California coast 2 of 78; none on Florida
+palms, Gulf lowland, Seaside or Southern pines.
+
+**The cause: a steady speed, not the rest test.** The creeps were all on
+real, even fairway grades of 9-19% (the same read over 5 cm, 2 m and 10 m:
+the terrain, not noise in it), a little steeper than the steepest slope a
+ball rests on: 9.0 / 11.4 / 14.4% on firm / medium / soft, the rolling
+resistance at rest over five sevenths of g. Rolling resistance rose with
+speed, a = c max(v, 0.5)^0.42 (turf.js `ROLL`, fitted on greens), so on any
+slope steeper than the resting limit the slope's pull met the resistance at
+a steady speed v = 0.5 (grade / limit)^2.38 m/s, 0.5-1 m/s for grades up to
+1.33 times the limit. Predicted against measured: 0.54 / 0.53, 0.55 / 0.53,
+0.56 / 0.56, 0.89 / 0.82 m/s. A rarer second kind: just under the limit
+the ball slowed by about 0.01 m/s^2 and took half a minute to stop.
+
+**What is real -- sources.** Nothing found publishes a fairway's resting
+slope or how fairway turf resists a ball at a crawl; every number below is
+PLACED.
+- USGA 2018 (R&A-hosted report "Agronomic Impacts on Bounce and Roll
+  Distance", https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/cdd48ad2-2ed1-4e67-ad53-1a6522110779/R03%20-%20Agronomic%20Impacts%20on%20Bounce%20and%20Roll%20Distance.pdf):
+  the source of the fairway's Stimp roll already in BALL_PHYSICS (5 ft 8 in
+  on a 0.4 in fairway). Fetched this time as a compressed PDF the tools
+  could not read; nothing new taken.
+- Burritt and Henrikson, "Modeling golf ball roll with a variable
+  coefficient of friction", Sports Engineering 27, 39 (2024),
+  https://lida.sport-iat.de/twm/Record/4091083 (abstract only): rolling
+  friction fell as the ball slowed on three surfaces of four and ROSE on the
+  fourth. The abstract does not name that surface; it is not taken as
+  evidence for fairway grass, only that a rise toward rest is measured on
+  some turf.
+- Penner's green law, rho = (0.7028 / s)(1 + 0.0065 v^2) (s the Stimp in
+  feet, v in ft/s): seen only in a search-result snippet quoting a patent,
+  not read in the paper. Nearly flat below 1 m/s (7% rise), where the game's
+  green law rises 34% from 0.5 to 1 m/s: one reason the band of creeping
+  slopes was wide.
+- Lemons' slope chart (greens; BALL_PHYSICS) taken out to a 4.9 ft surface
+  gives about 11.6%. Extrapolated by us beyond a chart made for greens;
+  not used.
+- Not read: Springer 10.1007/s12283-015-0186-2 (behind a login); R. Cross,
+  "Rolling to a stop down an inclined golf green", The Physics Teacher (2025),
+  abstract only (a felt incline; nothing for fairways).
+- Searched for and not found: a maximum fairway landing-zone slope in any
+  architect's guideline (J. Brauer's guidelines give fairway widths and
+  path slopes, no fairway grade).
+
+**The fix (F, built), fairway and tee only.** A ball rolling at Stimpmeter
+speed and a ball about to stop are not on the same grass: at a crawl it sits
+down into fairway-height turf, so a real fairway holds a ball on slopes
+steeper than the rolling figure says. The law is flat below `floor` = 1.0
+m/s (not 0.5), and below it rises as the ball slows, to `sit` = 15% more at
+a standstill. Then no steady speed under 1 m/s exists on any slope: below it
+the resistance only grows as the ball slows, so it stops, or runs on past 1
+m/s. Both numbers PLACED. `c` is NOT rescaled: it is the green law's
+constant for the table's `stimp`, as before, so every roll at 1 m/s and
+above is exactly what it was (to the bit, tests/fairway-creep.test.mjs) and
+only the last metre or so of a roll is shorter. The steepest fairway a ball
+rests on: 22.1 / 17.6 / 13.9% (soft / medium / firm; was 14.4 / 11.4 /
+9.0). Green, collar, semi-rough, rough, sand and water rolling are unchanged
+to the bit.
+
+**PLACED departure: the fairway's Stimp reading.** The table's 3.9 / 4.9 /
+6.2 ft (tee 3.3 / 4.0 / 5.0; the medium fairway from USGA 2018's 5 ft 8 in,
+BALL_PHYSICS) now sets `c` rather than being what a Stimpmeter reads. A
+release on them reads 3.63 / 4.56 / 5.77 ft (tee 3.07 / 3.72 / 4.65), about
+7% less. Chosen over keeping the reading exact (E, below) because the
+reading is one measured figure among the fairway's fits, while E moved
+every fast fairway roll and four computer-golfer checks to protect it.
+
+**Rejected.** (E) the same `floor` and `sit` with `c` rescaled so the Stimp
+reading stays exactly 3.9 / 4.9 / 6.2 ft: built and measured in full on 2
+December 2026, then turned down. The rescale lowers `c` about 7% (medium
+1.0713 to 0.9965), so every roll above 1 m/s runs about 7% further. A
+level medium fairway from 8 m/s: 15.75 m before, 16.82 m under E, 15.64 m
+under F (about 0.1 m less than before). Its figures on the same 1,569
+drives: over 20 s 2.1%, over 30 s 1.0%, over 10 s under 1 m/s 0.9%, 3 at
+the cap; flat driver +0.04 / +0.26 / +0.51 yd; 12% medium downhill 31.4 yd
+of roll, rest at 21 s; 10% firm downhill 51.4 yd, rest at 28 s; course
+drives mean +0.4 yd; ball-bench 28 of 28 (tour drive run 31.2 / 20.5 / 9.9
+yd). The computer golfers (tools/ai-bench.mjs `--jobs 4`) fell from 55 of
+70 checks in tolerance to 51: the scratch golfer's short game from 20-60 yd
+(median left 0.092 to 0.072, wanted 0.114), half one-putted from for the 5
+handicap (5.2 ft to 4.4, wanted 5.7) and the 25 (3.9 to 3.2, wanted 4.3),
+and the 20's sand under 50 yd (0.549 to 0.557, wanted 0.426); putting
+itself did not move, which putts and pitches each golfer faced did. (A) the
+floor at 1.0 m/s with `c` kept and no `sit`: about twice F's slow crawls
+(drives over 10 s under 1 m/s 1.7% against 0.8%) and two drives still at
+the cap. (C) floor 1.5 m/s: 13% off the Stimp. (D) no speed law on fairway
+at all: the firm driver runs 3.8 yd further on the flat and downhill runs
+balloon. (B) the floor at 1.0 m/s with the rescale and no `sit`: resting
+limits 18.2 / 14.5 / 11.4%, about twice E's slow crawls (1.0% against
+0.6%, through the local loader). A, B, C and D were measured through a
+local loader; E and F on the code itself as well.
+
+**Before and after**, from the code before the fix and the code with F
+(the same 1,569 drives; docs/studies/fairway-1-0/creep-survey.mjs and
+creep-side.mjs, local; F through the local loader gave the same figures to
+the last digit).
+
+| Measure | Before | After (F) |
+| --- | --- | --- |
+| Drives rolling over 20 s (soft / medium / firm) | 5.1% (2.7 / 4.0 / 8.5) | 1.4% (0.4 / 1.2 / 2.7) |
+| over 30 s | 2.4% (1.0 / 2.1 / 4.1) | 0.6% (0.2 / 0.8 / 0.8) |
+| over 10 s under 1 m/s | 5.3% | 0.8% |
+| over 20 s under 1 m/s | 2.4% | 0.1% |
+| at the 70 s cap | 0.8% (12 drives) | none |
+| Stock driver, flat fairway, soft / medium / firm | 261.35 / 269.55 / 277.95 yd | -0.09 / -0.12 / -0.14 yd |
+| 7 iron and wedge, flat | 142.36 / 144.80 / 147.71 and 88.75 / 89.41 / 91.40 yd | 0.04 to 0.14 yd shorter |
+| Chips and pitches landing on fairway (wedge at 35-70% speed) | | up to 0.15 yd shorter |
+| Driver on 4-8% uphill fairway | | up to 0.08 yd shorter |
+| Driver on 4-8% downhill fairway | | 0.15 to 2.5 yd shorter (firm 8% the most) |
+| Driver on 12% medium downhill | 59.8 yd of roll, still moving at 70 s | 28.0 yd, rests at 19 s |
+| Driver on 10% firm downhill | 78.1 yd, still moving at 70 s | 45.0 yd, rests at 24 s |
+| Driver on 12% firm downhill | 102.9 yd, still moving at 70 s | 72.4 yd, rests at 47 s |
+| Eighteen putts on flat and sloped greens, Stimp 10 and 12 | | identical to the bit |
+| Green, collar, semi-rough, rough, sand, water rolling | | identical to the bit |
+| Fairway and tee rolling at and above 1 m/s | | identical to the bit |
+| Fairway Stimp reading | 3.9 / 4.9 / 6.2 ft | 3.63 / 4.56 / 5.77 ft (PLACED, above) |
+| Steepest fairway a ball rests on | 14.4 / 11.4 / 9.0% | 22.1 / 17.6 / 13.9% |
+| Course drives' totals | | mean +0.03 yd, median -0.10; 77 of 1,557 move more than 2 yd, all on slopes |
+
+Some course drives go FURTHER under F: a ball that landed on an upslope and
+crept back down toward the tee for a minute now holds where it stopped
+(SOLSTICE-8770, the survey's hole index 5, medium: 190.9 yd and still
+moving at 70 s before, 220.6 yd and at rest after 4.1 s of roll).
+
+By landscape, drives over 20 s after: Mountain 5 of 93, High resort 3 of
+108, Badlands 3 of 126, Desert Resort 3 of 136, Northwoods 2 of 200,
+Prairie 2 of 105, California coast 1 of 78, Redwood Coast 1 of 99, Pacific
+Northwest 1 of 117, Desert Mountain 1 of 69; none elsewhere.
+
+tools/ball-bench.mjs fairway, stimp and slopes: 28 of 28 pass; the tour
+drive's run 30.5 / 20.1 / 9.8 yd becomes 30.4 / 20.0 / 9.75.
+
+**What remains.** Nine drives still roll over 30 s, most of them FASTER
+than 1 m/s down long fairways steeper than about 12% (Mountain, High
+resort): the slope itself, not a crawl; four of them spend over 10 s under
+1 m/s on firm or medium fairways at 9-12%. Three drives got slower:
+HOLLOW-5742 h1 firm 21.6 s to 23.4 s, EMBER-7594 h6 firm 16.7 s to 17.8 s,
+THICKET-7372 h1 firm 21.7 s to 22.8 s (hole indices from 0).
+
+**The computer golfers** (tools/ai-bench.mjs, the six default courses, 24
+rounds a band; nothing re-fitted). The bench is seeded: two runs of the
+code before the fix at `--jobs 4` agree to the last digit (at `--jobs 1`
+the figures differ slightly, the count does not). 55 of 70 checks within
+tolerance before and with F (`--jobs 4`), the same 55 by name, no
+invariant broken; average scores within 0.2 strokes a band.
+
+**Driven in the built game by script, once** (2 December 2026, 1:45 pm;
+docs/studies/fairway-1-0/creep-game.mjs, local, through the capture build's
+`__play`, `__takeShot` and `__lastShot`): course SOLSTICE-8770 (Prairie,
+nine holes, Surprise-me settings), hole 6, blue tee, medium fairways, the
+course's 8 mph wind, leaves on (no crown met): 141.2 mph, 13.1 deg, 2,980
+rpm, aimed 2.35 deg right at the fairway 250 yd out. The same tree built
+with HEAD's turf.js and physics.js swapped in: carry 206.66 yd, then 64.75
+s of roll, still moving at the 70 s cap, 190.86 yd from the tee (it rolled
+back toward the tee for over a minute, about 75 s on screen). The tree:
+the same carry, 4.09 s of roll, at rest 220.60 yd out on fairway, 9.35 s
+in all. Both equal the Node survey's figures for that drive to the digit,
+and no page error in either. (The swap reaches the main bundle only; a
+player's shot is flown there.)
+
+**Not seen.** No person has watched a drive roll out in the game with this.

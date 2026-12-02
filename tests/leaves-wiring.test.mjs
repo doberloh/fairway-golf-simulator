@@ -11,15 +11,19 @@ import {gridShot, shotNumbers, shotFrom} from '../src/rival.js';
 import {FLIGHT_CASES} from './leaves-cases.mjs';
 
 // Captured from physics.js BEFORE it learned about leaves (1 December 2026,
-// scratch capture-flights.mjs): [end x, end z, carry, time, treeHits, points,
-// contacts]. Absent `leaves`, every one must come out to the bit.
+// scratch capture-flights.mjs), re-captured 2 December 2026 with leaves absent
+// after the fairway crawl change (turf.js, THE FAIRWAY AT A CRAWL), which moved
+// only where a ball rolling on fairway or tee stops: every case here ends on
+// fairway, and only its end, time and point count moved. [end x, end z, carry,
+// time, treeHits, points, contacts]. Absent `leaves` or null, every one must
+// come out to the bit.
 const BEFORE = {
- 'iron7 through an oak (trunk)': [0, 11.45666324350139, 15.445711968980559, 7.087499999999918, 1, 427, 6],
- 'iron7 past an oak': [3.5, 132.40349539438714, 128.2094685067928, 8.641666666666497, 0, 521, 5],
- 'driver through a spruce and a pine': [0, 246.47426366593385, 232.29571426166194, 11.69583333333299, 0, 704, 6],
- 'wedge over an oak': [2.5, 71.75817317055137, 80.78831703068077, 6.16249999999997, 0, 372, 4],
- 'putt under an oak': [2.5, 33.952667862852564, 0, 2.766666666666699, 0, 168, 0],
- 'iron7 in the open': [0, 132.40349539438714, 128.2094685067928, 8.641666666666497, 0, 521, 5],
+ 'iron7 through an oak (trunk)': [0, 11.560951067554205, 15.445711968980559, 6.8041666666666005, 1, 410, 6],
+ 'iron7 past an oak': [3.5, 132.29919209956418, 128.2094685067928, 8.354166666666513, 0, 503, 5],
+ 'driver through a spruce and a pine': [0, 246.36996090180975, 232.29571426166194, 11.408333333333006, 0, 687, 6],
+ 'wedge over an oak': [2.5, 71.68280969328278, 80.78831703068077, 5.9124999999999845, 0, 357, 4],
+ 'putt under an oak': [2.5, 33.848374958339456, 0, 2.4833333333333516, 0, 151, 0],
+ 'iron7 in the open': [0, 132.29919209956418, 128.2094685067928, 8.354166666666513, 0, 503, 5],
 };
 
 const fly = (c, extra = {}) => simulateShot(c.shot, c.course, {...(c.options || {}), ...extra});

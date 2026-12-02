@@ -225,7 +225,7 @@ comes back at all.
 | Fairway, firm | Tour drives that found the fairway, 2007: 30.1 +/- 3.5 yd of run (USGA, 19 venues) | fitted to it |
 | Fairway, medium | USGA 2018 launcher tests on four everyday fairways: 17.8 +/- 13.3 yd; first bounce about a metre high, 3 to 9 yd long (R&A 2008) | fitted to it |
 | Fairway, soft | One irrigation cycle cost 7.7 yd, over 12 yd for a shallow landing (USGA 2018) | PLACED from it |
-| Fairway and tee rolling | A Stimpmeter rolled 5 ft 8 in on a 0.4 in fairway and 3 ft 4 in on a dense tee (USGA 2018) | measured |
+| Fairway and tee rolling | A Stimpmeter rolled 5 ft 8 in on a 0.4 in fairway and 3 ft 4 in on a dense tee (USGA 2018) | measured; sets the rolling above 1 m/s. A release reads about 7% under it since 2 December 2026 (PLACED; *A fairway holds a crawling ball harder*, below) |
 | Semi-rough, rough, sand, the wild ground types | Nothing measured exists for a ball LANDING in rough or sand | PLACED, ordered by how much grass or sand there is |
 
 ### Chips
@@ -273,6 +273,29 @@ fitted to them.
 The speed law is for mown turf only (greens, collars, fairways, tees). Long
 grass, sand and bare ground slow a ball the same at any speed and hold one on a
 far steeper bank.
+
+**A fairway holds a crawling ball harder** (2 December 2026; RESEARCH, *A
+drive that crept down the fairway*). A ball rolling at Stimpmeter speed and a
+ball about to stop are not on the same grass: at a crawl it sits down into
+fairway-height turf. On fairway and tee the law is flat below 1.0 m/s
+(`floor`), not 0.5, and below that the resistance rises as the ball slows, to
+15% more at a standstill (`sit`). Both numbers are PLACED: nothing published
+measures a fairway at a crawl. `c` is NOT rescaled: it is still set by the
+table's 3.9 / 4.9 / 6.2 ft (soft / medium / firm; tee 3.3 / 4.0 / 5.0), so
+every roll at 1 m/s and above is exactly what it was, and only the last metre
+or so is shorter. A Stimpmeter release on them now reads 3.63 / 4.56 / 5.77
+ft (tee 3.07 / 3.72 / 4.65), about 7% under the table: a PLACED departure.
+Rescaling `c` to keep the reading exact was built and measured first, and
+turned down: it lowered `c` about 7%, so every fast fairway roll ran about 7%
+further, and it moved four of the computer golfers' checks out of tolerance.
+
+Why: with the green's shape, a ball on a fairway a little steeper than the
+steepest it rests on found a speed where the slope's pull and the rising
+resistance balanced, and crept down at 0.5-1 m/s for 30 s and more. Now there
+is no steady speed under 1 m/s on any slope: the ball stops, or runs on past
+1 m/s. The steepest fairway a ball rests on rose from 14.4 / 11.4 / 9.0% to
+22.1 / 17.6 / 13.9%. Flat-fairway totals got 0.04 to 0.15 yd shorter;
+greens, collars, rough and sand did not move at all.
 
 ### The putt speed question
 

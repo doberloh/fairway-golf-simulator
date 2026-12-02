@@ -113,8 +113,8 @@ test('Seaside\'s cushions and its far heath fade on one range from the ring\'s c
 // THE LAST FIVE (30 November 2026): every landscape has a carpet, so the old
 // ring (vegetation.js tuftTile, 0.9.24's tufts in 24 m tiles fading 28-48 m
 // from the camera) is reached by none -- not by a built course either, which
-// draws its landscape's. Its code is kept for a biome without a record. Until
-// then this test built Prairie and held the old ring's text; now it holds
+// draws its landscape's. Its code was removed on 2 December 2026; a biome
+// without a record grows no near ring. Until the last five, this test built Prairie and held the old ring's text; now it holds
 // that each of the last five builds, grows and compiles the carpet on High,
 // Low and Phone, round a ball on its rough and on the ground the change adds.
 const LAST_FIVE = {prairie: 'native', badlands: 'rough', dmountain: 'hardpan', dresort: 'rough', redwood: 'rough', southpines: 'waste'};

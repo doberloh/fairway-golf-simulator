@@ -5,8 +5,8 @@
 // colour as the ground draws it at that spot, so the gaps between them read
 // as grass. A landscape says what grows on each ground type in its `carpet`
 // record (biomes.js). Since the last five (30 November 2026) every landscape
-// has one; a biome without one would keep the old ring exactly (vegetation.js
-// tuftTile), a path no landscape or built course reaches today.
+// has one; a biome without one grows no near ring (the old ring of tufts,
+// vegetation.js `tuftTile`, was reached by none and removed, 2 December 2026).
 //
 // Pure: no DOM, no three.js. vegetation.js and renderer.js wire it in; the
 // numbers live here once, and the shader's clearance and thinning are

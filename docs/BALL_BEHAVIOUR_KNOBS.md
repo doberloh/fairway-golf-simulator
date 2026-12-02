@@ -75,6 +75,7 @@ surface's firmness. The wild ground types' rows are in `src/grounds.js` (`turf`)
 | rough to stop the ball harder | `rough.grab` up |
 | putts to skid less | `green.slide` up |
 | long putts to run further without touching short ones | `ROLL.power` down (and re-check the TrackMan putt in the bench) |
+| balls to stay on steeper fairway banks, or roll off gentler ones | `fairway.sit` (and `tee.sit`) up or down; `fairway.floor` moves it too. Neither moves a roll above 1 m/s, but both move the fairway's Stimp reading (the test pins it); run `tests/fairway-creep.test.mjs` |
 
 ## Laws shared by every surface
 
@@ -86,7 +87,9 @@ surface's firmness. The wild ground types' rows are in `src/grounds.js` (`turf`)
 | `E_FAST` | `src/turf.js` | the speed into the ground (20 m/s) at which restitution reaches `eHi` |
 | `SETTLE_SPEED` | `src/physics.js` | a bounce that leaves slower than this (0.3 m/s, a 5 mm hop) is over: the ball is on the ground |
 | `ROLL.power` | `src/turf.js` | how much harder mown turf resists a faster-rolling ball. 0 is a flat deceleration; 0.42 is fitted to a measured long putt. The Stimp is exact at any value |
-| `ROLL.floor` | `src/turf.js` | below this speed (0.5 m/s) the resistance is flat. Sets the steepest slope a ball can stop on |
+| `ROLL.floor` | `src/turf.js` | below this speed (0.5 m/s) the resistance is flat on greens and collars. Sets the steepest slope a ball can stop on there |
+| `fairway.floor`, `tee.floor` | `src/turf.js` table | the same for fairway and tee: 1.0 m/s (PLACED, 2 December 2026). Below it no steady crawl can exist on a slope; raising it raises the steepest fairway a ball rests on. c is not rescaled: rolls at and above the floor do not move, and the Stimp reading falls (with `sit`, about 7% under the table's `stimp`, which sets c) |
+| `fairway.sit`, `tee.sit` | `src/turf.js` table | how much harder the turf holds a ball at a standstill than at its `floor`, rising as it slows: 0.15 (PLACED). 0 lets a ball on a slope just under the resting limit crawl for half a minute before it stops; more holds balls on steeper fairway banks and shortens the last metre of every fairway roll |
 
 ## Flight — `AERO` in `src/aero.js`
 
