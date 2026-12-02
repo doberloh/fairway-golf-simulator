@@ -451,10 +451,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     **Fixed in ground.js the same evening** (RESEARCH, *The Phone tier's
     bands*): `edgeIn` takes the pixel's own footprint where two holes
     meet, and the Phone program's sand after the skip takes no derivative.
-    The dots are gone in the capture; the rings were never seen off the
-    phone, so **owed: `docs/studies/fairway-1-0/probe-bands.js` on the
-    owner's phone to confirm the ring's cause, and the fixed build seen
-    there.** Left: about twenty other derivatives taken inside branches
+    The dots are gone in the capture. **The rings are gone on the owner's
+    iPhone** (2 December 2026: "Rings are gone", on the fixed build served
+    to it), and the cause is confirmed there: its chip answers a
+    derivative taken after the skip with 255 where a sound value is 16
+    and this PC answers 0. Not reported either way on the phone: the
+    dotted lines. Left: about twenty other derivatives taken inside branches
     in the ground's programs (the collar's, the tee pad's, bloom,
     ripples, contours, mowing, divots): undefined on some chips by the
     letter, none reported. And on this PC `fwidth` inside the hazard loop

@@ -21546,9 +21546,16 @@ circle is an ellipse a few metres out round each bunker, crossing fairway
 and green, the shape of the owner's rings. A test shader shows this PC's
 card returns 0 for such a derivative on both back ends (harmless); an
 Apple GPU is PREDICTED to return the skipped neighbour's stale value,
-half-painting sand along the circle. Owed: `probe-bands.js` on the
-owner's phone (a derivative test against its control; a histogram at 64
-or more confirms it), then the fixed build seen there.
+half-painting sand along the circle. **Confirmed on the owner's iPhone,
+2 December 2026** (`probe-bands.js` through the test copy; the report in
+`bench/probe/`, local): on "Apple GPU", drawing buffer 770 by 1,564 for a
+440 by 894 window at ratio 3, the test shader's `fwidth` taken after a
+skip only some pixels of a 2 by 2 group took read 255 on all 2,048
+pixels that took the pass (a sound value reads 16, this PC reads 0),
+while the control with no skip read sound on all 2,048. And on the fixed
+build, served to the same phone in the same sitting, the owner: "Rings
+are gone". (The owner did not say whether the dotted lines were gone
+there; on this PC they are.)
 
 **The fix** (ground.js; no pass, texture or draw added):
 - A fixed bound, `min(fwidth(d), edgeFoot)`, was the first idea and was
@@ -21581,7 +21588,8 @@ with no skip, so the Phone tier's bunkers were stair-stepped and are soft
 now (`bench/shots/bands/studio/crop-bunker.png`, local). The same zero
 probably holds for Low's and High's bunkers on Windows, which this fix
 leaves alone (TODO). In the studio view the dots are gone
-(`crop-fix.png`). Not seen: a real phone; the rings, before or after.
+(`crop-fix.png`). On the owner's iPhone the rings are gone (above); the
+dotted lines there were not reported on either way.
 
 **Also seen in those captures, and this branch's**: on the Phone tier
 0.9.24 scatters golden fescue tufts across Seaside's rough at any
