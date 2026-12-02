@@ -44,12 +44,10 @@ RULES_HISTORY.md, *The 1.0 work*.
   the pictures, and commits. It does not read a long file itself when an
   agent's map with file and line will do.
 
-- **The owner follows it on a page, and the page is kept current** (the
-  owner: "As we work through all of these, i want the artifact updated").
-  Its source is `docs/studies/fairway-1-0/fairway-1-0-work.html` (local,
-  never committed); publish that same file again after every step that
-  changes where a piece stands, what is waiting on the owner, or what was
-  seen and not seen. Every idea from the hunt stays on it, picked or not.
+- **This branch's work page** (the permanent rule is *The owner follows the
+  work on a page*, below): its source is
+  `docs/studies/fairway-1-0/fairway-1-0-work.html` (local, never
+  committed), and every idea from the hunt stays on it, picked or not.
 - **Every graphics change leaves the frame rate better than it found it, on
   every tier** (the owner, 29 November 2026: "for the graphics passes I would
   prefer IMPROVED framerates after each change"). Held is not enough: a
@@ -195,36 +193,52 @@ the owner says "merge it back", across every request, fix and topic in it.
 - **During:** everything goes on that branch. No sub-branches, no new branch
   because the topic changed; if unsure, keep it on the branch and say so.
 - **Never commit to `main` directly**, however small the change.
-- **Every journey has a work page, kept current without being asked**
-  (the owner, 1 December 2026: "Make sure you add a rule that we always
-  have a work document that is updated as work completes for each branch
-  in the agents.md. Then i dont need to keep asking."). RULES_HISTORY.md,
-  *A work page for every branch*.
-  - **Made when the branch is made**, before the first change: its source
-    under `docs/studies/<branch>/` (local, never committed), published as
-    an Artifact, the link given to the owner and kept in the journey's
-    memory note. A journey of one small fix needs only a short one.
-  - **It holds:** the plan with a status on every step; work added along
-    the way, listed beside the plan with its own status; what is waiting
-    on the owner, at the top, each with what was recommended and what
-    happens if nothing is said; what was seen and not seen, measured and
-    not measured; and a dated log.
-  - **Updated in the same pass as the work**, like any document: when a
-    step is finished, added, dropped or changes status, its line on the
-    page changes and the page is published again before the reply that
-    reports it. A step's status is never left at an earlier state while
-    newer sections say otherwise: after any update, read the plan's own
-    lines again.
-  - **An answer from the owner is written onto it at once**, and a
-    question that has been answered is marked answered or folded away, so
-    the page never shows a settled question as open.
-  - Every time on the page comes from `date`, never typed.
+- **Every journey has a work page from its first day** (*The owner follows
+  the work on a page*, next).
 - **When done: verify, say what is on the branch, and stop. Do not merge.** The
   branch is how the owner reviews (the app's Changes pane shows it whole; a
   merge empties it). Being finished is not permission to land it.
 - When asked to merge: `--no-ff`, and leave the branch in place -- deleting
   branches is the owner's call.
 - Rebuild `dist/` on the branch before handing it over.
+
+## The owner follows the work on a page
+
+**Permanent: every journey, on every branch, from now on** (the owner, 29
+November 2026, of the 1.0 work: "As we work through all of these, i want the
+artifact updated"; 1 December 2026: "Make sure you add a rule that we always
+have a work document that is updated as work completes for each branch in
+the agents.md. Then i dont need to keep asking."; 2 December 2026: "I would
+like to move the 'the owner follows it on a page' rule out into a permanent
+agents rule that persists past this branch"). It does not end when a branch
+merges. RULES_HISTORY.md, *A work page for every branch*.
+
+- **The owner follows a journey on a page, and the page is kept current
+  without being asked.** It is how the owner knows where the work stands;
+  the chat is not.
+- **Made when the branch is made**, before the first change: its source
+  under `docs/studies/<branch>/` (local, never committed), published as an
+  Artifact, the link given to the owner and kept in the journey's memory
+  note. A journey of one small fix needs only a short one.
+- **It holds:** the plan with a status on every step; work added along the
+  way, listed beside the plan with its own status; what is waiting on the
+  owner, at the top, each with what was recommended and what happens if
+  nothing is said; what was seen and not seen, measured and not measured;
+  and a dated log.
+- **Published again after every step that changes where the work stands,
+  what is waiting on the owner, or what was seen and not seen**, in the
+  same pass as the work, like any document: when a step is finished,
+  added, dropped or changes status, its line on the page changes and the
+  page is published before the reply that reports it. A step's status is
+  never left at an earlier state while newer sections say otherwise: after
+  any update, read the plan's own lines again.
+- **An answer from the owner is written onto it at once**, and a question
+  that has been answered is marked answered or folded away, so the page
+  never shows a settled question as open.
+- Every time on the page comes from `date`, never typed.
+- **When a journey merges, its page stays as the record of it**: a last
+  update saying what merged and when, then no more. The next journey gets
+  a page of its own.
 
 ## Pushing to GitHub
 

@@ -827,3 +827,17 @@ branch in the agents.md. Then i dont need to keep asking." So the page is
 every journey's, not one branch's; its plan's own lines are part of what an
 update touches; added work gets a line and a status beside the plan; and an
 answered question is marked answered at once.
+
+**A section of its own, the next morning (2 December 2026).** The rule as
+first written sat in two places: the 1.0 branch's terms still carried the
+original line ("The owner follows it on a page, and the page is kept
+current"), and those terms say they end at the branch's merge; the new
+bullets sat under *One branch per journey*. The owner: "I would like to
+move the 'the owner follows it on a page' rule out into a permanent agents
+rule that persists past this branch". So AGENTS.md now has *The owner
+follows the work on a page* as a section of its own, marked permanent,
+holding both; the 1.0 section keeps only what is that branch's (where its
+page's source is, and that every idea from the hunt stays on it), and *One
+branch per journey* points to the section in one line. One thing was added
+that neither place said: what happens to a page when its journey merges (a
+last update, then it stands as the record).
