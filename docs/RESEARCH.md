@@ -21058,6 +21058,40 @@ a 16.7 ms frame), which fits the profile: what is left there is
 trace with native categories), and `--paced` on the other landscapes and
 tiers.
 
+**The owner's iPhone, first readings** (1 December 2026, 6:42 to 6:49 pm;
+the final build a1dc0bac served by `tools/phone-probe.mjs --script
+tools/probe-frames.js`; `bench/probe/2026-12-02T02-4*`, local, the file
+names in UTC). Safari on an iPhone, the window 440 by 894 CSS pixels at
+device pixel ratio 3, "Apple GPU", no graphics setting stored (the tier
+the game chooses for a phone). One hole of a round on Seaside Links, 18
+holes, then Course Studio; 6.6 minutes, eight frame reports:
+
+| report | frames | mean frame | frames over 50 ms | worst |
+|---|---|---|---|---|
+| minute 1 (the load and the first tee) | 2,806 | 19.2 ms (52 a second) | 16 | 1,929 ms |
+| minute 2 (playing) | 3,536 | 17.0 ms (59) | 13 | 145 ms |
+| minute 3 (playing) | 3,448 | 17.4 ms (57) | 11 | 112 ms |
+| minute 4 (playing) | 3,583 | 16.8 ms (60) | 1 | 118 ms |
+| to 4.6 min (the page hidden) | 2,037 | 18.2 ms (55) | 14 | 687 ms |
+| minute 5 | 722 | 17.6 ms (57) | 3 | 159 ms |
+| minute 6 (into Course Studio) | 2,888 | 17.7 ms (57) | 12 | 1,110 ms |
+| to 6.6 min (the page hidden) | 2,024 | 17.3 ms (58) | 11 | 157 ms |
+
+- The phone holds 55 to 60 frames a second on the new grass, with about
+  a dozen frames a minute over 50 ms while playing (51 to 145 ms; some in
+  flight, two at the strike itself, 66 to 84 ms) and one-off stalls of a
+  second or two at a course load and on entering the studio.
+- No uncaught error, refused promise or console warning was sent.
+- The layout readings show nothing visible past the screen's sides (the
+  only elements reaching past are hidden ones).
+- **There is no reading of 0.9.24 from this phone, so none of this says
+  faster or slower than the last release.** Owed: the same few minutes on
+  0.9.24's copy (`--page bench/ab/1-0-before/index.html`) at the same
+  sitting.
+- Seen by the owner on it and not by any capture: dashed rings round
+  bunkers and rows of dots across the rough in Course Studio on Seaside
+  (TODO; being traced).
+
 **Checks on 39f8926b**: `npm run build`, then the full smoke run (5:00 to
 5:23 am, 1 December 2026): 50 of 51 journeys passed in 1,389 s. The one
 failure was `look`, "the flourish preview drew 25 pixels" (its threshold
@@ -21480,3 +21514,77 @@ preview named a crown from, no console or page error.
 
 **Not seen**: a person playing it; the sound heard; a computer golfer
 or an online guest meeting leaves in the game.
+
+### The Phone tier's bands: a derivative across a hole seam, and one after a skip (1 December 2026)
+
+The owner, on an iPhone (Safari, 440 by 894 at device pixel ratio 3, the
+tier the game chooses for a phone), in Course Studio on Seaside Links:
+"I'm seeing weird terrain bands around sand traps and maybe on hole
+boundaries": a dashed ring a few metres outside each bunker, and rows of
+dark dots across the rough. Neither is this branch's: both faults are in
+0.9.24 (main 7cb106b4), and the Phone tier's painted ground (the bake)
+enlarges each from a pixel to a texel, metres long.
+
+**The dots are hole-ownership seams.** Reproduced in both builds (the
+studio's free camera 60 m up, the Phone tier, 440 by 894 at ratio 3, which
+the game caps at 1.75: a 770 by 1,564 canvas;
+`docs/studies/fairway-1-0/bands-capture.mjs`, local). The dashes lie
+exactly where `world.nearest` changes from one hole to the next. ground.js
+`edgeIn` takes `fwidth(d)` of the nearest hole's distances; on a 2 by 2
+pixel group that straddles the seam the distances jump, the edge's width
+blows up, and the fairway's or the semi-rough's colour half-mixes into the
+rough. With the bake off the dashes shrink to a pixel; with the width held
+constant they are gone; hiding every scene group but the ground leaves
+them. The seam code is of 17 September, `edgeIn` of 25 November.
+
+**The rings are read from the code, and were not reproduced off the
+phone** (D3D11 and `--use-angle=gl` both tried). The Phone program's
+bunker skip (`GROUND_HAZARD_REACH`, 14 November) `continue`s past a
+radius round each hazard, and `fwidth(hd)` was then taken inside that
+divergent branch, which GLSL leaves undefined. Painted red, the skip
+circle is an ellipse a few metres out round each bunker, crossing fairway
+and green, the shape of the owner's rings. A test shader shows this PC's
+card returns 0 for such a derivative on both back ends (harmless); an
+Apple GPU is PREDICTED to return the skipped neighbour's stale value,
+half-painting sand along the circle. Owed: `probe-bands.js` on the
+owner's phone (a derivative test against its control; a histogram at 64
+or more confirms it), then the fixed build seen there.
+
+**The fix** (ground.js; no pass, texture or draw added):
+- A fixed bound, `min(fwidth(d), edgeFoot)`, was the first idea and was
+  dropped: a hazard's distance can be steep, up to 17 times the pixel's
+  footprint at the tips of a 2 by 27 m bunker
+  (`docs/studies/fairway-1-0/bands-gradient.mjs`, local), so any constant
+  small enough to stop the dots would also cut true edges.
+- Instead `edgeSeam = fwidth(row)` and `edgeFoot = (fwidth(wp.x) +
+  fwidth(wp.y)) * .6` are taken once, straight after `row` and before any
+  branch, and `edgeIn` uses `edgeFoot` only where the 2 by 2 group
+  straddles two holes; everywhere else it is the old `fwidth(d)` exactly.
+  For a distance of slope 1 `edgeFoot` is 1.2 texels against the old 1 to
+  1.41. PLACED: .6.
+- In the Phone program the sand and the lip after the skip take
+  `edgeInFoot(hd)`, which takes no derivative at all.
+- Left as they were: the collar's and the tee pad's derivatives (ten,
+  read only inside a fringe or a pad; that no hole seam crosses one is
+  assumed, not checked), and about a dozen taken inside branches that
+  change with the surface (bloom, sand ripples, contours, mowing, tee
+  stripes, divots, field sand, the tee apron): undefined on some chips by
+  the letter of GLSL, none reported.
+
+**What changes** (tools/capture/perf-look.mjs, the tree before against
+the tree with the fix; Seaside, Parkland and Desert Resort): on Low
+0.004 to 0.09% of a view's pixels and on High 0.0006 to 0.034%, dotted
+curves across the rough along hole seams, with fairway, green and tee
+edges unchanged; on the Phone tier 0.0001 to 0.22%, and there the bunker
+edges change too: on this PC `fwidth` inside the hazard loop read 0 even
+with no skip, so the Phone tier's bunkers were stair-stepped and are soft
+now (`bench/shots/bands/studio/crop-bunker.png`, local). The same zero
+probably holds for Low's and High's bunkers on Windows, which this fix
+leaves alone (TODO). In the studio view the dots are gone
+(`crop-fix.png`). Not seen: a real phone; the rings, before or after.
+
+**Also seen in those captures, and this branch's**: on the Phone tier
+0.9.24 scatters golden fescue tufts across Seaside's rough at any
+distance, and this branch has none past the carpet's 16 m, so a links
+from above or far off is bare paint (`crop1ab.png`, 0.9.24 left). The
+owner's call (TODO).

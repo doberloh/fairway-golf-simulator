@@ -477,7 +477,24 @@ float teeBox(vec2 d,vec2 h,float r){vec2 q=abs(d)-h+r;return length(max(q,vec2(0
 // inside) -- or a pixel and a half where that is less, so a far edge never
 // shimmers. A colour only: what is played, and how it is mown, still changes
 // at the edge itself.
-float edgeIn(float d){float a=max(.075,fwidth(d)*.75);return 1.-smoothstep(-a,a,d);}
+//
+// A DERIVATIVE TAKEN ACROSS A SEAM (the owner's iPhone, 1 December 2026: dashes
+// along the hole boundaries, rings round the bunkers, on the Phone tier). Every
+// distance here is a hole's own, so on a pixel quad that straddles two holes'
+// ground (the owner atlas, below) fwidth(d) is the jump between two holes'
+// distances -- tens of metres -- and the edge was half-painted there: a pixel
+// on screen, a dash a texel wide in the Phone tier's painted pictures. On such
+// a quad (edgeSeam, set once in main where every pixel runs) the width is the
+// pixel's own footprint (edgeFoot: about fwidth(d) for a distance of slope 1,
+// 1.2 texels straight down where the old value ran 1 to 1.41). Everywhere else
+// it is fwidth(d) exactly as before: a fixed bound would bite on true edges,
+// whose distances run up to 17 times steeper at a long thin bunker's tips
+// (docs/studies/fairway-1-0/bands-gradient.mjs). edgeInFoot takes the
+// footprint alone, for a distance worked out where not every pixel of the quad
+// runs (the Phone tier's bunker skip, GROUND_HAZARD_REACH).
+float edgeFoot=1.,edgeSeam=0.;
+float edgeIn(float d){float a=max(.075,(edgeSeam>0.?edgeFoot:fwidth(d))*.75);return 1.-smoothstep(-a,a,d);}
+float edgeInFoot(float d){float a=max(.075,edgeFoot*.75);return 1.-smoothstep(-a,a,d);}
 varying vec3 groundPoint;varying vec3 groundNormal;uniform sampler2D owners,cover,tables,detail,field,builtB;uniform float tableRows,fieldOn,rows,builtFringe,wildFieldC;uniform vec3 gt_path,gt_road,mowStyle;
 // A built course's approach, its own distance (built-field.js, the field's c):
 // the last of the two freed samplers, declared on a built course's program only.
@@ -848,6 +865,9 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
   }
  }
  float row=floor(owner.r+.5)+.5;
+ // The quad straddles two holes' ground, and the pixel's footprint in metres:
+ // both here, before any branch, where every pixel of the quad runs (edgeIn).
+ edgeSeam=fwidth(row);edgeFoot=(fwidth(wp.x)+fwidth(wp.y))*.6;
  vec4 tr=holeTexel(0.,row),info=holeTexel(1.,row);vec2 d=wp-tr.xy;vec2 p=vec2(d.x*tr.z-d.y*tr.w,d.x*tr.w+d.y*tr.z);
  vec4 curve=curveAt(p.y,row);vec4 cupInfo=holeTexel(9.,row);vec2 cup=cupInfo.xy;vec2 pin=holeTexel(10.,row).xy;vec4 outline=holeTexel(2.,row);
  // A green turned to its approach (course.js greenDistance, the same branch):
@@ -1014,7 +1034,14 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // SAND, THE SPECIAL CASE (the owner, 26 November 2026): eased in over 15 cm
  // as every turf edge is, and the sandy lip 0.35 m out kept, its own outer
  // edge eased the same way.
+ // On the Phone tier the skip above leaves hd unset on a neighbour that
+ // skipped, so its fwidth is undefined (Apple's chip took a stale value: a
+ // dashed sand ring at the skip's radius): the pixel's footprint instead.
+#ifdef GROUND_HAZARD_REACH
+ else{turf=mix(turf,tint_sand,max(edgeInFoot(hd),.2*edgeInFoot(hd-.35)));if(hd<0.)kind=5.;}}}
+#else
  else{turf=mix(turf,tint_sand,max(edgeIn(hd),.2*edgeIn(hd-.35)));if(hd<0.)kind=5.;}}}
+#endif
  // THE SURFACE FIELD'S SAND (surface-field.js): a hole's bunkers
  // past the twelve slots, painted as a slot bunker is -- sand inside, a
  // sandy lip 0.35 m out -- over the rough, semi-rough and fairway, which is

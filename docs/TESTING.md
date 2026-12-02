@@ -377,6 +377,7 @@ the courses several suites share, and builds many at once on worker threads
   2026, the slope's drying and the drier patches go through `dryTurf`, which
   holds the turf's colour, and no plain multiply by the tint is back -- what it
   looks like is seen in captures, `bench/shots/grade/grade-shots.mjs`, local),
+  `ground-derivatives` (1 December 2026, the Phone tier's bands: in the ground's compiled text `edgeIn` takes the pixel's footprint where two holes meet, `edgeSeam` and `edgeFoot` are taken before any branch, and the Phone program's sand after the hazard skip takes no `fwidth`),
   `turf-ladder` (since 26 November 2026: the owner's pick, green 44 over
   fairway 34; every landscape's playing turf one hue in its fairway's, in
   order of lightness; every season keeps the fringe and green in the

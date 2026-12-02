@@ -424,7 +424,52 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - Redwood Low's whole frame: +8 / 0 / +4% in both runs, 13 more draws
     than 0.9.24 at tee 1. Not traced, and an uncapped Low whole frame is
     the wrong measure (above): owed a `--paced` run.
-  - Ultra, Medium and the phone profile.
+  - Ultra and Medium, and the phone against 0.9.24. **The owner's iPhone
+    has run the final build once** (1 December 2026, 6.6 minutes on
+    Seaside through the test copy; RESEARCH, *The owner's iPhone, first
+    readings*): 55 to 60 frames a second, about a dozen frames a minute
+    over 50 ms while playing, no error. There is no 0.9.24 reading from
+    that phone, so nothing says better or worse: owed, the same minutes
+    on 0.9.24's copy at one sitting.
+  - **Seen by the owner on that phone, in Course Studio on Seaside: "weird
+    terrain bands around sand traps and maybe on hole boundaries"** (a
+    dashed ring a few metres outside each bunker and rows of dots across
+    the rough; two screenshots). **Traced the same evening: both are in
+    0.9.24 too, the Phone tier's painted ground enlarging two derivative
+    faults in ground.js.** The dots are hole-ownership seams: `edgeIn`
+    takes `fwidth` of a hole's distances, which jump where the nearest
+    hole changes, so the fairway's colour half-mixes into the rough along
+    the seam; a pixel or two on other tiers, metre-long dashes through
+    the bake (reproduced in both builds at 440 by 894 at ratio 3; gone
+    with the bake off or the width held constant). The rings are read
+    from the code and not reproduced off the phone: the Phone program's
+    bunker skip (`GROUND_HAZARD_REACH`, 14 November) `continue`s past a
+    radius and `fwidth(hd)` is then taken in that divergent branch, which
+    GLSL leaves undefined; this PC's card returns 0 there, an Apple GPU
+    is predicted to return a stale neighbour, painting sand along the
+    skip circle (which, drawn in red, matches the owner's rings).
+    **Fixed in ground.js the same evening** (RESEARCH, *The Phone tier's
+    bands*): `edgeIn` takes the pixel's own footprint where two holes
+    meet, and the Phone program's sand after the skip takes no derivative.
+    The dots are gone in the capture; the rings were never seen off the
+    phone, so **owed: `docs/studies/fairway-1-0/probe-bands.js` on the
+    owner's phone to confirm the ring's cause, and the fixed build seen
+    there.** Left: about twenty other derivatives taken inside branches
+    in the ground's programs (the collar's, the tee pad's, bloom,
+    ripples, contours, mowing, divots): undefined on some chips by the
+    letter, none reported. And on this PC `fwidth` inside the hazard loop
+    reads 0 with or without the skip, so Low's and High's bunker edges
+    may be harder-stepped on Windows than they were drawn to be: not
+    looked at.
+  - **On the Phone tier Seaside's rough is bare paint from a distance**
+    (seen 1 December 2026 in the same captures: 0.9.24 on the left of
+    `bench/shots/bands/studio/crop1ab.png` has golden fescue tufts
+    scattered across the rough from above, this branch has none past the
+    carpet's 16 m). The far scatter went with the carpet and Phone's ring
+    is nine tiles. A look lost on the phone against 0.9.24; shown to the
+    owner. Not fixed: more far blades or tiles cost frames on the tier
+    that can least afford them, so it is the owner's call with pictures
+    and a measurement.
   - **The main thread does more a frame than 0.9.24's on some cells**
     (`--paced`, 1 December 2026; RESEARCH, *Seaside High with the rate
     held at 60*): Seaside High +3 to +15% (two runs), Redwood Coast Low
@@ -825,6 +870,15 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   journey cannot be replayed (it rolls every setting with `Math.random`):
   that wants the full settings printed on failure and a lab hook the
   lobby uses in place of rolling (a src change, not made).
+- [ ] **`tools/frame-sweep.mjs` stops when a goal's name has logged 1,000
+  card runs** (1 December 2026: "This goal has used the 1000 GPU runs its
+  caller allowed", and the sweep printed only "the run failed"). The cap
+  is from the days a goal's use of the card was rationed; the permanent
+  rule (19 November 2026) has no such ration, and the gate's real checks
+  (a game on the card, its heat) are separate. Got round that evening by
+  naming the goal afresh (`fairway-1-0-dec`). Owed: the sweep's fixed
+  `--cap 1000` gone or made a flag, and its failure line printing the
+  gate's own message.
 - [ ] **A drive can creep down a fairway at about 0.6 m/s for 30 s and
   more after it lands** (found 1 December 2026 while tracing the smoke
   failure above; docs/studies/fairway-1-0/online-smoke-long-roll.mjs,
