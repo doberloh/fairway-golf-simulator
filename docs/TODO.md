@@ -60,8 +60,18 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   grass that moves with the wind, fescue on links and prairie, scrub and
   stones on desert, a step where mown meets unmown; in place of flat paint
   with a tuft every half metre. Every landscape and built course. The
-  heaviest on frame rate; a thinner version on a phone. The grass must part
-  round the ball and the aim line.
+  heaviest on frame rate; a thinner version on a phone. (The first plan had
+  the grass part round the ball and the aim line; the owner ruled that out
+  on 30 November 2026: no cleared grass round the ball or along the aim.)
+  **Where it stands, 1 December 2026: built on every landscape and
+  committed (d99a0867), not played by anyone.** Of the plan's five steps:
+  1 and 2 done, 3 done another way, 4 removed by the owner, 5 not started
+  (below). Added along the way and done: the rough's contrast, green
+  lawns on the two deserts, native ground on three more landscapes, the
+  Pacific Northwest's groves and bands, Mountain's and Hawaii's colours,
+  the performance rounds and the processor's fixes; and, in the next
+  entry, trees near the camera and leaves that slow or stop a ball. What
+  is owed is in the lists below.
   **Step 1 of 5 is built on Classic Parkland and Seaside Links** (30
   November 2026; src/floor.js, RESEARCH *The ground you stand on, slice
   1*): the near ring's tufts are a carpet of patches on a jittered grid,
@@ -521,12 +531,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
 
   Owed for the leaves:
   - not played by a person;
-  - driven in a browser only by the smoke journeys (1 December 2026: 49
-    of 51 in the full run, the two online journeys failing on a lost
-    relay connection and passing alone after; in them a host's and a
-    guest's screens fly the same shots and their rounds agree), none of
-    which aims a ball at a crown on purpose: nobody has watched leaves
-    stop a ball in the game;
+  - driven in the built game once on purpose (1 December 2026: five
+    7-irons at a fir on the Pacific Northwest and five at an oak on
+    Parkland through the game's own shot path, the warnings matching what
+    happened, one ball dropped under the fir, each shot repeating exactly
+    on a second load; RESEARCH) and by the smoke journeys (51 of 51 on
+    the dist with the crowns kept), none of which aims at a crown; the
+    capture hooks cannot read a shot's `leafHits` or contacts (a
+    `window.__lastShot` hook in tools/capture/build-hooked.mjs would):
+    the encounters were inferred from the flight's speed. No person has
+    watched or heard it;
   - no word on the shot when leaves stop a ball (a trunk hit shows none
     either): sound only;
   - the warning's graded words (`crownOdds`) are offered and not built;
@@ -787,15 +801,37 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   cell into it (Seaside High, 12 loads of 12). Not proven as the cause.
   `tools/frame-ab.mjs --paced` holds the rate at 60 and compares the main
   thread's work without it.
-- [ ] **The `online` and `online-group` smoke journeys failed once, the
-  relay's connection lost mid-round** (1 December 2026, the full run on the
-  leaves and processor-fix tree: 49 of 51). The failure's screenshot shows
-  the host's screen with "ONLINE · RECONNECTING" and "Guest lost their
-  connection. Their turn waits for them." Both passed alone straight after
-  (2 of 2 in 408 s), every step of each, the two screens' rounds agreeing.
-  Read as the network or the relay at that moment, not the game; not
-  proven. If it happens again, keep the run's whole output (this one was
-  cut to its last lines) and note the relay's close codes.
+- [ ] **The `online` and `online-group` smoke journeys failed in two full
+  runs running (1 December 2026), by the course "Surprise me" rolled: the
+  harness's faults, fixed in tools/smoke.mjs; not yet seen to exercise the
+  new paths.** First read as the relay's connection lost ("ONLINE ·
+  RECONNECTING" in the failure's screenshot): wrong, that screenshot is
+  taken after the journey's `finally` has closed the guests and the
+  relay. What it was: `online`'s fixed launch-monitor drive ended in a
+  penalty on one course, the guest's relief waited ("Guest is choosing
+  their relief", online-host-round.png), `lab.trouble` returns null under
+  a relief so the water step logged "no water in reach", and the
+  journey's own `holeOut` then waited for a putt that could never be
+  allowed; `online-group` waited 30 s for a ball another screen plays out
+  in real time, and a drive can roll for longer than that (43 s and 31 s
+  among forty first-tee drives flown in Node, the game's frame step capped
+  at 50 ms stretching it on a busy machine). Fixed: the water step uses a
+  relief already waiting, `holeOut` takes any relief and moves the balls
+  back beside the pin, the played-out waits are `PLAYED_OUT` 90 s (the
+  ball model's own cap is 70 s), and `settle` names the screen whose ball
+  is still moving. Leaves ruled out (0 leaf hits in the forty drives, each
+  result the same with and without). The morning's 51 of 51 and the
+  passes alone were the roll. **Still open:** a failed "Surprise me"
+  journey cannot be replayed (it rolls every setting with `Math.random`):
+  that wants the full settings printed on failure and a lab hook the
+  lobby uses in place of rolling (a src change, not made).
+- [ ] **A drive can creep down a fairway at about 0.6 m/s for 30 s and
+  more after it lands** (found 1 December 2026 while tracing the smoke
+  failure above; docs/studies/fairway-1-0/online-smoke-long-roll.mjs,
+  local, shows where a long drive's time goes). In the ball model before
+  this branch, the same with and without leaves. A player watches it on
+  "Skip to where it stops"; a second screen in an online round plays it
+  out in real time. Looks wrong; not traced.
 - [ ] **The `phone-portrait` smoke journey failed once** (19 November 2026,
   the full run on the camera build): "one tap further moved the target 0.30
   yd, not 1" -- the aim pad steps a foot inside 20 yd, so the tap on the

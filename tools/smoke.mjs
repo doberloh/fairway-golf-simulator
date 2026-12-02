@@ -106,6 +106,15 @@ const ARGS = SOFTWARE
 // Everything that waits on FRAMES scales with the renderer; everything that
 // waits on the game's own timers (the three-second hole reveal) does not.
 const SLOW = SOFTWARE ? 12 : 1;
+// A BALL PLAYED OUT IN REAL TIME on a screen that does not skip it -- an
+// online host flying a guest's ball, a guest flying the host's -- lasts as
+// long as the flight and its roll, which physics.js caps at 70 s. A drive
+// that creeps down a fairway slope can take 30 to 45 s on some Surprise-me
+// courses (docs/studies/fairway-1-0/online-smoke-drive.mjs: 2 of 40 first
+// tees over 30 s), and the frame step is capped at 50 ms, so a busy machine
+// stretches it further. The 30 s these waits had failed `online-group` on a
+// long roll (1 December 2026). Seconds, scaled by SLOW like the rest.
+const PLAYED_OUT = 90;
 
 // ------------------------------------------------------------ the build gate
 //
@@ -3850,7 +3859,7 @@ const JOURNEYS = [
      if (await t.page.evaluate(() => window.lab.state().canSwing)) throw new Error('the host can swing for the guest');
     });
     await g.step('the guest hits a ball into the launch monitor at their house', async () => {
-     await g.until(async () => (await turn(gpage)).active === 1 && !(await g.inFlight()), 'the guest\'s turn', 10 * SLOW);
+     await g.until(async () => (await turn(gpage)).active === 1 && !(await g.inFlight()), 'the guest\'s turn', PLAYED_OUT * SLOW);
      bridge.send(JSON.stringify({type: 'shot', requestId: 'online-1', payload: {DeviceID: 'Smoke', Units: 'Yards', ShotNumber: 1, APIversion: '1',
       BallData: {Speed: 141.2, VLA: 13.1, HLA: -1.4, TotalSpin: 2980, SpinAxis: 4.2}, ShotDataOptions: {ContainsBallData: true, ContainsClubData: false}}}));
      await g.until(() => g.inFlight(), 'the guest\'s monitor shot to fly', 5 * SLOW);
@@ -3860,8 +3869,8 @@ const JOURNEYS = [
     });
     await t.step('the host flies the guest\'s ball, and both rounds agree', async () => {
      await t.until(async () => (await turn(t.page)).strokes?.[1] === 1, 'the guest\'s stroke on the host\'s card', 30 * SLOW);
-     await t.until(async () => !(await t.inFlight()), 'the guest\'s ball to land on the host\'s screen', 30 * SLOW);
-     await g.until(async () => !(await g.inFlight()) && (await turn(gpage)).strokes?.[1] === 1, 'the guest\'s own card', 30 * SLOW);
+     await t.until(async () => !(await t.inFlight()), 'the guest\'s ball to land on the host\'s screen', PLAYED_OUT * SLOW);
+     await g.until(async () => !(await g.inFlight()) && (await turn(gpage)).strokes?.[1] === 1, 'the guest\'s own card', PLAYED_OUT * SLOW);
      const both = await Promise.all([t.page, gpage].map(p => p.evaluate(() => ({turn: window.lab.state().turn, ball: window.lab.state().ballAt}))));
      if (JSON.stringify(both[0].turn.strokes) !== JSON.stringify(both[1].turn.strokes) || both[0].turn.active !== both[1].turn.active) throw new Error(`host ${JSON.stringify(both[0])}, guest ${JSON.stringify(both[1])}`);
      if (Math.hypot(both[0].ball.x - both[1].ball.x, both[0].ball.z - both[1].ball.z) > 0.01) throw new Error(`the ball up lies in two places: ${JSON.stringify(both)}`);
@@ -3920,15 +3929,21 @@ const JOURNEYS = [
      await t.until(async () => !(await t.drawerOpen()), 'the sheet closed', 5 * SLOW);
     });
     const settle = async () => {
-     await t.until(async () => !(await t.inFlight()), 'the host\'s ball to land', 30 * SLOW);
-     await g.until(async () => !(await g.inFlight()), 'the guest\'s ball to land', 30 * SLOW);
+     await t.until(async () => !(await t.inFlight()), 'the host\'s ball to land', PLAYED_OUT * SLOW);
+     await g.until(async () => !(await g.inFlight()), 'the guest\'s ball to land', PLAYED_OUT * SLOW);
      await g.until(async () => JSON.stringify((await turn(gpage)).strokes) === JSON.stringify((await turn(t.page)).strokes), 'both cards to agree', 15 * SLOW);
     };
     await t.step('a ball in the water: its golfer chooses the relief on their own screen, the other waits', async () => {
      await settle();
-     const up = (await turn(t.page)).active, owner = up === 0 ? t : g, other = up === 0 ? g : t;
-     const into = await t.page.evaluate(() => window.lab.trouble('water'));
-     if (!into) { console.log('       (no water in reach on this hole: skipped)'); return; }
+     // A relief may already wait, from a drive into water or out of bounds
+     // (the guest's fixed monitor ball does that on some Surprise-me
+     // courses): that one is tested, since `lab.trouble` refuses while it
+     // waits. Before 1 December 2026 this said "no water in reach" and the
+     // relief was left waiting for `holeOut`, which then timed out.
+     const waiting = (await room(t.page)).relief;
+     const up = waiting ?? (await turn(t.page)).active, owner = up === 0 ? t : g, other = up === 0 ? g : t;
+     if (waiting !== null && waiting !== undefined) console.log(`       (a relief already waits for seat ${waiting}, from its own drive: that one is chosen)`);
+     else if (!await t.page.evaluate(() => window.lab.trouble('water'))) { console.log('       (no water in reach on this hole: skipped)'); return; }
      await owner.until(() => owner.page.evaluate(() => document.getElementById('reliefBar')?.hidden === false), `the relief choice on ${up === 0 ? 'the host' : 'the guest'}'s screen`, 15 * SLOW);
      await owner.page.waitForTimeout(500);
      if (await other.page.evaluate(() => document.getElementById('reliefBar')?.hidden === false)) throw new Error('the relief choice showed on the screen whose ball it is not');
@@ -3939,11 +3954,28 @@ const JOURNEYS = [
     });
     // Each golfer up, on their own screen, putts from beside the pin until
     // the hole is over.
+    // A BALL WAITING FOR RELIEF (1 December 2026): nobody can swing while one
+    // waits (`canSwing`), so a putt is never allowed until its own screen
+    // takes it. The water step above takes the one a drive leaves; this is
+    // for any that still turns up while holing out. The first choice, as a
+    // player would.
+    const takeWaitingRelief = async () => {
+     const seat = (await room(t.page)).relief;
+     if (seat === null || seat === undefined) return false;
+     const owner = seat === 1 ? g : t;
+     await owner.until(() => owner.page.evaluate(() => document.getElementById('reliefBar')?.hidden === false), `the waiting relief choice on ${seat === 1 ? 'the guest' : 'the host'}'s screen`, 15 * SLOW);
+     await owner.page.click('#reliefTake');
+     await t.until(async () => (await room(t.page)).relief === null, 'the host\'s round to take the waiting relief', 10 * SLOW);
+     await g.until(async () => (await room(gpage)).relief === null, 'the guest\'s round to take the waiting relief', 10 * SLOW);
+     await settle();
+     return true;
+    };
     const holeOut = async () => {
      await t.page.evaluate(() => { for (const s of [0, 1, 2, 3]) window.lab.nearPin(s, .3); });
      for (let i = 0; i < 12; i++) {
       await settle();
       if ((await turn(t.page)).holeComplete) return;
+      if (await takeWaitingRelief()) { await t.page.evaluate(() => { for (const s of [0, 1, 2, 3]) window.lab.nearPin(s, .3); }); continue; }
       // The guest's seat is putted on the guest's screen; any other (the
       // host's own, or one the host plays on) on the host's.
       const up = (await turn(t.page)).active, who = up === 1 ? g : t;
@@ -4432,7 +4464,8 @@ function onlineTable(t, guests) {
   throw new Error(`no screen plays seat ${seat} (${m})`);
  };
  const settle = async () => {
-  for (const s of all) await s.trip.until(async () => !(await s.trip.inFlight()), 'every ball to land', 30 * SLOW);
+  // Which screen, so a failure says whose ball was still moving.
+  for (const s of all) await s.trip.until(async () => !(await s.trip.inFlight()), `every ball to land (${s.name || 'host'}'s screen)`, PLAYED_OUT * SLOW);
   await t.until(async () => { const h = JSON.stringify((await labTurn(t.page)).strokes); for (const g of guests) if (JSON.stringify((await labTurn(g.page)).strokes) !== h) return false; return true; }, 'every screen\'s card to agree', 20 * SLOW);
  };
  // One turn: a computer golfer plays itself; anyone else swings (or putts)

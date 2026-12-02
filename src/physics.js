@@ -11,7 +11,7 @@ import {bounce} from './bounce.js';
 import {CUP_RADIUS as CUP_R, CUP_DEPTH, CUP, cupSim} from './cup.js';
 import {NO_TRUNK} from './species.js';
 import {pastBoundary} from './roads.js';
-import {crowns, shotKey, treeKey} from './leaves.js';
+import {crowns, crownIndex, shotKey, treeKey} from './leaves.js';
 export {G, R, MASS, MPH, YARD, AERO, airDensity, coefficients};
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const CUP_RADIUS=.053975;
@@ -135,6 +135,27 @@ export function outOfBounds(course,x,z){
  return wp?(Math.abs(wp.x)>course.world.halfX||Math.abs(wp.z)>course.world.halfZ||pastBoundary(course.world.boundary,wp.x,wp.z)>0):(Math.abs(x)>course.bounds.x||z<course.bounds.minZ||z>course.bounds.maxZ);
 }
 
+// THE CROWNS OF A HOLE FRAME, found once and kept on the course object
+// (leaves.js `crownIndex`): mapping every tree into the hole's frame on every
+// shot cost about 24 ms a shot on a Redwood Coast course (35,000 trees, 1
+// December 2026). Kept while the course's tree list is the same array of the
+// same length; a course object made fresh is indexed fresh. Each tree copy
+// carries its WORLD key (`leafKey`) for the seed.
+const crownIndexes=new WeakMap();
+function crownIndexFor(course){
+ const src=course.world?.trees||course.trees||[];
+ let kept=crownIndexes.get(course);
+ if(!kept||kept.src!==src||kept.n!==src.length){
+  const list=src.filter(t=>t.h>=2);
+  kept={src,n:src.length,index:crownIndex(course.world?list.map(t=>({...t,...course.toLocal(t),leafKey:treeKey(t)})):list)};
+  crownIndexes.set(course,kept);
+ }
+ return kept.index;
+}
+// The same, found ahead of the first shot (main.js `loadCourse`, as a hole
+// becomes current), so the strike does not pay it. Changes no flight.
+export function warmLeaves(course){if(course)crownIndexFor(course);}
+
 // One shot, flown to rest.
 //
 // `shot`: {origin {x,z}, aim, speed (m/s), vla, hla, spin (rpm), spinAxis}, in
@@ -203,8 +224,7 @@ export function simulateShot(shot,course,options={}){
  let leafWalk=null,leafHits=0;
  if(options.leaves){
   const level=typeof options.leaves==='string'||typeof options.leaves==='object'?options.leaves:undefined;
-  const list=(course.world?.trees||course.trees||[]).filter(t=>t.h>=2);
-  leafWalk=crowns(course.world?list.map(t=>({...t,...course.toLocal(t),leafKey:treeKey(t)})):list,{key:shotKey(shot),level,keyOf:t=>t.leafKey??treeKey(t)});
+  leafWalk=crowns(null,{key:shotKey(shot),level,keyOf:t=>t.leafKey??treeKey(t),index:crownIndexFor(course)});
  }
  // Houses, club buildings, field walls and bridge decks are oriented boxes in
  // one shared grid. A bridge's deck is 22 cm deep with a floor: a ball can pass

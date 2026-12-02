@@ -21407,6 +21407,28 @@ seeds): average over par, without leaves / with:
   55 with. `CAL` was not re-fitted.
 - They plan blind to trees, trunks included.
 
+**What a shot costs** (the same afternoon, after 5ee6b6c7; Node, 200
+shots from the tees and the rough of an 18-hole course). As first wired,
+every shot with leaves mapped every tree of the course into the hole's
+frame again:
+
+| course | trees mapped | no leaves | leaves, as first wired | leaves, the crowns kept |
+|---|---|---|---|---|
+| Redwood Coast | 34,897 | 16 to 18 ms median, 35 to 60 worst | 42 ms median, 73 worst | 16 ms median, 42 worst |
+| Pacific Northwest | 24,114 | 14 to 17 ms median, 29 to 44 worst | 36 ms median, 180 worst | 15 ms median, 41 worst |
+
+About 24 ms more a shot on Redwood Coast: at the strike, in a computer
+golfer's one-frame pre-flight, for each trail of a friend's challenge,
+and on every shot of a rating. Fixed: the crowns are found once
+(leaves.js `crownIndex`: a 12 m grid, each cell keeping the trees' order
+so the crown met first is the same) and kept for a hole object
+(physics.js `crownIndexFor`, a WeakMap, rebuilt only when the hole's
+tree list is another array or length). The first shot with leaves on a
+hole pays the old cost once; every later one is in the noise of a shot
+without. The flights are the same to the bit (tests/leaves-wiring: the
+pinned flights untouched, and kept against fresh crowns over 50 shots on
+a generated course).
+
 **Decisions** (the coordinator and the owner, 1 December 2026):
 
 - Realism decides the edge cases (the owner's standing instruction of 11
@@ -21432,5 +21454,29 @@ seeds): average over par, without leaves / with:
   either): sound only.
 - The warning's graded words (`crownOdds`) are offered, not built.
 
-**Not seen**: nothing of this has been played in the game or driven in a
-browser.
+**Driven in the built game** (1 December 2026, about 5:30 pm; a capture
+build, High, 1600 by 900; `docs/studies/fairway-1-0/leaves-drive.mjs`,
+local): the stock 7-iron through the game's own shot path (`takeShot`,
+`gridShot`, `flyShot`), five shots from a rough spot the game's own
+preview named a crown from, no console or page error.
+- Pacific Northwest, a 34.5 m fir 34.5 m out, crown 4 m: two shots warned
+  "Tree in the way" and lost nearly all their speed (36 to 3 and to 6
+  m/s), resting 18 m out; three warned "Through the branches": one
+  dropped under the tree (36 to 9.5 m/s, at rest 37 m out), two carried
+  on at 14 to 15 m/s and stopped 44 and 51 m out. All five 38 to 65 m
+  short of the preview's ring. A second page load repeated all five
+  exactly.
+- Classic Parkland, a 22 m pin oak, crown 5.5 m: every shot warned
+  "Through the branches"; three lost 3 to 11% of their speed once, two
+  passed clean; at rest 112 to 121 m out, 22 to 31 m short of the ring.
+- The capture hooks cannot read `leafHits`, the `leaf` contacts or the
+  sounds queued, so encounters were inferred from sudden drops of speed
+  in the flight's own points in the air; a hook for the last shot's
+  result (`window.__lastShot`) would read them (owed).
+- The strike (the whole `takeShot` call): 23 and 35 ms for a hole's first
+  shot, 10 to 23 ms after; since then the crowns are found when a hole
+  becomes current (physics.js `warmLeaves`, called from main.js
+  `loadCourse`, not on the range), off the strike.
+
+**Not seen**: a person playing it; the sound heard; a computer golfer
+or an online guest meeting leaves in the game.

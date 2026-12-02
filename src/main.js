@@ -108,7 +108,7 @@ import {greenDistance,pinDayOf,pinBandFor,random} from './course.js';
 import {RANGE_SETTINGS,GREEN_RANGE,DEFAULT_GREEN_YARDS,rangeGreenYards,moveRangeGreen,offlineOf,rangeTargets,SHOT_LINE_MAX,loadShotLines,saveShotLines,centreSetup,shortSetup,shapes,loadRangeSetup,saveRangeSetup,SLOPES,SLOPE_NAMES,TILT,CONTOUR,greenById,activeGreen,setActiveGreen,nearestGreen,moveCup,chipSpot,puttSpot,CHIP_YARDS,PUTT_FEET} from './range.js';
 import {sessionCsv,sessionReport,clubTable} from './range-report.js';
 import {buildRangeControls,sessionRows,updateRangeSession} from './ui-range-controls.js';
-import {simulateShot,parseLaunchMessage,MPH,YARD,clamp,rollPreview,R as BALL_R,outOfBounds} from './physics.js';
+import {simulateShot,parseLaunchMessage,MPH,YARD,clamp,rollPreview,R as BALL_R,outOfBounds,warmLeaves} from './physics.js';
 import {reliefGround as sharedReliefGround} from './relief-ground.js';
 import {computerGolfer,golferBag} from './ai/golfer.js';
 import {skillFor} from './ai/skill.js';
@@ -1411,6 +1411,9 @@ function loadCourse(){
  // exactly one whichever hole number the player has reached.
  const holeIndex=worldHole(round.hole);
  course=world.holes[holeIndex];
+ // The hole's tree crowns for the leaves (physics.js `warmLeaves`), found now
+ // rather than at the first strike: about 24 ms on a Redwood Coast course.
+ if(!rangeMode)warmLeaves(course);
  // What the hole was worth is recorded now, because the landscape behind it is
  // thrown away the moment the next one grows and the scorecard still needs par.
  round.pars[round.hole]=course.par;

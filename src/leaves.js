@@ -215,9 +215,16 @@ export function encounter(u, cls, d, v, om, level = DEFAULT_LEVEL) {
 // `step(old, p, v, om)` after each air step: adds this step's leaf depth to
 // each crown the ball is now in, and changes v and om for every encounter.
 // Returns the encounters of this step; `log` holds every one of the flight.
-const CELL = 24;
-export function crowns(trees, {key = '', level = DEFAULT_LEVEL, keyOf = treeKey} = {}) {
- const L = levelOf(level), cells = new Map(), shapes = [];
+// m: the crown grid's cell. Each cell lists its crowns in the trees' own
+// order, so the size never changes which crown is met first.
+const CELL = 12;
+// THE CROWNS OF A COURSE, found once: every tree's crown and a 24 m grid of
+// them. Nothing in it belongs to one flight, so a caller may keep it for a
+// course and pass it as `index` (physics.js keeps one per hole frame: a
+// Redwood Coast course has 35,000 trees, and building this on every shot cost
+// about 24 ms a shot, 1 December 2026).
+export function crownIndex(trees) {
+ const cells = new Map(), shapes = [];
  for (const t of trees || []) {
   const s = crownShape(t);
   if (!s) continue;
@@ -229,6 +236,10 @@ export function crowns(trees, {key = '', level = DEFAULT_LEVEL, keyOf = treeKey}
     cells.get(c).push(s);
    }
  }
+ return {cells, shapes};
+}
+export function crowns(trees, {key = '', level = DEFAULT_LEVEL, keyOf = treeKey, index = null} = {}) {
+ const L = levelOf(level), {cells, shapes} = index || crownIndex(trees);
  const state = new Map(), log = [];
  let active = [];
  function step(old, p, v, om) {
@@ -236,6 +247,9 @@ export function crowns(trees, {key = '', level = DEFAULT_LEVEL, keyOf = treeKey}
   if (!cells.size) return found;
   const ds = Math.hypot(p[0] - old[0], p[1] - old[1], p[2] - old[2]);
   for (const s of cells.get(Math.floor(p[0] / CELL) + ',' + Math.floor(p[2] / CELL)) || []) {
+   // Outside the crown's square is outside the crown (crownDepth would say
+   // the same, slower).
+   if (Math.abs(p[0] - s.x) > s.r || Math.abs(p[2] - s.z) > s.r) continue;
    const d = crownDepth(s, p[0], p[1], p[2]);
    if (d == null) continue;
    let st = state.get(s);

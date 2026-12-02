@@ -93,6 +93,28 @@ test('leaves change shots through crowns, and only those', () => {
  }
 });
 
+test('the crowns a course keeps fly the same ball as crowns found afresh, to the bit', async () => {
+ const {world} = await import('./worlds.mjs');
+ const {STARTING_COURSE} = await import('../src/settings-schema.js');
+ const {worldCases} = await import('./leaves-cases.mjs');
+ const w = world({...STARTING_COURSE, holes: 9, seed: 'LEAVES-1'});
+ const cases = Object.values(worldCases(w));
+ assert.ok(cases.length >= 4);
+ let hits = 0;
+ for (let i = 0; i < 50; i++) {
+  const c = cases[i % cases.length], shot = gridShot({...c.shot, aim: c.shot.aim + (Math.floor(i / cases.length) - 4) * .4});
+  // The hole itself keeps its crowns after the first call; a copy of it is
+  // a new object and finds them afresh.
+  const kept = simulateShot(shot, c.course, {...c.options, leaves: 'real'});
+  const fresh = simulateShot(shot, {...c.course}, {...c.options, leaves: 'real'});
+  assert.deepEqual(facts(kept), facts(fresh));
+  assert.deepEqual(kept.points, fresh.points);
+  assert.deepEqual(kept.contacts, fresh.contacts);
+  hits += kept.leafHits;
+ }
+ assert.ok(hits > 0, 'some of the fifty met leaves');
+});
+
 test('a friend\'s challenge flown again meets the same leaves: nothing new travels in the code', () => {
  const cases = FLIGHT_CASES();
  for (const name of ['driver through a spruce and a pine', 'iron7 through an oak (trunk)', 'iron7 past an oak']) {
