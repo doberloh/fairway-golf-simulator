@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {MAX_CLOUDS} from './clouds.js';
+import {INSTANCED_WORLD_POINT} from './world-point.js';
 
 // The shadow a cloud casts on the course.
 //
@@ -14,8 +15,12 @@ import {MAX_CLOUDS} from './clouds.js';
 //
 // Chunk ownership is three deep. CSM holds <lights_fragment_begin> and
 // <lights_pars_begin>; ground.js holds <common>, <color_fragment> and
-// <begin_vertex>; this holds <lights_fragment_end> and <project_vertex>. Check
-// that list before adding a fourth patch.
+// <begin_vertex>; this holds <lights_fragment_end> and, after mist.js,
+// <fog_vertex>. Check that list before adding a fourth patch.
+
+// Where the world position is written: <fog_vertex>, which nothing replaces
+// (applyCloudShadows says why not <project_vertex>).
+export const CLOUD_HOOK = '#include <fog_vertex>';
 
 export const cloudShadowUniforms = () => ({
  // xyz is the cloud's centre, w its radius.
@@ -76,18 +81,44 @@ export function applyCloudShadows(material, uniforms) {
   // CSM assigns onBeforeCompile rather than wrapping it, so whatever was here
   // first has to be called explicitly or it is lost.
   previous?.call(this, shader, renderer);
+  // A shader with no <begin_vertex> has no `transformed` to place (a sprite);
+  // one with no <fog_vertex> has nowhere to hook. Neither is lit ground.
+  if (!shader.vertexShader.includes('#include <begin_vertex>') || !shader.vertexShader.includes(CLOUD_HOOK)) return;
   Object.assign(shader.uniforms, uniforms);
   shader.vertexShader = shader.vertexShader
    .replace('#include <common>', '#include <common>\nvarying vec3 vCloudWorld;')
-   // After <project_vertex>, because an instanced mesh carries its transform in
-   // instanceMatrix and a world position taken before it is the wrong position
-   // for every instance but the first.
-   .replace('#include <project_vertex>', `#include <project_vertex>
+   // AT <fog_vertex>, NOT <project_vertex> (30 November 2026). windMaterial
+   // (textures.js) replaces <project_vertex> outright, so on every wind-moved
+   // material -- trees, tufts, long grass, scatter blades, flowers, ferns,
+   // the far heath's domes, which write their own projection -- this
+   // replace found nothing, vCloudWorld was never written, and every one of
+   // them took the cloud's shadow at one unset position: all the foliage on
+   // the course dimming at once, and none of it under the shadow that lay on
+   // the ground beside it (High and Ultra, which draw clouds). <fog_vertex>
+   // comes after the projection in every lit material and nothing here
+   // replaces it (mist.js hooks it the same way). With instanceMatrix applied,
+   // or every instance but the first reports the wrong position.
+   .replace(CLOUD_HOOK, `${CLOUD_HOOK}
    #ifdef USE_INSTANCING
-    vCloudWorld=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+    vCloudWorld=${INSTANCED_WORLD_POINT};
    #else
     vCloudWorld=(modelMatrix*vec4(transformed,1.)).xyz;
    #endif`);
+  // AT THE VERTEX, where the material asks (world-point.js
+  // CARPET_HAZE_AT_VERTEX, the carpet): the cloud's shade worked out at each
+  // corner and only applied in the fragment, where sun arrives as before.
+  if (this.userData.hazeAtVertex) {
+   shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>' + SHADOW_GLSL + '\nvarying float vCloudShade;')
+    .replace(`vCloudWorld=(modelMatrix*vec4(transformed,1.)).xyz;
+   #endif`, `vCloudWorld=(modelMatrix*vec4(transformed,1.)).xyz;
+   #endif
+   vCloudShade=cloudShadowAt(vCloudWorld);`);
+   shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vCloudShade;')
+    .replace('#include <lights_fragment_end>', 'if(any(greaterThan(reflectedLight.directDiffuse,vec3(0.))))reflectedLight.directDiffuse*=vCloudShade;\n#include <lights_fragment_end>');
+   return;
+  }
   shader.fragmentShader = shader.fragmentShader
    .replace('#include <common>', '#include <common>\nvarying vec3 vCloudWorld;' + SHADOW_GLSL)
    // After the lights have accumulated, where "how much sun reaches here" is a

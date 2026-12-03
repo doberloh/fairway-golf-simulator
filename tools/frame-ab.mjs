@@ -38,6 +38,7 @@ import path from 'node:path';
 import {gpuGate, logRun, readCard} from './gpu-gate.mjs';
 import {DEVICES, gpuScale, cpuThrottle} from './devices.mjs';
 import {diffPng} from './png-diff.mjs';
+import {nativeSpot} from './capture/native-spot.mjs';
 import {execFile} from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1'), '..');
@@ -83,6 +84,18 @@ const SPOTS = {
  play1: {hole: 0, view: 'player'},
  play5: {hole: 4, view: 'player'},
  play9: {hole: 8, view: 'player'},
+ // ON NATIVE GROUND (Fairway 1.0, piece 1, 30 November 2026): the tees show
+ // little native ground, so what a landscape's native stand and its painted
+ // ground cost never reached a tee's figure. The free camera at eye height on
+ // the rough-ball capture's native spot (tools/capture/native-spot.mjs:
+ // inside the property, nearest a hole's centre line, a fairway in sight),
+ // looking at that fairway. In its first measurements (the tussock
+ // checkpoint, 93bbcaa5) it was the nearest native ground to hole 1's pin at
+ // any bearing, which on the Pacific Northwest lay outside the property:
+ // those figures are another spot's. Needs both builds to be
+ // capture builds (tools/capture/build-hooked.mjs: the search reads the
+ // world through `__view`); a landscape with no such spot is an error.
+ native: {ground: 'native'},
  // THE MENUS (the 1.0 polish, 27 October 2026: no cost anywhere, the menus
  // included). Measured before any course is loaded, over the menu's own
  // backdrop: the main menu, and the sheets that drew the tiny turning models
@@ -96,8 +109,19 @@ const SPOTS = {
 const spotNames = String(flag('spots', 'tee1,tee5,tee9')).split(',');
 for (const s of spotNames) if (!SPOTS[s]) throw Error(`No spot ${s}; one of ${Object.keys(SPOTS).join(', ')}`);
 
+// --paced (1 December 2026): the page runs at the display's 60 frames a second
+// (the browser's own pacing: the two switches that lift it are left off), so
+// neither the processor nor the card waits on the other and a frame's main-
+// thread work can be compared between two builds. Uncapped, the frame is set
+// by whichever side is slower and a build that asks less of the card can flip
+// into the processor-held mode (RESEARCH, *A load runs in one of two modes*),
+// so the whole-frame and script columns compare modes, not work. With it the
+// report adds, per spot, the main thread's script and task time a frame
+// (CDP's ScriptDuration and TaskDuration over the timed frames) beside the
+// probe's CPU median. Absent, nothing changes. (`--cap` is the gate's.)
+const PACED = !!flag('paced', false);
 const GPU_ARGS = ['--use-angle=default', '--enable-gpu', '--ignore-gpu-blocklist',
- '--disable-gpu-vsync', '--disable-frame-rate-limit', '--disable-background-timer-throttling',
+ ...(PACED ? [] : ['--disable-gpu-vsync', '--disable-frame-rate-limit']), '--disable-background-timer-throttling',
  '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
 const PROBE = fs.readFileSync(path.join(ROOT, 'tools', 'profile-probe.js'), 'utf8');
 const OUT = path.join(ROOT, 'bench', 'ab');
@@ -250,6 +274,22 @@ async function measureBuild(file, tag, round) {
    if (s.hole !== undefined) await page.evaluate(n => window.lab.hole(n), s.hole);
    if (s.view) await page.evaluate(v => window.lab.view(v), s.view);
    if (s.camera) await page.evaluate(o => window.lab.camera(o), s.camera);
+   if (s.ground) {
+    const at = await page.evaluate(([on, rule]) => {
+     const w = window.__view?.world; if (!w) return {error: 'not a capture build (no __view): build both with tools/capture/build-hooked.mjs'};
+     if (on === 'native') { const s = new Function('return ' + rule)()(w); if (!s.found) return {error: `no native spot on the playable part: ${s.reason}`}; return {x: s.x, z: s.z, yaw: Math.atan2(s.aim.x - s.x, s.aim.z - s.z) * 180 / Math.PI, open: s.open}; }
+     const g = w.holes[0].worldPin, inside = (x, z) => Math.abs(x) <= w.halfX - 10 && Math.abs(z) <= w.halfZ - 10;
+     for (let r = 60; r < 600; r += 10) for (let a = 0; a < 6.28; a += .2) {
+      const x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r; let ok = inside(x, z) && w.surface(x, z) === on;
+      for (let k = 0; k < 8 && ok; k++) ok = w.surface(x + Math.cos(k * .785) * 8, z + Math.sin(k * .785) * 8) === on;
+      if (ok) return {x, z, yaw: Math.atan2(g.x - x, g.z - z) * 180 / Math.PI};
+     }
+     return {error: `no ${on} ground 8 m all round within 600 m of hole 1's pin, inside the property`};
+    }, [s.ground, nativeSpot.toString()]);
+    if (at.error) throw Error(`spot ${name}: ${at.error}`);
+    const pose = await page.evaluate(o => window.lab.camera(o), {x: at.x, z: at.z, height: 1.8, yaw: at.yaw, pitch: -6});
+    out.poses = {...(out.poses ?? {}), [name]: pose ?? at};
+   }
    await measure(name);
   }
   out.errors = errors;
@@ -282,7 +322,7 @@ try {
  }
 } catch (e) { failed = String(e.message).split('\n')[0]; console.log(`FAILED ${failed}`); }
 const after = (() => { try { return readCard(); } catch { return null; } })();
-logRun({goal, run: gate.run, tool: 'frame-ab', label: LABEL, tier: TIER, device: flag('device', 'desktop'), spots: spotNames,
+logRun({goal, run: gate.run, tool: 'frame-ab', label: LABEL, tier: TIER, device: flag('device', 'desktop'), spots: spotNames, ...(PACED ? {paced: true} : {}),
  a: A, b: B, before: {util: gate.util, temp: gate.temp}, after, seconds: Math.round((Date.now() - started) / 1000), failed});
 if (failed) process.exit(1);
 
@@ -315,6 +355,10 @@ for (const name of spotNames) {
  if (B) {
   const a = summary[name].A, b = summary[name].B, pct = (x, y) => ((y - x) / x * 100).toFixed(1) + '%';
   console.log(`  ${''.padEnd(9)} B vs A  ${pct(a.cpu, b.cpu).padStart(6)}   ${pct(a.gpu, b.gpu).padStart(6)}  ${pct(a.draws, b.draws).padStart(6)}  ${pct(a.tris, b.tris).padStart(9)}   ${pct(a.page, b.page).padStart(7)}`);
+  if (PACED) {
+   const sm = tag => med(results[tag].map(r => r[name].scriptMs)), pm = tag => med(results[tag].map(r => r[name].pageMs)), iv = tag => med(results[tag].map(r => r[name].interval));
+   console.log(`  ${''.padEnd(9)} paced at ${iv('A')?.toFixed(1)} / ${iv('B')?.toFixed(1)} ms a frame: main-thread script A ${sm('A').toFixed(2)} ms  B ${sm('B').toFixed(2)} ms  ${pct(sm('A'), sm('B'))};  task A ${pm('A').toFixed(2)}  B ${pm('B').toFixed(2)}  ${pct(pm('A'), pm('B'))};  probe CPU ${pct(a.cpu, b.cpu)}`);
+  }
   if (Number.isFinite(a.best) && Number.isFinite(b.best)) console.log(`  ${''.padEnd(9)} best load: A ${a.best.toFixed(2)} ms${a.bestBusy != null ? ` (card ${Math.round(a.bestBusy)}% busy)` : ''}  B ${b.best.toFixed(2)} ms${b.bestBusy != null ? ` (${Math.round(b.bestBusy)}%)` : ''}  ${pct(a.best, b.best)}` + (a.bestBusy != null && b.bestBusy != null && Math.min(a.bestBusy, b.bestBusy) < 85 ? '  -- one build never had the card as its limit: more rounds' : ''));
   if (a.gpuFull != null && b.gpuFull != null) console.log(`  ${''.padEnd(9)} card at full clock: A ${a.gpuFull.toFixed(2)} ms (card at ${Math.round(a.clock)} MHz, ${Math.round(a.watts)} W)  B ${b.gpuFull.toFixed(2)} ms (${Math.round(b.clock)} MHz, ${Math.round(b.watts)} W)  ${pct(a.gpuFull, b.gpuFull)}`);
  }
@@ -359,5 +403,5 @@ const errs = [...results.A, ...results.B].flatMap(r => r.errors);
 if (errs.length) console.log(`\n  page errors: ${[...new Set(errs)].slice(0, 5).join(' | ')}`);
 fs.mkdirSync(OUT, {recursive: true});
 fs.writeFileSync(path.join(OUT, `${LABEL}.json`), JSON.stringify({label: LABEL, tier: TIER, device: DEVICE, biome: BIOME, seed: SEED,
- a: A, b: B, summary, results}, null, 1));
+ a: A, b: B, ...(PACED ? {paced: true} : {}), summary, results}, null, 1));
 console.log(`\n  ${((Date.now() - started) / 1000).toFixed(0)} s on the card; saved bench/ab/${LABEL}.json`);

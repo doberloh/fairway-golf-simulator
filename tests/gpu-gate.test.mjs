@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadFrom, mayStart, GAME} from '../tools/gpu-gate.mjs';
+import {loadFrom, mayStart, GAME, roomFor, ROOM} from '../tools/gpu-gate.mjs';
 
 // THE CARD'S GATE READS WORK, NOT IDLING (13 November 2026; the owner: "Fix
 // the gate"). nvidia-smi's busy figure is the share of time the card was busy
@@ -70,4 +70,21 @@ test('heat, another job, and a card that cannot be read each hold a run back', (
  assert.equal(mayStart({load: null, smi: 8, temp: 40, utilMax: 10, tempMax: 60}).ok, true);
  const blind = mayStart({load: null, smi: 33, temp: 40, utilMax: 30, tempMax: 75});
  assert.equal(blind.ok, false); assert.match(blind.why, /real counters could not be read/);
+});
+
+// ROOM IN MEMORY (29 November 2026, the 1.0 work: a job beside a game is to
+// be memory aware). What runs out first on this machine is the commit, not
+// the RAM, so the commit decides wherever it can be read.
+test('memory: the commit left decides, and RAM alone where there is no commit figure', () => {
+ // The evening the rule was written: RAM to spare, the commit nearly gone.
+ const evening = roomFor({free: 4.6, commitLeft: 6.9});
+ assert.equal(evening.room, 'tight'); assert.match(evening.why, /6\.9 GB of commit left/);
+ assert.deepEqual(roomFor({free: 12, commitLeft: 20}), {room: 'ok'});
+ assert.equal(roomFor({free: 12, commitLeft: ROOM.tight}).room, 'ok', 'the line itself is room');
+ assert.equal(roomFor({free: 12, commitLeft: 3.9}).room, 'none', 'RAM to spare does not make up for a commit that is gone');
+ assert.match(roomFor({free: 1.5, commitLeft: 20}).why, /1\.5 GB of memory free/);
+ // Another system: no commit figure, so free RAM is all there is to judge by.
+ assert.deepEqual(roomFor({free: 6}), {room: 'ok'});
+ assert.equal(roomFor({free: 1, commitLeft: null}).room, 'none');
+ assert.ok(ROOM.free < ROOM.commit && ROOM.commit < ROOM.tight);
 });

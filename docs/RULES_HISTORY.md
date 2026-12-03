@@ -721,3 +721,170 @@ node tests at a time?" AGENTS.md says so beside the gaming rule, and
 corrected at the same time: it named `--test-concurrency=1`, which
 `tools/test.mjs` refuses as an unknown flag (it had failed that way on 20
 November); the runner's flag is `--jobs 1`.
+
+## The 1.0 work (29 November 2026)
+
+The owner asked for "the next big thing": graphics "10-20x better", or built
+courses far more like the real place, the ideas to come from Fable 5.2. Two
+agents hunted, reading only (the owner was in a game), one on the look and
+built courses and one on play; fourteen candidates were culled to five, and
+the owner took all five as the 1.0 work on one branch, `fairway-1-0`, with a
+page to follow it by and three rules of its own.
+
+**The page.** "Please turn this into an artifact that we can reference ...
+As we work through all of these, i want the artifact updated." Every idea
+from the hunt is on it, picked or not, by the owner's word ("make sure to
+include all of the ideas that we have here"). Its source is local, under
+`docs/studies/fairway-1-0/`, like every report made for the owner.
+
+**Low and memory aware beside a game.** "For GPU usage, i want you to use
+the same methods that we have been using over in the other session named
+"multiplayer". We can do testing and GPU use while I'm gaming, but it needs
+to be low usage and be memory and overhead aware to not crash things." That
+session's methods, read back from it, were the online-play branch's terms of
+19 November: one job at a time, on one thread, while the owner plays; the
+check for a game before every job; no frame-rate measuring beside a game;
+any crash or graphics trouble stops graphics work until the owner is back.
+All but the last had since become the permanent rule, and tests, smoke and
+captures ran beside games under it; the last is in the branch's terms again.
+The permanent rule already read the card; nothing read the memory. That evening the machine
+had 4.6 GB of RAM free and 6.9 GB of commit left of 63.2, with a game, a
+browser and the chat app open -- the state in which test files have died
+with "Fatal process out of memory" while RAM was still free. So
+`tools/gpu-gate.mjs` prints the memory beside the card and says whether
+there is room (`roomFor`), and the branch's rule names a job's lightest
+form. **"Tight" is not a stop**: 6.8 GB of commit left is the ordinary
+reading with a game open, and a first wording that kept every browser job
+out of it would have forbidden what the owner had just allowed. Tight means
+one test file, one build, one smoke journey or one capture; only "no room"
+starts nothing.
+**PLACED: the three lines (2 GB of RAM free, 4 and 8 GB of commit left).**
+Nothing measured what a test file, a build or a browser job needs; the
+figures are a first guess for the owner to overrule. The gate does not hold
+a job back on memory by itself -- `gpuGate` is unchanged -- so the reading
+is a step in the rule, not a lock.
+**Permanent since 2 December 2026.** It was written as the 1.0 branch's,
+and that branch's terms end at its merge. Having moved the work page's rule
+out of them, the owner: "and the same for the 'beside a game a job is low
+and memory aware'". It now stands, word for word, in AGENTS.md's *One job at
+a time while the owner games; otherwise no limit*, on every branch; the 1.0
+section keeps one line pointing there.
+
+**Who builds.** "Would it be better to have opus agents doing the work and
+you just coordinating? Lets codify that if that's the best as well." The
+answer given was a split, not a yes. For: five large pieces would not fit in
+one conversation's memory, an agent's reading stays out of it, and work that
+can be written down exactly (a rules module and its test) comes back
+checkable. Against: an agent knows only its brief, its report reads as
+confident whether right or wrong, the look of the game is judged in pictures
+and cannot be handed over as a brief, and beside a game only one job may run
+anyway, so agents cannot test in parallel. Hence the session keeps the
+design, the judging, the jobs and the review, and two agents at most build.
+It lifts the pacing kept since 4 November 2026 (one main agent unless the
+owner asks) for this branch only, because here the owner asked.
+
+**The same night, narrower and cheaper.** Having read the page, the owner:
+"I'm very concerned about not finishing this work with the tokens i have
+while using fable. So maybe lets just do goal number 1 and delegate as much
+as you can ... Also for the graphics passes I would prefer IMPROVED
+framerates after each change." Three changes to the branch's terms: only
+piece 1 (the ground) is chosen; the split moved further toward the agents,
+who now map, plan, build and draft while the session decides, runs jobs and
+reviews; and "a frame-rate pass at the end of a piece" became "every
+graphics change leaves the frame rate better, on every tier". The last one
+shapes the design, not only the checking: thicker grass has to draw less
+than the scatter it replaces. A copy of the game from before piece 1 is kept
+(`bench/ab/1-0-before/`, local) as what each change is measured against.
+
+**The desert lawns, and what comes next (1 December 2026).** A night of
+measurement (RESEARCH, *The carpet's performance pass*) left every
+landscape level with or faster than 0.9.24 on the card except the two
+deserts, whose roughs the owner had ruled green ("desert courses do have
+green rough", "All of the rough"). 0.9.24 drew almost no grass there, so
+the lawn is more than it replaced whatever is done to a blade; two rounds
+of performance work and ten one-part-off experiments did not close 5 to
+10% on Low and 1 to 2% on High, about a twentieth of a millisecond a
+frame. Offered four ways out (the full lawn with the miss allowed, fewer
+and broader far blades, a thin lawn, no blades), the owner: "option a.
+there was no grass before, it makes sense. please do carry over any
+optimizations from other landscapes though." So the rule has one named
+exception, two lawns, and it is not a precedent for a change that adds
+cost where 0.9.24 already drew something. The same message set the order:
+"piece 2 next but not until i say so", and weather "together. Move the
+weather pieces to piece 2"; pieces 3 to 5 are not to be raised until the
+owner does.
+
+## The owner's three devices (2 December 2026)
+
+Asked what was left on the 1.0 work's first piece, the session listed among
+it "nothing measured on a modest computer", a few minutes of the owner's
+phone on the old release and on the new one "so the release can say whether
+a phone got faster or slower", and, in TODO, entries going back weeks that
+owed a frame rate on "a real phone, an iPad and a weak laptop" and on "any
+Android phone". The owner: "I dont have a 'medium spec machine' I only have
+my desktop, a mac mini, and my iphone. Can we add rules about testing that i
+just wont be able to test on devices other than those. so dont ask or add to
+any todo." And of the phone comparison: "i dont need to do a comparison on
+phone between the two versions, its better i can tell." An entry that can
+never be closed makes the open list longer and no truer, and asking for it
+again each release spends the owner's patience on nothing. So the entries
+that needed another device were taken out of TODO that day, not moved to
+DONE (they were never done), and the rule is that such a check is named
+once, where the claim it would have tested is made, as a limit of what is
+known.
+
+## A work page for every branch (1 December 2026)
+
+The 1.0 branch had a page from its first day because the owner asked for
+one ("As we work through all of these, i want the artifact updated"), and
+its rule lived in that branch's terms. Through a night and a day of work
+the page's newest sections were kept up (the measurements, the decisions,
+the log) while the plan itself, piece 1's five steps, still read "Step 1 of
+5 being built ... Last five being built. Not measured" a day after all five
+had been settled, and work added along the way (the trees, the groves, the
+leaves, the performance rounds) appeared only in the log. The owner, having
+answered the same ten questions twice because the page still showed them
+as open: "it also looks like you have not updated the statuses of the plan
+section of piece 1 in the work document. Please do that and also add other
+work you have done into there as well. Make sure you add a rule that we
+always have a work document that is updated as work completes for each
+branch in the agents.md. Then i dont need to keep asking." So the page is
+every journey's, not one branch's; its plan's own lines are part of what an
+update touches; added work gets a line and a status beside the plan; and an
+answered question is marked answered at once.
+
+**A section of its own, the next morning (2 December 2026).** The rule as
+first written sat in two places: the 1.0 branch's terms still carried the
+original line ("The owner follows it on a page, and the page is kept
+current"), and those terms say they end at the branch's merge; the new
+bullets sat under *One branch per journey*. The owner: "I would like to
+move the 'the owner follows it on a page' rule out into a permanent agents
+rule that persists past this branch". So AGENTS.md now has *The owner
+follows the work on a page* as a section of its own, marked permanent,
+holding both; the 1.0 section keeps only what is that branch's (where its
+page's source is, and that every idea from the hunt stays on it), and *One
+branch per journey* points to the section in one line. One thing was added
+that neither place said: what happens to a page when its journey merges (a
+last update, then it stands as the record).
+
+**The page's shape, the same morning.** Kept current by adding, the page
+had grown the way a log does: each update was a new dated paragraph above
+the last, so the section headed "Decisions for you" held three sets of the
+owner's answers, a list of what each had set in motion, and the ten
+original questions, with nothing open among them; the measurements section
+read the same way. The owner: "it looks like the decisions section has
+turned into a log as well. decisions section should be very clear and
+concise with OPEN questions only, decisions that have been made can be
+moved into a collapsed decision log ... The same should go for other
+sections explaining work. Only show the latest updates and move the rest
+into a collapsed history section. Also it would be really cool if i could
+update my answers in the doc directly." So an update replaces what is
+shown and folds the old text away; answered questions go to a collapsed
+decision log, one line each; and the page takes answers itself, kept in
+its own store and read by the session before it works. One limit was set
+that the owner did not ask for and can lift: an answer on the page never
+by itself permits a merge, a push, a release or anything that cannot be
+undone; those are read back in chat first. The page's store is data the
+session reads, and a page can be shared; an irreversible step taken on a
+row in a store, with nobody having said it in the conversation, is the
+kind of mistake that cannot be taken back.

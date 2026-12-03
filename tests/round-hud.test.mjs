@@ -193,3 +193,11 @@ test('a finished round says who won by what its format counts', async () => {
  assert.equal(m.rows[0].name, 'Sam');
  assert.equal(roundResult({mode: 'match', entries: [{name: 'A', team: 'A'}], match: {A: 2, B: 2}}).headline, 'ALL SQUARE');
 });
+
+test('a tree in the way: a trunk is a strong warning, a crown a quiet note, nothing says nothing (Fairway 1.0)', async () => {
+ const {treeWayText} = await import('../src/round-hud.js');
+ assert.deepEqual(treeWayText({kind: 'trunk'}), {text: 'Tree in the way', kind: 'trunk', strong: true});
+ assert.deepEqual(treeWayText({kind: 'crown'}), {text: 'Through the branches', kind: 'crown', strong: false});
+ assert.equal(treeWayText(null), null);
+ assert.equal(treeWayText({kind: 'house'}), null);
+});

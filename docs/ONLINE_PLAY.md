@@ -27,9 +27,11 @@ online screen and an online golfer's seat say so. What a player sees is in PLAYI
   turn, from where your ball lies). Every ball struck is sent to the guests;
   so is the round after every change.
 - **A guest's game flies the same ball** from the same launch numbers (the
-  ball model has no randomness), then takes the host's round in place of its
-  own, so a ball that caught a lip on one machine and not the other still
-  ends where the host says. Shots and states are taken in order
+  ball model's only randomness, leaves in a tree's crown, is seeded by the
+  shot's own gridded numbers and the tree: src/leaves.js, since 1 December
+  2026, so nothing more is sent), then takes the host's round in place of its
+  own, so a ball that caught a lip or a twig on one machine and not the other
+  still ends where the host says. Shots and states are taken in order
   (`src/online/session.js` `Follower`): a ball is never moved to its end while
   still in the air on screen.
 - **Every way of running the game plays together**: the file from disk, the

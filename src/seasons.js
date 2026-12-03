@@ -70,7 +70,13 @@ export const WINTER = {
 // A landscape that winters unlike its region: a Las Vegas resort is overseeded and
 // stays green (the owner, 5 November 2026: "Winter should stay green"; the USGA
 // says water limits are ending full overseeding there: RESEARCH).
-export const WINTER_OF = {desertresort: 'green'};
+// The landscape's own key is `dresort` since the rename (the regions' table
+// maps the old `desertresort` to it), so the line above had stopped reaching
+// it and Desert Resort wintered as the desert's dormant straw. Desert
+// Mountain's rough is green grass too since 30 November 2026, and the owner,
+// asked that night whether the two should stay green in winter: "Stay Green.
+// Winter in the desert doesn't change on golf courses."
+export const WINTER_OF = {desertresort: 'green', dresort: 'green', dmountain: 'green'};
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
 // HOW GREEN EACH LANDSCAPE'S ROUGH IS, SPRING, SUMMER AND AUTUMN (the owner, 4
@@ -91,7 +97,10 @@ const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - 
 //   the coasts of the North-west and the links   hold their green, but a
 //                links' fescue is meant to be tawny
 //   the deserts  the rough IS the desert floor: a touch of spring and no more;
-//                their spring is the bloom
+//                their spring is the bloom. Not Desert Resort's watered rough,
+//                nor since 30 November 2026 Desert Mountain's (the owner:
+//                "desert courses do have green rough."; "All of the rough"),
+//                which takes Desert Resort's numbers
 // New England's record is its autumn (`leafFall`), so its autumn is the record
 // and its summer is drawn green here (`realSummer`); the tropics have only
 // their summer.
@@ -103,7 +112,7 @@ export const GREEN = {
  hillcountry: [.6, .15, .05], bluebonnet: [.6, .15, .05], crosstimbers: [.55, .2, .05], highplains: [.55, .12, 0], sandhills: [.55, .15, 0], prairie: [.55, .15, 0], badlands: [.45, .08, 0],
  rockies: [.45, .35, .05], mountains: [.45, .35, .05], sierra: [.5, .3, .05], cascades: [.45, .35, .1], ponderosa: [.45, .2, .05], alaska: [.4, .35, .05],
  puget: [.45, .2, .15], pacnw: [.45, .2, .15], redwood: [.4, .2, .15], oregondunes: [.35, .1, .05], links: [.3, .1, 0], seaside: [.3, .1, 0],
- sagebrush: [.25, .02, 0], redrock: [.15, 0, 0], sonoran: [.12, 0, 0], dmountain: [.12, 0, 0], mojave: [.1, 0, 0], palms: [.15, 0, 0], desertresort: [.2, .25, .1], dresort: [.2, .25, .1], chihuahuan: [.15, .05, .05],
+ sagebrush: [.25, .02, 0], redrock: [.15, 0, 0], sonoran: [.12, 0, 0], dmountain: [.2, .25, .1], mojave: [.1, 0, 0], palms: [.15, 0, 0], desertresort: [.2, .25, .1], dresort: [.2, .25, .1], chihuahuan: [.15, .05, .05],
  keys: [0, .25, 0], flpalms: [0, .25, 0], hawaii: [0, .2, 0], hiresort: [0, .2, 0],
 };
 export const roughGreen = (key, season) => GREEN[key]?.[['spring', 'summer', 'autumn'].indexOf(season)] ?? 0;

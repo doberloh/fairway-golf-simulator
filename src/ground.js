@@ -5,6 +5,7 @@ import * as T from 'three';
 import {fairwayWidth,teePad,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND,BEACH_RISE,BEACH_FADE,GREEN_RAMP,BAND_ROUND} from './course.js';
 import {CUP_RADIUS} from './physics.js';
 import {biomeOf} from './biomes.js';
+import {nativeStreak} from './floor.js';
 import {occlusionAtlas} from './occlusion.js';
 import {BLOWOUT_NEAR,BLOWOUT_RAMP,BLOWOUT_WATER} from './blowouts.js';
 import {WILD_WATER} from './landforms.js';
@@ -44,11 +45,23 @@ function turfDetailTexture(view) {
 // landforms.js). A number per type, because a uniform cannot hold a name;
 // `groundPaint` in the shader below draws each.
 export const GROUND_CODE = {rock: 1, coral: 2, scree: 3, hardpan: 4, waste: 5, pinestraw: 6, litter: 7, heather: 8, native: 9};
+// THE THIRD GROUND SLOT (30 November 2026; docs/studies/fairway-1-0/
+// NATIVE-ON-THREE.md section 8) rides in the surface field's GREEN byte since
+// the carpet's performance pass (1 December 2026): it was a program of its
+// own (`WILD_C`, its field bound as a built course's `builtC`), and a ground
+// program is the dearest compile in the game (2.5 to 2.9 s on the owner's
+// card): Mountain's course load went from 10.6 to 19.3 s on Low against
+// 0.9.24, which shared the menu's program. The surface field (surface-field.js)
+// uses only its red byte, and `field` is sampled on every generated program,
+// so every generated landscape is ONE ground text again, and `wildFieldC` (1
+// where the landform names `c`) chooses the sample (groundMaterial below).
 // The colours each type paints with, before its pattern: from the biome's own
 // palette where it has one (its rock, its sand, its rough), otherwise these.
 // A biome can override any of them (`groundTints` in biomes.js). PLACED.
 // The defaults are grounds.js GROUND_TINT (seasons.js snows them).
-function groundTints(bio) {
+// Exported for the carpet's painter (vegetation.js carpetPainter: the roots on
+// hardpan and waste, the last five, 30 November 2026).
+export function groundTints(bio) {
  const c = v => new T.Color(v), t = {...GROUND_TINT, ...(bio.groundTints || {})};
  return {
   rock: c(t.rock ?? bio.rock), coral: c(t.coral), scree: c(t.scree ?? bio.rock).lerp(c('#ffffff'), t.scree ? 0 : .14),
@@ -65,7 +78,11 @@ function wildUniforms(w, hasWild, hasFallen) {
  const tints = groundTints({...biomeOf(w.settings.biome), ...(w.bio || {})}); // w.bio: the round's season (seasons.js)
  return {
   wildOn: {value: hasWild ? 1 : 0}, fallenOn: {value: hasFallen ? 1 : 0},
-  wildKinds: {value: new T.Vector4(code(kinds.a), code(kinds.b), code(kinds.floor), code(w.bio.fallen?.kind))},
+  // The third place holds the floor or the third slot `c` (30 November 2026):
+  // a record names one or the other (landforms.js landformOf), as both are
+  // painted in this one layer. The far ring's `ringFloor` below reads the
+  // floor alone, so it is never painted with the third slot.
+  wildKinds: {value: new T.Vector4(code(kinds.a), code(kinds.b), code(kinds.c ?? kinds.floor), code(w.bio.fallen?.kind))},
   // The far ring's ground (the far-landscape goal): the landscape's floor
   // carried past the course's ground, and its rock on the ring's steep faces.
   ringFloor: {value: hasWild ? code(kinds.floor) : 0}, ringFace: {value: code(biomeOf(w.settings.biome).ringFace)},
@@ -76,7 +93,7 @@ function wildUniforms(w, hasWild, hasFallen) {
   // going past the property line), narrower in the shader so its grass stays grass.
   ringFaceFrom: {value: biomeOf(w.settings.biome).ringCarve ? .9 : biomeOf(w.settings.biome).ringMesas ? .86 : .74},
   ...farFaceUniforms(biomeOf(w.settings.biome)),
-  wildGateA: {value: gate(gates.a)}, wildGateB: {value: gate(gates.b)}, wildGateF: {value: gate(gates.floor)},
+  wildGateA: {value: gate(gates.a)}, wildGateB: {value: gate(gates.b)}, wildGateF: {value: gate(gates.c ?? gates.floor)},
   // Up to two rock-tee outcrops (course.js, *Tees up on the rock*): centre and long axis, then
   // half-length, half-width and whether it is there.
   ...Object.fromEntries([0, 1].flatMap(i => { const p = w.perches?.[i]; return [['perch' + i + 'A', {value: p ? new T.Vector4(p.cx, p.cz, p.ux, p.uz) : new T.Vector4()}], ['perch' + i + 'B', {value: new T.Vector4(p?.L ?? 1, p?.r ?? 1, p ? 1 : 0, 0)}]]; })),
@@ -349,6 +366,20 @@ export function groundMaterial(view,palette){
  // from, and the rough's colour, which the pictures are cleared to so their
  // edges fade into rough rather than black.
  m.userData.bake={eye:{value:new T.Vector3()},rough:colors.tint_rough.value};
+ // NATIVE GROUND UNDER A STAND (the native-look build round; floor.js
+ // nativeUnder, NATIVE_LOOK.cover): `under` the ratio a channel native
+ // ground is painted toward its stand's family at every distance (the
+ // landscape's carpet record), and `tint` the further ratio toward the colour
+ // the stand's blades show from above, taken as the carpet thins -- from
+ // where its thinning starts to its fade's end, measured from where the
+ // carpet is centred, by the share of the stand the thinning has taken -- so
+ // the far ground and the near stand average alike and no tier needs a far
+ // stand. `fade` [thinning starts, fade starts, fade ends, the thinning's
+ // floor] (floor.js THIN, the tier's fade). vegetation.js sets them all (the
+ // focus is the carpet's own `floorFocus`); untouched, both ratios are 1.
+ // (p7's painted tussocks -- two uniforms, and floor.js's tussock hash and
+ // search in every ground program -- were taken out in p8 with the tussocks.)
+ m.userData.nativeFar={under:{value:new T.Vector3(1,1,1)},tint:{value:new T.Vector3(1,1,1)},fade:{value:new T.Vector4(1e6,1.5e6,2e6,1)},focus:{value:new T.Vector2()}};
  // THE COVER TEXTURE: soft occlusion under trees and round boulders in red
  // (U1; occlusion.js, which says why it is not a texture of its own) and the
  // straw in green, linearly filtered. Bytes, not floats: a quarter of the
@@ -356,7 +387,10 @@ export function groundMaterial(view,palette){
  const occ=occlusionAtlas(w,extent.x,extent.y,Sx,Sz),coverBytes=new Uint8Array(Sx*Sz*4);
  // Kept for the forest floor (U6, vegetation.js), which grows where the canopy
  // is: the trees' and rocks' share alone, never the houses' (occlusion.js).
- view.groundOcclusion={occ:occ.plants||occ,Sx,Sz,ex:extent.x,ez:extent.y};
+ // `all`: the whole bake, houses too -- the red channel below, which the
+ // carpet's paint copy reads (vegetation.js carpetPainter), so a blade by a
+ // house is as shaded as the ground under it.
+ view.groundOcclusion={occ:occ.plants||occ,all:occ,Sx,Sz,ex:extent.x,ez:extent.y};
  for(let k=0;k<Sx*Sz;k++){coverBytes[k*4]=Math.round(occ[k]*255);coverBytes[k*4+1]=Math.round(owners[k*4+1]*255);}
  // Green: fallen needles or leaves (course.js `fallenField`), the bytes the
  // lie reads -- strawChannel above computes the same 0/1 at the same centres,
@@ -383,13 +417,22 @@ export function groundMaterial(view,palette){
  // from reading. (The ground had two samplers free for exactly this:
  // PROJECT_HANDOFF *ONE TEXTURE FOR EVERY TABLE*.)
  const built=w.builtField||null;
- const fieldTex=new T.DataTexture(built?built.a:sandField?sandField.data:new Uint8Array(4),built?built.Sx:sandField?Sx:1,built?built.Sz:sandField?Sz:1,T.RGBAFormat,T.UnsignedByteType);
+ // THE THIRD GROUND SLOT (`wild.c`, Mountain's meadow) in its green byte, a
+ // copy (the surface field's own bytes are the lie's): above, at the top.
+ const wildC=!built&&!!wild?.c;
+ let fieldBytes=built?built.a:sandField?sandField.data:null;
+ if(wildC){const c=wild.c,f=new Uint8Array(Sx*Sz*4);if(fieldBytes)f.set(fieldBytes);for(let k=0;k<Sx*Sz;k++)f[k*4+1]=c[k];fieldBytes=f;}
+ const fieldWide=built||sandField||wildC;
+ const fieldTex=new T.DataTexture(fieldBytes??new Uint8Array(4),built?built.Sx:fieldWide?Sx:1,built?built.Sz:fieldWide?Sz:1,T.RGBAFormat,T.UnsignedByteType);
  fieldTex.minFilter=fieldTex.magFilter=T.LinearFilter;fieldTex.needsUpdate=true;view.resources.push(fieldTex);
  const builtBTex=new T.DataTexture(built?built.b:new Uint8Array(4),built?built.Sx:1,built?built.Sz:1,T.RGBAFormat,T.UnsignedByteType);
  builtBTex.minFilter=builtBTex.magFilter=T.LinearFilter;builtBTex.needsUpdate=true;view.resources.push(builtBTex);
  // The approach's own distance, one byte a texel (a single texel, outside,
  // when none is painted: about 4 MB less on a big course with none).
- const builtCTex=new T.DataTexture(built?.c??new Uint8Array(1),built?.c?built.Sx:1,built?.c?built.Sz:1,T.RedFormat,T.UnsignedByteType);
+ // (Mountain's third ground slot rode here from 30 November to 1 December
+ // 2026, on a program of its own: now the surface field's green, above.)
+ const cBytes=built?.c??null;
+ const builtCTex=new T.DataTexture(cBytes??new Uint8Array(1),cBytes?built.Sx:1,cBytes?built.Sz:1,T.RedFormat,T.UnsignedByteType);
  builtCTex.unpackAlignment=1;builtCTex.minFilter=builtCTex.magFilter=T.LinearFilter;builtCTex.needsUpdate=true;view.resources.push(builtCTex);
  // A built course's branch is in a built course's program only: the one more
  // call of groundPaint it holds (see groundPaint IS CALLED TWICE) cost every
@@ -409,10 +452,10 @@ export function groundMaterial(view,palette){
   Object.assign(shader.uniforms,colors,cues,{bakeEye:m.userData.bake.eye,bankTint:{value:new T.Color(bio.bank)},streamCount:{value:streamCount},owners:{value:ownersTex},cover:{value:coverTex},detail:{value:detailTex},tables:{value:tables.texture},tableRows:{value:tables.rows},curveSpan:{value:span},extent:{value:extent},rows:{value:N},rock:{value:new T.Color(w.bio.rock)},// NAMED, NOT NUMBERED. This was an index into a four-element array, so a
    // biome not in the list landed on -1 and took whichever branch that turned
    // out to be -- silently, and only visible by looking at the ground.
-   speckleRock:{value:bio.speckleRock?1:0},altitudeRock:{value:bio.altitudeRock?1:0},litterAmount:{value:bio.litter?1:0},litterVary:{value:bio.litterVary??1},seaBeach:{value:bio.sea?1:0},seaAt:{value:bio.sea?w.waterLevel??0:0},beachOwn:{value:bio.beachTint?1:0},beachTint:{value:new T.Color(bio.beachTint||"#000000")},blowoutOn:{value:blow?1:0},
+   speckleRock:{value:bio.speckleRock?1:0},altitudeRock:{value:bio.altitudeRock?1:0},litterAmount:{value:bio.litter?1:0},litterVary:{value:bio.litterVary??1},nativeStreak:{value:nativeStreak(biomeOf(w.settings.biome))},nativeUnder:m.userData.nativeFar.under,nativeFarTint:m.userData.nativeFar.tint,nativeFarFade:m.userData.nativeFar.fade,nativeFarFocus:m.userData.nativeFar.focus,seaBeach:{value:bio.sea?1:0},seaAt:{value:bio.sea?w.waterLevel??0:0},beachOwn:{value:bio.beachTint?1:0},beachTint:{value:new T.Color(bio.beachTint||"#000000")},blowoutOn:{value:blow?1:0},
    // The overhaul's ground types: which type each channel holds (GROUND_CODE),
    // the gate each starts at, and the colours they paint with.
-   ...wildUniforms(w,!!wild,!!fallen),field:{value:fieldTex},fieldOn:{value:sandField&&!built?1:0},builtB:{value:builtBTex},builtC:{value:builtCTex},mowStyle:{value:mowStyleOf(w.settings)},builtFringe:{value:w.settings.fringe??2},gt_path:{value:new T.Color(w.bio.mapTurf?.path??GROUNDS.path.map)},gt_road:{value:new T.Color(GROUNDS.road.map)},...farForestUniforms(bio,view.quality?.surround?.reach??5000,w.surround?.cover),farProp:{value:new T.Vector2(w.halfX,w.halfZ)},
+   ...wildUniforms(w,!!wild,!!fallen),field:{value:fieldTex},fieldOn:{value:sandField&&!built?1:0},wildFieldC:{value:wildC?1:0},builtB:{value:builtBTex},builtC:{value:builtCTex},mowStyle:{value:mowStyleOf(w.settings)},builtFringe:{value:w.settings.fringe??2},gt_path:{value:new T.Color(w.bio.mapTurf?.path??GROUNDS.path.map)},gt_road:{value:new T.Color(GROUNDS.road.map)},...farForestUniforms(bio,view.quality?.surround?.reach??5000,w.surround?.cover),farProp:{value:new T.Vector2(w.halfX,w.halfZ)},
    // How wooded the course is along each side of its line (edge-woods.js): the
    // floor past the line carries the course's woods out as surround.js plants them.
    farEdge:{value:edgeUniform(courseEdge(w)).map(v=>new T.Vector4(...v))}});
@@ -434,8 +477,25 @@ float teeBox(vec2 d,vec2 h,float r){vec2 q=abs(d)-h+r;return length(max(q,vec2(0
 // inside) -- or a pixel and a half where that is less, so a far edge never
 // shimmers. A colour only: what is played, and how it is mown, still changes
 // at the edge itself.
-float edgeIn(float d){float a=max(.075,fwidth(d)*.75);return 1.-smoothstep(-a,a,d);}
-varying vec3 groundPoint;varying vec3 groundNormal;uniform sampler2D owners,cover,tables,detail,field,builtB;uniform float tableRows,fieldOn,rows,builtFringe;uniform vec3 gt_path,gt_road,mowStyle;
+//
+// A DERIVATIVE TAKEN ACROSS A SEAM (the owner's iPhone, 1 December 2026: dashes
+// along the hole boundaries, rings round the bunkers, on the Phone tier). Every
+// distance here is a hole's own, so on a pixel quad that straddles two holes'
+// ground (the owner atlas, below) fwidth(d) is the jump between two holes'
+// distances -- tens of metres -- and the edge was half-painted there: a pixel
+// on screen, a dash a texel wide in the Phone tier's painted pictures. On such
+// a quad (edgeSeam, set once in main where every pixel runs) the width is the
+// pixel's own footprint (edgeFoot: about fwidth(d) for a distance of slope 1,
+// 1.2 texels straight down where the old value ran 1 to 1.41). Everywhere else
+// it is fwidth(d) exactly as before: a fixed bound would bite on true edges,
+// whose distances run up to 17 times steeper at a long thin bunker's tips
+// (docs/studies/fairway-1-0/bands-gradient.mjs). edgeInFoot takes the
+// footprint alone, for a distance worked out where not every pixel of the quad
+// runs (the Phone tier's bunker skip, GROUND_HAZARD_REACH).
+float edgeFoot=1.,edgeSeam=0.;
+float edgeIn(float d){float a=max(.075,(edgeSeam>0.?edgeFoot:fwidth(d))*.75);return 1.-smoothstep(-a,a,d);}
+float edgeInFoot(float d){float a=max(.075,edgeFoot*.75);return 1.-smoothstep(-a,a,d);}
+varying vec3 groundPoint;varying vec3 groundNormal;uniform sampler2D owners,cover,tables,detail,field,builtB;uniform float tableRows,fieldOn,rows,builtFringe,wildFieldC;uniform vec3 gt_path,gt_road,mowStyle;
 // A built course's approach, its own distance (built-field.js, the field's c):
 // the last of the two freed samplers, declared on a built course's program only.
 #ifdef BUILT_COURSE
@@ -461,7 +521,7 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  uniform vec3 tint_rough,tint_semi,tint_fairway,tint_fringe,tint_green,tint_sand,rock;
  // The overhaul's ground types (GROUND_CODE above; landforms.js).
  uniform float wildOn,fallenOn,ringFloor,ringFace,ringFaceFrom;uniform vec4 wildKinds;uniform vec2 wildGateA,wildGateB,wildGateF;uniform vec4 perch0A,perch0B,perch1A,perch1B;
- uniform float heightBase;uniform float litterVary;uniform vec3 gt_rock,gt_coral,gt_scree,gt_hardpan,gt_waste,gt_pinestraw,gt_litter,gt_heather,gt_native;
+ uniform float heightBase;uniform float litterVary;uniform float nativeStreak;uniform vec3 nativeUnder,nativeFarTint;uniform vec4 nativeFarFade;uniform vec2 nativeFarFocus;uniform vec3 gt_rock,gt_coral,gt_scree,gt_hardpan,gt_waste,gt_pinestraw,gt_litter,gt_heather,gt_native;
  uniform float bloomOn;uniform vec3 bloomA,bloomB;
  uniform float strataOn,strataSpacing;uniform vec4 strataShares;uniform vec3 st_a,st_b,st_c,st_d;
  /* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float hashGround(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -608,9 +668,17 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
    float bloom=step(.7,hashGround(floor(q/.3)))*cushion*blooms;
    return mix(mat,gt_heather*1.35,bloom*.8);
   }
-  // Native grass: streaky tussocks.
+  // Native grass: streaky tussocks. nativeStreak is their strength about the
+  // same mean (.3, .82 to 1.12, everywhere but under a lawn-rough landscape's
+  // native stand: floor.js nativeStreak, the native-look experiment -- the
+  // 0.28 x 1.1 m cells read as a woven checker from the play camera between
+  // the stand's blades).
   float streak=hashGround(floor(vec2(q.x/.28,q.y/1.1)));
-  return gt_native*(.82+.3*streak)*(.9+.15*patchNoise(q/4.));
+  // Under a stand, toward its family; and as the carpet thins, toward what
+  // its blades show (nativeFar above).
+  float farD=distance(q,nativeFarFocus),farKeep=(1.-(1.-nativeFarFade.w)*smoothstep(nativeFarFade.x,nativeFarFade.y,farD))*(1.-smoothstep(nativeFarFade.y,nativeFarFade.z,farD));
+  vec3 farTint=nativeUnder*mix(nativeFarTint,vec3(1.),farKeep);
+  return gt_native*farTint*(.97+nativeStreak*(streak-.5))*(.9+.15*patchNoise(q/4.));
  }
  // The colour's soft edge either side of the 0.5 the lie switches at (round
  // 2: .42-.58 left hard-edged blobs of heather on the links).
@@ -797,6 +865,9 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
   }
  }
  float row=floor(owner.r+.5)+.5;
+ // The quad straddles two holes' ground, and the pixel's footprint in metres:
+ // both here, before any branch, where every pixel of the quad runs (edgeIn).
+ edgeSeam=fwidth(row);edgeFoot=(fwidth(wp.x)+fwidth(wp.y))*.6;
  vec4 tr=holeTexel(0.,row),info=holeTexel(1.,row);vec2 d=wp-tr.xy;vec2 p=vec2(d.x*tr.z-d.y*tr.w,d.x*tr.w+d.y*tr.z);
  vec4 curve=curveAt(p.y,row);vec4 cupInfo=holeTexel(9.,row);vec2 cup=cupInfo.xy;vec2 pin=holeTexel(10.,row).xy;vec4 outline=holeTexel(2.,row);
  // A green turned to its approach (course.js greenDistance, the same branch):
@@ -963,7 +1034,14 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // SAND, THE SPECIAL CASE (the owner, 26 November 2026): eased in over 15 cm
  // as every turf edge is, and the sandy lip 0.35 m out kept, its own outer
  // edge eased the same way.
+ // On the Phone tier the skip above leaves hd unset on a neighbour that
+ // skipped, so its fwidth is undefined (Apple's chip took a stale value: a
+ // dashed sand ring at the skip's radius): the pixel's footprint instead.
+#ifdef GROUND_HAZARD_REACH
+ else{turf=mix(turf,tint_sand,max(edgeInFoot(hd),.2*edgeInFoot(hd-.35)));if(hd<0.)kind=5.;}}}
+#else
  else{turf=mix(turf,tint_sand,max(edgeIn(hd),.2*edgeIn(hd-.35)));if(hd<0.)kind=5.;}}}
+#endif
  // THE SURFACE FIELD'S SAND (surface-field.js): a hole's bunkers
  // past the twelve slots, painted as a slot bunker is -- sand inside, a
  // sandy lip 0.35 m out -- over the rough, semi-rough and fairway, which is
@@ -1139,7 +1217,7 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
   vec4 cv=texture2D(cover,(wp/extent+1.)*.5);
   float hd=holeDistance(owner.r,wp),po=perchOpen(wp);
   float ff=fallenOn>.5&&wildKinds.w>.5?cv.g:0.;
-  float fz=wildOn>.5&&wildKinds.z>.5?max(smoothstep(wildGateF.x,wildGateF.x+wildGateF.y,hd),po):0.;
+  float fz=wildOn>.5&&wildKinds.z>.5?(wildFieldC>.5?texture2D(field,(wp/extent+1.)*.5).g:1.)*max(smoothstep(wildGateF.x,wildGateF.x+wildGateF.y,hd),po):0.;
   float fy=wildOn>.5&&wildKinds.y>.5?cv.b*max(smoothstep(wildGateB.x,wildGateB.x+wildGateB.y,hd),po):0.;
   float fx=wildOn>.5&&wildKinds.x>.5?cv.a*max(smoothstep(wildGateA.x,wildGateA.x+wildGateA.y,hd),po):0.;
   paintCode=vec4(wildKinds.w,wildKinds.z,wildKinds.y,wildKinds.x);

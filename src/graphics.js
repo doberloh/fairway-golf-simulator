@@ -137,6 +137,18 @@ export const TIERS = {
   // into the ground over the last 40% (vegetation.js addLongGrass, the
   // frame-rate pass: Links drew 77,000 clumps out to the horizon). PLACED.
   longGrassReach: 90,
+  // THE CARPET ROUND THE CAMERA (floor.js; Fairway 1.0, piece 1), on the
+  // landscapes with a `carpet` record: 16 m tiles, `range` each way, shrinking
+  // into the paint over `fade` metres from the camera, `density` the share of
+  // each tile's grid of patches grown (at most all of them). Every tier's ring
+  // reaches its fade's end from anywhere in the camera's tile
+  // (tests/floor.test.mjs). PLACED, to be measured: Low three quarters.
+  // (The carpet's end, 30 November 2026: the regular rough's light and dark
+  // eases to the paint's from .3 to .75 of the fade's end, floor.js EASE,
+  // before this fade shrinks its blades away. A shrink from 12 m was tried
+  // first, round 1: on ground falling away from a low eye it still ended in a
+  // line.)
+  floor: {tile: 16, range: 2, fade: [20, 32], density: .75},
   godRays: 0,
   clouds: 0,
   mist: 0,
@@ -244,6 +256,10 @@ export const TIERS = {
   // 0.8 M triangles), the far versions from twice as near 6%. Both taken, at
   // half the grass and the doubled lines. PLACED: to be read on the phone.
   nearGrass: .5,
+  // The carpet (Low says what): one tile each way, nine not twenty-five, half
+  // the patches, gone by 16 m. `nearGrass` above stays for the old ring on the
+  // other landscapes; the carpet does not multiply by it. PLACED.
+  floor: {tile: 16, range: 1, fade: [10, 16], density: .5},
   thinTrees: true,
   // LOW'S RULE, HARDER (the owner, 15 November 2026: "on phone we can
   // massively thin or even get rid of outside gameplay landscape trees"; the
@@ -302,6 +318,8 @@ export const TIERS = {
   // only a look (vegetation.js). PLACED.
   understory: .5,
   longGrassReach: 130,
+  // The carpet (Low says what), every candidate. PLACED.
+  floor: {tile: 16, range: 2, fade: [20, 32], density: 1},
   godRays: 0,
   clouds: 0,
   mist: 0,
@@ -360,6 +378,8 @@ export const TIERS = {
   groundTolerance: 2,
   understory: 1,
   longGrassReach: 190,
+  // The carpet as Medium's (Low says what). PLACED.
+  floor: {tile: 16, range: 2, fade: [20, 32], density: 1},
   // Shafts are composited additively over the finished frame, so this is how
   // bright they get, not how much of the picture they replace.
   godRays: .85,
@@ -448,6 +468,8 @@ export const TIERS = {
   // The whole understory of a stand (vegetation.js `under`).
   understory: 1,
   longGrassReach: 260,
+  // The carpet as Medium's (Low says what): every patch of the grid already. PLACED.
+  floor: {tile: 16, range: 2, fade: [20, 32], density: 1},
   // Zoomed all the way out the whole course should keep its shadows. The
   // cascades stop at shadowFar to hold resolution up close, but in overview
   // there is no close, so they stretch to cover everything instead.
@@ -655,7 +677,7 @@ export function needsRebuild(a, b) {
  return x.grass !== y.grass || x.foliage !== y.foliage || x.cascades !== y.cascades || (x.forestFloor ?? 0) !== (y.forestFloor ?? 0) ||
   (x.thinShadowsFrom ?? Infinity) !== (y.thinShadowsFrom ?? Infinity) || (x.farTrees ?? 0) !== (y.farTrees ?? 0) ||
   (x.farPainted ?? 0) !== (y.farPainted ?? 0) || JSON.stringify(x.midTrees ?? 0) !== JSON.stringify(y.midTrees ?? 0) || (x.understory ?? 1) !== (y.understory ?? 1) ||
-  (x.longGrassReach ?? 0) !== (y.longGrassReach ?? 0) ||
+  (x.longGrassReach ?? 0) !== (y.longGrassReach ?? 0) || JSON.stringify(x.floor ?? 0) !== JSON.stringify(y.floor ?? 0) ||
   (x.farGround?.grow ?? 0) !== (y.farGround?.grow ?? 0) || JSON.stringify(x.surround ?? 0) !== JSON.stringify(y.surround ?? 0) ||
   !!x.thinTrees !== !!y.thinTrees;
 }

@@ -44,7 +44,636 @@ wrong, unfinished, or owed a check.
 
 ## Next feature
 
-None chosen. A fix, a builder course's lake or sea side with real shores past
+### Fairway 1.0
+
+**The 1.0 work** (the owner, 29 November 2026; branch `fairway-1-0`;
+AGENTS.md, *The 1.0 work is on `fairway-1-0`*). Five pieces, chosen from an
+idea hunt. **Piece 1, the ground, was merged into `main` and released as
+0.9.25 on 2 December 2026** (DONE.md, *Release 0.9.25*; the owner: "merge,
+create patch release, release to github, push demo to the live site, then
+go back onto the fairway 1.0 branch and start planning out piece 2");
+what it left open is in the lists below. **Piece 2, sky and light by the
+hour with the weather, is being planned** (the same message); it is built
+only when the owner has seen the plan. Pieces 3 to 5 are not to be raised
+until the owner raises them. The owner follows it on a page whose
+source is
+`docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
+from the hunt are in IDEAS.md, marked 29 November 2026.
+
+- [ ] **1. The ground you stand on.** Unmown ground as a thick carpet of
+  grass that moves with the wind, fescue on links and prairie, scrub and
+  stones on desert, a step where mown meets unmown; in place of flat paint
+  with a tuft every half metre. Every landscape and built course. The
+  heaviest on frame rate; a thinner version on a phone. (The first plan had
+  the grass part round the ball and the aim line; the owner ruled that out
+  on 30 November 2026: no cleared grass round the ball or along the aim.)
+  **Where it stands, 1 December 2026: built on every landscape and
+  committed (d99a0867), not played by anyone.** Of the plan's five steps:
+  1 and 2 done, 3 done another way, 4 and 5 removed by the owner
+  (below). Added along the way and done: the rough's contrast, green
+  lawns on the two deserts, native ground on three more landscapes, the
+  Pacific Northwest's groves and bands, Mountain's and Hawaii's colours,
+  the performance rounds and the processor's fixes; and, in the next
+  entry, trees near the camera and leaves that slow or stop a ball. What
+  is owed is in the lists below.
+  **Step 1 of 5 is built on Classic Parkland and Seaside Links** (30
+  November 2026; src/floor.js, RESEARCH *The ground you stand on, slice
+  1*): the near ring's tufts are a carpet of patches on a jittered grid,
+  rooted in the paint's colour as painted, thinned with distance, and the
+  course-wide blades sink inside it. Seen in pictures on Ultra only, at noon
+  and in the afternoon (`bench/shots/overhaul/p1-r3/` against `p1-before/`);
+  three smoke journeys pass; no fingerprint moved. Seen since in stills
+  (`p1-c3/`, `p1-r4/`, `p1-r4-low/`, `p1-r4-phone/`; tools/capture/
+  rough-ball.mjs): the ball in the rough from the play camera and from knee
+  height, the aim line clear, the ring centred on the ball when a play
+  camera stands back from it; Low and Phone; the tips moving between two
+  stills; no band of old blades past Parkland's carpet. **NOT seen:**
+  Medium and High; the ring's slide to the ball in motion; a built course;
+  a person playing it. **Phone's Seaside fescue stops in a visible band at
+  about 16 m** (nine tiles; twenty-five, or more far blades, would answer
+  it, at a cost to measure first). **Measured once** (30 November 2026, the
+  stage-B build against 0.9.24; RESEARCH, *The carpet's frame rate against
+  0.9.24*): faster at 21 of 24 spots; Seaside Ultra at the first tee was 11%
+  slower, since answered by ending the far scatter blades at a reach
+  (d3456630) and confirmed by a second measurement: Seaside faster than
+  0.9.24 on Ultra, Low and the iPhone 13 profile at all three tees.
+  **That second measurement also failed stage C's native stand on cost**:
+  processor time up on Hawaiian Resort at Low (the whole frame +5.1%) and
+  Parkland on the iPhone 13 profile (+2.4%, tee 9 slower on the card too),
+  and 1.5 to 2 s more course wait on Hawaiian Resort, Lowcountry and Florida
+  Palms. The rework's ceiling is 0.9.24's wait and processor time.
+  **Owed:** every tier measured once the native grass is settled -- the
+  branch requires faster on every tier. The whole Node suite passed on
+  cdb6d61a (1,905 tests). Open inside it:
+  - `floor.js roughPaint` is a hand copy of ground.js's rough paint, with
+    no test tying the two: a change to the paint drifts the carpet's colour.
+  - A tile keeps the colours it was built with when the sun or a setting
+    moves afterwards.
+  - Seaside's fescue still shows paint between tufts when looked down on.
+    Planting strand by strand is about 13,000 instances a tile against the
+    1,600 the tile build can afford, or placement in the vertex shader with
+    the ground's height on the card (a texture the shaders have no room
+    for).
+  - Parkland's ring is up to 50 draws (two kinds a tile) where the tufts
+    were 25 and their clump parts. (Step 4, one ring mesh, would have
+    answered it; the owner removed that step on 1 December 2026, below.)
+  Steps 2 to 5 as they ended (1 December 2026): 2, every other landscape,
+  done; 3, denser paint past the carpet, done another way (the far
+  ground's own colour and the eased end); **4, one ring mesh and the reach
+  back out to 48 m, REMOVED by the owner** ("no lets just remove the
+  carpet in one go step", told it was two to three days for under 1% of a
+  frame: the card's cost follows blades, not draws, a thin lawn making the
+  same draws for nothing; one draw loses each tile's own culling and
+  thinning; and it would not pay for more reach, which is more blades).
+  The carpet's reach stays about 32 m. In IDEAS.md, *Turned down*. **5,
+  phones' exact colour, REMOVED by the owner** on 2 December 2026 ("dont
+  worry about color match on phones. remove that"); in IDEAS.md, *Turned
+  down*.
+  **Native grasses too, in every landscape** (the owner, 30 November 2026:
+  "make sure to rework any native grasses as well in each landscape"): the
+  native-grass ground gets its own carpet kind in each landscape's floor,
+  and the long-grass colonies (`addLongGrass`, the Blender clump models that
+  stand course-wide and read as separate bushes beside the carpet; on
+  Seaside Links and Classic Parkland the carpet's own blades since stage A,
+  30 November 2026) are
+  reworked to belong to it -- height, colour from the paint, no visible
+  hand-over. Part of step 2, landscape by landscape.
+  **Stage A is built on Parkland and Seaside** (30 November 2026; RESEARCH,
+  the stage-A part of *The ground you stand on*): a colony is a patch of the
+  carpet's own blades, rooted in the paint, in the same places as before; a
+  real Seaside course drew about 3.2 M triangles of them in 3 draws where
+  the models were about 33 M. Seen in stills on Ultra from eye height and
+  from the play camera (`bench/shots/overhaul/p2a-r6/`). Left from it: from
+  the play camera a faint curve still shows where Seaside's carpet fades
+  into the paint (step 3, the paint past the carpet, is meant to end it);
+  Seaside's native ground reads as a golden strip, which is its own paint
+  and not a ring; the ball inside a colony from the play camera was never
+  pictured; Parkland's native ground at eye height was not pictured after
+  the tip colour changed; on these two landscapes the colonies lost their
+  bloom heads, winter curing and spring green, which the seasons will want
+  back.
+  **Stage B put the lawn on eight more landscapes** (30a749f1: Northern
+  Woods, Southern Pines, Pacific Northwest, Mountain, Hawaiian Resort,
+  Florida Palms, Lowcountry and Gulf, California Coast; Redwood Coast an
+  explicit none). The lawn is accepted from eye height and the play camera.
+  **An independent review's nine findings are fixed** (cdb6d61a, 5f6cb984;
+  the cloud-shadow one is in DONE.md).
+  **Stage C gave each landscape its own grass families again, and its
+  native ground is NOT accepted** (a21e602d; RESEARCH, *Step 2, stage C*):
+  families with seed heads and plumes as data (floor.js `FAMILIES`), no
+  sprouts on the lawn, native grass right from eye level. But from the play
+  camera native ground reads as flat paint: Florida's white-plumed field is
+  a yellow patch, Hawaii's green fountains gold hay, Northern Woods' copper
+  clumps a brown rug, the paint's checker showing through; the colonies in
+  the rough are thin and pale beside 0.9.24's; on Low and Phone the far
+  stand is too thin to carry native ground. Pictures:
+  `bench/shots/overhaul/p3c-final-native/` against `p3c-before-native/`.
+  **The native look's build round is a second checkpoint, better and still
+  NOT accepted** (30 November 2026; RESEARCH, *The native look from the play
+  camera*): the
+  colour reaches the blade by a quarter of its height, heads have shapes of
+  their own, the ground under a stand is painted toward its family (`under`
+  on the carpet record), the far stand is gone on every tier (the vegetation
+  build is back within 0.3 s of 0.9.24's in Node) and the colonies are
+  fuller on Medium and up. Seen in stills (`bench/shots/overhaul/
+  p6-sheets/`, 0.9.24 beside d3456630 beside now, High and Low): Lowcountry
+  is a gold hay field with copper flecks, Northern Woods copper-brown,
+  Parkland a pale meadow, Seaside unchanged, no band or ring out to 140 m.
+  Measured against 0.9.24 (RESEARCH, *The carpet's frame rate against
+  0.9.24*): nothing slower on the card, the morning's extra wait gone, three
+  spots only level (Hawaii Low's whole frame, Hawaii Ultra's wait, Parkland
+  on the iPhone 13 profile).
+  **The tussock round (93bbcaa5) was a third checkpoint and a wrong turn**
+  (30 November 2026; RESEARCH, *The native look from the play camera*):
+  Florida's and Hawaii's native grass in clumps on bare gold, the session
+  steering back toward 0.9.24's look. The owner rejected the clumps (below),
+  so they are out again. It also cost wait: measured against 0.9.24 (local
+  log `docs/studies/fairway-1-0/measure-p7.log`), start to the main menu
+  went 13.52 to 14.06 s on Hawaii at Low and a course load 9.33 to 9.76 s,
+  because its tussock text sat in every landscape's ground program (one
+  ground program takes 2.5 to 2.9 s to compile on this card, the builder's
+  figure). Kept from it: the `native` spot in `tools/frame-ab.mjs`.
+  **The round after it (thin blades again) is the state now, and is NOT
+  accepted or measured:**
+  - The frame rate and both waits against 0.9.24, every tier: owed. The
+    builder's own load runs read level on a noisy machine. (Measured since
+    at tee spots on seven landscapes, Low and High only, 1 December 2026:
+    below, *The performance pass*.)
+  - Colonies in the rough: Southern Pines' and Mountain's are still much
+    fainter on Low than 0.9.24's yellow-green tufts. Northern Woods' are
+    copper-brown now.
+  - From the play camera a small lighter spot the size of the ball's ring
+    sits at the ball (the lane's lowering in front of it).
+  - **Not seen:** Phone on the green build; a moving camera; Medium and
+    Ultra; the seasons; smoke.
+  **The owner's review of the third checkpoint** (30 November 2026, about
+  3:45 and 5:00 pm) overturns part of it and adds work:
+  - **No chunky clumps.** "The native grasses ... still look like chunky
+    clumps. Florida and hawaii resort in particular ... I prefer the thinner
+    blade grasses ... like the florida palms bebdb686 build." The tussocks
+    come out; thin continuous stands go back. Shown both grounds under them
+    on Florida and Hawaii (`bench/shots/overhaul/p8-sheets/choice-*.jpg`),
+    the owner chose "Green": the ground tinted toward the grass, over the
+    session's own rule that native ground keeps the map's gold. The rule
+    stays only where he was not shown the choice.
+  - **No cleared line.** "The line of cleared grasses still looks like its
+    there. Looks like its on the aim line? Please make sure that does not
+    happen." And later, of a knee-height still: "i still, see the cleared
+    grass around the ball and aim line. Dont lose that fix." So no grass is
+    cleared, bared or shrunk whole anywhere, for the ball, the aim or the
+    camera's lane; only a blade between the eye and the ball lowers toward
+    its own root under the sight line; the aim line rides on top of tall
+    grass; a test pins it.
+  - **The rough carpet goes on every landscape, and must be seen.** "We are
+    making sure we add the 'carpet' for just the regular rough to all
+    courses right? I think the rough is a little hard to see ... because it
+    blends in. Maybe it needs to be darkened a bit." Offered two ways, the
+    owner chose: "more light and dark within the grass makes sense to me",
+    the average colour unchanged (so no darker disc round the ball), and
+    "a little variance to native grass colors as well". **Built (RESEARCH,
+    *The rough's contrast*), not seen played:** the lawn's darker root and
+    lighter tip, each blade and patch its own brightness, a little variance
+    in every native stand, at three stops (floor.js `CONTRAST_STOPS`), the
+    average colour proven unchanged at each (tests/carpet-contrast.test.mjs).
+    `stronger` is drawn: the only stop that reads as grass from the play
+    camera, and the owner's choice from the pick sheets ("Keep stronger";
+    `bench/shots/overhaul/contrast-sheets/pick-*`, local). Colour
+    only, so cost-neutral by construction: not measured, and not to be
+    called faster. Owed or open:
+    - Hawaii's native stand still reads as one lime field from the play
+      camera; the variance did not answer it.
+    - From 18 m up the carpet's texture ends where the carpet thins into
+      flat paint (no disc, no line). One number in ground.js would carry
+      it on: the rough's atlas strength `.3` toward .38, or its patch scale
+      30 toward 12 (with floor.js `PAINT`). Owed a before and after.
+    - Seaside's fescue rough is unchanged (its taller blades need their own
+      balance).
+    - Not seen: Medium and Ultra, a moving camera, Phone at the stops.
+  - **Pacific Northwest's native ground needs rework**: "doesn't appear to
+    have any grass at all in the native grass area? ... the pictures are
+    also off of the playable landscape." Found (local,
+    `docs/studies/fairway-1-0/PACNW-NATIVE.md`): the capture put the ball
+    5 m OUTSIDE the property, where the ground still answers "native" and
+    the carpet grows nothing. On its real native ground (a bog edge 30 m
+    from the first fairway) the sedge grows on every cell and reads as
+    grass (`bench/shots/overhaul/pacnw-study/`). Owed: the capture's spot
+    rule (inside the property, in the open, near a hole's line) in
+    `tools/capture/rough-ball.mjs`; and a real gap it found: on native
+    ground under conifers the carpet's pine-straw rule refuses patches the
+    paint shows as native, bare on 10 to 15% of the Northwest's native
+    ground and 8 to 12% of Northern Woods'. The Northwest has little native
+    ground near play (0.8 to 2.6 ha a course, nearly all in the forest
+    belt), and the owner: "if there is no native grass on generated courses
+    in PNW, lets add that ... PNW native grass would mostly be under clumps
+    of trees in the rough." Owed: native ground under and round the clumps
+    of trees in its rough, which moves every Northwest seed
+    (`GENERATOR_VERSION`, with Mountain and California Coast).
+  - **Native grass where there is none** ("for some of these courses
+    without native grass would it make sense to add it"): the owner's answer,
+    "add to all three". Owed: wiregrass on Southern Pines' sand waste, drawn
+    only (it still plays as sand); new native ground on Mountain and
+    California Coast, which moves a seed's course there (`GENERATOR_VERSION`
+    and its line, bench `--since`, the version notice on old rounds).
+    Mountain's two wild-ground channels were both taken (rock, scree); the
+    owner: "add the third slot, keep the scree".
+    **Built for California Coast, Mountain and the Pacific Northwest
+    (generator 104; RESEARCH, *Native ground on three more landscapes*)**:
+    about 4.0%, 3.3% and 9.4% of a course (the Northwest's under and round
+    the trees in its rough, 1.1% before). Seen only in one High capture
+    round on seed overhaul (`bench/shots/overhaul/native-sheets/`); not
+    played. Owed:
+    - The frame rate against 0.9.24 on Mountain and the Pacific Northwest
+      at least, Low and High: instances rise where pine straw became native
+      (up to about 970 more sedge patches round a ball under a Northwest
+      clump), and Mountain takes one more texture sample per wild-ground
+      pixel. **Measured 1 December 2026 at tees 1, 5 and 9 on Low and
+      High** (below, *The performance pass*): both faster than 0.9.24 on
+      the card at every tee, and Mountain's course wait (19 to 20 s before
+      the pass) level with 0.9.24 again. Still owed: the native spots
+      themselves (the sedge under a Northwest clump), Medium, Ultra and
+      the phone profile.
+    - Mountain's meadow reads as a pale yellow wash from the play camera
+      and from above: a native tint of its own is the owner's call (it
+      would move tests/seasons.test.mjs:139).
+    - The Northwest's native ground under a clump looks like flat gold
+      paint from 45 m up; check it from the cameras a player uses.
+    - Southern Pines' wiregrass on its sand waste: drawn only, not built
+      (plan, local: `docs/studies/fairway-1-0/NATIVE-ON-THREE.md`,
+      section 4).
+    - Not seen: Low and Phone, other seeds, Ultra, the builder's Mountain
+      layers in the app, the version notice on an old saved round.
+  **Every landscape is carpeted now (RESEARCH, *The carpet on the last
+  five*), none of it measured or played:** Prairie (lawn, a bluestem
+  stand feathered into it), Badlands (blue grama as its rough, with the
+  rough's contrast), Desert Resort and Redwood Coast (lawn), Desert
+  Mountain (the owner: "desert courses do have green rough" and "All of
+  the rough": a green lawn on green paint, its record's colour changed, no
+  ground moved), and Southern Pines' wiregrass on its sand waste (drawn
+  only). The owner accepted Prairie and Badlands from stills ("Yes, good")
+  and the session's reads of Desert Resort, Redwood and the wiregrass.
+  Owed:
+  - **The frame rate, every tier, against 0.9.24.** Counted, the full lawn
+    draws several times its landscape's old rough on Desert Resort, Desert
+    Mountain and Redwood Coast (Desert Resort Low 165,088 triangles sent
+    against 33,411); a thinner lawn for each is behind
+    `THINNER.<key>.on` in src/biomes.js, off. Southern Pines' waste adds
+    14 draws a ring; Desert Mountain's hardpan scrub is a second mesh a
+    tile. Whichever is slower than 0.9.24 goes to its thinner version.
+    **Measured 1 December 2026 at tee spots on Low and High** (below, *The
+    performance pass*): Desert Resort and Desert Mountain still slower on
+    the card after the pass, Redwood Coast level, Southern Pines faster.
+    Medium, Ultra, the phone profile and the rough and native spots owed.
+  - Winter on the two desert landscapes is fixed (the owner: "Stay Green.
+    Winter in the desert doesn't change on golf courses."); not seen in a
+    winter round.
+  - **The line where the carpet ends** (the owner, shown Badlands at knee
+    height: "Yes, fix it"). **Built (RESEARCH, *The carpet's end*), not
+    seen played:** the regular rough's light and dark eases to the paint
+    before the carpet ends (floor.js `EASE`, `easeGlsl`), and the contrast
+    stops' root and tip are gentle, since the old dark root under a bright
+    tip read 6% lighter and yellower than the paint from a low eye. Seen in
+    stills (`bench/shots/overhaul/edge-sheets/`, local), knee height and
+    the play camera, High, Low and one Phone. Still owed:
+    - A faint edge remains where the ground falls away under a low eye
+      (Badlands' spot).
+    - A native stand does not ease: seen low it still has an end of its
+      own. Owed a look at knee height on a stand landscape, and the same
+      cure if it shows.
+    - It adds a second carpet program on a landscape with both a lawn and
+      a stand (182 characters of shader text, the carpet's only): not
+      measured. Gone since: the performance pass made the plain and the
+      eased carpet one program (39f8926b, below).
+    - Not seen: Medium and Ultra, a moving camera, Seaside's fescue.
+  - Not seen: Medium and Ultra; Phone except Desert Resort and Redwood; a
+    moving camera; other seeds; the seasons; Desert Mountain's hardpan
+    scrub close up (the builder: a few read as small starbursts).
+  **The performance pass (39f8926b, 1 December 2026) and the night's
+  measurement** (RESEARCH, *The carpet's performance pass*, and its
+  *Measured on the card*). A tile draws only the patches the thinning can
+  show, a blade with nothing left skips the wind, the plain and eased
+  carpet are one program, the ring is out of the god rays' sun mask, and
+  Mountain's third ground slot shares the one ground program: the plan's
+  items 1 to 6 and 13, drawing only, no version number. Measured against
+  0.9.24 on seven landscapes, Low and High, at tees 1, 5 and 9 with a
+  still free camera, before the pass (44ad2b29) and after it:
+  - Mountain's course load is fixed: 19.3 s (Low) and 20.3 s (High)
+    before, 10.0 and 11.7 s after, level with 0.9.24's 10.0 and 11.4. No
+    other load difference is read: 0.9.24's own median load moved 2.2 to
+    4.4 s between the two runs.
+  - Faster than 0.9.24 on the card: Mountain, the Pacific Northwest and
+    Southern Pines on Low and High, Hawaii on Low. Hawaii High reads much
+    faster but 0.9.24 looks to have run slow there; not claimed. Redwood
+    Coast level on the card.
+  - **Still slower than 0.9.24 on the card, against the owner's rule:
+    the two desert lawns.** Desert Resort Low +8 / +11 / +8% (was +9 /
+    +16 / +12%), High +2 / +2 / +3%; Desert Mountain Low +6 / +9 / +8%
+    (was +11 / +13 / +13%), High +4 / +3 / +3%. The pass cut what is sent
+    by about a third and the card moved 1 to 5 points, so the cost is in
+    the blades drawn; more sending work or fewer draws (item 7) will not
+    close it.
+  - Checks: `npm run build` and the full smoke run, 50 of 51 (`look`,
+    below in *Known wrong*); the changed files' tests, 763, none failing;
+    fingerprints unchanged. `THIN_SORT`'s new thinning seen in stills
+    only (Desert Mountain, High): no difference to the eye.
+
+  - **Where the deserts' cost is** (the attribution run, the same
+    morning): with no lawn both are 1 to 5% FASTER than 0.9.24 on Low and
+    level on High, so the lawn is the whole gap (10 to 13 points on Low, 2
+    to 3 on High); the thinner lawn (`THINNER`, .12) is only level, not
+    faster; the trees' saving (`NEAR_UNSEEN`) is worth 6 to 11 points on
+    Desert Resort Low; Redwood's whole-frame gap is its lawn's ten tile
+    draws.
+  - **The card's round** (the same morning; RESEARCH, *The card's
+    round*): the haze's and clouds' world point as two matrix-vector
+    products, a dark point light skipped on every lit pixel, the lane's
+    early out, and one shadow tap in the carpet's program. Measured: about
+    1 point (Desert Resort Low +8 / +10 / +8%, Desert Mountain Low +5 / +8
+    / +7%, High +1 to +2%). Parkland, first measured since the contrast:
+    faster than 0.9.24 on Low and High. The deserts still miss the rule.
+
+  **Owed:**
+  - **The desert lawns: the owner's exception** (1 December 2026:
+    "option a. there was no grass before, it makes sense. please do carry
+    over any optimizations from other landscapes though"). The full lawn
+    stays on Desert Resort and Desert Mountain though it reads slower
+    than 0.9.24 on the card (Low +5 to +10%, High +1 to +2%; about 0.05
+    ms a frame on this card). Every saving is shared code and already
+    applies there (checked in the code, 1 December 2026: no switch of the
+    two rounds is keyed by landscape; the deserts' rough is the same
+    `lawn` kind as Parkland's, 18 and 26 carpet draws at the rough spot
+    on Low against Parkland's 22; Mountain's ground-program fix answered
+    a third ground slot only Mountain names). **What the cost is made of is found** (fifteen
+    measuring builds, RESEARCH, *The sizing experiments*): not the
+    pixels (a lawn that draws none costs the same), not uploads (none),
+    not the draws (10); 6 to 8 of the 8 to 10 points on Low are the
+    carpet's vertex program as a whole, and its parts do not add up:
+    either half alone brings most of the cost back. **The exact trim was
+    measured at nothing and is not built**; only a much lighter program
+    as a whole (large) or fewer blades would recover it. Left there:
+    0.04 to 0.05 ms a frame on this card. What it costs a weak card is
+    not measured, and cannot be here: the owner's devices are a desktop,
+    a Mac mini and an iPhone (the phone profile on this desktop gives an
+    estimate only).
+  - **All fifteen landscapes are measured on Low and High since the
+    contrast** (RESEARCH, *The seven landscapes not measured since the
+    contrast*): on the card thirteen are faster than or level with
+    0.9.24, the two deserts are the exception above. Seaside High read
+    +10 / +17 / +23% on the whole frame uncapped and is level with the
+    rate held at 60 (`frame-ab --paced`, new): the uncapped reading was
+    the harness's processor-held mode. Hawaii High and Lowcountry High's
+    whole frames are not claimed for the same reason, the other way.
+  - On Low the lawn in deep tree shade shows a scatter of light specks
+    (the blades' lighter tips, the contrast's stop `stronger`, at three
+    quarters of a pixel a point): seen in Parkland's grove stills, in the
+    build before the card's round too. Not shown to the owner.
+  - Redwood Low's whole frame: +8 / 0 / +4% in both runs, 13 more draws
+    than 0.9.24 at tee 1. Not traced, and an uncapped Low whole frame is
+    the wrong measure (above): owed a `--paced` run.
+  - **Medium and Ultra are measured since 2 December 2026** (RESEARCH,
+    *Medium and Ultra on the final grass*; six landscapes, tees 1, 5 and
+    9, four loads). Ultra: all six faster than or level with 0.9.24 on
+    the card (Parkland, Seaside, the Northwest and Hawaii 13 to 44%
+    faster; Redwood 2 to 6%; Desert Resort 0 to 3%). Medium: four faster
+    (5 to 22%), Redwood level (-3 to +1%, 5 to 13 more draws), Desert
+    Resort 4% slower (the owner's exception). The other nine landscapes
+    are not measured on those two tiers. A course's load on Medium read
+    0.5 to 1.3 s longer on four of the six, between loads of one build
+    that differ by up to 5 s; level on Ultra; not a clean reading, not
+    traced. **The owner's
+    iPhone has run the final build once** (1 December 2026, 6.6 minutes
+    on Seaside through the test copy; RESEARCH, *The owner's iPhone, first
+    readings*): 55 to 60 frames a second, about a dozen frames a minute
+    over 50 ms while playing, no error. No 0.9.24 reading from that phone
+    exists, and none is owed: the owner's word (2 December 2026: "i dont
+    need to do a comparison on phone between the two versions, its better
+    i can tell").
+  - **Seen by the owner on that phone, in Course Studio on Seaside: "weird
+    terrain bands around sand traps and maybe on hole boundaries"** (a
+    dashed ring a few metres outside each bunker and rows of dots across
+    the rough; two screenshots). **Traced the same evening: both are in
+    0.9.24 too, the Phone tier's painted ground enlarging two derivative
+    faults in ground.js.** The dots are hole-ownership seams: `edgeIn`
+    takes `fwidth` of a hole's distances, which jump where the nearest
+    hole changes, so the fairway's colour half-mixes into the rough along
+    the seam; a pixel or two on other tiers, metre-long dashes through
+    the bake (reproduced in both builds at 440 by 894 at ratio 3; gone
+    with the bake off or the width held constant). The rings are read
+    from the code and not reproduced off the phone: the Phone program's
+    bunker skip (`GROUND_HAZARD_REACH`, 14 November) `continue`s past a
+    radius and `fwidth(hd)` is then taken in that divergent branch, which
+    GLSL leaves undefined; this PC's card returns 0 there, an Apple GPU
+    is predicted to return a stale neighbour, painting sand along the
+    skip circle (which, drawn in red, matches the owner's rings).
+    **Fixed in ground.js the same evening** (RESEARCH, *The Phone tier's
+    bands*): `edgeIn` takes the pixel's own footprint where two holes
+    meet, and the Phone program's sand after the skip takes no derivative.
+    The dots are gone in the capture. **The rings are gone on the owner's
+    iPhone** (2 December 2026: "Rings are gone", on the fixed build served
+    to it), and the cause is confirmed there: its chip answers a
+    derivative taken after the skip with 255 where a sound value is 16
+    and this PC answers 0. Not reported either way on the phone: the
+    dotted lines. Left: about twenty other derivatives taken inside branches
+    in the ground's programs (the collar's, the tee pad's, bloom,
+    ripples, contours, mowing, divots): undefined on some chips by the
+    letter, none reported. And on this PC `fwidth` inside the hazard loop
+    reads 0 with or without the skip, so Low's and High's bunker edges
+    may be harder-stepped on Windows than they were drawn to be: not
+    looked at.
+  - **On the Phone tier Seaside's rough is bare paint from a distance**
+    (seen 1 December 2026 in the same captures: 0.9.24 on the left of
+    `bench/shots/bands/studio/crop1ab.png` has golden fescue tufts
+    scattered across the rough from above, this branch has none past the
+    carpet's 16 m). The far scatter went with the carpet and Phone's ring
+    is nine tiles. A look lost on the phone against 0.9.24; shown to the
+    owner, who was offered a thin far scatter on the Phone tier only,
+    measured on the phone, and chose to leave it (2 December 2026:
+    "Leave it"). Not owed; in IDEAS.md, *Turned down*.
+  - **The main thread does more a frame than 0.9.24's on some cells**
+    (`--paced`, 1 December 2026; RESEARCH, *Seaside High with the rate
+    held at 60*): Seaside High +3 to +15% (two runs), Redwood Coast Low
+    +6 to +8%, Northern Woods Low's first tee +10%; Southern Pines Low
+    and Desert Resort Low level. 0.05 to 0.26 ms of a 16.7 ms frame on
+    this machine; a larger share on a slow processor. The rework's
+    ceiling is 0.9.24's processor time, so this was a miss. **Traced and
+    mostly fixed the same day** (RESEARCH, *The processor's fixes*): a
+    profile by function put it on three.js walking more objects, most of
+    them the see-through copies of tree meshes kept in the scene while
+    empty, and the ring's tile groups; a copy is now in the scene only
+    while it holds trees (`SEE_COPIES_ON_DEMAND`) and a tile is a record,
+    not a group (`FLAT_TILES`). After: Redwood Coast Low and Northern
+    Woods Low level with 0.9.24. **Still open: Seaside High, 3 to 7% up
+    (0.06 to 0.15 ms)**, browser work the profile cannot name. Owed: what
+    that is; `--paced` on the other landscapes and tiers; the fixes seen
+    in motion (a tree turning see-through as the camera comes up to it).
+    The fixed build matches the unfixed one to the eye, not to the bit
+    (at most 0.024% of a view's pixels, by under 1 in 255).
+  - A moving camera and a played round; the rough and native spots.
+  - The trees' saving (`NEAR_UNSEEN`) with and without, measured on
+    Desert Resort only (6 to 11 points on Low).
+  - Something uploads 28 KB a frame in 5 `bufferSubData` calls at a still
+    camera on Desert Resort Low, lawn or no lawn (gl-count, 1 December
+    2026). Not traced; not known whether 0.9.24 does.
+  - **The owner's look choices of 1 December 2026, built and seen in
+    stills only** (RESEARCH, *Mountain's meadow and Hawaii's native
+    grass*): Mountain's meadow on an olive paint of its own (the blades
+    keep the region's colours: recolouring them dulled the rough's yellow
+    flower clumps course-wide; a colour for each ground is in IDEAS.md);
+    Hawaii's
+    native grass a deeper green, taller, with a pink-buff accent (its
+    seed heads keep the shared tan of floor.js `STAND.grassbunch`).
+    **Hawaii's change is course-wide**: the tufts in its rough take the
+    same colours and went from bright lime to a duller green with tan
+    stalks; the owner was shown that pair too.
+    **The owner passed both from the pictures the same day** (Mountain:
+    "option a"; Hawaii: "it looks like you did some recoloring. That
+    looks good to me now"). On Low both read yellower than on High; not
+    seen from above, on Medium, Ultra or the phone, or in motion.
+  - **The Pacific Northwest's native grass under trees: joined into
+    groves** (the owner, 1 December 2026, having first said keep: "i like
+    the looks of it, but i want the patches to feel more connected
+    instead of just adding under every tree. Can we do a better job of
+    combining into one shape so it doesnt look like bubbles under the
+    trees? Maybe only add it if there are a certain amount of trees close
+    to one another?"). Built two ways and shown from above on two holes
+    (src/groves.js, generator 105): A, groves of four or more only (5.4%
+    of a course, tree lines left with almost none), and B, tree-line
+    trees joined into bands and one shape a grove (9.5%). **The owner
+    chose B** ("B for PNW"). Not committed yet; not seen from the play
+    camera by the coordinator, on Low, or in a round.
+  - The plan's item 7 (fewer draws a ring) is removed with step 4, by
+    the owner, 1 December 2026; its items 8 to 12 are not built
+    (`docs/studies/fairway-1-0/PERF-PLAN.md`, local).
+  - The see-through trees' extra dissolve copies and the tree-in-the-way
+    ring's two programs at load: not cut.
+  - `THIN_SORT` not seen in motion.
+- [ ] **Trees near the camera** (the owner, 30 November 2026: "Trees off
+  camera are also disappearing with their shadows (like if a tree is behind
+  me). I'm thinking trees should become semi transparent when we are close,
+  dont obstruct the camera view at all, and dont remove their shadows, and
+  we need to make it clear if the tree is in between the ball and the aim
+  point"). Built and switched on on `fairway-1-0` (c92be11b, 30 November
+  2026). Every smoke journey has run on it twice (51 of 51 on 30 November;
+  50 of 51 on 39f8926b, 1 December, the one failure the `look` flake in
+  *Known wrong*). Its saving is not measured by itself. What it does:
+  - a cleared tree is drawn see-through and keeps its shadow
+    (instance-cull.js, vegetation.js);
+  - only a tree that can be in the picture is cleared (camera-tours.js
+    `viewClearing`);
+  - a pure rule finds a tree on the shot's path (flight-trees.js), shown as
+    a word on the lie's line, a ring on the tree and the aim line dimmed past
+    it (round-hud.js, tree-way.js, renderer.js; the owner: "The tree warning
+    looks good").
+
+  **Leaves slow or stop a ball**, built and wired at Real (the owner, 1
+  December 2026: "c. Make the leaves slow/stop a ball (but have some level of
+  randomness to it like real life. And keep both warnings.", then, shown
+  three strengths, "Real for the leaves"; RESEARCH *Leaves that slow or stop
+  a ball*).
+  - **The rule**: src/leaves.js. It is pure and seeded by the shot's own
+    numbers and the tree, so every screen flies the same ball. physics.js
+    `simulateShot` runs it on air steps when a caller passes `leaves`.
+  - **Who passes it**: main.js `flyShot` (a person's, a monitor's and a
+    computer golfer's shot alike; not on the range, not in a practice
+    challenge, never a putt), `rivalTrails`, and ai/golfer.js's full shots in
+    Node. No preview does.
+  - **One crown for all three**: the warning (flight-trees.js), the rustle
+    (audio.js `canopyContacts`) and the physics. A punch under the branches
+    neither warns nor rustles.
+  - **`CONIFERS` and `PALMS` moved into species.js**; built-world.js
+    re-exports them.
+  - **No word on the shot when leaves stop a ball**, sound only, as a
+    trunk hit shows none either: decided by the owner (2 December 2026:
+    "no words on screen if a tree or its leaves stop a ball is fine").
+  - **Tests**: leaves 11, leaves-wiring 5 (six flights pinned to the bit
+    from before), flight-trees 9, sound 14, rival 13, round-matrix 16,
+    ai-golfer 8, challenge-virtual 37, all passing.
+  - **tools/leaves-bench.mjs at Real**: a 7-iron through the middle of an oak
+    meets nothing 18% of the time, comes out the far side 87%, drops under
+    the tree 6%, and loses a median of 36 yd.
+  - **The computer golfers** (tools/ai-bench.mjs with and without
+    `--no-leaves`) scored the same within 0.2 strokes at every handicap,
+    meeting leaves 0.5 to 2 times a round.
+
+  Owed for the leaves:
+  - not played by a person;
+  - driven in the built game once on purpose (1 December 2026: five
+    7-irons at a fir on the Pacific Northwest and five at an oak on
+    Parkland through the game's own shot path, the warnings matching what
+    happened, one ball dropped under the fir, each shot repeating exactly
+    on a second load; RESEARCH) and by the smoke journeys (51 of 51 on
+    the dist with the crowns kept), none of which aims at a crown; the
+    encounters were inferred from the flight's speed, as the capture
+    hooks could not then read a shot's `leafHits` or contacts
+    (`window.__lastShot()` in tools/capture/build-hooked.mjs reads them
+    since 2 December 2026, not yet used in a capture). No person has
+    watched or heard it;
+  - the warning's graded words (`crownOdds`) are offered and not built;
+  - big crowns (live oak, banyan, monkeypod) are nearly walls through the
+    middle (a 7-iron: 6% meet nothing, 32% drop under it);
+  - a chip into a spruce's lowest branches drops under it two times in
+    three;
+  - the computer golfers plan blind to trees (their scores did not move on
+    the bench), so teaching them a punch-out is undecided;
+  - the stored tour ratings (`fairway-ratings-v1`) carry no version, so
+    courses rated before leaves keep those ratings.
+
+  Owed:
+  - the frame rate with and without its saving (`NEAR_UNSEEN`: whole trees
+    behind the camera only within 25 m) on every tier against 0.9.24:
+    measured on Desert Resort only (1 December 2026: worth 6 to 11 points
+    of card time on Low, 1 to 2 on High; RESEARCH, *Attribution on the two
+    deserts and Redwood*);
+  - whether that saving visibly changes an off-screen tree's shadow shape
+    on a turn;
+  - seen by the owner in a round, a moving camera included;
+  - rocks, logs and houses in the way are still hidden outright, shadow and
+    all;
+  - the bay's lens shift is not counted in `crownInPicture`;
+  - a phone held sideways with the word moved over the club box (seen only
+    in the row, where the meter's shape name lay across it).
+
+  **No ring at a distance** (the owner, the same day, seeing tall old blades
+  standing in a band just past Parkland's carpet): nothing taller, darker or
+  sparser may start at a radius from the camera. On lawn the course-wide
+  scatter blades go altogether; on fescue they take the carpet's height and
+  colour.
+- [ ] **2. Sky and light by the hour.** A painted sky on every tier (Phone,
+  Low and Medium have no clouds today), then morning and evening light:
+  coloured shade, crowns that glow at low sun. **Weather is part of this
+  piece** (the owner, 1 December 2026: "together. Move the weather pieces
+  to piece 2"): overcast, showers and a wet course, and wind and rain that
+  change during a round (IDEAS.md, *Rain and a wet course* and the weather
+  idea above it, both marked as this piece's). **Next after piece 1, and
+  not started until the owner says** ("piece 2 next but not until i say
+  so").
+- [ ] **3. Built courses in their real place.** Three parts: the real
+  horizon round a built course in place of one kind of scenery a side; the
+  real colours of its unmown ground as broad tones; real buildings and
+  bridges. **To prove first:** that the builder's page can fetch height data
+  for the country round a course. **The owner's calls:** colours read from
+  aerial pictures in shared course files; a real course's clubhouse, after
+  clubhouses left generated courses on 8 November 2026.
+- [ ] **4. Game Night.** One screen that runs an evening for a group: quick
+  games in turn, one ball each, a score across games and a winner. Up to
+  four golfers as a round is today; more is extra work, and the owner's
+  call.
+- [ ] **5. The Combine and Coach.** A set test of about 40 shots scored out
+  of 100 with a line a skill, then drills for the weakest part and a chart
+  of the change. Needs shots kept by club across sessions. Launch-monitor
+  first, and a real monitor through the bridge is still unplayed (*Only the
+  owner can check*).
+- [ ] **Every graphics change leaves the frame rate better on every tier**
+  (the owner, 29 November 2026), measured against the build before it; the
+  build before piece 1 is `bench/ab/1-0-before/index.html` (local, 0.9.24).
+  A change not yet measured, because a game was on the card, is listed on
+  the page as not measured.
+- [ ] **The memory lines in `tools/gpu-gate.mjs` are PLACED** (2 GB of RAM
+  free, 4 and 8 GB of commit left): measure what a test file, a build and a
+  smoke run take, and set them from that. The gate prints the reading and
+  holds nothing back on it; whether `gpuGate` should wait on memory too is
+  open.
+
+Before it: a fix, a builder course's lake or sea side with real shores past
 the corners, was released as 0.9.24 (29 November 2026; DONE.md, *A lake side
 had odd shorelines*); before it, built courses opening on a page loaded from
 run_fairway_server by its home-network address, 0.9.23 (DONE.md, *A phone on
@@ -57,6 +686,24 @@ outlines and its big ZIPs, with the darker grass, before it, 0.9.21 (DONE.md,
 with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
+
+- [ ] **`floodlit-night` fails beside a game on the card, on 0.9.24's
+  build as on 0.9.25's** (2 December 2026, the release's smoke run;
+  DISTRIBUTION_REVIEW, *Addendum, 2 December 2026: v0.9.25*). Switching the
+  floodlights on about a second after a round opens froze the picture 667
+  to 2,650 ms, two to three seconds after the switch, while the arrival
+  camera was still coming down: 5 of 10 runs on 0.9.25, 2 of 5 on 0.9.24,
+  on more than one landscape. No shader program is created at the switch and no
+  game code runs long in the frozen frame
+  (docs/studies/fairway-1-0/flood-programs.mjs, flood-matrix.mjs,
+  flood-frames.mjs, local); a switch five seconds into play did not freeze.
+  **Owed, with the card free:** the journey on the 0.9.25 build (it passed
+  in every earlier full run on the branch), and whether 0.9.25's
+  stalls are longer than 0.9.24's, which ten runs beside a game read as
+  yes and cannot settle. If the journey is to be run beside a game at all,
+  it should switch after the arrival camera lands. Seen and not checked: a
+  see-through tree copy is compiled with no trees in it, so its first real
+  draw may come in play; `whenLinked` gives up after 15 s.
 
 - [ ] **The `online` smoke journey's "the host flies the guest's ball" step
   timed out** (25 November 2026, branch `builder-outlines`): 30 s waiting
@@ -146,7 +793,6 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
     November, held "until its figures are good"; they are now).
   - **45 a second sustained** (the owner's first target) needs about half
     the sustained frame cut.
-  - **No Android has been tried.** One Watch this device run would say much.
   - **Not seen by the owner:** the slope grid and flow on by default on the
     PC (main.js `READING_DEFAULT`), the green lines' new width on a desktop
     (unchanged at one pixel a point), Measure and Watch this device on the
@@ -229,7 +875,45 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   headless Chrome with the frame rate uncapped, so it may be the harness and
   not what a player gets. Every frame comparison needs four loads a build
   until it is understood. docs/history/SURROUNDINGS.md, *A load runs in one
-  of two modes*.
+  of two modes*. **A reading, and a tool, since 1 December 2026** (RESEARCH,
+  *Seaside High with the rate held at 60*): uncapped, the frame is set by
+  the slower of the processor and the card, the processor-bound state
+  costs more a frame, and a build that asks less of the card can flip a
+  cell into it (Seaside High, 12 loads of 12). Not proven as the cause.
+  `tools/frame-ab.mjs --paced` holds the rate at 60 and compares the main
+  thread's work without it.
+- [ ] **The `online` and `online-group` smoke journeys failed in two full
+  runs running (1 December 2026), by the course "Surprise me" rolled: the
+  harness's faults, fixed in tools/smoke.mjs; not yet seen to exercise the
+  new paths.** First read as the relay's connection lost ("ONLINE ·
+  RECONNECTING" in the failure's screenshot): wrong, that screenshot is
+  taken after the journey's `finally` has closed the guests and the
+  relay. What it was: `online`'s fixed launch-monitor drive ended in a
+  penalty on one course, the guest's relief waited ("Guest is choosing
+  their relief", online-host-round.png), `lab.trouble` returns null under
+  a relief so the water step logged "no water in reach", and the
+  journey's own `holeOut` then waited for a putt that could never be
+  allowed; `online-group` waited 30 s for a ball another screen plays out
+  in real time, and a drive can roll for longer than that (43 s and 31 s
+  among forty first-tee drives flown in Node, the game's frame step capped
+  at 50 ms stretching it on a busy machine). Fixed: the water step uses a
+  relief already waiting, `holeOut` takes any relief and moves the balls
+  back beside the pin, the played-out waits are `PLAYED_OUT` 90 s (the
+  ball model's own cap is 70 s), and `settle` names the screen whose ball
+  is still moving. Leaves ruled out (0 leaf hits in the forty drives, each
+  result the same with and without). The morning's 51 of 51 and the
+  passes alone were the roll. **Still open:** a failed "Surprise me"
+  journey cannot be replayed (it rolls every setting with `Math.random`):
+  that wants the full settings printed on failure and a lab hook the
+  lobby uses in place of rolling (a src change, not made).
+- [ ] **A drive still runs long down a fairway steeper than the steepest
+  a ball rests on** (22.1 / 17.6 / 13.9%, soft / medium / firm, PLACED):
+  faster than 1 m/s, so the slope and not the crawl that was fixed on 2
+  December 2026 (DONE.md, *A drive crept down a fairway*; RESEARCH, *A
+  drive that crept down the fairway*). Nine of 1,569 surveyed drives
+  rolled over 30 s this way (docs/studies/fairway-1-0/creep-survey.mjs,
+  local). Not a fault anyone has reported; here so it is not mistaken for
+  the crawl coming back.
 - [ ] **The `phone-portrait` smoke journey failed once** (19 November 2026,
   the full run on the camera build): "one tap further moved the target 0.30
   yd, not 1" -- the aim pad steps a foot inside 20 yd, so the tap on the
@@ -253,7 +937,18 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   green alone. The grass change touches no ball code. **And 25 November
   2026** on the 0.9.21 release build, 50 of 51 in the full run (the failing
   step not kept: only the run's last lines were saved); passed 2 of 2 alone
-  straight after.
+  straight after. **And 1 December 2026** (`fairway-1-0`, 39f8926b, the
+  carpet's performance pass; 50 of 51 in the full run, 1,389 s): a
+  different step, "an animated frame moves, and the Flourishes tab plays
+  one" -- "the flourish preview drew 25 pixels" (threshold 30). Run alone
+  straight after, it failed once the old way, "six putts from two yards and
+  the ball never dropped", on Granite Spire Vista Golf Club, seed
+  PELICAN-8282-2, hole 2 of an Endless run; then passed 3 of 3 alone. **This
+  time the screenshot showed the round already on hole 2
+  with the hole-out's XP card up**: the ball HAD dropped, and the step
+  missed the flourish (it waits 3 s after each putt for
+  `#flourish:not([hidden])`). So at least this failure is the step's wait,
+  not a putt that never dropped.
 - [ ] **The `no-late-shaders` smoke journey failed once** on round F3's build
   (Ultra, a drawn Lowcountry nine, seed HOLLOW-1812: one lit shader built 142
   ms after the course appeared), passed ten times alone, and passed in the
@@ -294,6 +989,15 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 Hardware, browsers and hands the development machine does not have. Nothing
 here is a claim of support until it is done.
 
+- [ ] **Course studio's fly pad, on the owner's iPhone** (branch
+  `fairway-1-0`, 2 December 2026; DONE.md, *Skip says Skip; a phone can fly
+  in Course studio*). Seen at a phone's size on this PC only, upright (375
+  x 812) and sideways (812 x 375): six 44 px buttons above the bar's
+  buttons upright, beside them sideways, clear of the map, and forward and
+  up moved the camera. Owed on the phone: that a held button keeps flying,
+  that dragging the view still turns it while a button is held, and that
+  nothing sits under the phone's home bar.
+
 - [ ] **The darker grass on the projector** (branch `builder-big-zips`, 24
   November 2026; RESEARCH *The turf as the landscape paints it*). The owner
   passed it on the before-and-after pictures; the reason for it was the
@@ -307,7 +1011,7 @@ here is a claim of support until it is done.
   landscapes. Owed: a round on a few landscapes -- is the course too dark,
   do greens read from the approach, is the slope still easy to see on
   mown ground (`inHue` at .55 of the old strength), and do the 15 cm edges
-  look soft and not smeared, on the PC and a phone. The ladder is two
+  look soft and not smeared, on the PC and the owner's iPhone. The ladder is two
   numbers and four steps in turf-ladder.js.
 
 - [ ] **The pull-and-push swing, on the owner's iPhone** (branch
@@ -333,21 +1037,29 @@ here is a claim of support until it is done.
     flight's end waited on something.
   - `lab.state().lastStroke` holds the last reading, with its sample count.
 
-- [ ] **Play the current build by hand** (0.9.24, 29 November 2026). What has
+- [ ] **Play the current build by hand** (0.9.25, 2 December 2026). What has
   been built and seen only in captures, measurements or smoke runs, and still
   exists in the game. The archive has each item's full list.
-  - **Release 0.9.24** (29 November 2026: a builder course's lake or sea
-    side has real shores past the corners -- a lake's ends rounded, the
-    sea's coast turning, two water sides joined). Every smoke journey on the
-    release build is in DISTRIBUTION_REVIEW's addendum. Seen in the game's
-    drawing on a test course and on a top-down map of Worthington; not seen
-    in the builder's Game view on the owner's draft (Course Builder, *A lake
-    or sea side's new shores*). Still unplayed from 0.9.23: a built course
-    opened over run_fairway_server's 192.168.x.x address reaching the tee,
-    or on a real phone. From 0.9.22: a round on ladder B (is it too dark? do
-    the greens stand out from the approach?) and the mowing styles; the
-    builder's outlines and big ZIPs (0.9.21) and online play (0.9.20)
-    (Course Builder entries and below).
+  - **Release 0.9.25** (2 December 2026: piece 1 of the 1.0 work -- the
+    carpet of thin grass on every landscape, native ground on three more,
+    see-through trees and their warnings, leaves that slow or stop a ball,
+    the fairway's crawl fixed, Skip, Course studio's fly pad on a phone).
+    Every smoke journey on the release build is in DISTRIBUTION_REVIEW's
+    addendum. **Played by the owner on the PC before the merge** and passed
+    (the creeping drive, the steeper banks); the bunker rings confirmed gone
+    on the owner's iPhone. Not seen by a person: leaves stopping a ball
+    (ten shots by script), the tree warnings in a round, Course studio's fly
+    pad on the iPhone (*Only the owner can check*, above), the dotted lines
+    across the rough on the iPhone, and the six landscapes on the looks page
+    the owner has not passed (California Coast, Lowcountry, Northern Woods,
+    Parkland, Florida, Seaside). Still unplayed from 0.9.24: a lake or sea
+    side's shores in the builder's Game view on the owner's draft (Course
+    Builder, *A lake or sea side's new shores*). From 0.9.23: a built
+    course opened over run_fairway_server's 192.168.x.x address reaching the
+    tee, or on the owner's iPhone. From 0.9.22: a round on ladder B (is it
+    too dark? do the greens stand out from the approach?) and the mowing
+    styles; the builder's outlines and big ZIPs (0.9.21) and online play
+    (0.9.20) (Course Builder entries and below).
   - **Online play, by hand** (0.9.20, BETA; docs/ONLINE_PLAY.md). A round
     with a friend in another house over the built-in relay: host and guest
     each way round; a phone that opened the game from `run_fairway_server`
@@ -436,7 +1148,7 @@ here is a claim of support until it is done.
     trees from above and the green lines): the Phone setting on the other
     thirteen landscapes; the green reading on by default on the PC, and the
     downhill markers' new speeds there; Measure and Watch this device on a
-    PC; any Android phone.
+    PC.
   - **The surroundings and the faster trees** (0.9.15; the owner signed off
     the look on 13 November and found every landscape faster on the branch
     the same night; the released build has two changes after that, neither
@@ -446,8 +1158,9 @@ here is a claim of support until it is done.
     tree**: look for a shadow missing or doubled across a valley. The
     builder's Surroundings block has not been used by a person. Eleven of
     the fifteen landscapes' final pictures were not looked at one by one.
-    **Frame rate was measured on one desktop graphics card only**: no
-    phone, no laptop, no machine without a graphics card.
+    **Frame rate was measured on one desktop graphics card only**; a
+    laptop or a machine without a graphics card cannot be measured here
+    (the owner's devices are a desktop, a Mac mini and an iPhone).
   - **The rebuilt ball** (0.9.13; the owner played the branch on 12 November
     and said it "feels way better", naming no single check): the hole-out
     banner, the cameras and the cup sound against a ball that now falls and
@@ -528,14 +1241,10 @@ here is a claim of support until it is done.
   bridge with `FAIRWAY_HTTP_HOST` set to the computer's address, open
   `http://<address>:1922` on the phone, Launch monitor, Connect bridge, arm,
   hit. (was: same heading)
-- [ ] **run_fairway_server on a real Mac and a Linux machine.** Built and
-  tested on Windows only. (was: same heading)
-- [ ] **A real phone, an iPad and a weak laptop: the frame rate.** No real
-  phone's graphics have been measured; Report a problem shows the tier and
-  frame rate, so the test produces numbers to state honestly on the page. Low
-  against main on a machine with no graphics card (`profile.mjs --only weak`)
-  is also unmeasured, and is asked for first, every time. (was: same heading;
-  *Low on a weak machine, measured against main*)
+- [ ] **run_fairway_server on the owner's Mac mini.** Built and tested on
+  Windows only; Linux cannot be tried here (the owner's devices are a
+  desktop, a Mac mini and an iPhone). (was: *run_fairway_server on a real
+  Mac and a Linux machine*)
 - [ ] **Other browsers, and what the smoke test does not walk:** Safari,
   Firefox and Edge opening the file (and keeping a saved course's picture when
   it is opened straight from disk); a multi-player stroke round to the end,
@@ -741,6 +1450,11 @@ here is a claim of support until it is done.
   heading)
 
 ## Housekeeping
+
+- [ ] **The documents disagree on how many challenges there are**: 27 in
+  ARCHITECTURE.md's line for `src/challenges.js`, 36 and "99 medals" in
+  PLAYING.md. Count them from the table and correct whichever is wrong.
+  (Found by the 1.0 idea hunt, 29 November 2026; not settled.)
 
 - [ ] **What the rebuilt ball still owes** (merged and released as 0.9.13, 12
   November 2026; all 41 smoke journeys passed on the released build that

@@ -355,6 +355,29 @@
  body:has(#world[data-mode=studio]) #studioBar>button svg{width:18px;height:18px}
  body:has(#world[data-mode=studio]) #studioBar>button:focus-visible{outline:none}
  body:has(#world[data-mode=studio]) #studioBar>button:focus-visible::before{box-shadow:0 0 0 3px var(--cursor)}
+ /* THE STUDIO'S FLY PAD (the owner, 2 December 2026: "on iphone in course
+    studio, there are no flying controls so you can only just pivot the view
+    around"). A phone has no W A S D, the studio's keys are hidden here
+    (#studioKeys, above), and the round's pad belongs to the free-flight bar,
+    which the studio never shows. So the studio bar carries the same six
+    buttons (index.html #studioFly; main.js wires every [data-fly] alike):
+    upright in a row of their own above the bar's buttons, on the right where
+    the round's pad is; sideways (below) beside them, so the bar grows no
+    taller on a screen 390 px high. */
+ body:has(#world[data-mode=studio]) #studioBar>.studio-fly{grid-column:1/-1;justify-self:end;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);grid-template-areas:"up fwd down" "left back right";gap:4px;margin:0}
+ body:has(#world[data-mode=studio]) #studioBar>.studio-fly>button{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:0;background:var(--panel);color:var(--a1);font:800 20px/1 "Saira Condensed",var(--font-ui),sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ #studioFly [data-fly=KeyR]{grid-area:up}
+ #studioFly [data-fly=KeyW]{grid-area:fwd}
+ #studioFly [data-fly=KeyF]{grid-area:down}
+ #studioFly [data-fly=KeyA]{grid-area:left}
+ #studioFly [data-fly=KeyS]{grid-area:back}
+ #studioFly [data-fly=KeyD]{grid-area:right}
+}
+@media (max-height:500px) and (min-width:561px){
+ /* At the bar's foot whether it has two rows of buttons or three: as a cell
+    of the top two rows it stood 23 px over the map (seen at 812 x 375). */
+ body:has(#world[data-mode=studio]) #studioBar{padding-right:160px}
+ body:has(#world[data-mode=studio]) #studioBar>.studio-fly{grid-column:auto;grid-row:auto;position:absolute;right:6px;bottom:0}
 }
 
 /* TOUCH TARGETS IN A ROUND, ON A PHONE (the 1.0 polish, T1; the final audit).
@@ -484,6 +507,11 @@
  /* Sideways the bar stands under the golfers, the map under it -- off the
     top centre, where MENU sat on the pin's yards (round 2). */
  #world[data-mode=play]:not(.aim-view) .minimap{top:112px!important;height:118px!important}
+ /* A tree in the way over the club box as upright (below): in the row,
+    sideways, the meter's shape name ("PITCHING WEDGE · NORMAL") lay across
+    it (seen 30 November 2026, Classic Parkland at 844 x 390). */
+ #world[data-mode=play] .club-control>.lie-readout .tree-way{position:absolute;left:0;bottom:calc(100% + 6px);padding:3px 8px;font-size:11px;line-height:1.2}
+ #world[data-mode=play] .club-control>.lie-readout .tree-way.crown{background:var(--panel);opacity:1;color:var(--soft)}
 }
 @container app (max-width:560px) and (min-height:501px){
  /* Upright: the golfers top right, as on every other screen, and the wind
@@ -502,4 +530,10 @@
  /* As wide as the screen allows, at most 366 (round 5: 366 ran 3 px off
     each side of a 360-wide phone). */
  #world[data-mode=play] .swing-meter{width:min(366px,calc(100% - 24px))!important}
+ /* A TREE IN THE WAY (Fairway 1.0, 30 November 2026; main.js findTreeWay)
+    sits just over the box, not in its first row: in the row it widened the
+    box under the aim pad, which hid it (seen upright, Classic Parkland). A
+    crown's quiet note takes the panel's ground to read over the grass. */
+ #world[data-mode=play] .club-control>.lie-readout .tree-way{position:absolute;left:0;bottom:calc(100% + 6px);padding:3px 8px;font-size:11px;line-height:1.2}
+ #world[data-mode=play] .club-control>.lie-readout .tree-way.crown{background:var(--panel);opacity:1;color:var(--soft)}
 }

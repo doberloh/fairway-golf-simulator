@@ -38,7 +38,7 @@ test('every season keeps the playing turf one hue (snow on the semi-rough except
 
 test('the ground shader eases every turf edge in, and keeps mown slopes in their own hue', () => {
  const src = fs.readFileSync(new URL('../src/ground.js', import.meta.url), 'utf8');
- assert.match(src, /float edgeIn\(float d\)\{float a=max\(\.075,fwidth\(d\)\*\.75\);return 1\.-smoothstep\(-a,a,d\);\}/, '15 cm, or a pixel and a half');
+ assert.match(src, /float edgeIn\(float d\)\{float a=max\(\.075,\(edgeSeam>0\.\?edgeFoot:fwidth\(d\)\)\*\.75\);return 1\.-smoothstep\(-a,a,d\);\}/, '15 cm, or a pixel and a half (the footprint on a seam: ground-derivatives.test.mjs)');
  for (const t of ['tint_semi,edgeIn(semiD)', 'tint_fairway,edgeIn(fwD)', 'tint_fringe,edgeIn(greenD-info.z)', 'tint_green,edgeIn(greenD)', 'tint_semi,edgeIn(dSemi)', 'tint_fairway,edgeIn(dFair)', 'tint_fringe,edgeIn(dFringe)', 'tint_green,edgeIn(dGreen)', 'teeTurf,edgeIn(dTee)'])
   assert.ok(src.includes(t), `eased in: ${t}`);
  assert.match(src, /if\(kind>\.5&&kind<4\.5\)turf=inHue\(turf,dry\*dryGain\*cueSlope\*\.55\);/, 'a mown slope in its own hue');

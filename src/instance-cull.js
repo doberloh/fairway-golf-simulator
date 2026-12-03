@@ -15,6 +15,62 @@ import {treeHash, squareKeep, LOW_TREES} from './low-trees.js';
 // version's half, drawn exactly where the near one is not.
 const FADE_STEPS = 16, SWAP_BAND = 1.15;  // 1.3 drew a wide ring of crowns twice on the Redwood Coast (its line is a third of the screen)
 const fadeWrapped = new WeakSet();
+// SEE-THROUGH, NOT HIDDEN (Fairway 1.0, 30 November 2026; the owner: "trees
+// should become semi transparent when we are close, dont obstruct the camera
+// view at all, and dont remove their shadows"). A tree the play camera clears
+// (vegetation.js clearCameraTrees, `userData.cullHidden`) used to leave every
+// buffer -- the picture and every shadow map -- so its shadow went with it.
+// Now, on a mesh that asks for it (`userData.seeThrough`), it is drawn by a
+// small see-through mesh of its own: the same dissolve as the swap (the fade
+// copy of its material, so no new kind of program), most of its pixels
+// dropped, and casting its WHOLE shadow -- three's shadow pass draws with its
+// own depth material, which never sees the dissolve. A mesh that does not ask
+// (rocks, logs, houses) is hidden as before.
+// `cullHidden[i]`: 0 solid; 1 the default level; above 1, that level itself
+// (of FADE_STEPS, at most FADE_STEPS - 1). A see-through level rides in the
+// red as SEE_BASE + level, above the swap's 0-31, so the swap's dissolve and
+// its pictures are untouched. THE SEE-THROUGH IS ALWAYS THE 4x4 ORDERED
+// PATTERN (the coordinator, 30 November 2026, from the T1 sheets: an even
+// halftone, where the swap's hash read grainy): level L drops exactly L of
+// every 16 pixels in an even grid. Its threshold is bit arithmetic, not a
+// table, to keep every fade program's text short (longer shader text has cost
+// this branch load time).
+// PLACED: 13 of 16 pixels dropped on the line to the ball (the ball and the
+// target must read clearly through it), 14 with the camera inside the crown.
+export const SEE_LEVEL = Object.freeze({line: 13, inside: 14});
+export const seeLevel = v => v <= 1 ? SEE_LEVEL.line : Math.min(FADE_STEPS - 1, v);
+// The most see-through trees a mesh holds at once; past it a tree is hidden
+// as before. PLACED: the camera clears a handful.
+export const SEE_MAX = 64;
+// THE SEE-THROUGH MESHES ARE IN THE SCENE ONLY WHILE THEY HOLD TREES (the
+// processor's side, 1 December 2026: a profile of Seaside High and Redwood Low
+// against 0.9.24 found them the largest part of the objects three walks every
+// frame -- 61 on Seaside, 124 on Redwood, nearly always empty -- and the
+// matrix walk the largest named cost of the difference). Each is added to its
+// mesh's parent when its count goes above 0 and taken out, its card buffers
+// released, when it returns to 0; it is put in for every compile
+// (`forCompile`), as it was made visible for one before. Its transform is the
+// identity, set once (`matrixAutoUpdate` false): the trees it holds are
+// copied from its mesh's own instance matrices, which are in the parent's
+// space as its mesh's are, and nothing ever moves it. Its material is held,
+// for the renderer's cascade, mist and cloud registration and for disposal,
+// by one hidden carrier in the root (`see-through materials`). False is the
+// build before, every copy always in the scene, for measuring.
+export const SEE_COPIES_ON_DEMAND = true;
+const SEE_BASE = 32;
+// The ordered threshold's index, 0-15, as GLSL over `q` (the pixel mod 4)
+// and `a` (q.x ^ q.y); the same precedence in JavaScript, which is how the
+// test reads it.
+export const BAYER_GLSL = '(a&1)<<3|(q.y&1)<<2|a&2|q.y>>1&1';
+// ONLY WHAT THE PICTURE HOLDS IS DRAWN WHOLE NEAR THE CAMERA (30 November 2026,
+// paying for the see-through trees). The `near` ring is kept all round the
+// camera, behind it too, so a turn between rebuilds uncovers nothing; until
+// now every square in it was drawn whole. A square in the ring whose nearest
+// point is past NEAR_WHOLE and which the widened view does not hold is now
+// `unseen`, as squares past the ring already were: kept, for its shadow, as
+// its far version. PLACED: 25 m (the Phone's 15 m ring is inside it, so the
+// Phone is as it was). NEAR_UNSEEN false is the build before, for measuring.
+export const NEAR_UNSEEN = true, NEAR_WHOLE = 25;
 // THE DISSOLVE ONLY WHERE SOMETHING DISSOLVES (9 November 2026): a shader that
 // can discard a pixel keeps the card from skipping hidden pixels early, so a
 // tree material carrying the dissolve made every tree dearer to draw behind
@@ -44,10 +100,12 @@ function ditherFade(material) {
  material.customProgramCacheKey = () => (key ? key.call(material) : '') + '-thinfade';
  material.onBeforeCompile = (shader, renderer) => {
   compile?.call(material, shader, renderer);
-  shader.vertexShader = 'varying float vThin;\n' + shader.vertexShader.replace('void main() {', 'void main() {\n vThin = 0.;')
+  shader.vertexShader = 'varying float vThin;\nvarying float vSee;\n' + shader.vertexShader.replace('void main() {', 'void main() {\n vThin = 0.;\n vSee = 0.;')
    .replace('#include <color_vertex>', `#ifdef USE_INSTANCING_COLOR
  float thinLvl = floor(instanceColor.r * .25 + .001);
- vThin = thinLvl < ${FADE_STEPS}. ? thinLvl / ${FADE_STEPS}. : -(thinLvl - ${FADE_STEPS}.) / ${FADE_STEPS}.;
+ vSee=step(${SEE_BASE}.,thinLvl);
+ float thinOwn=thinLvl-vSee*${SEE_BASE}.;
+ vThin = thinOwn < ${FADE_STEPS}. ? thinOwn / ${FADE_STEPS}. : -(thinOwn - ${FADE_STEPS}.) / ${FADE_STEPS}.;
  vec3 thinColor = vec3(instanceColor.r - thinLvl * 4., instanceColor.gb);
  #define instanceColor thinColor
 #endif
@@ -55,8 +113,14 @@ function ditherFade(material) {
 #ifdef USE_INSTANCING_COLOR
  #undef instanceColor
 #endif`);
-  shader.fragmentShader = 'varying float vThin;\n' + shader.fragmentShader.replace('void main() {',
-   'void main() {\n if (vThin != 0.) { float thinN = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (vThin > 0. ? thinN < vThin : thinN >= -vThin) discard; }');
+  // The ordered threshold, for see-through levels: the 4x4 Bayer matrix as
+  // bits, from the pixel's column x and row y (each 0-3) and a = x ^ y:
+  // 8(a&1) + 4(y&1) + (a&2) + (y>>1&1) -- the 2x2 matrix [0 2; 3 1] nested in
+  // itself. (Pinned against the matrix in tests/instance-cull.test.mjs.)
+  shader.fragmentShader = 'varying float vThin;\nvarying float vSee;\n' + shader.fragmentShader.replace('void main() {',
+   'void main() {\n if (vThin != 0.) { float thinN = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));' +
+   `if(vSee>.5){ivec2 q=ivec2(gl_FragCoord.xy)&3;int a=q.x^q.y;thinN=(float(${BAYER_GLSL})+.5)/16.;}` +
+   ' if (vThin > 0. ? thinN < vThin : thinN >= -vThin) discard; }');
  };
  material.needsUpdate = true;
 }
@@ -109,7 +173,9 @@ const CELL = 64;          // metres on a side
 // `near`: the distance within which a square is kept whatever the view, and
 // drawn whole. Set by each cull from its tier (`near`, graphics.js `cullNear`).
 export const CULL_NEAR = 60;
-const tune = {near: CULL_NEAR, margin: 7, shadows: true, shadowCap: 1000, shadowMaps: true, thinShadowsFrom: null, farTrees: null, farPainted: null, farPaintedPx: null};  // metres, degrees, metres
+// `nearUnseen`, `wholeNear`: NEAR_UNSEEN and NEAR_WHOLE, live.
+const tune = {near: CULL_NEAR, margin: 7, shadows: true, shadowCap: 1000, shadowMaps: true, thinShadowsFrom: null, farTrees: null, farPainted: null, farPaintedPx: null,
+ nearUnseen: NEAR_UNSEEN, wholeNear: NEAR_WHOLE};  // metres, degrees, metres
 const MOVE = 4;           // metres of camera travel before a rebuild
 // The fewest leaf triangles a crown needs before it gets a thinned twin. The
 // grown trees have 13-53 thousand; the Kenney cartoon crowns 40-170.
@@ -151,6 +217,7 @@ function modelRise(name) {
 // Low's own again.
 export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinity, farTrees = 0, farPainted = 0, thinTrees = false, midShare = 0, farPaintedPx = 0, screenPx = null, near = CULL_NEAR, lowTrees = null} = {}) {
  tune.near = near;
+ tune.nearUnseen = NEAR_UNSEEN; tune.wholeNear = NEAR_WHOLE;
  tune.lowTrees = lowTrees;
  // And no far-version lines carried over from the last course's cull (the
  // Phone tier's flight rule sets them live, renderer.js `cullFlying`): a
@@ -479,6 +546,63 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
   r.mesh.parent.add(fade);
   r.fade = fade;
  }
+ // THE SEE-THROUGH MESHES (above, SEE_LEVEL): one for each mesh the camera may
+ // clear, holding at most SEE_MAX trees and drawing nothing while it holds
+ // none. Made now, with the fade meshes, so the renderer's cascades, mist and
+ // cloud shadows register its material as they do theirs, and warmed with
+ // them (`forCompile`). Its own colours: a mesh with none of its own (a
+ // procedural trunk) is drawn white, which its material multiplies to nothing.
+ // A grown tree's meshes (`treeRoot` on shared geometry) cannot have a second
+ // mesh: where their own material already dissolves, the tree is drawn there
+ // at its see-through level; elsewhere it is hidden as before.
+ // Its shadow: every tree it holds is near the camera, so it is drawn whole
+ // into every map the cull told it about -- except a map a far caster serves
+ // (`caster`, which holds these trees too), and past the nearest for a plant
+ // whose shadow is near work (`shadowNear`).
+ const seeMaterials = new Set();
+ for (const r of records) {
+  r.seeFrom = r.mesh.userData.farOf ?? r.mesh;
+  if (!r.mesh.userData.cullHidden || Array.isArray(r.mesh.material) || r.rootAttr) continue;
+  const see = new T.InstancedMesh(r.mesh.geometry, fadeMaterial(r.mesh.material), SEE_MAX);
+  see.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  see.instanceColor = new T.InstancedBufferAttribute(new Float32Array(SEE_MAX * 3), 3);
+  see.castShadow = r.mesh.castShadow; see.receiveShadow = r.mesh.receiveShadow; see.frustumCulled = false;
+  see.userData = {noCull: true, seeOf: r.mesh, model: r.mesh.userData.model, role: r.mesh.userData.role};
+  see.name = 'see-through trees'; see.count = 0; see.visible = false;
+  see.onBeforeShadow = function (renderer, object, camera, shadowCamera) {
+   const k = shadowOf.get(shadowCamera);
+   if (k === undefined) return;
+   this.userData.cullHeld = this.count;
+   if (r.shadowNear && k > 0 || r.caster && k >= (tune.thinShadowsFrom ?? thinShadowsFrom)) this.count = 0;
+  };
+  see.onAfterShadow = restore;
+  r.see = see;
+  if (!SEE_COPIES_ON_DEMAND) { r.mesh.parent.add(see); continue; }
+  r.seeParent = r.mesh.parent;
+  see.matrixAutoUpdate = false; see.updateMatrix();
+  seeMaterials.add(see.material);
+ }
+ // The carrier (SEE_COPIES_ON_DEMAND): hidden, so no render, compile or
+ // census walks it; a scene walk of materials finds the copies' through it.
+ if (seeMaterials.size) {
+  const carrier = new T.Object3D();
+  carrier.name = 'see-through materials'; carrier.visible = false; carrier.matrixAutoUpdate = false;
+  carrier.material = [...seeMaterials];
+  root.add(carrier);
+ }
+ // A copy in its mesh's parent or out of it. Out, it keeps its card buffers,
+ // so refilling it uploads only what changed, as before. Released only when
+ // the course is: the renderer's disposal walks the scene, disposing each
+ // instanced mesh it meets and every material, so a copy out of the scene
+ // then is disposed with its material (the carrier's), or its buffers would
+ // be left on the card.
+ const seeIn = (r, on) => {
+  const s = r.see;
+  if (!SEE_COPIES_ON_DEMAND || !s || (s.parent === r.seeParent) === on) return;
+  if (on) { r.seeParent.add(s); s.matrixWorldNeedsUpdate = true; }
+  else r.seeParent.remove(s);
+ };
+ if (SEE_COPIES_ON_DEMAND) for (const r of records) if (r.see) r.see.material.addEventListener('dispose', () => { if (r.see.parent !== r.seeParent) r.see.dispose(); });
  const visible = new Uint8Array(boxes.length).fill(1);
  // Low's share of each square's trees (`thinTrees`), 1 where all are drawn.
  const keep = new Float32Array(boxes.length).fill(1);
@@ -586,7 +710,12 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
    const groups = all ? 0 : casters.length;
    if (!r.cum || r.cum.length !== groups + 1) r.cum = new Int32Array(groups + 1);
    if (fade && (!r.fadeCum || r.fadeCum.length !== groups + 1)) r.fadeCum = new Int32Array(groups + 1);
-   let out = 0, fo = 0;
+   // See-through rather than hidden (SEE_LEVEL), where the mesh asks for it:
+   // into its see-through mesh, or a grown tree into its own dissolving one.
+   const seeing = !!r.seeFrom?.userData.seeThrough, see = seeing ? r.see : null;
+   const inOwn = seeing && !see && !!rootAttr && !!dstColour && fadeWrapped.has(mesh.material);
+   const sDst = see?.instanceMatrix.array, sColour = see?.instanceColor.array;
+   let out = 0, fo = 0, so = 0;
    for (let g = 0; g <= groups; g++) {
     for (let j = 0; j < runs.length; j += 3) {
      if (!all && (!visible[runs[j]] || pass[runs[j]] !== g)) continue;
@@ -612,11 +741,22 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
      const k0 = r.thinnable && !all ? keep[runs[j]] : 1;
      if (k0 < 1) { let e = start; while (e < end && r.hash[e] < k0) e++; end = e; }
      for (let k = start; k < end; k++) {
-      if (hidden && hidden[order[k]]) continue;
+      const hv = hidden ? hidden[order[k]] : 0;
+      // A cleared tree in a swap's band is drawn see-through by its near
+      // version alone: the far one, drawn too, would only add the same dots.
+      if (hv && (!seeing || asFar && swapQ || see && so >= SEE_MAX || !see && !inOwn)) continue;
+      if (hv && see) {
+       for (let q = 0; q < 16; q++) sDst[so * 16 + q] = src[k * 16 + q];
+       const sl = (SEE_BASE + seeLevel(hv)) * 4;
+       if (srcColour) { sColour[so * 3] = srcColour[k * 3] + sl; sColour[so * 3 + 1] = srcColour[k * 3 + 1]; sColour[so * 3 + 2] = srcColour[k * 3 + 2]; }
+       else { sColour[so * 3] = 1 + sl; sColour[so * 3 + 1] = 1; sColour[so * 3 + 2] = 1; }
+       so++;
+       continue;
+      }
       // Within the fade band of the share: dissolved by how far in (ditherFade).
       const thin = k0 < 1 ? Math.round(Math.max(0, Math.min(1, 1 - (k0 - r.hash[k]) / LOW_TREES.fade)) * FADE_STEPS) : 0;
-      const level = !dstColour ? 0 : asFar ? (swapQ ? FADE_STEPS + swapQ : 0) : Math.max(thin < FADE_STEPS ? thin : FADE_STEPS - 1, swapQ);
-      if (level && fade) {
+      const level = hv ? SEE_BASE + seeLevel(hv) : !dstColour ? 0 : asFar ? (swapQ ? FADE_STEPS + swapQ : 0) : Math.max(thin < FADE_STEPS ? thin : FADE_STEPS - 1, swapQ);
+      if (level && fade && !hv) {
        for (let q = 0; q < 16; q++) fDst[fo * 16 + q] = src[k * 16 + q];
        fColour[fo * 3] = srcColour[k * 3] + level * 4; fColour[fo * 3 + 1] = srcColour[k * 3 + 1]; fColour[fo * 3 + 2] = srcColour[k * 3 + 2];
        fo++;
@@ -641,7 +781,15 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
     fm.clearUpdateRanges(); fm.addUpdateRange(0, fo * 16); fm.needsUpdate = true;
     fc.clearUpdateRanges(); fc.addUpdateRange(0, fo * 3); fc.needsUpdate = true;
    }
-   r.drawn = out + fo; mesh.count = out; mesh.visible = out > 0;
+   if (r.see) {
+    const s = r.see;
+    s.count = so; s.visible = so > 0; seeIn(r, so > 0);
+    const sm = s.instanceMatrix, sc = s.instanceColor;
+    sm.clearUpdateRanges(); sm.addUpdateRange(0, so * 16); sm.needsUpdate = true;
+    sc.clearUpdateRanges(); sc.addUpdateRange(0, so * 3); sc.needsUpdate = true;
+   }
+   r.seen = so;
+   r.drawn = out + fo + so; mesh.count = out; mesh.visible = out > 0;
    if (r.twin) { r.twin.count = out; r.twin.visible = out > 0; }
    // The far maps' one caster (F5): every tree of the part in a square some
    // shadow map needs, in the order the maps need them. The last group --
@@ -655,7 +803,9 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
       if (!all && (!visible[runs[j]] || pass[runs[j]] !== g)) continue;
       if (!all && r.reach && dist[runs[j]] > r.reach) continue;
       for (let k = runs[j + 1], e = k + runs[j + 2]; k < e; k++) {
-       if (hidden && hidden[order[k]]) continue;
+       // A see-through tree keeps its shadow here too (its see-through mesh
+       // draws nothing into the maps this caster serves).
+       if (hidden && hidden[order[k]] && !seeing) continue;
        for (let q = 0; q < 16; q++) cd[co * 16 + q] = src[k * 16 + q];
        if (cc) { cc[co * 3] = srcColour[k * 3]; cc[co * 3 + 1] = srcColour[k * 3 + 1]; cc[co * 3 + 2] = srcColour[k * 3 + 2]; }
        co++;
@@ -681,8 +831,32 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
   has: mesh => meshes.includes(mesh),
   // Something changed that the camera test cannot see: a tree hidden or shown.
   dirty() { stale = true; },
+  // NEW COLOURS FOR A CULLED MESH'S INSTANCES (vegetation.js, the carpet's
+  // colonies and far blades when the ground's paint moves). `fn(i, matrices,
+  // offset, out)` is asked for instance i -- its index as built -- with its
+  // matrix at matrices[offset..offset+15], and writes [r, g, b] into out.
+  // Instances `from` to `to` in the cull's own order, so a caller can spread a
+  // big mesh over frames; the buffers are rewritten once the last is done.
+  // Returns the instance count. A mesh the cull does not hold is recoloured in
+  // its own buffer.
+  recolour(mesh, fn, from = 0, to = Infinity) {
+   const r = records.find(q => q.mesh === mesh), out = [0, 0, 0];
+   if (!r) {
+    const n = mesh.count, m = mesh.instanceMatrix.array, col = mesh.instanceColor?.array;
+    if (!col) return n;
+    for (let i = from, e = Math.min(to, n); i < e; i++) { fn(i, m, i * 16, out); col[i * 3] = out[0]; col[i * 3 + 1] = out[1]; col[i * 3 + 2] = out[2]; }
+    if (to >= n) mesh.instanceColor.needsUpdate = true;
+    return n;
+   }
+   if (!r.srcColour) return r.n;
+   for (let k = from, e = Math.min(to, r.n); k < e; k++) { fn(r.order[k], r.src, k * 16, out); r.srcColour[k * 3] = out[0]; r.srcColour[k * 3 + 1] = out[1]; r.srcColour[k * 3 + 2] = out[2]; }
+   if (to >= r.n) stale = true;
+   return r.n;
+  },
   // Everything back in the buffer, for a render from somewhere else.
   showAll() { all = true; write(); stale = true; },
+  // A mesh's see-through mesh, in the scene or out of it (SEE_COPIES_ON_DEMAND).
+  seeMesh(mesh) { return records.find(q => q.mesh === mesh)?.see ?? null; },
   // EVERY MESH VISIBLE FOR A SHADER COMPILE. three's compile skips a hidden
   // object, and the cull hides any mesh with nothing in view -- and starts
   // every far twin hidden -- so a tree first in view during the hole-out
@@ -693,10 +867,11 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
   // instance counts are untouched -- a compile needs only the object.
   forCompile(fn) {
    const stand = r => r.twin ?? (r.casts ? r.caster : null);
-   const was = records.map(r => [r.mesh.visible, stand(r) ? stand(r).visible : null, r.fade ? r.fade.visible : null]);
-   for (const r of records) { r.mesh.visible = true; if (stand(r)) stand(r).visible = true; if (r.fade) r.fade.visible = true; }
+   // (A see-through mesh out of the scene is put in for it, and taken out after.)
+   const was = records.map(r => [r.mesh.visible, stand(r) ? stand(r).visible : null, r.fade ? r.fade.visible : null, r.see ? r.see.visible : null, r.see ? r.see.count > 0 : null]);
+   for (const r of records) { r.mesh.visible = true; if (stand(r)) stand(r).visible = true; if (r.fade) r.fade.visible = true; if (r.see) { r.see.visible = true; seeIn(r, true); } }
    try { return fn(); }
-   finally { records.forEach((r, i) => { r.mesh.visible = was[i][0]; if (stand(r)) stand(r).visible = was[i][1]; if (r.fade) r.fade.visible = was[i][2]; }); }
+   finally { records.forEach((r, i) => { r.mesh.visible = was[i][0]; if (stand(r)) stand(r).visible = was[i][1]; if (r.fade) r.fade.visible = was[i][2]; if (r.see) { r.see.visible = was[i][3]; seeIn(r, was[i][4]); } }); }
   },
   // `lights`: the shadow-casting lights to sort for, nearest map first (the
   // cascades, or the one sun). Their shadow cameras must already be placed for
@@ -756,7 +931,13 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
    for (let c = 0; c < boxes.length; c++) {
     const b = boxes[c];
     dist[c] = b.distanceToPoint(camera.position);
-    if (dist[c] < tune.near) { visible[c] = 1; unseen[c] = 0; continue; }
+    // Inside the ring: kept whatever the view, and whole -- but past its
+    // always-whole middle a square the widened view does not hold is drawn
+    // as its far version (NEAR_UNSEEN). Every frame the camera has turned 4
+    // degrees or moved 4 m is a rebuild against that frame's own view, and the
+    // 7 degree margin holds the turns between rebuilds, so a square comes back
+    // whole before any of it is on screen.
+    if (dist[c] < tune.near) { visible[c] = 1; unseen[c] = tune.nearUnseen && dist[c] >= tune.wholeNear && !frustum.intersectsBox(b) ? 1 : 0; continue; }
     box.copy(b);
     if (reach) {
      const len = Math.min(tune.shadowCap, (b.max.y - b.min.y) * reach);
@@ -829,7 +1010,11 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
    // against the forest going dead, which is what the first distance swap did.
    let nearCrowns = 0, farCrowns = 0;
    for (const r of records) { if (r.near) nearCrowns += r.drawn; if (r.far) farCrowns += r.drawn; }
-   return {meshes: records.length, squares: boxes.length, squaresDrawn: shown, instances, drawn, shadow,
+   // See-through trees, and the near ring's squares drawn as their far version.
+   let seeThrough = 0, seeMeshes = 0, nearUnseen = 0;
+   for (const r of records) { if (r.seen) { seeThrough += r.seen; seeMeshes++; } }
+   for (let c = 0; c < boxes.length; c++) if (unseen[c] && dist[c] < tune.near) nearUnseen++;
+   return {meshes: records.length, squares: boxes.length, squaresDrawn: shown, instances, drawn, shadow, seeThrough, seeMeshes, nearUnseen,
     thinCrowns: nearCrowns + farCrowns ? +(farCrowns / (nearCrowns + farCrowns)).toFixed(3) : 0,
     rebuilds, skipped, lastRebuildMs: +rebuildMs.toFixed(2)};
   }

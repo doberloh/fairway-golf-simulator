@@ -1419,7 +1419,11 @@ crags, the mesas, the lava; hardpan for the Piedmont's and SoCal's clay),
 or where it names none its own first kind (native grass on a dune or a
 prairie, waste on a sand ridge) -- and gentler ground (from 0.22) within
 12 m below a face is its apron (the landform's next kind: scree, hardpan,
-waste, heather). Never within 6 m of the holes' turf, sand, paths or water.
+waste, heather, native grass). Never within 6 m of the holes' turf, sand, paths or water.
+(Generator 104, 30 November 2026: Mountain's layers offer native grass beside
+rock and scree, its meadows' third ground slot, and its apron stays scree --
+`skinKinds` reads a, b and the floor, not the third slot; California Coast's
+apron is native grass, its landform's channel b.)
 Added to the layers beside what was painted, one undo step; painting by
 hand needs nothing new -- the Paint brushes and Outline were always there.
 All four thresholds PLACED. A file only changes when the button is

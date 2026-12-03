@@ -225,7 +225,7 @@ comes back at all.
 | Fairway, firm | Tour drives that found the fairway, 2007: 30.1 +/- 3.5 yd of run (USGA, 19 venues) | fitted to it |
 | Fairway, medium | USGA 2018 launcher tests on four everyday fairways: 17.8 +/- 13.3 yd; first bounce about a metre high, 3 to 9 yd long (R&A 2008) | fitted to it |
 | Fairway, soft | One irrigation cycle cost 7.7 yd, over 12 yd for a shallow landing (USGA 2018) | PLACED from it |
-| Fairway and tee rolling | A Stimpmeter rolled 5 ft 8 in on a 0.4 in fairway and 3 ft 4 in on a dense tee (USGA 2018) | measured |
+| Fairway and tee rolling | A Stimpmeter rolled 5 ft 8 in on a 0.4 in fairway and 3 ft 4 in on a dense tee (USGA 2018) | measured; sets the rolling above 1 m/s. A release reads about 7% under it since 2 December 2026 (PLACED; *A fairway holds a crawling ball harder*, below) |
 | Semi-rough, rough, sand, the wild ground types | Nothing measured exists for a ball LANDING in rough or sand | PLACED, ordered by how much grass or sand there is |
 
 ### Chips
@@ -273,6 +273,29 @@ fitted to them.
 The speed law is for mown turf only (greens, collars, fairways, tees). Long
 grass, sand and bare ground slow a ball the same at any speed and hold one on a
 far steeper bank.
+
+**A fairway holds a crawling ball harder** (2 December 2026; RESEARCH, *A
+drive that crept down the fairway*). A ball rolling at Stimpmeter speed and a
+ball about to stop are not on the same grass: at a crawl it sits down into
+fairway-height turf. On fairway and tee the law is flat below 1.0 m/s
+(`floor`), not 0.5, and below that the resistance rises as the ball slows, to
+15% more at a standstill (`sit`). Both numbers are PLACED: nothing published
+measures a fairway at a crawl. `c` is NOT rescaled: it is still set by the
+table's 3.9 / 4.9 / 6.2 ft (soft / medium / firm; tee 3.3 / 4.0 / 5.0), so
+every roll at 1 m/s and above is exactly what it was, and only the last metre
+or so is shorter. A Stimpmeter release on them now reads 3.63 / 4.56 / 5.77
+ft (tee 3.07 / 3.72 / 4.65), about 7% under the table: a PLACED departure.
+Rescaling `c` to keep the reading exact was built and measured first, and
+turned down: it lowered `c` about 7%, so every fast fairway roll ran about 7%
+further, and it moved four of the computer golfers' checks out of tolerance.
+
+Why: with the green's shape, a ball on a fairway a little steeper than the
+steepest it rests on found a speed where the slope's pull and the rising
+resistance balanced, and crept down at 0.5-1 m/s for 30 s and more. Now there
+is no steady speed under 1 m/s on any slope: the ball stops, or runs on past
+1 m/s. The steepest fairway a ball rests on rose from 14.4 / 11.4 / 9.0% to
+22.1 / 17.6 / 13.9%. Flat-fairway totals got 0.04 to 0.15 yd shorter;
+greens, collars, rough and sand did not move at all.
 
 ### The putt speed question
 
@@ -407,9 +430,28 @@ In the air it is integrated at 240 steps a second (midpoint), the same at any
 frame rate. At each touchdown `bounce` is called. When a bounce comes back off
 the ground slower than 0.3 m/s (a hop 5 mm high, Penner's own switch) the ball
 is on the ground and slides or rolls from there. A ball whose path crosses the
-hole is handed to `cupSim` and handed back when it leaves or rests. Trees,
+hole is handed to `cupSim` and handed back when it leaves or rests. Trunks,
 rocks, poles and standing flagsticks are vertical cylinders; houses, club
 buildings, walls and bridge decks are boxes.
+
+**Leaves** (since 1 December 2026, src/leaves.js; RESEARCH *Leaves that slow
+or stop a ball*). A caller may pass `leaves`, a strength: the game plays
+`real`. Then, on every air step, the ball's path through a tree's crown
+builds up leaf depth: distance flown times the crown's density, heavier
+toward the middle. At seeded thresholds the ball meets something:
+
+- leaves and twigs: keeps 86-97% of its speed, turned up to 5 degrees;
+- a branch: keeps 45-80%, turned up to 20 degrees;
+- a limb: keeps 8-30%, knocked back and down, so it usually drops under the
+  tree.
+
+Each crossing is seeded by the shot's gridded numbers and the tree's place,
+so every screen flies the same ball. Only a round's shot passes `leaves`:
+not the range, not a practice challenge, never a putt, never a preview.
+Without it nothing changes, to the bit (tests/leaves-wiring.test.mjs). The
+result carries `leafHits`, and each encounter is a contact marked `leaf`:
+`canopy` for leaves or a branch, `trunk` for a limb. Every number is PLACED;
+no published measurement exists.
 
 A ball that lands with backspin left and stops still has that spin, and the
 ground then drags it backwards: that is how a ball comes back. A ball that
@@ -429,6 +471,12 @@ passes as before (148 of 148).
 
 ## Things the model does not do
 
+- **A ball staying up in a tree.** One that loses nearly all its speed in a
+  crown falls out of it instead. No rate is published, and staying up would
+  need the lost-ball rules in mid-flight.
+- **Bare trees in winter.** Leaves are on all year; the Season setting is
+  looks only.
+- **Wind inside a crown.**
 - **Grain.** Putting with or against the grain moves a Stimpmeter roll by
   24 to 30 in (Penn State). No published directional model exists.
 - **Wet, dew, time of day.** The three conditions are the player's to set.

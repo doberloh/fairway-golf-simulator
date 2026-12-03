@@ -91,6 +91,11 @@ test('a ball through a crown rustles once per tree',()=>{
  // Under the crown, or beside it, nothing.
  assert.equal(canopyContacts(pts.map(p=>({...p,y:4})),[tree],q=>q).length,0);
  assert.equal(canopyContacts(pts.map(p=>({...p,x:30})),[tree],q=>q).length,0);
+ // The crown is the leaves' shape: 6 m up is under this oak's branches (7 m).
+ assert.equal(canopyContacts(pts.map(p=>({...p,y:6})),[tree],q=>q).length,0);
+ // A crown whose leaves touched the ball (physics' own contacts) adds no rustle.
+ assert.equal(canopyContacts(pts,[tree],q=>q,[{t:.9,what:'canopy',leaf:true,speed:20,x:0,y:14,z:48}]).length,0);
+ assert.equal(canopyContacts(pts,[tree],q=>q,[{t:.9,what:'rough',speed:20,x:0,y:0,z:48}]).length,1);
 });
 
 test('water is found near water and not far from it',()=>{

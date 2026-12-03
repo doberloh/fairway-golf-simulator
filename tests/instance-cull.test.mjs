@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {cullInstances} from '../src/instance-cull.js';
+import {cullInstances, SEE_COPIES_ON_DEMAND} from '../src/instance-cull.js';
+import {switchedOff} from './switched-off.mjs';
 
 // A 1 km square of "trees" 20 m apart, each coloured by its own position so a
 // matrix that travels without its colour is caught.
@@ -93,6 +94,126 @@ test('a hidden tree stays hidden, and showAll puts everything back', () => {
  // A change it cannot see from the camera: the tree is no longer hidden.
  hidden[inside] = 0; cull.dirty(); cull.update(cam, null);
  assert.ok(held(mesh).some(t => t.x === 0 && t.z === -500));
+});
+
+test('a cleared tree on a mesh that asks is see-through, not hidden, and keeps its whole shadow (Fairway 1.0)', async () => {
+ const {SEE_LEVEL, SEE_MAX} = await import('../src/instance-cull.js');
+ const {group, mesh, spots} = field(), cam = camera(), light = sunOver();
+ const hidden = new Uint8Array(spots.length), inside = spots.findIndex(([x, z]) => x === 0 && z === -500), line = spots.findIndex(([x, z]) => x === 20 && z === -480);
+ hidden[inside] = 14; hidden[line] = 1; mesh.userData.cullHidden = hidden; mesh.userData.seeThrough = true;
+ mesh.castShadow = true;
+ const cull = cullInstances(group), see = cull.seeMesh(mesh);
+ assert.ok(see && see.count === 0 && !see.visible, 'a see-through mesh, empty until something is cleared');
+ assert.equal(see.parent, SEE_COPIES_ON_DEMAND ? null : group, 'an empty see-through mesh is in the scene only on the old path');
+ assert.ok(see.castShadow, 'it casts');
+ assert.ok(String(see.material.customProgramCacheKey()).endsWith('-thinfade'), 'the dissolve\'s copy of the material, no new kind');
+ cull.update(cam, null, [light]);
+ assert.ok(!held(mesh).some(t => t.x === 0 && t.z === -500), 'not in the solid mesh');
+ assert.equal(see.count, 2);
+ assert.ok(see.visible);
+ assert.equal(see.parent, group, 'a see-through mesh holding trees is in its mesh\'s parent');
+ // Each carries its own colour and its level above the swap's: 32 + 14 and 32 + 13.
+ const got = held(see).map(t => ({x: t.x, z: t.z, level: Math.floor(t.r * .25 + .001), r: t.r - Math.floor(t.r * .25 + .001) * 4, g: t.g}));
+ const a = got.find(t => t.x === 0), b = got.find(t => t.x === 20);
+ assert.equal(a.level, 32 + SEE_LEVEL.inside); assert.equal(b.level, 32 + SEE_LEVEL.line);
+ assert.ok(Math.abs(a.r - .5) < 1e-3 && Math.abs(a.g) < 1e-3, 'colour travels with its tree');
+ // Its shadow: drawn whole into the map the cull was told about, and into a floodlight's.
+ assert.equal(shadowCount(see, light), 2);
+ assert.equal(shadowCount(see, new T.SpotLight()), 2);
+ assert.equal(see.count, 2, 'the count is put back after the shadow pass');
+ // Back to solid: in the solid mesh again, the see-through mesh empty.
+ let released = 0; see.addEventListener('dispose', () => released++);
+ const buffers = [see.instanceMatrix, see.instanceColor, see.geometry];
+ hidden[inside] = 0; hidden[line] = 0; cull.dirty(); cull.update(cam, null, [light]);
+ assert.ok(held(mesh).some(t => t.x === 0 && t.z === -500));
+ assert.equal(see.count, 0);
+ assert.equal(see.parent, SEE_COPIES_ON_DEMAND ? null : group, 'emptied, it leaves the scene');
+ // Emptied, it keeps its buffers (nothing released, the same attributes and
+ // geometry); refilled, the same attributes are written again, not new ones.
+ assert.equal(released, 0, 'an emptied see-through mesh was released');
+ const version = see.instanceMatrix.version;
+ hidden[inside] = 14; cull.dirty(); cull.update(cam, null, [light]);
+ assert.equal(see.parent, group); assert.equal(see.count, 1);
+ assert.deepEqual([see.instanceMatrix, see.instanceColor, see.geometry], buffers, 'refilled with new buffers');
+ assert.ok(see.instanceMatrix.version > version, 'refilled without an upload of the same buffer');
+ assert.equal(released, 0);
+ // Released only with the course: out of the scene when its material is disposed.
+ hidden[inside] = 0; cull.dirty(); cull.update(cam, null, [light]);
+ see.material.dispose();
+ assert.equal(released, SEE_COPIES_ON_DEMAND ? 1 : 0, 'an out-of-scene copy left on the card at disposal');
+ assert.ok(SEE_MAX >= 16);
+});
+
+test('the see-through pattern is the 4x4 ordered matrix, so level L drops exactly L of every 16 pixels', async () => {
+ const {BAYER_GLSL, SEE_LEVEL} = await import('../src/instance-cull.js');
+ // The shader's own expression, read with JavaScript's precedence (the same
+ // as GLSL's for these operators).
+ const at = new Function('q', 'a', `return ${BAYER_GLSL};`);
+ const MATRIX = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+ for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) assert.equal(at({x, y}, x ^ y), MATRIX[y][x], `pixel ${x}, ${y}`);
+ for (const level of [SEE_LEVEL.line, SEE_LEVEL.inside]) {
+  let dropped = 0;
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((at({x, y}, x ^ y) + .5) / 16 < level / 16) dropped++;
+  assert.equal(dropped, level);
+ }
+});
+
+test('a mesh that does not ask keeps the old hide, and the see-through mesh is warmed with the rest', () => {
+ const {group, mesh, spots} = field(), cam = camera();
+ const hidden = new Uint8Array(spots.length), inside = spots.findIndex(([x, z]) => x === 0 && z === -500);
+ hidden[inside] = 1; mesh.userData.cullHidden = hidden;
+ const cull = cullInstances(group), see = cull.seeMesh(mesh);
+ cull.update(cam, null);
+ assert.ok(!held(mesh).some(t => t.x === 0 && t.z === -500));
+ assert.equal(see.count, 0);
+ // In the scene and shown for the compile (three's compile walks the visible
+ // scene), then put back as it was: out of it again on demand.
+ let shown = false, inScene = false; cull.forCompile(() => { shown = see.visible; inScene = see.parent === group; });
+ assert.ok(shown && inScene && !see.visible, 'shown for the compile, then put back');
+ assert.equal(see.parent, SEE_COPIES_ON_DEMAND ? null : group);
+});
+
+// THE SEE-THROUGH MESHES ON DEMAND (1 December 2026): out of the scene while
+// empty, their transform the identity and fixed, their material still found by
+// a walk of the scene (the renderer registers cascades, mist and clouds that
+// way, and disposes by it); SEE_COPIES_ON_DEMAND false is the build before.
+test('an empty see-through mesh is out of the scene, its material still found by a scene walk; off, every one stays in', async () => {
+ assert.equal(SEE_COPIES_ON_DEMAND, true);
+ const check = (cullWith, onDemand) => {
+  const {group, mesh, spots} = field();
+  mesh.userData.cullHidden = new Uint8Array(spots.length); mesh.userData.seeThrough = true;
+  const cull = cullWith(group), see = cull.seeMesh(mesh);
+  const mats = new Set(); group.traverse(o => { for (const m of [o.material ?? []].flat()) mats.add(m); });
+  assert.ok(mats.has(see.material), 'its material is found by a walk of the scene');
+  const carrier = group.children.find(o => o.name === 'see-through materials');
+  if (!onDemand) { assert.equal(see.parent, group); assert.ok(see.matrixAutoUpdate); assert.equal(carrier, undefined); return; }
+  assert.equal(see.parent, null);
+  assert.ok(!see.matrixAutoUpdate && see.matrix.equals(new T.Matrix4()), 'the identity, fixed');
+  assert.ok(carrier && !carrier.visible && !carrier.isMesh, 'one hidden carrier, not a mesh');
+  let walked = 0; group.traverseVisible(o => { if (o === carrier) walked++; });
+  assert.equal(walked, 0, 'no render or compile walk reaches the carrier');
+ };
+ check(cullInstances, true);
+ // The build before: the module with its switch off.
+ const off = await switchedOff('instance-cull.js', 'export const SEE_COPIES_ON_DEMAND = true;', 'export const SEE_COPIES_ON_DEMAND = false;');
+ check(off.cullInstances, false);
+});
+
+test('the near ring keeps every square, but out of the view past 25 m they are its far version (NEAR_UNSEEN)', async () => {
+ const {NEAR_WHOLE} = await import('../src/instance-cull.js');
+ const {group, mesh, spots} = field(), cam = camera(), cull = cullInstances(group);
+ // 45 m off the field's edge and facing away from it: the ring behind is
+ // kept, and counted unseen.
+ cam.position.set(0, 2, -555); cam.lookAt(0, 2, -2000); cam.updateMatrixWorld();
+ cull.update(cam, null);
+ const kept = mesh.count, unseen = cull.stats().nearUnseen;
+ assert.ok(unseen > 0, 'squares in the ring out of view are its far version');
+ assert.ok(kept >= spots.filter(([x, z]) => Math.hypot(x, z + 520) < NEAR_WHOLE).length);
+ // Off, as before: the same trees kept, none unseen.
+ cull.tune({nearUnseen: false}); cull.update(cam, null);
+ assert.equal(cull.stats().nearUnseen, 0);
+ assert.equal(mesh.count, kept, 'only how they are drawn changes, never which are kept');
+ cull.tune({nearUnseen: true});
 });
 
 test('meshes that opt out, and single meshes, are left alone', () => {

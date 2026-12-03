@@ -78,6 +78,14 @@ export const crownRadius = tree => CROWN_FRACTION[tree.kind] ? CROWN_FRACTION[tr
 // tall, but a handful of canes with gaps a ball goes straight through.
 export const NO_TRUNK = new Set([...GROUND_PLANTS, 'ocotillo']);
 
+// THE CONIFERS AND THE PALMS, by species: the roles a built course draws by
+// (built-world.js, freeze.js, the builder) and the crowns a ball meets
+// (leaves.js). They lived in built-world.js until 1 December 2026, which
+// imports the generator; here physics can read them. built-world.js
+// re-exports both, so its importers are unchanged.
+export const CONIFERS = new Set(['norpine', 'bdjuniper', 'prcedar', 'mtponderosa', 'mtlodge', 'mtspruce', 'slshore', 'cccypress', 'ccmpine', 'cctorrey', 'nwfir', 'nwcedar', 'nwhemlock', 'drafghan', 'draleppo', 'hicookpine', 'pine', 'cedar', 'spruce', 'fir', 'hemlock', 'redcedar', 'redwood', 'youngredwood', 'lodgepole', 'bluespruce', 'whitepine', 'balsamfir', 'longleafpine', 'loblollypine', 'slashpine', 'baldcypress', 'ashejuniper', 'rmjuniper', 'aleppopine', 'afghanpine', 'norwayspruce', 'lowcypress', 'southloblolly', 'southlongleaf', 'southwhitepine', 'alligatorjuniper', 'montereycypress', 'montereypine', 'torreypine', 'ponderosa', 'sugarpine', 'incensecedar', 'redfir', 'noblefir', 'westernlarch', 'westernjuniper', 'utahjuniper', 'pinyonpine', 'easternredcedar', 'shortleafpine', 'pitchpine', 'redpine', 'jackpine', 'tamarack', 'blackspruce', 'sitkaspruce', 'shorepine', 'cookpine']);
+export const PALMS = new Set(['drdate', 'drfan', 'flcoconut', 'flroyal', 'lowsabal', 'palm', 'hala', 'royalpalm', 'travelerspalm', 'cabbagepalm', 'fanpalm', 'datepalm']);
+
 // THE KEYS' TREES (the study's specs, PLACED within them): heights h0-h1 m
 // and crown radius r0-r1 m.
 export const TREE_SIZE={royalpalm:[15,21,3,4.5],travelerspalm:[6,9,2.5,3.5],mangrove:[4,7,3,4],gumbolimbo:[8,13,4,6],banyan:[14,20,10,15],

@@ -19,7 +19,8 @@ test('every recipe names ground types that exist, and a biome with blowouts leav
  for (const [key, bio] of Object.entries(BIOMES)) {
   const o = bio.landform;
   if (!o) continue;
-  for (const ch of ['a', 'b', 'floor']) if (o.kinds?.[ch]) {
+  // `c`, the third slot (30 November 2026; tests/native-slots.test.mjs).
+  for (const ch of ['a', 'b', 'c', 'floor']) if (o.kinds?.[ch]) {
    assert.ok(GROUNDS[o.kinds[ch]], `${key}: channel ${ch} is ${o.kinds[ch]}, not a ground type`);
    assert.ok(o.gates?.[ch]?.near >= 0 && o.gates[ch].ramp > 0, `${key}: channel ${ch} has no gate`);
   }
@@ -51,7 +52,7 @@ test('the gates keep every ground type off the playing lines', () => {
  for (const [key, bio] of Object.entries(BIOMES)) {
   const o = bio.landform;
   if (!o) continue;
-  for (const ch of ['a', 'b', 'floor']) if (o.gates?.[ch]) {
+  for (const ch of ['a', 'b', 'c', 'floor']) if (o.gates?.[ch]) {
    assert.equal(wildGate(o.gates[ch].near - .01, o.gates[ch]), 0, `${key} ${ch}`);
    assert.equal(wildGate(o.gates[ch].near + o.gates[ch].ramp, o.gates[ch]), 1, `${key} ${ch}`);
   }
@@ -74,8 +75,10 @@ const WATER = {rivers: 1, creeks: 2, water: 60, lakes: 1};
 test('each landscape has the ground its recipe asks for, and only where the lie rules allow', () => {
  // (The Rockies', the Sonoran's and the High Plains' entries are the Mountain's, Desert Mountain's and
  // Prairie & Sand Hills' since they left, 8 November 2026.)
- const want = {mountains: ['rock', 'scree'], dmountain: ['rock', 'waste', 'hardpan'], seaside: ['native', 'heather'],
-  prairie: ['native'], parkland: ['native'], pacnw: ['pinestraw'], calcoast: ['pinestraw']};
+ // Native ground on Mountain (its third slot), the Pacific Northwest (under the rough's trees) and
+ // California Coast (its drifts) since generator 104, 30 November 2026.
+ const want = {mountains: ['rock', 'scree', 'native'], dmountain: ['rock', 'waste', 'hardpan'], seaside: ['native', 'heather'],
+  prairie: ['native'], parkland: ['native'], pacnw: ['pinestraw', 'native'], calcoast: ['pinestraw', 'native']};
  for (const [biome, kinds] of Object.entries(want)) {
   const w = generateWorld({seed: SEEDS[0], biome, holes: 9, trees: 60, homes: true, ...WATER});
   const seen = new Set();

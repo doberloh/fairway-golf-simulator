@@ -8,7 +8,7 @@
 //
 //   node tools/frame-sweep.mjs --goal surroundings --a bench/ab/base-0914.html --b dist/index.html
 //        [--tiers high,ultra] [--biomes mountains,parkland] [--spots tee1,flyhigh]
-//        [--rounds 2] [--label sweep] [--util 30 --temp 75 --rest 1]
+//        [--rounds 2] [--label sweep] [--util 30 --temp 75 --rest 1] [--cap <runs a goal may log>, none by default]
 //        [--settle 600 --frames 400]   frames drawn before timing, and timed
 //   node tools/frame-sweep.mjs --table --label sweep [--tiers ...] [--biomes ...]
 //        the table again from the saved runs, starting nothing
@@ -51,6 +51,14 @@ export function rowOf(j) {
  out.load = {a: med(j.results.A.map(r => r.loadMs)) / 1000, b: med(j.results.B.map(r => r.loadMs)) / 1000};
  return out;
 }
+// Why a frame-ab run failed: the error's own message (the gate's refusal, say)
+// rather than the last lines of its stack, which are "at ..." frames and the
+// Node version and say nothing.
+export function whyFailed(r) {
+ const lines = String(r.stderr || r.stdout || '').split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('at ') && !/^Node\.js v[0-9]/.test(s) && s !== '^');
+ const err = lines.filter(s => /^[A-Za-z]*Error\b/.test(s)).pop();
+ return err ?? (lines.slice(-2).join(' / ') || `exit ${r.status ?? r.signal}`);
+}
 const pct = (a, b) => `${((b - a) / a * 100 >= 0 ? '+' : '') + ((b - a) / a * 100).toFixed(0)}%`;
 export function line(biome, tier, row) {
  const spots = Object.keys(row).filter(k => k !== 'load');
@@ -63,11 +71,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.join(ROOT, 'tools'
  for (const tier of TIERS) for (const biome of LANDSCAPES) {
   const file = saved(biome, tier);
   if (!only && (again || !fs.existsSync(file))) {
-   const args = ['tools/frame-ab.mjs', '--goal', String(flag('goal', '')), '--cap', '1000', '--util', String(flag('util', 30)), '--temp', String(flag('temp', 75)), '--rest', String(flag('rest', 1)),
+   // --cap: passed on only when given. The gate's runs-per-goal ration
+   // (gpu-gate.mjs `cap`) is off by default, as the permanent rule has no
+   // ration; a fixed 1000 here once stopped a goal that had logged 1,000 runs.
+   const args = ['tools/frame-ab.mjs', '--goal', String(flag('goal', '')), ...(flag('cap', null) ? ['--cap', String(flag('cap'))] : []), '--util', String(flag('util', 30)), '--temp', String(flag('temp', 75)), '--rest', String(flag('rest', 1)),
     '--a', String(flag('a')), '--b', String(flag('b')), '--rounds', String(flag('rounds', 2)), '--biome', biome, '--tier', tier, '--spots', SPOTS, '--label', `${LABEL}-${biome}-${tier}`,
-    ...(flag('settle', null) ? ['--settle', String(flag('settle'))] : []), ...(flag('frames', null) ? ['--frames', String(flag('frames'))] : [])];
+    ...(flag('settle', null) ? ['--settle', String(flag('settle'))] : []), ...(flag('frames', null) ? ['--frames', String(flag('frames'))] : []),
+    // --paced: frame-ab at the display's 60 a second, its main-thread work compared (frame-ab.mjs PACED).
+    ...(flag('paced', false) ? ['--paced'] : [])];
    const r = spawnSync(process.execPath, args, {cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20});
-   if (r.status !== 0 || !fs.existsSync(file)) { console.log(`${biome} ${tier}: the run failed -- ${(r.stderr || r.stdout || '').trim().split(/\r?\n/).slice(-2).join(' / ')}`); continue; }
+   if (r.status !== 0 || !fs.existsSync(file)) { console.log(`${biome} ${tier}: the run failed -- ${whyFailed(r)}`); continue; }
   }
   if (!fs.existsSync(file)) continue;
   const row = rowOf(JSON.parse(fs.readFileSync(file, 'utf8')));

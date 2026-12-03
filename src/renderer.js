@@ -83,12 +83,18 @@ import {CSM} from 'three/addons/csm/CSM.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeGodRays} from './godrays.js';
 import {applyCloudShadows,cloudShadowUniforms,packCloudShadows,allCloudShadows} from './cloud-shadows.js';
+import {applyPointLightSkip} from './light-skip.js';
+// A dark point light (the ball's glow by day) costs no pixel anything: three's
+// stock lights chunk, before any program is built (light-skip.js). CSM puts its
+// own chunk in when it is made, so makeCascades applies it again.
+applyPointLightSkip(T.ShaderChunk);
 import {makeClouds,applyCloudFade} from './clouds.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
 import {makeBloom} from './bloom.js';
 import {hideForProbe,restoreAfterProbe} from './water-bodies.js';
 import {reliefShade,reliefOverlay} from './map-relief.js';
+import {makeTreeWay,AIM_PAST_OPACITY} from './tree-way.js';
 // The interface font, for text painted onto a canvas: the same one the page
 // uses (style.css --font-ui), so a sign on the course matches the HUD over it.
 const UI_FONT='system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
@@ -625,6 +631,10 @@ export class GolfView{
   // is built, where the biome's own default supplies the opening light.
   this.daylight={...loadDaylight(),elapsedSinceSave:0};this.solar=null;this.envElevation=null;
   this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(53,1,.15,20000);this.look=new T.Vector3();this.targetPos=new T.Vector3();this.targetLook=new T.Vector3();this.config={...loadCamera()};this.freeYaw=0;this.freePitch=-.32;this.orbit={yaw:0,pitch:0,zoom:1};this.orbitAt=null;this.raycaster=new T.Raycaster();this.targets=[];this.elapsed=0;this.foliageTime={value:0};this.breeze={value:1};this.sway={value:1};
+  // Where the carpet parts (floor.js CLEAR; vegetation.js addNearbyGrass):
+  // the ball's position and whether the camera's lane to it clears, written
+  // each frame by the ring.
+  this.floorClear={value:new T.Vector4(1e6,0,1e6,0)};
   // The bearing the wind blows TOWARD, as a unit vector in world XZ -- the same
   // convention `shot-visuals.js` and `clouds.js` already use.
   this.windVec={value:new T.Vector2(0,1)};this.resources=[];this.resize();new ResizeObserver(()=>this.resize()).observe(canvas.parentElement);
@@ -642,6 +652,9 @@ export class GolfView{
    maxFar:this.quality.shadowFar,mode:'custom',customSplitsCallback:this.cascadeSplitter(),shadowMapSize:this.quality.shadow.size,
    shadowBias:this.quality.shadowBias.constant,lightIntensity:intensity,
    lightDirection:sunDir.clone().negate().normalize(),lightMargin:CASCADE_SUNWARD});
+  // CSM has just put its own lights chunk in three's place: the dark point
+  // light's skip goes into it too (light-skip.js), before any program is built.
+  applyPointLightSkip(T.ShaderChunk);
   for(const light of this.csm.lights){light.color.copy(color);light.shadow.normalBias=this.quality.shadowBias.normal;light.shadow.radius=this.shadowRadius(this.quality.shadow.radius);}this.applyNearShadow();
   this.sun.castShadow=false;this.sun.intensity=0;
  }
@@ -1359,6 +1372,11 @@ export class GolfView{
   // golfers' four hues, the rings' white and the lit ring's pink (PLACED:
   // no source fixes a sim's aim colour). The landing circle matches it.
   this.aimLine=add(new Line2(new LineGeometry(),new LineMaterial({color:AIM_COLOUR,linewidth:3.5,transparent:true,opacity:.95,depthWrite:false})));
+  // A TREE IN THE WAY (Fairway 1.0, 30 November 2026; tree-way.js, main.js
+  // findTreeWay): the ring where the shot meets it, shown only with the aim
+  // line, and the line past it dimmed -- a second line, a child of the first,
+  // so it hides with it (`writeAim`).
+  this.aimPast=new Line2(new LineGeometry(),new LineMaterial({color:AIM_COLOUR,linewidth:3.5,transparent:true,opacity:AIM_PAST_OPACITY,depthWrite:false}));this.aimPast.visible=false;this.aimLine.add(this.aimPast);this.treeWay=makeTreeWay(this.aimLine);add(this.treeWay.object);this.setTreeWay=h=>this.treeWay.set(h,this.course);
   this.effects=createShotEffects(this);add(this.effects.group);
   // The live tracer, its comet head and its bright core (tracer styles,
   // Phase 5; setTracer). White materials: the colour is in the vertices, and
@@ -1515,7 +1533,8 @@ export class GolfView{
  // `forCompile`): a hidden mesh is skipped, and was built mid-play when it
  // first came into view (the hole-out flyover).
  asDrawn(fn){
-  const run=()=>this.cull?this.cull.forCompile(fn):fn();
+  // (And the tree-in-the-way ring, hidden until a shot meets a tree.)
+  const go=()=>this.cull?this.cull.forCompile(fn):fn(),run=()=>this.treeWay?this.treeWay.warm(go):go();
   if(!this.bloom)return run();
   const was=this.renderer.getRenderTarget();
   this.bloom.begin(this.renderer);
@@ -2061,6 +2080,9 @@ export class GolfView{
  probeCapture(fresh,fn){
   this.cull?.showAll();
   const shown=hideForProbe(this.waterBodies);
+  // The tree-in-the-way ring draws over everything (no depth test): never in
+  // a pond's photograph.
+  const wayShown=this.treeWay?.object.visible;if(this.treeWay)this.treeWay.object.visible=false;
   // The sky follows the camera, shrunk to fit its far plane (see the frame
   // loop); a probe taken from a pond far from the camera would be outside it.
   // Full size and centred for the probes, put back after.
@@ -2074,6 +2096,7 @@ export class GolfView{
   finally{
    shadows.autoUpdate=autoUpdate;shadows.needsUpdate=needsUpdate;
    restoreAfterProbe(shown);
+   if(this.treeWay)this.treeWay.object.visible=wayShown;
    if(this.sky){this.sky.position.copy(skyAt);this.sky.scale.setScalar(skySize);}
   }
  }
@@ -3237,6 +3260,10 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
 
  // Scratch space for a line's points, grown when a longer one is asked for and
  // reused for every write after that.
+ // The aim line bright to a tree in the way and dimmed past it (tree-way.js
+ // aimSplit), on the points as written -- lifted over tall grass (`aimLift`)
+ // -- so the two halves share the point where they meet.
+ writeAim(flat,count){const k=this.treeWay?this.treeWay.split(flat,count):count;this.writeLine(this.aimLine,flat,k);if(this.aimPast){this.aimPast.visible=k<count;if(k<count)this.writeLine(this.aimPast,flat.subarray((k-1)*3),count-k+1);}}
  aimScratch(points){
   if(!this._aimScratch||this._aimScratch.length<points*3)this._aimScratch=new Float32Array(points*3);
   return this._aimScratch;
@@ -3276,6 +3303,24 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   line.geometry.instanceCount=segments;
   return segments;
  }
+ // A full shot's line over the carpet's tall grass (p8, 30 November 2026).
+ // Until p8 the carpet cleared a line through the grass along the aim's first
+ // 30 m so the line showed; the owner saw that cleared line ("Please make sure
+ // that does not happen"), so nothing is cleared now and the line rides on the
+ // grass instead: lifted, where it crosses rough or native ground growing
+ // fescue or a stand, to the tallest top the carpet grows there
+ // (vegetation.js `grassTopAt`; 0 on a lawn and every other ground, and off a
+ // carpet landscape). It follows the ground as before, so it never cuts a
+ // hill or a bunker's lip; a tree stands where it stood. A putt's 15 mm line
+ // (on a green: no grass) is never lifted.
+ // It leaves the ball at the ball's own lift and climbs to the grass top over
+ // its first metres (`along`, metres from the ball; p8-r1: lifted from the
+ // start it floated half a metre over the ball). PLACED: .5 to 3 m.
+ aimLift(x,z,lift,along){
+  if(!(lift>=.1&&this.grassTopAt))return lift;
+  const t=Math.min(1,Math.max(0,(along-.5)/2.5)),rise=t*t*(3-2*t);
+  return Math.max(lift,this.grassTopAt(x,z)*rise);
+ }
  // `lift` is 15 mm for a putt (main.js), which lies on the green like the
  // putt preview line it replaced; a full shot's line clears the ground at 100.
  setAim(degrees,distance,lift=.10){
@@ -3283,9 +3328,9 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   const flat=this.aimScratch(steps+1);
   for(let i=0;i<=steps;i++){
    const p=aimTarget(start,degrees,distance*i/steps),v=this.course.toWorld(p),at=i*3;
-   flat[at]=v.x;flat[at+1]=this.course.height(p.x,p.z)+lift;flat[at+2]=v.z;
+   flat[at]=v.x;flat[at+1]=this.course.height(p.x,p.z)+this.aimLift(v.x,v.z,lift,distance*i/steps);flat[at+2]=v.z;
   }
-  this.writeLine(this.aimLine,flat,steps+1);
+  this.writeAim(flat,steps+1);
   this.aimRing.position.set(flat[steps*3],flat[steps*3+1],flat[steps*3+2]);
   this.aimRing.scale.setScalar(Math.min(1,Math.max(.015,distance/60)));
  }
@@ -3311,11 +3356,12 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // Same line, so it writes the same way: two writers replacing and rewriting the
   // one geometry would undo each other's buffer every time the club changed.
   const flat=this.aimScratch(points.length);
+  const q0=points[0];
   points.forEach((q,i)=>{
    const v=this.course.toWorld(q),at=i*3;
-   flat[at]=v.x;flat[at+1]=this.course.height(q.x,q.z)+lift;flat[at+2]=v.z;
+   flat[at]=v.x;flat[at+1]=this.course.height(q.x,q.z)+this.aimLift(v.x,v.z,lift,Math.hypot(q.x-q0.x,q.z-q0.z));flat[at+2]=v.z;
   });
-  this.writeLine(this.aimLine,flat,points.length);
+  this.writeAim(flat,points.length);
   const last=(points.length-1)*3;
   this.aimRing.position.set(flat[last],flat[last+1],flat[last+2]);
   this.aimRing.scale.setScalar(Math.min(1,Math.max(.015,distance/60)));

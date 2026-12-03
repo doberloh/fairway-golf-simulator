@@ -19,6 +19,7 @@
 // `cap` and `restMin` remain for a caller that wants them; both default off.
 import {execSync} from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {holdCard} from './gpu-lock.mjs';
 
@@ -90,6 +91,51 @@ export function mayStart({load, smi, temp, utilMax, tempMax, others = 0, whileGa
  if (load.top.util >= GAME) return {ok: false, why: `${load.top.name ?? 'a program'} is taking ${load.top.util}% of the card by itself: a game`};
  if (load.util >= utilMax) return {ok: false, why: `the card is doing ${load.util}% (limit ${utilMax})`};
  return {ok: true};
+}
+
+// ROOM IN MEMORY (29 November 2026; the owner, starting the 1.0 work: a job
+// beside a game is to be "low usage and be memory and overhead aware to not
+// crash things"). The card is half of what a job needs; the other half is
+// memory. Windows refuses a program more memory when the COMMIT runs out --
+// what every program has been promised, against RAM plus the page file --
+// and it runs out long before RAM reads full: that evening the machine had
+// 4.6 GB of RAM free and 6.9 GB of commit left of 63, with a game, a browser
+// and the chat app open. Test files have died of it before ("Fatal process
+// out of memory", with the commit short and RAM to spare).
+//
+//  - 'none': do not start a job; wait, or tell the owner;
+//  - 'tight': one job in its lightest form -- one test file, one build, one
+//    smoke journey, one capture at screen size; never a whole test suite or
+//    every journey. (With a game open this is the usual reading, and the
+//    owner allows testing and graphics work beside a game: tight is not a
+//    stop.)
+//  - 'ok': any one job.
+//
+// PLACED, all three figures (GB): nothing measured what each kind of job
+// needs. Pure, so it is tested: tests/gpu-gate.test.mjs.
+export const ROOM = {free: 2, commit: 4, tight: 8};
+// `free`: RAM not in use; `commitLeft`: commit not yet promised, null where
+// it cannot be read (another system), and then only `free` decides.
+export function roomFor({free, commitLeft = null}) {
+ if (free < ROOM.free) return {room: 'none', why: `${free} GB of memory free (under ${ROOM.free})`};
+ if (commitLeft != null && commitLeft < ROOM.commit) return {room: 'none', why: `${commitLeft} GB of commit left (under ${ROOM.commit})`};
+ if (commitLeft != null && commitLeft < ROOM.tight) return {room: 'tight', why: `${commitLeft} GB of commit left (under ${ROOM.tight})`};
+ return {room: 'ok'};
+}
+// The machine's memory now, in GB. Commit is Windows' own figure (its limit
+// and what is left of it); elsewhere it is null.
+export function readMemory() {
+ const gb = bytes => Math.round(bytes / 2 ** 30 * 10) / 10;
+ const mem = {total: gb(os.totalmem()), free: gb(os.freemem()), commitLimit: null, commitLeft: null};
+ if (process.platform !== 'win32') return mem;
+ try {
+  const script = '$o = Get-CimInstance Win32_OperatingSystem; "$($o.TotalVirtualMemorySize)|$($o.FreeVirtualMemory)"';
+  const out = execSync(`powershell -NoProfile -NonInteractive -EncodedCommand ${Buffer.from(script, 'utf16le').toString('base64')}`, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30000});
+  const [limit, left] = out.trim().split('|').map(Number);
+  // Both are in kilobytes.
+  if (limit > 0 && left >= 0) { mem.commitLimit = gb(limit * 1024); mem.commitLeft = gb(left * 1024); }
+ } catch { /* no commit figure: `free` decides alone */ }
+ return mem;
 }
 
 // Windows' own account, over `seconds`: one call, a sample every two seconds.
@@ -181,4 +227,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.join(ROOT, 'tools'
  console.log(r.load ? `the card is doing ${r.load.util}% (busiest: ${r.load.top.name ?? '?'} ${r.load.top.util}%); nvidia-smi calls it ${r.smi}% busy; ${r.temp} °C` : `nvidia-smi: ${r.smi}% busy, ${r.temp} °C (the real counters could not be read)`);
  const said = mayStart({load: r.load, smi: r.smi, temp: r.temp, utilMax: 10, tempMax: 60, others: foreignJobs().length});
  console.log(said.ok ? 'quiet: no game, so no limit (and a measurement may start under the strictest limits, 10%, 60 °C)' : 'a measurement would wait: ' + said.why + ' -- one job at a time while the owner games');
+ const m = readMemory(), room = roomFor(m);
+ console.log(`memory: ${m.free} GB free of ${m.total}` + (m.commitLeft == null ? '' : `; ${m.commitLeft} GB of commit left of ${m.commitLimit}`)
+  + (room.room === 'ok' ? ' -- room for a job' : room.room === 'tight' ? ` -- tight, ${room.why}: one job in its lightest form (one test file, one build, one smoke journey, one capture)` : ` -- no room, ${room.why}: do not start a job`));
 }

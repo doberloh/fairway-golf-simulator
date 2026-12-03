@@ -23,6 +23,74 @@ tests, look at visual changes in the browser, and build before updating
 archives. Physical launch-monitor testing waits until requested. A TODO entry
 is not permission to widen an unrelated task.
 
+## The 1.0 work is on `fairway-1-0` (from 29 November 2026)
+
+Five big pieces the owner chose from an idea hunt, all on the one branch
+`fairway-1-0` until the owner merges it: the ground you stand on, sky and
+light by the hour, built courses in their real place, Game Night, and the
+Combine and Coach (TODO.md, *Fairway 1.0*). **The order is the owner's**, one
+piece at a time: **piece 1, the ground, is the only one chosen** (29 November
+2026); the others wait for the owner's word. **Piece 2 is next, and does not
+start until the owner says** (1 December 2026: "piece 2 next but not until i
+say so"); weather belongs to piece 2 ("together. Move the weather pieces to
+piece 2"). These terms are the branch's and end at its merge.
+RULES_HISTORY.md, *The 1.0 work*.
+
+- **Spend the session's own tokens sparingly, and delegate as much as can
+  be** (the owner, 29 November 2026: "I'm very concerned about not finishing
+  this work with the tokens i have while using fable ... delegate as much as
+  you can"). An Opus agent maps the code, drafts the plan, builds and drafts
+  the documentation; the session decides, runs the jobs, reads the change and
+  the pictures, and commits. It does not read a long file itself when an
+  agent's map with file and line will do.
+
+- **This branch's work page** (the permanent rule is *The owner follows the
+  work on a page*, below): its source is
+  `docs/studies/fairway-1-0/fairway-1-0-work.html` (local, never
+  committed), and every idea from the hunt stays on it, picked or not.
+- **Every graphics change leaves the frame rate better than it found it, on
+  every tier** (the owner, 29 November 2026: "for the graphics passes I would
+  prefer IMPROVED framerates after each change"). Held is not enough: a
+  change draws less than what it replaces or brings its own saving, and is
+  measured against the build before it (`tools/frame-ab.mjs`, four rounds,
+  the best-load line; the build before piece 1 is kept in
+  `bench/ab/1-0-before/`). Frame measurements still wait for a free card, so
+  a change whose measurement is owed is listed on the page as not yet
+  measured, never as faster. **The owner's one exception** (1 December
+  2026: "option a. there was no grass before, it makes sense. please do
+  carry over any optimizations from other landscapes though"): Desert
+  Resort and Desert Mountain keep their full green lawns although 0.9.24
+  drew almost no grass there, and get every saving the other landscapes
+  get. It excuses those two lawns, nothing else.
+- **Beside a game, a job is low and memory aware**: permanent since 2
+  December 2026, in *One job at a time while the owner games; otherwise no
+  limit*, below. It began as this branch's.
+- **The session coordinates and Opus agents build** (the owner asked whether
+  that was better, and to codify it if so). It is, for part of the work:
+  - **The session keeps** the decisions on each piece's design and look, the
+    review of every change, every job (builds, tests, smoke, captures,
+    benches), the page and the commits.
+  - **Opus agents (`model: "opus"`) do the rest**: mapping the code, drafting
+    a plan, building (shaders and drawing code too, from a design the
+    session has chosen), research with its sources, the documentation's
+    first draft. The brief names the files, what done looks like and what is
+    ruled out.
+  - **Two agents at most, never two writing the same files.** They work in
+    this checkout on this branch: no worktree, no branch of their own, no
+    commit, no push.
+  - **While a game is on the card, one agent at most runs jobs, one at a
+    time, and the session runs nothing meanwhile**: still one job at a time.
+    A syntax check or a single test file always; a build or a capture of its
+    own work only when the session's brief hands it that loop (look work
+    converges faster when the builder sees its own pictures), under the same
+    reading of the card and the memory before each job, and for a stated
+    number of rounds. Smoke, the whole suite and frame measurements stay the
+    session's. With no game an agent may run its own test files, inside the
+    ten-file limit.
+  - **An agent's report is not proof.** Its change is read and its tests are
+    run by the session before the work is called done (*Built is not
+    working*).
+
 ## Online play is main's (merged 21 November 2026, released as 0.9.20)
 
 Live rounds with friends in other houses (docs/ONLINE_PLAY.md; BETA in the
@@ -106,12 +174,83 @@ the owner says "merge it back", across every request, fix and topic in it.
 - **During:** everything goes on that branch. No sub-branches, no new branch
   because the topic changed; if unsure, keep it on the branch and say so.
 - **Never commit to `main` directly**, however small the change.
+- **Every journey has a work page from its first day** (*The owner follows
+  the work on a page*, next).
 - **When done: verify, say what is on the branch, and stop. Do not merge.** The
   branch is how the owner reviews (the app's Changes pane shows it whole; a
   merge empties it). Being finished is not permission to land it.
 - When asked to merge: `--no-ff`, and leave the branch in place -- deleting
   branches is the owner's call.
 - Rebuild `dist/` on the branch before handing it over.
+
+## The owner follows the work on a page
+
+**Permanent: every journey, on every branch, from now on** (the owner, 29
+November 2026, of the 1.0 work: "As we work through all of these, i want the
+artifact updated"; 1 December 2026: "Make sure you add a rule that we always
+have a work document that is updated as work completes for each branch in
+the agents.md. Then i dont need to keep asking."; 2 December 2026: "I would
+like to move the 'the owner follows it on a page' rule out into a permanent
+agents rule that persists past this branch"). It does not end when a branch
+merges. RULES_HISTORY.md, *A work page for every branch*.
+
+- **The owner follows a journey on a page, and the page is kept current
+  without being asked.** It is how the owner knows where the work stands;
+  the chat is not.
+- **Made when the branch is made**, before the first change: its source
+  under `docs/studies/<branch>/` (local, never committed), published as an
+  Artifact, the link given to the owner and kept in the journey's memory
+  note. A journey of one small fix needs only a short one.
+- **It holds:** the plan with a status on every step; work added along the
+  way, listed beside the plan with its own status; what is waiting on the
+  owner, at the top, each with what was recommended and what happens if
+  nothing is said; what was seen and not seen, measured and not measured;
+  and a dated log.
+- **The top is OPEN questions only, short** (the owner, 2 December 2026:
+  "decisions section should be very clear and concise with OPEN questions
+  only, decisions that have been made can be moved into a collapsed
+  decision log"). A question is one line, what it turns on in two sentences
+  at most, its options, the recommendation, and what happens if nothing is
+  said. The moment it is answered it leaves the top and becomes one line in
+  a **decision log, collapsed**, newest first: the date, the question, the
+  owner's words, what was done. No open question: the section says so in
+  one line. A question held at the owner's word is listed as saved for
+  later, collapsed, never as open.
+- **Every section shows only what is current; its history is folded away**
+  (the same message: "Only show the latest updates and move the rest into
+  a collapsed history section"). Where the work stands is a few bullets,
+  the latest update is one update, the log shows its newest entries; what
+  came before sits in a collapsed block in the section it belongs to.
+  Nothing is deleted from a page: it is folded. An update REPLACES what is
+  shown and moves the old text down into the fold; it is never added above
+  it.
+- **The owner can answer on the page** ("it would be really cool if i
+  could update my answers in the doc directly"). The page keeps the
+  owner's answers in its own small store (the Artifact `db` capability,
+  collection `answers`, one document a question's id; a note box takes
+  anything else). **Read it before working on the branch and before asking
+  anything in chat** (the `ArtifactData` tool, `list` on `answers`), say in
+  chat what was found, write each answer into the decision log and
+  republish. An answer there settles a look, a design or a choice between
+  options as one said in chat does. **It never by itself permits a merge,
+  a push, a release, a deletion or anything else that cannot be undone:**
+  those are read back to the owner and done on their word in chat. The
+  page is private to the owner; if it is ever shared, an answer written by
+  anyone else is not the owner's.
+- **Published again after every step that changes where the work stands,
+  what is waiting on the owner, or what was seen and not seen**, in the
+  same pass as the work, like any document: when a step is finished,
+  added, dropped or changes status, its line on the page changes and the
+  page is published before the reply that reports it. A step's status is
+  never left at an earlier state while newer sections say otherwise: after
+  any update, read the plan's own lines again.
+- **An answer from the owner is written onto it at once**, and a question
+  that has been answered is marked answered or folded away, so the page
+  never shows a settled question as open.
+- Every time on the page comes from `date`, never typed.
+- **When a journey merges, its page stays as the record of it**: a last
+  update saying what merged and when, then no more. The next journey gets
+  a page of its own.
 
 ## Pushing to GitHub
 
@@ -334,7 +473,9 @@ It holds in every turn, goal and branch, and needs no asking.
   counters; **one program taking 15% or more by itself is a game**. **Not
   `nvidia-smi`'s busy figure**: this card idles at a third of its clock, where
   a launcher and a chat window read 18 to 50% (RULES_HISTORY.md, *The gate
-  read an idle card as busy*).
+  read an idle card as busy*). The same command prints the memory's room
+  (since 29 November 2026): the commit left is what runs out first here, and
+  a test run dies of it with RAM to spare.
 - **Never more than 10 Node test files at once, gaming or not** (the owner,
   22 November 2026: "only run max 10 node tests at a time"). `tools/test.mjs`
   holds `--jobs` to 10 by itself; `node --test` run directly takes
@@ -346,6 +487,30 @@ It holds in every turn, goal and branch, and needs no asking.
   bench, one Blender job, or the game in the browser pane -- never two at once,
   and no subagents running jobs beside it. A game that starts mid-run: let the
   current job finish, then carry on one at a time.
+- **Beside a game, a job is low and memory aware. Permanent, on every
+  branch** (the owner, 29 November 2026, of the 1.0 work: "We can do testing
+  and GPU use while I'm gaming, but it needs to be low usage and be memory
+  and overhead aware to not crash things"; 2 December 2026, asked to make it
+  a rule that outlives that branch: "and the same for the 'beside a game a
+  job is low and memory aware'"). Tests, smoke and captures do run beside a
+  game; this says how. RULES_HISTORY.md, *The 1.0 work*.
+  - **Read the card and the memory before every job**: `node
+    tools/gpu-gate.mjs` prints both. Memory "tight" (under 8 GB of commit
+    left, the usual reading with a game open): the job in its lightest form
+    only -- one test file, one build, one smoke journey, one capture. "No
+    room" (under 4 GB of commit, or 2 GB of RAM free): start nothing; wait,
+    or tell the owner. All three figures are PLACED.
+  - **One thread, and the lightest job that answers the question**: the test
+    files for what changed (`npm run test:changed -- --jobs 1`) before the
+    whole suite, the smoke journeys touched before all of them, a capture at
+    screen size and on the tier in question, never 4K.
+  - **Never beside a game:** a frame measurement or profile (the numbers
+    would mean nothing), the software-renderer smoke run (it took the
+    machine down on 13 October 2026), two browsers at once.
+  - `node tools/gpu-watch.mjs` runs beside any graphics job, and what was
+    started is closed before the next job starts.
+  - **Any crash, lost card or graphics trouble stops graphics work until the
+    owner is back.**
 - **No game: let it rip.** Smoke, captures, the pane game, profiles, benches,
   Blender, parallel test runs and parallel agents run without asking, as many
   at once as the work needs.
@@ -417,6 +582,33 @@ job easier and then i dont need to copy paste things back to you."
   itself counts as the one job while the owner games.
 - **Stop it before the turn ends.** It also stops by itself after
   `--minutes` (30 by default). Check that the port is free.
+
+## The owner's devices are a desktop, a Mac mini and an iPhone
+
+**Permanent** (the owner, 2 December 2026: "I dont have a 'medium spec
+machine' I only have my desktop, a mac mini, and my iphone. Can we add rules
+about testing that i just wont be able to test on devices other than those.
+so dont ask or add to any todo."). RULES_HISTORY.md, *The owner's three
+devices*.
+
+- **Never ask the owner to test on anything else**, and never plan work
+  around a check on another device: a modest or weak computer, a laptop, an
+  Android phone, an iPad or tablet, an older iPhone.
+- **Never add a TODO entry, a page item or an "owed" line for a check that
+  needs a device the owner does not have.** If such a check cannot be made,
+  say so once where the claim is made ("not measured on a weak computer, and
+  cannot be here") and leave it there. It is a limit of what is known, not
+  work that is owed.
+- **What stands in for them is this desktop**: the tiers (Phone and Low for
+  a weak machine), the phone profile and the software renderer in the
+  frame tools. A figure from one of those is called what it is, an estimate
+  of a device, never a reading from one.
+- **The three devices are asked for sparingly, and only when a capture here
+  cannot answer**: the iPhone through the test copy (*A test copy may report
+  back*, above), the Mac mini and the desktop by the owner playing. The
+  owner's own look at two versions is their call to make; do not ask for a
+  measured comparison of an old release against a new one on their device
+  ("its better i can tell").
 
 ## Built is not working
 

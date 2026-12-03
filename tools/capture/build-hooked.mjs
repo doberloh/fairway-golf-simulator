@@ -1,8 +1,9 @@
 // A build of the game for capturing pictures and clips of it: the real game, plus
-// three handles on `window` the capture scripts drive it through --
+// four handles on `window` the capture scripts drive it through --
 //   __view      the renderer (camera, clock, floodlights, aim line)
 //   __takeShot  a launch-monitor shot, as if one had arrived from the bridge
 //   __play      put the current player's ball somewhere and set up that shot
+//   __lastShot  main.js's last shot record ({shot, result, ...}; null before one)
 // They are added while bundling, so src/ is never edited. (Editing src/main.js
 // and reverting it by hand is how real work was once lost here.)
 //
@@ -20,7 +21,10 @@ import path from 'node:path';
 import {build} from 'vite';
 
 const LINE = " view=new GolfView($('scene'),graphics.quality);";
-const HOOK = 'window.__view=view;window.__takeShot=takeShot;'
+// __lastShot (2 December 2026): main.js's record of the last shot, read when
+// called; its `.result` carries the flight's `leafHits` and `contacts`, so a
+// capture can see whether leaves met the ball instead of inferring it.
+const HOOK = 'window.__view=view;window.__takeShot=takeShot;window.__lastShot=()=>lastShot;'
  + 'window.__play=(b,a)=>{round.positions[round.active]={...b};round.teePlaced=true;view.setBall(b);setUpTurn();if(a!==undefined){aim=a;updateAim();}};';
 const OUT = process.env.OUT || 'bench/shots/dist-exp';
 const norm = p => path.resolve(p).replace(/\\/g, '/').toLowerCase();

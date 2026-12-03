@@ -25,7 +25,8 @@ import {gapAt,coverRadius,FLOAT_TOLERANCE} from './seat-core.js';
 export {BIOMES, biomeOf} from './biomes.js';
 import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
-import {landformOf,wildField,wildGround,fallenBake,fallenAt,WILD_WATER,fbm,saltOf,massifHeading} from './landforms.js';
+import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading} from './landforms.js';
+import {groveMask} from './groves.js';
 import {standsOf,standSites,choose} from './stands.js';
 import {allows,isNatural} from './grounds.js';
 // FNV-1a-style string seed hash, then Mulberry32: Tommy Ettinger (CC0),
@@ -3052,8 +3053,28 @@ export function* generateWorldSteps(settings={},options={}){
  // from those bytes too, so grass is kept off exactly the ground that plays
  // as straw. Before the overhaul the patches were only paint, and only under
  // pine, spruce and cedar.
+ // NATIVE GRASS UNDER THE ROUGH'S GROVES (the landform's `groves`; the owner,
+ // 30 November 2026: "PNW native grass would mostly be under clumps of trees
+ // in the rough"; docs/studies/fairway-1-0/NATIVE-ON-THREE.md section 7; and
+ // 1 December 2026, of a circle under every tree: "combining into one shape so
+ // it doesnt look like bubbles under the trees"): the trees standing in the
+ // rough -- not a feature, not a ground plant, outside the stands (stands.js
+ // `at` under one half) -- that make a grove lay one shape of native ground
+ // round it into channel b, which must hold native ground, after planting
+ // (groves.js groveMask, landforms.js underBake); a lone tree or a pair lays
+ // none. None of the rough's trees lays pine straw below, grove or not, as
+ // under generator 104: a straw oval under a lone tree was the bubble again,
+ // and a ring of straw lie would stand round a grove's grass. The gate on
+ // channel b still holds it off the corridors. No landscape without `groves`
+ // asks anything here, so none other moves. PLACED: the record's numbers.
+ const groves=bio.landform?.groves,roughTrees=new Set();
+ if(groves&&wild&&stands&&landform.kinds?.b==='native'){
+  for(const t of trees)if(!t.feature&&!GROUND_PLANTS.has(t.kind)&&stands.at(t.x,t.z,nearest(t.x,t.z).d)<.5)roughTrees.add(t);
+  const gs=saltOf(s.seed,'groves'),{mask}=groveMask([...roughTrees],groves,wild,(x,z)=>fbm(x/groves.scale,z/groves.scale,gs,2));
+  underBake(wild,(x,z)=>mask[Math.min(wild.Sz-1,Math.floor((z/wild.ez+1)*.5*wild.Sz))*wild.Sx+Math.min(wild.Sx-1,Math.floor((x/wild.ex+1)*.5*wild.Sx))]===1);
+ }
  const fallenFrom=new Set(bio.fallen?.from||[]);
- const straw=trees.filter(t=>fallenFrom.has(t.kind)&&t.shade<.72).map(t=>({x:t.x,z:t.z,rx:t.r*(1.1+t.shade),rz:t.r*(.85+t.shade),phase:t.shade*6.28}));
+ const straw=trees.filter(t=>fallenFrom.has(t.kind)&&t.shade<.72&&!roughTrees.has(t)).map(t=>({x:t.x,z:t.z,rx:t.r*(1.1+t.shade),rz:t.r*(.85+t.shade),phase:t.shade*6.28}));
  const coverCells=new Map();for(const patch of straw){for(let x=Math.floor((patch.x-patch.rx*1.1)/24);x<=Math.floor((patch.x+patch.rx*1.1)/24);x++)for(let z=Math.floor((patch.z-patch.rz*1.1)/24);z<=Math.floor((patch.z+patch.rz*1.1)/24);z++){const key=x+','+z;if(!coverCells.has(key))coverCells.set(key,[]);coverCells.get(key).push(patch);}}
  if(straw.length)fallenField=fallenBake((x,z)=>(coverCells.get(Math.floor(x/24)+','+Math.floor(z/24))||[]).some(p=>insideOval(x,z,p)),groundGrid.halfX,groundGrid.halfZ);
  const groundCover=(x,z)=>fallenField&&fallenAt(fallenField,x,z)?'straw':bio.cover;

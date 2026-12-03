@@ -138,6 +138,13 @@ export const stimpDeceleration = stimp => STIMP_RELEASE_SPEED ** 2 / (2 * stimp 
 //   mown      tight, mown turf, whose rolling resistance follows the speed law
 //             below. Long grass, sand and bare ground slow a ball the same at
 //             any speed, and hold one on a far steeper bank than a green can.
+//   floor     (mown only) m/s below which the speed law stops rising: ROLL.floor
+//             when absent. Fairway and tee: 1.0 (PLACED, 2 December 2026).
+//   sit       (mown only) how much harder the turf holds a ball at a standstill
+//             than at `floor`, rising evenly as it slows: 0 when absent.
+//             Fairway and tee: 0.15 (PLACED). See THE FAIRWAY AT A CRAWL below:
+//             with these two, a fairway's or tee's `stimp` sets its rolling
+//             constant and a Stimpmeter would read about 7% less.
 // THE MEDIUM GREEN SITS BETWEEN ITS NEIGHBOURS. Firm is measured (the USGA's
 // launcher tests) and soft follows Haake (the spin is spent in one bite and
 // the pitch mark swallows the rest). Nothing measures the green in between, so
@@ -150,8 +157,8 @@ export const stimpDeceleration = stimp => STIMP_RELEASE_SPEED ** 2 / (2 * stimp 
 const SURFACES = {
  green:   {e0: [.44, .50, .56], eHi: [.07, .10, .14], tilt: [18.5, 16.0, 11.6], mu: [.55, .45, .40], shear: [10, 5.8, 4.9], arm: [1, .96, .85], grab: 0, dig: [.27, .20, 0], slide: .42, stimp: null, firm: 'green', mown: true},
  fringe:  {e0: [.42, .48, .54], eHi: [.07, .10, .135], tilt: [19.0, 16.5, 12.5], mu: [.52, .34, .26], arm: [1, .92, .85], grab: .03, dig: [.26, .10, .02], slide: .45, stimp: 6.5, firm: 'green', mown: true},
- fairway: {e0: [.42, .48, .54], eHi: [.08, .105, .13], tilt: [15.0, 13.0, 11.6], mu: [.50, .40, .30], arm: [1, .95, .9], grab: .02, dig: [.36, .19, .095], slide: .45, stimp: [3.9, 4.9, 6.2], firm: 'course', mown: true},
- tee:     {e0: [.42, .48, .54], eHi: [.08, .105, .13], tilt: [15.0, 13.0, 11.6], mu: [.50, .40, .30], arm: [1, .95, .9], grab: .02, dig: [.36, .19, .095], slide: .45, stimp: [3.3, 4.0, 5.0], firm: 'course', mown: true},
+ fairway: {e0: [.42, .48, .54], eHi: [.08, .105, .13], tilt: [15.0, 13.0, 11.6], mu: [.50, .40, .30], arm: [1, .95, .9], grab: .02, dig: [.36, .19, .095], slide: .45, stimp: [3.9, 4.9, 6.2], firm: 'course', mown: true, floor: 1.0, sit: .15},
+ tee:     {e0: [.42, .48, .54], eHi: [.08, .105, .13], tilt: [15.0, 13.0, 11.6], mu: [.50, .40, .30], arm: [1, .95, .9], grab: .02, dig: [.36, .19, .095], slide: .45, stimp: [3.3, 4.0, 5.0], firm: 'course', mown: true, floor: 1.0, sit: .15},
  semi:    {e0: [.34, .40, .46], eHi: [.06, .09, .12],  tilt: [15.0, 13.5, 12.0], mu: [.60, .48, .38], grab: .12, dig: [.24, .18, .11], slide: .55, stimp: [2.3, 2.8, 3.4], firm: 'course'},
  rough:   {e0: [.26, .30, .35], eHi: [.05, .07, .09],  tilt: [15.0, 14.0, 13.0], mu: [.65, .55, .47], grab: .36, dig: [.27, .22, .18], slide: .70, stimp: [1.3, 1.6, 1.9], firm: 'course'},
  sand:    {e0: .12, eHi: .02, tilt: 6.0, mu: .70, grab: .80, slide: .90, stimp: .8, firm: null, killsSpin: true},
@@ -180,9 +187,41 @@ export const TILT_SPEED = 18.6, TILT_ANGLE = 44.4;
 // not stop above about three quarters of the textbook limit -- which is where
 // the architects' "critical slope" charts put it.
 export const ROLL = {power: .42, floor: .5};
-// The constant c in a(v) = c x max(v, floor)^power for a surface that rolls
-// `stimp` feet on a Stimpmeter. Off mown turf the power is 0 and c is simply
-// the deceleration.
+//
+// THE FAIRWAY AT A CRAWL (2 December 2026; RESEARCH, *A drive that crept down
+// the fairway*). A ball rolling at Stimpmeter speed and a ball about to stop
+// are not on the same grass: at a crawl it sits down into fairway-height turf.
+// With the green's law (flat below 0.5 m/s, rising above) a ball on any
+// fairway a little steeper than the steepest it rests on found a speed where
+// the slope's pull and the rising resistance balanced, and crept down at
+// 0.5-1 m/s for 30 s and more. So on fairway and tee the law is flat below
+// `floor` (1.0 m/s) and below it RISES as the ball slows, by `sit` (15%) at a
+// standstill: there is no steady speed under 1 m/s on any slope -- a ball
+// either stops or runs on past 1 m/s. Both numbers are PLACED. The steepest
+// fairway a ball rests on goes from 14.4 / 11.4 / 9.0% to 22.1 / 17.6 / 13.9%
+// (soft / medium / firm).
+//
+// `c` IS NOT RESCALED. It is the green law's constant for the table's `stimp`,
+// as before the change, so every roll at 1 m/s and above is exactly what it
+// was; only the last metre or so of a roll is shorter. The table's `stimp` for
+// fairway and tee is therefore what SETS c, not what a Stimpmeter would read:
+// a released ball now runs 3.63 / 4.56 / 5.77 ft on fairway (table 3.9 / 4.9
+// / 6.2) and 3.07 / 3.72 / 4.65 ft on a tee (table 3.3 / 4.0 / 5.0), about 7%
+// less. A PLACED departure: rescaling c to keep the reading lowered it about
+// 7%, lengthened every fast fairway roll as much and moved the computer
+// golfers (RESEARCH). `releasedDistance` and `rollOut` report the real run.
+//
+// The share of a run below the floor, in units of floor^(2 - power) / c:
+// the integral of x / (1 + sit (1 - x)) from 0 to `x` (x = speed / floor).
+function crawlRun(sit, x) {
+ if (!sit) return x * x / 2;
+ const a = 1 + sit;
+ return -x / sit - a / (sit * sit) * Math.log((a - sit * x) / a);
+}
+// The constant c in a(v) = c x max(v, ROLL.floor)^power for a surface that
+// rolls `stimp` feet on a Stimpmeter under the green's law. Fairway and tee
+// use it unchanged (above). Off mown turf the power is 0 and c is simply the
+// deceleration.
 function rollConstant(stimp, mown) {
  if (!mown) return stimpDeceleration(stimp);
  const p = ROLL.power, vf = ROLL.floor, vs = STIMP_RELEASE_SPEED, q = 2 - p;
@@ -190,10 +229,20 @@ function rollConstant(stimp, mown) {
 }
 // How far a ball already rolling at `speed` runs on the level.
 export function rollOut(row, speed) {
- const p = row.power, vf = ROLL.floor, q = 2 - p, v = Math.max(0, speed);
+ const p = row.power, vf = row.floor, q = 2 - p, v = Math.max(0, speed);
  if (!p) return v * v / (2 * row.c);
+ if (row.sit) {
+  if (v <= vf) return Math.pow(vf, q) * crawlRun(row.sit, v / vf) / row.c;
+  return (Math.pow(vf, q) * crawlRun(row.sit, 1) + (Math.pow(v, q) - Math.pow(vf, q)) / q) / row.c;
+ }
  if (v <= vf) return v * v / (2 * row.c * Math.pow(vf, p));
  return (Math.pow(vf, q) / 2 + (Math.pow(v, q) - Math.pow(vf, q)) / q) / row.c;
+}
+// The deceleration a ball rolling at `speed` feels on one surface's row.
+export function rollAt(row, speed) {
+ if (!row.power) return row.c;
+ const a = row.c * Math.pow(Math.max(speed, row.floor), row.power);
+ return row.sit && speed < row.floor ? a * (1 + row.sit * (1 - Math.max(0, speed) / row.floor)) : a;
 }
 
 const at = (x, f) => !Array.isArray(x) ? x : f <= 0 ? x[1] + (x[1] - x[0]) * f : x[1] + (x[2] - x[1]) * f;
@@ -214,7 +263,9 @@ export function turfOf(surface, conditions) {
   slide: base.slide, arm: at(base.arm ?? 1, f), stimp,
   // `roll` is the Stimp's own average deceleration; `c` the constant of the
   // speed law the ball is actually slowed by.
-  roll: stimpDeceleration(stimp), c: rollConstant(stimp, base.mown), power: base.mown ? ROLL.power : 0,
+  roll: stimpDeceleration(stimp), power: base.mown ? ROLL.power : 0,
+  floor: base.mown ? base.floor ?? ROLL.floor : ROLL.floor, sit: base.mown ? base.sit ?? 0 : 0,
+  c: rollConstant(stimp, base.mown),
   hard: !!base.hard, killsSpin: !!base.killsSpin,
   // The same surface at its firmest, which a gentle bounce is played off
   // (bounce.js, SEVERITY).
@@ -240,8 +291,7 @@ export function restitution(row, speed) {
 export const rollDeceleration = (surface, conditions) => turfOf(surface, conditions).roll;
 // The deceleration a ball rolling at `speed` actually feels.
 export function rollDecelerationAt(surface, conditions, speed = STIMP_RELEASE_SPEED) {
- const row = turfOf(surface, conditions);
- return row.power ? row.c * Math.pow(Math.max(speed, ROLL.floor), row.power) : row.c;
+ return rollAt(turfOf(surface, conditions), speed);
 }
 export const slideFriction = (surface, conditions) => turfOf(surface, conditions).slide;
 

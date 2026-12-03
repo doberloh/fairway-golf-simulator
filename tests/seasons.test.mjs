@@ -98,8 +98,12 @@ test('every landscape\'s rough has its green for three seasons, and spring is it
  }
  const wine = biomeOf('calcoast');
  for (const season of ['spring', 'summer']) assert.ok(greenness(seasonPalette(wine, season, 'california').rough) > 15, `wine country's rough is green in ${season}`);
- assert.ok(greenness(seasonPalette(biomeOf('dmountain'), 'spring', 'desert').rough) < 30, 'a desert stays a desert');
- assert.deepEqual(seasonPalette(biomeOf('dmountain'), 'summer', 'desert'), {}, 'its summer is its record');
+ // Until 30 November 2026 Desert Mountain's rough was the desert floor ("a
+ // desert stays a desert", its summer its record). The owner: "desert courses
+ // do have green rough."; "All of the rough": its watered rough now takes
+ // Desert Resort's seasons, and is green spring and summer.
+ assert.deepEqual(GREEN.dmountain, GREEN.dresort, 'Desert Mountain\'s rough greens as Desert Resort\'s');
+ for (const season of ['spring', 'summer']) assert.ok(greenness(seasonPalette(biomeOf('dmountain'), season, 'desert').rough) > 15, `Desert Mountain's rough is green in ${season}`);
  assert.ok(far(seasonPalette(biomeOf('hawaii'), 'summer', 'hawaii').rough, RICH) < far(biomeOf('hawaii').rough, RICH));
 });
 
@@ -136,7 +140,9 @@ test('the wild ground takes the bloom in spring, and no other season, and not th
  // fairway's spring in its one hue (turf-ladder.js), never a flower colour.
  const hue = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); return d ? (60 * (mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) + 360) % 360 : 0; };
  assert.ok(!('green' in spring) || Math.abs(hue(spring.green) - hue(spring.fairway)) <= 2, 'a spring green in the fairway\'s hue');
- assert.equal(seasonPalette(biomeOf('mountains'), 'spring', 'mountain').groundTints, undefined, 'no bloom, no tint');
+ // (Mountain has its meadow's own native paint since 1 December 2026: no
+ // bloom leaves the record's tints exactly as they are.)
+ assert.deepEqual(seasonPalette(biomeOf('mountains'), 'spring', 'mountain').groundTints, biomeOf('mountains').groundTints, 'no bloom, no tint');
  assert.equal(seasonPalette(bio, 'autumn', 'texas').groundTints, undefined);
  const summer = seasonPalette(bio, 'summer', 'texas');
  assert.equal(summer.bloom, undefined); assert.equal(summer.groundTints, undefined);
@@ -179,4 +185,18 @@ test('no evergreen turns in autumn: every conifer and palm is on the list or has
   assert.ok(EVERGREEN.has(k) || SEASON_TINTS[k]?.autumn, `${k} would turn orange in autumn`);
  }
  for (const k of ['cedar', 'tanoak', 'seedling', 'swordfern']) assert.ok(EVERGREEN.has(k), k);
+});
+
+// The owner, 30 November 2026: "Stay Green. Winter in the desert doesn't
+// change on golf courses." WINTER_OF had named Desert Resort by a key it no
+// longer has, so the landscape wintered as its region's dormant straw.
+test('the two desert landscapes stay green in winter, by the key their records carry', async () => {
+ const {regionOf} = await import('../src/regions.js');
+ for (const k of ['dresort', 'dmountain']) {
+  assert.equal(BIOMES[k].key, k, `${k}'s record carries its own key`);
+  assert.deepEqual(seasonPalette(BIOMES[k], 'winter', regionOf(k)), {}, `${k} changes in winter`);
+ }
+ // Another desert-region landscape still goes dormant: the rule is theirs alone.
+ const other = Object.keys(BIOMES).find(k => !['dresort', 'dmountain'].includes(k) && regionOf(k) === 'desert' && BIOMES[k].studio !== false && !BIOMES[k].hidden);
+ if (other) assert.notDeepEqual(seasonPalette(BIOMES[other], 'winter', 'desert'), {}, `${other} should still winter as the desert does`);
 });

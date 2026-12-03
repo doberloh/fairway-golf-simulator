@@ -4818,8 +4818,9 @@ most needs it -- never stepping down.
 target to step down, 6% to count as steady, 0.6 s ignored after a change while
 render targets reallocate, and the 85/72/60/50% steps. They are the usual
 shape of such controllers rather than numbers from a source. Nobody has run it
-on a real phone yet; that is the first thing to check (TODO, *A real phone,
-an iPad and a weak laptop*).
+on a real phone yet; that is the first thing to check, on the owner's iPhone
+(no other phone or tablet can be tried here: the owner's devices are a
+desktop, a Mac mini and an iPhone, 2 December 2026).
 
 **Checked in the built game** (High, PNW nine, 1600x900, processor slowed
 eightfold through the browser's own throttling): pixel ratio 1 -> 0.72 in 2 s,
@@ -6501,10 +6502,13 @@ synthesiser, moved from the lab unchanged, and the report now inlines it):
   the landing camera watches. A contact under 0.8 m/s is skipped (PLACED). A
   frame that jumps more than half a second (a skip) plays nothing. Rocks and
   a lit floodlight mast use the rock, Haunted Hollow's props the trunk.
-- **The canopy is not a collider** -- the physics stops at trunks -- but a ball
-  flying through leaves still rustles: once per tree whose crown the flight
-  passes through, between 45% and 100% of the tree's height, within its crown
-  radius (`canopyContacts`, PLACED band).
+- **A ball flying through leaves rustles**: once per tree whose crown the
+  flight passes through (`canopyContacts`). Since 1 December 2026 the crown is
+  leaves.js's shape (*Leaves that slow or stop a ball*). Until then it was a
+  PLACED band from 45% to 100% of the tree's height, within its crown radius,
+  when the canopy was not a collider. A crown whose leaves touched the ball
+  makes those encounters' own sounds instead: the rustle for leaves or a
+  branch, the trunk's knock for a limb.
 - **The cup** as the ball drops; **the score sting** as the hole-out banner
   lands, by the same names scoring.js uses (a decimal-putting score plays the
   nearest whole score's sting).
@@ -8090,8 +8094,8 @@ processor time, which a weak laptop has least of); triangles were shown nearly
 free on this path in *A grove grown from nothing*. High gains 1-3% triangles
 and no draws. NOT MEASURED: the software-rasteriser arm (`--only weak`), left
 alone because a CPU-only smoke run took the owner's machine down on 13
-October; nor any real weak laptop (TODO, *A real phone, an iPad and a weak
-laptop*).
+October; nor any real weak laptop, which cannot be measured here (the
+owner's devices are a desktop, a Mac mini and an iPhone).
 
 ## The 1.0 interface: palettes, contrast and the canvas (17 October 2026)
 
@@ -8382,8 +8386,9 @@ multiplied by the geometric mean of the compute ratio and the memory-bandwidth
 ratio against the RTX 4090. That factor is PLACED -- a frame here is partly
 shading and partly shadow-map and overdraw traffic, and peak figures flatter
 phones against desktops -- so it ranks changes and suggests which tier a
-device can hold; it is never a number to promise. The real check stays a real
-device (TODO, *A real phone, an iPad and a weak laptop*).
+device can hold; it is never a number to promise. The one real check here is
+the owner's iPhone; other devices cannot be measured (the owner's devices are
+a desktop, a Mac mini and an iPhone, 2 December 2026).
 
 | Device | GPU FP32 | Bandwidth | Geekbench 6 single-core |
 | --- | --- | --- | --- |
@@ -9368,7 +9373,10 @@ Clump heights in the game (PLACED, from these): fescue 0.55-0.8 m, marram
 plantings. Course-wide (vegetation.js `addLongGrass`, biomes.js `longGrass`):
 colonies of 8-14 clumps within 4 m, in broad drifts, on ground that allows
 grass at least 14-25 m outside the corridors; 1,800 (Island) to 7,000 (Links)
-colonies a course, scaled by the tier's grass share; no shadows. Near the
+colonies a course, scaled by the tier's grass share; no shadows (since 30
+November 2026, on a landscape with a carpet, each clump is a patch of the
+carpet's blades instead of a model: *The ground you stand on, slice 1*,
+stage A). Near the
 camera, the tall tuft (native ground, or a tall-grass biome) is now four in
 ten of its candidates as clumps of the biome's first long-grass family. All
 decoration: nothing collides, no generated ground moves.
@@ -13764,7 +13772,9 @@ falls, with no source taken**: California greenest in spring and watered through
 summer; the wet East and South rich till autumn; the Plains and Texas a spring
 flush, cured by July; the mountains and Alaska green late; the North-west's
 coasts and the links holding, a links' fescue left tawny; the deserts a touch,
-as their rough is the desert floor. New England's record is its autumn
+as their rough is the desert floor (Desert Mountain's since 30 November 2026
+is green lawn and takes Desert Resort's numbers: *The carpet on the last
+five*). New England's record is its autumn
 (`leafFall`), so its autumn is the record as it stands. Its summer was the same
 until the owner read this ("make it real summer. Autumn can just be real
 autumn"): now a green rough (.55), summer woods on the hills, a white sun in
@@ -15376,7 +15386,7 @@ Low draws nearly as much as Medium: no tier setting reached the trees on a built
   off in every measurement here) would take some of the ground's share in real play. Closing the gap
   is not a setting: it is a tier made for phones and weak laptops -- a cheaper ground shader, a
   fraction of the trees' far versions, one shadow map or none -- which changes the look the most and is
-  the owner's call. The real check is a real device (TODO, *A real phone, an iPad and a weak laptop*).
+  the owner's call. The one real check here is the owner's iPhone; a weak laptop cannot be measured (the owner's devices are a desktop, a Mac mini and an iPhone, 2 December 2026).
 - **The final build** (9 November 2026, 16:00, ab6 against the starting build, Dinosaur Mountain, six
   views): Low 7.4 to 1.3 ms a frame (-82%), Medium 8.8 to 2.8 (-68%), High 15.3 to 6.2 (-60%), Ultra
   20.0 to 8.2 (-59%). With the clock stopped (frame-look, High and Ultra) 0.04-3.7% of pixels differ by
@@ -18274,3 +18284,3545 @@ edge run smooth; a mapped green's edge and the bands round it lose their
 corners. The game draws surfaces from a distance field 1.5 m a texel on a
 course this size (built-field.js), so detail finer than that never shows and
 the extra points cost nothing there.
+
+## The ground you stand on, slice 1 (29 November 2026, the fairway-1-0 branch)
+
+The near ring of grass round the camera (vegetation.js `addNearbyGrass`)
+rebuilt as a carpet on Seaside Links and Classic Parkland only; every other
+landscape draws the old tufts exactly as before. The pure module is
+`src/floor.js` (tests/floor.test.mjs). Drawn only: no ground, lie, surface
+query or generated stream changes, so no version number moves.
+
+**What was built.** A patch of one-triangle blades an instance (the tuft
+was seven blades of three triangles, 21): lawn 14 blades, broad at the base
+and pointed, their roots spread over a 0.3 m disc and each leaning 20-45
+degrees from upright in its own direction; fescue 12 narrower, nearer
+upright blades over 0.2 m. Patches stand one to a cell of a 0.45 m grid,
+anywhere in the cell, in 16 m tiles (1,296 cells, under the old 1,600
+candidates, so a tile costs no more to build); a patch is wider than its
+cell, so neighbours interlock and no rows or holes open. On the card each
+patch is kept or shrunk by a hash of where it stands against a curve: all
+of them within 8 m (6 m on Phone), falling to 40% by the fade's start, so
+the near field is thick and the rest cheaper to shade (its triangles are
+still sent). Each landscape's `carpet` record names a kind per ground:
+Parkland's rough `lawn`, its native ground `fescue`; Seaside's rough and
+native ground `fescue`. Heather keeps its cushions, at the old ring's
+cushions a square metre on every tier. The Seaside long-grass clumps in the
+ring are gone (the carpet's fescue is in their place), and so are
+Parkland's on native ground. Inside the carpet's fade the course-wide
+scatter blades sink to nothing (`sinkWithin`); wildflowers stay. The grass
+parts round the ball and shortens along the camera's lane to the ball and
+along the aim line. The Ultra forest floor's ferns and sticks keep their
+count a square metre (their per-tile counts scaled by (16/24)²).
+
+**The colour, and why the first build missed it.** The first build (six
+blades a clump at 5.6 a square metre, every clump the rough's starting
+tint, standing upright) was photographed on 29 November: separate stars on
+bare paint, and the blades darker than the paint at noon (about 115,145,80
+on 150,195,75) and paler in the afternoon (130,160,100 on 60,120,50). Three
+causes, found in the code and confirmed by the second pictures:
+- **The ground changes its tint before light**, and the blade did not: the
+  baked relief (up to 15%), the raking light from the sun's side (12%), the
+  slope's drying, the rough's 30 m patches and their drying, and the shade
+  under trees from the occlusion bake (up to 57% darker). Each patch now
+  takes the paint at its own root, computed on the processor from the same
+  fields and Graphics-panel strengths (floor.js `roughPaint`, ground.js's
+  rough path mirrored; the detail atlas's strokes, which average to one,
+  are left out). Native ground starts from its own tint at its streaks'
+  mean, 0.946.
+- **The light fell on a different slope.** The blade's normal pointed
+  straight up; the ground's follows its slope. Each patch now stands square
+  to the ground, so its up normal turns into the ground's.
+- **Every wind-moved material took the cloud shadow at an unset position**
+  (the noon fault). cloud-shadows.js writes the world position after the
+  text `#include <project_vertex>`, which windMaterial (textures.js) has
+  already replaced, so the varying was never written and each blade was
+  darkened by whatever cloud lay over the unset position, all at once. The
+  carpet's shader carried that text as a comment, so the cloud patch's
+  lines landed after it. **Fixed for every wind material on 30 November
+  2026** (the review's finding H): the position is written at
+  `<fog_vertex>`, which nothing replaces, so trees, long grass, tufts,
+  scatter blades, flowers, ferns and the far heath's domes take the shadow
+  where they stand on High and Ultra, and the comment lines are gone. It
+  changes how every tree looks under a cloud: until then all the foliage on
+  a course dimmed together when a cloud's shadow crossed one point (in
+  practice probably the course's middle, if the unwritten varying read as
+  zero) and none of it darkened under the shadow on the ground beside it.
+The tip is the root's own hue 17% redder, 12% greener and 2% less blue
+(about 13% lighter, a touch yellower) on lawn; fescue's goes 50% of the way
+to the long-grass accent from the paint's mean (85% until step 2 stage A,
+round 6: from the play camera the carpet read gold against the paint past
+its fade; see stage A below). Each patch's value varies 3% either way.
+
+**The numbers, all PLACED** (to be judged in pictures and measured):
+
+| what | value |
+|---|---|
+| lawn | 14 blades, 0.10-0.18 m tall (drawn at 0.14), roots over a 0.30 m disc, lean 20-45 degrees, half-base 0.055 m, shortest blade 70% |
+| fescue | 12 blades, 0.45-0.80 m (drawn at 0.62), roots over 0.20 m, lean 6-28 degrees, half-base 0.022 m, shortest 65%; lawn's height at a tee's mown edge and in a tee's carry, its own clear of them |
+| a patch's footprint | its height over the drawn height, held to 0.6-1.3; turned at random, mirrored for half of them, and each side stretched 0.85-1.15 on its own, so one shape a kind never shows as a repeated bundle |
+| grid | 0.45 m cells, 36 a side, 1,296 a 16 m tile |
+| thinning on the card | every patch within 8 m (or 0.6 of the fade's start), 40% by the fade's start, over a hash band of 0.08 |
+| tip colour | lawn the root times (1.17, 1.12, 0.98); fescue 50% to the long-grass accent (85% until stage A) |
+| each patch's value | up to 3% either way |
+| the ground's normal | from heights 0.4 m either side |
+| wind | strength 0.3 (the tuft's 0.2), the gust fronts that already cross the rough |
+| ball clearance | in three dimensions: nothing within 0.12 m of the ball, back by 0.3 m, a trampled patch at 45% of the height out to 0.35 m, whole by 1.0 m (first 0 to 0.45 m and whole by 1.2 m: on Seaside's fescue a mown disc; then 30% to 0.5 m and whole by 1.4 m: still a disc) |
+| camera's lane | 20% within 0.6 m of the camera-to-ball line, whole by 1.6 m (35% at first: the play camera's line of sight crossed knee-high fescue); only for a play camera (not free) within 40 m of the ball and not following it in flight |
+| the ring's centre | the ball while it is shown, the camera within 40 m of it and not following it in flight; else the camera; sliding 12% of the way a frame, jumping past 60 m. The play camera stands about 23 m behind the ball and 9 m up, so a ring on the camera faded out (20-32 m) just where the ball lay |
+| aim line | 35% within 0.35 m, whole by 0.9 m, for its first 30 m, easing out over the last 5 and starting 0.5 m behind the ball |
+| Phone | 1 tile each way (9 tiles), fade 10-16 m, half the cells |
+| Low | 2 each way (25), fade 20-32 m, 0.75 |
+| Medium, High, Ultra | 2 each way (25), fade 20-32 m, every cell |
+
+**What it costs, counted not measured** (`ringBudget`, since the review `patchBudget`, against `ringToday`,
+every grown patch counted as the landscape's largest kind; heather and
+forest floor ride in both and are left out). Parkland: Medium, High and
+Ultra 32,400 patches, 453,600 triangles, at most 50 draws (a lawn and a
+fescue mesh a tile); Low 340,200; Phone 81,648 triangles and 18 draws --
+against the tufts' 840,000 (420,000 on Phone) and 25 draws plus a draw a
+long-grass clump part on every tile with native ground (so a tile never
+draws more than before). Seaside: 388,800 triangles (Low 291,600, Phone
+69,984), 25 draws at most (9 on Phone), against 3,264,000 triangles of
+long-grass clumps (1,632,000 on Phone) and 25 tile draws plus one or more a
+clump part.
+
+**The pictures** (`tools/capture/overhaul.mjs`, Ultra, views `h1-tee`,
+`rough-eye`, `rough-feet`; local, bench/shots/overhaul/): `p1-s1` the first
+build, `p1-r1` patches and the paint at the root (Parkland's noon still
+darker), `p1-r2` with the cloud hook and broader lawn blades (the noon
+match), `p1-r3` with the mirroring and stretching (no bundle seen to
+repeat; Seaside's fescue still reads as tufts with paint between them
+looking down), `p1-before` the old tufts from the kept before-build.
+
+**The recorded costs the design leans on.** High, an Island tee, each
+category hidden in turn: scatter grass and flowers 1.21 ms, the near tiles
+0.17 ms; fading the far scatter blades saved nothing (1.17 ms against 1.21),
+"the cost is the blades near the player" (*F5: the three quick fixes*,
+above). Links: long grass 15.7 M triangles over 77,000 clumps, about 204 a
+clump (*The overhaul's frame rate, first pass*). The owner's iPhone: the ring
+held 36,536 clumps and 0.8 M triangles at the tee; all the grass round the
+camera off saved 8%; what is in view costs its shading, not its triangles
+(*The first figures from a real phone*).
+
+**The course-wide blades on a carpet landscape** (vegetation.js
+addGroundCover; the owner saw them in `p1-r3` as tall dark spikes standing
+in a band just past the carpet's edge, about 32 m out). On lawn ground none
+are drawn at any distance; the draw from the stream is made exactly as
+before, so not one wildflower moves. Parkland, seed `overhaul`, nine holes,
+at `quality.grass` 2 (High and Ultra): 646 blades drawn (its native ground)
+against 97,312 before; at Low's 0.35, 109 against 16,920. On fescue ground
+(Seaside's rough and native, Parkland's native) they keep their count but
+take the carpet fescue's height (`bladeHeight`, the same tee and carry
+fade; Seaside's were 0.5-1.75 m and more on native) and its colouring:
+since stage A of step 2, the paint at the root (`roughPaint` on flat
+ground) running to the carpet fescue's tip in the blade's vertex colour,
+varied 6% (until then one flat mix, the paint's rough tint 42.5% toward
+the accent over 0.78 for the blade's shade: from the play camera it read
+differently from the carpet beside it); width 0.6 of the scatter's 1.4.
+PLACED. Since stage A they also take the clouds' shadows (the hook line in
+`sinkWithin`): until then they took none while the ground and carpet did. The sink inside the carpet stays. Seaside draws 336,541 of them at
+`quality.grass` 2.
+
+**The second pictures** (30 November 2026; `tools/capture/rough-ball.mjs`
+for the ball, `overhaul.mjs --tier` for the tiers; local, under
+bench/shots/overhaul/):
+- **The ball in the rough** (`p1-c1` to `p1-c3`, Ultra): from the play
+  camera the ball and the aim line show on both landscapes; from 3 m to the
+  side at knee height the first clearance read as a mown disc in the fescue,
+  the second still as a smaller one, the third as a trampled patch with the
+  ball half hidden from the side, as a ball in fescue is. The lawn hides
+  nothing. Whether the lane reads as a furrow from the play camera: not seen
+  to (it runs toward the camera, foreshortened).
+- **The wind** (Seaside's fescue, two stills 0.8-0.9 s of the view's clock
+  apart, `wind-1`, `wind-2`): the blades move between them, by a few
+  pixels at the tips and none at the roots, which the shader does by
+  construction (the push grows with height above the root). Gust fronts in
+  motion not judged from two stills.
+- **Low and Phone** (`p1-r4-low`, `p1-r4-phone`, h1-tee and rough-eye):
+  Low reads as one surface on both landscapes, no edge seen. Phone's lawn
+  reads as a surface near the camera and fades into the painted-picture
+  ground with no line; its roots sit on that paint about as on Ultra's.
+  Phone's fescue on Seaside ends in a visible band at about 16 m: knee-high
+  fescue, then paint with the long-grass colonies, the far blades too few at
+  Phone's `quality.grass` 0.35 to carry it on. Not fixed: only a wider ring
+  (two tiles each way, 25 not 9) or more far blades would, both costs on the
+  tier that can least pay them; the owner's call.
+- **Ultra after the blade fix** (`p1-r4`): no band past the carpet on
+  either landscape at h1-tee or rough-eye.
+
+**Not measured, and not seen.** The frame rate on any tier; High and Medium
+in a picture; the carpet from a moving camera (the focus's slide at a shot,
+the 32 m fade); the gust fronts crossing the carpet. The ground shader has one `discard` (the cup,
+ground.js, outside the Phone bake), so whether ground pixels behind the
+grass are skipped before they are shaded depends on the card's driver: the
+carpet's extra grass pixels may be paid on top of the ground's, not instead
+of them. More grass pixels under three shadow cascades on High and Ultra may
+outweigh the sunk scatter blades.
+
+### Step 2, stage A: the long-grass colonies grown from the carpet (30 November 2026)
+
+**Why.** Beside the carpet the long-grass colonies (vegetation.js
+`addLongGrass`), Blender clump models of 145 to 576 triangles, read as
+separate green and orange bushes on a smooth lawn (`p1-c3/parkland/
+ball-play`) and as a band of dark green clumps in Seaside's fescue
+(`p1-r4/seaside/rough-eye`).
+
+**What was built.** On a landscape with a `carpet` record each clump is one
+patch of the carpet's own one-triangle blades (floor.js `KINDS.colony`,
+`colonyLawn`, `COLONY`), in place of the model. The colonies, their places,
+their clumps' places, their turns and widths and their count are what they
+were: every draw from the `:longgrass` stream is made in the same order on
+both paths, and only what is drawn at each clump changed. Each patch takes
+the paint at its own root (`roughPaint`, the carpet's), stands square to
+the ground, sways in the carpet's gust wind (strength 0.3, ground-rooted),
+casts no shadow, and is culled and sunk at the tier's `longGrassReach` as
+the models were (sunk over its last 40%; now each blade shrinks whole toward
+its own root rather than squashing in height). The carpet's clearance round
+the ball, the camera's lane and the aim line applies, measured at each
+blade's own root (a `bladeRoot` attribute), so a patch beside the aim line
+does not lean a full-height blade over it. None of the carpet's fade or
+thinning round the ball: the colonies stand course-wide, so nothing starts
+or stops at a radius from the player. Landscapes without a carpet keep the
+models exactly. On a carpet landscape the colonies' own seasonal colours
+are gone with the models: the bloom heads (a colony's accent turned the
+landscape's bloom colour in its bloom season), the winter curing of a
+family with no winter table and the spring native's extra green. They were
+colours of the colony's own; the colonies followed the carpet's accent
+(the first family's `grassLook` in the season) and the paint -- until stage
+C (below), which gave every family its own look again, heads, bloom and
+curing included: "no colour of its own" was the wrong rule for a native
+grass.
+
+**The numbers, all PLACED:**
+
+| what | value |
+|---|---|
+| patch on fescue ground (`colony`) | 20 blades drawn at 1 m, roots over 0.45 m, lean 8-34 degrees, half-base 0.03 m, shortest blade 35% of the tallest, a blade at the patch's rim 55% shorter than one at its middle (by the square of its distance out) |
+| patch on lawn ground (`colonyLawn`) | 36 blades over 0.6 m, half-base 0.045 m (broader, as the lawn's blades); otherwise as above |
+| tip | toward the long-grass accent from the paint's mean, as the fescue carpet's: 30% of the way on fescue ground, 40% on lawn (the carpet's fescue now goes 50%) |
+| a clump's height | today's (the family's height x 0.75-1.25 x the tee and carry fade) times 1 - 0.45 x (its distance from the colony's middle over 4 m) squared: a colony thins into the carpet at its rim |
+| a clump's footprint | its height over 1 m, times today's two width draws (0.9-1.2); mirrored for half by a hash of where it stands |
+| shapes | 3 a patch kind, picked by a hash of where the clump stands |
+| value | each patch varied 3% either way (the carpet's) |
+
+The tips, by round: at the fescue's own 85% the first pictures (`p2a-r1`)
+showed tan strands on Parkland's green lawn -- another grass, not the lawn
+grown long -- and the second (`p2a-r2`) a band on Seaside oranger than the
+carpet round it: a tall blade shows the eye more of its upper half, so the
+same share reads as more accent. Hence 40% on lawn (round 2) and 60% on
+fescue (round 3); then 45% (round 5) and 30% (round 6), judged from the
+play camera (below). Parkland's lawn colonies at 20 blades over 0.45 m read
+as a few stray hairs from colony-eye (`p2a-r2`): 36 over 0.6 m from round 5.
+
+**The disc and the band from the play camera** (rounds 4-6,
+`rough-ball.mjs` on Seaside, its new stills `ball-clear` with the clouds'
+shadows off and `ball-colony` with the ball in the nearest colony). The
+coordinator read round 4's play-camera still as a darker, greener disc
+about 30 m across round the ball, a golden band past it and the paler dune
+beyond. Three causes, found in turn:
+- **The disc's darkness was a cloud's shadow.** With the clouds' shadows
+  off (`p2a-r5/ball-clear`) the ground round the ball is as light as the
+  ground past it. The scatter blades past the carpet took no cloud shadow
+  (the windMaterial hook fault above) while the ground and the carpet did;
+  they now carry the hook.
+- **The band is native ground, not a radius.** A map of the ground ahead of
+  that spot (`world.surface` in Node) shows native ground 8-20 m ahead in
+  an irregular strip, the colonies' ground; its paint is the native tint,
+  warmer than the rough's, and the ground shader paints it so past the
+  carpet too. The grass on it is now nearer that paint (fescue's tip 50%,
+  the colonies' 30%), so it is the ground's colour, not the grass's.
+- **The carpet's edge** showed as gold grass against the paint past it: the
+  carpet's fescue tip 85% to the accent and the far blades a flat mix. Now
+  every fescue blade -- carpet, far blades, colonies -- runs from the paint
+  at its root to a tip 30-50% to the accent.
+In `p2a-r6/ball-play` and `ball-colony` the disc is gone and the carpet's
+end is hard to find: a faint curve is still seen on the left, where the
+carpet fades 20-32 m from the ball. The native strip still reads as a
+golden band: it is the ground's own paint (the palette, not changed in
+this stage) under taller grass. Parkland from the play camera
+(`p2a-r7/ball-play`, `ball-colony`): no disc, no band, the colonies barely
+seen.
+
+**Triangles and draws, before and after** (floor.js `colonyBudget`: every
+colony its most, 14 clumps; before by each family's measured models, after
+by the patch; the draws are a mesh a model a part, against a mesh a shape a
+patch kind). Parkland: Low and Phone 1,316,532 triangles in 13 draws before,
+158,760 in 6 after; Medium 3,761,520 against 453,600; High and Ultra
+7,523,040 against 907,200 (36 blades a lawn patch since round 5). Seaside: Low and Phone 15,997,956 in 8 draws
+before, 1,568,000 in 3 after; Medium 45,708,444 against 4,480,000; High and
+Ultra 91,416,889 against 8,960,000. Counted on a real build (seed
+`overhaul`, nine holes, `quality.grass` 1, in Node): Seaside 162,008 clumps,
+3,240,160 triangles in 3 draws (about 33 M at the models' 204); Parkland
+9,558 clumps, 342,264 triangles in 6 draws (about 2.9 M at its families'
+298). The model triangles a family came from src/asset-meshes.js on 30
+November 2026 (floor.js `LONG_GRASS_TODAY`): tall fescue 576 and 300, fescue
+200, 160 and 322, marram 145 and 170, bluestem 180 and 144. The fragment
+work is the carpet's material's (toon, vertex and instance colour, no
+texture); the vertex work adds the clearance and one attribute. Building
+them adds a `roughPaint` a clump, and one a far fescue blade (336,541 on
+Seaside at `quality.grass` 2), to the course's wait: not measured.
+
+**The pictures** (Ultra, `tools/capture/overhaul.mjs`, views `h1-tee`,
+`rough-eye`, `rough-feet` and the new `colony-eye`: the colony nearest the
+first green, from 6 m on its far side; local, bench/shots/overhaul/):
+`p2a-r1` (both landscapes, 18 blades, the fescue's tip on lawn too),
+`p2a-r2` (both, 20 blades, the lawn patch), `p2a-r3` (Seaside, the 60%
+tip), `p2a-r4` to `p2a-r6` (`tools/capture/rough-ball.mjs`, Seaside: the
+play camera, above), `p2a-r7` (Parkland's rough-eye, colony-eye and play
+camera; Seaside's rough-eye and colony-eye at the final tips). At eye
+height no colony is seen as a bush on either landscape: Parkland's is a
+stand of the lawn grown long, a little lighter at the tips, with no
+outline; Seaside's are a stretch of taller fescue, a little more olive
+since the tips came down to 50%. From the play camera the aim line shows
+whole through a colony ahead (the models' clumps hid half of it in
+`p1-c3`). The colonies past the carpet's fade, standing on paint, were seen
+only from the eye-height views (at 30-60 m) and the play camera. Not seen:
+the ball inside a colony from beside it (`ball-colony` puts it at a
+colony's middle, but the nearest colony there stood in rough at the edge
+of its strip), High, Medium, Low and Phone, a camera in motion, the gust
+fronts crossing them. The frame rate not measured; the course's build in the captures
+(Ultra, beside a game, noisy) was 18.1-18.6 s on Parkland and 25.6-25.7 s
+on Seaside, against 16.4 and 26.2 s in `p1-r4`.
+
+### Step 2, stage B, first batch: nine more landscapes (30 November 2026)
+
+**What was built.** A `carpet` record on eight more landscapes and an
+explicit none on Redwood Coast (biomes.js, the reason beside each). Their
+long-grass colonies then grow from the carpet's blades by stage A's path
+with no new code. Three drawing-only fields were added to the record, read
+by floor.js `carpetOf` (tests/floor.test.mjs): a ground's entry may be
+`{kind, height}`, the landscape's own height for that kind (read by
+`bladeHeight`, so the carpet and the far blades on that ground agree); the
+record's `accent`, the colour the tips go toward in place of the long
+grass's (vegetation.js `carpetPainter`, still through `grassLook` so the
+season moves it); and `colonyShapes`, how many shapes a colony patch kind is
+drawn in (3 unless set), so a landscape whose long grass was one or two
+cheap models does not draw more meshes than it did. No new kind, no new
+blade shape, no new sampler, no change to the fragment work. Every ground
+that grows grass (rough, native) has a kind on every carpeted landscape,
+including those whose landform makes no native ground: a built course may
+paint it anywhere, and without a kind the scatter blades would sink over
+bare paint near the camera.
+
+| landscape | rough | native | native height m | tip toward | why |
+|---|---|---|---|---|---|
+| Northern Woods | lawn | fescue | 0.45-0.8 (the kind's) | `#a8985a`, a summer straw (record `accent`) | mown rough; kettle ground's grass; its long grass is New England's autumn copper `#c96d36`, orange in a summer landscape (`p2b-before`) |
+| Southern Pines | lawn | fescue | 0.45-0.8 | the South's `#b07a3e` | Parkland's case: mown rough; no native in its landform (sand ridges, waste) |
+| Pacific Northwest | lawn | fescue | 0.25-0.45 | `#9aa65a`, a lighter sedge olive (record `accent`; round 2) | wet hollows grow sedge, its colonies 0.5 m; one colony shape a kind (its sedge was two one-part models, two draws). At its own `#7a8a4a`, all but the lawn's green, the colonies were not found (`p2b-r1`); round 2 barely changed that (below) |
+| Mountain | lawn | fescue | 0.25-0.45 | `#c8bc66`, a meadow gold (record `accent`; round 3) | mown rough; no native in its landform (rock, scree); alpine colonies 0.4-0.6 m. At its own `#e8d36a` (`p2b-r1`) the short colonies stood as pale yellow tufts each picked out; at `#a8a468` (`p2b-r2`) they vanished into the lawn |
+| Hawaiian Resort | lawn | fescue | 0.45-0.8 | its own `#a8b060` | mown rough; the green slopes' bunchgrass on native |
+| Florida Palms | lawn | fescue | 0.5-0.9 | `#b0b478`, a pale green straw (record `accent`; round 2) | mown rough; muhly and sawgrass on the lowland's native, under its plume grass's 1.3 m; two colony shapes a kind (four draws before). At its own `#efe4c4`, the plume heads' cream run up whole blades, the colonies stood as bleached white patches (`p2b-r1`) |
+| Lowcountry and Gulf | lawn | fescue | 0.5-0.9 | the South's `#b07a3e` | mown rough; the marsh's cordgrass and bluestem (0.6-1.5 m in life) under its colonies' 0.9-1.5 m |
+| California Coast | lawn | fescue | 0.45-0.8 | its own `#b8a870` | mown rough; no native in its landform |
+| Redwood Coast | none (a lawn since the last five, below) | none (lawn since) | - | - | mown clean to the trunks and the old ring grows no tufts (`tufts: 0`): any carpet would send more than today's ring, which sends nothing. Resolved to the old ring until *The carpet on the last five* (30 November 2026), at the owner's word that every course gets the carpet |
+
+Every height, accent and shape count PLACED. **The four record accents and
+every native row's "fescue" were undone by stage C (below)**: each native
+ground now grows its leading family's stand, and every landscape's long
+grass has its own accent again. The native heights are held
+under each landscape's shortest long-grass family's tallest clump (a test),
+so a colony stands out of the carpet round it.
+
+**Triangles and draws, counted not measured** (floor.js `ringBudget`, now `patchBudget`
+against `ringToday` at 1,600 tufts a tile on short rough with a long-grass
+part on native, as Parkland; `colonyBudget` from each family's measured
+models, the four new families counted from `MESH_MODELS`: sedge 145 and 115
+triangles, one part each; alpine 245 and 276, two parts; bunch 255 and 284,
+two parts; plume 245 and 207, two parts). The ring is the same on all eight:
+Medium, High and Ultra 453,600 triangles against 840,000 (54%, the worst
+case on any tier), 50 draws at most against 50; Low 340,200; Phone 81,648
+and 18 draws against 420,000 and 50. The colonies, High and Ultra (Low and
+Phone are a sixth, Medium half):
+
+| landscape | before triangles, draws | after |
+|---|---|---|
+| Northern Woods | 20,144,444, 10 | 3,528,000, 6 |
+| Southern Pines | 6,906,667, 10 | 1,209,600, 6 |
+| Pacific Northwest | 9,100,000, 2 | 2,520,000, 2 (28%, the worst) |
+| Mountain | 24,228,867, 10 | 3,528,000, 6 |
+| Hawaiian Resort | 25,033,556, 10 | 3,528,000, 6 |
+| Florida Palms | 11,390,400, 4 | 1,814,400, 4 |
+| Lowcountry and Gulf | 22,892,800, 10 | 4,233,600, 6 |
+| California Coast | 31,300,500, 10 | 4,536,000, 6 |
+
+Lawn ground also draws no course-wide scatter blades (slice 1's rule), so
+the eight lose most of their 110,000 x `quality.grass` blades: not counted
+here. Redwood: unchanged at stage B (its ring empty, no long grass); a lawn
+since *The carpet on the last five*.
+
+**The pictures** (local, bench/shots/overhaul/): `p2b-before` from the kept
+0.9.24 build (`h1-tee`, `rough-eye`, `colony-eye`; that build has no
+`longGrassSpots`, so on Mountain and California Coast its `colony-eye`
+fell back to a fairway and is not the same view as the after); `p2b-r1`
+all nine at Ultra with `rough-ball.mjs`'s play-camera stills, `p2b-r2`
+(Mountain, Florida Palms, Pacific Northwest) and `p2b-r3` (Mountain) the
+accent rounds above;
+`p2b-low` and `p2b-phone` the final `rough-eye` on Low and Phone; the sheets
+in `p2b-sheets/` (gathered under `p2b-sheet/`). Every capture reported no
+page error. What was seen: on all eight one continuous layer of strands from
+the feet to the paint past the fade, the old field of separate tufts gone;
+from the play camera no edge, band or disc at a radius, the ball and aim
+line clear; on Low and Phone the same, no edge. The colonies read as the
+lawn grown long, tips lighter toward each landscape's accent: Northern Woods
+straw rather than the copper of the old models; Southern Pines and
+Lowcountry tan, as Parkland; Hawaiian Resort and California Coast close to
+the lawn's own colour; Florida Palms pale green straw, the plume's white
+heads gone with the models. Pine straw under the trees stays paint.
+**Not happy with:** the short colonies (Pacific Northwest's sedge, 0.5 m;
+Mountain's alpine grass, 0.4 m) are faint, a patch's footprint shrinking
+with its height (stage A's rule: a 0.4 m clump is a patch 0.24 m across),
+so their native grass is reworked but reads thin -- Pacific Northwest's
+not at all from the play camera with the ball in a colony (`p2b-r2/pacnw/
+ball-colony`), whatever the tip; a floor on that footprint (as the
+carpet's `patchScale` holds 0.6) would change the code Parkland and Seaside
+share, so it is left for the owner. Near the camera on Pacific Northwest
+the carpet's outer patches lie a few blades over the pine straw's painted
+edge (`colony-eye`). **Native ground** (`p2b-native`: a scratch copy of
+`rough-ball.mjs` putting the ball on the nearest native ground, Northern
+Woods, Pacific Northwest, Hawaiian Resort, Florida Palms, Lowcountry; sheet
+`p2b-sheets/5-native-ground-play-and-side.jpg`): one continuous stand of
+straw-gold fescue on each, the ball and aim line clear, no edge at a radius
+from the play camera; Pacific Northwest's visibly shorter. It reads close
+to Seaside's fescue on all five, because the root is the native paint and
+the native paint (its ground tint, not changed here) is gold on every one of
+them; Lowcountry's is the most orange, its tint `#c4b468` and the South's
+tan accent. Not seen: High and Medium, the seasons (no winter or spring
+capture: the carpet follows the paint, which follows the season; Northern
+Woods and Mountain winter under snow (seasons.js WINTER), as Classic
+Parkland's region does, so neither is the first carpet under snow; the
+colonies lost the models' own winter curing and bloom heads, as on Parkland
+in stage A), a moving camera. The frame rate not measured.
+
+### The review's fixes (30 November 2026)
+
+An independent review of the carpet (cd17e18b) found eight faults; all but
+the colonies' bloom heads and each family's look (left for the native
+grasses' rework, stage C below) are fixed here. Numbers PLACED unless said.
+
+- **The heath opened a band past the ball.** The heather's cushions and
+  Ultra's ferns and sticks took the carpet's fade (20-32 m; Phone 10-16 m)
+  measured from the camera, while the tiles ringed the ball and the far
+  heath's domes grew in over 28-48 m from the camera. From the play camera
+  (23 m behind the ball) Seaside's cushions were at 84% at the ball and gone
+  9 m past it, the domes under half height until about 38 m from the camera;
+  Ultra's ferns stopped at 32 m where 0.9.24 drew them to 48. Now all three
+  fade on 0.9.24's 28-48 m, or the carpet's own fade where it reaches
+  further (never, on today's tiers), from the ring's centre (floor.js
+  `DECOR`), and the ring of tiles runs 3 tiles each way where they ride
+  (112 m a side, the old ring's was 120), the outer row carrying no carpet.
+- **The ring went to the ball in free flight**, and swapped between camera
+  and ball for a camera standing about 40 m off. Now a play camera's only,
+  and held on the ball to 48 m (`FOCUS.leave`).
+- **Colours went stale.** Moving a Graphics cue or a colour-lab swatch left
+  every built tile, colony and far blade in the old paint; the sun's bearing
+  moves all day with the clock. Now the paint is read again when a cue or
+  the rough's tint moves at all, or the sun's bearing turns 3 degrees (the
+  raking light reads only the bearing: at 3 degrees a rough slope's tone
+  moves under 3%). What it costs when it fires: the ring rebuilt one tile a
+  frame (as walking does, the old tile drawn until its successor is in), and
+  the colonies and far blades repainted 12,000 instances a frame, about 3 ms
+  (Seaside on High: about 0.7 M instances, so about a second of frames, none
+  held).
+- **The paint copy left out the houses' shade**: it read the forest floor's
+  plants-only occlusion, so by a house a blade was up to about 40% lighter
+  than the ground under it (the bake's house pool 0.7 at the wall, times the
+  default shade cue 0.6, times 0.95). Now the cover texture's own.
+- **A hard line of tall grass against the lawn** at the rough's edge with
+  native ground (p2b sheet 5, five landscapes): the ground paints native over
+  the rough through a soft edge, .34 to .66 of the gated field, and the lie
+  switches at .5; the carpet asked the lie. Now the native's share of the
+  paint picks the patch's kind (a hash against the share), mixes its height
+  between the two grounds' and its root colour between their bases, for the
+  carpet, the far blades and the colonies' colour. The gate's distance to
+  the nearest corridor was 2 microseconds a blade (1.4 s of Seaside's load
+  on High); it is now read from a 4 m grid filled as asked. Against the
+  exact share over 200,000 rough and native spots: mean error 0.0002 on
+  Seaside, under 0.0001 on Parkland and Hawaii; 110 spots in 200,000 on
+  Seaside off by more than .05 (8 on Hawaii), where two corridors' nearest
+  distances meet; the colour moved 0.017 at most on Seaside, 0.055 on
+  Hawaii, 0.078 on Parkland (linear, 0-1), on a handful of blades.
+- **The spring bloom's flecks are not copied**: they are flowers painted on
+  the ground between the blades, and a blade tinted toward a flower's colour
+  would be pastel grass, not a flower. Documented, not built.
+- **A gold root went orange at the tip.** The tip ratio was worked out
+  against the rough's mean for every ground: Parkland's fescue on native
+  ground took the green rough's ratio, about (2.0, 0.88, 0.92) -- a gold root
+  went about twice as red. Now against the base of the ground the patch
+  grows on; two grounds whose ratios agree within 0.04 a channel share a
+  geometry and a mesh. Seaside's rough and native do not agree, so its
+  colonies drew six meshes, not three (since stage C a colony mesh is a
+  family and a shape, the ground worked out on the card: still six). No landscape's colours were retuned.
+- **The load's paint cost.** `roughPaint` rewritten in scalars, the same
+  numbers to the last bit over 200,000 random spots: 0.16 microseconds a
+  call, was 0.91. With the grid above, the carpet's painting at load on High
+  (Node, this PC): Seaside 0.4 s for 676,000 blades and colony patches (was
+  about 1.6 s with the exact share), Parkland 46 ms, Hawaii 67 ms. The whole
+  vegetation build on Seaside High is about 8 s in Node either way.
+- **Nothing held that vegetation.js used floor.js.** Every shader text the
+  carpet replaces now goes through `patchShader`, which throws on a miss, and
+  tests/carpet-wiring.test.mjs compiles every carpet material against
+  three's own toon shader. The colonies' "before" triangles are read from
+  the shipped models, and `ringBudget` is `patchBudget`, the patches only.
+
+### Step 2, stage C: each landscape's own native grass (30 November 2026)
+
+**Why.** Stage B put the lawn right on eight more landscapes and flattened
+every native grass to the same straw (`p2b-sheets` 1, 2 and 5): Northern
+Woods' copper bluestem, Florida's white plumes and Mountain's yellow alpine
+heads were gone, the Pacific Northwest's sedge could not be found, and every
+native ground was the same gold hay. The fault was the plan's rule "no colour
+of its own", which stage A wrote for the carpet's own fescue and stage B
+applied to every family. What a native grass may not have is a bush
+outline, a hard edge against the lawn, or a start at a radius from the
+camera; a colour of its own above the root it may and should have.
+
+**What was built** (floor.js `FAMILIES`, vegetation.js `addLongGrass`,
+`colonyGeometry`, `colonyMaterial`, `addGroundCover`'s native stand):
+- **A family is a blade kind with a look**, read from its Blender builder
+  (tools/blender/cartoon_grass.py, cartoon_prairiegrass.py): blades, height,
+  lean, how far they splay out from the middle (a tussock's fountain) or lean
+  any way (an even stand), how far the tip droops and runs on, how much of a
+  blade its accent covers (the models' `tip_from`, as a run from the
+  family's leaf colour to its accent across the patch's blades, taller ones
+  further), and its head on a few of the middle blades, made stems: three
+  copper fingers for bluestem's turkey foot, a feathery diamond for plume
+  grass, a flat star for alpine's flower, a narrow spike for marram and
+  wheat, two drooping branches for fescue's, tall fescue's and bunch grass's
+  panicles, an eyelash for grama; none for sedge. Each family has a
+  `carpet` shape (the stand native ground grows; no heads) and a `colony`
+  shape (a clump of a colony, with heads).
+- **A colony is a stand of its families**, each clump its own family's
+  colony shape, in the same places and counts from the same draws as
+  before (every draw from the `:longgrass` stream in the same order; the
+  tint's three draws now kept as numbers). The look is the family's
+  (`familyLooks`: `grassLook` in the season, spring's extra native green,
+  the curing of a family with no winter in a snowy winter, as the models
+  had it) in the geometry's vertex colour, one mesh a family a shape; the
+  root is the paint, and three things of each clump's own ride in its
+  instance colour above the paint (floor.js `PACK`): its heads' colour (the
+  landscape's bloom in 70% of a spring bloom's colonies, as the models'
+  `head`), the native share at its root, and its tint's variation (the
+  models' leaf lightness draw, up to 8% either way). The colonies' shader
+  (`COLONY_COLOUR_GLSL`, in place of three's `color_vertex`) works out what
+  the paint did to the ground's base colour there and does the same to the
+  family's colour, so a clump in shade is shaded at the tip too -- the old
+  tip ratio's arithmetic, against the root's own mix of rough and native
+  rather than one ground's. Not a new attribute: the cull keeps only the
+  matrix and the colour in step (instance-cull.js).
+- **Native ground grows its leading family's stand** (its first, as
+  0.9.24's near ring grew; `carpet.native.family`), at the family's height
+  unless the record gives one, each blade at its own point on the run. As
+  stage C built it, the tips went 70% of the way from the paint to the
+  family's colour, with no heads. Since the native look (below), on a
+  landscape whose rough is lawn, it is the family's STAND kind: its own run,
+  its tip colour by a quarter of the way up, its head, and a ground painted
+  toward it.
+- **Short families are found**: a clump keeps the footprint of one 0.45 m
+  tall whatever its height (`COLONY.seen`); stage A drew a 0.4 m clump 0.24 m
+  across.
+- **Each landscape's own accent is back**: stage B's record `accent`
+  overrides on Northern Woods (`#a8985a` over the copper `#c96d36`), the
+  Pacific Northwest (`#9aa65a` over `#7a8a4a`), Mountain (`#c8bc66` over
+  `#e8d36a`) and Florida Palms (`#b0b478` over `#efe4c4`) are gone, and the
+  field with them.
+- **Native ground past the carpet** (the coordinator's picture of the
+  committed carpet, `p3-r1/hiresort/ball-play` from a clean copy, local:
+  past the carpet's fade native ground was gold paint with sparse green
+  sprouts, thick only near the ball). On a landscape whose rough is lawn
+  the course-wide scatter blades no longer stand on native ground at all.
+  **A DEAD END, removed by the native look (30 November 2026):** stage C
+  spent their whole count, 0.9.24's `scatter.grass x quality.grass`,
+  there as a FAR STAND of the family's patches (`FAR_NATIVE`, `nativePlan`,
+  the mesh "Native stand"). Measured against 0.9.24 it cost off the card:
+  Hawaii Low's whole frame +5.1% (processor 1.1 to 1.2 ms at tee 5 on every
+  load), Parkland on the phone profile +2.4%, and 1.5 to 2 s of course wait
+  on Hawaii Ultra, Lowcountry Low and Florida High. It also could not carry
+  the ground on Low and Phone (coverage 0.22 on Lowcountry, 0.51 on Hawaii).
+  The ground's own paint now carries the stand's colour past the carpet,
+  and no tier builds a far stand (`NATIVE_LOOK.farStand` 0). What it was: a
+  jittered grid from its own hash, up to 3 a square metre, each grown wide
+  enough that together they cover the ground 1.2 times over (at most 3 times
+  the carpet's patch), blades 2.5 times the carpet's breadth (at 40 m a
+  carpet blade was under a pixel and the stand read as specks, `p3c-r2`),
+  kept by the native share, at the share's mix of the lawn's and the
+  native's height and grown only as far as the share, none under a share
+  of .15, so the blend band into the lawn thins, shortens and narrows
+  rather than dotting sprouts about; sunk inside the carpet and culled and
+  sunk at the long-grass reach as the colonies are.
+- **Pine straw's edge** (the Pacific Northwest, `p2b-r1` colony-eye): the
+  carpet asked the lie, which switches at the fallen field's .5, while the
+  ground paints straw from five samples 3 m apart plus a noise, well outside
+  it. Now each carpet patch near straw shrinks away as the painted share
+  rises (`strawShare`, `STRAW`: whole below .05, gone by .4); asked only on
+  a carpet tile with straw within reach. The colonies do not: tried, it
+  dropped 16% of Lowcountry's clumps, which stood on straw as the models
+  did, and the colonies keep 0.9.24's places and counts.
+
+**The families, all PLACED** (heights in metres; a stand is the carpet's
+patch on native ground, a clump a colony's; triangles a clump with heads):
+
+| family | stand blades, height | clump blades + head triangles | splay, droop | leaf to accent | head |
+|---|---|---|---|---|---|
+| fescue | 12, 0.45-0.8 | 26 + 4 | .5, .35 | .35-.95 | 2 panicles |
+| tall fescue | 12, 0.4-0.75 | 28 + 6 (leaves to 75%) | .6, .55 | .2-.6 | 3 panicles on tall stems |
+| bluestem | 10, 0.5-0.9 | 22 + 12 | .25, .12 | .3-.8 | 4 turkey feet (3 fingers), copper |
+| marram | 12, 0.5-0.9 | 22 + 4 | .7, .06 | .3-.75 | 2 pale spikes |
+| bunch | 14, 0.4-0.75 | 30 + 4 | .85, .55 | .3-.9 | 2 panicles |
+| alpine | 12, 0.2-0.4 | 22 + 15 | .8, .3 | .1-.4 | 5 yellow cups of 3 petals |
+| plume | 12, 0.5-0.9 | 22 + 12 | .6, .25 | .05-.3 | 4 cream plumes of 3 feathers |
+| sedge | 14, 0.25-0.45 | 30 + 0 | .85, .55 | .1-.5 | none |
+| wheat | 12, 0.4-0.7 | 26 + 6 | .2, .1 | .1-.5 | 3 ears |
+| grama | 14, 0.15-0.3 | 28 + 3 | .7, .45 | .1-.5 | 3 combs |
+
+Wheat and grama grow on no carpeted landscape (only the Badlands plants
+them, from its models). Blade widths: a stand's 2.8-6.4 cm across at its
+base, a clump's 5.6-11 cm; a head's stem is 60% of a leaf's breadth and
+coloured half way from the family's most to its accent, a seed stalk.
+
+**The rounds** (local, bench/shots/overhaul/: `p3c-r1`..`r3`, `p3c-t1`,
+`p3c-final`, each with `-edge` and `-native`, the play camera from
+`rough-ball.mjs --ground edge|native`; the scripts in
+bench/shots/p3c-base/, local). What each changed:
+- Round 1 (Northern Woods): the colonies' shader wrote a vec3 to three
+  r186's vec4 `vColor` and did not compile (a test now holds it).
+- Round 1 again and 2 (Northern Woods, Hawaii, Lowcountry): copper and
+  heads back, but a colony read as a few stray hairs (18 blades, 2.4 cm
+  across): blades a third more and a third broader. The native stand past
+  the carpet first drawn: at 40 m a 2-3 cm blade is under a pixel, so the
+  stand read as specks; its blades 2.5 times as broad (`FAR_WIDE`). Every
+  native ground still read as the paint's gold hay at the stand's tip half
+  way: `FAMILY_TIP` .5 to .7. Bluestem on a lawn vanished (its tips 10-50%
+  to the accent, green on green): .3-.8.
+- The tuning round (`p3c-t1`, nine landscapes; Mountain's, Florida's,
+  Parkland's and the Pacific Northwest's first judged from round 1):
+  Mountain's flowers, a flat diamond, read as yellow confetti from eye
+  height: an open cup of three petals, and its tussocks .1-.4 to the accent
+  so they show on the lawn; Florida's plumes, a two-triangle diamond, read
+  as paper flags floating over their clumps: three narrow feathers on
+  stems half as broad again; Parkland's tall fescue panicles floated as
+  orange flecks: straw-coloured stems and leaves to 75% of the clump; the
+  Pacific Northwest's colonies lay over pine straw's painted edge like the
+  carpet, and giving way to it was tried and undone (above). In the blend band the stand's patches
+  stood at the full enlarged footprint whatever the share: grown only as
+  far as the share, and none under a share of .15 (by share fifths,
+  Hawaii's stand is 88% at a full share, Lowcountry's 97%).
+Northern Woods took four rounds, the others three (counting the first one
+each was judged from).
+
+**What the last round shows** (`p3c-final`, one build, every capture
+without a page error; the sheets `p3c-sheets/1`-`4`, 0.9.24 from the kept
+build beside it: colony-eye, and the play camera with the ball at the
+rough/native edge and on native ground -- on Mountain, Southern Pines and
+California Coast, with no native ground, in the rough and in a colony; the
+0.9.24 build has no `longGrassSpots`, so its colony stills are missing).
+The colonies are their families again: Northern Woods' copper fescue and
+bluestem with seed heads, Mountain's green tussocks under yellow cups,
+Florida's green blades under cream plumes on straw stems, Parkland's tall
+fescue with nodding panicles, Lowcountry's and Southern Pines' copper
+bluestem, the Pacific Northwest's darker arching sedge, Hawaii's and
+California's fountains of straw-tipped bunch grass; none reads as a bush
+outline, all as loose strands, sparser and smaller than 0.9.24's models.
+The spring stills show the bloom back in the heads (Node: 34% of Northern
+Woods' colonies and 69% of Parkland's carry a bloom colour, against the
+35% and 70% the models' rule gives); the winter still on Northern Woods
+shows them cured and shortened under snow; Florida's winter has no snow
+and is its summer. Native ground: one stand from the ball out, no band, no
+disc, no sprouts, its edge into the lawn soft, and past the carpet the same
+stand on High and Ultra. **Not as the owner remembers it**: on native
+ground the root is the native paint, gold on every landscape (the palette,
+not changed here), so Hawaii's, Lowcountry's and Florida's stands still
+read as gold-green hay where 0.9.24 stood green clumps on gold paint, and
+Florida's native ground carries no plumes (a stand has no heads: the
+far stand would not carry them past the carpet); Northern Woods' reads
+copper. The Pacific Northwest's native still is blocked by trees at the
+spot `rough-ball.mjs` picks. Not seen: High, Medium, Low and Phone in a
+picture (Low and Phone's stand is thin by the count above), a moving
+camera, the frame rate. (The coordinator's verdict on this round, from the
+play camera: native ground read as flat paint with a woven checker, three
+rounds running. The native look below is what answered it.)
+
+**Each landscape's native grass:**
+
+| landscape | native ground's stand | colonies (weights) | colony meshes, 0.9.24's |
+|---|---|---|---|
+| Seaside Links | fescue | fescue 4, marram 2 | 6, 8 |
+| Classic Parkland | tall fescue | tall fescue 2, fescue 2, bluestem 1 | 6 (two shapes a family), 13 |
+| Northern Woods | fescue | fescue 2, bluestem 1 | 6, 10 |
+| Southern Pines | bluestem (none in its landform) | bluestem 1, fescue 2 | 6, 10 |
+| Pacific Northwest | sedge, 0.25-0.45 | sedge | 2, 2 |
+| Mountain | alpine, 0.25-0.45 (none in its landform) | alpine 3, fescue 2 | 6, 10 |
+| Hawaiian Resort | bunch | bunch 2, fescue 1 | 6, 10 |
+| Florida Palms | plume, 0.5-0.9 | plume | 3, 4 |
+| Lowcountry and Gulf | bluestem, 0.5-0.9 | bluestem 2, fescue 2 | 6, 10 |
+| California Coast | bunch (none in its landform) | bunch 2, fescue 2 | 6, 10 |
+
+**What it costs, counted** (floor.js `patchBudget`, `colonyBudget`, heads
+counted; `bench/shots/p3c-base/budget.mjs`, local). The carpet's patches are
+unchanged: a stand has no more blades than the lawn's 14, so the ring is
+454k triangles on Medium, High and Ultra against the old tufts' 840k (54%,
+the worst case on any tier), 82k on Phone against 420k, the same draws. The
+colonies, High and Ultra against 0.9.24's models (Low and Phone a sixth,
+Medium half): Seaside 13.4 M against 91.4 M; Parkland 0.86 M against 7.5 M;
+Northern Woods 3.3 M against 20.1 M; Southern Pines 1.1 M against 6.9 M; the
+Pacific Northwest 2.1 M against 9.1 M (23%, the worst); Mountain 3.6 M
+against 24.2 M; Hawaii 3.3 M against 25.0 M; Florida 1.7 M against 11.4 M;
+Lowcountry 4.0 M against 22.9 M; California 4.3 M against 31.3 M. Against
+stage B's patches the colonies send more (Seaside 13.4 M against 9.0 M: 26
+to 30 blades and heads a clump against 20), and the same meshes or fewer
+(Florida three against four). The native stand past the carpet (the dead
+end above: none is built since the native look, whose counts are below) was
+new on the eight lawn-rough landscapes: on High, seed FAIRWAY, Lowcountry 174,000
+patches over 47 ha of native share (0.47 a square metre, each grown to the
+widest), Hawaii 220,000 over 18 ha, the Pacific Northwest 67,000 and
+Parkland 63,000 (both at the cap); every one within the course-wide blade
+count it replaces (220,000 on High, 38,500 on Low and Phone), one mesh,
+12-14 triangles a patch (Lowcountry 1.7 M, Hawaii 3.1 M triangles to the
+long-grass reach). On Low and Phone (`quality.grass` .35, 38,500 patches)
+the stand cannot carry the ground: it covers Hawaii's native ground about
+half (0.51) and Lowcountry's a fifth (0.22), and Medium Lowcountry's 0.62,
+against 1.2 on High and Ultra (`nativePlan`; `p3c-base/stand.mjs`, local);
+there the paint shows between its patches past the carpet. The course's
+wait, measured in Node on the owner's PC, High, seed FAIRWAY, the whole
+vegetation build against the copy of the code at cdb6d61a: Lowcountry
+2.74 s against 1.72, Hawaii 2.82 against 1.83, Seaside 6.33 against 5.76
+(Seaside builds no stand: its rough is fescue; its colonies' patches are
+bigger); a carpet tile builds in what it did (4.7, 5.1 and 3.8 ms against
+4.7, 5.6 and 3.7). Instances the cull walks: the stand is one mesh of
+174,000 patches on Lowcountry and 218,000 on Hawaii, where 0.9.24's scatter
+drew about 66,000 and 99,000 single blades that passed its filters (all
+within its `scatter.grass x quality.grass` of 220,000). Seaside's colonies
+are 13.4 M triangles at most against stage B's 9.0 M. Not measured: the
+frame rate -- these two are the numbers to measure first.
+
+### The carpet's frame rate against 0.9.24, and the far blades' reach (30 November 2026)
+
+**The first measurement** (the owner's PC, the card quiet, 3:12 to 4:03 am;
+`tools/frame-ab.mjs`, four loads a build, 600 frames to settle, 400 timed,
+tees 1, 5 and 9; A = 0.9.24, `bench/ab/1-0-before`; B = the stage-B
+checkpoint, commit 30a749f1; the best-load line, card time, minus is
+faster):
+
+| landscape, tier | tee 1 | tee 5 | tee 9 |
+|---|---|---|---|
+| Parkland, Ultra | -4.2% | -4.4% | -4.3% |
+| Parkland, High | -8.6% | -3.9% | -3.7% |
+| Parkland, Medium | -12.2% | -4.1% | -3.5% |
+| Parkland, Low | -16.1% | -7.3% | -5.3% |
+| Parkland, iPhone 13 profile | +0.6% | -3.4% | -5.2% |
+| Seaside, Ultra | **+11.1%** | -16.0% | -3.4% |
+| Seaside, Low | -25.1% | -9.1% | -3.9% |
+| Seaside, iPhone 13 profile | -16.1% | -7.0% | +2.6% |
+
+Faster at 21 of 24 spots. Seaside's course wait was level (24.1 s against
+24.4 s). Seaside Ultra at tee 1 was the real failure, and worse with the
+review's fixes in (cdb6d61a: 3.40 ms processor and 3.50 ms card against
+2.70 and 3.01, while drawing 11.9 M triangles against 16.8 M in 313 draws
+against 324).
+
+**Where Seaside's frame went** (`tools/frame-variants.mjs --variants
+tools/variants/seaside-carpet.mjs`, cdb6d61a, Ultra, card time saved when
+the thing is hidden, tee 1 / tee 5): the course-wide scatter blades 11.5% /
+8.5%; the long-grass colonies 7.4% / 7.2%; the carpet's own patches 3.5% /
+5.1%; the heather cushions, the far heath domes and the blades' taking
+shadows, nothing measurable. A processor profile of the unminified build
+found no game function hot: the extra time was in the browser's own draw
+calls (`uniform4fv` 0.357 ms against 0.200; `uniform1fv` 0.113 and
+`uniform2fv` 0.057, both new).
+
+**The far blades were the whole gap** (an Opus agent on a clean copy of
+cdb6d61a; the study and its logs are local,
+`docs/studies/fairway-1-0/PERF-SEASIDE.md`, `bench/ab/fb-*`, `reach-*`).
+`tools/variants/far-blades-ab.mjs` finds the course-wide blades by shape (an
+instanced nine-vertex blade with over 20,000 places), so one file runs on
+both builds. Seaside Ultra tee 1, hiding them: 0.9.24 2.55 / 3.08 ms
+(processor / card) to 2.50 / 2.90 (-6% card); cdb6d61a 3.40 / 3.62 to 2.40 /
+2.24 (-38%). Half as wide: +0 to 3%. Taking no shadow: 0 to +1%. So not
+their pixels and not their shadows. Not uploads either: a page probe read
+18 KB of buffer uploads a frame on both builds and no repaint cycle; the
+two programs differ only by `sinkWithin`'s lines and the cloud shadow's
+position, and the fragment shaders are identical. Of about 200,000 blades
+held at tee 1, about 150,000 in view stood past 260 m (81,000 past 600 m),
+a pixel or two each.
+
+- **NOT explained:** why the same number of blades cost 0.2 ms on 0.9.24 and
+  0.3 to 1.4 ms on cdb6d61a, varying from one page load to the next.
+- **NOT explained:** about one load in four runs slow on BOTH builds (0.9.24
+  tee 5 at 2.4 / 2.7 ms on a fast load, 4.3 / 4.6 on a slow one). Read fast
+  loads against fast: the best-load line.
+
+**What was built** (vegetation.js; the carpet landscapes only): `sinkWithin`
+takes a fifth argument, `beyond`: the blades also shrink whole toward the
+root from 60% of it out to all of it from the camera, and each far-blade
+mesh carries `cullReach`, so the instance cull drops the squares past it.
+`farBladeReach(quality) = max(longGrassReach, FAR_BLADE_REACH)`.
+**PLACED: `FAR_BLADE_REACH` = 190 m**, so nothing starts to shrink within
+114 m on any tier (Ultra 260 m, shrinking from 156 m). After it, hiding the
+far blades saves 1 to 2.5%: the cost is gone.
+
+**The builder's measurement of it** (cdb6d61a plus the change against
+0.9.24, four loads; median processor / card ms, 0.9.24 then the change;
+taken before stage C's native stand):
+
+| landscape, tier | tee 1 | tee 5 | tee 9 |
+|---|---|---|---|
+| Seaside, Ultra | 2.90 / 3.07 -> 2.40 / 2.24 | 4.30 / 4.63 -> 2.30 / 2.15 | 5.10 / 5.26 -> 2.90 / 2.69 |
+| Seaside, Low | 1.70 / 0.73 -> 1.30 / 0.55 | 1.20 / 0.56 -> 1.20 / 0.48 | 1.60 / 0.74 -> 1.40 / 0.65 |
+| Seaside, iPhone 13 profile | 2.80 / 1.12 -> 2.70 / 0.92 | 2.40 / 0.90 -> 2.20 / 0.76 | 2.70 / 1.28 -> 2.50 / 0.95 |
+| Parkland, Ultra | 2.70 / 2.74 -> 2.70 / 2.53 | 2.20 / 1.95 -> 2.10 / 1.85 | 2.80 / 2.46 -> 2.60 / 2.24 |
+
+(Repeated by the session below, with stage C's native stand in.)
+
+Pictures: Seaside on Ultra from the tee, behind the green and the play
+camera, before and after, mean pixel difference 1 to 2 of 255; the session
+looked at the tee pair and saw no difference. Not looked at on Low and
+High, where the blades shrink from 114 m.
+
+**The session's own measurement, with stage C's native stand in**
+(d3456630 against 0.9.24, 8:01 to 9:10 am, the card quiet, four loads;
+local log `docs/studies/fairway-1-0/measure-stageC.log`, `bench/ab/stageC-*`).
+The best-load line, card time, tees 1 / 5 / 9:
+
+| landscape, tier | card time | whole frame, mean of spots | course wait, s |
+|---|---|---|---|
+| Seaside, Ultra | -28.2% / -37.2% / -21.4% | -43.4% | 23.9 -> 23.0 |
+| Seaside, Low | -25.0% / -13.9% / -12.2% | -7.5% | 17.1 -> 16.5 |
+| Seaside, iPhone 13 profile | -19.2% / -16.9% / -11.9% | -3.8% | 19.6 -> 20.3 |
+| Hawaiian Resort, Ultra | -11.2% / -3.5% / -3.4% | -10.8% | 17.1 -> 19.0 |
+| Hawaiian Resort, Low | -14.7% / -6.5% / -4.7% | **+5.1%** | 16.0 -> 16.2 |
+| Hawaiian Resort, iPhone 13 profile | -8.8% / -2.4% / -11.2% | -4.7% | 16.9 -> 16.5 |
+| Lowcountry, Low | -13.8% / -4.4% / -2.9% | -7.5% | 17.6 -> 19.0 |
+| Parkland, Ultra | -4.8% / -3.7% / -3.8% | -4.9% | 17.2 -> 17.3 |
+| Parkland, iPhone 13 profile | -6.0% / **+0.8%** / **+11.2%** | **+2.4%** | 16.1 -> 16.5 |
+| Florida Palms, High | -2.4% / -0.7% / -4.4% | **+1.1%** | 16.7 -> 18.6 |
+
+- **The far-blade reach is confirmed**: Seaside Ultra is faster than 0.9.24
+  at all three tees, processor and card (tee 1 2.60 / 3.40 ms to 2.30 /
+  2.22; 0.9.24's worst frame 53 ms, the change's 28).
+- **Stage C's native stand costs off the card.** Card time is level or
+  faster nearly everywhere, but the processor's share rose where the stand
+  stands: Hawaii Low tee 5 1.1 to 1.2 ms on each of four loads and tee 9
+  1.4 to 1.5, the whole frame +5.1%; Florida High tee 1 3.2 to 3.4.
+  Parkland on the iPhone 13 profile is slower at tee 9 in both (card median
+  0.79 to 0.83 ms, processor 2.9 to 3.3; the best-load +11.2% leans on one
+  quick load of 0.9.24's, 0.73).
+- **And it costs wait**: about 1.5 to 2 s more course load on Hawaii Ultra,
+  Lowcountry Low and Florida High; Seaside (no stand) and Parkland level.
+- So the stand as built does not pass the branch's rule on Low or the
+  phone profile. The rework's ceiling: no more wait and no more processor
+  time than 0.9.24's scatter; the low tiers should need no far stand.
+
+**Since stage C the far blades stand only where the rough itself is
+fescue** (Seaside). On a lawn landscape, native ground past the carpet
+grew stage C's far stand, which ended at the long grass's reach through
+`sinkBeyond`, the same 190 m on High. Since the native look it grows
+nothing there: its colour is the ground's own paint. `carpet-wiring`
+asserts that no tier builds a far stand.
+
+**The session's measurement of the native look's build round** (bebdb686
+against 0.9.24, 1:08 to 1:35 pm, the card quiet, four loads; local log
+`docs/studies/fairway-1-0/measure-p6.log`, `bench/ab/p6-*`; the six spots
+that were tightest or failed above). The best-load line, card time, tees
+1 / 5 / 9:
+
+| landscape, tier | card time | whole frame, mean of spots | course wait, s |
+|---|---|---|---|
+| Hawaiian Resort, Low | -14.5% / -6.3% / -4.1% | **0.0%** (0.77 ms both) | 9.87 -> 9.51 |
+| Hawaiian Resort, Ultra | -13.0% / -11.1% / -11.5% | -17.3% | **11.67 -> 11.68** |
+| Lowcountry, Low | -11.2% / -4.7% / -2.7% | -8.3% | 10.15 -> 10.04 |
+| Florida Palms, High | -6.4% / -2.9% / -7.2% | -4.3% | 11.15 -> 10.88 |
+| Parkland, Ultra | -9.8% / -8.4% / -7.6% | not claimed | 11.20 -> 11.09 |
+| Parkland, iPhone 13 profile | -12.3% / -3.9% / -2.6% | -2.4% | **9.38 -> 9.65** |
+
+- **The stand's cost off the card is gone**: processor time is equal or
+  lower at every spot, and the 1.5 to 2 s of extra wait on Hawaii Ultra,
+  Lowcountry Low and Florida High is gone (no far stand on any tier).
+- **Three spots are level, not faster**, so the branch's rule is not yet met
+  there: Hawaii Low over the whole frame; Hawaii Ultra's wait; Parkland on
+  the iPhone 13 profile, whose wait is 0.3 s more at the median (inside the
+  spread between loads) and whose card MEDIAN at tees 5 and 9 is +4.0% and
+  +5.9% while its best load is faster.
+- **Parkland Ultra's whole frame is not claimed.** The tool reads -35.6%,
+  but 0.9.24 ran in its slow mode on three of its four loads (the
+  unexplained one load in four, above); the best-load card line is the
+  comparison.
+- The waits read about 10 s here against about 17 s in the morning for both
+  builds: other load on the machine then. Compare a build with its
+  neighbour in the same run, never across runs.
+
+### The native look from the play camera (30 November 2026)
+
+**Why.** From the play camera (23 m behind the ball and 9 m up: the camera a
+round is played from), stage C's native ground read as flat paint, three
+rounds running. Florida's plume field was a yellow patch with a woven
+checker. Hawaii's green clumps had become gold hay. Northern Woods' copper
+had become a brown rug. From eye height the same stand looked right
+(`p3c-final-native/*/ball-side`). The owner's direction holds: one continuous
+planted layer, no separate bushes, nothing that starts at a radius, and each
+landscape's own grass.
+
+**What was wrong** (diagnosed by reading the code, then confirmed in
+pictures, `p4n-*`, local):
+- **(a) The woven checker** was the ground shader's native "streaky tussocks"
+  (ground.js `groundPaint`, the last branch): a hashed tone per 0.28 x 1.1 m
+  cell, from .82 to 1.12. It was not the paint's 30 m patches, `roughPaint`,
+  or the far stand's layout. The roots never carried it, because
+  `roughPaint` uses its mean, .946. The stand matched the paint and so failed
+  to cover it. It also shows on the sand between 0.9.24's clumps.
+- **(b) The lighter rectangles** beside the ball in Hawaii's ball-side were
+  the same cells seen from knee height, where the clearance shortens the
+  grass: present in variant V3, gone in V4 (`p4n-sheets/hiresort-high-2`).
+- **(c) The colour ramp was linear.** A one-triangle blade's colour runs
+  straight from root to tip, and the triangle's area at height s is
+  2(1 - s), so the area-weighted colour is a third of the way to the tip. A
+  tip 70% of the way to the family's colour showed about **23%** of it on
+  screen. Reaching the tip colour by a quarter of the height and holding it
+  shows **77%** (floor.js `rampShown`: 1 - 1/K + 1/(3K²), K = 4).
+
+**The experiment** (one change a step on Florida, then the other three;
+NATIVE-LOOK.md, local):
+- V1 the ramp, with a tip share of 1 and each family's own run for its
+  stand: the colour appeared.
+- V2 heads on a share of the stand's patches: Florida's plume field came back.
+- V3 drift and a darker root: a little depth.
+- V4 the streaks weakened under a stand: the weave was gone.
+- V5 the colonies' ramp and fuller clumps.
+- V6 no far stand: the ground's own paint tinted past the carpet.
+The coordinator took V6.
+
+**The build round.** What is in the code now; every number is PLACED and
+was judged in pictures, `p6-sheets`, local:
+- **A stand kind for every family** (floor.js `STAND`, `standKind`), used on
+  native ground wherever the rough is lawn. Seaside keeps stage C's.
+  - Its leaf-to-accent run: fescue 0-.4 with its tip only .65 of the way
+    (Northern Woods' copper read neon at 1); tall fescue .1-.45; bluestem
+    .6-1; bunch grass 0-.25 with blades .036 m half-wide (Hawaii's were
+    too fine to cover their ground); plume 0-.2; alpine .1-.4; sedge .1-.5.
+  - Northern Woods' drift also moves its hue between copper and straw
+    (`hue` [-.1, .06, .2] a unit of drift).
+  - Ramp 4, tip share 1, root .75 of the paint, drift ±25% in height and
+    ±10% in tone from a field 7 m and 3 m across.
+  - Streak strength .06 under a stand. The ground's own .3 stays everywhere
+    else, and the expression keeps its mean, so no other ground moved.
+- **Heads**, one stem a patch, each within the lawn's 14 triangles a patch
+  (the stem is one of the blades):
+
+  | family | head | triangles | share of patches | colour |
+  |---|---|---|---|---|
+  | plume | `lens`: two crossed feathery lenses, 4 cm across two-fifths up, 28% of the patch tall, nodding 12% (the tussock round: 10 cm across 30% up, 30% tall, nodding 10%) | 4 | .6 (tussock round .8) | `#e8dfc4` (tussock round `#f6f0e0`, .78 at the stem) |
+  | bluestem | `finger`: three thin fingers | 3 | .6 | `#a8582c` |
+  | fescue | `wisp`: two arching branches | 4 | .5 | `#a8683c` |
+  | tall fescue | `wisp` | 4 | .6 | `#cdbb8e` |
+  | bunch | `brush`: two crossed spindles, 3.6 cm across | 4 | .35 (tussock round .5) | `#cdb98a` |
+  | alpine | flower cups | 3 | .7 | accent |
+
+  - A head's colour runs from .7 at its stem to 1 at its tips (`HEAD_DIM`).
+  - Heads thin after the blades: hidden per patch by a hash, kept past the
+    distance thinning, gone at the carpet's fade.
+  - First drawn as fans opening upward 7 cm across, which read as paper
+    cones from eye height. Lenses 6 cm across nodding 7% still read as
+    paper diamonds.
+- **The ground under a stand** (floor.js `nativeUnder`, `underRatio`; each
+  landscape's `carpet.native.under`). Native ground is painted this share of
+  the way from its palette paint to its family's leaf, at every distance and
+  on every tier: Hawaii .65, the Pacific Northwest .6, Florida .45,
+  Parkland .35, Northern Woods .3, Lowcountry .15, Seaside none. The
+  palette and the 2D maps are untouched, and the carpet painter roots its
+  blades in the same ratio. **A dead end, reversed in the tussock round
+  (below):** from the fairway and from above, Florida's gold waste and
+  Hawaii's sand read as green as the rough beside them while the 2D map
+  still showed them gold, so a player could no longer see a different lie
+  coming. Every `under` is now 0 but the Pacific Northwest's .05.
+- **The distance tint** (`NATIVE_LOOK.cover` .55). As the carpet thins,
+  from where its thinning starts (`THIN`) to its fade's end, from where the
+  carpet is centred, the ground goes .55 of the way further to the colour
+  the stand's blades show from above (`standSeen`). Near and far then
+  average alike. Since the tussock round each landscape sets its own share
+  (`carpet.native.far`) under the cap, and on a tussock stand the painted
+  tussocks replace it.
+- **Colonies on a stand landscape** (`COLONY_LOOK`, `COLONY_BODY`,
+  `colonyKindFor`):
+  - Every tier: ramp 4, the stand's head shapes at the colonies' own stem
+    counts, and blades .82 as bright and 1.1 as saturated as the leaf.
+    (At 1.3, Northern Woods' copper went neon.)
+  - Low and Phone (the `look` kind): blades taken away so a clump sends no
+    more triangles than stage C's.
+  - Medium and up (the `full` kind): blades 1.35 times as broad, footprints
+    1.15 times as wide, and a satellite clump beside 33% of clumps. The
+    satellite is placed by hashes, with no draw from the stream.
+- **No far stand on any tier.**
+
+**What it costs, counted** (Node, seed overhaul; HEAD is d3456630):
+- **The ring:** its bound is unchanged, 32,400 patches and 453,600
+  triangles at most on High, 24,300 on Low, because every stand has at most
+  the lawn's 14 triangles a patch. A stand patch draws 14 where stage C's
+  drew 10 to 14.
+- **The far stand is gone.** HEAD built Florida's at 219,335 patches (2.63 M
+  triangles) on High and 38,459 on Low, and Hawaii's at 217,663 (3.05 M)
+  and 38,081.
+- **Colony triangles, High, HEAD to now:**
+
+  | landscape | HEAD | now |
+  |---|---|---|
+  | Florida | 1.31 M | 1.74 M |
+  | Hawaii | 2.43 M | 3.22 M |
+  | Lowcountry | 2.17 M | 2.87 M |
+  | Parkland | 0.62 M | 0.83 M |
+  | Northern Woods | 1.57 M | 2.07 M |
+
+  All are still far under 0.9.24's models. On Low and Phone they are
+  unchanged: Florida 227,936, Hawaii 424,590, Lowcountry 374,004, Parkland
+  107,966, Northern Woods 268,442. Seaside's are unchanged on every tier
+  (9.27 M on Ultra).
+- **The vegetation build in Node** (median of three, the owner's PC, the
+  card quiet):
+
+  | landscape, tier | 0.9.24 (7cb106b4) | HEAD | now |
+  |---|---|---|---|
+  | Florida, High | 0.85 s | 1.69 s | 0.87 s |
+  | Hawaii, High | 1.02 s | 2.06 s | 1.07 s |
+  | Lowcountry, High | 1.02 s | 1.93 s | 1.14 s |
+  | Parkland, High | 0.85 s | 1.09 s | 0.82 s |
+  | Hawaii, Low | 0.20 s | 0.45 s | 0.22 s |
+
+  That is within 0.3 s of 0.9.24 everywhere.
+- **New work on the card**, NOT measured:
+  - the ramp: a min, a max and a divide per carpet and colony blade
+    fragment (the lawn's included, where it changes nothing);
+  - the tint: a distance and two smoothsteps per native-ground fragment.
+
+**Seen and not seen:**
+- **Seen**, all ten carpet landscapes from the play camera, at High and Low.
+  The stills are ball-play, ball-side, ball-colony and colony-eye, beside
+  0.9.24 and HEAD, with no page errors.
+  - Florida reads as a green meadow under cream plumes (the under-tint's
+    green: wrong from outside, reversed in the tussock round below).
+  - Hawaii reads green, with the gold gone (the same).
+  - Northern Woods reads copper-brown.
+  - The Pacific Northwest reads dark green, as far as its blocked spot
+    shows.
+  - Parkland's native reads greener.
+  - Seaside is unchanged.
+  - Mountain's colonies are yellow-flowered tufts.
+- **Phone:** Hawaii's ground took the under-tint (gone since the tussock round).
+- **A native run of 140 m** (Lowcountry) and 92 m (Hawaii), High and Low,
+  from the play camera, eye height and 18 m up: no band and no ring. On
+  Hawaii the native ground ends against the darker lawn rough as the paint
+  always blended (`wildSoft`).
+- **Still wrong** (each taken up in the tussock round, below):
+  - Florida's lens heads are still flat and pale from eye height.
+  - The stand's blades carry less body than 0.9.24's clumps from 23 m.
+  - The lane to the camera still shows as a lighter path on Lowcountry's gold.
+  - The colonies are thinner than 0.9.24's clumps.
+- **Not seen:** Medium and Ultra, a moving camera, the seasons, and the
+  frame rate. The Phone ground bake paints the distance tint from the focus
+  at the time it paints a square, which is not checked in motion.
+
+**The tussock round (30 November 2026; p7, local sheets in
+`bench/shots/overhaul/p7-sheets/`).** **The tussocks below are a DEAD END,
+taken out in p8 (the next section) at the owner's word, 30 November 2026,
+about 3:45 pm: "The native grasses on some of the builds still look like
+chunky clumps. Florida and hawaii resort in particular ... I prefer the
+thinner blade grasses in some of the screenshots i have seen like the florida
+palms bebdb686 build."** The coordinator had steered toward 0.9.24's clumps;
+the owner wants the fine blades. The rule (the paint's identity, NATIVE_CAP)
+and the lane's lowering by each blade's root stay. The coordinator's review
+of the build round found three things wrong, and one rule:
+
+- **The paint is the landscape's and the map's.** The under-tint (above) was
+  a dead end. Seen from the fairway and from above
+  (`p6-sheets/outside-flpalms.jpg`, `outside-hiresort.jpg`), Florida's gold
+  waste and Hawaii's sand read as green as the rough beside them, while the
+  2D map still showed them gold: a player could not see a different lie
+  coming. Why it happened: the under-tint moved the paint toward the leaf at
+  every distance, and the far tint moved it a further .55 of the way to what
+  the stand shows, so on Hawaii the far native paint stood .65 + of the way to
+  the leaf. The rule since: far from the camera the native paint stays nearer
+  its palette colour than the rough's, and moves no more than `NATIVE_CAP`
+  (PLACED .25) of the way from the palette colour to the stand's leaf,
+  measured as the distance moved over the distance from palette to leaf in
+  linear RGB (`paintDrift`; tests/carpet-wiring.test.mjs, from the uniforms
+  vegetation.js sets, default season). Every `under` is now 0 but the Pacific
+  Northwest's .05 (kept so the test of the roots' ratio still has one to
+  check), and each landscape sets its far tint's share (`carpet.native.far`,
+  PLACED): Parkland .4, Southern Pines .48, Lowcountry .4, Northern Woods .3,
+  the Pacific Northwest .28, Mountain the default .55, the California coast
+  .65 (a tussock share, below). The far paint's figures:
+
+  | landscape | toward the leaf | bound by the cap? |
+  |---|---|---|
+  | Parkland | .237 | yes (.55 gave .296) |
+  | Northern Woods | .223 | yes: its leaf is near its native paint, so a small change is a large share |
+  | Southern Pines | .233 | yes (.55 gave .267) |
+  | Pacific Northwest | .232 | yes (the .6 under-tint alone was .6) |
+  | Mountain | .213 | no |
+  | Hawaii | .215 | yes (the first painted tussocks, solid to .55 of their radius and .55 of the way to their colour, gave .283) |
+  | Florida | .210 | yes (the same, .276) |
+  | Lowcountry | .234 | yes (.15 and .55 gave .404) |
+  | California coast | .199 | yes (.322 at the first painted tussocks) |
+
+  Outside views beside 0.9.24 (`p7-sheets/outside-*.jpg`): Florida's and
+  Hawaii's native ground is gold again from the tee, from behind the green
+  and from above, a shade greener than 0.9.24's.
+- **The read from the play camera comes from tussocks.** Thin blades spread
+  evenly over sand average to sand; 0.9.24's clumps read because they were
+  dark masses with sand between. A family may now grow in tussocks (floor.js
+  STAND `share`, `clump`, `TUSSOCK`, `standGrows`; the lever the last four's
+  `scrub` kind is to reuse with a `share` and no `clump`): the ground is cut
+  into cells `clump` metres square, each holding one tussock whose centre
+  lies in the middle `jitter` of the cell and whose radius is
+  `clump x sqrt(share / pi)` times .75 to 1.25, all from one integer hash of
+  the cell. A grid point grows a patch only inside a tussock, drawn half way
+  (`gather`) toward its centre, so three or four patches stand as one clump.
+  Inside a tussock a patch has body: blades .065 (plume) and .085 (bunch) m
+  half-wide fanned from a root circle .12 and .16 m across, darker at the root
+  (`rootDark` .55) and darker and richer than the leaf above (`tone`: plume
+  gain .64 saturation 1.25, bunch .7 and 1.05), heads on 80% (plume) and 50%
+  (bunch) of patches, still 14 triangles a patch at most. Florida (plume) and
+  Hawaii and the California coast (bunch) grow tussocks: share .65, cells 1.1
+  m, jitter .8, gather .5: 3.6 patches a tussock, 59% of the grid's points
+  (overlapping tussocks share points, so a little under the share). First tried at share .5 in 1.2 m cells with gather .45 and the
+  stand's own blades (p7-r1): tussocks of 3.6 thin pale lime sprigs that read
+  from the play camera as scattered sprouts, not 0.9.24's masses. Every number
+  PLACED, judged in p7-r1 to p7-r4.
+- **Past the carpet the ground paints the tussocks.** No geometry (the far
+  stand stays a dead end). In the native branch of the ground shader
+  (ground.js, `TUSSOCK_GLSL` `tussockPaint`), each of the four cells round a
+  spot paints its tussock as a soft disc of radius `gather x radius + .3` m
+  (solid to .25 of it, each at its own strength from .5 to 1 by its hash), in
+  the family's leaf times .8 taken .8 of the way from the
+  paint (the record's `far` where it has one), times how far the carpet has
+  let that tussock go: the carpet thins whole tussocks by their cell's own
+  hash and their centre's distance (the tussock material's vertex shader), so
+  the paint takes up exactly the tussocks the carpet drops. The JS twin and
+  the GLSL use one 32-bit unsigned hash (the multiply-and-shift mix ground.js
+  `coverHash` already used, its three constants; no outside source was read
+  for it this round), tested equal to exact integer arithmetic, and the
+  four-cell search is exact while `jitter / 2 + largest radius / clump < 1`
+  (tested against a 25-cell search). The blobs' contrast eases to their mean
+  (the painted share, sampled from the JS twin: .24 at share .65) as a blob's
+  pixel footprint grows: the footprint of a ground pixel `d` metres off seen
+  from `h` metres up is about `d^2 x .0012 / h` (a pixel's angle, PLACED),
+  eased from .25 to .7 of the blob's radius. From the play camera (9 m up)
+  that is about 30 to 50 m. It replaces the far tint on tussock landscapes;
+  a landscape without tussocks pays one compare.
+- **The lane.** Shrinking a patch whole to 20% along the camera's lane took
+  its footprint with its height and bared the paint as a lighter stripe to
+  the ball. Now each blade shrinks toward its own root (the carpet geometry's
+  `bladeRoot`), the footprint whole, and only as far as the eye's line to the
+  ball needs: no taller than .75 of the sight line's height .4 m nearer the
+  ball, never under .14 m, the lawn's height (`CLEAR.lane`, `carpetClearAt`,
+  PLACED). First tried at .14 m along the whole lane (p7-r3): Lowcountry's
+  knee-high bluestem still showed a short stripe of stubble to the ball. The
+  test holds the ball in sight: every patch on the lane's line, as tall as any
+  carpet grows (Seaside's .8 m fescue, a stand's top with its drift, 1.13 m),
+  stays under the line from a 9 m eye 23 m back to the ball's top. The
+  colonies keep their own lane (each blade to 20% toward its root).
+- **Heads and colonies.** Florida's plume is two crossed lenses 10 cm across,
+  widest 30% up, 30% of the patch tall, cream (`#f6f0e0` at .78) at the stem
+  to near white at the tip; 4 triangles as before. **The colonies still
+  fail** (p7-r3 stills): fescue's colonies on every stand landscape are
+  browner (gain .74, saturation .8, mix .08-.4, `COLONY_LOOK`), but Northern
+  Woods' flecks in the rough stayed bright orange (probably its bluestem's,
+  which this did not touch); on Low and Phone every stand landscape's
+  colonies are 1.6 times as broad and 1.2 times as wide a clump
+  (`COLONY_BODY.lowWide`, `lowSpread`) at the same triangles (Southern Pines
+  88,354 and Mountain 203,711 on Low and Phone, pinned), and Southern Pines'
+  and Mountain's still barely show. Not built (the capture rounds ran out),
+  only proposed: a tone of Northern Woods' own over all its colonies, heads
+  included (gain about .72, saturation .7), in place of fescue's; and on Low
+  and Phone colonies twice as broad and brighter than High's body (gain about
+  1.05, saturation 1.3).
+- **Still failing at the round's end: an edge at a radius on Hawaii** (p7-r4,
+  `p7-sheets/long-hiresort.jpg`, play camera and eye height, High and Low):
+  the green standing tussocks end a few metres past the ball and the sand
+  beyond reads nearly bare. Two causes, measured from the numbers: (1) the
+  paint takes up a tussock as the carpet lets it go, 8 to 32 m past the ball,
+  31 to 55 m from the play camera's eye; and the contrast ease runs out over
+  about 32 to 53 m from a 9 m eye, so a painted tussock never shows at full
+  strength (at 53 m a blob is still about 3 pixels deep and 17 wide: the ease
+  is early; a candidate is .6 to 1.6 of the radius, full to about 49 m and at
+  the mean by about 80 m, not tried). (2) Standing blades seen from low down
+  cover far more of the ground than flat discs of the same footprint, so the
+  near field reads greener than any paint under the cap can (rule 1 against
+  "no ring": the coordinator's call). Florida's long view shows the
+  tussocks fading into gold with distance, less sharply.
+- **What it costs, counted** (Node, seed overhaul, the ring round a ball on
+  native ground with the play camera 23 m back; median of three vegetation
+  builds; docs/studies/fairway-1-0/p7-counts.mjs, local):
+
+  | landscape, tier | stand triangles bebdb686 | now | vegetation build 0.9.24 / bebdb686 / now |
+  |---|---|---|---|
+  | Florida, High | 129,626 | 75,236 | .83 / .90 / .87 s |
+  | Florida, Low | 97,174 | 56,994 | .17 / .18 / .18 s |
+  | Florida, Phone | 53,746 | 31,500 | .16 / .18 / .17 s |
+  | Hawaii, High | 195,720 | 116,116 | .98 / 1.09 / 1.08 s |
+  | Hawaii, Low | 147,280 | 87,486 | .20 / .21 / .20 s |
+  | Hawaii, Phone | 48,874 | 28,546 | .19 / .21 / .20 s |
+
+  Lowcountry, Northern Woods and Parkland unchanged (continuous stands).
+  Colony triangles unchanged on every tier and landscape counted (Florida,
+  Hawaii, Lowcountry, Northern Woods, Parkland, Southern Pines, Mountain).
+  The painted tussocks' share (`tussockArea`, 360,000 samples of the JS
+  twin) costs about 54 ms once a course where the ground has a material
+  (not in the Node figures). New work on the card, NOT measured: on a tussock
+  landscape's native ground, four cell hashes, four discs and a smoothstep per
+  fragment until the ease is done; on a tussock patch's vertices, a four-cell
+  owner search; on every carpet vertex, the lane's sight line.
+- **Seen and not seen (p7):** seen in stills, 0 page errors: Florida, Hawaii
+  and Lowcountry from the play camera and knee height at High and Low on the
+  final build (r4); Northern Woods and Parkland the same on the r3 build (the
+  final lane not pictured there); all six from outside beside 0.9.24 (Florida
+  and Hawaii on the final build, the other four on r3); the long views on
+  Florida and Hawaii, High and Low; Seaside's lane on its fescue rough (not
+  the same spot as bebdb686's still). NOT seen: the Pacific Northwest from the
+  play camera (both spots tried stand under trees; its native ground seen only
+  in the outside `arch-native` view, a continuous sedge stand, left
+  continuous); the California coast, which now grows tussocks too (its lead
+  family is bunch grass); Phone in a browser (the `GROUND_BAKE` branch of the
+  new ground text has not compiled on a card); Medium and Ultra; a moving
+  camera; the seasons; the frame rate.
+- **What did not work, and why** (p7-r3): the painted tussocks first had a
+  firm edge (solid to .55 of the radius) and one strength. From 18 m up on
+  Low they read as polka dots on the gold: a jittered grid of equal discs.
+  Softer edges (.25) and a strength per tussock from its hash broke the
+  pattern, and the smaller painted share let their colour go further (.8 of
+  the way) under the same cap.
+
+**The fine stand again, and no cleared line (p8, 30 November 2026, from
+about 4 pm; local sheets in `bench/shots/overhaul/p8-sheets/`).** The
+owner's two notes on the p7 sheets, the same afternoon: the native grasses
+"look like chunky clumps ... I prefer the thinner blade grasses ... like the
+florida palms bebdb686 build", and "The line of cleared grasses still looks
+like its there. Looks like its on the aim line? Please make sure that does
+not happen."
+
+- **The tussocks came out** (Florida, Hawaii, the California coast): their
+  native ground grows the build round's (bebdb686) continuous stand again,
+  its fine blades, slim heads (Florida's plume 4 cm across, 28% of the patch
+  tall, nodding 12%: bebdb686's shape; p7's cream-to-near-white colour kept,
+  `#f6f0e0`, .78 at the stem), its colour reached by a quarter of the blade.
+  Gone with them: the painted tussocks in the ground shader (two uniforms and
+  the tussock hash and search in every ground program), the second carpet
+  material, the painted share's sampling, the broad `body` and `tone`, and
+  their tests. Kept: the cover lever `share` without `clump`, point by point
+  (`shareGrows`, for the last four's scrub kind; no family sets it), with a
+  test; the lane's lowering by each blade's own root; the cap and its test.
+  - Before the owner's word, p8 had begun on Hawaii's tussock (upright, a
+    darker root shown by a slower ramp, 0.9.24's deeper green), a gentler
+    whole-tussock thinning, a later contrast ease, the painted share as a
+    constant and a re-check of patches drawn in toward a tussock's centre
+    (a 0.9 m Florida patch could root up to 0.3 m onto a fairway or bunker
+    edge). None of it was pictured; all of it went with the tussocks.
+- **The wait p7 added.** The coordinator measured p7 against 0.9.24 on
+  Hawaii Low: start to main menu 13.52 to 14.06 s, a course load 9.33 to
+  9.76 s (bebdb686 had been level). Timed directly (a fresh context,
+  compile and link waited on, p8-compile.mjs): a ground program costs about
+  2.5 to 2.9 s to compile on this card and every landscape's carried p7's
+  tussock text; a tussock carpet program 60 to 130 ms. With the tussocks
+  out the ground shader's text is bebdb686's again (its diff is two comment
+  lines). The coordinator's loop (tools/frame-ab.mjs, Hawaii Low, three
+  loads a build, `bench/ab/p8-wait-*`), on a slower afternoon than his (here
+  0.9.24 itself started in 14.7 s, there in 13.5):
+  - p8-wait-1, the tussocks still in but their ground text behind a define
+    only a tussock landscape set (Hawaii is one, and is the menu's
+    backdrop): start to menu 14.93 against 15.99 s, course load 14.02
+    against 16.34 s (0.9.24 first). Slower.
+  - p8-wait-2, the tussocks out: start to menu 14.71 against 15.02 s (runs
+    14.65, 14.71, 14.89 against 15.15, 14.34, 15.02: overlapping), course
+    load 14.88 against 14.15 s (13.06, 14.88, 16.77 against 14.15, 14.63,
+    13.98). Course load not slower; start to menu a third of a second
+    slower by the median, within the runs' spread.
+  - The final build (green, nothing cleared), twice: p8-wait-3 start to menu
+    13.54 against 14.93 s (runs 15.34, 13.47, 13.54 against 15.49, 14.93,
+    14.65), course load 12.09 against 12.62 s (12.63, 9.40, 12.09 against
+    14.46, 10.50, 12.62) -- the machine's own spread over a second; and
+    p8-wait-4, quieter: start to menu 14.23 against 14.36 s (13.89, 14.23,
+    14.33 against 14.28, 14.39, 14.36), course load 12.49 against 12.50 s
+    (12.16, 12.65, 12.49 against 12.50, 12.12, 13.03). Course load level;
+    start to menu about a tenth of a second slower by the median in the
+    quieter run. Not settled on this machine; the coordinator's quieter
+    runs decide it. The ground's text is bebdb686's, which he measured level.
+- **The ground's colour under a thin stand: the owner chose GREEN** on
+  Florida and Hawaii (30 November 2026, "Green", from
+  `p8-sheets/choice-flpalms.jpg` and `choice-hiresort.jpg`). He was shown
+  GOLD, no under-tint and the far tint under the cap (Florida `far` .4,
+  Hawaii .35; far paint .239 and .243 of the way to the leaf), beside GREEN,
+  bebdb686's (Florida under .45, Hawaii .65, far .55; .585 and .756 of the
+  way, nearer the rough than their own colour). The identity rule (the paint
+  is the landscape's and the map's, NATIVE_CAP) was the coordinator's, made in
+  the tussock round; the owner chose green over it on these two. It still
+  holds on the landscapes he was not shown (Parkland, Northern Woods,
+  Southern Pines, the Pacific Northwest, Mountain, Lowcountry); the
+  California coast, of Hawaii's family, takes Hawaii's green by the
+  coordinator's word. floor.js `OWNER_TINTED` lists the three with the
+  under-tints chosen, and the test holds them there. The green runs at every
+  distance (the under-tint) and the far tint follows the carpet's thinning,
+  as bebdb686 had it.
+- **No cleared line along the aim.** Until p8 the aim's first 30 m shrank
+  every carpet patch and colony blade within .35-.9 m of it to 35%
+  (`CLEAR.aim`): the line the owner saw past the ball. It is gone from the
+  carpet and the colonies; nothing is cleared, shrunk or lowered for the
+  aim. **The owner then ruled out every visible clearing** (30 November 2026,
+  on a knee-height still with a bare disc round the ball and a bare strip
+  along the aim: "i still, see the cleared grass around the ball and aim
+  line. Dont lose that fix."). The ball's own trampled patch went too
+  (`CLEAR.ball`: nothing within .12-.3 m of the ball and every patch to 45%
+  out to .35-1 m, shrunk whole). What remains for the ball is the camera's
+  lane alone: a blade standing between the play camera's eye and the ball is
+  lowered toward its own root, its footprint whole, only as far as the sight
+  line to the ball's top needs, inside a band .3-.9 m either side of the
+  eye's line (it was .6-1.6 m) that fades out .3 m past the ball, so nothing
+  is lowered on the aim's side; the floor of that lowering is .03 m (it was
+  the lawn's .14, which with the ball's patch gone stood a blade over the
+  ball's top), all PLACED. At a low close camera the ball may sit down in the
+  grass with blades in front of it: a lie in the rough. **Do not put a
+  clearing back to help the ball show**; the white ring marks it. A test pins
+  it: CLEAR holds the lane alone, no shader shrinks a patch for the ball or
+  the aim, and nothing is lowered round the ball or along the aim's side.
+  The aim line rides on the grass instead: renderer.js `setAim` (and
+  `setAimPath`) lift a full shot's line, where it crosses rough or native
+  ground growing fescue or a stand, to the tallest top the carpet grows
+  there (vegetation.js `grassTopAt`: the kinds' tallest draw, mixed by the
+  native share, short at a tee's edge and in its carry), never below its
+  own 10 cm, climbing to it over the first .5 to 3 m from the ball
+  (PLACED: lifted from the start it floated half a metre over the ball in
+  p8-r1's first stills); it still follows the ground, so it cuts no hill or bunker lip,
+  and trees stand where they stood. Chosen over drawing the line over the
+  blades only (a render-order or depth trick) because it is a few lines in
+  the line's own code and changes no other drawing. The colonies now take
+  the carpet's lane (each blade toward its root, only as low as the eye's
+  line to the ball needs) in place of their 20%.
+- **Colonies, thin and fine.** Northern Woods' colonies take a tone of the
+  landscape's own (`carpet.colonyTone`: gain .72, saturation .7, heads
+  included), for its orange flecks. On Low and Phone every stand landscape's
+  colonies read by colour and count, not broader blades (p7's 1.6 times as
+  broad went, the owner having turned down chunky grass): brighter and
+  richer than High's body (gain 1.05, saturation 1.3), a satellite clump
+  beside half of them, and each clump's blades cut so a clump and its share
+  of satellites send no more triangles than stage C's (fescue 12 blades,
+  bluestem and tall fescue 10, alpine 9, plume 6: the pinned test holds).
+  p7's fescue toning on every landscape (gain .74, saturation .8) went: it
+  dimmed Southern Pines' and Mountain's fescue on Low and left Northern
+  Woods orange. All PLACED.
+- **The Phone bake and the paint.** On Phone the ground is painted into
+  squares of 32, 128 and 512 m (ground-bake.js, 1,024 texels) and the
+  course's, repainted when the camera's centre has moved a quarter of a
+  square's side (8, 32, 128 m) or the sun has turned 2 degrees; `bakeEye`,
+  the eye the painter is told, is the camera at that moment. Only the far
+  tint's fade reads the carpet's centre, which moves with the ball; between
+  repaints the far ground keeps the fade it was painted with, a quarter of
+  a square's side out of date at most. (p7's painted tussocks also eased by
+  the eye's distance; frozen at a stale eye they would have kept their
+  contrast or their mean for up to 32 m on the 128 m square. Gone.)
+- **What it costs, counted** (Node, seed overhaul, the ring round a ball on
+  native ground with the play camera 23 m back; median of three vegetation
+  builds; "drawn" is the triangles the card keeps after the thinning and the
+  fade, the expected share; docs/studies/fairway-1-0/p8-counts.mjs, local):
+
+  | landscape, tier | stand triangles sent bebdb686 / p7 / now | drawn bebdb686 / p7 / now |
+  |---|---|---|
+  | Florida, High | 129,626 / 75,222 / 129,626 | 69,035 / 40,751 / 69,035 |
+  | Florida, Low | 97,174 / 56,980 / 97,174 | 51,717 / 30,710 / 51,717 |
+  | Hawaii, High | 195,720 / 116,102 / 195,720 | 78,026 / 46,411 / 78,026 |
+  | Hawaii, Low | 147,280 / 87,472 / 147,280 | 58,820 / 34,996 / 58,820 |
+
+  The stand is bebdb686's again, so its counts are bebdb686's exactly (the
+  tussocks' saving went with them). Colony triangles on Low and Phone are at
+  or under bebdb686's pins: Florida 227,936 to 220,528, Hawaii 424,590 to
+  418,616, Northern Woods 268,442 to 264,584, Parkland 107,966 to 107,054,
+  Southern Pines 88,354 to 86,686, Mountain 203,711 to 197,552; High
+  unchanged. Vegetation builds within a few hundredths of a second of
+  bebdb686's on every landscape and tier counted (Hawaii High 1.22 / 1.17 /
+  1.20 s). The ground's text is bebdb686's; each carpet and colony vertex
+  carries p7's lane (a sight line and a band) and the carpet geometry its
+  `bladeRoot`; the ball's patch and the aim's strip are gone from both. Not
+  measured on the card: frame rate (the coordinator's).
+- **Seen and not seen (p8):** seen in stills, 0 page errors: the gold and
+  green choice on Florida and Hawaii (High and Low, outside views); the final
+  green build on Florida and Hawaii from the play camera and knee height
+  (High), the play camera (Low) and the long views (High and Low), beside
+  0.9.24 (`p8-sheets/final-*.jpg`); nothing cleared for the ball or the aim
+  from the play camera and knee height on Lowcountry, Parkland, Northern
+  Woods, the Pacific Northwest (under its trees) and Seaside's fescue rough
+  (`r3-noclear-*.jpg`, on the build before green, the same clearing code);
+  the colonies (Southern Pines and Mountain at Low, Northern Woods at High);
+  Phone on Hawaii and Florida (on the gold build); the long views on
+  Lowcountry, Northern Woods and Parkland. Not seen: Medium and Ultra, a
+  moving camera, the seasons, the frame rate, Phone on the green build.
+
+### Trees near the camera: see-through, their shadows kept; a tree in the way (30 November 2026)
+
+**The owner's report** (30 November 2026): "Trees off camera are also
+disappearing with their shadows (like if a tree is behind me). I'm thinking
+trees should become semi transparent when we are close, dont obstruct the
+camera view at all, and dont remove their shadows, and we need to make it
+clear if the tree is in between the ball and the aim point so users dont
+make mistakes."
+
+**Why the shadow went.**
+- The play camera's clearing (vegetation.js `clearCameraTrees`, since 21
+  October) hid a tree by a flag the instance cull reads.
+- The cull's `write()` then left the tree out of the picture, every shadow
+  map's prefix and the far maps' caster.
+- The two tests that set the flag measured no direction:
+  - the ring round the camera, `r*1.9+1.5` (9.1 m for a 4 m crown), in every
+    mode;
+  - a fixed 16:9 cone, `VIEW_CONE` 0.9.
+- The view cull was not the cause. It keeps every square within 60 m (Phone
+  15 m); past that it stretches each square's box away from the sun by its
+  shadow before testing it.
+- The same was true in 0.9.24.
+- Seen on Classic Parkland and Northern Woods (seed overhaul, hole 1, High
+  and Low): with a tree 7 m behind the play camera, its shadow over the ball
+  was missing in 0.9.24 and is there now.
+
+**The see-through.** The swap's screen-pattern dissolve, in a small mesh of
+its own per mesh (at most 64 trees, PLACED), drawn with the fade copy of the
+material.
+- Levels (PLACED): 13 of 16 pixels dropped on the line to the ball, 14 with
+  the camera inside the crown. "dont obstruct the camera view at all" asks
+  for the ball and the target to read through it.
+- Rejected again, for the reasons of 9 November:
+  - true transparency (sorting a crown's own lobes);
+  - the dissolve on every tree material (6.1% of an Ultra frame on the
+    Redwood Coast);
+  - routing see-through trees through the existing fade mesh, which on
+    purpose casts nothing for a near crown fading out.
+- **The shadow is whole at no cost.** three's shadow pass uses its own depth
+  material, so the dissolve never reaches it. (three 0.186
+  `WebGLShadowMap.getDepthMaterial` copies only the map, alphaMap and
+  alphaTest, never onBeforeCompile.)
+- **The pattern.** The 4x4 ordered pattern was compared with the swap's
+  hash: the ordered one reads as an even halftone, lighter in the sky; the
+  hash reads grainier. The ordered one was chosen, alone. Its threshold is
+  bit arithmetic, not a table: the fade program's fragment text grew by 135
+  characters and its vertex text by 90.
+
+**What a see-through tree costs**, counted in the T1 captures (seed overhaul,
+hole 1, High and Low alike):
+- One draw per part (a painted tree is two, bark and leaves) and the model's
+  own triangles: about 12,500 for a Parkland maple or pin oak, 6,200 to
+  12,500 on Northern Woods. A hidden tree cost nothing.
+- The play camera cleared one to four trees at each spot: 2 to 8 draws,
+  12,000 to 51,000 triangles.
+- The same triangles again in each shadow map that takes the tree:
+  - Low, Medium and Phone: the one map.
+  - High and Ultra: the nearest map. For painted middle-version trees the
+    far two are served by the caster as extra instances, with no new draw.
+- A draw in the god-ray mask on High and Ultra while the sun is in shot.
+- **The payer** (`NEAR_UNSEEN`): squares in the 60 m ring out of the widened
+  view past 25 m (PLACED) are drawn as their far version. Two to five such
+  squares at the T1 spots. Its frame measurement against 0.9.24 is owed.
+
+**Only what is in the picture is cleared** (camera-tours.js, PLACED):
+- The camera in the crown, `r*1.1+.5`.
+- The old ring only for a crown in the picture: counted `r*1.2+1` ahead and
+  `r*1.5+1.5` across (`CROWN_ACROSS`). Across was `r*1.2+1` until the
+  capture with the camera inside a Northern Woods pine: a white pine 8.2 m
+  to the side and 1.4 m ahead stayed solid and filled a third of the
+  picture, since a drawn crown reaches past its record. The change was
+  checked against the world's trees there, not re-photographed.
+- The picture's half-width from three's fov and aspect: `tan(26.5 deg)` x
+  16/9 = 0.885 at a desk, 0.23 for a phone held upright (390 x 844), against
+  VIEW_CONE's 0.9 for both.
+- The line test is otherwise unchanged (30 m, crown x1.2 + 1 m, VIEW_BIG).
+- Not counted: the bay's lens shift (`filmOffset`). The test is flat, so a
+  crown wholly under the picture's foot still counts.
+
+**A tree in the way** (flight-trees.js), PLACED:
+- The flight is the club's swing on level ground in still air, as the curved
+  aim line is. Wind, slope and the swing's spread are left out.
+- Its height is scaled with the circle, as its length is.
+- Trunk: within `trunkRadius` + the ball's radius + 0.75 m of the pole,
+  below the top.
+- Crown: inside leaves.js's crown shape, tested every 25 cm along the flight.
+  That is a cone from 0.15 of the height for a spire, an ellipsoid from
+  0.35-0.8 for the rest, with radius `crownRadius`. It is the shape the
+  ball's leaves fly through (*Leaves that slow or stop a ball*), so a punch
+  under the branches is not warned. Until 1 December 2026 it was a cylinder
+  of `t.r` from the foot to the top, and crowns stopped nothing; the trunk
+  is still a pole of `trunkRadius` (`h*0.027`, 0.14-3.6 m) from its foot to
+  its top.
+- Plants under 2 m are never in the way.
+- Trees considered: within the circle and 40 m.
+- Examples, seed overhaul, hole 1:
+  - Classic Parkland: a wedge 45 m short of a 22 m pin oak, aimed at it, met
+    it as `trunk` at 43.6 m, 20 m up.
+  - Northern Woods: a 9-iron aimed at a tree 45 m out met another tree's
+    crown first, at 27.3 m.
+  - The game's own verdict, read back from the HUD, matched these.
+- Shown (PLACED):
+  - the word on the lie's line: "Tree in the way" on a white chip,
+    "Through the branches" quietly;
+  - a ring where the flight meets the tree, white with dark edges, outer
+    radius 2.4% of the distance to the camera (about 22 pixels on a
+    900-pixel picture), the crown's at 0.75 times the size and 55% opacity;
+  - the aim line past the tree at 30%.
+- Both kinds are shown (flight-trees.js `TREE_WAY_SHOWN`); the owner, 1
+  December 2026: "keep both warnings".
+
+### Native ground on three more landscapes (30 November 2026, generator 104)
+
+The owner, 30 November 2026, of the landscapes with no native grass ground:
+"for some of these courses without native grass would it make sense to add
+it", then "add to all three" (Southern Pines, Mountain, California Coast);
+of Mountain, "add the third slot, keep the scree"; of the Pacific Northwest,
+"if there is no native grass on generated courses in PNW, lets add that" and
+"PNW native grass would mostly be under clumps of trees in the rough".
+Southern Pines' wiregrass on its waste is drawing only and not in this
+generator change (open). The plan, the options weighed and the scripts are
+local: docs/studies/fairway-1-0/NATIVE-ON-THREE.md, native3-*.mjs.
+
+Measured on 3 seeds (FINGER-1, FINGER-2, NATIVE-3), 18 holes, the property
+every 6 m (native3-shares.mjs), shares of the property:
+
+- **California Coast** (`steps` `drift` on channel b, a 110 m noise; gate
+  12/12, Parkland's channel b gate; its scattered trees thinned by .6 in the
+  drifts): native 18.1% at `drift` .5, 12.2 at .55, 7.5 at .6, **4.0 at .65
+  (chosen)**, 1.7 at .7; at .65 rough 46.2 -> 44.3%, pine straw 28.7 ->
+  26.6%. About half the new native (2.1 of 4.0 points) lies on the
+  fallen-needle field, against 8-9% on the Pacific Northwest and Northern
+  Woods before. The low end because the native stand was measured too dear
+  on the frame (8edd1f62). Colour `groundTints.native '#a99c62'`. PLACED:
+  .65, .6, the gate, the colour. No outside source in the docs for
+  California's terrace grassland (bunchgrass): owed.
+- **Mountain** (a third ground slot, `c`, with `meadow` .6: the 110 m noise,
+  faded as the slope rises from 15% to 30% rise over run and off the crags'
+  massif, its scattered trees thinned by .6; gate 12/12): **native 3.3%**
+  (5.6% at .55), rock 10.9% and scree 1.4% unchanged point for point
+  (tests/native-slots.test.mjs), rough 51.8 -> 51.2%, pine straw 26.5 ->
+  23.9%. An overlay estimate before building had said 3.5%. Rejected: native
+  as `floor` (59.2% of the property native, pine straw 26.5 -> 0.9%, and the
+  far ring would be painted with it, ground.js `ringFloor`); meadow in
+  scree's place on channel b (the owner kept the scree). PLACED: .6, the
+  slope fade, the massif fade, the thinning, the gate; LANDSCAPE_RESEARCH
+  ("meadow where the slope eases") the only grounding.
+- **The Pacific Northwest.** Before: 0.8-2.6 ha of native ground a nine
+  (0.5-1.6% of the property), all kettle bogs (glacial channel b), 90-100%
+  of it inside the forest belt, none within 40 m of a hole's centre line,
+  and on two seeds of three no spot of it in the open with a fairway in
+  sight; Parkland has 0.30-0.67 ha in the open (the PACNW-NATIVE study,
+  local, checkpoint 93bbcaa5). Its picture that started this was taken 5 m
+  past the property line, where the carpet grows nothing. Now: every tree
+  standing in the rough (760-832 a nine, outside the stands; corridor
+  distance median 25-29 m, crown radius median 4.4 m) lays native grass 1.5
+  crowns round its trunk into channel b after planting, and no pine straw
+  (`under` 1.5; channel b's gate brought from 8/10 to 2/6 m, since at 8/10
+  most of the grass under the clumps nearest play was gated away: 0.33-0.60
+  ha within 40 m of a centre line against 0.88-1.40 ha, overlay estimate).
+  **Native 9.4% of the property** (was 1.1%), rough 51.1 -> 47.1%, pine
+  straw 38.1 -> 33.8%, only 0.3 points of native left on the needle field.
+  Seed `overhaul`, nine holes: native within 40 m of a centre line 0.00 ->
+  0.65 ha, and 656 of its 761 trees in the rough stand on native ground.
+  1.5 crowns is the drip line and the unmown ring round a trunk; a clump of
+  three to five trees merges into a patch 15-30 m across; 2 crowns would add
+  half as much again and begin to join clumps into bands. Rejected: more or
+  bigger bogs (clearings in the forest, and kettles also sink the ground and
+  clear trees), open meadows (estimated before the owner placed the grass
+  under trees: `drift` .65 on glacial would add 4.6-7.8 ha, 0.8-1.2 ha of it
+  open), and moving the forest's start ("holes cut through tall fir").
+  PLACED: 1.5, the gate.
+- **The carpet's straw rule yields on native ground** (vegetation.js
+  carpetTile): it shrank and refused patches by the fallen-needle FIELD, not
+  the lie, so native ground lying on the field (where the lie and the paint
+  both rank native over straw) showed bare paint -- 10-15% of the Northwest's
+  bog ground and 8-12% of Northern Woods' before, and half of California
+  Coast's new drifts. Now native grows its stand there. Counted round a ball
+  under a clump on the Northwest (carpet cells within 8 m of the 1,012 a
+  High ring offers, overlay before the bake, seed overhaul / PROFILE /
+  FAIRWAY): about 42 / 731 / 223 grew grass before (the rest pine straw,
+  which grows nothing), about 1,012 / 955 / 1,012 after -- up to about 970
+  more sedge patches round the ball. That is the frame cost, with one more
+  texture sample a wild-ground pixel on Mountain's program: owed a frame-ab
+  measurement on Low and High; not yet measured.
+- **Generation time** (tools/gen-time.mjs, 18 holes, 3 seeds, median; the
+  same machine, nothing else running): the Pacific Northwest 4.32 -> 4.26
+  s, Mountain 4.22 -> 4.11 s, California Coast 4.04 -> 4.02 s -- no change
+  past the noise (each range spans about 1.4 s). The under-tree bake timed
+  alone (native3-baketime.mjs, 18 holes): 15-26 ms to choose the 1,750-1,964
+  trees in the rough and 60-64 ms to bake about a million texels; fewer
+  trees thinned in the meadows and drifts pay for Mountain's and the
+  coast's third noise.
+- **The generator bench** (tools/bench.mjs --tier full, 70 courses): every
+  invariant zero before and after; the only counts that moved are the
+  trees and plants checked (305,117 -> 300,043 tree-in-a-tee-shot checks,
+  743,897 -> 738,823 plants seated, the thinning) and the surround's far
+  sites (4,875,029 -> 4,873,121); every median the same.
+- **Seen in pictures** (one capture round, High, afternoon, seed overhaul,
+  9 holes, against 0.9.24's build at the same spots; local,
+  bench/shots/overhaul/native-sheets/): the Northwest's spot under a clump
+  of three cedars and firs, 36 m from hole 4's line, was pine straw in
+  0.9.24 and is now a dark sedge stand with gold paint where the sun falls
+  -- grass under trees at the play camera and at knee height; from 45 m
+  back and 30 m up the ground under the clump reads as flat pale gold
+  paint between the shadows. Mountain's meadow, 50 m from hole 1's line
+  on gentle ground between the rock and the fairway, reads at knee height
+  as short alpine grass with yellow flowers, and from the play camera and
+  above as a pale yellow-gold wash, brighter than its rough. California
+  Coast's drift, 54 m from hole 6's line, is bunchgrass with pale heads at
+  knee height and an olive-gold patch with a soft edge from above. Not
+  seen: Low and Phone, other seeds, the stands past the carpet's reach.
+
+**The Pacific Northwest's circle under every rough tree lasted one day**:
+since generator 105 (1 December 2026) its native grass lies in groves and
+bands (*The Pacific Northwest's native grass in groves and bands*, below).
+What this section says of `under` and of its 9.4% is generator 104's.
+
+### The rough's contrast: more light and dark, its average the paint's (30 November 2026)
+
+**Why.** The owner, on the play-camera stills of the lawn rough: "I think the
+rough is a little hard to see in some of the pictures because it blends in",
+and of the two ways offered, "more light and dark within the grass makes
+sense to me. Maybe it makes sense to add a little variance to native grass
+colors as well?" His standing rules held: thin fine blades, nothing chunky or
+patchy, and nothing darker (or lighter) starting at a radius, so the carpet's
+AVERAGE must stay the paint's. The study is
+docs/studies/fairway-1-0/ROUGH-CONTRAST.md (local), with its scripts beside it
+(`contrast-measure.mjs`, `contrast-solve.mjs`, `contrast-disc.mjs`).
+
+**What was wrong, measured** (real lawn patches from floor.js rasterised in
+colour as a ratio to the paint; light, shadow and the tone curve left out,
+since the same normal lights blade and ground, vegetation.js `groundLit`):
+- **Resolution is not it.** From the play camera (23 m back, 9 m up, 53
+  degrees over 900 rows) a pixel is 2.5 cm across at the ball and 5.7 cm at
+  the carpet's end, 55 m out; a lawn blade's base (5-20 cm, typically 11) is a
+  pixel wide only at about 107 m, its mean width at about 53 m. (vegetation.js
+  had said a 15 cm blade at 35 m is under a pixel: at 35 m it is about 4
+  pixels tall and 3 wide; the comment is corrected.)
+- **The carpet was smoother than the ground it hid.** The ground multiplies
+  the rough by the detail atlas (+-30%: s.d. 6.3% at 1 cm, 2.0% at 0.45 m,
+  0.8% at 1.5 m, measured from src/turf-detail.js); the roots are painted
+  without it (`roughPaint` leaves it out, as it averages to one), and every
+  blade in a patch shared one root and one tip, the patches differing only by
+  +-3% (`CLUMP_VALUE`). At the ball, s.d. between screen pixels: bare ground
+  5.2%, the blades in the paint's own colour 3.3%, the carpet 4.3%; between
+  0.45 m patches 2.0%, 1.0%, 1.7%.
+- **And 2.3% lighter than the paint** at the ball (+2.9% 8 m past, +1.1% at
+  24 m, 0 past the fade; Low +1.8 to 2.2%, Phone +1.0 to 1.3%): a root at the
+  paint under a tip 12% lighter. A faint lighter disc nobody had noticed.
+
+**What was built** (floor.js `CONTRAST_STOPS`, `CONTRAST`, `lawnAt`,
+`bladeSpread`, `patchColour`, `RUN_CAP`; vegetation.js `writeTip`,
+`bladeGeometry`, the carpet tile's instance colour). Every multiplier averages
+exactly 1; no triangle, draw, attribute or shader text is added (the programs
+compiled for Parkland's rough and native ground and Hawaii's native ground
+are identical before and after, `contrast-programs.mjs`; the carpet's
+triangles the same). Three stops, one named setting (`CONTRAST`) choosing
+the one drawn: `stronger`, the owner's choice from the pick sheets (30
+November 2026: "Keep stronger"; the only stop that reads as grass from the
+play camera, where the owner had said the rough "blends in"). The levers'
+numbers are PLACED:
+
+| lever | medium | strong | stronger |
+|---|---|---|---|
+| lawn root (`rootDark`, was 1) | .92, **.98 since the carpet's end** | .90, **.975** | .87, **.97** |
+| lawn tip (`tipRatio`, was [1.17, 1.12, .98]), the lift that balances the root at the ball | [1.191, 1.135, .978], **[1.034, 1.024, .996]** | [1.222, 1.157, .974], **[1.042, 1.03, .995]** | [1.288, 1.203, .966], **[1.051, 1.036, .994]** |
+| (the carpet's end, below: seen low a blade shows its tip, so the strong root and tip read about 6% lighter and yellower than the paint at 3 degrees; now gentle, and the mottle eases to the paint with distance on the card) | | | |
+| each lawn blade its own brightness (`spread`, centred by area) | +-15% | +-20% | +-25% |
+| each lawn patch its own brightness (`mottle`, the cell's own value draw; was CLUMP_VALUE's 3%) | +-8% | +-12% | +-16% |
+| a patch's lean with it (`warm`, r, g, b a unit: lighter a touch yellower) | .03, 0, -.045 | .04, 0, -.06 | .053, 0, -.08 |
+| stand blades (`spread`, also in the ramp's root colour) | +-10% | +-14% | +-14% |
+| stand patches (`mottle`, was 3%) | +-6% | +-9% | +-9% |
+| stand drift tone (was .1; height kept at .25) | .13 | .16 | .16 |
+| stand drift along the family's own leaf-to-accent run (`run`; fescue keeps its `hue`) | .12 | .16 | .16 |
+| the most the run may move a channel a unit of drift (`runCap`) | .06 | .075 | .075 |
+
+The stands' run (`mix`) is also widened about its middle at every stop: tall
+fescue .05-.5, alpine .05-.45, sedge .05-.55 (the far tint reads only the
+middle). The run's cap: at an uncapped .12 Florida's cream-over-green plume
+stood as a dark green blotch beside the ball (contrast round 1); capped, gone.
+The tip of strong and stronger was found over flat paint
+(`contrast-solve.mjs`), medium's over the atlas (within .2% of flat). A slow
+1-3 m drift on the lawn alone was rejected: it would stop where the carpet
+does. Seaside's fescue rough is unchanged (its blades are taller and cover
+more; its root and tip would need balancing again).
+
+**The proof** (tests/carpet-contrast.test.mjs, every stop): the lawn
+rasterised over flat paint, unthinned, from 13 degrees to overhead, and with
+the card's thinning, fade and each tier's density 0-24 m past the ball,
+averages the paint within 1% (PLACED): medium 0.999-1.006, strong 0.998-1.005,
+stronger 0.997-1.007. At 9.3 degrees a whole unthinned carpet measures 1.009
+to 1.014 (a dark root under a light tip is lighter edge-on); the play camera
+looks that low only 32 m past the ball, where the carpet has gone. Contrast,
+s.d. between screen pixels at the ball (2.7% before): medium 6.4%, strong
+8.6%, stronger 11.0%; between 0.45 m patches 2.2%, 3.1%, 4.0%; between 1.5 m
+blocks 0.9%, 1.3%, 1.7% (the bare ground's atlas 0.8%). Each blade's spread
+averages 1 by area, each patch's colour 1 within .5% over a tile and 1% over
+an 8 m circle, every family's stand moves its average under 1%.
+
+**The pictures** (bench/shots/overhaul/contrast-sheets/, local: pick-*.jpg;
+BEFORE is the same working tree with c92be11b's floor.js and vegetation.js
+swapped in). At eye height the lawn reads as grass at every stop: light and
+dark blades, nothing chunky. From the play camera medium is only faintly
+more textured than before; strong a little more; **stronger is the first that
+reads as grass from 9 m up**, a fine mottle over the whole carpet, not blotchy.
+From 18 m up the mottle eases out with the carpet's thinning into the flat
+paint past it -- no darker disc, but the texture does end with the carpet.
+Hawaii's stand barely changes at either stand stop from the play camera: it
+still reads as one lime field. **The disc check** (ground within 8 m of the
+ball over 40-60 m out, from the stills, the play camera's own projection):
+the rough's near ground went 2.0-2.6% darker against an unmoved far ground at
+every stop (Parkland High .977, .975, .974; Low .982, .980, .979; Southern
+Pines .978, .976, .976; Parkland's long view at stronger .980) -- the old
+2.3% lighter disc going away, almost the same at all three stops, so the
+stronger levers move the mean by 0.3% at most; that the new mean is the
+paint's rests on the rasteriser. Hawaii's native near ground .988 at medium,
+.979 at strong and stronger. Not seen: Medium and Ultra, motion, Phone after
+round 1, Seaside, other seeds.
+
+### The carpet on the last five (30 November 2026)
+
+**Why.** The owner: "We are making sure we add the 'carpet' for just the
+regular rough to all courses right?", and of native grass on three
+landscapes, "add to all three". Five landscapes still drew 0.9.24's ring of
+tufts (Redwood's an explicit none), and Southern Pines' sandy waste grew
+nothing. Plans (local): `docs/studies/fairway-1-0/PIECE-1-LAST-FOUR.md`,
+`ROUGH-CONTRAST.md` section 5, `NATIVE-ON-THREE.md` section 4; the
+coordinator's decisions over them. Drawn only: no ground, lie, surface or
+generated draw moves (`tools/biome-fingerprint.mjs --check`, below), and no
+version number.
+
+**What was built** (biomes.js records, floor.js, vegetation.js; every number
+PLACED):
+
+| landscape | rough | native | third ground |
+|---|---|---|---|
+| Prairie | lawn | big bluestem's stand, 0.45-0.85 m (under fescue's 0.7 m colonies x 1.25), far tint .4, feathered 3 m at a stepped edge; its long grass's accent tawny gold `#b08a48` (was the plains' `#b8743c`) | - |
+| Badlands | `grama`: blue grama's blade shape, 0.15-0.3 m, blades 2.8 cm across at the base, with the lawn's contrast levers at the stop drawn (its course-wide blades kept, ended at `FAR_BLADE_REACH`, as Seaside's) | wheatgrass, 0.25-0.4 m (built courses only) | hardpan bare, as 0.9.24 |
+| Desert Mountain | lawn on all of it, green (round 3, the owner, below; rounds 1-2 drew a sparse `scrub` on a tan rough); `THINNER.dmountain` .12 behind one switch, off | bunch grass's stand, far tint .3 (built courses only) | hardpan: `scrub` on .06 (about 0.3 patches a square metre) |
+| Desert Resort | lawn (the coordinator's A); `THINNER.dresort` .12 behind one switch, off | bunch grass's stand, far tint .3 (built courses only) | hardpan bare: the lawn gives way to the pan across the paint's band |
+| Redwood Coast | lawn; `THINNER.redwood` .2 behind one switch, off | lawn (no long grass to grow a stand of) | - |
+| Southern Pines | (lawn, unchanged) | (unchanged) | waste: wiregrass as bunch grass's fine carpet shape with the stands' variance and its tip .85 of the way to its colour (`VARY_TIP`; stage C's .7 went grey in a tree's shadow on the white sand), 0.3-0.5 m, on .25 of the points, sand between |
+
+- **Round 2's three** (the coordinator on round 1's High play stills):
+  **Prairie's** stand ended at a hard, nearly straight edge against the lawn
+  beside a tee: there the native lie and its paint both step from native to
+  rough within 2 m (`docs/studies/fairway-1-0/last5-edge.mjs`, local: the
+  painter's share goes .9 to 0 across one 2 m cell all along it; 0.9.24's
+  tufts stopped at the same line), not a tile's edge and not the blend
+  (`blendedPatch` followed the paint faithfully). A record's `feather`
+  (Prairie's 3 m): the stand's kind and height follow the native share box-
+  blurred over 3 m on a 1.5 m grid a tile (about 230 lookups a tile), so it
+  thins and shortens into the lawn on both sides; the root keeps the paint's
+  own share. The paint's own step is the ground's and stays. Its copper ran
+  "traffic-cone orange": the long grass's accent is now a tawny gold, its far
+  paint's drift toward the leaf .168 (cap .25). **Badlands' grama** in its
+  family colours read as flat olive paint: it is now the rough's treatment,
+  `grama` (floor.js `gramaAt`): the lawn's levers at the stop drawn on grama's
+  shape, the tip's lift the lawn's own (`GRAMA_LIFT` 1: the rasteriser's mean
+  at the play camera 1.0019, by elevation 0.999-1.005, by tier and distance
+  0.999-1.003; lifts .8 to 1.8 tried, `last5-grama-solve.log`), the s.d. per
+  screen pixel at the ball 9.1% against the stop's floor of 9%.
+  **Desert Mountain's scrub** could not be seen: taller (0.2-0.4 m), toward
+  the bunch grass's grey-green leaf (mix 0-.4, the whole way, ramp 3) over a
+  root at .7 of the paint, on .2 of the rough's points, the most whose ring
+  sends fewer triangles than 0.9.24's on Medium, High and Ultra -- and was
+  still bare tan from the play camera. Superseded by round 3: the owner gave
+  Desert Mountain a green rough (below).
+
+- **Desert Mountain's rough is green** (round 3). Shown round 2's still, the
+  owner: "desert courses do have green rough."; asked how much, "All of the
+  rough". It is mown lawn on all of its rough, as Desert Resort's watered
+  rough, the desert past it. Its rough is 5.0-7.7% of the property (seed
+  overhaul: hardpan 59.5%, rock 24.1, rough 5.5, waste 4.3, fairway 3.4,
+  semi 1.5; FAIRWAY: rough 7.7; DESERT-2: rough 5.0), a band beside the
+  fairways whose rough and semi run 10.5 m, 15 m and 25 m at the quartiles
+  (`last5-dm-rough.mjs`, local). Its paint was the desert palette's tan
+  `#b99967` (biomes.js PALETTES.desert), which the 2D map's ground, the
+  hardpan's default tint and the sky's bounce light also read. Now `#48944b`:
+  the rough step of its own turf ladder -- its fairway's hue (135.2) moved as
+  Desert Resort's rough sits off its fairway (-12.6 hue, +9.2 lightness, to
+  43.1) at Desert Resort's rough's saturation 34.5. At the fairway's
+  saturation +2.7 (`#409b44`) it was greener than the seasons' rich green, so
+  its spring would have dulled it (tests/seasons.test.mjs). The hardpan's tint
+  is pinned at what it was derived as (`#c7aa79`) and the bounce light at the
+  tan, so the desert floor and the light do not move. The 2D map's ground
+  follows the rough (green), its other grounds their own map colours. Its
+  seasons are Desert Resort's (`GREEN.dmountain` = `GREEN.dresort`, .2 / .25
+  / .1). **Winter:** both stay green. seasons.js `WINTER_OF` had named Desert
+  Resort by its old key `desertresort`, while its record's key is `dresort`,
+  so the owner's "Winter should stay green" (5 November) had not reached
+  Desert Resort since the keys were renamed, and both wintered as the
+  desert's dormant straw. Asked that night, the owner: "Stay Green. Winter in
+  the desert doesn't change on golf courses." `WINTER_OF` now names `dresort`
+  and `dmountain` (tests/seasons.test.mjs holds both, and that another
+  desert-region landscape still goes dormant). A record and colour change:
+  `tools/biome-fingerprint.mjs --check` below.
+- **`scrub`** (floor.js KINDS), on Desert Mountain's hardpan only since the
+  green rough: seven one-triangle blades a patch, 0.2-0.4 m (round 1:
+  0.12-0.3), half-width 1.6 cm, a little splay and droop, no head, a ramp of
+  3, roots .7 of the paint, the stands' spread and mottle. Its tip: round 1
+  and 2 went along the desert's bunch-grass run, whose leaf `#a9a06a` is the
+  grit's own tan, and could not be found from the play camera or barely at
+  knee height; round 3 takes a fixed grey-green `#66714a` (creosote, bursage)
+  the whole way (`tip: 'colour'`). One shape: the plan's
+  broader "bursage mound" was dropped (broad blades read as blobs, and a
+  second shape is a second mesh a tile). `oneMesh`: its tip ratio is the
+  first ground's on every ground, so rough and hardpan share one mesh a tile
+  (two meshes drew 29 to 37 a ring against 0.9.24's 18; one draws 23 to 25).
+  Round 1's colour (mix .1-.7, tip .75, ramp 2, root .85) was pale straw on
+  tan grit and not found from the play camera; round 2's is above.
+- **A record's `share` on any ground** (`shareGrows`, no longer gated on
+  native), and `vary: true` -> `varyKind(family)`: an override on the
+  resolved kind would not reach the geometry, which is made from
+  `KINDS[key]`.
+- **Third grounds** (vegetation.js `carpetTile`, `groundShareAt`): where the
+  ground paints hardpan or waste over the rough, its share there is worked
+  out as the shader works it (the channel's field times its gate on the
+  distance to the nearest hole, the `floor` slot's gate alone, through
+  `wildSoft`), each cell is the third ground's by a hash against that share
+  and the rough's otherwise, on both sides of the lie's line, and the root is
+  the blended paint. The paint on hardpan and waste (floor.js `groundTone`,
+  `GROUND_TONE`): ground.js paints a wild ground's pattern with `kind` still
+  0, so the rough's whole path (relief, raking light, drying, patches,
+  occlusion) runs over it; the root is `roughPaint` of `gt_hardpan x (.93 +
+  .1 patchNoise(q/7))` or `gt_waste x (.95 + .05 r)`, the tints from
+  ground.js `groundTints` (now exported). Hardpan's faint cracks (6% darker on
+  a few percent of it) are left out. A test finds the numbers in ground.js.
+- **The bunch grass's look on Southern Pines** (vegetation.js `familyLooks`):
+  a family a carpet record names that is not one of the landscape's long
+  grasses gets `grassLook` in the landscape's colours, not the painter's
+  fallback (bluestem's copper on white sand).
+- **The aim line** (`grassTopAt`) answers on any ground with a kind; a kind
+  with a share of its own at its tallest only as far as twice its share
+  (scrub to 0.16 m, wiregrass 0.25 m) so the line does not float a patch's
+  height over the paint between patches. PLACED.
+- **The far blades** stay off a kind with a share (Desert Mountain's 711 on
+  High go): past the carpet its ground is paint, and a single blade there is
+  a sprout on paint.
+- **`LONG_GRASS_TODAY`** gains wheatgrass (904 and 675 triangles, two parts
+  each) and blue grama (1,092 and 810), read from the meshes by the test.
+- **The old ring** (vegetation.js `tuftTile`) is reached by no landscape and
+  no built course (a built course draws its landscape's carpet). Its code
+  was kept for a biome without a record then, and removed on 2 December
+  2026: a biome without a record now grows no near ring.
+
+**Counted, not measured** (`docs/studies/fairway-1-0/last5-counts.mjs`, local,
+logs `last5-counts.log`, `last5-counts2.log`: real builds in Node of this
+tree and of 0.9.24's copy, seed overhaul, nine holes, the ball at a spot and
+the play camera 23 m behind and 9 m up, the ring grown round it; triangles
+SENT (every instance's), DRAWN (each weighted by its fade, and on the carpet
+its thinning: what the card rasterises), and draws; the course-wide scatter
+blades' and the long grass's triangles, the whole course's). Spots: `rough`
+nearest hole 1's pin with rough 8 m round; `third` the most of the added
+ground within 12 m (Prairie native, Badlands and the deserts hardpan,
+Southern Pines waste); `tee` hole 1's tee. Medium, High and Ultra grow the
+same ring; they differ in the course-wide counts. 0.9.24 -> now:
+
+| landscape, tier | ring at rough: sent / drawn / draws | at the third ground | at the tee | scatter blades, tri | long grass, tri |
+|---|---|---|---|---|---|
+| Prairie, Phone | 398,178 / 92,316 / 31 -> 69,594 / 11,391 / 9 | 1,031,898 / 367,614 / 57 -> 79,688 / 11,938 / 10 | 558,423 / 173,888 / 43 -> 81,634 / 11,999 / 9 | 47,976 -> 0 | 3,644,698 -> 568,036 |
+| Prairie, Low | 804,795 / 185,600 / 31 -> 300,510 / 57,771 / 25 | 2,047,332 / 723,066 / 57 -> 326,676 / 65,092 / 32 | 1,116,294 / 349,494 / 43 -> 325,178 / 66,099 / 26 | 47,976 -> 0 | 3,644,698 -> 568,036 |
+| Prairie, Medium (High, Ultra) | the same -> 401,184 / 76,892 / 25 | -> 436,464 / 87,917 / 32 | -> 434,882 / 87,983 / 26 | 136,461 (274,113) -> 0 | 10,564,672 (21,148,146) -> 2,211,338 (4,413,264) |
+| Badlands, Phone | 345,198 / 96,329 / 23 -> 80,094 / 11,793 / 9 | 283,479 / 110,820 / 25 -> 50,932 / 6,919 / 9 | 395,703 / 132,588 / 25 -> 77,896 / 10,032 / 9 | 30,951 -> 30,951 | 8,717,581 -> 322,793 |
+| Badlands, Low | 690,690 / 193,690 / 23 -> 332,584 / 65,274 / **25** | 568,785 / 221,350 / 25 -> 215,292 / 42,745 / 25 | 792,204 / 265,049 / 25 -> 329,658 / 61,113 / 25 | 30,951 -> 30,951 | 8,717,581 -> 322,793 |
+| Badlands, Medium (High, Ultra) | the same -> 444,360 / 87,971 / **25** | -> 286,300 / 56,930 / 25 | -> 440,944 / 81,775 / 25 | 88,395 (176,946), the same, now ended at 190 m on High | 24,479,470 (49,222,393) -> 905,944 (1,825,673) |
+| Desert Mountain, Phone, A (green lawn) | 15,393 / 6,585 / 18 -> **54,705 / 11,766** / 12 | 3,507 / 801 / 12 -> **4,872** / 313 / 11 | 19,026 / 9,236 / 17 -> **75,754 / 11,573** / 9 | 420 -> 0 | 14,895 -> 1,848 |
+| Desert Mountain, Low, A | 30,744 / 13,105 / 18 -> **179,179 / 53,314 / 30** | 6,804 / 1,708 / 12 -> **22,099 / 4,153 / 30** | 38,409 / 19,054 / 18 -> **257,803 / 62,554 / 37** | 420 -> 0 | 14,895 -> 1,848 |
+| Desert Mountain, Medium (High, Ultra), A | the same -> **241,402 / 71,425 / 30** | -> **29,498 / 5,521 / 30** | -> **342,923 / 82,815 / 37** | 1,011 (2,133) -> 0 | 31,204 (76,480) -> 5,304 (12,546) |
+| Desert Mountain, Phone, B (.12) | -> 6,965 / 1,282 / 11 | -> 2,380 / 313 / 11 | -> 9,128 / 1,316 / 9 | | |
+| Desert Mountain, Low, B | -> 24,409 / 6,672 / **29** | -> **9,933 / 2,032 / 30** | -> 33,061 / 7,601 / **37** | | |
+| Desert Mountain, Medium+, B | -> **32,396** / 8,922 / **29** | -> **13,440 / 2,778 / 30** | -> **44,569** / 10,136 / **37** | | |
+| (Desert Mountain, rounds 1-2: scrub on a tan rough at .14, one mesh) | Low -> 15,393 / 3,937 / 23 | -> 9,170 / 1,912 / 24 | -> 20,377 / 4,451 / 25 | | |
+| Desert Resort, Phone, A | 16,758 / 6,144 / 17 -> **45,794 / 11,528** / 8 | nothing either (hardpan) | 26,565 / 10,597 / 21 -> **78,932 / 11,999** / 9 | 882 -> 0 | 3,205 -> 374 |
+| Desert Resort, Low, A | 33,411 / 12,099 / 19 -> **165,088 / 50,897 / 21** | - | 52,332 / 20,771 / 21 -> **321,580 / 64,672 / 25** | 882 -> 0 | 3,205 -> 374 |
+| Desert Resort, Medium (High, Ultra), A | the same -> **220,626 / 68,188 / 21** | - | -> **429,926 / 86,069 / 25** | 2,412 (4,935) -> 0 | 8,340 (22,864) -> 1,394 (3,638) |
+| Desert Resort, Phone, B (.12) | -> 5,446 / 1,344 / 8 | - | -> 10,108 / 1,802 / 9 | | |
+| Desert Resort, Low, B | -> 20,006 / 6,044 / **20** | - | -> 39,774 / 8,264 / **25** | | |
+| Desert Resort, Medium+, B | -> 26,726 / 8,396 / **20** | - | -> 51,898 / 10,760 / **25** | | |
+| Redwood, Phone, A | 0 -> **51,170** / 10,735 / **8** | - | 0 -> **70,140** / 11,400 / **9** | 21,321 -> 0 | none |
+| Redwood, Low, A | 0 -> **203,924 / 47,019 / 24** | - | 0 -> **283,262 / 57,977 / 25** | 21,321 -> 0 | none |
+| Redwood, Medium (High, Ultra), A | 0 -> **272,566** / 63,047 / **25** | - | 0 -> **379,526** / 77,147 / **25** | 61,578 (123,450) -> 0 | none |
+| Redwood, Phone, B (.2) | -> 9,898 / 2,057 / **8** | - | -> 14,448 / 2,697 / **9** | | |
+| Redwood, Low, B | -> **40,978** / 9,318 / **24** | - | -> **56,994** / 11,842 / **25** | | |
+| Redwood, Medium+, B | -> 54,334 / 12,401 / **24** | - | -> 75,978 / 15,675 / **25** | | |
+| Southern Pines (waste), Phone | (rough unchanged by this) | 262,920 / 70,829 / 24 -> 39,564 / 3,265 / 15 | | 35,214 -> 0 (lawn since stage B) | 579,524 -> 86,686 (stage C) |
+| Southern Pines (waste), Low | | 524,076 / 141,091 / 24 -> 203,322 / 21,029 / **38** | | | |
+| Southern Pines (waste), Medium+ | | -> 269,584 / 27,740 / **38** | | | |
+
+(0.9.24's DRAWN weights its tufts by their 28-48 m fade from the camera only;
+its tufts had no thinning. Redwood's blades and 0.9.24's drawn counts are its
+whole course's: they are drawn to the fog. Bold: more than 0.9.24 there.)
+
+- **Prairie, Badlands**: under 0.9.24 on every tier in triangles, sent and
+  drawn, at every spot, and the colonies a fifth to a fiftieth (Badlands'
+  wheat and grama models were the heaviest on any landscape). **Badlands'
+  draws at its rough are 25 against 23** (its 24 m tiles left two empty; the
+  carpet's 16 m tiles all hold rough there).
+- **Desert Mountain** (green lawn, round 3): like Desert Resort's, the full
+  lawn (A) sends 4 to 9 times 0.9.24's ring and draws 2 to 5 times its
+  triangles; **B (.12) draws fewer triangles than 0.9.24 at every spot and
+  tier but sends a little more on Medium and up and at the hardpan, and
+  draws 29 to 37 against 18** (a lawn mesh and a scrub mesh a tile: the
+  scrub on hardpan is the second; 0.9.24 grew nothing on hardpan). Levers:
+  the hardpan share (.06; 0 grows none and saves the second mesh), and slice
+  4's one ring mesh. (Rounds 1-2's scrub rough: fewer triangles at rough and
+  tee, 23 to 25 draws.)
+- **Desert Resort**: the full lawn (A) sends 5 to 8 times 0.9.24's ring and
+  draws 4 times its triangles; **B sends and draws less than 0.9.24 on every
+  tier, with up to 4 draws more at the tee** (25 against 21). A is drawn
+  until the owner's measurement (`THINNER.dresort.on`).
+- **Redwood**: 0.9.24 drew no ring there, only course-wide blades it frees
+  (21,321 triangles on Phone and Low, 61,578 Medium, 123,450 High and Ultra,
+  all drawn to the fog). The full lawn draws fewer triangles than that on
+  Phone, High and Ultra but **sends more on every tier and draws more on Low
+  and level on Medium, in 8 to 25 draws against 1**. B (.2) draws a tenth to
+  a half of what was freed on every tier, sends less on Phone, Medium, High
+  and Ultra, **sends 41 to 57 thousand against 21 thousand on Low**, and
+  keeps the draws. Neither is known faster on any tier until it is measured.
+- **Southern Pines' waste**: far fewer triangles, **14 more draws** a ring
+  where it holds waste (the wiregrass is its own mesh); tests/floor.test.mjs
+  allows it one draw a tile and says so.
+
+**Not measured**: no frame on any tier (a game was on the card all evening;
+`tools/frame-ab.mjs` owed, every one of the six).
+
+**The pictures** (local, `bench/shots/overhaul/last5-r1-*` round 1 and
+`last5-r2-*` round 2; sheets in `bench/shots/overhaul/last5-sheets/`; the
+stills from `tools/capture/rough-ball.mjs` and, for hardpan and waste,
+`docs/studies/fairway-1-0/last5-ground-ball.mjs`; 0.9.24 from
+`bench/shots/dist-1-0-before`; round 3 `last5-r3-*`; sheets `r2-*`, `r3-*`). Every capture
+reported no page error. What they show, from the play camera (9 m up, 23 m
+back) and at knee height, High and Low:
+- **Desert Resort** (round 1): a continuous fine lawn with a light mottle on
+  the watered rough, the ball sitting down in it, no ring or edge at a
+  radius; at the pan the lawn ends where the paint does. The coordinator
+  passed it. The trees dotted up the mountainside behind its green read as
+  floating in 0.9.24's still at the same spot too: not this change's.
+- **Redwood Coast** (round 1): a continuous lawn, the painted needle patches
+  bare as before, nothing cleared round the ball. Passed.
+- **Prairie**: round 1's bluestem was a saturated orange and ended at a
+  straight wall against the lawn beside a tee; round 2 (tawny accent,
+  `feather` 3 m) the owner accepted: "Yes, good".
+- **Badlands**: round 1's grama in its family colours was flat olive paint
+  from the play camera; round 2's `grama` (the rough's contrast) reads as
+  grass. The owner: "Yes, good".
+- **Desert Mountain**: rounds 1 and 2 drew scrub on the tan rough that could
+  not be found from the play camera (bare tan round the ball) and barely at
+  knee height. Round 3: all its rough green lawn -- from the play camera a
+  continuous green rough to the desert's edge, the hole from behind its green
+  and from above a green ribbon round the fairway in the pale desert; and
+  the hardpan's scrub in grey-green now shows as sparse fine tufts on the pan
+  from the play camera and at knee height (not clumps; a few read as little
+  starbursts close up).
+- **Southern Pines' waste**: thin fine wiregrass with sand between from the
+  play camera; at knee height its bunches splay as fountains; where the paint
+  blends waste into rough the lawn's patches in that band are pale, rooted in
+  the sand's share of the paint. The coordinator passed it; round 2 took its
+  tip a touch further toward its own colour (it went grey in shadow).
+- **Not seen**: Medium and Ultra, Phone on anything but Desert Resort and
+  Redwood (round 1), motion, other seeds, seasons (Desert Mountain's spring
+  and winter: winter is the desert's dormant straw, above), the frame rate.
+
+**`tools/biome-fingerprint.mjs --check`** (once, at the end): "1 biome
+record(s) changed: dmountain"; "The GROUND is unchanged, so no
+GENERATOR_VERSION bump is owed". Not saved (the coordinator's step).
+
+### The carpet's end: no line where the blades stop (30 November 2026)
+
+**Why.** The owner, shown Badlands at knee height
+(`last5-r2-now-high/badlands/ball-side`): the textured blades stop a few
+car-lengths out and the ground goes smooth along a visible line. Asked
+whether it bothered him: "Yes, fix it". His rule: nothing taller, darker or
+sparser may start at a radius from the camera. Notes and pictures:
+docs/studies/fairway-1-0/edge-notes.md, bench/shots/overhaul/edge-sheets/
+(local).
+
+**What the line was, measured** (the rasteriser of tests/carpet-contrast-raster.mjs,
+now with the paint's own grain -- the rough's detail atlas as ground.js reads
+it, held back by how much ground a pixel covers -- and the knee-height
+still's ground probed in Node, `edge-probe.mjs`):
+- **A tip's colour seen low.** The stronger stop's dark root (.87) under a tip
+  29% redder and 20% greener was balanced for the play camera (21 degrees);
+  at 3 degrees a blade shows its tip, and the carpet read 5.8% lighter and
+  yellower than the paint it ended on (1.5 degrees: 6.9%). The carpet before
+  the contrast was 6.6% lighter there too.
+- **A texture step.** At knee height (an eye about 1.25 m up) the carpet's
+  s.d. between screen pixels fell from 11.5% at 24 m to 5.1% at 28 m and 2.0%
+  at 32 m: 6.4 points in 4 m.
+- **A slope that packs it into a line.** At the Badlands spot the ground on
+  the frame's left falls away at nearly the eye's own angle -- 1.1 m down at
+  10 m, 2.4 at 20, 3.9 at 30 -- so everything from about 20 m to 40 m lies in
+  about 11 pixel rows. Wherever the blades are taken away by distance, they
+  are taken away inside those rows. No crest hides anything there.
+
+**What was tried and did not do it alone** (round 1): the stops' root and tip
+made gentle, and the shrink started at 12 m rather than 20 (Phone 6). The
+yellow went, but the line stayed at that spot: a longer fade in distance is
+still a dozen rows on such a slope. The longer shrink was reverted (it also
+shortened the play camera's carpet from 12 m).
+
+**What was built** (all PLACED):
+- **The stops' root and tip are gentle** (floor.js `CONTRAST_STOPS`): roots
+  .98, .975, .97 and tips lifted .2, .25, .3 of the old [1.17, 1.12, .98] -
+  1, balanced at the play camera's 21 degrees (edge-measure.mjs): within 1% of
+  the paint from 3 degrees to overhead, 1.8% at 1.5. The light and dark is
+  blade against blade and patch against patch (`spread` ±25%, `mottle` ±16% at
+  stronger, unchanged), which every angle sees alike. Pixel-to-pixel s.d. at
+  the ball over flat paint: 10.3% at stronger (it was 11.0).
+- **The regular rough's light and dark eases to the paint before the carpet
+  ends** (floor.js `EASE` {from .25, to .8} of the fade's end: High, Medium,
+  Ultra and Low 8 to 25.6 m from the ring's centre, Phone 4 to 12.8;
+  `easeGlsl`): each blade's colour times its patch's mottle goes to the
+  paint's own colour (the instance colour) with distance, so the last blades
+  the 20-32 m shrink takes are the paint's colour, lit as the paint. The
+  mottle moved onto the card (a hash of where the patch stands) because the
+  instance colour carries the paint. On the lawn and the Badlands' grama
+  only (`ease`): the native stands' tips are their family's colour and their
+  ground is tinted toward it as they thin, so they keep the plain material.
+  **Shader text: 182 characters in the CARPET's vertex shader** (one
+  smoothstep, one hash, one mix), none in the ground's program; a second
+  carpet program on a landscape with both kinds, no draw, triangle, attribute
+  or texture added.
+- **The paint's grain was not changed.** The atlas strength .3 to .38 closed
+  only about a point of the texture step in the rasteriser and moves native
+  ground, pine straw, litter and heather with it; the rough's PATCHES scale
+  is a far scale and does not answer a blade-scale step. Both left alone.
+
+**The proof** (tests/carpet-contrast.test.mjs, the carpet's end): the lawn at
+the stop drawn over the paint with its grain, in 4 m bands outward from the
+ring's centre, on High, Low and Phone, from knee height, the play camera and
+a slope seen at a constant 10 degrees (the Badlands case): the mean within
+1% of the paint in every band and within .2% past the carpet; the texture
+falling at most 5 points from one band to the next (PLACED; the line the
+owner saw fell 6.4); and from the fade's start on, the carpet's texture
+within 1.5 points of the bare paint's own at the same view (PLACED: this is
+what a slope packs into a few rows). High, knee height, s.d. by band: 13.4,
+14.6, 12.8, 8.3, 4.5, 2.1, 2.1, 1.9 % at 4 to 32 m (before: 16.4, 14.4,
+13.9, 11.5, 5.1, 2.0 at 8 to 32); on the slope from 24 m 3.9-4.4 against the
+paint's 3.9; Phone's carpet, ending at 16 m, eases by 12 m (10.6, 8.3, 4.8,
+4.2 at 4 to 16).
+
+**The pictures** (edge-sheets/, before = a capture build of HEAD 0fe222c9):
+- **Badlands, knee height, High**: the hard edge of bright yellow blades
+  against smooth paint is gone; the last blades are the paint's colour and
+  the edge blurs (enlarged crop `crop-badlands-knee.jpg`). A faint edge
+  remains at that spot, the blades a shade darker than the paint 20-40 m off
+  on a slope turned to the sun.
+- **Parkland and Desert Resort, knee height, High and Low**: the textured
+  carpet now thins and pales into the paint; the lighter textured band at
+  mid distance before is gone.
+- **Play camera, High and Low**: much as before; the texture past about 15 m
+  from the ball is a little softer.
+- **Phone, knee height**: the carpet's 16 m end eases rather than stops.
+- **Parkland's long view**: eye height eases into the paint; 18 m up and the
+  play camera as before.
+**The disc check** (ground within 8 m of the ball over 40-60 m out, ball-clear,
+the play camera): the near ground moved +0.4 to +1.3% against an unmoved far
+ground (Parkland High .007, Low .006, Phone .006; Badlands .005, .004; Desert
+Resort .013, .010; Parkland's long view .005): the gentler root. Under the
+1.5% the test allows at grazing angles, over the rasteriser's 0.1-0.7%.
+
+**Not seen**: the native stands' end (unchanged: their far tint is set for
+the view from above, and seen low a stand shows its tip -- a step of its own,
+not taken on); Medium and Ultra; motion; Seaside's fescue rough (no ease).
+The fingerprint check was not run (memory tight beside the owner's game;
+nothing that generates ground was touched).
+
+### The carpet's performance pass (1 December 2026)
+
+**Why.** The owner: "for the graphics passes I would prefer IMPROVED
+framerates after each change" and "The game needs to perform for 1.0
+release". The night's measurement (44ad2b29 against 0.9.24, four loads a
+build, tees 1, 5, 9) found the course load slower -- Mountain Low 10.6 to
+19.3 s, High 15.8 to 20.3 s -- and the full lawns slower on the card
+(Desert Resort Low +9 / +16 / +12%, Desert Mountain Low +11 / +13 / +13%,
+Redwood Low +4 / -3 / +6%). The plan, from reading the code with no
+numbers: docs/studies/fairway-1-0/PERF-PLAN.md (local). Built here: its
+items 1 to 6 and 13. Drawing only: no ground, lie or generated draw moves,
+no version number.
+
+**What was built** (every number PLACED where it is made):
+
+1. **A tile draws only the patches the thinning can show** (floor.js
+   `thinHash`, `THIN_HASH_GLSL`, `tileShown`, `tileNear`, `THIN_SORT`;
+   vegetation.js `carpetTile`, `thinTiles`). Each tip group's patches are
+   written in rising order of their thinning hash, and each frame a mesh
+   draws the front of the list up to `thinKeep` at the tile's nearest point
+   to the ring's centre, times 1.08 (the band), plus a margin of .001 (and
+   .01 m); a tile wholly past the fade's end draws nothing. A group whose
+   kind carries heads the material shows (a stand's: heads are not thinned)
+   is cut only past the fade. **The thinning's hash changed**: windMaterial's
+   `gustHash` is float arithmetic whose products reach about 20,000, so a
+   last-digit difference between the card and JavaScript (an FMA, a
+   reordering) moves it by tenths and no copy of it could be trusted to
+   bound what the card shows; the new hash is an integer hash (murmur3's
+   and the golden ratio's mixers) of the BITS of the patch's float32
+   position, which the card reads back exactly (`floatBitsToUint`, WebGL 2),
+   so JavaScript and the card agree to the bit (tests/carpet-perf.test.mjs
+   runs the GLSL text as uint arithmetic against `thinHash` on 20,000
+   points). It thins a different, equally random set of patches: the one
+   change in a picture (below). `THIN_SORT` false is the build before, with
+   only the past-the-fade cut.
+2. **The keep before the wind**: the fade, the thinning and the heads'
+   share are worked out at the top of windMaterial's block, and a blade
+   with none left is sent out of the picture and the vertex shader returns,
+   so its two gust noises (eight hashes) and the lane are never run. It
+   ended at a point before, which draws nothing.
+3. **One program for the plain and the eased carpet**: the eased end's
+   numbers are uniforms (`carpetEase`, `carpetEaseMottle`; floor.js
+   `easeValues`, `EASE_GLSL`), rounded to three places as the text was.
+4. **The ring out of the god rays' sun mask** (vegetation.js
+   `RING_SUN_MASK` false, the group's `noSunMask`): the mask's black
+   override material carries none of the carpet's shrinking, so it drew
+   every patch of every tile at full size on every frame with the sun in
+   shot (High and Ultra).
+5. **No carpet questions for scatter blades a lawn never draws**: on a
+   landscape whose rough is a lawn and whose native ground has its stand,
+   no kind, a lawn or a cover of its own, every course-wide blade was
+   skipped after asking the native share, the blend and their hash; now
+   they are not asked. Every `rng()` draw is made as before.
+6. **The density check first, and tiles of exactly what grew**: a cell the
+   tier's density does not grow is skipped before any world query (it was
+   tested last), and each tile mesh holds exactly its patches (it was all
+   1,296 cells' worth, about 99 KB a mesh, its count pulled back).
+13. **Mountain's third ground slot shares the one ground program** (ground.js;
+   PROJECT_HANDOFF *THE THIRD GROUND SLOT*): it was a program of its own
+   (`WILD_C`, its field bound as `builtC`), and the ground program is the
+   dearest compile in the game. Its field rides in the surface field's
+   green byte now (surface-field.js writes only red), behind a uniform,
+   `wildFieldC`. Every generated landscape's ground text grew by **67
+   characters** (`,wildFieldC` in a declaration, and `(wildFieldC>.5?
+   texture2D(field,(wp/extent+1.)*.5).g:1.)*` before the floor layer's share)
+   and is one text again: 97,362 characters before three's prefix.
+
+**Counted in Node** (docs/studies/fairway-1-0/perf-counts.mjs, local, logs
+`perf-counts-before.log` and `-after.log`; seed overhaul, nine holes, the
+ball at hole 1's rough spot -- Southern Pines on its sand -- and the play
+camera 23 m behind and 9 m up; HEAD 207b7f09 against this change; triangles
+SENT, DRAWN by each patch's own hash, carpet draws, carpet programs):
+
+| landscape, tier | sent | drawn by hash | draws | programs |
+|---|---|---|---|---|
+| Parkland (Hawaii the same), Phone | 81,088 -> 55,454 (-32%) | 11,874 -> 11,889 | 9 -> 9 | 2 -> 1 |
+| Parkland, Low | 321,202 -> 182,490 (-43%) | 65,563 -> 66,313 | 25 -> 22 | 2 -> 1 |
+| Parkland, High | 428,246 -> 243,558 (-43%) | 87,879 -> 88,431 | 25 -> 22 | 2 -> 1 |
+| Desert Mountain, Phone | 54,705 -> 40,152 (-27%) | 11,595 -> 11,810 | 12 -> 10 | 2 -> 1 |
+| Desert Mountain, Low | 179,179 -> 113,155 (-37%) | 53,327 -> 53,195 | 30 -> 26 | 2 -> 1 |
+| Desert Mountain, High | 241,402 -> 151,984 (-37%) | 71,615 -> 70,981 | 30 -> 26 | 2 -> 1 |
+| Desert Resort, Phone | 45,794 -> 39,522 (-14%) | 11,712 -> 11,603 | 8 -> 8 | 2 -> 1 |
+| Desert Resort, Low | 165,088 -> 108,094 (-35%) | 51,058 -> 51,281 | 21 -> 18 | 2 -> 1 |
+| Desert Resort, High | 220,626 -> 144,200 (-35%) | 68,553 -> 68,518 | 21 -> 18 | 2 -> 1 |
+| Redwood, Phone | 51,170 -> 33,558 (-34%) | 10,872 -> 10,904 | 8 -> 8 | 1 -> 1 |
+| Redwood, Low | 203,924 -> 116,816 (-43%) | 47,138 -> 47,178 | 24 -> 21 | 1 -> 1 |
+| Redwood, High | 272,566 -> 156,114 (-43%) | 63,248 -> 63,292 | 25 -> 22 | 1 -> 1 |
+| Southern Pines' sand, Phone | 39,564 -> 18,956 (-52%) | 3,236 -> 3,183 | 15 -> 13 | 2 -> 1 |
+| Southern Pines' sand, Low | 203,322 -> 84,616 (-58%) | 20,857 -> 21,121 | 38 -> 32 | 2 -> 1 |
+| Southern Pines' sand, High | 269,584 -> 111,916 (-58%) | 27,525 -> 27,827 | 38 -> 32 | 2 -> 1 |
+
+What is drawn stays within 1% (the old hash read in float64 here, so its
+column is itself approximate); what is sent falls by a seventh to more than
+half. Of what is still sent, the patches past the fade within a partly near
+tile and those thinned away now skip the wind (item 2): not counted. The
+carpet's vertex text is 4,845 characters, one program, against 4,348
+(plain) and 4,530 (eased), two programs: +497 and +315 (the hash function,
+the early out, the uniforms and their branch).
+
+**A tile's build, and the vegetation at load** (perf-counts.mjs: the ring
+grown from nothing round the rough spot, ms a tile, median of three, the
+card quiet; perf-loadtime.mjs: `addVegetation` whole and the ring filled
+from the first tee, median of three, beside a capture job on the card):
+- a tile: Parkland Phone 3.19 -> 2.30 ms, Low 3.15 -> 2.91, High 3.43 ->
+  3.61; Desert Resort Phone 3.05 -> 1.86, Low 3.18 -> 2.62; Redwood Phone
+  2.89 -> 1.82, Low 2.92 -> 2.39; High level within the noise (the density
+  check saves only where density is under 1).
+- `addVegetation`: 0.9.24 / HEAD / now -- Parkland Low 176 / 177 / 173 ms,
+  High 857 / 832 / 855; Hawaii Low 197 / 225 / 214, High 1,046 / 1,097 /
+  1,075; Desert Resort Low 66 / 67 / 70, High 163 / 164 / 161; Mountain Low
+  213 / 226 / 224, High 1,108 / 1,049 / 1,034. The ring's fill: 92 / 79-85 /
+  70-89 ms on Parkland, 9 / 85-89 / 76-94 on Desert Resort (0.9.24 grew
+  almost nothing there), about 95 / 80-87 / 72-93 on Mountain. **The
+  vegetation is not where the course load went**: item 5's saving is under
+  the noise (tens of milliseconds at most), and the carpet's ring costs
+  about what 0.9.24's did but on Desert Resort, where it is 70-85 ms more.
+
+**What each course load links** (tools/capture/programs-probe.mjs: the main
+menu, then the course; programs created during the course load; capture
+builds of 0.9.24, HEAD 44ad2b29 and this change; one load each, beside
+another capture job, so the waits are rough):
+
+| landscape, tier | programs: 0.9.24 / HEAD / now | ground programs | course load and 60 frames, s |
+|---|---|---|---|
+| Parkland Low | 148 / 148 / 147 | common, all three | 12.5 / 12.4 / 16.0 |
+| Hawaii Low | 149 / 149 / 148 | common | 11.3 / 9.3 / 14.2 |
+| Desert Resort Low | 145 / 145 / 142 | common | 9.9 / 12.1 / 10.4 |
+| Mountain Low | 151 / 151 / 148 | common / **WILD_C** / common | 11.2 / **17.9** / 9.9 |
+| Parkland High | 150 / 156 / 153 | common | 10.9 / 18.1 / 10.7 |
+| Hawaii High | 153 / 156 / 153 | common | 14.2 / 13.5 / 12.7 |
+| Desert Resort High | 150 / 154 / 150 | common | 9.4 / 12.8 / 9.6 |
+| Mountain High | 153 / 159 / 156 | common / **WILD_C** / common | 10.9 / **17.6** / 12.3 |
+
+Single loads beside another job: read only Mountain's 7 to 8 s, which the
+night's own measurement also showed. Against 0.9.24 every load relinks
+about 150 programs (the course's materials are made again), and the
+difference is in which:
+- **Mountain's two ground programs were WILD_C variants** (the course and
+  its second ground variant): a text no other landscape had, compiled
+  afresh where every other landscape's text was the menu's. Gone.
+- **The ring**: 0.9.24's eight tuft, clump and blade programs went; the
+  carpet's two (now one material's pair; HEAD four) and the colonies' two
+  came.
+- **The swap's dissolve copies carry the see-through's text** (`vSee`):
+  the same copies, one or two more of them on High and Desert Resort Low
+  (a see-through mesh on a record that had no fade copy). Not cut.
+- **The tree in the way's ring**: two programs (`USE_COLOR` without
+  instancing, MeshBasicMaterial). Small; not cut.
+
+**The pictures, compared pixel for pixel** (tools/capture/perf-look.mjs:
+two capture builds, the renderer's clock held at zero as frame-look holds
+it, 1600 x 900 PNGs; the play camera on the rough spot, knee height 3 m to
+the side, the free camera 40 m over hole 1, and on High into the sun;
+`bench/shots/perf-look/<label>/`, local). The before build is
+`bench/shots/dist-looks-44ad2b29`, whose drawing code is HEAD's (207b7f09
+changed only the seasons and a capture tool). **Two loads of ONE build
+differ** by 12 to 72 pixels in a picture (0.0008 to 0.005%, label
+`control`): single specks scattered over sky and ground, a different place
+each load.
+- **Items 2, 3, 5, 6 and 13, with item 1's tile cut but not its new hash**
+  (`THIN_SORT` false; label `exact`): Parkland, Hawaii, Desert Mountain,
+  Southern Pines' sand and Mountain, on High, Low and Phone, every view: 1
+  to 136 pixels (0.0001 to 0.0094%), the same scattered specks, none
+  gathered on the grass or Mountain's meadows. Exact.
+- **Item 4** (label `mask`: the build above against the same with the ring
+  out of the mask; Parkland, Hawaii, Southern Pines, High, into the sun):
+  0.0013 to 0.0026% at the sun view, within the two-load noise: the god
+  rays are not changed by the grass at these spots.
+- **Item 1's new hash** (label `final`: the whole change, Parkland and
+  Desert Mountain, High, Low, Phone): the play camera 6.2 to 9.5% of pixels
+  on High and Low and 2.3 to 2.8% on the Phone (mean difference 0.2 to 0.8
+  of 255), knee height 1.2 to 1.9%, the sun view 1.2% on Parkland; the free
+  camera 40 m up within the noise. The changed pixels lie in the thinning's
+  band only -- none within about 8 m of the ball (the Phone's 6), where
+  nothing thins -- patch by patch: a different random set of patches stands
+  in the 8 to 32 m band, as many of them (the count above). The two play
+  stills side by side read alike to the eye. Decision for the coordinator:
+  this, or `THIN_SORT` false (the exact build: the tile cut past the fade
+  only, about 16% of the draws at most and far less of what is sent).
+
+**Not seen or not measured** (when the parts above were written): no frame
+measurement (the coordinator's, on `bench/shots/dist-perf/index.html`; now
+below, *Measured on the card*); Medium and Ultra pictures; motion (the
+clock was held); the god rays with the sun low behind tall native grass at
+knee height; the see-through copies and the tree-way ring's two programs
+left as they are.
+
+**`THIN_SORT`'s look, seen by the coordinator**: the builder's before and
+after stills for Desert Mountain on High (`bench/shots/perf-look/final/`,
+local). The knee-height pair is the same picture; the play camera's
+difference image shows changed pixels only in a band of the carpet's
+middle distance (a different random set of patches thinned, the same
+number), and no difference shows in the picture itself. Not seen in
+motion.
+
+**Measured on the card** (1 December 2026). Two runs of
+tools/frame-sweep.mjs (which runs tools/frame-ab.mjs), `--rounds 4
+--settle 600 --frames 400`, at the spots `tee1`, `tee5` and `tee9` (a free
+still camera at tees 1, 5 and 9). A is 0.9.24 with the capture hooks
+(`bench/shots/dist-1-0-before/index.html`, local), B the branch's build
+with them. No game on the card, the owner asleep. The seven landscapes most
+at risk (the full lawns, the new native ground, the waste), Low and High.
+Card time is the "card at full clock" (work) figure; the whole frame is
+the page's main-thread time. Negative is faster than 0.9.24. Draws are at
+tee 1; the load is the course load's median, A > B. Tables:
+`docs/studies/fairway-1-0/table-night.txt` and `table-perf.txt` (local).
+
+**Before the pass** (run "night": B = 44ad2b29, 1:28 to 2:50 am):
+
+| landscape, tier | card work, tees 1 / 5 / 9 | whole frame, tees 1 / 5 / 9 | draws A > B | load, s, A > B |
+|---|---|---|---|---|
+| Desert Mountain, Low | +11 / +13 / +13% | -5 / -2 / -5% | 288 > 287 | 13.8 > 14.4 |
+| Desert Mountain, High | +5 / +3 / +4% | +4 / +3 / +5% | 399 > 402 | 13.5 > 13.7 |
+| Desert Resort, Low | +9 / +16 / +12% | +4 / +3 / 0% | 335 > 325 | 10.8 > 11.6 |
+| Desert Resort, High | +4 / +5 / +4% | +3 / +4 / +5% | 531 > 524 | 10.6 > 12.3 |
+| Hawaii, Low | -15 / -10 / -7% | -4 / +2 / 0% | 256 > 238 | 10.4 > 12.9 |
+| Hawaii, High | -36 / -8 / -37% | -33 / -23 / -35% | 396 > 390 | 12.3 > 11.8 |
+| Mountain, Low | -14 / -7 / -14% | -1 / -1 / +8% | 344 > 345 | 10.6 > 19.3 |
+| Mountain, High | -5 / -5 / -7% | -7 / -6 / -6% | 456 > 460 | 15.8 > 20.3 |
+| Pacific Northwest, Low | -12 / -12 / -3% | -2 / -2 / -1% | 289 > 291 | 10.1 > 10.9 |
+| Pacific Northwest, High | -5 / -3 / -1% | -4 / -2 / -1% | 405 > 407 | 14.1 > 12.3 |
+| Redwood Coast, Low | +4 / -3 / +6% | +8 / +1 / +4% | 343 > 357 | 12.6 > 11.3 |
+| Redwood Coast, High | 0 / -1 / +1% | 0 / -1 / 0% | 447 > 461 | 15.1 > 14.6 |
+| Southern Pines, Low | -14 / -9 / -5% | +3 / +2 / 0% | 229 > 227 | 10.0 > 10.4 |
+| Southern Pines, High | -4 / -3 / -3% | -5 / -4 / -3% | 377 > 379 | 13.5 > 12.3 |
+
+**After the pass** (run "perf": B = 39f8926b, 3:35 to 4:55 am):
+
+| landscape, tier | card work, tees 1 / 5 / 9 | whole frame, tees 1 / 5 / 9 | draws A > B | load, s, A > B |
+|---|---|---|---|---|
+| Desert Mountain, Low | +6 / +9 / +8% | +1 / +7 / +2% | 288 > 284 | 11.6 > 11.7 |
+| Desert Mountain, High | +4 / +3 / +3% | +3 / +3 / +3% | 399 > 399 | 12.9 > 12.5 |
+| Desert Resort, Low | +8 / +11 / +8% | 0 / +2 / -3% | 335 > 324 | 9.3 > 9.0 |
+| Desert Resort, High | +2 / +2 / +3% | +2 / +1 / +3% | 531 > 523 | 13.3 > 12.5 |
+| Hawaii, Low | -18 / -15 / -12% | -1 / +1 / +6% | 256 > 237 | 11.6 > 12.2 |
+| Hawaii, High | -36 / -23 / -29% | -31 / -23 / -35% | 396 > 389 | 11.7 > 11.5 |
+| Mountain, Low | -17 / -12 / -18% | -5 / -3 / +1% | 344 > 344 | 10.0 > 10.0 |
+| Mountain, High | -8 / -8 / -9% | -8 / -8 / -9% | 456 > 459 | 11.4 > 11.7 |
+| Pacific Northwest, Low | -15 / -15 / -7% | 0 / 0 / -2% | 289 > 290 | 10.2 > 9.8 |
+| Pacific Northwest, High | -3 / -4 / -3% | -5 / -4 / -3% | 405 > 406 | 11.7 > 11.8 |
+| Redwood Coast, Low | -1 / -6 / +2% | +8 / 0 / +4% | 343 > 356 | 10.3 > 10.7 |
+| Redwood Coast, High | -1 / -2 / +1% | -1 / -1 / +1% | 448 > 460 | 11.8 > 11.7 |
+| Southern Pines, Low | -16 / -10 / -6% | +3 / +2 / +6% | 229 > 226 | 10.6 > 10.4 |
+| Southern Pines, High | -6 / -5 / -3% | -6 / -6 / -5% | 377 > 378 | 10.8 > 10.7 |
+
+What the two runs say:
+- **Mountain's course load is fixed by item 13**: 19.3 s on Low and 20.3 s
+  on High before the pass, 10.0 and 11.7 s after, level with 0.9.24's 10.0
+  and 11.4.
+- **The load column's noise floor.** A is the same 0.9.24 build in both
+  runs, and its own median load moved between them: Mountain High 15.8
+  then 11.4 s, Desert Resort High 10.6 then 13.3 s, Desert Mountain Low
+  13.8 then 11.6 s. So a load difference under about 3 to 4 s is not read;
+  only Mountain's fix clears it. Every other load difference, either way,
+  is no difference seen, never faster. The first run's load column looks
+  disturbed (the looks captures had only just ended and an agent was
+  editing); not traced.
+- **The whole frame on Low is noisy too**: it swings about 6 points between
+  the runs with no code reason (Hawaii tee 9 0% then +6%, Southern Pines
+  tee 9 0% then +6%). Redwood Low's +8 / 0 to 1 / +4% is the only
+  repeatable one (the same in both runs), with 13 more draws than 0.9.24
+  at tee 1 (343 > 356). Not traced.
+- **Faster than 0.9.24 on the card after the pass**: Mountain (Low -17 /
+  -12 / -18%, High -8 / -8 / -9%), the Pacific Northwest (Low -15 / -15 /
+  -7%, High -3 / -4 / -3%), Southern Pines (Low -16 / -10 / -6%, High -6 /
+  -5 / -3%), Hawaii Low (-18 / -15 / -12%). Hawaii High reads -36 / -23 /
+  -29%, but 0.9.24 looks to have run in its slow mode there in both runs,
+  so it is not claimed. Redwood Coast is level on the card (Low -1 / -6 /
+  +2%, High -1 / -2 / +1%).
+- **Still slower than 0.9.24 on the card: the two desert lawns**, which
+  misses the owner's rule ("for the graphics passes I would prefer IMPROVED
+  framerates after each change"). Desert Resort Low +8 / +11 / +8% (was +9
+  / +16 / +12%), High +2 / +2 / +3% (was +4 / +5 / +4%); Desert Mountain
+  Low +6 / +9 / +8% (was +11 / +13 / +13%), High +4 / +3 / +3% (was +5 / +3
+  / +4%). On this card (an RTX 4090), card work, A > B, tees 1 / 5 / 9:
+  Desert Resort Low 0.559 > 0.606, 0.431 > 0.480, 0.495 > 0.534 ms; Desert
+  Mountain Low 0.520 > 0.551, 0.423 > 0.461, 0.543 > 0.588 ms; Desert
+  Resort High 2.046 > 2.090, 1.547 > 1.574, 1.870 > 1.920 ms. The whole
+  frame on Desert Resort Low is level (1.133 > 1.132 ms at tee 1).
+- **The reading**: the pass cut the triangles sent by about a third on
+  these lawns (the counts above) and the card time moved only 1 to 5
+  points, so what is left is in what is DRAWN -- the blades themselves --
+  not in what is sent. 0.9.24's ring grew 150 tufts a tile on the two
+  deserts, a tenth of the others', so any lawn there draws more than it
+  replaced. More work on the sending, or fewer draw calls (the plan's item
+  7), will not close it.
+- **Drawing the ground after the carpet is not available as a saving**: it
+  already is (renderer.js: the terrain and the far ground have
+  `renderOrder` 1, the carpet 0), so the ground's pixels under blades are
+  already skipped by the depth test.
+- **Scope**: tee spots with a still free camera only. Nothing measured with
+  a moving camera, in a played round, at a rough or native spot, on Ultra,
+  Medium or the phone profile, or on the other eight landscapes since the
+  rough's contrast, the last five carpets and the eased end went in.
+
+**Attribution on the two deserts and Redwood** (1 December 2026, 5:26 to
+6:20 am; the same method, A still 0.9.24): three experiment builds of
+39f8926b, each one source file swapped through
+`tools/capture/build-hooked.mjs`'s `SWAP` and nothing committed -- the lawn
+off (`THINNER` on at share 0, which grows no patch: vegetation.js asks
+`shareGrows`), the thinner lawn (`THINNER` on at its PLACED shares, .12 /
+.12 / .2), and the full lawn with the trees' saving off (`NEAR_UNSEEN`
+false).
+
+| build, landscape, tier | card work, tees 1 / 5 / 9 | whole frame, tees 1 / 5 / 9 | draws A > B | load, s, A > B |
+|---|---|---|---|---|
+| lawn off, Desert Resort, Low | -2 / -1 / -5% | 0 / -7 / -7% | 335 > 314 | 8.8 > 8.9 |
+| lawn off, Desert Mountain, Low | -2 / -2 / -1% | 0 / +1 / +4% | 288 > 276 | 11.3 > 11.7 |
+| lawn off, Redwood Coast, Low | -4 / -11 / -2% | +2 / +2 / +1% | 343 > 346 | 10.5 > 10.8 |
+| lawn off, Desert Resort, High | +1 / 0 / -1% | +3 / -1 / 0% | 531 > 513 | 10.9 > 11.2 |
+| thinner lawn, Desert Resort, Low | 0 / 0 / -4% | +1 / 0 / -2% | 335 > 324 | 9.5 > 9.7 |
+| thinner lawn, Desert Mountain, Low | -2 / 0 / -1% | +5 / +6 / +3% | 288 > 284 | 12.3 > 12.7 |
+| thinner lawn, Redwood Coast, Low | -2 / -10 / 0% | +7 / +4 / +2% | 343 > 356 | 11.0 > 11.2 |
+| thinner lawn, Desert Resort, High | +1 / 0 / 0% | +3 / +2 / +2% | 531 > 523 | 9.6 > 9.5 |
+| trees' saving off, Desert Resort, Low | +14 / +18 / +19% | +7 / +6 / +5% | 335 > 334 | 12.5 > 12.1 |
+| trees' saving off, Desert Resort, High | +4 / +3 / +4% | +4 / -1 / 0% | 531 > 527 | 13.4 > 13.2 |
+
+What it says:
+- **The lawn is the whole gap on the deserts.** With no lawn both are
+  faster than 0.9.24 on Low (-1 to -5%); with the full lawn they are +6 to
+  +11%. So a full lawn costs the card about 10 to 13 points there on Low,
+  and 2 to 3 on High, where Desert Resort with no lawn is only level with
+  0.9.24 (+1 / 0 / -1%): High has no margin of its own to spend.
+- **The thinner lawn is only level, not faster**: 0 to -4% on Low, +1 to 0%
+  on High. A twelfth of the blades costs about 2 points. It is not a way
+  under 0.9.24 by itself, and it is a change of look.
+- **The trees' saving is real and now measured** (`NEAR_UNSEEN`,
+  instance-cull.js): with it off Desert Resort is +14 / +18 / +19% on Low
+  against +8 / +11 / +8% with it on, so it is worth 6 to 11 points of card
+  time on Low at these tees, and about 1 to 2 on High (+4 / +3 / +4%
+  against +2 / +2 / +3%). One landscape, tee spots only.
+- **Redwood Coast's lawn costs 3 to 5 points on Low** (-4 / -11 / -2% with
+  none against -1 / -6 / +2%), and its whole-frame gap follows its draws:
+  346 at tee 1 with no lawn (+2 / +2 / +1%), 356 with either lawn (+7 / +4
+  / +2% thinner, +8 / 0 / +4% full). The lawn's ten tile draws were read
+  as that gap, which fewer draws a ring (the plan's item 7) would answer;
+  thinning the lawn does not, since `share` removes points, not tiles.
+  (Read again that afternoon: with the rate held at 60 Redwood Low's gap
+  was the see-through tree copies three walked every frame, and went with
+  them, *The processor's fixes* below; the uncapped whole frame is the
+  wrong measure on Low. One ring mesh was taken out of the plan by the
+  owner the same day: TODO, IDEAS *Turned down*.)
+- So what must fall is the cost of a DRAWN blade's pixels, or the frame
+  must find the same points elsewhere. *The card's round*, next, is where
+  that went.
+
+**The card's round** (1 December 2026, built and measured the same
+morning). A read of the carpet's material (the builder's, from the code,
+not measured): its base is `MeshToonMaterial`, double-sided, and every
+pixel of a blade runs every lit material's chain -- three's five-tap soft
+shadow (`PCFShadowMap`: each tap a 2x2 hardware compare, on a disc turned
+by a per-pixel hash; one 512 map on Low, three cascades on High), the
+hemisphere and sun through the toon gradient map, the ball's point light
+(in every program at intensity 0 by day), the haze, on High and Ultra the
+loop over up to 16 cloud discs, fog and the tone mapping. The ring is in
+no pass but the main one (no shadow casting, no pre-pass, no mirror, and
+out of the sun mask since the pass). No discard, so the depth test still
+rejects early; trees draw before the carpet and the ground after both
+(material ids, then `renderOrder`). Built, each behind an exported switch:
+
+1. **The world point once** (world-point.js `WORLD_POINT_ONCE`,
+   `INSTANCED_WORLD_POINT`): the haze's and the clouds' world point of an
+   instanced vertex was written `modelMatrix*instanceMatrix*vec4(...)`,
+   which GLSL evaluates as a 4x4 by 4x4 product and then the vector, on
+   every vertex of every instanced plant, twice on High and Ultra. It is
+   two matrix-vector products now, the order three's own `worldpos_vertex`
+   uses. Three's `worldPosition` is not reused: it is declared only under
+   three's own conditions. The same point to float rounding.
+2. **A dark point light costs nothing** (light-skip.js `POINT_LIGHT_SKIP`,
+   `skipDarkPointLights`): the ball's glow light is 0 by day (`lamplight`
+   is `smoothstep(10, -2, elevation)`, daylight.js) and stays in the scene
+   because hiding it would change three's light count, part of every
+   program's key. Each point light's loop body in three's
+   `lights_fragment_begin`, and in CSM's own copy of it, now runs only
+   while that light's colour is not black; renderer.js applies it at load
+   and again after each `new CSM`. No define or light count changes, so
+   nothing is rebuilt at dusk; lit, the same lines run in the same order.
+3. **The lane's early out** (floor.js `LANE_EARLY_OUT`): with the lane
+   off the blade's lane height returned 1 after the whole sum; it returns
+   1 first.
+4. **One shadow tap for a blade** (floor.js `CARPET_ONE_TAP`,
+   `oneTapShadow`; PLACED): in the carpet's program only, three's shadow
+   chunk is inlined with the five taps made one hardware-compare tap at
+   the point. Every other material keeps five. The only item that changes
+   a picture.
+5. **The haze and the clouds' shade at a blade's corners**
+   (world-point.js `CARPET_HAZE_AT_VERTEX`): written and tested as text,
+   OFF, never drawn or measured.
+
+Stills, the clock held, against 39f8926b's build (the builder's;
+`bench/shots/perf-look/card-exact/` and `card/`, local): items 1 to 3
+differ from it by 12 to 88 pixels a 1600 x 900 picture on Desert Resort,
+Low and High, the sun and cloud views included -- what two loads of one
+build differ by (12 to 72). The one tap changes pixels only where a
+shadow's edge crosses the grass: 1.5 to 6.3% of the pixels in Low's
+widest soft-edge views (Parkland inside a grove), 0.25 to 0.96% on High,
+by a mean of 0.01 to 0.25 of 255. The coordinator opened Parkland Low's
+pair inside the grove: the same picture to the eye. (Seen in both of
+that pair, and not this round's: on Low the lawn in deep tree shade
+carries a scatter of light specks, the blades' lighter tips at three
+quarters of a pixel a point. Open; TODO.)
+
+**Measured** (6:36 to 7:19 am, the same method, A still 0.9.24; "exact"
+is the build with items 1 to 3 and the five taps):
+
+| build, landscape, tier | card work, tees 1 / 5 / 9 | whole frame, tees 1 / 5 / 9 | draws A > B | load, s, A > B |
+|---|---|---|---|---|
+| exact, Desert Resort, Low | +9 / +11 / +9% | +6 / +6 / +2% | 335 > 324 | 8.8 > 9.1 |
+| all four, Desert Resort, Low | +8 / +10 / +8% | +2 / -2 / +3% | 335 > 324 | 8.9 > 8.8 |
+| all four, Desert Mountain, Low | +5 / +8 / +7% | +1 / +7 / +3% | 288 > 284 | 11.4 > 11.5 |
+| all four, Desert Resort, High | +1 / +1 / +2% | +1 / +4 / 0% | 531 > 523 | 9.5 > 9.5 |
+| all four, Desert Mountain, High | +2 / +2 / +1% | +2 / +2 / +1% | 399 > 399 | 12.4 > 12.7 |
+| all four, Redwood Coast, Low | 0 / -5 / +3% | +2 / +2 / +3% | 343 > 356 | 10.2 > 10.2 |
+| all four, Parkland, Low | -22 / -16 / -15% | +2 / -1 / 0% | 270 > 260 | 10.0 > 9.9 |
+| all four, Parkland, High | -9 / -7 / -7% | -10 / -6 / -6% | 403 > 401 | 11.9 > 12.1 |
+
+What it says: **the round is worth about a point, and the deserts still
+miss the rule.** Items 1 to 3 show nothing on Low (Desert Resort +9 / +11
+/ +9% against the pass's +8 / +11 / +8%: inside the noise); the one tap
+is about 1 point on Low; High came down 1 to 2 points (Desert Resort +2 /
++2 / +3% to +1 / +1 / +2%, Desert Mountain +4 / +3 / +3% to +2 / +2 /
++1%). So five shadow taps were not the bulk of a blade's cost, and the
+read of the fragment chain above did not find it. All four stay in: none
+is slower and three change nothing. Parkland, measured for the first
+time since the contrast and the eased end, is faster than 0.9.24 on both
+tiers; it has no figure from before the round, so none of that is put
+down to it. **Still open: what a drawn blade's 9 to 11 points on Low are
+made of** (the sizing experiments, next).
+
+**The sizing experiments, first set** (1 December 2026, 7:32 to 8:15 am;
+six measuring builds of e1868218, each one file swapped in a capture
+build, `docs/studies/fairway-1-0/perf-variants/`, local, nothing
+committed; Desert Resort, each against 0.9.24, four loads, tees 1 / 5 /
+9). Each switches off one part of what a blade costs:
+
+| build | what is off | Low, card work | High, card work |
+|---|---|---|---|
+| none (the control) | nothing | +8 / +9 / +7% | (+1 / +1 / +2%, the card build) |
+| flat | the carpet's fragment is one flat colour: no light, shadow, haze | +8 / +10 / +8% | 0 / 0 / 0% |
+| nowind | the blades' wind | +9 / +11 / +9% | |
+| novert | the blades' colour work at the vertex (place and size kept) | +7 / +11 / +7% | |
+| hazev | the haze and cloud shade at the vertex (`CARPET_HAZE_AT_VERTEX`) | +7 / +9 / +6% | |
+| half | past 10 to 14 m half the blades, each survivor twice as wide | +5 / +8 / +5% | +1 / +1 / +3% |
+| (lawn off, the attribution run) | no blades | -2 / -1 / -5% | +1 / 0 / -1% |
+
+What it says:
+- **On Low the cost is not the blades' shading, at the pixel or at the
+  vertex.** Flat, no wind, no vertex colour and the haze at the vertex
+  each recover nothing (inside a point either way). `CARPET_HAZE_AT_VERTEX`
+  stays off: about 1 point at best, not drawn or looked at.
+- **On High it is the pixel's chain and nothing else**: flat is level with
+  0.9.24. High's gap is 1 to 2 points, about 0.02 ms.
+- **The lawn is a small share of the triangles sent.** At tee 1 on Low
+  0.9.24 sends 6.75 M triangles a frame, the card build 6.71 M, the build
+  with no lawn 6.62 M: the lawn is about 90 thousand triangles of 6.7
+  million (1.3%), and reads as about 0.045 ms of a 0.56 ms frame (8%). So
+  a lawn triangle costs about six times the frame's average one, or the
+  reading is not the card's work (the second set, below).
+- **Half the far blades at twice the width reads 3 points better on Low
+  and nothing on High, and the 3 points are inside the spread between
+  loads** (the second set, below). It still sends every triangle; the
+  dropped ones are collapsed at the vertex, so it never tested sending
+  fewer. Seen from the play camera on Desert
+  Resort, Low: close to the full lawn, a little smoother far out, a faint
+  ring where the near 10 m is more textured. A look change, so the
+  owner's choice, not a default.
+- What is left is how the blades' pixels are drawn and what they do to
+  the ground drawn after them (the carpet has render order 0, the ground
+  1). The carpet's material is opaque, with no alpha test, no
+  alpha-to-coverage and no discard, double-sided and drawn once; it is in
+  no shadow, mirror or other pass; nothing of it is uploaded a frame
+  (`thinTiles` sets `count` and `visible` only). The second set, below,
+  separates the blades' own pixels from the ground's.
+
+**The seven landscapes not measured since the contrast** (8:15 to 9:35
+am, e1868218's capture build against 0.9.24, the same method):
+
+| landscape, tier | card work, tees 1 / 5 / 9 | whole frame, tees 1 / 5 / 9 | draws A > B | load, s, A > B |
+|---|---|---|---|---|
+| Prairie, Low | -18 / -14 / -13% | 0 / -2 / 0% | 244 > 230 | 12.6 > 12.5 |
+| Prairie, High | -6 / -10 / -9% | -4 / -10 / -9% | 330 > 316 | 10.9 > 10.8 |
+| Badlands, Low | -16 / -16 / -20% | +3 / -5 / 0% | 192 > 191 | 16.0 > 14.3 |
+| Badlands, High | -19 / -15 / -16% | -20 / -15 / -15% | 276 > 275 | 12.2 > 12.4 |
+| Seaside Links, Low | -26 / -18 / -18% | -3 / -6 / -3% | 236 > 212 | 11.3 > 11.7 |
+| Seaside Links, High | not claimed (below) | **+10 / +17 / +23%** | 322 > 310 | 16.5 > 16.3 |
+| California Coast, Low | -17 / -13 / -15% | -3 / +4 / -4% | 294 > 283 | 10.0 > 10.1 |
+| California Coast, High | -10 / -8 / -8% | -4 / -7 / -4% | 462 > 444 | 11.3 > 11.3 |
+| Florida Palms, Low | -20 / -19 / -28% | -3 / -4 / -5% | 300 > 255 | 9.6 > 9.6 |
+| Florida Palms, High | -12 / -10 / -12% | -2 / -4 / -2% | 446 > 422 | 11.2 > 11.1 |
+| Lowcountry and Gulf, Low | -16 / -14 / -10% | -7 / -7 / -1% | 264 > 251 | 10.5 > 10.2 |
+| Lowcountry and Gulf, High | -11 / -9 / -10% | not claimed | 434 > 417 | 12.0 > 11.9 |
+| Northern Woods, Low | -17 / -23 / -12% | +1 / +1 / +5% | 296 > 295 | 10.0 > 9.8 |
+| Northern Woods, High | -7 / -8 / -7% | -7 / -8 / -7% | 451 > 459 | 12.3 > 12.4 |
+
+On the card every one of the seven is faster than 0.9.24 on Low (10 to
+28%) and, Seaside aside, on High (6 to 19%). No course load moved outside
+the 2 to 4 s a cell moves between runs. Lowcountry High's whole frame
+read -19 / -19 / -15% with 0.9.24 held up on the processor's side on all
+four loads (card 87 to 96% busy) and the new build card-bound: two modes,
+not the change, so not claimed (as Hawaii High before it).
+
+**Seaside Links on High is slower in this harness, on the processor's
+side, and why is not known.** Four loads, then eight more (9:37 to 9:50
+am, `bench/ab/card8-seaside-high.json`, local):
+
+| | 0.9.24 | e1868218 |
+|---|---|---|
+| loads card-bound (at tee 1: 99 to 100% busy, 340 W and up) | 8 of 12 | 0 of 12 |
+| loads held up on the processor's side (card 60 to 88% busy) | 4 of 12 | 12 of 12 (card 60 to 72% busy, 240 to 275 W) |
+| median frame, tee 1 / 5 / 9, ms (the eight loads) | 2.2 / 1.9 / 1.6 card-bound; 3.0 / 2.7 / 3.4 held | 2.6 / 2.5 / 3.2 |
+| script a frame at tee 1, ms | 2.4 card-bound, 3.1 held | 2.7 |
+| triangles a frame, tee 1 / 5 / 9, M | 14.5 / 10.2 / 10.4 | 9.5 / 7.4 / 8.7 |
+| card time read, tee 9, ms | 2.33 card-bound, 3.5 to 3.7 held | 3.2 to 3.4 |
+
+The new build sends a third fewer triangles and 12 fewer draws, and its
+card is a third idle; the frame is longer all the same, because every
+load runs in the mode TODO calls *A load of the game runs in one of two
+modes* (above, *Neither reading below was the build*). The card time
+read there is the span the frame's commands took to arrive, not the
+card's work, so no card figure is claimed for the cell either way. Other
+High cells flip the other way in the same run (Hawaii and Lowcountry:
+0.9.24 held, the new build card-bound) and Prairie is held in both. A
+reading to test, not a finding: with the rate uncapped the frame is set
+by the slower of the processor and the card, the processor-bound state
+costs more a frame than the same work does when the card is the limit,
+and a build that cuts the card's work below the processor's flips into
+it. Whether the new build's own work on the main thread is up on Seaside
+High is NOT known from these columns. On Low, where both builds are
+processor-bound, Seaside's whole frame is 3 to 6% shorter.
+
+**The sizing experiments, second set** (9:50 to 10:18 am; four more
+measuring builds, the same method, Desert Resort). The suspect going in:
+a field of thin blades drawn before the ground leaves no screen tile
+covered, so the card cannot skip the ground behind them.
+
+| build | what changes | Low, card work | High, card work |
+|---|---|---|---|
+| zero | every blade collapsed to no area at the vertex: draws, buffers and vertex work kept, no pixel drawn | +10 / +15 / +12% | |
+| quarter | every blade at a quarter of its area, the same triangles | +12 / +16 / +14% | |
+| late | the carpet's tiles drawn after the ground (render order 2) | +7 / +9 / +7% | +4 / +5 / +5% |
+| latenodepth | as late, and the blades write no depth | +6 / +8 / +7% | |
+
+What it says:
+- **The suspect is wrong, and so is every pixel-side reading.** A lawn
+  that draws no pixel at all costs what the full lawn costs. Drawing the
+  carpet after the ground recovers nothing on Low and is 3 points WORSE
+  on High; not built.
+- **No drawn variant of either set separates from the control.** Raw card
+  medians a load at tee 1: no lawn 0.62 to 0.63 ms, the .12 lawn 0.63 to
+  0.64, every drawn variant 0.66 to 0.72, and one build's four loads
+  spread from 0.66 to 0.71. The 3 points put down to `half` above and the
+  3 to 5 points zero and quarter read worse are inside that spread; none
+  is a finding.
+- **The cost follows the number of instances sent.** The .12 lawn makes
+  the same 324 draws at tee 1 as the full one (no lawn: 314) and costs
+  nothing; the full lawn's about 6,400 patches cost about 0.05 ms.
+- **On Low the card is not the limit in either build** (55 to 66% busy,
+  the main thread about 1.0 ms a frame against a card reading of 0.56
+  to 0.61), so the Low card column is partly the span the frame's
+  commands took to arrive (as Seaside High above). The deserts' High
+  cells are card-bound (99 to 100% busy) and read +1 to +2%.
+- Left standing: plain vertex throughput (the lawn's 90 thousand
+  triangles share no vertex, 270 thousand vertex runs through a heavier
+  vertex program than a tree's, in a frame of 6.7 M mostly indexed
+  triangles at three quarters of a pixel a point), or something sent a
+  frame in proportion to instances. Next: the whole vertex chain off at
+  once, and a count of what is uploaded a frame.
+
+**The third set: the vertex chain is the cost** (10:31 to 10:36 am).
+- **What is sent a frame** (a count, not a timing:
+  `docs/studies/fairway-1-0/gl-count.mjs`, local; Desert Resort, Low, tee
+  1, a still camera, 120 frames at 60 a second, the WebGL calls wrapped):
+  with the lawn 16,093 instances a frame in 268 instanced draws, without
+  it 9,712 in 258. So the lawn is 6,381 patches in 10 draws. It uploads
+  nothing: `bufferSubData` is 5.36 calls and 28.5 KB a frame with the
+  lawn, 5.37 and 29.0 KB without. The second suspect is out.
+- **minvert**: the carpet's whole program replaced by the blade's bare
+  place (the same blades kept and thinned; no wind, lane, colour, world
+  point, haze, cloud, shadow coordinates, normals or view vectors; one
+  constant colour). Desert Resort, Low, card work against 0.9.24: **+2 /
+  +3 / 0%**, where the control reads +8 / +9 / +7%. Raw medians a load
+  at tee 1: 0.64 to 0.65 ms against 0.9.24's 0.63 to 0.64, every load.
+- So **6 to 8 of the lawn's 8 to 10 points on Low are its vertex
+  program's chain as a whole**; the 2 to 3 left are the vertices fetched
+  and assembled. The flat fragment alone recovered nothing, and no wind
+  and no vertex colour each took out too thin a slice to read: the cost
+  is spread across the chain (three's normal transform, the world
+  points, the shadow coordinates, the view vectors and the carpet's own
+  lane, clear and focus terms), which is why taking one part off at a
+  time never found it.
+- On 1 December 2026 the owner ruled on the deserts' lawns with the
+  figures above ("option a. there was no grass before, it makes sense.
+  please do carry over any optimizations from other landscapes though"):
+  the full lawn stays and its miss is accepted (AGENTS.md, the one named
+  exception; RULES_HISTORY, *The 1.0 work*). Every saving of the two
+  rounds is shared code and applies to the deserts as to the rest. The
+  fourth set, next, asked whether the vertex chain could be trimmed for
+  every landscape with no change of picture.
+
+**The fourth set: the exact trim recovers nothing, and the cost does not
+add up part by part** (10:59 to 11:19 am; the same method). Built back up
+from minvert, and the exact trim measured:
+
+| build | the carpet's vertex program | Low, card work | raw median a load at tee 1, ms |
+|---|---|---|---|
+| minvert | the bare place of each blade | +2 / +3 / 0% | 0.64 to 0.65 |
+| min+vary | minvert, writing the real program's full set of varyings (no work behind them) | +3 / +5 / +1% | 0.64 to 0.65 |
+| min+lit | minvert and three's lit chain (normal, view and world position, shadow coordinates, the haze's world point); none of the carpet's own terms | +6 / +8 / +6% | 0.67 to 0.68 |
+| min+wind | the real program with three's lit chain taken out: the gusts, heads, lane, clear, focus and colour only | +9 / +10 / +9% | 0.67 to 0.71 |
+| slim-all | the real program with the exact trim: the normal as one column of the instance matrix (every patch normal is (0,1,0)) and the haze's world point shared with three's | +7 / +10 / +7% | 0.67 to 0.68 |
+| none (the control) | the real program | +8 / +9 / +7% | 0.67 to 0.69 |
+
+(0.9.24 reads 0.63 to 0.64 in every one of these runs.)
+- **The exact trim is not built**: slim-all is the control to within a
+  point. The copies and the test written for it stay in
+  `docs/studies/fairway-1-0/perf-variants/` (local). No exact cut of the
+  shadow coordinates exists: Low reads its one, and on High the cascade is
+  chosen at the pixel.
+- **Carrying the varyings is about a point.**
+- **Either half of the program alone brings back most of the cost**:
+  three's chain without the carpet's terms 4 to 5 points of the 6 to 8,
+  the carpet's terms without three's chain all of them. The parts do not
+  add; taking any one out (the first set), or one whole half, recovers
+  little or nothing, and only taking out both does. So nothing short of a
+  much lighter program as a whole, or fewer instances, recovers it. The
+  larger restructurings that would (per-patch terms computed once a patch
+  by a transform-feedback pass, or patches' roots ordered first behind an
+  index buffer) are not built: on this card the whole of it is 0.04 to
+  0.05 ms a frame on Low, on a tier where the card is not the limit, and
+  the owner has ruled on the deserts.
+- **What this card cannot say** is what the carpet's vertex work costs a
+  weak card, where it may be a larger share. Not measured on a weak
+  device, and cannot be here: the owner's devices are a desktop, a Mac
+  mini and an iPhone (2 December 2026). The phone profile on this desktop
+  gives an estimate only.
+
+**Seaside High with the rate held at 60** (10:19 to 10:30 am;
+`tools/frame-ab.mjs --paced`, new that morning: the two browser switches
+that lift the frame rate are left off, and it prints the main thread's
+script and task time a frame, CDP's ScriptDuration and TaskDuration over
+the timed frames; four loads, both builds at 16.7 ms a frame and 2,520
+MHz):
+
+| spot | script a frame, ms, 0.9.24 > e1868218 (medians) | the four loads, 0.9.24 | the four loads, e1868218 | triangles |
+|---|---|---|---|---|
+| tee 1 | 2.26 > 2.30 (+2%) | 2.26 2.28 2.15 1.99 | 2.28 2.30 2.49 2.21 | -35% |
+| tee 5 | 2.11 > 2.19 (+4%) | 2.11 1.93 2.12 1.85 | 2.15 2.19 2.27 2.04 | -28% |
+| tee 9 | 2.41 > 2.36 (-2%) | 2.37 2.41 2.43 2.13 | 2.36 2.39 2.34 2.28 | -17% |
+
+By the means of four the new build is 7 and 8% up at tees 1 and 5 and
+level at tee 9. Four more loads and four Low cells whose uncapped whole
+frame had read slower (12:30 to 1:28 pm, label `paced2`, B still e1868218's capture build;
+script a frame, the median of four, 0.9.24 > new):
+
+| cell | tee 1 | tee 5 | tee 9 | by the means of four |
+|---|---|---|---|---|
+| Seaside, High (second four) | 1.97 > 2.03 (+3%) | 1.79 > 2.05 (+15%) | 2.11 > 2.21 (+4%) | +7 / +12 / +4% |
+| Redwood Coast, Low | 2.01 > 2.15 (+7%) | 1.79 > 1.93 (+8%) | 2.00 > 2.11 (+6%) | +6 / +2 / +2% |
+| Northern Woods, Low | 1.59 > 1.76 (+10%) | 1.37 > 1.40 (+3%) | 1.60 > 1.62 (+1%) | +9 / +5 / +2% |
+| Southern Pines, Low | 1.33 > 1.35 (+2%) | 1.12 > 1.12 (0%) | 1.34 > 1.36 (+1%) | +1 / 0 / +3% |
+| Desert Resort, Low | 1.64 > 1.70 (+3%) | 1.47 > 1.46 (0%) | 1.67 > 1.60 (-4%) | +4 / -1 / -1% |
+
+**So the processor's side is not level everywhere: the new build's main
+thread does more a frame on Seaside High (3 to 15%, both runs the same
+way, 0.05 to 0.26 ms of a 16.7 ms frame), on Redwood Coast Low (6 to 8%
+by the medians) and at Northern Woods' first tee (10%); Southern Pines
+and Desert Resort are level.** That misses the rework's ceiling (0.9.24's
+processor time; TODO) on those cells. Where it goes is not traced:
+candidates from the code are the carpet's step every frame
+(vegetation.js `stepGrass`: `floorClear`, the focus, `painter.refresh`'s
+compare), `thinTiles`' search a carpet mesh, Seaside's 49-tile heather
+ring (about 98 heath meshes and 49 groups for three to walk), four more
+uniforms a carpet draw, and Redwood's 13 more draws. Owed: a
+`--cpuprofile` of both builds on Seaside High, by function. **The
+uncapped harness's +10 / +17 / +23% was still mostly the processor-held
+mode** (it is three times what the paced runs show), and the reading
+above stands as the explanation of that: cutting the card's work flipped
+the cell into it. The card is 14 to 20% busy when paced, so its column there (-24 /
+-18 / -18%) is again the span of the commands and is not claimed.
+**Lesson for every later measurement: an uncapped whole-frame or script
+column compares two builds only when both are in the same mode (the
+card as busy in one as in the other); on Low this card is never the
+limit, so the Low card column carries the processor's time in it; the
+processor's work is compared with `--paced`.**
+
+**The processor's fixes** (1 December 2026, afternoon). A profile by
+function, paced at 60, on two unminified capture builds (0.9.24's source
+at main 7cb106b4 and 392d850c; `frame-ab --paced --cpuprofile --scene`,
+four loads; `bench/ab/prof-*.json`, local), Seaside High and Redwood Low:
+- **The grass's own step never reaches the profile's top forty** (its
+  cut-off 0.011 ms a frame): `stepGrass`, `thinTiles` and
+  `painter.refresh` are each under that. The suspects read from the code
+  (the step every frame, the carpet's extra uniforms, the heather ring's
+  frustum tests) are not supported.
+- **Seaside High, new minus old, ms a frame at tees 1 / 5 / 9:** three's
+  own functions +0.32 / +0.16 / +0.13, about half of it
+  `updateMatrixWorld` (+0.16 / +0.10 / +0.12), `projectObject` lower by
+  0.03 to 0.08; and `(program)`, the browser's work outside any function,
+  +0.29 / +0.33 / +0.24 on every load, which the profile cannot name.
+- **Redwood Low:** +0.02 to +0.04 each in three's per-draw bookkeeping,
+  `updateMatrixWorld` and `projectObject`; `(program)` level.
+- **The objects walked** (the scene census): Seaside 425 meshes to 446,
+  and 49 tile groups the census does not count; of the new build's, 61
+  are see-through copies of tree meshes (instance-cull.js: one a
+  hideable mesh, empty unless a tree is being cleared, never culled).
+  Redwood 480 to 605: 124 of the 125 more are see-through copies.
+
+Built, each behind an exported switch and each to change no picture:
+- `SEE_COPIES_ON_DEMAND` (instance-cull.js): a see-through copy is in
+  the scene only while it holds trees to draw; emptied, it leaves its
+  parent and keeps its buffers (a first version released them, which
+  would have re-sent them each time the camera came up to a tree; sent
+  back); every compile path still shows every copy (`forCompile`), so no
+  shader is first compiled mid-round; its matrix is the identity, set
+  once. A hidden carrier in the cull's root holds the copies' materials
+  for the walks that register and dispose them.
+- `FLAT_TILES` (vegetation.js): a ring tile is a record of its meshes,
+  not a `Group`; the meshes hang straight from 'Living rough' with
+  `matrixAutoUpdate` off at the identity.
+
+Checked (bench/shots/dist-fix against the same tree with both switches
+off): pixel for pixel over six views of Seaside, Redwood and Parkland on
+High and Low (tools/capture/perf-look.mjs, label `fix`), the builds differ
+in at most 0.024% of a view's pixels (most views under 0.005%) by a mean
+of 0.002 of 255 or less, where two stills of one build differ in none:
+the same to the eye, not the same to the bit; the cause (most likely the
+order equal-depth pixels are drawn in, the meshes having left their
+groups) is not traced. Measured, 0.9.24 against the tree with the fixes,
+paced, script a frame by the median of four (2:57 to 3:31 pm):
+
+| cell | before the fixes | after |
+|---|---|---|
+| Seaside, High | +3 / +15 / +4% and +2 / +4 / -2% | +7 / +7 / +3% (2.13 > 2.28, 1.99 > 2.12, 2.30 > 2.36 ms) |
+| Redwood Coast, Low | +7 / +8 / +6% | +1 / -1 / -1% |
+| Northern Woods, Low | +10 / +3 / +1% | +1 / -2 / +5% |
+
+**Redwood Coast and Northern Woods are level with 0.9.24 on the
+processor's side; Seaside High is still 3 to 7% up** (0.06 to 0.15 ms of
+a 16.7 ms frame), which fits the profile: what is left there is
+`(program)`. Still owed: what that is (ablation builds paced, or a Chrome
+trace with native categories), and `--paced` on the other landscapes and
+tiers.
+
+**The owner's iPhone, first readings** (1 December 2026, 6:42 to 6:49 pm;
+the final build a1dc0bac served by `tools/phone-probe.mjs --script
+tools/probe-frames.js`; `bench/probe/2026-12-02T02-4*`, local, the file
+names in UTC). Safari on an iPhone, the window 440 by 894 CSS pixels at
+device pixel ratio 3, "Apple GPU", no graphics setting stored (the tier
+the game chooses for a phone). One hole of a round on Seaside Links, 18
+holes, then Course Studio; 6.6 minutes, eight frame reports:
+
+| report | frames | mean frame | frames over 50 ms | worst |
+|---|---|---|---|---|
+| minute 1 (the load and the first tee) | 2,806 | 19.2 ms (52 a second) | 16 | 1,929 ms |
+| minute 2 (playing) | 3,536 | 17.0 ms (59) | 13 | 145 ms |
+| minute 3 (playing) | 3,448 | 17.4 ms (57) | 11 | 112 ms |
+| minute 4 (playing) | 3,583 | 16.8 ms (60) | 1 | 118 ms |
+| to 4.6 min (the page hidden) | 2,037 | 18.2 ms (55) | 14 | 687 ms |
+| minute 5 | 722 | 17.6 ms (57) | 3 | 159 ms |
+| minute 6 (into Course Studio) | 2,888 | 17.7 ms (57) | 12 | 1,110 ms |
+| to 6.6 min (the page hidden) | 2,024 | 17.3 ms (58) | 11 | 157 ms |
+
+- The phone holds 55 to 60 frames a second on the new grass, with about
+  a dozen frames a minute over 50 ms while playing (51 to 145 ms; some in
+  flight, two at the strike itself, 66 to 84 ms) and one-off stalls of a
+  second or two at a course load and on entering the studio.
+- No uncaught error, refused promise or console warning was sent.
+- The layout readings show nothing visible past the screen's sides (the
+  only elements reaching past are hidden ones).
+- **There is no reading of 0.9.24 from this phone, so none of this says
+  faster or slower than the last release.** None is owed: the owner
+  (2 December 2026: "i dont need to do a comparison on phone between the
+  two versions, its better i can tell").
+- Seen by the owner on it and not by any capture: dashed rings round
+  bunkers and rows of dots across the rough in Course Studio on Seaside
+  (TODO; being traced).
+
+**Checks on 39f8926b**: `npm run build`, then the full smoke run (5:00 to
+5:23 am, 1 December 2026): 50 of 51 journeys passed in 1,389 s. The one
+failure was `look`, "the flourish preview drew 25 pixels" (its threshold
+30); alone straight after it failed once a different way (the hole-out
+flourish step; TODO, *The `look` smoke journey failed once*), then passed
+3 of 3. The changed files' tests: 763, none failing; the fingerprint check
+unchanged. The whole Node suite ran on the card's round's tree (e1868218):
+1,980 tests, none failing.
+
+**Medium and Ultra on the final grass** (2 December 2026, 11:51 am to
+1:04 pm; `frame-sweep --goal fairway-1-0-dec --rounds 4 --settle 600
+--frames 400 --spots tee1,tee5,tee9 --label final`, 0.9.24's capture build
+against the tree's, which had the old ring's dead code removed and nothing
+else that draws; no game on the card). Six landscapes: Parkland, Seaside,
+Desert Resort, Redwood, the Pacific Northwest, Hawaii. Card work at full
+clock, B against A, tee 1 / 5 / 9, real card:
+
+| Landscape | Medium | Ultra |
+|---|---|---|
+| Parkland | -15 / -9 / -10% | -40 / -19 / -42% |
+| Seaside | -21 / -15 / -22% | -25 / -21 / -44% |
+| Pacific Northwest | -8 / -9 / -5% | -13 / -25 / -20% |
+| Hawaii | -13 / -8 / -11% | -15 / -17 / -18% |
+| Redwood | -1 / -3 / +1% | -2 / -6 / -3% |
+| Desert Resort | +4 / +4 / +4% | 0 / -3 / -1% |
+
+- **Ultra: all six faster than or level with 0.9.24.** Its whole frames are
+  0.2 to 1.4 ms shorter at every spot (Parkland tee 1: 3.89 to 2.49 ms).
+- **Medium: four faster, Redwood level, Desert Resort 4% slower** (1.25 to
+  1.31 ms at tee 1: 0.04 to 0.06 ms a frame, the full lawn the owner
+  excepted on 1 December). Redwood draws 5 to 13 more calls than 0.9.24 at
+  each tee and is level, not faster: the branch's rule is not met there by
+  a margin, as on High.
+- **Medium's whole-frame column is not readable**: the frame is 1.0 to 2.2
+  ms, the card 99% busy on Desert Resort, Redwood, the Northwest and
+  Hawaii, and the differences are 0.2 ms or less either way (Desert Resort
+  tee 1: 1.52 to 1.69 ms, its processor medians 1.2 and 1.3 ms). On
+  Parkland and Seaside the card was 71 to 96% busy, so their Medium card
+  figures carry some of the processor's time.
+- **Load time**: Ultra level (+0.03 s over the six). Medium's median read
+  +1.0 s over the six; by the mean of four loads, Desert Resort +0.5,
+  Seaside +0.7, Parkland +1.0, Redwood +1.3 s, between loads of ONE build
+  that range 9.8 to 15.5 s (Desert Resort, A). Not a clean reading at four
+  loads and not traced.
+- Not measured on Medium or Ultra: the other nine landscapes, a moving
+  camera, `--paced`.
+- `night-table.mjs` (local) trips on `bench/ab/final-profile.json`, an
+  older file that shares the label's prefix; the figures above are the
+  sweep's own log lines.
+
+### Mountain's meadow and Hawaii's native grass: the owner's colours (1 December 2026)
+
+Two choices from the owner's decisions list of 1 December 2026, both
+`src/biomes.js` records and nothing else; no ground moves (the fingerprint
+check: every landscape unchanged), no blade, clump, draw, program or
+texture is added. Every value is PLACED, judged in stills.
+
+**Mountain's meadow** ("give it its own soft alpine green-gold"). The
+meadow (the third native slot, 3.3% of the property) read as a pale
+yellow wash from the play camera, brighter than the rough round it. Two
+causes: it had no paint of its own, so it took the default native straw
+(grounds.js `GROUND_TINT`, `#b3a35a`), and the alpine stand's flower heads
+and tips run to the region's lemon accent (`#e8d36a`).
+- Built: `groundTints: {native: '#757244'}`, an olive paint, on the
+  `mountains` record; and `far: .14` on its native carpet entry, because
+  with the paint nearer the leaf the default .55 carried the far paint
+  about .9 of the way to the leaf, over floor.js `NATIVE_CAP` (at .14 the
+  drift is 0.231 against the cap's 0.25; tests/carpet-wiring.test.mjs).
+- **Tried and dropped: recolouring the blades too.** Round 1 also gave
+  the long grass an olive leaf (`#62743c`, from `#6f8a48`) and a
+  straw-gold accent (`#b09a55`). It read best on the meadow, but a
+  landscape has one leaf and one accent, the colonies in the rough take
+  them too, and the rough's yellow alpine flower clumps went dull
+  course-wide. The owner asked for the meadow only. A carpet record has
+  no colour of its own for its stand (floor.js `carpetOf`); a stand colour
+  per ground there would separate them, and is not built.
+- Seen (High, 2560 by 1440, play camera and knee height; Low, play
+  camera): a muted olive green-gold flecked with small yellow flowers, no
+  longer a wash; still a touch warmer and brighter than the rough nearest
+  the camera, and clearly a different ground; the rough's clumps the same
+  as before. On Low it reads more yellow-olive than on High. Not seen:
+  from above, Medium, Ultra, the phone, motion.
+
+**Hawaii's native grass** ("a deeper, less yellow green with taller seed
+heads", to be shown before and after). From the play camera the stand
+read as one flat lime field: leaf `#6a9a44`, its tips running to a lime
+accent `#a8b060`.
+- Built on the `hiresort` record: a `longGrass` of its own with leaf
+  `#4a8040` and accent `#c8a88a` (a pink-buff the stand's tips, the
+  patch-to-patch drift and the colonies' seed stalks run toward), the
+  colonies 1.25 and 1.05 m (from 1 and 0.8); the native carpet entry
+  `height: [.5, .9]` (from the bunch carpet's 0.4 to 0.75 m). The owner's
+  under-tint .65 and far tint .55 (p8, "Green") are kept.
+  `TRAITS.hawaii` is untouched.
+- **It is course-wide, not the native ground alone.** A landscape's
+  `longGrass` is its colonies in the rough too, so Hawaii's tufts in the
+  rough changed with it: bright lime sprigs before, a duller green with
+  tan seed stalks after, and 0.25 m taller (the looks set's rough stills,
+  `looks1440-44ad2b29-rough-high/hiresort` against
+  `looks1440-41bb05ce-rough-high/hiresort`, local). This is the spill
+  that was dropped on Mountain; here it was not caught until after the
+  first pictures went to the owner, who was then shown the rough pair and
+  told. Keeping it to the native ground would take the stand colour per
+  ground in IDEAS.md.
+- **Not changed: the heads themselves.** Their colour, share and size are
+  floor.js `STAND.grassbunch` (a tan `#cdb98a` brush on 35% of patches),
+  shared with California Coast and the two deserts. A Hawaii-only head
+  would take a head colour in the carpet record passed through
+  `carpetOf`, and one KINDS entry; not built.
+- Seen (the same views): the lime is gone on High, a deeper green with
+  fine tan heads scattered through it, texture from the play camera; at
+  knee height thin blades with diamond heads, not clumps. On Low it is
+  less lime than before but lighter and more khaki than High. The heads
+  are tan; the pink-buff shows only in stalks and tips. Shown to the
+  owner 1 December 2026; the owner's yes or no is awaited.
+
+tests/seasons.test.mjs: Mountain in spring is now checked to keep the
+record's own tints unchanged (it had none before; the check that no
+bloom tint is added stands). Pictures:
+`bench/shots/overhaul/before-native-*/`, `lk1-*` (Hawaii's after, and
+Mountain's dropped round), `lk2-*` (Mountain's after), local.
+
+### The Pacific Northwest's native grass in groves and bands (1 December 2026, generator 105)
+
+The owner, of generator 104's circle of native grass under every tree in
+the Pacific Northwest's rough: "i like the looks of it, but i want the
+patches to feel more connected instead of just adding under every tree.
+Can we do a better job of combining into one shape so it doesnt look like
+bubbles under the trees? Maybe only add it if there are a certain amount
+of trees close to one another?"
+
+**The rule** (src/groves.js, a pure module; course.js calls it where
+`under` was; the record is `TERRAIN.pacnw.landform.groves`). The rough's
+trees (the same selection as 104: not a feature, not a ground plant,
+outside the stands) are chained trunk to trunk: `min` or more within
+`link` metres of one another make a grove. Each grove tree adds a smooth
+bump that falls to 0 at `reach` metres; the native ground is where the
+bumps sum past `level`, the level wobbled `wobble` either way by a `scale`
+metre noise (its own salt) so no edge is one tree's arc; pockets of rough
+under `fill` m2 inside a shape are filled. A lone tree or an isolated pair
+lays nothing. The mask goes into channel b through the same `underBake`
+as 104, so the corridor gate, the water hold and every other exclusion
+stand, and the lie, the paint, the carpet, the map and the data textures
+read the same bytes. None of the rough's trees lays pine straw, grove or
+not, as under 104.
+
+**Two versions were built and shown to the owner from above on two
+holes; all numbers PLACED:**
+
+| | `link`, `min` | `reach`, `level`, `wobble` | native share of the property, eight courses | from above |
+|---|---|---|---|---|
+| A | 14 m, 4 | 13 m, .3, .5 | 5.4% (2.96 to 9.32% a course) | one patch under each real grove; the rows of trees along the tree lines, 11 to 15 m apart, lose nearly all of theirs |
+| **B, chosen** | 18 m, 3 | 14 m, .45, .4 | 9.5% | the tree lines' trees join into continuous wavy bands; a grove is one larger shape |
+| (104, circles) | | | 9.4% | a scalloped circle under every tree |
+
+The owner: "B for PNW". Tried on the way: `link` 11 with `min` 4 left
+under 1% (the rough trees' nearest neighbour is 11 to 12 m off at the
+median, so few chain); `link` 20 with `min` 3 came to 12.2% and `link` 18
+with `level` .4 to 9.9%, both over 104's share. `scale` 18 m and `fill`
+900 m2 in both. Moved the Pacific Northwest's ground only (the
+fingerprint check). Pictures: `bench/shots/overhaul/gb-*` (before), `g1-*`
+(A), `g2-*` (B), local.
+
+Seen in stills only (High, from above on three holes, the play camera and
+knee height on native ground and in the rough): no circle's arc, bands
+with a soft wavy edge, the native field at the play camera as before;
+conifers on plain rough stand without a needle bed, which reads
+acceptable in this look. Not seen: straight down as on the map, Low,
+Medium, Ultra, a round played on it.
+
+### Leaves that slow or stop a ball (1 December 2026)
+
+The owner, 1 December 2026, answering whether leaves should do anything: "c.
+Make the leaves slow/stop a ball (but have some level of randomness to it like
+real life. And keep both warnings." Shown the three strengths below: "Real for
+the leaves". Built on `fairway-1-0`. The rule is src/leaves.js; the flight's
+side is physics.js `simulateShot` with `leaves`. PROJECT_HANDOFF *LEAVES ARE
+SEEDED BY THE SHOT AND THE TREE*; the plan is
+`docs/studies/fairway-1-0/LEAVES-PLAN.md` (local).
+
+**No published measurement was found of a golf ball's speed loss, deflection
+or drop through a tree crown.** Nor was anything found on:
+
+- how that depends on ball speed;
+- the outer leaves against the middle near big limbs;
+- leaf-on against bare trees;
+- how often a ball stays up in a tree.
+
+Nothing documented was found for GSPro, TGC 2019, PGA Tour 2K, Trackman
+Virtual Golf or E6. **So every tuning number in leaves.js (`LEAVES`,
+`LEVELS`) is PLACED.** The sources set only the ranking between kinds of tree
+and the rough size of the effect.
+
+**Read, and what was taken:**
+
+- **Golf Digest's Rock Ridge test**, read in the Australian Golf Digest
+  reprint, https://www.australiangolfdigest.com.au/?p=24514.
+  - Method: a scratch golfer (Joel Beall) at Rock Ridge Country Club,
+    Newtown, Connecticut, hit 10 balls into each of six trees from a spot
+    where a reasonable shot had to pass through the tree to reach the green.
+    He aimed at whatever gap he judged best. Each ball's finish was lasered to
+    the flagstick, scored as the share of the distance to the flag covered.
+  - Average / median by tree: white pine 80.20% / 79.90%; oak 51.72% /
+    75.82%; sugar maple 46.80% / 51.92%; red maple 36.92% / 22.65%; spruce
+    21.28% / 10.83%; red cedar 12.30% / 3.74%.
+  - All 60 balls: average 41.54%, median 40.81%; 2 of 60 on the green
+    (3.33%); two white-pine shots within 10 ft of the flag; one spruce 6-iron
+    went about 30 yd.
+  - Not reported: how many came straight down, deflected or passed
+    untouched.
+  - **Taken**: the ranking (open pine kindest, oak and the maples next,
+    spruce, red cedar nearly a wall) and the rough sizes.
+  - **Not taken as a target**: it is a best-gap rate scored against the flag,
+    not a rate through the middle, and 10 balls a tree is a small sample.
+- **Rhett Allain, "MythBusters - a tree is 90% air"**, Dot Physics, 9 October
+  2008, https://scienceblogs.com/dotphysics/2008/10/09/mythbusters-a-tree-is-90-air.
+  It has no figures. **Taken**: what matters is the scattering cross-section
+  along the ball's path, not the share of the crown's volume that is air. A
+  crown that is 90% air can stop most balls because the path through it is
+  metres long. Hence the rule's leaf depth: path length times density, with an
+  exponential chance of meeting nothing.
+- **PGA 2000 (Sierra) course-library thread**,
+  https://golfsimclubhouse.com/forum/viewtopic.php?p=12218. The only game
+  with documented tree values found:
+  - trunks "Solid-Round-Verticle", restitution 40, slip 95: "Ball ricochets
+    off in a different direction without losing much speed";
+  - branches "Pass Thru-Flat", restitution 25, slip 30: "Ball generally holds
+    its line but loses most of its speed";
+  - leaves: no values given.
+
+  The values were chosen over ten years earlier, for reasons not remembered.
+  **Taken**: only that games have long split solid trunks from pass-through,
+  slowed branches.
+
+**Could not be fetched.** Search summaries only, unverified:
+
+- **Golf Digest's original**,
+  https://www.golfdigest.com/story/are-trees-really-90-percent-air-an-investigation
+  (HTTP 403). The same test as the reprint; the summary gave the same 41.5%.
+- **Today's Golfer, "Are trees really 90% air?"**,
+  https://www.todays-golfer.com/features/golfs-biggest-questions-answered/are-trees-really-90-air/
+  (HTTP 402; the old todaysgolfer.co.uk address redirects there). Summary
+  only: 60 balls into six tree types, and "only five of the 60 balls got
+  within 10 yards" of the tester's estimate of an untouched ball's finish.
+  Tree names, method and per-tree results were not seen.
+- **MythBusters (2008), "trees are 90% air"**, through a search summary of
+  https://golf.swingbyswing.com/lifestyle/try-hit-tree/ (the host did not
+  resolve). Secondhand: Tory Belleci got 27 of 100 balls through a tree at
+  Pebble Beach and the air cannon 24 of 100, "about 25% air". The tree, the
+  distance and what "through" meant are unknown.
+- **linkscorner.org course-editing threads**,
+  https://linkscorner.org/phpBB/viewtopic.php?p=12032 (HTTP 403). Summary
+  only: a tree set "All Pass Through" gives "no hard bounces anywhere, only
+  the ball being slowed down, according to the density and dampening
+  settings". Fan posts; which game is uncertain.
+- **golfsimulatorforum.com's GSPro thread**,
+  https://golfsimulatorforum.com/forum/skytrak/408170-gspro, and the **EA
+  Sports PGA Tour forum**,
+  https://forums.ea.com/discussions/pga-tour-franchise-discussion-en/ball-physics-issue-when-driving-and-putting/8328911.
+  Opinions only. One user said a grazed tree in SkyTrak's software drops the
+  ball dead, while GSPro looks more realistic "from the videos". Another
+  complained that a dense tree and one leafy branch play alike, and that a
+  real ball sometimes passes through untouched.
+
+Owed: the Golf Digest and Today's Golfer pages saved under `docs/sources/`,
+and the MythBusters episode found.
+
+**Read and rejected:**
+
+- **Yaghoobian and Mittal, "A computational approach for predicting plant
+  canopy induced wind effects on the trajectory of golf shots"**, *Sports
+  Engineering* 21(1):1-10, 2018, doi 10.1007/s12283-017-0239-9 (abstract:
+  https://ame.fsu.edu/data/publication-list/a-computational-approach-for-predicting-plant-canopy-induced-wind-effects-on-the-trajectory-of-golf-shots/;
+  Springer's text is behind a sign-in). It covers the wind trees make
+  (Augusta's 12th), not a ball through a crown.
+- **Light through canopies (Beer-Lambert gap fraction, leaf area density)**,
+  for example
+  https://nature.berkeley.edu/biometlab/espm129/notes/Lecture_8_Solar_Radiation_Transfer_through_Vegetation_part_1_Notes_2014.pdf
+  (a search summary).
+  - Taken: the form, where the chance of crossing untouched falls off
+    exponentially with path length times density.
+  - Rejected as numbers: they are for a light ray, not a 42.7 mm ball, which
+    is stopped by twigs a ray slips past and pushes through leaves a ray
+    cannot.
+  - Real canopies are clumped, so the law overstates blocking.
+  - No table of leaf area density for single crowns was found. One source
+    noted laser scanning saturates above about 3 m2/m3.
+- **Game-engine pages** (SpeedTree leaf collision, Unreal forums): about
+  building colliders, nothing on golf.
+
+**The rule (all PLACED):**
+
+- **The crown.** A spire (spruce, fir, hemlock, cedar, cypress, juniper,
+  redwood, Cook pine) is a cone from 0.15 of the tree's height to its top. A
+  pine (the open pines, larch, tamarack, casuarina) is an ellipsoid from
+  0.45, a broadleaf from 0.35, a palm from 0.8, and an open tree (aspen,
+  birch, mesquite, palo verde, eucalyptus, olive and others) from 0.4. The
+  radius is `crownRadius`. Cacti, ground plants, ocotillo and anything under
+  2 m have no crown.
+- **Leaf depth.** The ball adds distance flown times the strength's density
+  for its class, weighted from 0.4 at the crown's skin to 1.6 at its axis.
+- **Encounters.** One comes each time the depth passes an exponential random
+  threshold, at most 12 a crossing.
+  - A limb: a share of 0.03 at the skin to 0.18 at the axis, times the class
+    (broadleaf 1, pine 1.3, open 0.7, spire 0.5, palm 0.3) and the strength.
+    The ball keeps 8-30% of its speed, is knocked back off a face within 70
+    degrees of head-on and pointed down by up to half its speed, and keeps
+    30% of its spin.
+  - A branch: a share of 0.25 at the skin to 0.45 at the axis, plus 0.15 in a
+    spire. It keeps 45-80% of its speed, is turned up to 20 degrees and keeps
+    60% of its spin.
+  - Leaves and twigs: all the rest. They keep 86-97% of the speed, turn the
+    ball up to 5 degrees and keep 92% of its spin.
+  - Turns grow for a slow ball: times 35 m/s divided by its speed, between
+    0.7 and 2.
+- **The seed.** Each crossing is seeded by the gridded shot's numbers, the
+  tree's world place to the centimetre and the flight's count of entries into
+  that tree.
+- **The warning and the rustle** read the same crown (flight-trees.js,
+  audio.js `canopyContacts`).
+
+**The three strengths**, encounters a metre at weight 1, and the limb factor:
+
+| Strength | Spire | Broadleaf | Palm | Open | Pine | Limb factor |
+|---|---|---|---|---|---|---|
+| light | 0.30 | 0.065 | 0.06 | 0.04 | 0.035 | 0.5 |
+| **real (chosen)** | 0.60 | 0.13 | 0.12 | 0.08 | 0.07 | 1 |
+| harsh | 0.96 | 0.21 | 0.19 | 0.13 | 0.11 | 1.5 |
+
+**Measured** (`node tools/leaves-bench.mjs --level real`, 1,000 seeds a row).
+Its flights are aero.js's own air step, as `simulateShot` steps it, and match
+`simulateShot`'s carry to 0.1 yd. The clean carries are 140.2 yd for a 7-iron,
+254.0 for a driver, 88.4 for a wedge and 88.8 for a punch (PLACED launch: 90
+mph, 8 degrees, 4,000 rpm).
+
+The bench's own choices (PLACED): the tree stands where the clean flight has
+flown 35% of its carry, with its crown's widest at the flight's height there;
+"outer third" moves it aside by 0.83 of the crown's radius.
+
+Each cell gives the share untouched / out the far side (landed past the crown)
+/ dropped under it, then the median carry lost:
+
+| Shot, line | Oak (r 6 m) | Spruce (r 3.5 m) | White pine (r 5 m) | Palm (r 4 m) | Live oak (r 15 m) |
+|---|---|---|---|---|---|
+| 7-iron, middle | 18 / 87 / 6%, 36 yd | 4 / 83 / 9%, 68 yd | 45 / 90 / 3%, 7 yd | 44 / 98 / 0%, 8 yd | 6 / 66 / 32%, 60 yd |
+| 7-iron, outer third | 65 / 98 / 1%, 0 yd | 35 / 99 / 0%, 12 yd | 84 / 99 / 0%, 0 yd | 80 / 100 / 0%, 0 yd | 45 / 97 / 2%, 7 yd |
+| driver, middle | 20 / 88 / 2%, 56 yd | 4 / 85 / 4%, 123 yd | 49 / 94 / 1%, 7 yd | 44 / 98 / 0%, 15 yd | 4 / 71 / 25%, 121 yd |
+| driver, outer third | 61 / 99 / 0%, 0 yd | 41 / 98 / 0%, 20 yd | 79 / 99 / 0%, 0 yd | 80 / 100 / 0%, 0 yd | 40 / 97 / 1%, 17 yd |
+| wedge, middle | 21 / 87 / 9%, 19 yd | 3 / 78 / 13%, 43 yd | 47 / 94 / 3%, 4 yd | 47 / 98 / 0%, 3.5 yd | 5 / 60 / 37%, 36 yd |
+| wedge, outer third | 64 / 98 / 1%, 0 yd | 35 / 98 / 1%, 8.5 yd | 82 / 99 / 0%, 0 yd | 80 / 100 / 0%, 0 yd | 42 / 96 / 2%, 5 yd |
+| punch, middle | 21 / 84 / 15%, 25 yd | 4 / 78 / 17%, 46 yd | 49 / 90 / 7%, 0 yd | 38 / 97 / 2%, 9 yd | 2 / 37 / 62%, 47 yd |
+| punch, outer third | 63 / 97 / 1%, 0 yd | 41 / 98 / 1%, 9 yd | 81 / 99 / 0%, 0 yd | 76 / 100 / 0%, 0 yd | 30 / 86 / 6%, 11 yd |
+
+- The 10th to 90th percentile of carry lost for a 7-iron through the middle
+  of an oak is 0 to 88 yd; through a spruce, 19 to 91.
+- A chip (PLACED: 16 m/s, 38 degrees, 4,000 rpm, 25.8 yd) coming down into a
+  12 m spruce's lowest branches meets nothing 5% of the time and drops under
+  it 67%, with a median 1.7 yd lost.
+- Light and harsh, the same bench the same day (the 7-iron through the
+  middle; untouched / out the far side / dropped under it, median carry
+  lost), as the owner saw them beside Real:
+
+  | tree | light | harsh |
+  |---|---|---|
+  | oak (r 6 m) | 43 / 96 / 2%, 7.9 yd | 9 / 70 / 18%, 61.1 yd |
+  | oak, outer third | 80 / 100 / 0%, 0 yd | 46 / 96 / 1%, 6.1 yd |
+  | spruce (r 3.5 m) | 17 / 96 / 1%, 43.9 yd | 0 / 61 / 26%, 82.8 yd |
+  | white pine (r 5 m) | 66 / 98 / 0%, 0 yd | 31 / 82 / 5%, 33.0 yd |
+  | palm (r 4 m) | 65 / 100 / 0%, 0 yd | 28 / 94 / 1%, 19.0 yd |
+  | live oak (r 15 m) | 21 / 90 / 10%, 27.7 yd | 1 / 40 / 57%, 81.7 yd |
+
+  Light is kinder and harsh harsher at every row (tests/leaves.test.mjs holds
+  the order in clean passes and speed kept). The other shots' rows:
+  `node tools/leaves-bench.mjs --level light` and `--level harsh`.
+
+**The computer golfers**, before and after (`node tools/ai-bench.mjs --jobs
+4`, with and without `--no-leaves`, six courses, 24 rounds a band, the same
+seeds): average over par, without leaves / with:
+
+| Handicap | 0 | 5 | 10 | 15 | 20 | 25 | 30 |
+|---|---|---|---|---|---|---|---|
+| without | 4.2 | 10.4 | 13.6 | 16.4 | 21.1 | 22.0 | 26.7 |
+| with | 4.2 | 10.3 | 13.7 | 16.2 | 21.1 | 21.9 | 26.6 |
+
+- They met leaves 0.5 to 2.1 times a round.
+- No hole had 4 or more strokes from under one tree.
+- No invariant broke; checks within tolerance were 54 of 70 without leaves,
+  55 with. `CAL` was not re-fitted.
+- They plan blind to trees, trunks included.
+
+**What a shot costs** (the same afternoon, after 5ee6b6c7; Node, 200
+shots from the tees and the rough of an 18-hole course). As first wired,
+every shot with leaves mapped every tree of the course into the hole's
+frame again:
+
+| course | trees mapped | no leaves | leaves, as first wired | leaves, the crowns kept |
+|---|---|---|---|---|
+| Redwood Coast | 34,897 | 16 to 18 ms median, 35 to 60 worst | 42 ms median, 73 worst | 16 ms median, 42 worst |
+| Pacific Northwest | 24,114 | 14 to 17 ms median, 29 to 44 worst | 36 ms median, 180 worst | 15 ms median, 41 worst |
+
+About 24 ms more a shot on Redwood Coast: at the strike, in a computer
+golfer's one-frame pre-flight, for each trail of a friend's challenge,
+and on every shot of a rating. Fixed: the crowns are found once
+(leaves.js `crownIndex`: a 12 m grid, each cell keeping the trees' order
+so the crown met first is the same) and kept for a hole object
+(physics.js `crownIndexFor`, a WeakMap, rebuilt only when the hole's
+tree list is another array or length). The first shot with leaves on a
+hole pays the old cost once; every later one is in the noise of a shot
+without. The flights are the same to the bit (tests/leaves-wiring: the
+pinned flights untouched, and kept against fresh crowns over 50 shots on
+a generated course).
+
+**Decisions** (the coordinator and the owner, 1 December 2026):
+
+- Realism decides the edge cases (the owner's standing instruction of 11
+  November): **no floor on a crown's base** (a chip into a spruce's skirt is
+  slowed), and **no cap on the path** through a big crown (a live oak through
+  the middle is nearly a wall).
+- **Off** on the range, in a practice challenge (a medal stays one test) and
+  for a putt. Off in every preview (aim line, plays-like, club calibration,
+  `rollPreview`, the golfer's trial putts, the lab).
+- **Bare winter trees off**: the Season setting stays looks only, and
+  `today` differs by machine.
+- **No settings switch**: it would have to travel in a friend's challenge
+  code and be the host's in a room.
+- **No version number moved.** No ground moved, so not `GENERATOR_VERSION`;
+  no setting, so not `SCHEMA_VERSION`. Not `BUILT_VERSION` either: a built
+  course's world does not change, the change is the same on generated
+  courses, and the build stamp already keeps two versions apart online and in
+  a friend's challenge. A saved round keeps its balls at rest.
+- **A repeated identical swing repeats its leaves** (a full, well-timed swing
+  with the aim unmoved after a mulligan), accepted: the seed comes from the
+  shot alone, so nothing travels.
+- **No word on the shot** when leaves stop a ball (a trunk hit shows none
+  either): sound only.
+- The warning's graded words (`crownOdds`) are offered, not built.
+
+**Driven in the built game** (1 December 2026, about 5:30 pm; a capture
+build, High, 1600 by 900; `docs/studies/fairway-1-0/leaves-drive.mjs`,
+local): the stock 7-iron through the game's own shot path (`takeShot`,
+`gridShot`, `flyShot`), five shots from a rough spot the game's own
+preview named a crown from, no console or page error.
+- Pacific Northwest, a 34.5 m fir 34.5 m out, crown 4 m: two shots warned
+  "Tree in the way" and lost nearly all their speed (36 to 3 and to 6
+  m/s), resting 18 m out; three warned "Through the branches": one
+  dropped under the tree (36 to 9.5 m/s, at rest 37 m out), two carried
+  on at 14 to 15 m/s and stopped 44 and 51 m out. All five 38 to 65 m
+  short of the preview's ring. A second page load repeated all five
+  exactly.
+- Classic Parkland, a 22 m pin oak, crown 5.5 m: every shot warned
+  "Through the branches"; three lost 3 to 11% of their speed once, two
+  passed clean; at rest 112 to 121 m out, 22 to 31 m short of the ring.
+- The capture hooks cannot read `leafHits`, the `leaf` contacts or the
+  sounds queued, so encounters were inferred from sudden drops of speed
+  in the flight's own points in the air; a hook for the last shot's
+  result (`window.__lastShot`) would read them (owed).
+- The strike (the whole `takeShot` call): 23 and 35 ms for a hole's first
+  shot, 10 to 23 ms after; since then the crowns are found when a hole
+  becomes current (physics.js `warmLeaves`, called from main.js
+  `loadCourse`, not on the range), off the strike.
+
+**Not seen**: a person playing it; the sound heard; a computer golfer
+or an online guest meeting leaves in the game.
+
+### The Phone tier's bands: a derivative across a hole seam, and one after a skip (1 December 2026)
+
+The owner, on an iPhone (Safari, 440 by 894 at device pixel ratio 3, the
+tier the game chooses for a phone), in Course Studio on Seaside Links:
+"I'm seeing weird terrain bands around sand traps and maybe on hole
+boundaries": a dashed ring a few metres outside each bunker, and rows of
+dark dots across the rough. Neither is this branch's: both faults are in
+0.9.24 (main 7cb106b4), and the Phone tier's painted ground (the bake)
+enlarges each from a pixel to a texel, metres long.
+
+**The dots are hole-ownership seams.** Reproduced in both builds (the
+studio's free camera 60 m up, the Phone tier, 440 by 894 at ratio 3, which
+the game caps at 1.75: a 770 by 1,564 canvas;
+`docs/studies/fairway-1-0/bands-capture.mjs`, local). The dashes lie
+exactly where `world.nearest` changes from one hole to the next. ground.js
+`edgeIn` takes `fwidth(d)` of the nearest hole's distances; on a 2 by 2
+pixel group that straddles the seam the distances jump, the edge's width
+blows up, and the fairway's or the semi-rough's colour half-mixes into the
+rough. With the bake off the dashes shrink to a pixel; with the width held
+constant they are gone; hiding every scene group but the ground leaves
+them. The seam code is of 17 September, `edgeIn` of 25 November.
+
+**The rings are read from the code, and were not reproduced off the
+phone** (D3D11 and `--use-angle=gl` both tried). The Phone program's
+bunker skip (`GROUND_HAZARD_REACH`, 14 November) `continue`s past a
+radius round each hazard, and `fwidth(hd)` was then taken inside that
+divergent branch, which GLSL leaves undefined. Painted red, the skip
+circle is an ellipse a few metres out round each bunker, crossing fairway
+and green, the shape of the owner's rings. A test shader shows this PC's
+card returns 0 for such a derivative on both back ends (harmless); an
+Apple GPU is PREDICTED to return the skipped neighbour's stale value,
+half-painting sand along the circle. **Confirmed on the owner's iPhone,
+2 December 2026** (`probe-bands.js` through the test copy; the report in
+`bench/probe/`, local): on "Apple GPU", drawing buffer 770 by 1,564 for a
+440 by 894 window at ratio 3, the test shader's `fwidth` taken after a
+skip only some pixels of a 2 by 2 group took read 255 on all 2,048
+pixels that took the pass (a sound value reads 16, this PC reads 0),
+while the control with no skip read sound on all 2,048. And on the fixed
+build, served to the same phone in the same sitting, the owner: "Rings
+are gone". (The owner did not say whether the dotted lines were gone
+there; on this PC they are.)
+
+**The fix** (ground.js; no pass, texture or draw added):
+- A fixed bound, `min(fwidth(d), edgeFoot)`, was the first idea and was
+  dropped: a hazard's distance can be steep, up to 17 times the pixel's
+  footprint at the tips of a 2 by 27 m bunker
+  (`docs/studies/fairway-1-0/bands-gradient.mjs`, local), so any constant
+  small enough to stop the dots would also cut true edges.
+- Instead `edgeSeam = fwidth(row)` and `edgeFoot = (fwidth(wp.x) +
+  fwidth(wp.y)) * .6` are taken once, straight after `row` and before any
+  branch, and `edgeIn` uses `edgeFoot` only where the 2 by 2 group
+  straddles two holes; everywhere else it is the old `fwidth(d)` exactly.
+  For a distance of slope 1 `edgeFoot` is 1.2 texels against the old 1 to
+  1.41. PLACED: .6.
+- In the Phone program the sand and the lip after the skip take
+  `edgeInFoot(hd)`, which takes no derivative at all.
+- Left as they were: the collar's and the tee pad's derivatives (ten,
+  read only inside a fringe or a pad; that no hole seam crosses one is
+  assumed, not checked), and about a dozen taken inside branches that
+  change with the surface (bloom, sand ripples, contours, mowing, tee
+  stripes, divots, field sand, the tee apron): undefined on some chips by
+  the letter of GLSL, none reported.
+
+**What changes** (tools/capture/perf-look.mjs, the tree before against
+the tree with the fix; Seaside, Parkland and Desert Resort): on Low
+0.004 to 0.09% of a view's pixels and on High 0.0006 to 0.034%, dotted
+curves across the rough along hole seams, with fairway, green and tee
+edges unchanged; on the Phone tier 0.0001 to 0.22%, and there the bunker
+edges change too: on this PC `fwidth` inside the hazard loop read 0 even
+with no skip, so the Phone tier's bunkers were stair-stepped and are soft
+now (`bench/shots/bands/studio/crop-bunker.png`, local). The same zero
+probably holds for Low's and High's bunkers on Windows, which this fix
+leaves alone (TODO). In the studio view the dots are gone
+(`crop-fix.png`). On the owner's iPhone the rings are gone (above); the
+dotted lines there were not reported on either way.
+
+**Also seen in those captures, and this branch's**: on the Phone tier
+0.9.24 scatters golden fescue tufts across Seaside's rough at any
+distance, and this branch has none past the carpet's 16 m, so a links
+from above or far off is bare paint (`crop1ab.png`, 0.9.24 left).
+Offered a thin far scatter on the Phone tier only, measured on the phone
+before it stayed, the owner chose on 2 December 2026 to leave it ("Leave
+it"); IDEAS, *Turned down*.
+
+### A drive that crept down the fairway (2 December 2026)
+
+The owner, 2 December 2026: "ive noticed the drive creeping on fairways
+happening. Lets add a fix to that on this branch please." Found the day
+before while tracing a smoke failure: after a drive lands, the ball can
+creep down the fairway at about 0.6 m/s for 30 s and more. It is in the ball
+model before this branch, with or without leaves.
+
+**How often and where.** 1,569 driver tee shots (the online smoke journey's
+fixed ball: 141.2 mph, 13.1 deg, 2,980 rpm) on 80 Surprise-me courses,
+every par 4 and 5, each under soft, medium and firm course conditions
+(docs/studies/fairway-1-0/creep-survey.mjs, local; 1,557 ended without a
+hazard). Roll from first touchdown to rest over 20 s: 2.7 / 4.0 / 8.5% of
+drives (soft / medium / firm); over 30 s: 1.0 / 2.1 / 4.1%; 0.8% never
+stopped and met the model's 70 s cap. Every creep of 10 s or more (66) was
+on fairway, none in semi-rough or rough. By landscape (drives over 20 s, the
+three conditions together): High resort 11 of 108, Prairie 12 of 105,
+Desert Resort 12 of 136, Northwoods 9 of 200, Badlands 8 of 126, Mountain 8
+of 93, Pacific Northwest 7 of 117, Redwood Coast 4 of 99, Classic Parkland
+3 of 93, Desert Mountain 3 of 69, California coast 2 of 78; none on Florida
+palms, Gulf lowland, Seaside or Southern pines.
+
+**The cause: a steady speed, not the rest test.** The creeps were all on
+real, even fairway grades of 9-19% (the same read over 5 cm, 2 m and 10 m:
+the terrain, not noise in it), a little steeper than the steepest slope a
+ball rests on: 9.0 / 11.4 / 14.4% on firm / medium / soft, the rolling
+resistance at rest over five sevenths of g. Rolling resistance rose with
+speed, a = c max(v, 0.5)^0.42 (turf.js `ROLL`, fitted on greens), so on any
+slope steeper than the resting limit the slope's pull met the resistance at
+a steady speed v = 0.5 (grade / limit)^2.38 m/s, 0.5-1 m/s for grades up to
+1.33 times the limit. Predicted against measured: 0.54 / 0.53, 0.55 / 0.53,
+0.56 / 0.56, 0.89 / 0.82 m/s. A rarer second kind: just under the limit
+the ball slowed by about 0.01 m/s^2 and took half a minute to stop.
+
+**What is real -- sources.** Nothing found publishes a fairway's resting
+slope or how fairway turf resists a ball at a crawl; every number below is
+PLACED.
+- USGA 2018 (R&A-hosted report "Agronomic Impacts on Bounce and Roll
+  Distance", https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/cdd48ad2-2ed1-4e67-ad53-1a6522110779/R03%20-%20Agronomic%20Impacts%20on%20Bounce%20and%20Roll%20Distance.pdf):
+  the source of the fairway's Stimp roll already in BALL_PHYSICS (5 ft 8 in
+  on a 0.4 in fairway). Fetched this time as a compressed PDF the tools
+  could not read; nothing new taken.
+- Burritt and Henrikson, "Modeling golf ball roll with a variable
+  coefficient of friction", Sports Engineering 27, 39 (2024),
+  https://lida.sport-iat.de/twm/Record/4091083 (abstract only): rolling
+  friction fell as the ball slowed on three surfaces of four and ROSE on the
+  fourth. The abstract does not name that surface; it is not taken as
+  evidence for fairway grass, only that a rise toward rest is measured on
+  some turf.
+- Penner's green law, rho = (0.7028 / s)(1 + 0.0065 v^2) (s the Stimp in
+  feet, v in ft/s): seen only in a search-result snippet quoting a patent,
+  not read in the paper. Nearly flat below 1 m/s (7% rise), where the game's
+  green law rises 34% from 0.5 to 1 m/s: one reason the band of creeping
+  slopes was wide.
+- Lemons' slope chart (greens; BALL_PHYSICS) taken out to a 4.9 ft surface
+  gives about 11.6%. Extrapolated by us beyond a chart made for greens;
+  not used.
+- Not read: Springer 10.1007/s12283-015-0186-2 (behind a login); R. Cross,
+  "Rolling to a stop down an inclined golf green", The Physics Teacher (2025),
+  abstract only (a felt incline; nothing for fairways).
+- Searched for and not found: a maximum fairway landing-zone slope in any
+  architect's guideline (J. Brauer's guidelines give fairway widths and
+  path slopes, no fairway grade).
+
+**The fix (F, built), fairway and tee only.** A ball rolling at Stimpmeter
+speed and a ball about to stop are not on the same grass: at a crawl it sits
+down into fairway-height turf, so a real fairway holds a ball on slopes
+steeper than the rolling figure says. The law is flat below `floor` = 1.0
+m/s (not 0.5), and below it rises as the ball slows, to `sit` = 15% more at
+a standstill. Then no steady speed under 1 m/s exists on any slope: below it
+the resistance only grows as the ball slows, so it stops, or runs on past 1
+m/s. Both numbers PLACED. `c` is NOT rescaled: it is the green law's
+constant for the table's `stimp`, as before, so every roll at 1 m/s and
+above is exactly what it was (to the bit, tests/fairway-creep.test.mjs) and
+only the last metre or so of a roll is shorter. The steepest fairway a ball
+rests on: 22.1 / 17.6 / 13.9% (soft / medium / firm; was 14.4 / 11.4 /
+9.0). Green, collar, semi-rough, rough, sand and water rolling are unchanged
+to the bit.
+
+**PLACED departure: the fairway's Stimp reading.** The table's 3.9 / 4.9 /
+6.2 ft (tee 3.3 / 4.0 / 5.0; the medium fairway from USGA 2018's 5 ft 8 in,
+BALL_PHYSICS) now sets `c` rather than being what a Stimpmeter reads. A
+release on them reads 3.63 / 4.56 / 5.77 ft (tee 3.07 / 3.72 / 4.65), about
+7% less. Chosen over keeping the reading exact (E, below) because the
+reading is one measured figure among the fairway's fits, while E moved
+every fast fairway roll and four computer-golfer checks to protect it.
+
+**Rejected.** (E) the same `floor` and `sit` with `c` rescaled so the Stimp
+reading stays exactly 3.9 / 4.9 / 6.2 ft: built and measured in full on 2
+December 2026, then turned down. The rescale lowers `c` about 7% (medium
+1.0713 to 0.9965), so every roll above 1 m/s runs about 7% further. A
+level medium fairway from 8 m/s: 15.75 m before, 16.82 m under E, 15.64 m
+under F (about 0.1 m less than before). Its figures on the same 1,569
+drives: over 20 s 2.1%, over 30 s 1.0%, over 10 s under 1 m/s 0.9%, 3 at
+the cap; flat driver +0.04 / +0.26 / +0.51 yd; 12% medium downhill 31.4 yd
+of roll, rest at 21 s; 10% firm downhill 51.4 yd, rest at 28 s; course
+drives mean +0.4 yd; ball-bench 28 of 28 (tour drive run 31.2 / 20.5 / 9.9
+yd). The computer golfers (tools/ai-bench.mjs `--jobs 4`) fell from 55 of
+70 checks in tolerance to 51: the scratch golfer's short game from 20-60 yd
+(median left 0.092 to 0.072, wanted 0.114), half one-putted from for the 5
+handicap (5.2 ft to 4.4, wanted 5.7) and the 25 (3.9 to 3.2, wanted 4.3),
+and the 20's sand under 50 yd (0.549 to 0.557, wanted 0.426); putting
+itself did not move, which putts and pitches each golfer faced did. (A) the
+floor at 1.0 m/s with `c` kept and no `sit`: about twice F's slow crawls
+(drives over 10 s under 1 m/s 1.7% against 0.8%) and two drives still at
+the cap. (C) floor 1.5 m/s: 13% off the Stimp. (D) no speed law on fairway
+at all: the firm driver runs 3.8 yd further on the flat and downhill runs
+balloon. (B) the floor at 1.0 m/s with the rescale and no `sit`: resting
+limits 18.2 / 14.5 / 11.4%, about twice E's slow crawls (1.0% against
+0.6%, through the local loader). A, B, C and D were measured through a
+local loader; E and F on the code itself as well.
+
+**Before and after**, from the code before the fix and the code with F
+(the same 1,569 drives; docs/studies/fairway-1-0/creep-survey.mjs and
+creep-side.mjs, local; F through the local loader gave the same figures to
+the last digit).
+
+| Measure | Before | After (F) |
+| --- | --- | --- |
+| Drives rolling over 20 s (soft / medium / firm) | 5.1% (2.7 / 4.0 / 8.5) | 1.4% (0.4 / 1.2 / 2.7) |
+| over 30 s | 2.4% (1.0 / 2.1 / 4.1) | 0.6% (0.2 / 0.8 / 0.8) |
+| over 10 s under 1 m/s | 5.3% | 0.8% |
+| over 20 s under 1 m/s | 2.4% | 0.1% |
+| at the 70 s cap | 0.8% (12 drives) | none |
+| Stock driver, flat fairway, soft / medium / firm | 261.35 / 269.55 / 277.95 yd | -0.09 / -0.12 / -0.14 yd |
+| 7 iron and wedge, flat | 142.36 / 144.80 / 147.71 and 88.75 / 89.41 / 91.40 yd | 0.04 to 0.14 yd shorter |
+| Chips and pitches landing on fairway (wedge at 35-70% speed) | | up to 0.15 yd shorter |
+| Driver on 4-8% uphill fairway | | up to 0.08 yd shorter |
+| Driver on 4-8% downhill fairway | | 0.15 to 2.5 yd shorter (firm 8% the most) |
+| Driver on 12% medium downhill | 59.8 yd of roll, still moving at 70 s | 28.0 yd, rests at 19 s |
+| Driver on 10% firm downhill | 78.1 yd, still moving at 70 s | 45.0 yd, rests at 24 s |
+| Driver on 12% firm downhill | 102.9 yd, still moving at 70 s | 72.4 yd, rests at 47 s |
+| Eighteen putts on flat and sloped greens, Stimp 10 and 12 | | identical to the bit |
+| Green, collar, semi-rough, rough, sand, water rolling | | identical to the bit |
+| Fairway and tee rolling at and above 1 m/s | | identical to the bit |
+| Fairway Stimp reading | 3.9 / 4.9 / 6.2 ft | 3.63 / 4.56 / 5.77 ft (PLACED, above) |
+| Steepest fairway a ball rests on | 14.4 / 11.4 / 9.0% | 22.1 / 17.6 / 13.9% |
+| Course drives' totals | | mean +0.03 yd, median -0.10; 77 of 1,557 move more than 2 yd, all on slopes |
+
+Some course drives go FURTHER under F: a ball that landed on an upslope and
+crept back down toward the tee for a minute now holds where it stopped
+(SOLSTICE-8770, the survey's hole index 5, medium: 190.9 yd and still
+moving at 70 s before, 220.6 yd and at rest after 4.1 s of roll).
+
+By landscape, drives over 20 s after: Mountain 5 of 93, High resort 3 of
+108, Badlands 3 of 126, Desert Resort 3 of 136, Northwoods 2 of 200,
+Prairie 2 of 105, California coast 1 of 78, Redwood Coast 1 of 99, Pacific
+Northwest 1 of 117, Desert Mountain 1 of 69; none elsewhere.
+
+tools/ball-bench.mjs fairway, stimp and slopes: 28 of 28 pass; the tour
+drive's run 30.5 / 20.1 / 9.8 yd becomes 30.4 / 20.0 / 9.75.
+
+**What remains.** Nine drives still roll over 30 s, most of them FASTER
+than 1 m/s down long fairways steeper than about 12% (Mountain, High
+resort): the slope itself, not a crawl; four of them spend over 10 s under
+1 m/s on firm or medium fairways at 9-12%. Three drives got slower:
+HOLLOW-5742 h1 firm 21.6 s to 23.4 s, EMBER-7594 h6 firm 16.7 s to 17.8 s,
+THICKET-7372 h1 firm 21.7 s to 22.8 s (hole indices from 0).
+
+**The computer golfers** (tools/ai-bench.mjs, the six default courses, 24
+rounds a band; nothing re-fitted). The bench is seeded: two runs of the
+code before the fix at `--jobs 4` agree to the last digit (at `--jobs 1`
+the figures differ slightly, the count does not). 55 of 70 checks within
+tolerance before and with F (`--jobs 4`), the same 55 by name, no
+invariant broken; average scores within 0.2 strokes a band.
+
+**Driven in the built game by script, once** (2 December 2026, 1:45 pm;
+docs/studies/fairway-1-0/creep-game.mjs, local, through the capture build's
+`__play`, `__takeShot` and `__lastShot`): course SOLSTICE-8770 (Prairie,
+nine holes, Surprise-me settings), hole 6, blue tee, medium fairways, the
+course's 8 mph wind, leaves on (no crown met): 141.2 mph, 13.1 deg, 2,980
+rpm, aimed 2.35 deg right at the fairway 250 yd out. The same tree built
+with HEAD's turf.js and physics.js swapped in: carry 206.66 yd, then 64.75
+s of roll, still moving at the 70 s cap, 190.86 yd from the tee (it rolled
+back toward the tee for over a minute, about 75 s on screen). The tree:
+the same carry, 4.09 s of roll, at rest 220.60 yd out on fairway, 9.35 s
+in all. Both equal the Node survey's figures for that drive to the digit,
+and no page error in either. (The swap reaches the main bundle only; a
+player's shot is flown there.)
+
+**Not seen.** No person has watched a drive roll out in the game with this.

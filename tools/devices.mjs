@@ -13,8 +13,9 @@
 // frame here is partly shading (compute) and partly shadow maps and overdraw
 // (bandwidth), and peak figures overstate phones against desktops anyway. It
 // says "about how many times slower", good for ranking changes and finding the
-// tier a device can hold -- never a number to promise a player. The real check
-// is a real device (TODO, *A real phone, an iPad and a weak laptop*).
+// tier a device can hold -- never a number to promise a player. The one real
+// check here is the owner's iPhone; other devices cannot be measured (the
+// owner's devices are a desktop, a Mac mini and an iPhone, 2 December 2026).
 //
 // Sources for every figure are in RESEARCH.md, *Devices for the frame tools*.
 // Bandwidth figures are arithmetic from the memory type (bus width x data

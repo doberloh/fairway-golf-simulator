@@ -68,6 +68,39 @@ open list before the 11 November 2026 prune*.
   or it rebuilds differently; too few shots falls back to an ordinary
   course. Large: it is generation (fingerprint, bench, old saves).
   (Claude, asked by the owner for one standout feature, 29 October 2026)
+  The Combine and Coach (TODO.md, *Fairway 1.0*) would build the store of
+  shots by club that this needs first.
+- **The Short Course: a par-3 course and a putting course.** A par-3 course
+  of 9 or 18 holes from 70 to 190 yards in any landscape, a round in 20
+  minutes; and a putting course, 18 holes across one huge rolling green,
+  putter only. Every format, and online. The cheapest of the hunt's play
+  ideas and the one that reaches phone and casual players best, but less
+  golf, not more. The par-3 course is one schema setting on `course-plan.js`'s
+  par draw (a `SCHEMA_VERSION` bump; `GENERATOR_VERSION` only if the
+  fingerprints say old seeds moved); the putting course is a world of its
+  own module, as the range is. Medium. (The 1.0 idea hunt, 29 November 2026)
+- **Everyone plays at once, online.** In a room, each golfer plays at their
+  own pace on their own screen, friends' balls appear as they hit, and the
+  group meets at the scorecard after each hole: a four-ball in 45 minutes.
+  Stroke play, Stableford and skins only. The deepest change of the hunt:
+  `round.active` is one golfer throughout main.js and play-order.js today.
+  Nobody has played online yet, so whether waiting is the real pain is not
+  known. Large. (The 1.0 idea hunt, 29 November 2026)
+- **Road to the Tour: a career.** Start as a club golfer on your own sim
+  handicap and play up through a club championship, qualifiers and Q-school
+  to the Fairway Tour and its majors, with a world ranking among the 150
+  rivals; only scores promote; playoffs played on the course (today
+  `drawPlayoff` draws them). A pure `career.js` over tournament.js and
+  tour.js. It is structure on a tour nobody has played, and the field's
+  rounds are drawn numbers. Medium. (The 1.0 idea hunt, 29 November 2026)
+- **Side games for a group of friends**: Wolf, Nassau, greenies. Rules in
+  pure modules beside skins.js. Small to medium. (The 1.0 idea hunt, 29
+  November 2026)
+- **A room hands a built course to its guests.** Today every guest must have
+  the file already. The relay is sized for it ("a built course goes in 32 KB
+  pieces"): a 3 to 9 MB course in under half a minute, an 87 to 99 MB one in
+  about five. Plumbing, not a headline. Medium. (Left for later at 0.9.23;
+  the 1.0 idea hunt, 29 November 2026)
 
 ## Practice
 
@@ -99,6 +132,14 @@ open list before the 11 November 2026 prune*.
 - **Share a shot as a clip.** Record the last shot from the canvas as a short
   video to save and share -- an ace, a long putt. Good for word of mouth.
   Small to medium; check the cost on a weak machine. (Claude, 16 October 2026)
+- **The highlights show.** At round complete, a minute or so of the round's
+  best shots from the TV cameras with captions ("148 yards, 7 iron, to 4
+  feet"), then Save video. The shot log already keeps each shot's launch
+  numbers and end point (rival.js `shotNumbers`), so any shot flies again
+  exactly; strokes-gained.js can rank them. A bigger version of this
+  section's share-a-shot, kept replays and three highlights. Recording on an
+  iPhone and from a file on disk is unproven; Endless keeps no shot log.
+  Small to medium. (The 1.0 idea hunt, 29 November 2026)
 - **Replays you can keep and control**: save shots, pause, scrub, choose the
   camera, kept apart from score and undo, with a size bound. Medium. (was:
   *Replay persistence and controls*)
@@ -118,10 +159,32 @@ open list before the 11 November 2026 prune*.
   already over main by. The inverted hull is now on the tee furniture only
   (0.8 cm, rounds 16-17), where it costs nothing; on trees and rocks it would
   double their geometry. Medium; wants a profile. (Claude, 26 October 2026)
+- **Ink and paint: the whole game as a moving illustration.** The outlines
+  above taken all the way: ink lines round trees, rocks, bunkers and ridges,
+  brush-stroke shade in place of smooth shade, flat poster skies. The most
+  distinctive single screenshot of the 1.0 idea hunt, and the only full
+  restyle in it, so a gamble on taste and the owner's call. A full-screen
+  pass on depth and normals on every tier (bloom.js already draws Ultra
+  through a 4-sample target, so smooth edges can survive); Phone and Low
+  would need a cheap version or none. Large. (The 1.0 idea hunt, 29 November
+  2026)
+- **Living weather.** The day changes as a round is played: the wind gusts
+  and swings between shots, a front can arrive on the back nine, rain softens
+  and slows the greens hole by hole; the course of the week has a forecast,
+  the same on every copy. A pure `weather.js` giving wind and wetness from
+  the seed, hole and stroke, so an online guest and a friend's code fly the
+  same ball; challenges stay on fixed weather so a medal stays one test.
+  Many simulator owners play with wind off, and a gust nobody could see
+  feels unfair (how a gust is shown would be PLACED). Its look overlaps *Rain
+  and a wet course* below. Large. (The 1.0 idea hunt, 29 November 2026)
+  **Part of TODO's *Fairway 1.0* piece 2 since 1 December 2026** (the
+  owner: "together. Move the weather pieces to piece 2"); not started.
 - **Rain and a wet course.** Rain to look at, and a course that plays wet:
   softer, slower greens and less roll. The firmness and green-speed settings
   already do the playing half; the drawing half costs frames and wants a
-  profile. Medium. (Claude, 16 October 2026)
+  profile. Medium. (Claude, 16 October 2026) **Part of TODO's *Fairway
+  1.0* piece 2 (sky and light) since 1 December 2026**, by the owner's
+  word; not started.
 - **Greens that read at midday**, five options in order of payoff: a smooth
   lighting ramp for the putting surface alone (the four-step toon ramp clamps
   a near-flat green to one brightness above about 48 degrees of sun); cross-cut
@@ -143,6 +206,18 @@ open list before the 11 November 2026 prune*.
   Those could stand as winter or dead trees, or be the wood under Meshy 6 leaves, which
   would suit real taper and limbs. Rough cost: 30 credits a tree, plus joining two
   models in tools/blender/meshy_game.py. Noticed by Claude, 6 November 2026.
+
+- **A grass colour for each kind of ground, and seed heads for each landscape.**
+  A landscape has one long-grass leaf and one accent, shared by its native stand
+  and the clumps in its rough, and the stand's seed heads (colour, share, size)
+  are one table for every landscape that grows that grass. So Mountain's meadow
+  could only take a paint of its own under blades the rough shares, and
+  Hawaii's heads stay the tan of California Coast's and the deserts'. What: a
+  stand colour in a landscape's carpet record for each ground, and a head
+  colour beside it. Cost: small; floor.js `carpetOf`, `STAND` and one KINDS
+  entry, plus pictures. No draw or blade more. Noticed while building the
+  owner's two colours, 1 December 2026 (RESEARCH, *Mountain's meadow and
+  Hawaii's native grass*).
 
 ## Under the hood
 
@@ -366,6 +441,12 @@ pack again, with its credit put back in ATTRIBUTION.md.
 ## Turned down
 
 One line each: the idea, when, and the owner's reason.
+
+- **The grass carpet's exact colour on phones** (step 5 of the 1.0 work's piece 1, "phones' exact colour") (2 December 2026). Removed by the owner before it was started: "dont worry about color match on phones. remove that".
+
+- **A thin far scatter of fescue on the Phone tier** (to put back the tufts 0.9.24 scattered across a links' rough at any distance; since the 1.0 work's carpet, Seaside's rough on a phone is bare paint past the carpet's 16 m) (2 December 2026). Offered with a side-by-side picture and a measurement on the owner's phone before it stayed; the owner: "Leave it". No reason given; the cost would have fallen on the tier that can least afford it.
+
+- **The grass carpet drawn in one go** (one ring mesh in place of a mesh a tile, to pay for a longer reach; step 4 of the 1.0 work's piece 1) (1 December 2026). Removed by the owner ("no lets just remove the carpet in one go step") on being told it was two to three days of work for under 1% of a frame by estimate: measured that morning, the card's cost follows the blades drawn and not the draws, the processor's share of 10 to 50 draws is about 0.03 to 0.1 ms, one draw loses each tile's culling and thinning, and a longer reach is more blades. RESEARCH, *The carpet's performance pass*.
 
 - **Leaderboards for the course of the week** (20 October 2026). Scrapped by the owner after seeing the three ways to do it: friends' scores swapped as codes, a public board on the website (a service to run and moderate), or the game posting scores itself (breaks "nothing ever sent anywhere").
 - **A native Godot version** (15 November 2026). Tried on one hole of the Pacific Northwest over six rounds (branch `godot-experiment`, kept, not merged; docs/history/GODOT_EXPERIMENT.md). The light was "clearly more capable", but it was not faster on the PC, most of its gains vanish in a browser and on a phone, and the estimate for a PC edition was 3 to 6 months plus two front ends to keep alike forever. The owner stopped it: "Lets abort the godot experiment entirely". What it found for the game came back alone (the course's woods carried past its line; RESEARCH, *The Godot experiment, stopped*).

@@ -28,7 +28,9 @@ test('the far heath stands on heather, at the ground, in the cushions\' colours'
  // toon material does not have would change nothing, and nothing would say.
  const shader = {vertexShader: T.ShaderLib.toon.vertexShader, fragmentShader: T.ShaderLib.toon.fragmentShader, uniforms: {}};
  heath.material.onBeforeCompile(shader, null);
- assert.ok(!shader.vertexShader.includes('#include <project_vertex>') && /heathStand=smoothstep\(28\.0,48\.0,heathD\)\*\(1\.-smoothstep\(114\.0,190\.0,heathD\)\)/.test(shader.vertexShader),
+ // Seaside has a carpet: the domes grow in on the near cushions' range from
+ // the ring's centre (floor.js DECOR; tests/carpet-wiring.test.mjs), not the camera.
+ assert.ok(!shader.vertexShader.includes('#include <project_vertex>') && /heathStand=smoothstep\(28\.0,48\.0,distance\(instanceMatrix\[3\]\.xz,floorFocus\)\)\*\(1\.-smoothstep\(114\.0,190\.0,heathD\)\)/.test(shader.vertexShader),
   'the domes do not grow in at 28-48 m and sink by the reach');
  const m = new T.Matrix4(), p = new T.Vector3(), q = new T.Quaternion(), s = new T.Vector3(), c = new T.Color();
  const leaf = new T.Color('#5a5a3c'), bloom = new T.Color('#a86aa8');
