@@ -35,8 +35,9 @@ sent the work back here ("merge, create patch release ... then go back onto
 the fairway 1.0 branch and start planning out piece 2"; "1.0 will come at
 some point once we get more pieces done"). **Piece 2, sky and light with
 weather** ("together. Move the weather pieces to piece 2"), **is being
-planned at that word and is not built until the owner has seen the plan and
-says go**; pieces 3 to 5 wait for the owner's word and are not raised. A
+built from the plan the owner saw, at their go of 3 December 2026** (the
+plan and the owner's five answers: TODO.md, *Fairway 1.0*); pieces 3 to 5
+wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
 are the branch's and hold while it carries the remaining pieces.
 RULES_HISTORY.md, *The 1.0 work*.

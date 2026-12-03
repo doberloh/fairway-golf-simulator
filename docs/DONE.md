@@ -25,6 +25,37 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Known wrong: `floodlit-night` fails beside a game on the card (branch `fairway-1-0`, 3 December 2026)
+
+- [x] **`floodlit-night` fails beside a game on the card, on 0.9.24's
+  build as on 0.9.25's: closed 3 December 2026, the card was the cause.**
+  The entry as it stood: found in the release's smoke run (2 December 2026;
+  DISTRIBUTION_REVIEW, *Addendum, 2 December 2026: v0.9.25*). Switching the
+  floodlights on about a second after a round opens froze the picture 667
+  to 2,650 ms, two to three seconds after the switch, while the arrival
+  camera was still coming down: 5 of 10 runs on 0.9.25, 2 of 5 on 0.9.24,
+  on more than one landscape. No shader program is created at the switch
+  and no game code runs long in the frozen frame
+  (docs/studies/fairway-1-0/flood-programs.mjs, flood-matrix.mjs,
+  flood-frames.mjs, local); a switch five seconds into play did not freeze.
+  Owed, with the card free: the journey on the 0.9.25 build, and whether
+  0.9.25's stalls are longer than 0.9.24's.
+
+  **What was done.** Run on 3 December 2026 with no game on the card (the
+  gate read 1.1%), three times on each build, alternating (0.9.24 by
+  `--file bench/ab/1-0-before/index.html`): **6 of 6 passed**
+  (bench/shots/smoke-logs/flood-free-card.log, local; RESEARCH, *Sky and
+  light by the hour: the first steps*). So the release run's failures were
+  the busy card, on both builds alike. The journey also passed on the
+  branch's build with the sky drawn last (step A1, the same day). The
+  longest frame of each run was not recorded, so whether 0.9.25's stalls
+  beside a game are longer than 0.9.24's stays unmeasured, and is not owed:
+  a timing taken beside a game means nothing. The entry's other notes were
+  observations, not followed up: a see-through tree copy is compiled with
+  no trees in it, so its first real draw may come in play; `whenLinked`
+  gives up after 15 s; a run of the journey beside a game would be fairer
+  switching after the arrival camera lands.
+
 ## Release 0.9.25 (2 December 2026)
 
 The owner, after playing piece 1 on the PC: "Looks good. merge, create patch

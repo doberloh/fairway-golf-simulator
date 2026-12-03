@@ -62,7 +62,7 @@ const HEMI=.95,SUN=3.05;
 import * as T from 'three';
 import {fountainDrops,dropAt,ringAt,jetAt} from './fountain.js';
 
-import {solarState,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount} from './daylight.js';
+import {solarState,hemiSky,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount} from './daylight.js';
 import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf} from './course.js';
 import {addVegetation,farWoodGeometry,snowTopped} from './vegetation.js';
 import {makeWaterMirror} from './water-mirror.js';
@@ -1914,7 +1914,7 @@ export class GolfView{
  }
 
  addSky(sunDir){
-  const bio=this.world.bio,blue=this.style==='blueprint',toon=this.style==='cartoon',material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(blue?'#0c2035':toon?'#64bcdf':bio.waterTint)},horizon:{value:new T.Color(blue?'#3c6176':bio.sky)},sun:{value:sunDir},skyTime:this.foliageTime,cloud:{value:bio.waterMurk},cloudAmount:{value:this.quality.clouds?0:1},cloudLight:{value:new T.Color(.97,.975,.96)},glowColor:{value:new T.Color(1,.72,.35)},afterglow:{value:0},discColor:{value:new T.Color(1,.96,.83)},starness:{value:0},starAngle:{value:0},starAxis:{value:new T.Vector3(...STAR_AXIS)},moonDir:{value:new T.Vector3(0,-1,0)},moonColor:{value:new T.Color()},moonRadius:{value:.04},moonAmount:{value:0}},vertexShader:'varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 vSky;uniform vec3 top,horizon,sun,cloudLight,glowColor,discColor;uniform vec3 starAxis;uniform float cloud,cloudAmount,skyTime,starness,starAngle,afterglow;uniform vec3 moonDir,moonColor;uniform float moonRadius,moonAmount;
+  const bio=this.world.bio,blue=this.style==='blueprint',toon=this.style==='cartoon',material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(blue?'#0c2035':toon?'#64bcdf':bio.waterTint)},horizon:{value:new T.Color(blue?'#3c6176':bio.sky)},sun:{value:sunDir},skyTime:this.foliageTime,cloud:{value:bio.waterMurk},cloudAmount:{value:this.quality.clouds?0:1},cloudLight:{value:new T.Color(.97,.975,.96)},glowColor:{value:new T.Color(1,.72,.35)},afterglow:{value:0},discColor:{value:new T.Color(1,.96,.83)},starness:{value:0},starAngle:{value:0},starAxis:{value:new T.Vector3(...STAR_AXIS)},moonDir:{value:new T.Vector3(0,-1,0)},moonColor:{value:new T.Color()},moonRadius:{value:.04},moonAmount:{value:0}},vertexShader:'varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',fragmentShader:`varying vec3 vSky;uniform vec3 top,horizon,sun,cloudLight,glowColor,discColor;uniform vec3 starAxis;uniform float cloud,cloudAmount,skyTime,starness,starAngle,afterglow;uniform vec3 moonDir,moonColor;uniform float moonRadius,moonAmount;
  /* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}float fbm(vec2 p){float f=0.;float a=.5;for(int i=0;i<5;i++){f+=a*noise(p);p=p*2.03+3.1;a*=.5;}return f;}
  float hash3(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
  // Stars are cells on the sky dome, nearly all of them empty. Quantising the
@@ -1967,7 +1967,20 @@ export class GolfView{
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
-    const sky=new T.Mesh(new T.SphereGeometry(7500,32,16),material);this.sky=sky;this.skyMaterial=material;this.group.add(sky);this.skyTopBase=material.uniforms.top.value.clone();this.skyHorizonBase=material.uniforms.horizon.value.clone();
+    const sky=new T.Mesh(new T.SphereGeometry(7500,32,16),material);this.sky=sky;this.skyMaterial=material;this.group.add(sky);
+  // THE SKY IS DRAWN AFTER EVERYTHING SOLID (piece 2 of the 1.0 work, step A1,
+  // 3 December 2026). It was renderOrder 0 with one of the first materials
+  // made, so it shaded nearly the whole screen -- its noise, stars and glow --
+  // before the course painted over most of it. Drawn after the ground's 1, the
+  // depth test skips every pixel something solid already covers. That needs
+  // the vertex shader's `z = w` above (three's own Sky and cube background do
+  // the same): the dome sits at the far plane, depth 1, and passes (three's
+  // default LessEqual) only where nothing was drawn. Without it the dome, shrunk
+  // to 90% of the far plane and capped at 7.5 km, would paint over the far
+  // ring beyond it -- and in the overview, whose far plane reaches 10-17 km,
+  // over most of the distant land. Transparent things (water, clouds) are
+  // drawn after the solid list either way, so they still lie over the sky.
+  sky.renderOrder=2;this.skyTopBase=material.uniforms.top.value.clone();this.skyHorizonBase=material.uniforms.horizon.value.clone();
   // Capture the sky for physically based material reflections. Kept as its own
   // pass because a moving sun has to be able to run it again.
   this.envScene=new T.Scene();this.envScene.add(sky.clone());this.refreshEnvironment();
@@ -3871,7 +3884,11 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   if(!this.timed||!this.world)return;
   const d=this.daylight;
   if(d.rate)d.hour=advance(d.hour,d.rate,dt);
-  const solar=solarState(d.hour,this.world.bio.sun);this.solar=solar;
+  // The landscape's shade hue and the evening fill's strength (daylight.js
+  // EVENING_FILL; B1, 3 December 2026). `eveningFill` is never set by the game:
+  // a capture build sets it on its `__view` (an option key, e.g. 'strong') to
+  // show the owner each strength from one build; unset, daylight.js FILL rules.
+  const solar=solarState(d.hour,this.world.bio.sun,this.world.bio.light?.shade,this.eveningFill);this.solar=solar;
   this.sunDir.copy(solar.direction);
   // The green shading follows the real sun rather than a fixed bearing, so it
   // needs the direction every time the clock moves.
@@ -3884,7 +3901,10 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   for(const light of this.csm?.lights||[]){light.color.copy(key);light.intensity=keyIntensity;}
   if(this.csm)this.csm.lightDirection.copy(solar.direction).negate().normalize();
   const t=solar.tintAmount;
-  this.hemi.color.copy(this.hemiSkyBase).lerp(solar.tint,t);
+  // The sky half takes the evening fill (daylight.js hemiSky): the shade's own
+  // light goes cool and a little brighter at a low sun. The ground half below
+  // and the intensity are as they were, so the bounce still only falls.
+  hemiSky(this.hemiSkyBase,solar,this.hemi.color);
   this.hemi.groundColor.copy(this.hemiGroundBase).lerp(solar.groundTint,t);
   this.hemi.intensity=this.hemiBaseIntensity*solar.hemiScale;
   // A landscape's own exposure (biomes.js light) is a daylight setting: the
@@ -4066,7 +4086,9 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // goes solid, and the frustum and the instance cull do the rest. The sky dome
   // is 7.5 km across and would be cut by a nearer far plane, so it follows the
   // camera and shrinks to fit inside it; its colour is a function of direction
-  // only, so neither move changes what it looks like.
+  // only, so neither move changes what it looks like. (Since 3 December 2026
+  // the dome's shader puts it at the far plane itself -- addSky, THE SKY IS
+  // DRAWN AFTER EVERYTHING SOLID -- so the shrink is belt and braces now.)
   {const far=Math.max(1500,this.scene.fog.far*1.05);
    if(Math.abs(this.camera.far-far)>1){this.camera.far=far;this.camera.updateProjectionMatrix();}
    if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;this.breeze.value=.55+(this.world.settings.wind||0)*.07;{const wa=(this.world.settings.windDirection||0)*Math.PI/180;this.windVec.value.set(Math.sin(wa),Math.cos(wa));}{const w=this.world.settings.wind||0,speed=1.6+.13*w,amp=.12+.016*w;for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){

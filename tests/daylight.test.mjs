@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
- solarState, solarPhase, advance, wrapHour, formatClock, phaseName,
+ solarState, hemiSky, solarPhase, advance, wrapHour, formatClock, phaseName,
  defaultHour, legacyElevation, peakElevation, hourForElevation,
  SUNRISE, SUNSET, TIME_RATES, PRESETS, starRotation, STAR_AXIS,
 } from '../src/daylight.js';
@@ -282,6 +282,8 @@ test('ground bounce only ever dims as the sun goes down', () => {
  // The sky may stay bright through dusk -- that half is a lit sky and is allowed
  // to be. Only the ground half is bounce.
  const SKY_BASE = new T.Color('#cce5ff');
- const skyAt = h => { const s = solarState(h, 23); return lum(SKY_BASE.clone().lerp(s.tint, s.tintAmount)); };
+ // hemiSky: the sky half as the renderer applies it, the evening fill included
+ // (B1, 3 December 2026; tests/evening-fill.test.mjs).
+ const skyAt = h => { const s = solarState(h, 23, '#8a98b0'); return lum(hemiSky(SKY_BASE, s)); };
  assert.ok(skyAt(19.3) > skyAt(20), 'the sky still darkens into night');
 });

@@ -111,11 +111,70 @@ const TWILIGHT = new T.Color('#8a77a8');
 const DUSK_GROUND = new T.Color('#6b4526');
 
 const mix = (a, b, t) => a.clone().lerp(b, t);
+const luminance = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
+
+// THE EVENING FILL (piece 2 of the 1.0 work, step B1, 3 December 2026). At a
+// low sun the hemisphere's SKY half -- the only light inside a cast shadow --
+// went toward DUSK, an orange as warm as the sun's own, so evening shade was
+// the sunlit side's colour made darker. Now, as the sun drops, that half is
+// pulled toward the landscape's cool shade hue (biomes.js `light.shade`, the
+// colour the toon ramp's dark steps already lean to), and its value rises: 1 at
+// 15 degrees, the option's `gain` by 3 degrees (eased), back to 1 as the sun
+// goes under (by `nightness`, so a night is exactly today's night).
+//
+// - The rise is in the COLOUR, never `hemi.intensity`: that scales the ground
+//   bounce too, and a rising bounce is the tall-grass glow recorded above.
+//   The ground half, the bounce, is untouched and still only falls.
+// - The pull sets the hue only. The colour is then scaled so its luminance is
+//   today's times the gain: the shade colours are far darker than the sky
+//   half (#7f93b0 against #cce5ff), and a plain mix toward one would dim the
+//   shade further -- the opposite of the point.
+// - Nothing moves with the sun 25 degrees up or higher (the owner's midday
+//   look): both weights are exactly 0 there, and `hemiSky` then does the old
+//   arithmetic, step for step.
+// - No light is added (a light count change rebuilds every program) and the
+//   exposure is not touched (the Godot dead end: the fill lit the shade, not
+//   exposure).
+//
+// The owner picks from pictures: three strengths, one line chooses (`FILL`).
+// `off` is today's light to the last digit. PLACED, all of them: the gains
+// 1.12 / 1.25 / 1.4 and pulls .5 / .75 / 1 are the plan's guesses, and the
+// anchors 25, 15 and 3 degrees were chosen, not measured.
+export const EVENING_FILL = {
+ off: {gain: 1, pull: 0},
+ mild: {gain: 1.12, pull: .5},
+ medium: {gain: 1.25, pull: .75},
+ strong: {gain: 1.4, pull: 1},
+};
+export const FILL = EVENING_FILL.medium;
+// A landscape with no `light` record (biomes.js TRAITS default `light: null`)
+// is pulled toward this, the cool of the midwest and parkland records. PLACED.
+export const FILL_COOL = '#8494bc';
+// Elevations, degrees: the pull starts at FILL_FROM and is whole by FILL_FULL;
+// the value starts rising at FILL_FULL and peaks at FILL_PEAK.
+export const FILL_FROM = 25, FILL_FULL = 15, FILL_PEAK = 3;
+const fillOption = f => typeof f === 'string' ? EVENING_FILL[f] ?? FILL : f && Number.isFinite(f.gain) && Number.isFinite(f.pull) ? f : FILL;
+
+// The hemisphere's sky colour for one instant, written into `out`: the base
+// (renderer.js hemiSkyBase) pulled toward the air's tint as it always was,
+// then -- only where the evening fill is at work -- its hue moved toward the
+// cool fill and its value lifted. The renderer applies exactly this.
+export function hemiSky(base, s, out = new T.Color()) {
+ out.copy(base).lerp(s.tint, s.tintAmount);
+ if (!(s.fillShare > 0) && (s.fillGain ?? 1) === 1) return out;
+ const today = luminance(out);
+ out.copy(base).lerp(s.fillTint, s.tintAmount);
+ return out.multiplyScalar(today * s.fillGain / Math.max(luminance(out), 1e-6));
+}
 
 // Everything the renderer needs for one instant, derived from sun elevation
 // rather than from the clock. Keying off elevation means a biome with a high
 // noon and one with a low noon both get a correct dusk without a special case.
-export function solarState(hour, biomeSun) {
+//
+// `shade` (the landscape's `light.shade`) and `fill` (an EVENING_FILL option or
+// its key) only shape the evening fill; a caller that passes neither gets the
+// fallback cool and the chosen FILL.
+export function solarState(hour, biomeSun, shade = null, fill = FILL) {
  const peak = peakElevation(biomeSun), phase = solarPhase(hour);
  const elevation = Math.sin(phase) * peak;
  // The moon rides the opposite half of the same arc, so it is up exactly when
@@ -155,6 +214,12 @@ export function solarState(hour, biomeSun) {
  // Reaches a full 1. The old ceiling of .92 left eight percent of the daytime
  // sky blue mixed into the ambient permanently, so night never quite arrived.
  const tintAmount = Math.max(warmth * .55, nightness);
+ // The evening fill (EVENING_FILL above). Both weights are exactly 0 from
+ // FILL_FROM up and once nightness is 1.
+ const f = fillOption(fill), evening = 1 - nightness;
+ const fillShare = f.pull * smoothstep(FILL_FROM, FILL_FULL, elevation) * evening;
+ const fillGain = 1 + (f.gain - 1) * smoothstep(FILL_FULL, FILL_PEAK, elevation) * evening;
+ const fillTint = fillShare > 0 ? mix(tint, new T.Color(shade || FILL_COOL), fillShare) : tint;
 
  return {
   hour: wrapHour(hour), phase, elevation, moonElevation, dayness, warmth, sunUp, nightness,
@@ -172,6 +237,9 @@ export function solarState(hour, biomeSun) {
   keyScale: sunUp ? dayness : 0,
   moonIntensity: sunUp ? 0 : .34 * smoothstep(-2, 10, moonElevation),
   tint, tintAmount,
+  // The hemisphere's sky half only (hemiSky); the dome, fog, water and mist
+  // keep `tint` and `tintAmount`.
+  fillTint, fillShare, fillGain,
   groundTint: mix(DUSK_GROUND, GROUND_NIGHT, nightness),
   // Also a scale reaching exactly 1 by day. Ambient never falls to zero: a
   // course you cannot read is a bug, not a mood, and the glow ball only solves

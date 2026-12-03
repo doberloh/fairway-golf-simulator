@@ -53,8 +53,8 @@ idea hunt. **Piece 1, the ground, was merged into `main` and released as
 create patch release, release to github, push demo to the live site, then
 go back onto the fairway 1.0 branch and start planning out piece 2");
 what it left open is in the lists below. **Piece 2, sky and light by the
-hour with the weather, is being planned** (the same message); it is built
-only when the owner has seen the plan. Pieces 3 to 5 are not to be raised
+hour with the weather, is being built** (planned at the same message; the
+owner's "Go", 3 December 2026). Pieces 3 to 5 are not to be raised
 until the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
@@ -645,13 +645,57 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   weather pieces to piece 2"): overcast, showers and a wet course, and wind
   and rain that change during a round (IDEAS.md, *Rain and a wet course*
   and the weather idea above it, both marked as this piece's). **Being
-  planned** (the owner, 2 December 2026: "start planning out piece 2"): a
-  first plan in ten steps, from a reading of the code with nothing run, is
-  `docs/studies/fairway-1-0/PIECE-2-PLAN.md` (local) and, in the owner's
-  words, on the work page with five questions. **Nothing is built until
-  the owner says go.** Unproven in the plan: that the sky dome is drawn
-  before the course today (the first step's saving rests on it), the
-  god-ray mask every other frame, one shadow tap on the far cascades.
+  built** at the owner's "Go" (3 December 2026, on the work page), from the
+  plan in ten steps (`docs/studies/fairway-1-0/PIECE-2-PLAN.md`, local).
+  The owner's other answers that day, word for word: how far the midday
+  look may move, "change whatever you need that helps with the re work.";
+  weather on by default, "Off unless chosen" ("Make sure that wind is in
+  the weather settings, course of the week having its own generated
+  weather is cool. Lets display that and let the user decide if they want
+  the weather on or off."); rain, "Softer greens and less fairway roll";
+  announced, "A forecast before the round, and the wind before each shot".
+  For the weather's design: the wind's controls move in with the weather
+  settings; the course of the week shows its own forecast and each player
+  chooses whether to play it. Open for later: one board for a week's
+  scores with and without its weather.
+
+  **Done so far** (RESEARCH, *Sky and light by the hour: the first steps*):
+  - Step 0, the tools: `frame-ab --hour` (and `frame-sweep --hour`) and
+    five capture views at eye height at set hours (`tee-sun-*`,
+    `green-low-*`), each tried once on the 0.9.25 build; the 0.9.25 build
+    kept as `bench/ab/2-before/index.html` (local); runs log as
+    `--goal fairway-1-0-p2`.
+  - Step A1, the sky dome drawn after everything solid: built; the smoke
+    journeys `boot`, `no-late-shaders` and `floodlit-night` pass. The plan's
+    premise, that the dome was drawn before the course, is true (checked
+    by reading three's sort). Measured against 0.9.25 with the card free
+    (3 December 2026): every playing view faster or level on all five
+    tiers, Classic Parkland at noon and golden hour and Seaside at noon
+    (Phone 16 to 27%, Medium 3 to 6%, High 4 to 5%, Ultra 1 to 4%, Low 0 to
+    3%). **Left open:** the all-sky view straight up at the noon sun reads
+    0.01 to 0.07 ms slower (level on Medium when measured alone, 0.13 to
+    0.14 ms on Phone), unexplained; A2's texture read in place of the
+    dome's noise is where that view gets its saving, so measure it again
+    then. Thirteen landscapes not measured.
+  - Step B1, the evening fill (cooler, slightly brighter shade at a low
+    sun): built with a placeholder strength (`medium`). Seen in stills only
+    (3 December 2026): Classic Parkland, Desert Resort, Seaside, the
+    Pacific Northwest and Hawaii on Medium, five views each at golden hour
+    and dusk, 0.9.25 beside mild, medium and strong
+    (`docs/studies/fairway-1-0/p2-fill/`, local; sheets sent to the owner).
+    At golden hour the shade goes from brown to a cool green, more with
+    each strength; strong turns Parkland's shade toward teal. **The owner
+    picks the strength** (asked on the work page, recommended medium).
+    **Not seen:** in play; at dawn, which moves the same way; the other ten
+    landscapes; any tier but Medium.
+    **Found in those stills, open:** at dusk (the sun 1.5 degrees under)
+    the ground is close to black with or without the fill, which fades out
+    with `nightness`; whether the fill should hold through twilight is
+    asked of the owner. A green in full shadow at golden hour is still
+    very dark (the plan's B3, greens stay lit).
+
+  Still unproven in the plan: the god-ray mask every other frame, one
+  shadow tap on the far cascades. Next: A2, the cloud banks.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and
@@ -670,7 +714,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   owner can check*).
 - [ ] **Every graphics change leaves the frame rate better on every tier**
   (the owner, 29 November 2026), measured against the build before it; the
-  build before piece 1 is `bench/ab/1-0-before/index.html` (local, 0.9.24).
+  build before piece 1 is `bench/ab/1-0-before/index.html` (local, 0.9.24),
+  before piece 2 `bench/ab/2-before/index.html` (local, 0.9.25).
   A change not yet measured, because a game was on the card, is listed on
   the page as not measured.
 - [ ] **The memory lines in `tools/gpu-gate.mjs` are PLACED** (2 GB of RAM
@@ -692,24 +737,6 @@ outlines and its big ZIPs, with the darker grass, before it, 0.9.21 (DONE.md,
 with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
-
-- [ ] **`floodlit-night` fails beside a game on the card, on 0.9.24's
-  build as on 0.9.25's** (2 December 2026, the release's smoke run;
-  DISTRIBUTION_REVIEW, *Addendum, 2 December 2026: v0.9.25*). Switching the
-  floodlights on about a second after a round opens froze the picture 667
-  to 2,650 ms, two to three seconds after the switch, while the arrival
-  camera was still coming down: 5 of 10 runs on 0.9.25, 2 of 5 on 0.9.24,
-  on more than one landscape. No shader program is created at the switch and no
-  game code runs long in the frozen frame
-  (docs/studies/fairway-1-0/flood-programs.mjs, flood-matrix.mjs,
-  flood-frames.mjs, local); a switch five seconds into play did not freeze.
-  **Owed, with the card free:** the journey on the 0.9.25 build (it passed
-  in every earlier full run on the branch), and whether 0.9.25's
-  stalls are longer than 0.9.24's, which ten runs beside a game read as
-  yes and cannot settle. If the journey is to be run beside a game at all,
-  it should switch after the arrival camera lands. Seen and not checked: a
-  see-through tree copy is compiled with no trees in it, so its first real
-  draw may come in play; `whenLinked` gives up after 15 s.
 
 - [ ] **The `online` smoke journey's "the host flies the guest's ball" step
   timed out** (25 November 2026, branch `builder-outlines`): 30 s waiting

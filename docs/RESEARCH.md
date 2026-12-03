@@ -4554,6 +4554,9 @@ nearer far plane would cut, so it follows the camera and is scaled to 90% of
 the far plane; its colour depends on direction only, so neither changes its
 look -- except for the water probes, which render the scene from each pond:
 the sky goes back to full size at the origin for them and returns after.
+(Since 3 December 2026 the dome's shader also puts it at the far plane and it
+is drawn after everything solid, so the scaling is belt and braces: RESEARCH,
+*Sky and light by the hour: the first steps*, step A1.)
 **Measured, it saves nothing on the courses as generated.** From the player's
 view on Low (fog ends at 3.5 km) a nine-hole course has nothing past the fog to
 cut: draws 364 and triangles 42,369,644 identical before and after, 2.41 ms of
@@ -9569,7 +9572,10 @@ captures unless it says otherwise.
   chunk is patched to read all three.
 - **The rim** (textures.js `rimLit`, painted crowns only): (1 - n.v)^4 times
   .35, times the hemisphere's sky colour plus the sun's colour times
-  (sun behind)^2 times .9, times the surface colour. Round 1 had (1 - n.v)^3
+  (sun behind)^2 times .9, times the surface colour. (Since 3 December 2026
+  that sky colour goes cool and a little brighter at a low sun, not toward
+  dusk's orange: RESEARCH, *Sky and light by the hour: the first steps*,
+  step B1.) Round 1 had (1 - n.v)^3
   and .6 of the sun: pale crowns (birch, aspen, autumn yellows) went pastel.
   Not on grass: its normals point up, so the term would light every clump.
 - **The bounce**: the hemisphere's ground colour is half the old olive #777855
@@ -9586,7 +9592,12 @@ captures unless it says otherwise.
 - **Twilight** (daylight.js): the air's tint runs DUSK #e8925c, TWILIGHT
   #8a77a8, NIGHT #16233f as the sun goes from 1.5 degrees up to 3.5 under;
   luminance .385, .213, .015, so it still only darkens. Without the middle
-  colour the half-way air was a brown-grey.
+  colour the half-way air was a brown-grey. Since 3 December 2026 the
+  hemisphere's sky half no longer simply follows this tint below 25 degrees
+  of sun: its hue leans to the landscape's shade colour and its value rises
+  a little before night (the evening fill; RESEARCH, *Sky and light by the
+  hour: the first steps*, step B1). The dome, fog, water and mist still
+  follow it.
 - **The afterglow** (renderer.js sky shader): strength smoothstep(-6, -.5,
   sun elevation) times (1 - smoothstep(1, 12, elevation)) -- from twelve
   degrees up to six under, strongest at the horizon. Near the horizon (exp(-7
@@ -21826,3 +21837,226 @@ and no page error in either. (The swap reaches the main bundle only; a
 player's shot is flown there.)
 
 **Not seen.** No person has watched a drive roll out in the game with this.
+
+## Sky and light by the hour: the first steps (3 December 2026, the fairway-1-0 branch)
+
+Piece 2 of the 1.0 work, built at the owner's "Go" (3 December 2026, on the
+work page; the plan is `docs/studies/fairway-1-0/PIECE-2-PLAN.md`, local).
+Rendering and tooling only: no generated ground moved, no version number
+changes. The owner's other answers that day, word for word: how far the
+midday look may move, "change whatever you need that helps with the re
+work."; weather on by default, "Off unless chosen" ("Make sure that wind is
+in the weather settings, course of the week having its own generated
+weather is cool. Lets display that and let the user decide if they want the
+weather on or off."); rain, "Softer greens and less fairway roll"; how
+weather is announced, "A forecast before the round, and the wind before
+each shot".
+
+### Step 0: measuring and picturing at an hour
+
+- **`frame-ab --hour <decimal hour | dawn | morning | noon | afternoon |
+  golden | dusk | night>`** times frames with the round's clock set and
+  frozen at that hour. A name is a sun HEIGHT, so a different clock in each
+  landscape (tools/capture/capture.mjs `hourFor`, the hours the capture views
+  take). It drives the player's own Time popover (`#clockButton`, the
+  `#timeHour` slider, the Frozen chip), opened, set and closed before any
+  frame is timed, because a plain built page has no other way in: a round
+  starts at 12:00 whatever hour was saved (daylight.js `roundHour`), and
+  `window.__view` exists only in capture builds. So it works on older builds
+  too: tried on the frozen 0.9.25 build (`bench/ab/2-before/index.html`,
+  local) at 18.5, the header read "hour 18.50, clock 6:30 PM frozen". The
+  hour goes into the result's JSON (`hour`, `hourName`, and the clock as the
+  page showed it per round and per spot) and into the card's run log; a run
+  stops if the slider did not take the hour, the popover stayed open over the
+  frames or the clock moved between spots. The menu spots refuse it (the
+  backdrop keeps its own hour). `frame-sweep --hour` passes it on and puts
+  the hour in each saved run's name.
+- **Five capture views** (tools/capture/overhaul.mjs) stand where a golfer
+  does: `tee-sun-golden` and `tee-sun-noon` (hole 1's back tee at 1.7 m,
+  facing the sun's bearing; at golden hour pitched so the low sun is at the
+  top of the frame, at noon level), and `green-low-noon`, `green-low-golden`,
+  `green-low-dusk` (hole 2's green from 25 m short of its centre, 1.7 m up).
+  The capture loop now sets the hour, lets two frames pass, then places the
+  camera: a sun-facing camera placed in the same step read the sun of the
+  view before. Each view's hour is written into meta.json. Tried once on a
+  capture build of 0.9.25 (Classic Parkland, Medium): four views, no errors.
+- The card's run log for the goal `fairway-1-0` met its 1,000-run cap;
+  piece 2's runs log as `fairway-1-0-p2`. The 0.9.25 build is kept as piece
+  2's "before" in `bench/ab/2-before/` (local), as `bench/ab/1-0-before/` is
+  0.9.24 for piece 1.
+
+### Step A1: the sky dome drawn after everything solid
+
+**What the plan assumed, checked by reading.** three.js 0.186.0 sorts the
+solid list (src/renderers/webgl/WebGLRenderLists.js, `painterSortStable`)
+by group order, then `renderOrder`, then material id, then the material's
+variant, then distance. The dome was `renderOrder` 0 and one of the first
+materials made, so it was drawn first and shaded nearly the whole screen --
+its noise clouds, stars and glow -- before the ground (`renderOrder` 1), the
+trees and everything else painted over most of it. The plan's unproven
+premise (TODO, piece 2: "that the sky dome is drawn before the course
+today") is true.
+
+**Why `renderOrder = 2` alone would have been wrong.** Drawn last with the
+depth test, the dome is kept only where it is nearer than what is drawn.
+But it is scaled to 90% of the far plane and capped at a 7.5 km radius,
+while the far ring reaches 13 km and the overview's far plane 10.5-16.8 km:
+drawn last at its own depth it would have painted over every piece of solid
+land beyond its radius. So the dome's vertex shader now ends
+`gl_Position.z = gl_Position.w`, as three's own Sky and cube backgrounds do:
+the dome sits at the far plane, depth 1, and passes three's default
+LessEqual test only where nothing solid was drawn. renderer.js `addSky`,
+*THE SKY IS DRAWN AFTER EVERYTHING SOLID*; the shrink to fit the far plane
+is kept, now belt and braces.
+
+**The other passes, read one by one.** The god rays' mask hides the sky
+anyway. The water mirror renders its own scene. The water probes
+(CubeCamera, near 1, far 20,000 m) put the sky back at the origin at full
+size first, as before, and with z = w it still lies at their far plane. The
+environment map is a clone of the dome sharing its material; PMREM's pass
+never clears or writes depth, so the depth stays 1.0 and the sky passes.
+Transparent things (water, clouds) are drawn after the
+whole solid list, so they still lie over the sky.
+
+**Checked in the browser:** the smoke journeys `boot`, `no-late-shaders`
+and `floodlit-night` pass on the new build (3 December 2026, card free).
+
+**Measured, 3 December 2026, no game on the card** (`tools/frame-ab.mjs`,
+`dist/` against `bench/ab/2-before/index.html`, four rounds, spots
+tee1/tee5/tee9/sun, 1600x900 at 2x; the table is
+`node docs/studies/fairway-1-0/p2-table.mjs p2-a1`, local). The card's
+median time a frame, before and after, real GPU arm. B1 is in the same
+build and costs the card nothing (uniform values), so the change is A1's.
+
+| Landscape, hour | Tier | tee 1 | tee 5 | tee 9 | toward the sun |
+|---|---|---|---|---|---|
+| Classic Parkland, noon | Phone | 0.39 to 0.32 ms (-18%) | 0.31 to 0.22 (-27%) | 0.33 to 0.26 (-21%) | 0.12 to 0.13 (+8%) |
+| | Low | 0.50 to 0.50 (+1%; best load -1%) | 0.43 to 0.41 (-3%) | 0.45 to 0.43 (-3%) | 0.25 to 0.26 (+2%) |
+| | Medium | 1.00 to 0.97 (-3%) | 0.88 to 0.83 (-6%) | 0.92 to 0.87 (-5%) | 0.37 to 0.40 (+8%) |
+| | High | 1.86 to 1.78 (-4%) | 1.49 to 1.41 (-5%) | 1.66 to 1.58 (-5%) | 1.05 to 1.07 (+2%) |
+| | Ultra | 2.42 to 2.36 (-2%) | 1.79 to 1.72 (-4%) | 2.10 to 2.03 (-4%) | 1.40 to 1.42 (+1%) |
+| Classic Parkland, golden hour (19.04 h) | Phone | 0.37 to 0.31 (-16%) | 0.30 to 0.23 (-21%) | 0.34 to 0.27 (-20%) | 0.35 to 0.29 (-17%) |
+| | Medium | 1.04 to 0.99 (-5%) | 0.93 to 0.87 (-6%) | 1.03 to 0.97 (-6%) | 1.09 to 1.03 (-6%) |
+| | Ultra | 2.65 to 2.62 (-1%) | 2.16 to 2.12 (-2%) | 2.64 to 2.60 (-1%) | 3.65 to 3.59 (-2%) |
+| Seaside Links, noon | Low | 0.58 to 0.57 (-1%) | 0.46 to 0.45 (-1%) | 0.60 to 0.59 (0%) | 0.24 to 0.25 (+3%) |
+| | High | 1.89 to 1.81 (-4%) | 2.40 to 2.35 (-2%) | 3.41 to 3.36 (-1%) | 2.08 to 2.15 (+3%) |
+
+- **Every playing view is faster or level on every tier**, most on Phone
+  (a fifth to a quarter of the card's frame), least on Low and on Seaside,
+  where less of the screen was sky under the course.
+- **The view straight up at the noon sun reads 0.01 to 0.07 ms slower**
+  (+1 to +8%). It is nearly all sky, so nothing is saved there, and it is
+  the lightest frame in the game. Measured by itself (`--spots sun`,
+  400 frames): Medium is level (0.38 to 0.38 ms best load, card at full
+  clock -2%), Phone still reads 0.13 to 0.14 ms. Not explained; a guess,
+  unproven, is that a depth test against the far plane itself costs the
+  card a little more than one it could pass wholesale. At golden hour the
+  same spot is faster, because a low sun puts the course in the picture.
+  A2 replaces the dome's noise with a texture read, which is where an
+  all-sky view gets its saving.
+- **The picture is unchanged** (`--shots`, Classic Parkland, Medium, noon):
+  pixels changed between the two builds 0.03 to 0.31% a spot, under the
+  2.5 to 4.4% between two loads of one build (the moving grass and clouds).
+- The processor's time a frame reads the same within the timer's 0.1 ms.
+- Not measured: the other thirteen landscapes, Low and High at golden hour,
+  and the phone profile (`--device iphone-13`).
+
+### Step B1: the evening fill
+
+**What was wrong.** Inside a cast shadow the only light is the hemisphere
+light's SKY half. As the sun dropped, that half went toward the air's DUSK
+tint (#e8925c), an orange as warm as the sun's own, so evening shade was the
+sunlit side's colour made darker, not the cool, lit shade a low sun gives.
+The Godot experiment had found the same thing from the other side: "What
+lit the shade was the fill light, not exposure"
+(docs/history/GODOT_EXPERIMENT.md, *Dead ends, kept so nobody repeats
+them*, adaptive exposure); a fixed exposure alone left its evening ground
+black.
+
+**The model** (daylight.js `EVENING_FILL`, `FILL`, `FILL_COOL`,
+`FILL_FROM` / `FILL_FULL` / `FILL_PEAK`, `hemiSky`; `solarState(hour,
+biomeSun, shade, fill)`; applied in renderer.js `updateDaylight`). Only the
+sky half's colour changes:
+
+- its HUE is pulled toward the landscape's `light.shade` (the colour the
+  toon ramp's dark steps already lean to; #8494bc for a landscape with no
+  light record, the cool of the Midwest and Parkland records), from nothing
+  at 25 degrees of sun to the option's whole `pull` at 15 degrees;
+- its LUMINANCE is set to the old luminance times a gain: 1 at 15 degrees,
+  rising (eased) to the option's `gain` at 3 degrees, and back to 1 by full
+  night (it fades with `nightness`, so a night is exactly the old night).
+  The pull alone would dim the shade (the shade colours, #7f93b0 and the
+  like, are far darker than the sky half's #cce5ff), so the colour is
+  rescaled to the wanted luminance after the hue is set.
+
+Options, all PLACED (the plan's guesses, not measured): `off` gain 1, pull
+0 (the old light to the last digit); `mild` 1.12, .5; `medium` 1.25, .75;
+`strong` 1.4, 1. The elevations 25, 15 and 3 degrees are PLACED too, and so
+is #8494bc. **`FILL` is `medium` as a placeholder: the owner has not picked
+a strength yet**, and is to pick it from pictures. At 8 degrees of sun on
+Puget Sound the sky half's luminance against the old is 1.075 / 1.156 /
+1.25 (mild / medium / strong; pinned in tests/evening-fill.test.mjs).
+
+**What it does not change.** Nothing moves with the sun 25 degrees up or
+higher, nor at full night: both weights are exactly 0 there and `hemiSky`
+does the old arithmetic. The ground half (the bounce) and `hemi.intensity`
+are untouched: the rise is in the colour because the intensity scales the
+bounce too, and a bounce that rises at sunset is the tall grass glowing
+after sunset (daylight.js, above `DUSK_GROUND`). No light is added (a light
+count change rebuilds every shader program) and the exposure is not
+touched. The dome, fog, water and mist keep the air's tint as before.
+
+**What else it moves.** It is keyed on the sun's height, so dawn changes as
+well as evening, and with it twilight, floodlit dusk and the menu
+backdrop's low-sun hours. The painted crowns' rim (textures.js `rimLit`)
+and the High and Ultra clouds' rim (clouds.js) read the hemisphere's sky
+colour, so at a low sun they go cooler and a little brighter too.
+
+**Departures.** The lift is for a cartoon picture whose evening shade stays
+readable, not taken from any measurement of real evening light (our
+reasoning, unsourced: real shade gets darker as the sun drops, if bluer).
+Its size is the plan's guess, not yet judged by eye by anyone, and the
+owner's to set. A capture build can
+switch it live (`window.__view.eveningFill = 'off' | 'mild' | 'medium' |
+'strong'`); the game never sets it, and there is no player setting.
+
+**Tests:** tests/evening-fill.test.mjs (nine: off equals the old light at
+every hour; unchanged at 25 degrees and above and at night; the value rises
+and the hue cools between 15 and 3 degrees; the bounce never rises from
+12:45 to 22:00; below 3 degrees the sky half only falls; the fallbacks);
+tests/daylight.test.mjs's last check reads the sky half through `hemiSky`.
+
+**Seen, in stills only** (3 December 2026; `docs/studies/fairway-1-0/p2-fill/`
+makes them, local: capture builds of 0.9.25 and of the working tree with
+`FILL` at mild, medium and strong; seed FAIRWAY, Medium, 1600x900; views
+`tee-sun-golden`, `green-low-golden`, `h1-golden`, `green-low-dusk`,
+`h2-dusk`; Classic Parkland, Desert Resort, Seaside, the Pacific Northwest,
+Hawaii; 0 page errors).
+- **Golden hour** (the sun 5 degrees up): cast shade on turf goes from a
+  dark brown-olive to a cool green, a step more with each strength. Strong
+  turns Parkland's shaded rough toward teal, and on Seaside sets a
+  blue-green bank against golden fescue.
+- **Dusk** (1.5 degrees under): no difference to the eye at any strength.
+  The ground is close to black with or without the fill, because both of
+  its weights are multiplied by `1 - nightness` and the hemisphere's scale
+  has already fallen. Whether the fill should hold through twilight is the
+  owner's call, asked on the work page; night would stay as it is.
+- A green in full cast shadow at golden hour stays very dark at every
+  strength (the plan's B3).
+
+**Not seen:** in play; at dawn, which moves the same way; the other ten
+landscapes; Phone, Low, High and Ultra. The owner has not picked a strength
+(asked 3 December 2026, medium recommended).
+
+### The floodlit-night smoke journey with the card free (3 December 2026)
+
+Owed since the 0.9.25 release run, where it failed beside a game on both
+0.9.25's and 0.9.24's builds (DISTRIBUTION_REVIEW, *Addendum, 2 December
+2026: v0.9.25*). Run with no game on the card (the gate read 1.1%), three
+times on each build, alternating (0.9.24 by `--file
+bench/ab/1-0-before/index.html`): 6 of 6 passed
+(bench/shots/smoke-logs/flood-free-card.log, local). The failure in the
+release run was the busy card, on both builds alike. The longest frame of
+each run was not recorded, so whether 0.9.25's stalls beside a game are
+longer than 0.9.24's stays unmeasured; it is not owed, since a timing taken
+beside a game means nothing.
