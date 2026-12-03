@@ -80,6 +80,9 @@
 .studio-bar.compact{padding:6px 10px;gap:6px}.studio-bar.compact>div{display:none}
 .studio-bar.compact button:has(svg){font-size:0;gap:0}.studio-bar.compact button svg{width:16px;height:16px}
 @media(prefers-reduced-motion:reduce){.studio-bar{transition:none}}
+/* The studio's fly pad is a phone's (round-phone.css): where there are keys
+   to fly with, it is not drawn. */
+.studio-bar>.studio-fly{display:none}
 #world[data-mode="studio"] .bottom-area,#world[data-mode="studio"] #shotResult,#world[data-mode="studio"] .flag-label,#world[data-mode="studio"] .aim-label,#world[data-mode="studio"] #exploreBar,#world[data-mode="studio"] #dropBar{display:none!important}
 #world[data-mode="studio"] ~ * #scoreNav,body:has(#world[data-mode="studio"]) #scoreNav{display:none}
 /* No panel blurs the scene any more, in either mode. The studio goes further and

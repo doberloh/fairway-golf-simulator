@@ -1508,7 +1508,14 @@ ball hidden (Fly takes you back), its fly pad a 3 x 2 grid of 44 px buttons.
 Flying on a phone puts the shot's pieces away (club box, meter, aim pad,
 launch strip) as ui-windows.css does from 561 px up -- that rule's container
 leaves phones out, and without the phone's own the aim pad showed over the
-fly pad. Big screens draw no bar and always show the map.
+fly pad. Big screens draw no bar and always show the map. **The studio has
+a pad of its own** (`#studioFly`, a child of `#studioBar`, since 2 December
+2026): the studio hides `#exploreBar`, so until then a phone there could turn
+the view and not move. Both pads are `[data-fly]` buttons and one loop in
+main.js wires them all, so a seventh direction is one button in each. The
+studio's is drawn only where `#studioKeys` is hidden (round-phone.css, a
+`@media` like the bar's other rules); sideways it is `position:absolute` at
+the bar's foot and the bar keeps 160 px clear for it.
 
 **The pin's marker keeps under the hole card** (main.js `holeCardRect`,
 read twice a second): projected anywhere within 40 px of the card's sides

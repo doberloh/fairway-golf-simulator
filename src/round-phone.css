@@ -355,6 +355,29 @@
  body:has(#world[data-mode=studio]) #studioBar>button svg{width:18px;height:18px}
  body:has(#world[data-mode=studio]) #studioBar>button:focus-visible{outline:none}
  body:has(#world[data-mode=studio]) #studioBar>button:focus-visible::before{box-shadow:0 0 0 3px var(--cursor)}
+ /* THE STUDIO'S FLY PAD (the owner, 2 December 2026: "on iphone in course
+    studio, there are no flying controls so you can only just pivot the view
+    around"). A phone has no W A S D, the studio's keys are hidden here
+    (#studioKeys, above), and the round's pad belongs to the free-flight bar,
+    which the studio never shows. So the studio bar carries the same six
+    buttons (index.html #studioFly; main.js wires every [data-fly] alike):
+    upright in a row of their own above the bar's buttons, on the right where
+    the round's pad is; sideways (below) beside them, so the bar grows no
+    taller on a screen 390 px high. */
+ body:has(#world[data-mode=studio]) #studioBar>.studio-fly{grid-column:1/-1;justify-self:end;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);grid-template-areas:"up fwd down" "left back right";gap:4px;margin:0}
+ body:has(#world[data-mode=studio]) #studioBar>.studio-fly>button{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:0;background:var(--panel);color:var(--a1);font:800 20px/1 "Saira Condensed",var(--font-ui),sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ #studioFly [data-fly=KeyR]{grid-area:up}
+ #studioFly [data-fly=KeyW]{grid-area:fwd}
+ #studioFly [data-fly=KeyF]{grid-area:down}
+ #studioFly [data-fly=KeyA]{grid-area:left}
+ #studioFly [data-fly=KeyS]{grid-area:back}
+ #studioFly [data-fly=KeyD]{grid-area:right}
+}
+@media (max-height:500px) and (min-width:561px){
+ /* At the bar's foot whether it has two rows of buttons or three: as a cell
+    of the top two rows it stood 23 px over the map (seen at 812 x 375). */
+ body:has(#world[data-mode=studio]) #studioBar{padding-right:160px}
+ body:has(#world[data-mode=studio]) #studioBar>.studio-fly{position:absolute;right:6px;bottom:0}
 }
 
 /* TOUCH TARGETS IN A ROUND, ON A PHONE (the 1.0 polish, T1; the final audit).

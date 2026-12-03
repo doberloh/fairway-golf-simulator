@@ -884,28 +884,14 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   journey cannot be replayed (it rolls every setting with `Math.random`):
   that wants the full settings printed on failure and a lab hook the
   lobby uses in place of rolling (a src change, not made).
-- [ ] **A drive crept down a fairway at about 0.6 m/s for 30 s and more:
-  fixed 2 December 2026** (RESEARCH, *A drive that crept down the
-  fairway*). Fairway and tee now sit a crawling ball down (turf.js `floor`
-  1.0 m/s, `sit` 0.15, both PLACED); their rolling at 1 m/s and above is
-  unchanged to the bit, so a Stimpmeter on them reads about 7% under the
-  table (3.63 / 4.56 / 5.77 ft, PLACED). Over 1,569 drives on 80
-  Surprise-me courses: rolls over 20 s 5.1% to 1.4%, over 30 s 2.4% to
-  0.6%, over 10 s under 1 m/s 5.3% to 0.8%, at the 70 s cap 12 drives to
-  none; flat-fairway totals 0.04 to 0.15 yd shorter; putts identical; the
-  computer golfers 55 of 70 checks before and after
-  (docs/studies/fairway-1-0/creep-survey.mjs, local). **Still open:**
-  drives still run long, faster than 1 m/s, down fairways steeper than the
-  steepest a ball rests on (22.1 / 17.6 / 13.9%, soft / medium / firm,
-  PLACED) -- that is the slope, not a crawl (nine of 1,569 over 30 s);
-  **driven once in the built game by script** (that drive: 64.75 s of
-  roll and still moving before, 4.09 s and at rest after, as the Node
-  survey said) **and not watched by a person.** One to watch: course SOLSTICE-8770 (Prairie,
-  9 holes, Surprise-me settings; its course code is printed by
-  docs/studies/fairway-1-0/creep-watch.mjs, local), hole 6, medium fairways, a
-  driver at 141.2 mph, 13.1 deg, 2,980 rpm down the fairway: it should stop
-  about 4 s after landing, where before it crept back toward the tee for a
-  minute.
+- [ ] **A drive still runs long down a fairway steeper than the steepest
+  a ball rests on** (22.1 / 17.6 / 13.9%, soft / medium / firm, PLACED):
+  faster than 1 m/s, so the slope and not the crawl that was fixed on 2
+  December 2026 (DONE.md, *A drive crept down a fairway*; RESEARCH, *A
+  drive that crept down the fairway*). Nine of 1,569 surveyed drives
+  rolled over 30 s this way (docs/studies/fairway-1-0/creep-survey.mjs,
+  local). Not a fault anyone has reported; here so it is not mistaken for
+  the crawl coming back.
 - [ ] **The `phone-portrait` smoke journey failed once** (19 November 2026,
   the full run on the camera build): "one tap further moved the target 0.30
   yd, not 1" -- the aim pad steps a foot inside 20 yd, so the tap on the
@@ -980,6 +966,15 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 
 Hardware, browsers and hands the development machine does not have. Nothing
 here is a claim of support until it is done.
+
+- [ ] **Course studio's fly pad, on the owner's iPhone** (branch
+  `fairway-1-0`, 2 December 2026; DONE.md, *Skip says Skip; a phone can fly
+  in Course studio*). Seen at a phone's size on this PC only, upright (375
+  x 812) and sideways (812 x 375): six 44 px buttons above the bar's
+  buttons upright, beside them sideways, clear of the map, and forward and
+  up moved the camera. Owed on the phone: that a held button keeps flying,
+  that dragging the view still turns it while a button is held, and that
+  nothing sits under the phone's home bar.
 
 - [ ] **The darker grass on the projector** (branch `builder-big-zips`, 24
   November 2026; RESEARCH *The turf as the landscape paints it*). The owner

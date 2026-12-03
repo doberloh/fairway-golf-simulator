@@ -25,6 +25,56 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Skip says Skip; a phone can fly in Course studio (branch `fairway-1-0`, 2 December 2026)
+
+- [x] **The meter's Skip button said "Skip to where it stops".** The owner,
+  2 December 2026, with a picture of it: "change this button to say just
+  'skip' in all layouts". On the round screen the Enter key's box is pinned
+  to the button's right edge, and the six words ran under it. It says
+  **Skip** now (index.html `#smSkip`); the older Skip in the shot panel
+  already read "Skip" wherever it is drawn (`.skip-long` is hidden in
+  `#world`), so nothing else changed. Not seen in the game after the change:
+  one word of markup.
+- [x] **A phone could only turn the view in Course studio.** The owner, the
+  same message: "on iphone in course studio, there are no flying controls so
+  you can only just pivot the view around". Older than the branch: the
+  studio flies with W A S D, its key chips are hidden on a phone
+  (`#studioKeys`), and the six-button pad a phone flies with in a round
+  belongs to the free-flight bar, which the studio never shows
+  (`#exploreBar`, `display:none` there). The studio bar now carries a pad of
+  its own (index.html `#studioFly`, the same six `data-fly` buttons, wired
+  by the one loop in main.js that wires the round's): upright a row above
+  the bar's buttons, on the right; sideways at the bar's foot beside them,
+  the bar keeping 160 px clear (as a cell of the top two rows it stood 23 px
+  over the map). Drawn only where the keys are hidden (round-phone.css);
+  `.studio-bar>.studio-fly{display:none}` everywhere else. Seen at a phone's
+  size on this PC, both ways round; the iPhone is in TODO, *Only the owner
+  can check*. No smoke step was added (the owner: "no testing needed just
+  fix and ill check").
+
+## A drive crept down a fairway (branch `fairway-1-0`, 2 December 2026)
+
+- [x] **A drive crept down a fairway at about 0.6 m/s for 30 s and more:
+  fixed 2 December 2026, and passed by the owner the same day** ("the
+  creeping/rolling fix is good mark that done"; "staying on a steeper bank
+  is ok") (RESEARCH, *A drive that crept down the fairway*). Fairway and
+  tee now sit a crawling ball down (turf.js `floor` 1.0 m/s, `sit` 0.15,
+  both PLACED); their rolling at 1 m/s and above is unchanged to the bit,
+  so a Stimpmeter on them reads about 7% under the table (3.63 / 4.56 /
+  5.77 ft, PLACED). Over 1,569 drives on 80 Surprise-me courses: rolls
+  over 20 s 5.1% to 1.4%, over 30 s 2.4% to 0.6%, over 10 s under 1 m/s
+  5.3% to 0.8%, at the 70 s cap 12 drives to none; flat-fairway totals
+  0.04 to 0.15 yd shorter; putts identical; the computer golfers 55 of 70
+  checks before and after (docs/studies/fairway-1-0/creep-survey.mjs,
+  local). Driven once in the built game by script (course SOLSTICE-8770,
+  Prairie, hole 6, medium fairways, a driver at 141.2 mph, 13.1 deg, 2,980
+  rpm: 64.75 s of roll and still moving before, 4.09 s and at rest after,
+  as the Node survey said), then played by the owner. A ball also rests on
+  steeper fairway banks than it did (the hold slope went from 14.4 / 11.4 /
+  9.0% to 22.1 / 17.6 / 13.9%, soft / medium / firm), which the owner
+  accepted. What is left is in TODO, *A drive still runs long down a
+  fairway steeper than the steepest a ball rests on*.
+
 ## Known wrong: a cloud's shadow on what the wind moves (branch `fairway-1-0`, 30 November 2026)
 
 - [x] **Cloud shadows on wind-moved plants all read one cloud** (High and
