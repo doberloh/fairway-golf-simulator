@@ -377,7 +377,7 @@
  /* At the bar's foot whether it has two rows of buttons or three: as a cell
     of the top two rows it stood 23 px over the map (seen at 812 x 375). */
  body:has(#world[data-mode=studio]) #studioBar{padding-right:160px}
- body:has(#world[data-mode=studio]) #studioBar>.studio-fly{position:absolute;right:6px;bottom:0}
+ body:has(#world[data-mode=studio]) #studioBar>.studio-fly{grid-column:auto;grid-row:auto;position:absolute;right:6px;bottom:0}
 }
 
 /* TOUCH TARGETS IN A ROUND, ON A PHONE (the 1.0 polish, T1; the final audit).
