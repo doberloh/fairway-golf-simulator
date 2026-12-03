@@ -638,14 +638,20 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   scatter blades go altogether; on fescue they take the carpet's height and
   colour.
 - [ ] **2. Sky and light by the hour.** A painted sky on every tier (Phone,
-  Low and Medium have no clouds today), then morning and evening light:
-  coloured shade, crowns that glow at low sun. **Weather is part of this
-  piece** (the owner, 1 December 2026: "together. Move the weather pieces
-  to piece 2"): overcast, showers and a wet course, and wind and rain that
-  change during a round (IDEAS.md, *Rain and a wet course* and the weather
-  idea above it, both marked as this piece's). **Next after piece 1, and
-  not started until the owner says** ("piece 2 next but not until i say
-  so").
+  Low and Medium draw fractal-noise clouds today, flat and of one colour;
+  High and Ultra sixteen lit clouds with nothing behind them), then morning
+  and evening light: coloured shade, crowns that glow at low sun. **Weather
+  is part of this piece** (the owner, 1 December 2026: "together. Move the
+  weather pieces to piece 2"): overcast, showers and a wet course, and wind
+  and rain that change during a round (IDEAS.md, *Rain and a wet course*
+  and the weather idea above it, both marked as this piece's). **Being
+  planned** (the owner, 2 December 2026: "start planning out piece 2"): a
+  first plan in ten steps, from a reading of the code with nothing run, is
+  `docs/studies/fairway-1-0/PIECE-2-PLAN.md` (local) and, in the owner's
+  words, on the work page with five questions. **Nothing is built until
+  the owner says go.** Unproven in the plan: that the sky dome is drawn
+  before the course today (the first step's saving rests on it), the
+  god-ray mask every other frame, one shadow tap on the far cascades.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and

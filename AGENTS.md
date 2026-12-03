@@ -26,14 +26,19 @@ is not permission to widen an unrelated task.
 ## The 1.0 work is on `fairway-1-0` (from 29 November 2026)
 
 Five big pieces the owner chose from an idea hunt, all on the one branch
-`fairway-1-0` until the owner merges it: the ground you stand on, sky and
-light by the hour, built courses in their real place, Game Night, and the
-Combine and Coach (TODO.md, *Fairway 1.0*). **The order is the owner's**, one
-piece at a time: **piece 1, the ground, is the only one chosen** (29 November
-2026); the others wait for the owner's word. **Piece 2 is next, and does not
-start until the owner says** (1 December 2026: "piece 2 next but not until i
-say so"); weather belongs to piece 2 ("together. Move the weather pieces to
-piece 2"). These terms are the branch's and end at its merge.
+`fairway-1-0`: the ground you stand on, sky and light by the hour, built
+courses in their real place, Game Night, and the Combine and Coach (TODO.md,
+*Fairway 1.0*). **The order is the owner's**, one piece at a time, and **the
+branch is merged a piece at a time and kept**: piece 1, the ground, was
+merged into `main` and released as 0.9.25 on 2 December 2026, and the owner
+sent the work back here ("merge, create patch release ... then go back onto
+the fairway 1.0 branch and start planning out piece 2"; "1.0 will come at
+some point once we get more pieces done"). **Piece 2, sky and light with
+weather** ("together. Move the weather pieces to piece 2"), **is being
+planned at that word and is not built until the owner has seen the plan and
+says go**; pieces 3 to 5 wait for the owner's word and are not raised. A
+merge of one piece is still the owner's to ask for, each time. These terms
+are the branch's and hold while it carries the remaining pieces.
 RULES_HISTORY.md, *The 1.0 work*.
 
 - **Spend the session's own tokens sparingly, and delegate as much as can
