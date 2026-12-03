@@ -62,12 +62,17 @@ RULES_HISTORY.md, *The 1.0 work*.
   the best-load line; the build before piece 1 is kept in
   `bench/ab/1-0-before/`). Frame measurements still wait for a free card, so
   a change whose measurement is owed is listed on the page as not yet
-  measured, never as faster. **The owner's one exception** (1 December
-  2026: "option a. there was no grass before, it makes sense. please do
-  carry over any optimizations from other landscapes though"): Desert
-  Resort and Desert Mountain keep their full green lawns although 0.9.24
-  drew almost no grass there, and get every saving the other landscapes
-  get. It excuses those two lawns, nothing else.
+  measured, never as faster. **The owner's two exceptions, and nothing
+  else is excused.** The desert lawns (1 December 2026: "option a. there
+  was no grass before, it makes sense. please do carry over any
+  optimizations from other landscapes though"): Desert Resort and Desert
+  Mountain keep their full green lawns although 0.9.24 drew almost no
+  grass there, and get every saving the other landscapes get. The camera
+  pointed straight up at the sky (3 December 2026, of that view reading
+  0.01 to 0.07 ms slower once the sky was drawn after the course: "for
+  the staring straight up at the sky, just leave that. Its ok."): that
+  all-sky view is still measured and reported with each step, and is not
+  held to the rule.
 - **Beside a game, a job is low and memory aware**: permanent since 2
   December 2026, in *One job at a time while the owner games; otherwise no
   limit*, below. It began as this branch's.

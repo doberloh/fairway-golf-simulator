@@ -136,8 +136,10 @@ const luminance = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
 //   exposure is not touched (the Godot dead end: the fill lit the shade, not
 //   exposure).
 //
-// The owner picks from pictures: three strengths, one line chooses (`FILL`).
-// `off` is today's light to the last digit. PLACED, all of them: the gains
+// Three strengths were built and one line chooses (`FILL`). THE OWNER PICKED
+// MEDIUM from pictures of all three beside 0.9.25 (3 December 2026, "B:
+// medium"); the others stay for a capture build to switch to.
+// `off` is the light before this, to the last digit. PLACED, all of them: the gains
 // 1.12 / 1.25 / 1.4 and pulls .5 / .75 / 1 are the plan's guesses, and the
 // anchors 25, 15 and 3 degrees were chosen, not measured.
 export const EVENING_FILL = {

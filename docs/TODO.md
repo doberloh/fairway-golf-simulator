@@ -672,28 +672,30 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     (3 December 2026): every playing view faster or level on all five
     tiers, Classic Parkland at noon and golden hour and Seaside at noon
     (Phone 16 to 27%, Medium 3 to 6%, High 4 to 5%, Ultra 1 to 4%, Low 0 to
-    3%). **Left open:** the all-sky view straight up at the noon sun reads
-    0.01 to 0.07 ms slower (level on Medium when measured alone, 0.13 to
-    0.14 ms on Phone), unexplained; A2's texture read in place of the
-    dome's noise is where that view gets its saving, so measure it again
-    then. Thirteen landscapes not measured.
+    3%). The all-sky view straight up at the noon sun reads 0.01 to
+    0.07 ms slower (level on Medium when measured alone, 0.13 to 0.14 ms
+    on Phone), unexplained, and **the owner accepted it** (3 December 2026:
+    "just leave that. Its ok."): not chased; the spot is still reported
+    with each later step. Thirteen landscapes not measured.
   - Step B1, the evening fill (cooler, slightly brighter shade at a low
-    sun): built with a placeholder strength (`medium`). Seen in stills only
+    sun): built at `medium`, the owner's pick. Seen in stills only
     (3 December 2026): Classic Parkland, Desert Resort, Seaside, the
     Pacific Northwest and Hawaii on Medium, five views each at golden hour
     and dusk, 0.9.25 beside mild, medium and strong
     (`docs/studies/fairway-1-0/p2-fill/`, local; sheets sent to the owner).
     At golden hour the shade goes from brown to a cool green, more with
     each strength; strong turns Parkland's shade toward teal. **The owner
-    picks the strength** (asked on the work page, recommended medium).
+    picked medium** (3 December 2026, on the work page: "B: medium").
     Ultra seen on Desert Resort and Seaside, where the far mountains, the
     sea's horizon and the clouds are intact with the sky drawn last.
     **Not seen:** in play; at dawn, which moves the same way; the menu
     backdrop's low-sun hours; the other ten landscapes; Phone, Low, High.
     **Found in those stills, open:** at dusk (the sun 1.5 degrees under)
     the ground is close to black with or without the fill, which fades out
-    with `nightness`; whether the fill should hold through twilight is
-    asked of the owner. A green in full shadow at golden hour is still
+    with `nightness`. Asked whether the cool light should carry on through
+    dusk, the owner said "Yes, try it and show me": **being tried** as
+    variants outside `src` (`docs/studies/fairway-1-0/p2-dusk/`, local),
+    nothing kept until the owner has seen the pictures. A green in full shadow at golden hour is still
     very dark (the plan's B3, greens stay lit).
 
   Still unproven in the plan: the god-ray mask every other frame, one

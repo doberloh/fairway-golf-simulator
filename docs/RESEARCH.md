@@ -21953,7 +21953,10 @@ build and costs the card nothing (uniform values), so the change is A1's.
   card a little more than one it could pass wholesale. At golden hour the
   same spot is faster, because a low sun puts the course in the picture.
   A2 replaces the dome's noise with a texture read, which is where an
-  all-sky view gets its saving.
+  all-sky view gets its saving. **The owner accepted this reading** (3
+  December 2026: "for the staring straight up at the sky, just leave that.
+  Its ok."), so it is not chased and holds nothing up; the spot is still
+  one of `frame-ab`'s and is reported with every later step.
 - **The picture is unchanged** (`--shots`, Classic Parkland, Medium, noon):
   pixels changed between the two builds 0.03 to 0.31% a spot, under the
   2.5 to 4.4% between two loads of one build (the moving grass and clouds).
@@ -21992,8 +21995,9 @@ sky half's colour changes:
 Options, all PLACED (the plan's guesses, not measured): `off` gain 1, pull
 0 (the old light to the last digit); `mild` 1.12, .5; `medium` 1.25, .75;
 `strong` 1.4, 1. The elevations 25, 15 and 3 degrees are PLACED too, and so
-is #8494bc. **`FILL` is `medium` as a placeholder: the owner has not picked
-a strength yet**, and is to pick it from pictures. At 8 degrees of sun on
+is #8494bc. **`FILL` is `medium`, the owner's pick** from pictures of the
+three strengths beside 0.9.25 (3 December 2026, on the work page: "B:
+medium"). At 8 degrees of sun on
 Puget Sound the sky half's luminance against the old is 1.075 / 1.156 /
 1.25 (mild / medium / strong; pinned in tests/evening-fill.test.mjs).
 
@@ -22015,8 +22019,8 @@ colour, so at a low sun they go cooler and a little brighter too.
 **Departures.** The lift is for a cartoon picture whose evening shade stays
 readable, not taken from any measurement of real evening light (our
 reasoning, unsourced: real shade gets darker as the sun drops, if bluer).
-Its size is the plan's guess, not yet judged by eye by anyone, and the
-owner's to set. A capture build can
+Its size is the plan's guess, chosen by the owner's eye from stills
+(medium), not measured. A capture build can
 switch it live (`window.__view.eveningFill = 'off' | 'mild' | 'medium' |
 'strong'`); the game never sets it, and there is no player setting.
 
@@ -22039,8 +22043,10 @@ Hawaii; 0 page errors).
 - **Dusk** (1.5 degrees under): no difference to the eye at any strength.
   The ground is close to black with or without the fill, because both of
   its weights are multiplied by `1 - nightness` and the hemisphere's scale
-  has already fallen. Whether the fill should hold through twilight is the
-  owner's call, asked on the work page; night would stay as it is.
+  has already fallen. Asked whether the cool light should carry on through
+  dusk, the owner said "Yes, try it and show me" (3 December 2026, on the
+  work page): it is being tried as variants outside `src`, and nothing is
+  kept until the owner has seen the pictures. Night stays as it is.
 - A green in full cast shadow at golden hour stays very dark at every
   strength (the plan's B3).
 
