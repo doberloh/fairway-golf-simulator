@@ -48,10 +48,14 @@ wrong, unfinished, or owed a check.
 
 **The 1.0 work** (the owner, 29 November 2026; branch `fairway-1-0`;
 AGENTS.md, *The 1.0 work is on `fairway-1-0`*). Five pieces, chosen from an
-idea hunt; **piece 1 is the only one chosen** (the owner, 29 November 2026,
-to spare tokens); the others wait. **Piece 2 is next, and not until the
-owner says** (1 December 2026); pieces 3 to 5 are not to be raised until
-the owner raises them. The owner follows it on a page whose
+idea hunt. **Piece 1, the ground, was merged into `main` and released as
+0.9.25 on 2 December 2026** (DONE.md, *Release 0.9.25*; the owner: "merge,
+create patch release, release to github, push demo to the live site, then
+go back onto the fairway 1.0 branch and start planning out piece 2");
+what it left open is in the lists below. **Piece 2, sky and light by the
+hour with the weather, is being planned** (the same message); it is built
+only when the owner has seen the plan. Pieces 3 to 5 are not to be raised
+until the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
 from the hunt are in IDEAS.md, marked 29 November 2026.
@@ -683,6 +687,24 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
 
+- [ ] **`floodlit-night` fails beside a game on the card, on 0.9.24's
+  build as on 0.9.25's** (2 December 2026, the release's smoke run;
+  DISTRIBUTION_REVIEW, *Addendum, 2 December 2026: v0.9.25*). Switching the
+  floodlights on about a second after a round opens froze the picture 667
+  to 2,650 ms, two to three seconds after the switch, while the arrival
+  camera was still coming down: 5 of 10 runs on 0.9.25, 2 of 5 on 0.9.24,
+  on more than one landscape. No shader program is created at the switch and no
+  game code runs long in the frozen frame
+  (docs/studies/fairway-1-0/flood-programs.mjs, flood-matrix.mjs,
+  flood-frames.mjs, local); a switch five seconds into play did not freeze.
+  **Owed, with the card free:** the journey on the 0.9.25 build (it passed
+  in every earlier full run on the branch), and whether 0.9.25's
+  stalls are longer than 0.9.24's, which ten runs beside a game read as
+  yes and cannot settle. If the journey is to be run beside a game at all,
+  it should switch after the arrival camera lands. Seen and not checked: a
+  see-through tree copy is compiled with no trees in it, so its first real
+  draw may come in play; `whenLinked` gives up after 15 s.
+
 - [ ] **The `online` smoke journey's "the host flies the guest's ball" step
   timed out** (25 November 2026, branch `builder-outlines`): 30 s waiting
   for the guest's stroke on the host's card, once in the full run and once
@@ -1015,21 +1037,29 @@ here is a claim of support until it is done.
     flight's end waited on something.
   - `lab.state().lastStroke` holds the last reading, with its sample count.
 
-- [ ] **Play the current build by hand** (0.9.24, 29 November 2026). What has
+- [ ] **Play the current build by hand** (0.9.25, 2 December 2026). What has
   been built and seen only in captures, measurements or smoke runs, and still
   exists in the game. The archive has each item's full list.
-  - **Release 0.9.24** (29 November 2026: a builder course's lake or sea
-    side has real shores past the corners -- a lake's ends rounded, the
-    sea's coast turning, two water sides joined). Every smoke journey on the
-    release build is in DISTRIBUTION_REVIEW's addendum. Seen in the game's
-    drawing on a test course and on a top-down map of Worthington; not seen
-    in the builder's Game view on the owner's draft (Course Builder, *A lake
-    or sea side's new shores*). Still unplayed from 0.9.23: a built course
-    opened over run_fairway_server's 192.168.x.x address reaching the tee,
-    or on the owner's iPhone. From 0.9.22: a round on ladder B (is it too dark? do
-    the greens stand out from the approach?) and the mowing styles; the
-    builder's outlines and big ZIPs (0.9.21) and online play (0.9.20)
-    (Course Builder entries and below).
+  - **Release 0.9.25** (2 December 2026: piece 1 of the 1.0 work -- the
+    carpet of thin grass on every landscape, native ground on three more,
+    see-through trees and their warnings, leaves that slow or stop a ball,
+    the fairway's crawl fixed, Skip, Course studio's fly pad on a phone).
+    Every smoke journey on the release build is in DISTRIBUTION_REVIEW's
+    addendum. **Played by the owner on the PC before the merge** and passed
+    (the creeping drive, the steeper banks); the bunker rings confirmed gone
+    on the owner's iPhone. Not seen by a person: leaves stopping a ball
+    (ten shots by script), the tree warnings in a round, Course studio's fly
+    pad on the iPhone (*Only the owner can check*, above), the dotted lines
+    across the rough on the iPhone, and the six landscapes on the looks page
+    the owner has not passed (California Coast, Lowcountry, Northern Woods,
+    Parkland, Florida, Seaside). Still unplayed from 0.9.24: a lake or sea
+    side's shores in the builder's Game view on the owner's draft (Course
+    Builder, *A lake or sea side's new shores*). From 0.9.23: a built
+    course opened over run_fairway_server's 192.168.x.x address reaching the
+    tee, or on the owner's iPhone. From 0.9.22: a round on ladder B (is it
+    too dark? do the greens stand out from the approach?) and the mowing
+    styles; the builder's outlines and big ZIPs (0.9.21) and online play
+    (0.9.20) (Course Builder entries and below).
   - **Online play, by hand** (0.9.20, BETA; docs/ONLINE_PLAY.md). A round
     with a friend in another house over the built-in relay: host and guest
     each way round; a phone that opened the game from `run_fairway_server`

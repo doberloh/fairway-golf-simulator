@@ -2406,3 +2406,49 @@ course with a lake side (captures) and on a top-down map of Worthington;
 not seen in the builder's Game view on the owner's draft; TODO, *Play the
 current build by hand*.
 
+## Addendum, 2 December 2026: v0.9.25
+
+**v0.9.25** is published at the owner's request ("merge, create patch
+release, release to github, push demo to the live site"; the number is the
+owner's, given on the work page), as "Fairway 0.9.25 (beta)", tag `v0.9.25`,
+not a pre-release, the same six files, from the merge of `fairway-1-0` into
+`main`, notes in `docs/releases/v0.9.25.md`. Content: piece 1 of the 1.0
+work -- the carpet of thin grass on every landscape and built course, native
+ground on California Coast, Mountain and the Pacific Northwest, see-through
+trees and their two warnings, leaves that slow or stop a ball, the fairway's
+crawl fixed, the meter's Skip, and Course studio's fly pad on a phone.
+**Generator 105** (103 in 0.9.24: 104 and 105 moved California Coast,
+Mountain and the Pacific Northwest only; a round saved in 0.9.24 is shown
+the version notice); **schema 48 and built 3 unchanged**. The ball changed
+(leaves; the crawl on fairway and tee), and the build stamp keeps two
+versions apart online and in a friend's challenge. **Still one offline
+file**, no request of its own (every smoke journey checks). The game's page
+is 60,835,434 bytes against 0.9.24's 60,744,026; no dependency changed.
+
+Checked on the released code: the whole Node suite at bcb6ee52 (2,020
+tests, 2,019 pass, one skipped, none failing), after which only markup,
+styles and the version changed, which no test file reads; the Course
+Builder's 10 smoke journeys, 10 of 10; the game's 51 smoke journeys on the
+release build, **50 of 51 in the full run, beside the owner's game on the
+graphics card**. The one failure was `floodlit-night`: switching the
+floodlights on a second after the round opened froze the picture for 2,650
+ms (the limit is 500). It was run again alone nine times on the release
+build and failed four (850 to 2,200 ms), on courses of more than one
+landscape, and
+five times on 0.9.24's own build under the same load, which failed two (667
+and 733 ms). No shader program is created at the switch (counted, 115 to
+115 and 118 to 118 on two Pacific Northwest courses; the floodlit programs
+are all built beforehand), and no game code ran over 172 ms in a frozen
+frame: the stall is inside the browser's graphics work, two to three
+seconds after the switch, while the arrival camera is still coming down and
+another program holds the card. It passed in every earlier full run on
+this branch (three, the last at bcb6ee52 the same day; whether a game was
+on the card during each was not written down). **Not
+known:** whether 0.9.25's stalls are longer than 0.9.24's under that load
+(they read longer in ten runs, which a busy card cannot settle), and the
+journey on the final build with the card free; TODO, *Known wrong*.
+
+Played by the owner on the PC before the merge and passed; the bunker rings
+confirmed gone on the owner's iPhone. Not seen by a person: TODO, *Play the
+current build by hand*.
+

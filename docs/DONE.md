@@ -25,6 +25,32 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Release 0.9.25 (2 December 2026)
+
+The owner, after playing piece 1 on the PC: "Looks good. merge, create patch
+release, release to github, push demo to the live site, then go back onto
+the fairway 1.0 branch and start planning out piece 2!" The version is the
+owner's, given on the work page (question `q-version`: "0.9.25"). It carries
+piece 1 of the 1.0 work: everything under *branch `fairway-1-0`* in the
+sections below and in TODO's *Fairway 1.0*. `fairway-1-0` was merged into
+`main` with `--no-ff` and stays open for piece 2. Notes in
+docs/releases/v0.9.25.md, checks in DISTRIBUTION_REVIEW's addendum. The
+release's line in TODO's *Play the current build by hand* replaced 0.9.24's,
+which was (its unplayed items carried into the new line):
+
+- **Release 0.9.24** (29 November 2026: a builder course's lake or sea
+  side has real shores past the corners -- a lake's ends rounded, the
+  sea's coast turning, two water sides joined). Every smoke journey on the
+  release build is in DISTRIBUTION_REVIEW's addendum. Seen in the game's
+  drawing on a test course and on a top-down map of Worthington; not seen
+  in the builder's Game view on the owner's draft (Course Builder, *A lake
+  or sea side's new shores*). Still unplayed from 0.9.23: a built course
+  opened over run_fairway_server's 192.168.x.x address reaching the tee,
+  or on the owner's iPhone. From 0.9.22: a round on ladder B (is it too dark? do
+  the greens stand out from the approach?) and the mowing styles; the
+  builder's outlines and big ZIPs (0.9.21) and online play (0.9.20)
+  (Course Builder entries and below).
+
 ## Skip says Skip; a phone can fly in Course studio (branch `fairway-1-0`, 2 December 2026)
 
 - [x] **The meter's Skip button said "Skip to where it stops".** The owner,
