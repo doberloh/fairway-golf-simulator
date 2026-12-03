@@ -686,8 +686,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     At golden hour the shade goes from brown to a cool green, more with
     each strength; strong turns Parkland's shade toward teal. **The owner
     picks the strength** (asked on the work page, recommended medium).
-    **Not seen:** in play; at dawn, which moves the same way; the other ten
-    landscapes; any tier but Medium.
+    Ultra seen on Desert Resort and Seaside, where the far mountains, the
+    sea's horizon and the clouds are intact with the sky drawn last.
+    **Not seen:** in play; at dawn, which moves the same way; the menu
+    backdrop's low-sun hours; the other ten landscapes; Phone, Low, High.
     **Found in those stills, open:** at dusk (the sun 1.5 degrees under)
     the ground is close to black with or without the fill, which fades out
     with `nightness`; whether the fill should hold through twilight is

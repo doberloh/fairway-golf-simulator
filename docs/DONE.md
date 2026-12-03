@@ -51,7 +51,8 @@ entry.
   longest frame of each run was not recorded, so whether 0.9.25's stalls
   beside a game are longer than 0.9.24's stays unmeasured, and is not owed:
   a timing taken beside a game means nothing. The entry's other notes were
-  observations, not followed up: a see-through tree copy is compiled with
+  observations no fault was traced to, and none is carried as open work
+  (dropped, 3 December 2026): a see-through tree copy is compiled with
   no trees in it, so its first real draw may come in play; `whenLinked`
   gives up after 15 s; a run of the journey beside a game would be fairer
   switching after the arrival camera lands.

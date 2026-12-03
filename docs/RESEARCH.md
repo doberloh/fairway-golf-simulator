@@ -22044,8 +22044,16 @@ Hawaii; 0 page errors).
 - A green in full cast shadow at golden hour stays very dark at every
   strength (the plan's B3).
 
-**Not seen:** in play; at dawn, which moves the same way; the other ten
-landscapes; Phone, Low, High and Ultra. The owner has not picked a strength
+- **Ultra** (Desert Resort and Seaside, `tee-sun-golden`, `h1-golden`,
+  `h2-dusk`, the same four builds): the same step in the shade. With the
+  sky drawn last (A1) the far mountains, the sea's horizon, the god rays
+  and a 3D cloud at the frame's edge are as in 0.9.25's picture; no sky
+  shows through land. Dusk reads a little lighter than on Medium (the
+  mist) and still does not differ between strengths.
+
+**Not seen:** in play; at dawn, which moves the same way; the menu
+backdrop's low-sun hours; the other ten landscapes; Phone, Low and High.
+The owner has not picked a strength
 (asked 3 December 2026, medium recommended).
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
