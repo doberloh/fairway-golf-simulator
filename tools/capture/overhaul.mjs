@@ -139,6 +139,24 @@ export const VIEWS = [
  {name: 'h2-dusk', hole: 1, when: 'dusk', caption: 'Hole 2 from the side, dusk', cam: {hole: 1, fromPin: 95, around: 130, height: 34, pitch: -18}},
  {name: 'h2-night', hole: 1, when: 'night', caption: 'Hole 2 from the side, night', cam: {hole: 1, fromPin: 95, around: 130, height: 34, pitch: -18}},
  {name: 'h2-flood', hole: 1, when: 'night', flood: true, caption: 'Hole 2 from the side, night, floodlit', cam: {hole: 1, fromPin: 95, around: 130, height: 34, pitch: -18}},
+ // SKY AND LIGHT AT GOLF (Fairway 1.0, piece 2, step 0): the light views
+ // above look out at the far growth or down from 30 m; these stand where a
+ // golfer does. Hole 2's first, beside the h2- views, then hole 1's, beside
+ // h1-teekit, so a full run changes hole no more often than before.
+ // `green-low-*`: hole 2's green (the h2- views' hole) from 25 m short of its
+ // centre on the line back to the tee, 1.7 m up, looking at the centre
+ // (lab.camera `fromGreen`: the green's middle, not the cup, so builds whose
+ // cups differ still line up). Noon, golden hour and dusk.
+ ...[['noon', 'noon'], ['golden', 'golden hour'], ['dusk', 'dusk']].map(([when, said]) => ({name: `green-low-${when}`, hole: 1, when, caption: `Hole 2's green from 25 m, eye height, ${said}`, cam: {hole: 1, fromGreen: 25, around: 0, height: 1.7, pitch: -4}})),
+ // `tee-sun-*`: hole 1's back tee (h1-tee's spot) at eye height, turned to
+ // face the sun's bearing (lab.camera `look: 'sun'`). At golden hour
+ // `pitch: 'sun'` puts the low sun in the top of the frame with the land
+ // below; at noon that would be a picture of sky, so the noon one keeps
+ // h1-tee's level look along the same bearing. The sun's bearing is the frame
+ // before's, so the loop below sets the hour and lets two frames pass before
+ // the camera is placed.
+ {name: 'tee-sun-golden', hole: 0, when: 'golden', caption: 'Hole 1\'s back tee, eye height, facing the sun, golden hour', cam: {hole: 0, along: 0, height: 1.7, look: 'sun', pitch: 'sun'}},
+ {name: 'tee-sun-noon', hole: 0, when: 'noon', caption: 'Hole 1\'s back tee, eye height, facing the sun\'s bearing, noon', cam: {hole: 0, along: 0, height: 1.7, look: 'sun', pitch: -2.5}},
  // The course furniture (tools/blender/cartoon_course.py): from behind the back
  // tee and off to its left, toward the sign, bench and washer on its right.
  {name: 'h1-teekit', hole: 0, when: 'afternoon', caption: 'Hole 1, the back tee\'s markers, sign and bench', cam: `w => { const h = w.holes[0], t = h.tees.blue || Object.values(h.tees)[0], p = h.pin;
@@ -528,8 +546,12 @@ try {
   let hole = 0;
   for (const v of views) {
    if (v.hole !== hole) { await p.evaluate(h => window.lab.hole(h), v.hole); hole = v.hole; await p.waitForTimeout(4000); await p.addStyleTag({content: HIDE_HUD}); }
-   await p.evaluate(([cam, at, flood]) => { const view = window.__view; view.daylight.hour = at; view.daylight.rate = 0; view.setFloodlights?.(flood);
-    window.lab.camera(typeof cam === 'string' ? (0, eval)(cam)(view.world) : cam); }, [v.cam, hourFor(biome, v.when), !!v.flood]);
+   // The hour first, then two frames (the renderer turns view.sunDir to the
+   // new hour in its frame, updateDaylight), then the camera: a `look: 'sun'`
+   // pose read the sun of the view before when the two went in together.
+   await p.evaluate(([at, flood]) => { const view = window.__view; view.daylight.hour = at; view.daylight.rate = 0; view.setFloodlights?.(flood); }, [hourFor(biome, v.when), !!v.flood]);
+   await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+   await p.evaluate(cam => { window.lab.camera(typeof cam === 'string' ? (0, eval)(cam)(window.__view.world) : cam); }, v.cam);
    await hideBallAndAim(p);
    // Near-field grass is built one tile a frame; give it time to fill.
    await p.waitForTimeout(1600);
@@ -538,7 +560,7 @@ try {
   await p.context().close();
   results[biome] = {built, errors};
   fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({label, biome, seed, build: build || 'working tree', built, errors, at: new Date().toISOString(),
-   views: views.map(v => ({name: v.name, caption: v.caption, when: v.when}))}, null, 1));
+   views: views.map(v => ({name: v.name, caption: v.caption, when: v.when, hour: +hourFor(biome, v.when).toFixed(3)}))}, null, 1));
   console.log(`${biome}: ${views.length} views, course built in ${(built / 1000).toFixed(1)} s, ${errors.length} error(s)`);
  }
 } finally {
