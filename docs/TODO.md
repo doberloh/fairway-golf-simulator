@@ -836,6 +836,45 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     not repeat when measured again. RESEARCH, *the soft shade, and the moon's at
     half (step 6)*.
 
+  **B3, greens that stay lit at a low sun: BUILT AND SWITCHED OFF** (4
+  December 2026; src/greens-lit.js, ground.js `GREENS_LIT_CODE` false; plan
+  and study scripts in docs/studies/fairway-1-0/p2-greens-lit/, local).
+  The plan's ramp floor was dropped before building: inside a cast shadow
+  three multiplies the ramp by zero. Built instead: at a low sun the
+  directional shadow is drawn a share weaker on the green and 1.5 m round it
+  (mild .25, medium .4, strong .55 of the missing sun let back; medium the
+  default), nothing from 20 degrees of sun up or after sunset; floodlight
+  shadows never touched; the Phone tier carries the weight in its pictures'
+  alpha (one minus the weight -- a clear at alpha 0 had turned the pictures'
+  cleared edges black; found and fixed in the pictures). Built beside it, a
+  saving: P1, the far forest floor skipped where unpainted
+  (`FAR_FLOOR_SKIP`, **on**, exact; pixel-checked on Phone, Medium and Ultra
+  on three landscapes, within two-load noise); P2 (`SUN_TERMS_ON_CPU`) and P3 (`BAKE_DECODE_ONCE`, Phone)
+  built and **off**, not exact. Tests: tests/greens-lit.test.mjs, 13. **Seen
+  in stills only**: Medium and High on Classic Parkland, the Pacific
+  Northwest and Desert Resort, Phone on Classic Parkland (sheets in
+  `bench/shots/overhaul/p2-greens-lit-sheets/`, local). **Measured (4
+  December, card free): P1 is faster on Desert Resort on every tier (3 to
+  9% on Phone, Low and Medium) and level on Classic Parkland and the Pacific
+  Northwest; B3 itself is level on Classic Parkland on Phone, Medium, High
+  and Ultra, slower on Low at golden hour in two runs (2.4 to 7.1% on the
+  median line), and unsettled on Desert Resort's High (three runs disagree).
+  So B3 does not meet the frame-rate rule with P1 alone: it stays off until a
+  saving measured beside it covers it on every tier (step B4, next) or the
+  owner says level is enough. B3 on with P1 against the build before both
+  was not measured directly.** Smoke: 51 of 51 with B3 off; `floodlit-night`
+  8 of 8 with B3 off and 8 of 8 with it on; the other journeys not run with
+  it on. **Waiting on the owner (one question on the work page):** the
+  strength, from the sheets (recommended medium; nothing said, it stays
+  off). Built as recommended and the owner's to overrule: the reach (the
+  green and a 1.5 m fade, not fairways) and dawn lit as dusk is. Two looks
+  to judge: the green's
+  outline shows inside a shadow that also covers the collar, and the lifted
+  light is the sun's warm colour (a shaded green goes olive-gold). **Not
+  played, not seen in motion, not seen on Low (console only), Ultra or a
+  built course; the other twelve landscapes not pictured.** RESEARCH, *Step
+  B3: greens that stay lit at a low sun*.
+
   Still unproven in the plan: the god-ray mask every other frame, one
   shadow tap on the far cascades.
 

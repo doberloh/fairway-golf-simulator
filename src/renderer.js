@@ -25,7 +25,8 @@ import {cameraRig,loadCamera} from './camera-prefs.js';
 // The amber every tracer used to be, kept as the fallback for a trail that
 // names no golfer.
 const SHOT_LINE_COLOR='#ffe0a0';
-import {groundGeometry,groundMaterial,HOLE_ATLAS,RANGE_GREENS} from './ground.js';
+import {groundGeometry,groundMaterial,HOLE_ATLAS,RANGE_GREENS,GREENS_LIT_CODE,syncGroundSunTerms} from './ground.js';
+import {greenLift,GREENS_LIT_PARS,thinGroundShadow} from './greens-lit.js';
 import {uiZoom} from './ui-scale.js';
 import {writeRangeGreens,activeGreen} from './range.js';
 import {tracerStyle,summaryStyle,stopColour,hexRgb} from './rewards.js';
@@ -67,7 +68,7 @@ import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_
 import {addVegetation,farWoodGeometry,snowTopped} from './vegetation.js';
 import {makeWaterMirror} from './water-mirror.js';
 import {buildGroundLod, select as selectGround, nodeBox as groundNodeBox, GROUND_LOD} from './ground-lod.js';
-import {BAKE, levelCenter, courseSquare, pickRepaint, bakeFragment, encodeTurf} from './ground-bake.js';
+import {BAKE, levelCenter, courseSquare, pickRepaint, bakeFragment, encodeTurf, BAKE_DECODE_ONCE} from './ground-bake.js';
 import {holePath} from './low-trees.js';
 import {cullInstances} from './instance-cull.js';
 import {playerCameraPose,flightCameraPose,followPose,framedForBall,puttAimPose,stepOrbit,orbitEye,chasePose,puttChasePose} from './camera.js';
@@ -994,6 +995,8 @@ export class GolfView{
   const g=greenCues(this.groundCues);
   for(const k of ['greenLift','greenBend','greenBandSoft'])
    if(u[k])u[k].value=g[k];
+  // ground.js SUN_TERMS_ON_CPU (P2): the terms read from sunDir and greenLift.
+  syncGroundSunTerms(u);
   // The Phone tier's painted ground carries the cues: repainted, a square at a time.
   if(this.groundBake)for(const s of this.groundBake.squares)if(s.painted)s.dirty=true;
   return this.groundCues;
@@ -3734,13 +3737,19 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   const rects=squares.map(()=>new T.Vector4(0,0,1,0));
   const uniforms={bake0:{value:squares[0].rt.texture},bake1:{value:squares[1].rt.texture},bake2:{value:squares[2].rt.texture},bake3:{value:squares[3].rt.texture},bakeRect:{value:rects},bakePin:{value:new T.Vector2(1e9,1e9)}};
   const material=new T.MeshToonMaterial({color:'#ffffff',gradientMap:toonRamp(this)});
+  // B3 (ground.js GREENS_LIT_CODE): the putting weight rides in the pictures'
+  // alpha (the painter writes it), and this program thins the directional
+  // shadow on it as the full ground does, from the same uniform.
+  const lit=GREENS_LIT_CODE&&!!this.terrain?.material?.userData?.greensLit;
+  if(lit)uniforms.greenShadeLift=this.terrain.material.userData.greensLit;
   material.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,uniforms);
    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 groundPoint;').replace('#include <begin_vertex>','#include <begin_vertex>\ngroundPoint=position;');
-   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 groundPoint;uniform sampler2D bake0,bake1,bake2,bake3;uniform vec4 bakeRect[4];uniform vec2 bakePin;')
-    .replace('#include <color_fragment>','#include <color_fragment>\n'+bakeFragment(CUP_RADIUS));
+   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 groundPoint;uniform sampler2D bake0,bake1,bake2,bake3;uniform vec4 bakeRect[4];uniform vec2 bakePin;'+(lit?'\n'+GREENS_LIT_PARS:''))
+    .replace('#include <color_fragment>','#include <color_fragment>\n'+bakeFragment(CUP_RADIUS,{lit}));
+   if(lit){const lights=thinGroundShadow(T.ShaderChunk.lights_fragment_begin);shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',()=>lights);}
   };
-  material.customProgramCacheKey=()=>'phone-baked-ground-v1';
+  material.customProgramCacheKey=()=>'phone-baked-ground-v1'+(lit?'-lit1':'')+(BAKE_DECODE_ONCE?'-once1':'');
   const camera=new T.OrthographicCamera(-1,1,1,-1,1,20000);camera.up.set(0,0,-1);
   // ITS PROGRAMS BUILT BEHIND THE LOADING SCREEN (the iPhone watch, 15
   // November 2026: "built ground, coarse / ground, fine / ground, mid" in
@@ -3938,7 +3947,13 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   this.sunDir.copy(solar.direction);
   // The green shading follows the real sun rather than a fixed bearing, so it
   // needs the direction every time the clock moves.
-  {const u=this.terrain?.material?.userData?.cues;if(u?.sunDir)u.sunDir.value.copy(this.sunDir);}
+  {const u=this.terrain?.material?.userData?.cues;if(u?.sunDir){u.sunDir.value.copy(this.sunDir);syncGroundSunTerms(u);}}
+  // Greens in evening shade (greens-lit.js; B3, ground.js GREENS_LIT_CODE):
+  // the share of a cast shadow's missing sun let back on the putting surface,
+  // 0 from 20 degrees of sun up and at night. `greenLightPick` is never set
+  // by the game: a capture build sets it on its `__view` ('mild', 'strong',
+  // 'off') to show each strength from one build, as `eveningFill` above.
+  {const g=this.terrain?.material?.userData?.greensLit;if(g)g.value=greenLift(solar.elevation,this.greenLightPick);}
   // One directional light by day, or the cascades' own set; both take the same
   // colour and direction so the swap at dusk is invisible.
   const key=this.sunBase.clone().lerp(solar.keyTint,solar.keyTintAmount);

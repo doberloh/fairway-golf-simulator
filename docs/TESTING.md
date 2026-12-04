@@ -452,7 +452,31 @@ the courses several suites share, and builds many at once on worker threads
   byte for byte; bark keeps its shadow; and every mesh on a crown's
   material, the cull's copies included (which keep `rimLit`'s patch), has
   `receiveShadow` false on three landscapes and all
-  five tiers. The glow's curve itself is in `daylight`), `sky-clouds` (Fairway 1.0
+  five tiers. The glow's curve itself is in `daylight`), `greens-lit`
+  (Fairway 1.0 piece 2, step B3 and its savings, 4 December 2026; 13 tests:
+  the low-sun curve -- 0 from 20 degrees up and at and below the horizon,
+  whole from 8 to 2, no step anywhere, and on every playable landscape 0 at
+  noon, under .01 at its default hour, no step through sunrise or sunset and
+  dawn as dusk; the strengths, medium the default, the uniform the curve
+  times the strength; the reach -- 1 on the green, 0 past 1.5 m and on sand
+  and water, no step at a collarless green's edge; the shadow term -- a lit
+  pixel never moves, a shadowed one gets back lift x share and never more,
+  and the share let back printed by sun height and strength; `thinGroundShadow`
+  on three's and CSM's lights chunks, with and without light-skip, changes
+  only the directional shadow's strength (once and three times), never the
+  lamps'; the four switches' defaults; the ground program, built in Node,
+  with B3 off has no trace of it and with B3 on (a copy through
+  switched-off.mjs) is the off text plus exactly four additions, no new
+  sampler, one text for any strength; P1's text is the switched-off text
+  plus the skip and nothing in the skipped block writes outside it or takes
+  a derivative; P2's processor terms equal the shader's over 4,000 sun
+  directions and its text and uniforms; the Phone baked fragment is
+  4edf5a87's word for word by default, B3 adds only the alpha (one minus the
+  weight), P3's difference is `2 w (1 - w) (sa - sb)^2`; the renderer's
+  wiring by its text, the bake's clear left at alpha 1. The program text
+  against the commit before, to the byte, is
+  `docs/studies/fairway-1-0/p2-greens-lit/before-text.mjs`, local, with
+  git), `sky-clouds` (Fairway 1.0
   piece 2, steps A2 and A3 and bank shadows steps 1, 4 and 6, 3 and 4
   December 2026; 36 tests: the bake is 512 x
   512 RGBA8; the banks' R and G are A2's byte for byte (hashes taken before

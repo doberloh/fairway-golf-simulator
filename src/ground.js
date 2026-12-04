@@ -16,6 +16,57 @@ import {GROUNDS,GROUND_TINT} from './grounds.js';
 import {MOW_STYLES} from './settings-schema.js';
 import {courseEdge} from './surround.js';
 import {edgeUniform,EDGE_WOODS} from './edge-woods.js';
+import {GREENS_LIT_PARS,GREENS_LIT_WEIGHT,thinGroundShadow} from './greens-lit.js';
+
+// PIECE 2, STEP B3 AND ITS SAVINGS (docs/studies/fairway-1-0/p2-greens-lit/
+// PLAN.md, local). Each is one module constant, fixed for the build, so each
+// can be measured and switched off alone; a GLSL define flipped at run time
+// would recompile the ground (the 2.5 s trap, THE CUE SWITCHES below). With a
+// constant at its "before" value, the text it governs is the build before's,
+// to the character (tests/greens-lit.test.mjs).
+//
+// GREENS_LIT_CODE (false, the build before): greens stay readable in evening
+// shade (greens-lit.js, design A). On, the ground's program carries the
+// `greenShadeLift` uniform, the putting weight at the end of the turf, and
+// its own copy of three's lights chunk with the directional shadow's
+// strength scaled on the putting surface. OFF until the owner has seen it.
+export const GREENS_LIT_CODE=false;
+// FAR_FLOOR_SKIP (true; false is the build before), the saving P1: past the
+// property line the painted forest's floor is worked out only where it is
+// painted. Where its weight `mask` is 0 -- every far pixel on a landscape that
+// paints none (`farPaint` 0, the desert's), open country, cliffs, the sea,
+// above the treeline -- the floor was worked out and then mixed in at weight
+// 0; and the cluster search runs only where its weight `mSharp` is above 0
+// (a pixel under about 15 m of ground). PICTURE-IDENTICAL BY CONSTRUCTION:
+// mix(a,b,0.) is a, nothing skipped writes anything read later, and the one
+// derivative moves only within the same branch (still inside `outside>0.`,
+// before the new ones), so it is taken over the same pixels as before.
+export const FAR_FLOOR_SKIP=true;
+// SUN_TERMS_ON_CPU (false, the build before), the saving P2: three terms that
+// read uniforms only -- the raking light's bearing from the sun, the green's
+// rake and the sheen's cap -- worked out once on the processor
+// (groundSunTerms) instead of on every pixel. NOT EXACT: JavaScript works
+// them in double and the card in single precision with its own normalise and
+// smoothstep, so a value can differ in its last bits, which can move an
+// 8-bit colour by one step on a rounding edge. So it is off by default; the
+// session measures it and decides.
+export const SUN_TERMS_ON_CPU=false;
+const smooth01=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t);};
+// The same arithmetic as the GLSL each replaces (the raking light's bearing,
+// the green's rake and the sheen's cap below), for the uniforms.
+export function groundSunTerms(sunDir,greenLift){
+ const ol=Math.hypot(.6,.5),ox=-.6/ol,oz=-.5/ol,fx=sunDir.x,fz=sunDir.z;
+ const ax=fx+1e-5,az=fz+1e-5,al=Math.hypot(ax,az),t=smooth01(.05,.25,Math.hypot(fx,fz));
+ const bx=ox+(ax/al-ox)*t,bz=oz+(az/al-oz)*t,bl=Math.hypot(bx,bz);
+ return {bearing:[bx/bl,bz/bl],rake:.35+.65*smooth01(.15,.55,sunDir.y),span:.1+.08*smooth01(2.3,3.9,greenLift)};
+}
+// Written wherever `sunDir` or `greenLift` is (renderer.js updateDaylight,
+// setGroundCues); does nothing on a program without the uniforms.
+export function syncGroundSunTerms(u){
+ if(!u?.sunBearing)return;
+ const s=groundSunTerms(u.sunDir.value,u.greenLift.value);
+ u.sunBearing.value.set(s.bearing[0],s.bearing[1]);u.greenRake.value=s.rake;u.sheenSpan.value=s.span;
+}
 
 // The turf detail atlas (tools/turf-detail.mjs) as a texture: tiling, mip-
 // mapped and sharp at a glancing angle. Data, not colour, so no sRGB step.
@@ -357,7 +408,12 @@ export function groundMaterial(view,palette){
  const cues={cueRelief:{value:1},cueSlope:{value:1},cueContours:{value:0},cueStripes:{value:1},cuePatches:{value:.6},cueShade:{value:.6},cueSheen:{value:1},
   greenLift:{value:0},greenBend:{value:1},greenBandSoft:{value:1},
   sunDir:{value:new T.Vector3(-.6,.7,-.5).normalize()}};
+ // P2's uniforms (SUN_TERMS_ON_CPU), set from the cues they replace.
+ if(SUN_TERMS_ON_CPU){Object.assign(cues,{sunBearing:{value:new T.Vector2()},greenRake:{value:1},sheenSpan:{value:.1}});syncGroundSunTerms(cues);}
  m.userData.cues=cues;
+ // B3's strength now (GREENS_LIT_CODE): renderer.js updateDaylight writes
+ // greens-lit.js greenLift from the clock; the Phone's baked ground shares it.
+ if(GREENS_LIT_CODE)m.userData.greensLit={value:0};
  // The turf colours as uniforms, for the green colour lab to change on the
  // next frame (renderer.js setTurfTint; ui-colour-lab.js).
  m.userData.tints=colors;
@@ -459,10 +515,11 @@ export function groundMaterial(view,palette){
    // How wooded the course is along each side of its line (edge-woods.js): the
    // floor past the line carries the course's woods out as surround.js plants them.
    farEdge:{value:edgeUniform(courseEdge(w)).map(v=>new T.Vector4(...v))}});
+ if(GREENS_LIT_CODE)shader.uniforms.greenShadeLift=m.userData.greensLit;
  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 groundPoint;varying vec3 groundNormal;\nattribute float localRelief;varying float vRelief;attribute float farShade;varying float vFarShade;').replace('#include <begin_vertex>','#include <begin_vertex>\ngroundPoint=position;groundNormal=normal;vRelief=localRelief;vFarShade=farShade;');
  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
  varying float vRelief;varying float vFarShade;uniform vec4 cragShape,cragGreen;uniform float farSnow;uniform float cueRelief,cueSlope,cueContours,cueStripes,cuePatches,cueShade,cueSheen,greenLift,greenBend,greenBandSoft;
- uniform vec3 sunDir;
+ uniform vec3 sunDir;${SUN_TERMS_ON_CPU?'uniform vec2 sunBearing;uniform float greenRake,sheenSpan;':''}${GREENS_LIT_CODE?'\n'+GREENS_LIT_PARS:''}
 #ifdef GROUND_BAKE
  uniform vec3 bakeEye;
 #endif
@@ -1542,8 +1599,8 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
   // with the cast shadows, plainest on bare dunes where no mowing pattern hides
   // it. With the sun near overhead the bearing is barely defined, so it eases
   // back to the old fixed one rather than swinging.
-  vec2 fromSun=sunDir.xz,oldBearing=normalize(vec2(-.6,-.5));
-  vec2 bearing=normalize(mix(oldBearing,normalize(fromSun+vec2(1e-5)),smoothstep(.05,.25,length(fromSun))));
+  ${SUN_TERMS_ON_CPU?'vec2 bearing=sunBearing;':`vec2 fromSun=sunDir.xz,oldBearing=normalize(vec2(-.6,-.5));
+  vec2 bearing=normalize(mix(oldBearing,normalize(fromSun+vec2(1e-5)),smoothstep(.05,.25,length(fromSun))));`}
   float relief=dot(gn.xz,bearing);
   // A green's shading normal, tilted further from vertical than the real one.
   // Shading only: the ball rolls on the true surface. A green is graded to
@@ -1564,7 +1621,7 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
    // left the shelves either side dark: the owner's "tiered" greens at a sharp
    // sun angle. Full strength above about 33 degrees of sun, a third of it
    // below about 9, and a narrower range than before (0.86-1.12, was 0.78-1.18).
-   float rake=mix(.35,1.,smoothstep(.15,.55,sunDir.y));
+   float rake=${SUN_TERMS_ON_CPU?'greenRake':'mix(.35,1.,smoothstep(.15,.55,sunDir.y))'};
    turf*=mix(1.,clamp(1.+dot(gs4.xz,bearing)*3.*rake,.86,1.12),cueRelief);
   }else{
    // Everything else: the same idea at a lower gain. A green is being read for
@@ -1600,7 +1657,7 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
    // The putting surface's cap opens with the green definition above its
    // default (the ground-readability rounds): 10% either way at 50, about 18%
    // at 85, where a player has asked to see the green's shape plainly.
-   float span=.1+.08*smoothstep(2.3,3.9,greenLift);
+   float span=${SUN_TERMS_ON_CPU?'sheenSpan':'.1+.08*smoothstep(2.3,3.9,greenLift)'};
    turf*=clamp(1.+sheen*(kind==4.?1.2:putting?.5:1.)*cueSheen,putting?1.-span:.72,putting?1.+span:1.3);
   }
   // SLOPE DRIES OUT, AND THAT IS A COLOUR, NOT A BRIGHTNESS.
@@ -1820,7 +1877,7 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
   float sn=smoothstep(0.,140.,sy)*smoothstep(.34,.6,normalize(groundNormal).y-.12*vFarShade);
   turf=mix(turf,vec3(.93,.95,.99),sn*.94);
  }
- if(farOn>.5){
+ if(farOn>.5${FAR_FLOOR_SKIP?'&&farPaint>0.':''}){
   // THE POLISH GOAL: from the property line, where the stands stop, fading in
   // over 40 m -- not from the ground's edge 150 m further out and over 70 m,
   // which left a bare band between the last tree and the painted woods. The
@@ -1860,7 +1917,7 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
    mask*=1.-farSea*(1.-smoothstep(.3,1.2,groundPoint.y-seaAt));
    // And as strong as the landscape paints it (paint; round 5: none on
    // Desert, faint on Links -- scrub, not a canopy).
-   mask*=farPaint;
+   mask*=farPaint;${FAR_FLOOR_SKIP?'float mFoot=length(fwidth(wp));if(mask>0.){':''}
    // NO CROWNS PAINTED ON THE GROUND (the surroundings rework, 12 November
    // 2026; the owner: "the 'tree' texture on some of the hills and mountains"
    // looks out of place). Until then a canopy of crown-sized lumps was drawn
@@ -1886,27 +1943,36 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
    // average where a cluster is under a pixel; and the groves blended half
    // toward the forest's average colour.
    vec2 m2=wp/26.,mi=floor(m2);float mBest=9.,mPick=0.;
-   for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 c=mi+vec2(float(a),float(b));vec2 h=fract(sin(vec2(dot(c,vec2(91.7,47.3)),dot(c,vec2(53.1,17.9))))*43758.5453);vec2 v=c+.15+.7*h-m2;float dd=dot(v,v);if(dd<mBest){mBest=dd;mPick=h.y;}}
+   ${FAR_FLOOR_SKIP?'float mSharp=1.-smoothstep(.15,.6,mFoot/26.);if(mSharp>0.)':''}for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 c=mi+vec2(float(a),float(b));vec2 h=fract(sin(vec2(dot(c,vec2(91.7,47.3)),dot(c,vec2(53.1,17.9))))*43758.5453);vec2 v=c+.15+.7*h-m2;float dd=dot(v,v);if(dd<mBest){mBest=dd;mPick=h.y;}}
    vec3 avgLeaf=(farC0+farC1+farC2+farC3)*.25,mosaic=mPick<.3?farC0:mPick<.55?farC1:mPick<.8?farC2:farC3;
-   float mSharp=1.-smoothstep(.15,.6,length(fwidth(wp))/26.);
-   vec3 farLeaf=mix(mix(avgLeaf,groveLeaf,.5),mix(mosaic,groveLeaf,.35),mSharp*.75)*(.84+.24*patchNoise(wp/19.));
+${FAR_FLOOR_SKIP?'':`   float mSharp=1.-smoothstep(.15,.6,length(fwidth(wp))/26.);
+`}   vec3 farLeaf=mix(mix(avgLeaf,groveLeaf,.5),mix(mosaic,groveLeaf,.35),mSharp*.75)*(.84+.24*patchNoise(wp/19.));
    // (13 November 2026: a part of it the ground's own colour, more on a rock
    // face: a floor of pure leaf-shade lay on Mountain's grey slopes as dark
    // green cloth where the trees were thin.)
    vec3 floorTone=mix(avgLeaf*.52,turf*.82,.22+.48*paintShare.y)*(.86+.28*patchNoise(wp/23.));
    float beyond=smoothstep(.12,1.,clamp((outside-100.)/max(farReach-100.,1.),0.,1.));
    vec3 canopy=mix(floorTone,farLeaf*.72,beyond);
-   turf=mix(turf,canopy,mask);
+   turf=mix(turf,canopy,mask);${FAR_FLOOR_SKIP?'}':''}
   }
  }
  // The ring's baked hollows and ribs (landscape-edge.js; nothing inside the course's ground).
  diffuseColor.rgb=turf*(1.+clamp(vFarShade,-1.,1.)*.2);
-#ifdef GROUND_BAKE
+${GREENS_LIT_CODE?' '+GREENS_LIT_WEIGHT:''}#ifdef GROUND_BAKE
  // PAINTING THE PHONE'S GROUND (ground-bake.js): the turf, before light, into
  // a picture -- stored as sqrt(c / 2), read back as 2 s^2 -- and nothing after.
- gl_FragColor=vec4(sqrt(clamp(diffuseColor.rgb*.5,0.,1.)),1.);
+ gl_FragColor=vec4(sqrt(clamp(diffuseColor.rgb*.5,0.,1.)),${GREENS_LIT_CODE?'1.-puttShare':'1.'});
  return;
 #endif
  `);
- };m.customProgramCacheKey=()=> 'continuous-cartoon-ground-v87';return m;
+ // B3 (GREENS_LIT_CODE): the ground's own copy of the lights chunk, the
+ // directional shadow's strength scaled on the putting surface
+ // (greens-lit.js thinGroundShadow). Taken from three's ShaderChunk NOW, the
+ // text the #include would resolve to a moment later: CSM's on High and
+ // Ultra (swapped in when the cascades were made, before any course material
+ // compiles), with light-skip.js's dark-point-light test in it. A function,
+ // so no `$` in the chunk is read as a replacement pattern.
+ if(GREENS_LIT_CODE){const lights=thinGroundShadow(T.ShaderChunk.lights_fragment_begin);shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',()=>lights);}
+ // v88: the far floor skipped where unpainted (FAR_FLOOR_SKIP, P1).
+ };m.customProgramCacheKey=()=> 'continuous-cartoon-ground-v88';return m;
 }

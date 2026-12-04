@@ -23871,6 +23871,326 @@ itself with the first-use and link counts added (as `no-late-shaders`
 counts programs), and drawing the lamp-state programs once behind the
 loading screen (as `drawEverythingOnce` does for the day state).
 
+### Step B3: greens that stay lit at a low sun (4 December 2026)
+
+**Status: BUILT AND SWITCHED OFF** (`ground.js GREENS_LIT_CODE = false`),
+pending the owner's pick of a strength from the sheets and a saving measured
+beside it (*Frame measurement* at the end: with P1 alone it is level at best,
+not faster). The saving P1 is ON
+(`FAR_FLOOR_SKIP = true`); P2 (`SUN_TERMS_ON_CPU`) and P3
+(`ground-bake.js BAKE_DECODE_ONCE`) are built and OFF. Seen in stills on
+Medium and High on Classic Parkland, the Pacific Northwest and Desert Resort,
+and on Phone on Classic Parkland. **Not played, not seen in motion, not seen
+on Low (console only), on Ultra, or on a built course.** Plan and study
+scripts: `docs/studies/fairway-1-0/p2-greens-lit/` (local).
+
+**The problem.** At a low sun a putting green in a tree's or a hill's cast
+shadow was drawn very dark (seen at golden hour on Classic Parkland's
+`green-low-golden`, *Step B1* and *The dusk trial* above, with the evening
+fill at medium). Inside a cast shadow the ground is lit by the hemisphere's
+sky half alone. Worked by hand at 8.1 degrees of sun, assuming a key colour
+near `#fff0d6` (each landscape's `sunColor` not read): a sunlit flat green
+gets about .92 direct (`SUN` 3.05 x the warm key, luminance about .51, x the
+ramp at .57, about 152/255) plus about .67 from the sky (`#cce5ff` pulled 44%
+to DUSK, the medium fill's gain about 1.15, x `HEMI` .95); in full shadow it
+keeps the .67 only, **about 42% of its sunlit light**, before the tone curve
+squeezes the darks further. Reasoned, not measured.
+
+**Why the earlier plan's "ramp floor" cannot work** (the local piece 2 plan's
+B3: "the ramp lookup gets a floor that rises as the sun drops"). three
+multiplies the sun's light by the shadow BEFORE the toon ramp is read:
+`directLight.color *= getShadow(...)` in `lights_fragment_begin` (CSM's copy,
+`CSMShader.js`, has the line three times), then `RE_Direct_Toon` takes
+`ramp(N.L) * directLight.color`. Inside a cast shadow any ramp value is
+multiplied by zero. A floor would brighten only greens already in the sun --
+the floodlit look -- and leave the shadowed green exactly as dark. Dropped
+before anything was built.
+
+**What the model does (design A, `src/greens-lit.js`).** On the putting
+surface the directional shadow is drawn a share weaker. three's `getShadow`
+returns `mix(1, shadow, shadowIntensity)`; the ground's program multiplies
+that intensity by `groundKeep = 1 - lift x share`. A lit pixel (shadow 1) is
+exactly as lit as before at any lift; a fully shadowed one gets `lift x
+share` of the sun's own light back -- its warm colour and its ramp -- and
+never more than it would have in the sun. The shadow's shape and soft edge
+stay. Floodlight shadows (spot lights, `spotLightShadow.shadowIntensity`) are
+a different line and are never thinned.
+- How: the ground's `onBeforeCompile` replaces `#include
+  <lights_fragment_begin>` with the chunk's text as it stands in
+  `T.ShaderChunk` at that moment, every `directionalLightShadow.
+  shadowIntensity` times `groundKeep` (`thinGroundShadow`). CSM swaps its own
+  chunk into `T.ShaderChunk` when the cascades are made, before any course
+  material compiles, and light-skip.js patches whichever chunk is there, so
+  this is the text the include would have given, with one change.
+- The weight `puttShare` is worked out at the end of the turf, after every
+  surface code is final, from the green's signed edge distance (`greenD`, the
+  built field's on a built course).
+- The strength is one uniform (`greenShadeLift`), written each frame by
+  renderer.js `updateDaylight` from the sun's height; a capture build sets
+  `__view.greenLightPick` ('off', 'mild', 'medium', 'strong') to show every
+  strength from one build.
+
+**PLACED** (chosen, not measured or published):
+- The curve, in degrees of sun above the horizon: nothing from **20** up
+  (`GREEN_FROM`; every landscape's noon is 35 or more), whole by **8**
+  (`GREEN_FULL`), held whole down to **2** (`GREEN_HOLD`), back to nothing at
+  **0**, the horizon (`GREEN_END`), and nothing below. It reaches 0 smoothly
+  at the horizon, so nothing steps at sunset or sunrise, where the key light
+  hands over to the moon. It reads the sun's height only: dawn takes the
+  same light as dusk. (The plan held it whole to the horizon; built, it fades
+  out from 2 degrees so there is no step.) The lowest default-hour sun among
+  the playable landscapes is printed by the test; it stays under .01 there.
+- The strengths, the share of the sunlight a cast shadow takes that is let
+  back when the curve is whole: **mild .25, medium .4, strong .55** (and `off`
+  0), **medium** the default (`GREEN_LIGHT_PICK`). By the hand figures above,
+  a shadowed green goes from about 42% of the sunlit green's light to about
+  57%, 65% or 74%.
+- The reach: 1 on the whole green, falling smoothly to 0 over the first
+  **1.5 m** past its edge whatever ground lies there (`GREEN_FADE`), 0 on sand
+  and water. Not gated to the fringe: a course from the builder has no collar
+  (`builtFringe` 0) and a fringe gate would step from 1 to 0 at the green's own
+  edge.
+
+The share of the sun's light let back on a green in full cast shadow, by the
+sun's height (tests/greens-lit.test.mjs prints it):
+
+| Sun, degrees | Mild | Medium | Strong |
+| --- | --- | --- | --- |
+| 25, 20 | 0 | 0 | 0 |
+| 15 | 9.4% | 15.0% | 20.7% |
+| 12 | 18.5% | 29.6% | 40.7% |
+| 10 | 23.1% | 37.0% | 50.9% |
+| 8 to 2 | 25% | 40% | 55% |
+| 1 | 12.5% | 20% | 27.5% |
+| 0 and under | 0 | 0 | 0 |
+
+**Cost** (reasoned, not run): about 8 operations a ground pixel (the weight's
+smoothstep and test, two multiplies, the multiply at the shadow call), no
+texture read, no varying, no new sampler (confirmed: the ground programs'
+sampler counts are the build before's on all five tiers); the Phone tier's
+baked ground about 5.
+
+**The Phone path, and a bug found in pictures.** The Phone tier draws its
+near ground from pictures painted before light (ground-bake.js), so its small
+program cannot work out the weight: the painter writes it into each
+picture's alpha and `bakeFragment` mixes it with the colour. The first build
+wrote the weight itself and cleared the pictures with alpha 0. **three
+premultiplies the clear colour by its alpha**, so the cleared texels came out
+black instead of the rough's colour the pictures are cleared to (so their
+edges fade into rough). It showed as the course picture's RGB hashing
+differently from the build before's, and a cleared corner reading (0, 0, 0,
+0). Fixed by writing ONE MINUS the weight: the clear keeps its alpha 1 (no
+weight where nothing is painted) and its colour. After the fix the course
+picture's RGB hashes the same as the build before's (7449f382, Classic
+Parkland), only the alpha differs, and the weight reads back 255 on the
+green and 1 m inside its edge, 197 at 0.75 m past it (the course picture's
+texel is 0.94 m), 0 at 6 m and in a cleared corner.
+
+**The savings built beside it** (whether they pay for it is under *Frame
+measurement* below: on Desert Resort's Phone, Low and Medium yes, on a
+landscape ringed by painted forest no), each its
+own switch, each with its "before"
+value giving the build before's text to the character
+(tests/greens-lit.test.mjs; `before-text.mjs` against 4edf5a87, IDENTICAL on
+Classic Parkland, Desert Resort, Mountain and Seaside Links and the Phone
+baked ground):
+- **P1, `FAR_FLOOR_SKIP`, ON, exact by construction.** Past the property
+  line the painted forest's floor (the groves, a nine-cell jittered search
+  with eighteen `sin` hashes, two more noises) was worked out on every far
+  pixel and mixed in at its weight `mask`; the search fed a term weighted
+  `mSharp`. Now: the whole block is skipped on a landscape that paints no
+  floor (`farPaint` 0: the desert's record, so Desert Resort and Desert
+  Mountain), the floor where `mask` is 0 (open country, cliffs, the sea, above
+  the treeline), the search where `mSharp` is 0 (a pixel over about 15.6 m of
+  ground: flat far ground past about 180 m from eye height on a 1080-line
+  screen, worked by hand). Exact because `mix(a, b, 0.)` is `a`, nothing
+  skipped writes anything read later (the test checks it), and the one
+  derivative (`fwidth(wp)`) moves only within the same branch, before the new
+  ones. It reaches all five tiers (the far ring is drawn with the full ground
+  program on every tier, Phone included). Program key v87 to v88.
+- **P2, `SUN_TERMS_ON_CPU`, OFF, not exact.** The raking light's bearing from
+  the sun (two normalises, a length, a smoothstep and a mix on every
+  non-water ground pixel), the green's rake and the sheen's cap read uniforms
+  only; on, they are worked out once on the processor (`groundSunTerms`).
+  JavaScript works in double, the card in single precision with its own
+  normalise and smoothstep, so a value can differ in its last bits and an
+  8-bit colour move one step on a rounding edge. Off for that reason; recent
+  NVIDIA cards may already work uniform-only arithmetic once, so its size on
+  the owner's card is unknown. Low to Ultra only.
+- **P3, `BAKE_DECODE_ONCE`, OFF, not exact.** The Phone baked ground mixes its
+  four pictures as stored and decodes once (three decodes fewer a pixel).
+  Where two squares blend (the last 6% of a square's half-width) the result
+  differs from today's by `2 w (1 - w) (sa - sb)^2`, at most half the squared
+  gap between the two stored values; exact elsewhere. Off for that reason.
+  So the Phone tier's near ground has no picture-identical saving; P1 reaches
+  only its far ring.
+
+**P1 changes no pixel.** Noon, a stepped clock (the same frames and game
+time in every load), a tee view and a view from 160 m up with far ground in
+it; differing pixels / largest channel difference, two loads of the default
+build against each other (the noise floor) and P1 off against on:
+
+| View | Two loads, same build | P1 off against on |
+| --- | --- | --- |
+| Phone, Classic Parkland, tee / high | 11/84, 5/128 | 7/112, 1/69 |
+| Phone, Pacific Northwest, tee / high | 4/120, 3/112 | 1/111, 5/112 |
+| Phone, Desert Resort, tee / high | 265/191, 96/44 | 111/188, 98/44 |
+| Medium, Classic Parkland, tee / high | 4/113, 301/109 | 0/0, 18/109 |
+| Medium, Pacific Northwest, tee / high | 17/105, 6/104 | 17/105, 10/119 |
+| Medium, Desert Resort, tee / high | 7/31, 191/52 | **242/68**, 194/53 |
+| Ultra, Classic Parkland, tee / high | 257/136, 327/110 | 245/125, 300/140 |
+| Ultra, Pacific Northwest, tee / high | 167/138, 362/100 | 175/138, 7/134 |
+| Ultra, Desert Resort, tee / high | 228/127, 10/46 | **372/127**, **196/58** |
+
+15 of 18 within the floor. The three over it (Desert Resort) were single
+loads that differed from every other load, the differing pixels scattered
+over the whole frame including near grass P1 cannot touch. More loads
+settled them: three of the default build and three with P1 off on each;
+the best match of a P1-off load to a default load was 1 pixel (Medium tee),
+3 (Medium high) and 5 to 8 (Ultra high); on Ultra's tee loads of either build
+differ from each other by 28 to 390 pixels, so that view cannot be judged
+tighter. Nowhere does P1 differ by more than two loads of one build do.
+
+**What the pictures show** (seed FAIRWAY, 18 holes, 1600 x 900; the capture
+tools' "golden hour" is the sun 5 degrees up; pictures at 10 degrees, the
+curve at .93, and 5, whole; sheets in
+`bench/shots/overhaul/p2-greens-lit-sheets/`, local):
+- `_find-parkland-medium-sun10.jpg`, `_find-pacnw-medium-sun10.jpg`,
+  `_find-dresort-medium-sun10.jpg`, `_find-parkland-medium-sundawn5.jpg`: every
+  green from straight above. At 10 degrees most greens on all three lie
+  partly in tree shadow, at 5 most wholly; the lift's footprint is the green
+  and its 1.5 m fade, nothing else.
+- `strength-parkland-medium-sun10-hole13-{close,approach,above}.jpg`: Off,
+  Mild, Medium, Strong where a tree's shadow crosses hole 13's green. Medium
+  lifts the shaded part so its mowing reads while the shadow stays plain.
+- `strength-parkland-medium-sun5-hole13-*.jpg`: the whole green in shade;
+  Medium and Strong make it a warm, lit-looking patch against dark
+  surroundings, its stripes clear; Strong reads as lit from somewhere.
+- `strength-parkland-high-sun10-hole13-*.jpg`, `-high-sun5-hole13-*.jpg`:
+  High matches Medium (the cascades' path).
+- `strength-pacnw-medium-sun10-hole11-*.jpg` (deep conifer shade) and
+  `strength-dresort-medium-sun10-hole5-*.jpg` (palm shadows).
+- `strength-parkland-medium-sun10-hole13-*-grid.jpg`: the putting grid, flow
+  and heat map draw over it unchanged.
+- `reach-parkland-medium-sun10-hole13.jpg`, `reach-dresort-medium-sun10-hole5.jpg`:
+  Off, Medium and |Medium - Off| x4 from 30 m above: only the green and its
+  fade lift; fairway and rough in the same shadow stay as they were.
+- `times-parkland-medium.jpg`: Off against Medium, stepped clock. Dawn (5
+  degrees) lifts (147,084 pixels); noon, ten minutes after sunset, moonlit
+  night and floodlit night differ by 2 to 17 pixels, the same as Off against
+  itself.
+- `phone-parkland-sun10-hole13.jpg`: the Phone tier, with the alpha read-back
+  above.
+- From eye height at 25 m (`green-low`) the green is a thin band and the
+  change a lighter band; from 9 m up it is plain.
+
+**Two looks for the owner to judge:**
+- **The green's outline shows inside a shadow that also covers the collar and
+  fairway**: the shadow is lighter on the green than beside it; the 1.5 m fade
+  is soft but visible from above (clearest on Desert Resort hole 5).
+- **The lifted light is the sun's own warm colour**, so a shaded green goes
+  olive-gold at a low sun, not cool like B1's shade.
+
+**Console** (B3 compiled in against the build before, all five tiers by day
+on Classic Parkland; floodlights lit on High and Ultra): no page or link
+errors; program counts identical (Phone 159, Low 155, Medium 155, High 159,
+Ultra 119; floodlit High 186, Ultra 119); every ground program linked; the
+ground programs' sampler counts identical. No new warning: an intermittent
+X4122 ("cannot be represented accurately in double precision"), the X4000
+"potentially uninitialized f_groundPaint", and on High and Ultra
+`GL_INVALID_OPERATION: Mismatch between texture format and sampler type`
+appear in both builds (the last not traced; it is not B3's). That check lit
+the floodlights on High and Ultra in the same page, and the earlier records
+have the Mismatch warning under floodlights only. A check by day alone (the
+sun 5 degrees up, floodlights off, four seconds a page, High and Ultra) on
+the capture builds of step A3, step 5, step 6 and both of B3's (off and on)
+logged no error and no warning on any of the ten pages, so the warning is
+not a daytime one and step 6's "no new warning" stands.
+
+**Frame measurement** (4 December 2026, 6:20 to 10:20 am, no game on the
+card; `tools/frame-ab.mjs`, four rounds, three tees and the all-sky view;
+each pair below is the median line then the best-load line, at tees 1, 5 and
+9; minus is less card work). Frozen builds: `bench/ab/2-s6` (step 6,
+4edf5a87), `2-b3` (this tree as committed: P1 on, B3 off), `2-b3-lit` (the
+same with `GREENS_LIT_CODE` true, the strength at its default, medium).
+
+*P1 alone, what is committed switched on (2-s6 against 2-b3, noon):*
+
+| Landscape, tier | Tee 1 | Tee 5 | Tee 9 |
+| --- | --- | --- | --- |
+| Desert Resort, Phone | -7.9 / -7.8% | -9.8 / -8.6% | -7.3 / -7.7% |
+| Desert Resort, Low | -8.4 / -4.1% | -7.0 / -3.8% | -2.4 / -3.0% |
+| Desert Resort, Medium | -5.2 / -3.5% | -7.7 / -5.0% | -7.0 / -4.1% |
+| Desert Resort, High | -0.5 / +1.3% | -5.1 / -1.8% | -4.8 / -4.5% |
+| Desert Resort, Ultra | -9.3 / -2.6% | -1.4 / -1.3% | -4.9 / 0.0% |
+| Classic Parkland, Phone | +2.0 / -0.7% | +3.2 / -1.4% | +1.9 / -1.5% |
+| Classic Parkland, Low | -2.9 / +0.4% | -2.7 / 0.0% | -3.2 / -0.2% |
+| Classic Parkland, Medium | +2.7 / +0.7% | +1.6 / 0.0% | +1.2 / -0.2% |
+| Classic Parkland, High | +0.1 / +0.4% | +0.5 / +4.1% | +0.1 / +4.0% |
+| Classic Parkland, Ultra | +0.5 / +0.7% | -0.1 / +0.6% | +1.7 / +0.1% |
+| Pacific Northwest, Medium | +0.7 / +0.3% | +0.3 / -0.4% | +1.2 / -0.2% |
+| Pacific Northwest, High | -0.6 / -1.6% | -0.1 / -0.2% | -0.6 / +0.6% |
+
+**Faster on Desert Resort on every tier** (its record paints no far floor, so
+the whole block is skipped: 3 to 9% on Phone, Low and Medium from every tee,
+less and not at every tee on High and Ultra). **Level on Classic Parkland and
+the Pacific Northwest**, which are ringed by painted forest. Classic
+Parkland's two +4% best-load lines on High were measured again with Phone,
+Medium and Ultra: High +0.6 / +0.3, -0.3 / +1.6, -0.1 / -0.1%; Medium -3.0 /
+0.0, +0.7 / +0.5, +1.4 / +1.1%; Phone -1.3 / -2.2, -0.9 / -1.3, -0.7 / -1.8%;
+Ultra -0.4 / +0.5, -0.6 / +0.1, +3.2 / -1.5%. They did not repeat. The
+all-sky view (the owner's exception, reported): Desert Resort High +2.4 /
++8.9%, Ultra -2.8 / +6.3%, the other tiers faster; Classic Parkland within
+4% either way.
+
+*B3's own cost (2-b3 against 2-b3-lit, both with P1 on):*
+
+| Landscape, hour, tier | Tee 1 | Tee 5 | Tee 9 |
+| --- | --- | --- | --- |
+| Classic Parkland, golden, Phone | -2.5 / +0.3% | -1.7 / +0.9% | -3.2 / -0.7% |
+| Classic Parkland, golden, Low | +2.5 / -1.5% | +2.9 / -1.6% | +2.4 / -1.1% |
+| the same, again | +7.1 / +4.8% | +6.9 / +6.5% | +6.6 / +6.7% |
+| Classic Parkland, golden, Medium | -1.4 / -0.4% | -1.3 / -0.7% | -1.5 / -1.2% |
+| Classic Parkland, golden, High | +0.8 / -0.2% | -1.3 / +0.4% | -0.9 / +2.9% |
+| Classic Parkland, golden, Ultra | -0.4 / -0.2% | +0.1 / -0.5% | -0.9 / -0.1% |
+| Classic Parkland, noon, Phone | -4.3 / -2.5% | -4.9 / -1.3% | -2.8 / -1.8% |
+| Classic Parkland, noon, Low | +0.4 / +0.8% | +0.2 / -0.2% | -0.4 / -0.9% |
+| Classic Parkland, noon, Medium | -2.1 / +0.2% | -1.6 / +0.6% | -2.1 / +1.7% |
+| Classic Parkland, noon, High | -0.2 / +0.3% | +0.2 / +0.3% | -0.6 / -0.2% |
+| Classic Parkland, noon, Ultra | -1.7 / +1.0% | +2.1 / +0.5% | -3.2 / +1.3% |
+| Desert Resort, golden, Phone | +0.6 / +1.4% | +2.0 / +0.5% | -0.6 / +0.8% |
+| Desert Resort, golden, Low | +0.3 / +0.1% | +1.2 / +0.2% | +1.1 / -0.3% |
+| Desert Resort, golden, Medium | -0.2 / -0.7% | +0.2 / -0.4% | -0.1 / -0.7% |
+| Desert Resort, golden, High | +3.9 / +11.1% | -4.1 / -4.2% | +1.3 / +8.4% |
+| the same, again | -2.9 / -3.4% | -1.7 / -2.4% | -0.2 / -2.2% |
+| the same, a third time | +1.2 / +3.7% | +2.7 / +3.0% | +3.1 / +2.8% |
+| Desert Resort, golden, Ultra | +7.7 / -2.1% | -0.9 / +2.8% | -6.1 / -8.1% |
+
+**B3 is level, not faster, and it is not shown to be free.** On Classic
+Parkland it reads level on Phone, Medium, High and Ultra at both hours and on
+Low at noon (a faster reading there is noise: B3 only adds work). **On Low at
+golden hour it reads slower in both runs on the median line (2.4 to 7.1%) and
+in one of the two on the best-load line.** Desert Resort on High is not
+settled: three runs read slower, faster and slower, each by a few per cent,
+so the runs disagree by more than the change; Ultra there is as scattered
+inside one run.
+
+**So B3 does not meet the frame-rate rule with P1 alone.** On Desert Resort's
+Phone, Low and Medium, P1's saving (3 to 9%) is larger than anything B3 read
+there. On Classic Parkland and every landscape ringed by painted forest P1
+saves nothing, so B3 with it is level at best and slower on Low at golden
+hour. **B3 on with P1 against the build before both (2-s6 against 2-b3-lit)
+was not measured directly**; the two halves were. B3 stays switched off. It
+goes on only with a saving measured beside it that covers it on every tier
+(step B4, far shadows, is where the piece 2 plan meant it to come from) or on
+the owner's word that level is enough for it.
+
+**Smoke.** On the committed tree (B3 off, P1 on): 51 of 51 journeys, and
+`floodlit-night` 8 times of 8 with no freeze. On the build with B3 on:
+`floodlit-night` 8 times of 8 with no freeze (`node tools/smoke.mjs --only
+floodlit-night --file bench/ab/2-b3-lit/index.html`); the other journeys were
+not run with B3 on.
+
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 
 Owed since the 0.9.25 release run, where it failed beside a game on both
