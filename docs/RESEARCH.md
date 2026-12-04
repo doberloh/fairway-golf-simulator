@@ -22376,7 +22376,8 @@ their map had none; the water probes, which render the scene's dome.
 renders the dome too. It does not: it draws its own scene of unlit twins and
 pond skirts, src/water-mirror.js, with no dome and no clouds.) **What does
 not**: the god rays' mask, which hides the sky
-(so rays can stream from a sun a bank hides); the Course Builder's
+(so rays streamed from a sun a bank hides, until bank shadows step 4
+dimmed them from a processor look-up of the bake); the Course Builder's
 previews, which have no dome. Every tier and both styles draw the same dome
 program now (no tier-dependent text), so a tier change compiles nothing. The
 texture is freed with the course (`disposeCourse` collects textures held in
@@ -22890,10 +22891,12 @@ camera moves.
   skirts). A2's part said it did; corrected there.
 
 **What it looks like.** The banks now move over the course as the camera
-travels: about a degree overhead for every 27 m (step 1's figure). **Not
-seen in motion**: the step 3 walk strip looks at the horizon, where over
-150 m the banks barely move and nothing jumps; no strip looking up was taken,
-and only High was pictured. **Not measured:** a frame measurement on all five
+travels: about a degree overhead for every 27 m (step 1's figure). The step 3
+walk strip looks at the horizon, where over 150 m the banks barely move and
+nothing jumps. **The overhead shift was pictured in step 4** (a strip looking
+52 degrees up over 250 m of travel, and the tee-to-drive cut): read there,
+*Shadows from the painted banks: step 4*, *The overhead shift*. Stills only,
+High only. **Not measured:** a frame measurement on all five
 tiers is owed with the card free (the owner was gaming); expected level, and
 not to be called faster until measured.
 
@@ -22975,8 +22978,8 @@ half in shade, round 2, since at the first clock every view sat in a gap):
   texture's bytes: at the camera the ground reads R .72 and the dome toward
   the sun the same .72 (equal in every picture, to four places; this shows
   the two uniforms were written together from one frame, the identity
-  itself being step 1's tested arithmetic). The god rays still stream from the covered sun
-  (step 4).
+  itself being step 1's tested arithmetic). The god rays still streamed from
+  the covered sun at step 3; step 4 dims them.
 - The drift (wind 20 mph, the camera still, 5 s a frame): the shade's edge
   comes in from the far fairway and crosses it toward the camera, about
   200 m a frame, a clean curved edge.
@@ -22986,8 +22989,8 @@ half in shade, round 2, since at the first clock every view sat in a gap):
   between frames (stills only).
 - **Not shown by the strips**: the banks themselves moving with the shade in
   the drift, or shifting overhead in the walk. Both strips look along the
-  fairway at the horizon, where the banks are small and far; a strip looking
-  up was not taken. Step 2 is seen on High only.
+  fairway at the horizon, where the banks are small and far; the strip
+  looking up was taken in step 4. Step 2 is seen on High only.
 - Golden hour: inconclusive. Neither column shows a shade that can be picked
   out by eye (the ground is dark toward a low sun either way); the check at
   the view's ground says about half of it is under a bank.
@@ -23010,6 +23013,113 @@ daytime journeys on High and Ultra, and `floodlit-night`, owed: they prove the
 programs link in the game's own flow); **no frame measurement** (the owner was
 gaming): owed with the card free on High and Ultra, the bank shade against
 the discs. Not to be called faster until measured.
+
+### Shadows from the painted banks: step 4, the sun's shafts behind a bank (3 December 2026)
+
+**The problem.** Since the painted banks went in (A2), the god rays
+(godrays.js) streamed from the sun even with a bank drawn over it, on every
+tier that draws them: the shafts smear a mask of solid things, and the banks
+are a texture on the dome, not geometry. Only the sixteen 3D clouds, which
+are meshes and so in the mask, ever hid the shafts.
+
+**Built, on by default** wherever shafts are drawn (High and Ultra,
+`quality.godRays` .85; Phone, Low and Medium draw none and do no new work).
+Not behind the `bankShade` switch: the banks are on every tier's dome
+already (the session's decision). sky-clouds.js:
+- `domeCoverAt(bake, d, offset)`: one tap, the dome's own expression for a
+  direction: d normalised, its sky plane, `q / SKY_TILE + bankOffset`, R cut
+  by `bankCut` (the constant band .488 to .512, not the dome's fwidth, which
+  is a screen pixel's width), times the dome's horizon fade `BANK_FADE` on
+  d's height, so a bank the dome has faded into the haze hides nothing.
+- `sunCover(bake, sun, offset)`: the mean of 17 taps (`SUN_TAPS`) over a
+  patch round the sun: the centre and two rings of eight at 1 and 2 degrees
+  (`SUN_PATCH` 2 degrees, the outer ring turned half a step), laid in angle
+  round the sun, not on the sky plane, which stretches toward the horizon.
+  **PLACED**: the drawn disc's rim runs from about 1.1 to 1.7 degrees out
+  (the dome's `smoothstep(.99955, .9998)` on the dot), so the patch is the
+  disc and a little more. 0 clear, 1 covered, exactly 0 in clear sky.
+- `shaftStrength(cover)` = `1 - cover * SHAFT_DEPTH`; **`SHAFT_DEPTH` .95,
+  PLACED** (round 1): a covered sun keeps a twentieth of its shafts, a trace,
+  as the bank itself (opacity .97) leaves a trace of the disc's glow. At 1 the
+  pass would stop (the composite's early return) and the mask not be drawn.
+
+renderer.js `updateBankShade` (once a frame, after the camera and the clock,
+before `godRays.render`, the dome's own offset of that frame): where
+`this.godRays` exists, `shaftScale = shaftStrength(sunCover(bake bytes,
+sunDir, bankOffset))`; godrays.js multiplies its `intensity` by
+`view.shaftScale ?? 1`. `sunDir` is where the shafts start and where the
+dome draws the sun disc (its `sun` uniform is `solar.direction`, the same).
+One processor look-up of 17 bilinear taps a frame; no new uniform on any lit
+material, no new texture read in any shader, no new pass. Reset to 1 each
+frame before the dome check, so a view without a dome keeps full shafts.
+
+**Decisions, and what was rejected:**
+- **One tap**: a crisp cut at the sun's centre snapped the shafts. In Node
+  (tests/sky-clouds.test.mjs, *the sun's cover eases*), wind 20 mph, camera
+  still, 1/60 s frames for ten minutes on Classic Parkland's bake: one tap
+  stepped up to .33 to .39 in a frame; the 17-tap patch at most .034 to
+  .051 (sun 8, 12, 30 and 60 degrees up), about one tap's share. No ease
+  over time was added: the strip below eased without it.
+- **`solar.direction` for the cover**: it is the moon after sunset. After
+  sunset (`solar.sunUp` false) the cover is not worked out and the shafts are
+  as before: **nothing new at night**, and so nothing new under the
+  floodlights (lit at night). Before the swap the dome's fade on the sun's
+  height takes the cover to 0 anyway (the whole patch is faded once its top
+  tap is under about .57 degrees).
+- **Untimed views** (no clock: the fixed sun): the same code with the fixed
+  `sunDir`, which is where that dome draws its sun, so a bank over it dims
+  the shafts there too. No special case. **Blueprint style**: the dome draws
+  the banks in both styles and shafts follow the tier, so the same holds;
+  neither was pictured.
+- **The 3D clouds stay** and stay in the mask: they hide shafts as before,
+  and the bank's cover multiplies on top.
+- **The sun's halo and bloom are not touched.** The dome's own glow and the
+  wide glow are drawn under the banks, so a bank covers them already; bloom
+  (Ultra) works from the frame's bright pixels, so it follows what is drawn.
+  Bloom through a bank was not seen (the pictures are High).
+
+**What the pictures showed** (High, seed FAIRWAY, Classic Parkland, 1600 x
+900, the evening sun 10 degrees up, wind 20 mph; the 3D clouds hidden for the
+comparisons, since they drift on the frame clock and would stand in
+different places in two pages; the clock moments found from the new build's
+own cover; the HEAD column from the hooked build of steps 2 and 3;
+`bench/shots/overhaul/p2-bankshade-sheets/p2-bankrays-*.jpg`, local):
+- Clear sky (cover 0): the two builds show the same shafts round the sun
+  over the trees.
+- Behind a bank (cover 1): before, bright shafts streamed down through the
+  lavender bank over the trees; after, none can be seen, and the sky round
+  the hidden sun is the bank's own colour. With the 3D clouds drawn the same
+  moment reads the same.
+- The drift strip (eight frames, 3 s apart, as a bank's edge comes over the
+  sun): cover 0, .12, .21, .41, .53, .87, .94, 1, the shafts fading over
+  about 20 s with no visible jump. A 41-point curve of the cover over the
+  crossing rose with one small dip (1 to .97 and back), a lobe of the
+  bank's outline.
+
+**The overhead shift (step 2), pictured here** (`p2-bankshift-*.jpg`; 3 pm,
+the clock held, default settings with the 3D clouds drawn; hole 7, 495 m;
+the camera 1.8 m up on the line from the tee to the pin):
+- Looking 52 degrees up and down the hole, 0 to 250 m in 50 m steps: the
+  painted banks move up the frame (toward overhead, as clouds ahead do when
+  walked toward) by about a sixth of the frame's height over the 250 m,
+  roughly 8 degrees, against about 7 expected for a layer 2 km up (step 1's
+  plane); evenly between frames. The 3D clouds in the same frames move the
+  same way and somewhat further (they are lower). **It reads as natural
+  parallax, not the sky sliding**: the two kinds of cloud move together in
+  direction, the painted ones a little less, as a higher layer would.
+- The cut from the tee to 230 m down the hole, looking 8 degrees up: the
+  painted banks near the horizon move by about a degree or two, a few
+  percent of the frame; the 3D clouds move more. Nothing reads as a jump.
+- Stills only, by eye from the sheets; the shift was not measured in pixels.
+
+**Not seen, not measured:** not played; not seen in motion in a live game
+(stills and a stepped strip); Ultra not pictured (bloom through a bank not
+seen); night, floodlights, untimed views and blueprint not pictured (by
+reading only); smoke not run; **no frame measurement** (the owner was
+gaming): owed with the card free on High and Ultra. It adds one small
+processor sum a frame and no work on the card, and with a covered sun the
+mask is still drawn (strength .05, not 0); not to be called faster or level
+until measured.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

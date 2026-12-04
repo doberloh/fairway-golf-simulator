@@ -145,6 +145,15 @@ test('the renderer writes the dome\'s offset, the ground\'s shift and the streng
  assert.ok(body.includes('u.bankOffset.value.set(f.offset[0],f.offset[1])') && body.includes('c.bankShift.value.set(f.shift[0],f.shift[1])'));
  // Never under the lamps.
  assert.ok(body.includes('c.bankNow.value=this.floodlit?0:f.now'));
+ // Step 4: the shafts' strength from the drawn sun's cover, only where shafts
+ // are drawn, nothing after sunset, reset each frame (a dome-less view keeps 1).
+ assert.ok(body.includes('this.shaftScale=1;this.shaftCover=0;'));
+ assert.ok(body.includes('if(this.godRays){') && body.includes('up=!this.timed||!this.solar||this.solar.sunUp'));
+ assert.ok(body.includes('this.shaftScale=shaftStrength(this.shaftCover=sunCover(img,this.sunDir,f.offset))'));
+ const rays = fs.readFileSync(new URL('../src/godrays.js', import.meta.url), 'utf8');
+ assert.ok(rays.includes('strength * view.quality.godRays * (view.shaftScale ?? 1)'));
+ // The shafts are drawn after the bank's frame is worked out.
+ assert.ok(src.indexOf('this.updateBankShade();') < src.indexOf('this.godRays?.render('));
  // In the frame: after the clock and the camera have moved, before the draw.
  const frame = src.indexOf('this.updateBankShade();');
  assert.ok(frame > src.indexOf('this.elapsed+=dt;') && frame > src.indexOf('this.camera.position.lerp(this.targetPos,t)'));

@@ -545,6 +545,71 @@ export function bankShadeNow(solar) {
  return smooth(BANK_FADE[0], BANK_FADE[1], vy(d) / len);
 }
 
+// THE SUN'S SHAFTS BEHIND A BANK (bank shadows step 4, 3 December 2026). The
+// god rays (godrays.js) smear a mask of solid things away from the sun; the
+// banks are a texture on the dome, not geometry, so nothing in that mask hid
+// the shafts when a bank was drawn over the sun. sunCover says how much of the
+// DRAWN sun the banks cover, as the dome shows it from the camera, 0 clear to
+// 1 covered; renderer.js updateBankShade turns it into the shafts' strength
+// (SHAFT_DEPTH) each frame: one look-up on the processor, nothing on the card.
+//
+// One tap (domeCoverAt) is the dome's own expression for a direction d: the
+// sky plane of d normalised, `q * bankScale + bankOffset`, R cut at BANK_EDGE
+// (the constant band bankCut uses, not the dome's fwidth, which is a pixel's
+// width on screen), times the dome's horizon fade BANK_FADE on d's height, so
+// a bank the dome has faded into the haze hides nothing. Not the bank's
+// opacity (BANK_OPACITY .97): SHAFT_DEPTH sets how much a covered sun keeps.
+//
+// The cover is the mean of SUN_TAPS taps over a patch SUN_PATCH across round
+// the sun, never one tap: a single crisp tap snapped the shafts on and off as
+// a bank's edge crossed the sun's centre. The drawn disc's rim runs from about
+// 1.1 to 1.7 degrees out (the dome's smoothstep(.99955, .9998) on the dot);
+// SUN_PATCH is 2 degrees, the disc and a little more, PLACED. A centre tap and
+// two rings of eight at 1 and 2 degrees, the outer turned half a step (17
+// taps): an edge sweeps across them one at a time, each eased over the cut's
+// band, so the cover eases from 0 to 1 instead of jumping (tests/sky-clouds,
+// *the sun's cover eases*).
+export const SUN_PATCH = 2 * Math.PI / 180;
+export const SUN_RINGS = 2, SUN_RING_TAPS = 8, SUN_TAPS = 1 + SUN_RINGS * SUN_RING_TAPS;
+// How much of the shafts a fully covered sun takes away. PLACED, round 1:
+// .95, a faint trace left, as the bank itself (opacity .97) leaves a trace of
+// the disc's glow; 1 would end the pass altogether.
+export const SHAFT_DEPTH = .95;
+const tapDir = [0, 0, 0], tapQ = [0, 0];
+export function domeCoverAt(bake, d, offset) {
+ const len = Math.hypot(vx(d), vy(d), vz(d)) || 1;
+ tapDir[0] = vx(d) / len; tapDir[1] = vy(d) / len; tapDir[2] = vz(d) / len;
+ skyPlane(tapDir, tapQ);
+ const fade = smooth(BANK_FADE[0], BANK_FADE[1], tapDir[1]);
+ if (fade <= 0) return 0;
+ return bankCut(bankCoverAt(bake, tapQ[0] / SKY_TILE + offset[0], tapQ[1] / SKY_TILE + offset[1])) * fade;
+}
+// `bake` the bake (or the DataTexture's `image`: {data, width, height}), `sun`
+// the direction the dome draws the sun disc at and the shafts start from
+// (renderer.js `sunDir`), `offset` this frame's `bankOffset` (bankShadeFrame).
+const sunTap = [0, 0, 0];
+export function sunCover(bake, sun, offset) {
+ const len = Math.hypot(vx(sun), vy(sun), vz(sun)) || 1, dx = vx(sun) / len, dy = vy(sun) / len, dz = vz(sun) / len;
+ // Two directions square to the sun's and to each other: the patch is laid in
+ // angle round the sun, not on the sky plane, which stretches toward the horizon.
+ let ux = -dz, uy = 0, uz = dx, ul = Math.hypot(ux, uz);
+ if (ul < 1e-6) { ux = 1; uz = 0; ul = 1; }
+ ux /= ul; uz /= ul;
+ const wx = dy * uz - dz * uy, wy = dz * ux - dx * uz, wz = dx * uy - dy * ux;
+ let sum = domeCoverAt(bake, [dx, dy, dz], offset);
+ for (let ring = 1; ring <= SUN_RINGS; ring++) {
+  const a = SUN_PATCH * ring / SUN_RINGS, c = Math.cos(a), s = Math.sin(a);
+  for (let k = 0; k < SUN_RING_TAPS; k++) {
+   const b = (k + (ring % 2 ? 0 : .5)) * 2 * Math.PI / SUN_RING_TAPS, cb = Math.cos(b) * s, sb = Math.sin(b) * s;
+   sunTap[0] = dx * c + ux * cb + wx * sb; sunTap[1] = dy * c + uy * cb + wy * sb; sunTap[2] = dz * c + uz * cb + wz * sb;
+   sum += domeCoverAt(bake, sunTap, offset);
+  }
+ }
+ return sum / SUN_TAPS;
+}
+// The shafts' strength for a cover: 1 in clear sky, 1 - SHAFT_DEPTH behind a bank.
+export const shaftStrength = cover => 1 - cover * SHAFT_DEPTH;
+
 // One frame's numbers for the renderer: the dome's offset from the camera's
 // ground position, the ground's shift and the strength, from the same clock.
 export function bankShadeFrame(cx, cz, solar, wind, t, out = {offset: [0, 0], shift: [0, 0], now: 0}) {

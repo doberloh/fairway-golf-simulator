@@ -431,7 +431,7 @@ the courses several suites share, and builds many at once on worker threads
   rises from 12:45 to 22:00, and below 3 degrees the sky half only falls; a
   landscape with no light record, an unknown strength or a broken one fall
   back; golden hour's lift per strength pinned), `sky-clouds` (Fairway 1.0
-  piece 2, steps A2 and A3 and bank shadows step 1, 3 December 2026; 26
+  piece 2, steps A2 and A3 and bank shadows steps 1 and 4, 3 December 2026; 29
   tests: the bake is 512 x
   512 RGBA8; the banks' R and G are A2's byte for byte (hashes taken before
   A3) and the streaks' amount touches only B; B holds streaks in
@@ -479,8 +479,16 @@ the courses several suites share, and builds many at once on worker threads
   noon and under the moon, none on the horizon, and walking every
   landscape's evening and morning a game minute at a time it steps under
   .12 a minute, is 0 on both sides of every sun-to-moon swap, and its
-  pattern moves under 150 m a minute while it is on), `bank-shade` (bank
-  shadows steps 2 and 3, 3 December 2026; 6 tests, read as text: the
+  pattern moves under 150 m a minute while it is on; step 4, the sun's
+  shafts behind a bank: one tap of `sunCover` is the dome's own lookup
+  toward the sun from the camera at 500 places, times and heights; the
+  cover is 0 to 1, exactly 0 often in clear sky (full shafts) and exactly 1
+  often deep in a bank, 0 once the whole patch is under the dome's horizon
+  fade and never above the fade of its top tap part way up it; and with
+  wind 20 mph and the camera still, ten minutes of frames at a sun 8, 12,
+  30 and 60 degrees up cross banks and step under .08 a frame, under a
+  quarter of one tap's step), `bank-shade` (bank
+  shadows steps 2 to 4, 3 December 2026; 6 tests, read as text: the
   ground's GLSL read carries the twin's own scale and cut (.488 to .512),
   one read, no derivative, and done in JS with the numbers taken from its
   text equals `bankShadeAt` at 500 points; the dome's lookup is
@@ -496,7 +504,10 @@ the courses several suites share, and builds many at once on worker threads
   and a strength of 0 under the floodlights from one `bankShadeFrame` with
   `elapsed`, called after the clock and the camera move and before the draw,
   the discs packed only in their own form, the water probes' own offset,
-  and both switches off by default),
+  and both switches off by default; step 4: the shafts' strength reset to 1
+  each frame, worked out only where shafts are drawn and not after sunset,
+  from `sunCover` at `sunDir` and the frame's offset, multiplied into
+  godrays.js's intensity, before `godRays.render`),
   `floodlights` (also, since 8 November 2026, no more live lamps than a card's
   shaders hold: `lampBudget`), `distant-flags`,
   `auto-resolution`, `ui-scale`, `roll-hop`, `toon-ramp` (the overhaul's coloured

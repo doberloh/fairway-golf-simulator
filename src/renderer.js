@@ -89,7 +89,7 @@ import {applyPointLightSkip} from './light-skip.js';
 // own chunk in when it is made, so makeCascades applies it again.
 applyPointLightSkip(T.ShaderChunk);
 import {makeClouds,applyCloudFade} from './clouds.js';
-import {bakeSky,bankWind,bankLight,bankShadeFrame,domeOffset,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL} from './sky-clouds.js';
+import {bakeSky,bankWind,bankLight,bankShadeFrame,domeOffset,sunCover,shaftStrength,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL} from './sky-clouds.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
 import {makeBloom} from './bloom.js';
@@ -724,11 +724,19 @@ export class GolfView{
  // a cloud (the session's decision, 3 December 2026); the moon's shade with
  // the lamps off is kept, as the discs had it.
  updateBankShade(){
-  const u=this.skyMaterial?.uniforms;if(!u?.bankOffset||!this.skyDrift)return;
+  this.shaftScale=1;this.shaftCover=0;const u=this.skyMaterial?.uniforms;if(!u?.bankOffset||!this.skyDrift)return;
   const solar=this.timed&&this.solar?this.solar:{direction:bankKeyScratch.copy(this.sunDir).normalize()};
   const f=bankShadeFrame(this.camera.position.x,this.camera.position.z,solar,this.skyDrift,this.elapsed,this.bankFrame??={offset:[0,0],shift:[0,0],now:0});
   u.bankOffset.value.set(f.offset[0],f.offset[1]);
   const c=this.cloudUniforms;if(c?.bankShift){c.bankShift.value.set(f.shift[0],f.shift[1]);c.bankNow.value=this.floodlit?0:f.now;}
+  // THE SHAFTS BEHIND A BANK (bank shadows step 4; sky-clouds.js sunCover):
+  // where the shafts are drawn (High, Ultra), how much of the drawn sun the
+  // banks cover from this camera at this frame's offset, read on the processor
+  // (17 bilinear taps of the bake's bytes) and handed to godrays.js as a
+  // strength. On by default, not behind `bankShade`: the banks are on every
+  // tier's dome. Nothing new after sunset: the key is then the moon, so the
+  // cover is 0 there and the shafts are as before.
+  if(this.godRays){const img=this.skyBanks?.image,up=!this.timed||!this.solar||this.solar.sunUp;if(img&&up)this.shaftScale=shaftStrength(this.shaftCover=sunCover(img,this.sunDir,f.offset));}
  }
  // THE SWITCHES (bank shadows step 3, 3 December 2026), for the owner's
  // pictures before the 3D clouds go; no setting, nothing saved. `bankShade`:

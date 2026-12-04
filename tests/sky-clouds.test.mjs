@@ -7,7 +7,7 @@ import {
  bakeSky, measuredCover, measuredStreaks, bankWind, bankLight, sunDirection, DEFAULT_SKY, SKY_SIZE, CLOUD_DAY,
  SKY_BANK_GLSL, SKY_BANK_UNIFORMS, BANK_EDGE, STREAK_EDGE, STREAK_FADE, STREAK_OPACITY, STREAK_DAY, STREAK_ACROSS,
  BANK_GROUND, BANK_GROUND_EDGE, BANK_FADE, PLANE_METRES, SKY_TILE, skyPlane, bankUv, domeOffset, groundShift, bankCoverAt, bankCut,
- bankShadeAt, bankShadeNow, bankShadeFrame,
+ bankShadeAt, bankShadeNow, bankShadeFrame, sunCover, domeCoverAt, shaftStrength, SUN_PATCH, SUN_TAPS, SHAFT_DEPTH,
 } from '../src/sky-clouds.js';
 import {BIOMES} from '../src/biomes.js';
 import {solarState, hourForElevation, peakElevation} from '../src/daylight.js';
@@ -488,4 +488,65 @@ test('bank shadows: the strength fades with the banks at a low light, and never 
  assert.ok(move < 150, `the pattern moved ${move} m in a game minute`);
  // Under the moon, full once it is up.
  assert.equal(bankShadeNow(solarState(0, parkland)), 1);
+});
+
+// STEP 4: the sun's shafts behind a bank (sky-clouds.js sunCover). The cover
+// of the drawn sun as the dome shows it from the camera, eased over a patch.
+const fadeAt = y => { const t = Math.max(0, Math.min(1, (y - BANK_FADE[0]) / (BANK_FADE[1] - BANK_FADE[0]))); return t * t * (3 - 2 * t); };
+
+test('the sun\'s cover: the centre tap is the dome\'s own lookup toward the sun from the camera', () => {
+ const bake = bakeSky('centre', banksOf('parkland')), r = rng('centre'), wind = bankWind(8, 40);
+ for (let k = 0; k < 500; k++) {
+  const cx = (r() - .5) * 6000, cz = (r() - .5) * 6000, t = r() * 1e5, e = 2 + r() * 86, d = dirAt(e, r() * 360);
+  // Unnormalised on purpose: the dome normalises its direction first.
+  const big = d.map(x => x * 3.7), off = domeOffset(cx, cz, wind, t), uv = bankUv(cx, cz, skyPlane(d), wind, t);
+  const want = bankCut(bankCoverAt(bake, uv[0], uv[1])) * fadeAt(d[1]);
+  assert.ok(Math.abs(domeCoverAt(bake, big, off) - want) < 1e-9, `${domeCoverAt(bake, big, off)} against ${want}`);
+ }
+});
+
+test('the sun\'s cover: 0 in clear sky, 1 deep in a bank, never outside 0..1, faded near the horizon', () => {
+ const bake = bakeSky('FAIRWAY', banksOf('parkland')), r = rng('cover'), wind = bankWind(0, 0);
+ let zero = 0, one = 0;
+ for (let k = 0; k < 3000; k++) {
+  const off = [r(), r()], d = dirAt(10 + r() * 70, r() * 360), c = sunCover(bake, d, off);
+  assert.ok(c >= 0 && c <= 1, `${c}`);
+  if (c === 0) zero++; if (c === 1) one++;
+  // In clear sky exactly 0, so the shafts are exactly today's.
+  if (c === 0) assert.equal(shaftStrength(c), 1);
+ }
+ assert.ok(zero > 600 && one > 100, `clear ${zero}, covered ${one} of 3000`);
+ // Where the dome has faded every bank, the whole patch included (its top tap
+ // under about .57 degrees): no cover, wherever the banks are.
+ const reach = SUN_PATCH * 180 / Math.PI;
+ for (let k = 0; k < 300; k++) assert.equal(sunCover(bake, dirAt(.5 - reach - r() * 2, r() * 360), [r(), r()]), 0);
+ // Part way up the fade, never more than the top of the patch's fade allows.
+ for (let k = 0; k < 300; k++) {
+  const e = 2 + r() * 2, top = Math.sin((e + SUN_PATCH * 180 / Math.PI) * Math.PI / 180);
+  assert.ok(sunCover(bake, dirAt(e, r() * 360), [r(), r()]) <= fadeAt(top) + 1e-12);
+ }
+ // The strength: full in clear sky, a trace behind a bank.
+ assert.equal(shaftStrength(0), 1); assert.ok(Math.abs(shaftStrength(1) - (1 - SHAFT_DEPTH)) < 1e-12);
+ assert.equal(SUN_TAPS, 17);
+});
+
+test('the sun\'s cover eases as a bank\'s edge drifts across the sun, where one tap snaps', () => {
+ // Wind 20 mph, the camera still, the clock in 1/60 s frames for ten minutes,
+ // at a low, a middling and a high sun.
+ const bake = bakeSky('FAIRWAY', banksOf('parkland')), wind = bankWind(20, 90), out = [];
+ for (const e of [8, 12, 30, 60]) {
+  const d = dirAt(e, 250);
+  let patch = 0, single = 0, crossings = 0, last = null;
+  for (let f = 0; f < 36000; f++) {
+   const off = domeOffset(0, 0, wind, f / 60), c = sunCover(bake, d, off), one = domeCoverAt(bake, d, off);
+   if (last) { patch = Math.max(patch, Math.abs(c - last.c)); single = Math.max(single, Math.abs(one - last.one)); if ((c > .5) !== (last.c > .5)) crossings++; }
+   last = {c, one};
+  }
+  out.push(`${e} degrees: worst frame step ${patch.toFixed(3)} (one tap ${single.toFixed(3)}), ${crossings} crossings`);
+  assert.ok(crossings > 0, `no bank crossed a ${e} degree sun in ten minutes`);
+  // About one tap's share (1/17) a frame at most, against a third or more for one tap.
+  assert.ok(patch < .08, `${e} degrees: the cover stepped ${patch} in a frame`);
+  assert.ok(patch * 4 < single, `${e} degrees: patch ${patch}, one tap ${single}`);
+ }
+ console.log('# ' + out.join('; '));
 });

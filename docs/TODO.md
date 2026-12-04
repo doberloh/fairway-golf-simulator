@@ -716,7 +716,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     hour to night on Classic Parkland and Seaside (no jump at sunset, dim
     at night); Phone and Ultra on Classic Parkland, Ultra on Seaside.
     **Not seen:** the drift in motion; a pond close-up; god rays with a
-    bank near the sun; blueprint (not reachable from the settings); a drawn
+    bank near the sun (seen on High since bank shadows step 4); blueprint (not reachable from the settings); a drawn
     moon; the environment map's refresh time; Low and High; the other
     eleven landscapes. On Ultra the 3D clouds read as a different kind of
     cloud from the banks (soft shading against two flat tones). Two shader
@@ -771,7 +771,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     (`bash docs/studies/fairway-1-0/p2-a3-measure.sh`, local, with its
     smoke line taken out). The owner accepted "level" for the banks in an
     answer that covers this step. RESEARCH, *Step A3*, *Frame measurement*.
-  - Shadows from the painted banks, steps 1 to 3 of 5: step 1, the
+  - Shadows from the painted banks, steps 1 to 4 of 5: step 1, the
     arithmetic (src/sky-clouds.js, `bankUv` and its helpers). Step 2,
     **built and on in the game, every tier**: the dome's banks pinned to
     the course (`bankOffset`, written each frame by renderer.js
@@ -789,10 +789,17 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     Smoke: `boot`, `no-late-shaders` and `floodlit-night` pass at the
     defaults (3 December 2026, beside a game); the other journeys and the
     whole test suite were not run for these steps, and no journey turns
-    the switch on. Open: step 4, god rays dimmed behind a bank; step 5,
-    the 3D clouds removed and the bank shade made the default, with the
-    saving measured on High and Ultra. RESEARCH, *Shadows from the painted
-    banks*, steps 1 to 3.
+    the switch on. Step 4, **built and on by default on High and Ultra**
+    (the tiers that draw sun shafts): the shafts fade when a painted bank
+    covers the sun (renderer.js `updateBankShade`, sky-clouds.js
+    `sunCover`), nothing new after sunset; 3 more Node tests. **Seen in
+    stills only** (High, Classic Parkland, the evening sun 10 degrees up:
+    before and after, and a drift strip); the overhead shift of step 2 is
+    pictured with it. **Not played, Ultra not pictured, smoke not run, not
+    measured**: a frame measurement on High and Ultra is owed with the
+    card free. Open: step 5, the 3D clouds removed and the bank shade made
+    the default, with the saving measured on High and Ultra, at the
+    owner's word. RESEARCH, *Shadows from the painted banks*, steps 1 to 4.
 
   Still unproven in the plan: the god-ray mask every other frame, one
   shadow tap on the far cascades. Next: B2, crowns that glow at a low sun.
