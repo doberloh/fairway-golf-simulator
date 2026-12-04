@@ -422,7 +422,24 @@ the courses several suites share, and builds many at once on worker threads
   the value rises by the strength and the hue cools; the ground bounce never
   rises from 12:45 to 22:00, and below 3 degrees the sky half only falls; a
   landscape with no light record, an unknown strength or a broken one fall
-  back; golden hour's lift per strength pinned), `floodlights` (also, since 8 November 2026, no more live lamps than a card's
+  back; golden hour's lift per strength pinned), `sky-clouds` (Fairway 1.0
+  piece 2, step A2, 3 December 2026; 13 tests: the bake is 512 x 512 RGBA8
+  with its third channel empty for A3; the same for a seed and different
+  between seeds; a missing or partial record bakes the default; it tiles
+  across both edges, by the mean and worst step at the wrap against the
+  inside, with a control that a cropped bake fails the same check; every
+  one of the 15 landscapes carries its own `cloudBanks` record and the bake
+  lands within 2 points of its cover; the desert sparse and the northwest
+  heavy; a bake under a loose 500 ms; the drift follows the wind's bearing
+  and strength; the banks' light is the real sun by day and moves only in
+  small steps across sunset, where the dome's own `sun` jumps; noon's lit
+  side is the old cloud white, golden hour's lit side warmer and brighter
+  than its shade, midnight dark; the GLSL has no `fbm`, exactly two texture
+  reads, no reserved words and no integer literals, and declares the
+  uniforms `addSky` supplies; and, read as text, `addSky` has lost the
+  noise and its uniforms, keeps the moon's noise, draws the banks after the
+  stars and the moon, and sets the texture's wrapping, filters and mipmaps),
+  `floodlights` (also, since 8 November 2026, no more live lamps than a card's
   shaders hold: `lampBudget`), `distant-flags`,
   `auto-resolution`, `ui-scale`, `roll-hop`, `toon-ramp` (the overhaul's coloured
   ramp: grey without a shade colour, brighter step by step in every landscape,

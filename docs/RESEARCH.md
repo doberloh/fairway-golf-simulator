@@ -22217,6 +22217,240 @@ shows what the dome change buys; A is still dark by twilight.
   is now still twilight on purpose; its `nightness`, `tintAmount` and
   `groundTint` checks pass. It narrows to the ground tint.
 
+### Step A2: the painted cloud banks (3 December 2026)
+
+**What the dome did before.** renderer.js `addSky` (lines 1916-1987 as
+they were) drew its clouds from five octaves of value noise (`fbm`,
+line 1918, over Hoskins's hash), on the plane `d.xz / max(d.y + .14, .09)`
+scaled by 2.8, cut by `smoothstep` with the landscape's `waterMurk` as
+cover, and mixed toward one colour, `cloudLight` (`CLOUD_DAY`, line 548,
+lerped to the clock's tint at line 3922). The cut was multiplied by
+`cloudAmount`, set once as `quality.clouds ? 0 : 1` (line 1917): Phone, Low
+and Medium (graphics.js `clouds: 0`) drew the noise; High and Ultra
+(`clouds: .55`) computed it on every sky pixel and multiplied it by zero, so
+their sixteen 3D clouds (clouds.js) had nothing behind them. Fractal noise
+had already read as smears and wisps at every cover tried in the Godot
+trial (docs/history/GODOT_EXPERIMENT.md, *Fractal-noise clouds*); round blobs
+in cells were the answer there.
+
+**The bake** (src/sky-clouds.js `bakeSky`). At course load, from the seed
+`String(world.seed) + ':sky'` (a built course's `built:<name>` seed when it
+has no other) and the landscape's `cloudBanks` record.
+- **512 x 512 RGBA8, tiling in both directions** (every blob is painted
+  modulo the size; the wind can blow from any bearing). PLACED. The plan
+  placed 1024 x 256; the sky plane is a disc round the camera, not a strip,
+  so with square texels a 4:1 texture repeats four times as often across
+  its short side, inside a single view. Same texels, same bytes (1 MB, about
+  1.33 MB with mipmaps). Reasoned, not rendered.
+- **Banks** are chains of 2 to 6 cells along one axis (cloud streets; the
+  axis is the seed's, not yet the wind's), biggest in the middle. A cell is
+  a core blob, 4 to 7 puffs round its rim and 0 to 2 loose bits just past it
+  (the broken rim). No blob is under 2 texels: a smaller one draws as a
+  blocky diamond overhead and is gone in the first mip. Banks are added
+  until the cover reaches the record's.
+- **R, the shape**: the highest of the blobs' bumps, 1 - .5 (d/r)^2, so a
+  blob's outline is exactly where R crosses .5. The soft field is stored and
+  the cut is made in the shader, so the rim stays crisp at any
+  magnification; a baked hard mask would go soft overhead. **G, the
+  thickness**: the bumps summed and saturated (gain .6). **B** is left empty
+  for step A3's high streaks; A is 255.
+- **The plane offset is .3, not the noise's .14** (`SKY_LIFT`, PLACED from
+  the CPU preview). At .14 a cell near the horizon is squashed about 12
+  times flatter than overhead, and below about 15 degrees the banks turned
+  into thin flat streaks: the smear again. At .3 the squash is about 6
+  times; the banks keep a heaped look and still stack toward the horizon.
+  The plane now runs from 0 overhead to about 2.1 plane units at ten
+  degrees up and 3.3 on the horizon. One tile spans 6 units (`SKY_TILE`,
+  PLACED), so a repeat never shows in one picture; a middling cell
+  (`CELL_PLANE` .13 units, PLACED) is about 19 degrees across overhead and
+  about 7 wide and 3 tall at ten degrees up.
+- **Time on the owner's desktop**: 12.3 ms cold for the heaviest record
+  (Pacific Northwest), plus 1.8 ms to load the module; 3.9 to 9.4 ms warm,
+  desert to Pacific Northwest. The aim was under 30 ms (PLACED).
+
+**The shader** (`SKY_BANK_GLSL`, `skyBank(d)`; spliced into the dome and
+composited last, over the stars and the moon, as the noise was). **Two
+texture reads on every sky pixel, always**: no branch, because a read or a
+derivative inside a branch the pixels of a quad disagree on is undefined.
+1. The shape at the pixel, cut at .5 with `smoothstep` over `fwidth`, so the
+   rim is about a pixel wide at any distance. Faded into the haze between
+   sines of elevation .01 and .08 (about half a degree to four and a half;
+   PLACED; the noise faded from .02 to .15, which left a bare band about
+   eight degrees deep).
+2. A blend of shape and thickness (half each, `BANK_PUFF`) read .2 plane
+   units toward the light's place on the same plane (`BANK_REACH`, PLACED);
+   over .6 (`BANK_SHADE`) the pixel is in shade. Near the horizon the light
+   is up the screen, so each bank's lower part is shaded and its round top
+   lit; overhead at noon the step shrinks to nothing and the thick middles
+   are grey bellies with lit rims; at a low sun the side facing it is lit.
+   The shade side is mixed .78 of the way to the shade colour
+   (`BANK_SHADE_MIX`), the whole bank drawn at .97 opacity (PLACED).
+- **About 65 scalar operations a sky pixel, against about 330 for the five
+  octaves** (four hashes, a smoothing and three mixes each). Counted from the
+  text; what the card measured is under *Frame measurement*, below.
+
+**The light** (`bankLight`, pure, written every frame in `updateDaylight`
+as uniform values: `bankLit`, `bankShade`, `bankSun`).
+- **Lit side**: the old cloud white (`CLOUD_DAY`, moved here) pulled toward
+  the key light's colour taken 70% of the way to a cream-gold, #ffe9a8
+  (`KEY_CREAM`), by .6 x warmth (`LIT_KEY`): nothing at noon (warmth 0),
+  cream-gold at golden hour. Then the air's tint, by .3 of `tintAmount` by
+  day (`LIT_TINT`) rising to .96 by night (`LIT_NIGHT`). After sunset the
+  key is the moon, so the low sun's own colour (#ff7a42, which `keyTint`
+  reaches on the horizon) stands in and fades with nightness.
+- **Shade side**: the landscape's `light.shade`, taking the tint by .3 by
+  day (`SHADE_TINT`) and fully by night, and dimmed by .22 x warmth
+  (`SHADE_DIM`) so it is darker than the evening sky. As the afterglow
+  rises it goes toward a dusky pink, `vec3(.78,.44,.5)` times the lit
+  side's brightness, by afterglow x .6.
+- **The banks' own sun**: the sun's real direction even after it sets (from
+  `solarState`'s `phase` and `elevation` on daylight.js's arc), eased to the
+  moon's (the same arc half a turn on) by nightness alone, with a lift of
+  sin(PI x nightness) that carries the light over the zenith. The dome's
+  `sun` uniform swaps to the moon in one frame at sunset; lit by it the
+  banks' lit side jumped across the sky (CPU preview). Its place on the
+  plane is worked out on the processor. Now the light moves at most about
+  1.2 plane units in 3 game minutes and the crossing takes about 20 game
+  minutes; the dome's own `sun` moves about 6.6 units in one step at the
+  swap (tests/sky-clouds.test.mjs).
+- All the light's constants are PLACED, tuned on the game's own pictures
+  (below).
+
+**Cover per landscape**: a new record, `cloudBanks: {cover, size}` (the
+share of the sky plane under cloud, and the cells' scale), PLACED per
+region, in `DEFAULTS` (.3, 1) and each of the 15 `LAND` entries in
+biomes.js: Desert Resort .12 / .8, Desert Mountain .14 / .85, California
+Coast .18 / .9, Badlands .24 / 1, Prairie .26 / 1.05, Southern Pines .28 /
+1, Lowcountry and Gulf .3 / 1.05, Florida Palms .3 / 1, Classic Parkland .3
+/ 1, Mountain .3 / .95, Hawaiian Resort .32 / .95, Northern Woods .34 / 1,
+Seaside Links .4 / 1.1, Redwood Coast .42 / 1.15, Pacific Northwest .46 /
+1.2. The bake lands within .002 of each on two seeds. **Not named `sky`**:
+`bio.sky` is already the horizon colour the dome reads. `waterMurk` is no
+longer read by the sky. A record change: no ground moved
+(`biome-fingerprint --check`: "every existing biome is unchanged") and no
+version number changes.
+
+**What else shows the banks.** The environment map (a clone of the dome
+sharing its material), so on High and Ultra props now reflect banks where
+their map had none; the water probes and the planar mirror, which render
+the scene's dome. **What does not**: the god rays' mask, which hides the sky
+(so rays can stream from a sun a bank hides); the Course Builder's
+previews, which have no dome. Every tier and both styles draw the same dome
+program now (no tier-dependent text), so a tier change compiles nothing. The
+texture is freed with the course (`disposeCourse` collects textures held in
+uniforms).
+
+**Seen in the game, in stills** (capture build, seed FAIRWAY, 3 December
+2026; sheets in `bench/shots/overhaul/p2-clouds-sheets/`, local, Before
+against After):
+- No page error and no shader error on Phone, Medium or Ultra, at any hour
+  pictured.
+- **Noon, Medium**, on Classic Parkland, Desert Resort, the Pacific
+  Northwest and Seaside Links: crisp round tops, flat-ish lavender shaded
+  bases (mauve on the desert, from its shade colour), clear blue between,
+  banks stacking toward the horizon behind hills and tree lines; looking up
+  50 degrees the edges stay crisp. The desert sparse, the northwest heavy.
+- **Golden hour**: cream-gold sun side over a pink-lavender shade. It reads,
+  but with less contrast than noon, because the whole evening dome is pale.
+- **The evening strip** (golden hour, sunset, dusk, twilight, late twilight,
+  night; Classic Parkland and Seaside, Medium): no jump in the lit side
+  across sunset; cream tops and pink undersides at sunset; slate and navy
+  at twilight and night, dimmer than the old noise clouds, which read pale
+  at night; the stars stop at the banks' edges.
+- **Phone** (Classic Parkland) looks the same as Medium.
+- **Ultra** (Classic Parkland, Seaside): the 3D clouds' lit side agrees in
+  colour with the banks (warm white), but they are shaded in a soft
+  gradient and the banks in two flat tones, so where one overlaps a bank
+  they read as two kinds of cloud, near puffs and painted far banks.
+  clouds.js was not changed.
+- The Seaside sea at noon and golden hour shows its haze and ripples; no
+  bank is visible in it.
+
+**Not seen**: the drift in motion (shimmer); a pond close-up; the god rays
+on Ultra with a bank near the sun; blueprint style (the game's settings keep
+every course cartoon, and `view.build(..., 'blueprint')` came back cartoon:
+probably no player can reach it; the code path draws the banks); a drawn
+moon (no landscape has one); the time an environment-map refresh takes now
+it carries the banks; Low and High; the other eleven landscapes.
+
+**Open observation**: two shader WARNINGS (not errors) in the browser's log,
+`X4000 use of potentially uninitialized variable (f_groundPaint)` and
+`X4122 ... cannot be represented accurately in double precision`. Seen in
+the Phone run of the new build and in a run that rebuilt the course in
+place; not seen in the first Phone run or in any run of the old build. The
+first names a ground variable; neither is traced to its program.
+
+**Pre-existing, left as it is**: the old dome's afterglow follows the dome's
+`sun`, which is the moon after sunset, so its orange band burns under the
+moon in the east.
+
+**Dead ends**:
+- The noise's plane offset .14: thin flat streaks near the horizon.
+- A straight mix of the sun's and moon's directions for the banks' light:
+  the two stand on opposite horizons at the swap, so the mix is near zero
+  half way and its direction flipped across the sky in 3 game minutes
+  (traced, `docs/studies/fairway-1-0/p2-clouds/dusk-trace.mjs`, local).
+- The first golden hour (lit side tinted .92 by the air and taking the
+  key's colour as it is): both sides the same peach-pink in the game, the
+  lit one only a little lighter. Then the lit side at .92 of the night tint
+  stood pale grey on the dark sky, and a warm cream underside left the two
+  sides the same colour at sunset.
+
+**Frame measurement** (3 December 2026, card free, `tools/frame-ab.mjs`,
+four rounds, A the build before the banks `bench/ab/2-a1`, B the banks
+`bench/ab/2-a2`; twelve runs by `docs/studies/fairway-1-0/p2-a2-measure.sh`,
+local; results `bench/ab/p2-a2-*.json`). Card time, the best-load line, B
+against A, at tee 1 / tee 5 / tee 9, then the all-sky view (`sun`):
+
+| Run | Tees | All sky |
+|---|---|---|
+| Classic Parkland, noon, Phone | -2.9 / -2.7 / -1.5% | -31.4% (0.14 to 0.10 ms) |
+| Classic Parkland, noon, Low (eight rounds) | -0.2 / +0.2 / -0.2% | -3.2% (0.26 to 0.25) |
+| Classic Parkland, noon, Medium | -0.5 / -0.8 / -0.2% | -10.8% (0.38 to 0.34) |
+| Classic Parkland, noon, High | -1.3 / -0.9 / -3.3% | -5.6% (1.07 to 1.01) |
+| Classic Parkland, noon, Ultra | +1.1 / -0.2 / -1.2% | -3.8% (1.42 to 1.36) |
+| Classic Parkland, golden hour, Phone | -2.0 / -1.3 / -0.4% | -1.1% |
+| Classic Parkland, golden hour, Medium | -1.7 / -0.8 / -1.8% | -1.9% |
+| Classic Parkland, golden hour, Ultra | -0.3 / -0.3 / -1.5% | -1.5% |
+| Pacific Northwest, noon, Low | +0.6 / -0.2 / +0.1% | -1.7% |
+| Pacific Northwest, noon, High | -1.6 / -0.3 / +0.8% | -2.1% |
+| Desert Resort, noon, Phone | -3.9 / +0.2 / +0.2% | -12.0% |
+| Desert Resort, noon, Medium | -0.4 / +0.2 / -0.2% | -6.1% |
+
+- **The dome itself is cheaper on every tier**: the all-sky view is faster in
+  all twelve runs. This is the measured side of "65 operations against 330".
+- **Playing views: faster on Phone on Classic Parkland (1.5 to 2.9% at noon),
+  level within about 1% on Low, Medium, High and Ultra.** Three tee readings
+  are over zero (Ultra tee 1 +1.1%, Pacific Northwest High tee 9 +0.8%, Low
+  tee 1 +0.6%). **Not shown faster in playing views on Low to Ultra**, so the
+  branch's rule (every tier better, held is not enough) is met by
+  measurement on Phone only. Put to the owner as a question on the work
+  page, not excused here.
+- **Why so little shows from a tee**: the whole all-sky frame fell by 0.01 to
+  0.06 ms. A tee view shows a fraction of that sky (not counted), so its
+  saving is a few thousandths of a millisecond on a frame of 0.4 to 2.5 ms,
+  under what the tool can read. The tool printed "one build never had the
+  card as its limit: more rounds" on nearly every Phone, Low and Medium
+  line.
+- **A false alarm on Low, run down.** In the four-round Classic Parkland Low
+  run the median line read B 3.8 to 5.2% slower at all four spots (B's
+  loads alternated 0.43 and 0.46 ms at tee 9 while A held 0.44); the
+  best-load line read level. Eight rounds (`p2-a2b-noon-parkland-low`)
+  showed the slow load on BOTH builds (A at tee 1: 0.50 and 0.51 ms in two
+  of eight), medians +3.2 / +0.7 / -0.2 / -2.8%, best loads as in the table.
+  It is the two states of a load on this card, not the banks. Classic
+  Parkland Medium at noon reads the same way (median +1.7 to +3.1% at the
+  tees, best load level) and was not rerun.
+- **Loads** (Classic Parkland, Low): start to main menu 14.08 against 14.11
+  s, a course 9.53 against 9.58 s. Level.
+- **Tried for a saving and dropped: anisotropy 1 on the bank texture** (it is
+  4). `bench/ab/2-a2-an1` against `2-a2`, Classic Parkland, Medium and High,
+  four rounds: the medians agree within 0.02 ms at every spot (Medium 0.93 /
+  0.81 / 0.85 / 0.34 on both). The texture's filtering is not where the time
+  is; 4 is kept, as pictured.
+- **Not measured**: the other twelve landscapes; Low and High at golden hour;
+  night; the course load on the other tiers.
+
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 
 Owed since the 0.9.25 release run, where it failed beside a game on both

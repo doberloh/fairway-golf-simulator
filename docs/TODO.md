@@ -637,9 +637,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   sparser may start at a radius from the camera. On lawn the course-wide
   scatter blades go altogether; on fescue they take the carpet's height and
   colour.
-- [ ] **2. Sky and light by the hour.** A painted sky on every tier (Phone,
-  Low and Medium draw fractal-noise clouds today, flat and of one colour;
-  High and Ultra sixteen lit clouds with nothing behind them), then morning
+- [ ] **2. Sky and light by the hour.** A painted sky on every tier (until
+  step A2, Phone, Low and Medium drew fractal-noise clouds, flat and of one
+  colour, and High and Ultra sixteen lit clouds with nothing behind them;
+  painted cloud banks on every tier since A2), then morning
   and evening light: coloured shade, crowns that glow at low sun. **Weather
   is part of this piece** (the owner, 1 December 2026: "together. Move the
   weather pieces to piece 2"): overcast, showers and a wet course, and wind
@@ -705,9 +706,37 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     same way; the desert landscapes; Phone and High. A green in full
     shadow at golden hour is still very dark (the plan's B3, greens stay
     lit).
+  - Step A2, the painted cloud banks: built (src/sky-clouds.js: a 512 x 512
+    texture baked at course load from the seed and the landscape's new
+    `cloudBanks` record, read twice a sky pixel; the five octaves of noise
+    deleted on every tier). Seen in stills only (3 December 2026, sheets
+    sent to the owner): no page or shader error on Phone, Medium and Ultra;
+    Classic Parkland, Desert Resort, the Pacific Northwest and Seaside
+    Links on Medium at noon and golden hour; the evening strip from golden
+    hour to night on Classic Parkland and Seaside (no jump at sunset, dim
+    at night); Phone and Ultra on Classic Parkland, Ultra on Seaside.
+    **Not seen:** the drift in motion; a pond close-up; god rays with a
+    bank near the sun; blueprint (not reachable from the settings); a drawn
+    moon; the environment map's refresh time; Low and High; the other
+    eleven landscapes. On Ultra the 3D clouds read as a different kind of
+    cloud from the banks (soft shading against two flat tones). Two shader
+    warnings, not errors, seen in two runs and not traced (RESEARCH, *Step
+    A2*).
+    **Measured** (3 December 2026, card free, against the build before the
+    banks; RESEARCH, *Step A2*, *Frame measurement*): the sky itself is
+    cheaper on every tier (the all-sky view 1 to 31% faster in all twelve
+    runs); playing views are 1.5 to 2.9% faster on Phone and level within
+    about 1% on Low, Medium, High and Ultra. **Level is not the branch's
+    rule**: the owner is asked on the work page whether to accept it for
+    this step. Anisotropy 1 on the texture was tried for a saving and made
+    no difference. Not measured: twelve landscapes, night.
+    **The owner is also asked** what the sixteen 3D clouds on High and
+    Ultra should do now there are banks behind them (keep, hide the shapes
+    and keep their ground shadows, or restyle them to two flat tones).
 
   Still unproven in the plan: the god-ray mask every other frame, one
-  shadow tap on the far cascades. Next: A2, the cloud banks.
+  shadow tap on the far cascades. Next: A3, the high streaks and the sun's
+  wide glow.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and
@@ -993,7 +1022,16 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   with the hole-out's XP card up**: the ball HAD dropped, and the step
   missed the flourish (it waits 3 s after each putt for
   `#flourish:not([hidden])`). So at least this failure is the step's wait,
-  not a putt that never dropped.
+  not a putt that never dropped. **And 3 December 2026** (`fairway-1-0`,
+  the painted cloud banks; 50 of 51 in both full runs): the old way, "six
+  putts from two yards and the ball never dropped", on a different Endless
+  seed each time (BRAMBLE-4533-2 and DRIFT-7089-2 among them). Run alone
+  (`node tools/smoke.mjs --only look`), the new build failed 4 times in 13;
+  the build before the banks (`--file bench/ab/2-a1/index.html`) failed
+  the same way once in 8. Too few runs to say the rate moved, and the sky
+  runs no ball or putting code; but it now fails often enough to hide a
+  real failure, so the step's wait is worth mending. Logs:
+  bench/shots/smoke-logs/look-try.log and look-old.log (local).
 - [ ] **The `no-late-shaders` smoke journey failed once** on round F3's build
   (Ultra, a drawn Lowcountry nine, seed HOLLOW-1812: one lit shader built 142
   ms after the course appeared), passed ten times alone, and passed in the

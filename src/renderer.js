@@ -89,6 +89,7 @@ import {applyPointLightSkip} from './light-skip.js';
 // own chunk in when it is made, so makeCascades applies it again.
 applyPointLightSkip(T.ShaderChunk);
 import {makeClouds,applyCloudFade} from './clouds.js';
+import {bakeSky,bankWind,bankLight,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL} from './sky-clouds.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
 import {makeBloom} from './bloom.js';
@@ -545,7 +546,8 @@ function haloTexture(){
 // Sky colours the clock moves between. Held here rather than in daylight.js
 // because they belong to this sky shader, not to the solar model.
 const WHITE=new T.Color(1,1,1);
-const CLOUD_DAY=new T.Color(.97,.975,.96);
+// (The clouds' daytime white, CLOUD_DAY, moved to sky-clouds.js with the
+// painted banks: bankLight.)
 const GLOW_DAY=new T.Color(1,.72,.35),GLOW_NIGHT=new T.Color(.42,.52,.78);
 const DISC_DAY=new T.Color(1,.96,.83),DISC_NIGHT=new T.Color(.88,.92,1);
 
@@ -1914,8 +1916,27 @@ export class GolfView{
  }
 
  addSky(sunDir){
-  const bio=this.world.bio,blue=this.style==='blueprint',toon=this.style==='cartoon',material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(blue?'#0c2035':toon?'#64bcdf':bio.waterTint)},horizon:{value:new T.Color(blue?'#3c6176':bio.sky)},sun:{value:sunDir},skyTime:this.foliageTime,cloud:{value:bio.waterMurk},cloudAmount:{value:this.quality.clouds?0:1},cloudLight:{value:new T.Color(.97,.975,.96)},glowColor:{value:new T.Color(1,.72,.35)},afterglow:{value:0},discColor:{value:new T.Color(1,.96,.83)},starness:{value:0},starAngle:{value:0},starAxis:{value:new T.Vector3(...STAR_AXIS)},moonDir:{value:new T.Vector3(0,-1,0)},moonColor:{value:new T.Color()},moonRadius:{value:.04},moonAmount:{value:0}},vertexShader:'varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',fragmentShader:`varying vec3 vSky;uniform vec3 top,horizon,sun,cloudLight,glowColor,discColor;uniform vec3 starAxis;uniform float cloud,cloudAmount,skyTime,starness,starAngle,afterglow;uniform vec3 moonDir,moonColor;uniform float moonRadius,moonAmount;
- /* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}float fbm(vec2 p){float f=0.;float a=.5;for(int i=0;i<5;i++){f+=a*noise(p);p=p*2.03+3.1;a*=.5;}return f;}
+  const bio=this.world.bio,blue=this.style==='blueprint',toon=this.style==='cartoon';
+  // THE PAINTED CLOUD BANKS (sky-clouds.js; Fairway 1.0, piece 2, step A2, 3
+  // December 2026). A 512 x 512 texture baked here from the course's seed and
+  // the landscape's `cloudBanks` record (about 4-12 ms), read twice per sky
+  // pixel. It replaced five octaves of fractal noise that Phone, Low and Medium
+  // drew as smears and High and Ultra computed and multiplied by zero. Every
+  // tier and both styles draw the banks, so the dome's program is the same on
+  // every tier and a tier change compiles nothing. Repeat both ways (the sky
+  // plane is unbounded and the wind blows from any bearing), linear with mips
+  // (the plane is squeezed toward the horizon). The texture sits in a uniform
+  // of a mesh in the group, so disposeCourse's sweep frees it with the course.
+  const bake=bakeSky(String(this.world.seed??this.world.settings?.seed??'sky'),bio.cloudBanks);
+  const banks=new T.DataTexture(bake.data,bake.width,bake.height,T.RGBAFormat,T.UnsignedByteType);
+  banks.wrapS=banks.wrapT=T.RepeatWrapping;banks.magFilter=T.LinearFilter;banks.minFilter=T.LinearMipmapLinearFilter;banks.generateMipmaps=true;
+  banks.anisotropy=Math.min(4,this.renderer.capabilities.getMaxAnisotropy());banks.needsUpdate=true;
+  const drift=bankWind(this.world.settings?.wind||0,this.world.settings?.windDirection||0);
+  this.skyShadeBase=new T.Color(bio.light?.shade||'#8494bc');
+  const material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(blue?'#0c2035':toon?'#64bcdf':bio.waterTint)},horizon:{value:new T.Color(blue?'#3c6176':bio.sky)},sun:{value:sunDir},skyTime:this.foliageTime,skyBanks:{value:banks},bankScale:{value:1/SKY_TILE},bankWind:{value:new T.Vector2(...drift)},bankSun:{value:new T.Vector2(0,0)},bankLit:{value:new T.Color(.97,.975,.96)},bankShade:{value:this.skyShadeBase.clone()},glowColor:{value:new T.Color(1,.72,.35)},afterglow:{value:0},discColor:{value:new T.Color(1,.96,.83)},starness:{value:0},starAngle:{value:0},starAxis:{value:new T.Vector3(...STAR_AXIS)},moonDir:{value:new T.Vector3(0,-1,0)},moonColor:{value:new T.Color()},moonRadius:{value:.04},moonAmount:{value:0}},vertexShader:'varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',fragmentShader:`varying vec3 vSky;uniform vec3 top,horizon,sun,glowColor,discColor;uniform vec3 starAxis;uniform float skyTime,starness,starAngle,afterglow;uniform vec3 moonDir,moonColor;uniform float moonRadius,moonAmount;${SKY_BANK_UNIFORMS}
+ /* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+ // (The moon's seas still use noise(); the clouds' fbm went with A2.)
+ ${SKY_BANK_GLSL}
  float hash3(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
  // Stars are cells on the sky dome, nearly all of them empty. Quantising the
  // view direction rather than screen space is what makes them hold still
@@ -1963,7 +1984,8 @@ export class GolfView{
     col=mix(col,face,disc*up);col+=moonColor*halo*up*.28;
    }
   }
-  vec2 q=d.xz/max(d.y+.14,.09)*2.8;float n=fbm(q+vec2(skyTime*.008,skyTime*.003));float clouds=smoothstep(.55-cloud*.18,.76-cloud*.16,n)*smoothstep(.02,.15,h);col=mix(col,cloudLight,clouds*.83*cloudAmount);gl_FragColor=vec4(col,1.);
+  // The banks last, over the stars and the moon (sky-clouds.js skyBank).
+  vec4 bank=skyBank(d);col=mix(col,bank.rgb,bank.a);gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
@@ -3916,10 +3938,14 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    // is the order the real sky loses the light.
    u.top.value.copy(this.skyTopBase).lerp(solar.tint,t*.88);
    u.horizon.value.copy(this.skyHorizonBase).lerp(solar.tint,t);
-   // The painted clouds take the same tint as the air. They were mixing toward
-   // a hardcoded near-white, which is why they stayed daylight-bright against a
-   // midnight sky -- the one thing in the scene the clock could not reach.
-   u.cloudLight.value.copy(CLOUD_DAY).lerp(solar.tint,t*.92);
+   // The painted cloud banks' own light (sky-clouds.js bankLight): the lit side
+   // takes the air's tint as the noise clouds did (they had once mixed toward a
+   // fixed near-white and stayed daylight-bright against a midnight sky) and
+   // the key light's gold at a low sun; the shade side the landscape's shade
+   // colour, cool at golden hour and dark by night; and their own sun, which
+   // keeps the setting sun's bearing and eases to the moon, where `sun` above
+   // swaps to the moon in one frame.
+   if(u.bankLit){const o=this.skyBankLight??={lit:u.bankLit.value,shade:u.bankShade.value,sun:[0,0]};o.lit=u.bankLit.value;o.shade=u.bankShade.value;bankLight(solar,this.skyShadeBase,o);u.bankSun.value.set(o.sun[0],o.sun[1]);}
    // The sun's halo and its disc cool off as the moon takes over.
    u.glowColor.value.copy(GLOW_DAY).lerp(GLOW_NIGHT,1-solar.dayness);
    u.discColor.value.copy(DISC_DAY).lerp(DISC_NIGHT,1-solar.dayness);
