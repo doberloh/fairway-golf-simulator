@@ -690,13 +690,21 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     sea's horizon and the clouds are intact with the sky drawn last.
     **Not seen:** in play; at dawn, which moves the same way; the menu
     backdrop's low-sun hours; the other ten landscapes; Phone, Low, High.
-    **Found in those stills, open:** at dusk (the sun 1.5 degrees under)
-    the ground is close to black with or without the fill, which fades out
-    with `nightness`. Asked whether the cool light should carry on through
-    dusk, the owner said "Yes, try it and show me": **being tried** as
-    variants outside `src` (`docs/studies/fairway-1-0/p2-dusk/`, local),
-    nothing kept until the owner has seen the pictures. A green in full shadow at golden hour is still
-    very dark (the plan's B3, greens stay lit).
+    **Found in those stills, open:** at dusk (the capture's `dusk` hour,
+    the sun about 1.93 degrees under) the ground is close to black with or
+    without the fill, which fades out with `nightness`. Asked whether the
+    cool light should carry on through dusk, the owner said "Yes, try it
+    and show me". **Tried, the owner's pick asked, not in the game**
+    (3 December 2026; RESEARCH, *The dusk trial*): four candidates (A, B,
+    C, C2) as copies of daylight.js outside `src`
+    (`docs/studies/fairway-1-0/p2-dusk/`, local), pictured as a strip of
+    hours from golden hour to night on Classic Parkland, Seaside and the
+    Pacific Northwest on Medium, and Seaside on Ultra; sheets sent. The
+    owner is asked to pick C2 (recommended), C, B, A or leaving it dark.
+    **Not seen:** the clock running through it; dawn, which moves the
+    same way; the desert landscapes; Phone and High. A green in full
+    shadow at golden hour is still very dark (the plan's B3, greens stay
+    lit).
 
   Still unproven in the plan: the god-ray mask every other frame, one
   shadow tap on the far cascades. Next: A2, the cloud banks.

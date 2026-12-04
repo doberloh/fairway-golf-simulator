@@ -156,6 +156,25 @@ export const VIEWS = [
  // before's, so the loop below sets the hour and lets two frames pass before
  // the camera is placed.
  {name: 'tee-sun-golden', hole: 0, when: 'golden', caption: 'Hole 1\'s back tee, eye height, facing the sun, golden hour', cam: {hole: 0, along: 0, height: 1.7, look: 'sun', pitch: 'sun'}},
+ // THE EVENING STRIP (piece 2, the dusk trial, 3 December 2026): the same
+ // four views from golden hour through sunset and twilight to night, so a
+ // change to the light after sunset is judged as a run of hours. `strip-sky`
+ // stands on hole 1's back tee looking up the hole with the dome well in
+ // frame; `strip-sea` is sea-near's spot looking out level (high above where
+ // there is no sea).
+ // Taken only when named in --views (`optIn`), so a full run is no longer.
+ ...['golden', 'sunset', 'dusk', 'twilight', 'late-twilight', 'night'].flatMap(when => [
+  {name: `strip-green-${when}`, optIn: true, hole: 1, when, caption: `Hole 2's green from 25 m, eye height, ${when}`, cam: {hole: 1, fromGreen: 25, around: 0, height: 1.7, pitch: -4}},
+  {name: `strip-h2-${when}`, optIn: true, hole: 1, when, caption: `Hole 2 from the side, ${when}`, cam: {hole: 1, fromPin: 95, around: 130, height: 34, pitch: -18}},
+  {name: `strip-sky-${when}`, optIn: true, hole: 0, when, caption: `Hole 1's back tee, eye height, looking up the hole with the sky, ${when}`, cam: {hole: 0, along: 0, height: 1.8, look: 'pin', pitch: 5}},
+  {name: `strip-sea-${when}`, optIn: true, hole: 0, when, caption: `The sea from the beach, ${when}`, cam: `w => { const g = w.holes[0].worldPin, lv = w.waterLevel ?? 0; let best = null;
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, ux = Math.sin(a), uz = Math.cos(a);
+   for (let r = 20; r < 2500; r += 4) { const x = g.x + ux * r, z = g.z + uz * r; if (Math.abs(x) > w.halfX + 60 || Math.abs(z) > w.halfZ + 60) break;
+    if (w.surface(x, z) === 'water' && w.height(x, z) <= lv + .05) { if (!best || r < best.r) best = {r, x, z, ux, uz}; break; } } }
+  if (!best) return {x: 0, z: 0, height: 200, pitch: -40};
+  const cx = best.x - best.ux * 30, cz = best.z - best.uz * 30;
+  return {x: cx, z: cz, yaw: Math.atan2(best.ux, best.uz) * 180 / Math.PI, height: 4, pitch: -3}; }`},
+ ]),
  {name: 'tee-sun-noon', hole: 0, when: 'noon', caption: 'Hole 1\'s back tee, eye height, facing the sun\'s bearing, noon', cam: {hole: 0, along: 0, height: 1.7, look: 'sun', pitch: -2.5}},
  // The course furniture (tools/blender/cartoon_course.py): from behind the back
  // tee and off to its left, toward the sign, bench and washer on its right.
@@ -513,7 +532,7 @@ export const VIEWS = [
  {name: 'overview', hole: 0, when: 'noon', caption: 'The whole course, noon', cam: `w => ({x: -w.halfX * .2, z: -w.halfZ * 1.05, yaw: 15, height: 240, pitch: -26})`},
  {name: 'overview-golden', hole: 0, when: 'golden', caption: 'The whole course, golden hour', cam: `w => ({x: -w.halfX * .2, z: -w.halfZ * 1.05, yaw: 15, height: 240, pitch: -26})`},
 ];
-const views = homes ? HOUSE_VIEWS : only ? VIEWS.filter(v => only.includes(v.name)) : VIEWS;
+const views = homes ? HOUSE_VIEWS : only ? VIEWS.filter(v => only.includes(v.name)) : VIEWS.filter(v => !v.optIn);
 
 const OUT = path.join('bench', 'shots', 'overhaul', label);
 // `--util 50`: a higher load limit for the gate, when the owner says the card's

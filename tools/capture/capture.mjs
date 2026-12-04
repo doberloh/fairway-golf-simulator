@@ -30,7 +30,13 @@ export const GAME = path.resolve('bench/shots/dist-exp', 'index.html');
 // at first light and burnt off about three hours later.
 export function hourFor(biome, when) {
  const peak = peakElevation(BIOMES[biome].sun), evening = e => hourForElevation(e, peak), morning = e => SUNRISE + SUNSET - evening(e);
- const at = {dawn: SUNRISE + .7, morning: morning(18), noon: (SUNRISE + SUNSET) / 2, afternoon: evening(32), golden: evening(5), dusk: evening(-1.5), night: 22}[when];
+ // `dusk` keeps its old hour: evening() takes the day half's pace below the
+ // horizon too, so it is really about 1.93 degrees under, not 1.5. The
+ // evening strip (piece 2, the dusk trial, 3 December 2026) puts the sun at
+ // true heights under the horizon with the night half's own pace (`under`).
+ const under = e => SUNSET + Math.asin(Math.min(1, e / peak)) / Math.PI * (24 - (SUNSET - SUNRISE));
+ const at = {dawn: SUNRISE + .7, morning: morning(18), noon: (SUNRISE + SUNSET) / 2, afternoon: evening(32), golden: evening(5), dusk: evening(-1.5), night: 22,
+  sunset: SUNSET, twilight: under(3.5), 'late-twilight': under(5)}[when];
  if (at === undefined) throw Error(`unknown time of day "${when}"`);
  return at;
 }

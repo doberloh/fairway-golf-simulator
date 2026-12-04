@@ -22040,13 +22040,15 @@ Hawaii; 0 page errors).
   dark brown-olive to a cool green, a step more with each strength. Strong
   turns Parkland's shaded rough toward teal, and on Seaside sets a
   blue-green bank against golden fescue.
-- **Dusk** (1.5 degrees under): no difference to the eye at any strength.
+- **Dusk** (the capture's `dusk` hour: about 1.93 degrees under, not the
+  1.5 it asks for; *The dusk trial*, below, says why): no difference to the
+  eye at any strength.
   The ground is close to black with or without the fill, because both of
   its weights are multiplied by `1 - nightness` and the hemisphere's scale
   has already fallen. Asked whether the cool light should carry on through
   dusk, the owner said "Yes, try it and show me" (3 December 2026, on the
-  work page): it is being tried as variants outside `src`, and nothing is
-  kept until the owner has seen the pictures. Night stays as it is.
+  work page): tried outside `src`, *The dusk trial* below. Night stays as
+  it is.
 - A green in full cast shadow at golden hour stays very dark at every
   strength (the plan's B3).
 
@@ -22059,8 +22061,161 @@ Hawaii; 0 page errors).
 
 **Not seen:** in play; at dawn, which moves the same way; the menu
 backdrop's low-sun hours; the other ten landscapes; Phone, Low and High.
-The owner has not picked a strength
-(asked 3 December 2026, medium recommended).
+
+### The dusk trial (3 December 2026): the cool light carried through twilight
+
+**Tried, the owner's pick asked, not in the game.** Nothing in `src`
+changed. Four candidates were built as whole copies of daylight.js in
+`docs/studies/fairway-1-0/p2-dusk/` (local), swapped in at build time
+(tools/capture/build-hooked.mjs `SWAP`), and pictured beside today's game.
+The owner is asked to pick C2 (recommended), C, B, A, or leaving dusk dark.
+
+**Why dusk is black today.** The light inside shade is the hemisphere's sky
+half: its luminance times `hemiScale`. As a share of its value at golden
+hour (the sun 5 degrees up), Classic Parkland and Seaside alike: 52% at
+sunset, 27% at 1.5 degrees under, **17% at the capture's `dusk` hour**,
+8% at 2.5 under, 1% from 3.5 under on. The evening fill's gain cannot
+hold it up: both its weights fade with `nightness`
+(`smoothstep(1.5, -3.5, elevation)`), and at the dusk view the fill's gain
+is about 1.09, 1.25 even unfaded. The night is brighter than late
+twilight: the moon's light and the night exposure lift arrive after the
+sky half has gone, so in today's game the course is darker just after
+sunset than at 10 PM (the lower half of the frame, 0 to 255: Seaside's
+hole 2 from the side, 2 at 3.5 degrees under against 17 at night;
+Parkland's, 0 against 5).
+
+**The capture's `dusk` hour is about 1.93 degrees under, not 1.5.**
+daylight.js `hourForElevation` keeps the day half's pace below the
+horizon, where the clock's night half runs slower (10.5 hours against
+13.5), so its -1.5 lands at about -1.93 on every landscape. capture.mjs
+`hourFor('dusk')` keeps that hour, so older `dusk` pictures still match;
+the new names `sunset`, `twilight` (3.5 under) and `late-twilight` (5
+under) use the night half's own pace. **The in-game Dusk preset (19.45)
+is about 0.5 degrees ABOVE the horizon** (0.54 Parkland, 0.57 Seaside,
+0.60 the Pacific Northwest), so no candidate touches it.
+
+**The candidates.** One constant in each copy, `DUSK_HOLD = {share, holdTo,
+end, dome, even}`. Below the horizon the shade's light is held at no less
+than `share` x its golden-hour value x `smoothstep(end, holdTo,
+elevation)` (`hemiSky` takes the larger of today's value and that floor,
+divided by `hemiScale`, so the lift is carried in the sky half's colour
+only). The cool shade hue is held at the fill's whole pull (.75) to the
+same end, joined to today's between 0 and 1.5 degrees under. The floor is
+off from the horizon up, where today's value is higher anyway. The ground
+half (`groundTint`), `tintAmount`, `nightness`, `hemiScale` and
+`hemi.intensity` are untouched. All numbers PLACED.
+
+- **A** (`daylight-hold-half.js`): share .5, holdTo -1.5, end -6.
+- **B** (`daylight-hold-long.js`): share .5, holdTo -3.5, end -6.
+- **C** (`daylight-blue-hour.js`): B, and `dome`: the colour of the dome,
+  fog, water and mist (`tint`) turns to night by 6 degrees under instead
+  of 3.5, joined to today's between 0 and 1.5 under. `tintAmount` is not
+  touched, so the ground half's mix is as before.
+- **C2** (`daylight-blue-even.js`): C, and `even`: the floor is divided by
+  the night exposure lift (`exposureScale`, up to 1.22), so the shade AS
+  SHOWN holds at half golden hour's and never above sunset's 58%.
+
+Every candidate is today's light exactly from about 0.1 degrees under up,
+and from 6 degrees under down (the last difference at 5.65 to 5.95 under).
+Hour 22 (capture `night`, `frame-ab --hour night`, smoke `floodlit-night`)
+is 31.6 to 35.2 degrees under on the three landscapes; hour 20, pinned in
+tests/evening-fill.test.mjs, is 6.9 to 7.7 under. A "three quarters" hold,
+first in the plan, was dropped: sunset is only 52%, so it would have
+brightened the course after sunset and moved the light from 1.75 degrees
+up.
+
+**The numbers** (`p2-dusk/numbers.mjs`, local; Classic Parkland, Seaside
+the same; the shade's light as a share of golden hour's, in brackets as
+shown, with the night exposure lift):
+
+| Sun | Today | A | B | C | C2 |
+|---|---|---|---|---|---|
+| 3 up | 86% | 86 | 86 | 86 | 86 |
+| sunset | 52% (58) | 52 | 52 | 52 | 52 (58) |
+| 1.5 under | 27% (31) | 50 | 50 | 50 | 43 (50) |
+| 1.93 under (`dusk`) | 17% (20) | 49 | 50 | 50 | 43 (50) |
+| 3.5 under | 1% | 29 | 50 (60) | 50 (60) | 42 (50) |
+| 5 under | 1% | 6 | 18 | 18 | 15 |
+| 6 under and below | 1% | 1 | 1 | 1 | 1 |
+
+The sky half's own colour in B and C reaches a luminance of about 1.0 at
+3.5 under (noon's is .76), its blue channel 1.72. That is a light colour,
+not a pixel: what reaches the shade, and the crowns' rim (textures.js
+`rimLit` reads three's `skyColor`, already times the intensity), is the
+product above.
+
+**Seen** (stills; seed FAIRWAY; 1600x900; Medium for Classic Parkland,
+Seaside and the Pacific Northwest, four or five views each, at golden
+hour, sunset, `dusk`, twilight, late twilight and night; Ultra for Seaside,
+today, B and C; 0 page errors; sheets in
+`bench/shots/overhaul/p2-dusk-sheets/`, local):
+
+- **Night is unchanged** in every candidate: 0.1 to 0.4 of 255 from
+  today's frame (1.3 on the sea), the moving water, clouds and grass.
+  Golden hour and sunset likewise.
+- **Today**, just after sunset and at twilight, the course is close to
+  black (lower half 0 to 5 of 255) and darker than at night.
+- **A**: the course reads just after sunset, but by twilight it is
+  dimming again and at late twilight it is darker than night (Parkland
+  lower half 2 against 5).
+- **B, C, C2**: fairway stripes, green, bunkers and rough read just after
+  sunset and through twilight on all three landscapes, and come down to
+  about night's level at late twilight (Seaside's side view, lower half,
+  B 17, C 18, C2 15 against night's 17). The Pacific Northwest is the
+  darkest, still readable.
+- **Failure look 1, tall grass glowing over dark turf: not seen** in any
+  candidate. Seaside's fescue and rough keep their daytime relation to the
+  fairway. Expected: the ground bounce is untouched.
+- **Failure look 2, a lit course under a night sky: seen, mildly, in B**
+  (and in A at twilight): a readable course under a navy, starry dome. **On
+  Ultra it is plainer in B**: the 3D clouds' undersides take the lifted
+  sky light and read as lit, bluish-rimmed shapes on a night dome. **C and
+  C2 put it right**: the dome and fog stay lavender through twilight and
+  the clouds sit in them.
+- **Tree crowns**: no pasted-on rims on Parkland's sky view. The Pacific
+  Northwest's yellow-green crowns turn a saturated green at dusk under the
+  cool light, a visible change of hue from sunset's brown-gold.
+- **Water and fog**: the sea is fine in all; in C and C2 it takes a
+  lavender sheen at twilight, and the far haze and mist are lighter and
+  lavender.
+- **Steps**: on Seaside (Ultra, and Medium's side view) B and C read
+  a touch brighter at twilight than at sunset (lower half 37 against
+  34), the exposure lift; C2 takes that out (31 just after sunset, 33 at
+  twilight). From 5 to 6 degrees under (about 7 minutes of the clock)
+  the hold lets go; no jump shows in the strip.
+
+**Not seen:** the clock running through it; dawn, which moves the same way
+(everything is keyed on the sun's height); the desert landscapes, and any
+landscape with a `light.exposure`, whose exposure also rises as daylight
+fades (C2 does not divide that out); Phone, Low and High; Ultra on Classic
+Parkland and the Pacific Northwest; floodlights at twilight. No frame
+measurement: only uniform values change.
+
+**Recommended: C2**, or C if the owner prefers its slightly brighter,
+smoother twilight. Both carry the cool light through dusk, and their
+lavender sky keeps the lit course and the sky saying the same hour. B
+shows what the dome change buys; A is still dark by twilight.
+
+**What keeping C2 would need.**
+
+- daylight.js: a `hold` on each `EVENING_FILL` option (medium .5, off 0,
+  so `off` stays the old light exactly); constants for the hold's 3.5 and
+  the end's 6 degrees under; in `solarState`, the dome's own turn to night
+  (`tint` from a stretched `nightness`, `tintAmount` and `groundTint` as
+  they are), the fill's hue held, and `duskFloor` returned; in `hemiSky`,
+  the floor, its golden-hour value and the exposure divided out. The
+  comment on why night finishes by 3.5 degrees under is rewritten; its
+  ground-half reasoning stands.
+- tests/evening-fill.test.mjs: "night is the old night exactly" becomes
+  exact from 6 degrees under, and its "never brighter than old x gain" no
+  longer holds between the horizon and 6 under; the hours 20 and 23 pins
+  stand. "Below 3 degrees the sky half, times the intensity, only falls"
+  passes as it is (tried on a copy); a new pin: the shade as shown never
+  rises after sunset.
+- tests/daylight.test.mjs: "there is no lit shelf just below the horizon"
+  fails only on its `tint` match between 19.733 and 19.933, where the dome
+  is now still twilight on purpose; its `nightness`, `tintAmount` and
+  `groundTint` checks pass. It narrows to the ground tint.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

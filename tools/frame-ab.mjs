@@ -75,7 +75,7 @@ const SCENE = !!flag('scene', false);
 const HOUR_ARG = flag('hour', null);
 const HOUR = await (async () => {
  if (HOUR_ARG == null) return null;
- if (HOUR_ARG === true) throw Error('--hour needs a value: a decimal hour (18.5) or a time of day (dawn, morning, noon, afternoon, golden, dusk, night)');
+ if (HOUR_ARG === true) throw Error('--hour needs a value: a decimal hour (18.5) or a time of day (dawn, morning, noon, afternoon, golden, sunset, dusk, twilight, late-twilight, night)');
  const n = Number(HOUR_ARG);
  if (Number.isFinite(n)) { if (n < 0 || n >= 24) throw Error(`--hour ${HOUR_ARG}: an hour from 0 to under 24`); return n; }
  return (await import('./capture/capture.mjs')).hourFor(BIOME, String(HOUR_ARG));
