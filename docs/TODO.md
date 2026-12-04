@@ -728,12 +728,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     runs); playing views are 0.4 to 2.9% faster on Phone on Classic
     Parkland, level on Desert Resort's Phone at two tees of three, and
     level within about 1% on Low, Medium, High and Ultra. **Level is not the branch's
-    rule**: the owner is asked on the work page whether to accept it for
-    this step. Anisotropy 1 on the texture was tried for a saving and made
-    no difference. Not measured: twelve landscapes, night.
-    **The owner is also asked** what the sixteen 3D clouds on High and
-    Ultra should do now there are banks behind them (keep, hide the shapes
-    and keep their ground shadows, or restyle them to two flat tones).
+    rule**: asked on the work page, the owner answered "Accept level for
+    the clouds" (3 December 2026). Anisotropy 1 on the texture was tried
+    for a saving and made no difference. Not measured: twelve landscapes,
+    night.
+    **The sixteen 3D clouds on High and Ultra** no longer match the banks
+    behind them. The owner would remove them, and wants the banks to cast
+    the ground shadows in their place (3 December 2026: "i dont know why
+    the new clouds cant replace the old ones and also cast shadows"): the
+    bullet *Shadows from the painted banks*, below.
     **The gate pictures, taken** (3 December 2026, the frozen A2 build):
     all fifteen landscapes at morning, noon, golden hour and floodlit night
     on Medium (`bench/shots/overhaul/p2-clouds-sheets/all15/`, local), and
@@ -768,6 +771,17 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     (`bash docs/studies/fairway-1-0/p2-a3-measure.sh`, local, with its
     smoke line taken out). The owner accepted "level" for the banks in an
     answer that covers this step. RESEARCH, *Step A3*, *Frame measurement*.
+  - Shadows from the painted banks, step 1 of 5: **built as arithmetic
+    only** (src/sky-clouds.js, `bankUv` and its helpers; 8 Node tests):
+    the one uv the dome and the ground's shade will share, the wrapped
+    offsets, the shade at a ground point and its strength through the
+    evening. Nothing in the game reads it yet: **nothing drawn, nothing
+    seen, nothing measured.** Open: step 2, the dome's banks pinned to the
+    course (one uniform in renderer.js; the owner's question 1 in the plan,
+    since the banks would then move overhead as the camera walks); step 3,
+    the shade on the ground beside the 3D clouds; step 4, god rays dimmed
+    behind a bank; step 5, the 3D clouds removed, with the saving measured
+    on High and Ultra. RESEARCH, *Shadows from the painted banks: step 1*.
 
   Still unproven in the plan: the god-ray mask every other frame, one
   shadow tap on the far cascades. Next: B2, crowns that glow at a low sun.

@@ -6,9 +6,12 @@ import fs from 'node:fs';
 import {
  bakeSky, measuredCover, measuredStreaks, bankWind, bankLight, sunDirection, DEFAULT_SKY, SKY_SIZE, CLOUD_DAY,
  SKY_BANK_GLSL, SKY_BANK_UNIFORMS, BANK_EDGE, STREAK_EDGE, STREAK_FADE, STREAK_OPACITY, STREAK_DAY, STREAK_ACROSS,
+ BANK_GROUND, BANK_GROUND_EDGE, BANK_FADE, PLANE_METRES, SKY_TILE, skyPlane, bankUv, domeOffset, groundShift, bankCoverAt, bankCut,
+ bankShadeAt, bankShadeNow, bankShadeFrame,
 } from '../src/sky-clouds.js';
 import {BIOMES} from '../src/biomes.js';
-import {solarState} from '../src/daylight.js';
+import {solarState, hourForElevation, peakElevation} from '../src/daylight.js';
+import {rng} from '../src/course-plan.js';
 
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 const banksOf = key => BIOMES[key].cloudBanks;
@@ -290,4 +293,197 @@ test('the dome draws the banks and nothing of the old noise', () => {
  assert.ok(body.indexOf('col+=skyGlow(d)') > 0 && body.indexOf('col+=skyGlow(d)') < body.indexOf('starness>.001'));
  // The texture: repeat both ways, linear with mipmaps.
  for (const s of ['RepeatWrapping', 'LinearMipmapLinearFilter', 'generateMipmaps=true', 'magFilter=T.LinearFilter']) assert.ok(body.includes(s), s);
+});
+
+// SHADOWS FROM THE BANKS, STEP 1: the arithmetic the dome and the ground's
+// shade must share (sky-clouds.js, *SHADOWS FROM THE BANKS*). Nothing in the
+// game reads it yet.
+const f32 = Math.fround;
+// A difference of texture coordinates, modulo 1 (the texture repeats).
+const centred = x => x - Math.round(x);
+// The share of a whole tile (12 km) in shade, on a grid that does not line up
+// with the texels.
+const tileShare = (bake, shift, n = 384) => {
+ let s = 0;
+ for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) s += bankShadeAt(bake, (i + .5) / n / BANK_GROUND, (j + .5) / n / BANK_GROUND, shift);
+ return s / (n * n);
+};
+const dirAt = (elevation, azimuth) => {
+ const e = elevation * Math.PI / 180, a = azimuth * Math.PI / 180;
+ return [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)];
+};
+
+test('bank shadows: the scale is the dome\'s, 12 km a tile, and no landscape\'s size changes it', () => {
+ assert.equal(PLANE_METRES * SKY_TILE, 12000);
+ assert.equal(BANK_GROUND, 1 / 12000);
+ // A texel on the ground.
+ assert.ok(Math.abs(1 / (BANK_GROUND * SKY_SIZE) - 23.4375) < 1e-9);
+ // The drift on the ground is the 3D clouds' 9 + 1.6 x wind m/s.
+ for (const w of [0, 4, 10]) { const [x, z] = bankWind(w, 37); assert.ok(Math.abs(Math.hypot(x, z) / BANK_GROUND - (9 + 1.6 * w)) < 1e-9, `wind ${w}`); }
+ // `size` only sets how many texels a cell spans in the bake: over a whole
+ // tile every record's shade share lands on the bake's own cover.
+ for (const key of Object.keys(BIOMES)) {
+  const bake = bakeSky('FAIRWAY', banksOf(key)), share = tileShare(bake, [.37, .81], 256), cover = measuredCover(bake);
+  assert.ok(Math.abs(share - cover) < .01, `${key}: shade ${share.toFixed(3)} against cover ${cover.toFixed(3)}`);
+ }
+});
+
+test('bank shadows: the read is the card\'s bilinear on R, texel centres, repeating both ways', () => {
+ const bake = bakeSky('FAIRWAY', DEFAULT_SKY), W = bake.width, R = (i, j) => bake.data[(((j % W) + W) % W * W + ((i % W) + W) % W) * 4] / 255;
+ const r = rng('bilinear');
+ for (let k = 0; k < 200; k++) {
+  const i = Math.floor(r() * W), j = Math.floor(r() * W);
+  assert.ok(Math.abs(bankCoverAt(bake, (i + .5) / W, (j + .5) / W) - R(i, j)) < 1e-12, 'a texel centre');
+  assert.ok(Math.abs(bankCoverAt(bake, (i + 1) / W, (j + .5) / W) - (R(i, j) + R(i + 1, j)) / 2) < 1e-12, 'half way along u');
+  assert.ok(Math.abs(bankCoverAt(bake, (i + .5) / W, (j + 1) / W) - (R(i, j) + R(i, j + 1)) / 2) < 1e-12, 'half way along v');
+  const u = r(), v = r();
+  assert.ok(Math.abs(bankCoverAt(bake, u, v) - bankCoverAt(bake, u + 2, v - 3)) < 1e-9, 'repeats');
+ }
+ // Across the wrap: u = 0 is half way between the last column and the first.
+ assert.ok(Math.abs(bankCoverAt(bake, 0, .5 / W) - (R(W - 1, 0) + R(0, 0)) / 2) < 1e-12);
+ // The cut: 0 clear, 1 under, a half on the outline, the band BANK_GROUND_EDGE each side.
+ assert.equal(bankCut(BANK_EDGE - BANK_GROUND_EDGE), 0); assert.equal(bankCut(BANK_EDGE + BANK_GROUND_EDGE), 1);
+ assert.equal(bankCut(BANK_EDGE), .5);
+});
+
+test('bank shadows: from any ground point the dome shows over the light exactly what the ground reads there, as the card adds it', () => {
+ const bake = bakeSky('identity', banksOf('pacnw')), r = rng('identity'), wind = bankWind(6, 210);
+ let worst = 0, worstRead = 0, clamped = 0;
+ for (let k = 0; k < 3000; k++) {
+  const P = [(r() - .5) * 10000, (r() - .5) * 10000], t = r() * 4e5;
+  // Light from 20 degrees under the horizon (the plane's .09 clamp holds from
+  // about 12 under; never shaded in play, but the expression is the same) to
+  // overhead.
+  const e = k % 5 === 0 ? -20 + r() * 10 : -3 + r() * 93, L = dirAt(e, r() * 360);
+  if (L[1] + .3 < .09) clamped++;
+  const q = skyPlane(L), core = bankUv(P[0], P[1], q, wind, t);
+  // The card: float32 uniforms, float32 at every step. The dome stands at P
+  // (camera = P) and looks along L; the ground is P with its shift.
+  const off = domeOffset(P[0], P[1], wind, t).map(f32), sh = groundShift(L, wind, t).map(f32), x = f32(1 / SKY_TILE), g = f32(BANK_GROUND);
+  const dome = [0, 1].map(c => f32(f32(f32(q[c]) * x) + off[c])), ground = [0, 1].map(c => f32(f32(f32(P[c]) * g) + sh[c]));
+  for (const c of [0, 1]) worst = Math.max(worst, Math.abs(centred(dome[c] - ground[c])), Math.abs(centred(dome[c] - core[c])));
+  worstRead = Math.max(worstRead, Math.abs(bankCoverAt(bake, dome[0], dome[1]) - bankCoverAt(bake, ground[0], ground[1])));
+ }
+ assert.ok(clamped > 100, `the sample reaches the clamp (${clamped})`);
+ // Under a millionth of the tile: about a centimetre on the ground.
+ assert.ok(worst < 1e-6, `the dome and the ground differ by ${worst} of a tile`);
+ assert.ok(worstRead < 2e-3, `the two reads differ by ${worstRead}`);
+});
+
+test('bank shadows: the shade on the ground does not move when the camera does; the dome\'s offset moves with the walk', () => {
+ const bake = bakeSky('walk', banksOf('parkland')), wind = bankWind(3, 75), t = 5432.1;
+ for (const hour of [9, 12.5, 17]) {
+  const s = solarState(hour, BIOMES.parkland.sun), a = bankShadeFrame(0, 0, s, wind, t), b = bankShadeFrame(3500, -1200, s, wind, t);
+  assert.deepEqual(a.shift, b.shift); assert.equal(a.now, b.now);
+  for (let k = 0; k < 50; k++) { const x = k * 97 - 2400, z = k * 61 - 1500; assert.equal(bankShadeAt(bake, x, z, a.shift), bankShadeAt(bake, x, z, b.shift)); }
+  assert.ok(Math.abs(centred(b.offset[0] - a.offset[0] - 3500 * BANK_GROUND)) < 1e-12 && Math.abs(centred(b.offset[1] - a.offset[1] + 1200 * BANK_GROUND)) < 1e-12);
+ }
+});
+
+test('bank shadows: the shade drifts with the wind at the dome\'s own rate, toward the wind\'s bearing', () => {
+ const bake = bakeSky('drift', banksOf('seaside')), r = rng('drift'), L = dirAt(40, 200);
+ for (const [w, bearing] of [[0, 0], [5, 90], [10, 300]]) {
+  const wind = bankWind(w, bearing), V = [-wind[0] / BANK_GROUND, -wind[1] / BANK_GROUND];
+  // The banks move at 9 + 1.6 x wind m/s toward the bearing (90 is +x).
+  assert.ok(Math.abs(Math.hypot(...V) - (9 + 1.6 * w)) < 1e-9);
+  const a = bearing * Math.PI / 180;
+  assert.ok(Math.abs(V[0] / Math.hypot(...V) - Math.sin(a)) < 1e-9 && Math.abs(V[1] / Math.hypot(...V) - Math.cos(a)) < 1e-9);
+  let changed = 0;
+  for (let k = 0; k < 300; k++) {
+   const Q = [(r() - .5) * 4000, (r() - .5) * 4000], t = r() * 1e4, dt = 60;
+   const before = bankShadeAt(bake, Q[0], Q[1], groundShift(L, wind, t)), later = groundShift(L, wind, t + dt);
+   // What shaded Q a minute ago shades Q + V dt now.
+   assert.ok(Math.abs(bankShadeAt(bake, Q[0] + V[0] * dt, Q[1] + V[1] * dt, later) - before) < 1e-6);
+   if (Math.abs(bankShadeAt(bake, Q[0], Q[1], later) - before) > .5) changed++;
+   // The dome, at any view direction, moves by the same wind x time.
+   const q = skyPlane(dirAt(10 + r() * 80, r() * 360)), d0 = bankUv(Q[0], Q[1], q, wind, t), d1 = bankUv(Q[0], Q[1], q, wind, t + dt);
+   assert.ok(Math.abs(centred(d1[0] - d0[0] - wind[0] * dt)) < 1e-9 && Math.abs(centred(d1[1] - d0[1] - wind[1] * dt)) < 1e-9);
+  }
+  // Not vacuous: in a minute the shade has moved on at some of the points.
+  assert.ok(changed > 0, `nothing changed in a minute at wind ${w}`);
+ }
+});
+
+test('bank shadows: the offsets are wrapped to [0, 1), equal to the unwrapped sum modulo 1, and keep a float32\'s precision', () => {
+ const r = rng('wrap'), wind = bankWind(10, 123);
+ for (let k = 0; k < 2000; k++) {
+  const x = (r() - .5) * 2e5, z = (r() - .5) * 2e5, t = r() * 1e6, o = domeOffset(x, z, wind, t);
+  const s = groundShift(dirAt(r() * 90, r() * 360), wind, t);
+  for (const v of [...o, ...s]) assert.ok(v >= 0 && v < 1 && f32(v) < 1, `${v}`);
+  assert.ok(Math.abs(centred(o[0] - (x * BANK_GROUND + wind[0] * t))) < 1e-9 && Math.abs(centred(o[1] - (z * BANK_GROUND + wind[1] * t))) < 1e-9);
+ }
+ // The edges: a tiny negative is not 1, nor is a value float32 rounds up to 1.
+ assert.equal(domeOffset(-1e-17, 0, [0, 0], 0)[0], 0);
+ assert.ok(f32(domeOffset((1 - 1e-9) / BANK_GROUND, 0, [0, 0], 0)[0]) < 1);
+ // Precision far out and late: the camera 50 km off, 1, 10 and 100 hours on,
+ // at the strongest drift. The float32 uniform against float64 modulo 1, and
+ // the unwrapped way the card would add it today (bankWind * skyTime, both float32).
+ let worst = 0, naive = 0;
+ for (const t of [3600.37, 36000.37, 360000.37]) for (const cx of [-50000.3, 50000.3]) {
+  const exact = cx * BANK_GROUND + wind[0] * t;
+  worst = Math.max(worst, Math.abs(centred(f32(domeOffset(cx, 0, wind, t)[0]) - exact)));
+  naive = Math.max(naive, Math.abs(centred(f32(f32(f32(wind[0]) * f32(t)) + f32(cx * BANK_GROUND)) - exact)));
+ }
+ console.log(`# wrapped offset, worst float32 error ${(worst / BANK_GROUND * 1000).toFixed(2)} mm; unwrapped ${(naive / BANK_GROUND).toFixed(2)} m`);
+ assert.ok(worst < 1.2e-7, `wrapped: ${worst}`);
+ assert.ok(naive > worst * 10, `unwrapped ${naive}, wrapped ${worst}`);
+});
+
+test('bank shadows: the share of ground in shade follows the landscape\'s cover', () => {
+ const out = [];
+ for (const cover of [.12, .3, .46]) {
+  const bake = bakeSky('FAIRWAY', {cover, size: 1}), share = tileShare(bake, [.123, .456]);
+  // And over a course-sized square, 2 km a side, at twenty places.
+  const r = rng(`square-${cover}`), squares = [];
+  for (let k = 0; k < 20; k++) {
+   const x0 = r() * 12000, z0 = r() * 12000;
+   let s = 0;
+   for (let j = 0; j < 40; j++) for (let i = 0; i < 40; i++) s += bankShadeAt(bake, x0 + i * 50, z0 + j * 50, [0, 0]);
+   squares.push(s / 1600);
+  }
+  out.push(`cover ${cover}: tile ${share.toFixed(3)}, 2 km squares ${Math.min(...squares).toFixed(2)} to ${Math.max(...squares).toFixed(2)}`);
+  assert.ok(Math.abs(share - cover) < .025, `cover ${cover}: shade ${share}`);
+ }
+ console.log('# ' + out.join('; '));
+});
+
+test('bank shadows: the strength fades with the banks at a low light, and never jumps from sun to moon', () => {
+ // The dome's own fade on the key light's height: full at noon, none on the
+ // horizon, half way between.
+ const parkland = BIOMES.parkland.sun;
+ assert.equal(bankShadeNow(solarState(12.5, parkland)), 1);
+ const peak = peakElevation(parkland), at =e => bankShadeNow(solarState(hourForElevation(e, peak), parkland));
+ assert.equal(at(5), 1); assert.equal(at(.5), 0); assert.equal(at(0), 0);
+ assert.ok(at(2.5) > .2 && at(2.5) < .8, `${at(2.5)}`);
+ const fade = e => { const y = Math.sin(e * Math.PI / 180), t = Math.max(0, Math.min(1, (y - BANK_FADE[0]) / (BANK_FADE[1] - BANK_FADE[0]))); return t * t * (3 - 2 * t); };
+ assert.ok(Math.abs(at(3) - fade(3)) < 1e-9);
+ // Walk the evening and the morning a game minute at a time, on every landscape.
+ let worst = 0, flips = 0, move = 0, eased = 0;
+ const plane = d => skyPlane(d);
+ for (const [key, bio] of Object.entries(BIOMES)) {
+  for (const [from, to] of [[16, 22], [3, 9]]) {
+   let last = null;
+   for (let m = 0; m <= (to - from) * 60; m++) {
+    const s = solarState(from + m / 60, bio.sun), now = bankShadeNow(s), L = plane(s.direction);
+    if (last) {
+     worst = Math.max(worst, Math.abs(now - last.now));
+     if (last.up !== s.sunUp) { flips++; assert.ok(now === 0 && last.now === 0, `${key} at ${from + m / 60}: ${last.now} then ${now} across the swap`); }
+     // While the shade is on at both ends, how far its pattern moved on the ground.
+     if (now > 0 && last.now > 0) move = Math.max(move, Math.hypot(L[0] - last.L[0], L[1] - last.L[1]) * PLANE_METRES);
+    }
+    // How far bankLight's eased light strays from the real sun while the shade is on.
+    if (s.sunUp && now > 0) {
+     const o = bankLight(s, {r: .3, g: .3, b: .4}, {lit: {}, shade: {}, sun: [0, 0]});
+     eased = Math.max(eased, Math.hypot(o.sun[0] - L[0], o.sun[1] - L[1]) * PLANE_METRES);
+    }
+    last = {now, up: s.sunUp, L};
+   }
+  }
+ }
+ console.log(`# strength: worst step ${worst.toFixed(3)} a game minute; ${flips} swaps, 0 on both sides of each; pattern moves at most ${move.toFixed(0)} m a game minute while on; the eased bankSun strays up to ${eased.toFixed(0)} m from the sun's place while on`);
+ assert.equal(flips, Object.keys(BIOMES).length * 2);
+ assert.ok(worst < .12, `the strength stepped ${worst} in a game minute`);
+ assert.ok(move < 150, `the pattern moved ${move} m in a game minute`);
+ // Under the moon, full once it is up.
+ assert.equal(bankShadeNow(solarState(0, parkland)), 1);
 });

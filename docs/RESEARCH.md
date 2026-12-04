@@ -22725,6 +22725,128 @@ line, B against A, tee 1 / tee 5 / tee 9, then the all-sky view:
   strength; Desert Resort on Medium; and Low again. Not measured: night, the
   other landscapes.
 
+### Shadows from the painted banks: step 1, the arithmetic (3 December 2026)
+
+The owner wants the painted banks to cast the ground shadows the sixteen 3D
+clouds cast today, and the 3D clouds gone. Step 1 of five is the arithmetic
+alone, in src/sky-clouds.js with Node tests; **nothing in the game reads it
+yet: nothing is drawn, nothing seen, nothing measured.** The plan it follows
+is local (`docs/studies/fairway-1-0/p2-bank-shadows/PLAN.md`, option A).
+
+**The idea.** Pin the banks to the course instead of the camera. A ground
+point P reads the same texture, at the same uv, that the dome shows from P in
+the direction of the light. One expression gives both (`bankUv`):
+
+- uv = (x, z) / 12 000 + q / 6 + `bankWind` x t, wrapped to [0, 1).
+- (x, z) is a ground position in metres: the camera's for the dome, the
+  point's for the ground. 12 000 m is `PLANE_METRES` (2000 m a plane unit,
+  A2's PLACED figure) times `SKY_TILE` (6 plane units a tile): one tile is
+  12 km, one texel 23.4 m.
+- q is a direction's place on the sky plane, `d.xz / max(d.y + .3, .09)`
+  (`skyPlane`, the dome's own): the view direction for the dome, the light's
+  for the ground.
+- t is the dome's clock, `skyTime` (the renderer's `elapsed`, seconds);
+  `bankWind` is texture units a second, so the drift on the ground is the
+  3D clouds' 9 + 1.6 x wind m/s.
+- So "P is in shade exactly when the dome, seen from P, shows a bank over the
+  light" holds by construction, at every light height.
+
+**The plan's constants checked.** `q / 6`, `C.xz / 12000` and a light term
+over 6 are right for the file as it stands. A landscape's `cloudBanks.size`
+does not enter the uv: it only sets how many texels a cell spans in the bake
+(`cell = CELL x size`), so its cells are bigger on the ground, not the scale.
+Tested: over a whole tile every one of the 15 landscapes' shade shares lands
+within a point of its bake's cover. **One departure from the plan:** the
+plan's light term was `bankSun` (bankLight's eased light). It leaves the
+sun's place from 1.5 degrees of sun, while the shade is still on, and
+measured up to 3,460 m away from it on the ground (every landscape, a game
+minute at a time); through the handover it is lifted over the zenith, which
+would bring the shade back mid-dusk. The ground uses the key light,
+`solar.direction`, instead (below).
+
+**Split for the card** (the contract steps 2 and 3 must match). Everything
+but the per-pixel term is folded on the processor into one wrapped vec2:
+
+- the dome: uv = q * `bankScale` + `bankOffset`, with `bankOffset` =
+  `domeOffset(camera x, camera z, bankWind, t)`. This replaces
+  `bankWind*skyTime`: one vec2 multiply fewer than today on every tier
+  (counted from the text, not measured), so Phone, Low and Medium pay
+  nothing for the pinning. The plan's cost objection to option A (one add a
+  sky pixel) is gone; what is left to ask the owner is the parallax look.
+- the ground: uv = P.xz * `BANK_GROUND` (1 / 12 000) + `bankShift`, with
+  `bankShift` = `groundShift(solar.direction, bankWind, t)`.
+- `bankShadeFrame` gives the offset, the shift and the strength for a frame
+  from one clock. The dome's offset and the ground's shift must be written
+  in the same frame from the same t.
+- Wrapped, a float32 uniform keeps its precision. With the camera 50 km off
+  and 100 hours on at the strongest drift, the wrapped offset is within 0.36
+  mm of the exact one; the unwrapped sum the card adds today would be 0.44 m
+  off there. Measured in Node, float32 by `Math.fround`.
+
+**The shade at a point** (`bankShadeAt`): one read of R, bilinear on the base
+level as the card filters it (texel centres at (i + .5) / 512, repeating),
+cut by `smoothstep(.488, .512, r)`: `BANK_EDGE` .5 plus or minus
+`BANK_GROUND_EDGE` .012, **PLACED** for a crisp cartoon edge. A constant band
+in R, so the shader needs no `fwidth` (its read sits beside a per-pixel
+branch; the plan, section 3). R falls 1 / r a texel at a blob's outline (r
+its radius in texels), so the soft band is about 1 m wide on the smallest
+puffs (2 texels), about 6 m on a middling cell (11 texels) and about 12 m on
+the largest (about 21 texels, Pacific Northwest), all **reasoned from the
+bump, not seen**. The twin reads the base level only; the card's mipmaps
+soften far ground, which it does not model.
+
+**The strength** (`bankShadeNow`), multiplied by the tier's depth outside:
+the dome's own `BANK_FADE` smoothstep (.01 to .08) on the key light's height,
+so the shade goes with the banks the dome fades into the haze: none below
+about .6 degrees, full above about 4.6. The key light is `solar.direction`,
+the sun by day and the moon by night, as today's 3D cloud shadows
+(`cloudSun`). The key swaps where sun and moon both stand at 0 degrees, so
+the strength is 0 on both sides of the swap: no jump. Walking every
+landscape's evening (16:00 to 22:00) and morning (3:00 to 9:00) a game
+minute at a time, the strength steps at most .098 a minute, and while it is
+on the pattern on the ground moves at most 98 m a game minute (the light's
+own motion; the wind's drift comes on top). **PLACED: the shade at night is
+the moonlight's**, as today; the drawn moon disc leads the moonlight
+(`MOON_LEAD`), so at night a bank over the drawn disc is not exactly the one
+shading the ground.
+
+**Shade shares, measured** (seed FAIRWAY, size 1, a 384 x 384 grid over a
+whole tile): cover .12 gives .121, .3 gives .300, .46 gives .461. Over a
+course-sized square, 2 km a side, at twenty places: .00 to .40, .00 to .63
+and .17 to .77. A whole course can sit in sun or largely in shade for a
+while, as banks 1 to 4 km long pass.
+
+**Approximations**, all from the plan:
+- Height is ignored, the camera's and the ground's: a hill 100 m up at a
+  30-degree sun takes its shade about 170 m short of where a real layer
+  would throw it, and a tree's crown is shaded with the ground under it.
+- The banks gain parallax on the dome (step 2): about a degree overhead for
+  every 27 m the camera travels.
+- The low-sun fade above: shade from banks no one can see is never drawn.
+
+**What the tests pin** (tests/sky-clouds.test.mjs, 8 tests; TESTING.md):
+the scale, the bilinear read and the cut, the dome-ground identity in
+float32 as the card adds it (3,000 random points, lights down to the plane's
+clamp), the shade still when the camera moves, the drift at the dome's rate,
+the wrap and its precision, the shares, and the strength through the
+evening.
+
+**Rejected** (the plan, *Dead ends*): a shade worked out from the camera's
+position (it swims on every camera move); a flat layer at a fixed height (it
+lines up with the dome only above about 40 degrees, and at a low sun its
+offset runs to many km); `bankSun` (above); `fwidth` or a filtered read inside the
+direct-light branch; the bank texture in the floodlit programs (the last
+spare texture unit); and keeping the dome at infinity (option B), which
+leaves the shade lined up with nothing in the sky.
+
+**Reversed from the plan:** the plan listed `solar.direction` as a dead end,
+because it swaps to the moon in one frame and the shade's place jumps
+kilometres. It is the light used here, safe only because the strength is 0 on
+both sides of the swap (tested). The plan also wanted no shade at night
+(`(1 - nightness)`); with the moon's shade kept, only step 3's
+`#if NUM_SPOT_LIGHT_SHADOWS == 0` keeps it off the floodlights' light, a
+decision for step 3.
+
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 
 Owed since the 0.9.25 release run, where it failed beside a game on both

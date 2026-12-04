@@ -418,3 +418,126 @@ vec4 skyBank(vec3 d,out vec4 streak){
  vec3 under=mix(bankShade,vec3(.78,.44,.5)*max(max(bankLit.r,bankLit.g),bankLit.b),afterglow*.6);
  return vec4(mix(bankLit,under,shade*${f(BANK_SHADE_MIX)}),cover*${f(BANK_OPACITY)});
 }`;
+
+// SHADOWS FROM THE BANKS: THE ARITHMETIC (piece 2, bank shadows step 1,
+// 3 December 2026). Nothing in the game reads this yet; it is the contract
+// the dome (step 2) and the ground's shade (step 3) must match, pinned in
+// tests/sky-clouds.test.mjs. RESEARCH.md, *Shadows from the painted banks:
+// step 1, the arithmetic*.
+//
+// THE IDEA. The banks are pinned to the course instead of the camera: the
+// dome's lookup gains the camera's ground position, and a ground point P reads
+// the same texture at the same uv the dome shows, standing at P, in the
+// direction of the light. One expression gives both (bankUv):
+//
+//   uv = (x, z) / (PLANE_METRES x SKY_TILE) + q / SKY_TILE + bankWind x t
+//
+// with (x, z) the ground position in metres (the camera's for the dome, the
+// point's for the ground), q the sky plane of a direction (skyPlane: the
+// dome's own `d.xz / max(d.y + SKY_LIFT, .09)`; the view direction for the
+// dome, the light's for the ground) and t the dome's clock (skyTime, the
+// renderer's `elapsed`, seconds). So "P is in shade exactly when the dome,
+// seen from P, shows a bank over the light" holds by construction.
+//
+// THE SCALE. One plane unit is PLANE_METRES (2000 m), so one tile is 12 km
+// and one texel 23.4 m, on every landscape: a record's `size` only sets how
+// many texels a cell spans in the bake, never the uv scale.
+//
+// SPLIT FOR THE CARD. Everything but the per-pixel term is folded on the
+// processor into one wrapped vec2, in [0, 1), so a float32 uniform keeps its
+// precision after hours of play and far from the origin:
+//  - the dome:   uv = q * bankScale + bankOffset, bankOffset = domeOffset(camera);
+//                one vec2 multiply fewer than today's `q*bankScale+bankWind*skyTime`
+//                (counted from the text, not measured).
+//  - the ground: uv = P.xz * BANK_GROUND + bankShift, bankShift = groundShift(light).
+// HEIGHT IS IGNORED (the camera's and the ground's): PLAN, section 3.
+
+// Texture units a metre on the ground: 1 / 12 000.
+export const BANK_GROUND = 1 / (PLANE_METRES * SKY_TILE);
+// The ground's cut: R from BANK_EDGE - this to BANK_EDGE + this, a constant
+// band in R so the shader needs no fwidth (its read sits beside a per-pixel
+// branch). R falls 1 / r a texel at a blob's outline (r its radius in texels),
+// so the soft band is about 1 m wide on the smallest puffs (2 texels), about
+// 6 m on a middling cell (11 texels) and about 12 m on the largest (21 texels
+// on the Pacific Northwest). PLACED: crisp, as the owner's cartoon shadows.
+export const BANK_GROUND_EDGE = .012;
+
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// Wrapped to [0, 1), and still below 1 once rounded to float32 (Math.fround of
+// .99999999 is 1; a tiny negative less its floor is exactly 1 in float64).
+const wrap01 = v => { const r = v - Math.floor(v); return Math.fround(r) < 1 ? r : 0; };
+const vx = d => d.x ?? d[0], vy = d => d.y ?? d[1], vz = d => d.z ?? d[2];
+
+// The sky plane of a direction ({x, y, z} or [x, y, z]), as the dome's GLSL.
+export function skyPlane(d, out = [0, 0]) {
+ const lift = Math.max(vy(d) + SKY_LIFT, .09);
+ out[0] = vx(d) / lift; out[1] = vz(d) / lift;
+ return out;
+}
+
+// THE ONE EXPRESSION, wrapped: ground position (x, z) in metres, sky plane q,
+// the drift `wind` (bankWind()) and the clock t in seconds.
+export function bankUv(x, z, q, wind, t, out = [0, 0]) {
+ out[0] = wrap01(x * BANK_GROUND + q[0] / SKY_TILE + wind[0] * t);
+ out[1] = wrap01(z * BANK_GROUND + q[1] / SKY_TILE + wind[1] * t);
+ return out;
+}
+
+// The dome's one uniform (step 2: `bankOffset`, in place of bankWind*skyTime):
+// the camera's ground position and the drift, wrapped. bankUv with q = 0.
+export function domeOffset(cx, cz, wind, t, out = [0, 0]) { return bankUv(cx, cz, [0, 0], wind, t, out); }
+
+// The ground's one uniform (step 3: `bankShift`): the light's place on the sky
+// plane and the drift, wrapped. bankUv at the origin with q = the light's.
+export function groundShift(light, wind, t, out = [0, 0]) { return bankUv(0, 0, skyPlane(light), wind, t, out); }
+
+// The shape channel R at a texture uv, 0..1, filtered as the card filters the
+// base level: texel centres at (i + .5) / W, repeat both ways, bilinear, no
+// flip (row 0 is v = 0, texture y is the plane's z). LOD 0 only: the card's
+// mipmaps soften far ground, which this twin does not model.
+export function bankCoverAt(bake, u, v) {
+ const {width: W, height: H, data} = bake;
+ const x = u * W - .5, y = v * H - .5, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+ const i0 = ((x0 % W) + W) % W, i1 = (i0 + 1) % W, j0 = ((y0 % H) + H) % H, j1 = (j0 + 1) % H;
+ const a = data[(j0 * W + i0) * 4], b = data[(j0 * W + i1) * 4], c = data[(j1 * W + i0) * 4], e = data[(j1 * W + i1) * 4];
+ return ((a + (b - a) * fx) * (1 - fy) + (c + (e - c) * fx) * fy) / 255;
+}
+
+// The cut, 0 clear to 1 under a bank: smoothstep(.5 - edge, .5 + edge, R).
+// GLSL: smoothstep(.488,.512,r) at the default edge.
+export const bankCut = (r, edge = BANK_GROUND_EDGE) => smooth(BANK_EDGE - edge, BANK_EDGE + edge, r);
+
+// THE SHADE AT A GROUND POINT (x, z) in metres, 0..1: the one read the ground
+// shader makes, `bankCut(texture(skyBanks, P.xz * BANK_GROUND + shift).r)`.
+// The strength (bankShadeNow) and the tier's depth multiply it outside.
+export function bankShadeAt(bake, x, z, shift) {
+ return bankCut(bankCoverAt(bake, x * BANK_GROUND + shift[0], z * BANK_GROUND + shift[1]));
+}
+
+// THE SHADE'S STRENGTH NOW, 0..1, from solarState's result. The light is the
+// KEY light, `solar.direction` -- the sun by day, the moon by night -- the light
+// whose direct share the shade takes, as today's 3D cloud shadows (`cloudSun`).
+// Faded by the dome's own BANK_FADE on its height, so the shade goes with the
+// banks the dome fades into the haze (gone below about .6 degrees, full above
+// about 4.6). The key swaps from sun to moon where both stand at 0 degrees
+// (daylight.js: `sunUp` is elevation > moonElevation, and the moon's is -.8 of
+// the sun's), so the strength is 0 on both sides of the swap and never jumps.
+// NOT `bankSun` (bankLight's eased light): it leaves the sun's place from
+// 1.5 degrees of sun while the shade is still on, and is lifted over the zenith
+// through the handover, which would bring the shade back mid-dusk.
+// At night the shade is the moonlight's, as today (PLACED; the drawn moon
+// disc leads the moonlight by MOON_LEAD, so at night a bank over the drawn
+// disc is not exactly the one shading the ground).
+export function bankShadeNow(solar) {
+ const d = solar.direction, len = Math.hypot(vx(d), vy(d), vz(d)) || 1;
+ return smooth(BANK_FADE[0], BANK_FADE[1], vy(d) / len);
+}
+
+// One frame's numbers for the renderer: the dome's offset from the camera's
+// ground position, the ground's shift and the strength, from the same clock.
+export function bankShadeFrame(cx, cz, solar, wind, t, out = {offset: [0, 0], shift: [0, 0], now: 0}) {
+ domeOffset(cx, cz, wind, t, out.offset);
+ groundShift(solar.direction, wind, t, out.shift);
+ out.now = bankShadeNow(solar);
+ return out;
+}

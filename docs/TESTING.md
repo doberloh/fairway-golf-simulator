@@ -431,7 +431,8 @@ the courses several suites share, and builds many at once on worker threads
   rises from 12:45 to 22:00, and below 3 degrees the sky half only falls; a
   landscape with no light record, an unknown strength or a broken one fall
   back; golden hour's lift per strength pinned), `sky-clouds` (Fairway 1.0
-  piece 2, steps A2 and A3, 3 December 2026; 18 tests: the bake is 512 x
+  piece 2, steps A2 and A3 and bank shadows step 1, 3 December 2026; 26
+  tests: the bake is 512 x
   512 RGBA8; the banks' R and G are A2's byte for byte (hashes taken before
   A3) and the streaks' amount touches only B; B holds streaks in
   proportion to the record (none at 0, more with more, under a sixth of
@@ -459,7 +460,25 @@ the courses several suites share, and builds many at once on worker threads
   read as text, `addSky` has lost the noise and its uniforms, keeps the
   moon's noise, draws the glow before the stars, the streaks and then the
   banks after the stars and the moon, and sets the texture's wrapping,
-  filters and mipmaps),
+  filters and mipmaps; and the bank shadows' arithmetic, which nothing in
+  the game reads yet (RESEARCH, *Shadows from the painted banks: step 1*):
+  the ground scale is the dome's, 12 km a tile, and no landscape's `size`
+  changes it (every record's shade share over a tile within a point of its
+  cover); the read is the card's bilinear on R at texel centres, repeating,
+  with the cut's band pinned; from 3,000 random ground points, light
+  directions (down to the plane's clamp) and times, the dome standing there
+  and looking at the light reads the same uv as the ground, in float32 as
+  the card adds it, within a millionth of a tile; the ground's shade does
+  not change when the camera moves, while the dome's offset moves with the
+  walk; the shade drifts at 9 + 1.6 x wind m/s toward the wind's bearing,
+  the dome at the same rate; the wrapped offsets stay in [0, 1) (in
+  float32 too), equal the unwrapped sum modulo 1, and keep a float32's
+  precision 50 km out and 100 hours on; the shade share over a tile lands
+  within 2.5 points of cover .12, .3 and .46; and the strength is full at
+  noon and under the moon, none on the horizon, and walking every
+  landscape's evening and morning a game minute at a time it steps under
+  .12 a minute, is 0 on both sides of every sun-to-moon swap, and its
+  pattern moves under 150 m a minute while it is on),
   `floodlights` (also, since 8 November 2026, no more live lamps than a card's
   shaders hold: `lampBudget`), `distant-flags`,
   `auto-resolution`, `ui-scale`, `roll-hop`, `toon-ramp` (the overhaul's coloured
