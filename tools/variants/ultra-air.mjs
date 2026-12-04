@@ -1,5 +1,6 @@
 // What the per-pixel air costs on every lit surface: the clouds' shadows
-// (MAX_CLOUDS disc tests a pixel) and the mist (three octaves of noise, the
+// (since 4 December 2026 the painted banks' shade, one texture read a pixel;
+// sixteen disc tests when this was written) and the mist (three octaves of noise, the
 // sheet, the water field, the aerial tint). Run 11 of the frame-rate goal.
 // Diagnostics: each removes the call from every patched material's shader.
 const strip = (tag, flag, from) => ({

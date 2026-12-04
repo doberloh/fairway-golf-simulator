@@ -82,13 +82,12 @@ import {tierOf,greenCues} from './graphics.js';
 import {CSM} from 'three/addons/csm/CSM.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeGodRays} from './godrays.js';
-import {applyCloudShadows,cloudShadowUniforms,packCloudShadows,allCloudShadows,cloudShadowSwitch,setBankShade} from './cloud-shadows.js';
+import {applyCloudShadows,cloudShadowUniforms} from './cloud-shadows.js';
 import {applyPointLightSkip} from './light-skip.js';
 // A dark point light (the ball's glow by day) costs no pixel anything: three's
 // stock lights chunk, before any program is built (light-skip.js). CSM puts its
 // own chunk in when it is made, so makeCascades applies it again.
 applyPointLightSkip(T.ShaderChunk);
-import {makeClouds,applyCloudFade} from './clouds.js';
 import {bakeSky,bankWind,bankLight,bankShadeFrame,domeOffset,sunCover,shaftStrength,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL} from './sky-clouds.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
@@ -477,7 +476,7 @@ const CASCADE_SUNWARD=1000,CASCADE_BASE_FAR=2000,fitScratch=new T.Vector3();
 // A sun moved further than this since a far map was drawn redraws it now
 // (scheduleCascades); a quarter of a degree is a minute of the clock.
 const CASCADE_SUN_TURN=Math.cos(.25*Math.PI/180);
-const cloudFrustum=new T.Frustum(),cloudScratch=new T.Matrix4(),bankKeyScratch=new T.Vector3();
+const bankKeyScratch=new T.Vector3();
 const snapScratch={m:new T.Matrix4(),i:new T.Matrix4(),o:new T.Vector3(),up:new T.Vector3(0,1,0),p:new T.Vector3()};
 // Small maps on purpose: these light a pool of fairway a few dozen metres
 // across, not a whole course, and six of them at 1024 is 24 MB for shadows
@@ -638,7 +637,7 @@ export class GolfView{
   // each frame by the ring.
   this.floorClear={value:new T.Vector4(1e6,0,1e6,0)};
   // The bearing the wind blows TOWARD, as a unit vector in world XZ -- the same
-  // convention `shot-visuals.js` and `clouds.js` already use.
+  // convention `shot-visuals.js` already uses.
   this.windVec={value:new T.Vector2(0,1)};this.resources=[];this.resize();new ResizeObserver(()=>this.resize()).observe(canvas.parentElement);
  }
  // Applies everything a tier can change live. Grass density and foliage detail
@@ -697,20 +696,6 @@ export class GolfView{
    light.shadow.bias=this.quality.shadowBias.constant*CASCADE_BASE_FAR/far;
   });
  }
- // THE CLOUD SHADOWS THIS FRAME CAN SHOW (cloud-shadows.js packCloudShadows).
- // Receivers stand between the lowest and highest ground -- the course and the
- // distant landscape -- and the tallest tree above it (redwoods reach 186 m;
- // 250 m covers them, the ball and the floodlight poles), measured once a course.
- packClouds(){
-  if(!this.receiverSpan){
-   let low=Infinity,high=-Infinity;
-   for(const m of [this.terrain,this.landscape]){const g=m?.geometry;if(!g)continue;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox.clone().applyMatrix4(m.matrixWorld);low=Math.min(low,b.min.y);high=Math.max(high,b.max.y);}
-   this.receiverSpan=isFinite(low)?{low:low-10,high:high+250}:{low:-1e4,high:1e4};
-  }
-  const cam=this.camera;cam.updateMatrixWorld();
-  cloudFrustum.setFromProjectionMatrix(cloudScratch.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-  packCloudShadows(this.cloudUniforms,this.clouds.discs,this.clouds.fades,this.cloudUniforms.cloudSun.value,cloudFrustum,this.receiverSpan.low,this.receiverSpan.high);
- }
  // THE BANKS PINNED TO THE COURSE (bank shadows step 2; sky-clouds.js
  // bankShadeFrame). Every frame, once the camera has its final place and
  // `elapsed` its final value (render, just before the draw): the dome's
@@ -718,11 +703,12 @@ export class GolfView{
  // and the shade's strength, all from the one clock. `elapsed` is float64 and
  // the offsets are wrapped on the processor, so nothing is accumulated in a
  // float32. Every tier (the dome draws the banks on all five); the ground's
- // uniforms only where cloud shadows are (High, Ultra). The key light is
- // `solar.direction` when the clock runs, the fixed sun otherwise. The
- // strength is 0 while the floodlights are lit: lamp light is never dimmed by
- // a cloud (the session's decision, 3 December 2026); the moon's shade with
- // the lamps off is kept, as the discs had it.
+ // uniforms only where there is cloud shade (High, Ultra: the banks' shade
+ // is the game's only cloud shadow since step 5, 4 December 2026). The key
+ // light is `solar.direction` when the clock runs, the fixed sun otherwise.
+ // The strength is 0 while the floodlights are lit: lamp light is never
+ // dimmed by a cloud (the session's decision, 3 December 2026); with the
+ // lamps off at night the banks shade the moonlight.
  updateBankShade(){
   this.shaftScale=1;this.shaftCover=0;const u=this.skyMaterial?.uniforms;if(!u?.bankOffset||!this.skyDrift)return;
   const solar=this.timed&&this.solar?this.solar:{direction:bankKeyScratch.copy(this.sunDir).normalize()};
@@ -733,21 +719,12 @@ export class GolfView{
   // where the shafts are drawn (High, Ultra), how much of the drawn sun the
   // banks cover from this camera at this frame's offset, read on the processor
   // (17 bilinear taps of the bake's bytes) and handed to godrays.js as a
-  // strength. On by default, not behind `bankShade`: the banks are on every
-  // tier's dome. Nothing new after sunset: the key is then the moon, so the
-  // cover is 0 there and the shafts are as before.
+  // strength. The shafts' mask holds the course alone (the 3D clouds, meshes
+  // in it, went in step 5); this is what dims them behind a bank. Nothing new
+  // after sunset: the key is then the moon, so the cover is 0 there and the
+  // shafts are as before.
   if(this.godRays){const img=this.skyBanks?.image,up=!this.timed||!this.solar||this.solar.sunUp;if(img&&up)this.shaftScale=shaftStrength(this.shaftCover=sunCover(img,this.sunDir,f.offset));}
  }
- // THE SWITCHES (bank shadows step 3, 3 December 2026), for the owner's
- // pictures before the 3D clouds go; no setting, nothing saved. `bankShade`:
- // the painted banks' shade on the ground in place of the discs (High and
- // Ultra; every patched program recompiles on its next draw). `cloudMeshes`:
- // the sixteen 3D clouds drawn or hidden. Defaults: discs, clouds drawn --
- // today's look. Both hold across courses.
- get bankShade(){return !!this.bankShadeOn;}
- set bankShade(on){this.bankShadeOn=!!on;setBankShade(this.cloudSwitch,this.bankShadeOn&&!!this.cloudUniforms?.skyBanks.value);}
- get cloudMeshes(){return this.cloudMeshesOn!==false;}
- set cloudMeshes(on){this.cloudMeshesOn=!!on;}
  // THE NEAREST CASCADE'S OWN SIZE (graphics.js `nearShadow`, Ultra): CSM gives
  // every cascade one size, so the nearest map is reallocated at its own.
  applyNearShadow(){
@@ -882,12 +859,9 @@ export class GolfView{
    if(this.mistUniforms)applyMistTo(m,this.mistUniforms);
    if(!GolfView.isLit(m))return;
    this.setupCascadeMaterial(m);
-   // Clouds after cascades: CSM assigns onBeforeCompile rather than wrapping
-   // it, so anything installed before it is lost.
-   if(this.cloudUniforms)applyCloudShadows(m,this.cloudUniforms,this.cloudSwitch);
-   // And the clouds' own opacity, which has to come after CSM for the same
-   // reason: it assigns onBeforeCompile rather than wrapping it.
-   applyCloudFade(m);
+   // The banks' shade after cascades: CSM assigns onBeforeCompile rather than
+   // wrapping it, so anything installed before it is lost.
+   if(this.cloudUniforms)applyCloudShadows(m,this.cloudUniforms);
   };
   this.group.traverse(o=>{for(const m of mats(o))register(m);});
   for(const m of this.lazyMaterials||[])register(m);
@@ -1206,7 +1180,7 @@ export class GolfView{
   // The Phone tier's painted ground (buildGroundBake): its pictures, the
   // meshes it paints with and its own material, none of them in the group.
   if(this.groundBake){const B=this.groundBake;for(const s of B.squares){s.rt.dispose();s.spare?.dispose();}for(const m of B.meshes.values())m.geometry.dispose();B.full?.geometry.dispose();B.material.dispose();this.groundBake=null;}
-  this.mirror?.dispose();this.mirror=null;if(this.mirrorUniforms){this.mirrorUniforms.mirrorMap.value=null;this.mirrorUniforms.mirrorOn.value=0;}const geometries=new Set(),materials=new Set(),textures=new Set();this.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.shadow?.dispose();if(o.geometry)geometries.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[])materials.add(m);});for(const m of materials){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const u of Object.values(m.uniforms||{}))if(u?.value?.isTexture)textures.add(u.value);m.dispose();}for(const g of geometries)g.dispose();for(const t of textures)t.dispose();for(const r of this.resources)r.dispose();this.resources=[];this.csm?.dispose();this.csm=null;this.cloudUniforms=null;this.cloudSwitch=null;this.clouds?.dispose();this.clouds=null;this.mistUniforms=null;this.godRays?.dispose();this.godRays=null;this.bloom?.dispose();this.bloom=null;this.sky=null;this.skyMaterial=null;this.skyBanks=null;this.propRamp=null;this.envScene=null;this.environment?.dispose();this.environment=null;this.scene.environment=null;this.cull=null;this.groundLod=null;this.scene.remove(this.group);}
+  this.mirror?.dispose();this.mirror=null;if(this.mirrorUniforms){this.mirrorUniforms.mirrorMap.value=null;this.mirrorUniforms.mirrorOn.value=0;}const geometries=new Set(),materials=new Set(),textures=new Set();this.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.shadow?.dispose();if(o.geometry)geometries.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[])materials.add(m);});for(const m of materials){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const u of Object.values(m.uniforms||{}))if(u?.value?.isTexture)textures.add(u.value);m.dispose();}for(const g of geometries)g.dispose();for(const t of textures)t.dispose();for(const r of this.resources)r.dispose();this.resources=[];this.csm?.dispose();this.csm=null;this.cloudUniforms=null;this.mistUniforms=null;this.godRays?.dispose();this.godRays=null;this.bloom?.dispose();this.bloom=null;this.sky=null;this.skyMaterial=null;this.skyBanks=null;this.propRamp=null;this.envScene=null;this.environment?.dispose();this.environment=null;this.scene.environment=null;this.cull=null;this.groundLod=null;this.scene.remove(this.group);}
  build(world,style='cartoon',holeIndex=0){
   style='cartoon';
   this.disposeCourse();this.updateGrass=null;this.life=null;this.pathTextures=null;this.waterTime=null;this.seaDepth=null;this.probeDue=null;this.floodWarming=null;this.world=world;this.style=style;this.course=world.holes[holeIndex];this.group=new T.Group();this.scene.add(this.group);this.targets=[];this.puttingRings=null;this.greenGrid=null;this.reading=null;this.readingHeading=null;this.gridBeads=[];this.flags=[];this.inks=null;this.flagsticks=[];this.greenProps=[];this.rangeProps=null;this.makeHazardAtlas();this.waterBodies=[];
@@ -1446,9 +1420,9 @@ export class GolfView{
   // terrain cut it into a broken arc, worst from the aim point view above it.
   this.aimRing=add(new T.Mesh(new T.RingGeometry(2.5,2.7,64),new T.MeshBasicMaterial({color:AIM_COLOUR,side:T.DoubleSide,depthTest:false,transparent:true,opacity:.95})));this.aimRing.rotation.x=-Math.PI/2;this.aimRing.renderOrder=5;
   if(this.config.mode==='free'){const pose=playerCameraPose(this.course,this.course.tee,0,this.config);this.camera.position.set(pose.eye.x,pose.eye.y,pose.eye.z);this.look.set(pose.target.x,pose.target.y,pose.target.z);this.wasFree=false;}this.setHole(holeIndex,true);this.renderer.shadowMap.needsUpdate=true;
-  // Real clouds in the sky, and the discs they shade the ground with. Built
-  // before material registration, because every lit material reads the discs.
-  // Every tier carries the patch now, because the distance haze (U4) lives in
+  // The haze, and below it the cloud shade, built before material
+  // registration, because every lit material reads them.
+  // Every tier carries the haze patch now, because the distance haze (U4) lives in
   // it and belongs to every tier; the MIST stays where the tier has it (its
   // densities are zero otherwise), and so does the water field it needs.
   if(!blue){
@@ -1461,19 +1435,15 @@ export class GolfView{
     if(texture)this.resources.push(texture);
    }
   }
-  if(this.quality.clouds&&!blue){
-   // The dome's bank texture too, for the banks' shade (bank shadows step 3),
-   // and the switch between the two forms, in the form `view.bankShade` holds.
-   this.cloudUniforms=cloudShadowUniforms(this.skyBanks??null);
-   this.cloudSwitch=cloudShadowSwitch(!!this.bankShadeOn&&!!this.skyBanks);
+  // THE CLOUD SHADE (High, Ultra: `quality.clouds`, its depth): the painted
+  // banks' shade, read from the dome's own texture (cloud-shadows.js; bank
+  // shadows steps 3 and 5). No dome, no shade. Since 4 December 2026 the only
+  // cloud shadow: the sixteen 3D cloud meshes and their disc shadows were
+  // removed at the owner's word.
+  if(this.quality.clouds&&!blue&&this.skyBanks){
+   this.cloudUniforms=cloudShadowUniforms(this.skyBanks);
    this.cloudUniforms.cloudDepth.value=this.quality.clouds;
-   this.cloudUniforms.cloudSun.value.copy(sunDir).normalize();
-   this.clouds=makeClouds(this,world.seed);
-   // Copied each frame, and only the clouds whose shadow can be seen
-   // (packCloudShadows, in render); every cloud until the first frame.
-   allCloudShadows(this.cloudUniforms,this.clouds.discs,this.clouds.fades);this.receiverSpan=null;
-   this.group.add(this.clouds.group);
-  }else{this.cloudUniforms=null;this.clouds=null;this.cloudSwitch=null;}
+  }else this.cloudUniforms=null;
   this.registerCascadeMaterials();
   this.godRays=this.quality.godRays?makeGodRays(this):null;
   this.bloom=this.quality.bloom?makeBloom(this):null;
@@ -2044,7 +2014,7 @@ export class GolfView{
   // default LessEqual) only where nothing was drawn. Without it the dome, shrunk
   // to 90% of the far plane and capped at 7.5 km, would paint over the far
   // ring beyond it -- and in the overview, whose far plane reaches 10-17 km,
-  // over most of the distant land. Transparent things (water, clouds) are
+  // over most of the distant land. Transparent things (the water) are
   // drawn after the solid list either way, so they still lie over the sky.
   sky.renderOrder=2;this.skyTopBase=material.uniforms.top.value.clone();this.skyHorizonBase=material.uniforms.horizon.value.clone();
   // Capture the sky for physically based material reflections. Kept as its own
@@ -2183,10 +2153,7 @@ export class GolfView{
  // water keeps the same texture and its material is not touched.
  takeProbe(cam,pmrem,b,into=null){
   cam.position.set(b.center?.x??0,b.level+4,b.center?.z??0);
-  // Seen from the pond, not the camera: every cloud's shadow (the next frame
-  // packs them again).
-  if(this.cloudUniforms)allCloudShadows(this.cloudUniforms,this.clouds.discs,this.clouds.fades);
-  // And the banks as seen from the pond (bank shadows step 2), at the frame's
+  // The banks as seen from the pond (bank shadows step 2), at the frame's
   // clock: the dome is pinned to the course, so from a pond a few hundred
   // metres off they stand elsewhere overhead. The next frame's
   // updateBankShade puts the camera's back. The ground's shade needs nothing:
@@ -4018,7 +3985,6 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // Fog and background track the horizon, or the sky detaches from the land.
   this.scene.background?.copy?.(this.skyBgBase).lerp(solar.tint,t);
   this.scene.fog?.color.copy(this.fogBase).lerp(solar.tint,t);
-  this.cloudUniforms?.cloudSun.value.copy(solar.direction).normalize();
   if(this.mistUniforms){
    const u=this.mistUniforms,p=profileFor(this.world.settings.biome),damp=mistAmount(d.hour);
    // Mist is lit by the sky, so it takes the air's own colour and sits a little
@@ -4143,10 +4109,6 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // pond with no reflector from a sheet of glass, so it runs whatever else is
   // happening -- including while the ball is in the air.
   if(this.waterTime)this.waterTime.value+=dt*(this.waterSpeed??1);
-  // No clouds in the overview: it stands above them, and they hid the course.
-  // `cloudMeshes` off hides them everywhere (bank shadows step 3); they still
-  // move while their discs are the shade, and stop when neither is used.
-  if(this.clouds){this.clouds.group.visible=this.config.mode!=='overview'&&this.cloudMeshesOn!==false;if(this.cloudMeshesOn!==false||!this.cloudSwitch?.bank)this.clouds.update(dt);}
   this.updateDaylight(dt);
   // The ball's light is the ball's neighbour, not its child (see its note in
   // `build`): it follows, and is dark while the ball is hidden.
@@ -4224,10 +4186,8 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
     for(const lamp of this.floodLamps||[])if(lamp.castShadow)lamp.shadow.needsUpdate=true;
    }
   }
-  // The banks' offset, shift and strength for this frame's camera and clock;
-  // the discs packed only while they are the shade.
+  // The banks' offset, shift and strength for this frame's camera and clock.
   this.updateBankShade();
-  if(this.cloudUniforms&&!this.cloudSwitch?.bank)this.packClouds();
   if(this.mirror){const s=this.renderer.getDrawingBufferSize(this.mirrorUniforms.mirrorScreen.value);this.mirror.render(this.renderer,this.camera,s);}
   this.bloom?.begin(this.renderer);
   {const m0=performance.now();this.renderer.render(this.scene,this.camera);this.frameWork.mainMs=performance.now()-m0;}

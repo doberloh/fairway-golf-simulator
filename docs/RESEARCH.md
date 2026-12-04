@@ -2522,7 +2522,7 @@ This is recorded because the search is otherwise repeatable: the assets exist, a
 
 ## Wind that the whole scene agrees on
 
-The course has always carried a wind bearing — `windDirection`, described in its own setting as the compass bearing the wind blows **toward** — and three systems read it: the ball's drift in `shot-visuals.js`, the clouds in `clouds.js`, and the HUD arrow. All three resolve it the same way, as `(sin a, cos a)` in world XZ.
+The course has always carried a wind bearing — `windDirection`, described in its own setting as the compass bearing the wind blows **toward** — and three systems read it: the ball's drift in `shot-visuals.js`, the clouds in `clouds.js` (removed 4 December 2026; the painted banks' drift, sky-clouds.js `bankWind`, follows the same bearing), and the HUD arrow. All three resolve it the same way, as `(sin a, cos a)` in world XZ.
 
 The plants did not. `windMaterial` displaced along a hard-coded diagonal, `x + z*0.45`, with the gust phase taken from a second fixed diagonal. So on any given hole the ball faded one way, the clouds crossed the sky that way, the arrow pointed that way, and the grass leaned somewhere else. It moved, which is why it read as finished; it just moved wrongly.
 
@@ -8577,7 +8577,10 @@ twice at both tees, steady. Two exact reductions followed:
   first (`allCloudShadows`). `tests/cloud-pack.test.mjs` checks the shade at
   random points in view is exactly what all sixteen gave, for low and high suns
   (and fails when the packing is given the sun reversed); on its random skies
-  it leaves out more than three clouds in sixteen on average.
+  it leaves out more than three clouds in sixteen on average. (All of this,
+  discs, packing and test, was removed with the 3D clouds on 4 December 2026:
+  *Shadows from the painted banks: step 5*. The cloud shade is now one
+  texture read a pixel.)
 
 ### Checkpoints 4 and 5: -18% and -21% (runs 12-15)
 
@@ -22014,7 +22017,8 @@ touched. The dome, fog, water and mist keep the air's tint as before.
 **What else it moves.** It is keyed on the sun's height, so dawn changes as
 well as evening, and with it twilight, floodlit dusk and the menu
 backdrop's low-sun hours. The painted crowns' rim (textures.js `rimLit`)
-and the High and Ultra clouds' rim (clouds.js) read the hemisphere's sky
+and the High and Ultra clouds' rim (clouds.js, removed with the 3D clouds
+on 4 December 2026) read the hemisphere's sky
 colour, so at a low sun they go cooler and a little brighter too.
 
 **Departures.** The lift is for a cartoon picture whose evening shade stays
@@ -22525,8 +22529,9 @@ committed tree; Medium, seed FAIRWAY; sheets
   show from a sun low behind the trees; no bank sat near enough to the sun
   to test rays streaming from a hidden sun, so that is still not seen. The
   3D clouds there read salmon-orange and soft against the banks' cream and
-  lavender, a clearer mismatch than at noon (clouds.js is the owner's open
-  question).
+  lavender, a clearer mismatch than at noon (clouds.js was the owner's open
+  question; answered 4 December 2026, the 3D clouds removed: *Shadows from
+  the painted banks: step 5*).
 - **Found, not A2's**: floodlit night logs about 257 WebGL warnings in the
   capture page, "GL_INVALID_OPERATION: glDrawElementsInstanced: Mismatch
   between texture format and sampler type", on the build before the banks
@@ -22733,7 +22738,7 @@ line, B against A, tee 1 / tee 5 / tee 9, then the all-sky view:
 ### Shadows from the painted banks: step 1, the arithmetic (3 December 2026)
 
 The owner wants the painted banks to cast the ground shadows the sixteen 3D
-clouds cast today, and the 3D clouds gone. Step 1 of five is the arithmetic
+clouds cast today, and the 3D clouds gone (done in step 5, 4 December 2026). Step 1 of five is the arithmetic
 alone, in src/sky-clouds.js with Node tests; **nothing in the game reads it
 yet: nothing is drawn, nothing seen, nothing measured.** The plan it follows
 is local (`docs/studies/fairway-1-0/p2-bank-shadows/PLAN.md`, option A).
@@ -22804,8 +22809,8 @@ soften far ground, which it does not model.
 the dome's own `BANK_FADE` smoothstep (.01 to .08) on the key light's height,
 so the shade goes with the banks the dome fades into the haze: none below
 about .6 degrees, full above about 4.6. The key light is `solar.direction`,
-the sun by day and the moon by night, as today's 3D cloud shadows
-(`cloudSun`). The key swaps where sun and moon both stand at 0 degrees, so
+the sun by day and the moon by night, as the 3D clouds' disc shadows had it
+(`cloudSun`, removed with them in step 5). The key swaps where sun and moon both stand at 0 degrees, so
 the strength is 0 on both sides of the swap: no jump. Walking every
 landscape's evening (16:00 to 22:00) and morning (3:00 to 9:00) a game
 minute at a time, the strength steps at most .098 a minute, and while it is
@@ -22902,8 +22907,9 @@ not to be called faster until measured.
 
 ### Shadows from the painted banks: step 3, the shade on the ground, behind a switch (3 December 2026)
 
-**Built, off by default.** cloud-shadows.js keeps today's disc form word for
-word and gains a second, chosen by a `BANK_SHADE` define: one read of the
+**Built, off by default** (as of step 3; since step 5, 4 December 2026, the
+only form, on by default, with no define and no switch: below). cloud-shadows.js
+kept the disc form word for word and gained a second, chosen by a `BANK_SHADE` define: one read of the
 dome's own bank texture, `bankGroundCut(P.xz)` = `smoothstep(.488, .512,
 texture2D(skyBanks, P.xz / 12000 + bankShift).r)` (sky-clouds.js
 `BANK_GROUND_GLSL`, built from `BANK_EDGE`, `BANK_GROUND_EDGE` and
@@ -22944,16 +22950,17 @@ the lamps off is kept, as the discs had it.
   the ground's own textures, the toon gradient and the cascades' maps); the
   floodlit ground programs, which carry `spotShadowMap` (built ahead at
   course load, so they are listed by day too), have 13 in both forms and no
-  bank texture; every program linked. Ultra not counted. (graphics.js's "four link, five fail" margin is for the floodlit
+  bank texture; every program linked. Ultra not counted at step 3 (counted in
+  step 5: the same 11 and 13). (graphics.js's "four link, five fail" margin is for the floodlit
   ground, which this does not touch.)
 - **Tiers.** Only where cloud shadows are today (High, Ultra:
   `quality.clouds`): Phone, Low and Medium build no cloud uniforms, so no term
   and no new uniform reach their lit materials.
-- **The 3D clouds stay** (step 5 removes them). `view.cloudMeshes` hides them
+- **The 3D clouds stayed** until step 5 removed them. `view.cloudMeshes` hid them
   for the pictures. While the bank shade is on, the discs are not packed and,
   with the meshes hidden too, the clouds are not moved.
 
-**The switch.** `view.bankShade` (false) and `view.cloudMeshes` (true), plain
+**The switch** (removed in step 5, with the define and the discs). `view.bankShade` (false) and `view.cloudMeshes` (true), plain
 properties on the renderer, held across courses, no setting and nothing saved.
 A capture flips them at runtime; the patched programs recompile on their next
 draw (a second or two, seen as nothing worse than the wait). At the defaults
@@ -23008,7 +23015,8 @@ half in shade, round 2, since at the first clock every view sat in a gap):
   timed against the steps.
 
 **Not seen, not measured:** not played; not seen in motion in a live game
-(stills and stepped strips only); Ultra not pictured; smoke not run (the
+(stills and stepped strips only); Ultra not pictured at step 3 (pictured in
+step 5); smoke not run (the
 daytime journeys on High and Ultra, and `floodlit-night`, owed: they prove the
 programs link in the game's own flow); **no frame measurement** (the owner was
 gaming): owed with the card free on High and Ultra, the bank shade against
@@ -23024,8 +23032,8 @@ are meshes and so in the mask, ever hid the shafts.
 
 **Built, on by default** wherever shafts are drawn (High and Ultra,
 `quality.godRays` .85; Phone, Low and Medium draw none and do no new work).
-Not behind the `bankShade` switch: the banks are on every tier's dome
-already (the session's decision). sky-clouds.js:
+Not behind step 3's `bankShade` switch (since removed): the banks are on
+every tier's dome already (the session's decision). sky-clouds.js:
 - `domeCoverAt(bake, d, offset)`: one tap, the dome's own expression for a
   direction: d normalised, its sky plane, `q / SKY_TILE + bankOffset`, R cut
   by `bankCut` (the constant band .488 to .512, not the dome's fwidth, which
@@ -23071,8 +23079,10 @@ frame before the dome check, so a view without a dome keeps full shafts.
   the shafts there too. No special case. **Blueprint style**: the dome draws
   the banks in both styles and shafts follow the tier, so the same holds;
   neither was pictured.
-- **The 3D clouds stay** and stay in the mask: they hide shafts as before,
-  and the bank's cover multiplies on top.
+- **The 3D clouds stayed** in the mask until step 5: they hid shafts as
+  before, and the bank's cover multiplied on top. Since step 5 the mask holds
+  the course alone and the bank's cover is the only thing that dims the
+  shafts behind a cloud.
 - **The sun's halo and bloom are not touched.** The dome's own glow and the
   wide glow are drawn under the banks, so a bank covers them already; bloom
   (Ultra) works from the frame's bright pixels, so it follows what is drawn.
@@ -23113,13 +23123,146 @@ the camera 1.8 m up on the line from the tee to the pin):
 - Stills only, by eye from the sheets; the shift was not measured in pixels.
 
 **Not seen, not measured:** not played; not seen in motion in a live game
-(stills and a stepped strip); Ultra not pictured (bloom through a bank not
-seen); night, floodlights, untimed views and blueprint not pictured (by
+(stills and a stepped strip); Ultra not pictured at step 4 (bloom through a
+bank pictured in step 5); night, floodlights, untimed views and blueprint not pictured (by
 reading only); smoke not run; **no frame measurement** (the owner was
 gaming): owed with the card free on High and Ultra. It adds one small
 processor sum a frame and no work on the card, and with a covered sun the
 mask is still drawn (strength .05, not 0); not to be called faster or level
 until measured.
+
+### Shadows from the painted banks: step 5, the 3D clouds removed (4 December 2026)
+
+**The owner's word.** Asked on the work page, of the pictures of steps 2 to 4,
+"Shadows from the painted clouds: good enough for the 3D clouds to come out?",
+the owner answered on 3 December 2026 (built on the 4th): "Yes: take the 3D clouds out and use
+these shadows" (and on 3 December: "i dont know why the new clouds cant
+replace the old ones and also cast shadows").
+
+**Removed.** The sixteen 3D cloud meshes and everything only they used:
+`src/clouds.js` whole (`makeClouds`, `applyCloudFade`, `MAX_CLOUDS`,
+`CLOUD_FADE_SECONDS`, `cloudAltitude`); in cloud-shadows.js the disc form
+(`cloudDiscs`, `cloudFade`, `cloudCount`, `cloudSun`, `cloudEdge` and the disc
+GLSL), `packCloudShadows`, `allCloudShadows`, the `BANK_SHADE` define,
+`cloudShadowSwitch` and `setBankShade`; in renderer.js the meshes' build,
+update, fade, dispose and probe reset, `packClouds` and `receiverSpan`, the
+`cloudSun` write, and the `view.bankShade` and `view.cloudMeshes` switches;
+mist.js's `cloudMesh` check (no material sets it). Tests:
+`tests/clouds.test.mjs` and `tests/cloud-pack.test.mjs` deleted (every test in
+them was about the meshes, their discs, drift, wrap, fade or packing; the one
+idea still alive, that the shade falls where the light throws it rather than
+under the cloud, is held by tests/sky-clouds.test.mjs, *from any ground point
+the dome shows over the light exactly what the ground reads there*).
+
+**Kept.** `cloudShadowAt`, `cloudDepth` (the tier's .55, written once at
+build), `view.cloudUniforms`, `userData.cloudShadowed`, `CLOUD_HOOK` and the
+apply line `reflectedLight.directDiffuse*=cloudShadowAt(vCloudWorld);`, all
+named by tools (rough-ball.mjs zeroes `cloudDepth` for a picture,
+late-shaders.mjs looks for `cloudShadowAt`, variants/ultra-air.mjs strips the
+apply line). `cloudAltitude` was read only by the meshes and one test:
+`skyBase` itself stays (ground.js, surround.js and the haze read it), and the
+test keeps its `skyBaseOf` checks. The tier flag `quality.clouds` keeps its
+name and meaning, the shade's depth: .55 on High and Ultra, 0 on Phone, Low
+and Medium. No player setting names clouds; the High tier's description
+("drifting cloud shade") stays true. No version number moves (rendering
+only; `node tools/biome-fingerprint.mjs --check`: every existing biome
+unchanged).
+
+**The single form.** The shade is built where `quality.clouds` is non-zero,
+the style is not blueprint and the dome's bank texture exists; anywhere
+else `cloudUniforms` is null and no lit material takes a term, a uniform or a
+sampler. In a program with spot-light shadow maps the term is still
+compiled out (`cloudShadowAt` returns 1); `bankNow` is still 0 while the
+floodlights are lit, and the moon's shade with the lamps off is kept. The
+apply line has no branch (it did not in step 3's bank form either). The
+carpet's per-vertex path (`hazeAtVertex`, off in the game) now reads the bank
+texture in the vertex shader; it is unused and not pictured.
+
+**The shafts.** godrays.js needed no change: the 3D clouds were in the mask
+only because they were in the scene. With them gone the mask holds the
+course alone, and step 4's `shaftScale` is the only thing that dims the
+shafts behind a cloud.
+
+**The water.** A pond's probe photographs the course and the dome's painted
+banks (seen from the pond, step 2); there are no 3D clouds left for it to
+show. Nothing was added.
+
+**Links and texture units, counted in the game** (the capture build of this
+change, Classic Parkland, seed FAIRWAY, 1600 x 900, Chrome D3D11, every
+program three holds read with `LINK_STATUS` and its active sampler uniforms,
+vertex and fragment together, against `MAX_TEXTURE_IMAGE_UNITS` 16):
+- **Every program linked on all five tiers, by day and at floodlit night**
+  (Phone 158 and 192 programs, Low 154 and 187, Medium 154 and 190, High 158
+  and 194, Ultra 119 and 119). No console error, no page error.
+- **High and Ultra, by day:** the fullest daytime ground program with the
+  shade has 11 samplers (`skyBanks`, the water field, the ground's five
+  textures, the toon gradient, the cascades' map); the fullest ground program
+  of all is the floodlit ground with lamp shadows, built ahead at course load,
+  at 13, with no bank texture. **Ultra, never counted before: the same 11 and
+  13.** At floodlit night on both: 13, and no program anywhere carries both
+  `skyBanks` and a spot-light shadow map.
+- **Phone, Low and Medium:** no cloud uniforms; no ground program carries
+  `skyBanks` (four to six programs there do; by reading the code they are
+  the dome's own, which reads the banks on every tier since A2, since
+  `cloudUniforms` is null on these tiers; the capture did not record their
+  names). Their fullest ground: 11 (Phone)
+  and 13 (Low, Medium), the floodlit ground.
+- Warnings, not this change's: about 250 a tier of WebGL "Mismatch between
+  texture format and sampler type" (until the browser stops reporting), on
+  every tier including Phone, Low and Medium where this change adds nothing:
+  TODO's *Floodlit night logs WebGL warnings*; and two program-log warnings
+  of a "potentially uninitialized variable (f_groundPaint)" on Phone, Low
+  and High, likely A2's untraced pair. Round 2 (Ultra, golden hour only, no
+  floodlit step) logged no warning at all, which points the mismatch
+  warnings at the floodlit step.
+- **Unexplained:** on Ultra the program count was 119 by day and 119 after
+  the floodlights were lit, with the same ground list, where every other tier
+  grew by 33 to 36. Every program linked either way; why Ultra's count did
+  not grow was not looked into.
+
+**What the pictures showed** (sheets `p2-s5-*.jpg` in
+`bench/shots/overhaul/p2-bankshade-sheets/`, local; the clock held at the
+moments steps 2 and 3 picked, so the shade lies where their column C had it;
+each with a twin frame with `cloudDepth` at 0 to show the shade):
+- **High, Classic Parkland, noon, from above and from the tee toward the
+  sun:** the same as column C (the 3D clouds hidden) of steps 2 and 3, as
+  expected: the shade is the same code. From the tee the ground round the
+  camera is plainly darker than with the shade off. The one difference from
+  column C, the shafts at the sun now faint, is step 4's (cover .71, shafts at
+  33%). Golden hour: as before, the shade cannot be picked out by eye.
+- **High, Pacific Northwest and Desert Resort from above:** the same as
+  column C.
+- **The moon's shade, never pictured before** (night, lamps off, key light
+  the moon at 25 degrees, strength 1, a clock putting about half the view's
+  ground under a bank): large patches of the course darker than with the
+  shade off; it reads as cloud shade on moonlit ground.
+- **Floodlit night at a lamp's pool** (strength 0): the frame and its
+  shade-off twin match; the lamp's light is not dimmed.
+- **Ultra, never pictured before:** from above at noon the shade is faint by
+  eye at this height; from the tee toward the sun the ground round the
+  camera is plainly darker than with it off. At golden hour toward the sun
+  (5 degrees up), round 2: in clear sky the shafts and the sun's bloom show
+  through the trees; with a bank over the sun (cover .96, shafts at 9%) both
+  are gone and the sky round the sun is the bank's colour. Cover never
+  reaches 1 at 5 degrees: the lower taps sit in the dome's horizon fade
+  (round 1 searched for exactly 1 and found none).
+- **Medium, noon, the tee toward the sun:** no cloud shade (the ground the
+  same light as High with the shade off), the painted banks in the sky as on
+  High.
+- Seen in every tee view and not this change's: the dither column of a
+  see-through near tree (piece 1), as in steps 2 to 4.
+
+**Not seen, not measured.** Not played; not seen in motion (stills only);
+**Smoke on this build** (4 December 2026, one job at a time): `boot`,
+`look`, `no-late-shaders`, and `floodlit-night` (Ultra, a random course) 8
+runs of 8 with no freeze when the lamps came on (the journey where the
+crown saving R1 froze in 6 runs of 16); the other journeys and the whole
+test suite were not run. **No frame measurement** (the owner was gaming):
+it is owed with the card free (High and Ultra at noon and golden hour on
+Classic Parkland and the Pacific Northwest, against the A3 build, four rounds, the best-load line;
+Phone, Low and Medium for level) and **the removal is kept only if they
+measure faster**. Not to be called faster until measured. Blueprint style
+and built courses not pictured.
 
 ### Step B2: crowns that glow at a low sun (3 December 2026)
 

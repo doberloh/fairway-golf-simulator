@@ -383,7 +383,8 @@ export const TIERS = {
   // Shafts are composited additively over the finished frame, so this is how
   // bright they get, not how much of the picture they replace.
   godRays: .85,
-  // How much of the sun a drifting cloud takes at its darkest.
+  // How much of the sun a painted cloud bank's shade takes at its darkest
+  // (cloud-shadows.js; the only cloud shadow since 4 December 2026).
   clouds: .55,
   // Height fog and the dawn sheet. A fragment patch over the fog the scene
   // already had, so this is strength, not a new pass.
@@ -477,7 +478,8 @@ export const TIERS = {
   // Shafts are composited additively over the finished frame, so this is how
   // bright they get, not how much of the picture they replace.
   godRays: .85,
-  // How much of the sun a drifting cloud takes at its darkest.
+  // How much of the sun a painted cloud bank's shade takes at its darkest
+  // (cloud-shadows.js; the only cloud shadow since 4 December 2026).
   clouds: .55,
   // Height fog and the dawn sheet. A fragment patch over the fog the scene
   // already had, so this is strength, not a new pass.

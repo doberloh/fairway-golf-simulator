@@ -248,8 +248,8 @@ export function measuredCover(bake) {
 }
 
 // The drift, in texture units a second, for the course's wind: the same
-// bearing and speed rule as the 3D clouds (clouds.js: 9 + 1.6 x wind m/s,
-// toward `windDirection`), on a plane PLACED at 2 km per unit. Negated
+// bearing and speed rule the 3D clouds had (removed 4 December 2026): 9 +
+// 1.6 x wind m/s, toward `windDirection`, on a plane PLACED at 2 km per unit. Negated
 // because the lookup moves against the clouds. Set once per course.
 export const PLANE_METRES = 2000;
 export function bankWind(wind = 0, windDirection = 0) {
@@ -424,10 +424,10 @@ vec4 skyBank(vec3 d,out vec4 streak){
 // SHADOWS FROM THE BANKS: THE ARITHMETIC (piece 2, bank shadows step 1,
 // 3 December 2026). The contract the dome (step 2: `bankOffset`, every tier)
 // and the ground's shade (step 3: BANK_GROUND_GLSL, cloud-shadows.js, High and
-// Ultra behind `view.bankShade`, off by default) match, pinned in
-// tests/sky-clouds.test.mjs; renderer.js `updateBankShade` writes both from
-// bankShadeFrame each frame. RESEARCH.md, *Shadows from the painted banks*,
-// steps 1 to 3.
+// Ultra; since step 5, 4 December 2026, the game's only cloud shadow, the 3D
+// clouds removed) match, pinned in tests/sky-clouds.test.mjs; renderer.js
+// `updateBankShade` writes both from bankShadeFrame each frame. RESEARCH.md,
+// *Shadows from the painted banks*, steps 1 to 5.
 //
 // THE IDEA. The banks are pinned to the course instead of the camera: the
 // dome's lookup gains the camera's ground position, and a ground point P reads
@@ -528,7 +528,8 @@ export function bankShadeAt(bake, x, z, shift) {
 
 // THE SHADE'S STRENGTH NOW, 0..1, from solarState's result. The light is the
 // KEY light, `solar.direction` -- the sun by day, the moon by night -- the light
-// whose direct share the shade takes, as today's 3D cloud shadows (`cloudSun`).
+// whose direct share the shade takes, as the removed 3D clouds' disc shadows
+// took it.
 // Faded by the dome's own BANK_FADE on its height, so the shade goes with the
 // banks the dome fades into the haze (gone below about .6 degrees, full above
 // about 4.6). The key swaps from sun to moon where both stand at 0 degrees
@@ -537,7 +538,7 @@ export function bankShadeAt(bake, x, z, shift) {
 // NOT `bankSun` (bankLight's eased light): it leaves the sun's place from
 // 1.5 degrees of sun while the shade is still on, and is lifted over the zenith
 // through the handover, which would bring the shade back mid-dusk.
-// At night the shade is the moonlight's, as today (PLACED; the drawn moon
+// At night the shade is the moonlight's, as the discs' was (PLACED; the drawn moon
 // disc leads the moonlight by MOON_LEAD, so at night a bank over the drawn
 // disc is not exactly the one shading the ground).
 export function bankShadeNow(solar) {

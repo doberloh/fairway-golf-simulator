@@ -2396,7 +2396,9 @@ survey keeps its real one: Bully Pulpit's ground is 690-784 m, Breckenridge's
 below. On Breckenridge the snow line (550-750 m) should have turned its ground
 white too: worked out from the shader, not seen. `world.skyBase` (built-world.js `skyBaseOf`) is
 now what those measure from; a generated course has none and is unchanged.
-Drawing only, so no `BUILT_VERSION`. Not seen in the game. Left alone: the
+(The 3D clouds were removed on 4 December 2026; the painted banks on the dome
+and their shade need no height, and the haze and the mountain lines still
+measure from `skyBase`.) Drawing only, so no `BUILT_VERSION`. Not seen in the game. Left alone: the
 beach and wet-sand lines, which belong to a real sea at height 0.
 
 ### Game view (4 November 2026)

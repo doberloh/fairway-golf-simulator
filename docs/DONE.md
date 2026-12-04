@@ -25,6 +25,22 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Fairway 1.0, piece 2: the sixteen 3D clouds on High and Ultra (branch `fairway-1-0`, 4 December 2026)
+
+- [x] **The sixteen 3D clouds on High and Ultra no longer matched the
+  painted banks behind them.** The owner would remove them and wanted the
+  banks to cast the ground shadows in their place (3 December 2026: "i dont
+  know why the new clouds cant replace the old ones and also cast
+  shadows"). Answered on the work page on 3 December 2026, of the pictures
+  of bank shadows steps 2 to 4: "Yes: take the 3D clouds out and use these
+  shadows". Built as bank shadows step 5: src/clouds.js, the disc shadows,
+  their packing, the `BANK_SHADE` define and the `view.bankShade` /
+  `view.cloudMeshes` switches removed; the banks' shade is the only cloud
+  shadow on High and Ultra (RESEARCH, *Shadows from the painted banks: step
+  5*). What is still owed (the frame measurement on High and Ultra, which
+  decides whether the removal is kept; smoke; a play) stays in TODO's piece
+  2 bullet *Shadows from the painted banks*.
+
 ## Known wrong: `floodlit-night` fails beside a game on the card (branch `fairway-1-0`, 3 December 2026)
 
 - [x] **`floodlit-night` fails beside a game on the card, on 0.9.24's

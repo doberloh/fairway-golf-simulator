@@ -510,26 +510,36 @@ the courses several suites share, and builds many at once on worker threads
   wind 20 mph and the camera still, ten minutes of frames at a sun 8, 12,
   30 and 60 degrees up cross banks and step under .08 a frame, under a
   quarter of one tap's step), `bank-shade` (bank
-  shadows steps 2 to 4, 3 December 2026; 6 tests, read as text: the
+  shadows steps 2 to 5, 3 and 4 December 2026; 7 tests, read as text: the
   ground's GLSL read carries the twin's own scale and cut (.488 to .512),
   one read, no derivative, and done in JS with the numbers taken from its
   text equals `bankShadeAt` at 500 points; the dome's lookup is
-  `q*bankScale+bankOffset` with no clock and no `bankWind`; a patched toon
-  shader run through a small preprocessor keeps today's discs and no bank
-  read by default, and with `BANK_SHADE` makes one read outside any
-  direct-light branch, declared before main, with no disc text, and none at
-  all where spot-light shadow maps are counted; the vertex shader is the same
-  in both forms; `setBankShade` flips the define on every patched material
-  (toon, Lambert, Standard, Phong) and marks it for a recompile, a material
-  patched later takes the form held, a cloud is never patched; and in
-  renderer.js `updateBankShade` writes the dome's offset, the ground's shift
-  and a strength of 0 under the floodlights from one `bankShadeFrame` with
-  `elapsed`, called after the clock and the camera move and before the draw,
-  the discs packed only in their own form, the water probes' own offset,
-  and both switches off by default; step 4: the shafts' strength reset to 1
-  each frame, worked out only where shafts are drawn and not after sunset,
-  from `sunCover` at `sunDir` and the frame's offset, multiplied into
-  godrays.js's intensity, before `godRays.render`),
+  `q*bankScale+bankOffset` with no clock and no `bankWind`; one form only
+  since step 5: cloud-shadows.js exports no switch and no disc packing, its
+  uniforms are the four the bank read needs, no material carries a
+  `BANK_SHADE` define, no disc uniform is left in the shader text and
+  src/clouds.js is gone; a patched toon shader run through a small
+  preprocessor makes one read of the bank texture, applied on a line with no
+  branch round it, declared before main, and none at all where spot-light
+  shadow maps are counted (the shade there is 1); the vertex shader writes
+  the world point and reads nothing; a material is patched once, and the
+  patch reaches the toon, Lambert, Phong and standard templates sharing the
+  dome's texture; in renderer.js `updateBankShade` writes the dome's offset,
+  the ground's shift and a strength of 0 under the floodlights from one
+  `bankShadeFrame` with `elapsed`, called after the clock and the camera
+  move and before the draw, the water probes' own offset, the shade built
+  only with `quality.clouds` and the dome's texture, `cloudDepth` written
+  once, and nothing of the 3D clouds, their packing or the switches left;
+  step 4: the shafts' strength reset to 1 each frame, worked out only where
+  shafts are drawn and not after sunset, from `sunCover` at `sunDir` and the
+  frame's offset, multiplied into godrays.js's intensity, before
+  `godRays.render`; and only High and Ultra have a cloud depth, the other
+  three tiers 0. `clouds` (the 3D clouds' discs, drift, wrap and fade) and
+  `cloud-pack` (the discs packed for the view) were deleted with what they
+  tested in step 5; the one living idea in them, that the shade falls where
+  the light throws it and not under the cloud, is `sky-clouds`'s *from any
+  ground point the dome shows over the light exactly what the ground reads
+  there*),
   `floodlights` (also, since 8 November 2026, no more live lamps than a card's
   shaders hold: `lampBudget`), `distant-flags`,
   `auto-resolution`, `ui-scale`, `roll-hop`, `toon-ramp` (the overhaul's coloured

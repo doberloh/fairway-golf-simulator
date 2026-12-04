@@ -718,8 +718,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     **Not seen:** the drift in motion; a pond close-up; god rays with a
     bank near the sun (seen on High since bank shadows step 4); blueprint (not reachable from the settings); a drawn
     moon; the environment map's refresh time; Low and High; the other
-    eleven landscapes. On Ultra the 3D clouds read as a different kind of
-    cloud from the banks (soft shading against two flat tones). Two shader
+    eleven landscapes. (On Ultra the 3D clouds read as a different kind of
+    cloud from the banks; they were removed on 4 December 2026, bank
+    shadows step 5.) Two shader
     warnings, not errors, seen in two runs and not traced (RESEARCH, *Step
     A2*).
     **Measured** (3 December 2026, card free, against the build before the
@@ -732,11 +733,6 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     the clouds" (3 December 2026). Anisotropy 1 on the texture was tried
     for a saving and made no difference. Not measured: twelve landscapes,
     night.
-    **The sixteen 3D clouds on High and Ultra** no longer match the banks
-    behind them. The owner would remove them, and wants the banks to cast
-    the ground shadows in their place (3 December 2026: "i dont know why
-    the new clouds cant replace the old ones and also cast shadows"): the
-    bullet *Shadows from the painted banks*, below.
     **The gate pictures, taken** (3 December 2026, the frozen A2 build):
     all fifteen landscapes at morning, noon, golden hour and floodlit night
     on Medium (`bench/shots/overhaul/p2-clouds-sheets/all15/`, local), and
@@ -771,35 +767,43 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     (`bash docs/studies/fairway-1-0/p2-a3-measure.sh`, local, with its
     smoke line taken out). The owner accepted "level" for the banks in an
     answer that covers this step. RESEARCH, *Step A3*, *Frame measurement*.
-  - Shadows from the painted banks, steps 1 to 4 of 5: step 1, the
+  - Shadows from the painted banks, steps 1 to 5 of 5: step 1, the
     arithmetic (src/sky-clouds.js, `bankUv` and its helpers). Step 2,
     **built and on in the game, every tier**: the dome's banks pinned to
     the course (`bankOffset`, written each frame by renderer.js
     `updateBankShade`), so the banks now shift a little overhead as the
-    camera moves. Step 3, **built behind a switch, off by default**: the
-    banks' shade on the ground on High and Ultra (`view.bankShade`, and
-    `view.cloudMeshes` to hide the 3D clouds), for the owner's pictures;
-    at the defaults the ground still takes today's round shadows from the
-    3D clouds. 6 more Node tests (tests/bank-shade.test.mjs). **Seen in
-    stills only** (High, Classic Parkland, Pacific Northwest, Desert
-    Resort; `bench/shots/overhaul/p2-bankshade-sheets/`, local); **not
-    played, not seen in motion in a live game, and not measured**: a frame
-    measurement is owed with the card free, on all five tiers for step 2
-    (the dome's lookup lost a multiply) and on High and Ultra for step 3.
-    Smoke: `boot`, `no-late-shaders` and `floodlit-night` pass at the
-    defaults (3 December 2026, beside a game); the other journeys and the
-    whole test suite were not run for these steps, and no journey turns
-    the switch on. Step 4, **built and on by default on High and Ultra**
+    camera moves. Step 3: the banks' shade on the ground on High and Ultra,
+    first behind a switch beside the 3D clouds. **Step 5, built at the
+    owner's word** ("Yes: take the 3D clouds out and use these shadows", 3
+    December 2026; built 4 December): the sixteen 3D clouds, their round shadows, their
+    packing and the switches are removed (src/clouds.js,
+    tests/clouds.test.mjs and tests/cloud-pack.test.mjs deleted), and the
+    banks' shade is the only cloud shadow, on High and Ultra as before;
+    Phone, Low and Medium have none, as before. tests/bank-shade.test.mjs
+    restated (7 tests). **Seen in stills only** (High: Classic Parkland
+    from above, from the tee, golden hour, the moon's shade with the lamps
+    off, a floodlit lamp's pool; the Pacific Northwest and Desert Resort
+    from above; Ultra: Classic Parkland from above, the tee and golden hour
+    with a bank over the sun; Medium: a tee at noon;
+    `bench/shots/overhaul/p2-bankshade-sheets/p2-s5-*.jpg`, local); every
+    program linked on all five tiers by day and at floodlit night (RESEARCH,
+    *step 5*). Smoke on step 5's build (4 December 2026, one job at a
+    time): `boot`, `look`, `no-late-shaders`, and `floodlit-night` 8 runs
+    of 8 with no freeze; the other journeys and the whole test suite were
+    not run. **Not played, not seen in motion, and not measured**: the frame measurement on High and Ultra is owed
+    with the card free, and the removal is kept only if they measure
+    faster; Phone, Low and Medium for level; step 2 owes its own on all
+    five tiers. Smoke at steps 2 and 3: `boot`, `no-late-shaders` and
+    `floodlit-night` passed (3 December 2026, beside a game). Step 4, **built and on by default on High and Ultra**
     (the tiers that draw sun shafts): the shafts fade when a painted bank
     covers the sun (renderer.js `updateBankShade`, sky-clouds.js
     `sunCover`), nothing new after sunset; 3 more Node tests. **Seen in
     stills only** (High, Classic Parkland, the evening sun 10 degrees up:
     before and after, and a drift strip); the overhead shift of step 2 is
-    pictured with it. **Not played, Ultra not pictured, smoke not run, not
-    measured**: a frame measurement on High and Ultra is owed with the
-    card free. Open: step 5, the 3D clouds removed and the bank shade made
-    the default, with the saving measured on High and Ultra, at the
-    owner's word. RESEARCH, *Shadows from the painted banks*, steps 1 to 4.
+    pictured with it; on Ultra with bloom in step 5. **Not played, smoke not
+    run, not measured**: a frame measurement on High and Ultra is owed
+    with the card free (it can be taken with step 5's). RESEARCH, *Shadows
+    from the painted banks*, steps 1 to 5.
 
   Still unproven in the plan: the god-ray mask every other frame, one
   shadow tap on the far cascades.
