@@ -478,7 +478,7 @@ the courses several suites share, and builds many at once on worker threads
   against the commit before, to the byte, is
   `docs/studies/fairway-1-0/p2-greens-lit/before-text.mjs`, local, with
   git), `far-shadows` (Fairway 1.0 piece 2, step B4, 4 December 2026; 12
-  tests: the switches, one tap on and the ease off; the ease, the reach
+  tests: the switches, one tap on and the ease on at A; the ease, the reach
   fade and the lift with the eye's height at their ends with no step, the
   start always below the end, the overview with neither ease nor fade, and
   Off exactly 1 everywhere; the small step the ease A would make at the
@@ -491,8 +491,9 @@ the courses several suites share, and builds many at once on worker threads
   two switches and the fallback with B3 on and off: without cascades (and
   with CSM's chunk left installed after High to Low) the switched-off
   text, key and uniforms, with cascades exactly the planned additions and
-  no new sampler; the committed ground.js carries only the one tap, and
-  only with cascades. The text against the commit before both, to the
+  no new sampler; the committed ground.js carries the one tap and the
+  ease at A, only with cascades, and without them no program is handed
+  the ease's uniform. The text against the commit before both, to the
   byte, is `docs/studies/fairway-1-0/p2-far-shadows/before-text.mjs`,
   local, with git), `sky-clouds` (Fairway 1.0
   piece 2, steps A2 and A3 and bank shadows steps 1, 4 and 6, 3 and 4

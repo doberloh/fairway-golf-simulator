@@ -7,9 +7,10 @@
 // constant fixed for the build (a GLSL define flipped at run time would
 // recompile the ground, the 2.5 s trap in ground.js):
 //
-// FAR_SHADOW_EASE (false; built and switched off, 4 December 2026: barely
-// visible in the pictures and no saving of its own; the owner has the
-// sheets and may still pick A or B): the sun's cast shadow on the
+// FAR_SHADOW_EASE (true since 4 December 2026, at strength A, the owner's
+// pick from the sheets on the work page at 2:01 pm: "A: far shadows fade to
+// half strength by 600 m"; barely visible in the pictures and no saving of
+// its own, the step's saving is the one tap's): the sun's cast shadow on the
 // ground eases with the straight-line distance from the camera, and fades
 // out over the last 20% of the cascades' reach, so the hard line where the
 // far cascade stops (2.5 km High, 3.5 km Ultra) goes. Near shadows are
@@ -35,7 +36,7 @@
 // Pure: numbers and GLSL text, no three.js, no DOM. ground.js splices the
 // text; renderer.js writes the uniform each frame from `farShadowFrame`.
 
-export const FAR_SHADOW_EASE = false;
+export const FAR_SHADOW_EASE = true;
 export const FAR_CASCADE_ONE_TAP = true;
 export const ONE_TAP_FROM = 1;
 

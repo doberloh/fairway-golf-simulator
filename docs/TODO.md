@@ -878,27 +878,37 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   seen in motion, not seen on a built course; the other twelve landscapes
   not pictured.** RESEARCH, *Step B3: greens that stay lit at a low sun*.
 
-  **B4, far shadows: BUILT; one tap ON, the ease OFF** (4 December 2026;
-  src/far-shadows.js, `FAR_CASCADE_ONE_TAP` true, `FAR_SHADOW_EASE` false;
+  **B4, far shadows: BUILT; one tap ON, the ease ON at strength A** (4
+  December 2026;
+  src/far-shadows.js, `FAR_CASCADE_ONE_TAP` true, `FAR_SHADOW_EASE` true;
   plan, scripts and sheets in docs/studies/fairway-1-0/p2-far-shadows/ and
   `bench/shots/overhaul/p2-far-shadows-sheets/`, local). High and Ultra
   only, the ground only. The middle and far shadow cascades (past 100 m)
   read the sun's shadow with one tap instead of five; the nearest keeps
   three's own. **Measured** (card free): level from a tee on both tiers,
-  0.6 to 2.4% less card work from 250 m up, 0.5 to 1.8% less from 40 m up
+  0.6 to 2.4% less card work from 250 m up on the median line (on the
+  best-load line High reads less and Ultra at noon is level), 0.5 to 1.8%
+  less from 40 m up
   on Classic Parkland (level on the Pacific Northwest): a small saving from
   high cameras, not faster where a round is played. Not visible to the eye
   in the pictures. The ease (far shadows lighter with distance, strengths A
-  and B pictured) adds no saving and barely shows on these courses: **the
-  owner's to pick from the sheets (A, B or neither); nothing said, it stays
-  off.** Fixed in the pictures: the ease's reach fade put High's overview
+  and B pictured) adds no saving and barely shows on these courses. It was
+  first committed switched off and put to the owner with the sheets; **the
+  owner picked A** (the work page, 4 December 2026, 2:01 pm: "A: far
+  shadows fade to half strength by 600 m") and it is on. Fixed in the pictures: the ease's reach fade put High's overview
   course inside it (shadows at about 40%); the overview now takes no fade.
   Checks on the committed build (B3 on, one tap on): the whole suite (2,099
   tests, none failing), `floodlit-night` 8 of 8, smoke 50 of 51 in the full
   run with `online-again` failing once on its known intermittent "waited 5s
-  for the putt to start" and passing 3 of 3 alone. **Not played, not seen in
-  motion; not measured on Desert Resort, the other landscapes, the
-  overview, at night, or with B3 on.** RESEARCH, *Step B4: far shadows*.
+  for the putt to start" and passing 3 of 3 alone. B3 on and the one tap
+  together against the build before both: level on all five tiers on
+  Classic Parkland (one run; Ultra at noon read 1.4 and 1.7% more at two
+  tees on the best-load line, being run again). The ease on: pictured at a
+  low sun and under the moon from the committed code, no console error by
+  day or floodlit. **Not played, not seen in motion; not measured on Desert
+  Resort, the other landscapes, the overview or at night; the build with
+  the ease on is not yet measured against the commit before it.**
+  RESEARCH, *Step B4: far shadows*.
 
   Still unproven in the plan: the god-ray mask every other frame.
 

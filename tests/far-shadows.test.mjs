@@ -31,8 +31,8 @@ const world = key => worlds[key] ??= generateWorld({seed: 'FAR-SHADOWS', biome: 
 
 // ---- The switches ----
 
-test('the switches: one tap on, the ease off (the session, 4 December 2026), the fallback constant at the plan\'s 1', () => {
- assert.equal(F.FAR_SHADOW_EASE, false);
+test('the switches: one tap on, the ease on at A (the owner, 4 December 2026), the fallback constant at the plan\'s 1', () => {
+ assert.equal(F.FAR_SHADOW_EASE, true);
  assert.equal(F.FAR_CASCADE_ONE_TAP, true);
  assert.equal(F.ONE_TAP_FROM, 1);
  assert.equal(FAR_SHADOW_PICK, 'A');
@@ -197,7 +197,7 @@ test('the program key and the gate: only with cascades and a switch on', () => {
  assert.equal(farShadowsIn({USE_CSM: 1}), true, 'committed: one tap on');
  assert.equal(farShadowsIn({}), false, 'committed: nothing without cascades');
  assert.equal(farShadowsIn({USE_CSM: 1}, false, false), false, 'both off: nothing');
- assert.equal(farShadowKey(), '-farT1', 'the committed suffix');
+ assert.equal(farShadowKey(), '-farET1', 'the committed suffix');
  assert.equal(farShadowsIn({USE_CSM: 1}, true, false), true);
  assert.equal(farShadowsIn({USE_CSM: 1}, false, true), true);
  assert.equal(farShadowsIn({}, true, true), false);
@@ -286,18 +286,22 @@ test('the ground: without cascades every combination is the build before\'s text
  }
 });
 
-test('the real ground.js as committed (B3 on, one tap on, the ease off): no B4 without cascades, exactly the one tap with them', async () => {
+test('the real ground.js as committed (B3 on, one tap on, the ease on at A): no B4 without cascades, the one tap and the ease with them', async () => {
  const before = await groundWith({lit: true}), w = world('dresort');
  for (const opts of [{}, {chunk: true}]) {
   const {m, s, key} = programOf(G, w, opts), ref = programOf(before, w, opts);
   for (const word of ['sunFarEase', 'sunFarKeep', 'sunOneTap']) assert.ok(!s.fragmentShader.includes(word), `${word} ${JSON.stringify(opts)}`);
   assert.equal(s.fragmentShader, ref.s.fragmentShader, `${JSON.stringify(opts)}: not the text with B4 off`);
   assert.equal(key, 'continuous-cartoon-ground-v89');
-  assert.equal(m.userData.farShadow, undefined);
+  // The holder is made for every ground (the cascades are set up later);
+  // without them no program is handed it, and renderer.js never writes it.
+  assert.equal(s.uniforms.sunFarEase, undefined, `${JSON.stringify(opts)}: no ease uniform without cascades`);
+  assert.deepEqual(m.userData.farShadow.value.toArray(), farShadowFrame({pick: 'off'}));
  }
  const {m, s, key} = programOf(G, w, {csm: true});
- assert.equal(key, 'continuous-cartoon-ground-v89-farT1');
- assert.equal(m.userData.farShadow, undefined, 'no ease uniform while the ease is off');
- assert.ok(s.fragmentShader.includes('float sunOneTap(') && !s.fragmentShader.includes('sunFarKeep'));
- assert.equal(count(s.fragmentShader, thinGroundShadow(farLightsText(csmSkip, false, true, 1))), 1, 'one tap, then B3');
+ assert.equal(key, 'continuous-cartoon-ground-v89-farET1');
+ assert.equal(s.uniforms.sunFarEase, m.userData.farShadow, 'the ease uniform is the one renderer.js writes');
+ assert.deepEqual(m.userData.farShadow.value.toArray(), farShadowFrame({pick: 'off'}), 'whole until the first frame writes it');
+ assert.ok(s.fragmentShader.includes('float sunOneTap(') && s.fragmentShader.includes('sunFarKeep'));
+ assert.equal(count(s.fragmentShader, thinGroundShadow(farLightsText(csmSkip, true, true, 1))), 1, 'one tap and the ease, then B3');
 });

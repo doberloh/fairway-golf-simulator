@@ -24258,12 +24258,17 @@ on the work page; the answer, yes, is under *Status* above.
 
 ### Step B4: far shadows (4 December 2026)
 
-**Status: BUILT; the one tap ON, the ease OFF.** src/far-shadows.js
-(`FAR_CASCADE_ONE_TAP = true`, `ONE_TAP_FROM = 1`, `FAR_SHADOW_EASE =
-false`); ground.js splices it, renderer.js writes the ease's uniform each
-frame. The ease is built and switched off: it barely shows in the pictures
-and saves nothing of its own; the owner has the sheets and may still pick
-A or B. **Not played, not seen in motion.** Plan, scripts and pictures:
+**Status: BUILT; the one tap ON, the ease ON at strength A.**
+src/far-shadows.js (`FAR_CASCADE_ONE_TAP = true`, `ONE_TAP_FROM = 1`,
+`FAR_SHADOW_EASE = true`, `FAR_SHADOW_PICK = 'A'`); ground.js splices it,
+renderer.js writes the ease's uniform each frame on a ground with cascades
+only. The ease was first committed switched off (4e40e5ad: it barely shows
+in the pictures and saves nothing of its own) and the question put to the
+owner with the sheets; **the owner picked A** (the work page, 4 December
+2026, 2:01 pm: "A: far shadows fade to half strength by 600 m"), and it is
+on from the commit after. The step's saving is the one tap's; the ease is
+level beside it (the second table below). **Not played, not seen in
+motion.** Plan, scripts and pictures:
 `docs/studies/fairway-1-0/p2-far-shadows/` and
 `bench/shots/overhaul/p2-far-shadows-sheets/` (local).
 
@@ -24278,7 +24283,7 @@ the build before's program text to the character.
   verbatim. `ONE_TAP_FROM` 2 (one tap only past 500 m) is the fallback if
   the 100 m seam shows; it is tested as text only, never linked in a
   browser.
-- **The ease (off).** The sun's cast shadow on the ground keeps a share of
+- **The ease (on, strength A).** The sun's cast shadow on the ground keeps a share of
   its strength that falls with the straight-line distance from the camera,
   and fades to nothing over the last 20% of the cascades' reach. The share
   multiplies three's `shadowIntensity`, so a lit pixel is untouched and the
@@ -24386,18 +24391,66 @@ all three; each pair median / best-load, in % of card work against
 
 Reading: **level from a tee on both tiers** (within about 1.5% on the
 median line). **From 250 m up the median line reads 0.6 to 2.4% less card
-work in all nine runs**, and from 40 m up 0.5 to 1.8% less on Classic
+work in all eleven runs** (the seven with the tap alone and the four with
+the ease; an earlier count of nine here was wrong). On the best-load line,
+the one the rule is judged on, nine of the eleven read less (0.5 to 4.1%)
+and two of Ultra's three noon runs read +1.7 and +0.5%: High less on both
+lines, Ultra at noon level on the judged line. From 40 m up the median
+line reads 0.5 to 1.8% less on Classic
 Parkland, level on the Pacific Northwest. The ease adds no saving of its
 own. Ultra's tee 9 read +2.2 to +3.3% on the best-load line in the first
 three Ultra runs with a level median; in three more runs it read -3.4,
 -0.2 and +0.3%: it did not repeat. Said plainly: a small saving from high
 cameras, level from a tee, not faster where a round is played. **Not
-measured:** Desert Resort, the other landscapes, the overview, night, and
-B4 together with B3 on.
+measured:** Desert Resort, the other landscapes, the overview, night.
 
-**Not verified:** `ONE_TAP_FROM` 2 in a browser; the ease's moonlit and
-floodlit look; the water's probes and mirror; Safari's Metal path; the
-builder's Game view; play.
+**B3 on and the one tap together, against the build before both** (4
+December 2026, 1:46 to 2:21 pm, card free, one run of four rounds each;
+`bench/ab/2-b3`, B3 off and no B4, against `2-b4-on`, the tree of
+4e40e5ad: B3 on at medium, the one tap on, the ease off; Classic Parkland;
+median / best-load in % of card work):
+
+| | Tee 1 | Tee 5 | Tee 9 | All-sky |
+| --- | --- | --- | --- | --- |
+| Phone, golden hour | -0.3 / -0.3 | -1.8 / +0.5 | -1.9 / -0.4 | -1.1 / +0.7 |
+| Low, golden hour | -2.6 / -0.2 | -2.1 / 0.0 | -2.9 / 0.0 | -2.3 / -0.2 |
+| Medium, golden hour | +1.8 / -0.1 | +0.5 / 0.0 | +2.1 / 0.0 | +1.2 / -0.1 |
+| High, golden hour | -0.1 / -1.0 | -0.5 / -1.0 | -0.4 / -0.5 | -0.6 / +1.4 |
+| Ultra, golden hour | -0.8 / -2.2 | +0.4 / +0.1 | -0.5 / -2.3 | +0.6 / -0.9 |
+| High, noon | +0.3 / -0.3 | +0.2 / -0.2 | +0.5 / -1.0 | +0.1 / +5.4 |
+| Ultra, noon | +0.5 / +1.4 | +0.4 / +1.7 | +0.7 / +0.1 | -0.1 / +0.2 |
+
+Reading: **level on all five tiers**; the two changes together cost
+nothing that can be measured and save nothing from a tee. On the judged
+best-load line Phone, Low and Medium are within half a percent (Medium's
+median reads 2% more at two tees with its best-load line flat, and Low's
+median 2 to 3% less: that is the size of one run's scatter here). Ultra at
+noon read +1.4 and +1.7% at two tees on the best-load line in this one run:
+run again with the ease's measurement (below).
+
+**The ease switched on (the owner's pick, 4 December 2026, 2:01 pm).**
+`FAR_SHADOW_EASE` true at A; renderer.js now writes the uniform only on a
+ground whose defines carry `USE_CSM`, so the other tiers pay one check a
+frame and their programs are unchanged. Pictured from this code (a capture
+build of it, High, Classic Parkland, hole 10, Off, A and B from one build
+by the uniform): at sun 10 degrees from the tee A changes 31,955 pixels
+(the sheet the owner picked from read about 33,000), the far end of the
+hole a little lighter; **at night under the moon A changes 1,882 pixels
+from the tee and nothing the eye finds** (the moon's shadows are faint to
+begin with). From 85 m up the counts (21,000 at night, 55,000 at sun 10)
+are the same for A and B and are the stills' own motion between captures
+(leaves, the fairway's night glints), as in the first pictures. Console on
+High, Ultra and Medium by day and floodlit: no error, every ground program
+linked, `sunFarEase` active only in programs with cascades; the warnings
+are the two known ones (the old X4000, and the floodlit pages' texture
+format mismatch). **The ease's own frame cost was measured before it was
+on** (the second table above: level beside the one tap); the build as now
+committed against the commit before it is being measured and is listed
+here when it is in.
+
+**Not verified:** `ONE_TAP_FROM` 2 in a browser; the ease's floodlit look
+in a picture (errors only); the water's probes and mirror; Safari's Metal
+path; the builder's Game view; play.
 
 **Checks on the committed build** (B3 on, the one tap on; 4 December 2026,
 1:01 to 1:45 pm, no game on the card): the whole suite, 2,099 tests, 2,098
@@ -24408,6 +24461,19 @@ the last hole of a Surprise me scramble (Olive Court Lakes, seed EMBER-7603):
 the same intermittent failure TESTING records for 23 November. Run alone it
 then passed 3 times of 3. Not traced; nothing in it touches the ground's
 light.
+
+**Checks on the build with the ease on** (B3 on, the one tap on, the ease
+at A; 4 December 2026, 2:22 to 3:06 pm, no game on the card): the whole
+suite, 2,099 tests, 2,098 passes and no failure; the ground fingerprints
+unchanged; smoke 50 of 51 journeys in the full run, which ran beside the
+capture build and the pictures above and took 1,536 s where it takes about
+300 alone. The one failure was `online-host-leaves`, "waited 30s for the
+guest's turn" after the host's and the guest's tee shots with a computer
+golfer in the group (Longshadow Stand, seed WILDFLOWER-9801): a different
+online journey from the morning's, on a loaded machine. Alone it then
+passed 3 times of 3, and `online`, `online-group`, `online-again` and
+`floodlit-night` passed 4 of 4 in one run. Not traced; whether it was the
+load is not shown, only that it has not repeated.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

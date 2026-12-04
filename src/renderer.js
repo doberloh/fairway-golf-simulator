@@ -4180,7 +4180,9 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    // uniform): the ease's start and end lifted by the eye's height above the
    // ground, the strength (kept whole in the overview), the reach fade. The
    // fade's end is CSM's own cut, worked in the shader from linearDepth.
-   const fs=this.terrain?.material?.userData?.farShadow;
+   // Only a ground with cascades reads it (High and Ultra): the other tiers
+   // pay this one check and nothing else.
+   const fs=this.terrain?.material?.defines?.USE_CSM&&this.terrain.material.userData?.farShadow;
    if(fs){const p=this.camera.position;fs.value.fromArray(farShadowFrame({eye:p.y-this.world.height(p.x,p.z),overview:over,pick:this.farShadowPick}));}
   }
   // After the cascades have moved, so each shadow map gets the trees it can
