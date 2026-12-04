@@ -144,8 +144,11 @@ const luminance = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
 // anchors 25, 15 and 3 degrees were chosen, not measured.
 //
 // `hold` is the light after sunset (DUSK_HOLD_TO below): the share of the
-// golden-hour shade held through twilight. `off` holds nothing, so it is still
-// the old light to the last digit; the strengths all hold the owner's half.
+// golden-hour shade held through twilight. `off` holds nothing and keeps the
+// old arithmetic; the strengths all hold the owner's half. (Between the
+// horizon and DUSK_END `off`'s colour is still not the colour before the
+// hold, because the air's `tint` it mixes toward turns to night later for
+// every option. Outside that band it is the old light to the last digit.)
 export const EVENING_FILL = {
  off: {gain: 1, pull: 0, hold: 0},
  mild: {gain: 1.12, pull: .5, hold: .5},
