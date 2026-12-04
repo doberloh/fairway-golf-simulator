@@ -864,9 +864,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   owner says level is enough. B3 on with P1 against the build before both
   was not measured directly.** Smoke: 51 of 51 with B3 off; `floodlit-night`
   8 of 8 with B3 off and 8 of 8 with it on; the other journeys not run with
-  it on. **Waiting on the owner (one question on the work page):** the
+  it on. A smaller shadow box was tried as a saving for Phone, Low and Medium
+  (38% less area, a throwaway build): about 1% on Medium, nothing on Phone or
+  Low, so it is dropped and step B4 has no measured saving for B3 on those
+  tiers. **Waiting on the owner (two questions on the work page):** the
   strength, from the sheets (recommended medium; nothing said, it stays
-  off). Built as recommended and the owner's to overrule: the reach (the
+  off), and whether level is enough for it (recommended yes; nothing said,
+  it stays off). Built as recommended and the owner's to overrule: the reach (the
   green and a 1.5 m fade, not fairways) and dawn lit as dusk is. Two looks
   to judge: the green's
   outline shows inside a shadow that also covers the collar, and the lifted

@@ -24200,6 +24200,37 @@ the owner's word that level is enough for it.
 floodlit-night --file bench/ab/2-b3-lit/index.html`); the other journeys were
 not run with B3 on.
 
+**A saving tried for Phone, Low and Medium and NOT built: a smaller shadow
+box** (4 December 2026, 10:45 to 11:13 am, card free). The plan drafted for
+step B4 (`docs/studies/fairway-1-0/p2-far-shadows/PLAN.md`, local) reasons
+that no per-pixel change can show on the one-map tiers and that the lever is
+the pass that draws the shadow map: a box 38% smaller draws fewer trees into
+it (`graphics.js shadowSpan`, Phone and Low half 140 to 110 m, top 190 to
+150, bottom -120 to -95; Medium 185 to 145, 250 to 195, -160 to -125; all
+PLACED). Measured as a throwaway build with that one change and nothing
+else (`bench/ab/x-box`, never committed) against `2-b3`, median / best-load
+at tees 1, 5 and 9:
+
+| Landscape, hour, tier | Tee 1 | Tee 5 | Tee 9 |
+| --- | --- | --- | --- |
+| Classic Parkland, noon, Phone | -0.3 / -0.6% | 0.0 / 0.0% | +0.4 / +0.8% |
+| Classic Parkland, noon, Low | +4.1 / +1.9% | +3.9 / +0.7% | +4.0 / +0.9% |
+| Classic Parkland, noon, Medium | -2.1 / -2.4% | -1.0 / +0.3% | -1.4 / -1.0% |
+| Classic Parkland, golden, Low | +1.1 / 0.0% | +0.2 / +0.2% | -1.1 / -0.9% |
+| Classic Parkland, golden, Medium | -0.6 / -1.2% | +0.2 / +0.1% | -1.1 / -1.3% |
+| Pacific Northwest, noon, Medium | -1.6 / -1.3% | +1.0 / -0.2% | -1.3 / -1.1% |
+
+**About 1% on Medium at two tees of three, nothing on Phone or Low** (Low at
+noon reads a little slower, which a smaller box cannot cause: noise of that
+size is the floor on a 0.45 ms frame). On this desktop the shadow map's
+casters are not where a frame's card time goes on these tiers. (The iPhone's
+51% for the shadow pass, `graphics.js`, was that device's; the frame tool's
+phone profile on this card does not show it.) A 38% smaller box is a visible
+trade (shadows end 30 to 40 m nearer) for a saving that cannot be measured
+here, so it is dropped, and **step B4 has no measured saving to offer B3 on
+Phone, Low or Medium**. Whether level is enough for B3 is put to the owner
+on the work page.
+
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 
 Owed since the 0.9.25 release run, where it failed beside a game on both
