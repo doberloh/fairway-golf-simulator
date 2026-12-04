@@ -22419,13 +22419,15 @@ against A, at tee 1 / tee 5 / tee 9, then the all-sky view (`sun`):
 
 - **The dome itself is cheaper on every tier**: the all-sky view is faster in
   all twelve runs. This is the measured side of "65 operations against 330".
-- **Playing views: faster on Phone on Classic Parkland (1.5 to 2.9% at noon),
-  level within about 1% on Low, Medium, High and Ultra.** Three tee readings
-  are over zero (Ultra tee 1 +1.1%, Pacific Northwest High tee 9 +0.8%, Low
-  tee 1 +0.6%). **Not shown faster in playing views on Low to Ultra**, so the
-  branch's rule (every tier better, held is not enough) is met by
-  measurement on Phone only. Put to the owner as a question on the work
-  page, not excused here.
+- **Playing views: faster on Phone on Classic Parkland (1.5 to 2.9% at noon,
+  0.4 to 2.0% at golden hour) and level on Desert Resort's Phone at two tees
+  of three; level within about 1% on Low, Medium, High and Ultra.** Eight of
+  the 36 tee readings are over zero, three of them by more than half a
+  percent (Ultra tee 1 +1.1%, Pacific Northwest High tee 9 +0.8%, Low tee 1
+  +0.6%). **Not shown faster in playing views on Low to Ultra, nor on Phone
+  outside Classic Parkland**, so the branch's rule (every tier better, held
+  is not enough) is not met by measurement. Put to the owner as a question
+  on the work page, not excused here.
 - **Why so little shows from a tee**: the whole all-sky frame fell by 0.01 to
   0.06 ms. A tee view shows a fraction of that sky (not counted), so its
   saving is a few thousandths of a millisecond on a frame of 0.4 to 2.5 ms,

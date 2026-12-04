@@ -725,8 +725,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     **Measured** (3 December 2026, card free, against the build before the
     banks; RESEARCH, *Step A2*, *Frame measurement*): the sky itself is
     cheaper on every tier (the all-sky view 1 to 31% faster in all twelve
-    runs); playing views are 1.5 to 2.9% faster on Phone and level within
-    about 1% on Low, Medium, High and Ultra. **Level is not the branch's
+    runs); playing views are 0.4 to 2.9% faster on Phone on Classic
+    Parkland, level on Desert Resort's Phone at two tees of three, and
+    level within about 1% on Low, Medium, High and Ultra. **Owed before the
+    step is kept** (the plan's own gate for a look step): pictures on all
+    fifteen landscapes at morning, noon, golden hour and floodlit night,
+    and a look at the drift in motion. **Level is not the branch's
     rule**: the owner is asked on the work page whether to accept it for
     this step. Anisotropy 1 on the texture was tried for a saving and made
     no difference. Not measured: twelve landscapes, night.
