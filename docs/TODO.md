@@ -727,20 +727,50 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     cheaper on every tier (the all-sky view 1 to 31% faster in all twelve
     runs); playing views are 0.4 to 2.9% faster on Phone on Classic
     Parkland, level on Desert Resort's Phone at two tees of three, and
-    level within about 1% on Low, Medium, High and Ultra. **Owed before the
-    step is kept** (the plan's own gate for a look step): pictures on all
-    fifteen landscapes at morning, noon, golden hour and floodlit night,
-    and a look at the drift in motion. **Level is not the branch's
+    level within about 1% on Low, Medium, High and Ultra. **Level is not the branch's
     rule**: the owner is asked on the work page whether to accept it for
     this step. Anisotropy 1 on the texture was tried for a saving and made
     no difference. Not measured: twelve landscapes, night.
     **The owner is also asked** what the sixteen 3D clouds on High and
     Ultra should do now there are banks behind them (keep, hide the shapes
     and keep their ground shadows, or restyle them to two flat tones).
+    **The gate pictures, taken** (3 December 2026, the frozen A2 build):
+    all fifteen landscapes at morning, noon, golden hour and floodlit night
+    on Medium (`bench/shots/overhaul/p2-clouds-sheets/all15/`, local), and
+    the drift at 20 mph in motion: a steady 20 px a second overhead, no
+    crawl, flicker or stair-step (RESEARCH, *A2's gate pictures and the
+    drift in motion*). The session looked at five of the fifteen sheets and
+    the motion strip; the builder at all of them. Found there, not A2's:
+    WebGL warnings under floodlights (*Known wrong*, below).
+  - Step A3, the high streaks and the sun's wide glow: built (the bake's
+    B channel, from its own seeded stream, the banks' R and G byte for
+    byte A2's; a new `cloudBanks.streaks` per landscape; still two texture
+    reads). **The streaks are an evening feature**: faint by day (.15
+    opacity at noon, about .5 at golden hour), gone above 45 degrees of
+    elevation, and drawn only where the view looks across their common
+    axis, because a sweep seen end-on reads as a pale bar hanging from a
+    bank (eight picture rounds; RESEARCH, *Step A3*). Seen in stills only
+    (3 December 2026, sheets A2 beside A3): Classic Parkland, Desert Resort
+    and Seaside on Medium at noon (three heights), golden hour (two
+    bearings) and sunset; no page or shader error. The Phone, Ultra and
+    Pacific Northwest sheets are from earlier rounds. **Not seen:** the
+    streaks drifting; twilight and night with streaks; the glow across
+    sunset in the game (tested in Node); Low and High; the final version on
+    Phone and Ultra; the other twelve landscapes. The wide glow shows at
+    golden hour as a warmer sky round the sun and is faint otherwise.
+    Checks: 2,047 tests, none failing; all 51 smoke journeys.
+    **Measured in part, the rest OWED with the card free** (the owner
+    started a game mid-run): against the banks alone, Classic Parkland at
+    noon on Phone, Low and Medium reads level from a tee and a hair more in
+    the all-sky view. Owed: High and Ultra at noon, Phone, Medium and Ultra
+    at golden hour (where the streaks and glow are at full strength),
+    Desert Resort on Medium, Low again
+    (`bash docs/studies/fairway-1-0/p2-a3-measure.sh`, local, with its
+    smoke line taken out). The owner accepted "level" for the banks in an
+    answer that covers this step. RESEARCH, *Step A3*, *Frame measurement*.
 
   Still unproven in the plan: the god-ray mask every other frame, one
-  shadow tap on the far cascades. Next: A3, the high streaks and the sun's
-  wide glow.
+  shadow tap on the far cascades. Next: B2, crowns that glow at a low sun.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and
@@ -1036,6 +1066,18 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   runs no ball or putting code; but it now fails often enough to hide a
   real failure, so the step's wait is worth mending. Logs:
   bench/shots/smoke-logs/look-try.log and look-old.log (local).
+- [ ] **Floodlit night logs WebGL warnings** (found 3 December 2026 while
+  picturing the cloud banks; not the banks'): about 257 lines of
+  "GL_INVALID_OPERATION: glDrawElementsInstanced: Mismatch between texture
+  format and sampler type" in the capture page's log at floodlit night, on
+  Medium, on every landscape pictured. The build before the banks
+  (`bench/ab/2-a1`) logs 259, so it predates piece 2's clouds; whether
+  0.9.25 does is not checked. A draw that fails this way is skipped, so
+  something under the floodlights is probably not being drawn. Smoke's
+  `floodlit-night` does not catch it: these are warnings, and smoke fails on
+  errors. Not traced. Where to look first: an instanced material that
+  samples a data or depth texture only when the floodlights are on. RESEARCH,
+  *A2's gate pictures and the drift in motion*.
 - [ ] **The `no-late-shaders` smoke journey failed once** on round F3's build
   (Ultra, a drawn Lowcountry nine, seed HOLLOW-1812: one lit shader built 142
   ms after the course appeared), passed ten times alone, and passed in the

@@ -20,7 +20,7 @@
 //  - G: thickness, the blobs' bumps summed and saturated. Thick where cells
 //    pile up, thin at the rim. The shader reads it once more, a step toward the
 //    light, to find what is shaded.
-//  - B: free, for A3's high streaks.
+//  - B: the high streaks (step A3; THE HIGH STREAKS below).
 //  - A: 255 (unused).
 //
 // TILING. Every blob is painted modulo the texture's size, so the texture
@@ -81,10 +81,41 @@ const CELL = CELL_PLANE * SKY_SIZE / SKY_TILE;
 // Cloud cover per landscape lives in each landscape's record, `cloudBanks:
 // {cover, size}` (biomes.js; DEFAULTS and every LAND entry). This is the
 // fallback when a record is missing or partial, the same as DEFAULTS.
-export const DEFAULT_SKY = {cover: .3, size: 1};
+export const DEFAULT_SKY = {cover: .3, size: 1, streaks: .3};
 
-// The bake. Deterministic for a seed; `record` is {cover, size}, missing
-// fields taken from DEFAULT_SKY. Returns RGBA8.
+// THE HIGH STREAKS (step A3, 3 December 2026): thin cirrus as tapered brush
+// strokes in channel B -- a few long sweeps along one high-wind axis, each
+// with a wisp or two off its tail. Drawn from their OWN seeded stream
+// (seed + ':streaks'), after the banks, so the banks' R and G are byte for
+// byte what A2 baked (tests/sky-clouds.test.mjs pins them). The same soft
+// field as the banks, 1 - .5 (d/w)^2 stamped along the stroke and kept as the
+// highest, cut at .5 in the shader with fwidth.
+// `streaks` (0-1) sets how many: STREAK_SWEEPS x streaks sweeps, rounded.
+// Sizes in texels at SKY_SIZE (one texel is 6/512 of a plane unit). All
+// PLACED, by eye in the game. Round 1 (10 sweeps, 1.4-3.2 texels wide, 0-2
+// wisps) drew hairlines hardly seen from a tee; round 2 (16 sweeps, 3-6.5
+// wide, 2-5 wisps) read, but straight, like vapour trails; round 3 bows them
+// more (.36 of their length, was .22) and shortens them (110-300, was
+// 130-360).
+export const STREAK_SWEEPS = 16, STREAK_EDGE = .5;
+// Round 4: overhead, where a texel is about .87 degrees, a 6.5-texel radius
+// drew broad pale ribbons, and a wisp leaving at up to .48 rad read as a
+// split vapour trail. Now 2 to 4 texels (never under 2: round 1's
+// hairlines), wisps that trail off the end along the sweep's own heading
+// (round 5; round 4 used its start heading, and a bowed tail still split
+// from them), and the shader fades the streaks out toward the zenith
+// (STREAK_FADE).
+const STREAK_LENGTH = [110, 300], STREAK_WIDTH = [2, 4], STREAK_MIN = 2, STREAK_BEND = .36;
+// The streaks fade from full strength below the first sine of elevation to
+// nothing above the second (20 and 45 degrees; PLACED). Round 4's 35 to 60
+// left broad pale ribbons 30 degrees up; round 6's 12 to 30 took away the
+// evening sweeps. At 20 to 45 an end-on stroke 30 degrees up hung under a
+// bank like two drips at full opacity (round 5); the day factor
+// (STREAK_DAY, round 7) is what makes it a faint trace at noon.
+export const STREAK_FADE = [.34, .71];
+
+// The bake. Deterministic for a seed; `record` is {cover, size, streaks},
+// missing fields taken from DEFAULT_SKY. Returns RGBA8.
 export function bakeSky(seed, record = DEFAULT_SKY, size = SKY_SIZE) {
  record = record || DEFAULT_SKY;
  const W = size, H = size, N = W * H, r = rng(String(seed) + ':sky');
@@ -142,13 +173,70 @@ export function bakeSky(seed, record = DEFAULT_SKY, size = SKY_SIZE) {
    x += ux * step; y += uy * step;
   }
  }
+ // The streaks, from their own stream (above).
+ const streak = new Float32Array(N), rs = rng(String(seed) + ':streaks'), k = size / SKY_SIZE;
+ const stamp = (cx, cy, rad) => {
+  rad = Math.max(STREAK_MIN * k, rad);
+  const reach = rad * Math.SQRT2, inv = 1 / (rad * rad);
+  const x0 = Math.floor(cx - reach), x1 = Math.ceil(cx + reach), y0 = Math.floor(cy - reach), y1 = Math.ceil(cy + reach);
+  for (let y = y0; y <= y1; y++) {
+   const row = ((y % H) + H) % H * W, dy = y - cy;
+   for (let x = x0; x <= x1; x++) {
+    const dx = x - cx, d2 = (dx * dx + dy * dy) * inv;
+    if (d2 >= 2) continue;
+    const i = row + ((x % W) + W) % W, v = 1 - .5 * d2;
+    if (v > streak[i]) streak[i] = v;
+   }
+  }
+ };
+ // One stroke: from (x, y) along `dir` for `len` texels, bowed sideways by
+ // `bend` of its length, its width swelling from the ends to `wide` in the
+ // middle (sin^.6, so the ends taper to points, not blobs).
+ const stroke = (x, y, dir, len, wide, bend) => {
+  const ux = Math.cos(dir), uy = Math.sin(dir);
+  for (let s = 0; s <= len;) {
+   const t = s / len, w = wide * Math.sin(Math.PI * t) ** .6, off = bend * len * Math.sin(Math.PI * t);
+   stamp(x + ux * s - uy * off, y + uy * s + ux * off, w);
+   s += Math.max(.6 * k, w * .5);
+  }
+ };
+ const sweeps = Math.round(Math.max(0, Math.min(1, record.streaks ?? DEFAULT_SKY.streaks)) * STREAK_SWEEPS), high = rs() * Math.PI;
+ for (let j = 0; j < sweeps; j++) {
+  const dir = high + (rs() - .5) * .35, len = (STREAK_LENGTH[0] + (STREAK_LENGTH[1] - STREAK_LENGTH[0]) * rs()) * k;
+  const wide = (STREAK_WIDTH[0] + (STREAK_WIDTH[1] - STREAK_WIDTH[0]) * rs()) * k, bend = (rs() - .5) * 2 * STREAK_BEND;
+  const x = rs() * W, y = rs() * H;
+  stroke(x, y, dir, len, wide, bend);
+  // Wisps trailing off the tail end: nearly parallel to the sweep (round 4;
+  // at up to .48 rad away they read as a split trail), shorter, thinner.
+  const wisps = 1 + Math.floor(rs() * 2);
+  for (let q = 0; q < wisps; q++) {
+   // Leaving along the sweep's own heading at that point (its bow turns it:
+   // round 4's wisps kept the sweep's start heading and so split away from
+   // the bowed tail), bowed the same way, a hair to one side.
+   const t = .72 + .2 * rs(), at = len * t, ux = Math.cos(dir), uy = Math.sin(dir), off = bend * len * Math.sin(Math.PI * t);
+   const heading = dir + Math.atan(bend * Math.PI * Math.cos(Math.PI * t)) + (rs() < .5 ? -1 : 1) * (.02 + .03 * rs());
+   stroke(x + ux * at - uy * off, y + uy * at + ux * off, heading, len * (.2 + .2 * rs()), wide * (.55 + .2 * rs()), bend * (.3 + .3 * rs()));
+  }
+ }
  const data = new Uint8Array(N * 4);
  for (let i = 0; i < N; i++) {
   data[i * 4] = Math.round(Math.min(1, top[i]) * 255);
   data[i * 4 + 1] = Math.round((1 - Math.exp(-THICK_GAIN * sum[i])) * 255);
+  data[i * 4 + 2] = Math.round(Math.min(1, streak[i]) * 255);
   data[i * 4 + 3] = 255;
  }
- return {width: W, height: H, data};
+ // The sweeps' common axis (every sweep is within .175 rad of it), as a unit
+ // vector on the sky plane: texture x is the plane's x, texture y its z. The
+ // shader fades the streaks where the view looks along it (round 8).
+ return {width: W, height: H, data, streakAxis: [Math.cos(high), Math.sin(high)]};
+}
+
+// The share of the texture under a streak as the shader cuts it.
+export function measuredStreaks(bake) {
+ const {data} = bake, edge = STREAK_EDGE * 255;
+ let n = 0;
+ for (let i = 2; i < data.length; i += 4) if (data[i] >= edge) n++;
+ return n / (data.length / 4);
 }
 
 // The share of the texture under cloud as the shader cuts it.
@@ -235,8 +323,33 @@ export function bankLight(solar, shadeBase, out) {
  const n = Math.hypot(x, y, z) || 1; x /= n; y /= n; z /= n;
  const lift = Math.max(y + SKY_LIFT, .09);
  out.sun[0] = x / lift; out.sun[1] = z / lift;
+ // THE STREAKS' LIGHT (A3): white by day; toward a gold-pink by the whole of
+ // warmth (the banks' lit side takes only LIT_KEY of it), so they colour
+ // before the banks do; the air's tint as the lit side takes it; opacity
+ // falling to a tenth by night.
+ if (out.streak) {
+  lerp(out.streak, CLOUD_DAY, STREAK_WARM, Math.min(1, (solar.warmth ?? 0) * STREAK_WARMTH) * (1 - night));
+  lerp(out.streak, out.streak, solar.tint, t * (LIT_TINT + (LIT_NIGHT - LIT_TINT) * night));
+  // Faint by day, full at a low sun (round 6): the streaks are an evening
+  // thing; at noon they are STREAK_DAY of their evening strength.
+  out.streak.a = STREAK_OPACITY * (STREAK_DAY + (1 - STREAK_DAY) * (solar.warmth ?? 0)) * (1 - STREAK_NIGHT * night);
+ }
+ // THE SUN'S WIDE GLOW (A3): centred on the SUN's own direction (`s`, which
+ // goes on below the horizon after sunset and never jumps), the key's colour
+ // (the low sun's after the swap, as the lit side), barely there at noon and
+ // strongest at a low sun, faded out by nightness -- so it is gone before
+ // the dome's `sun` would have carried it to the moon.
+ if (out.glow) {
+  const key = solar.sunUp ? solar.keyTint : SUN_LOW, k = (GLOW_NOON + (GLOW_LOW - GLOW_NOON) * (solar.warmth ?? 0)) * (1 - night);
+  out.glow.r = key.r * k; out.glow.g = key.g * k; out.glow.b = key.b * k;
+  out.glowSun[0] = s[0]; out.glowSun[1] = s[1]; out.glowSun[2] = s[2];
+ }
  return out;
 }
+// PLACED, A3 rounds 1-2 (opacity .45 in round 1, .5 since). STREAK_WARM
+// #ffc4a2. GLOW_* is the wide halo's strength at noon and at a low sun.
+export const STREAK_OPACITY = .5, STREAK_DAY = .3, STREAK_WARMTH = 1, STREAK_NIGHT = .9, GLOW_NOON = .04, GLOW_LOW = .42, GLOW_POWER = 8;
+const STREAK_WARM = hex(0xffc4a2);
 
 const f = x => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 
@@ -244,7 +357,19 @@ const f = x => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 // ways, linear with mipmaps); `bankScale` is 1 / SKY_TILE; `bankWind` from
 // bankWind(), set once per course; `bankLit`, `bankShade` and `bankSun` (the
 // light's place on the sky plane) from bankLight(), every frame.
-export const SKY_BANK_UNIFORMS = 'uniform sampler2D skyBanks;uniform float bankScale;uniform vec2 bankWind,bankSun;uniform vec3 bankLit,bankShade;';
+// A3 adds `bankStreak` (the streaks' colour and opacity) and the wide glow's
+// `glowSun` (the sun's own direction) and `glowTint` (its colour times its
+// strength), from bankLight() too.
+// Round 8 adds `streakAxis`, the bake's `streakAxis` (set once per course).
+export const SKY_BANK_UNIFORMS = 'uniform sampler2D skyBanks;uniform float bankScale;uniform vec2 bankWind,bankSun,streakAxis;uniform vec3 bankLit,bankShade,glowSun,glowTint;uniform vec4 bankStreak;';
+// THE STREAKS ONLY ACROSS THE VIEW (round 8, PLACED). A sweep running toward
+// the viewer on the sky plane projects as a vertical bar (rounds 5 to 7: two
+// pale strips hanging under a bank at noon, a pale bar beside the good arc
+// at golden hour); fades and opacity cannot cure that, it is geometry. All
+// sweeps share one axis, so the streak's alpha is weighted by how far the
+// view's bearing on the plane is from it: none looking along it either
+// way, full looking across it.
+export const STREAK_ACROSS = [.3, .7];
 
 // The banks' colour and opacity for a sky direction. Reads the dome's own
 // `afterglow` and `skyTime`. Two texture reads, always
@@ -260,17 +385,30 @@ export const SKY_BANK_UNIFORMS = 'uniform sampler2D skyBanks;uniform float bankS
 //     part of each bank is shaded and its round top lit; overhead at noon the
 //     step shrinks to nothing and the thick middles are the grey bellies with
 //     lit rims; at a low sun the side toward it is lit.
+//  A3: the first read's B channel is the high streaks, cut at STREAK_EDGE
+//  the same way and handed back through `streak` (colour, opacity) for the
+//  dome to lay down BEFORE the banks -- no third read, about 8 operations
+//  more. `skyGlow` is the sun's wide halo, pow(dot, GLOW_POWER) times
+//  `glowTint`, added under the banks: about 5 operations.
 //  The shade side goes toward the landscape's shade colour and, as the sun
 //  sets, toward a dusky pink underside (round 3: a warm cream one left the
 //  two sides the same colour at sunset), scaled by the light so it fades at
 //  night.
 export const SKY_BANK_GLSL = `
-vec4 skyBank(vec3 d){
+vec3 skyGlow(vec3 d){
+ return glowTint*pow(max(dot(d,glowSun),0.),${f(GLOW_POWER)});
+}
+vec4 skyBank(vec3 d,out vec4 streak){
  vec2 q=d.xz/max(d.y+${f(SKY_LIFT)},.09);
  vec2 uv=q*bankScale+bankWind*skyTime;
- float shape=texture2D(skyBanks,uv).r;
+ vec4 here=texture2D(skyBanks,uv);
+ float shape=here.r;
  float sw=fwidth(shape)*.75+.004;
- float cover=smoothstep(${f(BANK_EDGE)}-sw,${f(BANK_EDGE)}+sw,shape)*smoothstep(${f(BANK_FADE[0])},${f(BANK_FADE[1])},d.y);
+ float fade=smoothstep(${f(BANK_FADE[0])},${f(BANK_FADE[1])},d.y);
+ float cover=smoothstep(${f(BANK_EDGE)}-sw,${f(BANK_EDGE)}+sw,shape)*fade;
+ float hw=fwidth(here.b)*.75+.004;
+ float across=1.-abs(dot(normalize(q+vec2(.0001)),streakAxis));
+ streak=vec4(bankStreak.rgb,smoothstep(${f(STREAK_EDGE)}-hw,${f(STREAK_EDGE)}+hw,here.b)*fade*(1.-smoothstep(${f(STREAK_FADE[0])},${f(STREAK_FADE[1])},d.y))*smoothstep(${f(STREAK_ACROSS[0])},${f(STREAK_ACROSS[1])},across)*bankStreak.a);
  vec2 toSun=bankSun-q;
  vec2 reach=toSun*(${f(BANK_REACH)}/max(length(toSun),1.));
  vec2 lit=texture2D(skyBanks,uv+reach*bankScale).rg;

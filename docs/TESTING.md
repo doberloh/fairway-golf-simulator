@@ -423,22 +423,35 @@ the courses several suites share, and builds many at once on worker threads
   rises from 12:45 to 22:00, and below 3 degrees the sky half only falls; a
   landscape with no light record, an unknown strength or a broken one fall
   back; golden hour's lift per strength pinned), `sky-clouds` (Fairway 1.0
-  piece 2, step A2, 3 December 2026; 13 tests: the bake is 512 x 512 RGBA8
-  with its third channel empty for A3; the same for a seed and different
-  between seeds; a missing or partial record bakes the default; it tiles
-  across both edges, by the mean and worst step at the wrap against the
-  inside, with a control that a cropped bake fails the same check; every
+  piece 2, steps A2 and A3, 3 December 2026; 18 tests: the bake is 512 x
+  512 RGBA8; the banks' R and G are A2's byte for byte (hashes taken before
+  A3) and the streaks' amount touches only B; B holds streaks in
+  proportion to the record (none at 0, more with more, under a sixth of
+  the sky at the most) and every landscape sets its own amount; the same
+  for a seed and different between seeds; a missing or partial record
+  bakes the default; all three channels tile across both edges, by the
+  mean and worst step at the wrap against the busiest column inside, with
+  a control that a cropped bake fails the same check; every
   one of the 15 landscapes carries its own `cloudBanks` record and the bake
   lands within 2 points of its cover; the desert sparse and the northwest
   heavy; a bake under a loose 500 ms; the drift follows the wind's bearing
   and strength; the banks' light is the real sun by day and moves only in
   small steps across sunset, where the dome's own `sun` jumps; noon's lit
   side is the old cloud white, golden hour's lit side warmer and brighter
-  than its shade, midnight dark; the GLSL has no `fbm`, exactly two texture
-  reads, no reserved words and no integer literals, and declares the
-  uniforms `addSky` supplies; and, read as text, `addSky` has lost the
-  noise and its uniforms, keeps the moon's noise, draws the banks after the
-  stars and the moon, and sets the texture's wrapping, filters and mipmaps),
+  than its shade, midnight dark; the streaks white and faint at noon
+  (`STREAK_DAY` of their evening opacity), full and warmer than
+  the banks at golden hour and nearly gone at night; the wide glow faint
+  at noon, strong at a low sun, zero at night and turning under 2 degrees
+  a three-minute step across sunset; the GLSL has no `fbm`, exactly two
+  texture reads (the streaks from the first one's B), the streaks faded
+  out toward the zenith by `STREAK_FADE` and weighted across their axis
+  (the bake returns a unit `streakAxis`, the same for a seed, which the
+  streaks lie along), no reserved words and
+  no integer literals, and declares the uniforms `addSky` supplies; and,
+  read as text, `addSky` has lost the noise and its uniforms, keeps the
+  moon's noise, draws the glow before the stars, the streaks and then the
+  banks after the stars and the moon, and sets the texture's wrapping,
+  filters and mipmaps),
   `floodlights` (also, since 8 November 2026, no more live lamps than a card's
   shaders hold: `lampBudget`), `distant-flags`,
   `auto-resolution`, `ui-scale`, `roll-hop`, `toon-ramp` (the overhaul's coloured

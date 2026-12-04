@@ -136,7 +136,7 @@ Every command is in COMMAND_CHEAT_SHEET.md.
 - `src/ground-lod.js` -- the ground drawn as squares, coarser with distance, within a pixel or two of the ground the ball meets (pure; tests/ground-lod.test.mjs)
 - `src/ground-bake.js` -- the Phone tier's ground painted into nested pictures round the camera and drawn from them by a small program (renderer.js `buildGroundBake`; pure; tests/ground-bake.test.mjs) -- PROJECT_HANDOFF *THE PHONE TIER*
 - `src/clouds.js`, `src/cloud-shadows.js`, `src/mist.js`, `src/godrays.js`, `src/bloom.js`, `src/daylight.js`, `src/floodlights.js` -- sky, light and atmosphere
-- `src/sky-clouds.js` -- the sky dome's painted cloud banks: the texture baked at course load (`bakeSky`), their light from the clock (`bankLight`), the drift (`bankWind`) and the GLSL `addSky` splices in (pure; tests/sky-clouds.test.mjs)
+- `src/sky-clouds.js` -- the sky dome's painted cloud banks and high streaks, and the sun's wide glow: the texture baked at course load (`bakeSky`), their light from the clock (`bankLight`), the drift (`bankWind`) and the GLSL `addSky` splices in (pure; tests/sky-clouds.test.mjs)
 - `src/map-relief.js` -- the maps' relief shading, lit from the top left of the screen (pure; tests/map-relief.test.mjs) [Relief on the maps]
 - `src/green-reading.js`, `src/green-map.js`, `src/course-map.js` -- reading a green, the maps
 - `src/camera.js`, `src/camera-tours.js`, `src/camera-prefs.js`, `src/projector.js` -- cameras (and the turn a drag gives the green and aim point views, `stepOrbit`), flyovers, the simulator bay
@@ -374,7 +374,7 @@ Each has cost real time. Search PROJECT_HANDOFF for the phrase in brackets.
 - Rendering the scene a second time redraws every shadow map unless `shadowMap.autoUpdate` is off around it; the god rays and the pond probes switch it off. [A SECOND RENDER REDRAWS EVERY SHADOW MAP]
 - The god rays draw through their own override material and only with the sun in shot; the loading screen's frame warms them, and only solid things go in their mask. [THE GOD RAYS ARE WARMED]
 - The sky dome is drawn after everything solid, at the far plane by its shader (`z = w`): a solid material that skips the depth write or test vanishes behind it, and solid things above `renderOrder` 2 give the saving back. [THE SKY IS DRAWN AFTER EVERYTHING SOLID]
-- The dome's cloud banks are one tiling texture with filters and mipmaps set by hand, one program on every tier, lit by `bankLight`'s own sun (the dome's `sun` becomes the moon at sunset); the record is `cloudBanks` because `bio.sky` is the horizon colour. [THE CLOUD BANKS ARE ONE TEXTURE, ONE PROGRAM, THEIR OWN SUN]
+- The dome's cloud banks are one tiling texture with filters and mipmaps set by hand, one program on every tier, lit by `bankLight`'s own sun (the dome's `sun` becomes the moon at sunset); the record is `cloudBanks` because `bio.sky` is the horizon colour; the high streaks draw from their own seeded stream so the banks never move. [THE CLOUD BANKS ARE ONE TEXTURE, ONE PROGRAM, THEIR OWN SUN]
 - The evening fill lifts the hemisphere's sky COLOUR at a low sun, never `hemi.intensity` (that lifts the bounce: tall grass glows after sunset); set it through daylight.js `hemiSky`. [THE EVENING FILL RISES IN THE COLOUR]
 - `T` is three.js; a local variable named `T` breaks its whole function. [`T` is three.js]
 - Never pass `T` itself as a value: the bundler then keeps all of three.js, file loaders and their fetch() included. [Never hand `T` itself on as a value]

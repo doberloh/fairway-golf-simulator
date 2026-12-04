@@ -22453,6 +22453,240 @@ against A, at tee 1 / tee 5 / tee 9, then the all-sky view (`sun`):
 - **Not measured**: the other twelve landscapes; Low and High at golden hour;
   night; the course load on the other tiers.
 
+**A2's gate pictures and the drift in motion** (3 December 2026, the frozen
+A2 capture build `bench/shots/dist-2-clouds/`, rebuilt once from the
+committed tree; Medium, seed FAIRWAY; sheets
+`bench/shots/overhaul/p2-clouds-sheets/all15/`, local).
+- **All fifteen landscapes at morning, noon, golden hour and floodlit night**,
+  hole 1's back tee looking up the hole. Nothing reads wrong for a place:
+  the deserts sparse (Desert Mountain shows only small puffs low on the
+  horizon), the Pacific Northwest, Redwood Coast and Seaside heavy. No
+  visible repeat. At floodlit night the banks are dim navy and slate, not
+  lit by the floodlights and not brighter than the sky; the stars stop at
+  their edges. Every landscape uses the SAME seed here, so the same layout
+  of banks shows in every sheet; in the game each course has its own seed.
+- **The drift**, Classic Parkland, noon, wind 20 mph (`bankWind` -0.0034 of
+  the texture a second), crops of eight frames 0.55 s apart and eight 2.05
+  s apart (`docs/studies/fairway-1-0/p2-clouds/motion.mjs`, local). Each
+  frame's sky/cloud mask was lined up with the next by the best shift:
+  overhead (looking 60 degrees up) the banks move a steady 11 px every 0.55
+  s (20 px a second) and 41 to 45 px every 2.05 s, the same shift every step;
+  after the shift 0.7 to 1.4% of the crop still differs, which is the
+  trees standing still at the crop's edge, not the bank edges. Near the
+  horizon the banks move 1 to 4 px in 2 s, too slow to judge in four
+  seconds (the trees' sway dominates that crop). **No crawl, flicker or
+  stair-step seen** in the strip: the rim keeps its shape while it moves.
+- **A pond** (Classic Parkland, noon) shows no banks in its water; the
+  banks overhead are crisp.
+- **Ultra, golden hour toward the sun** (Classic Parkland): faint god rays
+  show from a sun low behind the trees; no bank sat near enough to the sun
+  to test rays streaming from a hidden sun, so that is still not seen. The
+  3D clouds there read salmon-orange and soft against the banks' cream and
+  lavender, a clearer mismatch than at noon (clouds.js is the owner's open
+  question).
+- **Found, not A2's**: floodlit night logs about 257 WebGL warnings in the
+  capture page, "GL_INVALID_OPERATION: glDrawElementsInstanced: Mismatch
+  between texture format and sampler type", on the build before the banks
+  too (259 on `bench/shots/dist-2-medium/`). Something drawn under the
+  floodlights samples a texture with the wrong sampler type, so a draw is
+  dropped. Not traced. Smoke's `floodlit-night` fails only on errors, and
+  these are warnings.
+
+### Step A3: the high streaks and the sun's wide glow (3 December 2026)
+
+**What it adds.** Thin high cirrus behind the banks, and a second, wide halo
+round the sun. Both ride in the A2 dome: no new pass, no new texture, no
+third texture read, no tier-dependent shader text.
+
+**The streaks** (src/sky-clouds.js, *THE HIGH STREAKS*; the bake's B channel,
+which A2 left empty).
+- Tapered brush strokes: a few long sweeps along one high-wind axis (spread
+  +-0.175 rad), each bowed sideways by up to `STREAK_BEND` .36 of its length,
+  its width swelling from the ends as sin^0.6, with 1 or 2 wisps trailing
+  off its tail end (starting 72 to 92% along it, 20 to 40% of its length,
+  55 to 75% of its width), each leaving along the sweep's own heading at
+  that point (its bow turns it) turned only 0.02 to 0.05 rad, and bowed the
+  same way at .3 to .6 of the sweep's bow. The same soft field as the banks, 1 - .5 (d/w)^2 stamped along
+  the stroke and kept as the highest, wrapped at the edges, cut at .5 in
+  the shader with `fwidth`. All PLACED by eye in the game: `STREAK_SWEEPS`
+  16 sweeps at `streaks` 1; lengths 110 to 300 texels (1.3 to 3.5 plane
+  units); radius 2 to 4 texels at the middle, no stamp under 2 (a texel is
+  about .87 degrees overhead).
+- **Faded toward the zenith**: full below a sine of elevation of .34 (20
+  degrees), gone above .71 (45 degrees), `STREAK_FADE`, PLACED: one more
+  smoothstep in the shader. Overhead the plane is least squashed, so a
+  stroke that reads as a thin streak low in the sky is a broad ribbon
+  there. With the day factor below, the streaks are mostly an evening
+  feature.
+- **Only across the view** (round 8): a sweep running toward the viewer on
+  the sky plane projects as a vertical bar, which no fade or opacity cures
+  (it is geometry). Every sweep lies within .175 rad of one axis, so the
+  bake returns it (`bake.streakAxis`, a unit vector on the plane) and the
+  dome takes it as a uniform, `streakAxis`, set once per course. The
+  streak's alpha is weighted by `smoothstep(.3, .7, across)`,
+  `across = 1 - |dot(normalize(q), streakAxis)|` (`STREAK_ACROSS`, PLACED):
+  none looking along the axis either way, full looking across it. About
+  six more operations; still two texture reads, no branch.
+- **Their own seeded stream**, `seed + ':streaks'`, drawn after the banks.
+  The banks' R and G are byte for byte A2's: FNV-1a hashes of R and G were
+  taken from A2's bake before the edit (FAIRWAY/Classic Parkland a6b0adb8,
+  pin-2/Pacific Northwest 6ef0f9d1, FAIRWAY/Desert Resort 39304a2b) and a
+  test holds them.
+- **Amount per landscape**: a new field `cloudBanks.streaks`, 0 to 1, PLACED
+  by climate: Badlands and Prairie .5 and Mountain .45 (the jet stream
+  over open plains and mountain wave cirrus); Classic Parkland, Northern
+  Woods and Desert Mountain .35; Southern Pines, Lowcountry and Gulf,
+  Florida Palms, Seaside and Desert Resort .3 (and the default); the
+  Pacific Northwest .25; Redwood Coast and California Coast .2 (under a
+  marine layer); Hawaiian Resort .15 (under the trade-wind inversion).
+  The share of the texture under a cut streak, seed FAIRWAY (round 5):
+  1.3% at .15, 1.8% at .2, 2.0% at .25, 2.3% at .3, 3.2% at .35, 3.6% at
+  .45, 4.1% at .5. The bake with streaks takes about 5 to 11 ms warm and
+  13 ms for the first bake of a session (A2's: 3.9 to 9.4 warm, 12.3
+  cold). `biome-fingerprint --check`: every biome unchanged.
+- **Drawing**: from the first texture read's `.b` (renamed `here`), cut and
+  faded into the haze as the banks are, handed back through an `out vec4
+  streak`; the dome lays the streaks down first and the banks over them.
+  About 10 operations a sky pixel with the zenith fade, counted from the
+  text.
+- **Light** (`bankLight`, uniform `bankStreak`): white by day; toward a
+  gold-pink, #ffc4a2 (`STREAK_WARM`), by the whole of warmth
+  (`STREAK_WARMTH` 1; the banks' lit side takes only .6 of it), so they
+  colour before the banks (warmth rises from 26 degrees of sun down; the
+  dome's afterglow, which the plan named, starts only at 12 degrees, too
+  late to colour them first); the air's tint as the lit side takes it;
+  opacity .5 (`STREAK_OPACITY`) times (`STREAK_DAY` .3 + .7 x warmth), so
+  .15 at noon and nearly .5 at golden hour, falling to a tenth by night
+  (`STREAK_NIGHT` .9). PLACED.
+
+**The wide glow** (`skyGlow`, uniforms `glowSun` and `glowTint`): `pow(max(dot(d,
+glowSun), 0.), 8.)` (`GLOW_POWER`) times the key light's colour times a
+strength from .04 at noon (`GLOW_NOON`) to .42 at a low sun (`GLOW_LOW`),
+by warmth, times (1 - nightness); added to the dome beside the sun's own
+glow, under the stars, the moon, the streaks and the banks. PLACED.
+**Centred on the sun's own direction**, not the dome's `sun` and not the
+banks' eased light: the sun's direction keeps going under the horizon after
+sunset and never jumps (a test: under 2 degrees a three-minute step from
+19.0 to 21.0 h), and nightness takes the glow to nothing as it sets. The
+banks' light was not used because it crosses the zenith toward the moon
+in the twenty minutes after sunset, and a halo following it would climb
+overhead. The key's colour after the swap is the low sun's own, as for the
+lit side.
+
+**Tuning rounds** (A3 capture build `bench/shots/dist-2-a3/`; Classic
+Parkland, Desert Resort, the Pacific Northwest and Seaside on Medium at noon,
+golden hour and sunset, Classic Parkland on Phone and Ultra):
+1. 10 sweeps, radius 1.4 to 3.2 texels, 0 to 2 wisps, opacity .45:
+   hairlines, hardly seen from a tee.
+2. 16 sweeps, radius 3 to 6.5, 2 to 5 wisps turned up to .48 rad, opacity
+   .5: seen, but nearly straight, like vapour trails from aircraft.
+3. Bowed more (.36 of their length, was .22) and shorter (110 to 300 texels,
+   was 130 to 360). Low in the sky right (long peach sweeps at golden hour
+   on Seaside); overhead, broad pale ribbons with a fork, pinned against
+   the banks (Desert Resort, looking 50 degrees up): at radius 6.5 texels a
+   stroke is about 11 degrees wide overhead against about 5 degrees tall at
+   30 degrees up, and a wisp leaving at up to .48 rad reads as a split
+   trail.
+4. Radius 2 to 4 texels, 1 or 2 wisps off the end turned only 0.03 to
+   0.09 rad from the sweep's START heading, faded out from 35 to 60
+   degrees of elevation (Medium only, Classic Parkland, Desert Resort,
+   Seaside, Pacific Northwest; noon at 30 and 50 degrees up, golden hour,
+   sunset). Golden hour and sunset right. Looking 30 degrees up, still two
+   pale ribbons in a Y: the sweep's bow had turned its tail away from its
+   start heading, so a wisp leaving "parallel" to the start split from the
+   tail; and at 30 degrees the fade had not begun.
+5. Wisps leave along the sweep's own heading where they start and bow the
+   same way; the fade runs from 20 to 45 degrees. Overhead clean, golden
+   hour and sunset as good as before; 30 degrees up, one sweep seen end-on
+   still hung under a bank as two pale strips, like drips.
+6. The fade from about 12 to 30 degrees, and the streaks faint by day
+   (`STREAK_DAY` .3). Noon clean at 50 and 30 degrees up and from the tee
+   (the drips gone, a trace at most), **but golden hour and sunset lost
+   most of their sweeps** (Seaside, Desert Resort): round 5's long arcs ran
+   about 15 to 35 degrees up, and the fade took most of them.
+7. Round 5's fade (20 to 45 degrees) with round 6's day factor
+   (`STREAK_DAY` .3): kept. Golden hour and sunset as round 5 (Seaside's
+   long peach arcs, Desert Resort's arc over the mountains). At noon the
+   end-on stroke on seed FAIRWAY still shows as two faint pale strips under
+   a bank on Desert Resort, 30 degrees up and from the tee: much fainter
+   than round 5, still readable; and at golden hour and sunset a pale
+   vertical bar beside the good arc.
+8. The streaks weighted by how far the view looks across their axis
+   (above), the fade and day factor as round 7: kept. Desert Resort's tee
+   view at noon clean (the strips gone), and nothing at 30 or 50 degrees
+   up; at golden hour and sunset the pale vertical bar gone, the arc kept
+   but fainter than round 7 where the view is not square across the axis;
+   Seaside's evening sweeps likewise kept, fainter. Turned 90 degrees from
+   the sun at golden hour (along the axis on seed FAIRWAY) there are no
+   streaks, as designed. Medium only; Classic Parkland, Desert Resort,
+   Seaside.
+
+**Seen in the game**, stills, no page or shader error:
+- Round 3 (Phone, Medium, Ultra): at noon a few pale curved strokes, faint
+  against the blue, behind the banks; at golden hour long warm-pink sweeps
+  across the sky near the sun, ahead of the banks' own cream; at sunset
+  pink streaks over the desert's mountains. Overhead, broad forked ribbons
+  (above).
+- Round 8, kept (Medium; Classic Parkland, Desert Resort, Seaside; the
+  session looked at Seaside's sheet, and at Desert Resort's from round 7):
+  noon clean from the tee and looking 30 and 50 degrees up; at golden hour
+  toward the sun a long warm sweep high in the picture and a fainter one
+  lower; turned 90 degrees, none; at sunset a soft sweep over the banks.
+  Subtle, and right.
+- The wide glow shows at golden hour as a warmer, lighter sky round the sun
+  (Seaside, toward the sun); faint otherwise; not seen at noon.
+- Sheets, A2 beside A3: `bench/shots/overhaul/p2-a3-sheets/`, local (Classic
+  Parkland, Desert Resort and Seaside on Medium from round 8; the Pacific
+  Northwest from round 7; Phone and Ultra from round 3, before the streaks
+  were thinned and faded).
+
+**Not seen**: the streaks drifting (same plane and drift as the banks); night
+and twilight with streaks; the glow across the minutes of sunset in the game
+(tested in Node only); Low and High; the kept version on Phone and Ultra;
+the other twelve landscapes; the environment map's refresh with streaks. A
+course whose axis points at the sun at golden hour will show no streaks
+toward the sunset; which seeds do is the seed's (not weighed).
+
+**Dead ends**: hairline strokes (round 1); straight strokes, read as
+aircraft trails (round 2); broad ribbons overhead at radius 6.5 texels, and
+wisps forking off at up to .48 rad, read as a split vapour trail (round 3);
+wisps "parallel" to a bowed sweep's start heading, which still split from
+its tail, and a zenith fade starting at 35 degrees, too high (round 4);
+end-on strips at 30 degrees, which read as drips at full day opacity
+(round 5); a fade of 12 to 30 degrees removes the evening sweeps (round 6);
+fades and opacity for the end-on sweeps at all (rounds 5 to 7): they
+project as vertical bars whatever their strength.
+A halo centred on the banks' eased light, ruled out on paper (it climbs
+overhead after sunset).
+
+**Frame measurement: three runs of nine, the rest owed** (3 December 2026,
+`docs/studies/fairway-1-0/p2-a3-measure.sh`, local; A the banks alone
+`bench/ab/2-a2`, B this step `bench/ab/2-a3`, four rounds, Classic Parkland
+at noon). The owner started a game during the fourth run, the run was
+stopped, and nothing measured after that is kept. Card time, best-load
+line, B against A, tee 1 / tee 5 / tee 9, then the all-sky view:
+
+| Run | Tees | All sky |
+|---|---|---|
+| Phone | +0.3 / 0.0 / -0.8% | +6.3% (0.10 ms on both to two places; medians 0.10 and 0.11) |
+| Low | -2.8 / +0.7 / +0.2% | +0.8% |
+| Medium | 0.0 / -0.1 / -0.1% | +1.5% (0.34 to 0.35 ms) |
+
+- **So far: level from a tee, and a hair more in the all-sky view** (a few
+  thousandths of a millisecond), as about twenty more operations a sky pixel
+  would give. The all-sky view is the owner's exception (measured and
+  reported, not held to the rule), and the owner accepted "level" for the
+  banks in an answer worded to cover this step too (work page, 3 December
+  2026: "Accept level for the clouds").
+- The Low run's fourth round is disturbed on both builds (processor time
+  1.3 to 1.5 ms against 0.8 to 0.9, card time up 0.02 to 0.06 ms):
+  something else started on the machine. Its best-load line is from the
+  earlier rounds.
+- **Owed, with the card free**: High and Ultra at noon; Phone, Medium and
+  Ultra at golden hour, where the streaks and the glow are at full
+  strength; Desert Resort on Medium; and Low again. Not measured: night, the
+  other landscapes.
+
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 
 Owed since the 0.9.25 release run, where it failed beside a game on both

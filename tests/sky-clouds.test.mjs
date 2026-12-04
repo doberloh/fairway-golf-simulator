@@ -1,10 +1,11 @@
-// The painted cloud banks (src/sky-clouds.js; Fairway 1.0, piece 2, step A2).
+// The painted cloud banks and the high streaks (src/sky-clouds.js; Fairway
+// 1.0, piece 2, steps A2 and A3).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
- bakeSky, measuredCover, bankWind, bankLight, sunDirection, DEFAULT_SKY, SKY_SIZE, CLOUD_DAY,
- SKY_BANK_GLSL, SKY_BANK_UNIFORMS, BANK_EDGE,
+ bakeSky, measuredCover, measuredStreaks, bankWind, bankLight, sunDirection, DEFAULT_SKY, SKY_SIZE, CLOUD_DAY,
+ SKY_BANK_GLSL, SKY_BANK_UNIFORMS, BANK_EDGE, STREAK_EDGE, STREAK_FADE, STREAK_OPACITY, STREAK_DAY, STREAK_ACROSS,
 } from '../src/sky-clouds.js';
 import {BIOMES} from '../src/biomes.js';
 import {solarState} from '../src/daylight.js';
@@ -12,12 +13,59 @@ import {solarState} from '../src/daylight.js';
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 const banksOf = key => BIOMES[key].cloudBanks;
 
-test('the bake is RGBA8 at the stated size, the A3 channel left empty', () => {
+test('the bake is RGBA8 at the stated size, A at 255', () => {
  const b = bakeSky('FAIRWAY', DEFAULT_SKY);
  assert.equal(b.width, SKY_SIZE); assert.equal(b.height, SKY_SIZE);
  assert.ok(b.data instanceof Uint8Array);
  assert.equal(b.data.length, SKY_SIZE * SKY_SIZE * 4);
- for (let i = 2; i < b.data.length; i += 4) { if (b.data[i] !== 0 || b.data[i + 1] !== 255) assert.fail(`texel ${i >> 2}: B ${b.data[i]}, A ${b.data[i + 1]}`); }
+ for (let i = 3; i < b.data.length; i += 4) { if (b.data[i] !== 255) assert.fail(`texel ${i >> 2}: A ${b.data[i]}`); }
+});
+
+// A3 added the streaks in B from their own seeded stream. The banks' R and G
+// must be byte for byte what A2 baked, or every bank the owner has seen moves.
+// The hashes were taken from A2's bake (3 December 2026, before A3's edit).
+test("the streaks moved no bank: R and G are A2's, byte for byte", () => {
+ const fnv = data => { let h = 2166136261; for (let i = 0; i < data.length; i += 4) { h ^= data[i]; h = Math.imul(h, 16777619); h ^= data[i + 1]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
+ // The A2 records (cover, size) of those landscapes, whatever `streaks` says.
+ assert.equal(fnv(bakeSky('FAIRWAY', {...banksOf('parkland')}).data), 'a6b0adb8');
+ assert.equal(fnv(bakeSky('pin-2', {...banksOf('pacnw')}).data), '6ef0f9d1');
+ assert.equal(fnv(bakeSky('FAIRWAY', {...banksOf('dresort')}).data), '39304a2b');
+ // And the streaks' amount touches only B.
+ const a = bakeSky('s', {cover: .3, size: 1, streaks: 0}).data, b = bakeSky('s', {cover: .3, size: 1, streaks: 1}).data;
+ for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1]) assert.fail(`texel ${i >> 2} moved`);
+});
+
+// Round 8: the bake hands the shader the sweeps' common axis. It is a unit
+// vector, the same for a seed whatever the record, and the streaks lie along
+// it: stepping along the axis from a streak texel stays on a streak far more
+// often than stepping across it.
+test('the bake returns the streaks\' common axis, and they lie along it', () => {
+ const a = bakeSky('axis', {cover: .3, size: 1, streaks: 1}), b = bakeSky('axis', {cover: .1, size: .8, streaks: .2});
+ const [x, y] = a.streakAxis;
+ assert.ok(Math.abs(Math.hypot(x, y) - 1) < 1e-9);
+ assert.deepEqual(a.streakAxis, b.streakAxis);
+ const W = a.width, on = (i, j) => a.data[((((j % W) + W) % W) * W + (((i % W) + W) % W)) * 4 + 2] >= 128;
+ let along = 0, across = 0, n = 0;
+ for (let j = 0; j < W; j += 2) for (let i = 0; i < W; i += 2) {
+  if (!on(i, j)) continue; n++;
+  if (on(Math.round(i + x * 8), Math.round(j + y * 8))) along++;
+  if (on(Math.round(i - y * 8), Math.round(j + x * 8))) across++;
+ }
+ assert.ok(n > 100 && along > across * 2, `along ${along}, across ${across} of ${n}`);
+});
+
+test('B holds streaks in proportion to the record: none at 0, more with more', () => {
+ const at = s => measuredStreaks(bakeSky('streaks', {cover: .3, size: 1, streaks: s}));
+ assert.equal(at(0), 0);
+ const low = at(.2), mid = at(.5), high = at(1);
+ assert.ok(low > 0 && low < mid && mid < high, `${low} ${mid} ${high}`);
+ // Thin and sparse: under a sixth of the sky even at the most (every
+ // landscape's record is .5 or less: about 7% or less).
+ assert.ok(high < .16, `streak cover ${high}`);
+ // Every landscape's record sets its own amount, inside 0 to 1.
+ for (const [key, bio] of Object.entries(BIOMES)) assert.ok(bio.cloudBanks.streaks >= 0 && bio.cloudBanks.streaks <= 1, key);
+ const src = fs.readFileSync(new URL('../src/biomes.js', import.meta.url), 'utf8');
+ assert.equal((src.match(/cloudBanks: \{cover: [.0-9]+, size: [.0-9]+, streaks: /g) || []).length, 16, 'DEFAULTS and the 15 LAND entries');
 });
 
 test('the bake is the same for a seed and differs between seeds', () => {
@@ -47,11 +95,14 @@ const step = (data, W, H, c, x) => {
 // Problems with the wrap between the last column and the first, as messages.
 const seamProblems = (data, W, H) => {
  const out = [];
- for (const c of [0, 1]) {
+ for (const c of [0, 1, 2]) {
   const seam = step(data, W, H, c, 0);
+  // Against the busiest interior column, not the average one: the streaks
+  // are sparse, and a stroke that happens to run along the seam's line makes
+  // that column busy without any seam (seen in A3 round 3).
   let mean = 0, max = 0;
-  for (let x = 1; x < W; x++) { const s = step(data, W, H, c, x); mean += s.mean / (W - 1); max = Math.max(max, s.max); }
-  if (seam.mean > mean * 2 + 1) out.push(`channel ${c}: mean step across the seam ${seam.mean.toFixed(2)}, inside ${mean.toFixed(2)}`);
+  for (let x = 1; x < W; x++) { const s = step(data, W, H, c, x); mean = Math.max(mean, s.mean); max = Math.max(max, s.max); }
+  if (seam.mean > mean * 1.05 + 1) out.push(`channel ${c}: mean step across the seam ${seam.mean.toFixed(2)}, the busiest column inside ${mean.toFixed(2)}`);
   if (seam.max > max) out.push(`channel ${c}: worst step across the seam ${seam.max}, inside ${max}`);
  }
  return out;
@@ -123,7 +174,7 @@ test('the drift follows the wind: toward its bearing, faster in a stronger wind'
 const lightAt = (hour, key = 'parkland') => {
  const bio = BIOMES[key], s = solarState(hour, bio.sun, bio.light?.shade);
  const shade = {r: .3, g: .35, b: .5};
- return {s, o: bankLight(s, shade, {lit: {}, shade: {}, sun: [0, 0]})};
+ return {s, o: bankLight(s, shade, {lit: {}, shade: {}, sun: [0, 0], streak: {}, glow: {}, glowSun: [0, 0, 0]})};
 };
 const lum = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
 
@@ -162,16 +213,55 @@ test('noon is as before; golden hour has a gold lit side over a cooler shade; ni
  assert.ok(lum(n.o.lit) < .12 && lum(n.o.shade) < .12, `${lum(n.o.lit).toFixed(3)} / ${lum(n.o.shade).toFixed(3)}`);
 });
 
+test('the streaks: white and seen by day, gold-pink before the banks at a low sun, nearly gone at night', () => {
+ const noon = lightAt(12.5), gold = lightAt(18.9), night = lightAt(0);
+ for (const k of ['r', 'g', 'b']) assert.ok(Math.abs(noon.o.streak[k] - CLOUD_DAY[k]) < 1e-6, k);
+ // Faint by day (STREAK_DAY of the evening's), full at golden hour.
+ assert.ok(Math.abs(noon.o.streak.a - STREAK_OPACITY * STREAK_DAY) < 1e-6, `noon opacity ${noon.o.streak.a}`);
+ assert.ok(gold.o.streak.a > noon.o.streak.a * 2.5 && gold.o.streak.a <= STREAK_OPACITY, `golden opacity ${gold.o.streak.a}`);
+ // Warmer than the banks' lit side at golden hour (red over blue).
+ assert.ok(gold.o.streak.r / gold.o.streak.b > gold.o.lit.r / gold.o.lit.b, 'the streaks colour first');
+ assert.ok(night.o.streak.a < STREAK_OPACITY * .15 && lum(night.o.streak) < .12);
+});
+
+test('the wide glow: faint at noon, strong at a low sun, gone at night, and it never jumps across sunset', () => {
+ const strength = o => Math.max(o.glow.r, o.glow.g, o.glow.b);
+ const noon = lightAt(12.5), gold = lightAt(18.9);
+ assert.ok(strength(noon.o) < .06 && strength(gold.o) > strength(noon.o) * 4, `${strength(noon.o)} ${strength(gold.o)}`);
+ for (const h of [21, 23, 0, 3]) assert.equal(strength(lightAt(h).o), 0, `hour ${h}`);
+ // Its centre is the sun's own direction, which keeps going under the
+ // horizon after sunset: in steps of three minutes it turns a degree or less,
+ // where the dome's `sun` turns half the sky at the swap.
+ let last = null, worst = 0;
+ for (let h = 19; h <= 21; h += .05) {
+  const g = lightAt(h).o.glowSun.slice();
+  if (last) worst = Math.max(worst, Math.acos(Math.min(1, g[0] * last[0] + g[1] * last[1] + g[2] * last[2])));
+  last = g;
+ }
+ assert.ok(worst < 2 * Math.PI / 180, `the glow's centre turned ${(worst * 180 / Math.PI).toFixed(2)} degrees in three minutes`);
+});
+
 test('the shader has no fractal noise and declares what the dome must supply', () => {
  assert.ok(!/fbm/i.test(SKY_BANK_GLSL + SKY_BANK_UNIFORMS));
- for (const u of ['sampler2D skyBanks', 'float bankScale', 'bankWind', 'bankSun', 'bankLit', 'bankShade']) assert.ok(SKY_BANK_UNIFORMS.includes(u), u);
+ for (const u of ['sampler2D skyBanks', 'float bankScale', 'bankWind', 'bankSun', 'streakAxis', 'bankLit', 'bankShade', 'glowSun', 'glowTint', 'vec4 bankStreak']) assert.ok(SKY_BANK_UNIFORMS.includes(u), u);
+ // Round 8: the streaks weighted by how far the view looks across their axis.
+ assert.ok(SKY_BANK_GLSL.includes('float across=1.-abs(dot(normalize(q+vec2(.0001)),streakAxis));'));
+ assert.ok(SKY_BANK_GLSL.includes(`smoothstep(${STREAK_ACROSS[0]},${STREAK_ACROSS[1]},across)`));
  // The dome's own uniforms it reads, which addSky declares.
  for (const u of ['afterglow', 'skyTime']) assert.ok(new RegExp(`\\b${u}\\b`).test(SKY_BANK_GLSL), u);
- assert.match(SKY_BANK_GLSL, /vec4 skyBank\(vec3 d\)/);
- // Two texture reads, no more.
+ assert.match(SKY_BANK_GLSL, /vec4 skyBank\(vec3 d,out vec4 streak\)/);
+ assert.match(SKY_BANK_GLSL, /vec3 skyGlow\(vec3 d\)/);
+ // Two texture reads, no more: the streaks come from the first one's B.
  assert.equal((SKY_BANK_GLSL.match(/texture2D\(/g) || []).length, 2);
- // The cut is the same number the cover test measures.
- assert.ok(SKY_BANK_GLSL.includes(String(BANK_EDGE)));
+ assert.match(SKY_BANK_GLSL, /here\.b/);
+ // The streaks fade out toward the zenith (A3 round 4: broad ribbons
+ // overhead), full below STREAK_FADE[0] and gone above STREAK_FADE[1].
+ // Round 7: full below 20 degrees, gone above 45 (round 6's 12 to 30 took
+ // the evening sweeps away).
+ assert.ok(STREAK_FADE[0] < STREAK_FADE[1] && STREAK_FADE[0] <= Math.sin(21 * Math.PI / 180) && STREAK_FADE[1] <= Math.sin(46 * Math.PI / 180));
+ assert.ok(SKY_BANK_GLSL.includes(`1.-smoothstep(${STREAK_FADE[0]},${STREAK_FADE[1]},d.y)`));
+ // The cuts are the same numbers the cover tests measure.
+ assert.ok(SKY_BANK_GLSL.includes(String(BANK_EDGE)) && SKY_BANK_GLSL.includes(String(STREAK_EDGE)));
  // Words GLSL ES 3.0 reserves, one of which once blanked the course (mist.js).
  for (const w of ['sample', 'patch', 'filter', 'input', 'output', 'common', 'active']) assert.ok(!new RegExp(`\\b${w}\\b`).test(SKY_BANK_GLSL), w);
  // Every number is a float literal (GLSL ES does not convert ints).
@@ -188,12 +278,16 @@ test('the dome draws the banks and nothing of the old noise', () => {
  assert.ok(!/\bfbm\s*\(/.test(body), 'fbm is called');
  assert.ok(!/\bcloudAmount\b|\bcloudLight\b|uniform float cloud\b|waterMurk/.test(body), 'an old cloud uniform is left');
  assert.ok(body.includes('${SKY_BANK_UNIFORMS}') && body.includes('${SKY_BANK_GLSL}'));
- assert.match(body, /vec4 bank=skyBank\(d\);col=mix\(col,bank\.rgb,bank\.a\)/);
- for (const u of ['skyBanks', 'bankScale', 'bankWind', 'bankSun', 'bankLit', 'bankShade']) assert.ok(new RegExp(`\\b${u}:\\{value:`).test(body), `${u} has no uniform value`);
+ // The streaks laid down first, the banks over them (A3).
+ assert.match(body, /vec4 streak;vec4 bank=skyBank\(d,streak\);col=mix\(col,streak\.rgb,streak\.a\);col=mix\(col,bank\.rgb,bank\.a\)/);
+ for (const u of ['skyBanks', 'bankScale', 'bankWind', 'bankSun', 'bankLit', 'bankShade', 'bankStreak', 'glowSun', 'glowTint']) assert.ok(new RegExp(`\\b${u}:\\{value:`).test(body), `${u} has no uniform value`);
  // The moon still has its noise.
  assert.match(body, /float noise\(vec2 p\)/);
- // The banks come after the stars and the moon in the composite.
- assert.ok(body.indexOf('skyBank(d)') > body.indexOf('moonAmount>.001') && body.indexOf('skyBank(d)') > body.indexOf('starness>.001'));
+ // The banks come after the stars and the moon in the composite; the wide
+ // glow before them all, beside the sun's own glow.
+ const banks = body.indexOf('skyBank(d,streak)');
+ assert.ok(banks > body.indexOf('moonAmount>.001') && banks > body.indexOf('starness>.001'));
+ assert.ok(body.indexOf('col+=skyGlow(d)') > 0 && body.indexOf('col+=skyGlow(d)') < body.indexOf('starness>.001'));
  // The texture: repeat both ways, linear with mipmaps.
  for (const s of ['RepeatWrapping', 'LinearMipmapLinearFilter', 'generateMipmaps=true', 'magFilter=T.LinearFilter']) assert.ok(body.includes(s), s);
 });

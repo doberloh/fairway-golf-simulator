@@ -1933,7 +1933,7 @@ export class GolfView{
   banks.anisotropy=Math.min(4,this.renderer.capabilities.getMaxAnisotropy());banks.needsUpdate=true;
   const drift=bankWind(this.world.settings?.wind||0,this.world.settings?.windDirection||0);
   this.skyShadeBase=new T.Color(bio.light?.shade||'#8494bc');
-  const material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(blue?'#0c2035':toon?'#64bcdf':bio.waterTint)},horizon:{value:new T.Color(blue?'#3c6176':bio.sky)},sun:{value:sunDir},skyTime:this.foliageTime,skyBanks:{value:banks},bankScale:{value:1/SKY_TILE},bankWind:{value:new T.Vector2(...drift)},bankSun:{value:new T.Vector2(0,0)},bankLit:{value:new T.Color(.97,.975,.96)},bankShade:{value:this.skyShadeBase.clone()},glowColor:{value:new T.Color(1,.72,.35)},afterglow:{value:0},discColor:{value:new T.Color(1,.96,.83)},starness:{value:0},starAngle:{value:0},starAxis:{value:new T.Vector3(...STAR_AXIS)},moonDir:{value:new T.Vector3(0,-1,0)},moonColor:{value:new T.Color()},moonRadius:{value:.04},moonAmount:{value:0}},vertexShader:'varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',fragmentShader:`varying vec3 vSky;uniform vec3 top,horizon,sun,glowColor,discColor;uniform vec3 starAxis;uniform float skyTime,starness,starAngle,afterglow;uniform vec3 moonDir,moonColor;uniform float moonRadius,moonAmount;${SKY_BANK_UNIFORMS}
+  const material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(blue?'#0c2035':toon?'#64bcdf':bio.waterTint)},horizon:{value:new T.Color(blue?'#3c6176':bio.sky)},sun:{value:sunDir},skyTime:this.foliageTime,skyBanks:{value:banks},bankScale:{value:1/SKY_TILE},bankWind:{value:new T.Vector2(...drift)},bankSun:{value:new T.Vector2(0,0)},bankLit:{value:new T.Color(.97,.975,.96)},bankShade:{value:this.skyShadeBase.clone()},bankStreak:{value:new T.Vector4(.97,.975,.96,0)},streakAxis:{value:new T.Vector2(...(bake.streakAxis||[1,0]))},glowSun:{value:new T.Vector3(0,1,0)},glowTint:{value:new T.Color(0,0,0)},glowColor:{value:new T.Color(1,.72,.35)},afterglow:{value:0},discColor:{value:new T.Color(1,.96,.83)},starness:{value:0},starAngle:{value:0},starAxis:{value:new T.Vector3(...STAR_AXIS)},moonDir:{value:new T.Vector3(0,-1,0)},moonColor:{value:new T.Color()},moonRadius:{value:.04},moonAmount:{value:0}},vertexShader:'varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',fragmentShader:`varying vec3 vSky;uniform vec3 top,horizon,sun,glowColor,discColor;uniform vec3 starAxis;uniform float skyTime,starness,starAngle,afterglow;uniform vec3 moonDir,moonColor;uniform float moonRadius,moonAmount;${SKY_BANK_UNIFORMS}
  /* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  // (The moon's seas still use noise(); the clouds' fbm went with A2.)
  ${SKY_BANK_GLSL}
@@ -1954,7 +1954,7 @@ export class GolfView{
   float core=smoothstep(.42,0.,length(f-c));core*=core*core;
   return step(1.-density,h)*core*(.55+.45*sin(t*1.7+h*63.));
  }
- void main(){vec3 d=normalize(vSky);float h=max(d.y,0.);vec3 col=mix(horizon,top,pow(h,.55));float glow=pow(max(dot(d,sun),0.),64.);col+=glowColor*glow*.35;col=mix(col,discColor,smoothstep(.99955,.9998,dot(d,sun)));
+ void main(){vec3 d=normalize(vSky);float h=max(d.y,0.);vec3 col=mix(horizon,top,pow(h,.55));float glow=pow(max(dot(d,sun),0.),64.);col+=glowColor*glow*.35;col+=skyGlow(d);col=mix(col,discColor,smoothstep(.99955,.9998,dot(d,sun)));
   // THE AFTERGLOW (the cartoon overhaul's lighting, round 2): while the sun is
   // low and for a while after it sets, the horizon under it burns orange and
   // the horizon opposite takes a pink band (the Belt of Venus) -- the colour a
@@ -1985,7 +1985,7 @@ export class GolfView{
    }
   }
   // The banks last, over the stars and the moon (sky-clouds.js skyBank).
-  vec4 bank=skyBank(d);col=mix(col,bank.rgb,bank.a);gl_FragColor=vec4(col,1.);
+  vec4 streak;vec4 bank=skyBank(d,streak);col=mix(col,streak.rgb,streak.a);col=mix(col,bank.rgb,bank.a);gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
@@ -3945,7 +3945,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    // colour, cool at golden hour and dark by night; and their own sun, which
    // keeps the setting sun's bearing and eases to the moon, where `sun` above
    // swaps to the moon in one frame.
-   if(u.bankLit){const o=this.skyBankLight??={lit:u.bankLit.value,shade:u.bankShade.value,sun:[0,0]};o.lit=u.bankLit.value;o.shade=u.bankShade.value;bankLight(solar,this.skyShadeBase,o);u.bankSun.value.set(o.sun[0],o.sun[1]);}
+   if(u.bankLit){const o=this.skyBankLight??={lit:null,shade:null,sun:[0,0],streak:{r:0,g:0,b:0,a:0},glow:null,glowSun:[0,1,0]};o.lit=u.bankLit.value;o.shade=u.bankShade.value;o.glow=u.glowTint.value;bankLight(solar,this.skyShadeBase,o);u.bankSun.value.set(o.sun[0],o.sun[1]);u.bankStreak.value.set(o.streak.r,o.streak.g,o.streak.b,o.streak.a);u.glowSun.value.set(o.glowSun[0],o.glowSun[1],o.glowSun[2]);}
    // The sun's halo and its disc cool off as the moon takes over.
    u.glowColor.value.copy(GLOW_DAY).lerp(GLOW_NIGHT,1-solar.dayness);
    u.discColor.value.copy(DISC_DAY).lerp(DISC_NIGHT,1-solar.dayness);
