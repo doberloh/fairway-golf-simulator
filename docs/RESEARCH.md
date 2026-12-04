@@ -22967,8 +22967,9 @@ line the rule is judged on):
   would give: recorded as level, not as faster. The owner's "Accept level
   for the clouds" (3 December 2026) was asked of the painted banks and
   covered the streaks and glow; it was not asked of this step, so level
-  here is put to the owner on the work page (4 December 2026) rather than
-  filed under that answer. Low's median line reads 2.7 to 8.0% faster at every spot and its
+  here was put to the owner on the work page rather than filed under that
+  answer; the owner accepted it (4 December 2026, 12:12 pm: "Accept: faster
+  as a whole is enough"). Low's median line reads 2.7 to 8.0% faster at every spot and its
   best-load line level (-0.5 to +0.4%): called level.
 - **Lines that read slower by more than about 1.5%**, each on one line of
   the two and not repeated on the other: High, tee 5, best load +4.5%
@@ -23225,8 +23226,9 @@ line the rule is judged on):
   frame and no new work on the card would give (with a covered sun the
   mask is still drawn, strength .05, not 0). Recorded as level, not as
   faster; the owner's "Accept level for the clouds" (3 December 2026) was
-  not asked of this step, so level here is put to the owner on the work
-  page (4 December 2026) with step 2's. Phone, Low and Medium draw no
+  not asked of this step, so level here was put to the owner on the work
+  page with step 2's, and accepted (4 December 2026, 12:12 pm: "Accept:
+  faster as a whole is enough"). Phone, Low and Medium draw no
   shafts and do no new work.
 - **One line reads slower by more than about 1.5%**: Ultra, tee 9, best
   load +3.9% (2.44 > 2.54 ms; median -0.1%, 2.56 on both). It is one line
@@ -23480,8 +23482,8 @@ within about 10% of these.
   on Desert Resort (12%).
 - **B, softer**: half .28, level 0: edge **137 to 139 m**. Full shade 23.1%,
   38.6% and 8.0%; part shade 13.8%, 15.5% and 7.8%. **The default in the
-  code, kept after the coordinator's look at the sheets; the owner's pick
-  is still to come.**
+  code, and the owner's pick** (the work page, 4 December 2026, 12:12 pm:
+  "B: softer (edge about 140 m)").
 - **C, softest**: half .30, level 3: edge **229 to 231 m**, a broad gentle
   dimming. Full shade 19.0%, 34.2% and 5.7%; part shade 21.9%, 24.4% and
   12.4%.
@@ -23621,10 +23623,11 @@ against the pinned banks' soft shade and the shafts' fade):
   to 10.4%). The all-sky view is faster or level.
 - Phone, Low and Medium draw no cloud shade and no shafts; of this work
   only step 2's pinned banks reach them, measured level (*step 2*).
-- **Level at steps 2, 4 and 6 taken alone is put to the owner on the work
-  page** (4 December 2026): their rule asks every change to be faster, and
-  their "Accept level for the clouds" was asked of the painted banks and
-  the streaks and glow.
+- **Level at steps 2, 4 and 6 taken alone is accepted by the owner** (the
+  work page, 4 December 2026, 12:12 pm: "Accept: faster as a whole is
+  enough"). It was asked because the rule asks every change to be faster,
+  and their "Accept level for the clouds" was asked of the painted banks
+  and the streaks and glow.
 
 **Checks on this build** (4 December 2026, no game on the card): the whole
 Node suite, 2,074 tests, none failing (the runner counts 2,073 passes and no failure);
@@ -23873,15 +23876,21 @@ loading screen (as `drawEverythingOnce` does for the day state).
 
 ### Step B3: greens that stay lit at a low sun (4 December 2026)
 
-**Status: BUILT AND SWITCHED OFF** (`ground.js GREENS_LIT_CODE = false`),
-pending the owner's pick of a strength from the sheets and a saving measured
-beside it (*Frame measurement* at the end: with P1 alone it is level at best,
-not faster). The saving P1 is ON
+**Status: SWITCHED ON at medium on 4 December 2026, at the owner's word**
+(`ground.js GREENS_LIT_CODE = true`, the ground's program key v89). On the
+work page, 12:13 pm, to "Greens in evening shade: how much light should
+they keep?" the owner answered "Medium"; to "The greens light measures
+level, not faster. Is level enough to switch it on?" the owner answered
+"Yes: level is enough for the greens light". It measured level, not faster
+(*Frame measurement* at the end); B3 on with P1 against the build before
+both was never measured in one run. Until then it was built and switched
+off. The saving P1 is ON
 (`FAR_FLOOR_SKIP = true`); P2 (`SUN_TERMS_ON_CPU`) and P3
 (`ground-bake.js BAKE_DECODE_ONCE`) are built and OFF. Seen in stills on
 Medium and High on Classic Parkland, the Pacific Northwest and Desert Resort,
-and on Phone on Classic Parkland. **Not played, not seen in motion, not seen
-on Low (console only), on Ultra, or on a built course.** Plan and study
+and on Phone on Classic Parkland; on Low and Ultra since (Classic Parkland
+hole 13, sun 10 degrees, below). **Not played, not seen in motion, not seen
+on a built course.** Plan and study
 scripts: `docs/studies/fairway-1-0/p2-greens-lit/` (local).
 
 **The problem.** At a low sun a putting green in a tree's or a hill's cast
@@ -24189,10 +24198,26 @@ inside one run.
 Phone, Low and Medium, P1's saving (3 to 9%) is larger than anything B3 read
 there. On Classic Parkland and every landscape ringed by painted forest P1
 saves nothing, so B3 with it is level, not faster. **B3 on with P1 against the build before both (2-s6 against 2-b3-lit)
-was not measured directly**; the two halves were. B3 stays switched off. It
-goes on only with a saving measured beside it that covers it on every tier
-(step B4, far shadows, is where the piece 2 plan meant it to come from) or on
-the owner's word that level is enough for it.
+was not measured directly**; the two halves were. It was to go on only with
+a saving measured beside it that covers it on every tier (step B4, far
+shadows, where the piece 2 plan meant it to come from) or on the owner's
+word that level is enough for it. Step B4 gave no such saving (below and
+*Step B4*), and the owner said level is enough (4 December 2026, 12:13 pm),
+so it is ON at medium.
+
+**Seen on Low and Ultra** (4 December 2026, the B3 capture build,
+`docs/studies/fairway-1-0/p2-greens-lit/shoot.mjs strength parkland <tier>
+10 13`; sheets `strength-parkland-{low,ultra}-sun10-hole13-{close,approach,above}.jpg`
+in `bench/shots/overhaul/p2-greens-lit-sheets/`, local). From 9 m up the
+shaded part of the green goes from a dark green to an olive green with its
+mowing stripes showing, on both tiers; the sunlit strip is unchanged and
+the dark collar round the green stays dark, so the green's outline shows
+inside the shade (the known look). On Low the shadows are softer and
+blotchier (its 512 map) and the lift reads the same way. From eye height
+at 25 m the green is a thin band and the change is hard to see. The pixel
+counts on these sheets are not usable: this capture mode runs the game's
+clock, so swaying shadows move between panels (on Ultra mild changed more
+pixels than medium).
 
 **Smoke.** On the committed tree (B3 off, P1 on): 51 of 51 journeys, and
 `floodlit-night` 8 times of 8 with no freeze. On the build with B3 on:
@@ -24228,8 +24253,161 @@ casters are not where a frame's card time goes on these tiers. (The iPhone's
 phone profile on this card does not show it.) A 38% smaller box is a visible
 trade (shadows end 30 to 40 m nearer) for a saving that cannot be measured
 here, so it is dropped, and **step B4 has no measured saving to offer B3 on
-Phone, Low or Medium**. Whether level is enough for B3 is put to the owner
-on the work page.
+Phone, Low or Medium**. Whether level was enough for B3 was put to the owner
+on the work page; the answer, yes, is under *Status* above.
+
+### Step B4: far shadows (4 December 2026)
+
+**Status: BUILT; the one tap ON, the ease OFF.** src/far-shadows.js
+(`FAR_CASCADE_ONE_TAP = true`, `ONE_TAP_FROM = 1`, `FAR_SHADOW_EASE =
+false`); ground.js splices it, renderer.js writes the ease's uniform each
+frame. The ease is built and switched off: it barely shows in the pictures
+and saves nothing of its own; the owner has the sheets and may still pick
+A or B. **Not played, not seen in motion.** Plan, scripts and pictures:
+`docs/studies/fairway-1-0/p2-far-shadows/` and
+`bench/shots/overhaul/p2-far-shadows-sheets/` (local).
+
+**What it does.** High and Ultra only (programs with cascaded shadow maps,
+the material define `USE_CSM`), and the ground only. Phone, Low and Medium,
+and every other material (trees, the grass carpet, models, water), keep
+the build before's program text to the character.
+- **The one tap.** The middle and far cascades (past 100 m of view depth)
+  read the sun's shadow with one hardware compare tap (a 2x2 bilinear
+  compare), with three's bias and frustum test, instead of five taps, the
+  noise and ten sine and cosine. The nearest cascade keeps three's own line,
+  verbatim. `ONE_TAP_FROM` 2 (one tap only past 500 m) is the fallback if
+  the 100 m seam shows; it is tested as text only, never linked in a
+  browser.
+- **The ease (off).** The sun's cast shadow on the ground keeps a share of
+  its strength that falls with the straight-line distance from the camera,
+  and fades to nothing over the last 20% of the cascades' reach. The share
+  multiplies three's `shadowIntensity`, so a lit pixel is untouched and the
+  shadow keeps its shape and edge. Strengths, all PLACED:
+  - A: whole to 120 m, half from 600 m. Kept: 1.00 at 120 m, .96 at 200 m,
+    .84 at 300 m, .62 at 450 m, .50 from 600 m.
+  - B: whole to 200 m, .7 from 800 m. Kept: 1.00 at 200 m, .98 at 300 m,
+    .89 at 450 m, .78 at 600 m, .70 from 800 m.
+  - The plan's worked figures were off: it gave A .63 at 450 m (exactly
+    .616), and B .96, .85 and .74 at 300, 450 and 600 m (too low).
+  - The reach fade, PLACED: from .8 of the reach to its end, worked on
+    CSM's own `linearDepth` (the value CSM cuts its last cascade with), so
+    it reaches 0 exactly at High's 2.5 km and Ultra's 3.5 km cut.
+  - The lift, PLACED: start and end move out together by 4 x the eye's
+    height above the ground, less the start. From the play camera (9 m up)
+    A is 120 to 600 m; 85 m up, 340 to 820 m; 250 m up, 1,000 to 1,480 m.
+  - The overview has neither: keep 1 and reach 0, exactly today's shadows.
+    **Found in the pictures:** with the fade in the overview (the plan's
+    first design), High's overview camera stands about 2.27 km up inside a
+    2.5 km reach, so the course sat at about .9 of the reach and its tree
+    shadows were drawn at roughly 40%, less on the far side (pick Off
+    against pick A in one build: 112,853 pixels changed, 39,464 by more
+    than 8 levels). Fixed: `farShadowFrame` writes reach 0 in the overview.
+    After the fix the same comparison is 948 pixels (16 over 8 levels, the
+    largest 28), the level of two stills of one build.
+- **The one gap in "near is untouched" under A.** The nearest cascade is
+  cut by view depth, the ease runs on distance. At a screen corner (a view
+  53 degrees tall, 16:9) a pixel 100 m deep is about 143 m away, so under A
+  the middle cascade's first pixels there would keep 99.6%: a step under
+  half a percent of the shadow's strength at the 100 m seam, in the corners
+  only. None under B. Worked in tests/far-shadows.test.mjs.
+- The floodlights' shadows (spot lights) are never touched: three's
+  `getShadow` and the spot line stay as three wrote them. The sun light is
+  the moon at night, so the one tap reads the moon's shadow the same way.
+
+**Settled by reading.**
+- **No leaf mesh receives the sun's shadow** (the plan's item 12). Every
+  model in `asset-meshes.js` with a leaf part (474 models, the Meshy packs
+  among them, and all 366 far-version leaf parts) carries the cartoon
+  paint, so its geometry has `flex`, so vegetation.js sets `receiveShadow`
+  false on every leaf mesh. In the running game: 31 leaf meshes in Classic
+  Parkland's scene, 0 receiving, on High and Ultra. So a ground-only change
+  misses no crown; what keeps its full shadow beside the ground is trunks,
+  rocks, houses, walls, the far heath and shrubs, few pixels far off.
+- **The call-site `#if` on the cascade is safe.** three resolves includes,
+  writes the light counts, then unrolls the loops, writing
+  `UNROLLED_LOOP_INDEX` as a literal (WebGLProgram.js, `unrollLoops`)
+  before the GLSL preprocessor runs; CSM's own `#if` relies on it.
+- **Not settled:** whether Direct3D keeps the shadow branches real (if it
+  flattens them, every pixel pays all three cascades' lookups, and the
+  saving would be larger). Not probed.
+
+**The console** (Classic Parkland, High and Ultra, the evening tee then
+floodlit night; builds with both parts off, both on, and both on with B3):
+program counts equal with the parts on and off (High 153 by day, 181
+floodlit; Ultra 115 and 115), every ground program linked, no page error
+and no console error. The only compiler warning is the old X4000
+"potentially uninitialized variable (f_groundPaint)" on High, also in the
+build with both off, at shifted line numbers; the floodlight "Mismatch
+between texture format and sampler type" warnings are the old known ones.
+
+**What the pictures show** (seed FAIRWAY, 18 holes, hole 10 of 408 m,
+1600 x 900):
+- The one tap is not visible to the eye. From the tee the change is a thin
+  band at the far end of the hole (6,000 to 35,000 pixels, against 50 to
+  255 for two loads of the build without it); from 85 m up the difference
+  x4 shows the outlines of tree shadows 100 to 400 m off, their edges a
+  texel harder. No seam at 100 m was seen. In the overview (everything in
+  the far cascade there) it is a light, even speckle over the course's tree
+  shadows.
+- The ease is small on these courses: far ground is mostly forest, and a
+  crown never receives. From the tee at sun 10 degrees on Classic Parkland
+  High, A changed about 33,000 pixels (2.3% of the frame) and B about
+  8,500; at full size the shade at the far end of the hole is a little
+  lighter under A, nothing nearer than 120 m changes. From 85 m and 250 m
+  up the lift moves it out and almost nothing changes. Off in the ease
+  build against the build with both parts off, first view of each load: 59
+  pixels on High, 55 on Ultra, noise.
+- The far cascade's hard line was not seen in any play view, before or
+  after: past 2 km these courses show forest, or rock with no cast shadow
+  on it (Desert Resort, Ultra, 3.3 km).
+
+**Frame measurement** (4 December 2026, 11:57 am to 12:52 pm, card free,
+`tools/frame-ab.mjs`, four rounds; builds `bench/ab/2-b4` both parts off,
+`2-b4-tap` one tap only, `2-b4-both` one tap and the ease at A; B3 off in
+all three; each pair median / best-load, in % of card work against
+`2-b4`; spots tee 1, tee 5, tee 9, all-sky, 40 m over hole 1, 250 m up):
+
+| One tap alone | Tee 1 | Tee 5 | Tee 9 | All-sky | 40 m | 250 m |
+| --- | --- | --- | --- | --- | --- | --- |
+| Classic Parkland, High, noon | 0.0 / +0.3 | +1.5 / -1.2 | +1.0 / -0.5 | +2.1 / +5.6 | -0.6 / -1.2 | -1.8 / -1.5 |
+| Classic Parkland, High, golden hour | -1.0 / -2.5 | -0.3 / +2.4 | -0.4 / +0.3 | -0.7 / -0.2 | -1.8 / -4.6 | -2.4 / -1.5 |
+| Pacific Northwest, High, noon | +1.5 / +0.2 | -0.2 / -0.7 | +0.1 / +1.5 | +0.2 / +1.0 | +0.5 / -0.1 | -0.6 / -0.6 |
+| Classic Parkland, Ultra, noon, run 1 | 0.0 / -0.7 | -0.3 / -0.1 | +0.1 / +3.3 | +0.1 / +0.2 | 0.0 / -0.4 | -1.0 / -1.9 |
+| Classic Parkland, Ultra, noon, run 2 | +0.3 / +1.9 | -0.6 / -0.5 | +0.1 / -3.4 | +0.1 / 0.0 | -1.3 / -2.8 | -0.9 / +1.7 |
+| Classic Parkland, Ultra, noon, run 3 | -0.5 / -0.3 | -0.1 / -0.1 | -0.5 / -0.2 | +0.6 / -0.4 | -0.9 / -1.4 | -1.0 / +0.5 |
+| Classic Parkland, Ultra, golden hour | -0.8 / -0.3 | -0.2 / -0.3 | -0.9 / +0.3 | -1.0 / -0.8 | -0.8 / -1.0 | -1.2 / -1.7 |
+
+| One tap and the ease at A | Tee 1 | Tee 5 | Tee 9 | All-sky | 40 m | 250 m |
+| --- | --- | --- | --- | --- | --- | --- |
+| Classic Parkland, High, noon | -1.0 / -0.4 | -0.6 / -0.4 | +0.2 / +0.1 | -0.3 / -4.5 | -0.9 / -0.9 | -1.6 / -4.1 |
+| Classic Parkland, Ultra, noon | -0.7 / -0.8 | +0.3 / +0.1 | +0.4 / +2.4 | +1.9 / -0.2 | -0.7 / -0.6 | -1.7 / -3.5 |
+| Classic Parkland, High, golden hour | -0.4 / -3.6 | -0.7 / -0.7 | -0.2 / -0.2 | -0.6 / +0.2 | -0.8 / +2.1 | -1.8 / -2.1 |
+| Classic Parkland, Ultra, golden hour | -0.1 / -1.0 | +0.1 / -0.1 | -0.7 / +2.2 | -0.1 / -1.7 | -0.5 / +1.6 | -0.9 / -0.5 |
+
+Reading: **level from a tee on both tiers** (within about 1.5% on the
+median line). **From 250 m up the median line reads 0.6 to 2.4% less card
+work in all nine runs**, and from 40 m up 0.5 to 1.8% less on Classic
+Parkland, level on the Pacific Northwest. The ease adds no saving of its
+own. Ultra's tee 9 read +2.2 to +3.3% on the best-load line in the first
+three Ultra runs with a level median; in three more runs it read -3.4,
+-0.2 and +0.3%: it did not repeat. Said plainly: a small saving from high
+cameras, level from a tee, not faster where a round is played. **Not
+measured:** Desert Resort, the other landscapes, the overview, night, and
+B4 together with B3 on.
+
+**Not verified:** `ONE_TAP_FROM` 2 in a browser; the ease's moonlit and
+floodlit look; the water's probes and mirror; Safari's Metal path; the
+builder's Game view; play.
+
+**Checks on the committed build** (B3 on, the one tap on; 4 December 2026,
+1:01 to 1:45 pm, no game on the card): the whole suite, 2,099 tests, 2,098
+passes and no failure; the ground fingerprints unchanged; `floodlit-night`
+8 times of 8 with no freeze; smoke 50 of 51 journeys in the full run. The one
+failure was `online-again`, "waited 5s for the putt to start" on the jump to
+the last hole of a Surprise me scramble (Olive Court Lakes, seed EMBER-7603):
+the same intermittent failure TESTING records for 23 November. Run alone it
+then passed 3 times of 3. Not traced; nothing in it touches the ground's
+light.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

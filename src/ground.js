@@ -17,6 +17,7 @@ import {MOW_STYLES} from './settings-schema.js';
 import {courseEdge} from './surround.js';
 import {edgeUniform,EDGE_WOODS} from './edge-woods.js';
 import {GREENS_LIT_PARS,GREENS_LIT_WEIGHT,thinGroundShadow} from './greens-lit.js';
+import {FAR_SHADOW_EASE,farShadowsIn,farShadowKey,farShadowPars,farLightsText,farShadowFrame} from './far-shadows.js';
 
 // PIECE 2, STEP B3 AND ITS SAVINGS (docs/studies/fairway-1-0/p2-greens-lit/
 // PLAN.md, local). Each is one module constant, fixed for the build, so each
@@ -25,12 +26,14 @@ import {GREENS_LIT_PARS,GREENS_LIT_WEIGHT,thinGroundShadow} from './greens-lit.j
 // constant at its "before" value, the text it governs is the build before's,
 // to the character (tests/greens-lit.test.mjs).
 //
-// GREENS_LIT_CODE (false, the build before): greens stay readable in evening
-// shade (greens-lit.js, design A). On, the ground's program carries the
-// `greenShadeLift` uniform, the putting weight at the end of the turf, and
-// its own copy of three's lights chunk with the directional shadow's
-// strength scaled on the putting surface. OFF until the owner has seen it.
-export const GREENS_LIT_CODE=false;
+// GREENS_LIT_CODE (true since 4 December 2026; false is the build before):
+// greens stay readable in evening shade (greens-lit.js, design A). On, the
+// ground's program carries the `greenShadeLift` uniform, the putting weight
+// at the end of the turf, and its own copy of three's lights chunk with the
+// directional shadow's strength scaled on the putting surface. Switched on
+// at Medium at the owner's word (the work page, 4 December 2026: "Medium";
+// "Yes: level is enough for the greens light"): it measured level, not faster.
+export const GREENS_LIT_CODE=true;
 // FAR_FLOOR_SKIP (true; false is the build before), the saving P1: past the
 // property line the painted forest's floor is worked out only where it is
 // painted. Where its weight `mask` is 0 -- every far pixel on a landscape that
@@ -414,6 +417,10 @@ export function groundMaterial(view,palette){
  // B3's strength now (GREENS_LIT_CODE): renderer.js updateDaylight writes
  // greens-lit.js greenLift from the clock; the Phone's baked ground shares it.
  if(GREENS_LIT_CODE)m.userData.greensLit={value:0};
+ // B4's ease (far-shadows.js FAR_SHADOW_EASE): start, end, keep, reach,
+ // written each frame by renderer.js render; valid edges from the start and
+ // `off` until then, so no smoothstep ever runs on equal edges.
+ if(FAR_SHADOW_EASE)m.userData.farShadow={value:new T.Vector4(...farShadowFrame({pick:'off'}))};
  // The turf colours as uniforms, for the green colour lab to change on the
  // next frame (renderer.js setTurfTint; ui-colour-lab.js).
  m.userData.tints=colors;
@@ -516,6 +523,10 @@ export function groundMaterial(view,palette){
    // floor past the line carries the course's woods out as surround.js plants them.
    farEdge:{value:edgeUniform(courseEdge(w)).map(v=>new T.Vector4(...v))}});
  if(GREENS_LIT_CODE)shader.uniforms.greenShadeLift=m.userData.greensLit;
+ // B4 (far-shadows.js): only in a program with cascades (USE_CSM, set by
+ // CSM's setupMaterial before the first compile); none on Phone, Low, Medium.
+ const farShadows=farShadowsIn(m.defines);
+ if(farShadows&&FAR_SHADOW_EASE)shader.uniforms.sunFarEase=m.userData.farShadow;
  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 groundPoint;varying vec3 groundNormal;\nattribute float localRelief;varying float vRelief;attribute float farShade;varying float vFarShade;').replace('#include <begin_vertex>','#include <begin_vertex>\ngroundPoint=position;groundNormal=normal;vRelief=localRelief;vFarShade=farShade;');
  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
  varying float vRelief;varying float vFarShade;uniform vec4 cragShape,cragGreen;uniform float farSnow;uniform float cueRelief,cueSlope,cueContours,cueStripes,cuePatches,cueShade,cueSheen,greenLift,greenBend,greenBandSoft;
@@ -1972,7 +1983,14 @@ ${GREENS_LIT_CODE?' '+GREENS_LIT_WEIGHT:''}#ifdef GROUND_BAKE
  // Ultra (swapped in when the cascades were made, before any course material
  // compiles), with light-skip.js's dark-point-light test in it. A function,
  // so no `$` in the chunk is read as a replacement pattern.
- if(GREENS_LIT_CODE){const lights=thinGroundShadow(T.ShaderChunk.lights_fragment_begin);shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',()=>lights);}
- // v88: the far floor skipped where unpainted (FAR_FLOOR_SKIP, P1).
- };m.customProgramCacheKey=()=> 'continuous-cartoon-ground-v88';return m;
+ // B4 (far-shadows.js, cascades only): the sun line made one per cascade
+ // FIRST (its marker is CSM's exact line), then B3's scaling, which still
+ // finds its token in every copy; and the ease and the one tap declared after
+ // three's shadow chunk, whose getShadow stays exactly three's.
+ if(GREENS_LIT_CODE||farShadows){let lights=T.ShaderChunk.lights_fragment_begin;if(farShadows)lights=farLightsText(lights);if(GREENS_LIT_CODE)lights=thinGroundShadow(lights);shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',()=>lights);}
+ if(farShadows){const pars=farShadowPars();shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',()=>'#include <shadowmap_pars_fragment>'+pars);}
+ // v89: B3's text in every ground program (GREENS_LIT_CODE on, 4 December
+ // 2026); v88 was the far floor skipped where unpainted (FAR_FLOOR_SKIP, P1).
+ // B4's suffix only in a program with cascades and a B4 switch on.
+ };m.customProgramCacheKey=()=> 'continuous-cartoon-ground-v89'+(farShadowsIn(m.defines)?farShadowKey():'');return m;
 }

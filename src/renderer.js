@@ -27,6 +27,7 @@ import {cameraRig,loadCamera} from './camera-prefs.js';
 const SHOT_LINE_COLOR='#ffe0a0';
 import {groundGeometry,groundMaterial,HOLE_ATLAS,RANGE_GREENS,GREENS_LIT_CODE,syncGroundSunTerms} from './ground.js';
 import {greenLift,GREENS_LIT_PARS,thinGroundShadow} from './greens-lit.js';
+import {farShadowFrame} from './far-shadows.js';
 import {uiZoom} from './ui-scale.js';
 import {writeRangeGreens,activeGreen} from './range.js';
 import {tracerStyle,summaryStyle,stopColour,hexRgb} from './rewards.js';
@@ -4175,6 +4176,12 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    const over=this.config.mode==='overview';
    if(this.csm.maxFar!==reach||this.csmOverview!==over){this.csm.maxFar=reach;this.csmOverview=over;this.csm.updateFrustums();this.cull?.dirty();this.cascadeForce=true;}
    this.camera.updateMatrixWorld();this.csm.update();this.snapNearCascade();this.scheduleCascades();this.fitCascadeDepth();
+   // FAR SHADOWS EASE (far-shadows.js, step B4; only when ground.js made the
+   // uniform): the ease's start and end lifted by the eye's height above the
+   // ground, the strength (kept whole in the overview), the reach fade. The
+   // fade's end is CSM's own cut, worked in the shader from linearDepth.
+   const fs=this.terrain?.material?.userData?.farShadow;
+   if(fs){const p=this.camera.position;fs.value.fromArray(farShadowFrame({eye:p.y-this.world.height(p.x,p.z),overview:over,pick:this.farShadowPick}));}
   }
   // After the cascades have moved, so each shadow map gets the trees it can
   // reach this frame (instance-cull.js). Their shadow cameras are placed here

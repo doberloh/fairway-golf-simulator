@@ -791,9 +791,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     best-load line, Classic Parkland at noon and golden hour, the Pacific
     Northwest at noon; Phone, Low and Medium never drew the 3D clouds).
     Step 2 measured level on all five tiers, not faster: **level at steps
-    2 and 4 is an open question to the owner on the work page** (their
-    "Accept level for the clouds" was asked of the painted banks and the
-    streaks and glow, not of these steps). RESEARCH, *step 5* and *step
+    2, 4 and 6 accepted by the owner** (the work page, 4 December 2026,
+    12:12 pm: "Accept: faster as a whole is enough"). RESEARCH, *step 5* and *step
     2*, *Frame measurement*. Smoke at steps 2 and 3: `boot`, `no-late-shaders` and
     `floodlit-night` passed (3 December 2026, beside a game). Step 4, **built and on by default on High and Ultra**
     (the tiers that draw sun shafts): the shafts fade when a painted bank
@@ -803,7 +802,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     before and after, and a drift strip); the overhead shift of step 2 is
     pictured with it; on Ultra with bloom in step 5. **Not played.**
     Measured level on High and Ultra at golden hour (4 December 2026, card
-    free), not faster (the same open question as step 2's). RESEARCH,
+    free), not faster (accepted with step 2's, above). RESEARCH,
     *Shadows from the painted banks*, steps 1 to 5.
     **Step 6, the soft shade, built** (4 December 2026, the owner: "roughly
     the same shape with smoothing and very soft edges"): the ground's shade
@@ -812,8 +811,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     band, no longer the crisp cut; blur radius 3 texels (about 81 m; 4 took
     most of the shade off a 350 m Desert Resort lobe); two PLACED numbers,
     as uniforms, with three options pictured (edges measured: A 45 m, B
-    138 m, C 230 m). **Default B, pending the owner's pick from the
-    sheets** (`bench/shots/overhaul/p2-bankshade-sheets/p2-s6-*.jpg`,
+    138 m, C 230 m). **B, the default, is the owner's pick** (the work
+    page, 4 December 2026, 12:12 pm: "B: softer (edge about 140 m)"; the
+    sheets are `bench/shots/overhaul/p2-bankshade-sheets/p2-s6-*.jpg`,
     local). **The moon's shade at half** (`MOON_SHADE` .5, the owner's
     "Lighter: about half as dark under moonlight"): seen at 0.5 on both
     routes to night (clock stopped at Night, clock running). The sun's
@@ -831,14 +831,17 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     not built: read the default at the texture's level 1. **The
     cloud-shadow work as a whole (before step 2 against now) is 2.5 to
     11.4% less card work on High and Ultra from a tee.** Level at steps 2,
-    4 and 6 taken alone is an open question to the owner on the work page.
+    4 and 6 taken alone is accepted by the owner ("Accept: faster as a
+    whole is enough", 4 December 2026).
     The three lines of the night that read slower at steps A3, 2 and 4 did
     not repeat when measured again. RESEARCH, *the soft shade, and the moon's at
     half (step 6)*.
 
-  **B3, greens that stay lit at a low sun: BUILT AND SWITCHED OFF** (4
-  December 2026; src/greens-lit.js, ground.js `GREENS_LIT_CODE` false; plan
-  and study scripts in docs/studies/fairway-1-0/p2-greens-lit/, local).
+  **B3, greens that stay lit at a low sun: SWITCHED ON at medium** (4
+  December 2026, at the owner's word on the work page, 12:13 pm: "Medium",
+  and "Yes: level is enough for the greens light"; src/greens-lit.js,
+  ground.js `GREENS_LIT_CODE` true, the ground's program key v89; plan and
+  study scripts in docs/studies/fairway-1-0/p2-greens-lit/, local).
   The plan's ramp floor was dropped before building: inside a cast shadow
   three multiplies the ramp by zero. Built instead: at a low sun the
   directional shadow is drawn a share weaker on the green and 1.5 m round it
@@ -859,28 +862,45 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   Northwest; B3 itself is level on Classic Parkland on all five tiers (on
   Low at golden hour one run of four read 5 to 7% slower, three level), and
   unsettled on Desert Resort's High (three runs disagree).
-  So B3 does not meet the frame-rate rule with P1 alone: it stays off until a
-  saving measured beside it covers it on every tier (step B4, next) or the
-  owner says level is enough. B3 on with P1 against the build before both
-  was not measured directly.** Smoke: 51 of 51 with B3 off; `floodlit-night`
-  8 of 8 with B3 off and 8 of 8 with it on; the other journeys not run with
-  it on. A smaller shadow box was tried as a saving for Phone, Low and Medium
-  (38% less area, a throwaway build): about 1% on Medium, nothing on Phone or
-  Low, so it is dropped and step B4 has no measured saving for B3 on those
-  tiers. **Waiting on the owner (two questions on the work page):** the
-  strength, from the sheets (recommended medium; nothing said, it stays
-  off), and whether level is enough for it (recommended yes; nothing said,
-  it stays off). Built as recommended and the owner's to overrule: the reach (the
-  green and a 1.5 m fade, not fairways) and dawn lit as dusk is. Two looks
-  to judge: the green's
-  outline shows inside a shadow that also covers the collar, and the lifted
-  light is the sun's warm colour (a shaded green goes olive-gold). **Not
-  played, not seen in motion, not seen on Low (console only), Ultra or a
-  built course; the other twelve landscapes not pictured.** RESEARCH, *Step
-  B3: greens that stay lit at a low sun*.
+  B3 measured level, not faster; the owner said level is enough for it.
+  B3 on with P1 against the build before both was never measured in one
+  run.** Smoke: 51 of 51 with B3 off; `floodlit-night` 8 of 8 with B3 off
+  and 8 of 8 with it on; the other journeys not yet run with it on
+  (see B4's checks, below). A smaller shadow box was tried as a saving for Phone,
+  Low and Medium (38% less area, a throwaway build): about 1% on Medium,
+  nothing on Phone or Low, so it is dropped. Built as recommended and the
+  owner's to overrule: the reach (the green and a 1.5 m fade, not fairways)
+  and dawn lit as dusk is. Two looks to judge: the green's outline shows
+  inside a shadow that also covers the collar, and the lifted light is the
+  sun's warm colour (a shaded green goes olive-gold). Pictured on Low and
+  Ultra since (4 December 2026, Classic Parkland hole 13, sun 10 degrees;
+  `strength-parkland-{low,ultra}-sun10-hole13-*.jpg`). **Not played, not
+  seen in motion, not seen on a built course; the other twelve landscapes
+  not pictured.** RESEARCH, *Step B3: greens that stay lit at a low sun*.
 
-  Still unproven in the plan: the god-ray mask every other frame, one
-  shadow tap on the far cascades.
+  **B4, far shadows: BUILT; one tap ON, the ease OFF** (4 December 2026;
+  src/far-shadows.js, `FAR_CASCADE_ONE_TAP` true, `FAR_SHADOW_EASE` false;
+  plan, scripts and sheets in docs/studies/fairway-1-0/p2-far-shadows/ and
+  `bench/shots/overhaul/p2-far-shadows-sheets/`, local). High and Ultra
+  only, the ground only. The middle and far shadow cascades (past 100 m)
+  read the sun's shadow with one tap instead of five; the nearest keeps
+  three's own. **Measured** (card free): level from a tee on both tiers,
+  0.6 to 2.4% less card work from 250 m up, 0.5 to 1.8% less from 40 m up
+  on Classic Parkland (level on the Pacific Northwest): a small saving from
+  high cameras, not faster where a round is played. Not visible to the eye
+  in the pictures. The ease (far shadows lighter with distance, strengths A
+  and B pictured) adds no saving and barely shows on these courses: **the
+  owner's to pick from the sheets (A, B or neither); nothing said, it stays
+  off.** Fixed in the pictures: the ease's reach fade put High's overview
+  course inside it (shadows at about 40%); the overview now takes no fade.
+  Checks on the committed build (B3 on, one tap on): the whole suite (2,099
+  tests, none failing), `floodlit-night` 8 of 8, smoke 50 of 51 in the full
+  run with `online-again` failing once on its known intermittent "waited 5s
+  for the putt to start" and passing 3 of 3 alone. **Not played, not seen in
+  motion; not measured on Desert Resort, the other landscapes, the
+  overview, at night, or with B3 on.** RESEARCH, *Step B4: far shadows*.
+
+  Still unproven in the plan: the god-ray mask every other frame.
 
   **B2, crowns that glow at a low sun: under way** (design A, the back-lit
   edge drawn through the ramp, paid for by R1; plan in

@@ -162,20 +162,26 @@ function programOf(mod, w) {
 const once = (text, a, b) => { assert.equal(text.split(a).length, 2, `"${a.slice(0, 60)}" is not there exactly once`); return text.split(a).join(b); };
 const worlds = {};
 const world = key => worlds[key] ??= generateWorld({seed: 'GREENS-LIT', biome: key, holes: 9});
-const lit = () => switchedOff('ground.js', 'export const GREENS_LIT_CODE=false;', 'export const GREENS_LIT_CODE=true;');
+// B3 is on by default since 4 December 2026 (the owner's word on the work
+// page); the build before is a switched-off copy. The other copies below are
+// made from today's ground.js, so they carry B3 too: like against like.
+const unlit = () => switchedOff('ground.js', 'export const GREENS_LIT_CODE=true;', 'export const GREENS_LIT_CODE=false;');
 const farBefore = () => switchedOff('ground.js', 'export const FAR_FLOOR_SKIP=true;', 'export const FAR_FLOOR_SKIP=false;');
 const sunOn = () => switchedOff('ground.js', 'export const SUN_TERMS_ON_CPU=false;', 'export const SUN_TERMS_ON_CPU=true;');
 
-test('the switches and their defaults: B3 off, P1 on (identical by construction), P2 and P3 off (not exact)', () => {
- assert.equal(G.GREENS_LIT_CODE, false);
+test('the switches and their defaults: B3 on at the owner\'s word (Medium), P1 on (identical by construction), P2 and P3 off (not exact)', () => {
+ assert.equal(G.GREENS_LIT_CODE, true, 'the owner, 4 December 2026: "Medium"; "Yes: level is enough for the greens light"');
+ assert.equal(GREEN_LIGHT_PICK, 'medium');
  assert.equal(G.FAR_FLOOR_SKIP, true);
  assert.equal(G.SUN_TERMS_ON_CPU, false);
  assert.equal(BAKE_DECODE_ONCE, false);
- assert.match(SRC, /customProgramCacheKey=\(\)=>\s*'continuous-cartoon-ground-v88'/, 'the key moved with P1\'s text');
+ assert.match(SRC, /customProgramCacheKey=\(\)=>\s*'continuous-cartoon-ground-v89'/, 'the key moved with B3\'s text in every ground program');
 });
 
-test('B3 off: no trace of it in the program, the material or its uniforms', () => {
- const {m, s} = programOf(G, world('parkland'));
+test('B3 off (the switched-off copy): no trace of it in the program, the material or its uniforms', async () => {
+ const U = await unlit();
+ assert.equal(U.GREENS_LIT_CODE, false);
+ const {m, s} = programOf(U, world('parkland'));
  for (const word of ['groundKeep', 'greenShadeLift', 'puttShare']) {
   assert.ok(!s.fragmentShader.includes(word), `${word} in the fragment`);
   assert.ok(!s.vertexShader.includes(word), `${word} in the vertex`);
@@ -187,10 +193,10 @@ test('B3 off: no trace of it in the program, the material or its uniforms', () =
 });
 
 test('B3 on: exactly the four additions, no new sampler, the text the same at any strength', async () => {
- const L = await lit();
- assert.equal(L.GREENS_LIT_CODE, true);
+ const U = await unlit();
+ assert.equal(G.GREENS_LIT_CODE, true);
  for (const key of ['parkland', 'dresort']) {
-  const off = programOf(G, world(key)), on = programOf(L, world(key));
+  const off = programOf(U, world(key)), on = programOf(G, world(key));
   assert.equal(on.s.vertexShader, off.s.vertexShader, `${key}: the vertex stage moved`);
   assert.deepEqual(on.m.defines ?? {}, off.m.defines ?? {}, `${key}: a define`);
   const lights = thinGroundShadow(T.ShaderChunk.lights_fragment_begin);
