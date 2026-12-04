@@ -21,7 +21,9 @@
 //    pile up, thin at the rim. The shader reads it once more, a step toward the
 //    light, to find what is shaded.
 //  - B: the high streaks (step A3; THE HIGH STREAKS below).
-//  - A: 255 (unused).
+//  - A: 255 from bakeSky (unused by the dome). On High and Ultra the renderer
+//    overwrites it with the ground's soft shade, the hard cut of R blurred
+//    (bakeBankShade, THE SOFT SHADE below): no second texture, no new sampler.
 //
 // TILING. Every blob is painted modulo the texture's size, so the texture
 // repeats seamlessly in both axes: the sky plane is unbounded and the wind can
@@ -425,9 +427,10 @@ vec4 skyBank(vec3 d,out vec4 streak){
 // 3 December 2026). The contract the dome (step 2: `bankOffset`, every tier)
 // and the ground's shade (step 3: BANK_GROUND_GLSL, cloud-shadows.js, High and
 // Ultra; since step 5, 4 December 2026, the game's only cloud shadow, the 3D
-// clouds removed) match, pinned in tests/sky-clouds.test.mjs; renderer.js
-// `updateBankShade` writes both from bankShadeFrame each frame. RESEARCH.md,
-// *Shadows from the painted banks*, steps 1 to 5.
+// clouds removed; since step 6 the same day soft, THE SOFT SHADE below) match,
+// pinned in tests/sky-clouds.test.mjs; renderer.js `updateBankShade` writes
+// both from bankShadeFrame each frame. RESEARCH.md, *Shadows from the painted
+// banks*, steps 1 to 5, and *the soft shade*.
 //
 // THE IDEA. The banks are pinned to the course instead of the camera: the
 // dome's lookup gains the camera's ground position, and a ground point P reads
@@ -441,7 +444,9 @@ vec4 skyBank(vec3 d,out vec4 streak){
 // dome's own `d.xz / max(d.y + SKY_LIFT, .09)`; the view direction for the
 // dome, the light's for the ground) and t the dome's clock (skyTime, the
 // renderer's `elapsed`, seconds). So "P is in shade exactly when the dome,
-// seen from P, shows a bank over the light" holds by construction.
+// seen from P, shows a bank over the light" holds by construction (since
+// the soft shade, of the shade's half-way line on a straight edge: the shade
+// itself is the bank's footprint blurred, its small lobes rounded off).
 //
 // THE SCALE. One plane unit is PLANE_METRES (2000 m), so one tile is 12 km
 // and one texel 23.4 m, on every landscape: a record's `size` only sets how
@@ -458,12 +463,15 @@ vec4 skyBank(vec3 d,out vec4 streak){
 
 // Texture units a metre on the ground: 1 / 12 000.
 export const BANK_GROUND = 1 / (PLANE_METRES * SKY_TILE);
-// The ground's cut: R from BANK_EDGE - this to BANK_EDGE + this, a constant
-// band in R so the shader needs no fwidth (its read sits beside a per-pixel
-// branch). R falls 1 / r a texel at a blob's outline (r its radius in texels),
-// so the soft band is about 1 m wide on the smallest puffs (2 texels), about
-// 6 m on a middling cell (11 texels) and about 12 m on the largest (21 texels
-// on the Pacific Northwest). PLACED: crisp, as the owner's cartoon shadows.
+// The hard cut: R from BANK_EDGE - this to BANK_EDGE + this, a constant band
+// in R so no fwidth is needed. R falls 1 / r a texel at a blob's outline (r its
+// radius in texels), so the band is about 1 m wide on the smallest puffs (2
+// texels), about 6 m on a middling cell (11 texels) and about 12 m on the
+// largest (21 texels on the Pacific Northwest). PLACED. From step 3 to 4
+// December 2026 the ground's shade was this cut, crisp; since the soft shade
+// (below) it is the sun's cover's band (domeCoverAt, sunCover: the shafts are
+// unchanged) and the outline the soft shade is blurred from, no longer what
+// the ground draws.
 export const BANK_GROUND_EDGE = .012;
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -507,23 +515,166 @@ export function bankCoverAt(bake, u, v) {
  return ((a + (b - a) * fx) * (1 - fy) + (c + (e - c) * fx) * fy) / 255;
 }
 
-// The cut, 0 clear to 1 under a bank: smoothstep(.5 - edge, .5 + edge, R).
-// GLSL: smoothstep(.488,.512,r) at the default edge.
+// The hard cut, 0 clear to 1 under a bank: smoothstep(.5 - edge, .5 + edge, R).
+// The sun's cover reads it (domeCoverAt); the soft shade is blurred from it.
 export const bankCut = (r, edge = BANK_GROUND_EDGE) => smooth(BANK_EDGE - edge, BANK_EDGE + edge, r);
 
-// THE GROUND'S READ ON THE CARD (step 3), the GLSL twin of bankShadeAt: one
-// read of R at P.xz * BANK_GROUND + bankShift, cut at BANK_EDGE plus or minus
-// BANK_GROUND_EDGE, 0 clear to 1 under a bank. Its caller (cloud-shadows.js)
-// declares `skyBanks` and `bankShift` and calls it OUTSIDE any per-pixel
-// branch: a filtered read there picks its mip level from the derivatives of
-// the uv, undefined where the pixels of a quad disagree on a branch.
-export const BANK_GROUND_GLSL = `float bankGroundCut(vec2 xz){return smoothstep(${BANK_EDGE - BANK_GROUND_EDGE},${BANK_EDGE + BANK_GROUND_EDGE},texture2D(skyBanks,xz*${BANK_GROUND}+bankShift).r);}`;
+// THE SOFT SHADE (bank shadows step 6, 4 December 2026). The owner, of the
+// crisp cut steps 3 to 5 drew on the ground: "these shadows on the ground
+// don't really look like the shape of the cloud ... it should be roughly the
+// same shape with smoothing and very soft edges."
+//
+// WHAT THE BAKE GIVES. R is a smooth field only near an outline: the highest
+// of the blobs' bumps, rising to 1 at a blob's centre and falling to 0 about
+// .41 of a radius outside it (a texel or two past a small puff, four or five
+// past a middling cell), and lopsided about .5. A wide band cut straight from R
+// would move the outline (inward on small puffs, outward where cells overlap)
+// and could not go wider than R's own short slope; R's mips are box averages
+// of that lopsided field, and blocky read bilinearly at the levels that would
+// blur enough. So the soft shade is made from the hard cut itself, blurred:
+//
+//  - A (free: 255, unused) is overwritten with the hard cut bankCut(R), blurred
+//    by three box passes each way of BANK_SOFT_RADIUS (3) texels, wrapping (the
+//    texture repeats): close to a Gaussian of sigma sqrt(((2r + 1)^2 - 1) / 4)
+//    texels. Done once per course, on High and Ultra only (bakeBankShade,
+//    called where the renderer builds the cloud shade; a few milliseconds of
+//    plain loops, not measured), so Phone, Low and Medium bake nothing more.
+//    The card's own mips of A then come with the texture's upload.
+//  - The ground reads A once, at an explicit mip level (`textureLod`, level
+//    `bankBlur`: more smoothing for free, the card's mips), and cuts it with a
+//    WIDE smoothstep about .5 (`bankSoft`, lo and hi). A blurred cover of .5 is
+//    the outline itself on a straight edge, so the shade's half-way line stays
+//    on the drawn bank; small lobes and loose bits round off, which is what
+//    the owner asked for. Where A reaches hi the shade is full: the tier's
+//    `cloudDepth` under a bank's middle, as before.
+//
+// THE TWO NUMBERS, PLACED (4 December 2026, before the owner's pick from
+// pictures): the band's half-width BANK_SOFT_HALF and the blur level
+// BANK_SOFT_BLUR. Both are uniforms on the ground (cloud-shadows.js `bankSoft`,
+// `bankBlur`), set from these at build and never written per frame, so a
+// capture can show the three options below from one build. Edge widths, the
+// ground from no shade to full shade across a straight edge, worked out from
+// the blur's sigma (sigma x (z(.5 + half) - z(.5 - half)), z the normal
+// quantile, one texel 23.4 m; the card's mips taken as adding a sigma of
+// 2^(level - 1) texels), and as measured on three landscapes' bakes
+// (tests/sky-clouds.test.mjs, the area in part shade over the half-way line's
+// length):
+//  - A, soft:    half .10 at level 0: about 46 m worked out, 45 m measured.
+//  - B, softer:  half .28 at level 0: about 125 m worked out, 138 m measured.
+//                THE DEFAULT, pending the owner's pick.
+//  - C, softest: half .30 at level 3: about 210 m worked out, 230 m measured,
+//                a broad gentle dimming.
+// THE RADIUS, round 3 of the pictures (4 December 2026): 4 texels (sigma
+// 4.47, 105 m) took most of the depth off a 350 m lobe of a Desert Resort
+// bank, clearly drawn in the sky (a disc of radius R texels reaches
+// 1 - exp(-R^2 / 2 sigma^2) of full cover at its middle: .75 at R 7.5, about
+// B's top then). At 3 (sigma 3.46, 81 m) the same lobe reaches .9; B's band
+// was widened from .22 to .28 to keep its edge about as wide.
+// RESEARCH.md, *Shadows from the painted banks: the soft shade*.
+export const BANK_SOFT_RADIUS = 3;
+export const BANK_SOFT_OPTIONS = {A: {half: .1, blur: 0}, B: {half: .28, blur: 0}, C: {half: .3, blur: 3}};
+export const BANK_SOFT_HALF = BANK_SOFT_OPTIONS.B.half, BANK_SOFT_BLUR = BANK_SOFT_OPTIONS.B.blur;
+// Half covered: the blurred cover at the outline of a straight edge.
+export const BANK_SOFT_MID = .5;
+// The ground's `bankSoft` uniform: [lo, hi].
+export const bankSoftBand = (half = BANK_SOFT_HALF) => [BANK_SOFT_MID - half, BANK_SOFT_MID + half];
+
+// The blurred cover's levels, 0..1 per texel: level 0 the bytes A holds,
+// then 2 x 2 averages down to one texel, as the card's generateMipmap makes
+// them (box filtering is what drivers do, not what the specification
+// promises: the twin is close at levels above 0, exact at 0). Built from R
+// alone, so it is the same whether or not A has been written yet; cached per
+// bake, each level made when first asked for.
+const softCache = new WeakMap();
+const boxPasses = (a, b, W, H) => {
+ const r = BANK_SOFT_RADIUS, w = 2 * r + 1;
+ const pass = (src, dst, n, lines, step, stride) => {
+  for (let l = 0; l < lines; l++) {
+   const o = l * stride;
+   let s = 0;
+   for (let k = -r; k <= r; k++) s += src[o + ((k % n) + n) % n * step];
+   for (let i = 0; i < n; i++) {
+    dst[o + i * step] = s / w;
+    s += src[o + (i + r + 1) % n * step] - src[o + ((i - r) % n + n) % n * step];
+   }
+  }
+ };
+ // Three passes along x, three along z (rows are W long, step 1; columns H long, step W).
+ for (let k = 0; k < 3; k++) { pass(a, b, W, H, 1, W); pass(b, a, H, W, W, 1); }
+ return a;
+};
+function softLevel(bake, level) {
+ let levels = softCache.get(bake);
+ if (!levels) {
+  const {width: W, height: H, data} = bake, N = W * H, a = new Float32Array(N);
+  for (let i = 0; i < N; i++) a[i] = bankCut(data[i * 4] / 255);
+  boxPasses(a, new Float32Array(N), W, H);
+  const v = new Uint8Array(N);
+  for (let i = 0; i < N; i++) v[i] = Math.round(Math.max(0, Math.min(1, a[i])) * 255);
+  levels = [{w: W, h: H, v}];
+  softCache.set(bake, levels);
+ }
+ while (levels.length <= level) {
+  const p = levels.at(-1);
+  if (p.w === 1 && p.h === 1) return p;
+  const w = Math.max(1, p.w >> 1), h = Math.max(1, p.h >> 1), v = new Uint8Array(w * h);
+  const at = (i, j) => p.v[Math.min(p.h - 1, j) * p.w + Math.min(p.w - 1, i)];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) v[j * w + i] = Math.round((at(2 * i, 2 * j) + at(2 * i + 1, 2 * j) + at(2 * i, 2 * j + 1) + at(2 * i + 1, 2 * j + 1)) / 4);
+  levels.push({w, h, v});
+ }
+ return levels[level];
+}
+// How many levels the card has for a bake (512: 10, levels 0 to 9).
+export const softLevels = bake => Math.floor(Math.log2(Math.max(bake.width, bake.height))) + 1;
+// One level read bilinearly, texel centres, repeating both ways (bankCoverAt's rule).
+const levelRead = (L, u, v) => {
+ const {w: W, h: H, v: d} = L;
+ const x = u * W - .5, y = v * H - .5, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+ const i0 = ((x0 % W) + W) % W, i1 = (i0 + 1) % W, j0 = ((y0 % H) + H) % H, j1 = (j0 + 1) % H;
+ const a = d[j0 * W + i0], b = d[j0 * W + i1], c = d[j1 * W + i0], e = d[j1 * W + i1];
+ return ((a + (b - a) * fx) * (1 - fy) + (c + (e - c) * fx) * fy) / 255;
+};
+
+// The blurred cover at a texture uv, 0..1, as `textureLod(skyBanks, uv,
+// blur).a` reads it: trilinear between the two levels about `blur`, clamped
+// to the levels there are.
+export function bankSoftCover(bake, u, v, blur = BANK_SOFT_BLUR) {
+ const top = softLevels(bake) - 1, lod = Math.max(0, Math.min(top, blur)), l0 = Math.floor(lod), f = lod - l0;
+ const a = levelRead(softLevel(bake, l0), u, v);
+ return f > 0 ? a + (levelRead(softLevel(bake, Math.min(top, l0 + 1)), u, v) - a) * f : a;
+}
+
+// The soft cut of a blurred cover, 0 clear to 1 under a bank.
+export const bankSoftCut = (a, half = BANK_SOFT_HALF) => smooth(BANK_SOFT_MID - half, BANK_SOFT_MID + half, a);
+
+// Writes the soft shade into the bake's A (the renderer's DataTexture image,
+// {data, width, height}, or a bake), once: true when it wrote, false when it
+// had already. The caller sets the texture's needsUpdate, which re-uploads it
+// and makes the card's mips of A with it.
+export function bakeBankShade(image) {
+ if (image.bankShaded) return false;
+ const {v} = softLevel(image, 0), {data} = image;
+ for (let i = 0; i < v.length; i++) data[i * 4 + 3] = v[i];
+ image.bankShaded = true;
+ return true;
+}
+
+// THE GROUND'S READ ON THE CARD, the GLSL twin of bankShadeAt: one read of A
+// at P.xz * BANK_GROUND + bankShift at level `bankBlur`, cut by the wide
+// smoothstep `bankSoft` (lo, hi), 0 clear to 1 under a bank. An explicit
+// level needs no derivatives, so the read is defined inside a branch and in a
+// vertex shader too; its caller (cloud-shadows.js) declares `skyBanks`,
+// `bankShift`, `bankSoft` and `bankBlur`, and still keeps it free of any
+// branch. No loop, no branch, the same one sampler as before.
+export const BANK_GROUND_GLSL = `float bankGroundShade(vec2 xz){return smoothstep(bankSoft.x,bankSoft.y,textureLod(skyBanks,xz*${BANK_GROUND}+bankShift,bankBlur).a);}`;
 
 // THE SHADE AT A GROUND POINT (x, z) in metres, 0..1: the one read the ground
-// shader makes, `bankCut(texture(skyBanks, P.xz * BANK_GROUND + shift).r)`.
-// The strength (bankShadeNow) and the tier's depth multiply it outside.
-export function bankShadeAt(bake, x, z, shift) {
- return bankCut(bankCoverAt(bake, x * BANK_GROUND + shift[0], z * BANK_GROUND + shift[1]));
+// shader makes, `bankSoftCut(textureLod(skyBanks, P.xz * BANK_GROUND + shift,
+// blur).a)`. The strength (bankShadeNow) and the tier's depth multiply it
+// outside. `half` and `blur` default to the game's; a capture's uniforms may
+// differ.
+export function bankShadeAt(bake, x, z, shift, half = BANK_SOFT_HALF, blur = BANK_SOFT_BLUR) {
+ return bankSoftCut(bankSoftCover(bake, x * BANK_GROUND + shift[0], z * BANK_GROUND + shift[1], blur), half);
 }
 
 // THE SHADE'S STRENGTH NOW, 0..1, from solarState's result. The light is the
@@ -541,9 +692,19 @@ export function bankShadeAt(bake, x, z, shift) {
 // At night the shade is the moonlight's, as the discs' was (PLACED; the drawn moon
 // disc leads the moonlight by MOON_LEAD, so at night a bank over the drawn
 // disc is not exactly the one shading the ground).
+// UNDER THE MOON, HALF AS DARK (MOON_SHADE, 4 December 2026). The owner, on
+// the work page, to "Night with the lamps off: how dark should cloud shade
+// be?": "Lighter: about half as dark under moonlight". While the key is the
+// moon (`sunUp` false) the strength is multiplied by .5 (PLACED at the
+// owner's "about half"). By day nothing changes. The swap is still smooth:
+// the strength is 0 on both sides of it, so halving one side adds no step.
+// A solar with no `sunUp` (renderer.js updateBankShade's fixed sun when the
+// clock is off) is the sun.
+export const MOON_SHADE = .5;
 export function bankShadeNow(solar) {
  const d = solar.direction, len = Math.hypot(vx(d), vy(d), vz(d)) || 1;
- return smooth(BANK_FADE[0], BANK_FADE[1], vy(d) / len);
+ const s = smooth(BANK_FADE[0], BANK_FADE[1], vy(d) / len);
+ return solar.sunUp === false ? s * MOON_SHADE : s;
 }
 
 // THE SUN'S SHAFTS BEHIND A BANK (bank shadows step 4, 3 December 2026). The

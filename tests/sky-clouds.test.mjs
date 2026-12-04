@@ -8,6 +8,8 @@ import {
  SKY_BANK_GLSL, SKY_BANK_UNIFORMS, BANK_EDGE, STREAK_EDGE, STREAK_FADE, STREAK_OPACITY, STREAK_DAY, STREAK_ACROSS,
  BANK_GROUND, BANK_GROUND_EDGE, BANK_FADE, PLANE_METRES, SKY_TILE, skyPlane, bankUv, domeOffset, groundShift, bankCoverAt, bankCut,
  bankShadeAt, bankShadeNow, bankShadeFrame, sunCover, domeCoverAt, shaftStrength, SUN_PATCH, SUN_TAPS, SHAFT_DEPTH,
+ BANK_SOFT_RADIUS, BANK_SOFT_OPTIONS, BANK_SOFT_HALF, BANK_SOFT_BLUR, BANK_SOFT_MID, bankSoftBand, bankSoftCover, bankSoftCut,
+ bakeBankShade, softLevels, MOON_SHADE,
 } from '../src/sky-clouds.js';
 import {BIOMES} from '../src/biomes.js';
 import {solarState, hourForElevation, peakElevation} from '../src/daylight.js';
@@ -303,11 +305,14 @@ test('the dome draws the banks and nothing of the old noise', () => {
 const f32 = Math.fround;
 // A difference of texture coordinates, modulo 1 (the texture repeats).
 const centred = x => x - Math.round(x);
-// The share of a whole tile (12 km) in shade, on a grid that does not line up
-// with the texels.
-const tileShare = (bake, shift, n = 384) => {
+// The bank's hard footprint on the ground at (x, z): the crisp cut steps 3 to
+// 5 drew, and since the soft shade (step 6) the outline it is blurred from.
+const hardAt = (bake, x, z, shift) => bankCut(bankCoverAt(bake, x * BANK_GROUND + shift[0], z * BANK_GROUND + shift[1]));
+// The share of a whole tile (12 km) under the hard footprint, on a grid that
+// does not line up with the texels.
+const tileShare = (bake, shift, n = 384, at = hardAt) => {
  let s = 0;
- for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) s += bankShadeAt(bake, (i + .5) / n / BANK_GROUND, (j + .5) / n / BANK_GROUND, shift);
+ for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) s += at(bake, (i + .5) / n / BANK_GROUND, (j + .5) / n / BANK_GROUND, shift);
  return s / (n * n);
 };
 const dirAt = (elevation, azimuth) => {
@@ -431,7 +436,7 @@ test('bank shadows: the offsets are wrapped to [0, 1), equal to the unwrapped su
  assert.ok(naive > worst * 10, `unwrapped ${naive}, wrapped ${worst}`);
 });
 
-test('bank shadows: the share of ground in shade follows the landscape\'s cover', () => {
+test('bank shadows: the share of ground under the hard footprint follows the landscape\'s cover', () => {
  const out = [];
  for (const cover of [.12, .3, .46]) {
   const bake = bakeSky('FAIRWAY', {cover, size: 1}), share = tileShare(bake, [.123, .456]);
@@ -440,7 +445,7 @@ test('bank shadows: the share of ground in shade follows the landscape\'s cover'
   for (let k = 0; k < 20; k++) {
    const x0 = r() * 12000, z0 = r() * 12000;
    let s = 0;
-   for (let j = 0; j < 40; j++) for (let i = 0; i < 40; i++) s += bankShadeAt(bake, x0 + i * 50, z0 + j * 50, [0, 0]);
+   for (let j = 0; j < 40; j++) for (let i = 0; i < 40; i++) s += hardAt(bake, x0 + i * 50, z0 + j * 50, [0, 0]);
    squares.push(s / 1600);
   }
   out.push(`cover ${cover}: tile ${share.toFixed(3)}, 2 km squares ${Math.min(...squares).toFixed(2)} to ${Math.max(...squares).toFixed(2)}`);
@@ -486,8 +491,222 @@ test('bank shadows: the strength fades with the banks at a low light, and never 
  assert.equal(flips, Object.keys(BIOMES).length * 2);
  assert.ok(worst < .12, `the strength stepped ${worst} in a game minute`);
  assert.ok(move < 150, `the pattern moved ${move} m in a game minute`);
- // Under the moon, full once it is up.
- assert.equal(bankShadeNow(solarState(0, parkland)), 1);
+ // Under the moon, once it is up: half (MOON_SHADE, the owner's "about half
+ // as dark under moonlight", 4 December 2026).
+ assert.equal(bankShadeNow(solarState(0, parkland)), MOON_SHADE);
+});
+
+test('the moon\'s shade is half the sun\'s, and the handover at the horizon has no step', () => {
+ assert.equal(MOON_SHADE, .5);
+ const parkland = BIOMES.parkland.sun;
+ // By day nothing changed: the fade on the key light's height alone.
+ const fade = y => { const t = Math.max(0, Math.min(1, (y - BANK_FADE[0]) / (BANK_FADE[1] - BANK_FADE[0]))); return t * t * (3 - 2 * t); };
+ for (const hour of [7, 9.25, 12.5, 15, 17.75]) {
+  const s = solarState(hour, parkland);
+  if (!s.sunUp) continue;
+  const d = s.direction, y = (d.y ?? d[1]) / Math.hypot(d.x ?? d[0], d.y ?? d[1], d.z ?? d[2]);
+  assert.ok(Math.abs(bankShadeNow(s) - fade(y)) < 1e-12, `${hour}`);
+ }
+ // By night, the same fade on the moon's height, halved.
+ let nights = 0;
+ for (let m = 0; m < 24 * 60; m += 7) {
+  const s = solarState(m / 60, parkland);
+  if (s.sunUp) continue;
+  nights++;
+  const d = s.direction, y = (d.y ?? d[1]) / Math.hypot(d.x ?? d[0], d.y ?? d[1], d.z ?? d[2]);
+  assert.ok(Math.abs(bankShadeNow(s) - fade(y) * MOON_SHADE) < 1e-12, `${m / 60}`);
+  assert.ok(bankShadeNow(s) <= MOON_SHADE);
+ }
+ assert.ok(nights > 0);
+ // A key light with no sunUp (renderer.js: the fixed sun when the clock is
+ // off) is the sun: full, never halved.
+ assert.equal(bankShadeNow({direction: [0, 1, 0]}), 1);
+ assert.equal(bankShadeNow({direction: [0, 1, 0], sunUp: true}), 1);
+ assert.equal(bankShadeNow({direction: [0, 1, 0], sunUp: false}), MOON_SHADE);
+ // The handover, walked in game seconds on every landscape, evening and
+ // morning: 0 on both sides of the swap, and no step anywhere near it larger
+ // than the day side's own easing makes in the same time.
+ let worst = 0, swaps = 0;
+ for (const [key, bio] of Object.entries(BIOMES)) {
+  for (const [from, to] of [[16, 22], [3, 9]]) {
+   let last = null;
+   for (let k = 0; k <= (to - from) * 360; k++) {
+    const s = solarState(from + k / 360, bio.sun), now = bankShadeNow(s);
+    if (last) {
+     worst = Math.max(worst, Math.abs(now - last.now));
+     if (last.up !== s.sunUp) { swaps++; assert.ok(now === 0 && last.now === 0, `${key} at ${from + k / 360}: ${last.now} then ${now} across the swap`); }
+    }
+    last = {now, up: s.sunUp};
+   }
+  }
+ }
+ console.log(`# moon at half: worst step ${worst.toFixed(4)} a game ten seconds, ${swaps} swaps, 0 on both sides of each`);
+ assert.equal(swaps, Object.keys(BIOMES).length * 2);
+ assert.ok(worst < .03, `the strength stepped ${worst} in ten game seconds`);
+});
+
+// THE SOFT SHADE (bank shadows step 6, 4 December 2026): A holds the hard
+// cut blurred (bakeBankShade), the ground reads it at level `bankBlur` and
+// cuts it with the wide band `bankSoft` (sky-clouds.js, *THE SOFT SHADE*).
+const W = SKY_SIZE, TEXEL = 1 / (BANK_GROUND * SKY_SIZE);
+// A summed-area table of a 0/1 map, wrapping, for counts in a square window.
+const windowCounter = map => {
+ const S = new Float64Array((W + 1) * (W + 1));
+ for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) S[(j + 1) * (W + 1) + i + 1] = map[j * W + i] + S[j * (W + 1) + i + 1] + S[(j + 1) * (W + 1) + i] - S[j * (W + 1) + i];
+ const rect = (i0, j0, i1, j1) => S[j1 * (W + 1) + i1] - S[j0 * (W + 1) + i1] - S[j1 * (W + 1) + i0] + S[j0 * (W + 1) + i0];
+ // Texels with |di|, |dj| <= r round (i, j), across the wrap.
+ return (i, j, r) => {
+  let n = 0;
+  for (const [a0, a1] of span(i - r, i + r + 1)) for (const [b0, b1] of span(j - r, j + r + 1)) n += rect(a0, b0, a1, b1);
+  return n;
+ };
+};
+const span = (a, b) => {
+ if (a >= 0 && b <= W) return [[a, b]];
+ if (a < 0) return [[a + W, W], [0, b]];
+ return [[a, W], [0, b - W]];
+};
+// The shade at every texel centre for a half-width and a level.
+const softMap = (bake, half, blur) => {
+ const s = new Float32Array(W * W);
+ for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) s[j * W + i] = bankSoftCut(bankSoftCover(bake, (i + .5) / W, (j + .5) / W, blur), half);
+ return s;
+};
+
+test('soft shade: the two numbers in one place, option B the default, A, B and C in order of softness', () => {
+ assert.equal(BANK_SOFT_HALF, BANK_SOFT_OPTIONS.B.half); assert.equal(BANK_SOFT_BLUR, BANK_SOFT_OPTIONS.B.blur);
+ assert.deepEqual(bankSoftBand(), [BANK_SOFT_MID - BANK_SOFT_HALF, BANK_SOFT_MID + BANK_SOFT_HALF]);
+ assert.equal(BANK_SOFT_MID, .5);
+ const {A, B, C} = BANK_SOFT_OPTIONS;
+ assert.ok(A.half < B.half && B.half < C.half && A.blur <= B.blur && B.blur <= C.blur);
+ for (const o of [A, B, C]) assert.ok(o.half > 0 && o.half <= .5 && o.blur >= 0);
+ // 3 since round 3 of the pictures: 4 took most of the depth off a 350 m lobe.
+ assert.equal(BANK_SOFT_RADIUS, 3);
+});
+
+test('soft shade: the cut is monotonic in the cover, none below the band, full above it, half at the middle', () => {
+ for (const half of [BANK_SOFT_OPTIONS.A.half, BANK_SOFT_HALF, BANK_SOFT_OPTIONS.C.half]) {
+  const [lo, hi] = bankSoftBand(half);
+  assert.equal(bankSoftCut(lo, half), 0); assert.equal(bankSoftCut(0, half), 0);
+  assert.equal(bankSoftCut(hi, half), 1); assert.equal(bankSoftCut(1, half), 1);
+  assert.ok(Math.abs(bankSoftCut(.5, half) - .5) < 1e-12);
+  let last = -1;
+  for (let k = 0; k <= 1000; k++) { const v = bankSoftCut(k / 1000, half); assert.ok(v >= last, `${half} at ${k / 1000}`); last = v; }
+ }
+});
+
+test('soft shade: bakeBankShade writes A once and nothing else; bakeSky itself still leaves A at 255', () => {
+ const bake = bakeSky('FAIRWAY', DEFAULT_SKY), before = Uint8Array.from(bake.data);
+ for (let i = 3; i < before.length; i += 4) assert.equal(before[i], 255);
+ assert.equal(bakeBankShade(bake), true);
+ for (let i = 0; i < before.length; i++) if (i % 4 !== 3 && bake.data[i] !== before[i]) assert.fail(`texel ${i >> 2} channel ${i % 4} moved`);
+ let partial = 0;
+ for (let i = 3; i < bake.data.length; i += 4) if (bake.data[i] > 0 && bake.data[i] < 255) partial++;
+ assert.ok(partial > 0, 'A is not blurred');
+ const after = Uint8Array.from(bake.data);
+ assert.equal(bakeBankShade(bake), false);
+ assert.ok(same(after, bake.data), 'a second call wrote again');
+ // The twin's level 0 is exactly the bytes in A, read at a texel centre.
+ const r = rng('soft-a');
+ for (let k = 0; k < 300; k++) {
+  const i = Math.floor(r() * W), j = Math.floor(r() * W);
+  assert.ok(Math.abs(bankSoftCover(bake, (i + .5) / W, (j + .5) / W, 0) - bake.data[(j * W + i) * 4 + 3] / 255) < 1e-12);
+ }
+ // The same whether A was written or not (the twin is built from R).
+ const fresh = bakeSky('FAIRWAY', DEFAULT_SKY);
+ for (let k = 0; k < 100; k++) { const u = r(), v = r(); assert.equal(bankSoftCover(fresh, u, v, 1.7), bankSoftCover(bake, u, v, 1.7)); }
+});
+
+test('soft shade: the blur keeps the footprint\'s mean, and is full deep inside a bank and nothing far outside one', () => {
+ // A cloudy record, so there are bank middles wider than the blur's reach.
+ const bake = bakeSky('deep', {cover: .6, size: 1.5}), N = W * W;
+ const full = new Uint8Array(N), clear = new Uint8Array(N);
+ let hardMean = 0, softMean = 0;
+ for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+  const c = bankCut(bake.data[(j * W + i) * 4] / 255);
+  full[j * W + i] = c === 1 ? 1 : 0; clear[j * W + i] = c === 0 ? 1 : 0;
+  hardMean += c; softMean += bankSoftCover(bake, (i + .5) / W, (j + .5) / W, 0);
+ }
+ // Three box passes keep the mean (to the byte's rounding).
+ assert.ok(Math.abs(hardMean - softMean) / N < 1 / 255, `hard ${hardMean / N}, blurred ${softMean / N}`);
+ // The blur reaches 3 x BANK_SOFT_RADIUS texels: a texel with only full
+ // footprint that far round is in full shade, one with none is clear.
+ const reach = 3 * BANK_SOFT_RADIUS, inFull = windowCounter(full), inClear = windowCounter(clear), whole = (2 * reach + 1) ** 2;
+ let deep = 0, far = 0;
+ for (let j = 0; j < W; j += 2) for (let i = 0; i < W; i += 2) {
+  const at = bankShadeAt(bake, (i + .5) / W / BANK_GROUND, (j + .5) / W / BANK_GROUND, [0, 0], BANK_SOFT_HALF, 0);
+  if (inFull(i, j, reach) === whole) { deep++; assert.equal(at, 1, `(${i}, ${j}) deep inside`); }
+  if (inClear(i, j, reach) === whole) { far++; assert.equal(at, 0, `(${i}, ${j}) far outside`); }
+ }
+ assert.ok(deep > 0 && far > 0, `deep ${deep}, far ${far}`);
+});
+
+test('soft shade: the levels are the card\'s mips of A, read trilinearly', () => {
+ const bake = bakeSky('mips', DEFAULT_SKY);
+ bakeBankShade(bake);
+ assert.equal(softLevels(bake), 10);
+ const A = (i, j) => bake.data[((((j % W) + W) % W) * W + ((i % W) + W) % W) * 4 + 3];
+ const r = rng('mips');
+ for (let k = 0; k < 100; k++) {
+  // Level 1 at its texel centre is the 2 x 2 average of level 0, to the byte.
+  const i = Math.floor(r() * W / 2), j = Math.floor(r() * W / 2);
+  const want = Math.round((A(2 * i, 2 * j) + A(2 * i + 1, 2 * j) + A(2 * i, 2 * j + 1) + A(2 * i + 1, 2 * j + 1)) / 4) / 255;
+  assert.ok(Math.abs(bankSoftCover(bake, (i + .5) / (W / 2), (j + .5) / (W / 2), 1) - want) < 1e-12);
+  // A fractional level is the mix of the two about it.
+  const u = r(), v = r(), a = bankSoftCover(bake, u, v, 2), b = bankSoftCover(bake, u, v, 3);
+  assert.ok(Math.abs(bankSoftCover(bake, u, v, 2.25) - (a + (b - a) * .25)) < 1e-12);
+  // Clamped to the levels there are.
+  assert.equal(bankSoftCover(bake, u, v, -1), bankSoftCover(bake, u, v, 0));
+  assert.equal(bankSoftCover(bake, u, v, 40), bankSoftCover(bake, u, v, 9));
+ }
+});
+
+test('soft shade: the three options, their edges in metres, the half-way line beside the drawn outline, and how much of a tile is in full shade', () => {
+ // The PLACED options' edge, from no shade to full shade across a bank's
+ // edge: the area in part shade over the length of the half-way line. Bounds
+ // round the widths measured at radius 3 (4 December 2026, round 3: A 45 to
+ // 46 m, B 137 to 139, C 229 to 231 on these three landscapes).
+ const bounds = {A: [30, 65], B: [110, 170], C: [190, 290]};
+ // How far (texels, the square window's half-size) the half-way line may stand
+ // from the hard outline: where the hard footprint and the soft shade's half
+ // disagree, both covered and clear ground must lie this close (measured: at
+ // most 3 texels at level 0, 4 at level 3).
+ const near = {A: 4, B: 4, C: 6};
+ const lines = [];
+ for (const key of ['parkland', 'pacnw', 'dresort']) {
+  const bake = bakeSky('FAIRWAY', banksOf(key)), cover = measuredCover(bake), N = W * W;
+  const hard = new Uint8Array(N), clear = new Uint8Array(N);
+  for (let n = 0; n < N; n++) { const h = bake.data[n * 4] / 255 >= BANK_EDGE; hard[n] = h ? 1 : 0; clear[n] = h ? 0 : 1; }
+  const inHard = windowCounter(hard), inClear = windowCounter(clear);
+  for (const [name, o] of Object.entries(BANK_SOFT_OPTIONS)) {
+   const s = softMap(bake, o.half, o.blur);
+   let fullN = 0, partN = 0, mean = 0, cross = 0, off = 0, far = 0;
+   for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    const n = j * W + i, v = s[n];
+    mean += v; if (v === 1) fullN++; else if (v > 0) partN++;
+    const up = v >= .5;
+    if (up !== (s[j * W + (i + 1) % W] >= .5)) cross++;
+    if (up !== (s[((j + 1) % W) * W + i] >= .5)) cross++;
+    if (up !== !!hard[n]) {
+     off++;
+     let d = 1;
+     while (d <= 24 && !(inHard(i, j, d) > 0 && inClear(i, j, d) > 0)) d++;
+     far = Math.max(far, d);
+    }
+   }
+   // Crossings counted along rows and columns run 4 / pi over a line's length.
+   const width = cross ? partN / (cross * Math.PI / 4) * TEXEL : 0;
+   lines.push(`${key} ${name} (half ${o.half}, level ${o.blur}): edge ${width.toFixed(0)} m; full shade ${(fullN / N * 100).toFixed(1)}% of the tile, part ${(partN / N * 100).toFixed(1)}%, mean ${(mean / N).toFixed(3)} against cover ${cover.toFixed(3)}; half-way line off the outline on ${(off / N * 100).toFixed(2)}%, at most ${far} texels (${(far * TEXEL).toFixed(0)} m)`);
+   if (cover > .05) {
+    assert.ok(width >= bounds[name][0] && width <= bounds[name][1], `${key} ${name}: edge ${width} m`);
+    assert.ok(far <= near[name], `${key} ${name}: the half-way line ${far} texels from the outline`);
+    // The middles still reach the tier's full depth: not a grey average.
+    assert.ok(fullN / N > .25 * cover, `${key} ${name}: full shade on ${fullN / N} of the tile, cover ${cover}`);
+    assert.ok(Math.abs(mean / N - cover) < .06, `${key} ${name}: mean ${mean / N} against cover ${cover}`);
+   }
+  }
+ }
+ console.log('# soft shade:\n# ' + lines.join('\n# '));
 });
 
 // STEP 4: the sun's shafts behind a bank (sky-clouds.js sunCover). The cover

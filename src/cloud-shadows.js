@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {INSTANCED_WORLD_POINT} from './world-point.js';
-import {BANK_GROUND_GLSL} from './sky-clouds.js';
+import {BANK_GROUND_GLSL, BANK_SOFT_HALF, BANK_SOFT_BLUR, bankSoftBand} from './sky-clouds.js';
 
 // The shade the painted cloud banks cast on the course (High and Ultra).
 //
@@ -8,9 +8,14 @@ import {BANK_GROUND_GLSL} from './sky-clouds.js';
 // dome's own bank texture per pixel (sky-clouds.js BANK_GROUND_GLSL, the GLSL
 // twin of bankShadeAt), at the ground point's own place. The banks are pinned
 // to the course (renderer.js updateBankShade writes the dome's `bankOffset` and
-// the ground's `bankShift` from one frame's camera and clock), so a point is
-// shaded exactly when the dome, seen from it toward the key light, shows a bank
-// there. tests/sky-clouds.test.mjs holds that arithmetic; tests/bank-shade.test.mjs
+// the ground's `bankShift` from one frame's camera and clock), so the shade
+// lies where the dome, seen from the ground toward the key light, shows a
+// bank. Since 4 December 2026 (step 6, the owner: "roughly the same shape with
+// smoothing and very soft edges") it is soft: the read is of the texture's A,
+// the bank's hard footprint blurred (sky-clouds.js bakeBankShade), at level
+// `bankBlur`, cut by a wide band `bankSoft`; its half-way line sits on the
+// drawn outline, the edge fades over about 140 m (the default, option B).
+// tests/sky-clouds.test.mjs holds that arithmetic; tests/bank-shade.test.mjs
 // holds this text to it.
 //
 // THE ONLY FORM SINCE 4 DECEMBER 2026 (bank shadows step 5, the owner: "Yes:
@@ -43,10 +48,19 @@ export const cloudShadowUniforms = (banks = null) => ({
  skyBanks: {value: banks},
  bankShift: {value: new T.Vector2()},
  bankNow: {value: 0},
+ // The soft shade's two numbers (sky-clouds.js BANK_SOFT_HALF, BANK_SOFT_BLUR,
+ // PLACED): the band about the blurred cover's .5, as [lo, hi], and the mip
+ // level it is read at. Set here once and never written per frame; a capture
+ // may write them to show the owner the options (BANK_SOFT_OPTIONS) from one
+ // build.
+ bankSoft: {value: new T.Vector2(...bankSoftBand(BANK_SOFT_HALF))},
+ bankBlur: {value: BANK_SOFT_BLUR},
 });
 
-// The banks' shade: one read of the dome's own texture, times the tier's depth
-// and the strength.
+// The banks' shade: one read of the dome's own texture (its A, at an explicit
+// level), times the tier's depth and the strength. Still one sampler: the
+// same `skyBanks` the crisp cut read, so the ground program's count is as
+// before (11 of 16 by day).
 //
 // NOT IN A PROGRAM WITH SPOT-LIGHT SHADOW MAPS. graphics.js keeps the floodlit
 // ground with its casters one texture unit spare (13 of 16 samplers counted
@@ -58,19 +72,20 @@ export const cloudShadowUniforms = (banks = null) => ({
 const SHADOW_GLSL = `
 #if NUM_SPOT_LIGHT_SHADOWS==0
 uniform sampler2D skyBanks;
-uniform vec2 bankShift;
-uniform float bankNow,cloudDepth;
+uniform vec2 bankShift,bankSoft;
+uniform float bankNow,cloudDepth,bankBlur;
 ${BANK_GROUND_GLSL}
-float cloudShadowAt(vec3 world){return 1.-bankGroundCut(world.xz)*cloudDepth*bankNow;}
+float cloudShadowAt(vec3 world){return 1.-bankGroundShade(world.xz)*cloudDepth*bankNow;}
 #else
 float cloudShadowAt(vec3 world){return 1.;}
 #endif
 `;
 
-// Where the shade is applied, after the lights have accumulated. The read sits
-// OUTSIDE any branch (its filtered read and mip choice need uniform control
-// flow), so there is no branch at all: where direct light is zero the product
-// is zero either way. tools/variants/ultra-air.mjs strips this exact line.
+// Where the shade is applied, after the lights have accumulated, with no
+// branch at all: where direct light is zero the product is zero either way.
+// (Until step 6 the read had to sit outside any branch, its mip level chosen
+// from derivatives; the soft shade's explicit level needs none, but the line
+// stays branch-free.) tools/variants/ultra-air.mjs strips this exact line.
 const APPLY_GLSL = 'reflectedLight.directDiffuse*=cloudShadowAt(vCloudWorld);\n';
 
 export function applyCloudShadows(material, uniforms) {
@@ -110,7 +125,7 @@ export function applyCloudShadows(material, uniforms) {
   // AT THE VERTEX, where the material asks (world-point.js
   // CARPET_HAZE_AT_VERTEX, off, so unused in the game): the shade worked out at
   // each corner and only applied in the fragment. The bank read is then a
-  // vertex-shader texture read (implicit level 0 there).
+  // vertex-shader texture read (textureLod at `bankBlur`, as in the fragment).
   if (this.userData.hazeAtVertex) {
    shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>' + SHADOW_GLSL + '\nvarying float vCloudShade;')

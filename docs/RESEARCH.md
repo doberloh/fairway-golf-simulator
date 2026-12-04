@@ -22707,33 +22707,64 @@ project as vertical bars whatever their strength.
 A halo centred on the banks' eased light, ruled out on paper (it climbs
 overhead after sunset).
 
-**Frame measurement: three runs of nine, the rest owed** (3 December 2026,
-`docs/studies/fairway-1-0/p2-a3-measure.sh`, local; A the banks alone
-`bench/ab/2-a2`, B this step `bench/ab/2-a3`, four rounds, Classic Parkland
-at noon). The owner started a game during the fourth run, the run was
-stopped, and nothing measured after that is kept. Card time, best-load
-line, B against A, tee 1 / tee 5 / tee 9, then the all-sky view:
+**Frame measurement: level** (`tools/frame-ab.mjs`, four rounds, A the
+banks alone `bench/ab/2-a2`, B this step `bench/ab/2-a3`, seed FAIRWAY;
+results `bench/ab/p2-a3-*.json`, table by
+`docs/studies/fairway-1-0/p2-table.mjs p2-a3`, local). Measured in two
+sittings: **3 December 2026**, Classic Parkland at noon on Phone, Low and
+Medium (`docs/studies/fairway-1-0/p2-a3-measure.sh`, local; the owner
+started a game during the fourth run, the run was stopped, and nothing
+measured after that is kept); and **4 December 2026, between 12:47 and 2:47
+am, no game on the card** (`bench/ab/p2-night.out`, local), the seven runs
+that were owed, Low again among them. Each cell: the median card time in
+ms, A > B, then two percentages, B against A: first the median line, then
+the best-load line (the line the rule is judged on). Tee 1, tee 5, tee 9,
+then the all-sky view (`sun`):
 
-| Run | Tees | All sky |
-|---|---|---|
-| Phone | +0.3 / 0.0 / -0.8% | +6.3% (0.10 ms on both to two places; medians 0.10 and 0.11) |
-| Low | -2.8 / +0.7 / +0.2% | +0.8% |
-| Medium | 0.0 / -0.1 / -0.1% | +1.5% (0.34 to 0.35 ms) |
+| Run | Tee 1 | Tee 5 | Tee 9 | All sky |
+|---|---|---|---|---|
+| Parkland, noon, Phone (3 Dec) | 0.32 > 0.32, +0.6 / +0.3% | 0.23 > 0.23, 0.0 / 0.0% | 0.27 > 0.27, 0.0 / -0.8% | 0.10 > 0.11, +8.2 / +6.3% |
+| Parkland, noon, Low (3 Dec, disturbed; percentages only) | +0.8 / -2.8% | +8.6 / +0.7% | +0.7 / +0.2% | +1.2 / +0.8% |
+| Parkland, noon, Medium (3 Dec) | 0.96 > 0.95, -1.4 / 0.0% | 0.81 > 0.83, +2.0 / -0.1% | 0.86 > 0.87, +1.7 / -0.1% | 0.34 > 0.36, +5.4 / +1.5% |
+| Parkland, noon, Low (4 Dec) | 0.51 > 0.50, -0.4 / -0.2% | 0.45 > 0.45, +0.2 / +0.2% | 0.47 > 0.47, +0.2 / 0.0% | 0.27 > 0.27, +0.8 / +0.4% |
+| Parkland, noon, High (4 Dec) | 1.80 > 1.80, -0.1 / -0.6% | 1.40 > 1.41, +0.3 / +1.6% | 1.57 > 1.58, +0.9 / -2.6% | 1.02 > 1.03, +1.3 / +0.7% |
+| Parkland, noon, Ultra (4 Dec) | 2.35 > 2.34, -0.6 / -1.0% | 1.70 > 1.70, -0.1 / +1.3% | 2.04 > 2.05, +0.4 / +2.8% | 1.53 > 1.58, +3.4 / -2.2% |
+| Parkland, golden hour, Phone (4 Dec) | 0.32 > 0.31, -3.5 / -0.7% | 0.24 > 0.23, -5.2 / 0.0% | 0.28 > 0.27, -5.5 / 0.0% | 0.29 > 0.28, -4.9 / -1.1% |
+| Parkland, golden hour, Medium (4 Dec) | 0.97 > 0.97, +0.1 / -0.5% | 0.87 > 0.86, -0.5 / -0.2% | 0.96 > 0.96, -0.6 / -1.3% | 1.02 > 1.02, +0.1 / -0.3% |
+| Parkland, golden hour, Ultra (4 Dec) | 2.55 > 2.55, +0.2 / +0.5% | 2.07 > 2.07, +0.2 / -0.5% | 2.55 > 2.54, -0.4 / -1.1% | 3.56 > 3.57, +0.3 / +0.1% |
+| Desert Resort, noon, Medium (4 Dec) | 1.40 > 1.38, -1.0 / -0.3% | 1.10 > 1.09, -0.7 / -0.5% | 1.30 > 1.28, -1.0 / -0.6% | 0.53 > 0.53, +0.4 / +0.2% |
 
-- **So far: level from a tee, and a hair more in the all-sky view** (a few
-  thousandths of a millisecond), as about twenty more operations a sky pixel
-  would give. The all-sky view is the owner's exception (measured and
-  reported, not held to the rule), and the owner accepted "level" for the
-  banks in an answer worded to cover this step too (work page, 3 December
-  2026: "Accept level for the clouds").
-- The Low run's fourth round is disturbed on both builds (processor time
-  1.3 to 1.5 ms against 0.8 to 0.9, card time up 0.02 to 0.06 ms):
-  something else started on the machine. Its best-load line is from the
-  earlier rounds.
-- **Owed, with the card free**: High and Ultra at noon; Phone, Medium and
-  Ultra at golden hour, where the streaks and the glow are at full
-  strength; Desert Resort on Medium; and Low again. Not measured: night, the
-  other landscapes.
+- **Level, on every tier measured, from a tee and in the all-sky view**:
+  most cells within about 1% either way, at noon and at golden hour, where
+  the streaks and the glow are at full strength. **Not faster**: recorded as
+  level under the owner's acceptance of level for the cloud work (work page,
+  3 December 2026: "Accept level for the clouds"), worded to cover this
+  step too.
+- **Lines that read slower by more than about 1.5%**, each on one line of
+  the two and not repeated on the other: High at noon, tee 5, best load
+  +1.6% (1.38 > 1.40 ms; median +0.3%); Ultra at noon, tee 9, best load
+  +2.8% (1.98 > 2.04 ms; median +0.4%); Ultra at noon, all sky, median
+  +3.4% (1.53 > 1.58 ms; best load -2.2%, 1.49 > 1.46). From 3 December:
+  Medium at noon, median +2.0% at tee 5 (0.81 > 0.83 ms) and +1.7% at tee 9
+  (0.86 > 0.87), best load -0.1% at both; the all-sky view on Phone, +8.2 /
+  +6.3% (0.10 > 0.11 ms median; best loads 0.097 > 0.103) and on Medium
+  +5.4 / +1.5% (0.34 > 0.36 ms median), a hundredth of a millisecond or less
+  on a view of 0.1 to 0.4 ms; the disturbed Low run's tee 5 median +8.6%
+  (best load +0.7%). The all-sky view is the owner's exception (3 December
+  2026: "for the staring straight up at the sky, just leave that. Its
+  ok."), still reported.
+- **Golden hour on Phone**: the median line reads 3.5 to 5.5% faster at
+  every spot, the best-load line level (0.0 to -1.1%): called level.
+- The 3 December Low run's fourth round is disturbed on both builds
+  (processor time 1.3 to 1.5 ms against 0.8 to 0.9, card time up 0.02 to
+  0.06 ms): something else started on the machine. Its best-load line is
+  from the earlier rounds; its medians are kept from that run's log
+  (`bench/ab/p2-a3.out`, local), since the 4 December rerun replaced its
+  result file. The rerun reads level on both lines.
+- The tool printed "one build never had the card as its limit: more rounds"
+  on nearly every line, as in *Step A2*.
+- **Not measured**: night; the other landscapes; Low and High at golden
+  hour.
 
 ### Shadows from the painted banks: step 1, the arithmetic (3 December 2026)
 
@@ -22759,7 +22790,9 @@ the direction of the light. One expression gives both (`bankUv`):
   `bankWind` is texture units a second, so the drift on the ground is the
   3D clouds' 9 + 1.6 x wind m/s.
 - So "P is in shade exactly when the dome, seen from P, shows a bank over the
-  light" holds by construction, at every light height.
+  light" holds by construction, at every light height. (Since step 6 the
+  shade is that footprint blurred: its half-way line holds this on a
+  straight edge, and small lobes round off. *The soft shade*, below.)
 
 **The plan's constants checked.** `q / 6`, `C.xz / 12000` and a light term
 over 6 are right for the file as it stands. A landscape's `cloudBanks.size`
@@ -22793,7 +22826,10 @@ but the per-pixel term is folded on the processor into one wrapped vec2:
   mm of the exact one; the unwrapped sum the card adds today would be 0.44 m
   off there. Measured in Node, float32 by `Math.fround`.
 
-**The shade at a point** (`bankShadeAt`): one read of R, bilinear on the base
+**The shade at a point** (`bankShadeAt`, as steps 1 to 5 had it; since step
+6, 4 December 2026, the ground's shade is soft and `bankShadeAt` is its twin,
+*the soft shade* below, while this hard cut is kept as `bankCut` for the
+sun's cover and as the outline the soft shade is blurred from): one read of R, bilinear on the base
 level as the card filters it (texel centres at (i + .5) / 512, repeating),
 cut by `smoothstep(.488, .512, r)`: `BANK_EDGE` .5 plus or minus
 `BANK_GROUND_EDGE` .012, **PLACED** for a crisp cartoon edge. A constant band
@@ -22818,9 +22854,10 @@ on the pattern on the ground moves at most 98 m a game minute (the light's
 own motion; the wind's drift comes on top). **PLACED: the shade at night is
 the moonlight's**, as today; the drawn moon disc leads the moonlight
 (`MOON_LEAD`), so at night a bank over the drawn disc is not exactly the one
-shading the ground.
+shading the ground. (Since 4 December 2026 the moon's shade is half the
+sun's, `MOON_SHADE` .5, at the owner's word: *the soft shade* below.)
 
-**Shade shares, measured** (seed FAIRWAY, size 1, a 384 x 384 grid over a
+**Shade shares, measured** (of the hard cut; the soft shade's are in *the soft shade* below) (seed FAIRWAY, size 1, a 384 x 384 grid over a
 whole tile): cover .12 gives .121, .3 gives .300, .46 gives .461. Over a
 course-sized square, 2 km a side, at twenty places: .00 to .40, .00 to .63
 and .17 to .77. A whole course can sit in sun or largely in shade for a
@@ -22901,14 +22938,46 @@ walk strip looks at the horizon, where over 150 m the banks barely move and
 nothing jumps. **The overhead shift was pictured in step 4** (a strip looking
 52 degrees up over 250 m of travel, and the tee-to-drive cut): read there,
 *Shadows from the painted banks: step 4*, *The overhead shift*. Stills only,
-High only. **Not measured:** a frame measurement on all five
-tiers is owed with the card free (the owner was gaming); expected level, and
-not to be called faster until measured.
+High only.
+
+**Frame measurement: level** (4 December 2026, between 12:47 and 2:47 am,
+no game on the card; `tools/frame-ab.mjs`, four rounds, seed FAIRWAY, A the
+A3 build `bench/ab/2-a3`, B the commit of steps 2 and 3 `bench/ab/2-s3`
+(6526373f) with step 3's shade at its default, off, so this measures the
+pinned banks and not the shade; results `bench/ab/p2-s2-*.json`, log
+`bench/ab/p2-night.out`, local). Each cell: the median card time in ms,
+A > B, then B against A on the median line and on the best-load line (the
+line the rule is judged on):
+
+| Run | Tee 1 | Tee 5 | Tee 9 | All sky |
+|---|---|---|---|---|
+| Parkland, noon, Phone | 0.32 > 0.31, -0.3 / +0.7% | 0.23 > 0.23, 0.0 / -0.5% | 0.27 > 0.27, 0.0 / 0.0% | 0.11 > 0.10, -1.9 / -2.9% |
+| Parkland, noon, Low | 0.53 > 0.51, -2.7 / +0.4% | 0.48 > 0.45, -4.7 / -0.5% | 0.50 > 0.47, -4.9 / -0.4% | 0.29 > 0.27, -8.0 / -0.4% |
+| Parkland, noon, Medium | 0.94 > 0.95, +0.3 / -0.2% | 0.82 > 0.82, -0.1 / -0.3% | 0.87 > 0.87, +0.8 / +0.8% | 0.36 > 0.36, -0.3 / 0.0% |
+| Parkland, noon, High | 1.79 > 1.79, -0.3 / +0.4% | 1.40 > 1.40, +0.1 / +4.5% | 1.56 > 1.57, +1.0 / +0.9% | 1.03 > 1.03, +0.1 / -0.1% |
+| Parkland, noon, Ultra | 2.34 > 2.33, -0.3 / -0.6% | 1.70 > 1.70, -0.5 / -2.8% | 2.06 > 2.06, +0.1 / -0.4% | 1.56 > 1.62, +3.5 / -0.1% |
+
+- **Level on all five tiers**, as the one vec2 multiply fewer a sky pixel
+  would give: recorded as level, not as faster. The owner's "Accept level
+  for the clouds" (3 December 2026) was asked of the painted banks and
+  covered the streaks and glow; it was not asked of this step, so level
+  here is put to the owner on the work page (4 December 2026) rather than
+  filed under that answer. Low's median line reads 2.7 to 8.0% faster at every spot and its
+  best-load line level (-0.5 to +0.4%): called level.
+- **Lines that read slower by more than about 1.5%**, each on one line of
+  the two and not repeated on the other: High, tee 5, best load +4.5%
+  (1.33 > 1.39 ms; median +0.1%, 1.40 on both); Ultra, all sky, median
+  +3.5% (1.56 > 1.62 ms; best load -0.1%, 1.44 on both). The all-sky view
+  is the owner's exception (3 December 2026: "for the staring straight up
+  at the sky, just leave that. Its ok."), still reported.
+- Not measured: golden hour; the other landscapes; night.
 
 ### Shadows from the painted banks: step 3, the shade on the ground, behind a switch (3 December 2026)
 
 **Built, off by default** (as of step 3; since step 5, 4 December 2026, the
-only form, on by default, with no define and no switch: below). cloud-shadows.js
+only form, on by default, with no define and no switch: below; since step 6
+the same day, soft: `bankGroundShade`, a read of A at an explicit level, *the
+soft shade* below, replaced the crisp `bankGroundCut` described here). cloud-shadows.js
 kept the disc form word for word and gained a second, chosen by a `BANK_SHADE` define: one read of the
 dome's own bank texture, `bankGroundCut(P.xz)` = `smoothstep(.488, .512,
 texture2D(skyBanks, P.xz / 12000 + bankShift).r)` (sky-clouds.js
@@ -23018,9 +23087,10 @@ half in shade, round 2, since at the first clock every view sat in a gap):
 (stills and stepped strips only); Ultra not pictured at step 3 (pictured in
 step 5); smoke not run (the
 daytime journeys on High and Ultra, and `floodlit-night`, owed: they prove the
-programs link in the game's own flow); **no frame measurement** (the owner was
-gaming): owed with the card free on High and Ultra, the bank shade against
-the discs. Not to be called faster until measured.
+programs link in the game's own flow). **The bank shade against the discs
+was never measured alone**: step 5's measurement (4 December 2026) takes
+the discs and the 3D clouds out and puts this shade in together, and reads
+faster on High and Ultra (*step 5*, *Frame measurement*).
 
 ### Shadows from the painted banks: step 4, the sun's shafts behind a bank (3 December 2026)
 
@@ -23122,14 +23192,35 @@ the camera 1.8 m up on the line from the tee to the pin):
   percent of the frame; the 3D clouds move more. Nothing reads as a jump.
 - Stills only, by eye from the sheets; the shift was not measured in pixels.
 
-**Not seen, not measured:** not played; not seen in motion in a live game
+**Not seen:** not played; not seen in motion in a live game
 (stills and a stepped strip); Ultra not pictured at step 4 (bloom through a
 bank pictured in step 5); night, floodlights, untimed views and blueprint not pictured (by
-reading only); smoke not run; **no frame measurement** (the owner was
-gaming): owed with the card free on High and Ultra. It adds one small
-processor sum a frame and no work on the card, and with a covered sun the
-mask is still drawn (strength .05, not 0); not to be called faster or level
-until measured.
+reading only); smoke not run.
+
+**Frame measurement: level** (4 December 2026, between 12:47 and 2:47 am,
+no game on the card; `tools/frame-ab.mjs`, four rounds, seed FAIRWAY,
+golden hour, where the shafts are drawn; A steps 2 and 3 `bench/ab/2-s3`,
+B this step `bench/ab/2-s4` (547e111a); results `bench/ab/p2-s4-*.json`,
+log `bench/ab/p2-night.out`, local). Each cell: the median card time in ms,
+A > B, then B against A on the median line and on the best-load line (the
+line the rule is judged on):
+
+| Run | Tee 1 | Tee 5 | Tee 9 | All sky |
+|---|---|---|---|---|
+| Parkland, golden hour, High | 1.95 > 1.97, +0.9 / -0.4% | 1.67 > 1.67, -0.1 / -0.1% | 1.99 > 1.98, -0.7 / -3.9% | 2.71 > 2.70, -0.4 / -1.6% |
+| Parkland, golden hour, Ultra | 2.56 > 2.56, -0.1 / +0.4% | 2.07 > 2.08, +0.4 / +0.6% | 2.56 > 2.56, -0.1 / +3.9% | 3.58 > 3.56, -0.4 / +0.1% |
+
+- **Level on both tiers that draw shafts**, as one small processor sum a
+  frame and no new work on the card would give (with a covered sun the
+  mask is still drawn, strength .05, not 0). Recorded as level, not as
+  faster; the owner's "Accept level for the clouds" (3 December 2026) was
+  not asked of this step, so level here is put to the owner on the work
+  page (4 December 2026) with step 2's. Phone, Low and Medium draw no
+  shafts and do no new work.
+- **One line reads slower by more than about 1.5%**: Ultra, tee 9, best
+  load +3.9% (2.44 > 2.54 ms; median -0.1%, 2.56 on both). It is one line
+  of the two and is not repeated on the other.
+- Not measured: noon; the other landscapes.
 
 ### Shadows from the painted banks: step 5, the 3D clouds removed (4 December 2026)
 
@@ -23252,17 +23343,228 @@ each with a twin frame with `cloudDepth` at 0 to show the shade):
 - Seen in every tee view and not this change's: the dither column of a
   see-through near tree (piece 1), as in steps 2 to 4.
 
-**Not seen, not measured.** Not played; not seen in motion (stills only);
+**Not seen.** Not played; not seen in motion (stills only);
 **Smoke on this build** (4 December 2026, one job at a time): `boot`,
 `look`, `no-late-shaders`, and `floodlit-night` (Ultra, a random course) 8
 runs of 8 with no freeze when the lamps came on (the journey where the
 crown saving R1 froze in 6 runs of 16); the other journeys and the whole
-test suite were not run. **No frame measurement** (the owner was gaming):
-it is owed with the card free (High and Ultra at noon and golden hour on
-Classic Parkland and the Pacific Northwest, against the A3 build, four rounds, the best-load line;
-Phone, Low and Medium for level) and **the removal is kept only if they
-measure faster**. Not to be called faster until measured. Blueprint style
-and built courses not pictured.
+test suite were not run on this build (both ran on step 6's, below).
+Blueprint style and built courses not pictured.
+
+**Frame measurement: faster on High and Ultra, so the removal is kept**
+(the condition was that it be kept only if they measured faster). 4
+December 2026, between 12:47 and 2:47 am, no game on the card;
+`tools/frame-ab.mjs`, four rounds, seed FAIRWAY; A step 4 `bench/ab/2-s4`
+(547e111a, the 3D clouds and their disc shadows), B this step
+`bench/ab/2-s5` (4da4786b, the banks' shade alone); results
+`bench/ab/p2-s5-*.json`, log `bench/ab/p2-night.out`, local. Each cell: the
+median card time in ms, A > B, then B against A on the median line and on
+the best-load line (the line the rule is judged on):
+
+| Run | Tee 1 | Tee 5 | Tee 9 | All sky |
+|---|---|---|---|---|
+| Parkland, noon, High | 1.85 > 1.62, -12.5 / -10.6% | 1.41 > 1.29, -8.0 / -7.6% | 1.58 > 1.44, -8.4 / -8.4% | 1.03 > 0.98, -5.0 / -4.8% |
+| Parkland, noon, Ultra | 2.38 > 2.19, -8.1 / -8.9% | 1.72 > 1.63, -5.1 / -6.0% | 2.03 > 1.89, -6.9 / -6.4% | 1.39 > 1.32, -4.7 / -4.6% |
+| Parkland, golden hour, High | 2.26 > 2.02, -10.5 / -6.7% | 1.69 > 1.61, -4.8 / -4.2% | 2.07 > 1.85, -10.7 / -6.7% | 3.12 > 2.77, -11.2 / -2.3% |
+| Parkland, golden hour, Ultra | 2.62 > 2.48, -5.6 / -5.1% | 2.10 > 2.01, -4.1 / -3.9% | 2.61 > 2.41, -7.5 / -7.2% | 3.66 > 3.55, -2.9 / -1.9% |
+| Pacific Northwest, noon, High | 3.65 > 3.40, -6.7 / -6.6% | 2.26 > 2.09, -7.6 / -6.0% | 2.88 > 2.74, -5.0 / -5.6% | 1.86 > 1.78, -4.2 / -3.4% |
+| Pacific Northwest, noon, Ultra | 4.84 > 4.29, -11.3 / -4.7% | 2.63 > 2.50, -5.0 / -3.9% | 3.77 > 3.63, -3.6 / -2.9% | 2.45 > 2.40, -2.1 / -1.4% |
+
+- **Less card work at every spot on both tiers, on both lines**: from a tee
+  2.9 to 10.6% on the best-load line (3.6 to 12.5% on the median), the
+  all-sky view 1.4 to 4.8% (2.1 to 11.2%). No line reads slower. What was
+  removed (sixteen meshes in the frame and the shafts' mask, and the disc
+  arithmetic on every lit pixel, for one texture read of the bank) was not
+  split part by part.
+- **Where the two lines part**: golden hour High's all-sky view (median
+  -11.2%, best load -2.3%: A's four loads ran 2.57 to 3.28 ms) and the
+  Pacific Northwest Ultra's tee 1 (median -11.3%, best load -4.7%). The
+  best-load line is the one claimed.
+- **Phone, Low and Medium were not measured, and need not be**: they never
+  drew the 3D clouds or their shadows (`quality.clouds` 0), so nothing was
+  removed there.
+- Not measured: the other landscapes; night.
+
+### Shadows from the painted banks: the soft shade, and the moon's at half (step 6, 4 December 2026)
+
+**The owner's words** (4 December 2026). Of the crisp shade steps 3 to 5
+drew: "these shadows on the ground don't really look like the shape of the
+cloud. They look maybe like the old cloud shapes?? For the new clouds I don't
+want shadows to be the EXACT shape, but it should be roughly the same shape
+with smoothing and very soft edges." And on the work page, to "Night with
+the lamps off: how dark should cloud shade be?": "Lighter: about half as dark
+under moonlight".
+
+**What the bake holds** (sky-clouds.js `bakeSky`, read from the code). One
+512 x 512 RGBA8 texture, repeating both ways, linear with trilinear mipmaps
+(`LinearMipmapLinearFilter`, `generateMipmaps`, anisotropy up to 4); one
+texel is 23.4 m on the ground, one tile 12 km.
+- **R, the shape**: the highest of the blobs' bumps, 1 - .5 (d/r)^2, so a
+  blob's outline is where R is .5. A smooth field only near an outline: it
+  rises to 1 at a blob's centre (r texels in) and falls to 0 at d = r x 1.41,
+  only .41 of a radius outside it (under a texel past a 2-texel puff, about
+  4.5 texels, 105 m, past a middling 11-texel cell). Lopsided about .5 and
+  short-reaching: a wide band cut straight from R moves the outline (in on
+  small puffs, out where cells overlap) and cannot be softer than R's own
+  slope. Its mips are box averages of that lopsided field, read bilinearly:
+  gridded at the levels (3 and up, 187 m texels) that would blur enough.
+- **G, the thickness** (the blobs' cores summed and saturated) and **B, the
+  high streaks**: used by the dome, not free.
+- **A: 255, unused.** Free.
+
+**The design as built.** The soft shade is the bank's hard footprint
+blurred, not R:
+- **A holds the hard cut blurred** (`bakeBankShade`): `bankCut(R)` (the
+  crisp .488 to .512 cut steps 3 to 5 drew) through three box passes each way
+  of radius `BANK_SOFT_RADIUS` 3 texels, wrapping, which is close to a
+  Gaussian of sigma 3.46 texels, 81 m (**PLACED**, round 3 of the pictures;
+  4 before it, *Why the radius is 3*, below). It reaches 9 texels (211 m)
+  each way. Written once per course where the renderer builds the
+  cloud shade (High and Ultra only): plain loops in O(texels), a few
+  milliseconds by reasoning, **not measured**. Phone, Low and Medium bake
+  nothing more and their A stays 255, unread. The card's mips of A come with
+  the texture's upload. bakeSky itself is unchanged (A still 255; R, G and B
+  byte for byte), so the dome is unchanged on every tier.
+- **The ground reads A once, at an explicit level**: `smoothstep(bankSoft.x,
+  bankSoft.y, textureLod(skyBanks, P.xz / 12000 + bankShift, bankBlur).a)`
+  (`BANK_GROUND_GLSL`, `bankGroundShade`), times `cloudDepth` and `bankNow`
+  as before. The same one sampler as the crisp cut (the ground program's 11
+  of 16 by day does not grow), one read, no loop, no branch, still compiled
+  out under `NUM_SPOT_LIGHT_SHADOWS>0`. An explicit level needs no
+  derivatives, so the read would be defined even inside a branch (the
+  apply line keeps none). `texture2D` with a bias was rejected: near the
+  camera the card's own level is far below 0 (a texel is 23 m, a pixel
+  centimetres), so a bias of a few levels still reads level 0.
+- **The two numbers** (sky-clouds.js, one place, **PLACED**, 4 December
+  2026): the band's half-width about .5, `BANK_SOFT_HALF`, and the level,
+  `BANK_SOFT_BLUR`. They feed the uniforms `bankSoft` (lo, hi) and
+  `bankBlur` on `cloudShadowUniforms`, set at build and never written per
+  frame, so a capture can show other options from one build; and the JS
+  twin `bankShadeAt` (`bankSoftCover` trilinear on the levels, `bankSoftCut`).
+  The twin's level 0 is the bytes in A exactly; its higher levels are 2 x 2
+  averages, which is what drivers' `generateMipmap` does, not what the
+  specification promises.
+- **Where the line falls.** A blurred footprint is .5 on the outline of a
+  straight edge, so the shade's half-way line stays on the drawn bank; on a
+  small puff or a loose bit it falls inside the outline and the bit fades or
+  goes, and a narrow bay between puffs fills: the rounding the owner asked
+  for. Where A reaches the band's top the shade is full, the tier's
+  `cloudDepth` (.55), as before under a bank's middle.
+
+**The three options for the owner's pictures** (`BANK_SOFT_OPTIONS`). Edge
+width is the ground from no shade to full shade across a bank's edge,
+**measured** on seed FAIRWAY's bakes by tests/sky-clouds.test.mjs (*soft
+shade: the three options*): the area in part shade over the length of the
+half-way line, on Classic Parkland (cover .30), the Pacific Northwest (.46)
+and Desert Resort (.12), which agree within 2 m. Worked out beforehand from
+the blur (sigma x (z(.5 + half) - z(.5 - half)), z the normal quantile, the
+card's level L adding a sigma of about 2^(L - 1) texels), the figures came
+within about 10% of these.
+- **A, soft**: half .10, level 0: edge **45 to 46 m**. Full shade on 27.6%
+  of the tile on Parkland (cover 30%), 43.8% on the Northwest (46%), 10.5%
+  on Desert Resort (12%).
+- **B, softer**: half .28, level 0: edge **137 to 139 m**. Full shade 23.1%,
+  38.6% and 8.0%; part shade 13.8%, 15.5% and 7.8%. **The default in the
+  code, kept after the coordinator's look at the sheets; the owner's pick
+  is still to come.**
+- **C, softest**: half .30, level 3: edge **229 to 231 m**, a broad gentle
+  dimming. Full shade 19.0%, 34.2% and 5.7%; part shade 21.9%, 24.4% and
+  12.4%.
+The shade's mean over a tile stays within half a point of the cover for
+every option, so nothing is washed to a grey average. **The half-way line**
+departs from the drawn outline on 1.1 to 2.1% of the tile at level 0 and
+1.7 to 3.2% at level 3, never more than 3 texels (70 m) from it at level 0
+(A and B share it) and 4 (94 m) at level 3. A and B share one smoothing
+(the blur), and differ in the edge's width; C smooths more as well.
+Rejected: a cut straight from R's mips (R's field above), a second small
+texture (no channel was short), a loop of taps (more than one read a pixel).
+
+**Why the radius is 3** (round 3 of the pictures, 4 December 2026). Rounds
+1 and 2 blurred with radius 4 (sigma 4.47 texels, 105 m) and B's half .22
+(edge measured 137 m). Straight down on Desert Resort at noon, the round
+part of a bank over hole 1's pond, about 350 m across (15 texels) and
+plainly drawn in the sky, lost most of its shade: a disc R texels across
+the middle reaches 1 - exp(-R^2 / 2 sigma^2) of full cover at its centre,
+.75 at R 7.5 with sigma 4.47, about B's top then, so only its very middle
+was full. At radius 3 (sigma 3.46) the same disc reaches .90, and B's band
+was widened from .22 to .28 to keep the edge as wide (137 m before, 138
+after). In the pictures the lobe is plainly shaded again, still lighter
+than the hard edge drew it. At radius 4 the measured widths were A 59, B
+(half .22) 137 and C 265 m, the full-shade share on Desert Resort under B
+7.9%.
+
+**The moon's shade at half** (`MOON_SHADE` .5, **PLACED** at the owner's
+"about half", 4 December 2026). `bankShadeNow` multiplies the strength by
+it while the key light is the moon (`sunUp` false); by day nothing changes,
+and a solar with no `sunUp` is the sun. The handover stays continuous: the
+strength is 0 on both sides of the sun-moon swap (both stand at 0 degrees
+there), so halving the night side adds no step (tests/sky-clouds.test.mjs
+walks every landscape's evening and morning ten game seconds at a time:
+worst step .016). Floodlit: still 0.
+**Which routes reach it** (read from renderer.js and seen in the game).
+`updateDaylight` works out `solarState` from the hour every frame whenever
+the view is timed, whether the clock runs or not (`rate` only moves the
+hour), and the view is timed in every style but Blueprint. So night with
+the clock stopped (a player who picks Night) and night reached by the
+running clock both give `sunUp` false. The fixed-sun object without
+`sunUp` in `updateBankShade` is used only when the view is not timed:
+Blueprint, which builds no cloud shade. In the capture build on High,
+Classic Parkland: clock stopped at 22:00 (moon 25.2 degrees up), strength
+0.5 where the build before gave 1; the clock run from 19:10 at half an
+hour a second, 0.737 in both builds just after 19:10 with the sun still up
+(day unchanged) and 0.5 against 1 at about 21:30 (moon 21 degrees up);
+floodlit, 0 in both, on High and Ultra.
+
+**Unchanged.** The sun's cover and the shafts (`sunCover`, `domeCoverAt`,
+`shaftStrength`, `bankCut`, `BANK_GROUND_EDGE`), the dome, `bankShift`, the
+scale, the drift, `cloudDepth`. No version number moves (rendering only),
+no settings shape, no player setting.
+
+**On the card** (capture builds `bench/shots/dist-2-s6`, radius 4, and
+`dist-2-s6b`, radius 3, against step 5's `dist-2-s5`; Classic Parkland,
+seed FAIRWAY, 1600 x 900, Chrome D3D11; three rounds). Every program
+compiled and linked on High and Ultra, by day and with the floodlights
+lit; no console error, no page error. Programs: High 158 by day, Ultra 119
+by day and floodlit, the same as the build before (High floodlit 187 or
+159 from run to run, in both builds). The fullest ground program reading
+the bank texture has 11 samplers and the fullest ground program 13 (the
+floodlit ground with lamp shadows), both as before; no program carries the
+bank texture and a spot-light shadow map. No new warning: only the
+floodlit "Mismatch between texture format and sampler type" flood (0 to
+about 258 a run, in both builds alike) and the known `f_groundPaint`
+uninitialised-variable note.
+
+**The pictures** (`bench/shots/overhaul/p2-bankshade-sheets/`, local; the
+capture is docs/studies/fairway-1-0/p2-bank-shadows/capture-s6.mjs, which
+sets the options through the uniforms from one build):
+- `p2-s6-options-high.jpg`: High, Parkland, noon, from 80 m up looking down
+  hole 1 and from 700 m up; before (hard edge), A, B, C. A bank's edge
+  crosses the fairway; each option softer than the last.
+- `p2-s6-options-ultra-golden.jpg`: Ultra, golden hour, the same views,
+  before against B.
+- `p2-s6-shape.jpg`: straight down from 1100 m, before and B, each also with
+  the cloud's outline (R = .5 traced along the sunlight onto the ground) drawn
+  as a white line; and the sky toward the sun from the picture's middle. The
+  hard shade fills the line exactly (the tracing is right); B follows it
+  with a fading edge, and a small round puff fades out.
+- `p2-s6-moon.jpg`: night by the game's clock, lamps off, 700 m up: before
+  (strength 1), now (0.5), no shade; and the three brightened on the sheet.
+- `p2-s6-desert.jpg` and `p2-s6-radius.jpg`: Desert Resort, before, A and B,
+  and B at radius 4 against radius 3 (*Why the radius is 3*).
+
+**Not seen, not measured.** Seen in stills only: not played, not seen in
+motion. Phone, Low and Medium not re-captured (no code path reaches them).
+**No frame measurement**: by its text the ground's read is the same one
+read (an explicit level in place of the card's own choice, two more
+uniforms, the smoothstep's bounds from uniforms in place of literals); it
+is listed as not yet measured, never as faster. The blur's cost at course
+load on High and Ultra (a few milliseconds by reasoning) is not measured.
+
+**Checks on this build** (4 December 2026, no game on the card): the whole
+Node suite, 2,074 tests, none failing (2,073 pass, one not run by its own skip);
+all 51 smoke journeys; `floodlit-night` 8 more runs of 8 with no freeze
+when the lamps came on; `tools/biome-fingerprint.mjs --check`, every
+landscape unchanged.
 
 ### Step B2: crowns that glow at a low sun (3 December 2026)
 

@@ -3046,19 +3046,35 @@ beside them. tests/cloud-shadows-wind.test.mjs holds it.
 
 **THE BANKS' SHADE AND THE DOME SHARE ONE FRAME** (Fairway 1.0 piece 2, bank
 shadows steps 3 and 5, 3 and 4 December 2026; RESEARCH, *Shadows from the
-painted banks: step 3* and *step 5*). The shade is one read of the dome's own
-bank texture at `P.xz * BANK_GROUND + bankShift` (sky-clouds.js
+painted banks: step 3*, *step 5* and *the soft shade*). The shade is one read
+of the dome's own bank texture at `P.xz * BANK_GROUND + bankShift` (sky-clouds.js
 `BANK_GROUND_GLSL`, the twin of `bankShadeAt`), times the tier's
-`cloudDepth` and `bankNow`, on direct diffuse only. No dome, no shade: the
+`cloudDepth` and `bankNow`, on direct diffuse only. **Since step 6 (4 December
+2026, the owner: "roughly the same shape with smoothing and very soft edges")
+it is soft, not a crisp cut of R**: the read is of the texture's A, which
+`bakeBankShade` fills with the bank's hard footprint blurred (three box
+passes of 3 texels, a blur of about 81 m; 4 took most of the shade off a
+350 m lobe of a Desert Resort bank), at the explicit level `bankBlur`, cut by
+the wide band `bankSoft` (both uniforms from `BANK_SOFT_HALF` and
+`BANK_SOFT_BLUR`, PLACED; default option B, half .28 at level 0, an edge
+measured at about 138 m, pending the owner's pick). Its half-way line stays
+within 70 m of the drawn outline; small lobes round off. Compiled and linked
+on High and Ultra by day and floodlit, with the ground's samplers at 11 and
+13 as before. No dome, no shade: the
 uniforms are built only when `this.skyBanks` exists. What must stay true:
-(1) **The read sits outside any branch**, and the apply line has none: a
-filtered read picks its mip from derivatives, undefined where the pixels of a
-quad disagree. (2) **It is compiled out of any program with spot-light shadow
+(0) **A is written before the uniforms exist, in the same block, and only on
+the tiers with shade**: bakeSky leaves A at 255, which read as the shade is
+full shade over the whole course. (1) **The apply line has no branch**
+(the explicit level needs no derivatives, so the read would be defined in
+one; until step 6 a filtered read picked its mip from derivatives, which is
+why it was kept outside, and it stays so). (2) **It is compiled out of any program with spot-light shadow
 maps** (`#if NUM_SPOT_LIGHT_SHADOWS==0`): graphics.js keeps the floodlit
 ground one unit spare, and a program that fails to link draws nothing (the
 step 5 capture's counts are in RESEARCH). (3) **`bankNow` is 0 while the
 floodlights are lit**, casters or not, so lamp light is never dimmed; with
-the lamps off at night the key light is the moon and the banks shade it.
+the lamps off at night the key light is the moon and the banks shade it at
+half strength (`MOON_SHADE` .5, the owner's "about half as dark under
+moonlight", 4 December 2026; 0 at the sun-moon swap either way, so no step).
 (4) **The dome's offset, the ground's shift and the strength are written
 together** in `updateBankShade`, after the camera and the clock are final for
 the frame and before the draw; anywhere earlier the shade swims a frame
@@ -3066,7 +3082,10 @@ behind the sky. The water probes set the dome's offset from the pond
 (`takeProbe`); a pond's photograph holds the course and the dome's painted
 banks, and no 3D clouds since step 5. (5) **`cloudDepth` is written once, at
 build** (tools/capture/rough-ball.mjs zeroes it for a picture and restores
-it). tests/bank-shade.test.mjs holds them. (Steps 3 and 4 had the shade
+it), and so are `bankSoft` and `bankBlur` (a capture may write them to show
+options). (6) **The sun's cover keeps the crisp cut** (`bankCut`,
+`BANK_GROUND_EDGE`): the shafts did not change with the soft shade.
+tests/bank-shade.test.mjs holds them. (Steps 3 and 4 had the shade
 behind a `BANK_SHADE` define flipped by `view.bankShade`, beside the 3D
 clouds' disc form and `view.cloudMeshes`; all of that went in step 5.)
 

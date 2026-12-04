@@ -88,7 +88,7 @@ import {applyPointLightSkip} from './light-skip.js';
 // stock lights chunk, before any program is built (light-skip.js). CSM puts its
 // own chunk in when it is made, so makeCascades applies it again.
 applyPointLightSkip(T.ShaderChunk);
-import {bakeSky,bankWind,bankLight,bankShadeFrame,domeOffset,sunCover,shaftStrength,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL} from './sky-clouds.js';
+import {bakeSky,bakeBankShade,bankWind,bankLight,bankShadeFrame,domeOffset,sunCover,shaftStrength,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL} from './sky-clouds.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
 import {makeBloom} from './bloom.js';
@@ -1440,7 +1440,12 @@ export class GolfView{
   // shadows steps 3 and 5). No dome, no shade. Since 4 December 2026 the only
   // cloud shadow: the sixteen 3D cloud meshes and their disc shadows were
   // removed at the owner's word.
+  // The soft shade (step 6, 4 December 2026) is the texture's A, written here
+  // and only here, so the lower tiers bake nothing more: without it A is 255
+  // and the whole course would sit in full shade, so no path builds these
+  // uniforms without it.
   if(this.quality.clouds&&!blue&&this.skyBanks){
+   if(bakeBankShade(this.skyBanks.image))this.skyBanks.needsUpdate=true;
    this.cloudUniforms=cloudShadowUniforms(this.skyBanks);
    this.cloudUniforms.cloudDepth.value=this.quality.clouds;
   }else this.cloudUniforms=null;

@@ -453,8 +453,8 @@ the courses several suites share, and builds many at once on worker threads
   material, the cull's copies included (which keep `rimLit`'s patch), has
   `receiveShadow` false on three landscapes and all
   five tiers. The glow's curve itself is in `daylight`), `sky-clouds` (Fairway 1.0
-  piece 2, steps A2 and A3 and bank shadows steps 1 and 4, 3 December 2026; 29
-  tests: the bake is 512 x
+  piece 2, steps A2 and A3 and bank shadows steps 1, 4 and 6, 3 and 4
+  December 2026; 36 tests: the bake is 512 x
   512 RGBA8; the banks' R and G are A2's byte for byte (hashes taken before
   A3) and the streaks' amount touches only B; B holds streaks in
   proportion to the record (none at 0, more with more, under a sixth of
@@ -496,12 +496,29 @@ the courses several suites share, and builds many at once on worker threads
   walk; the shade drifts at 9 + 1.6 x wind m/s toward the wind's bearing,
   the dome at the same rate; the wrapped offsets stay in [0, 1) (in
   float32 too), equal the unwrapped sum modulo 1, and keep a float32's
-  precision 50 km out and 100 hours on; the shade share over a tile lands
-  within 2.5 points of cover .12, .3 and .46; and the strength is full at
-  noon and under the moon, none on the horizon, and walking every
-  landscape's evening and morning a game minute at a time it steps under
-  .12 a minute, is 0 on both sides of every sun-to-moon swap, and its
-  pattern moves under 150 m a minute while it is on; step 4, the sun's
+  precision 50 km out and 100 hours on; the hard footprint's share over a
+  tile lands within 2.5 points of cover .12, .3 and .46; and the strength is
+  full at noon and half under the moon (`MOON_SHADE`), none on the horizon,
+  and walking every landscape's evening and morning a game minute at a time
+  it steps under .12 a minute, is 0 on both sides of every sun-to-moon swap,
+  and its pattern moves under 150 m a minute while it is on; the moon at
+  half (4 December 2026): by day the strength is the fade alone, by night the
+  fade on the moon's height times .5, a solar with no `sunUp` is the sun,
+  and walked ten game seconds at a time on every landscape it is 0 on both
+  sides of each swap and steps under .03; step 6, the soft shade: the two
+  numbers in one place with B the default, A, B, C in order and the blur's
+  radius 3; the soft cut
+  monotonic in cover, 0 at the band's foot, 1 at its top, a half at .5;
+  `bakeBankShade` writes A once and nothing else, bakeSky still leaves A at
+  255, and the twin's level 0 is A's bytes (built from R, the same before
+  and after A is written); the blur keeps the footprint's mean, and a texel
+  with only full footprint (or none) for 9 texels round is in full shade
+  (or none); the twin's levels are 2 x 2 averages read trilinearly and
+  clamped; and per option on Classic Parkland, the Pacific Northwest and
+  Desert Resort, printed and bounded round what was measured: the edge
+  width (A 30 to 65 m, B 110 to 170, C 190 to 290), the half-way line
+  within 4 texels of the drawn outline (6 for C), full shade on more than
+  a quarter of the cover and the mean within .06 of it; step 4, the sun's
   shafts behind a bank: one tap of `sunCover` is the dome's own lookup
   toward the sun from the camera at 500 places, times and heights; the
   cover is 0 to 1, exactly 0 often in clear sky (full shafts) and exactly 1
@@ -510,16 +527,22 @@ the courses several suites share, and builds many at once on worker threads
   wind 20 mph and the camera still, ten minutes of frames at a sun 8, 12,
   30 and 60 degrees up cross banks and step under .08 a frame, under a
   quarter of one tap's step), `bank-shade` (bank
-  shadows steps 2 to 5, 3 and 4 December 2026; 7 tests, read as text: the
-  ground's GLSL read carries the twin's own scale and cut (.488 to .512),
-  one read, no derivative, and done in JS with the numbers taken from its
-  text equals `bankShadeAt` at 500 points; the dome's lookup is
+  shadows steps 2 to 6, 3 and 4 December 2026; 8 tests, read as text: the
+  ground's GLSL read carries the twin's own scale, one `textureLod` of A at
+  `bankBlur` cut by `bankSoft` (nothing of the crisp .488 to .512 cut), no
+  derivative, branch or loop, and done in JS with the scale from its text
+  and the band and level from the uniforms equals `bankShadeAt` at 300
+  points for the default and each of options A, B and C; the soft shade's
+  uniforms start at the constants (B), each build gets its own, nothing in
+  renderer.js, main.js or cloud-shadows.js writes them, and A is written in
+  the shade's block before its uniforms and nowhere else; the dome's lookup is
   `q*bankScale+bankOffset` with no clock and no `bankWind`; one form only
   since step 5: cloud-shadows.js exports no switch and no disc packing, its
-  uniforms are the four the bank read needs, no material carries a
+  uniforms are the six the bank read needs, no material carries a
   `BANK_SHADE` define, no disc uniform is left in the shader text and
   src/clouds.js is gone; a patched toon shader run through a small
-  preprocessor makes one read of the bank texture, applied on a line with no
+  preprocessor makes one read of the bank texture (one sampler, as before),
+  applied on a line with no
   branch round it, declared before main, and none at all where spot-light
   shadow maps are counted (the shade there is 1); the vertex shader writes
   the world point and reads nothing; a material is patched once, and the

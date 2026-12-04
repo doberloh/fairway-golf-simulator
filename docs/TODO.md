@@ -758,15 +758,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     Phone and Ultra; the other twelve landscapes. The wide glow shows at
     golden hour as a warmer sky round the sun and is faint otherwise.
     Checks: 2,047 tests, none failing; all 51 smoke journeys.
-    **Measured in part, the rest OWED with the card free** (the owner
-    started a game mid-run): against the banks alone, Classic Parkland at
-    noon on Phone, Low and Medium reads level from a tee and a hair more in
-    the all-sky view. Owed: High and Ultra at noon, Phone, Medium and Ultra
-    at golden hour (where the streaks and glow are at full strength),
-    Desert Resort on Medium, Low again
-    (`bash docs/studies/fairway-1-0/p2-a3-measure.sh`, local, with its
-    smoke line taken out). The owner accepted "level" for the banks in an
-    answer that covers this step. RESEARCH, *Step A3*, *Frame measurement*.
+    **Measured level** (3 and 4 December 2026, card free, against the
+    banks alone; Classic Parkland on all five tiers at noon and on Phone,
+    Medium and Ultra at golden hour, and Desert Resort on Medium), under the owner's "Accept level for the
+    clouds"; not faster. RESEARCH, *Step A3*, *Frame measurement*.
   - Shadows from the painted banks, steps 1 to 5 of 5: step 1, the
     arithmetic (src/sky-clouds.js, `bankUv` and its helpers). Step 2,
     **built and on in the game, every tier**: the dome's banks pinned to
@@ -789,21 +784,49 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     program linked on all five tiers by day and at floodlit night (RESEARCH,
     *step 5*). Smoke on step 5's build (4 December 2026, one job at a
     time): `boot`, `look`, `no-late-shaders`, and `floodlit-night` 8 runs
-    of 8 with no freeze; the other journeys and the whole test suite were
-    not run. **Not played, not seen in motion, and not measured**: the frame measurement on High and Ultra is owed
-    with the card free, and the removal is kept only if they measure
-    faster; Phone, Low and Medium for level; step 2 owes its own on all
-    five tiers. Smoke at steps 2 and 3: `boot`, `no-late-shaders` and
+    of 8 with no freeze; every journey and the whole test suite ran on
+    step 6's build (below). **Not played, not seen in motion.** **Measured faster on
+    High and Ultra, so the removal is kept** (4 December 2026, card free,
+    against step 4: 2.9 to 10.6% less card work from a tee on the
+    best-load line, Classic Parkland at noon and golden hour, the Pacific
+    Northwest at noon; Phone, Low and Medium never drew the 3D clouds).
+    Step 2 measured level on all five tiers, not faster: **level at steps
+    2 and 4 is an open question to the owner on the work page** (their
+    "Accept level for the clouds" was asked of the painted banks and the
+    streaks and glow, not of these steps). RESEARCH, *step 5* and *step
+    2*, *Frame measurement*. Smoke at steps 2 and 3: `boot`, `no-late-shaders` and
     `floodlit-night` passed (3 December 2026, beside a game). Step 4, **built and on by default on High and Ultra**
     (the tiers that draw sun shafts): the shafts fade when a painted bank
     covers the sun (renderer.js `updateBankShade`, sky-clouds.js
     `sunCover`), nothing new after sunset; 3 more Node tests. **Seen in
     stills only** (High, Classic Parkland, the evening sun 10 degrees up:
     before and after, and a drift strip); the overhead shift of step 2 is
-    pictured with it; on Ultra with bloom in step 5. **Not played, smoke not
-    run, not measured**: a frame measurement on High and Ultra is owed
-    with the card free (it can be taken with step 5's). RESEARCH, *Shadows
-    from the painted banks*, steps 1 to 5.
+    pictured with it; on Ultra with bloom in step 5. **Not played.**
+    Measured level on High and Ultra at golden hour (4 December 2026, card
+    free), not faster (the same open question as step 2's). RESEARCH,
+    *Shadows from the painted banks*, steps 1 to 5.
+    **Step 6, the soft shade, built** (4 December 2026, the owner: "roughly
+    the same shape with smoothing and very soft edges"): the ground's shade
+    is the bank's footprint blurred into the texture's spare A channel
+    (High and Ultra only) and read once at an explicit level with a wide
+    band, no longer the crisp cut; blur radius 3 texels (about 81 m; 4 took
+    most of the shade off a 350 m Desert Resort lobe); two PLACED numbers,
+    as uniforms, with three options pictured (edges measured: A 45 m, B
+    138 m, C 230 m). **Default B, pending the owner's pick from the
+    sheets** (`bench/shots/overhaul/p2-bankshade-sheets/p2-s6-*.jpg`,
+    local). **The moon's shade at half** (`MOON_SHADE` .5, the owner's
+    "Lighter: about half as dark under moonlight"): seen at 0.5 on both
+    routes to night (clock stopped at Night, clock running). The sun's
+    shafts unchanged. Tests in tests/sky-clouds.test.mjs and
+    tests/bank-shade.test.mjs pass. Compiled and linked on High and Ultra
+    by day and floodlit, ground samplers 11 and 13 as before, no new
+    warning. Checks on this build (4 December 2026, no game on the card):
+    the whole Node suite, 2,074 tests, none failing; all 51 smoke journeys;
+    `floodlit-night` 8 more runs of 8 with no freeze; no fingerprint moved.
+    **Seen in stills only; not played, not seen in motion; frame cost and
+    the blur's course-load cost not measured** (the frame measurement
+    against step 5's build is the next job). RESEARCH, *the soft shade, and the moon's at
+    half (step 6)*.
 
   Still unproven in the plan: the god-ray mask every other frame, one
   shadow tap on the far cascades.

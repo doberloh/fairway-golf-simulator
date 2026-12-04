@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
 import * as cloudShadows from '../src/cloud-shadows.js';
-import {BANK_GROUND_GLSL, BANK_GROUND, BANK_EDGE, BANK_GROUND_EDGE, bakeSky, bankShadeAt, bankCoverAt, bankCut, SKY_BANK_GLSL, SKY_BANK_UNIFORMS} from '../src/sky-clouds.js';
+import {
+ BANK_GROUND_GLSL, BANK_GROUND, BANK_EDGE, BANK_GROUND_EDGE, bakeSky, bankShadeAt, bankCut, SKY_BANK_GLSL, SKY_BANK_UNIFORMS,
+ BANK_SOFT_HALF, BANK_SOFT_BLUR, BANK_SOFT_MID, BANK_SOFT_OPTIONS, bankSoftBand, bankSoftCover,
+} from '../src/sky-clouds.js';
 import {BIOMES} from '../src/biomes.js';
 import {TIERS} from '../src/graphics.js';
 
@@ -51,27 +54,58 @@ const patched = (kind = 'toon') => {
 const count = (s, what) => s.split(what).length - 1;
 const APPLY = 'reflectedLight.directDiffuse*=cloudShadowAt(vCloudWorld);';
 
-test('the ground\'s read is the twin\'s: the same scale, the same cut, one read of R', () => {
- const nums = BANK_GROUND_GLSL.match(/smoothstep\(([\d.]+),([\d.]+),texture2D\(skyBanks,xz\*([\d.e-]+)\+bankShift\)\.r\)/);
+test('the ground\'s read is the twin\'s: the same scale, the soft cut from the uniforms, one read of A at an explicit level', () => {
+ const nums = BANK_GROUND_GLSL.match(/^float bankGroundShade\(vec2 xz\)\{return smoothstep\(bankSoft\.x,bankSoft\.y,textureLod\(skyBanks,xz\*([\d.e-]+)\+bankShift,bankBlur\)\.a\);\}$/);
  assert.ok(nums, BANK_GROUND_GLSL);
- const [lo, hi, g] = nums.slice(1).map(Number);
- assert.equal(lo, BANK_EDGE - BANK_GROUND_EDGE); assert.equal(hi, BANK_EDGE + BANK_GROUND_EDGE); assert.equal(g, BANK_GROUND);
- assert.equal(lo, .488); assert.equal(hi, .512);
- assert.equal(count(BANK_GROUND_GLSL, 'texture2D('), 1);
- // No derivative: the cut is a constant band in R (sky-clouds.js BANK_GROUND_EDGE).
- assert.ok(!/fwidth|dFd/.test(BANK_GROUND_GLSL));
- // The GLSL read, done in JS with the numbers taken from its own text, is
- // bankShadeAt at every point.
+ const g = Number(nums[1]);
+ assert.equal(g, BANK_GROUND);
+ // One read, of A, at an explicit level; nothing of the crisp cut on R.
+ assert.equal(count(BANK_GROUND_GLSL, 'textureLod('), 1);
+ assert.ok(!BANK_GROUND_GLSL.includes('texture2D(') && !BANK_GROUND_GLSL.includes(').r'));
+ assert.ok(!BANK_GROUND_GLSL.includes(String(BANK_EDGE - BANK_GROUND_EDGE)), 'the crisp cut\'s .488');
+ // No derivative, no branch, no loop.
+ assert.ok(!/fwidth|dFd|\bif\b|\bfor\b|\bwhile\b|\?/.test(BANK_GROUND_GLSL));
+ // The GLSL read, done in JS with the scale from its own text and lo, hi and
+ // the level from the uniforms as built, is bankShadeAt at every point -- for
+ // the default and for each option a capture may write.
  const bake = bakeSky('FAIRWAY', BIOMES.parkland.cloudBanks), shift = [.4137, .0921];
  const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
- for (let k = 0; k < 500; k++) {
-  const x = (k * 7919 % 9000) - 4500 + k * .37, z = (k * 104729 % 9000) - 4500 - k * .21;
-  const glsl = smooth(lo, hi, bankCoverAt(bake, x * g + shift[0], z * g + shift[1]));
-  assert.ok(Math.abs(glsl - bankShadeAt(bake, x, z, shift)) < 1e-12);
+ const u = cloudShadowUniforms(new T.Texture());
+ const cases = [[u.bankSoft.value.x, u.bankSoft.value.y, u.bankBlur.value, BANK_SOFT_HALF, BANK_SOFT_BLUR]];
+ for (const o of Object.values(BANK_SOFT_OPTIONS)) cases.push([...bankSoftBand(o.half), o.blur, o.half, o.blur]);
+ for (const [lo, hi, blur, half, level] of cases) {
+  for (let k = 0; k < 300; k++) {
+   const x = (k * 7919 % 9000) - 4500 + k * .37, z = (k * 104729 % 9000) - 4500 - k * .21;
+   const glsl = smooth(lo, hi, bankSoftCover(bake, x * g + shift[0], z * g + shift[1], blur));
+   assert.ok(Math.abs(glsl - bankShadeAt(bake, x, z, shift, half, level)) < 1e-12);
+  }
  }
+ // The crisp cut stays the sun's cover's (the shafts are unchanged).
  assert.equal(bankCut(BANK_EDGE), .5);
  // Float literals only (GLSL ES does not convert ints).
- assert.ok(!/[^\w.]\d+[^\w.\d]/.test(BANK_GROUND_GLSL.replace(/vec[234]|sampler2D|texture2D/g, '')), 'an integer literal');
+ assert.ok(!/[^\w.]\d+[^\w.\d]/.test(BANK_GROUND_GLSL.replace(/vec[234]|sampler2D|texture2D|textureLod/g, '')), 'an integer literal');
+});
+
+test('the soft shade\'s uniforms start at the constants, and nothing in the game writes them', () => {
+ const u = cloudShadowUniforms(new T.Texture());
+ assert.equal(u.bankSoft.value.x, BANK_SOFT_MID - BANK_SOFT_HALF);
+ assert.equal(u.bankSoft.value.y, BANK_SOFT_MID + BANK_SOFT_HALF);
+ assert.equal(u.bankBlur.value, BANK_SOFT_BLUR);
+ // The default is option B, pending the owner's pick.
+ assert.equal(BANK_SOFT_HALF, BANK_SOFT_OPTIONS.B.half); assert.equal(BANK_SOFT_BLUR, BANK_SOFT_OPTIONS.B.blur);
+ // Each build gets its own (a capture's write never leaks into the next course).
+ assert.notEqual(cloudShadowUniforms(null).bankSoft.value, u.bankSoft.value);
+ for (const file of ['renderer.js', 'main.js', 'cloud-shadows.js']) {
+  const src = fs.readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+  assert.ok(!/bankSoft\.value\s*[.=]|bankBlur\.value\s*=/.test(src), `${file} writes the soft shade's uniforms`);
+ }
+ // A is written where the shade is built, before its uniforms, and nowhere else.
+ const src = fs.readFileSync(new URL('../src/renderer.js', import.meta.url), 'utf8');
+ const block = src.indexOf('if(this.quality.clouds&&!blue&&this.skyBanks){');
+ assert.ok(block > 0);
+ const write = src.indexOf('if(bakeBankShade(this.skyBanks.image))this.skyBanks.needsUpdate=true;');
+ assert.ok(write > block && write < src.indexOf('this.cloudUniforms=cloudShadowUniforms(this.skyBanks);'), 'A is not written before the uniforms are built');
+ assert.equal(count(src, 'bakeBankShade('), 1);
 });
 
 test('the dome reads the course-pinned offset and no clock (step 2)', () => {
@@ -84,7 +118,7 @@ test('one form only: no define, no switch, no discs (step 5)', () => {
  // The 3D clouds' disc shadows and the switch between the two forms are gone.
  for (const gone of ['cloudShadowSwitch', 'setBankShade', 'packCloudShadows', 'allCloudShadows']) assert.ok(!(gone in cloudShadows), gone);
  const u = cloudShadowUniforms(new T.Texture());
- assert.deepEqual(Object.keys(u).sort(), ['bankNow', 'bankShift', 'cloudDepth', 'skyBanks']);
+ assert.deepEqual(Object.keys(u).sort(), ['bankBlur', 'bankNow', 'bankShift', 'bankSoft', 'cloudDepth', 'skyBanks']);
  const {m, shader} = patched();
  assert.ok(!('BANK_SHADE' in (m.defines || {})), 'a material still carries the old define');
  for (const gone of ['BANK_SHADE', 'cloudDiscs', 'cloudFade', 'cloudCount', 'cloudSun', 'cloudEdge']) assert.ok(!shader.fragmentShader.includes(gone) && !shader.vertexShader.includes(gone), gone);
@@ -101,16 +135,19 @@ test('one read of the bank texture, outside any branch, only without spot-light 
   assert.equal(f.split('\n').filter(l => l.trim() === APPLY).length, 1);
   assert.ok(!/if\s*\(\s*any\(greaterThan\(reflectedLight\.directDiffuse/.test(f));
   if (spots === 0) {
+   // The same one sampler as the crisp cut had: the program's count does not grow.
    assert.equal(count(f, 'uniform sampler2D skyBanks;'), 1);
-   assert.equal(count(f, 'texture2D('), 1, 'one read');
+   assert.equal(count(f, 'skyBanks,'), 1, 'one read of the bank texture');
+   assert.equal(count(f, 'textureLod(skyBanks,'), 1, 'at an explicit level');
+   assert.ok(f.includes('uniform vec2 bankShift,bankSoft;') && f.includes('uniform float bankNow,cloudDepth,bankBlur;'));
    assert.ok(f.includes(BANK_GROUND_GLSL));
-   assert.ok(f.includes('return 1.-bankGroundCut(world.xz)*cloudDepth*bankNow;'), 'the tier\'s depth times the strength');
+   assert.ok(f.includes('return 1.-bankGroundShade(world.xz)*cloudDepth*bankNow;'), 'the tier\'s depth times the strength');
    // Declared before main, called after the lights.
    assert.ok(f.indexOf('float cloudShadowAt(') < f.indexOf('void main()'));
    assert.ok(f.indexOf(APPLY) < f.indexOf('#include <lights_fragment_end>'));
   } else {
    // A floodlit program with casters takes no unit for the banks.
-   assert.ok(!f.includes('skyBanks') && !f.includes('texture2D('), `${spots} spot shadows: the bank texture is still declared`);
+   assert.ok(!f.includes('skyBanks') && !f.includes('bankGroundShade') && !f.includes('bankSoft'), `${spots} spot shadows: the bank texture is still declared`);
    assert.ok(f.includes('float cloudShadowAt(vec3 world){return 1.;}'));
   }
  }
