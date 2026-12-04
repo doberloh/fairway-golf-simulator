@@ -354,14 +354,16 @@ const STREAK_WARM = hex(0xffc4a2);
 const f = x => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 
 // The dome's uniforms for the banks. `skyBanks` is the bake (RGBA8, repeat both
-// ways, linear with mipmaps); `bankScale` is 1 / SKY_TILE; `bankWind` from
-// bankWind(), set once per course; `bankLit`, `bankShade` and `bankSun` (the
-// light's place on the sky plane) from bankLight(), every frame.
+// ways, linear with mipmaps); `bankScale` is 1 / SKY_TILE; `bankOffset` from
+// bankShadeFrame() (domeOffset: the camera's ground position and the drift,
+// wrapped), every frame, since bank shadows step 2 (it replaced `bankWind`,
+// which the shader multiplied by `skyTime`); `bankLit`, `bankShade` and
+// `bankSun` (the light's place on the sky plane) from bankLight(), every frame.
 // A3 adds `bankStreak` (the streaks' colour and opacity) and the wide glow's
 // `glowSun` (the sun's own direction) and `glowTint` (its colour times its
 // strength), from bankLight() too.
 // Round 8 adds `streakAxis`, the bake's `streakAxis` (set once per course).
-export const SKY_BANK_UNIFORMS = 'uniform sampler2D skyBanks;uniform float bankScale;uniform vec2 bankWind,bankSun,streakAxis;uniform vec3 bankLit,bankShade,glowSun,glowTint;uniform vec4 bankStreak;';
+export const SKY_BANK_UNIFORMS = 'uniform sampler2D skyBanks;uniform float bankScale;uniform vec2 bankOffset,bankSun,streakAxis;uniform vec3 bankLit,bankShade,glowSun,glowTint;uniform vec4 bankStreak;';
 // THE STREAKS ONLY ACROSS THE VIEW (round 8, PLACED). A sweep running toward
 // the viewer on the sky plane projects as a vertical bar (rounds 5 to 7: two
 // pale strips hanging under a bank at noon, a pale bar beside the good arc
@@ -372,7 +374,7 @@ export const SKY_BANK_UNIFORMS = 'uniform sampler2D skyBanks;uniform float bankS
 export const STREAK_ACROSS = [.3, .7];
 
 // The banks' colour and opacity for a sky direction. Reads the dome's own
-// `afterglow` and `skyTime`. Two texture reads, always
+// `afterglow` (no clock: the drift is in `bankOffset`). Two texture reads, always
 // (no branch: a read or a derivative inside a branch the pixels of a quad can
 // disagree on is undefined), and about 65 scalar arithmetic operations,
 // against about 330 for the noise's five octaves (four hashes, a smoothing and
@@ -400,7 +402,7 @@ vec3 skyGlow(vec3 d){
 }
 vec4 skyBank(vec3 d,out vec4 streak){
  vec2 q=d.xz/max(d.y+${f(SKY_LIFT)},.09);
- vec2 uv=q*bankScale+bankWind*skyTime;
+ vec2 uv=q*bankScale+bankOffset;
  vec4 here=texture2D(skyBanks,uv);
  float shape=here.r;
  float sw=fwidth(shape)*.75+.004;
@@ -420,10 +422,12 @@ vec4 skyBank(vec3 d,out vec4 streak){
 }`;
 
 // SHADOWS FROM THE BANKS: THE ARITHMETIC (piece 2, bank shadows step 1,
-// 3 December 2026). Nothing in the game reads this yet; it is the contract
-// the dome (step 2) and the ground's shade (step 3) must match, pinned in
-// tests/sky-clouds.test.mjs. RESEARCH.md, *Shadows from the painted banks:
-// step 1, the arithmetic*.
+// 3 December 2026). The contract the dome (step 2: `bankOffset`, every tier)
+// and the ground's shade (step 3: BANK_GROUND_GLSL, cloud-shadows.js, High and
+// Ultra behind `view.bankShade`, off by default) match, pinned in
+// tests/sky-clouds.test.mjs; renderer.js `updateBankShade` writes both from
+// bankShadeFrame each frame. RESEARCH.md, *Shadows from the painted banks*,
+// steps 1 to 3.
 //
 // THE IDEA. The banks are pinned to the course instead of the camera: the
 // dome's lookup gains the camera's ground position, and a ground point P reads
@@ -447,8 +451,8 @@ vec4 skyBank(vec3 d,out vec4 streak){
 // processor into one wrapped vec2, in [0, 1), so a float32 uniform keeps its
 // precision after hours of play and far from the origin:
 //  - the dome:   uv = q * bankScale + bankOffset, bankOffset = domeOffset(camera);
-//                one vec2 multiply fewer than today's `q*bankScale+bankWind*skyTime`
-//                (counted from the text, not measured).
+//                one vec2 multiply fewer than the `q*bankScale+bankWind*skyTime`
+//                it replaced in step 2 (counted from the text, not measured).
 //  - the ground: uv = P.xz * BANK_GROUND + bankShift, bankShift = groundShift(light).
 // HEIGHT IS IGNORED (the camera's and the ground's): PLAN, section 3.
 
@@ -506,6 +510,14 @@ export function bankCoverAt(bake, u, v) {
 // The cut, 0 clear to 1 under a bank: smoothstep(.5 - edge, .5 + edge, R).
 // GLSL: smoothstep(.488,.512,r) at the default edge.
 export const bankCut = (r, edge = BANK_GROUND_EDGE) => smooth(BANK_EDGE - edge, BANK_EDGE + edge, r);
+
+// THE GROUND'S READ ON THE CARD (step 3), the GLSL twin of bankShadeAt: one
+// read of R at P.xz * BANK_GROUND + bankShift, cut at BANK_EDGE plus or minus
+// BANK_GROUND_EDGE, 0 clear to 1 under a bank. Its caller (cloud-shadows.js)
+// declares `skyBanks` and `bankShift` and calls it OUTSIDE any per-pixel
+// branch: a filtered read there picks its mip level from the derivatives of
+// the uv, undefined where the pixels of a quad disagree on a branch.
+export const BANK_GROUND_GLSL = `float bankGroundCut(vec2 xz){return smoothstep(${BANK_EDGE - BANK_GROUND_EDGE},${BANK_EDGE + BANK_GROUND_EDGE},texture2D(skyBanks,xz*${BANK_GROUND}+bankShift).r);}`;
 
 // THE SHADE AT A GROUND POINT (x, z) in metres, 0..1: the one read the ground
 // shader makes, `bankCut(texture(skyBanks, P.xz * BANK_GROUND + shift).r)`.

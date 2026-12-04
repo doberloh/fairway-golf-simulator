@@ -4552,7 +4552,8 @@ fog only faded what was drawn. It now ends 5% past the fog's end, per view
 (player or overview), with a 1.5 km floor. The sky is a 7.5 km dome that a
 nearer far plane would cut, so it follows the camera and is scaled to 90% of
 the far plane; its colour depends on direction only, so neither changes its
-look -- except for the water probes, which render the scene from each pond:
+look (since bank shadows step 2 the banks' place over the course also takes
+the camera's ground position, through a uniform, not the mesh's position) -- except for the water probes, which render the scene from each pond:
 the sky goes back to full size at the origin for them and returns after.
 (Since 3 December 2026 the dome's shader also puts it at the far plane and it
 is drawn after everything solid, so the scaling is belt and braces: RESEARCH,
@@ -22370,8 +22371,11 @@ version number changes.
 
 **What else shows the banks.** The environment map (a clone of the dome
 sharing its material), so on High and Ultra props now reflect banks where
-their map had none; the water probes and the planar mirror, which render
-the scene's dome. **What does not**: the god rays' mask, which hides the sky
+their map had none; the water probes, which render the scene's dome.
+(Corrected 3 December 2026, bank shadows step 2: this said the planar mirror
+renders the dome too. It does not: it draws its own scene of unlit twins and
+pond skirts, src/water-mirror.js, with no dome and no clouds.) **What does
+not**: the god rays' mask, which hides the sky
 (so rays can stream from a sun a bank hides); the Course Builder's
 previews, which have no dome. Every tier and both styles draw the same dome
 program now (no tier-dependent text), so a tier change compiles nothing. The
@@ -22846,6 +22850,166 @@ both sides of the swap (tested). The plan also wanted no shade at night
 (`(1 - nightness)`); with the moon's shade kept, only step 3's
 `#if NUM_SPOT_LIGHT_SHADOWS == 0` keeps it off the floodlights' light, a
 decision for step 3.
+
+### Shadows from the painted banks: step 2, the banks pinned to the course (3 December 2026)
+
+**Built, on every tier, on at the defaults.** The dome's lookup is now
+`uv = q*bankScale + bankOffset` (sky-clouds.js `SKY_BANK_GLSL`), where it was
+`q*bankScale + bankWind*skyTime`. `bankWind` is gone from the GLSL and from
+`SKY_BANK_UNIFORMS`; `skyTime` stays on the dome for the stars, but the banks
+no longer read it. One vec2 multiply fewer a sky pixel than before (counted
+from the text). `bankOffset` is step 1's `domeOffset`: the camera's ground
+position over 12 000 m plus the drift times the clock, wrapped to [0, 1) on
+the processor.
+
+**Where it is written.** renderer.js `updateBankShade`, called once a frame in
+`render` just before the draw: after `elapsed += dt` and after the camera's
+flight, lerp and look for the frame, so the offset is never a frame behind the
+camera. It calls `bankShadeFrame(camera x, camera z, solar, drift,
+this.elapsed)` once and writes the dome's offset, and (step 3) the ground's
+shift and strength, from that one result. `elapsed` is float64 and never
+accumulated in a float32. The drift is kept from `addSky` (`skyDrift`), the
+texture too (`skyBanks`). The key light is `solar.direction` while the clock
+runs and the fixed sun otherwise (`updateDaylight` returns early on an
+untimed view, so the write could not live there: the banks would stop
+drifting). Not `updateDaylight` for a second reason: it runs before the
+camera moves.
+
+**Other draws of the dome, decided:**
+- **The water probes** (`takeProbe`): the dome's offset is set from the
+  pond's own ground position (same drift, same `elapsed`) before the six
+  faces, so a pond reflects the banks that stand over it; the next frame's
+  `updateBankShade` puts the camera's back. The ground's shade needs nothing:
+  it is fixed to the ground.
+- **The environment map** (`envScene`, a clone of the dome sharing its
+  material, blurred for the props' reflections): keeps whatever offset the
+  last frame wrote (the course origin at build). Its reflections are a blur
+  on props; a few hundred metres of bank position cannot be seen there.
+  PLACED, not checked in a picture.
+- **The planar mirror** draws no dome (its own scene of unlit twins and pond
+  skirts). A2's part said it did; corrected there.
+
+**What it looks like.** The banks now move over the course as the camera
+travels: about a degree overhead for every 27 m (step 1's figure). **Not
+seen in motion**: the step 3 walk strip looks at the horizon, where over
+150 m the banks barely move and nothing jumps; no strip looking up was taken,
+and only High was pictured. **Not measured:** a frame measurement on all five
+tiers is owed with the card free (the owner was gaming); expected level, and
+not to be called faster until measured.
+
+### Shadows from the painted banks: step 3, the shade on the ground, behind a switch (3 December 2026)
+
+**Built, off by default.** cloud-shadows.js keeps today's disc form word for
+word and gains a second, chosen by a `BANK_SHADE` define: one read of the
+dome's own bank texture, `bankGroundCut(P.xz)` = `smoothstep(.488, .512,
+texture2D(skyBanks, P.xz / 12000 + bankShift).r)` (sky-clouds.js
+`BANK_GROUND_GLSL`, built from `BANK_EDGE`, `BANK_GROUND_EDGE` and
+`BANK_GROUND`, the twin of `bankShadeAt`), and the shade
+`1 - cut * cloudDepth * bankNow` on direct diffuse only, as today. Today's
+darkness is kept: `cloudDepth` is the tier's .55. `bankNow` is step 1's
+`bankShadeNow` (the dome's own fade on the key light's height), **forced to 0
+on the processor whenever the floodlights are lit** (the session's decision:
+lamp light is never dimmed by a cloud, casters or not); the moon's shade with
+the lamps off is kept, as the discs had it.
+
+**Decisions, and what was rejected:**
+- **A define, not a flag read in onBeforeCompile.** three's program key is
+  `customProgramCacheKey()` (a fixed string on the ground, the water and many
+  more) plus the defines: a flag read while compiling would silently reuse the
+  old program. `setBankShade` flips the define on every material in the
+  course's switch (`cloudShadowSwitch`: its form and every patched material,
+  so lazily built materials and instance-cull's fade copies follow) and marks
+  each for a recompile; a material patched later takes the form held.
+- **The read outside the direct-light branch, and no branch at all in this
+  form.** A filtered read picks its mip level from the uv's derivatives, which
+  are undefined where the pixels of a quad disagree on a branch. Where direct
+  light is zero the product is zero anyway. The cost: the read is made in tree
+  shade too. The read stays mipmapped (anisotropy 4, the dome's own texture
+  object), so far ground takes a softer mip and does not shimmer; `textureLod`
+  at 0 inside the branch was rejected for that shimmer.
+- **No `fwidth`**: the cut is a constant band in R (step 1), so the edge is
+  about 1 m on the smallest puffs and 6 to 12 m on the larger cells, by the
+  bump, not by the pixel.
+- **Texture units.** The form is wrapped in `#if NUM_SPOT_LIGHT_SHADOWS==0`
+  (three replaces the token with the count before compiling, so it works on
+  injected text): a floodlit program with spot-light shadow maps declares
+  `cloudShadowAt` as 1 and never the sampler. **Counted in the page** (active
+  sampler uniforms per linked program, vertex and fragment together, against
+  `MAX_TEXTURE_IMAGE_UNITS` 16 on this card, Chrome D3D11, High, Classic
+  Parkland): the fullest daytime ground program has 10 samplers with the
+  discs and 11 with the bank shade (`skyBanks` added to the water field,
+  the ground's own textures, the toon gradient and the cascades' maps); the
+  floodlit ground programs, which carry `spotShadowMap` (built ahead at
+  course load, so they are listed by day too), have 13 in both forms and no
+  bank texture; every program linked. Ultra not counted. (graphics.js's "four link, five fail" margin is for the floodlit
+  ground, which this does not touch.)
+- **Tiers.** Only where cloud shadows are today (High, Ultra:
+  `quality.clouds`): Phone, Low and Medium build no cloud uniforms, so no term
+  and no new uniform reach their lit materials.
+- **The 3D clouds stay** (step 5 removes them). `view.cloudMeshes` hides them
+  for the pictures. While the bank shade is on, the discs are not packed and,
+  with the meshes hidden too, the clouds are not moved.
+
+**The switch.** `view.bankShade` (false) and `view.cloudMeshes` (true), plain
+properties on the renderer, held across courses, no setting and nothing saved.
+A capture flips them at runtime; the patched programs recompile on their next
+draw (a second or two, seen as nothing worse than the wait). At the defaults
+High and Ultra draw exactly today's programs and the discs.
+
+**What the pictures showed** (High, seed FAIRWAY, 1600 x 900, one build,
+the columns made by the switches: A today, B bank shade with the 3D clouds,
+C bank shade without them; `bench/shots/overhaul/p2-bankshade-sheets/`,
+local; the clock was held and chosen per view so a view's ground is about
+half in shade, round 2, since at the first clock every view sat in a gap):
+- From 400 m up, noon: Desert Resort shows one large patch with smooth,
+  lobed, crisp edges, reading as a cloud's shadow; Classic Parkland a band of
+  shade across the second hole; the Pacific Northwest most of the view in
+  shade with an edge across hole 1's fairway. No seam, no repeat, no stair
+  steps or polygons were seen at this distance; far edges are softer (the
+  mip). No close view of a small puff's edge beside the player was taken:
+  the edge up close is not seen. The ponds look a deeper blue in C than in
+  A from above, because their probes no longer photograph the 3D clouds.
+- From the tee toward the sun at noon, at a moment the tee is in shade: the
+  sun sits under the edge of a bank and the ground round the tee is darker
+  than in A. The page's own check, from the uniforms the frame wrote and the
+  texture's bytes: at the camera the ground reads R .72 and the dome toward
+  the sun the same .72 (equal in every picture, to four places; this shows
+  the two uniforms were written together from one frame, the identity
+  itself being step 1's tested arithmetic). The god rays still stream from the covered sun
+  (step 4).
+- The drift (wind 20 mph, the camera still, 5 s a frame): the shade's edge
+  comes in from the far fairway and crosses it toward the camera, about
+  200 m a frame, a clean curved edge.
+- The walk (150 m up hole 1, the clock held): the edge that lies across the
+  far fairway at the start is where the camera walks into the shade at 90 to
+  120 m; it stayed on the ground in all six frames. No shimmer was seen
+  between frames (stills only).
+- **Not shown by the strips**: the banks themselves moving with the shade in
+  the drift, or shifting overhead in the walk. Both strips look along the
+  fairway at the horizon, where the banks are small and far; a strip looking
+  up was not taken. Step 2 is seen on High only.
+- Golden hour: inconclusive. Neither column shows a shade that can be picked
+  out by eye (the ground is dark toward a low sun either way); the check at
+  the view's ground says about half of it is under a bank.
+- Water barely shows the shade from a tee: a pond's look is mostly its
+  reflection, and only its direct diffuse is dimmed, as with the discs.
+- Under the floodlights: the strength read 0 at floodlit night (the page's
+  check), but the one night picture shows no lamp's pool, so "lamp light is
+  never dimmed" is not seen in a picture. The moon's shade with the lamps
+  off was not pictured.
+- Not this change's: a see-through near tree's dither column in the tee
+  views and the walk (piece 1); and 256 WebGL "mismatch between texture
+  format and sampler type" warnings in rounds 1 and 2, likely TODO's
+  *Floodlit night logs WebGL warnings* (both rounds include a floodlit-night
+  step; round 3, with none, logged 2 warnings), though the warnings were not
+  timed against the steps.
+
+**Not seen, not measured:** not played; not seen in motion in a live game
+(stills and stepped strips only); Ultra not pictured; smoke not run (the
+daytime journeys on High and Ultra, and `floodlit-night`, owed: they prove the
+programs link in the game's own flow); **no frame measurement** (the owner was
+gaming): owed with the card free on High and Ultra, the bank shade against
+the discs. Not to be called faster until measured.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

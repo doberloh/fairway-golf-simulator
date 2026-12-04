@@ -771,17 +771,28 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     (`bash docs/studies/fairway-1-0/p2-a3-measure.sh`, local, with its
     smoke line taken out). The owner accepted "level" for the banks in an
     answer that covers this step. RESEARCH, *Step A3*, *Frame measurement*.
-  - Shadows from the painted banks, step 1 of 5: **built as arithmetic
-    only** (src/sky-clouds.js, `bankUv` and its helpers; 8 Node tests):
-    the one uv the dome and the ground's shade will share, the wrapped
-    offsets, the shade at a ground point and its strength through the
-    evening. Nothing in the game reads it yet: **nothing drawn, nothing
-    seen, nothing measured.** Open: step 2, the dome's banks pinned to the
-    course (one uniform in renderer.js; the owner's question 1 in the plan,
-    since the banks would then move overhead as the camera walks); step 3,
-    the shade on the ground beside the 3D clouds; step 4, god rays dimmed
-    behind a bank; step 5, the 3D clouds removed, with the saving measured
-    on High and Ultra. RESEARCH, *Shadows from the painted banks: step 1*.
+  - Shadows from the painted banks, steps 1 to 3 of 5: step 1, the
+    arithmetic (src/sky-clouds.js, `bankUv` and its helpers). Step 2,
+    **built and on in the game, every tier**: the dome's banks pinned to
+    the course (`bankOffset`, written each frame by renderer.js
+    `updateBankShade`), so the banks now shift a little overhead as the
+    camera moves. Step 3, **built behind a switch, off by default**: the
+    banks' shade on the ground on High and Ultra (`view.bankShade`, and
+    `view.cloudMeshes` to hide the 3D clouds), for the owner's pictures;
+    at the defaults the ground still takes today's round shadows from the
+    3D clouds. 6 more Node tests (tests/bank-shade.test.mjs). **Seen in
+    stills only** (High, Classic Parkland, Pacific Northwest, Desert
+    Resort; `bench/shots/overhaul/p2-bankshade-sheets/`, local); **not
+    played, not seen in motion in a live game, and not measured**: a frame
+    measurement is owed with the card free, on all five tiers for step 2
+    (the dome's lookup lost a multiply) and on High and Ultra for step 3.
+    Smoke: `boot`, `no-late-shaders` and `floodlit-night` pass at the
+    defaults (3 December 2026, beside a game); the other journeys and the
+    whole test suite were not run for these steps, and no journey turns
+    the switch on. Open: step 4, god rays dimmed behind a bank; step 5,
+    the 3D clouds removed and the bank shade made the default, with the
+    saving measured on High and Ultra. RESEARCH, *Shadows from the painted
+    banks*, steps 1 to 3.
 
   Still unproven in the plan: the god-ray mask every other frame, one
   shadow tap on the far cascades. Next: B2, crowns that glow at a low sun.

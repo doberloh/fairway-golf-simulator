@@ -246,12 +246,14 @@ test('the wide glow: faint at noon, strong at a low sun, gone at night, and it n
 
 test('the shader has no fractal noise and declares what the dome must supply', () => {
  assert.ok(!/fbm/i.test(SKY_BANK_GLSL + SKY_BANK_UNIFORMS));
- for (const u of ['sampler2D skyBanks', 'float bankScale', 'bankWind', 'bankSun', 'streakAxis', 'bankLit', 'bankShade', 'glowSun', 'glowTint', 'vec4 bankStreak']) assert.ok(SKY_BANK_UNIFORMS.includes(u), u);
+ for (const u of ['sampler2D skyBanks', 'float bankScale', 'bankOffset', 'bankSun', 'streakAxis', 'bankLit', 'bankShade', 'glowSun', 'glowTint', 'vec4 bankStreak']) assert.ok(SKY_BANK_UNIFORMS.includes(u), u);
  // Round 8: the streaks weighted by how far the view looks across their axis.
  assert.ok(SKY_BANK_GLSL.includes('float across=1.-abs(dot(normalize(q+vec2(.0001)),streakAxis));'));
  assert.ok(SKY_BANK_GLSL.includes(`smoothstep(${STREAK_ACROSS[0]},${STREAK_ACROSS[1]},across)`));
- // The dome's own uniforms it reads, which addSky declares.
- for (const u of ['afterglow', 'skyTime']) assert.ok(new RegExp(`\\b${u}\\b`).test(SKY_BANK_GLSL), u);
+ // The dome's own uniform it reads, which addSky declares. No clock since
+ // bank shadows step 2: the drift is folded into `bankOffset` on the processor.
+ assert.ok(/\bafterglow\b/.test(SKY_BANK_GLSL));
+ assert.ok(!/\bskyTime\b|\bbankWind\b/.test(SKY_BANK_GLSL), 'the banks still read the clock');
  assert.match(SKY_BANK_GLSL, /vec4 skyBank\(vec3 d,out vec4 streak\)/);
  assert.match(SKY_BANK_GLSL, /vec3 skyGlow\(vec3 d\)/);
  // Two texture reads, no more: the streaks come from the first one's B.
@@ -283,7 +285,7 @@ test('the dome draws the banks and nothing of the old noise', () => {
  assert.ok(body.includes('${SKY_BANK_UNIFORMS}') && body.includes('${SKY_BANK_GLSL}'));
  // The streaks laid down first, the banks over them (A3).
  assert.match(body, /vec4 streak;vec4 bank=skyBank\(d,streak\);col=mix\(col,streak\.rgb,streak\.a\);col=mix\(col,bank\.rgb,bank\.a\)/);
- for (const u of ['skyBanks', 'bankScale', 'bankWind', 'bankSun', 'bankLit', 'bankShade', 'bankStreak', 'glowSun', 'glowTint']) assert.ok(new RegExp(`\\b${u}:\\{value:`).test(body), `${u} has no uniform value`);
+ for (const u of ['skyBanks', 'bankScale', 'bankOffset', 'bankSun', 'bankLit', 'bankShade', 'bankStreak', 'glowSun', 'glowTint']) assert.ok(new RegExp(`\\b${u}:\\{value:`).test(body), `${u} has no uniform value`);
  // The moon still has its noise.
  assert.match(body, /float noise\(vec2 p\)/);
  // The banks come after the stars and the moon in the composite; the wide
@@ -296,8 +298,8 @@ test('the dome draws the banks and nothing of the old noise', () => {
 });
 
 // SHADOWS FROM THE BANKS, STEP 1: the arithmetic the dome and the ground's
-// shade must share (sky-clouds.js, *SHADOWS FROM THE BANKS*). Nothing in the
-// game reads it yet.
+// shade must share (sky-clouds.js, *SHADOWS FROM THE BANKS*). The shaders
+// that read it (steps 2 and 3) are held to it in tests/bank-shade.test.mjs.
 const f32 = Math.fround;
 // A difference of texture coordinates, modulo 1 (the texture repeats).
 const centred = x => x - Math.round(x);

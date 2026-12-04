@@ -460,8 +460,9 @@ the courses several suites share, and builds many at once on worker threads
   read as text, `addSky` has lost the noise and its uniforms, keeps the
   moon's noise, draws the glow before the stars, the streaks and then the
   banks after the stars and the moon, and sets the texture's wrapping,
-  filters and mipmaps; and the bank shadows' arithmetic, which nothing in
-  the game reads yet (RESEARCH, *Shadows from the painted banks: step 1*):
+  filters and mipmaps; and the bank shadows' arithmetic, which the dome
+  and the ground's bank shade read since steps 2 and 3 (RESEARCH, *Shadows
+  from the painted banks*):
   the ground scale is the dome's, 12 km a tile, and no landscape's `size`
   changes it (every record's shade share over a tile within a point of its
   cover); the read is the card's bilinear on R at texel centres, repeating,
@@ -478,7 +479,24 @@ the courses several suites share, and builds many at once on worker threads
   noon and under the moon, none on the horizon, and walking every
   landscape's evening and morning a game minute at a time it steps under
   .12 a minute, is 0 on both sides of every sun-to-moon swap, and its
-  pattern moves under 150 m a minute while it is on),
+  pattern moves under 150 m a minute while it is on), `bank-shade` (bank
+  shadows steps 2 and 3, 3 December 2026; 6 tests, read as text: the
+  ground's GLSL read carries the twin's own scale and cut (.488 to .512),
+  one read, no derivative, and done in JS with the numbers taken from its
+  text equals `bankShadeAt` at 500 points; the dome's lookup is
+  `q*bankScale+bankOffset` with no clock and no `bankWind`; a patched toon
+  shader run through a small preprocessor keeps today's discs and no bank
+  read by default, and with `BANK_SHADE` makes one read outside any
+  direct-light branch, declared before main, with no disc text, and none at
+  all where spot-light shadow maps are counted; the vertex shader is the same
+  in both forms; `setBankShade` flips the define on every patched material
+  (toon, Lambert, Standard, Phong) and marks it for a recompile, a material
+  patched later takes the form held, a cloud is never patched; and in
+  renderer.js `updateBankShade` writes the dome's offset, the ground's shift
+  and a strength of 0 under the floodlights from one `bankShadeFrame` with
+  `elapsed`, called after the clock and the camera move and before the draw,
+  the discs packed only in their own form, the water probes' own offset,
+  and both switches off by default),
   `floodlights` (also, since 8 November 2026, no more live lamps than a card's
   shaders hold: `lampBudget`), `distant-flags`,
   `auto-resolution`, `ui-scale`, `roll-hop`, `toon-ramp` (the overhaul's coloured

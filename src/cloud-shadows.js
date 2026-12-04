@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {MAX_CLOUDS} from './clouds.js';
 import {INSTANCED_WORLD_POINT} from './world-point.js';
+import {BANK_GROUND_GLSL} from './sky-clouds.js';
 
 // The shadow a cloud casts on the course.
 //
@@ -22,7 +23,9 @@ import {INSTANCED_WORLD_POINT} from './world-point.js';
 // (applyCloudShadows says why not <project_vertex>).
 export const CLOUD_HOOK = '#include <fog_vertex>';
 
-export const cloudShadowUniforms = () => ({
+// `banks`: the dome's bank texture (renderer.js addSky), for the second form
+// below; without it (no dome) the bank form is never switched on.
+export const cloudShadowUniforms = (banks = null) => ({
  // xyz is the cloud's centre, w its radius.
  cloudDiscs: {value: Array.from({length: MAX_CLOUDS}, () => new T.Vector4(0, 1e6, 0, 1))},
  // One opacity per cloud, shared with the mesh so a cloud and the shadow it
@@ -38,9 +41,43 @@ export const cloudShadowUniforms = () => ({
  // Fraction of the radius over which the edge softens. A hard core with a quick
  // rim is what makes the shadow read as drawn rather than as haze.
  cloudEdge: {value: .15},
+ // THE BANKS' SHADE (bank shadows step 3): the dome's own texture, the
+ // ground's `bankShift` (sky-clouds.js groundShift) and the strength now
+ // (bankShadeNow, 0 while the floodlights are lit), all written each frame by
+ // renderer.js updateBankShade. Read only by the bank form.
+ skyBanks: {value: banks},
+ bankShift: {value: new T.Vector2()},
+ bankNow: {value: 0},
 });
 
+// TWO FORMS, ONE TEXT, CHOSEN BY A DEFINE (bank shadows step 3, 3 December
+// 2026). Without BANK_SHADE: today's discs, the text unchanged. With it: the
+// painted banks' shade, one read of the dome's own texture (sky-clouds.js
+// BANK_GROUND_GLSL, the twin of bankShadeAt), times today's depth and the
+// strength. A define, not a flag read inside onBeforeCompile, because a
+// define is part of three's program key: many of these materials have a
+// fixed customProgramCacheKey, and a flag would silently reuse the old
+// program. setBankShade flips it on every patched material.
+//
+// NOT IN A PROGRAM WITH SPOT-LIGHT SHADOW MAPS. graphics.js keeps the floodlit
+// ground with its casters one texture unit spare (13 of 16 samplers counted
+// on High, 3 December 2026; Ultra not counted), and a program that fails to
+// link draws nothing;
+// lamps are hidden by day, so by day the count is 0 and the term is there.
+// The strength is also 0 on the processor whenever the floodlights are lit,
+// with or without casters, so lamp light is never dimmed by a cloud.
 const SHADOW_GLSL = `
+#ifdef BANK_SHADE
+#if NUM_SPOT_LIGHT_SHADOWS==0
+uniform sampler2D skyBanks;
+uniform vec2 bankShift;
+uniform float bankNow,cloudDepth;
+${BANK_GROUND_GLSL}
+float cloudShadowAt(vec3 world){return 1.-bankGroundCut(world.xz)*cloudDepth*bankNow;}
+#else
+float cloudShadowAt(vec3 world){return 1.;}
+#endif
+#else
 uniform vec4 cloudDiscs[${MAX_CLOUDS}];
 uniform float cloudFade[${MAX_CLOUDS}];
 uniform int cloudCount;
@@ -62,9 +99,39 @@ float cloudShadowAt(vec3 world){
  }
  return 1.-shade*cloudDepth;
 }
+#endif
 `;
 
-export function applyCloudShadows(material, uniforms) {
+// Where the shade is applied, after the lights have accumulated. The bank form
+// reads OUTSIDE the direct-light branch (its filtered read and mip choice need
+// uniform control flow) and so has no branch at all: where direct light is
+// zero the product is zero either way.
+const APPLY_GLSL = `#ifdef BANK_SHADE
+reflectedLight.directDiffuse*=cloudShadowAt(vCloudWorld);
+#else
+if(any(greaterThan(reflectedLight.directDiffuse,vec3(0.))))reflectedLight.directDiffuse*=cloudShadowAt(vCloudWorld);
+#endif
+`;
+
+// THE SWITCH between the two forms, one per course (renderer.js build): the
+// form now, and every material patched, so a flip reaches all of them --
+// lazily built materials and instance-cull's fade copies included.
+export const cloudShadowSwitch = (bank = false) => ({bank: !!bank, materials: new Set()});
+const markForm = (material, bank) => {
+ material.defines ??= {};
+ if (bank) material.defines.BANK_SHADE = ''; else delete material.defines.BANK_SHADE;
+};
+// Flips the form; true if anything changed (every patched program recompiles
+// on its next draw).
+export function setBankShade(sw, bank) {
+ bank = !!bank;
+ if (!sw || sw.bank === bank) return false;
+ sw.bank = bank;
+ for (const m of sw.materials) { markForm(m, bank); m.needsUpdate = true; }
+ return true;
+}
+
+export function applyCloudShadows(material, uniforms, sw = null) {
  // TWO FLAGS, BECAUSE THERE ARE TWO QUESTIONS.
  //
  // `cloudMesh` means the material IS a cloud, and must not be shaded by one.
@@ -75,7 +142,13 @@ export function applyCloudShadows(material, uniforms) {
  // opacity patch keyed on it, every lit material in the scene took a fade
  // attribute its geometry does not have, read zero, and the whole course went
  // invisible at the one graphics tier that turns clouds on.
- if (!material || material.userData.cloudShadowed || material.userData.cloudMesh) return;
+ if (!material || material.userData.cloudMesh) return;
+ // Every patched material is the switch's, in the form it holds now.
+ if (sw && !sw.materials.has(material)) {
+  sw.materials.add(material);
+  if ('BANK_SHADE' in (material.defines || {}) !== sw.bank) { markForm(material, sw.bank); material.needsUpdate = true; }
+ }
+ if (material.userData.cloudShadowed) return;
  const previous = material.onBeforeCompile;
  material.onBeforeCompile = function (shader, renderer) {
   // CSM assigns onBeforeCompile rather than wrapping it, so whatever was here
@@ -128,8 +201,8 @@ export function applyCloudShadows(material, uniforms) {
    // can take nothing from it, so the disc tests are skipped there. Large
    // shaded stretches of forest floor skip them together; the picture is the
    // same.
-   .replace('#include <lights_fragment_end>',
-    'if(any(greaterThan(reflectedLight.directDiffuse,vec3(0.))))reflectedLight.directDiffuse*=cloudShadowAt(vCloudWorld);\n#include <lights_fragment_end>');
+   // The bank form (APPLY_GLSL) drops the branch: its read must sit outside one.
+   .replace('#include <lights_fragment_end>', APPLY_GLSL + '#include <lights_fragment_end>');
  };
  material.userData.cloudShadowed = true;
  material.needsUpdate = true;
