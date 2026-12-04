@@ -24104,10 +24104,15 @@ the floodlights on High and Ultra in the same page, and the earlier records
 have the Mismatch warning under floodlights only. A check by day alone (the
 sun 5 degrees up, floodlights off, four seconds a page, High and Ultra) on
 the capture builds of step A3, step 5, step 6 and both of B3's (off and on)
-logged no error and no warning on any of the ten pages, so the warning is
-not a daytime one and step 6's "no new warning" stands.
+logged no error and no warning on any of the ten pages. The control: the
+same script on step 6's build and B3's switched-on build, by day and then
+with the floodlights lit in the same page, logged the Mismatch warning on
+all four floodlit pages (High and Ultra, both builds) and on none by day
+(one day page logged the X4000 alone). So the script can see it, the warning
+is the floodlights', not a daytime one, and step 6's "no new warning"
+stands.
 
-**Frame measurement** (4 December 2026, 6:20 to 10:20 am, no game on the
+**Frame measurement** (4 December 2026, 6:20 to 10:40 am, no game on the
 card; `tools/frame-ab.mjs`, four rounds, three tees and the all-sky view;
 each pair below is the median line then the best-load line, at tees 1, 5 and
 9; minus is less card work). Frozen builds: `bench/ab/2-s6` (step 6,
@@ -24150,6 +24155,8 @@ all-sky view (the owner's exception, reported): Desert Resort High +2.4 /
 | Classic Parkland, golden, Phone | -2.5 / +0.3% | -1.7 / +0.9% | -3.2 / -0.7% |
 | Classic Parkland, golden, Low | +2.5 / -1.5% | +2.9 / -1.6% | +2.4 / -1.1% |
 | the same, again | +7.1 / +4.8% | +6.9 / +6.5% | +6.6 / +6.7% |
+| the same, a third time | +2.4 / +0.2% | -0.5 / -0.2% | -0.4 / -0.4% |
+| the same, a fourth time | +5.1 / +0.7% | 0.0 / -0.5% | 0.0 / +0.6% |
 | Classic Parkland, golden, Medium | -1.4 / -0.4% | -1.3 / -0.7% | -1.5 / -1.2% |
 | Classic Parkland, golden, High | +0.8 / -0.2% | -1.3 / +0.4% | -0.9 / +2.9% |
 | Classic Parkland, golden, Ultra | -0.4 / -0.2% | +0.1 / -0.5% | -0.9 / -0.1% |
@@ -24169,8 +24176,11 @@ all-sky view (the owner's exception, reported): Desert Resort High +2.4 /
 **B3 is level, not faster, and it is not shown to be free.** On Classic
 Parkland it reads level on Phone, Medium, High and Ultra at both hours and on
 Low at noon (a faster reading there is noise: B3 only adds work). **On Low at
-golden hour it reads slower in both runs on the median line (2.4 to 7.1%) and
-in one of the two on the best-load line.** Desert Resort on High is not
+golden hour four runs were made: on the best-load line, the one the rule is
+judged on, one run reads slower (4.8 to 6.7%) and three read level (within
+1.6% either way); on the median line the first two read slower (2.4 to 7.1%)
+and the last two level from two tees of three. Taken as level, with one slow
+run of four not explained.** Desert Resort on High is not
 settled: three runs read slower, faster and slower, each by a few per cent,
 so the runs disagree by more than the change; Ultra there is as scattered
 inside one run.
@@ -24178,8 +24188,7 @@ inside one run.
 **So B3 does not meet the frame-rate rule with P1 alone.** On Desert Resort's
 Phone, Low and Medium, P1's saving (3 to 9%) is larger than anything B3 read
 there. On Classic Parkland and every landscape ringed by painted forest P1
-saves nothing, so B3 with it is level at best and slower on Low at golden
-hour. **B3 on with P1 against the build before both (2-s6 against 2-b3-lit)
+saves nothing, so B3 with it is level, not faster. **B3 on with P1 against the build before both (2-s6 against 2-b3-lit)
 was not measured directly**; the two halves were. B3 stays switched off. It
 goes on only with a saving measured beside it that covers it on every tier
 (step B4, far shadows, is where the piece 2 plan meant it to come from) or on

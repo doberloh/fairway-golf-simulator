@@ -856,9 +856,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   `bench/shots/overhaul/p2-greens-lit-sheets/`, local). **Measured (4
   December, card free): P1 is faster on Desert Resort on every tier (3 to
   9% on Phone, Low and Medium) and level on Classic Parkland and the Pacific
-  Northwest; B3 itself is level on Classic Parkland on Phone, Medium, High
-  and Ultra, slower on Low at golden hour in two runs (2.4 to 7.1% on the
-  median line), and unsettled on Desert Resort's High (three runs disagree).
+  Northwest; B3 itself is level on Classic Parkland on all five tiers (on
+  Low at golden hour one run of four read 5 to 7% slower, three level), and
+  unsettled on Desert Resort's High (three runs disagree).
   So B3 does not meet the frame-rate rule with P1 alone: it stays off until a
   saving measured beside it covers it on every tier (step B4, next) or the
   owner says level is enough. B3 on with P1 against the build before both
