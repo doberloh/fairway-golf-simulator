@@ -823,9 +823,17 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     warning. Checks on this build (4 December 2026, no game on the card):
     the whole Node suite, 2,074 tests, none failing; all 51 smoke journeys;
     `floodlit-night` 8 more runs of 8 with no freeze; no fingerprint moved.
-    **Seen in stills only; not played, not seen in motion; frame cost and
-    the blur's course-load cost not measured** (the frame measurement
-    against step 5's build is the next job). RESEARCH, *the soft shade, and the moon's at
+    **Seen in stills only; not played, not seen in motion; the blur's
+    course-load cost not measured.** **Measured level, not faster** (4
+    December 2026, card free, against step 5's build): the median line
+    level on High and Ultra; on High at noon the best-load line reads up
+    to 3.5% slower in both of two runs (0.02 to 0.05 ms). A saving to try,
+    not built: read the default at the texture's level 1. **The
+    cloud-shadow work as a whole (before step 2 against now) is 2.5 to
+    11.4% less card work on High and Ultra from a tee.** Level at steps 2,
+    4 and 6 taken alone is an open question to the owner on the work page.
+    The three lines of the night that read slower at steps A3, 2 and 4 did
+    not repeat when measured again. RESEARCH, *the soft shade, and the moon's at
     half (step 6)*.
 
   Still unproven in the plan: the god-ray mask every other frame, one

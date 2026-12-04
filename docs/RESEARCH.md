@@ -22753,6 +22753,12 @@ then the all-sky view (`sun`):
   (best load +0.7%). The all-sky view is the owner's exception (3 December
   2026: "for the staring straight up at the sky, just leave that. Its
   ok."), still reported.
+- **Ultra at noon measured a second time** (4 December 2026, 4:29 am, the
+  same two builds, card free), because of its tee 9 line: tee 1 2.37 >
+  2.34 ms, -1.3 / +0.4%; tee 5 1.70 > 1.71, +0.6 / +0.6%; tee 9 2.13 >
+  2.04, -4.5 / -2.0%; all sky 1.57 > 1.64, +4.2 / +4.2%. The tee 9 line
+  did not repeat (it reads faster this time); the all-sky view reads
+  slower on both lines here, the owner's exception.
 - **Golden hour on Phone**: the median line reads 3.5 to 5.5% faster at
   every spot, the best-load line level (0.0 to -1.1%): called level.
 - The 3 December Low run's fourth round is disturbed on both builds
@@ -22970,6 +22976,11 @@ line the rule is judged on):
   +3.5% (1.56 > 1.62 ms; best load -0.1%, 1.44 on both). The all-sky view
   is the owner's exception (3 December 2026: "for the staring straight up
   at the sky, just leave that. Its ok."), still reported.
+- **High measured a second time** (4 December 2026, 4:16 am, the same two
+  builds, card free), because of its tee 5 line: tee 1 1.79 > 1.79 ms,
+  -0.2 / -0.1%; tee 5 1.40 > 1.40, -0.1 / +0.6%; tee 9 1.57 > 1.57, +0.1 /
+  -0.3%; all sky 1.02 > 1.03, +0.6 / +0.1%. The +4.5% did not repeat:
+  level.
 - Not measured: golden hour; the other landscapes; night.
 
 ### Shadows from the painted banks: step 3, the shade on the ground, behind a switch (3 December 2026)
@@ -23220,6 +23231,10 @@ line the rule is judged on):
 - **One line reads slower by more than about 1.5%**: Ultra, tee 9, best
   load +3.9% (2.44 > 2.54 ms; median -0.1%, 2.56 on both). It is one line
   of the two and is not repeated on the other.
+- **Ultra measured a second time** (4 December 2026, 4:23 am, the same two
+  builds, card free): tee 1 2.57 > 2.56 ms, -0.2 / +0.9%; tee 5 2.07 >
+  2.07, 0.0 / -1.2%; tee 9 2.57 > 2.55, -0.4 / -0.5%; all sky 3.56 > 3.55,
+  -0.2 / -0.2%. The +3.9% did not repeat: level.
 - Not measured: noon; the other landscapes.
 
 ### Shadows from the painted banks: step 5, the 3D clouds removed (4 December 2026)
@@ -23552,16 +23567,67 @@ sets the options through the uniforms from one build):
 - `p2-s6-desert.jpg` and `p2-s6-radius.jpg`: Desert Resort, before, A and B,
   and B at radius 4 against radius 3 (*Why the radius is 3*).
 
-**Not seen, not measured.** Seen in stills only: not played, not seen in
-motion. Phone, Low and Medium not re-captured (no code path reaches them).
-**No frame measurement**: by its text the ground's read is the same one
-read (an explicit level in place of the card's own choice, two more
-uniforms, the smoothstep's bounds from uniforms in place of literals); it
-is listed as not yet measured, never as faster. The blur's cost at course
-load on High and Ultra (a few milliseconds by reasoning) is not measured.
+**Not seen.** Seen in stills only: not played, not seen in motion. Phone,
+Low and Medium not re-captured (no code path reaches them). The blur's
+cost at course load on High and Ultra (a few milliseconds by reasoning) is
+not measured.
+
+**Frame measurement: level on the median line; on High at noon up to 3.5%
+slower on the best-load line, in both of two runs; the cloud-shadow work
+as a whole is faster** (4 December 2026, 3:48 to 5:05 am, no game on the
+card, tools/frame-ab.mjs, four rounds, seed FAIRWAY, card work at full
+clock in ms). Each cell: median before > after, then median % / best-load
+% (the best-load line is the one the rule is judged on).
+
+The soft shade against the hard cut (`bench/ab/2-s5` > `2-s6`, 4da4786b >
+4edf5a87):
+
+| | tee 1 | tee 5 | tee 9 | all sky |
+|---|---|---|---|---|
+| Parkland, noon, High | 1.60 > 1.60, +0.3 / +1.0% | 1.29 > 1.29, +0.1 / +3.5% | 1.44 > 1.45, +0.7 / +3.4% | 0.96 > 0.97, +0.1 / 0.0% |
+| the same, a second run | 1.58 > 1.61, +1.7 / +3.0% | 1.29 > 1.30, +0.2 / +3.5% | 1.46 > 1.46, +0.1 / +0.6% | 0.97 > 0.97, 0.0 / +0.1% |
+| Parkland, noon, Ultra | 2.14 > 2.16, +0.6 / -0.4% | 1.60 > 1.60, -0.2 / -2.6% | 1.93 > 1.99, +3.2 / +0.3% | 1.47 > 1.49, +1.2 / +4.2% |
+| Parkland, golden hour, High | 1.86 > 1.91, +2.6 / -1.7% | 1.59 > 1.59, +0.1 / +0.3% | 1.83 > 1.85, +0.8 / +0.2% | 2.62 > 2.67, +2.0 / -1.6% |
+| Parkland, golden hour, Ultra | 2.42 > 2.42, 0.0 / -0.8% | 2.00 > 2.00, +0.3 / +1.7% | 2.39 > 2.40, +0.4 / -3.0% | 3.49 > 3.50, +0.2 / +0.3% |
+| Desert Resort, noon, High | 2.67 > 2.66, -0.3 / -2.7% | 1.77 > 1.74, -1.4 / +0.4% | 2.54 > 2.54, 0.0 / +1.8% | 1.85 > 1.70, -7.9 / -8.0% |
+
+- **Not faster.** The median line is level nearly everywhere (within 1%
+  at 17 of 24 cells; the others +1.2 to +3.2%, -1.4% and -7.9%).
+- **High at noon reads slower on the best-load line in both runs**: tee 5
+  +3.5% and +3.5%, tee 1 +1.0% and +3.0%, tee 9 +3.4% and +0.6%, about
+  0.02 to 0.05 ms. A line that repeats is not explained away: the soft
+  shade may cost High that much at noon. The likely reason, not tested:
+  the hard cut let the card choose the texture's level, a small one on far
+  ground; option B reads level 0 everywhere. **A saving to try, not
+  built**: read the default at level 1 (the blur is 3.46 texels wide, so
+  little is lost), which the options' `bankBlur` uniform already allows.
+- Ultra's lines disagree with each other in both directions (-3.0 to
+  +4.2% on the best-load line) and no cell is slower on both lines.
+- Not measured: the Pacific Northwest; night; the load-time blur.
+
+The cloud-shadow work as a whole, the build before step 2 against this one
+(`bench/ab/2-a3` > `2-s6`: the sixteen 3D clouds and their disc shadows
+against the pinned banks' soft shade and the shafts' fade):
+
+| | tee 1 | tee 5 | tee 9 | all sky |
+|---|---|---|---|---|
+| Parkland, noon, High | 1.80 > 1.62, -10.0 / -11.4% | 1.41 > 1.30, -8.0 / -5.6% | 1.59 > 1.46, -7.8 / -8.6% | 1.03 > 0.97, -5.4 / -5.9% |
+| Parkland, noon, Ultra | 2.36 > 2.18, -7.8 / -7.8% | 1.73 > 1.61, -6.5 / -8.1% | 2.08 > 1.94, -6.8 / -7.0% | 1.56 > 1.55, -0.5 / +0.1% |
+| Parkland, golden hour, High | 2.01 > 1.82, -9.2 / -7.8% | 1.67 > 1.59, -4.4 / -2.9% | 2.01 > 1.86, -7.7 / -10.0% | 2.65 > 2.55, -3.9 / -2.8% |
+| Parkland, golden hour, Ultra | 2.59 > 2.42, -6.4 / -7.0% | 2.08 > 2.00, -3.8 / -2.5% | 2.60 > 2.38, -8.2 / -10.4% | 3.59 > 3.51, -2.0 / -2.3% |
+
+- **Faster on High and Ultra from every tee, on both lines**: 2.5 to 11.4%
+  less card work on the best-load line (noon 5.6 to 11.4%, golden hour 2.5
+  to 10.4%). The all-sky view is faster or level.
+- Phone, Low and Medium draw no cloud shade and no shafts; of this work
+  only step 2's pinned banks reach them, measured level (*step 2*).
+- **Level at steps 2, 4 and 6 taken alone is put to the owner on the work
+  page** (4 December 2026): their rule asks every change to be faster, and
+  their "Accept level for the clouds" was asked of the painted banks and
+  the streaks and glow.
 
 **Checks on this build** (4 December 2026, no game on the card): the whole
-Node suite, 2,074 tests, none failing (2,073 pass, one not run by its own skip);
+Node suite, 2,074 tests, none failing (the runner counts 2,073 passes and no failure);
 all 51 smoke journeys; `floodlit-night` 8 more runs of 8 with no freeze
 when the lamps came on; `tools/biome-fingerprint.mjs --check`, every
 landscape unchanged.
