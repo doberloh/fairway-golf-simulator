@@ -22047,8 +22047,8 @@ Hawaii; 0 page errors).
   its weights are multiplied by `1 - nightness` and the hemisphere's scale
   has already fallen. Asked whether the cool light should carry on through
   dusk, the owner said "Yes, try it and show me" (3 December 2026, on the
-  work page): tried outside `src`, *The dusk trial* below. Night stays as
-  it is.
+  work page): tried outside `src` and the owner's pick, C2, landed in the
+  game, *The dusk trial* below. Night stays as it is.
 - A green in full cast shadow at golden hour stays very dark at every
   strength (the plan's B3).
 
@@ -22064,13 +22064,16 @@ backdrop's low-sun hours; the other ten landscapes; Phone, Low and High.
 
 ### The dusk trial (3 December 2026): the cool light carried through twilight
 
-**Tried, the owner's pick asked, not in the game.** Nothing in `src`
-changed. Four candidates were built as whole copies of daylight.js in
-`docs/studies/fairway-1-0/p2-dusk/` (local), swapped in at build time
-(tools/capture/build-hooked.mjs `SWAP`), and pictured beside today's game.
-The owner is asked to pick C2 (recommended), C, B, A, or leaving dusk dark.
+**The owner picked C2, and it is in the game** (on the work page, 3
+December 2026, 8:51 pm: "C2: course stays readable, sky stays twilight,
+never brighter than sunset"). Four candidates were built as whole copies
+of daylight.js in `docs/studies/fairway-1-0/p2-dusk/` (local), swapped in
+at build time (tools/capture/build-hooked.mjs `SWAP`), and pictured beside
+the game as it was; C2 then went into daylight.js as real code (*C2 as
+landed*, at the end of this section). "Today" below means the game before
+C2.
 
-**Why dusk is black today.** The light inside shade is the hemisphere's sky
+**Why dusk was black.** The light inside shade is the hemisphere's sky
 half: its luminance times `hemiScale`. As a share of its value at golden
 hour (the sun 5 degrees up), Classic Parkland and Seaside alike: 52% at
 sunset, 27% at 1.5 degrees under, **17% at the capture's `dusk` hour**,
@@ -22191,31 +22194,66 @@ fades (C2 does not divide that out); Phone, Low and High; Ultra on Classic
 Parkland and the Pacific Northwest; floodlights at twilight. No frame
 measurement: only uniform values change.
 
-**Recommended: C2**, or C if the owner prefers its slightly brighter,
-smoother twilight. Both carry the cool light through dusk, and their
-lavender sky keeps the lit course and the sky saying the same hour. B
-shows what the dome change buys; A is still dark by twilight.
+**Recommended C2**, or C for a slightly brighter, smoother twilight; both
+carry the cool light through dusk, and their lavender sky keeps the lit
+course and the sky saying the same hour. B showed what the dome change
+buys; A was still dark by twilight. **The owner picked C2.**
 
-**What keeping C2 would need.**
+**C2 as landed** (daylight.js, *THE LIGHT AFTER SUNSET*). Real code, not
+the trial's constant: each `EVENING_FILL` option carries a `hold` (off 0,
+so `off` holds nothing; mild, medium and strong .5, the owner's half), and
+`DUSK_JOIN` 0, `DUSK_JOINED` -1.5, `DUSK_HOLD_TO` -3.5, `DUSK_END` -6 and
+`DUSK_REFERENCE` 5 degrees, all PLACED. `solarState` returns `duskFloor`
+(the hold left, as a share of golden hour's shade) and `fill` (the
+option); `tint` turns to night through a stretched `nightness` joined to
+the old between 0 and 1.5 under, while `nightness`, `tintAmount`,
+`groundTint`, `hemiScale` and `exposureScale` are as they were; `hemiSky`
+takes the larger of the old value and the floor divided by `hemiScale` and
+`exposureScale`. The medium evening fill is unchanged. The trial's other
+candidates were not carried in.
 
-- daylight.js: a `hold` on each `EVENING_FILL` option (medium .5, off 0,
-  so `off` stays the old light exactly); constants for the hold's 3.5 and
-  the end's 6 degrees under; in `solarState`, the dome's own turn to night
-  (`tint` from a stretched `nightness`, `tintAmount` and `groundTint` as
-  they are), the fill's hue held, and `duskFloor` returned; in `hemiSky`,
-  the floor, its golden-hour value and the exposure divided out. The
-  comment on why night finishes by 3.5 degrees under is rewritten; its
-  ground-half reasoning stands.
-- tests/evening-fill.test.mjs: "night is the old night exactly" becomes
-  exact from 6 degrees under, and its "never brighter than old x gain" no
-  longer holds between the horizon and 6 under; the hours 20 and 23 pins
-  stand. "Below 3 degrees the sky half, times the intensity, only falls"
-  passes as it is (tried on a copy); a new pin: the shade as shown never
-  rises after sunset.
-- tests/daylight.test.mjs: "there is no lit shelf just below the horizon"
-  fails only on its `tint` match between 19.733 and 19.933, where the dome
-  is now still twilight on purpose; its `nightness`, `tintAmount` and
-  `groundTint` checks pass. It narrows to the ground tint.
+- **The same light as the pick:** `solarState` and `hemiSky` from `src`
+  against the C2 copy, every field, every 0.001 hour of the day on three
+  landscapes (72,000 instants): the largest difference 4.4e-16
+  (`p2-dusk/equivalence.mjs`, local).
+- **Where it differs from the committed light before it:** only with the
+  sun between 0.014 and 6.000 degrees under, on six landscapes, and
+  nowhere else to the last digit (`p2-dusk/against-head.mjs`, local).
+- **Tests:** tests/evening-fill.test.mjs (eleven): "night is the old night
+  exactly" now holds from six degrees under (`DUSK_END`) and checks the
+  hold, the pull and the gain are all gone there; a new pin that from the
+  horizon up the medium light is the light before, to the last digit, at
+  five hours on three landscapes; a new pin that after sunset the light a
+  player is shown (sky half x `hemiScale` x `exposureScale`) never rises,
+  sits at exactly half golden hour's from 1.5 to 3.5 degrees under, is
+  above 45% at the old Dusk capture hour and never above sunset's, and
+  that `off` holds nothing. "Below 3 degrees the sky half, times the
+  intensity, only falls" passes unchanged. tests/daylight.test.mjs's "no
+  lit shelf just below the horizon" no longer compares the AIR's tint
+  between 19.733 and 19.933 (the sky stays twilight there on purpose); its
+  ground tint, `tintAmount` and `nightness` checks, which are what the
+  shelf was, stand. tests/sky-clouds.test.mjs (eighteen), mist,
+  floodlights and flood-shadows pass unchanged.
+- **Seen as landed, with the new cloud banks** (3 December 2026, beside a
+  game, one build and one capture at a time; capture build of the tree
+  against `bench/shots/dist-2-a3`, a capture build of HEAD 4492afe0 whose
+  sources were all older than it but daylight.js; Seaside and Classic
+  Parkland, Medium, 1600x900, `strip-green` and `strip-sky` at the six
+  hours; 0 page errors; sheets in
+  `bench/shots/overhaul/p2-dusk-sheets/c2-landed/`, local). Golden hour,
+  sunset and night match the build before to the eye. Just after sunset
+  the course reads where before it was near black, the sky lavender, not
+  blue; the banks pink-mauve. At twilight the turf, the tee's stripes,
+  the green and the trees read under a lavender sky, where before the
+  ground was black under a navy one; the banks take the lavender and sit a
+  shade pinker and lighter than the sky round them, soft-edged, neither
+  muddy nor glaring. Late twilight is dim in both, a little lighter with
+  C2, the banks a dark violet on a blue-violet sky; then night. No jump
+  between the hours in the strip. The green seen from 25 m in its own cast
+  shade is still dark (the plan's B3). **Not seen:** the clock running
+  through it; dawn; the deserts; Phone, Low and High as landed; Ultra's 3D
+  clouds as landed (the trial saw them right in C and C2); floodlights at
+  twilight.
 
 ### Step A2: the painted cloud banks (3 December 2026)
 

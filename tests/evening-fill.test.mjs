@@ -5,8 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {
- solarState, hemiSky, hourForElevation, peakElevation,
+ solarState, hemiSky, hourForElevation, peakElevation, SUNRISE, SUNSET,
  EVENING_FILL, FILL, FILL_COOL, FILL_FROM, FILL_FULL, FILL_PEAK,
+ DUSK_JOIN, DUSK_END, DUSK_REFERENCE,
 } from '../src/daylight.js';
 
 const SKY_BASE = new T.Color('#cce5ff');      // renderer.js, the hemisphere's sky half
@@ -56,6 +57,11 @@ test('the shipped strength is one of the named options', () => {
  assert.ok(FILL_FROM > FILL_FULL && FILL_FULL > FILL_PEAK && FILL_PEAK > 0);
 });
 
+// `off` is the old ARITHMETIC of the sky half at every hour: no lift, no
+// hold, no pull. The air's tint it is mixed toward is everyone's, and since
+// the light after sunset (3 December 2026) that tint stays twilight to six
+// degrees under, so between the horizon and six under `off`'s colour is not
+// the 0.9.25 colour; the hard-coded hours below are all outside that band.
 test('off is the old light to the last digit, at every hour', () => {
  for (const land of LANDS) {
   for (const [hour, old] of Object.entries(OLD[land.sun])) {
@@ -85,18 +91,84 @@ test('with the sun 25 degrees up or more, every option is the old light exactly'
  }
 });
 
-test('night is the old night exactly, for every option', () => {
+test('night is the old night exactly, for every option, from six degrees under', () => {
+ // Since the light after sunset (the owner's C2, 3 December 2026) the night
+ // arrives by DUSK_END, six degrees under, not by three and a half: the hold,
+ // the cool hue and the sky's own colour all let go by then. From there down
+ // the sky half is the old night's colour to the last digit.
  for (const land of LANDS) for (const fill of OPTIONS) {
   for (const hour of [20, 23]) assert.deepEqual(rgb(sky(hour, land, fill)), NIGHT, `${land.name} ${fill} at ${hour}`);
-  for (let h = 19.5; h < 30; h += .05) {
+  let seen = 0;
+  for (let h = 19.5; h < 30; h += .01) {
    const s = solarState(h, land.sun, land.shade, fill);
-   const old = lum(SKY_BASE.clone().lerp(s.tint, s.tintAmount));
-   if (s.nightness >= 1) assert.deepEqual(rgb(hemiSky(SKY_BASE, s)), rgb(SKY_BASE.clone().lerp(s.tint, s.tintAmount)));
-   // Below the horizon the lift falls away with the twilight; never brighter
-   // than the option's own gain over the old value, and gone by full night.
-   assert.ok(lum(hemiSky(SKY_BASE, s)) <= old * EVENING_FILL[fill].gain + 1e-9);
+   if (s.elevation > DUSK_END) continue;
+   seen++;
+   assert.equal(s.duskFloor, 0, `${land.name} ${fill}: no hold at ${h.toFixed(2)}`);
+   assert.equal(s.fillShare, 0); assert.equal(s.fillGain, 1);
+   assert.deepEqual(rgb(hemiSky(SKY_BASE, s)), NIGHT, `${land.name} ${fill} at ${h.toFixed(2)} (${s.elevation.toFixed(2)} degrees)`);
+  }
+  assert.ok(seen > 500, 'the loop reached the night');
+ }
+});
+
+// The afternoon or evening hour at which a landscape's sun stands at `e`
+// degrees, below the horizon too (hourForElevation keeps the day half's pace
+// there, so its -1.5 is really about -1.93).
+const eveningAt = (land, e) => e >= 0 ? atElevation(land, e)
+ : SUNSET + Math.asin(Math.min(1, -e / peakElevation(land.sun))) / Math.PI * (24 - (SUNSET - SUNRISE));
+// The shade's light as a player is shown it: the sky half's luminance, times
+// the hemisphere's scale, times the night's exposure lift.
+const shown = (h, land, fill = FILL) => { const s = solarState(h, land.sun, land.shade, fill); return lum(hemiSky(SKY_BASE, s)) * s.hemiScale * s.exposureScale; };
+
+test('from the horizon up, the medium light is the light before the hold, to the last digit', () => {
+ // Hard-coded from a run of the committed daylight.js before the light after
+ // sunset (3 December 2026; docs/studies/fairway-1-0/p2-dusk/against-head.mjs,
+ // local, found the two differ only with the sun between 0.014 and 6.000
+ // degrees under, on six landscapes).
+ const BEFORE = {
+  28: {17.5: [0.6070095513833028, 0.774466117050691, 0.9839706347586646], 18.9: [0.6153900109657922, 0.6949677999567991, 0.8761027249307681],
+   19.45: [0.6139165026934459, 0.6584360859383096, 0.828295354423586], 19.5: [0.5703857599711648, 0.6103972935111229, 0.7812414713921361],
+   6.15: [0.6352523428473539, 0.6928453911338494, 0.8704693381303381]},
+  47: {17.5: [0.6038273388475408, 0.7835377915215659, 1], 18.9: [0.5663269716035442, 0.6948240634501177, 0.8814872777234625],
+   19.45: [0.5766406045615813, 0.677850992207375, 0.8575581814140364], 19.5: [0.5364945558315667, 0.618963647126193, 0.7961807220095961],
+   6.15: [0.5885544083666717, 0.7057755279933425, 0.8931008893002615]},
+  19: {17.5: [0.609811465945501, 0.7544119652032603, 0.9533490480185213], 18.9: [0.690985020155307, 0.6779657109287138, 0.8765944836570563],
+   19.45: [0.682250360477752, 0.6331123492075778, 0.8203504712395076], 19.5: [0.6289465205290308, 0.5932177854795451, 0.7789806188932726],
+   6.15: [0.718144302184562, 0.6681608835374704, 0.8664154463451259]},
+ };
+ for (const land of LANDS) {
+  for (const [hour, before] of Object.entries(BEFORE[land.sun])) assert.deepEqual(rgb(sky(+hour, land, 'medium')), before, `${land.name} at ${hour}`);
+  for (let h = 0; h < 24; h += .01) {
+   const s = solarState(h, land.sun, land.shade);
+   if (s.elevation >= DUSK_JOIN) assert.equal(s.duskFloor, 0, `${land.name}: no hold at ${h.toFixed(2)}`);
   }
  }
+});
+
+test('after sunset the light a player is shown never rises, and holds half of golden hour through the twilight', () => {
+ for (const land of LANDS) for (const fill of ['mild', 'medium', 'strong']) {
+  let previous = Infinity;
+  for (let h = SUNSET; h <= 22; h += .002) {
+   const now = shown(h, land, fill);
+   assert.ok(now <= previous + 1e-9, `${land.name} ${fill}: the shown light rises at ${h.toFixed(3)} (${previous.toFixed(4)} -> ${now.toFixed(4)})`);
+   previous = now;
+  }
+  // The owner's pick: half of golden hour's shade as shown (golden hour is
+  // DUSK_REFERENCE, 5 degrees up), held from 1.5 to 3.5 degrees under.
+  const golden = shown(atElevation(land, DUSK_REFERENCE), land, fill);
+  for (const e of [-1.5, -2.5, -3.5]) {
+   const share = shown(eveningAt(land, e), land, fill) / golden;
+   assert.ok(Math.abs(share - EVENING_FILL[fill].hold) < 1e-6, `${land.name} ${fill}: ${share.toFixed(4)} of golden hour at ${e} degrees`);
+  }
+  // Just after sunset it is far brighter than it was (a fifth of golden hour
+  // at the old Dusk capture hour, about 1.93 degrees under) ...
+  assert.ok(shown(eveningAt(land, -1.93), land, fill) / golden > .45);
+  // ... and never above sunset's own.
+  assert.ok(shown(eveningAt(land, -1.5), land, fill) <= shown(SUNSET, land, fill) + 1e-9);
+ }
+ // `off` holds nothing.
+ const s = solarState(eveningAt(LANDS[0], -2.5), LANDS[0].sun, LANDS[0].shade, 'off');
+ assert.equal(s.duskFloor, 0);
 });
 
 test('the value rises from 15 degrees to its peak at 3, by the option, and the hue cools', () => {

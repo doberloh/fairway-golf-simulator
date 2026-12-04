@@ -415,10 +415,18 @@ the courses several suites share, and builds many at once on worker threads
   `three-namespace`, `flood-shadows` (five samplers since the tables were packed), `instance-cull` (also: a mesh with a reach drops
   whole squares past it and only those; a near-shadow plant casts into the nearest map alone; the Phone tier's shorter near ring drops the squares behind the camera, and the next cull has 60 m again; its own thinning figures set by its cull and cleared by the next; since Fairway 1.0 a cleared tree on a mesh that asks is drawn see-through by its own mesh, its level in its colour, cast into every map, and solid again when cleared no more; a mesh that does not ask is hidden as before, and the see-through mesh is warmed with the rest; the see-through pattern is the 4x4 ordered matrix, level L dropping exactly L of 16; the near ring keeps the same squares with NEAR_UNSEEN on or off, out of view past 25 m counted unseen), `occlusion`, `clouds`,
   `mist`, `daylight` (its bounce check reads the sky half through `hemiSky`
-  since 3 December 2026), `evening-fill` (Fairway 1.0 piece 2, step B1, 3
-  December 2026: the hemisphere's sky half at a low sun -- `off` is the old
-  light to the last digit at every hour; every strength is the old light
-  with the sun 25 degrees up or more and at night; between 15 and 3 degrees
+  since 3 December 2026; its "no lit shelf just below the horizon" checks
+  the ground tint, `tintAmount` and `nightness`, and no longer the air's
+  tint, which stays twilight to six degrees under on purpose), `evening-fill` (Fairway 1.0 piece 2, step B1, 3
+  December 2026: the hemisphere's sky half at a low sun; 11 tests -- `off`
+  is the old arithmetic at every hour; every strength is the old light
+  with the sun 25 degrees up or more, and the old night to the last digit
+  from six degrees under (`DUSK_END`, since the light after sunset); from
+  the horizon up the medium light is the light before the hold, to the last
+  digit (pinned at five hours on three landscapes); after sunset the light
+  a player is shown (sky half x `hemiScale` x `exposureScale`) never rises,
+  holds exactly half golden hour's from 1.5 to 3.5 degrees under and never
+  exceeds sunset's, and `off` holds nothing; between 15 and 3 degrees
   the value rises by the strength and the hue cools; the ground bounce never
   rises from 12:45 to 22:00, and below 3 degrees the sky half only falls; a
   landscape with no light record, an unknown strength or a broken one fall

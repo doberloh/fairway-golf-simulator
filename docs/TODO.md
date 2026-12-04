@@ -691,21 +691,21 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     sea's horizon and the clouds are intact with the sky drawn last.
     **Not seen:** in play; at dawn, which moves the same way; the menu
     backdrop's low-sun hours; the other ten landscapes; Phone, Low, High.
-    **Found in those stills, open:** at dusk (the capture's `dusk` hour,
-    the sun about 1.93 degrees under) the ground is close to black with or
-    without the fill, which fades out with `nightness`. Asked whether the
-    cool light should carry on through dusk, the owner said "Yes, try it
-    and show me". **Tried, the owner's pick asked, not in the game**
-    (3 December 2026; RESEARCH, *The dusk trial*): four candidates (A, B,
-    C, C2) as copies of daylight.js outside `src`
-    (`docs/studies/fairway-1-0/p2-dusk/`, local), pictured as a strip of
-    hours from golden hour to night on Classic Parkland, Seaside and the
-    Pacific Northwest on Medium, and Seaside on Ultra; sheets sent. The
-    owner is asked to pick C2 (recommended), C, B, A or leaving it dark.
-    **Not seen:** the clock running through it; dawn, which moves the
-    same way; the desert landscapes; Phone and High. A green in full
-    shadow at golden hour is still very dark (the plan's B3, greens stay
-    lit).
+    At dusk (the capture's `dusk` hour, the sun about 1.93 degrees under)
+    the ground was close to black with or without the fill. **The light
+    after sunset is landed**: four candidates were pictured as a strip of
+    hours (RESEARCH, *The dusk trial*), and **the owner picked C2** (3
+    December 2026, 8:51 pm: "C2: course stays readable, sky stays twilight,
+    never brighter than sunset"); it is in daylight.js (*THE LIGHT AFTER
+    SUNSET*): the shade's light as shown held at half golden hour's to 3.5
+    degrees under, the sky's colour twilight to 6 under, the old night from
+    6 under. **Seen in stills only**: the trial on Classic Parkland, Seaside
+    and the Pacific Northwest on Medium and Seaside on Ultra; as landed,
+    Seaside and Classic Parkland on Medium with the new cloud banks.
+    **Not seen:** the clock running through it; at dawn, which moves the
+    same way; the desert landscapes; Phone, Low and High as landed;
+    floodlights at twilight. A green in full shadow at golden hour is still
+    very dark (the plan's B3, greens stay lit).
   - Step A2, the painted cloud banks: built (src/sky-clouds.js: a 512 x 512
     texture baked at course load from the seed and the landscape's new
     `cloudBanks` record, read twice a sky pixel; the five octaves of noise

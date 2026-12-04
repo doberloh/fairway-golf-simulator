@@ -233,7 +233,11 @@ test('there is no lit shelf just below the horizon', () => {
  const near = (a, b, what) => {
   for (const c of ['r', 'g', 'b']) assert.ok(Math.abs(a[c] - b[c]) < .01, `${what} matches on ${c}`);
  };
- near(bad.tint, good.tint, 'the air tint');
+ // The AIR's tint is no longer compared: since the light after sunset (the
+ // owner's C2, 3 December 2026) the sky's colour turns to night by six
+ // degrees under on purpose, so a lit twilight course sits under a twilight
+ // sky. The shelf this pins was the ground half staying lit, and that is
+ // what is still checked, with tintAmount and nightness above.
  // The ground colour is the one upright surfaces drink from, so it matters most.
  near(bad.groundTint, good.groundTint, 'the hemisphere ground tint');
 
