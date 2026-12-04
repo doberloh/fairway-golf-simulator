@@ -91,10 +91,42 @@ export function toonRamp(view){
 // with no constants of its own, and the sun's colour on top where the sun
 // stands behind the crown. Times the surface's colour, so a red maple's rim is
 // red. Chained after any other `onBeforeCompile` (windMaterial).
+//
+// A PAINTED CROWN'S PROGRAM WITHOUT ITS SHADOW-RECEIVING CODE, BUILT AND
+// SWITCHED OFF (piece 2 of the 1.0 work, step B2's saving, R1; RESEARCH.md
+// *Step B2: crowns that glow at a low sun*; see CROWN_SHADOW_CODE below for
+// why it is off). What it does when on: every mesh drawn with this material -- the painted leaf parts
+// vegetation.js addModelSpecies builds, and instance-cull.js's far, tiny,
+// fade, see-through and shadow-twin copies of them -- has `receiveShadow`
+// false (vegetation.js, A PAINTED CROWN DOES NOT RECEIVE THE SHADOW MAP). But
+// three makes that a uniform, not part of the program, so the program was
+// still built with USE_SHADOWMAP: a world position, a shadow normal and one
+// shadow coordinate per map (three on High and Ultra) on every crown vertex,
+// handed on as varyings, and on High and Ultra CSM's cascade selection on
+// every crown pixel, all to multiply by a shadow that is never read. The head
+// below takes USE_SHADOWMAP away again in both stages (three puts its own
+// defines before the body, and works the light counts in as plain numbers, so
+// the counts are untouched). With no shadow map named, CSM's chunk takes its
+// own one-light branch, the same light for a pixel that receives none.
+// Under floodlights a spot light's coordinate is worked out outside
+// USE_SHADOWMAP and stays, as three needs it for a spot's projected picture.
+// THE TRAP, when on: a mesh on this material can never receive a shadow,
+// whatever its flag says. The casting is untouched (three's own depth material).
+// CROWN_SHADOW_CODE true is the build before, to the byte, and IT IS TRUE:
+// R1 is built and SWITCHED OFF (3 December 2026). With it off (false), the
+// smoke journey `floodlit-night` (Ultra, lights switched on early in a
+// round) froze 0.7 to 4.4 s in 6 of 16 runs beside the owner's game, the
+// build before in 0 of 14; no program is created or linked at the switch in
+// either build, and the cause was not found (RESEARCH.md *Step B2*, R1).
+// Open work under the piece 2 entry in TODO.md. Not measured either way.
+export const CROWN_SHADOW_CODE=true;
+export const CROWN_NO_SHADOW_HEAD='#ifdef USE_SHADOWMAP\n#undef USE_SHADOWMAP\n#endif\n';
 export function rimLit(material,strength=.35){
  const compile=material.onBeforeCompile,key=material.customProgramCacheKey;
  material.customProgramCacheKey=()=>key.call(material)+'-rim'+strength;
- material.onBeforeCompile=shader=>{compile?.(shader);shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ material.onBeforeCompile=shader=>{compile?.(shader);
+  if(!CROWN_SHADOW_CODE){shader.vertexShader=CROWN_NO_SHADOW_HEAD+shader.vertexShader;shader.fragmentShader=CROWN_NO_SHADOW_HEAD+shader.fragmentShader;}
+  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  #if NUM_HEMI_LIGHTS>0
  {vec3 toEye=normalize(vViewPosition);float edge=1.-clamp(dot(normal,toEye),0.,1.);edge*=edge;edge*=edge;
   vec3 rim=hemisphereLights[0].skyColor;

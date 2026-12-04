@@ -23121,6 +23121,245 @@ processor sum a frame and no work on the card, and with a covered sun the
 mask is still drawn (strength .05, not 0); not to be called faster or level
 until measured.
 
+### Step B2: crowns that glow at a low sun (3 December 2026)
+
+**Where it stands.** Design A from the plan (docs/studies/fairway-1-0/
+p2-crown-glow/PLAN.md, local): at a low sun, where a painted crown stands
+between the eye and the sun, the ramp coordinate of its outer part is pulled
+toward a ceiling, as if the sun were on it, so the crown's own colour warms
+and lifts at its edge and never passes its sunlit side. It is to be paid for
+by R1, compiling the painted crowns' programs without the shadow-receiving
+code they never use. **The glow itself is NOT in the game.** Steps 1 and 2
+are built: the curve and the coordinate (read by nothing yet), and R1,
+which is **BUILT AND SWITCHED OFF** (`CROWN_SHADOW_CODE` true, the build
+before to the byte): with it on, the `floodlit-night` smoke journey froze
+when the floodlights came on, and the cause was not found (*Why R1 is off*,
+below). Nothing in the game changes until that is understood. Open work
+under TODO's piece 2 entry. Not measured either way.
+
+#### Step 1: the curve, the ceilings and the coordinate
+
+daylight.js, pure, Node-tested (tests/daylight.test.mjs, the curve;
+tests/crown-glow.test.mjs, the coordinate):
+- `crownGlow(elevation)` = `smoothstep(GLOW_FROM, GLOW_FULL, e) *
+  smoothstep(GLOW_END, GLOW_HOLD, e)`, with **`GLOW_FROM` 20, `GLOW_FULL` 6,
+  `GLOW_HOLD` 2, `GLOW_END` 0 degrees, all PLACED** (the plan's choice, not
+  published or measured): nothing from 20 degrees of sun up, whole from 6
+  down to 2, gone at the horizon. `solarState(...).crownGlow` is it while
+  the sun is the key light and 0 while the moon is (`sunUp` false), so the
+  light after sunset (C2) carries none. Dawn takes the same heights (the
+  owner's question 5 in the plan; one rule for the sun). 0 at every
+  landscape's noon: the lowest noon of the fifteen is 45.8 degrees (sun 18).
+- `CROWN_GLOW = {off: 0, mild: .55, medium: .7, strong: .85}`, the ceilings,
+  **PLACED**, three for the owner to pick from pictures. On the eight-step
+  ramp (textures.js `RAMP`, 70 to 250 of 255, linearly filtered) they land
+  near 145, 175 and 215; the sunlit side reaches 250, so no strength can pass
+  it. `GLOW_EDGE` (the edge's power p) 1, **PLACED** (1.5 is the other to
+  try).
+- `glowCoord(base, glow, behind, edge, ceil, p)` is the shader's coordinate
+  in JavaScript, so the GLSL and the tests read the same numbers: `w = glow
+  x behind^2 x edge^p`, `coord = base + (max(base, ceil) - base) x w`, where
+  `base` is today's `N.L x .5 + .5`, `behind` the view direction against the
+  sun and `edge` `1 - N.V`. A pull, not a floor: the plan's first draft
+  (`max(base, ceil x edge^2)`) rose above `base` only where `edge > .5 /
+  ceil` on a round crown with the sun behind it, which is the outer 1.4% of
+  the radius at .6 and never at .45. The test keeps that as the reason.
+- **The share of a round crown that rises by at least one ramp step (1/8)**,
+  the sun dead behind, glow 1, area-weighted over the disc (and over its
+  outer half, r of .5 and more): off 0% (0%), **mild 41.2% (55.0%), medium
+  62.4% (83.2%), strong 70.1% (93.5%)**. The middle of the disc never
+  moves; the outline reaches the ceiling. The plan's worked rows at medium
+  (r .5, .866, 1 -> .15, .48, .7) hold to .01.
+
+#### Step 2: R1, the crowns' programs without shadow receiving (built, switched off)
+
+Everything below "Why" to "Not measured" describes R1 with the switch on,
+as it was built and pictured; the game ships it off. **Why R1 is off**
+follows it.
+
+**Why.** A painted crown has `receiveShadow` false (its bent normals put
+the shadow lookup on the wrong side of its own lobes: acne). three makes
+that flag a uniform (WebGLRenderer.js, `p_uniforms.setValue('receiveShadow')`),
+not part of the program, so every crown was still built with
+`USE_SHADOWMAP` (three 0.186, the `shadowmap_vertex` and `worldpos_vertex`
+chunks):
+- on each vertex, a world position (two matrix-vector products), a shadow
+  normal (a mat3 and a normalise), and per shadow map a bias add and a
+  matrix-vector product into a vec4 varying (one on Phone, Low and Medium,
+  three cascades on High and Ultra);
+- on each pixel, the guarded `getShadow` (five PCF taps), and on High and
+  Ultra CSM's cascade selection: three unrolled iterations, each with two
+  depth compares.
+All of it to multiply by a shadow the crown never reads.
+
+**Built** (textures.js `CROWN_NO_SHADOW_HEAD`; on when `CROWN_SHADOW_CODE`
+is false, which the game does NOT ship): `rimLit` puts `#ifdef USE_SHADOWMAP / #undef USE_SHADOWMAP / #endif` at the
+head of both stages. three assembles a program as version + its own
+defines + the body, after including chunks, writing the light counts in as
+plain numbers (`replaceLightNums`) and unrolling loops (WebGLProgram.js), so
+the head comes after three's `#define USE_SHADOWMAP` and the counts are
+untouched. The program key is unchanged (`-rim` already holds these
+programs apart). `CROWN_SHADOW_CODE` true is the build before: the crown's
+shader text from HEAD's textures.js and from today's with the switch true
+are equal byte for byte, vertex, fragment and key (checked once with a
+script against `git show HEAD:src/textures.js`, again once the switch was
+put back to true; the test holds R1's text as the game's plus the head).
+
+**The four things checked before building:**
+1. **Who shares the material.** `rimLit` is applied only in vegetation.js
+   `materialFor` (`painted && role==='leaf'`); `painted` is a shipped part's
+   `paintAt`, which is also what writes the `flex` attribute
+   (mesh-assets.js), so the same leaf parts get `receiveShadow` false
+   (vegetation.js, `if(mesh.geometry.attributes.flex&&...role==='leaf')`).
+   Bare winter trees (`bareParts`) are bark plus `keep` roles (only
+   `accent`), never a leaf. Every copy the cull makes on the material
+   (instance-cull.js): the shadow-twin casters set it false, the far, tiny,
+   fade and see-through meshes copy it. Nothing else in `src/` takes a
+   crown's material: far-trees.js, clubhouse, homes and props have their
+   own. In Node, tests/crown-glow.test.mjs builds Classic Parkland, the
+   Pacific Northwest and Hawaiian Resort on all five tiers' cull settings
+   and finds no mesh on a crown's material receiving; in the game, all five
+   tiers on Classic Parkland: 59 to 104 such meshes, none receiving.
+2. **What else reads shadow-only names.** None. The haze (mist.js) and the
+   cloud shadows (cloud-shadows.js, both forms) use their own world point
+   (world-point.js says why: three's `worldPosition` is declared only under
+   its own conditions); the wind, the snow, the dissolve (instance-cull.js
+   `ditherFade`, which prepends its varyings before the head), the rim,
+   world-point.js and light-skip.js name nothing from the shadow chunks.
+3. **The lamps and the light counts.** The counts are text, so the head
+   does not touch them. Under floodlights a spot light's coordinate
+   (`vSpotLightCoord`) and the world position it is made from are worked
+   out OUTSIDE `USE_SHADOWMAP` in three (they also carry a spot's projected
+   picture), so they stay; only the normal's bias and the lookups go. So
+   "the same by day and under the lamps" holds for the lookups, not for the
+   whole vertex saving: at night with lamps the vertex still makes the
+   world position and the lamps' coordinates.
+4. **CSM (High, Ultra).** With `USE_SHADOWMAP` undefined, CSM's chunk
+   (three/addons CSMShader) skips both shadowed branches and takes its
+   `#elif ( NUM_DIR_LIGHT_SHADOWS > 0 )` branch: one
+   `getDirectionalLightInfo(directionalLights[0])` and one `RE_Direct`.
+   Before, exactly one cascade's `RE_Direct` ran per pixel: the ranges
+   start at 0 and are contiguous (CSM.js, `prev = breaks[i - 1] || 0`) and
+   the last is open-ended, and with `receiveShadow` false its colour was
+   not multiplied. renderer.js gives every cascade light the same colour,
+   intensity and direction, and three sorts shadow-casting lights first, so
+   `directionalLights[0]` is a cascade. The zero-intensity sun is counted
+   in `NUM_DIR_LIGHTS` and runs in the non-casting loop identically in both.
+   Only crown programs carry the head; bark, the ground and everything else
+   keep their cascade loop (the test checks bark).
+
+**The Node test** (tests/crown-glow.test.mjs) builds the crown's text as
+three does (includes, light counts, unrolled loops, three's defines first)
+and runs it through a small preprocessor that throws on any `#if` it cannot
+read; by day (one map), with cascades, and under eight lamps four casting,
+with and without cascades: after, no `vDirectionalShadowCoord`,
+`directionalShadowMatrix`, `shadowNormalBias`, `getShadow(`,
+`directionalShadowMap` or `spotShadowMap`, and by day no `worldPosition`
+or `shadowWorldNormal`; before, the same preprocessor finds all of them.
+
+**In the real game** (a hooked capture build, bench/shots/dist-2-b2-r1,
+against bench/shots/dist-2-bankrays, the hooked build of HEAD's source
+apart from one comment; Chrome on ANGLE D3D11, the owner's card while a
+game ran; 1600 x 900, Classic Parkland, seed FAIRWAY, the clock and the
+wind held, the 3D clouds hidden; script
+docs/studies/fairway-1-0/p2-crown-glow/capture-r1.mjs, local):
+- **No compile or link error on any tier**: Phone, Low, Medium, High and
+  Ultra, 121 to 161 programs a load, every one linked (`LINK_STATUS` read
+  for each), no console error. Warnings were the same kind in both builds
+  (below).
+- **The linked crown programs** (found as the renderer's programs whose
+  key carries `-rim`: 12 a load, 8 on Ultra, 15 at night; the main one's
+  key ends `breeze-wind-v3-1-false-true-true-false-true-rim0.35`): their
+  ACTIVE uniforms, read from the linked program, before on Medium:
+  `directionalShadowMap[0]`, `directionalShadowMatrix[0]`,
+  `directionalLightShadows[0].*` and `receiveShadow`; before on High, the
+  three cascades' `directionalLightShadows[0..2].*`, `CSM_cascades[0]` and
+  `shadowFar` as well, also at night under the lamps. **After, on every
+  tier and at night: none** (0 crown programs of 12, 8 or 15 with any).
+  An active uniform is one the driver's compiler kept, so the shadow code
+  and the cascade selection are gone from the card's program, not just
+  from the text. The driver's translated source could not be read: three
+  deletes its shaders once linked, and `getTranslatedShaderSource` then
+  refuses; the raw source still names everything, inside `#ifdef` blocks.
+- **Pixels** (each pair the same view and moment; "noise" is the build
+  before loaded twice):
+  | View | After vs before: differ, over 2 levels, largest | Noise: differ, over 2, largest |
+  | --- | --- | --- |
+  | Medium, noon, a stand of trees | 5, 5, 116 | 7, 7, 116 |
+  | Medium, noon, hole 1's tee | 1,253, 272, 109 | 1,435, 571, 109 |
+  | High, noon, a stand of trees | 4,307, 53, 118 | 4,292, 37, 119 |
+  | High, noon, hole 1's tee | 1,626, 10, 87 | 1,976, 3, 83 |
+  | High, night, floodlit (57 lamps, 3 casting), hole 1's tee | 153, 6, 136 | 17, 2, 135 |
+
+  Of 1,440,000 pixels. By day the change sits inside the two-load noise.
+  At night it is a little above it: 136 more pixels, all but four of them
+  one or two levels of 255, which by eye on the amplified difference is
+  scattered single pixels, nothing on a crown's shape. Not chased further
+  (the lamps' maps are redrawn on their own beat, and a two-level step is
+  under what a player can see). Sheets:
+  bench/shots/overhaul/p2-crown-sheets/p2-crown-r1-{medium,high}-b2-r1.jpg
+  (local).
+- **Found on the way, not caused by this:** High logs about 245
+  `GL_INVALID_OPERATION: ... Mismatch between texture format and sampler
+  type (signed/unsigned/float/shadow)` warnings a load, in the build before
+  (both loads) as in this one, so some draw on High is being refused by
+  the driver today. Not looked into here. The ground program's
+  `X4000: use of potentially uninitialized variable (f_groundPaint)`
+  appeared once, on this build's first High load only; the ground program
+  is unchanged, so it is likely the browser's compile cache. Every load
+  also logged `getTranslatedShaderSource` refusals: the capture's own
+  reading.
+
+**Not measured, not seen:** no frame measurement (the owner was gaming).
+Not played; the whole suite not run (the test files for what changed
+were). Ultra, Phone and Low were checked for errors and programs, not
+pictured; golden hour not pictured (nothing hourly changes in R1).
+
+**Why R1 is off: the floodlight freeze (3 December 2026).** The smoke
+journey `floodlit-night` (Ultra, "Surprise me", a random course each run,
+a round that starts at midday, then "Floodlight the course" ticked in the
+clock settings about a second into play, failing on any frame over 500 ms
+in the next three seconds) was run one at a time beside the owner's game,
+alternating a plain build with R1 on (`dist/`) and one of the build before
+(the session's `bench/ab/2-s4`, HEAD 547e111a):
+- With R1 on: **6 of 16 runs froze** (the session's 8: 950, 733 and 933
+  ms, on Rectory Heights, seed QUARRY-6768, and Fan Palm Walk Village Golf
+  Links, seed WILDFLOWER-2252, among them; this build's 8: 817, 4,366 and
+  1,117 ms).
+- The build before: **0 of 14** (the session's 7 and 3 earlier tonight,
+  this build's 4).
+So it is R1's, not the busy card alone: the same journey had failed beside
+a game on 0.9.24 and 0.9.25 alike (DONE.md, *Known wrong: floodlit-night
+fails beside a game*), but not once tonight on the build before.
+
+**What was tried, and not found.** A capture (docs/studies/fairway-1-0/
+p2-crown-glow/flood-switch.mjs, local; Ultra, 1600 x 900, the hooked
+builds of each) built the course with `lab.course` (the loading screen's
+warm-ups included), lights off at noon, then switched them on with
+`lab.floodlights(true)` and counted GL calls for three seconds: programs
+three created, shaders compiled, programs linked, and every GL program
+used for the first time (on ANGLE's Direct3D a program is finished at its
+first draw), named by three's key. Five courses (Classic Parkland FAIRWAY
+and QUARRY-6768, Fan Palm Walk WILDFLOWER-2252, Pacific Northwest FAIRWAY),
+switched after settling and 0.8 s after the build:
+- **In both builds alike, at every switch: 0 programs created, 0 shaders
+  compiled, 0 links;** 20 to 25 programs drawn for the first time, the same
+  keys in both builds (the lamp-state versions the warm-up builds but never
+  draws, crowns and their fade copies among them, all within 90 ms of the
+  switch, plus three ground-cover ones later).
+- **No freeze in either build** (worst frame 33 to 133 ms in ten loads).
+So R1 changes nothing three does at the switch, and the lab path did not
+reproduce the freeze; what the smoke path does differently (the round
+opened from the menu with night and the lights saved on, the switch from
+the settings panel) was not traced within the budget. Guesses, unproved:
+that the lamp-state crown programs, first drawn at the switch, cost the
+driver more with R1's text than without (it differs: the shadow uniforms
+gone, the lamps' coordinate kept); or that a cold driver shader cache for
+R1's new text is what the smoke runs met. To try next: the smoke journey
+itself with the first-use and link counts added (as `no-late-shaders`
+counts programs), and drawing the lamp-state programs once behind the
+loading screen (as `drawEverythingOnce` does for the day state).
+
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 
 Owed since the 0.9.25 release run, where it failed beside a game on both

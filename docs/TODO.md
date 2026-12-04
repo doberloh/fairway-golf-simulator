@@ -802,7 +802,30 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     owner's word. RESEARCH, *Shadows from the painted banks*, steps 1 to 4.
 
   Still unproven in the plan: the god-ray mask every other frame, one
-  shadow tap on the far cascades. Next: B2, crowns that glow at a low sun.
+  shadow tap on the far cascades.
+
+  **B2, crowns that glow at a low sun: under way** (design A, the back-lit
+  edge drawn through the ramp, paid for by R1; plan in
+  docs/studies/fairway-1-0/p2-crown-glow/PLAN.md, local). Step 1 built: the
+  glow's curve and the shader's coordinate in daylight.js (`crownGlow`,
+  `CROWN_GLOW`, `glowCoord`, `solarState().crownGlow`), PLACED, Node-tested;
+  nothing in the game reads them. Step 2, R1 (the painted crowns' programs
+  compiled without the shadow-receiving code they never use), **BUILT AND
+  SWITCHED OFF**: textures.js `CROWN_SHADOW_CODE` is true, the build before
+  to the byte. With it on, a capture build linked on all five tiers, the
+  crowns' linked programs had no shadow uniforms left, and noon pictures on
+  High and Medium matched the build before within two-load noise; but the
+  `floodlit-night` smoke journey froze 0.7 to 4.4 s when the floodlights
+  came on in 6 of 16 runs beside a game, the build before in 0 of 14. No
+  program is created or linked at the switch in either build, and a lab
+  switch did not reproduce it; the cause is **open**: trace the smoke
+  path's switch (first draws and links counted in the journey), try drawing
+  the lamp-state programs once behind the loading screen, then turn R1 on
+  and rerun the journey 8 of 8 (RESEARCH, *Step B2*, *Why R1 is off*).
+  tests/crown-glow.test.mjs proves both forms. Not measured either way.
+  **The glow itself is not built** (steps 3 and 4: a capture view with a
+  tree against the sun, then the glow at three strengths for the owner's
+  pictures); it was to be paid for by R1, so it waits on this.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and

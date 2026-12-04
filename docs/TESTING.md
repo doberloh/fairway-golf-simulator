@@ -417,7 +417,11 @@ the courses several suites share, and builds many at once on worker threads
   `mist`, `daylight` (its bounce check reads the sky half through `hemiSky`
   since 3 December 2026; its "no lit shelf just below the horizon" checks
   the ground tint, `tintAmount` and `nightness`, and no longer the air's
-  tint, which stays twilight to six degrees under on purpose), `evening-fill` (Fairway 1.0 piece 2, step B1, 3
+  tint, which stays twilight to six degrees under on purpose; since B2 step
+  1 the crown glow's curve: nothing from 20 degrees up or at and under the
+  horizon, whole from 6 to 2 degrees, rising from 20 to 6, never above 1,
+  0 at every landscape's noon and whenever the moon is the key light, dawn
+  the same as dusk), `evening-fill` (Fairway 1.0 piece 2, step B1, 3
   December 2026: the hemisphere's sky half at a low sun; 11 tests -- `off`
   is the old arithmetic at every hour; every strength is the old light
   with the sun 25 degrees up or more, and the old night to the last digit
@@ -430,7 +434,25 @@ the courses several suites share, and builds many at once on worker threads
   the value rises by the strength and the hue cools; the ground bounce never
   rises from 12:45 to 22:00, and below 3 degrees the sky half only falls; a
   landscape with no light record, an unknown strength or a broken one fall
-  back; golden hour's lift per strength pinned), `sky-clouds` (Fairway 1.0
+  back; golden hour's lift per strength pinned), `crown-glow` (Fairway 1.0
+  piece 2, step B2, steps 1 and 2, 3 December 2026; 4 tests: the glow's
+  coordinate on a round crown with the sun dead behind it -- unchanged at
+  glow 0 and with the sun behind the eye, never below today's coordinate
+  or past the ceiling, the plan's worked rows, and the share of the disc
+  that rises by one ramp step printed for each strength; R1, built and
+  switched off: the game's `CROWN_SHADOW_CODE` is true and its crown carries
+  no head, and with the switch turned (a copy through switched-off.mjs) a
+  painted crown's program, built as three builds it (includes, light counts as numbers,
+  loops unrolled, three's defines first) and run through a small
+  preprocessor that throws on any `#if` it cannot read, has no shadow
+  coordinate, no shadow-only world position and no `getShadow(` by day,
+  with CSM's cascades, and under the lamps' spot shadows (where the
+  lamps' own coordinate stays), while the same preprocessor finds them
+  all in the game's own form, and R1's text is the game's plus the head
+  byte for byte; bark keeps its shadow; and every mesh on a crown's
+  material, the cull's copies included (which keep `rimLit`'s patch), has
+  `receiveShadow` false on three landscapes and all
+  five tiers. The glow's curve itself is in `daylight`), `sky-clouds` (Fairway 1.0
   piece 2, steps A2 and A3 and bank shadows steps 1 and 4, 3 December 2026; 29
   tests: the bake is 512 x
   512 RGBA8; the banks' R and G are A2's byte for byte (hashes taken before
