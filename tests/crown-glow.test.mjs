@@ -1,8 +1,8 @@
 // TREE CROWNS THAT GLOW AT A LOW SUN (piece 2 of the 1.0 work, step B2).
 //
-// Step 1: the coordinate the crown shader will read (daylight.js glowCoord),
-// on a round crown seen with the sun dead behind it. Nothing in the game
-// reads it yet.
+// Step 1: the glow's numbers as the crown shader works them (daylight.js
+// crownGlowAt, the owner's pick of 5 December 2026, "B: Bolder 1, brighter
+// leaves"; on in the game), on a round crown seen with the sun dead behind it.
 //
 // Step 2, R1, BUILT AND SWITCHED OFF: with it on, a painted crown's program
 // is compiled without the shadow-receiving code (textures.js
@@ -18,8 +18,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {CSMShader} from 'three/examples/jsm/csm/CSMShader.js';
-import {glowCoord, crownGlow, CROWN_GLOW, GLOW_EDGE} from '../src/daylight.js';
-import {rimLit, windMaterial, CROWN_SHADOW_CODE, CROWN_NO_SHADOW_HEAD} from '../src/textures.js';
+import {crownGlowAt, crownGlow, CROWN_GLOW_CEIL, CROWN_GLOW_BEHIND_POW, CROWN_GLOW_EDGE_POW, CROWN_GLOW_GAIN} from '../src/daylight.js';
+import {rimLit, windMaterial, CROWN_SHADOW_CODE, CROWN_NO_SHADOW_HEAD, CROWN_GLOW_GLSL} from '../src/textures.js';
 import {applyCloudShadows, cloudShadowUniforms} from '../src/cloud-shadows.js';
 import {applyMistTo, mistUniforms} from '../src/mist.js';
 import {generateWorld} from '../src/course.js';
@@ -35,56 +35,72 @@ import {switchedOff} from './switched-off.mjs';
 const onSphere = r => { const nv = Math.sqrt(Math.max(0, 1 - r * r)), edge = 1 - nv; return {edge, base: (-nv) * .5 + .5, behind: 1}; };
 const TEXEL = 1 / 8;   // one step of the eight-step ramp (textures.js RAMP)
 
-test('the glow pulls the outer crown up the ramp, never past its ceiling', () => {
- assert.equal(GLOW_EDGE, 1);
- for (const [name, ceil] of Object.entries(CROWN_GLOW)) {
-  for (let i = 0; i <= 200; i++) {
-   const r = i / 200, {edge, base, behind} = onSphere(r);
-   // At glow 0, or with the sun behind the eye, nothing moves.
-   assert.equal(glowCoord(base, 0, behind, edge, ceil), base, `${name}: moves at glow 0`);
-   assert.equal(glowCoord(base, 1, 0, edge, ceil), base, `${name}: moves with the sun behind the eye`);
-   for (const glow of [.25, .5, 1]) {
-    const c = glowCoord(base, glow, behind, edge, ceil);
-    assert.ok(c >= base - 1e-12, `${name}: below today's coordinate at r ${r}`);
-    assert.ok(c <= Math.max(base, ceil) + 1e-12, `${name}: past its ceiling at r ${r}`);
-   }
+// The sun's term on the leaf, as a number: the ramp read at `coord` (textures.js
+// RAMP, 70 to 250 of 255; any ramp that rises does) times the gain.
+const ramp = c => (70 + 180 * Math.min(1, Math.max(0, c))) / 255;
+const lit = g => ramp(g.coord) * g.gain;
+
+test('the glow (Bolder 1): nothing at glow 0 or with the sun behind the eye, never below the unglowed light, the middle darker than the outside', () => {
+ // The owner's pick, "B: Bolder 1, brighter leaves" (5 December 2026).
+ assert.deepEqual([CROWN_GLOW_CEIL, CROWN_GLOW_BEHIND_POW, CROWN_GLOW_EDGE_POW, CROWN_GLOW_GAIN], [1, 2, 1, 1.5]);
+ for (let i = 0; i <= 200; i++) {
+  const r = i / 200, {edge, base, behind} = onSphere(r);
+  // At glow 0, or with the sun behind the eye, nothing moves.
+  for (const g of [crownGlowAt(base, 0, behind, edge), crownGlowAt(base, 1, 0, edge)]) assert.deepEqual([g.w, g.coord, g.gain], [0, base, 1], `moves at r ${r}`);
+  for (const glow of [.25, .5, 1]) {
+   const g = crownGlowAt(base, glow, behind, edge);
+   assert.ok(g.w >= 0 && g.w <= glow + 1e-12, `a runaway weight at r ${r}`);
+   assert.ok(g.coord >= base - 1e-12 && g.coord <= Math.max(base, CROWN_GLOW_CEIL) + 1e-12, `the coordinate out of range at r ${r}`);
+   assert.ok(g.gain >= 1, `the gain below 1 at r ${r}`);
+   assert.ok(lit(g) >= ramp(base) - 1e-12, `below the unglowed light at r ${r}`);
   }
-  // The middle of the disc does not move; the outline reaches the ceiling.
-  assert.equal(glowCoord(onSphere(0).base, 1, 1, onSphere(0).edge, ceil), onSphere(0).base);
-  if (ceil > .5) assert.ok(Math.abs(glowCoord(.5, 1, 1, 1, ceil) - ceil) < 1e-12);
  }
- // The plan's worked rows at medium (ceiling .7, p 1, glow 1).
- for (const [r, want] of [[.5, .15], [.866, .48], [1, .7]]) {
-  const {edge, base, behind} = onSphere(r);
-  assert.ok(Math.abs(glowCoord(base, 1, behind, edge, CROWN_GLOW.medium) - want) < .01, `r ${r}`);
+ // The middle of the disc does not move, and the glow grows outward: the
+ // crown's middle stays darker than its outer part.
+ const mid = crownGlowAt(onSphere(0).base, 1, 1, onSphere(0).edge);
+ assert.deepEqual([mid.w, mid.coord, mid.gain], [0, onSphere(0).base, 1]);
+ let was = -1;
+ for (let i = 0; i <= 100; i++) { const s = onSphere(i / 100), g = crownGlowAt(s.base, 1, 1, s.edge); assert.ok(g.w >= was - 1e-12, `the weight falls outward at r ${i / 100}`); was = g.w; }
+ for (const r of [.5, .7, .9, 1]) { const s = onSphere(r); assert.ok(lit(crownGlowAt(s.base, 1, 1, s.edge)) > lit(mid), `the middle not darker than r ${r}`); }
+ // Worked rows (glow 1, sun dead behind): coordinate and gain.
+ for (const [r, coord, gain] of [[.5, .192, 1.201], [.866, .625, 1.75], [1, 1, 2.5]]) {
+  const s = onSphere(r), g = crownGlowAt(s.base, 1, s.behind, s.edge);
+  assert.ok(Math.abs(g.coord - coord) < .005 && Math.abs(g.gain - gain) < .005, `r ${r}: ${g.coord}, ${g.gain}`);
  }
  // A floor (the first draft) would have left almost all of it alone: kept
  // here as the reason it is a pull.
  const floor = (base, ceil, edge) => Math.max(base, ceil * edge * edge);
- assert.ok(floor(onSphere(.866).base, CROWN_GLOW.medium, onSphere(.866).edge) - onSphere(.866).base < TEXEL);
+ assert.ok(floor(onSphere(.866).base, CROWN_GLOW_CEIL, onSphere(.866).edge) - onSphere(.866).base < TEXEL);
+ // The curve it rides is whole at a low sun.
+ assert.equal(crownGlow(4), 1);
 });
 
-test('the share of a crown that rises by a ramp step, at each strength', () => {
- // Area-weighted over the disc: r = sqrt(u) for u even in (0, 1).
- const N = 20000, shares = {};
- for (const [name, ceil] of Object.entries(CROWN_GLOW)) {
-  let rises = 0, outer = 0, outerRises = 0;
-  for (let i = 0; i < N; i++) {
-   const r = Math.sqrt((i + .5) / N), {edge, base, behind} = onSphere(r);
-   const up = glowCoord(base, 1, behind, edge, ceil) - base >= TEXEL;
-   if (up) rises++;
-   if (r >= .5) { outer++; if (up) outerRises++; }
-  }
-  shares[name] = {disc: rises / N, outerHalf: outerRises / outer};
+test('a lamp adds nothing: the shader\'s weight is times isSun', () => {
+ const wExpr = CROWN_GLOW_GLSL.match(/float w=([^;]+);/)[1];
+ const w = Function('crownGlow', 'isSun', 'behind', 'edge', `return ${wExpr};`);
+ for (const [behind, edge] of [[1, 1], [.8, .5], [.3, .9]]) {
+  assert.equal(w(1, 0, behind, edge), 0, 'a lamp (isSun 0) weighs');
+  assert.ok(Math.abs(w(1, 1, behind, edge) - crownGlowAt(.5, 1, behind, edge).w) < 1e-12);
  }
- console.log('# share of the disc (and of its outer half, r >= .5) rising by one ramp step, glow 1, sun dead behind:');
- for (const [name, s] of Object.entries(shares)) console.log(`#  ${name}: ${(s.disc * 100).toFixed(1)}% (${(s.outerHalf * 100).toFixed(1)}%)`);
- assert.equal(shares.off.disc, 0);
- assert.ok(shares.mild.disc < shares.medium.disc && shares.medium.disc < shares.strong.disc);
- // Most of the outer half at medium: the reason it is a pull, not a floor.
- assert.ok(shares.medium.outerHalf > .5, `medium lifts only ${(shares.medium.outerHalf * 100).toFixed(1)}% of the outer half`);
- // And the curve it rides is whole at a low sun.
- assert.equal(crownGlow(4), 1);
+ // And the added term is times the light's own colour (the toon light's
+ // irradiance), so the sun's zero-strength twin adds nothing either.
+ assert.ok(CROWN_GLOW_GLSL.includes('vec3 irradiance=vec3(texture2D(gradientMap,vec2(coord,0.)).r)*directLight.color;'));
+ assert.ok(CROWN_GLOW_GLSL.includes('reflectedLight.directDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor)*(1.+'));
+});
+
+test('the share of a crown that rises by a ramp step', () => {
+ // Area-weighted over the disc: r = sqrt(u) for u even in (0, 1).
+ const N = 20000;
+ let rises = 0, outer = 0, outerRises = 0;
+ for (let i = 0; i < N; i++) {
+  const r = Math.sqrt((i + .5) / N), {edge, base, behind} = onSphere(r);
+  const up = crownGlowAt(base, 1, behind, edge).coord - base >= TEXEL;
+  if (up) rises++;
+  if (r >= .5) { outer++; if (up) outerRises++; }
+ }
+ console.log(`# share of the disc (and of its outer half, r >= .5) rising by one ramp step, glow 1, sun dead behind: ${(rises / N * 100).toFixed(1)}% (${(outerRises / outer * 100).toFixed(1)}%)`);
+ // Most of the outer half: the reason it is a pull, not a floor.
+ assert.ok(outerRises / outer > .5, `lifts only ${(outerRises / outer * 100).toFixed(1)}% of the outer half`);
 });
 
 // ---- Step 2: R1 ----
@@ -270,7 +286,12 @@ test('every mesh on a painted crown\'s material receives no shadow, on every tie
    // And the copies the cull made keep rimLit's patch (a fade copy keeps the
    // patches), so with R1 on they would carry its head too.
    const copies = rim.filter(m => m.material !== rim[0].material && /fading|see-through/.test(m.name));
-   for (const c of copies.slice(0, 3)) assert.ok(compiled(c.material).fragmentShader.includes('hemisphereLights[0].skyColor'), `${biome} ${tier}: ${c.name} lost rimLit's patch`);
+   for (const c of copies.slice(0, 3)) {
+    const f = compiled(c.material).fragmentShader;
+    assert.ok(f.includes('hemisphereLights[0].skyColor'), `${biome} ${tier}: ${c.name} lost rimLit's patch`);
+    // And the glow, on in the game: a dissolving crown glows as the crown does.
+    assert.ok(f.includes('void RE_Direct_Crown('), `${biome} ${tier}: ${c.name} lost the crown glow`);
+   }
    copiesSeen += copies.length;
   }
  }

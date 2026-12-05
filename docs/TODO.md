@@ -916,15 +916,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
 
   Still unproven in the plan: the god-ray mask every other frame.
 
-  **B2, crowns that glow at a low sun: under way** (design A, the back-lit
-  edge drawn through the ramp, paid for by R1; plan in
-  docs/studies/fairway-1-0/p2-crown-glow/PLAN.md, local). Step 1 built: the
-  glow's curve and the shader's coordinate in daylight.js (`crownGlow`,
-  `CROWN_GLOW`, `glowCoord`, `solarState().crownGlow`), PLACED, Node-tested;
-  nothing in the game reads them. Step 2, R1 (the painted crowns' programs
-  compiled without the shadow-receiving code they never use), **BUILT AND
-  SWITCHED OFF**: textures.js `CROWN_SHADOW_CODE` is true, the build before
-  to the byte. With it on, a capture build linked on all five tiers, the
+  **B2, crowns that glow at a low sun: the glow is built in its final form
+  at the owner's pick** (plan in docs/studies/fairway-1-0/p2-crown-glow/
+  PLAN.md, local; its state and owed checks are in the entry *The crown
+  glow* under the work added below). It goes on without R1. R1 (the
+  painted crowns' programs compiled without the shadow-receiving code they
+  never use), **BUILT AND SWITCHED OFF**: textures.js `CROWN_SHADOW_CODE`
+  is true, so R1's switch adds nothing to a crown's program (the glow's
+  insert is separate). With it on, a capture build linked on all five tiers, the
   crowns' linked programs had no shadow uniforms left, and noon pictures on
   High and Medium matched the build before within two-load noise; but the
   `floodlit-night` smoke journey froze 0.7 to 4.4 s when the floodlights
@@ -934,10 +933,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   path's switch (first draws and links counted in the journey), try drawing
   the lamp-state programs once behind the loading screen, then turn R1 on
   and rerun the journey 8 of 8 (RESEARCH, *Step B2*, *Why R1 is off*).
-  tests/crown-glow.test.mjs proves both forms. Not measured either way.
-  **The glow itself is not built** (steps 3 and 4: a capture view with a
-  tree against the sun, then the glow at three strengths for the owner's
-  pictures); it was to be paid for by R1, so it waits on this.
+  tests/crown-glow.test.mjs proves both forms (without the glow: R1 with
+  the glow on is not tested). Not measured either way.
 
   **C0, the round's weather as a pure function: BUILT** (4 December 2026;
   RESEARCH, *Weather (piece 2)*). `src/weather.js` and
@@ -1189,16 +1186,26 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       **Not built:** an online guest's lobby does not show the host's
       weather before the round starts. **Not timed:** the deck's bake at a
       hole's start.
-    - **The crown glow (step 4): a TRIAL, off in the game** (textures.js
-      `rimLit`, renderer.js `setCrownGlowPick`; RESEARCH, *the crown glow
-      trial*). The owner saw the three strengths and answered on the work
-      page on 5 December 2026, 11:14 am: "E: Make it bolder and show me
-      again" (counted per pixel the three were very faint). **Under way:**
-      why it reads faint, then two or three bolder candidates as further
-      capture picks, with sheets beside Off and today's Strong; a new page
-      question goes with them. Nothing changes for a player until the owner
-      picks, and a pick is measured before it goes on. The crowns' own shading
-      (R1) is still off: the floodlight freeze's cause is open.
+    - **The crown glow: built in its final form, on in the code on every
+      tier** (the owner's pick on the work page, 5 December 2026, 12:02 pm:
+      "B: Bolder 1, brighter leaves"; daylight.js `CROWN_GLOW_*` and
+      `crownGlowAt`, textures.js `CROWN_GLOW_GLSL` in `rimLit`; RESEARCH,
+      *The glow in its final form*). It passes the crown's sunlit side on
+      purpose. Pictured on all five tiers, the swap between a crown's
+      versions included. The whole suite passes (2,241 tests, none
+      failing), and it measures level on every tier against
+      `bench/ab/2-c6` (5 December, three repeats at noon and one pass at
+      golden hour, nothing past 2% on a mean of three; level is fine for a
+      look the owner picked, and it is not called faster). `floodlit-night`
+      (Ultra) passed 14 runs of 14 with it on, and all 54 smoke journeys
+      pass (5 December, the card free). **Not played by a person.** **To
+      check, by a person:** a round at
+      golden hour, or the Daylight slider near sunset, with trees between
+      you and the sun, on Classic Parkland and the Pacific Northwest: their
+      crowns' edges light up, side-lit and sunlit trees do not. Not seen: in
+      motion, at dawn, the other thirteen landscapes, pale or autumn
+      species and palms, a built course. The crowns' own shading (R1) is
+      still off: the floodlight freeze's cause is open.
     - **Build step 1, the wind is the round's: BUILT**
       (RESEARCH, *step C6, build step 1*). `SCHEMA_VERSION` 49: `wind` and
       `windDirection` are play keys; `WIND_LEVELS` (none 0, light 4, medium

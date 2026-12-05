@@ -481,17 +481,28 @@ the courses several suites share, and builds many at once on worker threads
   written only in `setWind`, every reader and every `applyWind` rewrite
   present, the strips reset with each course. Not seen moving: the flag's
   hang and a lee rebuilt between rounds want pictures.
-- **The crown glow trial** (piece 2, step B2, 5 December 2026) --
-  `crown-glow-trial` (2 tests): unpicked (the game, and five other "no
-  pick" views), a painted crown's shader text and program key equal the
-  copy pinned before the change (tests/fixtures/crown-unpicked-shaders.json;
-  the bare-material case compares text only, its key being three's default),
-  no game file sets a pick, R1 still off; picked at each strength, exactly
-  `crownGlowGlsl(ceil)` inserted after `<lights_toon_pars_fragment>`, one
-  ramp read, glowCoord's pull, three's toon light defined before ours
-  replaces it, one uniform shared whatever the hour, the `crownRim` mark on
-  the material and its clone, and a missing anchor throws. The pictures are
-  `docs/studies/fairway-1-0/p2-crown-glow/make-glow.mjs` (local).
+- **The crown glow, on in the game** (piece 2, step B2, 5 December 2026,
+  the owner's Bolder 1; the file kept its trial name) --
+  `crown-glow-trial` (3 tests): in the game (a view, with `crownGlowOff`
+  unset, false or any other value than true) a painted crown's vertex text
+  equals the pin (tests/fixtures/crown-unpicked-shaders.json, the build
+  before the glow) and its fragment text is the pin plus exactly
+  `CROWN_GLOW_GLSL` after `<lights_toon_pars_fragment>`, its key the pin's
+  plus `-glow` (the bare-material case compares text only, its key being
+  three's default); `CROWN_GLOW_GLSL` is the 'bold1' text the owner picked
+  from, written out by hand, to the character; one ramp read, no branch,
+  three's toon light defined before ours replaces it, one uniform, the
+  view's, shared whatever the hour; the weight, coordinate and gain worked
+  from the shader's own text equal daylight.js `crownGlowAt`, and a lamp
+  weighs nothing; the `crownRim` mark on the material and its clone; a
+  missing anchor throws. Switched off (`crownGlowOff` true, what
+  `setCrownGlowPick('off')` sets) or with no view at all, text and key are
+  the pin's exactly and there is no `crownGlow` uniform. No file in `src/`
+  but renderer.js calls `setCrownGlowPick` or names `crownGlowOff` (bar
+  textures.js reading it), the renderer writes the uniform from
+  `solarState` every frame, and R1 is still off. The pictures are
+  `docs/studies/fairway-1-0/p2-crown-glow/make-glow-bold.mjs` and
+  `make-glow-swap.mjs` (local).
 - **The weather as drawn** (piece 2, steps C1 and C3, 4 December 2026) --
   `weather-look` (15 tests, under a second; the two on rain since step C2: rain
   counts only under a deck, so `{cover 0, rain 1}` is still a steady frame and
@@ -671,11 +682,18 @@ the courses several suites share, and builds many at once on worker threads
   rises from 12:45 to 22:00, and below 3 degrees the sky half only falls; a
   landscape with no light record, an unknown strength or a broken one fall
   back; golden hour's lift per strength pinned), `crown-glow` (Fairway 1.0
-  piece 2, step B2, steps 1 and 2, 3 December 2026; 4 tests: the glow's
-  coordinate on a round crown with the sun dead behind it -- unchanged at
-  glow 0 and with the sun behind the eye, never below today's coordinate
-  or past the ceiling, the plan's worked rows, and the share of the disc
-  that rises by one ramp step printed for each strength; R1, built and
+  piece 2, step B2, 3 December 2026, rewritten 5 December for the owner's
+  Bolder 1; 5 tests: the glow's numbers pinned (`CROWN_GLOW_CEIL` 1, the
+  powers 2 and 1, the gain 1.5) and `crownGlowAt` on a round crown with
+  the sun dead behind it -- nothing moves at glow 0 or with the sun behind
+  the eye, the coordinate never below the unglowed one or past the
+  ceiling, the gain never under 1, the light never below the unglowed
+  light, the middle of the disc unmoved and darker than its outer part,
+  the weight never falling outward, the worked rows (r .5, .866, 1), and
+  a floor kept as the reason it is a pull; the shader's weight is times
+  `isSun` (a lamp adds nothing) and its added light times the light's
+  colour; the share of the disc that rises by one ramp step printed, more
+  than half of the outer half; R1, built and
   switched off: the game's `CROWN_SHADOW_CODE` is true and its crown carries
   no head, and with the switch turned (a copy through switched-off.mjs) a
   painted crown's program, built as three builds it (includes, light counts as numbers,
@@ -688,7 +706,9 @@ the courses several suites share, and builds many at once on worker threads
   byte for byte; bark keeps its shadow; and every mesh on a crown's
   material, the cull's copies included (which keep `rimLit`'s patch), has
   `receiveShadow` false on three landscapes and all
-  five tiers. The glow's curve itself is in `daylight`), `greens-lit`
+  five tiers. R1's crowns are built with no view, so without the glow: R1
+  and the glow together are not tested. The glow's curve itself is in
+  `daylight`), `greens-lit`
   (Fairway 1.0 piece 2, step B3 and its savings, 4 December 2026; 13 tests:
   the low-sun curve -- 0 from 20 degrees up and at and below the horizon,
   whole from 8 to 2, no step anywhere, and on every playable landscape 0 at

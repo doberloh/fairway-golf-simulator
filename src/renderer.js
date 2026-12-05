@@ -64,7 +64,7 @@ const HEMI=.95,SUN=3.05;
 import * as T from 'three';
 import {fountainDrops,dropAt,ringAt,jetAt} from './fountain.js';
 
-import {solarState,hemiSky,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount,CROWN_GLOW} from './daylight.js';
+import {solarState,hemiSky,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount} from './daylight.js';
 import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf} from './course.js';
 import {addVegetation,farWoodGeometry,snowTopped} from './vegetation.js';
 import {makeWaterMirror} from './water-mirror.js';
@@ -1253,7 +1253,7 @@ export class GolfView{
   this.hemiBaseIntensity=HEMI;
   // Blueprint is a diagram, not a place: it keeps its flat even light and
   // ignores the clock entirely.
-  this.timed=!blue;this.baseExposure=blue?1:toon?bio.light?.exposure??1:.94;
+  this.timed=!blue;if(blue&&this.crownGlowU)this.crownGlowU.value=0;this.baseExposure=blue?1:toon?bio.light?.exposure??1:.94;
   // Each biome opens at the hour that reproduces the light it always had, so
   // an existing course looks unchanged until the slider moves.
   if(this.daylight.hour===null)this.daylight.hour=this.daylight.syncToLocal?localHour():defaultHour(bio.sun);
@@ -3310,15 +3310,16 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   if(this.skyDrift)this.skyDrift=bankWind(wind,windDirection);
   for(const s of this.shoreStrips||[]){const a=s.geometry.attributes.foamWind;if(!a)continue;a.array.set(shoreLee(s.points,s.inward,wind,windDirection));a.needsUpdate=true;}
  }
- // THE CROWN GLOW TRIAL (piece 2 step B2; textures.js rimLit): for captures
- // only, never called by the game. 'mild', 'medium' or 'strong' (daylight.js
- // CROWN_GLOW) gives every painted crown the glow at that strength, anything
- // else takes it away; the crowns' materials (and the cull's copies, which
- // carry `crownRim`) are marked for a new program either way.
+ // THE CROWN GLOW'S SWITCH, for captures and measurements only (textures.js
+ // rimLit; the glow is on in the game and nothing in the game calls this).
+ // 'off' takes the glow out of every painted crown, giving back the build
+ // before the glow's crown program; any other value puts it back. The crowns'
+ // materials (and the cull's copies, which carry `crownRim`) are marked for a
+ // new program either way.
  setCrownGlowPick(pick){
-  const next=CROWN_GLOW[pick]>0?pick:null;
-  if(next===(this.crownGlowPick??null))return false;
-  this.crownGlowPick=next;this.crownGlowU??={value:0};
+  const off=pick==='off';
+  if(off===(this.crownGlowOff===true))return false;
+  this.crownGlowOff=off;
   this.scene.traverse(o=>{for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])if(m.userData?.crownRim)m.needsUpdate=true;});
   return true;
  }
@@ -4262,7 +4263,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // EVENING_FILL; B1, 3 December 2026). `eveningFill` is never set by the game:
   // a capture build sets it on its `__view` (an option key, e.g. 'strong') to
   // show the owner each strength from one build; unset, daylight.js FILL rules.
-  const solar=solarState(d.hour,this.world.bio.sun,this.world.bio.light?.shade,this.eveningFill);this.solar=solar;if(this.crownGlowU)this.crownGlowU.value=this.crownGlowPick?solar.crownGlow:0;
+  const solar=solarState(d.hour,this.world.bio.sun,this.world.bio.light?.shade,this.eveningFill);this.solar=solar;(this.crownGlowU??={value:0}).value=solar.crownGlow;
   // The weather as drawn (THE WEATHER, DRAWN ONLY, above): settled first, so
   // the shadow schedulers later this frame see the hold.
   const look=this.weatherFor(solar);this.weatherSettle(look);

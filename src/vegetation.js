@@ -282,7 +282,7 @@ function addModelSpecies(view,kind,trees){
    if(role==='bark')base.userData.wetRole='bark';
    const swayed=sway&&['leaf','bark','accent'].includes(role)?windMaterial(base,view,sway,false,true,role!=='bark',false,painted,{body:true}):base;
    // A painted crown catches a rim of sky at its edges (textures.js rimLit).
-   // (`view` for the crown glow trial alone: off unless a capture picks it.)
+   // (`view` carries the crown glow's uniform: on in the game at a low sun.)
    const lit=painted&&role==='leaf'?rimLit(swayed,.35,view):swayed;
    materials.set(key,view.snowTops?snowTopped(lit):lit);
   }

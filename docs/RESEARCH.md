@@ -23637,24 +23637,36 @@ landscape unchanged.
 
 ### Step B2: crowns that glow at a low sun (3 December 2026)
 
-**Where it stands.** Design A from the plan (docs/studies/fairway-1-0/
-p2-crown-glow/PLAN.md, local): at a low sun, where a painted crown stands
-between the eye and the sun, the ramp coordinate of its outer part is pulled
-toward a ceiling, as if the sun were on it, so the crown's own colour warms
-and lifts at its edge and never passes its sunlit side. It is to be paid for
-by R1, compiling the painted crowns' programs without the shadow-receiving
-code they never use. **The glow itself is NOT in the game.** Steps 1 and 2
-are built: the curve and the coordinate (read by nothing yet), and R1,
-which is **BUILT AND SWITCHED OFF** (`CROWN_SHADOW_CODE` true, the build
-before to the byte): with it on, the `floodlit-night` smoke journey froze
-when the floodlights came on, and the cause was not found (*Why R1 is off*,
-below). Nothing in the game changes until that is understood. Open work
-under TODO's piece 2 entry. Not measured either way.
+**Where it stands (5 December 2026).** The glow is **built in its final
+form and on in the code, on every tier**, at the owner's pick from pictures
+("B: Bolder 1, brighter leaves", 12:02 pm): at a low sun, where a painted
+crown stands between the eye and the sun, the ramp coordinate of its outer
+part is pulled up toward the top of the ramp and the sun's light on the leaf
+is made brighter there, so the crown's own green lights up at its edge and
+stays dark at its core. It passes the crown's sunlit side **on purpose**,
+overriding design A's first rule (never brighter than the sunlit side),
+which left about 7 levels of 255 and read as nothing. The names and numbers
+are in *The glow in its final form*, below; the trial's strengths and the
+bolder candidates that led to it were removed the same day and are kept
+below as the record. The whole suite passes and it measures level on every
+tier against `bench/ab/2-c6` (5 December; figures in the same section).
+`floodlit-night` (Ultra) passed 14 runs of 14 with it on and all 54 smoke
+journeys pass (5 December, 2:47 to 3:07 pm, the card free). **Not played
+by a person.** R1, compiling the painted
+crowns' programs without the shadow-receiving code they never use, was
+meant to pay for it and is **BUILT AND SWITCHED OFF** (`CROWN_SHADOW_CODE`
+true: R1's switch adds nothing to a crown's program; the glow's insert is
+separate): with it on, the `floodlit-night` smoke journey froze when the
+floodlights came on, and the cause was not found (*Why R1 is off*, below).
+The glow does not wait on it. Open work under TODO's piece 2 entry.
 
-#### Step 1: the curve, the ceilings and the coordinate
+#### Step 1: the curve and the coordinate (the trial's ceilings, removed)
 
 daylight.js, pure, Node-tested (tests/daylight.test.mjs, the curve;
-tests/crown-glow.test.mjs, the coordinate):
+tests/crown-glow.test.mjs, the coordinate). The curve below is still the
+game's. The ceilings, the edge's power and `glowCoord` were the trial's and
+**were removed on 5 December 2026**, replaced by the final glow's numbers
+and `crownGlowAt` (*The glow in its final form*, below):
 - `crownGlow(elevation)` = `smoothstep(GLOW_FROM, GLOW_FULL, e) *
   smoothstep(GLOW_END, GLOW_HOLD, e)`, with **`GLOW_FROM` 20, `GLOW_FULL` 6,
   `GLOW_HOLD` 2, `GLOW_END` 0 degrees, all PLACED** (the plan's choice, not
@@ -23664,26 +23676,29 @@ tests/crown-glow.test.mjs, the coordinate):
   light after sunset (C2) carries none. Dawn takes the same heights (the
   owner's question 5 in the plan; one rule for the sun). 0 at every
   landscape's noon: the lowest noon of the fifteen is 45.8 degrees (sun 18).
-- `CROWN_GLOW = {off: 0, mild: .55, medium: .7, strong: .85}`, the ceilings,
-  **PLACED**, three for the owner to pick from pictures. On the eight-step
-  ramp (textures.js `RAMP`, 70 to 250 of 255, linearly filtered) they land
-  near 145, 175 and 215; the sunlit side reaches 250, so no strength can pass
-  it. `GLOW_EDGE` (the edge's power p) 1, **PLACED** (1.5 is the other to
-  try).
-- `glowCoord(base, glow, behind, edge, ceil, p)` is the shader's coordinate
+- `CROWN_GLOW = {off: 0, mild: .55, medium: .7, strong: .85}` was the
+  trial's ceilings, **PLACED**, three for the owner to pick from pictures
+  (removed 5 December 2026). On the eight-step ramp (textures.js `RAMP`, 70
+  to 250 of 255, linearly filtered) they landed near 145, 175 and 215; the
+  sunlit side reaches 250, so no strength could pass it. `GLOW_EDGE` (the
+  edge's power p) was 1, **PLACED** (1.5 was the other to try).
+- `glowCoord(base, glow, behind, edge, ceil, p)` was the shader's coordinate
   in JavaScript, so the GLSL and the tests read the same numbers: `w = glow
   x behind^2 x edge^p`, `coord = base + (max(base, ceil) - base) x w`, where
-  `base` is today's `N.L x .5 + .5`, `behind` the view direction against the
-  sun and `edge` `1 - N.V`. A pull, not a floor: the plan's first draft
-  (`max(base, ceil x edge^2)`) rose above `base` only where `edge > .5 /
-  ceil` on a round crown with the sun behind it, which is the outer 1.4% of
-  the radius at .6 and never at .45. The test keeps that as the reason.
-- **The share of a round crown that rises by at least one ramp step (1/8)**,
-  the sun dead behind, glow 1, area-weighted over the disc (and over its
-  outer half, r of .5 and more): off 0% (0%), **mild 41.2% (55.0%), medium
-  62.4% (83.2%), strong 70.1% (93.5%)**. The middle of the disc never
-  moves; the outline reaches the ceiling. The plan's worked rows at medium
-  (r .5, .866, 1 -> .15, .48, .7) hold to .01.
+  `base` is the unglowed `N.L x .5 + .5`, `behind` the view direction
+  against the sun and `edge` `1 - N.V`. A pull, not a floor: the plan's
+  first draft (`max(base, ceil x edge^2)`) rose above `base` only where
+  `edge > .5 / ceil` on a round crown with the sun behind it, which is the
+  outer 1.4% of the radius at .6 and never at .45. The test still keeps
+  that as the reason, and `crownGlowAt` keeps the same pull.
+- **The share of a round crown that rose by at least one ramp step (1/8)**
+  at the trial's strengths, the sun dead behind, glow 1, area-weighted over
+  the disc (and over its outer half, r of .5 and more): off 0% (0%), **mild
+  41.2% (55.0%), medium 62.4% (83.2%), strong 70.1% (93.5%)**. The middle
+  of the disc never moved; the outline reached the ceiling. The plan's
+  worked rows at medium (r .5, .866, 1 -> .15, .48, .7) held to .01. (The
+  final glow's share is printed by tests/crown-glow.test.mjs when it runs;
+  the test asserts only that it is more than half of the outer half.)
 
 #### Step 2: R1, the crowns' programs without shadow receiving (built, switched off)
 
@@ -23718,6 +23733,9 @@ shader text from HEAD's textures.js and from today's with the switch true
 are equal byte for byte, vertex, fragment and key (checked once with a
 script against `git show HEAD:src/textures.js`, again once the switch was
 put back to true; the test holds R1's text as the game's plus the head).
+That was 3 December 2026, before the crown glow; since 5 December the
+game's crown also carries the glow's insert, which R1's switch does not
+touch (*The glow in its final form*, below).
 
 **The four things checked before building:**
 1. **Who shares the material.** `rimLit` is applied only in vegetation.js
@@ -23874,47 +23892,283 @@ itself with the first-use and link counts added (as `no-late-shaders`
 counts programs), and drawing the lamp-state programs once behind the
 loading screen (as `drawEverythingOnce` does for the day state).
 
-#### Steps 3 and 4: the glow as a trial, off in the game (5 December 2026)
+#### Steps 3 and 4: the trial at three strengths, a capture's pick (5 December 2026, removed the same day)
 
-The owner asked for pictures to pick a strength from; none existed because
-the glow itself had never been built. It is built now as a **trial that is
-OFF in the game**, drawn only when a capture picks a strength, as
+The record of the trial; everything named here as code was removed on 5
+December 2026 and replaced by the final glow (*The glow in its final form*,
+below). The owner asked for pictures to pick a strength from; none existed
+because the glow itself had never been built. It was built as a **trial
+that was OFF in the game**, drawn only when a capture picked a strength, as
 `view.rainPick` served the shower:
-- **What a pick inserts.** textures.js `rimLit(material, strength, view)`:
+- **What a pick inserted.** textures.js `rimLit(material, strength, view)`:
   with `view.crownGlowPick` set to 'mild', 'medium' or 'strong', the
-  crown's fragment gains, after `#include <lights_toon_pars_fragment>`,
+  crown's fragment gained, after `#include <lights_toon_pars_fragment>`,
   `RE_Direct_Crown` (a copy of three's `RE_Direct_Toon`) and `#undef
-  RE_Direct` / `#define RE_Direct RE_Direct_Crown`. Its coordinate is
-  `glowCoord`'s pull: `mix(base, max(base, ceil), crownGlow x isSun x
-  behind^2 x edge)`, p 1 (`GLOW_EDGE`), with one ramp read; `isSun` keeps
-  the lamps out. One uniform, `crownGlow`, written each frame from
-  `solarState().crownGlow` while a pick is set (0 otherwise): no program per
-  hour. The program key gains `-glow1-<pick>`; a missing anchor throws.
+  RE_Direct` / `#define RE_Direct RE_Direct_Crown` (`crownGlowGlsl`). Its
+  coordinate was `glowCoord`'s pull: `mix(base, max(base, ceil), crownGlow
+  x isSun x behind^2 x edge)`, p 1 (`GLOW_EDGE`), with one ramp read;
+  `isSun` kept the lamps out. One uniform, `crownGlow`, written each frame
+  from `solarState().crownGlow` while a pick was set (0 otherwise): no
+  program per hour. The program key gained `-glow1-<pick>`; a missing
+  anchor threw. The insert's place, the one uniform and the throw are kept
+  in the final form.
 - **The three ceilings, PLACED** (daylight.js `CROWN_GLOW`): mild 0.55
   (called "subtle" on the sheets), medium 0.7, strong 0.85; the sunlit side
-  reaches 250 of 255 on the ramp, so none passes it.
-- **Off in the game.** Nothing in the game sets a pick: only renderer.js
-  `setCrownGlowPick`, a capture handle, which marks every material carrying
-  `userData.crownRim` (the crowns and the cull's copies of them) for a new
-  program. Unpicked, a crown's shader text and program key are the build
-  before's to the character (tests/crown-glow-trial.test.mjs, pinned in
-  tests/fixtures/crown-unpicked-shaders.json).
-- **R1 is untouched and still off** (`CROWN_SHADOW_CODE` true): the
-  floodlight freeze above is still not understood, so the glow cannot be
-  paid for by R1 yet.
-- **Owed to the owner: the pictures** (docs/studies/fairway-1-0/
-  p2-crown-glow/make-glow.mjs, local, not yet run): Classic Parkland and the
-  Pacific Northwest, High and Medium, golden hour (sun 6 degrees up) and ten
-  minutes before sunset, a crown between the eye and the sun from 35 m and
-  the same crown side-lit (no glow expected), four panels a sheet (off,
-  subtle, medium, strong). Not seen, not measured.
+  reaches 250 of 255 on the ramp, so none passed it.
+- **Off in the game.** Nothing in the game set a pick: only renderer.js
+  `setCrownGlowPick`, a capture handle, which marked every material
+  carrying `userData.crownRim` (the crowns and the cull's copies of them)
+  for a new program. Unpicked, a crown's shader text and program key were
+  the build before's to the character (tests/crown-glow-trial.test.mjs,
+  pinned in tests/fixtures/crown-unpicked-shaders.json; that pin is now the
+  final glow switched off).
+- **R1 was untouched and still off** (`CROWN_SHADOW_CODE` true): the
+  floodlight freeze above was still not understood, so the glow could not
+  be paid for by R1. It still cannot; the final glow goes on without it.
+- **The pictures** (docs/studies/fairway-1-0/p2-crown-glow/make-glow.mjs,
+  local): Classic Parkland and the Pacific Northwest, High and Medium,
+  golden hour (sun 6 degrees up) and ten minutes before sunset, a crown
+  between the eye and the sun from 35 m and the same crown side-lit (no
+  glow expected), four panels a sheet (off, subtle, medium, strong).
 - **The owner's answer, 5 December 2026, 11:14 am, on the work page: "E:
   Make it bolder and show me again".** The sheets retaken at 6:39 am (the
   first set was shot from the wrong side) had been counted per pixel: mild
   changes nothing an eye could find, medium 2 to 4% of the picture by a
   hair, strong about a tenth of the picture slightly at golden hour and 2
-  to 4% at sunset. Bolder candidates are under way; why the three read so
-  faint is the first thing being measured.
+  to 4% at sunset.
+
+#### Why the trial was faint, and three bolder candidates (5 December 2026)
+
+**The owner's answer, 5 December 2026, 12:02 pm, on the work page
+(`q-p2-crown-glow-2`): "B: Bolder 1, brighter leaves".** bold1 became the
+game's glow (next subsection); the other candidates and the trial's three
+strengths were removed the same day. What follows is the record of how the
+candidates were found and judged; the names in it (`CROWN_GLOW_BOLD`,
+`boldGlow`, `crownGlowBoldGlsl`, the picks) no longer exist.
+
+**Why it was faint, measured in the page** (an instrumented copy drawing
+only the crowns, each pixel writing the shader's own values; Classic
+Parkland, High, seed FAIRWAY, the "into" view, sun 6.0 degrees up, the hour
+curve at 1.00; `docs/studies/fairway-1-0/p2-crown-glow/diag-glow.mjs`,
+local). Medians over all the joined foreground crowns (397,000 pixels):
+
+| part of the crown | behind | behind^2 | edge | weight | coordinate, off to strong | ramp of 255, off to strong |
+|---|---|---|---|---|---|---|
+| outline | .77 | .59 | .68 | .49 | .27 to .55 | about 95 to 146 |
+| outer crown | .89 | .79 | .82 | .62 | .37 to .68 | about 111 to 181 |
+| middle | .86 | .74 | .40 | .29 | .21 to .40 | about 78 to 119 |
+
+(The ramp values are worked from the coordinates. Medium reads the same:
+outer crown weight .62, coordinate .37 to .68.)
+- **Not the shadows.** A painted crown receives none: 0 of 103 crown meshes
+  on High and 0 of 61 on Medium have `receiveShadow`, so three hands
+  `RE_Direct` the sun's colour whole. The cloud shade read 1.0 on both.
+- **The sun's own term is a minority of a back-lit crown's light.** On the
+  outer crown, with strong on: the sun's term about 0.020, the sky's fill
+  about 0.015, the older sky rim (`rimLit`'s `lights_fragment_end` part,
+  on in the game) about 0.019; read at 8-bit precision, about 10% either
+  way. The pull acts on the first only, raising it about 1.6 times: about
+  17% more light in all, about 4 screen levels.
+- **There is almost no room under the sunlit side.** At that hour the sun
+  is deep orange (linear 2.99, 0.93, 0.40) and a green leaf returns little
+  of it. The crowns in the picture average 43.9 of 255 with the glow off,
+  49.3 at strong, and the same crowns' lit faces seen from the sun's side
+  51.2; pulling fully to the lit side with a wider reach gave only 53.5.
+  The design's rule, never brighter than the sunlit side, left about 7
+  levels, and strong already used 5.4.
+So a glow an eye can find has to pass the sunlit side. All three
+candidates do, which design A forbade; that is put to the owner in pictures.
+
+**The candidates** (daylight.js `CROWN_GLOW_BOLD` and `boldGlow`, textures.js
+`crownGlowBoldGlsl`, all removed 5 December 2026; picks 'bold1', 'bold2',
+'bold3' beside the trial's three). Every number is **PLACED**, picked by eye from prototype pictures,
+not measured or published. The weight is `crownGlow x isSun x behind^b x
+edge^e`, the coordinate pulled toward `ceil` by it as before:
+- **bold1, "brighter leaves":** ceil 1, e 1, b 2; the sun's term on the
+  leaf times (1 + 1.5 x weight). The leaf's own colour, brighter. Adds one
+  multiply-add to the trial's shader.
+- **bold2, "light through the leaves":** ceil .85, e 1.5 (edge x
+  sqrt(edge)), b 2; adds the sun's colour x the leaf's hue (its colour over
+  its largest channel) mixed 25% toward (0.7, 1, 0.25), x 0.3 x weight / pi.
+- **bold3, "golden edge":** ceil .85, e 3, b 3; the same added light at 1.0
+  x weight, mixed 70% toward (1, 0.85, 0.35).
+No texture read beyond the ramp's one, no `pow`, no branch. Every added
+term is times `directLight.color`, so a lamp (`isSun` 0), the sun's
+zero-strength twin on High and Ultra and the moon add nothing.
+
+**Pictured and counted** (`make-glow-bold.mjs`, local; hooked build in
+`bench/shots/glow-bold`; seventeen sheets, `bench/shots/overhaul/
+p2-crown-glow-sheets/bold-*.jpg`; the clock held, so panels differ only by
+the pick). Average change of the crown pixels against off, of 255, the
+"into" view then the "side" view:
+
+| | today's strong | bold1 | bold2 | bold3 |
+|---|---|---|---|---|
+| Classic Parkland, Medium, golden | +4.4 / -0.2 | +17.5 / +0.7 | +30.7 / +1.9 | +55.3 / +2.6 |
+| Classic Parkland, High, golden | +3.2 / -0.2 | +12.8 / +0.7 | +22.5 / +1.9 | +40.6 / +2.6 |
+| Pacific Northwest, High, golden | +2.3 / -0.3 | +9.6 / +0.4 | +19.5 / +2.0 | +33.3 / +2.9 |
+| Pacific Northwest, Medium, golden (into only) | +2.6 | +10.8 | +22.0 | +37.4 |
+| Classic Parkland, Medium, sunset (into only) | +2.3 | +9.3 | +18.2 | +38.4 |
+
+Across the "into" panels the candidates change the crowns 3.1 to 4.2, 5.3
+to 8.5 and 10.5 to 16.7 times as much as strong does; side-lit, 2.9 levels
+at most. In the "into" view at golden hour on Medium the crowns average 62,
+69 and 99 against 51 to 52 for the lit face. On a whole hole toward the low
+sun (hole 13 from behind the tee): +4.3, +6.0, +9.1 against +1.1 for
+strong, and only the crowns standing against the sun light up. The
+Classic Parkland High "into" mask caught some pixels that are not crown
+(off averages 71 where the prototype read 44), so its rises are understated.
+
+**Seen by the session** (four of the seventeen sheets): bold1 stays green
+and keeps each crown's lobes; bold2 reads most as light through leaves but
+lifts a fir evenly, so its tiers flatten; bold3 is the most striking and
+turns firs and a broadleaf gold, which can read as autumn; nothing shows
+side-lit beyond one crown at the picture's sunward edge. **Not seen:** in
+motion; on Phone, Low or Ultra; on pale or autumn species or palms; where a
+crown swaps to its middle or far version (both since pictured for the
+final glow, next subsection). The far trees' flat pictures got no glow.
+None of the candidates was measured or run through the whole suite or
+smoke; the two test files passed, 7 of 7, at the time.
+
+#### The glow in its final form: Bolder 1, on in the game (5 December 2026)
+
+**On in the game on every tier. The whole suite passes, it measures level
+on every tier, `floodlit-night` passed 14 runs of 14 and all 54 smoke
+journeys pass (below); not played by a person.**
+
+**What it is.** Every painted crown's fragment (textures.js `rimLit`, when
+it is given a view and `view.crownGlowOff !== true`) gains
+`CROWN_GLOW_GLSL` after `#include <lights_toon_pars_fragment>`, the trial's
+place: `RE_Direct_Crown`, three's toon light with the glow, replacing
+`RE_Direct`. The program key gains `-glow`; a missing anchor throws. Its
+numbers (daylight.js, all **PLACED**: the owner's pick by eye from
+pictures, not measured or published):
+- `CROWN_GLOW_CEIL` 1: the ramp coordinate the pull goes toward, the top of
+  the ramp, the sunlit side.
+- `CROWN_GLOW_BEHIND_POW` 2: behind's power, how narrow the angle to the
+  sun it shows in.
+- `CROWN_GLOW_EDGE_POW` 1: edge's power, how fast it falls from the
+  silhouette toward the middle.
+- `CROWN_GLOW_GAIN` 1.5: the sun's term on the leaf is times (1 + 1.5 x w).
+The weight is `w = crownGlow x isSun x behind^2 x edge` (the powers are
+whole numbers, written as plain multiplies), the coordinate `mix(base,
+max(base, 1), w)`. daylight.js `crownGlowAt(base, glow, behind, edge)`
+works the same numbers in JavaScript and returns `{w, coord, gain}`; the
+tests read the shader's own text against it. One ramp read, no branch, no
+`pow`. On a round crown with the sun dead behind it, glow 1, the
+coordinate and gain at r .5, .866 and 1 are .192 and 1.201, .625 and 1.75,
+1 and 2.5 (tests/crown-glow.test.mjs); the middle of the disc does not move.
+The hour curve is step 1's, unchanged (`crownGlow`, whole from 6 to 2
+degrees of sun, 0 from 20 up and under the moon).
+
+**It passes the crown's sunlit side, on purpose.** Design A's rule, never
+brighter than the sunlit side, left about 7 levels of 255 and read as
+nothing (*Why the trial was faint*, above). The owner picked from pictures
+a glow that passes it; that pick overrides the rule.
+
+**Where it is not drawn.** `isSun` keeps the lamps out, and the added light
+is times `directLight.color`, so the sun's zero-strength twin on High and
+Ultra and the moon add nothing. renderer.js writes the one uniform every
+frame from `solarState().crownGlow` (one program whatever the hour) and
+sets it to 0 for a blueprint course. A crown built with no view (no
+uniform to drive) gets no glow. The flat pictures of trees past the
+property line (far-trees.js) are not painted crowns and get none.
+
+**The capture switch.** renderer.js `setCrownGlowPick('off')` sets
+`view.crownGlowOff` and marks every `userData.crownRim` material for a new
+program; the crown's shader text and key are then the build before the
+glow's to the character (tests/fixtures/crown-unpicked-shaders.json). Any
+other value puts the glow back. It is for captures and frame measurements
+only; nothing in the game calls it (tests/crown-glow-trial.test.mjs checks
+every file in `src/`).
+
+**Passed over in the same pictures:** mild, medium and strong (the trial's
+ceilings, under the sunlit side), bold2 (light through the leaves) and
+bold3 (a golden edge).
+
+**Pictured: the swap between a crown's versions** (a separate hooked build
+of the final code, `bench/shots/glow-final`;
+`docs/studies/fairway-1-0/p2-crown-glow/make-glow-swap.mjs`, local; sheets
+`bench/shots/overhaul/p2-crown-glow-sheets/swap-final-parkland-<tier>.jpg`).
+A line of trees toward the low sun on Classic Parkland, seed FAIRWAY, sun 6
+degrees up, all five tiers, glow off against on. Mean change of crown
+pixels, on minus off, of 255, in a plain render of the crowns only, by
+distance band:
+
+| tier | 30-60 m | 60-90 | 90-130 | 130-180 | 180-250 | 250-350 | 350-500 | 500-750 | 750-1100 | beyond |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Phone | 22.2 | 19.0 | 18.7 | 18.6 | 17.0 | 17.8 | 11.6 | 7.9 | 0.9 | 0 |
+| Low | 21.5 | 17.9 | 17.9 | 18.0 | 17.2 | 16.8 | 13.4 | 11.6 | 3.1 | 0 |
+| High | 21.6 | 18.2 | 18.2 | 18.6 | 17.9 | 16.6 | 14.5 | 12.9 | 5.4 | 0 |
+| Ultra | 21.5 | 18.0 | 17.8 | 18.0 | 17.3 | 16.2 | 14.3 | 13.1 | 5.6 | 0 |
+
+Medium reads as High within about 1 level. By version of the crown on High:
+whole 13 to 23, the far mesh 15 to 18.5 from 130 m, the tiny twin 10 to 13,
+the surround's flat pictures 0. Phone's crowns are the far mesh from 60 m
+and read 18 to 19 there. So no step between a crown's whole, fading,
+far-mesh and twin versions that the eye found in the two sheets the session
+looked at (High and Phone). The flat pictures of trees past the property
+line get no glow, a step of about 13 levels where they take over; in this
+view they stand behind nearer trees, and that step was not isolated in a
+picture.
+
+**Pictured earlier at the same numbers** (the trial build's 'bold1'): the
+"into" and "side" views on Classic Parkland and the Pacific Northwest, High
+and Medium, at golden hour and ten minutes before sunset, and on Classic
+Parkland on Phone, Low and Ultra at golden hour. Crowns into the sun rise
+17.7 (Phone), 16.8 (Low), 11.8 (Ultra), 12.8 (High) and 17.5 (Medium) of
+255; side-lit 0.7 to 2.5. The session looked at the Phone and Ultra sheets;
+Low was counted, not looked at.
+
+**Tested:** tests/crown-glow.test.mjs and tests/crown-glow-trial.test.mjs
+pass (8 tests), and tests/daylight.test.mjs passes. R1's tests in
+crown-glow.test.mjs build the crown with no view, so without the glow: R1
+and the glow together are not tested. `node tools/biome-fingerprint.mjs
+--check`: every biome unchanged; rendering only, no version number moves.
+
+**The whole test suite** (5 December, 12:33 pm): 2,241 tests in 286 files,
+2,240 pass, none fail.
+
+**Frame time: level on every tier, not faster** (5 December 2026, 12:34 to
+2:20 pm, the card free; one job, `docs/studies/fairway-1-0/p2-glow-measure.sh`,
+local). `bench/ab/2-c6` (e0ff6fc0, the build before) against `bench/ab/2-glow`
+(the working tree with the glow), Classic Parkland, `tools/frame-ab.mjs`,
+four rounds, the tee and the view toward the sun; three repeats at noon (the
+shader has no branch, so noon pays for the glow's instructions too) and one
+pass at golden hour, where the glow is drawn. The best-load line, card
+milliseconds before to after, and the difference:
+
+| tier | noon, tee (mean of 3) | noon, toward the sun (mean of 3) | golden, tee (1 pass) | golden, toward the sun (1 pass) |
+|---|---|---|---|---|
+| Phone | 0.31 to 0.31, +0.1% | 0.10 to 0.10, 0.0% | 0.31 to 0.31, -2.6% | 0.28 to 0.28, +0.7% |
+| Low | 0.48 to 0.48, 0.0% | 0.25 to 0.25, -1.2% | 0.46 to 0.45, -0.9% | 0.47 to 0.47, -0.2% |
+| Medium | 0.91 to 0.92, +0.3% | 0.34 to 0.34, -0.6% | 0.95 to 0.96, +0.5% | 1.01 to 1.01, +0.3% |
+| High | 1.55 to 1.56, +0.6% | 0.92 to 0.91, -1.3% | 1.74 to 1.76, +0.7% | 2.46 to 2.47, +0.5% |
+| Ultra | 2.11 to 2.11, +0.1% | 1.29 to 1.30, +0.3% | 2.41 to 2.40, -0.2% | 3.50 to 3.50, -0.1% |
+
+No mean of three passes 2% either way (the rule's line for a second run),
+so nothing was run again; single runs spread from -3.2% to +2.1%. The draw
+calls are the same in both builds on every tier. The Phone tee at golden
+hour, -2.6%, is one pass and is not claimed as a saving. **Level, which the
+owner's standing answer covers for a look they picked** ("Yes: level is fine
+for a look I picked", 4 December); it is not reported as faster anywhere.
+Raw: `bench/ab/p2-glow-s{1,2,3}-noon-parkland-<tier>.json`,
+`bench/ab/p2-glow-golden-parkland-<tier>.json` (ignored).
+
+**The floodlights and the play-through** (5 December 2026, 2:47 to 3:07 pm,
+the card free, at the owner's word to replace the build: "yes please make a
+fresh build"; `docs/studies/fairway-1-0/p2-glow-checks.sh`, local). `dist/`
+was rebuilt from the tree with the glow (a copy in `bench/ab/2-glow-dist`).
+`floodlit-night` (Ultra; it fails on any frame over 500 ms in the three
+seconds after the lamps come on) was run fourteen times one after another:
+**14 of 14 passed.** R1's change to the same crowns' shader text had frozen
+it in 6 runs of 16, cause never found, so the glow, which also changes the
+crown's text on every tier, was held to this before it was committed; those
+R1 runs were beside the owner's game and these were not, so this shows the
+glow does not freeze it with the card free and no more. Then every smoke
+journey (`node tools/smoke-shards.mjs`): **54 of 54 passed** in 624 s.
+**Not seen:** in motion; at dawn; on the other
+thirteen landscapes; on pale or autumn species or palms; on a built course.
 
 ### Step B3: greens that stay lit at a low sun (4 December 2026)
 
@@ -26091,6 +26345,63 @@ a hole's start; a round
 in which the weather changes during play; any landscape but Classic
 Parkland; night; a built course; a wind other than the one the harness's
 course loads with.
+
+### The owner's Mac mini on the build of e0ff6fc0 (5 December 2026)
+
+The owner asked for a test copy to try the build on their Mac mini and send
+its figures (AGENTS.md, *A test copy may report back*): `node
+tools/phone-probe.mjs --script docs/studies/fairway-1-0/probe-mac.js` (the
+script is local; it adds a button that runs the game's own Measure this
+device, `lab.bench()`, and a once-a-minute record of the gaps between
+frames). Readings in `bench/probe/2026-12-05T22-*` (ignored). **These are
+that device's own readings on one hole each, drawn by a person's round; no
+earlier build was measured on it, so nothing here is faster, slower or
+level against anything.**
+
+**The device:** Apple M4, Chrome 157 (ANGLE on Metal), 10 cores, a 1920x1080
+screen at pixel ratio 1, the game drawing 1920x870, on Ultra (whether the
+game chose that or the owner did was not recorded).
+
+**Measure this device, twice, both on Ultra at noon on hole 1 of 9, 60
+frames a second shown at every place in both:**
+
+| | Desert Resort, weather off (2:27 pm) | Seaside Links, a Changing round, cloud 0.24, no rain (2:35 pm) |
+|---|---|---|
+| tee, work of a frame | 19.7 to 21.1 ms (script 2.8 to 3.7) | 17.9 to 20.3 ms (script 2.9 to 3.4) |
+| fairway | 18.5 | 18.5 |
+| green | 16.7 | 18.0 |
+| 250 m up | 24.3 | 20.1 |
+| nothing drawn (the read-back's own floor) | 6.4 to 6.6 | 6.1 |
+| tee, no trees, plants or ground | 12.3 to 13.0 (-38%) | 13.0 to 13.1 (-32%) |
+| 250 m up, no trees, plants or ground | 13.6 (-43%) | 15.5 (-22%) |
+| tee, half the pixels | 19.0 (-11%) | 19.5 (+4%) |
+| 250 m up, half the pixels | 20.3 (-14%) | 22.4 (+13%) |
+| tee, ground in plain paint | 17.8 (-16%) | 20.5 (+10%; 57 frames a second shown in that reading) |
+| 250 m up, ground in plain paint | 16.9 (-30%) | 17.6 (-12%) |
+| draws, triangles at the tee | 485, 12.0 M | 325, 6.6 M |
+
+The work column is a draw and a one-pixel read back (device-bench.js), so
+it carries the read-back's floor of about 6.5 ms on this machine and is not
+the time a frame takes as shown: the display's 16.7 ms was held throughout
+with work readings of 17 to 24 ms. **Read with that floor taken off, Ultra
+on this Mac holds 60 with little room, least from a high camera; that is a
+reading of the table, not a measurement of headroom.** Halving the pixels
+bought 11 to 14% on Desert Resort and nothing on Seaside, so the picture's
+size is not what limits this chip on Ultra; trees, plants and ground
+together are 22 to 43% of the work.
+
+**As played** (gaps between shown frames, a minute at a time): 60 a second
+with no frame over 25 ms in the quiet minutes. The minutes in which a
+course loaded carry pauses of 0.9 to 1.75 s (the load). **Two minutes at
+the start of the Seaside round (2:29 and 2:30 pm) had 548 and 535 of about
+2,900 frames at 33 ms**, a sixth of them at half rate, then clean again from
+2:32. Not explained: the owner changed the frame cap (follow display to 60)
+and automatic resolution (on to off) between the two measurements, the
+round had just started (the forecast card, the first hole's flyover from a
+high camera, the heaviest view above), and the page cannot tell these
+apart. **No shower was measured:** that round's rain falls on hole 6
+(stroke-wind.js `holeSky` from the round's weather seed), and both
+measurements were on hole 1.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

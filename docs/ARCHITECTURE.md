@@ -136,10 +136,10 @@ Every command is in COMMAND_CHEAT_SHEET.md.
 - `src/chiptune.js` -- the 1.0 interface's chiptune (prog metal, clean, family C): the moments and interface sounds as data, and their player; wired in through audio.js (17 October 2026), the marimba stings deleted
 
 **Drawing it**
-- `src/renderer.js` -- the three.js scene, ball, cup, flag, cameras, maps; the round's wind (`setWind`, read only through `windNow`: PROJECT_HANDOFF *THE RENDERER READS THE WIND IN ONE PLACE*); `setCrownGlowPick`, a capture's handle for the crown glow trial
+- `src/renderer.js` -- the three.js scene, ball, cup, flag, cameras, maps; the round's wind (`setWind`, read only through `windNow`: PROJECT_HANDOFF *THE RENDERER READS THE WIND IN ONE PLACE*); `setCrownGlowPick('off')`, a capture's switch for the crown glow
 - `src/view-wind.js` -- the scene's wind, pure (piece 2, step C6): the one fallback (`windOf`, the view's wind else the world's), the sway's breeze, the water's paws and mirror, the shore's lee, the flag (`flagMotion`)
 - `src/graphics.js` -- quality tiers; the one table every graphics setting reads; the Phone tier and `isPhoneDevice`
-- `src/textures.js`, `src/mesh-assets.js`, `src/asset-meshes.js` (generated; never edit) -- textures, wind (the grass's path, and `body` for everything else that moves), imported models; `rimLit`'s crown glow, off unless a capture picks it (PROJECT_HANDOFF *THE CROWN GLOW IS A CAPTURE'S PICK*)
+- `src/textures.js`, `src/mesh-assets.js`, `src/asset-meshes.js` (generated; never edit) -- textures, wind (the grass's path, and `body` for everything else that moves), imported models; `rimLit`'s crown glow, on (PROJECT_HANDOFF *THE CROWN GLOW IS IN EVERY PAINTED CROWN'S PROGRAM*)
 - `src/instance-cull.js`, `src/occlusion.js`, `src/owner-atlas.js` -- drawing only what is seen, soft shade, ground ownership
 - `src/low-trees.js` -- Low's rule for drawing fewer trees, never the hole's (pure; tests/low-trees.test.mjs)
 - `src/built-field.js`, `src/bake-pool.js`, `src/bake-worker.js` -- a built course's field of distances to its outlines, baked in bands of rows on other cores (tests/built-field.test.mjs); a painted fringe is ground code 12, read in three places (PROJECT_HANDOFF *The codes are ground.js's GROUND_CODE*); a painted approach is a third texture of its own, `c` (one byte a texel, null when none)

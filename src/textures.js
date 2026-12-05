@@ -2,7 +2,7 @@ import * as T from 'three';
 import {random} from './course.js';
 import {biomeOf} from './biomes.js';
 import {regionOf} from './regions.js';
-import {CROWN_GLOW,GLOW_EDGE} from './daylight.js';
+import {CROWN_GLOW_CEIL,CROWN_GLOW_BEHIND_POW,CROWN_GLOW_EDGE_POW,CROWN_GLOW_GAIN} from './daylight.js';
 // Locally generated, tileable albedo + relief. Different turf cuts have their
 // own blade scale and coverage; exposed land changes with the biome.
 // The scene's one toon ramp.
@@ -122,24 +122,27 @@ export function toonRamp(view){
 // Open work under the piece 2 entry in TODO.md. Not measured either way.
 export const CROWN_SHADOW_CODE=true;
 export const CROWN_NO_SHADOW_HEAD='#ifdef USE_SHADOWMAP\n#undef USE_SHADOWMAP\n#endif\n';
-// THE CROWN GLOW, A TRIAL OFF IN THE GAME (piece 2, step B2, steps 3 and 4 of
-// docs/studies/fairway-1-0/p2-crown-glow/PLAN.md, design A; 5 December 2026).
-// Nothing in the game sets `view.crownGlowPick`; with it unset a crown's
-// shader text and program key are the build before's to the character
-// (tests/crown-glow-trial.test.mjs pins them). A capture sets it to 'mild',
-// 'medium' or 'strong' (daylight.js CROWN_GLOW, the ceilings) through
-// renderer.js `setCrownGlowPick`, which marks the crowns' materials for a new
-// program, as `view.rainPick` serves the shower. Then the crown's direct light
-// is three's toon light with the pull: at a low sun (`crownGlow`, daylight.js
-// solarState, written by the renderer each frame), where the crown stands
-// between the eye and the sun, its ramp coordinate is pulled toward the
-// ceiling by glow x behind^2 x edge^p (daylight.js glowCoord, the same
-// numbers), never past the sunlit side; only the sun's light (`isSun`), never
-// a lamp. R1 (CROWN_SHADOW_CODE) is untouched and stays off.
+// THE CROWN GLOW, ON IN THE GAME on every tier (piece 2, step B2; the
+// owner's pick of 5 December 2026 from pictures: "B: Bolder 1, brighter
+// leaves"). Every painted crown's direct light is three's toon light with
+// the glow: at a low sun (`crownGlow`, daylight.js solarState, written by the
+// renderer into the view's one uniform every frame: one program whatever the
+// hour), where the crown stands between the eye and the sun, its ramp
+// coordinate is pulled toward CROWN_GLOW_CEIL by the weight glow x behind^2 x
+// edge and the sun's term on the leaf is times (1 + 1.5 x weight)
+// (daylight.js crownGlowAt, the same numbers). It passes the crown's sunlit
+// side on purpose (daylight.js says why). Only the sun's light (`isSun`),
+// never a lamp; the term is times `directLight.color`, so the sun's
+// zero-strength twin on High and Ultra adds nothing. One ramp read, no branch.
+// Passed over: mild, medium, strong, bold2 (light through the leaves), bold3
+// (a golden edge). A capture can take it out (renderer.js `setCrownGlowPick`
+// with 'off', `view.crownGlowOff`): the crown's text and program key are then
+// the build before the glow's to the character (tests/crown-glow-trial.test.mjs
+// pins them); nothing in the game does. No view (no uniform to drive): no glow.
+// R1 (CROWN_SHADOW_CODE) is untouched and stays off.
 export const CROWN_GLOW_ANCHOR='#include <lights_toon_pars_fragment>';
-export function crownGlowGlsl(ceil,p=GLOW_EDGE){
- const edge=p===1?'edge':`pow(edge,${p.toFixed(3)})`;
- return `
+const timesGlsl=(x,n)=>Array(n).fill(x).join('*');
+export const CROWN_GLOW_GLSL=`
 uniform float crownGlow;
 #if defined( USE_GRADIENTMAP ) && NUM_DIR_LIGHTS>0
 void RE_Direct_Crown(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in ToonMaterial material,inout ReflectedLight reflectedLight){
@@ -147,25 +150,24 @@ void RE_Direct_Crown(const in IncidentLight directLight,const in vec3 geometryPo
  float isSun=step(.9999,dot(directLight.direction,directionalLights[0].direction));
  float behind=max(dot(-geometryViewDir,directLight.direction),0.);
  float edge=1.-max(dot(geometryNormal,geometryViewDir),0.);
- float coord=mix(base,max(base,${ceil.toFixed(3)}),crownGlow*isSun*behind*behind*${edge});
+ float w=crownGlow*isSun*${timesGlsl('behind',CROWN_GLOW_BEHIND_POW)}*${timesGlsl('edge',CROWN_GLOW_EDGE_POW)};
+ float coord=mix(base,max(base,${CROWN_GLOW_CEIL.toFixed(3)}),w);
  vec3 irradiance=vec3(texture2D(gradientMap,vec2(coord,0.)).r)*directLight.color;
- reflectedLight.directDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor);
+ reflectedLight.directDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor)*(1.+${CROWN_GLOW_GAIN.toFixed(3)}*w);
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Crown
 #endif`;
-}
 export function rimLit(material,strength=.35,view=null){
  const compile=material.onBeforeCompile,key=material.customProgramCacheKey;
- const pick=()=>{const p=view?.crownGlowPick;return p&&CROWN_GLOW[p]>0?p:null;};
+ const glows=()=>!!view&&view.crownGlowOff!==true;
  material.userData.crownRim=true;
- material.customProgramCacheKey=()=>key.call(material)+'-rim'+strength+(pick()?'-glow1-'+pick():'');
+ material.customProgramCacheKey=()=>key.call(material)+'-rim'+strength+(glows()?'-glow':'');
  material.onBeforeCompile=shader=>{compile?.(shader);
-  const p=pick();
-  if(p){
+  if(glows()){
    if(!shader.fragmentShader.includes(CROWN_GLOW_ANCHOR))throw Error('rimLit: the crown glow\'s anchor is missing');
    shader.uniforms.crownGlow=view.crownGlowU??={value:0};
-   shader.fragmentShader=shader.fragmentShader.replace(CROWN_GLOW_ANCHOR,CROWN_GLOW_ANCHOR+crownGlowGlsl(CROWN_GLOW[p]));
+   shader.fragmentShader=shader.fragmentShader.replace(CROWN_GLOW_ANCHOR,CROWN_GLOW_ANCHOR+CROWN_GLOW_GLSL);
   }
   if(!CROWN_SHADOW_CODE){shader.vertexShader=CROWN_NO_SHADOW_HEAD+shader.vertexShader;shader.fragmentShader=CROWN_NO_SHADOW_HEAD+shader.fragmentShader;}
   shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>

@@ -201,15 +201,19 @@ const referenceShade = (base, f) => {
  return luminance(base.clone().lerp(DUSK, warmth * .55)) * gain * (.30 + .70 * smoothstep(-5, 7, e)) * (1 + .22 * (1 - smoothstep(-5, 7, e)));
 };
 
-// TREE CROWNS THAT GLOW AT A LOW SUN (piece 2 of the 1.0 work, step B2,
-// design A: docs/RESEARCH.md, *Step B2: crowns that glow at a low sun*).
-// NOTHING IN THE GAME READS THIS YET: the curve and the coordinate are here,
-// with their tests, before any shader carries them, so the GLSL and the tests
-// will read the same numbers. Facing a low sun, a painted crown standing
-// between the eye and the sun will have its ramp coordinate pulled up toward
-// a ceiling over its outer part, as if the sun were on it: the crown's own
-// colour in the sun's warm light, strongest at the silhouette, dark at the
-// core, and never brighter than its sunlit side.
+// TREE CROWNS THAT GLOW AT A LOW SUN (piece 2 of the 1.0 work, step B2:
+// docs/RESEARCH.md, *Step B2: crowns that glow at a low sun*). ON IN THE GAME,
+// on every tier, at the owner's pick of 5 December 2026 from pictures: "B:
+// Bolder 1, brighter leaves". Facing a low sun, a painted crown standing
+// between the eye and the sun has its ramp coordinate pulled up over its
+// outer part, as if the sun were on it, and the sun's light on the leaf made
+// brighter there: the crown's own green, strongest at the silhouette, dark at
+// the core. It passes the crown's sunlit side ON PURPOSE: the design's first
+// ceiling (never brighter than the sunlit side) left about 7 levels of 255
+// and read as nothing (docs/RESEARCH.md, *Why the trial was faint, and three
+// bolder candidates*). Passed over in the same pictures: mild, medium and
+// strong (that first ceiling), bold2 (light through the leaves) and bold3
+// (a golden edge).
 //
 // The curve, degrees of sun, all PLACED (the plan's choice, not measured or
 // published): nothing from GLOW_FROM up, whole by GLOW_FULL, held whole down
@@ -218,23 +222,28 @@ const referenceShade = (base, f) => {
 // crown and the light after sunset carries none). Dawn takes the same heights.
 export const GLOW_FROM = 20, GLOW_FULL = 6, GLOW_HOLD = 2, GLOW_END = 0;
 export const crownGlow = elevation => smoothstep(GLOW_FROM, GLOW_FULL, elevation) * smoothstep(GLOW_END, GLOW_HOLD, elevation);
-// The ceilings the coordinate is pulled toward, three strengths for the owner
-// to pick from pictures (PLACED). On the eight-step ramp (textures.js RAMP,
-// 70 to 250 of 255, linearly filtered) they land near 145, 175 and 215; the
-// sunlit side reaches 250, so no strength passes it. `off` pulls nothing.
-export const CROWN_GLOW = {off: 0, mild: .55, medium: .7, strong: .85};
-// The edge's power, p (PLACED; 1.5 is the other one to try): how fast the
-// pull falls from the silhouette toward the middle of the crown.
-export const GLOW_EDGE = 1;
-// The shader's coordinate, in JavaScript, for the tests: `base` today's ramp
+// The glow's numbers, the owner's pick ("Bolder 1"), all PLACED: picked by
+// eye from pictures on 5 December 2026, not measured or published.
+//   CROWN_GLOW_CEIL       the ramp coordinate the pull goes toward (1: the
+//                         top of the ramp, the sunlit side)
+//   CROWN_GLOW_BEHIND_POW behind's power: how narrow the angle to the sun it
+//                         shows in (a whole number: the shader multiplies)
+//   CROWN_GLOW_EDGE_POW   edge's power: how fast it falls from the silhouette
+//                         toward the middle (a whole number, as above)
+//   CROWN_GLOW_GAIN       the sun's term on the leaf times (1 + gain x w)
+export const CROWN_GLOW_CEIL = 1, CROWN_GLOW_BEHIND_POW = 2, CROWN_GLOW_EDGE_POW = 1, CROWN_GLOW_GAIN = 1.5;
+// The shader's numbers at one pixel, in JavaScript, for the tests
+// (textures.js CROWN_GLOW_GLSL works the same): `base` the unglowed ramp
 // coordinate (N.L x .5 + .5), `glow` crownGlow's 0 to 1, `behind` how far the
 // sun stands behind the crown (the view direction against the light, 0 to 1),
-// `edge` 1 - N.V (1 at the silhouette), `ceil` a CROWN_GLOW value. A pull, not
-// a floor: a floor of ceil x edge^2 rose above `base` only on the outer few
-// percent of a round crown (found in review, before any shader was written).
-export function glowCoord(base, glow, behind, edge, ceil, p = GLOW_EDGE) {
- const w = glow * behind * behind * Math.pow(Math.max(edge, 0), p);
- return base + (Math.max(base, ceil) - base) * w;
+// `edge` 1 - N.V (1 at the silhouette). Gives `w` the weight, `coord` the
+// ramp coordinate and `gain` what the sun's term on the leaf is multiplied
+// by. A pull, not a floor: a floor of ceil x edge^2 rose above `base` only on
+// the outer few percent of a round crown (found in review, before any shader
+// was written).
+export function crownGlowAt(base, glow, behind, edge) {
+ const w = glow * Math.max(behind, 0) ** CROWN_GLOW_BEHIND_POW * Math.max(edge, 0) ** CROWN_GLOW_EDGE_POW;
+ return {w, coord: base + (Math.max(base, CROWN_GLOW_CEIL) - base) * w, gain: 1 + CROWN_GLOW_GAIN * w};
 }
 
 // The hemisphere's sky colour for one instant, written into `out`: the base
@@ -367,7 +376,8 @@ export function solarState(hour, biomeSun, shade = null, fill = FILL) {
   // the first star shows.
   lamplight: smoothstep(10, -2, elevation),
   // How much a crown between the eye and a low sun glows (crownGlow above):
-  // 0 to 1, and 0 whenever the key light is the moon. Not read by the game yet.
+  // 0 to 1, and 0 whenever the key light is the moon. The renderer writes it
+  // into the crowns' one uniform every frame (textures.js rimLit).
   crownGlow: sunUp ? crownGlow(elevation) : 0,
  };
 }
