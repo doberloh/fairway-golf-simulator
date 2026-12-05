@@ -206,7 +206,85 @@ export function surfaceTextures(biome,kind){
 // freely each moves (`flex`, 0 rooted to 1 a leaf tip). The rustle on top of
 // the bend follows it, so a crown's outer lobes flutter and its core holds
 // still, instead of every leaf vertex shivering alike.
-export function windMaterial(material,view,strength=1,ground=false,crown=false,leaf=true,rooted=false,flexed=false){
+//
+// THE GRASS KEEPS ALL OF THE ABOVE; EVERYTHING ELSE THAT MOVES IS A BODY
+// (piece 2, 5 December 2026). The owner, of the trees and everything else
+// that is not grass: "It kinda looks like you are on an acid trip. Not that
+// the wind is moving the trees." What did it, read from the code
+// (docs/studies/fairway-1-0/p2-sway/DESIGN.md, local): the leaf rustle was one
+// 1.9 m plane wave rolling through every crown on the course in a fixed
+// direction whatever the wind, up to 16 cm on a tree and a bush alike, so
+// lobes swelled and squashed and whole stands rippled as one sheet; it ran at
+// No wind (breeze never falls below .55); small plants were four times as
+// free, the round flowers slid whole and the ferns sheared; and each tree
+// rocked on one pure sine you could count.
+// `body` (an options object, the ninth argument: {body: true, unit}) is what
+// trees, shrubs, palms, flowers, heath and ferns take now:
+// - The foot is still and the plant leans as one body along the wind, the
+//   cantilever bend from its root as before, curved back to its length.
+// - The lean is a share of the plant's height by the wind's LEVEL: with
+//   w = mph / 16, 0.85% x w^1.5 of the height (Light 0.1%, Medium 0.42%,
+//   Strong 0.85%), times (1 + 1.2 gust) and a sway of a third of it; at its
+//   peak at Strong 2.2% of the height on the trunk, 2.6% at an outer spray.
+//   NOTHING moves at No wind.
+// - Only the gust field's big bands (the grass's own 45 m by 160 m octave,
+//   carried downwind at the wind's speed, the small octave replaced by its
+//   mean): a front bends the rough and then the trees, and a crown no longer
+//   twitches to the 2-second ripples.
+// - Its own sway at 3 H^-0.75 a second as before, but two sines a golden
+//   ratio apart that calm between gusts: no loop to count.
+// - Limbs and sprays more toward their tips: a vertex's weight is how far
+//   out from the trunk's axis it is (2 x distance / height, to 1), on every
+//   model -- not `flex`, which means height in one pack and outwardness in
+//   another. Under a gust they lean further and dip a little.
+// - Foliage (`leaf`) flutters at most 2.6 cm at Strong, along the wind, on
+//   a 6 m wave carried downwind: each lobe moves as one piece.
+// `unit`: the model's own height in its units when it is not 1 (a fern frond
+// is .26), so the bend is measured on the plant's real height.
+// A `strength` of 0 (the fallen sticks) is drawn still: no gust work at all.
+// PLACED: every number in this block.
+export function windMaterial(material,view,strength=1,ground=false,crown=false,leaf=true,rooted=false,flexed=false,{body=false,unit=1}={}){
+ if(strength===0||body){
+  const still=strength===0,S=strength.toFixed(3),U=(+unit).toFixed(3);
+  material.onBeforeCompile=shader=>{
+   if(!still){
+    shader.uniforms.foliageTime=view.foliageTime;shader.uniforms.breeze=view.breeze;
+    shader.uniforms.windVec=view.windVec;shader.uniforms.sway=view.sway??{value:1};
+    shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+uniform float foliageTime; uniform float breeze; uniform vec2 windVec; uniform float sway;${rooted?'\nattribute vec4 treeRoot;':''}
+/* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float gustHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float gustNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gustHash(i),gustHash(i+vec2(1.,0.)),f.x),mix(gustHash(i+vec2(0.,1.)),gustHash(i+vec2(1.,1.)),f.x),f.y);}`);
+   }
+   shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=vec4(transformed,1.0);
+  #ifdef USE_INSTANCING
+   mvPosition=instanceMatrix*mvPosition;${still?'':`
+   // The wind's level, 0 at No wind to 1 at Strong (breeze is .55 + .07 a mph).
+   float windW=clamp((breeze-.55)*.8929,0.,1.),windA=windW*sqrt(windW);
+   vec3 root=${rooted?'treeRoot.xyz':'instanceMatrix[3].xyz'};float H=${rooted?'treeRoot.w':'length(instanceMatrix[1].xyz)'}*${U};
+   float L=H*sway*${S}*.0085*windA;
+   if(L>0.){
+    vec2 across=vec2(-windVec.y,windVec.x);
+    float carry=max(1.5,(breeze-.55)/.07*.447);
+    float gust=smoothstep(.35,.8,gustNoise(vec2((dot(root.xz,windVec)-carry*foliageTime)/45.,dot(root.xz,across)/160.))*.75+.125);
+    float phase=fract(root.x*.618+root.z*.382)*6.2832;
+    vec3 rel=mvPosition.xyz-root;float len=length(rel);
+    float up=clamp(rel.y/H,0.,1.2),shape=up*up*(3.-up)*.5;
+    float swing=clamp(3.*inversesqrt(H*sqrt(H)),.12,1.2)*6.2832*foliageTime;
+    float s1=sin(swing+phase),s2=sin(1.618*swing+2.4*phase),calm=.3+.7*gust;
+    float limb=clamp(2.*length(rel.xz)/H,0.,1.);limb*=limb;
+    float bend=L*(1.+1.2*gust+.35*calm*(.62*s1+.38*s2))*(1.+.2*limb);
+    rel.xz+=(windVec*bend+across*(L*.25*calm*(s1-s2)))*shape;
+    rel.y-=.2*L*gust*limb;
+    if(len>1e-4)rel=normalize(rel)*len;
+    mvPosition.xyz=root+rel;${leaf?`
+    mvPosition.xyz+=vec3(windVec.x,.25,windVec.y)*(sin(1.05*(dot(mvPosition.xz,windVec)-carry*foliageTime)+phase)*min(.03*H*${S},.026*windA)*(.4+.6*gust)*limb*sway);`:''}
+   }`}
+  #endif
+  mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`);
+  };
+  material.customProgramCacheKey=()=>still?'breeze-still':`breeze-body-v1-${strength}-${unit}-${leaf}-${rooted}`;
+  return material;
+ }
  material.onBeforeCompile=shader=>{
   shader.uniforms.foliageTime=view.foliageTime;shader.uniforms.breeze=view.breeze;
   shader.uniforms.windVec=view.windVec;shader.uniforms.sway=view.sway??{value:1};

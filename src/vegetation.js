@@ -280,7 +280,7 @@ function addModelSpecies(view,kind,trees){
    // Tree bark darkens when the course is wet (weather-look.js WET_ROLE). A
    // userData tag: three never reads it into a program's cache key.
    if(role==='bark')base.userData.wetRole='bark';
-   const swayed=sway&&['leaf','bark','accent'].includes(role)?windMaterial(base,view,sway,false,true,role!=='bark',false,painted):base;
+   const swayed=sway&&['leaf','bark','accent'].includes(role)?windMaterial(base,view,sway,false,true,role!=='bark',false,painted,{body:true}):base;
    // A painted crown catches a rim of sky at its edges (textures.js rimLit).
    const lit=painted&&role==='leaf'?rimLit(swayed):swayed;
    materials.set(key,view.snowTops?snowTopped(lit):lit);
@@ -334,7 +334,7 @@ function addSpecies(view,kind,trees){
  // The whole tree bends as one, the same way the imported ones do: trunk,
  // branches and leaves all bend about the tree's own root (`treeRoot`, filled
  // in `instance` below), so a leaf piece never parts from its branch.
- if(!STILL.has(kind)){const s=['pine','spruce','cedar'].includes(kind)?.7:1;windMaterial(materials.bark,view,s,false,true,false,true);windMaterial(materials.leaf,view,s,false,true,true,true);}
+ if(!STILL.has(kind)){const s=['pine','spruce','cedar'].includes(kind)?.7:1;windMaterial(materials.bark,view,s,false,true,false,true,false,{body:true});windMaterial(materials.leaf,view,s,false,true,true,true,false,{body:true});}
  let trunkMatrices=[],branchMatrices=[],leafMatrices=[],leafColors=[],trunkOwners=[],branchOwners=[],leafOwners=[],currentTree;
  const branch=(a,b,r1,r2=r1)=>{dummy.position.copy(a).add(b).multiplyScalar(.5);dummy.quaternion.setFromUnitVectors(UP,b.clone().sub(a).normalize());dummy.scale.set(r1,a.distanceTo(b),r2);dummy.updateMatrix();branchMatrices.push(dummy.matrix.clone());branchOwners.push(currentTree);};
  const leaf=(x,y,z,sx,sy,sz,rotation,tint)=>{dummy.position.set(x,y,z);dummy.rotation.set(...rotation);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();leafMatrices.push(dummy.matrix.clone());leafColors.push(tint.clone());leafOwners.push(currentTree);};
@@ -1589,11 +1589,13 @@ function addGroundCover(view){
   // Counted for a capture's --eval (the carpet's blade budget): drawn, and left off lawn.
   view.groundBlades={drawn,skipped:bladesSkipped,natives};
  }else{view.groundBlades={drawn:grass.length,skipped:bladesSkipped};instance(blade,bladeMat,grass,grassColors,false);}
- instance(new T.IcosahedronGeometry(1,0),windMaterial(mat('#fff'),view,.16),flowers,flowerColors,false);
+ // The round flowers bend from their middle as a body (textures.js
+ // windMaterial `body`): their lower half still, never sliding whole.
+ instance(new T.IcosahedronGeometry(1,0),windMaterial(mat('#fff'),view,2,false,true,true,false,false,{body:true}),flowers,flowerColors,false);
  // Drawn only to two-fifths of the long grass's reach, sinking before it
  // stops (sinkBeyond): flowers by the thousand to the horizon were 8 M
  // triangles of a Midwest frame.
- if(flowerEntries.length){const fm=new Map(),reach=(view.quality?.longGrassReach??0)*.4;instanceModels(group,flowerEntries,(role,variant,painted)=>{const key=painted?'p':'f';if(!fm.has(key))fm.set(key,sinkBeyond(groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:!!painted,gradientMap:toonRamp(view)}),view,4,false,true,true,false,!!painted)),reach));return fm.get(key);},({mesh})=>{mesh.castShadow=false;if(reach)mesh.userData.cullReach=reach;});}
+ if(flowerEntries.length){const fm=new Map(),reach=(view.quality?.longGrassReach??0)*.4;instanceModels(group,flowerEntries,(role,variant,painted)=>{const key=painted?'p':'f';if(!fm.has(key))fm.set(key,sinkBeyond(groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:!!painted,gradientMap:toonRamp(view)}),view,2,false,true,true,false,!!painted,{body:true})),reach));return fm.get(key);},({mesh})=>{mesh.castShadow=false;if(reach)mesh.userData.cullReach=reach;});}
 }
 
 // THE COLONIES AND FAR BLADES PAINTED AGAIN (addNearbyGrass, when the
@@ -1683,7 +1685,9 @@ function addNearbyGrass(view){
   const sv=[],tri=[[0,.05],[.043,-.025],[-.043,-.025]];
   for(let k=0;k<3;k++){const [y0,z0]=tri[k],[y1,z1]=tri[(k+1)%3];sv.push(-.5,y0+.03,z0,.5,y0+.03,z0,.5,y1+.03,z1,-.5,y0+.03,z0,.5,y1+.03,z1,-.5,y1+.03,z1);}
   stickGeo=new T.BufferGeometry();stickGeo.setAttribute('position',new T.Float32BufferAttribute(sv,3));stickGeo.computeVertexNormals();
-  frondMat=fadeOut(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,gradientMap:toonRamp(view)}),view,.3,true));
+  // A frond bends from its foot as a body, measured on its .26 of a unit
+  // (textures.js windMaterial `body`), not pushed and stretched by its height.
+  frondMat=fadeOut(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,gradientMap:toonRamp(view)}),view,2,false,true,true,false,false,{body:true,unit:.26}));
   stickMat=fadeOut(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,gradientMap:toonRamp(view)}),view,0,true),true);
   view.lazyMaterials?.push(frondMat,stickMat);
   view.resources?.push(frondGeo,stickGeo);
@@ -1751,7 +1755,7 @@ function addNearbyGrass(view){
  // Past the tiles, addFarHeath's domes take over in the same colours.
  const heathParts=hasHeath(w)?modelParts(familyModels('heatherbush')[0]??''):null;
  const heathLeaf=new T.Color(heathColours(w.settings.biome).leaf),heathAccent=new T.Color(heathColours(w.settings.biome).accent);
- if(heathParts&&!clumpMat){clumpMat=fadeOut(groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,4,false,true,true,false,true)));view.lazyMaterials?.push(clumpMat);}
+ if(heathParts&&!clumpMat){clumpMat=fadeOut(groundLit(windMaterial(new T.MeshToonMaterial({color:'#ffffff',side:T.DoubleSide,vertexColors:true,gradientMap:toonRamp(view)}),view,2,false,true,true,false,true,{body:true})));view.lazyMaterials?.push(clumpMat);}
  if(heathParts)for(const p of heathParts)standIn(p.geometry,clumpMat);
  const partsTile=(parts,matrices,leaf,accent)=>parts.map(p=>{
   const m=new T.InstancedMesh(p.geometry,clumpMat,matrices.length);
