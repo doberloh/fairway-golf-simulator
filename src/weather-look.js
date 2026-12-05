@@ -4,7 +4,8 @@
 //
 // Pure: no DOM, no three.js. A colour is any {r, g, b} (three's Color is one),
 // written in place. renderer.js applies the result each frame from one state
-// on the view, `weather` = {cover, wetness}, default {0, 0}. Nothing in the
+// on the view, `weather` = {cover, wetness, rain}, default {0, 0, 0} (rain:
+// step C2; the shower's own numbers are in rain-look.js). Nothing in the
 // game sets it yet (steps C5 and C6 will, from weather.js `weatherAt`); a
 // capture sets `window.__view.weather` to show it.
 //
@@ -111,6 +112,25 @@ const clamp01 = v => Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;
 export const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const step = (v, s) => Math.round(v / s) * s;
 
+// RAIN (step C2, the passing shower; the rest of the shower's numbers are in
+// rain-look.js, which re-exports these three). Rain falls only from a cover
+// of HOLD_COVER up, where the sun's map, the cascades and the god rays have
+// already stopped: below it the effective rain is exactly 0, whatever the
+// state says. In rain the deck's grey is RAIN_GLOOM darker at full rain (PLACED);
+// at night the deck's floor (DECK_NIGHT_FLOOR, the owner's pick) still wins,
+// so a rainy night is never darker than a dry one under the same deck.
+export const RAIN_GLOOM = .12;
+export function effectiveRain(cover, rain) {
+ const c = clamp01(cover), r = clamp01(rain);
+ return c >= HOLD_COVER ? r : 0;
+}
+// The rain's two fields of the look: the effective rain, and `gloom`, the
+// deck grey's factor (deckGrey's `k`), exactly 1 with no rain.
+export function rainState({cover = 0, rain = 0} = {}) {
+ const r = effectiveRain(cover, rain);
+ return {rain: r, gloom: r > 0 ? 1 - RAIN_GLOOM * r : 1};
+}
+
 // THE LOOK FOR ONE STATE.
 // In:  cover 0..1 (0 today's sky, 1 a full deck), wetness 0..1 (0 dry, 1
 //      soaked), dayness 0..1 (daylight.js solarState's), all optional; a
@@ -131,13 +151,16 @@ const step = (v, s) => Math.round(v / s) * s;
 //    streaks' share (1 - sky).
 //  - wet: wetness in whole WET_STEPs (0 dry), and sheen: the sheen cue's
 //    factor (1 dry).
-export function weatherLook({cover = 0, wetness = 0, dayness = 1} = {}) {
+//  - rain: the effective rain (step C2: 0 below HOLD_COVER), and gloom: the
+//    deck grey's factor in rain (1 with none). `rain` in is 0..1, optional.
+export function weatherLook({cover = 0, wetness = 0, rain = 0, dayness = 1} = {}) {
  const c = clamp01(cover), w = clamp01(wetness), day = Number.isFinite(dayness) ? clamp01(dayness) : 1;
  const dim = smooth(DIM_FROM, DIM_FULL, c);
  const shadow = 1 - smooth(SHADOW_FROM, HOLD_COVER, c), hold = c >= HOLD_COVER;
  const wet = Math.min(1, step(w, WET_STEP));
+ const rs = rainState({cover: c, rain});
  return {
-  identity: c === 0 && w === 0, cover: c, wetness: w,
+  identity: c === 0 && w === 0 && rs.rain === 0, cover: c, wetness: w, rain: rs.rain, gloom: rs.gloom,
   dim, key: 1 - (1 - (KEY_NIGHT + (KEY_OVERCAST - KEY_NIGHT) * day)) * dim, deckFloor: DECK_NIGHT_FLOOR * (1 - day) * dim,
   keyGrey: KEY_GREY * dim, hemiGrey: HEMI_GREY * dim, sky: SKY_GREY * dim,
   hemiGain: 1 + (HEMI_GAIN - 1) * dim * day, exposure: 1 + (EXPOSURE_LIFT - 1) * dim * day,
@@ -185,9 +208,11 @@ export function deckGrey(horizon, out, k = 1) {
 export function deckSky(look, u, air = [], scratch = {r: 0, g: 0, b: 0}) {
  const t = look.sky;
  if (!(t > 0)) return scratch;
- const g = deckGrey(u.horizon, scratch);
+ // In rain the grey is `gloom` darker (1 with none, so dry is unchanged).
+ const g = deckGrey(u.horizon, scratch, look.gloom ?? 1);
  // At night the deck's grey is never darker than its floor (`deckFloor`, 0 by
- // day): a soft dark grey, so the tree line still reads against it.
+ // day): a soft dark grey, so the tree line still reads against it. Applied
+ // after the rain's gloom, so a rainy night keeps the floor too.
  { const y = luma(g), f = look.deckFloor || 0; if (y < f) { if (y > 0) { const k = f / y; g.r *= k; g.g *= k; g.b *= k; } else { g.r = f * DECK_TINT[0]; g.g = f * DECK_TINT[1]; g.b = f * DECK_TINT[2]; } } }
  lerpInto(u.top, g.r * DECK_TOP, g.g * DECK_TOP, g.b * DECK_TOP, t);
  lerpInto(u.horizon, g.r, g.g, g.b, t);

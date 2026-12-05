@@ -24604,7 +24604,8 @@ nothing. Not seen in the game, because there is nothing to see.
 **What it is.** `src/weather-look.js` (pure; tests/weather-look.test.mjs)
 turns one state, `{cover, wetness}` (0 to 1 each, step C0's numbers), into
 every value the drawing needs; renderer.js applies it each frame from
-`view.weather`, default `{0, 0}` (the block *THE WEATHER, DRAWN ONLY*).
+`view.weather`, default `{0, 0}` (the block *THE WEATHER, DRAWN ONLY*;
+since step C2 the state also carries `rain`, default 0: *step C2*, below).
 Nothing in the game sets it yet: steps C5 and C6 will, from `weatherAt`. A
 capture sets `window.__view.weather`. Not seen by a person in play.
 
@@ -24850,7 +24851,8 @@ then today (fadeMaterial's copies are made when a course is built).
   squares instead costs one repaint per wetness step, spread over frames.
 - **A greens-only sheen**: `cueSheen` covers fairway, fringe and green
   together; a greens-only lift would be shader text.
-- **The fog closing in** is step C2's.
+- **The fog closing in** is step C2's (built: *step C2, a passing shower*,
+  below).
 
 **The owner's two picks (the work page, 4 December 2026, 7:12 pm).** Sheets
 in bench/shots/overhaul/p2-overcast-sheets/ (local), made from one study
@@ -24874,6 +24876,188 @@ Console through every state by day and floodlit on Phone, Medium and Ultra:
 no error (a GL_INVALID_OPERATION texture-format warning appears in the
 capture harness on the build before as well). The capture scripts (local):
 docs/studies/fairway-1-0/p2-overcast/.
+
+### Weather (piece 2): step C2, a passing shower, drawn only (4 December 2026)
+
+**What it is.** Under a deck that rains: fine streaks round the camera, the
+distance closing in, the deck a little darker, the water rained on. From one
+more field of the view's state, `rain` (0 to 1, weather.js `weatherAt`'s own
+number), beside `cover` and `wetness`: `view.weather = {cover, wetness,
+rain}`. Nothing in the game sets it yet (steps C5 and C6 will); a capture sets
+`window.__view.weather`. Drawn only: no ball, no save, no room touched.
+
+**The rule: rain is paid for by the deck.** The effective rain is exactly 0
+below a cover of HOLD_COVER (.85), whatever the state says (weather-look.js
+`effectiveRain`, `rainState`), and the streaks and the fog move only while
+the sun's map is held (`weatherHold`) and the clock runs (renderer.js
+`weatherRain`). weather.js's fronts rain under a cover of .9 to .98 only, so
+the game never asks for rain in a clear sky. Under a deck C1 has already
+stopped the sun's shadow redraws, the cascades and the god rays; the shower
+spends part of that: one draw.
+
+**Where it is drawn.**
+- `src/rain.js` (three.js): the streaks. ONE new program
+  (`'fairway-rain-v1'`), one draw, one quad per streak (an instanced quad, a
+  pool of 11,200 seeds, about 180 kB, built once for every tier and pick).
+  Unlit; the tone-mapping and colour-space chunks a lit material has; drawn
+  from both sides (below, *a bug the pictures found*).
+- `src/rain-look.js` (pure, Node tests): every number below.
+- `src/renderer.js`, THE WEATHER, DRAWN ONLY: `weatherRain` (after the tier's
+  fog is written each frame: the ease, the fog, the lamps, the water) and
+  `weatherRainDraw` (just before the frame is drawn: the streaks' numbers).
+  Outside the block: `prepareRain`, `settleRain`, `litLampPlaces`, and hooks
+  in `ready`, `probeCapture`, `dressWater`, `build` and `applyQuality`.
+
+**Built only for a round that can rain.** `view.rainAhead` (from weather.js
+`roundRains`, which C5 and C6 will use; a capture sets it now, before the
+course is built) builds the streaks in `ready` as a stand-in, so the compile
+and the first frame build and first draw the program behind the loading
+screen. A steady round never builds them: no rain geometry, material,
+program or attribute, and the frame pays two comparisons (`weatherRain`) and
+one (`weatherRainDraw`). Rain with no warning builds them on the spot
+(`compileAsync`, one draw into one pixel, shown once linked); the fog, the
+gloom and the water come in meanwhile. The rain is hidden from the ponds'
+photographs and from `ready`'s probe compile, so no probe version of its
+program is built.
+
+**A field fixed in the world, seen through a window.** Each streak is a seed
+spread over a 36 x 32 x 36 m box that repeats along the world's axes and
+falls with time; it is drawn only inside a box of that size centred 10 m
+along the view. A streak leaving one face comes back on the opposite one;
+the fades are 0 wherever that can be seen. Tested over three 240-frame
+paths: a camera moving 3 m and climbing 1 m a frame, turning 5 and tilting 2
+degrees a frame near level, and any view up or down at a walking pace: no
+wrapping streak shows above 5% of its strength within 60 degrees of the
+view's centre. A first window (36 x 22 x 36 m, centred along the level view,
+faded over 4 m from each face, judged by "behind the eye" alone) failed it:
+a world-aligned box's face is as near as 18 - 10 sin 45 = 11 m from the eye
+on the diagonal, and streaks wrapping there showed at up to 95%. The limit:
+a player's own lens past about 100 degrees (the camera settings allow 140)
+could see a face. The fall's offset is worked in JavaScript doubles and
+wrapped before the shader sees it (FALL x time after an hour is 25 km, which
+32-bit floats jitter by centimetres).
+
+**The numbers, all PLACED** (chosen, not measured or published; rain-look.js,
+and RAIN_GLOOM in weather-look.js):
+| Name | Value | What |
+| --- | --- | --- |
+| RAIN_TIERS streaks | Phone 1,200, Low 1,500, Medium 4,000, High 6,000, Ultra 8,000 | at full rain; about 6% of them in view (the window's volume against the view's cone out to 18 m) |
+| RAIN_TIERS length | .55, .6, .7, .7, .7 m | a streak's length |
+| RAIN_PICKS | fine (count .6, length .7, opacity .8), steady (1, 1, 1), heavy (1.4, 1.35, 1.15) | the owner's options (`view.rainPick`); steady is what the code uses |
+| BOX, AHEAD | 36 x 32 x 36 m, 10 m | the window, and its centre along the view |
+| NEAR, FAR, EDGE | 1.2 to 2.5 m, 13 to 18 m, 5 m | the fades: in near the eye, out far from it, out inside each face |
+| FALL | 7 m/s | placed a little above a 2 mm drop's fall of about 6.5 m/s (general physics, no source recorded) |
+| SLANT_SHARE, SLANT_MAX | .7, 30 degrees | the wind's speed carried sideways, and the cap; drifting the way the cloud banks drift (sky-clouds.js `bankWind`) |
+| WIDTH_PX, ALPHA | 1.4 CSS px, .32 | a streak's width (times the pixel ratio, plus about a pixel of soft side) and peak opacity (half of it at the lightest rain) |
+| RAIN_BRIGHT | 1.25 | the streaks' colour: the fog's grey times this |
+| LAMP_LIFT, LAMP_CAP | .55, .9 | under lit floodlights, this share of the way to the lamps' colour; luminance never above .9 (bloom starts at 1.05, bloom.js) |
+| LAMP_NEAR, LAMP_FAR, LAMP_EVERY | 25 m, 70 m, .5 s | how lit the air near the camera is (`lampAir`): full within 25 m of a lit lamp, nothing past 70; one number, worked twice a second |
+| RAIN_GLOOM | .12 | the deck's grey this much darker at full rain (weather-look.js); the owner's night floor (DECK_NIGHT_FLOOR .1) is applied after it, so a rainy night is never darker than a dry one under the same deck |
+| FOG_PICKS | veil 400 m / 3 km, close 200 m / 2 km, thick 120 m / 1.2 km | the fog's near and far at full rain (`view.rainFogPick`), never further than the tier's own; close is what the code uses |
+| FOG_OVERVIEW | .6 | the overview's own fog times this at full rain (no streaks in the overview: its near plane is lifted past most of the window) |
+| EASE | 3 s | a whole rain's change; the streaks, the fog and the water follow it |
+| WATER_CHOP, WATER_PAW, WATER_MIRROR | +.35, +.5, +.6 (mirror at most 1) | added at full rain to the shared chop (.55), each pond's cat's-paws (.35 to 1) and the pond mirror's blur (0 to 1) |
+
+**The fog is the draw distance.** The rain's fog is applied after the tier
+writes its own each frame, and the far plane (5% past the fog, at least
+1.5 km) follows: on High at full rain from 9.45 km to 2.1 km. In full rain
+the longest hole's green is under a quarter fogged from 600 m (tested).
+
+**Night.** The streaks take the fog's colour, which the clock darkens and the
+deck greys: with the lamps off they are the dark fog's grey times 1.25,
+never brighter (tested). Under lit floodlights they go toward the lamps'
+colour by how lit the air near the camera is, never past luminance .9.
+
+**The water rained on (W1, every tier, no program).** Three values the water
+already had: the shared chop (`waterChop`), the pond mirror's blur
+(`mirrorWind`, where the mirror is drawn) and each pond's cat's-paws
+(`pawK`). `pawK` was made inside the water's `onBeforeCompile`, out of
+reach; it is now made once beside it, the same uniform, with the shader text
+and cache key unchanged (`fairway-water-v29-*`). Each value is written back
+exactly from its base when the rain has gone. Rings on the water (W2) are
+not built: a later option for the owner, from pictures.
+
+**What is drawn, counted** (4 December 2026; three's own counts over every
+render of one frame, shadow maps, mask, probes and the main one included;
+Classic Parkland, seed FAIRWAY, tee of hole 10, 17:30, 1600 x 900; a still
+camera, then a camera moving 1 m a frame averaged over 30 frames). These are
+counts, not timings, and were taken while a game later came onto the card:
+| Tier | Clear | Deck (C1) | Shower | Moving: clear / deck / shower |
+| --- | --- | --- | --- | --- |
+| Phone | 174 draws, 828 k triangles | 174, 828 k | 175, 830 k | 213, 1,046 k / 175, 866 k / 176, 869 k |
+| Low | 261, 5.67 M | 186, 3.21 M | 187, 3.21 M | 255, 5.64 M / 182, 3.19 M / 183, 3.19 M |
+| Medium | 339, 6.73 M | 237, 4.14 M | 237, 4.15 M | 320, 6.63 M / 224, 4.05 M / 224, 4.06 M |
+| High | 453, 13.19 M | 265, 6.94 M | 265, 6.94 M | 398, 11.84 M / 260, 6.97 M / 260, 6.98 M |
+| Ultra | 371, 14.21 M | 273, 10.44 M | 273, 10.45 M | 414, 15.76 M / 273, 10.54 M / 273, 10.55 M |
+- The streaks are in every shower count: three counts a draw's triangles as
+  submitted (index count times instances), whatever the card then culls, so
+  these counts, taken before the both-sides fix below, include the streaks'
+  draw on every tier. On Phone and Low the shower is exactly the deck plus
+  one draw and twice the streaks in triangles (+2,400, +3,000). On Medium,
+  High and Ultra the draws are equal and the triangles rise by less than the
+  streaks' 8, 12 and 16 thousand (+7,114, +5,208, +6,770): something else
+  stopped being drawn, one draw and about 0.9, 6.8 and 9.2 thousand
+  triangles. Which object that is was not recorded: not established (the
+  shorter far plane, 9.45 or 5.8 km down to 2.1 km, is the likely cause, not
+  checked). Either way the closed fog takes back at most a draw and a few
+  thousand triangles on this course.
+- By count the shower is under the clear frame on every tier, except Phone
+  with a still camera: there the deck saves nothing and the shower is one
+  draw and about 2.4 thousand triangles over clear. The deck measured about
+  9% faster than clear on Phone (C1's measurement), so the shower is expected
+  under clear there, but that is NOT measured. Phone keeps its streaks for
+  now; if it measures slower than clear, Phone loses its streaks
+  (RAIN_TIERS.phone to 0) and keeps the grey, the fog and the rough water.
+- Frame time: NOT measured (a shower against clear, and a steady round
+  against the build before, every tier: owed with the card free, TODO).
+  Nothing about C2 is called faster or level.
+
+**Programs** (counts, beside a game). A steady round (no `rainAhead`) builds
+no rain: Phone 153, Medium 149, Ultra 115 programs, the same as the build
+before (C1's). Medium's cache keys are identical; Phone's and Ultra's differ
+in 30 and 22 keys exactly as two loads of the build before differ from each
+other (shader ids by load order and a light-count field): load to load, not
+the change. A `rainAhead` course builds the rain's programs behind the
+loading screen (Ultra: two, one per light state) and none after the course
+is up when a shower starts; rain with no warning builds the same two on the
+spot (the fallback).
+
+**A bug the pictures found.** The streak's quad is widened across its line
+on screen, so which way it winds depends on which way the streak runs there.
+Drawn from the front side only, every streak was culled and nothing showed,
+while the frame's draw count still listed the draw. The material is drawn
+from both sides (`side: DoubleSide`); tests/rain.test.mjs holds it.
+
+**Seen** only in still pictures from a hooked capture build (local, in
+bench/shots/overhaul/p2-shower-sheets/): `look-phone`, `look-medium` and
+`look-high` (with full-size crops `*-crop`), `options-streaks-high`,
+`options-distance-high`, `night-high` (lamps off: barely seen, no glow;
+floodlit: the streaks lighten), `pop-flyover-high` (six consecutive frames
+at 3 m and 2 degrees a frame) and `pop-teleport-high` (a 180 m jump). Not
+seen in motion, not played; Low and Ultra not pictured. On Phone only a few
+streaks show in a frame (about 70 on screen by the window's sums).
+
+**The owner's two looks are open** (the work page, `q-p2-rain-streaks`:
+fine / steady / heavy; `q-p2-rain-distance`: veil 400 m and 3 km / close
+200 m and 2 km / thick 120 m and 1.2 km). The code uses B for both until
+they answer.
+
+**Left out**: splashes on the ground and the ball, drops on the lens (new
+draws or a full-screen pass); rain stopping at the canopy (a height map read
+in the streaks' shader); puddles (the ground's program, which every round
+uses); rings on rivers and creeks; rain outside a deck; the darker rain deck
+in the ponds' sky picture (it is retaken by the dome's grey step, not the
+gloom).
+
+**Checks.** On the wired code, 4 December 2026, beside a game: seven test
+files one at a time (rain, rain-look, weather-look, weather, bank-shade,
+three-namespace, core), 85 of 85 passed; one build; four smoke journeys in
+one run (boot, no-late-shaders, ball-light-shaders, look), 4 of 4. NOT run
+on C2, owed with the card free: the whole suite, the whole smoke run, any
+frame measurement. No GENERATOR, SCHEMA or BUILT bump (drawing only):
+`node tools/biome-fingerprint.mjs --check` on the wired code, every biome
+unchanged.
+The capture scripts (local): docs/studies/fairway-1-0/p2-shower/.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

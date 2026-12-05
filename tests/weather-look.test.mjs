@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {weatherLook, bankCoverFor, deckSky, keyColour, hemiColour, wetTint, wetMaterials, greyInto, lerpInto, scaleInto, luma,
- KEY_OVERCAST, HOLD_COVER, BANK_DECK, BANK_STEP, WET_STEP, WET_KINDS, SAND_WET, SAND_WET_MIX} from '../src/weather-look.js';
+ KEY_OVERCAST, HOLD_COVER, BANK_DECK, BANK_STEP, WET_STEP, WET_KINDS, SAND_WET, SAND_WET_MIX, RAIN_GLOOM} from '../src/weather-look.js';
 import {bakeSky, DEFAULT_SKY, BANK_EDGE} from '../src/sky-clouds.js';
 import {BIOMES} from '../src/biomes.js';
 
@@ -140,6 +140,38 @@ test('a deck goes grey from the clock\'s own horizon: dusk stays dull, night sta
  assert.ok(Math.abs(day.horizon.r - day.horizon.g) < .08 && Math.abs(day.horizon.b - day.horizon.g) < .1);
  assert.ok(luma(day.bankShade) < luma(day.bankLit));
  assert.ok(day.moonAmount < .2 && day.streak < .3);
+});
+
+// Step C2, the passing shower.
+test('rain counts only under a deck: identity stays true for rain in a clear sky, gloom exactly 1 with no rain', () => {
+ for (const dayness of [0, .5, 1]) {
+  const dry = weatherLook({cover: 0, wetness: 0, rain: 0, dayness});
+  assert.equal(dry.rain, 0); assert.equal(dry.gloom, 1); assert.equal(dry.identity, true);
+  for (const cover of [0, .5, HOLD_COVER - .001]) {
+   const l = weatherLook({cover, rain: 1, dayness});
+   assert.equal(l.rain, 0); assert.equal(l.gloom, 1);
+   if (cover === 0) assert.equal(l.identity, true, 'rain with no deck is a steady frame');
+  }
+  for (const cover of [HOLD_COVER, .95]) for (const rain of [.4, 1]) {
+   const l = weatherLook({cover, rain, dayness});
+   assert.equal(l.rain, rain); assert.equal(l.identity, false); assert.ok(Math.abs(l.gloom - (1 - RAIN_GLOOM * rain)) < 1e-12);
+  }
+ }
+ // A deck with no rain is exactly C1's deck.
+ const a = weatherLook({cover: .95, wetness: .3, dayness: .4}), b = weatherLook({cover: .95, wetness: .3, rain: 0, dayness: .4});
+ assert.deepEqual(a, b);
+});
+
+test('rain darkens the deck by day; at night the owner\'s floor still holds', () => {
+ const grey = (look, horizon) => { const u = {top: col(...horizon), horizon: col(...horizon)}; return deckSky(look, u, [], col(0, 0, 0)); };
+ const day = [.6, .75, .85];
+ const dry = grey(weatherLook({cover: .95, dayness: 1}), day), wet = grey(weatherLook({cover: .95, rain: 1, dayness: 1}), day);
+ assert.ok(Math.abs(luma(wet) / luma(dry) - (1 - RAIN_GLOOM)) < 1e-9, 'by day the grey is RAIN_GLOOM darker');
+ const night = [.004, .006, .03];
+ const nDry = weatherLook({cover: .95, dayness: 0}), nWet = weatherLook({cover: .95, rain: 1, dayness: 0});
+ const gd = grey(nDry, night), gw = grey(nWet, night);
+ assert.ok(luma(gw) >= nWet.deckFloor - 1e-12, 'never under the floor');
+ assert.ok(Math.abs(luma(gw) - luma(gd)) < 1e-12, 'where the floor holds a rainy night is a dry night');
 });
 
 test('wet: turf darker, sand toward the beach\'s wet sand, sheen up, in whole steps', () => {

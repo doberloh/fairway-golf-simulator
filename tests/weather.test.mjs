@@ -7,7 +7,7 @@
 // carries and compares it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {weatherAt, weatherChoice, shotKeyOf, forecastFor, frontEarliest, GUST_SPEED, GUST_DEGREES, WEATHER_CHOICES} from '../src/weather.js';
+import {weatherAt, weatherChoice, shotKeyOf, forecastFor, frontEarliest, roundRains, GUST_SPEED, GUST_DEGREES, WEATHER_CHOICES} from '../src/weather.js';
 import {DEFAULT_COURSE, PLAY_KEYS, playScope, generationKeys, validateSettings, migrateSettings, SCHEMA_VERSION} from '../src/settings-schema.js';
 import {settingsDiff} from '../src/course-library.js';
 import {Round} from '../src/game.js';
@@ -235,4 +235,20 @@ test('the weather travels in a saved round and a room’s start, as the turf doe
  assert.equal(lib.findRound(plain.id).settings.weather, undefined, 'none saved, none read: steady');
  const start = readMessage({t: 'start', record: {settings: {...DEFAULT_COURSE, courseName: 'Pines', weather: 'changing'}, round}, shotNo: 0, seq: 1});
  assert.equal(start.record.settings.weather, 'changing');
+});
+
+// Step C2: whether the view builds the rain behind the loading screen.
+test('a round rains somewhere exactly when roundRains says so; steady never', () => {
+ let rains = 0, dry = 0;
+ for (const weather of ['changing', 'forecast']) for (const holes of [9, 18]) for (const seed of SEEDS.slice(0, 200)) {
+  const any = Array.from({length: holes}, (_, hole) => weatherAt({seed, weather, hole, holes, base: BASES[1]}).rain > 0).some(Boolean);
+  assert.equal(roundRains({seed, weather, holes}), any, `${weather} ${holes} ${seed}`);
+  any ? rains++ : dry++;
+ }
+ assert.ok(rains > 0 && dry > 0, 'both kinds of round are seen');
+ for (const holes of [9, 18, undefined]) for (const seed of SEEDS.slice(0, 20)) assert.equal(roundRains({seed, weather: 'steady', holes}), false);
+ assert.equal(roundRains({seed: 'x', weather: 'nonsense', holes: 18}), false, 'a garbled choice is steady');
+ assert.equal(roundRains(), false);
+ // An endless run may rain in any block of eighteen.
+ assert.equal(roundRains({seed: 'x', weather: 'changing'}), true);
 });

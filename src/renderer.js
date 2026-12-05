@@ -80,7 +80,7 @@ const AIM_COLOUR='#ff5a14';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {teeAim} from './camera-tours.js';
-import {tierOf,greenCues} from './graphics.js';
+import {tierOf,greenCues,TIERS} from './graphics.js';
 import {CSM} from 'three/addons/csm/CSM.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeGodRays} from './godrays.js';
@@ -92,6 +92,8 @@ import {applyPointLightSkip} from './light-skip.js';
 applyPointLightSkip(T.ShaderChunk);
 import {bakeSky,bakeBankShade,bankWind,bankLight,bankShadeFrame,domeOffset,sunCover,shaftStrength,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL,DEFAULT_SKY} from './sky-clouds.js';
 import {weatherLook,bankCoverFor,deckSky,deckGrey,keyColour,hemiColour,wetTint,wetMaterials,lerpInto,WET_KINDS,WATER_GREY} from './weather-look.js';
+import {easeRain,rainFog,rainColour,rainWater,lampAir,LAMP_EVERY} from './rain-look.js';
+import {makeRain} from './rain.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
 import {makeBloom} from './bloom.js';
@@ -457,6 +459,10 @@ const waterOpacity=(depth,ocean)=>ocean?.93:clamp(.5+depth*.11,.5,.88);
 // square of that ratio is 1.29 -- so about a third of this number only buys back
 // what the extra height spent. The rest is the asked-for lift.
 const FLOOD_INTENSITY=4200;
+// The lamps' colour (the SpotLight's, addFloodlights), which the shower's
+// streaks take on where the air near the camera is lit (rain-look.js
+// rainColour). Linear, as three's Color holds it.
+const FLOOD_RAIN_COLOUR=new T.Color('#fff4d2');
 // Half-angle of the cone, so the full spread is twice this. Widened along with
 // the mast: a taller pole aimed with the old cone lit a tighter circle from
 // further away, which is the opposite of what raising it was for.
@@ -638,7 +644,11 @@ export class GolfView{
   // wetness, 0 to 1 each. Nothing in the game sets it yet; a capture sets it
   // on its `__view`. {0, 0} writes nothing, so it is today's frame by the code
   // and its tests (THE WEATHER, DRAWN ONLY, before updateDaylight).
-  this.weather={cover:0,wetness:0};this.weatherRays=1;this.weatherShade=1;this.weatherSheen=1;this.weatherHold=false;
+  // Step C2 adds `rain` (0 to 1), and `rainAhead`: this round can rain, so the
+  // rain is built behind the loading screen (`ready`); a steady round builds
+  // none. Nothing in the game sets either yet. `rainPick` and `rainFogPick`
+  // (rain-look.js RAIN_PICKS, FOG_PICKS) are for the owner's pictures only.
+  this.weather={cover:0,wetness:0,rain:0};this.rainNow=0;this.rainAhead=false;this.rain=null;this.rainReady=false;this.rainLit=0;this.rainLampAt=-1;this.rainWaterBase=null;this.weatherRays=1;this.weatherShade=1;this.weatherSheen=1;this.weatherHold=false;
   this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(53,1,.15,20000);this.look=new T.Vector3();this.targetPos=new T.Vector3();this.targetLook=new T.Vector3();this.config={...loadCamera()};this.freeYaw=0;this.freePitch=-.32;this.orbit={yaw:0,pitch:0,zoom:1};this.orbitAt=null;this.raycaster=new T.Raycaster();this.targets=[];this.elapsed=0;this.foliageTime={value:0};this.breeze={value:1};this.sway={value:1};
   // Where the carpet parts (floor.js CLEAR; vegetation.js addNearbyGrass):
   // the ball's position and whether the camera's lane to it clears, written
@@ -1147,6 +1157,9 @@ export class GolfView{
  }
  applyQuality(name){
   this.quality=tierOf(name);
+  // The tier's name, for the rain's counts (rain-look.js RAIN_TIERS); an
+  // unknown name is the tier tierOf falls back to.
+  this.qualityName=TIERS[name]?name:'medium';
   this.setResolutionScale(this.resolutionScale??1);
   // A tier carries its own count of shadow-casting lamps.
   if(this.floodLamps)this.setFloodShadows(this.floodShadowsOn!==false);
@@ -1205,7 +1218,7 @@ export class GolfView{
   this.mirror?.dispose();this.mirror=null;if(this.mirrorUniforms){this.mirrorUniforms.mirrorMap.value=null;this.mirrorUniforms.mirrorOn.value=0;}const geometries=new Set(),materials=new Set(),textures=new Set();this.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.shadow?.dispose();if(o.geometry)geometries.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[])materials.add(m);});for(const m of materials){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const u of Object.values(m.uniforms||{}))if(u?.value?.isTexture)textures.add(u.value);m.dispose();}for(const g of geometries)g.dispose();for(const t of textures)t.dispose();for(const r of this.resources)r.dispose();this.resources=[];this.csm?.dispose();this.csm=null;this.cloudUniforms=null;this.mistUniforms=null;this.godRays?.dispose();this.godRays=null;this.bloom?.dispose();this.bloom=null;this.sky=null;this.skyMaterial=null;this.skyBanks=null;this.propRamp=null;this.envScene=null;this.environment?.dispose();this.environment=null;this.scene.environment=null;this.cull=null;this.groundLod=null;this.scene.remove(this.group);}
  build(world,style='cartoon',holeIndex=0){
   style='cartoon';
-  this.disposeCourse();this.updateGrass=null;this.life=null;this.pathTextures=null;this.waterTime=null;this.seaDepth=null;this.probeDue=null;this.floodWarming=null;this.world=world;this.style=style;this.course=world.holes[holeIndex];this.group=new T.Group();this.scene.add(this.group);this.targets=[];this.puttingRings=null;this.greenGrid=null;this.reading=null;this.readingHeading=null;this.gridBeads=[];this.flags=[];this.inks=null;this.flagsticks=[];this.greenProps=[];this.rangeProps=null;this.makeHazardAtlas();this.waterBodies=[];
+  this.disposeCourse();this.rain=null;this.rainReady=false;this.rainNow=0;this.rainWaterBase=null;this.updateGrass=null;this.life=null;this.pathTextures=null;this.waterTime=null;this.seaDepth=null;this.probeDue=null;this.floodWarming=null;this.world=world;this.style=style;this.course=world.holes[holeIndex];this.group=new T.Group();this.scene.add(this.group);this.targets=[];this.puttingRings=null;this.greenGrid=null;this.reading=null;this.readingHeading=null;this.gridBeads=[];this.flags=[];this.inks=null;this.flagsticks=[];this.greenProps=[];this.rangeProps=null;this.makeHazardAtlas();this.waterBodies=[];
   // Shared materials belonging to systems that build their meshes later. A
   // scene-graph traverse cannot find those: the near-field grass owns one
   // material for every tile but has no tiles until the camera moves, so at
@@ -1531,6 +1544,42 @@ export class GolfView{
  // `compile` creates every program before it returns (only the driver's link
  // waits), so hiding them once the call returns is safe.
  showStandIns(on){for(const m of this.standIns||[])m.visible=on;}
+ // THE SHOWER'S STREAKS (rain.js; piece 2 step C2). Built only for a round
+ // that can rain: from `ready` when `rainAhead` (behind the loading screen, as
+ // a stand-in, so the compile and the first frame build and first draw its one
+ // program), or, as a fallback, from weatherRain when rain comes with no
+ // warning (`late`: compiled without blocking and drawn once into one pixel
+ // before it is shown; the fog, the gloom and the water come in meanwhile). A
+ // steady round never calls this: no rain geometry, material or program. A
+ // child of the course's group, so disposeCourse frees it with the course.
+ prepareRain(late=false){
+  if(this.rain||!this.group)return;
+  const s=String(this.world?.seed??this.world?.settings?.seed??'rain');let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
+  const rain=this.rain=makeRain({seed:h>>>0});this.group.add(rain.mesh);this.rainReady=!late;
+  if(!late){rain.warm(true);this.standIns.push(rain.mesh);return;}
+  const r=this.renderer,course=this.group;
+  const done=()=>{if(this.rain!==rain||this.group!==course)return;
+   rain.warm(true);const scissorOn=r.getScissorTest(),box=r.getScissor(new T.Vector4()),auto=r.autoClear;
+   try{this.asDrawn(()=>{r.autoClear=false;r.setScissorTest(true);r.setScissor(0,0,1,1);r.render(rain.mesh,this.camera);});}
+   catch(e){console.warn('Fairway: rain warm-up skipped',e);}
+   finally{r.autoClear=auto;r.setScissor(box);r.setScissorTest(scissorOn);rain.warm(false);this.rainReady=true;}};
+  rain.warm(true);
+  Promise.resolve(r.compileAsync?this.asDrawn(()=>r.compileAsync(rain.mesh,this.camera,this.scene)):null).catch(()=>{}).then(done);
+  rain.warm(false);
+ }
+ // After `ready`'s first frame: the warmed rain leaves the stand-ins, drawn
+ // again only when it rains.
+ settleRain(){
+  if(!this.rain)return;
+  this.rain.warm(false);this.standIns=this.standIns.filter(m=>m!==this.rain.mesh);
+ }
+ // Where the lit floodlights stand, for how lit the air near the camera is
+ // (rain-look.js lampAir): none unless the lamps are on.
+ litLampPlaces(){
+  if(!this.floodlit)return [];
+  const out=[];for(const l of this.floodLamps||[])if(l.intensity>0)out.push(l.position);
+  return out;
+ }
  // PROGRAMS BUILT FOR A STATE THE SCENE IS NOT IN YET. `compileAsync` cannot
  // wait for these: it waits on each material's CURRENT program, and once the
  // state is put back the next frame makes the old, finished programs current
@@ -1584,6 +1633,9 @@ export class GolfView{
   if(!this.group)return 0;
   this.readying=true;
   const t0=performance.now();
+  // A round that can rain (`rainAhead`, step C2) builds its rain here, as a
+  // stand-in; a steady round builds none.
+  if(this.rainAhead)this.prepareRain();
   this.showStandIns(true);
   try{if(this.renderer.compileAsync)await this.asDrawn(()=>this.renderer.compileAsync(this.scene,this.camera));}
   catch(e){console.warn('Fairway: shader warm-up skipped',e);}
@@ -1597,8 +1649,12 @@ export class GolfView{
    // probe retake after a load built twenty-odd programs on the spot, one after
    // another -- 1.3 s frozen the first time the sun moved, Medium, 10 October
    // (RESEARCH, *Wasted drawing*). So they are built here, in parallel, first.
+   // The rain is never photographed into a pond (probeCapture hides it), so
+   // no probe version of its program is built.
+   if(this.rain)this.rain.mesh.visible=false;
    try{if(this.renderer.compileAsync)await this.asProbe(()=>this.renderer.compileAsync(this.scene,this.camera));}
    catch(e){console.warn('Fairway: probe warm-up skipped',e);}
+   if(this.rain)this.rain.mesh.visible=true;
    this.takeDueProbes();
    try{if(this.renderer.compileAsync)await this.asDrawn(()=>this.renderer.compileAsync(this.scene,this.camera));}
    catch(e){console.warn('Fairway: water warm-up skipped',e);}
@@ -1620,6 +1676,8 @@ export class GolfView{
   try{this.render(0);}catch(e){console.warn('Fairway: first frame skipped',e);}
   finally{this.showStandIns(false);}
   this.drawEverythingOnce();
+  // The rain's program is built and drawn: it leaves the stand-ins.
+  this.settleRain();
   // For the lab: how long each half took. The first is time the page stays
   // live; the second blocks it, so it is the one to keep small.
   this.readyTimes={shaders:Math.round(t1-t0),firstFrame:Math.round(performance.now()-t1)};
@@ -1890,13 +1948,19 @@ export class GolfView{
   const sea=kind==='sea'||kind==='still'&&!body?.ocean?this.seaDepthMap():null;
   // This course's sun, by reference: both change through the day.
   const sun={value:this.sunDir},sunColor={value:this.sun.color};
+  // The cat's-paws' strength, one object for the material, made here rather
+  // than in the callback so the shower (weatherRain, step C2) can raise it and
+  // put it back: the same uniform the shader always had, its text and cache
+  // key unchanged.
+  const pawK=kind==='still'?{value:.35+.65*Math.min(1,(this.world.settings.wind||0)/12)}:null;
+  if(pawK){material.userData.pawK=pawK;material.userData.pawBase=pawK.value;}
   material.onBeforeCompile=shader=>{
    shader.uniforms.waterTime=time;
    shader.uniforms.waterChop=chop;shader.uniforms.waterSwell=swell;
    shader.uniforms.glintSun=sun;shader.uniforms.glintColor=sunColor;
    if(sea){shader.uniforms.seaHeights={value:sea.texture};shader.uniforms.seaGrid={value:sea.grid};shader.uniforms.seaLevel={value:body.level};const lake=!!biomeOf(this.world.settings.biome).lakeWaves;shader.uniforms.seaSwash={value:new T.Vector2(lake?5:9,lake?.6:1)};const shelf=biomeOf(this.world.settings.biome).seaShelf||[.55,.72,.6,.4];shader.uniforms.seaShelf={value:new T.Vector4(...shelf)};}
    if(kind==='still'&&this.mirrorUniforms)Object.assign(shader.uniforms,this.mirrorUniforms);
-   if(kind==='still'){shader.uniforms.waterWind=this.windVec;shader.uniforms.pawK={value:.35+.65*Math.min(1,(this.world.settings.wind||0)/12)};
+   if(kind==='still'){shader.uniforms.waterWind=this.windVec;shader.uniforms.pawK=pawK;
     // The paws travel at the wind's own speed, as gusts do: metres per
     // water-clock second, the clock running WATER_SPEED times real time.
     // (Until 28 October 2026 they moved 16 m a clock second -- 160 m/s in
@@ -2167,6 +2231,9 @@ export class GolfView{
   // The tree-in-the-way ring draws over everything (no depth test): never in
   // a pond's photograph.
   const wayShown=this.treeWay?.object.visible;if(this.treeWay)this.treeWay.object.visible=false;
+  // Nor the shower's streaks (step C2): they follow the eye, and a probe
+  // version of their program would be built for nothing.
+  const rainShown=this.rain?.mesh.visible;if(this.rain)this.rain.mesh.visible=false;
   // The sky follows the camera, shrunk to fit its far plane (see the frame
   // loop); a probe taken from a pond far from the camera would be outside it.
   // Full size and centred for the probes, put back after.
@@ -2181,6 +2248,7 @@ export class GolfView{
    shadows.autoUpdate=autoUpdate;shadows.needsUpdate=needsUpdate;
    restoreAfterProbe(shown);
    if(this.treeWay)this.treeWay.object.visible=wayShown;
+   if(this.rain)this.rain.mesh.visible=rainShown;
    if(this.sky){this.sky.position.copy(skyAt);this.sky.scale.setScalar(skySize);}
   }
  }
@@ -3960,8 +4028,11 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   this.trailHead.material.color.copy(this.trail.material.color);this.trailCore.material.color.copy(this.trail.material.color);
  }
  // THE WEATHER, DRAWN ONLY (weather-look.js; piece 2 of the 1.0 work, steps C1
- // and C3, overcast and a wet look, 4 December 2026). From one state,
- // `this.weather` = {cover, wetness}. NO PROGRAM CHANGES: everything below
+ // and C3, overcast and a wet look, 4 December 2026; C2, the passing shower).
+ // From one state, `this.weather` = {cover, wetness, rain}. The shower's
+ // one program, its streaks, lives in rain.js and is built only for a round
+ // that can rain (prepareRain); this block only hands it numbers. Otherwise
+ // NO PROGRAM CHANGES: everything below
  // moves a value the game already has (a light's colour, a shadow's
  // `intensity`, whether a shadow map is redrawn, the dome's, banks' and turf's
  // uniform values, a tree bark material's colour, the fog's colour, a texture's
@@ -3987,9 +4058,9 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
  // A view whose clock is off (`timed` false) draws no weather.
  weatherFor(solar){
   const w=this.weather||{},d=solar?.dayness??1,m=this.weatherMemo;
-  if(m&&m.c===w.cover&&m.w===w.wetness&&m.d===d)return m.look;
-  const look=weatherLook({cover:w.cover,wetness:w.wetness,dayness:d});
-  this.weatherMemo={c:w.cover,w:w.wetness,d,look};return look;
+  if(m&&m.c===w.cover&&m.w===w.wetness&&m.r===w.rain&&m.d===d)return m.look;
+  const look=weatherLook({cover:w.cover,wetness:w.wetness,rain:w.rain,dayness:d});
+  this.weatherMemo={c:w.cover,w:w.wetness,r:w.rain,d,look};return look;
  }
  // Each frame, before anything reads it: the hold, the shafts' and the shade's
  // shares, and on a change only the banks' bake, the sky's picture for
@@ -4069,13 +4140,62 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
  // The fog and the background follow the dome's horizon to the same grey, or
  // the sky detaches from the land (the mist takes the fog's colour after this).
  weatherAir(look){
-  const g=this.deckGreyAt===this.elapsed&&this.deckGreyNow?this.deckGreyNow:deckGrey(this.scene.fog?.color??{r:0,g:0,b:0},this.deckGreyNow??={r:0,g:0,b:0});
+  const g=this.deckGreyAt===this.elapsed&&this.deckGreyNow?this.deckGreyNow:deckGrey(this.scene.fog?.color??{r:0,g:0,b:0},this.deckGreyNow??={r:0,g:0,b:0},look.gloom??1);
   if(this.scene.fog)lerpInto(this.scene.fog.color,g.r,g.g,g.b,look.sky);
   if(this.scene.background?.isColor)lerpInto(this.scene.background,g.r,g.g,g.b,look.sky);
  }
  weatherWater(look){
   const g=this.deckGreyNow;if(!g)return;
   for(const body of this.waterBodies||[]){const mat=body.mesh?.material;if(mat?.userData?.waterBase)lerpInto(mat.color,g.r,g.g,g.b,look.sky*WATER_GREY);}
+ }
+ // THE SHOWER (step C2, 4 December 2026; rain-look.js, rain.js). Rain falls
+ // only while the sun's map is held under a deck (`weatherHold`, from cover
+ // .85: the look's `rain` is already 0 below it) and the clock runs, so it is
+ // always paid for by C1's saving. Eased over rain-look.js EASE (3 s).
+ // Called from `render` after the tier's fog is written: the fog closes in
+ // (rainFog), and the far plane, which follows the fog, with it; how lit the
+ // air near the camera is by lit floodlights, every LAMP_EVERY seconds; the
+ // water rained on (W1: the shared chop, the pond mirror's blur and each
+ // pond's cat's-paws, values the water already had, put back exactly when the
+ // rain has gone). A steady round: two comparisons and a return.
+ weatherRain(dt){
+  const look=this.weatherMemo?.look,goal=this.timed&&this.weatherHold&&look?look.rain:0;
+  if(this.rainNow===0&&goal===0)return;
+  if(this.readying)return;
+  const r=this.rainNow=easeRain(this.rainNow,goal,dt);
+  const fog=this.scene.fog;
+  if(fog&&r>0){const f=rainFog(fog,r,this.config.mode==='overview',this.rainFogPick);fog.near=f.near;fog.far=f.far;}
+  if(r>0&&(this.elapsed-this.rainLampAt>=LAMP_EVERY||this.elapsed<this.rainLampAt)){this.rainLampAt=this.elapsed;this.rainLit=lampAir(this.camera.position,this.litLampPlaces());}
+  // Rain with no warning (no `rainAhead`): the fallback build, shown once
+  // its program is linked and drawn (prepareRain).
+  if(r>0&&!this.rain)this.prepareRain(true);
+  this.rainOnWater(r);
+ }
+ rainOnWater(r){
+  if(!this.waterBodies?.length||!this.waterChop)return;
+  const mirror=this.mirrorUniforms?.mirrorWind;
+  if(r>0){
+   const b=this.rainWaterBase??={chop:this.waterChop.value,mirror:mirror?mirror.value:0};
+   const w=rainWater({chop:b.chop,paw:0,mirror:b.mirror},r);
+   this.waterChop.value=w.chop;if(mirror)mirror.value=w.mirror;
+   for(const body of this.waterBodies){const u=body.mesh?.material?.userData;if(u?.pawK)u.pawK.value=rainWater({paw:u.pawBase},r).paw;}
+  }else if(this.rainWaterBase){
+   const b=this.rainWaterBase;this.waterChop.value=b.chop;if(mirror)mirror.value=b.mirror;
+   for(const body of this.waterBodies){const u=body.mesh?.material?.userData;if(u?.pawK)u.pawK.value=u.pawBase;}
+   this.rainWaterBase=null;
+  }
+ }
+ // The streaks, for this frame's camera, just before the frame is drawn. No
+ // rain built (every steady round): one comparison.
+ weatherRainDraw(){
+  const rain=this.rain;if(!rain||this.readying)return;
+  const r=this.rainNow;
+  if(!(r>0)||!this.rainReady){if(rain.mesh.visible)rain.update({rain:0});return;}
+  const fw=this.rainForward??=new T.Vector3();this.camera.getWorldDirection(fw);
+  const size=this.renderer.getDrawingBufferSize(this.rainScreen??=new T.Vector2());
+  const colour=rainColour(this.scene.fog?.color,this.rainLit,this.rainLampColour??=FLOOD_RAIN_COLOUR,this.rainColourNow??={r:0,g:0,b:0});
+  const s=this.world?.settings||{};
+  rain.update({rain:r,tier:this.qualityName,pick:this.rainPick,mode:this.config.mode,eye:this.camera.position,forward:fw,time:this.elapsed,wind:s.wind||0,windDirection:s.windDirection||0,colour,width:size.x,height:size.y,pixelRatio:this.renderer.getPixelRatio()});
  }
  // THE WEATHER ENDS.
  // Advance the clock and apply the light that follows from it. Everything here
@@ -4306,6 +4426,10 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   this.fountains?.update(dt,this.elapsed);
   if(this.markings)this.markings.visible=!this.lightTier();
   const fog=this.quality.fog,over=this.config.mode==='overview';this.scene.fog.near=over?fog.overviewNear:fog.near;this.scene.fog.far=over?fog.overviewFar:fog.far;
+  // THE SHOWER CLOSES THE FOG IN (THE WEATHER, DRAWN ONLY: weatherRain): after
+  // the tier's fog is written, before the far plane follows it below. Two
+  // comparisons on a steady round.
+  this.weatherRain(dt);
   // THE FOG IS THE DRAW DISTANCE (F5a in TODO). The far plane was a fixed 20 km
   // while fog only faded what was drawn, so Low's short fog hid the distance and
   // still paid for it: every tree and every ring of land out to the horizon,
@@ -4382,6 +4506,9 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // The banks' offset, shift and strength for this frame's camera and clock.
   this.updateBankShade();
   if(this.mirror){const s=this.renderer.getDrawingBufferSize(this.mirrorUniforms.mirrorScreen.value);this.mirror.render(this.renderer,this.camera,s);}
+  // The shower's streaks for this frame's camera (THE WEATHER, DRAWN ONLY:
+  // weatherRainDraw; one comparison on a steady round).
+  this.weatherRainDraw();
   this.bloom?.begin(this.renderer);
   {const m0=performance.now();this.renderer.render(this.scene,this.camera);this.frameWork.mainMs=performance.now()-m0;}
   this.godRays?.render(this.renderer,this.scene,this.camera,this.sunDir,this.sun.color,this.readying);

@@ -329,7 +329,10 @@ the courses several suites share, and builds many at once on worker threads
   message (protocol.js `readMessage`). Nothing reads it for the ball or the
   sky yet, so nothing is seen in the game.
 - **The weather as drawn** (piece 2, steps C1 and C3, 4 December 2026) --
-  `weather-look` (13 tests, under a second): a steady state gives every
+  `weather-look` (15 tests, under a second; the two on rain since step C2: rain
+  counts only under a deck, so `{cover 0, rain 1}` is still a steady frame and
+  the gloom is exactly 1 with no rain; rain darkens the deck by day and the
+  owner's night floor still holds): a steady state gives every
   factor exactly 1 and every amount exactly 0 at any hour, and every colour
   helper returns its colour to the bit; below the cover where the light
   starts to flatten the key and the shade's light are untouched; a full deck
@@ -354,6 +357,32 @@ the courses several suites share, and builds many at once on worker threads
   the card by the local `docs/studies/fairway-1-0/p2-overcast/shoot.mjs`
   (`programs`: every program's cache key and active uniforms at clear, deck
   and back; `roundtrip`, `scatter`, `hold`, `secondcourse`, the pictures).
+- **The shower** (piece 2, step C2, 4 December 2026) -- `rain-look` (16
+  tests, under a second): no rain is today to the bit (effective rain 0,
+  gloom 1, no streaks, the tier's own fog, the water's own values); rain only
+  under a deck; streak counts whole, growing with the rain, never above the
+  tier and pick; the wrap never seen (camera paths: 3 m and 1 m a frame near
+  level, any view at a walking pace; no wrapping streak above 5% of its
+  strength within 60 degrees of the view); a jump of the camera shows the same
+  rain; the window never NaN; the slant follows the cloud banks; the fall
+  worked in doubles; the fog closes in steadily and the longest hole still
+  reads; no glow at night with the lamps off and nothing over bloom under
+  them; how lit the air is by the lamps; the water's values back exactly; the
+  ease; rain-look.js is pure and rain.js's shader is its twin. `rain` (8
+  tests): rain.js built in Node without a card (nothing drawn until it rains,
+  the count rain-look.js gives, none in the overview, the warm-up, the same
+  seed on every copy, drawn from both sides), and renderer.js read as text:
+  `makeRain` only in `prepareRain`, `prepareRain` only behind `rainAhead` or
+  past `weatherRain`'s return, `weatherRain` and `weatherRainDraw` return at
+  once on a steady round, the rain's fog lands between the tier's fog and the
+  far plane, the rain is kept out of the ponds' photographs and their compile,
+  the water's cache key is unchanged and its values are put back. `weather`
+  gains `roundRains` (a round rains exactly when it says so; steady never).
+  **On the card** (local, `docs/studies/fairway-1-0/p2-shower/shoot.mjs`):
+  `counts` (draws and triangles, clear, deck and shower), `programs` and
+  `keys-compare.mjs` (a steady round's programs against the build before),
+  `late` (programs built after the course is up, with and without
+  `rainAhead`), and the picture sheets.
 - **The ball** (rebuilt 11 November 2026; docs/BALL_PHYSICS.md) -- `ball-bench`
   (runs `tools/ball-bench.mjs`: the ball against 148 real measurements, one
   test a section, so a failure names what a player would notice), `aero` (the

@@ -964,7 +964,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   **C1 and C3, overcast and a wet look, drawn only: BUILT** (4 December
   2026; RESEARCH, *Weather (piece 2): steps C1 and C3*). `src/weather-look.js`
   and tests/weather-look.test.mjs; renderer.js applies it from one state on
-  the view, `weather` = {cover, wetness}. **Nothing in the game sets it yet**
+  the view, `weather` = {cover, wetness} (and `rain` since C2, below). **Nothing in the game sets it yet**
   (C5 and C6 will), so a player sees today's game; only a capture can show
   it. Not seen by a person in play. Made only by moving values the game
   already has: no new shader code, so no program changed (the program count
@@ -1012,6 +1012,40 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     - the darker grass tufts on a fairway's edge seemed to go under the wet
       look: not checked whether that is the carpet still repainting or the
       look itself.
+
+  **C2, a passing shower, drawn only: BUILT** (4 December 2026; RESEARCH,
+  *Weather (piece 2): step C2*). `src/rain-look.js` (pure) and `src/rain.js`
+  (the streaks: one new program, one draw), tests/rain-look.test.mjs and
+  tests/rain.test.mjs; `rain` joins the view's `weather` state, and
+  `roundRains` in weather.js says whether a round can rain (`rainAhead`).
+  **Nothing in the game sets either yet** (C5 and C6 will), so a player sees
+  today's game; a steady round builds no rain at all. Under a deck that
+  rains: thin streaks round the camera, the fog closing in, the deck a little
+  darker, the water rougher (W1, no program). Checked by the session beside a
+  game: seven test files one at a time, 85 of 85; one build; four smoke
+  journeys (boot, no-late-shaders, ball-light-shaders, look), 4 of 4. Seen
+  only in still pictures from a capture build (Phone, Medium and High; not
+  Low or Ultra); not seen in motion, not played.
+  - **Owed, with the card free:** the whole suite; the whole smoke run; a
+    frame measurement of a shower against clear and of a steady round
+    against the build before, every tier. Until then nothing about C2 is
+    called faster or level (the draw and triangle counts in RESEARCH are
+    counts).
+  - **Phone keeps its streaks for now.** By count a still camera on Phone is
+    the one case above clear (one draw, about 2.4 thousand triangles more);
+    the deck measured about 9% faster than clear on Phone, so the shower is
+    expected under clear there, but not measured. If it measures slower,
+    Phone loses its streaks (`RAIN_TIERS.phone` to 0) and keeps the grey, the
+    fog and the rough water.
+  - **The owner's two looks are open on the work page**
+    (`q-p2-rain-streaks`: fine / steady / heavy; `q-p2-rain-distance`: veil
+    400 m and 3 km / close 200 m and 2 km / thick 120 m and 1.2 km). The code
+    uses B for both until they answer.
+  - **Not built:** rings on the water (W2), a later option for the owner from
+    pictures once the streaks and W1 have been seen.
+  - **Weak points, seen in the pictures:** on Phone only a few streaks show
+    in a frame; the closed fog saves almost nothing in draws on this course;
+    the deck's lighter gaps between banks read more under rain.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and

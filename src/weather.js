@@ -130,6 +130,21 @@ export function weatherAt({seed = '', weather = 'steady', hole = 0, seat = 0, st
  return {weather: kind, cover: sky.cover, rain: sky.rain, wetness, wind: speed * (1 + share), windDirection: ((dir + turn) % 360 + 360) % 360};
 }
 
+// WILL THIS ROUND RAIN ANYWHERE (step C2, the passing shower): true when any
+// hole of the round has rain, so the view can build the rain behind the loading
+// screen (renderer.js `rainAhead`) and a steady round builds nothing. Nothing
+// calls it yet: steps C5 and C6 set `rainAhead` from it. A front always rains
+// (RAIN starts at .4, times .6 at least) on every hole it covers, so a round
+// rains exactly when its plan has a front. An endless run (no 9 or 18) has a
+// front of its own in each block of eighteen, so it may always rain: true
+// unless steady.
+export function roundRains({seed = '', weather = 'steady', holes} = {}) {
+ const kind = weatherChoice(weather);
+ if (kind === 'steady') return false;
+ if (holes !== 9 && holes !== 18) return true;
+ return !!roundPlan(String(seed), kind, holes, 0).front;
+}
+
 // WHERE A STROKE IS, as the key wants it: the hole, the seat, and the stroke
 // about to be played (game.js `Round`: `hole` 0-based, `stroke` from 1). A
 // scramble's teammates share a stroke number, and here a seat too: the team's
