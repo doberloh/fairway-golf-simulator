@@ -24537,8 +24537,10 @@ load is not shown, only that it has not repeated.
 The round's weather, src/weather.js. **Every number here is PLACED**: none
 is from a published source. Sources would be wanted for the gust bounds (a
 measured gust factor at 2 m over open turf) and for the wetting and drying
-rates before step C4 lets wetness change play. Nothing reads it for the ball
-or the sky yet, and no menu offers it: a player sees today's game.
+rates before step C4 lets wetness change play (C4, below, sized its effect
+from the USGA's irrigation cycle; the wetting rate stays PLACED). At C0
+nothing read it for the ball or the sky (C1 to C4 do now), and no menu
+offers it: a player sees today's game.
 
 - **Choices**: 'steady' (today's game: the course's wind returned untouched,
   cover 0, rain 0, wetness 0), 'changing', 'forecast'. Missing, unknown or
@@ -25058,6 +25060,189 @@ frame measurement. No GENERATOR, SCHEMA or BUILT bump (drawing only):
 `node tools/biome-fingerprint.mjs --check` on the wired code, every biome
 unchanged.
 The capture scripts (local): docs/studies/fairway-1-0/p2-shower/.
+
+### Weather (piece 2): step C4, a wet course plays softer (4 December 2026)
+
+**What it is.** `src/wet-play.js` (pure; tests/wet-play.test.mjs). The owner,
+3 December 2026: rain means "Softer greens and less fairway roll", and
+weather is "Off unless chosen". A hole's wetness (weather.js `weatherAt`, 0
+dry to 1 soaked) moves the round's two firmness conditions toward soft:
+`greenFirmness` (greens, fringe) and `courseFirmness` (tees, fairways,
+semi-rough, rough). Nothing else moves: not the Stimp (so a putt rolls the
+same), not sand, water or the wild ground types (grounds.js, `firm: null`),
+not the air. main.js `holeTurf` applies it where a round's shot is flown
+(`flyShot`, which a computer golfer's turn also goes through) and where a
+friend's shots are flown again (`rivalTrails`, with the challenger's
+weather). **Unreachable until C6**: nobody can choose weather, every round is
+steady, and steady returns the round's own conditions object untouched, so
+a player sees today's game. Not seen in the game, and it cannot be until C6.
+
+**The lever is the game's own.** turf.js already plays a ball off any
+firmness from -1 to +1, each column read on a straight line between soft,
+medium and firm (`turfOf`). The soft columns are the wet ones: the soft
+green rests on Haake's soft, wet greens (spin spent in one bite, the ball
+stopping near its mark), and the soft fairway was placed from the USGA's
+irrigation cycle (BALL_PHYSICS.md, *What the other surfaces rest on*). So no
+new column and no new ball-model number: a wet course is the same course a
+step or two softer, through rows a player's Soft setting already reaches.
+
+**The size: `WET_STEPS = {green: 2, course: 2}`, PLACED.** Firmness steps
+(soft to medium is one) per unit of wetness.
+- One step is one irrigation cycle on the USGA's fairway: 0.15 to 0.2 in
+  (3.8 to 5 mm) of water, soil moisture up 5 to 8 percentage points, 7.7 yd
+  less bounce and roll on average (USGA 2018, below).
+- weather.js adds half of soaked for a hole of full rain (`WET_PER_RAIN`, C0,
+  PLACED). **A hole of full rain is taken as about one irrigation cycle**
+  (4 to 5 mm in the quarter of an hour a hole takes: heavy rain). That
+  equation of weather.js's wetness with millimetres of water is PLACED:
+  nothing publishes it.
+- So wetness 0.5 (one hole of downpour, or two or three of an ordinary
+  shower) is one step softer; soaked is two, and a firm course plays soft.
+- **On the default (medium) course, wetness 0.5 already reaches Soft, so
+  wetness 0.5 to 1 plays the same**: most fronts act on the ground as on or
+  off. The alternative is `WET_STEPS` 1 (soaked = one step): a middle shower
+  would then play as the 0.25 column below (the driver runs 11.1 m, 4.5 m
+  less than dry; the pitching wedge 0.4 m). The session kept 2.
+- **The soft floor.** turf.js reads no firmness below -1, so a course on
+  Soft stays as it is in the rain (the plan's "a soft course staying soft").
+  The Everyday preset's soft greens never change in rain; its medium
+  fairways do. Wetter-than-soft columns would need their own sources; the
+  USGA's rain-soaked sites (below) suggest a soaked fairway runs well under
+  the soft column, so the floor understates a downpour.
+
+**The seed is PLACED, not settled.** `holeTurf` passes the course's seed
+(`settings.seed`; an endless run its own `round.seed`), the hole, and the
+round's length (none for endless: weather.js takes it eighteen holes at a
+time). The ground's wetness comes from (seed, hole) only, so with the
+course's seed a course has the same weather every time it is played. Which
+seed a changing round's weather uses is still C5's to choose (TODO owes it);
+if it changes, `holeTurf` follows. A guest's settings are `{...DEFAULT_COURSE,
+...record.settings}` (`onlineGuestStart`) and a resumed save's `{...settings,
+...rec.settings}`, so both read the same seed: checked by reading, not
+played. Dry without asking on the range, a practice challenge and a tour
+event (`round.event`; Q6, tour events stay steady). The `forecast` weather
+needs the week's seed, which is C6's to pass.
+
+**What a player would feel**, through the real ball model on a level plane,
+the default course (Stimp 10, medium, medium), carry unchanged; run is from
+the pitch mark (tests/wet-play.test.mjs prints it):
+
+| Shot (launch) | Carry | Dry | Wetness 0.25 | 0.5, "wet after a shower" | 1, soaked |
+| --- | --- | --- | --- | --- | --- |
+| Driver, 150 mph, 12 deg, 2,700 rpm | 221.9 m | 15.6 m | 11.1 m | 7.7 m | 7.7 m |
+| Driver, 167 mph, 10.9 deg, 2,686 rpm | 251.5 m | 14.4 m | 10.0 m | 6.7 m | 6.7 m |
+| Low driver, 150 mph, 9 deg, 2,200 rpm | 207.5 m | 31.0 m | 24.2 m | 18.7 m | 18.7 m |
+| 7 iron into a green, 120 mph, 16.5 deg, 7,000 rpm | 149.5 m | 3.4 m | 2.4 m | 1.7 m | 1.7 m |
+| Pitching wedge into a green, 100 mph, 24 deg, 8,500 rpm | 117.0 m | 1.2 m | 0.4 m | 0.2 m | 0.2 m |
+| Spun sand wedge, 88 mph, 30 deg, 11,500 rpm | 96.2 m | -1.2 m | -1.6 m | -1.4 m | -1.4 m |
+
+So a "wet after a shower" costs the driver about 8 m (8.6 yd) of run, against
+the USGA's 7.7 yd for one irrigation cycle, and the flat landing 12.3 m (13.5
+yd) against their "more than 12 yards" at 32 degrees; a wedge that ran a
+metre stops on its mark. On a firm (Tournament) course the same wetness
+takes fairways and greens to medium, and soaked to soft.
+
+**Known and left** (none of them C4's to fix):
+- **A firm green soaked turns a heavily spun wedge from stopping past its
+  mark to spinning back**: the 11,500 rpm wedge above finishes +0.48 m dry on
+  a firm green and -1.66 m soaked. The ball model's soft column spins this
+  landing back further than its firm one, which sits uneasily with Haake
+  (soft greens stop a ball; firm ones bring it back). Recorded for whoever
+  next works on the green columns.
+- **The spun wedge is not monotone between the named firmnesses**: on the
+  default green it comes back -1.23 m medium, -1.55 m at firmness -0.4 and
+  -1.44 m soft. turf.js interpolates in a straight line, and the medium
+  green's rule ("never back further than BOTH soft and firm",
+  BALL_PHYSICS.md) is held only at the three named points; a wet hole walks
+  through the values between. tests/wet-play.test.mjs holds the wobble under
+  0.4 m and holds every other shot monotone.
+- Native grass, pine straw and the other wild grounds do not soften.
+- The computer golfers' chip is landed 3.5 yd short to run to the hole
+  (golfer.js `shotFrom`) and will finish short on a wet green: unmeasured.
+  Their full shots are planned by carry, so they make no roll allowance to
+  get wrong; their putts read the turf captured when the golfer is made
+  (golfer.js line 80), which a wet green does not change.
+- A wet round records shorter drives in the profile (a shot's recorded
+  yards are its total).
+- A tour event stays dry; the lab block on the range (`window.lab`) reads
+  `settings.turf` (the range is dry anyway).
+- At the cup a wet green is felt slightly: the cup's contacts read the green
+  row's restitution, which firmness moves, as between the Soft and Firm
+  settings. A putt that does not reach the cup is bit-identical.
+
+**Putting speed on wet greens: not built.** Realism mostly wants wet greens
+slower (no figure found here); the plan's option (c) read "softer, slower
+greens" and placed a 1.5 ft Stimp drop, but the owner's own words were
+"Softer greens and less fairway roll". An open question for the owner on the
+work page (`q-p2-wet-putts`). Built, it would lower `stimp` in `wetTurf` and
+touch the putt meter's full length and the blue stop (`puttRange`), the
+golfer's putt read (its captured turf), the Stimp readouts and the blue
+stop's cache key.
+
+**Sources.**
+- USGA, *Agronomic Impacts on Bounce and Roll Distance* (Distance Insights,
+  2018 tests),
+  https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/cdd48ad2-2ed1-4e67-ad53-1a6522110779/R03%20-%20Agronomic%20Impacts%20on%20Bounce%20and%20Roll%20Distance.pdf
+  -- fetched and read. A launcher firing driver-like balls (1,800 rpm; 32,
+  38, 44 and 50 degrees in) at fairways, 12 balls a treatment. On creeping
+  bentgrass a 15-minute irrigation of 0.15 to 0.2 in raised soil moisture 5
+  to 8 percentage points and cut bounce and roll by 7.7 yd on average; at 32
+  degrees by more than 12 yd (read off its Figure 2: about 47 to 29.5 yd), at
+  38 to 50 degrees by under 5 yd (about 25 to 20, 14.7 to 12.5, 12 to 7 yd).
+  Soil moisture had "the most significant impact" of all it tested. The two
+  sites tested after rain (Poa annua/ryegrass at the 2018 Northern Trust;
+  zoysiagrass) ran "significantly lower" (Poa medians about 9 and 5 yd at
+  0.400 and 0.450 in mowing heights, read off its Figure 3). Pre-irrigation
+  sites averaged 17.8 +/- 13.3 yd; 2007 tour fairways 30.1 +/- 3.5 yd
+  (Quintavalla and Rogers 2008). Soil moisture 29 to 42%, mostly 36%.
+  Followed: one firmness step = one irrigation cycle, as the soft fairway
+  column already was.
+- USGA, *Golf Course Distance Effects* (Distance Insights, 2023),
+  https://digital-pd.usga.org/content/dam/usga/pdf/2023/Golf-Course-Distance-Effects-Final.pdf
+  -- not fetched (HTTP 403); through a search summary only: a regression with
+  a soft-fairway coefficient of about -9.8 yd and a medium one of about -4.5
+  yd, against a baseline the summary did not name. No number taken.
+- USGA Green Section, *365 days with the TruFirm: four things I've learned*
+  (2013),
+  https://www.usga.org/course-care/2013/10/365-days-with-the-trufirm-four-things-ive-learned-21474861011.html
+  -- not fetched (HTTP 403). Wanted for how far rain moves a green's firmness
+  reading. Through a search summary: a larger TruFirm reading (inches of
+  penetration) is a softer green; firmness and soil moisture are inversely
+  related but more weakly than expected (a 2009 study: verdure, thatch and
+  soil also matter). No figure taken.
+- STRI pilot study of about 600 UK greens, through a search summary of
+  https://archive.lib.msu.edu/tic/bigga/gki/article/2003dec41.pdf (not read
+  whole): players judged greens under 76 gravities (Clegg) too soft, and the
+  stopping distance of simulated 5- and 9-iron shots rose with Clegg
+  hardness. Agrees in direction with a soft green stopping a ball; no number
+  taken (the game has no Clegg scale).
+- SkyTrak, *Understanding golf ball data*,
+  https://www.skytrakgolf.com/blogs/articles/understanding-golf-ball-data-what-every-metric-actually-means-for-your-game
+  -- through a search summary: a shot rolling about 20 yd on a dry summer
+  fairway "might stop within five yards on a soft spring morning". Anecdote,
+  recorded and not followed (no measurement behind it).
+- Golf Digest's robot test of a wet ball,
+  https://www.golfdigest.com/story/moisture-on-the-golf-ball-wet-vs-dry-golf-ball-robot-test-mythbusters
+  -- through a search summary; rejected: it is the ball's wetness, not the
+  ground's (a driver shorter and more off line, a 5 iron lower and longer).
+
+**Checks.** tests/wet-play.test.mjs (10 tests): dry returns the very object;
+ten shots on six conditions fly deep-equal with wetness 0 and with the
+module absent; steady, the range and a challenge are dry on every hole; a
+changing round's wetness is weatherAt's, the same on every call; bounded
+(toward soft only, never below -1, the Stimp and every other key kept);
+sand, water and wild grounds untouched; a putt bit-identical at any wetness;
+monotone run and total over an 11-step wetness grid for every shot but the
+spun-back wedge, which has its own bounded test; the whole shots above.
+Checked by the session beside a game, 4 December 2026: eight test files one
+at a time (wet-play 10, turf 13, weather 18, rival 13, keys 6, leaves-wiring
+6, bank-shade 8, three-namespace 8), 82 of 82. One build, then five smoke
+journeys in one run (boot, range, challenge, friend-challenge, cpu-group):
+5 of 5. The ground fingerprints (`node tools/biome-fingerprint.mjs
+--check`): every biome unchanged. NOT run, owed with the card free: the
+whole suite, the whole smoke run, `tools/ball-bench.mjs` and
+`tools/ai-bench.mjs`. No frame measurement: the step draws nothing. No
+GENERATOR, SCHEMA or BUILT bump (a round condition, like the turf).
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

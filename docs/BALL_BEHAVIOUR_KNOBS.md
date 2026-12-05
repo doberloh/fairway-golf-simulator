@@ -43,6 +43,25 @@ rest. Every green is checked against every club that lands on one.
 | Fairway firmness (`courseFirmness`) | soft, medium, firm | the same on tees, fairways, semi-rough and rough: how high and how often a drive bounces, how far it runs |
 | `CONDITION_PRESETS` | Everyday, Club, Tournament | the three at once: 8.5 / soft / medium, 10 / medium / medium, 12 / firm / firm |
 
+## A wet hole — `WET_STEPS` in `src/wet-play.js`
+
+A hole wet by the round's weather (weather.js `weatherAt`, wetness 0 to 1)
+plays a step or two softer: `wetTurf` moves `greenFirmness` and
+`courseFirmness` toward soft by `WET_STEPS.green` and `.course` firmness steps
+per unit of wetness (both 2, PLACED: wetness 0.5 is one step, taken as about
+one irrigation cycle; RESEARCH, *Weather (piece 2): step C4*). It never goes
+below Soft, so on a medium course wetness 0.5 to 1 plays the same; it never
+touches the Stimp, sand, water or the wild grounds. Steady weather (every
+round until C6 offers a choice) changes nothing.
+
+| You want | Reach for |
+|---|---|
+| Rain to soften the fairways more or less | `WET_STEPS.course` |
+| Rain to soften the greens more or less | `WET_STEPS.green` |
+| Wet greens to putt slower too | not built: a Stimp drop in `wetTurf` (open for the owner, `q-p2-wet-putts`) |
+| How fast the course wets and dries | weather.js `WET_PER_RAIN`, `DRY_PER_HOLE` |
+| A soaked course softer than Soft | not possible with this lever: turf.js reads no firmness below -1 |
+
 ## Per-surface table — `SURFACES` in `src/turf.js`
 
 One row per surface. A column written `[soft, medium, firm]` moves with that
@@ -145,6 +164,8 @@ the 1.3 and the 0.4 in physics.js `simulateShot`'s trunk block.
   anywhere; both fall out of the numbers above. A request to "make it lip out
   less" is a request about `rimE` or `rimMu`.
 - **Graphics quality.** No tier touches a played surface.
+- **A wet hole's conditions.** Weather never writes into `settings.turf`; a
+  wet hole's conditions exist only for the flight (main.js `holeTurf`).
 - **The firm green.** It is fitted to the USGA and R&A's launcher measurements
   as one piece (`tilt`, `eHi`, `mu`, `shear`, `arm` together). Moving one alone
   breaks the `firmgreen` section of the bench.

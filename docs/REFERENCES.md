@@ -1030,3 +1030,14 @@ registry gave the versions, licences and dates.
 - golfsimulatorforum.com GSPro thread -- https://golfsimulatorforum.com/forum/skytrak/408170-gspro -- and the EA Sports PGA Tour forum -- https://forums.ea.com/discussions/pga-tour-franchise-discussion-en/ball-physics-issue-when-driving-and-putting/8328911 -- search summaries only; opinions.
 - Yaghoobian and Mittal, *A computational approach for predicting plant canopy induced wind effects on the trajectory of golf shots*, Sports Engineering 21(1):1-10, 2018, doi 10.1007/s12283-017-0239-9 -- abstract page https://ame.fsu.edu/data/publication-list/a-computational-approach-for-predicting-plant-canopy-induced-wind-effects-on-the-trajectory-of-golf-shots/ -- rejected: the wind trees make, not a ball through a crown.
 - Berkeley biometeorology lecture notes on light through vegetation -- https://nature.berkeley.edu/biometlab/espm129/notes/Lecture_8_Solar_Radiation_Transfer_through_Vegetation_part_1_Notes_2014.pdf -- search summary only. Taken: the exponential form (Beer-Lambert); rejected as numbers (a light ray, not a ball).
+
+## A wet course plays softer (4 December 2026, fairway-1-0, piece 2 step C4)
+
+RESEARCH, *Weather (piece 2): step C4*, has the figures.
+
+- USGA, *Agronomic Impacts on Bounce and Roll Distance* (Distance Insights, 2018 launcher tests; named under *The ball model rebuilt* above) -- https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/cdd48ad2-2ed1-4e67-ad53-1a6522110779/R03%20-%20Agronomic%20Impacts%20on%20Bounce%20and%20Roll%20Distance.pdf -- fetched. Taken: one irrigation cycle (0.15 to 0.2 in, soil moisture +5 to 8 points) cost 7.7 yd of bounce and roll, over 12 yd at a 32-degree landing; sites tested after rain ran much shorter.
+- USGA, *Golf Course Distance Effects* (Distance Insights, 2023) -- https://digital-pd.usga.org/content/dam/usga/pdf/2023/Golf-Course-Distance-Effects-Final.pdf -- not fetched (HTTP 403); search summary only; no number taken.
+- USGA Green Section, *365 days with the TruFirm* (2013) -- https://www.usga.org/course-care/2013/10/365-days-with-the-trufirm-four-things-ive-learned-21474861011.html -- not fetched (HTTP 403); search summary only; no number taken.
+- STRI pilot study of UK greens, via the MSU archive -- https://archive.lib.msu.edu/tic/bigga/gki/article/2003dec41.pdf -- search summary only: greens under 76 g (Clegg) judged too soft; direction only.
+- SkyTrak, *Understanding golf ball data* -- https://www.skytrakgolf.com/blogs/articles/understanding-golf-ball-data-what-every-metric-actually-means-for-your-game -- search summary only; anecdote (20 yd of roll dry, under 5 soft), not followed.
+- Golf Digest, wet-ball robot test -- https://www.golfdigest.com/story/moisture-on-the-golf-ball-wet-vs-dry-golf-ball-robot-test-mythbusters -- search summary only; rejected (a wet ball, not wet ground).

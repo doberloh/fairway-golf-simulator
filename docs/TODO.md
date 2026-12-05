@@ -945,8 +945,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   saves, rooms (`record.settings`), the endless path (`playScope`), the
   range's fallback (`courseFallback`) and a friend's challenge (`rulesOf`,
   `describeRules`, `rulesDiff`, `readRivalCode`; a steady code is unchanged
-  to the character). Nothing reads it for the ball, nothing draws it, no
-  menu offers it: a player sees today's game. Checked by the session on 4
+  to the character). No menu offers it: a player sees today's game. (Since
+  C1 to C4 the sky and the ball can read it: C4 below.) Checked by the session on 4
   December 2026: the whole suite (2,119 tests, none failing), the ground
   fingerprints unchanged, all 51 smoke journeys. Not seen in the game,
   because there is nothing to see.
@@ -956,7 +956,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     weather, not the live one (*A RESUMED ROUND TAKES THE LIVE WEATHER*);
     the `seed` for a 'changing' round is still to be chosen (the course seed
     would give every round on one course the same weather; the round's
-    `uid` travels in rooms and saves but not in a challenge code).
+    `uid` travels in rooms and saves but not in a challenge code). C4's
+    `holeTurf` passes the course's seed for now (PLACED); it follows
+    whatever C5 chooses.
   - **Naming, for the menu step:** the existing "Weather" control in the
     Time panel is the fog (`daylight.fog`). The new choice needs a
     different label, or that one renamed.
@@ -1046,6 +1048,36 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - **Weak points, seen in the pictures:** on Phone only a few streaks show
     in a frame; the closed fog saves almost nothing in draws on this course;
     the deck's lighter gaps between banks read more under rain.
+
+  **C4, a wet course plays softer: BUILT, unreachable until C6** (4 December
+  2026; RESEARCH, *Weather (piece 2): step C4*). `src/wet-play.js` (pure) and
+  tests/wet-play.test.mjs; main.js `holeTurf` feeds it to `flyShot` and
+  `rivalTrails`. A hole's wetness moves both firmnesses toward soft
+  (`WET_STEPS` 2 per unit of wetness, PLACED; Soft is the floor, so on a
+  medium course wetness 0.5 to 1 plays the same). Nobody can choose weather
+  until C6, so every round is steady and a player sees today's game; **not
+  seen in the game, and cannot be until C6.** Checked by the session beside a
+  game: eight test files one at a time, 82 of 82; one build; five smoke
+  journeys (boot, range, challenge, friend-challenge, cpu-group), 5 of 5;
+  the fingerprints, every biome unchanged. No
+  version number moves.
+  - **Owed, with the card free:** the whole suite; the whole smoke run;
+    `tools/ball-bench.mjs` (dry, expected unchanged); `tools/ai-bench.mjs`
+    on a wet round, once a round can be wet.
+  - **Open for the owner on the work page:** slower putting on wet greens
+    (`q-p2-wet-putts`; not built; the owner's words were "Softer greens and
+    less fairway roll").
+  - **The seed `holeTurf` passes is PLACED** (the course's seed; an endless
+    run's own): which seed a changing round's weather uses is C5's to
+    choose, and `holeTurf` follows it.
+  - **Known and left** (RESEARCH): a firm green soaked spins a heavily spun
+    wedge back where dry it stopped past its mark (the ball model's soft
+    column); that wedge is not monotone between the named firmnesses (about
+    0.3 m); native grass and pine straw do not soften; the computer golfers'
+    chip, landed 3.5 yd short, will finish short on a wet green (unmeasured);
+    a wet round records shorter drives in the profile; a tour event stays
+    dry; the range's lab block reads `settings.turf`; `forecast` weather
+    needs the week's seed (C6).
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and

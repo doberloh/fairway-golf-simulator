@@ -98,6 +98,7 @@ import {runBench,readingOf} from './device-bench.js';
 import {secondRecorder,runWatch,BEFORE_SECONDS} from './device-watch.js';
 import {gridShot,recordShot,takeBackShot,normaliseShots,shotFrom,rulesOf,describeRules,rulesDiff,makeRivalCode,isRivalCode,saveRival,listRivals,findRival,rivalProblem,compareCards,compareText,holesText} from './rival.js';
 import {weatherChoice} from './weather.js';
+import {wetTurf,holeWetness} from './wet-play.js';
 import {relativeToPar,parText,parSide,parTint,holeScoreName,holeOutLabel} from './scoring.js';
 import {endlessHole,newRunSeed,endlessSettings,landscapeSeed} from './endless.js';
 import {shotProfile,drawSideView,drawPlanView} from './shot-views.js';
@@ -263,7 +264,9 @@ function rivalTrails(){
   // wind changes between shots (piece 2, step C5) every round is steady, whose
   // wind is the course's, so this line is still exact; C5 flies each shot here
   // in weatherAt's wind for its stroke.
-  const wind=localWind(settings,course.rotation),turf={...settings.turf,...rival.rules.turf};
+  // A wet hole (step C4) plays as the challenger's weather wet it: the
+  // wetness is the seed's and the hole's, so this is the challenger's ground.
+  const wind=localWind(settings,course.rotation),turf=holeTurf({...settings.turf,...rival.rules.turf},rival.rules.weather);
   rivalCache.holes.set(h,rival.shots[h].map(s=>{
    const f=shotFrom(s);
    let points=[];
@@ -3467,10 +3470,24 @@ function setAimView(on){
  updateExplorer();drawRoundHud();
 }
 
+// THE GROUND THIS HOLE PLAYS ON (piece 2, step C4): the round's conditions
+// a step or two softer when its weather has wet the hole (wet-play.js). The
+// wetness is the seed's and the hole's alone (weather.js), so a guest, the
+// host, a resumed save and a friend's replay read the same. `weather` is the
+// rules' (a friend's challenge passes the challenger's). The seed is the one
+// a golfer's history keeps for the course (`profileMeta`:
+// `round.endless?round.seed:settings.seed`): the session to confirm before
+// C5 and C6 reuse it. Dry, and so
+// `settings.turf` itself, on a steady round (every round today), the range, a
+// practice challenge and a tour event (Q6: tour events stay steady).
+function holeTurf(turf=settings.turf,weather=settings.weather){
+ return wetTurf(turf,holeWetness({seed:round.endless?round.seed:settings.seed,weather,hole:round.hole,holes:round.endless?undefined:round.holes,
+  range:rangeMode,challenge:!!challenge||!!round.event}));
+}
 // THE BALL FLOWN for a shot struck from here: the one place a round's shot is
 // simulated, so a flight worked out ahead is the same flight.
 function flyShot(shot,lie,c){
- return simulateShot(shot,course,{wind:localWind(settings,course.rotation),altitude:course.bio.altitude,temperature:course.bio.temperature,turf:settings.turf,
+ return simulateShot(shot,course,{wind:localWind(settings,course.rotation),altitude:course.bio.altitude,temperature:course.bio.temperature,turf:holeTurf(),
   // Only when they are actually standing lit on the course. The whole
   // floodlight group is hidden when the lights are down, and a ball stopping
   // dead against a mast nobody can see is worse than one flying through it.

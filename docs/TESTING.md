@@ -326,8 +326,20 @@ the courses several suites share, and builds many at once on worker threads
   world under two weathers); a challenge's rules carrying and comparing it,
   and a steady challenge code identical to one made without it; the weather
   read back from a saved round, a kept challenge and a room's `start`
-  message (protocol.js `readMessage`). Nothing reads it for the ball or the
-  sky yet, so nothing is seen in the game.
+  message (protocol.js `readMessage`). No menu offers it yet (C6), so nothing
+  is seen in the game.
+- **A wet course plays softer** (piece 2, step C4, 4 December 2026) --
+  `wet-play` (10 tests, under a second): dry is the identity (the very
+  object back; ten shots on six conditions fly deep-equal with wetness 0 and
+  with the module absent); steady, the range and a challenge are dry on
+  every hole; a changing round's wetness is weatherAt's and the same on
+  every call; bounded (never below Soft, the Stimp and every other key
+  kept); sand, water and the wild grounds untouched; a putt bit-identical
+  wet or dry; monotone run and total over a wetness grid for every shot but
+  a spun-back wedge, whose wobble is held under 0.4 m in its own test; and
+  whole shots (drivers, a 7 iron, wedges) through the real ball model with
+  their metres printed. main.js `holeTurf`, its wiring, is not seen by Node:
+  smoke flies balls through it, and nobody can choose weather until C6.
 - **The weather as drawn** (piece 2, steps C1 and C3, 4 December 2026) --
   `weather-look` (15 tests, under a second; the two on rain since step C2: rain
   counts only under a deck, so `{cover 0, rain 1}` is still a steady frame and

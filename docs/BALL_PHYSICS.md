@@ -48,7 +48,10 @@ USGA's guide for ordinary play (slow 8, medium 10, fast 12 ft).
 They are asked in the rules step when a round is set up and can be changed
 during a round (Golfers & rules, or Settings, Turf). Inside the code firmness is
 a number from -1 (soft) to +1 (firm), so the range's lab can set anything
-between.
+between. A hole wet by the round's weather plays as the same course a step
+or two softer, never past Soft and with the Stimp unchanged (wet-play.js,
+since 4 December 2026; RESEARCH, *Weather (piece 2): step C4*); nobody can
+choose weather until piece 2's step C6.
 
 **What firm, medium and soft mean.** FIRM is a measured thing: the USGA's
 championship-green launcher tests (below). SOFT and MEDIUM are PLACED from the
