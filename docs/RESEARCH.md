@@ -23908,6 +23908,13 @@ OFF in the game**, drawn only when a capture picks a strength, as
   minutes before sunset, a crown between the eye and the sun from 35 m and
   the same crown side-lit (no glow expected), four panels a sheet (off,
   subtle, medium, strong). Not seen, not measured.
+- **The owner's answer, 5 December 2026, 11:14 am, on the work page: "E:
+  Make it bolder and show me again".** The sheets retaken at 6:39 am (the
+  first set was shot from the wrong side) had been counted per pixel: mild
+  changes nothing an eye could find, medium 2 to 4% of the picture by a
+  hair, strong about a tenth of the picture slightly at golden hour and 2
+  to 4% at sunset. Bolder candidates are under way; why the three read so
+  faint is the first thing being measured.
 
 ### Step B3: greens that stay lit at a low sun (4 December 2026)
 
@@ -25780,7 +25787,9 @@ and -1.0%, Phone +0.3% and +4.2%; a step of the CPU reading is 0.1 ms,
 which is 4 to 12% here): not shown slower, not shown faster. The branch's
 rule asks for faster on every tier from a look the session picked, and this
 is level on three: **it went to the owner as a question on the work page
-with these figures** (`q-p2-sway-level`). Measured at the wind the harness's
+with these figures** (`q-p2-sway-level`), **and the owner kept it on 5
+December 2026, 11:14 am: "A: Keep it. Level is fine here"**. It stands as
+level on Medium, High and Ultra, not as faster. Measured at the wind the harness's
 course loads with, on one landscape, in daylight.
 
 **Seen:** frame sequences 0.15 s of game time apart at 4 and 16 mph on

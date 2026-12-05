@@ -1191,8 +1191,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       hole's start.
     - **The crown glow (step 4): a TRIAL, off in the game** (textures.js
       `rimLit`, renderer.js `setCrownGlowPick`; RESEARCH, *the crown glow
-      trial*). Pictures at three strengths are with the owner to pick from;
-      nothing changes for a player until they do. The crowns' own shading
+      trial*). The owner saw the three strengths and answered on the work
+      page on 5 December 2026, 11:14 am: "E: Make it bolder and show me
+      again" (counted per pixel the three were very faint). **Under way:**
+      why it reads faint, then two or three bolder candidates as further
+      capture picks, with sheets beside Off and today's Strong; a new page
+      question goes with them. Nothing changes for a player until the owner
+      picks, and a pick is measured before it goes on. The crowns' own shading
       (R1) is still off: the floodlight freeze's cause is open.
     - **Build step 1, the wind is the round's: BUILT**
       (RESEARCH, *step C6, build step 1*). `SCHEMA_VERSION` 49: `wind` and
@@ -1214,13 +1219,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       runs a tier:** the card's time is lower at all ten spots, faster on
       Low (about 3%) and on Phone into the sun (4.9%), level on Medium, High
       and Ultra (0.7 to 1.9% lower, inside the 2% a run scatters). The
-      session picked this look, so level is not enough by the branch's rule:
-      **asked of the owner on the work page with the figures**
-      (`q-p2-sway-level`: keep it, or take commit d8cffaf5 back). It stays
-      in the build until the owner answers. Taking it back is not a plain
-      revert: e0ff6fc0 changed src/vegetation.js beside it (`git apply -R
-      --check` fails at line 280), and the old ripple would then be driven
-      by the round's wind.
+      session picked this look, so level was not enough by the branch's
+      rule and it went to the owner with the figures (`q-p2-sway-level`).
+      **Kept at the owner's word, 5 December 2026, 11:14 am, on the work
+      page: "A: Keep it. Level is fine here".** It is reported as level on
+      those three tiers, never as faster; the answer covers this look only.
+      (Had it been taken back: not a plain revert, e0ff6fc0 changed
+      src/vegetation.js beside it, `git apply -R --check` fails at line
+      280, and the old ripple would then be driven by the round's wind.)
     The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**
