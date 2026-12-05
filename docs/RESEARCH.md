@@ -24709,7 +24709,54 @@ redraw on Phone, Low and Medium; no cascade redraw on High and Ultra; no god
 rays (godrays.js returns at a strength of 0, skipping its mask render and
 its 48-sample pass). The banks' ground shade still reads its texture (its
 strength is 0; the program is unchanged), so that part is a look, not a
-saving. Frame time: being measured.
+saving.
+
+**Frame time, measured (4 December 2026, 7:15 to 9:00 pm, card free;
+`tools/frame-ab.mjs`, Classic Parkland seed FAIRWAY, 1600x900, four loads a
+build, the tee of hole 1 and the view into the sun; the best-load line is the
+one judged; one job, docs/studies/fairway-1-0/p2-c1-measure.sh, local, output
+bench/ab/p2-c1.out). The job was stopped at 9:00 pm when the owner started a
+game, with five runs still to make.**
+
+*A full deck against clear, the same code* (two hooked builds of cbfa5f7d's
+tree, one starting with cover 1; one run a tier; the deck arm's draws fell
+on every tier, so it was under a deck: High at the tee 400 draws to 262,
+10.5 M triangles to 6.4 M):
+
+| Tier | Noon, tee | Noon, into the sun | Golden hour, tee | Golden hour, into the sun |
+| --- | --- | --- | --- | --- |
+| Phone | -9.3% (0.31 to 0.28 ms) | -8.1% | | |
+| Low | -28.4% (0.50 to 0.40 ms) | -41.5% | | |
+| Medium | -14.4% (0.93 to 0.80 ms) | -31.3% | -14.3% (1.02 to 0.86 ms) | -13.8% |
+| High | -18.7% (1.60 to 1.30 ms) | -62.7% (0.97 to 0.37 ms) | -25.2% (1.94 to 1.40 ms) | -40.6% |
+| Ultra | -14.2% (2.26 to 1.85 ms) | -63.3% (1.52 to 0.55 ms) | | |
+
+The card's time a frame, median in brackets, the percentage from the
+best-load line. A hole under a full deck is faster than the same hole clear
+on every tier, most where the god rays were drawn (into the sun on High and
+Ultra).
+
+*A steady round, the build before (bench/ab/2-c0, 7aab3b57's tree) against
+the change (bench/ab/2-c1, d737c30b's tree with the next step's unwired pure
+files in it), clear sky, noon*, best-load line, three runs and their average:
+
+| Tier | Tee | Into the sun |
+| --- | --- | --- |
+| Phone | -0.7, +3.0, -1.9: +0.1% | -2.9, +2.0, +2.0: +0.4% |
+| Low | +0.6, +1.6, -1.4: +0.3% | -0.4, 0.0, 0.0: -0.1% |
+| Medium | 0.0, -1.0, +0.8: -0.1% | 0.0, -0.3, 0.0: -0.1% |
+| High | -0.8 (one run) | +1.2 (one run) |
+| Ultra | not measured | not measured |
+
+**Level on Phone, Low and Medium** (every average inside the 2% a run
+scatters here). **High has one run, level by that run; Ultra was not
+measured**: two runs on High and three on Ultra are owed with the card free.
+No program changed on any tier (the keys read the same on the card), so
+nothing but the settle's few comparisons a frame could differ. A steady
+round is not faster for this step: what the step brings is the saving under
+a deck, and under the owner's rule that the look they chose may measure
+level it stays (AGENTS.md, the third exception); it is reported as level,
+never as faster.
 
 **The way back.** The release (cover under .85) sets `cascadeForce`, clears
 `sunShadowAt` and calls `cull.dirty()` in `weatherSettle`, at the top of

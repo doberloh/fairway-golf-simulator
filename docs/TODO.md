@@ -973,10 +973,17 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   tests; on screen, a clear-deck-clear round trip on one page put every
   value back and left differences no larger than two clear captures of the
   same page show (up to about 54,000 of 1.4 million pixels in this harness).
-  - **Frame time: being measured, figures to follow.** Nothing is called
-    faster or level until then. What the code saves under a full deck
-    (cover .85 and up): the sun's shadow maps are not redrawn and the god
-    rays are skipped.
+  - **Frame time, measured 4 December 2026 on Classic Parkland** (RESEARCH
+    has the tables). A hole under a full deck is faster than the same hole
+    clear on every tier: at noon from the tee 9% on Phone, 28% on Low, 14%
+    on Medium, 19% on High, 14% on Ultra, and 62 to 63% looking into the
+    sun on High and Ultra (the sun's shadow maps are not redrawn and the
+    god rays are skipped). A round with weather off is level on Phone, Low
+    and Medium (three runs each). **Owed, with the card free:** two more
+    runs on High (one run, level) and three on Ultra (not measured): the
+    job was stopped when the owner started a game
+    (`docs/studies/fairway-1-0/p2-c1-measure.sh`, local; builds in
+    bench/ab/2-c0 and 2-c1).
   - **The owner picked both looks** (the work page, 4 December 2026, 7:12
     pm; RESEARCH has the values): a night under a full deck with the lamps
     off is C, "moon not dimmed, soft grey sky"; the wet look is B, "about
