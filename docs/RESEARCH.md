@@ -24532,6 +24532,73 @@ passed 3 times of 3, and `online`, `online-group`, `online-again` and
 `floodlit-night` passed 4 of 4 in one run. Not traced; whether it was the
 load is not shown, only that it has not repeated.
 
+### Weather (piece 2): step C0, the round's weather as a pure function (4 December 2026)
+
+The round's weather, src/weather.js. **Every number here is PLACED**: none
+is from a published source. Sources would be wanted for the gust bounds (a
+measured gust factor at 2 m over open turf) and for the wetting and drying
+rates before step C4 lets wetness change play. Nothing reads it for the ball
+or the sky yet, and no menu offers it: a player sees today's game.
+
+- **Choices**: 'steady' (today's game: the course's wind returned untouched,
+  cover 0, rain 0, wetness 0), 'changing', 'forecast'. Missing, unknown or
+  garbled values read as 'steady' (a room's `record.settings` arrives
+  unvalidated).
+- **Cover** is the weather's addition to the sky, 0 to 1: 0 is today's sky
+  (A2's painted banks as they are), 1 a full deck. **Rain** is 0 dry to 1 a
+  downpour. **Wetness** is 0 dry to 1 soaked.
+- **Streams**: challenges.js `seeded`, one fresh stream per key string. A
+  round's plan: `${seed}|changing|b${block}`, or for the forecast
+  `${seed}:weather` (the plan's C6 name; a later endless block adds
+  `:${block}`). A hole's sky under a front:
+  `${seed}|${kind}|sky|b${block}|h${index in block}`. A stroke's gust:
+  `${seed}|${kind}|gust|h${hole}|p${seat}|s${stroke}`. The sky and the
+  ground come from (seed, hole) only; only the gust uses the seat and the
+  stroke.
+- **A changing round** (all PLACED):
+  - fair-weather cover 0.1 to 0.4, before and after any front;
+  - a front comes in 65% of rounds;
+  - **it arrives no earlier than hole 10 of 18 (index 9), and on nine holes
+    no earlier than hole 6 (index 5)**: `frontEarliest(holes) =
+    ceil(holes / 2)`, never before the turn, so a round opens in the weather
+    it was set up in. The arrival hole is uniform from there to the last;
+  - the hole before it, the cloud builds halfway to the deck (no rain, no
+    wind change yet);
+  - it stays 2 to 4 holes on 18, half that on 9 (at least one), cut off at
+    the last hole;
+  - under it, cover 0.90 to 0.98 and rain at its peak 0.4 to 1, each hole
+    0.6 to 1.0 of that peak;
+  - its wind freshens by 10 to 25% of the course's speed and veers 10 to 25
+    degrees either way; behind it the sky clears and the wind STAYS veered
+    (a front's wind shift), at the course's speed;
+  - wetness: each hole, the last hole's wetness times 0.8 (it dries a fifth
+    a hole) plus half the hole's rain, kept within 0 to 1. A round starts
+    dry.
+- **A stroke's gust**: on top of the hole's wind, up to plus or minus 20% of
+  the course's speed and 10 degrees, uniform. **The bounds**: the stroke's
+  wind is held within plus or minus 40% of the course's speed and 35 degrees
+  of its direction (the plan's PLACED bounds). The bounds are reached (a
+  front's 25% plus a 20% gust is clamped at 40%). A course wind of 0 stays
+  0. At the course's top setting, 25 mph, a stroke can see 35 mph, past the
+  slider's range: it is a stroke's wind, not a setting.
+- **Endless** has no last hole: its holes are taken 18 at a time, each block
+  a round of its own with its own front. The wetness loop never runs more
+  than 18 steps.
+- **The forecast** is the same model with the week's seed; `forecastFor`
+  gives each hole's sky for C6's card.
+- **Departure from the plan**: the plan's signature has no round length;
+  `weatherAt` takes `holes` (9 or 18; anything else is an endless block of
+  18), because the front's rule depends on it.
+
+**Checks**: tests/weather.test.mjs (17 tests) and the settings-schema,
+rival, round-matrix, endless, course-library, round-library, online-session
+and ui-online suites passed on 4 December 2026; the ground fingerprints are
+unchanged. Checked by the session the same day, no game on the card: the
+whole suite, 2,119 tests, 2,118 passes and no failure; the ground
+fingerprints unchanged; all 51 smoke journeys against the build
+(`tools/smoke-shards.mjs`, 688 s). No frame measurement: the step draws
+nothing. Not seen in the game, because there is nothing to see.
+
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 
 Owed since the 0.9.25 release run, where it failed beside a game on both

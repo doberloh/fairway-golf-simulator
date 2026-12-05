@@ -1069,7 +1069,13 @@ const MIGRATIONS={
 // `style` is deliberately NOT here. Endless forces cartoon and the range has its
 // own look; an art direction the mode chose is not something to carry across, so
 // the two callers that do preserve it say so themselves.
-export const PLAY_KEYS=['clubYardages','turf'];
+//
+// `weather` (piece 2, step C0, 4 December 2026): 'steady', 'changing' or
+// 'forecast' (weather.js). A missing key reads as 'steady', which is today's
+// game exactly, so no save needs migrating and no SCHEMA_VERSION moved. It is a
+// round condition like the turf, never a generation key: the world for a seed
+// is the same in any weather (tests/weather.test.mjs).
+export const PLAY_KEYS=['clubYardages','turf','weather'];
 export const playScope=s=>Object.fromEntries(PLAY_KEYS.filter(k=>s?.[k]!==undefined).map(k=>[k,s[k]]));
 export function migrateSettings(settings={},from=1){
  let s={...settings};

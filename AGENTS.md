@@ -81,7 +81,11 @@ RULES_HISTORY.md, *The 1.0 work*.
   behind them. RULES_HISTORY.md, *Six hours behind the card*. So:
   - **While a frame measurement runs, the next step is being written**: a
     builder agent works on its code and runs no job (a syntax check only)
-    until the measurement ends.
+    until the measurement ends. A measurement reads frozen copies, so the
+    builder may write into `src/`; **while tests, a build or smoke of the
+    step before are in flight it may not** (they read `src/`, and smoke
+    refuses a build older than it): it designs, and drafts outside `src/`
+    and `tests/`, until they finish.
   - **One measurement job a change, designed before it starts**: the tiers
     whose program or per-frame code the change touches (a tier a test
     proves unchanged to the character is reported as that, not measured),

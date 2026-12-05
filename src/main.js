@@ -97,6 +97,7 @@ import {buildLabel,buildStamp,deviceFacts,webglFacts,frameMeter,errorLog,diagnos
 import {runBench,readingOf} from './device-bench.js';
 import {secondRecorder,runWatch,BEFORE_SECONDS} from './device-watch.js';
 import {gridShot,recordShot,takeBackShot,normaliseShots,shotFrom,rulesOf,describeRules,rulesDiff,makeRivalCode,isRivalCode,saveRival,listRivals,findRival,rivalProblem,compareCards,compareText,holesText} from './rival.js';
+import {weatherChoice} from './weather.js';
 import {relativeToPar,parText,parSide,parTint,holeScoreName,holeOutLabel} from './scoring.js';
 import {endlessHole,newRunSeed,endlessSettings,landscapeSeed} from './endless.js';
 import {shotProfile,drawSideView,drawPlanView} from './shot-views.js';
@@ -258,6 +259,10 @@ function rivalTrails(){
  if(!rival||!course||rangeMode||round.endless||!rival.shots[round.hole])return [];
  const h=round.hole;
  if(!rivalCache.holes.has(h)){
+  // The challenger's weather is `rival.rules.weather` (weather.js). Until the
+  // wind changes between shots (piece 2, step C5) every round is steady, whose
+  // wind is the course's, so this line is still exact; C5 flies each shot here
+  // in weatherAt's wind for its stroke.
   const wind=localWind(settings,course.rotation),turf={...settings.turf,...rival.rules.turf};
   rivalCache.holes.set(h,rival.shots[h].map(s=>{
    const f=shotFrom(s);
@@ -452,7 +457,8 @@ const puttingGuard=()=>{if(flight||round.scrambleSelection||round.candidates.len
 const courseFallback=s=>({...DEFAULT_COURSE,
  style:s?.style??'cartoon',
  ...(s?.clubYardages?{clubYardages:s.clubYardages}:{}),
- ...(s?.turf?{turf:s.turf}:{})});
+ ...(s?.turf?{turf:s.turf}:{}),
+ ...(s?.weather!==undefined?{weather:s.weather}:{})});
 const courseOnly=s=>{
  if(!s?.range)return s;
  const{range,...rest}=s;
@@ -8884,6 +8890,9 @@ function validateSave(d){
  if(!d.settings.courseYards)d.settings.courseYards=d.round.holes*360;
  d.settings=validateSettings(d.settings);
  turfConfig(d.settings.turf);customizeClubs(d.settings.clubYardages);
+ // The weather (weather.js) as a save or a room carries it: anything that is
+ // not one of the choices reads as steady. A save with none keeps none.
+ if(d.settings.weather!==undefined)d.settings.weather=weatherChoice(d.settings.weather);
  if(![3,9,18].includes(d.round.holes)||!FORMATS.includes(d.round.mode)||!Array.isArray(d.round.players)||!d.round.players.every(p=>typeof p.name==='string'&&p.name.length<=24&&['A','B'].includes(p.team)&&['RH','LH'].includes(p.hand)))throw Error('Invalid players or format.');
  if(!d.round.positions?.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<20000&&Math.abs(p.z)<20000))throw Error('Invalid positions.');
  return d.generator!==(d.round?.endless?GENERATOR_VERSION:generatorFor(d.settings));

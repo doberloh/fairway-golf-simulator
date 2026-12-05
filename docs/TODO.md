@@ -938,6 +938,28 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   **The glow itself is not built** (steps 3 and 4: a capture view with a
   tree against the sun, then the glow at three strengths for the owner's
   pictures); it was to be paid for by R1, so it waits on this.
+
+  **C0, the round's weather as a pure function: BUILT** (4 December 2026;
+  RESEARCH, *Weather (piece 2)*). `src/weather.js` and
+  tests/weather.test.mjs; the `weather` play key beside `turf`, carried by
+  saves, rooms (`record.settings`), the endless path (`playScope`), the
+  range's fallback (`courseFallback`) and a friend's challenge (`rulesOf`,
+  `describeRules`, `rulesDiff`, `readRivalCode`; a steady code is unchanged
+  to the character). Nothing reads it for the ball, nothing draws it, no
+  menu offers it: a player sees today's game. Checked by the session on 4
+  December 2026: the whole suite (2,119 tests, none failing), the ground
+  fingerprints unchanged, all 51 smoke journeys. Not seen in the game,
+  because there is nothing to see.
+  - **Owed by C5, found in C0:** the challenge replay needs each shot's
+    stroke number (the log has none; PROJECT_HANDOFF *A FRIEND'S CHALLENGE
+    LOG CARRIES NO STROKE NUMBER*); a resumed round must read its own
+    weather, not the live one (*A RESUMED ROUND TAKES THE LIVE WEATHER*);
+    the `seed` for a 'changing' round is still to be chosen (the course seed
+    would give every round on one course the same weather; the round's
+    `uid` travels in rooms and saves but not in a challenge code).
+  - **Naming, for the menu step:** the existing "Weather" control in the
+    Time panel is the fog (`daylight.fog`). The new choice needs a
+    different label, or that one renamed.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and
@@ -980,6 +1002,17 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
 
+- [ ] **The computer golfers' scramble shots reuse one key a hole** (found
+  4 December 2026 by reading the code for piece 2's C0, not seen in play,
+  not fixed). `shotKey` in src/ai/play.js:14 keys a computer golfer's random
+  numbers on `round.strokes[seat]`, the strokes already taken; in a
+  scramble game.js never moves `strokes[seat]` (`takeShot`, `takeRelief`
+  and `chooseScramble` count `scrambleShots`), so every scramble shot a
+  computer golfer plays on one hole draws the same random numbers (from a
+  different spot each time, so the shots still differ). Fixing it changes a
+  computer golfer's scramble shots for an unchanged seed: **the owner's
+  call** (PROJECT_HANDOFF *THE COMPUTER GOLFERS KEY THEIR OWN SHOTS
+  DIFFERENTLY*).
 - [ ] **The `online` smoke journey's "the host flies the guest's ball" step
   timed out** (25 November 2026, branch `builder-outlines`): 30 s waiting
   for the guest's stroke on the host's card, once in the full run and once

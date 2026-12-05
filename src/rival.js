@@ -52,6 +52,7 @@ import {courseSettings, settingsDiff, checksum} from './course-library.js';
 import {puttingConfig, puttingName} from './putting.js';
 import {isTee} from './tees.js';
 import {turfConfig, FIRMNESS_LABELS, firmnessName} from './turf.js';
+import {weatherChoice} from './weather.js';
 
 const PREFIX = 'FWC1';
 const KEY = 'fairway-rivals-v1';
@@ -159,7 +160,9 @@ export function normaliseShots(d) {
 
 // WHAT A GOLFER PLAYED UNDER, as the code carries it and the setup shows it.
 // The turf is the challenger's own (it is a player setting, not the course's),
-// and it is also what their shots are flown again on.
+// and it is also what their shots are flown again on. So is the weather
+// (weather.js, piece 2 step C0): the golfer's choice, 'steady' when none was
+// made, which is every round today.
 export function rulesOf(round, seat, settings = {}, input = 'monitor') {
  const p = round.players[seat] || {}, putting = puttingConfig(round.putting);
  const turf = safeTurf(settings.turf);
@@ -170,16 +173,21 @@ export function rulesOf(round, seat, settings = {}, input = 'monitor') {
   lie: round.monitorLie,
   input: input === 'meter' ? 'meter' : 'monitor',
   turf,
+  weather: weatherChoice(settings.weather),
  };
 }
+const WEATHER_WORDS = {steady: 'steady', changing: 'changing', forecast: 'the week’s forecast'};
 // Old codes carry no gimme circle; puttingConfig gives them the default.
 const puttingText = p => { try { return puttingName(p); } catch { return 'hole out'; } };
 // The three course conditions, whatever shape they arrived in (a code written
 // before them carried one firmness and roll percentages; turf.js reads both).
 const safeTurf = t => { try { return turfConfig(t); } catch { return turfConfig(); } };
-// Each rule in words, for the setup's list.
-export function describeRules(r) {
- const t = r.turf || {};
+// Each rule in words, for the setup's list. Steady weather is left off the
+// list (it is every round there has ever been, and the list a player sees is
+// unchanged by it); `all` puts it on, so `rulesDiff` can see changing against
+// steady.
+export function describeRules(r, all = false) {
+ const t = r.turf || {}, weather = weatherChoice(r.weather);
  return [
   ['Tees', `${r.tee[0].toUpperCase()}${r.tee.slice(1)}`],
   ['Putting', puttingText(r.putting)],
@@ -189,12 +197,13 @@ export function describeRules(r) {
   ...(Number.isFinite(t.stimp) ? [['Green speed', `Stimp ${t.stimp}`]] : []),
   ...(t.greenFirmness != null ? [['Greens', FIRMNESS_LABELS[firmnessName(t.greenFirmness)].toLowerCase()]] : []),
   ...(t.courseFirmness != null ? [['Fairways', FIRMNESS_LABELS[firmnessName(t.courseFirmness)].toLowerCase()]] : []),
+  ...(all || weather !== 'steady' ? [['Weather', WEATHER_WORDS[weather]]] : []),
  ];
 }
 // WHERE TWO GOLFERS' RULES DIFFERED, as sentences naming the challenger. Empty
 // when they played the same game.
 export function rulesDiff(theirs, mine, name = 'They') {
- const a = new Map(describeRules(theirs)), b = new Map(describeRules(mine)), out = [];
+ const a = new Map(describeRules(theirs, true)), b = new Map(describeRules(mine, true)), out = [];
  for (const [k, v] of a) if (b.has(k) && b.get(k) !== v) out.push(`${k}: ${name} ${v}, you ${b.get(k)}.`);
  return out;
 }
@@ -209,12 +218,20 @@ export function rulesDiff(theirs, mine, name = 'They') {
 // is measured from nothing. `log` is the round's shot log, of which only this
 // golfer's entries are packed.
 const SAME_SPOT = 16;
+// Steady weather is not written into a code, so a code from a steady round
+// (every round today) is the same, character for character, as before the
+// weather existed; reading one back, no `weather` is 'steady'.
+const rulesForCode = rules => {
+ if (!rules || typeof rules !== 'object' || weatherChoice(rules.weather) !== 'steady') return rules;
+ const {weather, ...rest} = rules;
+ return rest;
+};
 export function makeRivalCode({name, course, version, settings, generator = generatorFor(settings), holes, pars, card, putts = [], rules, log = [], seat = 0, day = '', weekly = ''}) {
  if (![9, 18].includes(holes)) throw Error('Only a round of 9 or 18 holes can be sent.');
  if (!Array.isArray(card) || card.length !== holes || !card.every(v => Number.isFinite(v) && v > 0 && v < 100)) throw Error('Only a finished card can be sent.');
  if (typeof version !== 'string' || !version) throw Error('This build of Fairway has no version to put on a challenge.');
  const head = {v: 1, s: SCHEMA_VERSION, g: generator, f: version.slice(0, 32), n: String(name || 'Golfer').slice(0, 24), c: String(course || 'A Fairway course').slice(0, 40),
-  d: settingsDiff(validateSettings({...settings, holes})), h: holes, r: pars, k: card, u: putts.slice(0, holes).map(v => Number.isFinite(v) ? v : null), q: rules, t: String(day).slice(0, 10), w: weekly || '',
+  d: settingsDiff(validateSettings({...settings, holes})), h: holes, r: pars, k: card, u: putts.slice(0, holes).map(v => Number.isFinite(v) ? v : null), q: rulesForCode(rules), t: String(day).slice(0, 10), w: weekly || '',
   // A BUILT course (the course builder): its file's hash, and the seed its
   // cups were cut from, so the challenge is played on the same file and cups.
   ...(settings?.built ? {b: settings.built, p: settings.builtPins || ''} : {})};
@@ -294,7 +311,7 @@ export function readRivalCode(code) {
  try { putting = puttingConfig(q.putting); } catch { putting = puttingConfig(); }
  const rules = {tee: isTee(q.tee) ? q.tee : 'blue', putting: {mode: putting.mode, one: putting.one, two: putting.two, three: putting.three, gimme: putting.gimme},
   ob: q.ob === 'e5' ? 'e5' : 'stroke', lie: q.lie !== false, input: q.input === 'meter' ? 'meter' : 'monitor',
-  turf: safeTurf(t)};
+  turf: safeTurf(t), ...(weatherChoice(q.weather) !== 'steady' ? {weather: weatherChoice(q.weather)} : {})};
  let shots;
  try { shots = readShots(parts[2], holes); } catch { throw Error('This challenge code’s shots could not be read.'); }
  return {name: String(head.n || 'Golfer').slice(0, 24), course: String(head.c || 'A Fairway course').slice(0, 40), version: typeof head.f === 'string' ? head.f.slice(0, 32) : '',
