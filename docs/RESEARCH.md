@@ -25343,7 +25343,9 @@ journeys in one run (boot, range, challenge, friend-challenge, cpu-group):
 5 of 5. The ground fingerprints (`node tools/biome-fingerprint.mjs
 --check`): every biome unchanged. Not run that day: the whole suite and the
 whole smoke run (both since, 5 December 2026, with the later steps in).
-STILL NOT run: `tools/ball-bench.mjs` and `tools/ai-bench.mjs`. No frame
+`tools/ball-bench.mjs` on a dry course, 5 December 2026: 148 of 148 checks
+pass. NOT run: the computer golfers on a wet round (`tools/ai-bench.mjs`
+has no switch for wetness). No frame
 measurement: the step draws nothing. No
 GENERATOR, SCHEMA or BUILT bump (a round condition, like the turf).
 

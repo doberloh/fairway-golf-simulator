@@ -1071,10 +1071,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   journeys (boot, range, challenge, friend-challenge, cpu-group), 5 of 5;
   the fingerprints, every biome unchanged. No
   version number moves.
-  - **Owed:** `tools/ball-bench.mjs` (dry, expected unchanged) and
-    `tools/ai-bench.mjs` on a wet round (a Changing round can be wet since
-    C6). The whole suite and the whole smoke run were made with C6's, 5
-    December 2026.
+  - **Owed:** the computer golfers measured on a wet round.
+    `tools/ai-bench.mjs` has no switch for wetness, so it cannot be run as
+    it stands: it needs one first. Done on 5 December 2026:
+    `tools/ball-bench.mjs` on a dry course, 148 of 148 checks, and the
+    whole suite and the whole smoke run with C6's.
   - **A wet green putts a little slower: BUILT 5 December 2026, reached in
     a Changing round since C6, not seen** (the owner on the work page, 4 December 2026, 11:41
     pm, `q-p2-wet-putts`: "B: yes, a little slower when wet"; RESEARCH, *step
