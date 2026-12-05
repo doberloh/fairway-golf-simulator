@@ -205,7 +205,7 @@ Every command is in COMMAND_CHEAT_SHEET.md.
 - `tools/blender/grown.py` -- trees built as they grow: tapering wood, limbs, needle sprays and leaf clusters, no filler (BLENDER_ASSETS *Built as it grows*)
 - `tools/blender/iterate.mjs` -- one round of a pack beside its reference pictures (the US landscapes goal: fifteen rounds a model; `--season`, `--far`, `--log`); `tools/blender/logs/<id>.md` -- each model's rounds, one line a round; `tools/blender/cartoon_pacific.py` -- Puget Sound's and Redwood Coast's own plants (BLENDER_ASSETS *The US landscapes packs*)
 - `tools/blender/dump-tints.mjs` -- every pack's four seasons (its LOOK table) dumped through Blender into src/season-tints.js; re-run after a pack's colours change.
-- `tools/bench.mjs`, `tools/metrics.mjs`, `tools/biome-fingerprint.mjs`, `tools/profile.mjs`, `tools/smoke.mjs` -- measurement and checks
+- `tools/bench.mjs`, `tools/metrics.mjs`, `tools/biome-fingerprint.mjs`, `tools/profile.mjs`, `tools/smoke.mjs` -- measurement and checks; `tools/smoke-shards.mjs` -- the whole smoke run several journeys at a time (no game on the card only), a failed journey run again alone
 - `tools/phone-probe.mjs` -- a test copy of the built page on port 1923 that the owner's phone opens and that reports its layout and errors back into `bench/probe/` [A test copy may report back, AGENTS.md]
 - `tools/probe-frames.js` -- a `--script` for it: each frame over 50 ms in a played round, with whose strike came before and how long before, sent once a minute
 - `tools/gpu-lock.mjs` -- one graphics job at a time across processes (a lock directory in bench/ab/), taken by `gpuGate`, `gpu-run.mjs` and the Blender launchers (`tools/blender/run.mjs`, `iterate.mjs`), inherited by a gated job's children

@@ -73,6 +73,29 @@ RULES_HISTORY.md, *The 1.0 work*.
   the staring straight up at the sky, just leave that. Its ok."): that
   all-sky view is still measured and reported with each step, and is not
   held to the rule.
+- **Time is not spent waiting on the card** (the owner, 4 December 2026:
+  "Just Try to be more efficient with time. It seems things are taking a
+  really long time. Figure out why and make changes if it won't sacrifice
+  quality."). That day six hours of eight and a half were frame
+  measurements, nearly all reading level, with the next step waiting
+  behind them. RULES_HISTORY.md, *Six hours behind the card*. So:
+  - **While a frame measurement runs, the next step is being written**: a
+    builder agent works on its code and runs no job (a syntax check only)
+    until the measurement ends.
+  - **One measurement job a change, designed before it starts**: the tiers
+    whose program or per-frame code the change touches (a tier a test
+    proves unchanged to the character is reported as that, not measured),
+    three repeats of the spots that matter inside the one job, the change
+    as committed and not part by part. A run here scatters about 2%: a
+    reading is run again only when the average of three passes 2% on the
+    best-load line at one spot, and under that it is written as level.
+  - **A step that draws nothing gets no frame measurement** (a pure
+    module, a rule, a menu).
+  - **Smoke: the journeys touched while a step is worked on, the whole run
+    once a step** (`node tools/smoke-shards.mjs`, several journeys at a
+    time, with no game on the card), with nothing else running beside it.
+  - None of this drops a check another rule asks for, or lets anything be
+    called faster, working or seen that was not measured or looked at.
 - **Beside a game, a job is low and memory aware**: permanent since 2
   December 2026, in *One job at a time while the owner games; otherwise no
   limit*, below. It began as this branch's.
@@ -560,8 +583,9 @@ on Low).
 real browser** and fails on any uncaught error, `console.error` or network
 request. **Run it after any change to `main.js`, `index.html`, `style.css`,
 `renderer.js`, `popups.js`, `layout.js`, or anything the frame loop calls**
-(about a minute for the journeys touched, 5 for all; one job at a time while
-the owner games, above). It proves it works, not that it looks right -- look too. **When it
+(about a minute for the journeys touched, 24 for all one after another;
+`node tools/smoke-shards.mjs` runs all of them several at a time when no
+game is on the card; one job at a time while the owner games, above). It proves it works, not that it looks right -- look too. **When it
 fails, find out whether the game or the harness is wrong before changing
 anything**; the screenshot in `bench/shots/smoke/` usually tells. Every journey
 should be green, including `hud-reachable`, `phone-portrait` and

@@ -10,7 +10,7 @@ changes what it covers.
 | --- | --- | --- | --- | --- |
 | **Node tests** | `npm test` (whole suite); `npm run test:changed`, `npm run test:fast` (*Running the Node tests*) | the processor, about 3 1/2 minutes whole; seconds for the fast set | the rules, the ball, the generator, saves -- every pure module | anything `main.js` wires up, anything drawn |
 | **Generator checks** | `node tools/biome-fingerprint.mjs --check`, `node tools/bench.mjs --tier quick` (and `seated --set trees=65`: no plant's drawn foot above its ground; its `surround` metric, on every course with no setting: no tree past the property line inside the property, in water, or more than 5 cm off the ground drawn under it -- the invariants `surroundInside`, `surroundWet` and `surroundOffGround`, which replaced the far woods' `farSeated` on 12 November 2026) | the processor, seconds | whether generated ground moved; course invariants that must be zero | how a course looks |
-| **Smoke test** | `npm run smoke` | **the graphics card**, about 5 minutes for all | the built single file in a real browser: buttons, panels, journeys a player takes, any error or network request | whether it LOOKS right; real phones, real monitors |
+| **Smoke test** | `npm run smoke` | **the graphics card**, about 24 minutes for all 51 one after another (measured twice on 4 December 2026; it was 5 when there were fewer), about 12.5 with `node tools/smoke-shards.mjs` | the built single file in a real browser: buttons, panels, journeys a player takes, any error or network request | whether it LOOKS right; real phones, real monitors |
 | **The owner's own phone** | `node tools/phone-probe.mjs` (AGENTS.md, *A test copy may report back*), port 1923, the owner opens the printed address | **the phone**; nothing on this computer's card | the real device's layout: window, visual viewport and zoom, page width, every element past the screen's sides (8 s and 20 s after load, after a turn or resize, on a tap of the yellow strip), uncaught errors, console errors and warnings, and anything a `--script` file sends (`tools/probe-frames.js`: every frame over 50 ms in a played round, with whose strike came before it and how long before); written to `bench/probe/` (not committed) | anything the owner does not open or do; a pass on one phone says nothing of another |
 | **Frame profile** | `npm run profile` | **the graphics card**, minutes at full load | what a frame costs | correctness |
 | **Interface audit** | `node tools/ui-audit.mjs` (UI_POLISH.md) | **the graphics card**, about 14 minutes for every screen at sixteen sizes (four side by side), about 5 for `--quick` | every screen's layout at phone to 4K and both Text size ends: overlapping or cut-off text, things off screen or off-centre, two highlights alike, touch targets under 44 px, contrast read from the picture, text under the kit's floor; a picture of each | whether it works (the smoke test's job), whether it is pleasant |
@@ -788,6 +788,18 @@ error, `console.error` or network request; a failed journey leaves a
 screenshot in `bench/shots/smoke/`. `--only a,b` runs some; `--software` runs
 without the graphics card (much slower; it once crashed this machine, so never
 beside a game).
+`tools/smoke-shards.mjs` (4 December 2026) runs every journey in three smoke
+processes side by side (`--shards`), the online journeys kept together in
+one of them, then runs any failed journey once more alone and says which
+failed only beside the others; it refuses while a game is on the card. Its
+first whole run took 753 s against 1,438 s one after another; in it
+`phone-landscape` failed beside the others ("six putts from two yards and
+the ball never dropped") and passed alone. Its sharing-out and its reading
+of a run's last line are tested in `tests/smoke-shards.test.mjs` (3 tests);
+the run itself is not. That trial was of a frozen copy with `--file`, where
+`home-screen`, `home-screen-private` and `bridge-bundle` cannot pass (they
+need the manifest and the bridge bundle beside the page): **not yet run
+whole against `dist/`.**
 `--endless-seed HARROW-4021` makes every fresh Endless run take that seed
 (the game's `lab.pinRun`; the journeys still press Start an endless run), so
 a run that failed can be played again on the same holes; the journey checks
