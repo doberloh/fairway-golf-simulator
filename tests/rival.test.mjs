@@ -180,7 +180,8 @@ test('shots from a code fly again to the same millimetre on a freshly grown cour
  const {localWind} = await import('../src/shot-visuals.js');
  const turf = {stimp: 11, greenFirmness: 'medium', courseFirmness: 'medium'};
  const fly = (shot, hole, s, f) => simulateShot(shot, hole, {wind: localWind(s, hole.rotation), altitude: hole.bio.altitude, temperature: hole.bio.temperature, turf, flagsticks: {current: f}});
- const mine = {...DEFAULT_COURSE, seed: 'RIVAL-WORLD', holes: 9, trees: 70, wind: 12};
+ // The wind is the round's (step C6): it travels in the rules, not the course.
+ const mine = {...DEFAULT_COURSE, seed: 'RIVAL-WORLD', holes: 9, trees: 70, wind: 12, windDirection: 65};
  const here = generateWorld(mine), l = [];
  for (let h = 0; h < 2; h++) {
   const hole = here.holes[h];
@@ -194,11 +195,15 @@ test('shots from a code fly again to the same millimetre on a freshly grown cour
    pos = {x: r.end.x, z: r.end.z};
   }
  }
- const back = R.readRivalCode(R.makeRivalCode({name: 'Sam', course: 'Wooded', version: VERSION, settings: mine, holes: 9, pars: here.holes.map(h => h.par), card: Array(9).fill(4), rules: {...rules, turf}, log: l}));
+ const back = R.readRivalCode(R.makeRivalCode({name: 'Sam', course: 'Wooded', version: VERSION, settings: mine, holes: 9, pars: here.holes.map(h => h.par), card: Array(9).fill(4), rules: R.rulesOf({players: [{tee: 'white'}], tee: 'white', putting: {mode: 'holeout'}, outOfBounds: 'stroke', monitorLie: true, uid: 'gwind12'}, 0, {...mine, turf}, 'meter'), log: l}));
+ assert.ok(!('wind' in back.settings), 'the course carries no wind');
+ assert.deepEqual([back.rules.wind, back.rules.windDirection], [12, 65], 'the rules carry the challenger\'s');
  const there = generateWorld({...DEFAULT_COURSE, ...back.settings});
+ // The friend's round is started in the challenger's wind (main.js startRivalRound, keptWind(rules)).
+ const friend = {...back.settings, wind: back.rules.wind, windDirection: back.rules.windDirection};
  let n = 0;
  back.shots.forEach((hole, h) => hole.forEach(s => {
-  const f = R.shotFrom(s), r = fly(f.shot, there.holes[h], back.settings, f.flagstick);
+  const f = R.shotFrom(s), r = fly(f.shot, there.holes[h], friend, f.flagstick);
   assert.deepEqual([Math.round(r.end.x * 1000), Math.round(r.end.z * 1000)], [s[9], s[10]], `hole ${h + 1}, shot ${++n}`);
  }));
  assert.equal(n, 8);
@@ -271,6 +276,45 @@ test('a code with weather carries each shot\'s stroke and the weather\'s round, 
  // Never shown: no rule line names a seed or a round.
  for (const [k, v] of R.describeRules(back.rules, true)) assert.ok(!/gabcdef/.test(k + v), `${k}: ${v}`);
  assert.deepEqual(R.rulesDiff(back.rules, {...back.rules, weatherRound: 'gother1'}, 'Sam'), []);
+});
+
+// THE ROUND'S WIND IN A CODE (piece 2, step C6): carried in the rules only
+// when it is not today's old 4 mph toward 65 degrees.
+test('a round in today\'s old wind makes the pinned code; a Strong one from 200 degrees round-trips', () => {
+ const steady = R.rulesOf(round1, 0, {...settings, turf: {stimp: 11}, wind: 4, windDirection: 65}, 'meter');
+ assert.ok(!('wind' in steady) && !('windDirection' in steady), '4 toward 65 writes nothing');
+ const code = R.makeRivalCode({name: 'Sam', course: 'Dune Run', version: VERSION, settings: {...settings, wind: 4, windDirection: 65}, holes: 9, pars: [4, 5, 3, 4, 4, 5, 3, 4, 4], card, putts: [2, 2, 1, 2, 2, 3, 1, 2, 2],
+  rules: steady, log: strokedLog(), seat: 0, day: '2026-12-04'});
+ const parts = code.split('.');
+ assert.equal(parts[2].length, 504);
+ assert.equal(checksum(parts[2]), 'r8xqd4');
+ const head = JSON.parse(Buffer.from(parts[1], 'base64url').toString());
+ assert.deepEqual(head.q, {tee: 'white', putting: {mode: 'holeout', one: 3, two: 10, three: 20, gimme: 3}, ob: 'stroke', lie: true, input: 'meter', turf: {stimp: 11, greenFirmness: 'medium', courseFirmness: 'medium'}});
+ assert.ok(!('wind' in head.d) && !('windDirection' in head.d), 'the course part carries no wind');
+ const back = R.readRivalCode(code);
+ assert.ok(!('wind' in back.rules), 'a code without one reads without one: today\'s old wind');
+ // Strong, from 200 degrees.
+ const strong = R.rulesOf(round1, 0, {...settings, wind: 16, windDirection: 200}, 'meter');
+ assert.deepEqual([strong.wind, strong.windDirection], [16, 200]);
+ const read = R.readRivalCode(make({rules: strong}));
+ assert.deepEqual([read.rules.wind, read.rules.windDirection], [16, 200]);
+ // Light from another bearing is carried too: the friend meets that bearing.
+ assert.deepEqual([R.rulesOf(round1, 0, {wind: 4, windDirection: 120}).windDirection], [120]);
+ // A forged number is not kept: the other stays, and the bad one is today's old one.
+ assert.deepEqual([R.readRivalCode(make({rules: {...strong, wind: 99}})).rules.wind, R.readRivalCode(make({rules: {...strong, wind: 99}})).rules.windDirection], [4, 200]);
+ assert.equal(R.readRivalCode(make({rules: {...rules, wind: 'x', windDirection: 'y'}})).rules.wind, undefined);
+});
+
+test('the wind\'s strength is a rule a player reads, the bearing never', () => {
+ const strong = {...rules, wind: 16, windDirection: 200};
+ assert.deepEqual(R.describeRules(strong).find(([k]) => k === 'Wind'), ['Wind', 'strong']);
+ assert.equal(R.describeRules(rules).find(([k]) => k === 'Wind'), undefined, 'Light, the old default, is left off the list');
+ assert.deepEqual(R.describeRules(rules, true).find(([k]) => k === 'Wind'), ['Wind', 'light']);
+ assert.deepEqual(R.describeRules({...rules, wind: 7, windDirection: 10}).find(([k]) => k === 'Wind'), ['Wind', '7 mph']);
+ assert.deepEqual(R.describeRules({...rules, wind: 0, windDirection: 65}).find(([k]) => k === 'Wind'), ['Wind', 'no wind']);
+ for (const [k, v] of R.describeRules(strong, true)) assert.ok(!/200/.test(k + v), `${k}: ${v}`);
+ assert.deepEqual(R.rulesDiff(strong, rules, 'Sam'), ['Wind: Sam strong, you light.']);
+ assert.deepEqual(R.rulesDiff(strong, {...rules, wind: 16, windDirection: 10}, 'Sam'), [], 'a bearing is not named');
 });
 
 test('the log keeps a stroke through a save, as weather.js reads it, and an older log without one', () => {

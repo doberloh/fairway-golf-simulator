@@ -8,7 +8,7 @@ import {form, adaptHandicap, STEP, BOUND} from '../src/ai/adapt.js';
 import {computerGolfer} from '../src/ai/golfer.js';
 import {playHole} from '../src/ai/play.js';
 import {Round} from '../src/game.js';
-import {STARTING_COURSE} from '../src/settings-schema.js';
+import {STARTING_COURSE, STEADY_WIND} from '../src/settings-schema.js';
 import {world} from './worlds.mjs';
 
 const HOLES = Array.from({length: 18}, (_, i) => ({par: [4, 4, 3, 5][i % 4], yards: [390, 410, 170, 520][i % 4]}));
@@ -35,7 +35,9 @@ test('the drift: toward the person, a step a hole at most, never past its bound'
 });
 
 test('against a person who plays better than their handicap, it plays better; worse, worse', () => {
- const settings = {...STARTING_COURSE, holes: 9, seed: 'AI-TEST'}, w = world(settings);
+ // A round always has a wind (the round's since schema 49): today's old 4 mph
+ // toward 65 degrees, the air this test was set up in.
+ const settings = {...STARTING_COURSE, ...STEADY_WIND, holes: 9, seed: 'AI-TEST'}, w = world(settings);
  const holes = w.holes.map(h => ({par: h.par, yards: h.tees.white?.yards || 350}));
  const ends = {};
  for (const plays of [0, 30]) {

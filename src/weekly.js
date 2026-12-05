@@ -16,9 +16,11 @@
 // over at their midnight, Sunday to Monday. `weekIndex` counts weeks since
 // Monday 1 January 2024 and drives the landscape and the streak.
 
-import {BIOME_KEYS, DEFAULT_COURSE, STARTING_CHOICES, GENERATOR_VERSION, validateSettings} from './settings-schema.js';
+import {BIOME_KEYS, DEFAULT_COURSE, STARTING_CHOICES, GENERATOR_VERSION, validateSettings, WIND_LEVELS} from './settings-schema.js';
 import {challenge, better, seeded} from './challenges.js';
 import {dayOf} from './progression.js';
+import {weatherChoice} from './weather.js';
+import {windLevelOf} from './forecast.js';
 
 const DAY = 86400000;
 // The ISO year and week of a date, in local time.
@@ -170,25 +172,97 @@ export function weeklySettings(date = new Date()) {
 }
 export const WEEKLY_XP = {first: 150, best: 50};
 const KEEP = 60;
-// A golfer's weekly record: {[weekKey]: best gross score}. Cleaned on the way in.
+// THE ONE BOARD, MARKED (piece 2, step C6; the owner, 5 December 2026: "One
+// board, each score marked calm or weather"). A week's best is the lowest
+// score whatever it was played in, and it carries what that was: the weather
+// ('settled', 'changing' or 'week', this week's own) and the wind's level
+// ('none', 'light', 'medium' or 'strong': settings-schema.js WIND_LEVELS ids).
+//
+// STORED TWO WAYS, READ ONE WAY. A best recorded with a mark is
+// {s: score, w: weather, l: level}; one recorded without (every best before
+// this step, and every round until main.js passes the mark) stays the plain
+// number it always was, so a screen that prints `prof.weekly[key]` directly
+// keeps printing a number until it reads it through `weeklyScore`.
+// `weeklyEntry` reads either as {s, w, l}: an old plain number was played at
+// 4 mph with no weather, so it reads as settled, light wind.
+export const WEEKLY_WEATHER = ['settled', 'changing', 'week'];
+export const WEEKLY_WIND = ['none', 'light', 'medium', 'strong'];
+const scoreOk = v => Number.isInteger(v) && v > 0 && v < 1000;
+export function weeklyEntry(v) {
+ if (scoreOk(v)) return {s: v, w: 'settled', l: 'light'};
+ if (v && typeof v === 'object' && scoreOk(v.s) && WEEKLY_WEATHER.includes(v.w) && WEEKLY_WIND.includes(v.l)) return {s: v.s, w: v.w, l: v.l};
+ return null;
+}
+// The score alone, from either form; null when there is none. Any finite
+// number reads as itself, as `recordWeekly` always compared them (a round
+// played with decimal putting can total a fraction; only the stored record is
+// cleaned to whole scores, by `normaliseWeekly`).
+export const weeklyScore = v => typeof v === 'number' && Number.isFinite(v) ? v : weeklyEntry(v)?.s ?? null;
+// The mark of a round: its weather choice (weather.js: 'steady', 'changing',
+// 'forecast') and its wind's level (forecast.js `windLevelOf`, the nearest of
+// settings-schema.js WIND_LEVELS unless `levels` is given).
+const MARK_OF_WEATHER = {steady: 'settled', changing: 'changing', forecast: 'week'};
+export function weeklyMark({weather, wind} = {}, levels) {
+ const l = windLevelOf(wind, levels)?.id;
+ return {w: MARK_OF_WEATHER[weatherChoice(weather)], l: WEEKLY_WIND.includes(l) ? l : 'light'};
+}
+// The mark in words: "settled, light wind", "this week's weather, strong
+// wind", "changing weather, no wind". The wind by the levels' own names.
+export function weeklyMarkWords(entry, levels = WIND_LEVELS) {
+ const e = weeklyEntry(entry);
+ if (!e) return '';
+ const weather = {settled: 'settled', changing: 'changing weather', week: 'this week\'s weather'}[e.w];
+ const named = Array.isArray(levels) ? levels.find(x => x.id === e.l)?.name : null;
+ const wind = e.l === 'none' ? 'no wind' : `${(named ?? e.l).toLowerCase()} wind`;
+ return `${weather}, ${wind}`;
+}
+// A golfer's weekly record: {[weekKey]: best}, each best a plain number or a
+// marked {s, w, l}. Cleaned on the way in, each kept in the form it came in:
+// an old backup restores as it was, and a backup from this build read by an
+// older one loses only its marked bests (that build keeps plain numbers),
+// never the rest of the profile.
 export function normaliseWeekly(d) {
  const out = {};
- if (d && typeof d === 'object') for (const [k, v] of Object.entries(d).slice(-KEEP)) if (/^WEEK-[0-9]{4}-[0-9]{2}@g[0-9]{1,4}$/.test(k) && Number.isInteger(v) && v > 0 && v < 1000) out[k] = v;
+ if (d && typeof d === 'object') for (const [k, v] of Object.entries(d).slice(-KEEP)) {
+  if (!/^WEEK-[0-9]{4}-[0-9]{2}@g[0-9]{1,4}$/.test(k)) continue;
+  if (scoreOk(v)) out[k] = v;
+  else { const e = weeklyEntry(v); if (e) out[k] = e; }
+ }
  return out;
 }
 // Record a finished round on the week's course. Returns what it earned:
 // `first` (the first finished round this week) and `better` (beat their best
-// this week), and writes the new best.
-export function recordWeekly(prof, key, score) {
+// this week, whatever either was played in), and writes the new best --
+// marked when `mark` ({w, l}, `weeklyMark`) is given, a plain number when not.
+export function recordWeekly(prof, key, score, mark) {
  prof.weekly ||= {};
- const was = prof.weekly[key], first = was === undefined, better = !first && score < was;
- if (first || better) prof.weekly[key] = score;
+ const was = weeklyScore(prof.weekly[key]), first = was === null, better = !first && score < was;
+ const m = mark && WEEKLY_WEATHER.includes(mark.w) && WEEKLY_WIND.includes(mark.l) ? mark : null;
+ if (first || better) prof.weekly[key] = m ? {s: score, w: m.w, l: m.l} : score;
  const keys = Object.keys(prof.weekly);
  if (keys.length > KEEP) for (const k of keys.slice(0, keys.length - KEEP)) delete prof.weekly[k];
  return {first, better};
 }
-// The golfer's best ever on any week's course, for the tile.
-export const bestEverWeekly = prof => { const v = Object.values(prof?.weekly || {}); return v.length ? Math.min(...v) : null; };
+// The golfer's best ever on any week's course, for the tile: a number.
+export const bestEverWeekly = prof => { const v = Object.values(prof?.weekly || {}).map(weeklyScore).filter(s => s !== null); return v.length ? Math.min(...v) : null; };
+
+// THE WEEK'S OWN WIND (step C6, PLAN sections 2 and 8). The course of the
+// week is played from one bearing by everyone that week, and "this week's
+// weather" brings the week's own strength; both from the week's seed (its
+// course seed, `weekSeed`), so every copy agrees with no server.
+// - The bearing the wind blows toward, whole compass degrees 0-359:
+//   floor(360 x the first draw of seeded(seed + ':wind')).
+// - The strength, PLACED: Light, Medium or Strong weighted 2:2:1 (never No
+//   wind: the week's weather is a wind to play in), from
+//   seeded(seed + ':strength'). A WIND_LEVELS id; its mph is that table's.
+export const weekWindDirection = seed => Math.floor(360 * seeded(`${seed}:wind`)());
+export const WEEK_STRENGTH_WEIGHTS = [['light', 2], ['medium', 2], ['strong', 1]];
+export function weekStrength(seed) {
+ const total = WEEK_STRENGTH_WEIGHTS.reduce((a, [, w]) => a + w, 0);
+ let r = seeded(`${seed}:strength`)() * total;
+ for (const [id, w] of WEEK_STRENGTH_WEIGHTS) { if (r < w) return id; r -= w; }
+ return WEEK_STRENGTH_WEIGHTS[WEEK_STRENGTH_WEIGHTS.length - 1][0];
+}
 
 // THE CHALLENGE OF THE WEEK (16 October 2026; the owner's plan, step 2).
 //

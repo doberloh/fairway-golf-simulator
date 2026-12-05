@@ -136,6 +136,10 @@ this machine with `lab.relay(url)`, a console hook no player reaches.
   by Node tests and one smoke journey on one copy; never played in a room.
   RESEARCH.md, *steps C5c and C5e*; PROJECT_HANDOFF.md, *A REMOTE
   SHOT MUST BE FLOWN ON ITS MESSAGE'S KEY*.
+- **A room has one wind** (piece 2, step C6, 5 December 2026): the wind is
+  the round's, not the course's, and the host's round mints its strength and
+  bearing when it is made; the round's record carries both, so a guest plays
+  the host's wind, never one of its own. Not seen in a room.
 - Played on a course (the week's, a saved one, Surprise me), not Endless or a
   friend's challenge. A course from the Course Builder only if every guest
   already has its file (they are told to ask for it).

@@ -56,7 +56,10 @@ test('an old saved course and its code read back the same course', () => {
  const {store, code} = JSON.parse(read('courses.json'));
  const stored = store.courses[0], back = importCourse(code);
  assert.equal(back.name, stored.name);
- for (const [k, v] of Object.entries(stored.settings)) assert.deepEqual(back.settings[k], v, `setting ${k}`);
+ // The wind was the course's then and is a round's since schema 49 (piece 2,
+ // step C6): the old course's two numbers are dropped, by design.
+ for (const [k, v] of Object.entries(stored.settings)) if (k !== 'wind' && k !== 'windDirection') assert.deepEqual(back.settings[k], v, `setting ${k}`);
+ assert.ok(!('wind' in back.settings) && !('windDirection' in back.settings));
 });
 
 test('an old friend\'s challenge code reads with its card and shots', () => {

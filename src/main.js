@@ -43,7 +43,7 @@ import {newPlay,turn,playBall,results,ballFacts,progressText} from './challenge-
 import {holeAdapter,planChallenge,playContext} from './challenge-spots.js';
 import {goalStatus} from './round-goals.js';
 import {skins,decidedHoles,skinsWinner,holeSkinLine,skinsStatus,skinsText} from './skins.js';
-import {isoWeek,weekIndex,weekKey,weeklySettings,weeklyBiome,recordWeekly,bestEverWeekly,WEEKLY_XP,weeklyChallenge,challengeWeekKey,recordChallengeWeek,WEEKLY_CHALLENGE_XP} from './weekly.js';
+import {isoWeek,weekIndex,weekKey,weeklySettings,weeklyBiome,recordWeekly,bestEverWeekly,weeklyScore,WEEKLY_XP,weeklyChallenge,challengeWeekKey,recordChallengeWeek,WEEKLY_CHALLENGE_XP} from './weekly.js';
 import {ACHIEVEMENTS,achievement,blankProgress,markOnce,sandSave,holeAchievements,roundAchievements,countedAchievements,earn,progressOf} from './achievements.js';
 import {ballPixels} from './ball-finishes.js';
 import {customizeClubs,manualLaunch,CLUB_KINDS,MAX_BAG,MAX_CLUB_NAME,stockBag,bagClubs} from './clubs.js';
@@ -99,7 +99,7 @@ import {secondRecorder,runWatch,BEFORE_SECONDS} from './device-watch.js';
 import {gridShot,recordShot,takeBackShot,normaliseShots,shotFrom,rulesOf,describeRules,rulesDiff,makeRivalCode,isRivalCode,saveRival,listRivals,findRival,rivalProblem,compareCards,compareText,holesText} from './rival.js';
 import {weatherChoice} from './weather.js';
 import {wetTurf,holeWetness} from './wet-play.js';
-import {roundWeatherSeed,weatherOn,strokeKey,resumedSettings,strokeWind,messageKey} from './stroke-wind.js';
+import {roundWeatherSeed,weatherOn,strokeKey,resumedSettings,strokeWind,messageKey,roundWind,keptWind,windOf,RANGE_WIND} from './stroke-wind.js';
 import {relativeToPar,parText,parSide,parTint,holeScoreName,holeOutLabel} from './scoring.js';
 import {endlessHole,newRunSeed,endlessSettings,landscapeSeed} from './endless.js';
 import {shotProfile,drawSideView,drawPlanView} from './shot-views.js';
@@ -136,7 +136,7 @@ import {listCourses,findCourse,saveCourse,deleteCourse,renameCourse,exportCourse
 import {loadGraphics,saveGraphics,needsRebuild,greenCues,QUALITY,QUALITY_LABELS,FRAME_CAPS,READINGS,READING_LABELS,readingCues,isSoftwareRenderer,hasSavedGraphics,isPhoneDevice,PHONE,PHONE_FRAME_CAP} from './graphics.js';
 import {createAutoResolution} from './auto-resolution.js';
 import {createGameAudio,canopyContacts,nearestWater} from './audio.js';
-import {surpriseSettings,BIOME_KEYS} from './settings-schema.js';
+import {surpriseSettings,BIOME_KEYS,STEADY_WIND} from './settings-schema.js';
 import {newRoomCode,readRoomCode,showRoomCode} from './online/room-code.js';
 import {createLink} from './online/link.js';
 import {RELAY} from './online/relay-address.js';
@@ -827,7 +827,10 @@ async function startChallenge(id,group,{week=false}={}){
   return;
  }
  const s=wk?weeklySettings():challengeCourseSettings(),name=wk?`${suggestCourseName(s)} · Week ${isoWeek().week}`:CHALLENGE_COURSE_NAME;
- await startRoundOn(s,{...group,mode:'stroke'},name,{quiet:true});
+ // Today's 4 mph toward 65 degrees, fixed: the medals were set in it, so a
+ // challenge stays the same test (*THE ROUND'S WIND*). The week's challenge
+ // too, though it plays on the course of the week.
+ await startRoundOn(s,{...group,mode:'stroke'},name,{quiet:true,wind:STEADY_WIND});
  if(appMode!=='play'||!world)return;
  // WHERE IT PLAYS (challenge-spots.js `planChallenge`, which the tests use
  // too): its hole and spots, or its spots across holes. Greens in regulation's
@@ -1055,7 +1058,9 @@ let goalSummary=null,goalShown='';
 async function startGoalRound(def,group){
  goalSummary=null;
  if(def.goal==='suddendeath'){await startEndless({...group,mode:'stroke',goal:'suddendeath'});return;}
- await startRoundOn(challengeCourseSettings(9),{...group,mode:'stroke',goal:'bogeyfree'},`${CHALLENGE_COURSE_NAME} · the nine`);
+ // On the Challenge Course, so in its fixed wind like every challenge there
+ // (PLACED); Sudden death is an Endless run and draws its own.
+ await startRoundOn(challengeCourseSettings(9),{...group,mode:'stroke',goal:'bogeyfree'},`${CHALLENGE_COURSE_NAME} · the nine`,{wind:STEADY_WIND});
 }
 function roundGoalDone(prof,seat,items){
  if(!round.goal)return;
@@ -1415,7 +1420,15 @@ const worldHole=n=>round.endless?0:n;
 function loadCourse(){
  stopTour();cancelAdvance();endHoleSummary();resetTrails();resetMapNav();view.clearShotHistory?.();if(round.hole===0&&!round.teePlaced){lastShot=null;priorShot=null;}
  const key=settleSettings();
- if(!world||key!==worldKey){lastShot=null;priorShot=null;world=worldNow(settings);worldKey=key;}if(view.world!==world||view.style!==settings.style){view.build(world,settings.style,worldHole(round.hole));}else view.setHole(worldHole(round.hole));
+ if(!world||key!==worldKey){lastShot=null;priorShot=null;world=worldNow(settings);worldKey=key;}
+ // THE SCENE'S WIND IS THE ROUND'S (piece 2, step C6, build step 1): the
+ // world's key holds no wind since schema 49, so a world kept from the last
+ // round would carry that round's numbers in its own copy of the settings,
+ // which the renderer reads (the sway, the flag, the clouds, the rain's slant,
+ // the water when it is built). Written onto it on every load until the scene
+ // reads the round's own (build step 2).
+ Object.assign(world.settings,windOf(settings));
+ if(view.world!==world||view.style!==settings.style){view.build(world,settings.style,worldHole(round.hole));}else view.setHole(worldHole(round.hole));
  // Every computer golfer in the group made now, under the loading screen:
  // making one (its bag's carries, flown) is 110-135 ms on the owner's PC,
  // which at its first turn was the round's longest frame (18 November 2026).
@@ -2185,7 +2198,8 @@ function startEventRound(){
  const player={name:me.name.slice(0,24),...(prof?{profile:prof.id}:{}),team:'A',hand:prof?.hand||'RH',input:prof?.input==='meter'?'meter':'monitor',...(prof?.tee?{tee:prof.tee}:{})};
  const group={players:[player,...partners],mode:ev.format,tee:prof?.tee||'blue',handicaps:!!ev.net,event:`${t.id}.${ev.id}.${r}`,outOfBounds:Round.defaultOutOfBounds,monitorLie:Round.defaultMonitorLie};
  closePanel();
- startRoundOn({...ev.course.settings,holes:ev.holes},group,`${ev.name} · round ${r+1}`).catch(e=>toast(e.message));
+ // The event's own wind, the one its field was rated in (tour.js `eventCourse`).
+ startRoundOn({...ev.course.settings,holes:ev.holes},group,`${ev.name} · round ${r+1}`,{wind:keptWind(ev.course.settings)}).catch(e=>toast(e.message));
 }
 // GETTING THE FIELD READY: the course's holes and pars, the computer golfers'
 // rating of it (kept, so a course is rated once), the hole model, net
@@ -3555,6 +3569,21 @@ function windFor(key,{weather=settings.weather,seed}={}){
 }
 // The same as a vector in the hole's own frame, as the ball model takes it.
 function windAt(key,o){return localWind(windFor(key,o),course.rotation);}
+// THE ROUND'S WIND (piece 2, step C6, build step 1; stroke-wind.js
+// `roundWind`): `wind` and `windDirection` are the round's play keys, written
+// into its settings ONCE, here, where a round is made -- beside every `new
+// Round` that starts one (tests/round-wind-wiring.test.mjs) -- and never in
+// `settleSettings`, which runs again mid-round. An ordinary round: Light, from
+// a bearing drawn from the course's seed (an Endless run's own) and the
+// round's id, so every round on a course meets its own. `fixed`, for a mode
+// that keeps it (the plan's section 2, PLACED): practice challenges, the
+// challenge of the week and the studio's preview today's 4 mph toward 65
+// degrees (`STEADY_WIND`); the range none (`RANGE_WIND`); a tour event its
+// course's; a friend's challenge the challenger's; the course of the week the
+// week's bearing (`{week:true}`); the lab's course what it was handed. A round
+// carried whole -- a resumed save, a guest's copy of the host's, an Endless
+// hole after the first -- keeps the numbers it carries and is not minted.
+function mintWind(s,r,fixed={}){return Object.assign(s,roundWind({courseSeed:r.endless?r.seed:s.seed,roundId:r.uid,...fixed}));}
 // The wind in a word for the chip and the pause line: the course's own number
 // untouched when steady, whole miles an hour when the weather moved it.
 function windMph(w){return w===settings?settings.wind:Math.round(w.wind);}
@@ -4805,9 +4834,12 @@ function readGroup(){return {players:readDraft(),mode:$('roundMode').value,tee:$
 // code all had to invent something when there was.
 // `quiet`: a practice challenge's course -- nothing is saved while it grows,
 // set only once the build really starts (a guard answered "Stay" never starts it).
-function startRoundOn(courseSettings,group,name,{quiet=false}={}){
+// `wind`: what the round's wind keeps fixed (stroke-wind.js `roundWind`:
+// `wind` and `windDirection` kept, `week` for the week's bearing); nothing, and
+// the round plays Light from a bearing of its own (*THE ROUND'S WIND*).
+function startRoundOn(courseSettings,group,name,{quiet=false,wind={}}={}){
  return new Promise(resolve=>{
-  const go=()=>{challengeStarting=quiet;return buildRoundOn(courseSettings,group,name).finally(()=>{challengeStarting=false;}).then(resolve);};
+  const go=()=>{challengeStarting=quiet;return buildRoundOn(courseSettings,group,name,wind).finally(()=>{challengeStarting=false;}).then(resolve);};
   if(appMode==='studio')return guardStudio(go);
   if(appMode==='play')return guardRound(go);
   go();
@@ -4842,6 +4874,8 @@ async function enterRange(options={}){
     ...(options.firmness!=null?{greenFirmness:options.firmness}:{}),
     ...(options.stimp?{stimp:options.stimp}:{})}),
    rangeGreen:options.green??rangeGreenPref};
+  // No wind on the range, as always (*THE ROUND'S WIND*).
+  mintWind(settings,fresh,RANGE_WIND);
   closePanel();loadCourse();
   // The green-reading tools OFF, whatever the player last left them on.
   // They are a putting aid and the range green is dead flat, so the slope grid
@@ -5144,6 +5178,9 @@ async function buildEndless(group,replaySeed){
   else{leaveBackdrop();lightsOffForRound();clockForRound();}
   pendingRound=null;staleGenerator=false;
   challenge=null;round=fresh;settings=adopt?{...backdropRun.settings,...playScope(settings)}:endlessFor(seed,0,settings);
+  // One wind for the whole run, minted from the run's round (PLACED: a run is
+  // one round); every later hole carries it (`endlessFor`'s play scope).
+  mintWind(settings,fresh);
   closePanel();
  };
  // Adopting the showcase hole there is nothing to grow, so it stays synchronous
@@ -5154,7 +5191,7 @@ async function buildEndless(group,replaySeed){
   begin();await prepareWorld(report);loadCourse();setMode('play');
  });
 }
-async function buildRoundOn(courseSettings,group,name){
+async function buildRoundOn(courseSettings,group,name,wind={}){
  const next={...settings,...courseSettings};
  // A built course's file, or none: never one carried over from the last round.
  next.built=courseSettings.built??null;
@@ -5170,6 +5207,9 @@ async function buildRoundOn(courseSettings,group,name){
  group={...group,players:(group.players||[]).map(p=>p?.online&&!onlineGuestIn(p.online)?(({online:_,...q})=>q)(p):p)};
  // Build the Round first: an invalid group must fail before the overlay appears.
  const fresh=new Round({...group,holes:next.holes,putting:restorePutting()});
+ // The round's wind, minted now from its own id: never the last round's,
+ // never the course's (*THE ROUND'S WIND*).
+ mintWind(next,fresh,wind);
  await whileGenerating('Building the course…',async report=>{
   leaveBackdrop();pendingRound=null;staleGenerator=false;
   lightsOffForRound();clockForRound();
@@ -5224,7 +5264,9 @@ async function loadMenuBackdrop(report){
  // instead of discarding it and growing another. It is built under the key
  // loadCourse will ask for, which is what lets the world survive the handover.
  const seed=freshRunSeed();
- const backdrop=endlessSettings(endlessHole(seed,0));
+ // A picture, not a round: Light, from a bearing of the run's seed (PLACED),
+ // so its trees and flag move as a round's would.
+ const backdrop={...endlessSettings(endlessHole(seed,0)),...roundWind({courseSeed:seed,roundId:'menu'})};
  backdropRun={seed,settings:backdrop};
  // Its own hour, drawn from the seed so the hole and the light that falls on it
  // come out of the same shuffle. Always daylight since 30 September (MENU_HOURS).
@@ -5515,7 +5557,7 @@ async function continueRound(){
  if(menuBackdrop)await whileGenerating('Rebuilding the course…',async report=>{
   leaveBackdrop();
   if(pendingRound){challenge=null;round=pendingRound;pendingRound=null;if(round.endless)settings=endlessFor(round.seed,round.hole,settings);}
-  else{challenge=null;round=new Round({players:round.players,mode:round.mode,holes:settings.holes===18?18:9,tee:round.tee,putting:round.putting});}
+  else{challenge=null;round=new Round({players:round.players,mode:round.mode,holes:settings.holes===18?18:9,tee:round.tee,putting:round.putting});mintWind(settings,round);}
   await prepareWorld(report);
   loadCourse();
  });
@@ -6151,6 +6193,9 @@ async function enterStudio(){
   // midnight, because an unset hour reads as 0:00.
   leaveBackdrop();lightsOffForRound();clockForRound();
   challenge=null;round=new Round({holes:settings.holes===18?18:9,tee:round.tee,putting:round.putting});
+  // The studio has no wind of its own (its Wind box went with schema 49): the
+  // preview flies Light from 65 degrees, today's old default (PLACED).
+  mintWind(settings,round,STEADY_WIND);
   await prepareWorld(report);
   loadCourse();
  });
@@ -6165,6 +6210,7 @@ async function regenerateStudio(){
  if(!applyStudioSettings())return;
  await whileGenerating('Growing the landscape…',async report=>{
   challenge=null;round=new Round({players:round.players,mode:'stroke',holes:settings.holes,tee:round.tee,putting:round.putting});
+  mintWind(settings,round,STEADY_WIND);
   await prepareWorld(report);
   loadCourse();studioDirty=false;studioChangeList=[];setMode('studio');updateStudioState();
   cameraMode('free');view.flyToHole(0);updateExplorer();
@@ -6225,7 +6271,7 @@ function resumeRound(id){
 function showVersionNotice(){
  const box=$('versionNotice');box.hidden=false;updateHUD();
  $('versionContinue').onclick=()=>{box.hidden=true;save();updateHUD();toast('Playing on the rebuilt landscape.');};
- $('versionFresh').onclick=()=>{box.hidden=true;challenge=null;round=new Round({players:round.players,mode:round.mode,holes:round.holes===18?18:9,tee:round.tee,putting:round.putting});loadCourse();toast('Fresh round started on this course.');};
+ $('versionFresh').onclick=()=>{box.hidden=true;challenge=null;round=new Round({players:round.players,mode:round.mode,holes:round.holes===18?18:9,tee:round.tee,putting:round.putting});mintWind(settings,round);loadCourse();toast('Fresh round started on this course.');};
  $('versionContinue').focus();
 }
 // The top nav shows where you are. A panel with its own tab (the scorecard)
@@ -6533,7 +6579,9 @@ async function startRivalRound(base){
  if(pick.built&&!await builtStore.load(pick.built))throw Error('This challenge was played on a course built in the course builder, which is not on this device. Ask for its .fairway file and open it in Saved courses.');
  const group={...base,mode:'stroke',rival:pick.id,...(pick.built&&pick.pinSeed?{pinSeed:pick.pinSeed}:{})};new Round({...group,holes:pick.holes});
  rivalSetup=false;closePanel();
- await startRoundOn(pick.built?{...pick.settings,built:pick.built}:pick.settings,group,pick.course);
+ // In the challenger's wind, strength and bearing (rival.js `rulesOf`; a code
+ // without one, today's old 4 mph toward 65 degrees).
+ await startRoundOn(pick.built?{...pick.settings,built:pick.built}:pick.settings,group,pick.course,{wind:keptWind(pick.rules)});
  toast(`${pick.name}’s challenge: ${scoreText(sumScores(pick.card))} to beat.`);
 }
 // THE COURSE OF THE WEEK'S PAGE, Play's step after choosing it (UI/UX pass V2,
@@ -6544,7 +6592,7 @@ async function startRivalRound(base){
 function weeklyBlocks(s,w,me,best,ever){
  const day=864e5,now=Date.now(),b=BIOMES[s.biome],plan=planCourse(s);
  const earlier=[1,2,3,4].map(i=>{const d=new Date(now-i*7*day),k=weekKey(d),bb=BIOMES[weeklyBiome(d)];
-  return `<div class="wk-week" data-week-ago="${i}"><span class="sx-pic wk-week-pic"></span><span class="wk-week-cap"><strong>WEEK ${isoWeek(d).week}</strong><small>${escape((bb?.name||'').toUpperCase())} · ${me?.weekly?.[k]??'—'}</small></span></div>`;}).join('');
+  return `<div class="wk-week" data-week-ago="${i}"><span class="sx-pic wk-week-pic"></span><span class="wk-week-cap"><strong>WEEK ${isoWeek(d).week}</strong><small>${escape((bb?.name||'').toUpperCase())} · ${weeklyScore(me?.weekly?.[k])??'—'}</small></span></div>`;}).join('');
  const toMonday=((8-new Date(now).getDay())%7)||7,next=BIOMES[weeklyBiome(new Date(now+toMonday*day))];
  const tile=(k,v,sub='',hot=false)=>`<div class="wk-tile${hot?' hot':''}"><span>${k}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
  return `<div class="wk-hero"><span class="wk-tag">WEEK ${w.week} · ${escape((b?.name||s.biome).toUpperCase())}</span><strong>${escape(suggestCourseName(s).toUpperCase())}</strong></div>`
@@ -6554,7 +6602,7 @@ function weeklyBlocks(s,w,me,best,ever){
 // Fills a section with the week's page and queues its pictures.
 function weeklyPage(sec){
  const me=mainProfile(profiles),day=864e5;
- sec.innerHTML=weeklyBlocks(weeklySettings(),isoWeek(),me,me?.weekly?.[weekKey()],bestEverWeekly(me));
+ sec.innerHTML=weeklyBlocks(weeklySettings(),isoWeek(),me,weeklyScore(me?.weekly?.[weekKey()]),bestEverWeekly(me));
  const hero=sec.querySelector('.wk-hero');
  if(hero)cardPictures([{el:hero,settings:weeklySettings()},...[...sec.querySelectorAll('[data-week-ago] .wk-week-pic')].map(el=>({el,settings:weeklySettings(new Date(Date.now()-Number(el.closest('[data-week-ago]').dataset.weekAgo)*7*day))}))],720,360);
  return sec;
@@ -6572,7 +6620,8 @@ async function startWeeklyRound(base){
  const group={...base,mode:'stroke',weekly:weekKey()};new Round({...group,holes:18});
  weeklySetup=false;closePanel();
  const name=`${suggestCourseName(s)} · Week ${w.week}`;
- await startRoundOn(s,group,name);
+ // One bearing for everyone this week, from the week's seed (PLACED).
+ await startRoundOn(s,group,name,{wind:{week:true}});
  toast(`The course of the week: ${name}.`);
 }
 function openRangePanel(){rangeSetup=true;rangeSetupStep=0;openPanel('round');}
@@ -7681,7 +7730,7 @@ function updateMenuChallenges(){
 function updateMenuWeekly(){
  updateMenuChallenges();
  const el=$('menuWeeklyNote');if(!el)return;
- const w=isoWeek(),s=weeklySettings(),best=mainProfile(profiles)?.weekly?.[weekKey()];
+ const w=isoWeek(),s=weeklySettings(),best=weeklyScore(mainProfile(profiles)?.weekly?.[weekKey()]);
  el.textContent=`Week ${w.week} · ${BIOMES[s.biome]?.name||s.biome} · stroke play${best?` · your best ${best}`:''}`;
 }
 function updateMenuProfile(){
@@ -8000,11 +8049,9 @@ function renderPanel(name,content){
   const FIELD_GROUPS=[
    // A label only where the box needs naming. "Houses" earns one: it holds a
    // toggle, two sliders and a second toggle whose labels do not otherwise say
-   // they belong together. Wind went without one while it sat under its own
-   // Weather heading; since the 1.0 polish it shares Course with the landscape,
-   // holes and length, and its box says WIND.
+   // they belong together. (The Wind box, speed and direction, went with
+   // schema 49: the wind is a round's, not a course's; piece 2, step C6.)
    {category:'scenery',label:'Houses',keys:['homes','homeDensity','homeSetback','residentialOB']},
-   {category:'course',label:'Wind',keys:['wind','windDirection']},
    // One box per water feature. Two of these boxes hold settings that serve
    // TWO features rather than one, and they are separate for that reason: the
    // depth range is read identically by ponds and by lakes, and the channel
@@ -8023,7 +8070,7 @@ function renderPanel(name,content){
   // course's detail rather than its character, folded under More settings in
   // their menu. A group folds whole, by its first member (the depth of ponds
   // and lakes; the rivers' and creeks' shape). The landscape, holes, length,
-  // seed and wind, the land's character, fairways, greens, bunkers, water and
+  // seed, the land's character, fairways, greens, bunkers, water and
   // trees stay in view.
   const STUDIO_MORE=new Set(['spacing','doglegAngle','doglegPosition','blindTees','falseFronts','raisedGreens','sunkenGreens','pinDay','bunkerGap','waterMin','streamDepth','fairwayFeature','greenTrees']);
   const group=([key,label,note])=>{
@@ -8994,6 +9041,10 @@ function validateSave(d){
  // The weather (weather.js) as a save or a room carries it: anything that is
  // not one of the choices reads as steady. A save with none keeps none.
  if(d.settings.weather!==undefined)d.settings.weather=weatherChoice(d.settings.weather);
+ // The round's wind (schema 49): the save's own two numbers; a save, an
+ // import or a room's record without them plays today's old 4 mph toward 65
+ // degrees, never whatever the live round had (*THE ROUND'S WIND*).
+ Object.assign(d.settings,keptWind(d.settings));
  if(![3,9,18].includes(d.round.holes)||!FORMATS.includes(d.round.mode)||!Array.isArray(d.round.players)||!d.round.players.every(p=>typeof p.name==='string'&&p.name.length<=24&&['A','B'].includes(p.team)&&['RH','LH'].includes(p.hand)))throw Error('Invalid players or format.');
  if(!d.round.positions?.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<20000&&Math.abs(p.z)<20000))throw Error('Invalid positions.');
  return d.generator!==(d.round?.endless?GENERATOR_VERSION:generatorFor(d.settings));
@@ -9327,10 +9378,13 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
   // A BUILT course's file handed in as bytes, kept as an import keeps it; the
   // hash it answers is what lab.course({built}) plays (tools/freeze-capture.mjs).
   built:async bytes=>(await builtStore.put(new Uint8Array(bytes))).hash,
+  // Its wind is the one it is handed, else today's old 4 mph toward 65
+  // degrees, never a drawn one (PLACED): captures, benches and smoke compare
+  // a build with the one before it on the same air.
   course:(overrides={},group)=>startRoundOn({...DEFAULT_COURSE,season:'summer',...overrides},
    // `hand` like every group the editor builds: a save without it is refused on
    // reload (validateSave), so a lab round could never be continued.
-   group||{players:[{name:'Bench',team:'A',hand:'RH'}],mode:'stroke',tee:'blue'}),
+   group||{players:[{name:'Bench',team:'A',hand:'RH'}],mode:'stroke',tee:'blue'},undefined,{wind:keptWind(overrides)}),
   // WEATHER WITHOUT A CONTROL (piece 2, step C5c; smoke `weather-wind`): the
   // round in play switched to a weather choice, 'steady' taking the key away
   // as a round that never had one. The lab's only: no menu offers weather

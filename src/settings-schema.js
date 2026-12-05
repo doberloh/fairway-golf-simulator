@@ -12,7 +12,17 @@
 //                     rather than applied behind their back.
 //   (ARCHITECT_VERSION, the Architect designer's own number, went with the
 //   designer on 2 November 2026: the owner. Its history is kept below.)
-export const SCHEMA_VERSION=48;
+export const SCHEMA_VERSION=49;
+// 49: `wind` and `windDirection` leave the course and become the ROUND'S (piece
+//     2, step C6; the owner, 5 December 2026: "wind should be decoupled from
+//     the course it should be a round setting no wind -> light -> medium ->
+//     strong"; "A new direction each round"). They are play keys now
+//     (`PLAY_KEYS`), out of `SETTINGS`, `DEFAULT_COURSE`, the world's key,
+//     course codes and saved courses; a round mints its bearing when it is
+//     made (stroke-wind.js `roundWind`). No ground moved: nothing in
+//     generation read either. A save from before keeps its two numbers as its
+//     round's (MIGRATIONS[48]); a course or a code from before loses them
+//     (course-library.js `courseSettings`) (tests/settings-schema.test.mjs).
 // 17: the landscapes renamed for the regions of the USA (the owner, 2 November
 //     2026: "Lets change all of the base biomes names to match what they would
 //     be called under this new plan"). `biome`'s options take their new keys
@@ -817,10 +827,36 @@ export const SETTINGS=[
  {key:'homeDensity',category:'scenery',kind:'range',min:0,max:100,step:1,unit:'%',def:45,label:'House occurrence',short:'Occurrence',tip:'How often a suitable site is built on.'},
  {key:'homeSetback',category:'scenery',kind:'range',min:20,max:70,step:1,unit:' m',def:35,label:'House setback from semi-rough',short:'Setback from semi-rough',tip:'How far back from the playing corridor the houses sit.'},
  {key:'residentialOB',category:'scenery',kind:'toggle',def:false,label:'Houses play as out of bounds',short:'Play as out of bounds',tip:'Off, a ball simply rebounds off walls and roofs and stays in play. On, reaching a house costs a penalty stroke and you replay from your previous lie, as a residential boundary would. Houses are solid either way.'},
-
- {key:'wind',category:'course',kind:'range',min:0,max:25,step:1,unit:' mph',def:4,label:'Wind speed',tip:'Course-wide wind. It is rotated into each hole’s own frame, so it stays a real direction rather than turning with the hole.'},
- {key:'windDirection',category:'course',kind:'range',min:0,max:359,step:1,unit:'°',def:65,label:'Wind direction',tip:'The compass bearing the wind blows toward.'},
+ // `wind` and `windDirection` were the last two entries here until schema 49:
+ // the round's now (WIND_LEVELS below, PLAY_KEYS).
 ];
+
+// THE ROUND'S WIND (piece 2, step C6, 5 December 2026). The owner's four
+// strengths ("A: No wind 0, Light 4, Medium 10, Strong 16"), one list that
+// the round's mint, the menu, the week's board and the forecast all read. A
+// round starts on Light, today's old default. The direction is not a level:
+// each round draws its own (stroke-wind.js `roundWindDirection`). Kept here,
+// in the module everything else imports, so no reader has to import the
+// weather to name a strength.
+export const WIND_LEVELS=Object.freeze([
+ Object.freeze({id:'none',name:'No wind',mph:0}),
+ Object.freeze({id:'light',name:'Light',mph:4}),
+ Object.freeze({id:'medium',name:'Medium',mph:10}),
+ Object.freeze({id:'strong',name:'Strong',mph:16}),
+]);
+export const DEFAULT_WIND_LEVEL='light';
+export const windLevel=id=>WIND_LEVELS.find(l=>l.id===id)||WIND_LEVELS.find(l=>l.id===DEFAULT_WIND_LEVEL);
+// The level a number of miles an hour is, or null (an old course's 7 mph).
+export const levelOfMph=mph=>WIND_LEVELS.find(l=>l.mph===mph)||null;
+// TODAY'S WIND: 4 mph toward 65 degrees, the two old defaults. What a save
+// from before schema 49 without the keys meant, and what stays fixed where
+// scores must stay comparable: practice challenges and the challenge of the
+// week (medals were set in it), the course studio's preview, a tour event
+// whose course carries none, a friend's code that carries none (rival.js).
+export const STEADY_WIND=Object.freeze({wind:4,windDirection:65});
+// The bounds the old sliders had, kept for anything a save or a code carries.
+export const isWindMph=v=>Number.isFinite(v)&&v>=0&&v<=25;
+export const isWindBearing=v=>Number.isFinite(v)&&v>=0&&v<=359;
 
 export const FIELD=Object.fromEntries(SETTINGS.map(f=>[f.key,f]));
 export const DEFAULT_COURSE=Object.fromEntries(SETTINGS.map(f=>[f.key,f.def]));
@@ -841,7 +877,7 @@ const VARY={biome:true,footprint:true,homes:true,
  greenDifficulty:[15,70],raisedGreens:[0,50],sunkenGreens:[0,25],falseFronts:[0,40],bunkerCount:[2,7],fairwayBunkers:[10,70],bunkerGap:[0,6],
  water:[10,70],pondSize:[80,190],waterMin:[.4,1.5],waterMax:[2,5],lakes:[0,2],lakeSize:[110,260],
  rivers:[0,1],creeks:[0,2],riverWidth:[8,20],creekWidth:[2,5],streamDepth:[.6,2],streamBends:[25,85],
- trees:[25,85],homeDensity:[25,70],homeSetback:[25,55],wind:[0,14],windDirection:[0,359]};
+ trees:[25,85],homeDensity:[25,70],homeSetback:[25,55]};
 const SEED_WORDS=['WANDER','HORIZON','WILDFLOWER','SOLSTICE','EMBER','THICKET','MERIDIAN','HOLLOW','QUARRY','TIDELINE'];
 export function randomSettings(rng=Math.random,overrides={}){
  const s={...DEFAULT_COURSE};
@@ -856,6 +892,13 @@ export function randomSettings(rng=Math.random,overrides={}){
   // Snapping to the step can land a hair outside the field's own bounds.
   s[f.key]=Math.min(bound(f.max,s),Math.max(bound(f.min,s),Number(snapped.toFixed(3))));
  }
+ // THE WIND'S TWO DRAWS, STILL TAKEN AND THROWN AWAY (schema 49). The wind
+ // was the last two rolls here (0-14 mph, then a bearing) until it became the
+ // round's. Endless draws a hole's length from this same stream AFTER the
+ // roll (endless.js `endlessHole`), so dropping the two draws would grow every
+ // Endless hole, and the menu's showcase hole, at another length: ground the
+ // fingerprint tool never sees. tests/round-wind.test.mjs pins the rolls.
+ rng();rng();
  return validateSettings({...s,...overrides});
 }
 
@@ -870,6 +913,10 @@ export function validateSettings(input={}){
   if(!Number.isFinite(v)||v<lo||v>hi)throw Error(`${f.label} must be between ${lo} and ${hi}${f.unit||''}.`);
   if(f.kind==='int'&&!Number.isInteger(v))throw Error(`${f.label} must be a whole number.`);
  }
+ // The round's wind (schema 49), when the object carries it: the old sliders'
+ // bounds. Absent is allowed: a course has none.
+ if(s.wind!==undefined&&!isWindMph(s.wind))throw Error('Wind speed must be between 0 and 25 mph.');
+ if(s.windDirection!==undefined&&!isWindBearing(s.windDirection))throw Error('Wind direction must be between 0 and 359°.');
  for(const c of CONSTRAINTS)if(!c.test(s))throw Error(c.message);
  return s;
 }
@@ -917,8 +964,8 @@ export const STARTING_COURSE=Object.freeze(validateSettings({...DEFAULT_COURSE,.
 // me" and not how a default sits with a roll): every setting the owner chose
 // is HELD at their figure, and everything they did not name still rolls --
 // the seed, the landscape, the length, the land, the bends' angle and place,
-// the greens' difficulty, how many bunkers, ponds, rivers and creeks, the
-// houses and the wind. Rolling the chosen ones across their old bands would
+// the greens' difficulty, how many bunkers, ponds, rivers and creeks, and the
+// houses (the wind rolled too until schema 49; it is the round's now). Rolling the chosen ones across their old bands would
 // have put water back to 70% and raised greens to 50% on a course whose owner
 // had just set them to 15 and 5. The roll itself is `randomSettings`,
 // untouched, because Endless rolls its holes with it and a saved run must
@@ -1052,6 +1099,14 @@ const MIGRATIONS={
  // diamonds, which is how every course was mown before
  // (tests/settings-schema.test.mjs loads one to prove it).
  47:s=>s,
+ // 48 -> 49: the wind is the round's (piece 2, step C6). A settings object
+ // keeps its two numbers as they are, now its round's play keys, so a round
+ // in progress from a save or a room's record plays the wind it was playing;
+ // one without them meant the old defaults, 4 mph toward 65 degrees, and gets
+ // them written. A course or a code drops both (course-library.js
+ // `courseSettings`), so nothing reads an old course's wind for a new round
+ // (tests/settings-schema.test.mjs).
+ 48:s=>({...s,wind:s.wind??STEADY_WIND.wind,windDirection:s.windDirection??STEADY_WIND.windDirection}),
 };
 
 // Play-scope keys (turf, club yardages, art style) ride along in
@@ -1075,7 +1130,13 @@ const MIGRATIONS={
 // game exactly, so no save needs migrating and no SCHEMA_VERSION moved. It is a
 // round condition like the turf, never a generation key: the world for a seed
 // is the same in any weather (tests/weather.test.mjs).
-export const PLAY_KEYS=['clubYardages','turf','weather'];
+//
+// `wind` (mph) and `windDirection` (the compass bearing it blows toward), since
+// schema 49 (piece 2, step C6): the round's, minted once where a round is made
+// (stroke-wind.js `roundWind`, main.js `mintWind`), never by `settleSettings`.
+// Carried here so an Endless hole grown from its seed, a resumed save and a
+// guest's copy keep the round's wind (tests/round-wind.test.mjs).
+export const PLAY_KEYS=['clubYardages','turf','weather','wind','windDirection'];
 export const playScope=s=>Object.fromEntries(PLAY_KEYS.filter(k=>s?.[k]!==undefined).map(k=>[k,s[k]]));
 export function migrateSettings(settings={},from=1){
  let s={...settings};

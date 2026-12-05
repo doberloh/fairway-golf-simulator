@@ -154,11 +154,40 @@ export function shotKeyOf(round) {
  return {hole: round.hole, seat, stroke: round.stroke};
 }
 
-// THE WEEK'S FORECAST (for step C6's card): each hole's sky, from the week's
-// seed alone. Nothing shows it yet.
+// THE ROUND'S FORECAST (step C6 item 3, 5 December 2026): each hole's sky and
+// the hole's own wind before any gust, from the same plan and hole states
+// `weatherAt` reads, so the card (forecast.js `forecastWords`) can never say
+// what the round will not do; a test holds the two equal hole by hole.
+// In:  seed, weather (a choice), holes (9 or 18; anything else is an endless
+//      run, taken eighteen holes at a time), base ({wind, windDirection}: the
+//      round's wind), from (an endless run's hole, 0-based: the block it is in
+//      is forecast; ignored otherwise).
+// Out: {weather, holes (9, 18 or null), endless, wind, windDirection (the
+//      base's), list: [{hole (0-based, the run's own number on an endless
+//      run), cover, rain, wetness, wind, windDirection}]}. A hole's wind is the
+//      base freshened and veered by the front, before a stroke's gust;
+//      'steady' is the base on every hole, dry and clear.
+export function forecastOf({seed = '', weather = 'steady', holes, base = {}, from = 0} = {}) {
+ const kind = weatherChoice(weather), fixed = holes === 9 || holes === 18, n = fixed ? holes : ENDLESS_BLOCK;
+ const block = fixed ? 0 : Math.floor(Math.max(0, int(from, 0)) / n);
+ const speed = Number.isFinite(base.wind) ? base.wind : 0, dir = Number.isFinite(base.windDirection) ? base.windDirection : 0;
+ const out = {weather: kind, holes: fixed ? holes : null, endless: !fixed, wind: base.wind, windDirection: base.windDirection, list: []};
+ if (kind === 'steady') {
+  for (let i = 0; i < n; i++) out.list.push({hole: block * n + i, cover: 0, rain: 0, wetness: 0, wind: base.wind, windDirection: base.windDirection});
+  return out;
+ }
+ const plan = roundPlan(String(seed), kind, n, block);
+ let wetness = 0;
+ for (let i = 0; i < n; i++) {
+  const sky = holeState(String(seed), kind, plan, i, block);
+  wetness = clamp(wetness * DRY_PER_HOLE + sky.rain * WET_PER_RAIN, 0, 1);
+  out.list.push({hole: block * n + i, cover: sky.cover, rain: sky.rain, wetness, wind: speed * (1 + sky.freshen), windDirection: ((dir + sky.veer) % 360 + 360) % 360});
+ }
+ return out;
+}
+
+// THE WEEK'S FORECAST: each hole's sky, from the week's seed alone, through
+// `forecastOf` (the output it always had: hole, cover, rain, wetness).
 export function forecastFor(weekSeed, holes = 18) {
- return Array.from({length: holes}, (_, hole) => {
-  const w = weatherAt({seed: weekSeed, weather: 'forecast', hole, base: {wind: 0, windDirection: 0}, holes});
-  return {hole, cover: w.cover, rain: w.rain, wetness: w.wetness};
- });
+ return forecastOf({seed: weekSeed, weather: 'forecast', holes, base: {wind: 0, windDirection: 0}}).list.map(({hole, cover, rain, wetness}) => ({hole, cover, rain, wetness}));
 }

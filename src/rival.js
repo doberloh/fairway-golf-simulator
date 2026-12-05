@@ -47,13 +47,13 @@
 // Pure: no DOM, no three.js. main.js records the shots, flies them again, draws
 // them and shows the comparison; tests/rival.test.mjs checks the rest.
 
-import {SCHEMA_VERSION, generatorFor, validateSettings, migrateSettings} from './settings-schema.js';
+import {SCHEMA_VERSION, generatorFor, validateSettings, migrateSettings, STEADY_WIND, levelOfMph, isWindMph, isWindBearing} from './settings-schema.js';
 import {courseSettings, settingsDiff, checksum} from './course-library.js';
 import {puttingConfig, puttingName} from './putting.js';
 import {isTee} from './tees.js';
 import {turfConfig, FIRMNESS_LABELS, firmnessName} from './turf.js';
 import {weatherChoice} from './weather.js';
-import {isRoundId} from './stroke-wind.js';
+import {isRoundId, keptWind} from './stroke-wind.js';
 
 const PREFIX = 'FWC1';
 const KEY = 'fairway-rivals-v1';
@@ -181,6 +181,14 @@ export function normaliseShots(d) {
 // the same weather choice meets the same fronts (PLACED). Never shown: a seed
 // is not a rule a player reads (`describeRules` lists no `weatherRound`). A
 // steady round carries none, so its rules are what they always were.
+//
+// THE ROUND'S WIND (piece 2, step C6): since the wind is the round's and not
+// the course's (schema 49), the course part of a code (`d`) carries none, so
+// the rules carry the challenger's `wind` (mph) and `windDirection` (degrees),
+// and the friend plays in them (main.js `startRivalRound`). ONLY WHEN THEY ARE
+// NOT TODAY'S OLD 4 MPH TOWARD 65 DEGREES (PLACED): a code from a round in
+// that wind (a default course, a practice challenge's) is byte for byte the
+// code it always was, and a code without them reads as that wind.
 export function rulesOf(round, seat, settings = {}, input = 'monitor', {weatherRound} = {}) {
  const p = round.players[seat] || {}, putting = puttingConfig(round.putting);
  const turf = safeTurf(settings.turf), weather = weatherChoice(settings.weather);
@@ -193,8 +201,18 @@ export function rulesOf(round, seat, settings = {}, input = 'monitor', {weatherR
   turf,
   weather,
   ...(weather !== 'steady' ? {weatherRound: isRoundId(weatherRound) ? weatherRound : String(round.uid), weatherSeat: seat} : {}),
+  ...windRules(settings),
  };
 }
+// The wind as the rules carry it: nothing for today's old wind or for none.
+function windRules(s) {
+ if (!isWindMph(s?.wind) && !isWindBearing(s?.windDirection)) return {};
+ const w = keptWind(s);
+ return w.wind === STEADY_WIND.wind && w.windDirection === STEADY_WIND.windDirection ? {} : w;
+}
+// The strength in a word ("light"), never the bearing: a bearing is not a
+// rule a player reads. A strength between the four levels is its mph.
+const windWords = r => { const w = keptWind(r), l = levelOfMph(w.wind); return l ? l.name.toLowerCase() : `${w.wind} mph`; };
 // `weatherSeat` (step C5c): the challenger's seat, the third part of a stroke's
 // weather key (hole, seat, stroke), so the replay meets the challenger's own
 // gusts. Never shown, like `weatherRound`.
@@ -219,6 +237,10 @@ export function describeRules(r, all = false) {
   ...(Number.isFinite(t.stimp) ? [['Green speed', `Stimp ${t.stimp}`]] : []),
   ...(t.greenFirmness != null ? [['Greens', FIRMNESS_LABELS[firmnessName(t.greenFirmness)].toLowerCase()]] : []),
   ...(t.courseFirmness != null ? [['Fairways', FIRMNESS_LABELS[firmnessName(t.courseFirmness)].toLowerCase()]] : []),
+  // The wind's strength (step C6): listed when it is not Light, today's old
+  // default (PLACED, as steady weather is left off); `all` always, so
+  // `rulesDiff` names a different strength. A code without one is Light.
+  ...(all || keptWind(r).wind !== STEADY_WIND.wind ? [['Wind', windWords(r)]] : []),
   ...(all || weather !== 'steady' ? [['Weather', WEATHER_WORDS[weather]]] : []),
  ];
 }
@@ -344,7 +366,10 @@ export function readRivalCode(code) {
  const rules = {tee: isTee(q.tee) ? q.tee : 'blue', putting: {mode: putting.mode, one: putting.one, two: putting.two, three: putting.three, gimme: putting.gimme},
   ob: q.ob === 'e5' ? 'e5' : 'stroke', lie: q.lie !== false, input: q.input === 'meter' ? 'meter' : 'monitor',
   turf: safeTurf(t), ...(weatherChoice(q.weather) !== 'steady' ? {weather: weatherChoice(q.weather), ...(isRoundId(q.weatherRound) ? {weatherRound: q.weatherRound} : {}),
-   ...(Number.isInteger(q.weatherSeat) && q.weatherSeat >= 0 && q.weatherSeat < 4 ? {weatherSeat: q.weatherSeat} : {})} : {})};
+   ...(Number.isInteger(q.weatherSeat) && q.weatherSeat >= 0 && q.weatherSeat < 4 ? {weatherSeat: q.weatherSeat} : {})} : {}),
+  // The challenger's wind (step C6), each number in its bounds or today's old
+  // one; none carried is 4 mph toward 65 degrees, and stays absent.
+  ...windRules(q)};
  // With weather, each shot's stroke follows its numbers (step C5d).
  const strokes = withStrokes(rules) ? [] : null;
  let shots;

@@ -25498,6 +25498,230 @@ reach it until the weather controls are built (C6).
 **Not built:** C5f (the sky by the hole, `rainAhead` before the build; owes a
 frame measurement) and the scene's wind (a look for the owner).
 
+### Weather (piece 2): step C6, build step 1 -- the wind is the round's (5 December 2026)
+
+**The owner's words** (the work page, 5 December 2026): "wind should be
+decoupled from the course it should be a round setting no wind -> light ->
+medium -> strong"; strengths "A: No wind 0, Light 4, Medium 10, Strong 16";
+direction "B: A new direction each round". No screen is built in this step:
+every ordinary round plays Light until the menu's Wind control (build step 4).
+
+**What moved.** `wind` (mph) and `windDirection` (the compass bearing it
+blows toward) left `SETTINGS`, `DEFAULT_COURSE`, `VARY`, the world's key,
+course codes and saved courses, and joined `PLAY_KEYS` (settings-schema.js).
+SCHEMA_VERSION 48 -> 49. No GENERATOR_VERSION: nothing in generation read
+either key (the fingerprints, every landscape unchanged). The four strengths
+are one table, settings-schema.js `WIND_LEVELS` (`none` 0, `light` 4,
+`medium` 10, `strong` 16 mph; the owner's figures), so the menu, the week's
+board and the forecast read one list. A round starts on Light
+(`DEFAULT_WIND_LEVEL`), the old default strength.
+
+**The bearing (PLACED, the session's plan):** stroke-wind.js
+`roundWindDirection`: `floor(360 * seeded('<course seed>|<round uid>|wind')())`,
+an Endless run's own seed in place of the course's. Written into the round's
+settings ONCE where the round is made (main.js `mintWind`, from `roundWind`),
+never by `settleSettings`, which runs again mid-round. Stored, not worked out
+each time, so a save, a room's record and a friend's code carry it as they
+carry the turf and the weather, and a fixed mode can set one that is not
+drawn. Over 200 round ids on one course the draw took 120 or more of the 360
+bearings and every quarter (tests/round-wind.test.mjs).
+
+**Where it is fixed, not drawn (PLACED; the owner may overrule each):**
+- Practice challenges, the challenge of the week and the Bogey-free nine: 4
+  mph toward 65 degrees (`STEADY_WIND`, the two old defaults), so a medal is
+  the same test it was. Sudden death is an Endless run and draws its own.
+- The course of the week: one bearing for everyone that week,
+  `floor(360 * seeded('<week seed>:wind')())`; the strength is the player's
+  (Light until the menu). The week's bearing moves once, the week this
+  ships, from 65 degrees to the week's own.
+- A tour event: its course's stored wind (tour.js `eventCourse` now writes 4
+  toward 65 into the event's course itself, as every event course carried
+  before); one with none (a library course picked since schema 49, which no
+  longer carries a wind) plays 4 toward 65 (`keptWind`).
+- A friend's challenge: the challenger's strength and bearing, carried in
+  the code's rules (below).
+- The range: no wind (0 mph; the bearing 65, moot).
+- Endless: one bearing per run, the run's round id (a run is one round). An
+  Endless round saved before this build resumes at 4 toward 65: its old
+  per-hole rolled wind (0-14 mph) no longer exists.
+- The course studio: no wind control (its Wind box went); the preview flies
+  4 toward 65.
+- The menu's showcase hole: Light, its bearing drawn from the backdrop's run
+  seed (a picture, not a round).
+- `lab.course` (captures, benches, smoke): the wind it is handed, else 4
+  toward 65, so a build is compared with the one before on the same air.
+
+**Old data.** `MIGRATIONS[48]` keeps a settings object's two numbers as its
+round's, and writes 4 toward 65 where a schema 48 object had none (what a
+missing key meant then). A course record and a course code drop both
+(`courseSettings`, `settingsDiff` derive from the generation keys). A round
+in progress from a save or a room's record keeps its exact wind; a resumed
+save that somehow carries none plays 4 toward 65, never the live round's
+(stroke-wind.js `resumedSettings`; main.js `validateSave` fills the same for
+the save at load, an imported save and a guest's copy of a room's record). `validateSettings` checks the two as the
+old sliders did, when present (0-25 mph, 0-359 degrees).
+
+**A friend's code (PLACED).** rival.js `rulesOf` writes `wind` and
+`windDirection` only when they are not 4 toward 65, so a code from a round in
+that wind is byte for byte the code it was (the a99d6066 pin holds); a code
+without them reads as 4 toward 65. `describeRules` words the strength ("Wind:
+strong"; a strength between the levels as its mph), never the bearing, and
+lists it only when it is not Light; `rulesDiff` names a different strength.
+
+**The Surprise me and Endless rolls did not move.** The wind was the last two
+draws of `randomSettings`, and Endless draws a hole's length from the same
+stream after the roll (endless.js `endlessHole`): dropping the draws would
+have grown every Endless hole, and the menu's showcase hole, at another
+length, which the fingerprint tool does not see. The two draws are still
+taken and thrown away. tests/round-wind.test.mjs pins a Surprise me roll, a
+plain roll, two Endless holes and one week's course to the values the build
+before printed, wind left out. The week's course never rolled (its length
+has its own stream).
+
+**The scene, until build step 2.** The renderer still reads
+`world.settings.wind` and `.windDirection`. The world's key no longer holds
+them, so a world kept from the last round would carry that round's numbers;
+main.js `loadCourse` writes the round's two onto `world.settings` on every
+load. Per-frame readers (the sway, the flag, the cloud drift, the rain's
+slant) follow at once. What the water takes when it is BUILT (the shore's
+lee, `pawK`, `pawDrift`, the mirror's wind) stays at the numbers of the
+round that built the world when a later round reuses it: step 2's to fix
+(`view.wind` and the lee rebuilt at a round's start).
+
+**Checked:** the new and changed test files, every settings, course,
+friend, tour, challenge, weekly, round-library, round-matrix and wiring file
+(listed in TESTING.md); the biome fingerprints, every landscape unchanged.
+No frame measurement: nothing is drawn differently on a fresh build. Not
+seen by a person; no smoke run yet.
+
+### Weather (piece 2): step C6, build step 3 -- the forecast in words and the week's marked board (5 December 2026)
+
+Pure modules and tests only; no screen shows any of it yet.
+
+**What the card can say.** weather.js `forecastOf({seed, weather, holes,
+base, from})` reads the same round plan and hole states as `weatherAt`
+(`roundPlan`, `holeState`), hole by hole, with no stroke's gust: each hole's
+cover, rain, wetness, and the round's wind freshened and veered by the
+front. A test holds it equal to `weatherAt` on every hole of 9, 18 and an
+endless block, so the card cannot say what the round will not do.
+`forecastFor(weekSeed, holes)` (the week's) is now this function with
+'forecast' and no wind; its output is unchanged.
+
+**The words** (src/forecast.js `forecastWords(forecast, levels)`, the levels
+being settings-schema.js `WIND_LEVELS`, whose field is `id`):
+- The wind: the nearest level's name ("Light wind"), and where it comes FROM
+  on eight compass points ("from the north-east"). The setting is the bearing
+  the wind blows toward, so the phrase is the opposite point. Changing
+  weather adds "gusting shot to shot" unless there is no wind. PLACED: eight
+  points, not sixteen; a speed halfway between two levels takes the lower (7
+  mph is Light, 13 is Medium).
+- The holes in stretches, each a run of holes in one state: dry; the cloud
+  building (the one hole before a front: weather.js only clouds it over,
+  halfway to the deck, no rain and no wind change); rain; "clearing, still
+  damp" after the rain while the ground's wetness is at least 0.15 (PLACED,
+  `DAMP_FROM`; the ground dries a fifth a hole); dry again. Example: "Dry to
+  the 11th. Cloud builds on the 12th. A shower on the 13th to 15th, the wind
+  stronger and turning. Clearing, still damp, to the finish."
+- Rain words by the stretch's heaviest hole (PLACED): "Heavy rain" from 0.75,
+  "Rain" from 0.5, "A shower" under (a front's rain is 0.4 to 1, times 0.6 to
+  1 a hole). "The wind stronger and turning" during the front (it freshens
+  10 to 25% and veers 10 to 25 degrees, and stays veered after; the words do
+  not name the after-veer, PLACED as unsaid).
+- Settled: one line, "Settled: dry and clear, light wind from the
+  north-east."
+- Endless: weather.js takes a run eighteen holes at a time, each block its
+  own round with at most one front after its turn, so the words cover the
+  block the player is in ("Holes 37 to 54: ...") and end "After that, the
+  next eighteen bring their own weather." Nothing further ahead is said
+  because nothing further is one round's plan. PLACED: the wording.
+
+**The week's board** (weekly.js): one board, each best marked with the
+weather it was played in ('settled', 'changing', 'week') and the wind's
+level ('none', 'light', 'medium', 'strong'); the best is the lowest score
+whatever its mark (the owner, 5 December 2026: "A: One board, each score
+marked calm or weather"). An old plain number reads as settled, light wind
+(it was played at 4 mph with no weather). The mark words: "settled, light
+wind", "changing weather, medium wind", "this week's weather, strong wind".
+PLACED: the mark covers the strength too, not only "calm or weather" (the
+owner's words). `recordWeekly` writes the marked form only when it is given
+a mark; nothing passes one yet (it comes with the week's screen), and the
+game's three readers of a week's best read it through `weeklyScore`.
+
+**The week's own wind** (weekly.js): `weekWindDirection(seed)` =
+`floor(360 x seeded(seed + ':wind'))`, the bearing the wind blows toward,
+for everyone that week; stroke-wind.js `roundWindDirection` calls it for the
+course of the week, so the round and its forecast name one bearing.
+`weekStrength(seed)` from `seeded(seed + ':strength')`: Light, Medium or
+Strong weighted 2:2:1, never No wind (PLACED: the weights, and that the
+week's weather always blows).
+
+### How a tree moves in the wind (5 December 2026)
+
+The owner, on the work page, 5 December 2026: "I would like to see the
+'wind effect' on the trees and things other than grass change. It kinda
+looks like you are on an acid trip. Not that the wind is moving the
+trees. Something needs to change there." Asked whether to fix it with the
+weather work or leave it for piece 5: "A: Now, with the weather work", and
+in the chat, "You pick what happens for the new wind/tree work." The
+grass was not part of the complaint and is unchanged to the character
+(tests/wind-body.test.mjs, against a copy of the shader text pinned from
+0d189005 in tests/fixtures/wind-grass-shaders.json).
+
+**What was wrong** (read from textures.js `windMaterial` as it stood, then
+seen in frame sequences at 16 mph on Classic Parkland: every lobe of every
+crown and whole shrubs moved; `bench/shots/overhaul/p2-sway-sheets/`,
+local):
+- A leaf rustle, one wave about 1.9 m long, rolled through every crown on
+  the course in a fixed direction that ignored the wind: up to 16 cm at 16
+  mph and 8 cm at 4 mph, the same on a 1 m bush as on a 30 m oak, and
+  still moving at no wind (the breeze never fell below 0.55). A crown lobe
+  1 to 2 m across swelled and squashed, and whole stands rippled together.
+- Heath and the model flowers ran at 4 times the strength, 1.2 times a
+  second; the small round flowers slid whole, base and all, up to 40 cm at
+  16 mph; fern fronds were pushed nearly their own height and stretched.
+- A tree's sway was one pure sine, so the repeat could be counted, and the
+  short gust ripple twitched its whole lean every 2 to 3 seconds.
+
+**What it does now** (the session's pick; every number PLACED, none
+measured from a real tree; `windMaterial`'s ninth argument `{body, unit}`):
+- The foot is still and the plant leans as one body, curved back to its
+  own length. The lean is 0.85% of its height times w to the power 1.5,
+  where w is the wind over 16 mph: 0.1% at Light (4 mph), 0.42% at Medium
+  (10), 0.85% at Strong (16), held past 16. A gust multiplies it by up to
+  2.2, with a sway of a third of it that calms between gusts: at most 2.2%
+  of the height on the trunk's line at Strong, 2.6% at an outer spray.
+- **At no wind nothing that is not grass moves at all.**
+- Trees read only the grass's large gust band (45 m by 160 m), so a gust
+  still crosses the rough and then the trees; the small band is replaced
+  by its mean. The sway is two sines a golden ratio apart, so no repeat
+  can be counted.
+- Limbs move by their distance out from the trunk's line, squared, up to
+  20% more than the trunk (the models' `flex` value means different things
+  in different packs and is not used). Foliage flutters along the wind on
+  a 6 m wave carried downwind: at most 2.6 cm at Strong, never more than
+  3% of a small plant's height.
+- Heath and flowers at strength 2 (were 4); the small round flowers bend
+  from their middle and never slide; fern fronds bend on their own height
+  (`unit` 0.26). A plant of strength 0 (sticks) takes a still path with no
+  gust code.
+- Unchanged: the grass colonies, the carpet, native stands, the nearby
+  blades and the long-grass models. Shadows do not sway, as before (no
+  depth material). The far tree pictures stand still, as before; a near
+  tree's top now moves at most 2.6% of its height where it moved 3.3%.
+
+**Work per vertex, counted from the shader text, not measured:** a tree
+with foliage about 310 scalar operations, 9 gust hashes, 3 sines and a
+power before; about 230, 4, 3 and none after; a stick about 250 before and
+none after. **The frame measurement is owed** (the branch's rule: faster,
+or it goes to the owner as a question).
+
+**Seen:** frame sequences 0.15 s of game time apart at 4 and 16 mph on
+Classic Parkland on High, before and after, with a per-pixel difference
+sheet (`docs/studies/fairway-1-0/p2-sway/make-sway.mjs`, local): after,
+trunks and shrubs are dark at the foot and only the upper outlines of
+crowns move. Not seen in motion, on the other landscapes, or on the other
+tiers.
+
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 
 Owed since the 0.9.25 release run, where it failed beside a game on both

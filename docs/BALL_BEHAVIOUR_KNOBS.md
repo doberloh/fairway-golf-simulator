@@ -133,6 +133,19 @@ landing angle and time in the air, not only carry.
 | `spinTau` | how fast spin dies in the air: spin at landing, so everything a ball does on a green |
 | `windHeight`, `windShear`, `windFloor` | the height the stated wind is at, and how much slower it is near the ground: how much less a low shot is moved than a high one |
 
+### How hard the round's wind blows — `WIND_LEVELS` in `src/settings-schema.js`
+
+The stated wind is the ROUND's since schema 49 (piece 2, step C6), never the
+course's. Its strength is one of the owner's four (5 December 2026): **No
+wind 0, Light 4, Medium 10, Strong 16 mph**; a round starts on Light
+(`DEFAULT_WIND_LEVEL`). Its bearing is drawn fresh each round (stroke-wind.js
+`roundWindDirection`). Fixed where scores must compare (PLACED): practice
+challenges, the challenge of the week, the studio's preview and a tour event
+without its own at 4 mph toward 65 degrees (`STEADY_WIND`); the range at 0.
+"Changing" weather moves the strength and bearing around the round's
+(weather.js). Change a level's mph here, and every round at that level
+plays it; a saved round in progress keeps the numbers it carries.
+
 ## The hole — `CUP` in `src/cup.js`
 
 | Knob | What it changes |

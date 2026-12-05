@@ -117,7 +117,9 @@ test('a resumed round takes the save\'s own weather, never the live one', () => 
  assert.equal(r.seed, 'SAVED');
  assert.equal(resumedSettings(live, {...steadySave, weather: 'forecast'}).weather, 'forecast');
  assert.equal(resumedSettings(live, {...steadySave, weather: 'garbage'}).weather, 'steady');
- // With no weather anywhere -- every round today -- it is the merge it always was.
- const today = {...DEFAULT_COURSE, seed: 'LIVE'};
- assert.deepEqual(resumedSettings(today, steadySave), {...today, ...steadySave});
+ // With no weather anywhere it is the merge it always was, and the wind the
+ // save's own (step C6; this save has none, so today's old 4 toward 65).
+ const today = {...DEFAULT_COURSE, seed: 'LIVE', wind: 16, windDirection: 10};
+ assert.deepEqual(resumedSettings(today, steadySave), {...today, ...steadySave, wind: 4, windDirection: 65});
+ assert.deepEqual(resumedSettings(today, {...steadySave, wind: 13, windDirection: 200}), {...today, ...steadySave, wind: 13, windDirection: 200});
 });

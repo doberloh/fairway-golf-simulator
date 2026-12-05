@@ -126,6 +126,31 @@ test('a save from before the mowing styles keeps stripes and diamonds',()=>{
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,mowGreen:'plaid'}));
 });
 
+// 48 -> 49 (5 December 2026): the wind is the round's (piece 2, step C6). A
+// save keeps its two numbers as its round's; a course and a code lose them.
+test('a schema 48 save keeps its wind as the round\'s; a 48 course or course code reads with none',async()=>{
+ const {courseSettings,exportCourse,importCourse,checksum}=await import('../src/course-library.js');
+ const s=validateSettings(migrateSettings({...DEFAULT_COURSE,seed:'OLDWIND',wind:7,windDirection:200},48));
+ assert.equal(s.wind,7);assert.equal(s.windDirection,200);
+ assert.ok(PLAY_KEYS.includes('wind')&&PLAY_KEYS.includes('windDirection'));
+ const course=courseSettings(s);
+ assert.ok(!('wind' in course)&&!('windDirection' in course),'a course has no wind');
+ assert.equal(course.seed,'OLDWIND');
+ // A 48 save that carried none meant the old defaults: written in.
+ const bare=migrateSettings({seed:'NOWIND'},48);
+ assert.equal(bare.wind,4);assert.equal(bare.windDirection,65);
+ // A course code made at 48, its wind among its differences: read, it has none.
+ const body=Buffer.from(JSON.stringify({v:48,g:1,n:'Old windy',d:{seed:'OLDWIND',wind:7,windDirection:200}})).toString('base64url');
+ const read=importCourse(`FW1.${body}.${checksum(body)}`);
+ assert.ok(!('wind' in read.settings)&&!('windDirection' in read.settings));
+ assert.equal(read.settings.seed,'OLDWIND');
+ // And a code made now never writes one.
+ const code=exportCourse({name:'New',settings:{...DEFAULT_COURSE,seed:'NEW',wind:16,windDirection:10}});
+ assert.ok(!/wind/.test(Buffer.from(code.split('.')[1],'base64url').toString()));
+ // Its old slider is gone from the course's controls.
+ assert.ok(!SETTINGS.some(f=>f.key==='wind'||f.key==='windDirection'));
+});
+
 test('the green slope slider warns past 75%, and says 100% is extreme',()=>{
  // The studio turns the slider red and shows this note past `above`; the owner
  // asked for the top of the range to be called out. A warning is not a setting,

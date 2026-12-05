@@ -1148,8 +1148,40 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - **Known:** a friend's own shots are keyed on the friend's seat, so a
     friend at another seat meets the challenger's fronts and their own gusts;
     the replay of the challenger's shots meets the challenger's gusts.
-  - **C6, the forecast and the controls: planned, not built**
-    (`docs/studies/fairway-1-0/p2-controls/PLAN.md`, local). **Two rulings
+  - **C6, the forecast and the controls: being built overnight, 5 December
+    2026, at the owner's word** ("You pick what happens for the new
+    wind/tree work. Then also finish all the remaining work needed for
+    piece 2. And then have it all ready for me to try out locally when i
+    wake up in the morning."). The screens are built from the session's
+    mock-ups without waiting for the owner's look
+    (`docs/studies/fairway-1-0/p2-controls/mockups/`, local; pictures sent
+    in the chat); every PLACED choice is listed in RESEARCH and on the work
+    page for the owner to overrule.
+    - **Build step 1, the wind is the round's: BUILT, no screen yet**
+      (RESEARCH, *step C6, build step 1*). `SCHEMA_VERSION` 49: `wind` and
+      `windDirection` are play keys; `WIND_LEVELS` (none 0, light 4, medium
+      10, strong 16 mph); a round starts on Light from a bearing minted once
+      where the round is made (main.js `mintWind`, stroke-wind.js
+      `roundWind`); fixed where scores must compare (challenges 4 mph toward
+      65, tour events their course's, the week one bearing from its seed, the
+      range none, a friend the challenger's). A player cannot choose a
+      strength until the Weather settings are built. **Not seen in the
+      game.** A course's old stored wind is no longer read by a new round;
+      a saved round in progress keeps its own.
+    - **Build step 3, the forecast in words and the week's marked record:
+      BUILT as tested rules, nothing on screen** (src/forecast.js, weather.js
+      `forecastOf`, weekly.js `weeklyScore`/`weeklyMark`; RESEARCH, *step C6,
+      build step 3*). The week's best is written with a mark only once the
+      week's screen passes one.
+    - **How a tree moves in the wind: REBUILT, the session's pick, its own
+      commit** (RESEARCH, *How a tree moves in the wind*). Seen in frame
+      sequences only; **not measured** (it must measure faster, or it goes
+      to the owner as a question with its figures); not seen in motion.
+    - **Still to build:** the Weather settings, the forecast card and pause
+      lines, the scene following the round's wind (`view.setWind`, the
+      ponds' lee), C5f, the week's forecast, toggle and marked board, the
+      on-screen notes for what stays fixed, PLAYING.md, new smoke journeys.
+    The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**
     - **The wind leaves the course and becomes a setting of the round**:

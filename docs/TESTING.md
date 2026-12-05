@@ -380,6 +380,68 @@ the courses several suites share, and builds many at once on worker threads
   friend's replay on its strokes, plays like, the opening aim, the blue
   stop, the chip, the arrow, the pause line, the golfers' and the caddie's
   plans (only with weather on). The smoke journey `weather-wind` plays it.
+- **The wind is the round's** (piece 2, step C6, build step 1, 5 December
+  2026) -- `round-wind` (9 tests, under a second): a Surprise me roll, a
+  plain roll, two Endless holes and one week's course pinned to what the
+  build before printed, wind left out (the wind's two old draws are still
+  taken: Endless draws a hole's length after them); the owner's four
+  strengths and the two old defaults; the two keys play keys, out of the
+  generation keys and `DEFAULT_COURSE`, carried across an Endless hole,
+  validated as the old sliders were; the bearing drawn from the course's
+  seed and the round's id, the same on a guest's or a resumed copy, all the
+  way round over 200 rounds; Light by default and each fixed mode keeping
+  what it is given (challenges and the studio 4 toward 65, the range none,
+  a friend the challenger's); the week's one bearing for every round of it;
+  `keptWind`; a tour event's course carrying its own; a schema 48 save at 13
+  mph toward 200 degrees resuming so, and a save with none never taking the
+  live round's. `round-wind-wiring` (3 tests, text, as `wind-wiring`):
+  every `new Round` in main.js that starts a round has `mintWind` after it
+  in its function (the check-only ones and the legacy three-hole saves
+  listed), the starts named in full, the menu's showcase hole given its
+  own; `settleSettings` never touches the wind; `loadCourse` writes the
+  round's two onto `world.settings`; each fixed mode passes what it keeps;
+  the studio's Wind box gone. `settings-schema` adds one: a schema 48 save
+  keeps 7 toward 200 as the round's, neither in its course; a 48 course
+  code reads with neither and a new one writes none. `rival` adds two: a
+  round in 4 toward 65 makes the pinned code (a99d6066's bytes) and a Strong
+  code from 200 degrees round-trips (a forged number dropped); the strength
+  worded, the bearing never, `rulesDiff` naming a different strength. The
+  millimetre replay test flies on the rules' wind, as the friend's round
+  does. `stroke-wind`'s resume test and `tour-old-saves`'s course test now
+  expect the old course's wind dropped, and `ai-adapt` gives its round
+  today's old wind (the result moved with a calm round). `round-wind` also
+  holds the week's bearing equal to weekly.js `weekWindDirection` for ten
+  week seeds, and `built-world` adds one: a built world handed no wind (the
+  Course Builder's preview and test round) keeps 4 toward 65, one handed a
+  wind keeps it.
+- **How a tree moves in the wind** (5 December 2026) -- `wind-body` (3
+  tests): the grass's shader text and program keys (the colonies, native
+  stands and carpet, the nearby blades, the long-grass models painted and
+  not) are identical to the character to a copy pinned from the commit
+  before (tests/fixtures/wind-grass-shaders.json), and vegetation.js still
+  passes those arguments; seven callers take the body path and a plant of
+  strength 0 the still path; the lean and flutter rule is zero at no wind,
+  holds its Light and Strong caps, and holds past 16 mph. Node cannot see
+  it move: `docs/studies/fairway-1-0/p2-sway/make-sway.mjs` (local) takes
+  frame sequences.
+- **The forecast in words and the week's marked board** (piece 2, step C6,
+  build step 3, 5 December 2026) -- `forecast` (9 tests): `forecastOf`
+  equals `weatherAt`'s sky on every hole of 9, 18 and an endless block, for
+  'changing' and 'forecast'; a hole's wind moves only with the front and
+  never before the turn; `forecastFor` unchanged through it; levels by
+  nearest (halfway takes the lower), the compass phrase (the setting blows
+  toward), ordinals; Settled in one line; the example's exact words; over
+  400 seeds by two choices by 9 and 18, the first rain worded is after the
+  turn, the hole before it is the only "Cloud builds", one front, every
+  hole in one stretch; an endless block says so. `weekly-marks` (7 tests):
+  an old plain number reads as settled, light wind; the mark words; one
+  board (lowest wins whatever its mark, a tie is not better, an old plain
+  best beaten by a marked round); no mark keeps the plain number;
+  `normaliseWeekly` keeps each form and drops bad marks; a profile backup
+  round trip with both forms, and an old backup restoring as it was; the
+  week's strength 2:2:1 over 6,000 seeds, its bearing on every side. The
+  existing `weekly`, `profile` and `round-matrix` tests stay as they are:
+  unmarked records are plain numbers.
 - **The weather as drawn** (piece 2, steps C1 and C3, 4 December 2026) --
   `weather-look` (15 tests, under a second; the two on rain since step C2: rain
   counts only under a deck, so `{cover 0, rain 1}` is still a steady frame and
