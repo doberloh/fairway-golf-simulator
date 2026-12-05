@@ -90,7 +90,8 @@ import {applyPointLightSkip} from './light-skip.js';
 // stock lights chunk, before any program is built (light-skip.js). CSM puts its
 // own chunk in when it is made, so makeCascades applies it again.
 applyPointLightSkip(T.ShaderChunk);
-import {bakeSky,bakeBankShade,bankWind,bankLight,bankShadeFrame,domeOffset,sunCover,shaftStrength,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL} from './sky-clouds.js';
+import {bakeSky,bakeBankShade,bankWind,bankLight,bankShadeFrame,domeOffset,sunCover,shaftStrength,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL,DEFAULT_SKY} from './sky-clouds.js';
+import {weatherLook,bankCoverFor,deckSky,deckGrey,keyColour,hemiColour,wetTint,wetMaterials,lerpInto,WET_KINDS,WATER_GREY} from './weather-look.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
 import {makeBloom} from './bloom.js';
@@ -633,6 +634,11 @@ export class GolfView{
   // The clock is session state, not course state. `hour` is null until a course
   // is built, where the biome's own default supplies the opening light.
   this.daylight={...loadDaylight(),elapsedSinceSave:0};this.solar=null;this.envElevation=null;
+  // THE WEATHER AS DRAWN (weather-look.js; piece 2 steps C1 and C3): cover and
+  // wetness, 0 to 1 each. Nothing in the game sets it yet; a capture sets it
+  // on its `__view`. {0, 0} writes nothing, so it is today's frame by the code
+  // and its tests (THE WEATHER, DRAWN ONLY, before updateDaylight).
+  this.weather={cover:0,wetness:0};this.weatherRays=1;this.weatherShade=1;this.weatherSheen=1;this.weatherHold=false;
   this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(53,1,.15,20000);this.look=new T.Vector3();this.targetPos=new T.Vector3();this.targetLook=new T.Vector3();this.config={...loadCamera()};this.freeYaw=0;this.freePitch=-.32;this.orbit={yaw:0,pitch:0,zoom:1};this.orbitAt=null;this.raycaster=new T.Raycaster();this.targets=[];this.elapsed=0;this.foliageTime={value:0};this.breeze={value:1};this.sway={value:1};
   // Where the carpet parts (floor.js CLEAR; vegetation.js addNearbyGrass):
   // the ball's position and whether the camera's lane to it clears, written
@@ -712,11 +718,13 @@ export class GolfView{
  // dimmed by a cloud (the session's decision, 3 December 2026); with the
  // lamps off at night the banks shade the moonlight.
  updateBankShade(){
-  this.shaftScale=1;this.shaftCover=0;const u=this.skyMaterial?.uniforms;if(!u?.bankOffset||!this.skyDrift)return;
+  // `weatherRays` (weatherSettle): 1 today, 0 under a deck, where godrays.js
+  // then skips its passes (it returns at a strength of 0).
+  this.shaftScale=this.weatherRays;this.shaftCover=0;const u=this.skyMaterial?.uniforms;if(!u?.bankOffset||!this.skyDrift)return;
   const solar=this.timed&&this.solar?this.solar:{direction:bankKeyScratch.copy(this.sunDir).normalize()};
   const f=bankShadeFrame(this.camera.position.x,this.camera.position.z,solar,this.skyDrift,this.elapsed,this.bankFrame??={offset:[0,0],shift:[0,0],now:0});
   u.bankOffset.value.set(f.offset[0],f.offset[1]);
-  const c=this.cloudUniforms;if(c?.bankShift){c.bankShift.value.set(f.shift[0],f.shift[1]);c.bankNow.value=this.floodlit?0:f.now;}
+  const c=this.cloudUniforms;if(c?.bankShift){c.bankShift.value.set(f.shift[0],f.shift[1]);c.bankNow.value=this.floodlit?0:f.now*this.weatherShade;}
   // THE SHAFTS BEHIND A BANK (bank shadows step 4; sky-clouds.js sunCover):
   // where the shafts are drawn (High, Ultra), how much of the drawn sun the
   // banks cover from this camera at this frame's offset, read on the processor
@@ -725,7 +733,7 @@ export class GolfView{
   // in it, went in step 5); this is what dims them behind a bank. Nothing new
   // after sunset: the key is then the moon, so the cover is 0 there and the
   // shafts are as before.
-  if(this.godRays){const img=this.skyBanks?.image,up=!this.timed||!this.solar||this.solar.sunUp;if(img&&up)this.shaftScale=shaftStrength(this.shaftCover=sunCover(img,this.sunDir,f.offset));}
+  if(this.godRays){const img=this.skyBanks?.image,up=!this.timed||!this.solar||this.solar.sunUp;if(img&&up)this.shaftScale=shaftStrength(this.shaftCover=sunCover(img,this.sunDir,f.offset))*this.weatherRays;}
  }
  // THE NEAREST CASCADE'S OWN SIZE (graphics.js `nearShadow`, Ultra): CSM gives
  // every cascade one size, so the nearest map is reallocated at its own.
@@ -778,7 +786,10 @@ export class GolfView{
   csm.lights.forEach((light,i)=>{
    const s=light.shadow,sc=s.camera,last=light.userData.cascadeDir;
    let draw=force||i===0||n<3||!s.map||!last||last.dot(dir)<CASCADE_SUN_TURN||f%4===(i===n-1?1:3);
-   if(!draw){
+   // Under a deck (weatherSettle): no cascade is redrawn once it has a map. The
+   // release sets `cascadeForce`, which redraws all of them on that frame.
+   if(this.weatherHold&&s.map)draw=false;
+   else if(!draw){
     const fr=csm.frustums[i];
     outer:for(const set of [fr.vertices.near,fr.vertices.far])for(const corner of set){
      v.copy(corner).applyMatrix4(cam.matrixWorld).applyMatrix4(sc.matrixWorldInverse);
@@ -974,8 +985,12 @@ export class GolfView{
  // cartoon ground's uniform: a phone's baked ground keeps its picture.
  setTurfTint(kind,hex){
   const m=this.terrain?.material,t=m?.userData?.tints?.['tint_'+kind];if(!t)return false;
-  const base=m.userData.tintBase||(m.userData.tintBase={});if(!base[kind])base[kind]=t.value.clone();
-  t.value.copy(hex?turfGrade(hex):base[kind]);return true;
+  // The course's own colour is the DRY one (weatherSettle keeps it while wet).
+  const base=m.userData.tintBase||(m.userData.tintBase={});if(!base[kind])base[kind]=(m.userData.wetDry?.[kind]??t.value).clone();
+  t.value.copy(hex?turfGrade(hex):base[kind]);
+  // While wet, the lab's colour is the new dry one, wetted again next frame.
+  if(m.userData.wetDry){m.userData.wetDry[kind]=t.value.clone();m.userData.wetAt=null;}
+  return true;
  }
  setGroundCues(cues){
   this.groundCues={...(this.groundCues||{relief:true,slopeTint:true,contours:false,stripes:true,sheen:true}),...(cues||{})};
@@ -985,7 +1000,7 @@ export class GolfView{
   u.cueSlope.value=this.groundCues.slopeTint?1:0;
   u.cueContours.value=this.groundCues.contours?1:0;
   u.cueStripes.value=this.groundCues.stripes===false?0:1;
-  if(u.cueSheen)u.cueSheen.value=this.groundCues.sheen===false?0:1;
+  if(u.cueSheen)u.cueSheen.value=(this.groundCues.sheen===false?0:1)*this.weatherSheen;
   if(u.cuePatches)u.cuePatches.value=(this.groundCues.patches??60)/100;
   if(u.cueShade)u.cueShade.value=(this.groundCues.shade??60)/100;
   // Wind in the trees and grass (U2): one uniform every swaying material shares.
@@ -1119,6 +1134,9 @@ export class GolfView{
  scheduleSunShadow(){
   const s=this.sun?.shadow,every=this.quality.shadowEvery??1;
   if(!s||this.csm||!this.sun.castShadow)return;
+  // Under a deck (weatherSettle): its strength is 0, so it is not redrawn.
+  // Never before its first picture: a map is still made once.
+  if(this.weatherHold&&s.map){s.autoUpdate=false;s.needsUpdate=false;return;}
   if(every<=1){if(s.autoUpdate===false){s.autoUpdate=true;this.sunShadowAt=null;}return;}
   const f=this.sunShadowFrame=(this.sunShadowFrame??0)+1,cam=this.camera.position,last=this.sunShadowAt;
   // (The sun as the cascades judge it: a quarter of a degree, CASCADE_SUN_TURN;
@@ -1955,6 +1973,9 @@ export class GolfView{
   // course), and the ground's bank shade reads the same texture (step 3).
   const drift=bankWind(this.world.settings?.wind||0,this.world.settings?.windDirection||0);
   this.skyDrift=drift;this.skyBanks=banks;
+  // The landscape's own bake is kept: a deck bakes a cloudier one from the
+  // same seed (weatherSettle) and steady puts this one back, never re-baked.
+  this.skyBankBake={seed:String(this.world.seed??this.world.settings?.seed??'sky'),record:bio.cloudBanks,base:banks.image,cover:null};
   this.skyShadeBase=new T.Color(bio.light?.shade||'#8494bc');
   const material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(blue?'#0c2035':toon?'#64bcdf':bio.waterTint)},horizon:{value:new T.Color(blue?'#3c6176':bio.sky)},sun:{value:sunDir},skyTime:this.foliageTime,skyBanks:{value:banks},bankScale:{value:1/SKY_TILE},bankOffset:{value:new T.Vector2(...domeOffset(0,0,drift,0))},bankSun:{value:new T.Vector2(0,0)},bankLit:{value:new T.Color(.97,.975,.96)},bankShade:{value:this.skyShadeBase.clone()},bankStreak:{value:new T.Vector4(.97,.975,.96,0)},streakAxis:{value:new T.Vector2(...(bake.streakAxis||[1,0]))},glowSun:{value:new T.Vector3(0,1,0)},glowTint:{value:new T.Color(0,0,0)},glowColor:{value:new T.Color(1,.72,.35)},afterglow:{value:0},discColor:{value:new T.Color(1,.96,.83)},starness:{value:0},starAngle:{value:0},starAxis:{value:new T.Vector3(...STAR_AXIS)},moonDir:{value:new T.Vector3(0,-1,0)},moonColor:{value:new T.Color()},moonRadius:{value:.04},moonAmount:{value:0}},vertexShader:'varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',fragmentShader:`varying vec3 vSky;uniform vec3 top,horizon,sun,glowColor,discColor;uniform vec3 starAxis;uniform float skyTime,starness,starAngle,afterglow;uniform vec3 moonDir,moonColor;uniform float moonRadius,moonAmount;${SKY_BANK_UNIFORMS}
  /* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
@@ -2028,6 +2049,9 @@ export class GolfView{
   sky.renderOrder=2;this.skyTopBase=material.uniforms.top.value.clone();this.skyHorizonBase=material.uniforms.horizon.value.clone();
   // Capture the sky for physically based material reflections. Kept as its own
   // pass because a moving sun has to be able to run it again.
+  // A new dome shows no weather yet: its picture is taken at grey step 0, and
+  // weatherSettle retakes it on the first frame if a deck is standing.
+  this.skyGreyed=0;
   this.envScene=new T.Scene();this.envScene.add(sky.clone());this.refreshEnvironment();
  }
  // The one part of a moving sun that is not a uniform write: PMREM convolves a
@@ -2049,6 +2073,8 @@ export class GolfView{
   const env=this.pmremFor('sky').fromScene(this.envScene,.04,.1,10000);
   this.environment?.dispose();this.environment=env;this.scene.environment=env.texture;
   this.envElevation=this.solar?this.solar.elevation:null;
+  // The dome's grey step this picture holds (weatherSettle compares it).
+  this.envSky=this.skyGreyed??0;
   if(spread&&this.waterBodies?.some(b=>b.probeEnv))this.queueWaterProbes();
   else this.refreshWaterEnvironment();
  }
@@ -3933,6 +3959,125 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   this.trail.material.color.copy(this.trailBase).lerp(GLOW_BALL,glow);
   this.trailHead.material.color.copy(this.trail.material.color);this.trailCore.material.color.copy(this.trail.material.color);
  }
+ // THE WEATHER, DRAWN ONLY (weather-look.js; piece 2 of the 1.0 work, steps C1
+ // and C3, overcast and a wet look, 4 December 2026). From one state,
+ // `this.weather` = {cover, wetness}. NO PROGRAM CHANGES: everything below
+ // moves a value the game already has (a light's colour, a shadow's
+ // `intensity`, whether a shadow map is redrawn, the dome's, banks' and turf's
+ // uniform values, a tree bark material's colour, the fog's colour, a texture's
+ // pixels). No shader text, no uniform added, no define, no `castShadow`
+ // switch (tests/weather-look.test.mjs reads this block for them).
+ //
+ // At {0, 0} `look.identity` is true and every per-frame write is skipped;
+ // weatherSettle then only compares and restores, so a steady round is
+ // today's frame by the code and its tests.
+ //
+ // THE SAVING UNDER A DECK (cover from HOLD_COVER, .85): the sun's map, or
+ // every cascade, stops being redrawn (`autoUpdate` off, in the schedulers),
+ // the god rays skip their passes (strength 0), the banks' ground shade is 0.
+ // The shadow's strength is already exactly 0 there, so the map left as it was
+ // cannot show. ON THE WAY BACK the release forces every map to be redrawn on
+ // the same frame (`cascadeForce`, `sunShadowAt` null, the cull re-sorted),
+ // before the strength leaves 0: no stale shadow is ever seen.
+ //
+ // NOT EASED: a change of state shows on the next frame (steps C5 and C6 set
+ // it at a hole's start, behind the camera's move). A deck's banks are a new
+ // bake (bakeSky, about 5 to 11 ms at the landscape's own cover; at the deck's
+ // .9 not yet measured), made only when the cover moves a whole BANK_STEP.
+ // A view whose clock is off (`timed` false) draws no weather.
+ weatherFor(solar){
+  const w=this.weather||{},d=solar?.dayness??1,m=this.weatherMemo;
+  if(m&&m.c===w.cover&&m.w===w.wetness&&m.d===d)return m.look;
+  const look=weatherLook({cover:w.cover,wetness:w.wetness,dayness:d});
+  this.weatherMemo={c:w.cover,w:w.wetness,d,look};return look;
+ }
+ // Each frame, before anything reads it: the hold, the shafts' and the shade's
+ // shares, and on a change only the banks' bake, the sky's picture for
+ // reflections, the wet turf, the bark and the sheen.
+ weatherSettle(look){
+  // The release redraws every map this frame, and re-sorts the trees each map
+  // draws (as a re-split cascade does, render()): the camera may have moved far
+  // while the maps were held.
+  if(look.hold!==this.weatherHold){this.weatherHold=look.hold;if(!look.hold){this.sunShadowAt=null;this.cascadeForce=true;this.cull?.dirty();}}
+  this.weatherRays=look.rays;this.weatherShade=look.cloudShade;
+  // Each sun shadow's own strength (three's LightShadow.intensity, already a
+  // uniform of every lit program). 1 is three's default: nothing is written
+  // on a steady round.
+  const v=look.shadow,fade=l=>{if(l?.shadow&&l.shadow.intensity!==v)l.shadow.intensity=v;};
+  fade(this.sun);for(const l of this.csm?.lights||[])fade(l);
+  // The banks: the landscape's own bake, or a cloudier one from the same seed
+  // (it only adds banks: tests/weather-look.test.mjs). The same texture, a new
+  // image; High and Ultra write its soft shade (A) as the build did, or the
+  // whole course would sit in shade.
+  const B=this.skyBankBake,banks=this.skyBanks;
+  if(B&&banks){
+   const own=bankCoverFor(B.record?.cover??DEFAULT_SKY.cover,0),to=bankCoverFor(own,look.cover),goal=to===own?null:to;
+   if(goal!==B.cover){
+    B.cover=goal;
+    if(goal===null)banks.image=B.base;
+    else{const k=bakeSky(B.seed,{...(B.record||{}),cover:goal}),img={data:k.data,width:k.width,height:k.height};if(this.cloudUniforms)bakeBankShade(img);banks.image=img;}
+    banks.needsUpdate=true;
+   }
+  }
+  // The dome greys: the environment's picture of it (and the ponds') is
+  // retaken, by updateDaylight's own check later this frame, whenever the
+  // dome's grey step differs from the one the picture was taken at
+  // (`envSky`, written by refreshEnvironment from `skyGreyed`). A new course's
+  // picture is taken at step 0 (addSky), so a deck left standing is retaken on
+  // its first frame. A steady round's step is 0 and so is the picture's:
+  // nothing is retaken.
+  if(Math.round(look.sky*10)!==(this.envSky??0))this.envElevation=null;
+  // Wet turf: the ground's tint uniforms from their dry colours (kept while
+  // wet; copied back exactly when dry). The Phone tier's painted squares are
+  // painted again, as for a Graphics cue; the grass carpet repaints itself
+  // when the rough's tint moves (vegetation.js carpetPainter).
+  const m=this.terrain?.material,tints=m?.userData?.tints;
+  if(m&&tints&&m.userData.wetAt!==look.wet){
+   if(look.wet>0||m.userData.wetDry){
+    const dry=m.userData.wetDry??=Object.fromEntries(WET_KINDS.filter(k=>tints['tint_'+k]).map(k=>[k,tints['tint_'+k].value.clone()]));
+    for(const k of WET_KINDS){const t=tints['tint_'+k];if(t&&dry[k])wetTint(k,dry[k],look.wet,t.value);}
+    if(!(look.wet>0))m.userData.wetDry=null;
+    if(this.groundBake)for(const s of this.groundBake.squares)if(s.painted)s.dirty=true;
+   }
+   m.userData.wetAt=look.wet;
+  }
+  // Wet tree bark (weather-look.js wetMaterials): every material tagged
+  // `userData.wetRole='bark'` where it was made (vegetation.js; tree bark only,
+  // never props), from its dry colour in a WeakMap on the view. The walk takes
+  // every object's materials, arrays included, so it reaches the see-through
+  // copies kept off the scene on their carrier (instance-cull.js, `see-through
+  // materials`): a copy brought back while wet is already wet, and one taken
+  // out while wet is put back dry with the rest. Only while wet or coming back
+  // from wet, so a steady round never walks the scene; once per course and
+  // wetness step.
+  if((look.wet>0||this.weatherBarkAt>0)&&(look.wet!==this.weatherBarkAt||this.weatherBarkWorld!==this.world)&&this.group){
+   this.weatherBarkAt=look.wet;this.weatherBarkWorld=this.world;const mats=new Set(),dry=this.weatherBarkDry??=new WeakMap();
+   this.group.traverse(o=>{for(const m of [].concat(o.material||[]))if(m)mats.add(m);});
+   wetMaterials(mats,dry,look.wet);
+  }
+  if(look.sheen!==this.weatherSheen){this.weatherSheen=look.sheen;const u=m?.userData?.cues;if(u?.cueSheen)u.cueSheen.value=(this.groundCues?.sheen===false?0:1)*look.sheen;}
+ }
+ // The dome and its banks under a deck, after the clock has written them.
+ weatherSky(look,u){
+  const o=this.weatherDome??={};
+  o.top=u.top.value;o.horizon=u.horizon.value;o.bankLit=u.bankLit?.value;o.bankShade=u.bankShade?.value;o.discColor=u.discColor.value;o.glowColor=u.glowColor.value;o.glowTint=u.glowTint?.value;
+  o.starness=u.starness.value;o.moonAmount=u.moonAmount.value;o.afterglow=u.afterglow.value;o.streak=u.bankStreak?u.bankStreak.value.w:undefined;
+  deckSky(look,o,[],this.deckGreyNow??={r:0,g:0,b:0});
+  u.starness.value=o.starness;u.moonAmount.value=o.moonAmount;u.afterglow.value=o.afterglow;if(u.bankStreak)u.bankStreak.value.w=o.streak;
+  this.deckGreyAt=this.elapsed;
+ }
+ // The fog and the background follow the dome's horizon to the same grey, or
+ // the sky detaches from the land (the mist takes the fog's colour after this).
+ weatherAir(look){
+  const g=this.deckGreyAt===this.elapsed&&this.deckGreyNow?this.deckGreyNow:deckGrey(this.scene.fog?.color??{r:0,g:0,b:0},this.deckGreyNow??={r:0,g:0,b:0});
+  if(this.scene.fog)lerpInto(this.scene.fog.color,g.r,g.g,g.b,look.sky);
+  if(this.scene.background?.isColor)lerpInto(this.scene.background,g.r,g.g,g.b,look.sky);
+ }
+ weatherWater(look){
+  const g=this.deckGreyNow;if(!g)return;
+  for(const body of this.waterBodies||[]){const mat=body.mesh?.material;if(mat?.userData?.waterBase)lerpInto(mat.color,g.r,g.g,g.b,look.sky*WATER_GREY);}
+ }
+ // THE WEATHER ENDS.
  // Advance the clock and apply the light that follows from it. Everything here
  // is a uniform write and costs nothing per frame; CSM re-reads lightDirection
  // inside its own update(), so a moving sun never needs updateFrustums().
@@ -3945,6 +4090,9 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // a capture build sets it on its `__view` (an option key, e.g. 'strong') to
   // show the owner each strength from one build; unset, daylight.js FILL rules.
   const solar=solarState(d.hour,this.world.bio.sun,this.world.bio.light?.shade,this.eveningFill);this.solar=solar;
+  // The weather as drawn (THE WEATHER, DRAWN ONLY, above): settled first, so
+  // the shadow schedulers later this frame see the hold.
+  const look=this.weatherFor(solar);this.weatherSettle(look);
   this.sunDir.copy(solar.direction);
   // The green shading follows the real sun rather than a fixed bearing, so it
   // needs the direction every time the clock moves.
@@ -3958,20 +4106,31 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // One directional light by day, or the cascades' own set; both take the same
   // colour and direction so the swap at dusk is invisible.
   const key=this.sunBase.clone().lerp(solar.keyTint,solar.keyTintAmount);
+  // Under cloud the key greys and falls (weather-look.js keyColour): in its
+  // colour, so the water's glint, which reads the sun's colour, falls too.
+  if(!look.identity)keyColour(look,key);
   const keyIntensity=solar.keyScale*this.sunBaseIntensity+solar.moonIntensity;
   if(!this.csm){this.sun.color.copy(key);this.sun.intensity=keyIntensity;}
   for(const light of this.csm?.lights||[]){light.color.copy(key);light.intensity=keyIntensity;}
+  // With cascades the single sun is dark and its colour is only the glint's,
+  // the shafts' and the air's: under cloud it greys and falls from its own
+  // base (never the clock's key, so below DIM_FROM it is its base exactly),
+  // and goes back to its base after.
+  if(this.csm){if(!look.identity){keyColour(look,this.sun.color.copy(this.sunBase));this.sunColourMoved=true;}else if(this.sunColourMoved){this.sun.color.copy(this.sunBase);this.sunColourMoved=false;}}
   if(this.csm)this.csm.lightDirection.copy(solar.direction).negate().normalize();
   const t=solar.tintAmount;
   // The sky half takes the evening fill (daylight.js hemiSky): the shade's own
   // light goes cool and a little brighter at a low sun. The ground half below
   // and the intensity are as they were, so the bounce still only falls.
   hemiSky(this.hemiSkyBase,solar,this.hemi.color);
+  // Under cloud the shade's light greys and, by day, rises -- in the sky
+  // colour, never `hemi.intensity` (THE EVENING FILL in daylight.js).
+  if(!look.identity)hemiColour(look,this.hemi.color);
   this.hemi.groundColor.copy(this.hemiGroundBase).lerp(solar.groundTint,t);
   this.hemi.intensity=this.hemiBaseIntensity*solar.hemiScale;
   // A landscape's own exposure (biomes.js light) is a daylight setting: the
   // night keeps the one exposure every landscape is read by.
-  this.renderer.toneMappingExposure=(1+(this.baseExposure-1)*solar.dayness)*solar.exposureScale;
+  this.renderer.toneMappingExposure=(1+(this.baseExposure-1)*solar.dayness)*solar.exposureScale*look.exposure;
   if(this.skyMaterial){
    const u=this.skyMaterial.uniforms;u.sun.value.copy(solar.direction);
    // The dome's crown holds its colour a little longer than its horizon, which
@@ -4001,11 +4160,15 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
     // follow, so the moon is at its strongest by Dusk, not hours after it.
     u.moonAmount.value=moon.day+(1-moon.day)*Math.min(1,solar.lamplight*1.5);
    }else u.moonAmount.value=0;
+   if(!look.identity)this.weatherSky(look,u);
+   // The grey step the dome now shows, for the environment's retake.
+   this.skyGreyed=look.identity?0:Math.round(look.sky*10);
   }
   this.updateGlowBall(solar,d);
   // Fog and background track the horizon, or the sky detaches from the land.
   this.scene.background?.copy?.(this.skyBgBase).lerp(solar.tint,t);
   this.scene.fog?.color.copy(this.fogBase).lerp(solar.tint,t);
+  if(!look.identity)this.weatherAir(look);
   if(this.mistUniforms){
    const u=this.mistUniforms,p=profileFor(this.world.settings.biome),damp=mistAmount(d.hour);
    // Mist is lit by the sky, so it takes the air's own colour and sits a little
@@ -4047,6 +4210,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    const base=body.mesh?.material?.userData?.waterBase;
    if(base)body.mesh.material.color.copy(base).lerp(solar.tint,solar.tintAmount);
   }
+  if(!look.identity)this.weatherWater(look);
   // Not while a new course is on its way (`retiring`, set by whileGenerating):
   // starting a round moves the clock from the menu's hour to the player's, and
   // this used to re-photograph every pond of the scene being thrown away --

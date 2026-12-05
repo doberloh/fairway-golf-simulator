@@ -328,6 +328,32 @@ the courses several suites share, and builds many at once on worker threads
   read back from a saved round, a kept challenge and a room's `start`
   message (protocol.js `readMessage`). Nothing reads it for the ball or the
   sky yet, so nothing is seen in the game.
+- **The weather as drawn** (piece 2, steps C1 and C3, 4 December 2026) --
+  `weather-look` (13 tests, under a second): a steady state gives every
+  factor exactly 1 and every amount exactly 0 at any hour, and every colour
+  helper returns its colour to the bit; below the cover where the light
+  starts to flatten the key and the shade's light are untouched; a full deck
+  puts the key at .35, the shadow at 0, the map held, no god rays and no
+  cloud shade, and the shade's light rises only by day; wherever the sun's
+  map is held its shadow is already exactly 0, and the shadow eases there
+  without a jump; the light only flattens as the cover rises; the banks bake
+  nothing at cover 0 and rise to the deck in whole steps; a deck bake only
+  adds banks (sky-clouds.js `bakeSky`, no bank of the landscape's own sky
+  lost, the streaks byte for byte); a deck at night stays dark and by day
+  keeps the horizon's brightness; the wet tints, sand toward the beach's wet
+  sand, and whole steps; wet bark (`wetMaterials`): only tagged materials,
+  from their dry colours, never compounding, put back exactly, a copy held
+  off the scene wetted and dried with the rest; read as text, renderer.js
+  walks for bark only while wet or drying, keeps the dry colours in a
+  WeakMap, vegetation.js tags exactly two materials, a steady round retakes
+  no environment picture, and the weather block names no shader text,
+  uniform, define, `castShadow` switch or floodlight. `bank-shade` reads the
+  weather's shares into the shafts and the ground's shade, and the deck's
+  soft shade written inside the weather block. **What Node cannot see** --
+  that no program changed, and what the weather looks like -- is checked on
+  the card by the local `docs/studies/fairway-1-0/p2-overcast/shoot.mjs`
+  (`programs`: every program's cache key and active uniforms at clear, deck
+  and back; `roundtrip`, `scatter`, `hold`, `secondcourse`, the pictures).
 - **The ball** (rebuilt 11 November 2026; docs/BALL_PHYSICS.md) -- `ball-bench`
   (runs `tools/ball-bench.mjs`: the ball against 148 real measurements, one
   test a section, so a failure names what a player would notice), `aero` (the

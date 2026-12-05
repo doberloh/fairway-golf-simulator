@@ -24599,6 +24599,229 @@ fingerprints unchanged; all 51 smoke journeys against the build
 (`tools/smoke-shards.mjs`, 688 s). No frame measurement: the step draws
 nothing. Not seen in the game, because there is nothing to see.
 
+### Weather (piece 2): steps C1 and C3, overcast and a wet look, drawn only (4 December 2026)
+
+**What it is.** `src/weather-look.js` (pure; tests/weather-look.test.mjs)
+turns one state, `{cover, wetness}` (0 to 1 each, step C0's numbers), into
+every value the drawing needs; renderer.js applies it each frame from
+`view.weather`, default `{0, 0}` (the block *THE WEATHER, DRAWN ONLY*).
+Nothing in the game sets it yet: steps C5 and C6 will, from `weatherAt`. A
+capture sets `window.__view.weather`. Not seen by a person in play.
+
+**No program changes** (the owner's frame-rate rule, and a steady round is
+every round today): no shader text, no uniform added to any program, no
+define, no `castShadow` switch. Everything moves a value the game already had:
+- the key light's colour: greyed and scaled, the whole fall in the colour,
+  so the water's glint (which reads the sun's colour) falls with it; with
+  cascades the dark single sun's colour is rebuilt from its base;
+- the hemisphere's SKY colour, greyed and, by day, raised: never
+  `hemi.intensity` (THE EVENING FILL's dead end, the ground bounce rising
+  into the tall-grass glow); the ground half is never touched;
+- each sun shadow's `shadow.intensity` (three's `LightShadow.intensity`,
+  already a uniform of every lit program; far-shadows.js's one tap,
+  greens-lit.js and floor.js's one tap all keep it);
+- whether the sun's map, or each cascade, is redrawn (`shadow.autoUpdate`, in
+  `scheduleSunShadow` and `scheduleCascades`);
+- the dome's uniforms (`top`, `horizon`, `discColor`, `glowColor`,
+  `starness`, `moonAmount`, `afterglow`) and A2/A3's banks (`bankLit`,
+  `bankShade`, `glowTint`, the streaks' opacity);
+- the banks' texture pixels (a cloudier bake from the same seed);
+- the fog, background and water colours, and the exposure (its lift is off);
+- the ground's `tint_*` uniforms (the colour lab's) and the `cueSheen` cue;
+- tree bark materials' colour;
+- `bankNow` (the banks' ground shade, High and Ultra) and `shaftScale` (the
+  god rays' strength).
+On the card (`shoot.mjs programs`, local study tool; Classic Parkland, hole
+10's tee, sun 10 degrees up and floodlit at 22:00): the program count and
+every program's cache key and active uniform names are the same at clear, at
+a soaked full deck and back at clear, on Phone (153 by day, 180 floodlit),
+Medium (149, 178) and Ultra (115, 118); the build before has the same counts.
+Keys compared across the two builds with the minifier's short names taken
+out: Ultra identical; Phone and Medium differ in six keys by one light-count
+field, and a second load of the same new build differed from its first load
+in that field too (4, 5, 6), so it varies load to load, not with the change.
+
+**Steady is today's frame, by the code and its tests.** At `{0, 0}`
+`weatherLook` gives every factor exactly 1 and every amount exactly 0, the
+renderer skips every per-frame write (`look.identity`), and the settle only
+compares (tests/weather-look.test.mjs). The pictures do not prove "to the
+bit"; what they show:
+- a same-page round trip (`shoot.mjs roundtrip`: clear, a soaked full deck,
+  clear again, each settled, the ponds' ripple clock held) returned every
+  weather value to today's (shadow strength 1, maps redrawing, wetness 0, the
+  landscape's own bank image) and left pixels differing from the first clear
+  frame of 1,758 / 14,007 / 1,698 / 2,943 on Ultra and 828 / 445 / 54,380 /
+  1,311 on Low (sun 10 tee, sun 10 85 m up, noon tee, noon 85 m up, of
+  1,440,000; at most 346 differ by more than 8 of 255 on Ultra). The same
+  page captured twice with no weather between differs by up to 54,463 pixels
+  in this harness (Low, noon). What stands above the page's own noise: on Low
+  at sun 10 from the tee, a thin line where the green's far edge meets the
+  shadow map's reach (the map redrawn after the release with the cull
+  re-sorted); on Ultra at sun 10 from 85 m up, 14,007 pixels of which 6
+  differ by more than 8. Without the ripple clock held, the water alone adds
+  25,000 to 100,000 pixels;
+- old against new builds at `{0, 0}` sit inside the load-to-load spread
+  (`shoot.mjs scatter`, Medium, 85 m up): three loads of the old build differ
+  from each other by 766 to 21,009 pixels at sun 10 and 11,987 to 17,428 at
+  noon, the new build from them by 3,399 to 20,701 and 187 to 12,059.
+No frame time has been measured: nothing here is called faster or level.
+
+**The numbers, all PLACED** (chosen, not measured or published) except where
+said, in weather-look.js:
+| Name | Value | What |
+| --- | --- | --- |
+| KEY_OVERCAST | .35 | the key at a full deck, a share of today's (the plan's, PLACED) |
+| DIM_FROM, DIM_FULL | .25, .95 | the cover over which the light flattens (smoothstep), PLACED |
+| SHADOW_FROM | .25 | the shadow fades from here, PLACED ... |
+| HOLD_COVER | .85 | ... to exactly 0 here (the plan's, PLACED); from here up the sun's map is not redrawn, the god rays and the banks' ground shade stop |
+| BANK_DECK | .9 | the banks at a full deck: bakeSky's own cap, not placed |
+| BANK_STEP | .05 | the banks are baked again only per whole step, PLACED |
+| KEY_GREY, HEMI_GREY, SKY_GREY | .6, .7, .9 | how far the key, the shade's light and the dome go grey at a full deck, PLACED |
+| HEMI_GAIN | 1.3 | the shade's light (sky colour) at a full deck, by day only, PLACED |
+| EXPOSURE_LIFT | 1 (off) | PLACED off: daylight.js records lighting the shade through the exposure as a dead end |
+| DECK_TINT | .96, 1, 1.06 | the deck's grey from the clock's horizon luminance, a touch cool, PLACED |
+| DECK_TOP | 1.06 | the crown a little brighter than the horizon, PLACED |
+| BANK_LIT_DECK, BANK_SHADE_DECK | 1.04, .8 | the banks' two sides as shares of the deck's grey, PLACED |
+| WATER_GREY | .5 | water's share of the way to the grey, PLACED |
+| TURF_DARK | rough .16, semi .16, fairway .14, fringe .12, green .1 | soaked turf, share of colour taken away, PLACED |
+| SAND_WET, SAND_WET_MIX | (.74, .76, .8), .7 | soaked sand: the beach's wet sand (ground.js WET SAND), not placed |
+| SHEEN_WET | .6 | the sheen cue raised by this share when soaked, PLACED |
+| BARK_DARK | .25 | soaked tree bark, share of colour taken away, PLACED |
+| WET_STEP | .05 | wetness applied in whole steps, PLACED |
+
+**Night, dusk, floodlights, the moon.** The deck's grey comes from the
+clock's own horizon each frame, so a deck at dusk is a dull warm grey and at
+night a dark one. The shade's light rises only by day (`dayness`), and the
+greying keeps luminance, so C2's dusk hold (a luminance floor) stands. The
+stars, the drawn moon, the afterglow, the sun's glow and the streaks fade
+with the deck. The lamps, their shadows and their schedule are untouched (the
+block test holds that the weather code never names them); the banks' ground
+shade was already 0 while the lamps are lit. The moon is the key at night:
+its shadow fades and its map holds as the sun's does. Seen: under a full
+deck with the lamps off the course is nearly black (the moon at .35, a
+near-black dome) while the clear night is readable; two other strengths are
+on a sheet for the owner (below).
+
+**The saving under a deck (cover .85 and up), by the code**: no sun shadow
+redraw on Phone, Low and Medium; no cascade redraw on High and Ultra; no god
+rays (godrays.js returns at a strength of 0, skipping its mask render and
+its 48-sample pass). The banks' ground shade still reads its texture (its
+strength is 0; the program is unchanged), so that part is a look, not a
+saving. Frame time: being measured.
+
+**The way back.** The release (cover under .85) sets `cascadeForce`, clears
+`sunShadowAt` and calls `cull.dirty()` in `weatherSettle`, at the top of
+`updateDaylight`, before the schedulers in the same frame: every map is
+redrawn on the frame its strength leaves 0. A map is never held before its
+first picture (`s.map`). Seen (`shoot.mjs hold`, High, Medium, Phone): the
+first frame after a deck lifts, on a camera moved 200 m while held, against
+a settled frame: no stale shadow; the differences are the ponds' ripples.
+
+**A change of cover retakes the ponds.** When the dome's grey moves a tenth
+the environment's picture is retaken, and with it every probed pond, one a
+frame: the same retake a 6 degree move of the sun causes today (renderer.js
+`updateDaylight`'s `envElevation` check, `queueWaterProbes`); a pond's retake
+draws the whole course six times. Measured on High (`probe-draws.mjs high
+retake`, local; Classic Parkland hole 10, RTX 4090 with no game on it;
+three's own draw and triangle counts; each stepped frame timed by the wall
+clock and ended by a one-pixel `readPixels` so the card's work is in it):
+- the cover from 0 to 1: the first frame 101 ms (the deck's bake and upload,
+  the environment's picture, the first pond), then seven frames of 28 to
+  30 ms with about 1,270 draws and 394 million triangles each, then the steady
+  deck frame, 3 to 4 ms, 269 draws, 6.9 million triangles;
+- the sun past the threshold (the clock jumped 1.2 h): eight frames of 30 to
+  33 ms with 1,370 to 1,580 draws and about 400 million triangles each, then
+  9 to 12 ms.
+So a cover change costs what a sun step costs today, about 0.3 s of 30 ms
+frames on High, plus about 70 ms on its first frame, most of it the deck's
+bake at .9 (inferred from the two first frames; the bake was not timed by
+itself; 5 to 11 ms at the landscapes' own covers, *Step A3*).
+
+**The environment follows a deck onto a new course.** The environment's
+picture records the dome's grey step it was taken at (`envSky`, from
+`skyGreyed`); the settle retakes it whenever the dome's step differs,
+including a new course's first frame under a standing deck (addSky's picture
+is step 0). The first build retook only when the step changed, so a second
+course loaded under a deck kept a clear sky in its ponds: found by reading
+and shown (`shoot.mjs secondcourse`, High): the pond as loaded against a
+forced retake, 261,290 pixels differing (63,528 by more than 8) before the
+fix, 85,491 (623 by more than 8, the ripples) after. A steady round's step
+and the picture's are both 0: nothing is retaken.
+
+**The banks' deck.** A cloudier bake from the same seed at
+`bankCoverFor(own, cover)`: the bake's loop runs on from where the
+landscape's own stopped, so it only adds banks (tested: no bank of the own
+sky lost, the streaks byte for byte). The same DataTexture, a new image; on
+High and Ultra its soft shade (A) is written as the build does. At cover 0
+the landscape's own image is put back, never baked again. Baked only when
+the cover moves a whole step. Not eased. Seen: the deck still shows lighter
+gaps (bakeSky caps at .9).
+
+**The wet look.** The ground's tint uniforms are written from their dry
+colours (kept on the terrain material while wet, copied back exactly when
+dry); the colour lab's `setTurfTint` writes the dry colour and the wet look
+is applied again. Phone's painted squares are marked for repainting, as a
+Graphics cue does; the grass carpet repaints itself when the rough's tint
+moves (vegetation.js `carpetPainter.refresh`). The sheen cue is multiplied,
+so a player's "sheen off" stays off; the shader clamps the sheen (.72 to 1.3
+off the green, one plus or minus `sheenSpan` on a putting surface), so the
+gain is small where the sheen is already strong. Seen: subtle, greens and
+fairways a little darker, sand barely changed; two stronger options are on a
+sheet for the owner.
+
+**Bark.** Tree bark only. vegetation.js tags the materials where they are
+made, `userData.wetRole = 'bark'`: a model tree's bark (`materialFor`, role
+'bark') and a procedural tree's trunk. three never reads `userData` into a
+program's cache key (`getProgramCacheKey` and `getProgramCacheKeyParameters`
+in WebGLPrograms.js, and WebGLRenderer.js, name none), so the tag changes no
+program. `wetMaterials` (weather-look.js) writes each tagged material's
+colour from its dry colour, kept in a WeakMap on the view, never in
+`userData` (Material.clone copies userData through JSON, which would turn a
+kept colour into a plain number on a copy); back at 0 each is written back
+exactly and forgotten. The walk takes every object's materials, arrays
+included, so it reaches the see-through copies kept off the scene on their
+carrier (instance-cull.js): a copy brought back while wet is already wet, one
+taken out while wet is dried with the rest. Walked only while wet or drying,
+once per course and wetness step: a steady round never walks the scene.
+Benches, stakes, signs, logs, rocks and props are not tagged and stay as
+they are. The first build selected by the mesh's part role, which would have
+darkened rocks (one material for every part) and missed the copies off the
+scene; both found by reading. The one limit: a copy cloned from a material
+while it is wet would be taken as dry and darkened twice; none is cloned
+then today (fadeMaterial's copies are made when a course is built).
+
+**Left out** (cost read from the code, not measured):
+- **The native ground and far land under a stand** (ground.js `gt_*`,
+  `nativeFar`) and **the far trees' pictures** (far-trees.js) stay dry: the
+  ground's could be darkened as uniforms, but the carpet's native blades are
+  painted from a copy (vegetation.js `native`) and would stay dry over wet
+  ground, so both are left dry together.
+- **The wet look "after the Phone bake is read"** (the plan's wording) needs
+  a multiply in the painted ground's shader: shader text. Repainting the
+  squares instead costs one repaint per wetness step, spread over frames.
+- **A greens-only sheen**: `cueSheen` covers fairway, fringe and green
+  together; a greens-only lift would be shader text.
+- **The fog closing in** is step C2's.
+
+**Waiting on the owner** (sheets in bench/shots/overhaul/p2-overcast-sheets/,
+local, made from one study build whose option values are set by the capture,
+src/ unchanged): night with the lamps off under a full deck,
+`optnight-parkland-high.jpg`: A as built (moon .35), B moon .7 at night and a
+dark-grey deck (luminance floor .04), C the moon undimmed and a soft grey
+deck (.1), all PLACED for the pictures; as code B and C are two constants
+(`KEY_NIGHT`, `DECK_NIGHT_FLOOR`) and two lines in `weatherLook` and
+`deckSky`. The wet strength, `optwet-parkland-high.jpg`: A as built, B the
+darkening of turf, sand and bark 2.2 times, C 3.4 times (round 1's 1.8 and 2.6
+read too close to A); as code, constants only.
+
+**Checks.** tests/weather-look.test.mjs (13 tests), bank-shade and the test
+files that read vegetation.js and instance-cull.js passed on 4 December 2026;
+the ground fingerprints are unchanged; no GENERATOR, SCHEMA or BUILT bump.
+Console through every state by day and floodlit on Phone, Medium and Ultra:
+no error (a GL_INVALID_OPERATION texture-format warning appears in the
+capture harness on the build before as well). The capture scripts (local):
+docs/studies/fairway-1-0/p2-overcast/.
+
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 
 Owed since the 0.9.25 release run, where it failed beside a game on both

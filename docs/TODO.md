@@ -960,6 +960,53 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - **Naming, for the menu step:** the existing "Weather" control in the
     Time panel is the fog (`daylight.fog`). The new choice needs a
     different label, or that one renamed.
+
+  **C1 and C3, overcast and a wet look, drawn only: BUILT** (4 December
+  2026; RESEARCH, *Weather (piece 2): steps C1 and C3*). `src/weather-look.js`
+  and tests/weather-look.test.mjs; renderer.js applies it from one state on
+  the view, `weather` = {cover, wetness}. **Nothing in the game sets it yet**
+  (C5 and C6 will), so a player sees today's game; only a capture can show
+  it. Not seen by a person in play. Made only by moving values the game
+  already has: no new shader code, so no program changed (the program count
+  and every program's key read the same on the card at clear, at a soaked
+  deck and back). A steady round is today's picture by the code and its
+  tests; on screen, a clear-deck-clear round trip on one page put every
+  value back and left differences no larger than two clear captures of the
+  same page show (up to about 54,000 of 1.4 million pixels in this harness).
+  - **Frame time: being measured, figures to follow.** Nothing is called
+    faster or level until then. What the code saves under a full deck
+    (cover .85 and up): the sun's shadow maps are not redrawn and the god
+    rays are skipped.
+  - **For the owner to pick** (sheets in
+    bench/shots/overhaul/p2-overcast-sheets/, local; A is as built):
+    - **Night under a full deck with the lamps off**
+      (`optnight-parkland-high.jpg`): A nearly black; B a dimmer moon and a
+      dark-grey sky; C the moon as bright as a clear night and a soft grey
+      sky.
+    - **How wet a soaked course looks** (`optwet-parkland-high.jpg`): A
+      subtle; B about twice as dark; C about three and a half times.
+  - **Traps owed by C5 and C6** (whoever sets the weather in a round):
+    - A change of cover retakes the sky picture in every pond, one pond a
+      frame, as a 6 degree move of the sun does today: on High about 0.3 s
+      of 30 ms frames, plus about 70 ms on the first frame. So the cover may
+      only change behind a hole's start, where the camera is moving.
+    - The deck's cloud bake at .9 cover has not been timed by itself (most
+      of that 70 ms, by inference): time it (`p2-clouds/bake-time.mjs`,
+      local) or bake ahead.
+    - A view with its clock off never settles the weather, so a standing
+      deck would leave the sun's shadow maps frozen and invisible. Not
+      reachable today (every course is built with the clock on).
+    - A bark material cloned while the course is wet would be read as dry
+      and darkened twice. None is cloned then today (the see-through and
+      fading copies are made when a course is built).
+  - **Weak points, seen in the pictures:**
+    - the far trees' pictures and the native ground under a stand stay dry;
+    - cover .7 and a full deck look almost alike;
+    - the full deck still shows lighter gaps between banks (the bake stops at
+      .9 cover);
+    - the darker grass tufts on a fairway's edge seemed to go under the wet
+      look: not checked whether that is the carpet still repainting or the
+      look itself.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and

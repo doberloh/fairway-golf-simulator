@@ -277,6 +277,9 @@ function addModelSpecies(view,kind,trees){
   const key=role+(painted?'|painted':'');
   if(!materials.has(key)){
    const base=painted?new T.MeshToonMaterial({color:'#ffffff',vertexColors:true,gradientMap:toonRamp(view),side:thin&&role==='leaf'?T.DoubleSide:T.FrontSide}):new T.MeshToonMaterial({color:'#ffffff'});
+   // Tree bark darkens when the course is wet (weather-look.js WET_ROLE). A
+   // userData tag: three never reads it into a program's cache key.
+   if(role==='bark')base.userData.wetRole='bark';
    const swayed=sway&&['leaf','bark','accent'].includes(role)?windMaterial(base,view,sway,false,true,role!=='bark',false,painted):base;
    // A painted crown catches a rim of sky at its edges (textures.js rimLit).
    const lit=painted&&role==='leaf'?rimLit(swayed):swayed;
@@ -326,6 +329,8 @@ function addSpecies(view,kind,trees){
  const mat=(c,opts={})=>{const{flatShading,...toonOpts}=opts;return new (toon?T.MeshToonMaterial:T.MeshStandardMaterial)({color:c,...(toon?{}:{roughness:.92}),...(toon?toonOpts:opts)});};
  const materials={bark:mat(blue?'#9dc9c4':kind==='aspen'?'#d5d2b5':kind==='palo'?'#698149':['palm','hala'].includes(kind)?'#93876a':'#6b5942'),leaf:mat('#ffffff',{side:T.DoubleSide,flatShading:flat})};
  if(real)materials.bark.map=barkTexture(kind);
+ // The trunk darkens when the course is wet (weather-look.js WET_ROLE).
+ materials.bark.userData.wetRole='bark';
  // The whole tree bends as one, the same way the imported ones do: trunk,
  // branches and leaves all bend about the tree's own root (`treeRoot`, filled
  // in `instance` below), so a leaf piece never parts from its branch.

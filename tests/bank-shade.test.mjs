@@ -105,7 +105,11 @@ test('the soft shade\'s uniforms start at the constants, and nothing in the game
  assert.ok(block > 0);
  const write = src.indexOf('if(bakeBankShade(this.skyBanks.image))this.skyBanks.needsUpdate=true;');
  assert.ok(write > block && write < src.indexOf('this.cloudUniforms=cloudShadowUniforms(this.skyBanks);'), 'A is not written before the uniforms are built');
- assert.equal(count(src, 'bakeBankShade('), 1);
+ // And once more on a deck's own bake (piece 2, step C1: a new image on the
+ // same texture, written as the build writes the course's), inside the weather.
+ assert.equal(count(src, 'bakeBankShade('), 2);
+ const weather = src.indexOf('// THE WEATHER, DRAWN ONLY'), deck = src.indexOf('bakeBankShade(img)');
+ assert.ok(deck > weather && deck < src.indexOf('// THE WEATHER ENDS'), 'the deck\'s soft shade is written outside the weather');
 });
 
 test('the dome reads the course-pinned offset and no clock (step 2)', () => {
@@ -181,9 +185,12 @@ test('the renderer writes the dome\'s offset, the ground\'s shift and the streng
  assert.ok(body.includes('c.bankNow.value=this.floodlit?0:f.now'));
  // Step 4: the shafts' strength from the drawn sun's cover, only where shafts
  // are drawn, nothing after sunset, reset each frame (a dome-less view keeps 1).
- assert.ok(body.includes('this.shaftScale=1;this.shaftCover=0;'));
+ // Since step C1 the reset is the weather's share (1 today, 0 under a deck,
+ // weather-look.js `rays`), on both paths, and so is the ground's strength.
+ assert.ok(body.includes('this.shaftScale=this.weatherRays;this.shaftCover=0;'));
  assert.ok(body.includes('if(this.godRays){') && body.includes('up=!this.timed||!this.solar||this.solar.sunUp'));
- assert.ok(body.includes('this.shaftScale=shaftStrength(this.shaftCover=sunCover(img,this.sunDir,f.offset))'));
+ assert.ok(body.includes('this.shaftScale=shaftStrength(this.shaftCover=sunCover(img,this.sunDir,f.offset))*this.weatherRays'));
+ assert.ok(body.includes('c.bankNow.value=this.floodlit?0:f.now*this.weatherShade'));
  const rays = fs.readFileSync(new URL('../src/godrays.js', import.meta.url), 'utf8');
  assert.ok(rays.includes('strength * view.quality.godRays * (view.shaftScale ?? 1)'));
  // The shafts are drawn after the bank's frame is worked out.
