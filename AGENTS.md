@@ -25,13 +25,22 @@ is not permission to widen an unrelated task.
 
 ## The 1.0 work is on `fairway-1-0` (from 29 November 2026)
 
-Five big pieces the owner chose from an idea hunt, all on the one branch
-`fairway-1-0`: the ground you stand on, sky and light by the hour, built
-courses in their real place, Game Night, and a fifth still to be chosen
-(TODO.md, *Fairway 1.0*): the owner dropped the Combine and Coach on 5
-December 2026 ("Im not a huge fan of piece 5. Can we replace that with
-another large graphics improvement?") and picks its replacement from
-candidates. **The order is the owner's**, one piece at a time, and **the
+Six big pieces, the first four chosen by the owner from an idea hunt, all
+on the one branch `fairway-1-0`: the ground you stand on, sky and light by
+the hour, built courses in their real place, Game Night, a fifth the owner
+set on 5
+December 2026 in place of the Combine and Coach ("Im not a huge fan of
+piece 5"; then, after four sets of candidates, "Replace piece 5 with these
+things as well as the retained other parts from the previous question
+iteration"): the wind's look on trees and everything that is not grass,
+more varied bunker and pond shapes, drawing a generated course's layout,
+the shot's moments, and hole introductions (TODO.md, *Fairway 1.0*); and a
+sixth added the same night, bolder land ("I want a procedural course to
+come out looking much closer to what a well built course builder course
+looks like. Put it in the doc for now with basic ideas"), which is basic
+ideas only until its turn. The owner also said a default course is
+"agreeable on purpose ... that shouldnt change"; how that fits piece 6 is
+its plan's first question. **The order is the owner's**, one piece at a time, and **the
 branch is merged a piece at a time and kept**: piece 1, the ground, was
 merged into `main` and released as 0.9.25 on 2 December 2026, and the owner
 sent the work back here ("merge, create patch release ... then go back onto
@@ -39,7 +48,7 @@ the fairway 1.0 branch and start planning out piece 2"; "1.0 will come at
 some point once we get more pieces done"). **Piece 2, sky and light with
 weather** ("together. Move the weather pieces to piece 2"), **is being
 built from the plan the owner saw, at their go of 3 December 2026** (the
-plan and the owner's five answers: TODO.md, *Fairway 1.0*); pieces 3 to 5
+plan and the owner's five answers: TODO.md, *Fairway 1.0*); pieces 3 to 6
 wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
 are the branch's and hold while it carries the remaining pieces.

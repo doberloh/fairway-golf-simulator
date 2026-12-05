@@ -329,17 +329,30 @@ the courses several suites share, and builds many at once on worker threads
   message (protocol.js `readMessage`). No menu offers it yet (C6), so nothing
   is seen in the game.
 - **A wet course plays softer** (piece 2, step C4, 4 December 2026) --
-  `wet-play` (10 tests, under a second): dry is the identity (the very
-  object back; ten shots on six conditions fly deep-equal with wetness 0 and
-  with the module absent); steady, the range and a challenge are dry on
-  every hole; a changing round's wetness is weatherAt's and the same on
-  every call; bounded (never below Soft, the Stimp and every other key
-  kept); sand, water and the wild grounds untouched; a putt bit-identical
-  wet or dry; monotone run and total over a wetness grid for every shot but
-  a spun-back wedge, whose wobble is held under 0.4 m in its own test; and
-  whole shots (drivers, a 7 iron, wedges) through the real ball model with
-  their metres printed. main.js `holeTurf`, its wiring, is not seen by Node:
-  smoke flies balls through it, and nobody can choose weather until C6.
+  `wet-play` (11 tests since a wet green putts slower, 5 December 2026;
+  under a second): dry is the identity (the very object back; ten shots on
+  six conditions fly deep-equal with wetness 0 and with the module absent);
+  steady, the range and a challenge are dry on every hole; a changing round's
+  wetness is weatherAt's and the same on every call; bounded (never below
+  Soft, every other key kept, the Stimp 2 ft a unit of wetness slower and
+  never under 6 ft); sand, water and the wild grounds untouched; a putt rolls
+  shorter on a wet green by about the Stimp's share and never further as it
+  wets, the very putt when dry; the putt meter sized on the wet green rolls
+  the putt it asks for, one sized dry comes up short; monotone run and total
+  over a wetness grid for every shot but a spun-back wedge, whose wobble is
+  held under 0.4 m in its own test; and whole shots (drivers, a 7 iron,
+  wedges, a putt) through the real ball model with their metres printed.
+  main.js `holeTurf`, its wiring, is not seen by Node: `turf-wiring` reads
+  it (below), smoke flies balls through it, and nobody can choose weather
+  until C6.
+- **The green's speed is read in one place** (a wet green putts slower, 5
+  December 2026) -- `turf-wiring` (2 tests, text, as `wind-wiring`): no
+  `settings.turf` read in main.js outside `holeTurf` and a listed set (the
+  replay passing through it; the player's own conditions read, set and
+  checked; the range's lab, and everything in `window.lab`), each pattern
+  still matching something; the roll, the putt meter and blue stop
+  (`swingContext`), the blue stop's cache key and a computer golfer's putt
+  read on `holeTurf`; golfer.js reads its turf only through `turfNow()`.
 - **A stroke's wind and the round's weather seed** (piece 2, step C5 part
   one, 4 December 2026; 8 tests since C5c) -- `stroke-wind` (under a second): weather
   on only when chosen, never on the range, a practice challenge or a tour

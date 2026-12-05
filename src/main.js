@@ -1600,8 +1600,10 @@ function planComputerTurn(tries=0){
   // shouldPickUp), so a hole always ends; then it putts out from there.
   if(shouldPickUp(round,course,seat)){try{const spot=pickUpSpot(course);round.simDrop(spot);toast(`${round.player.name} picks up and drops by the green.`);save();updateHUD();setUpTurn();}catch(e){console.warn('computer golfer pick-up:',e.message);}return;}
   const g=cpuGolferFor(seat),from={...round.position},hole=course;
-  // With weather on, the stroke's wind for its plan (step C5e); steady, the golfer reads the course's as it always did.
-  let it;try{it=g.shotSteps({hole,from,key:shotKey(round,seat,round.uid),fly:false,...(weatherHere()?{wind:windAt()}:{})});}catch(e){console.warn('computer golfer:',e.message);toast(`${round.player.name} could not play that shot.`);return;}
+  // With weather on, the stroke's wind for its plan (step C5e) and the hole's
+  // green (a wet one putts slower: its putt read and pace); steady, the golfer
+  // reads the course's wind and its own turf as it always did.
+  let it;try{it=g.shotSteps({hole,from,key:shotKey(round,seat,round.uid),fly:false,...(weatherHere()?{wind:windAt(),turf:holeTurf()}:{})});}catch(e){console.warn('computer golfer:',e.message);toast(`${round.player.name} could not play that shot.`);return;}
   // Thought over the next few frames (stepPlan), then shown and swung.
   stepPlan(it,()=>cpuTurnKey===key&&round.active===seat&&course===hole&&isComputer(round.player),(s,e)=>{
   if(!s){console.warn('computer golfer:',e?.message);toast(`${round.player.name} could not play that shot.`);return;}
@@ -2661,8 +2663,13 @@ function swingContext(){const c=clubs[$('club').value],short=isShortGame(),putt=
  // The bar zooms to the shot the circle asks for (swing-meter.js): a putt to a
  // share of the putter's roll, a short full shot to a half or quarter swing.
  const zoom=!c||putt?1:swingZoom(fullCarry(c,shapedLaunch(c,shotShape,{short})),aimRange??c.carry*YARD);
- return {club:c,shape:{...shotShape},short,lie:currentLie(),difficulty:golferDifficulty(),turf:settings.turf,zoom,
-  ...(putt?{puttRange:puttRange(c,settings.turf,aimRange??distance())}:{})};}
+ // The green as this hole plays it (`holeTurf`: a wet green putts a little
+ // slower; `settings.turf` itself with weather off), so the putt meter's full
+ // length, the blue stop and the struck putt's speed are sized on the green
+ // the ball will roll on.
+ const turf=holeTurf();
+ return {club:c,shape:{...shotShape},short,lie:currentLie(),difficulty:golferDifficulty(),turf,zoom,
+  ...(putt?{puttRange:puttRange(c,turf,aimRange??distance())}:{})};}
 function canSwing(){return appMode==='play'&&!tour&&!flight&&!dropState&&view.config.mode!=='free'&&!round.holeComplete&&!round.scrambleSelection&&!round.relief&&!round.finished&&$('versionNotice').hidden&&!armed&&!isComputer(round.player)&&seatHere(round.active);}
 // The stroke struck: hand it to the shot.
 function releaseSwing(){
@@ -3123,7 +3130,7 @@ function drawTarget(force=false){
  const ctx=swing?.ctx||swingContext(),c=ctx.club;if(!c)return;
  const putt=c.code==='PT',range=aimRange??(putt?distance():c.carry*YARD);
  // The stroke's wind (windFor: `settings` itself when steady, so the key is today's).
- const w=windFor(),key=[round.position.x,round.position.z,aim.toFixed(2),range.toFixed(2),c.label,c.speed,JSON.stringify(ctx.shape),ctx.short,ctx.lie,ctx.difficulty,ctx.puttRange??0,w.wind,w.windDirection,settings.turf.stimp].join();
+ const w=windFor(),key=[round.position.x,round.position.z,aim.toFixed(2),range.toFixed(2),c.label,c.speed,JSON.stringify(ctx.shape),ctx.short,ctx.lie,ctx.difficulty,ctx.puttRange??0,w.wind,w.windDirection,holeTurf().stimp].join();
  if(key===targetKey)return;
  const now=performance.now();
  if(!force&&now-targetAt<100){clearTimeout(targetTimer);targetTimer=setTimeout(()=>drawTarget(true),110);return;}
@@ -3506,9 +3513,21 @@ function weatherRoundId(){
 // flies a remote shot on its message's key its ground and wind cannot
 // disagree. With weather off -- a steady round (every round today), the
 // range, a practice challenge, a tour event (Q6) -- it returns `turf` itself.
+// THE ONE PLACE A ROUND'S GREEN SPEED IS READ (a wet green putts a little
+// slower, 5 December 2026): the putt's roll (`flyShot`), the putt meter's full
+// length and the blue stop (`swingContext`, `drawTarget`'s key), a friend's
+// replay and a computer golfer's putt read all take it; tests/turf-wiring
+// fails on any other read of `settings.turf` for a round's ball.
+// Kept from the last ask (the putt meter and the blue stop ask every frame):
+// the same conditions, seed and hole give back the same object, never worked
+// out again. `var`, as windMemo is: asked before this line has run.
+var turfMemo=null;
 function holeTurf({turf=settings.turf,weather=settings.weather,key,seed}={}){
  if(!weatherOn({weather,range:rangeMode,challenge:!!challenge,event:!!round.event}))return turf;
- return wetTurf(turf,holeWetness({seed:seed??weatherSeed(weather),weather,hole:(key??strokeKey(round)).hole,holes:round.endless?undefined:round.holes}));
+ const s=seed??weatherSeed(weather),hole=(key??strokeKey(round)).hole,holes=round.endless?undefined:round.holes,m=turfMemo;
+ if(m&&m.turf===turf&&m.s===s&&m.weather===weather&&m.hole===hole&&m.holes===holes)return m.out;
+ const out=wetTurf(turf,holeWetness({seed:s,weather,hole,holes}));
+ turfMemo={turf,s,weather,hole,holes,out};return out;
 }
 // THE WIND A STROKE IS PLAYED IN (piece 2, step C5c): the one place a round's
 // wind is read. Every reader -- the flight, a friend's replay, plays like, the

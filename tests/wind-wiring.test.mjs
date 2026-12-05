@@ -48,11 +48,11 @@ test('every reader goes through the helper, with the stroke\'s key', () => {
  has(/wind=windAt\(\{hole:h,seat,stroke:rival\.strokes\?\.\[h\]\?\.\[i\]\?\?i\+1\},\{weather:rw,seed\}\)/, 'rivalTrails: each shot on its own stroke, the challenger\'s seed');
  has(/const rw=rival\.rules\.weather\?\?'steady'/, 'a steady code is steady, never this round\'s weather');
  has(/const w=windFor\(\),key=\[p\.x,p\.z,pin\.x,pin\.z,\$\('club'\)\.value,c\.speed,w\.wind,w\.windDirection,course\.rotation\]/, 'plays like: its key on the stroke\'s wind');
- has(/const w=windFor\(\),key=\[round\.position\.x,[^\n]*w\.wind,w\.windDirection,settings\.turf\.stimp\]/, 'the blue stop: its key on the stroke\'s wind');
+ has(/const w=windFor\(\),key=\[round\.position\.x,[^\n]*w\.wind,w\.windDirection,holeTurf\(\)\.stimp\]/, 'the blue stop: its key on the stroke\'s wind (and the hole\'s green, tests/turf-wiring)');
  has(/air=windAt\(\);/, 'the opening aim');
  has(/const wind=arrowWind=windFor\(\)\.windDirection\|\|0;/, 'the wind arrow');
  has(/conditions\(\{wind:windFor\(\)\.wind,/, 'the wind chip\'s number');
  has(/\$\{windMph\(windFor\(\)\)\} mph wind/, 'the pause line');
  has(/settings,\.\.\.\(weatherHere\(\)\?\{wind:windAt\(\)\}:\{\}\)\}\);/, 'the caddie: the stroke\'s wind only with weather on');
- has(/fly:false,\.\.\.\(weatherHere\(\)\?\{wind:windAt\(\)\}:\{\}\)\}\);/, 'a computer golfer\'s plan: the stroke\'s wind only with weather on');
+ has(/fly:false,\.\.\.\(weatherHere\(\)\?\{wind:windAt\(\),turf:holeTurf\(\)\}:\{\}\)\}\);/, 'a computer golfer\'s plan: the stroke\'s wind (and the hole\'s green) only with weather on');
 });

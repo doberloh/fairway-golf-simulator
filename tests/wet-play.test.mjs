@@ -4,9 +4,10 @@
 // stub (height and surface), not physics.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {wetTurf, wetnessOf, holeWetness, WET_STEPS} from '../src/wet-play.js';
+import {wetTurf, wetnessOf, holeWetness, WET_STEPS, WET_STIMP} from '../src/wet-play.js';
 import {simulateShot} from '../src/physics.js';
-import {turfConfig, turfOf, firmnessValue, DEFAULT_TURF, CONDITION_PRESETS} from '../src/turf.js';
+import {turfConfig, turfOf, firmnessValue, DEFAULT_TURF, CONDITION_PRESETS, STIMP_RANGE} from '../src/turf.js';
+import {puttRange, puttSpeedFor} from '../src/swing-meter.js';
 import {weatherAt} from '../src/weather.js';
 
 const MPH = .44704, YARD = .9144;
@@ -70,16 +71,18 @@ test('a changing round reads weatherAt\'s own wetness, the same on every call (t
  assert.ok(wet > 0, 'some changing round in four gets wet');
 });
 
-test('bounded: toward soft only, never below soft, the Stimp and every other key untouched', () => {
- for (const t of [...CONDITIONS, {...turfConfig(), extra: 'kept'}]) for (let i = 1; i <= 20; i++) {
+test('bounded: toward soft only, never below soft, slower but never under the Stimp range\'s floor, every other key untouched', () => {
+ for (const t of [...CONDITIONS, {...turfConfig(), extra: 'kept'}, {stimp: 6, greenFirmness: 'firm', courseFirmness: 'firm'}, {stimp: 6.5, greenFirmness: 0, courseFirmness: 0}]) for (let i = 1; i <= 20; i++) {
   const w = i / 20, out = wetTurf(t, w);
   assert.notEqual(out, t);
   for (const k of ['greenFirmness', 'courseFirmness']) {
    assert.equal(typeof out[k], 'number');
    assert.ok(out[k] >= -1 && out[k] <= firmnessValue(t[k]), `${k} ${out[k]}`);
   }
-  assert.equal(out.stimp, t.stimp);
-  for (const k of Object.keys(t)) if (!['greenFirmness', 'courseFirmness'].includes(k)) assert.equal(out[k], t[k]);
+  // The Stimp: WET_STIMP feet a unit of wetness slower, held at 6 ft.
+  assert.equal(out.stimp, Math.max(STIMP_RANGE.min, t.stimp - WET_STIMP * w));
+  assert.ok(out.stimp <= t.stimp && out.stimp >= STIMP_RANGE.min);
+  for (const k of Object.keys(t)) if (!['greenFirmness', 'courseFirmness', 'stimp'].includes(k)) assert.equal(out[k], t[k]);
   // turfConfig still accepts it (a firmness as a number is allowed).
   assert.doesNotThrow(() => turfConfig(out));
  }
@@ -90,6 +93,11 @@ test('bounded: toward soft only, never below soft, the Stimp and every other key
  assert.deepEqual([firm.greenFirmness, firm.courseFirmness], [-1, -1]);
  const half = wetTurf(turfConfig(), .5);
  assert.deepEqual([half.greenFirmness, half.courseFirmness], [Math.max(-1, -WET_STEPS.green * .5), Math.max(-1, -WET_STEPS.course * .5)]);
+ // "Wet after a shower" (0.5): about a foot slower (Stimp 10 to 9); soaked, 2.
+ assert.equal(half.stimp, 9);
+ assert.equal(wetTurf(turfConfig(), 1).stimp, 8);
+ // A green with no Stimp reads the default's.
+ assert.equal(wetTurf({greenFirmness: 0, courseFirmness: 0}, .5).stimp, DEFAULT_TURF.stimp - 1);
 });
 
 test('sand, water and the wild grounds are not moved; greens and fairways are', () => {
@@ -99,18 +107,45 @@ test('sand, water and the wild grounds are not moved; greens and fairways are', 
   for (const k of ['e0', 'eHi', 'tilt', 'mu', 'grab', 'dig', 'slide', 'c']) assert.equal(b[k], a[k], `${s} ${k}`);
  }
  for (const s of ['green', 'fringe', 'fairway', 'tee', 'semi', 'rough']) assert.ok(turfOf(s, wet).e0 < turfOf(s, dry).e0, s);
- // A green's rolling is its Stimp's: the same wet or dry.
- assert.equal(turfOf('green', wet).c, turfOf('green', dry).c);
+ // A green's rolling is its Stimp's: a wet one rolls slower (a larger
+ // deceleration); its skid is the same.
+ assert.ok(turfOf('green', wet).c > turfOf('green', dry).c);
  assert.equal(turfOf('green', wet).slide, turfOf('green', dry).slide);
 });
 
-test('a putt rolls the same on a wet green (putting speed is not part of this step)', () => {
+// A WET GREEN PUTTS A LITTLE SLOWER (the owner, 4 December 2026: "B: yes, a
+// little slower when wet"). A putt struck the same rolls shorter, and never
+// further as the green wets; dry, it is the putt it always was.
+test('a putt rolls shorter on a wet green, by about the Stimp\'s share, and never further as it wets', t => {
  for (const turf of CONDITIONS) for (const mph of [2, 4, 7, 10]) {
   const shot = {origin: {x: 0, z: 0}, aim: 0, hla: 0, vla: 0, spin: 0, spinAxis: 0, speed: mph * MPH};
-  const dry = simulateShot(shot, plane('green'), {turf}), wet = simulateShot(shot, plane('green'), {turf: wetTurf(turf, 1)});
+  const at = w => simulateShot(shot, plane('green'), {turf: wetTurf(turf, w)});
+  const dry = simulateShot(shot, plane('green'), {turf});
   assert.ok(dry.total > .3, `the putt rolled (${dry.total.toFixed(2)} m)`);
-  assert.deepEqual(wet.end, dry.end);
-  assert.equal(wet.time, dry.time);
+  assert.deepEqual(at(0), dry, 'dry: the very putt');
+  let last = Infinity;
+  for (let i = 0; i <= 10; i++) { const r = at(i / 10); assert.ok(r.total <= last + 1e-9, `w ${i / 10}: ${r.total} > ${last}`); last = r.total; }
+  const half = at(.5);
+  if (mph === 7 && turf === DEFAULT_TURF) t.diagnostic(`a 7 mph putt on Stimp ${turf.stimp}: ${dry.total.toFixed(2)} m dry, ${half.total.toFixed(2)} m at wetness 0.5 (Stimp ${wetTurf(turf, .5).stimp})`);
+  // The roll scales about with the Stimp (the skid's share is the same).
+  const share = half.total / dry.total, stimpShare = wetTurf(turf, .5).stimp / turf.stimp;
+  assert.ok(share < 1 && Math.abs(share - stimpShare) < .06, `share ${share.toFixed(3)} against the Stimp's ${stimpShare.toFixed(3)}`);
+ }
+});
+
+test('the putt meter sized on the wet green rolls the putt it asks for; sized on the dry one it would come up short', () => {
+ const putter = {code: 'PT', speed: 7};
+ for (const turf of [DEFAULT_TURF, turfConfig(CONDITION_PRESETS.tournament), turfConfig(CONDITION_PRESETS.everyday)]) {
+  const wet = wetTurf(turf, .5);
+  // The putter's full roll is shorter on a wet green, so the meter's range is.
+  assert.ok(puttRange(putter, wet, 5) < puttRange(putter, turf, 5));
+  // Dry: the meter is today's to the number.
+  assert.equal(puttRange(putter, wetTurf(turf, 0), 5), puttRange(putter, turf, 5));
+  for (const metres of [1.5, 4, 9]) {
+   const roll = speed => simulateShot({origin: {x: 0, z: 0}, aim: 0, hla: 0, vla: 0, spin: 0, spinAxis: 0, speed}, plane('green'), {turf: wet}).total;
+   assert.ok(Math.abs(roll(puttSpeedFor(putter, wet, metres)) - metres) < .08 * metres + .05, `sized wet: ${metres} m`);
+   assert.ok(roll(puttSpeedFor(putter, turf, metres)) < metres - .04 * metres, `sized dry, rolled wet: short of ${metres} m`);
+  }
  }
 });
 

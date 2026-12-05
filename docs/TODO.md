@@ -1064,15 +1064,24 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - **Owed, with the card free:** the whole suite; the whole smoke run;
     `tools/ball-bench.mjs` (dry, expected unchanged); `tools/ai-bench.mjs`
     on a wet round, once a round can be wet.
-  - **Wet greens putt a little slower: decided, to be built with C6** (the
-    owner on the work page, 4 December 2026, 11:41 pm, `q-p2-wet-putts`:
-    "B: yes, a little slower when wet"). Open work: a Stimp drop in
-    `wetTurf` (about 1 ft at wetness 0.5, PLACED), held at or above the Stimp
-    range's floor, and every putting reader on the hole's turf -- the putt
-    meter's full length and the blue stop (`puttRange`, and its cache key),
-    the computer golfer's putt read (its turf captured when it is made), the
-    Stimp a player is shown. A steady round must putt to the bit as today.
-    Plan: docs/studies/fairway-1-0/p2-wet-play/PUTTS-PLAN.md (local).
+  - **A wet green putts a little slower: BUILT 5 December 2026, unreachable
+    until C6, not seen** (the owner on the work page, 4 December 2026, 11:41
+    pm, `q-p2-wet-putts`: "B: yes, a little slower when wet"; RESEARCH, *step
+    C4*). wet-play.js `WET_STIMP` (2 ft of Stimp a unit of wetness, about 1 ft
+    at 0.5, never under 6 ft; PLACED, no measured figure found). Every reader
+    of the green's speed takes main.js `holeTurf`: the roll, the putt meter
+    and the blue stop (`swingContext`), the blue stop's cache key, a friend's
+    replay, a computer golfer's putt read (`shotSteps({turf})`, golfer.js
+    `turfNow()`); tests/turf-wiring.test.mjs. A steady round putts to the bit
+    as before. **Checked, 5 December 2026:** the whole suite (2,192 tests,
+    2,191 passing, none failing, 279 files) and all 52 smoke journeys, each
+    as its own run beside a game (two readers a steady round uses, the putt
+    meter and the blue stop's key, now go through `holeTurf`, which hands
+    back `settings.turf` itself when weather is off). Not played by a
+    person.
+    - **For C6:** whether a wet hole's slower Stimp is shown to the player
+      (the forecast card or the green reading); the Turf menu keeps showing
+      the player's own setting.
   - **The seed `holeTurf` reads is PLACED** since C5 part one: the course's
     seed with the round's `uid` (a friend in the same weather, the
     challenger's id), main.js `weatherSeed()`.
@@ -1139,6 +1148,34 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - **Known:** a friend's own shots are keyed on the friend's seat, so a
     friend at another seat meets the challenger's fronts and their own gusts;
     the replay of the challenger's shots meets the challenger's gusts.
+  - **C6, the forecast and the controls: planned, not built**
+    (`docs/studies/fairway-1-0/p2-controls/PLAN.md`, local). **Two rulings
+    from the owner on the work page, 5 December 2026, 1:45 am, that the
+    build must follow:**
+    - **The wind leaves the course and becomes a setting of the round**:
+      "wind should be decoupled from the course it should be a round setting
+      no wind -> light -> medium -> strong". Asked whether the wind could be
+      changed in the round's Weather settings or only seen there, the owner
+      took none of the three options offered. Today `wind` and
+      `windDirection` are course settings (settings-schema.js, the world's
+      rebuild key, course codes, saved courses), so this is a change of
+      shape: a `SCHEMA_VERSION` bump with a migration, and a plan for what
+      a saved course's and a course code's old wind becomes. **The owner's
+      two further answers (work page, 5 December 2026, 1:55 am):** the four
+      strengths are "A: No wind 0, Light 4, Medium 10, Strong 16" mph (a
+      round starts on Light, today's default), and the direction is "B: A
+      new direction each round" (the session had recommended the course
+      keeping its own), so `windDirection` leaves the course too. Where one
+      direction must be shared so scores compare (the course of the week,
+      practice challenges, tour events, a friend's challenge) is not the
+      owner's words and will be PLACED and shown before the build.
+    - **The course of the week keeps one board**, each score marked calm or
+      weather: "A: One board, each score marked calm or weather" (the
+      session had recommended two).
+    - Settled by earlier words: weather is off unless chosen, so the week's
+      course starts without its weather; mock-up pictures of the Weather
+      settings and the forecast card go to the owner before those screens
+      are built.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; more
   kinds of ground to paint with by hand; real buildings and bridges. **To
@@ -1163,7 +1200,41 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   games in turn, one ball each, a score across games and a winner. Up to
   four golfers as a round is today; more is extra work, and the owner's
   call.
-- [ ] **5. A large graphics improvement, not yet chosen.** The Combine and
+- [ ] **5. The owner's five, set on 5 December 2026** (on the work page, at
+  2:25 am: "Replace piece 5 with these things as well as the retained other
+  parts from the previous question iteration"). Nothing is planned or built;
+  each waits for the owner's word like the rest of pieces 3 to 5.
+  - **The wind's look on trees and everything that is not grass.** The
+    owner: "I would like to see the 'wind effect' on the trees and things
+    other than grass change. It kinda looks like you are on an acid trip.
+    Not that the wind is moving the trees. Something needs to change
+    there." The grass is not part of the complaint. Drawing only, so no
+    version number moves; under the frame-rate rule it has to draw less
+    than today's sway or bring a saving. Piece 2 makes the scene follow a
+    round's wind (up to Strong, 16 mph), which drives the same sway harder;
+    whether the look is fixed there first was asked on the page
+    (`q-p2-sway-when`).
+  - **Much more varied bunker and pond shapes.** The owner: "Not just the
+    pretty standard ovals we have today." It moves generated ground, so
+    `GENERATOR_VERSION` goes up: saved rounds, course codes and the course
+    of the week rebuild differently; built courses are untouched.
+  - **Drawing a generated course's layout.** The owner: "allow the user to
+    'draw the course layout' instead of choosing a shape for the
+    procedurral courses. The game would then try its best to make that
+    layout." A new setting, so `SCHEMA_VERSION` and a migration; whether
+    the ready-made shapes stay beside the drawing is to be settled when its
+    turn comes. Not graphical; it is the owner's.
+  - **The shot's moments** and **hole introductions and flyovers as a
+    show**, kept by the owner from the second set (below).
+  - **Bolder land is not part of piece 5.** The owner, of the Classic
+    Parkland picture: "I think the parkland course you shared is flat
+    because the default settings are agreeable on purpose. The same would
+    go for other courses. that shouldnt change." An hour later the owner
+    made it piece 6, for generated courses (below). The comparison
+    pictures were not taken (`docs/studies/fairway-1-0/p5-land/`, local,
+    never run). Shade baked into the models was not picked.
+
+  *How it got there.* The Combine and
   Coach was dropped by the owner on 5 December 2026 ("Im not a huge fan of
   piece 5. Can we replace that with another large graphics improvement?";
   IDEAS.md, *Turned down*). Six candidates were put to the owner on the
@@ -1181,15 +1252,97 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   second half: the owner counts those as covered by the pieces planned). **A
   second set of seven was put on the page at 1:05 am on 5 December**, again
   from the code and existing pictures with nothing measured: every tree and
-  plant rebuilt the way it grows, lighter, with far versions made by hand
-  (recommended: the remake the owner said on 5 November would be carried to
-  the other models, and the one with a clear saving); rock on the course
+  plant rebuilt the way it grows (**wrong as offered, corrected the same
+  night** when the owner asked whether it meant ditching the Meshy models:
+  every tree planted on the 15 landscapes is already a Meshy model, about
+  133, and the cartoon broadleaf and conifer kinds are in no planting list;
+  what is left is about 60 cartoon shrubs and small plants and the far
+  versions 18 of the 22 Meshy remakes lack, a small job, and the
+  recommendation was withdrawn); rock on the course
   remade for each landscape; the shot's moments (sand, splash, landing
   puff, divot, pitch mark; no saving of its own); water that reads as water;
   a sharper, steadier picture for fewer pixels; seasons that look right;
   hole introductions and flyovers as a show. Looked at and not offered:
-  buildings on generated courses, flower beds. The owner has not picked.
-  Nothing is built until one is picked and its turn comes.
+  buildings on generated courses, flower beds. **The owner kept two of the
+  seven** ("give me a new set of piece 5 graphics options while keeping
+  option G and C", in the chat, 5 December 2026): the shot's moments and
+  hole introductions and flyovers as a show. The other five are not offered
+  again. **A third set went on the page at 2:00 am on 5 December**
+  (`docs/studies/fairway-1-0/piece-5-candidates-3.md`, local): those two,
+  beside instant replays and a round-end reel, a photo mode, the shot drawn
+  in the world (apex, landing and roll markers), a broadcast layer of
+  captions and transitions, the loading screen as an illustrated map, and
+  the putt's line shown. The session recommends the shot's moments, hole
+  introductions and replays as one piece. None of them makes a frame
+  faster; they add no cost in ordinary play, so under the frame-rate rule
+  each needs the owner's word or a paired saving, and that was put with the
+  question. **The owner's answer, in the chat:** "the other options you
+  added are not large graphical changes. Im looking to make the game more
+  beautiful. keep 1 and 2 still." So the shot's moments and hole
+  introductions stay kept, the six new ones are out, and the bar for
+  anything further is large, graphical and about beauty: a change to how
+  every ordinary frame looks. **A fourth search held to that bar**
+  (`docs/studies/fairway-1-0/piece-5-candidates-4.md`, local) checked seven
+  ideas against the code in use and current pictures. Five are already
+  built or already inside pieces 1 and 2: soft shade where things meet
+  (occlusion.js and the ground's baked relief), light through backlit
+  crowns (piece 2's step B2), each landscape's colour and tone and air with
+  depth (piece 2, with mist.js and godrays.js built), a richer middle
+  distance (piece 1's), and colour at scale, which came down to flower beds
+  and seasons again. **Two survive.** *Bolder land*, very large: tees on
+  rises, fairways through valleys and over saddles, greens on shelves
+  against drops. Today the only relief a course has is the `elevation`
+  setting ("Elevation severity", default 35 of 100) and its landscape's
+  landform. It moves ground, so it would bump `GENERATOR_VERSION`: saved
+  rounds, course codes and the course of the week rebuild differently, and
+  built courses are untouched. It draws nothing new, so its frame rate can
+  be level at best and it needs the owner's word under the frame-rate
+  rule. *Shade baked into the models' vertex colours* when a pack is made,
+  medium, the models' shapes untouched. The free first look at bolder land
+  is the same seed at elevation 35, 55 and 75 on three landscapes
+  (`docs/studies/fairway-1-0/p5-land/make-land.mjs`, local; written,
+  never run). The owner was also asked on the page where they see the gap,
+  and answered at 2:25 am with the five parts at the head of this entry,
+  turning bolder land down.
+- [ ] **6. Bolder land: a generated course that looks much closer to a
+  well built Course Builder course.** Added by the owner on 5 December
+  2026, about 2:36 am, an hour after turning the same idea down as a
+  replacement for piece 5: "Add the 'bolder land' as a piece 6. Honestly we
+  should do this for our procedural courses. I want a procedural course to
+  come out looking much closer to what a well built course builder course
+  looks like. Put it in the doc for now with basic ideas, and then when we
+  get to it we can flesh it out even more." Basic ideas only; not planned,
+  nothing built, to be fleshed out when its turn comes.
+  - **The aim is the builder's look, not a steeper slider.** A built course
+    takes its land from real ground and a designer's routing; a generated
+    one lays holes on a gentle rolling sheet. So: tees set on rises,
+    fairways through valleys and over saddles, greens on shelves against
+    drops, holes that follow the land's features instead of crossing an
+    even lawn, and the ground between holes shaped too (ridges, hollows,
+    banks) so light and shade fall across real slopes.
+  - **A first, free step when it starts:** put a well built builder course
+    beside a generated one of the same landscape, in pictures and in
+    numbers (height change from tee to green, relief across a hole, how
+    often a fairway sits in a valley or a green on a shelf), so "closer"
+    has a measure. The capture script for the relief setting alone exists
+    and was never run (`docs/studies/fairway-1-0/p5-land/make-land.mjs`,
+    local).
+  - **To settle then, with the owner:** the owner also said, of the
+    Classic Parkland picture, "the default settings are agreeable on
+    purpose ... that shouldnt change". How the two fit (the defaults stay
+    gentle and the new land is a choice; or the shapes get bolder while a
+    default course stays easy to play) is the first question of its plan,
+    and is not assumed here.
+  - **What it costs, known now:** it moves generated ground, so
+    `GENERATOR_VERSION` goes up: rounds saved part way, course codes and
+    the course of the week rebuild differently; built courses are
+    untouched. It draws nothing new, so its frame rate can be level at
+    best and it needs the owner's word under the frame-rate rule. Piece
+    5's bunker and pond shapes move the same ground; doing the two
+    together would spend one version change, not two.
+  - Today's only relief controls: the `elevation` setting ("Elevation
+    severity", default 35 of 100; Surprise me rolls 10 to 75) and each
+    landscape's landform.
 - [ ] **Every graphics change leaves the frame rate better on every tier**
   (the owner, 29 November 2026), measured against the build before it; the
   build before piece 1 is `bench/ab/1-0-before/index.html` (local, 0.9.24),

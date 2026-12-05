@@ -89,6 +89,13 @@ export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', set
  // what they play only where a flight is flown here (`fly`, a putt read).
  let strokeWind = null;
  const air = h => ({wind: strokeWind ?? wind(h), altitude: h.bio?.altitude ?? 0, temperature: h.bio?.temperature});
+ // THE HOLE'S GREEN (a wet green putts a little slower, 5 December 2026): a
+ // round with weather passes the hole's conditions (main.js `holeTurf`) to
+ // `shotSteps` as `turf`, so the putt read, its pace and the putt's flight are
+ // on the green the ball will roll on. Nothing passed (a steady round), the
+ // golfer plays on its own `turf`, captured when it was made, as always.
+ let strokeTurf = null;
+ const turfNow = () => strokeTurf ?? turf;
  const E = (surface, metres) => strokesFor(skill.handicap, surface, metres);
 
  // The spread of a full shot with a club, as fractions of the distance:
@@ -241,8 +248,8 @@ export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', set
   // from half holed at 7 ft to 5.)
   const dt = d > 3 ? 1 / 120 : 1 / 240;
   for (let i = 0; i < 3; i++) {
-   const speed = puttSpeedFor(putter, turf, Math.max(.1, roll));
-   const r = simulateShot({origin: {...from}, aim, speed, vla: 0, hla: 0, spin: 0, spinAxis: 0}, h, {...air(h), turf, flagsticks: {current: false}, dt});
+   const speed = puttSpeedFor(putter, turfNow(), Math.max(.1, roll));
+   const r = simulateShot({origin: {...from}, aim, speed, vla: 0, hla: 0, spin: 0, spinAxis: 0}, h, {...air(h), turf: turfNow(), flagsticks: {current: false}, dt});
    yield;
    if (r.holed) break;
    // The closest the ball came to the cup, and which side.
@@ -281,8 +288,8 @@ export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', set
  // `shotSteps` is the same shot in steps (see `planSteps`); `stuck` and
  // `last` move only when it finishes, so one dropped half way (the turn
  // cancelled) leaves the golfer as it was.
- function* shotSteps({hole: h, from, key = '', pressure = 0, avoid = 0, fly = true, wind: given = null}) {
-  strokeWind = given;
+ function* shotSteps({hole: h, from, key = '', pressure = 0, avoid = 0, fly = true, wind: given = null, turf: green = null}) {
+  strokeWind = given; strokeTurf = green;
   const rnd = seeded(`${seed}|${key}`), lie = lieAt(h, from.x, from.z);
   const nerves = 1 + .25 * (1 - skill.nerve) * Math.min(1, Math.max(0, pressure));
   // The ball is played from where the last shot finished (or from where it
@@ -314,9 +321,9 @@ export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', set
    const read = yield* readPutt(h, from, lie);
    const aim = read.straight + (read.aim - read.straight) * skill.read + normal(rnd) * skill.puttLine * nerves;
    const roll = read.roll * Math.max(.2, 1 + normal(rnd) * skill.puttPace * nerves);
-   const speed = puttSpeedFor(putter, turf, Math.max(.05, roll));
+   const speed = puttSpeedFor(putter, turfNow(), Math.max(.05, roll));
    const launch = {speed, vla: 0, hla: 0, spin: 0, spinAxis: 0};
-   const result = fly ? simulateShot({origin: {...from}, aim, ...launch}, h, {...air(h), turf, flagsticks: {current: false}}) : null;
+   const result = fly ? simulateShot({origin: {...from}, aim, ...launch}, h, {...air(h), turf: turfNow(), flagsticks: {current: false}}) : null;
    return {result, club: 'putter', kind: 'putter', launch, before: launch.speed, aim, target: {...h.pin}, plan: 'putt'};
   }
   const p = yield* planSteps(h, from, lie, {avoid, stuck, burned});
@@ -335,7 +342,7 @@ export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', set
   const t = yield* reach(c, h, from, target, lie);
   yield;
   const share = t && Number.isFinite(t.share / zoom) ? Math.min(1, t.share / zoom) : 1;
-  const out = yield* swingLaunchSteps({power: share, error: 0, done: true}, {club: c, shape: DEFAULT_SHAPE, short, lie, difficulty: 'normal', turf, zoom});
+  const out = yield* swingLaunchSteps({power: share, error: 0, done: true}, {club: c, shape: DEFAULT_SHAPE, short, lie, difficulty: 'normal', turf: turfNow(), zoom});
   const launch = {...out.shot};
   let aim = Math.atan2(target.x - from.x, target.z - from.z) / DEG;
   // The miss.
@@ -361,7 +368,7 @@ export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', set
   if (fly) {
    // Leaves as the game's flyShot has them for a full shot (leaves.js), so a
    // rating flown here and a turn flown in the game agree.
-   try { result = simulateShot({origin: {...from}, aim, ...launch}, h, {...air(h), turf, flagsticks: {current: true}, leaves: leaves ? leavesFor({putt: lie === 'green'}) : null}); }
+   try { result = simulateShot({origin: {...from}, aim, ...launch}, h, {...air(h), turf: turfNow(), flagsticks: {current: true}, leaves: leaves ? leavesFor({putt: lie === 'green'}) : null}); }
    catch (e) { throw Error(`computer golfer's shot failed in the ball model: ${e.message}; from ${JSON.stringify(from)} (${lie}), aim ${aim}, launch ${JSON.stringify(launch)}, club ${c.kind}, mishit ${mishit}`); }
   }
   return {result, before: out.before * Math.max(.15, launch.speed / Math.max(1e-6, out.shot.speed)), club: p.id, kind: c.kind, launch, aim, target: p.target, plan: short ? 'short' : p.target.x === h.pin.x && p.target.z === h.pin.z ? 'pin' : 'layup', mishit};

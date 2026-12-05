@@ -25070,9 +25070,9 @@ The capture scripts (local): docs/studies/fairway-1-0/p2-shower/.
 weather is "Off unless chosen". A hole's wetness (weather.js `weatherAt`, 0
 dry to 1 soaked) moves the round's two firmness conditions toward soft:
 `greenFirmness` (greens, fringe) and `courseFirmness` (tees, fairways,
-semi-rough, rough). Nothing else moves: not the Stimp (so a putt rolls the
-same), not sand, water or the wild ground types (grounds.js, `firm: null`),
-not the air. main.js `holeTurf` applies it where a round's shot is flown
+semi-rough, rough), and since 5 December 2026 the Stimp too (a wet green
+putts a little slower, below). Nothing else moves: not sand, water or the
+wild ground types (grounds.js, `firm: null`), not the air. main.js `holeTurf` applies it where a round's shot is flown
 (`flyShot`, which a computer golfer's turn also goes through) and where a
 friend's shots are flown again (`rivalTrails`, with the challenger's
 weather). **Unreachable until C6**: nobody can choose weather, every round is
@@ -25134,9 +25134,15 @@ the pitch mark (tests/wet-play.test.mjs prints it):
 | Driver, 150 mph, 12 deg, 2,700 rpm | 221.9 m | 15.6 m | 11.1 m | 7.7 m | 7.7 m |
 | Driver, 167 mph, 10.9 deg, 2,686 rpm | 251.5 m | 14.4 m | 10.0 m | 6.7 m | 6.7 m |
 | Low driver, 150 mph, 9 deg, 2,200 rpm | 207.5 m | 31.0 m | 24.2 m | 18.7 m | 18.7 m |
-| 7 iron into a green, 120 mph, 16.5 deg, 7,000 rpm | 149.5 m | 3.4 m | 2.4 m | 1.7 m | 1.7 m |
+| 7 iron into a green, 120 mph, 16.5 deg, 7,000 rpm | 149.5 m | 3.4 m | 2.3 m | 1.6 m | 1.5 m |
 | Pitching wedge into a green, 100 mph, 24 deg, 8,500 rpm | 117.0 m | 1.2 m | 0.4 m | 0.2 m | 0.2 m |
-| Spun sand wedge, 88 mph, 30 deg, 11,500 rpm | 96.2 m | -1.2 m | -1.6 m | -1.4 m | -1.4 m |
+| Spun sand wedge, 88 mph, 30 deg, 11,500 rpm | 96.2 m | -1.2 m | -1.5 m | -1.3 m | -1.2 m |
+| A putt struck at 7 mph (3.13 m/s) | -- | 4.80 m | | 4.38 m (Stimp 9) | |
+
+(The green rows since 5 December 2026, when a wet green also putts slower:
+the Stimp's drop takes another 0.1 to 0.2 m off a green shot's last roll.
+On the firmness alone, 4 December, the 7 iron ran 2.4 / 1.7 / 1.7 m and the
+spun wedge came back 1.6 / 1.4 / 1.4 m.)
 
 So a "wet after a shower" costs the driver about 8 m (8.6 yd) of run, against
 the USGA's 7.7 yd for one irrigation cycle, and the flat landing 12.3 m (13.5
@@ -25144,7 +25150,10 @@ yd) against their "more than 12 yards" at 32 degrees; a wedge that ran a
 metre stops on its mark. On a firm (Tournament) course the same wetness
 takes fairways and greens to medium, and soaked to soft.
 
-**Known and left** (none of them C4's to fix):
+**Known and left** (none of them C4's to fix; the wedge figures below were
+measured on 4 December 2026, before the Stimp drop, which changes them by a
+tenth of a metre or so and leaves both findings standing --
+tests/wet-play.test.mjs prints them):
 - **A firm green soaked turns a heavily spun wedge from stopping past its
   mark to spinning back**: the 11,500 rpm wedge above finishes +0.48 m dry on
   a firm green and -1.66 m soaked. The ball model's soft column spins this
@@ -25162,26 +25171,66 @@ takes fairways and greens to medium, and soaked to soft.
 - The computer golfers' chip is landed 3.5 yd short to run to the hole
   (golfer.js `shotFrom`) and will finish short on a wet green: unmeasured.
   Their full shots are planned by carry, so they make no roll allowance to
-  get wrong; their putts read the turf captured when the golfer is made
-  (golfer.js line 80), which a wet green does not change.
+  get wrong. Their putts read the hole's green since 5 December 2026: with
+  weather on, main.js passes `holeTurf()` to `shotSteps({turf})`, and
+  golfer.js reads its turf only through `turfNow()` (the turf captured when
+  the golfer is made, golfer.js line 80, when nothing is passed).
 - A wet round records shorter drives in the profile (a shot's recorded
   yards are its total).
 - A tour event stays dry; the lab block on the range (`window.lab`) reads
   `settings.turf` (the range is dry anyway).
 - At the cup a wet green is felt slightly: the cup's contacts read the green
   row's restitution, which firmness moves, as between the Soft and Firm
-  settings. A putt that does not reach the cup is bit-identical.
+  settings.
 
-**Putting speed on wet greens: decided, not built yet.** Realism mostly
-wants wet greens slower (no figure found here); the plan's option (c) read
-"softer, slower greens" and placed a 1.5 ft Stimp drop, while the owner's
-first words were "Softer greens and less fairway roll". Asked on the work
-page (`q-p2-wet-putts`), the owner answered on 4 December 2026, 11:41 pm:
-"B: yes, a little slower when wet". To be built with C6 (TODO; the plan is
-local, docs/studies/fairway-1-0/p2-wet-play/PUTTS-PLAN.md): it lowers
-`stimp` in `wetTurf` and touches the putt meter's full length and the blue
-stop (`puttRange`), the golfer's putt read (its captured turf), the Stimp
-readouts and the blue stop's cache key.
+**A wet green putts a little slower (built 5 December 2026).** Realism mostly
+wants wet greens slower; the plan's option (c) read "softer, slower greens"
+and placed a 1.5 ft Stimp drop, while the owner's first words were "Softer
+greens and less fairway roll". Asked on the work page (`q-p2-wet-putts`),
+the owner answered on 4 December 2026, 11:41 pm: "B: yes, a little slower
+when wet".
+- **The rule** (wet-play.js `WET_STIMP`, **PLACED**: no measured figure was
+  found): the Stimp drops 2 ft per unit of wetness -- about **1 ft at
+  wetness 0.5** ("wet after a shower"; Stimp 10 to 9) and 2 ft soaked --
+  never below the Stimp range's floor (`STIMP_RANGE.min`, 6 ft), and a
+  green already under it is never made faster. The firmness drop is as
+  before. A putt struck the same rolls about the Stimp's share shorter: a 7
+  mph (3.13 m/s) putt runs 4.80 m at Stimp 10 and 4.38 m at wetness 0.5.
+- **Sources** (search summaries; none measured): a superintendent's blog,
+  *Stimpmeter readings* (2016),
+  https://highlandsccgolfmaintenance.blogspot.com/2016/07/stimpmeter-readings.html
+  -- greens rolled to 12 ft 1 in, then rain, "easily a full foot slower",
+  not re-measured: the only number found, and the size agrees with it. USGA
+  Green Section, *Why do putting green conditions change throughout the
+  day?*,
+  https://www.usga.org/content/usga/home-page/course-care/green-section-record/61/issue-08/why-do-putting-green-conditions-change-throughout-the-day-.html
+  -- a midday rain leaves greens "slower and more receptive"; with USGA-cited
+  research that the average golfer cannot tell a difference under 6 in on
+  the Stimpmeter: taken, that 1 ft is "a little" a golfer still feels; no
+  figure. Penn State Extension, *Factors affecting green speed*,
+  https://extension.psu.edu/factors-affecting-green-speed -- moisture among
+  the factors; no figure taken.
+- **Every reader of the green's speed takes the hole's conditions from one
+  place**, main.js `holeTurf` (returning `settings.turf` itself with weather
+  off): the roll (`flyShot`, on the stroke's key, so a remote putt in a
+  room rolls on the striker's green), the putt meter's full length, the blue
+  stop and the struck putt's speed (`swingContext`'s `turf` and
+  `puttRange`), the blue stop's cache key (`holeTurf().stimp`), a friend's
+  replay (`rivalTrails`, the challenger's weather and seed) and a computer
+  golfer's putt read and pace (`shotSteps({turf})` with weather on;
+  golfer.js `turfNow()`). The caddie reads no green speed (it suggests no
+  putt). Left on `settings.turf`, deliberately: the player's own conditions
+  (the Turf menu, `presetOf`, a friend's challenge rules, saves), and the
+  range's lab and `window.lab` tools (the range is always dry).
+  tests/turf-wiring.test.mjs fails on any other read.
+- **A steady round putts to the bit as before**: `wetTurf` returns the very
+  object at wetness 0 and `holeTurf` returns `settings.turf` itself with
+  weather off, so the meter, the blue stop (its key the same number), the
+  putt and the golfers' putts are today's.
+- **Checked, 5 December 2026**: the whole suite (2,192 tests, 2,191
+  passing, none failing, 279 files) and all 52 smoke journeys, each as its
+  own run. Not putted on by a person: no player can reach weather until
+  the controls are built.
 
 **Sources.**
 - USGA, *Agronomic Impacts on Bounce and Roll Distance* (Distance Insights,
@@ -25234,8 +25283,12 @@ readouts and the blue stop's cache key.
 ten shots on six conditions fly deep-equal with wetness 0 and with the
 module absent; steady, the range and a challenge are dry on every hole; a
 changing round's wetness is weatherAt's, the same on every call; bounded
-(toward soft only, never below -1, the Stimp and every other key kept);
-sand, water and wild grounds untouched; a putt bit-identical at any wetness;
+(toward soft only, never below -1, every other key kept; since 5 December
+the Stimp 2 ft a unit of wetness slower, never under 6 ft); sand, water and
+wild grounds untouched; (until 5 December, a putt bit-identical at any
+wetness; since then, 11 tests: a putt rolls shorter by about the Stimp's
+share and never further as the green wets, and the putt meter sized on the
+wet green rolls the putt it asks for while one sized dry comes up short);
 monotone run and total over an 11-step wetness grid for every shot but the
 spun-back wedge, which has its own bounded test; the whole shots above.
 Checked by the session beside a game, 4 December 2026: eight test files one

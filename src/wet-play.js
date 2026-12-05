@@ -19,11 +19,15 @@
 // softer, through the same rows a player's Soft setting reaches -- no new
 // column, no new number in the ball model.
 //
-// WHAT IT LEAVES ALONE: the Stimp (a green's putting speed is the player's
-// setting and the green's rolling comes from it alone, so a putt rolls the
-// same wet or dry: slower wet greens are an option for the owner, not built);
-// the sand, the water and the wild ground types (grounds.js, firm: null);
-// the air.
+// A WET GREEN ALSO PUTTS A LITTLE SLOWER (5 December 2026): the owner, on the
+// work page, 4 December 2026, 11:41 pm, asked whether a wet green should putt
+// slower: "B: yes, a little slower when wet". So the Stimp drops too
+// (`WET_STIMP`, below): the green's rolling comes from the Stimp alone, so a
+// putt, and the last of every chip and approach, rolls shorter on a wet green.
+//
+// WHAT IT LEAVES ALONE: the sand, the water and the wild ground types
+// (grounds.js, firm: null); the fairway's own rolling constant beyond what its
+// firmness column does; the air.
 //
 // THE SOFT FLOOR. turf.js reads no firmness below -1, so a course already on
 // Soft stays as it is in the rain (the plan's option, "a soft course staying
@@ -36,7 +40,7 @@
 // The result is for the ball only. Never write it into `settings.turf`: the
 // menus, `presetOf` and a friend's challenge read the player's own conditions.
 
-import {firmnessValue} from './turf.js';
+import {firmnessValue, STIMP_RANGE, DEFAULT_TURF} from './turf.js';
 import {weatherAt, weatherChoice} from './weather.js';
 
 // HOW FAR A UNIT OF WETNESS MOVES EACH FIRMNESS, in firmness steps (soft to
@@ -52,6 +56,16 @@ import {weatherAt, weatherChoice} from './weather.js';
 // is one step softer, and soaked is two: a firm course turns soft.
 export const WET_STEPS = Object.freeze({green: 2, course: 2});
 
+// HOW MUCH SLOWER A WET GREEN PUTTS, in feet of Stimp per unit of wetness.
+// PLACED, 5 December 2026: no measured figure was found. The one number seen
+// is a superintendent's unmeasured "easily a full foot slower" after rain on
+// greens rolled to 12 ft 1 in (RESEARCH, *step C4*); the USGA's guidance is
+// that a golfer cannot tell under 6 in apart, so a foot is "a little" that
+// is still felt. So wetness 0.5 (wet after a shower) is about 1 ft slower and
+// soaked 2 ft, never below the Stimp range's floor (turf.js `STIMP_RANGE.min`,
+// 6 ft), and a green already under the floor is never made faster.
+export const WET_STIMP = 2;
+
 const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
 
 // A hole's wetness, read safely: a missing or garbled value is dry.
@@ -61,12 +75,16 @@ export const wetnessOf = w => Number.isFinite(w) ? clamp(w, 0, 1) : 0;
 // In:  turf (the round's conditions, turf.js: {stimp, greenFirmness,
 //      courseFirmness}, names or numbers), wetness (0 dry to 1 soaked).
 // Out: at wetness 0, `turf` itself; otherwise a copy with both firmnesses as
-//      numbers moved toward soft, never below -1, and every other key as it was.
+//      numbers moved toward soft, never below -1, the Stimp lowered by
+//      `WET_STIMP` a unit of wetness and held at the range's floor, and every
+//      other key as it was.
 export function wetTurf(turf, wetness) {
  const w = wetnessOf(wetness);
  if (!(w > 0) || !turf) return turf;
  const g = firmnessValue(turf.greenFirmness), c = firmnessValue(turf.courseFirmness);
- return {...turf, greenFirmness: Math.max(-1, g - WET_STEPS.green * w), courseFirmness: Math.max(-1, c - WET_STEPS.course * w)};
+ const s = Number.isFinite(turf.stimp) ? turf.stimp : DEFAULT_TURF.stimp;
+ return {...turf, stimp: Math.max(Math.min(s, STIMP_RANGE.min), s - WET_STIMP * w),
+  greenFirmness: Math.max(-1, g - WET_STEPS.green * w), courseFirmness: Math.max(-1, c - WET_STEPS.course * w)};
 }
 
 // THE WETNESS A HOLE PLAYS ON, from the round's weather (weather.js
