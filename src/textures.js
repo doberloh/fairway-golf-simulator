@@ -287,6 +287,18 @@ export function surfaceTextures(biome,kind){
 // is .26), so the bend is measured on the plant's real height.
 // A `strength` of 0 (the fallen sticks) is drawn still: no gust work at all.
 // PLACED: every number in this block.
+// THE BODY'S OWN SWAY (5 December 2026; the owner, having played it: "The
+// trees are not moving enough IMO."). The lean above was a few millimetres to
+// a few centimetres of back and forth, under a pixel at 60 m. On top of it,
+// unchanged, the whole body now swings back and forth at its own period (the
+// same two sines), by height x strength x K x sqrt(level), K .015, at half of
+// that between gusts and all of it in one, with a crosswind part of .4: on a
+// 15 m broadleaf 11 to 22 cm peak to peak at Light, 18 to 36 at Medium, 22 to
+// 45 at Strong. Its three numbers are one uniform, `bodySway` (view-wind.js
+// BODY_SWAY, bodySwayOf, written by the renderer each frame from the round's
+// wind, sqrt included), so a "more" or "less" is a value, not a new program.
+// x is 0 at No wind: nothing moves. Without a view's uniform it is still.
+const NO_BODY_SWAY = {value: new T.Vector3(0, .5, .2)};
 export function windMaterial(material,view,strength=1,ground=false,crown=false,leaf=true,rooted=false,flexed=false,{body=false,unit=1}={}){
  if(strength===0||body){
   const still=strength===0,S=strength.toFixed(3),U=(+unit).toFixed(3);
@@ -294,8 +306,9 @@ export function windMaterial(material,view,strength=1,ground=false,crown=false,l
    if(!still){
     shader.uniforms.foliageTime=view.foliageTime;shader.uniforms.breeze=view.breeze;
     shader.uniforms.windVec=view.windVec;shader.uniforms.sway=view.sway??{value:1};
+    shader.uniforms.bodySway=view.bodySway??NO_BODY_SWAY;
     shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
-uniform float foliageTime; uniform float breeze; uniform vec2 windVec; uniform float sway;${rooted?'\nattribute vec4 treeRoot;':''}
+uniform float foliageTime; uniform float breeze; uniform vec2 windVec; uniform float sway; uniform vec3 bodySway;${rooted?'\nattribute vec4 treeRoot;':''}
 /* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float gustHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float gustNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gustHash(i),gustHash(i+vec2(1.,0.)),f.x),mix(gustHash(i+vec2(0.,1.)),gustHash(i+vec2(1.,1.)),f.x),f.y);}`);
    }
@@ -318,6 +331,7 @@ float gustNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mi
     float limb=clamp(2.*length(rel.xz)/H,0.,1.);limb*=limb;
     float bend=L*(1.+1.2*gust+.35*calm*(.62*s1+.38*s2))*(1.+.2*limb);
     rel.xz+=(windVec*bend+across*(L*.25*calm*(s1-s2)))*shape;
+    float bodyA=H*sway*${S}*bodySway.x*(bodySway.y+(1.-bodySway.y)*gust);rel.xz+=(windVec*((.62*s1+.38*s2)*(1.+.2*limb))+across*(bodySway.z*(s1-s2)))*(bodyA*shape);
     rel.y-=.2*L*gust*limb;
     if(len>1e-4)rel=normalize(rel)*len;
     mvPosition.xyz=root+rel;${leaf?`
@@ -326,7 +340,7 @@ float gustNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mi
   #endif
   mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`);
   };
-  material.customProgramCacheKey=()=>still?'breeze-still':`breeze-body-v1-${strength}-${unit}-${leaf}-${rooted}`;
+  material.customProgramCacheKey=()=>still?'breeze-still':`breeze-body-v2-${strength}-${unit}-${leaf}-${rooted}`;
   return material;
  }
  material.onBeforeCompile=shader=>{

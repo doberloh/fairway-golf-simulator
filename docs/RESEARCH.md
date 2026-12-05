@@ -26002,9 +26002,13 @@ measured from a real tree; `windMaterial`'s ninth argument `{body, unit}`):
   own length. The lean is 0.85% of its height times w to the power 1.5,
   where w is the wind over 16 mph: 0.1% at Light (4 mph), 0.42% at Medium
   (10), 0.85% at Strong (16), held past 16. A gust multiplies it by up to
-  2.2, with a sway of a third of it that calms between gusts: at most 2.2%
-  of the height on the trunk's line at Strong, 2.6% at an outer spray.
-- **At no wind nothing that is not grass moves at all.**
+  2.2, with a rock of a third of it that calms between gusts. That much was
+  under a pixel at 60 m, and since the evening of 5 December 2026 a
+  separate body sway rides on top of it (next section, *The trees move
+  more*): lean and sway together peak at 3.7% of the height on the trunk's
+  line at Strong, 4.4% at an outer spray (2.2% and 2.6% before the sway).
+- **At no wind nothing that is not grass moves at all** (the sway too: it
+  goes with the square root of the wind's level, which is 0).
 - Trees read only the grass's large gust band (45 m by 160 m), so a gust
   still crosses the rough and then the trees; the small band is replaced
   by its mean. The sway is two sines a golden ratio apart, so no repeat
@@ -26021,7 +26025,8 @@ measured from a real tree; `windMaterial`'s ninth argument `{body, unit}`):
 - Unchanged: the grass colonies, the carpet, native stands, the nearby
   blades and the long-grass models. Shadows do not sway, as before (no
   depth material). The far tree pictures stand still, as before; a near
-  tree's top now moves at most 2.6% of its height where it moved 3.3%.
+  tree's top moved at most 2.6% of its height where it moved 3.3%, and
+  4.4% since the sway was added.
 
 **Work per vertex, counted from the shader text, not measured:** a tree
 with foliage about 310 scalar operations, 9 gust hashes, 3 sines and a
@@ -26046,7 +26051,10 @@ is level on three: **it went to the owner as a question on the work page
 with these figures** (`q-p2-sway-level`), **and the owner kept it on 5
 December 2026, 11:14 am: "A: Keep it. Level is fine here"**. It stands as
 level on Medium, High and Ultra, not as faster. Measured at the wind the harness's
-course loads with, on one landscape, in daylight.
+course loads with, on one landscape, in daylight. **These figures are the lean
+alone, before the sway of the next section was added; the program with the
+sway is not measured (SWAY-CHECKS-PENDING: a frame measurement on every tier
+is owed).**
 
 **Seen:** frame sequences 0.15 s of game time apart at 4 and 16 mph on
 Classic Parkland on High, before and after, with a per-pixel difference
@@ -26054,6 +26062,105 @@ sheet (`docs/studies/fairway-1-0/p2-sway/make-sway.mjs`, local): after,
 trunks and shrubs are dark at the foot and only the upper outlines of
 crowns move. Not seen in motion, on the other landscapes, or on the other
 tiers.
+
+### The trees move more (5 December 2026, evening)
+
+The owner, 5 December 2026, after playing the build on the Mac mini (Apple
+M4, Chrome, Ultra, 1920x870 at pixel ratio 1), mostly at noon, in winds of
+4 mph and 8 to 11 mph, on Desert Resort and Seaside Links: "The trees are
+not moving enough IMO."
+
+**Why the movement above read as nothing** (worked from the shader's own
+arithmetic, not measured). The lean on a 15 m broadleaf is 16 mm at Light,
+63 mm at Medium, 128 mm at Strong. Its back and forth (the rock, .35 of the
+lean times .3 + .7 x gust) was 3 to 11 mm at Light, 13 to 44 mm at Medium
+and 27 to 89 mm at Strong, peak to peak. A view 870 pixels high at the
+game's 53 degrees gives about 14.5 pixels a metre at 60 m and 6 at 150 m:
+0.05 to 0.16 px at Light and 0.2 to 0.6 px at Medium at 60 m, under a
+pixel. The gust's extra lean (1.2 of the lean: 1.9 cm at Light, 7.6 cm at
+Medium) is larger but slow -- a 45 m gust band carried at the wind's speed
+passes every 25 s at Light and 10 s at Medium -- so it does not read as
+movement either.
+
+**What was built** (textures.js `windMaterial` `body`; view-wind.js
+`BODY_SWAY`, `bodySwayOf`; renderer.js writes the uniform each frame). The
+lean, the gust's lean, the lean's rock, the limbs' dip and the leaf flutter
+are exactly as above. On top, the whole body -- bark, limbs and foliage
+together, foot still, the same cantilever shape and the same pull back to
+its length, so nothing warps -- swings back and forth at its own period
+(the same two sines: 3 H^-0.75 a second and 1.618 times it, 2.5 s at 15 m,
+3.7 s at 25 m) by
+
+  height x strength x K x sqrt(level) x (calm + (1 - calm) x gust)
+
+along the wind, with a crosswind part .4 of it; level = mph / 16, capped at
+1; outer limbs 20% more, as the lean. **K = 0.015, calm = 0.5, cross = 0.4:
+PLACED** (first proposed at K .01; the coordinator chose .015, "a little
+bolder"). The three numbers are one uniform, `bodySway` (K x sqrt(level),
+calm, cross / 2), the square root taken on the processor once a frame, so a
+later "more" or "less" changes a value, not the program. No wind: sqrt(0)
+is 0 and nothing moves. Strength is the plant's as before: 1 broadleaves,
+palms and shrubs, 0.7 conifers, 2 the small flowers, ferns and heath (whose
+heights make it centimetres or less).
+
+Peak to peak at the top of the trunk, along the wind, between gusts to a
+full gust (the lean's rock and the sway together; the pull back to length
+shortens them very slightly), and on screen at 60 m (870 px high, pixel
+ratio 1):
+
+| | Light 4 mph | Medium 10 mph | Strong 16 mph |
+|---|---|---|---|
+| 15 m broadleaf, before | 3 - 11 mm (0.05 - 0.16 px) | 13 - 44 mm (0.2 - 0.6 px) | 27 - 89 mm (0.4 - 1.3 px) |
+| 15 m broadleaf, now | 12 - 24 cm (1.7 - 3.4 px) | 19 - 40 cm (2.8 - 5.8 px) | 25 - 54 cm (3.7 - 7.8 px) |
+| 25 m conifer, before | 4 - 13 mm (0.06 - 0.19 px) | 15 - 51 mm (0.2 - 0.7 px) | 31 - 104 mm (0.5 - 1.5 px) |
+| 25 m conifer, now | 14 - 28 cm (2.0 - 4.0 px) | 22 - 47 cm (3.2 - 6.8 px) | 29 - 63 cm (4.3 - 9.1 px) |
+
+The sway alone on the 15 m broadleaf is 11 - 22, 18 - 36 and 22 - 45 cm.
+At Strong's peak, lean and sway together reach 3.7% of the height at the top
+of the trunk (2.2% before), 4.4% at an outer spray (2.6%); a conifer 0.7 of
+that. The figure to watch if Strong looks blown over: lower K or the calm.
+
+**Passed over:**
+- Raising every plant's strength 3 times (one literal): Light's gusty back
+  and forth would still be about half a pixel at 60 m, because the lean
+  goes with the level to the power 1.5 (Light is an eighth of Strong), and
+  Strong's peak would reach about 1 m on a 15 m tree, 6.5% of its height:
+  the blown-over look the owner rejects.
+- Flattening the lean's curve (square root of the level, a smaller lean
+  coefficient, a larger rock): about 1 to 1.7 px at 60 m at Light and
+  Medium, still marginal, and it changes the lean, which was not the
+  complaint.
+- No route leaves the program text alone: the old numbers were literals in
+  it, and the shared `breeze` and `sway` uniforms also move the grass.
+
+**Work per vertex, counted from the text, not measured:** one added line,
+about 10 scalar operations and 5 two-part vector operations (the sines,
+the rock, the limb factor and s1 - s2 are the lean's own, reused), against
+about 230 a vertex on the body path. No square root, power, texture read
+or branch. The frame time is not measured (SWAY-CHECKS-PENDING: a frame
+measurement on every tier against `bench/ab/2-glow-dist`). This is a change
+the owner asked for in words, not a look picked from pictures, so level is
+asked of the owner and slower is not accepted.
+
+Unchanged: the grass (its program text pinned to the character), the flags,
+the far trees' flat pictures (far-trees.js has no wind) and the water
+mirror's twins, which still do not move; shadows do not sway (three's shadow
+pass draws no wind).
+
+**Checked (5 December 2026, 3:13 to 3:39 pm):** the whole suite, 2,242
+tests, none failing; `floodlit-night` (Ultra) 14 runs of 14 on the build
+with it, since the painted crowns' program text changed; all 54 smoke
+journeys. Another capture job was on the card beside the floodlight and
+smoke runs, which makes a pass harder, not easier. **Seen by the session
+in frame-by-frame sheets at Light only** (`docs/studies/fairway-1-0/p2-sway/make-sway.mjs`,
+Classic Parkland, High, a stand of 19 trees from 28 m, each frame's
+difference from the first; `bench/shots/overhaul/p2-sway-sheets/more-4-*`
+against `after-*`, the build before): the build before leaves no trace of
+its trees in the difference sheet, only grass and a flag; with the sway the
+trunks' and crowns' outlines show from 0.3 s on. Medium and Strong were
+pictured and not looked at. **Not seen in motion by anyone**; a person's
+look at No wind, Light, Medium and Strong is the open check (does Strong
+look blown over).
 
 ### The scene follows the round's wind (piece 2, step C6, build step 2, 5 December 2026)
 

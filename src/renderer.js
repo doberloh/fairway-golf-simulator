@@ -93,7 +93,7 @@ applyPointLightSkip(T.ShaderChunk);
 import {bakeSky,bakeBankShade,bankWind,bankLight,bankShadeFrame,domeOffset,sunCover,shaftStrength,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL,DEFAULT_SKY} from './sky-clouds.js';
 import {weatherLook,bankCoverFor,deckSky,deckGrey,keyColour,hemiColour,wetTint,wetMaterials,lerpInto,WET_KINDS,WATER_GREY} from './weather-look.js';
 import {easeRain,rainFog,rainColour,rainWater,lampAir,LAMP_EVERY} from './rain-look.js';
-import {windOf,sameWind,cleanWind,breezeOf,windVecOf,pawKOf,pawDriftOf,mirrorWindOf,shoreLee,flagMotion} from './view-wind.js';
+import {windOf,sameWind,cleanWind,breezeOf,bodySwayOf,windVecOf,pawKOf,pawDriftOf,mirrorWindOf,shoreLee,flagMotion} from './view-wind.js';
 import {makeRain} from './rain.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
@@ -650,7 +650,7 @@ export class GolfView{
   // none. Nothing in the game sets either yet. `rainPick` and `rainFogPick`
   // (rain-look.js RAIN_PICKS, FOG_PICKS) are for the owner's pictures only.
   this.weather={cover:0,wetness:0,rain:0};this.rainNow=0;this.rainAhead=false;this.rain=null;this.rainReady=false;this.rainLit=0;this.rainLampAt=-1;this.rainWaterBase=null;this.weatherRays=1;this.weatherShade=1;this.weatherSheen=1;this.weatherHold=false;
-  this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(53,1,.15,20000);this.look=new T.Vector3();this.targetPos=new T.Vector3();this.targetLook=new T.Vector3();this.config={...loadCamera()};this.freeYaw=0;this.freePitch=-.32;this.orbit={yaw:0,pitch:0,zoom:1};this.orbitAt=null;this.raycaster=new T.Raycaster();this.targets=[];this.elapsed=0;this.foliageTime={value:0};this.breeze={value:1};this.sway={value:1};
+  this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(53,1,.15,20000);this.look=new T.Vector3();this.targetPos=new T.Vector3();this.targetLook=new T.Vector3();this.config={...loadCamera()};this.freeYaw=0;this.freePitch=-.32;this.orbit={yaw:0,pitch:0,zoom:1};this.orbitAt=null;this.raycaster=new T.Raycaster();this.targets=[];this.elapsed=0;this.foliageTime={value:0};this.breeze={value:1};this.sway={value:1};this.bodySway={value:new T.Vector3(0,.5,.2)};
   // Where the carpet parts (floor.js CLEAR; vegetation.js addNearbyGrass):
   // the ball's position and whether the camera's lane to it clears, written
   // each frame by the ring.
@@ -4498,7 +4498,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // DRAWN AFTER EVERYTHING SOLID -- so the shrink is belt and braces now.)
   {const far=Math.max(1500,this.scene.fog.far*1.05);
    if(Math.abs(this.camera.far-far)>1){this.camera.far=far;this.camera.updateProjectionMatrix();}
-   if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;{const now=this.windNow(),vec=windVecOf(now.windDirection);this.breeze.value=breezeOf(now.wind);this.windVec.value.set(vec[0],vec[1]);}{const {speed,amp}=flagMotion(this.windNow().wind),n=this.flags?.length??0,flat=amp===0&&this.flagsFlat===this.flags&&this.flagsFlatN===n;this.flagsFlat=amp===0?this.flags:null;this.flagsFlatN=n;if(!flat)for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
+   if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;{const now=this.windNow(),vec=windVecOf(now.windDirection);this.breeze.value=breezeOf(now.wind);this.bodySway.value.fromArray(bodySwayOf(now.wind));this.windVec.value.set(vec[0],vec[1]);}{const {speed,amp}=flagMotion(this.windNow().wind),n=this.flags?.length??0,flat=amp===0&&this.flagsFlat===this.flags&&this.flagsFlatN===n;this.flagsFlat=amp===0?this.flags:null;this.flagsFlatN=n;if(!flat)for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
   // A flight drives the camera outright. The damping below is a spring toward
   // a target; running both would fight the path and round off its ends.
   this.camFlight.elapsed+=dt;

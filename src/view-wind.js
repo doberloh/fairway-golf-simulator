@@ -34,6 +34,32 @@ export function cleanWind(w) {
 // windMaterial `body`) reads its LEVEL from it, (breeze - .55) / 1.12, which
 // is exactly 0 at No wind: no tree, shrub, flower or fern moves at all.
 export const breezeOf = mph => .55 + (mph || 0) * .07;
+
+// THE BODY'S SWAY (5 December 2026; the owner, after playing it on Desert
+// Resort and Seaside Links at 4 and 8 to 11 mph: "The trees are not moving
+// enough IMO."). The lean windMaterial `body` already draws (textures.js:
+// .85% of the height x level^1.5, more in a gust) is kept as it was; on top
+// of it every tree, shrub, palm, flower, fern and heath swings back and forth
+// as one body, foot still, at its own period (3 H^-0.75 a second and a
+// second sine 1.618 times it), by
+//   height x strength x K x sqrt(level) x (calm + (1 - calm) x gust)
+// along the wind, and `cross` of that across it. level = mph / 16, capped at
+// 1. On a 15 m broadleaf (strength 1), peak to peak, between gusts to in a
+// full gust, the sway alone: Light (4 mph) 11 to 22 cm, Medium (10) 18 to
+// 36 cm, Strong (16) 22 to 45 cm; at Strong the lean and the sway together
+// peak at about 3.7% of the height at the top of the trunk. A conifer is .7
+// of that (vegetation.js `sway`). Nothing at No wind: sqrt(0) is 0.
+// PLACED: K (the coordinator chose .015 over the .01 first proposed, "a
+// little bolder"), the calm floor and the crosswind share.
+export const BODY_SWAY = {k: .015, calm: .5, cross: .4};
+// The uniform's three numbers for a wind in mph: [K x sqrt(level), the calm
+// floor, the crosswind share / 2] -- halved because the shader multiplies it
+// by (s1 - s2), which swings twice as far as the along-wind (.62 s1 + .38 s2).
+// The square root is taken here, once a frame, so the shader has none.
+export const bodySwayOf = (mph, b = BODY_SWAY) => {
+ const w = Math.min(1, Math.max(0, (mph || 0) / 16));
+ return [b.k * Math.sqrt(w), b.calm, b.cross / 2];
+};
 // The wind's heading as a unit vector (x east, z north): windVec.
 export const windVecOf = deg => { const a = (deg || 0) * Math.PI / 180; return [Math.sin(a), Math.cos(a)]; };
 

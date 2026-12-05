@@ -1234,6 +1234,33 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       (Had it been taken back: not a plain revert, e0ff6fc0 changed
       src/vegetation.js beside it, `git apply -R --check` fails at line
       280, and the old ripple would then be driven by the round's wind.)
+      Those figures are the lean alone, before the sway below.
+    - **The trees move more: BUILT, not committed when written, 5 December
+      2026, evening** (the owner, after playing on the Mac mini at 4 and 8
+      to 11 mph: "The trees are not moving enough IMO."; RESEARCH, *The
+      trees move more*). The lean is unchanged; the whole body now swings
+      back and forth on top of it, foot still, at its own period, its size
+      one uniform (view-wind.js `BODY_SWAY`, K .015 PLACED): on a 15 m
+      broadleaf 12 to 24 cm peak to peak at Light, 19 to 40 at Medium, 25 to
+      54 at Strong (it was 3 to 11 mm, 13 to 44 mm, 27 to 89 mm), and still
+      at No wind. Run so far: tests/wind-body, crown-glow, crown-glow-trial,
+      cloud-shadows-wind and view-wind pass; the crown fixture re-pinned
+      (TESTING.md). The whole suite passes (2,242 tests, none failing),
+      `floodlit-night` passed 14 runs of 14 (the crowns' program text
+      changed) and all 54 smoke journeys pass on the build with it (5
+      December, 3:19 to 3:39 pm; another capture job was on the card beside
+      them). The session looked at frame-by-frame sheets at Light only: the
+      trees now show in the difference sheet, where the build before left
+      no trace. Owed:
+      - SWAY-CHECKS-PENDING: a frame measurement on every tier against the
+        build before, `bench/ab/2-glow-dist`, is owed. Every body material's
+        program changed. This is not a look picked from pictures, so a
+        level result must be asked of the owner, and slower is not
+        acceptable.
+      - **To check, by a person:** the look in motion, at No wind
+        (nothing but grass moves), Light, Medium and Strong (does Strong
+        look blown over: its peak is 3.7% of the height on the trunk, 4.4%
+        at an outer spray).
     The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**

@@ -441,15 +441,29 @@ the courses several suites share, and builds many at once on worker threads
   changing, the chip about 16) and `weather-week` (the week's page shows
   its forecast; Play it; the round in the week's weather from the week's
   bearing).
-- **How a tree moves in the wind** (5 December 2026) -- `wind-body` (3
+- **How a tree moves in the wind** (5 December 2026) -- `wind-body` (5
   tests): the grass's shader text and program keys (the colonies, native
   stands and carpet, the nearby blades, the long-grass models painted and
   not) are identical to the character to a copy pinned from the commit
   before (tests/fixtures/wind-grass-shaders.json), and vegetation.js still
   passes those arguments; seven callers take the body path and a plant of
   strength 0 the still path; the lean and flutter rule is zero at no wind,
-  holds its Light and Strong caps, and holds past 16 mph. Node cannot see
-  it move: `docs/studies/fairway-1-0/p2-sway/make-sway.mjs` (local) takes
+  holds its Light and Strong caps, and holds past 16 mph. Since the trees
+  were made to move more (the evening of 5 December 2026): the body's sway
+  is the view's one uniform (`bodySway`), its line is in the program to the
+  character with no root or power added, a view without it is still, and
+  view-wind.js `BODY_SWAY` holds K .015, calm .5, cross .4; the sway is
+  zero at No wind for every gust and phase, 11 to 22 cm peak to peak on a
+  15 m broadleaf at Light, 18 to 36 at Medium, 22 to 45 at Strong, capped
+  past 16 mph, its crosswind .4 of it, and Strong's peak with the lean 3.7%
+  of the height on the trunk, under 4.5% at a spray. The cache key is
+  `breeze-body-v2`. **The crown fixture was re-pinned with it**
+  (tests/fixtures/crown-unpicked-shaders.json, read by `crown-glow-trial`:
+  two of its three entries, the key's v1 to v2, the uniform's declaration
+  and the one sway line, nothing else) by
+  `docs/studies/fairway-1-0/p2-fixes/repin-crown-fixture.mjs` (local),
+  which builds the crowns as the test does and refuses to write if anything
+  else differs. Node cannot see it move: `docs/studies/fairway-1-0/p2-sway/make-sway.mjs` (local) takes
   frame sequences.
 - **The forecast in words and the week's marked board** (piece 2, step C6,
   build step 3, 5 December 2026) -- `forecast` (9 tests): `forecastOf`
