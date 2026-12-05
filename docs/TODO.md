@@ -1002,18 +1002,21 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
 
-- [ ] **The computer golfers' scramble shots reuse one key a hole** (found
-  4 December 2026 by reading the code for piece 2's C0, not seen in play,
-  not fixed). `shotKey` in src/ai/play.js:14 keys a computer golfer's random
-  numbers on `round.strokes[seat]`, the strokes already taken; in a
-  scramble game.js never moves `strokes[seat]` (`takeShot`, `takeRelief`
-  and `chooseScramble` count `scrambleShots`), so every scramble shot a
-  computer golfer plays on one hole draws the same random numbers (from a
-  different spot each time, so the shots still differ). Fixing it changes a
-  computer golfer's scramble shots for an unchanged seed. **The owner said
-  fix it** (the work page, 4 December 2026, 5:32 pm: "Fix it"); the fix is
-  being built as a small job of its own (PROJECT_HANDOFF *THE COMPUTER
-  GOLFERS KEY THEIR OWN SHOTS DIFFERENTLY*).
+- [ ] **A computer golfer's turn card says "Shot 1" for every scramble
+  shot** (found 4 December 2026 by reading the code while the scramble key
+  was fixed; not seen in play, not fixed). `cpuCard` in src/main.js numbers
+  the shot from `round.strokes[i]`, which a scramble never moves;
+  `round.stroke` is the team's stroke. The same count builds
+  `planComputerTurn`'s turn key (`cpuTurnKey`), so in a scramble a computer
+  seat's turns on one hole share that key too: harmless as far as read
+  (each turn cancels the one before it starts), not checked in play.
+- [ ] **The scramble key's fix has not been seen in the game** (4 December
+  2026; DONE *the computer golfers' scramble shots reused one key a hole*).
+  Its tests pass; no scramble with computer golfers was played, and no
+  smoke journey has run on it yet (it rides with the next whole run, with
+  piece 2's overcast step). To check: a scramble with two computer
+  golfers, a few holes; their second and later shots on a hole should not
+  all miss the same way.
 - [ ] **The `online` smoke journey's "the host flies the guest's ball" step
   timed out** (25 November 2026, branch `builder-outlines`): 30 s waiting
   for the guest's stroke on the host's card, once in the full run and once

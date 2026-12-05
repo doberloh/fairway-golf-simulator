@@ -10,8 +10,20 @@ import {lieAt} from './golfer.js';
 import {strokesFor} from './strokes.js';
 
 // The key of a shot: the round, the hole, the seat and the stroke. A mulligan
-// or a reload asks for the same key, and gets the same shot.
-export const shotKey = (round, seat, roundKey = '') => `${roundKey || round.seed || 'r'}|h${round.hole}|p${seat}|s${round.strokes?.[seat] ?? 0}`;
+// or a reload asks for the same key, and gets the same shot. The stroke is the
+// count the round keeps for that golfer: the seat's own (`strokes`), or in a
+// scramble the team's (`scrambleShots`), since game.js never moves a seat's
+// count in a scramble. Until 4 December 2026 a scramble read the seat's count
+// too, which stays 0 all hole, so every scramble shot a computer golfer played
+// on a hole drew the same numbers. Outside a scramble the key is the same
+// string as before (tests/ai-shot-key.test.mjs), so no other format's shots
+// change for an unchanged seed; a scramble's first stroke on a hole keeps its
+// old key too. The seat stays in the key, so two teammates hitting one team
+// stroke draw their own numbers.
+const strokesBefore = (round, seat) => round.mode === 'scramble'
+ ? round.scrambleShots?.[round.players?.[seat]?.team] ?? 0
+ : round.strokes?.[seat] ?? 0;
+export const shotKey = (round, seat, roundKey = '') => `${roundKey || round.seed || 'r'}|h${round.hole}|p${seat}|s${strokesBefore(round, seat)}`;
 
 // Penalties taken from one spot, per golfer, so a golfer who has found the
 // same water twice plays away from it.

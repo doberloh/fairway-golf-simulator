@@ -25,6 +25,63 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Known wrong: the computer golfers' scramble shots reused one key a hole (branch `fairway-1-0`, 4 December 2026)
+
+Found 4 December 2026 by reading the code for piece 2's C0; the owner said
+"Fix it" on the work page (5:32 pm). `shotKey` in src/ai/play.js keyed a
+computer golfer's random numbers on `round.strokes[seat]`, the strokes the
+seat had taken. In a scramble game.js never moves that count (`takeShot`,
+`takeRelief` and `chooseScramble` count the team's `scrambleShots`), so it
+stayed 0 all hole and every scramble shot a computer golfer played on one
+hole drew the same random numbers (from a different spot each time, so the
+shots still differed).
+
+What was built: in a scramble the key's stroke is now the team's count,
+`scrambleShots[team of the seat]`; in every other format it is the seat's
+count, as before. The key keeps its form (`<round>|h<hole>|p<seat>|s<n>`).
+The seat's team is read, not `round.stroke`, because a relief shot is keyed
+on `relief.player`, who is not always the golfer up.
+
+- **No other format changed.** Outside a scramble the key is the same string
+  as before, character for character: a test plays stroke play, match play,
+  skins and Stableford (every format in `FORMATS` but the scramble, and it
+  fails when a format is added), both orders of play, with and without a
+  seed and a round key, through a water ball, its drop, a reload and a
+  second hole, and compares every seat's key with the old formula at every
+  turn. Tournaments, the Tour, the rating rounds and the builder's test
+  round play those formats, so their computer golfers' shots are unchanged
+  for an unchanged seed.
+- **A scramble's first stroke on each hole keeps its old key** (the team's
+  count is 0 then, as the seat's was); from the second team stroke on, a
+  computer golfer's scramble shots differ from before for the same round.
+  A saved scramble resumed after this change plays its later shots from the
+  new keys. No version number moves: no ground and no settings shape
+  changed (`biome-fingerprint --check`: every biome unchanged).
+- **A mulligan or a reload asks for the same key.** The team's count is in
+  the round's checkpoint and its save (`toJSON`, `Round.restore`), so taking
+  a shot back, or resuming a saved round mid-hole, gives the same key and
+  the same shot; tested in a scramble, including a teammate up mid-stroke.
+- **Two computer teammates hitting one team stroke draw their own numbers**:
+  the seat stays in the key. Tested.
+- **Online**: computer golfers are played only by the host (main.js runs
+  `planComputerTurn`, a computer's relief and a computer team's pick only
+  when the machine is not a guest), and the guest flies the host's shot as
+  sent; a guest never builds this key.
+- **Not the weather's key**: weather.js `shotKeyOf` keys a scramble team on
+  its first seat so every ball meets one gust; this key keeps the real seat
+  so teammates differ. Both are right for what they key.
+
+Tests: tests/ai-shot-key.test.mjs (7 tests). Before the fix four failed (the
+builder's report: a seat's keys on one scramble hole were `U|h0|p0|s0` six
+times over; on a real course, the Starting course with seed AI-TEST, a
+computer team asked again for `scramble|h0|p0|s0`). After it all pass, with
+round-matrix, the ai tests, weather, leaves-wiring, cpu-trouble,
+builder-test-round and challenge-virtual (100 tests, run by the session).
+
+Not seen in play, and no smoke journey run on it yet: TODO, *Known wrong*,
+which also lists what was found beside it and left (the turn card's "Shot 1"
+in a scramble).
+
 ## Fairway 1.0, piece 2: the sixteen 3D clouds on High and Ultra (branch `fairway-1-0`, 4 December 2026)
 
 - [x] **The sixteen 3D clouds on High and Ultra no longer matched the
