@@ -902,12 +902,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   run with `online-again` failing once on its known intermittent "waited 5s
   for the putt to start" and passing 3 of 3 alone. B3 on and the one tap
   together against the build before both: level on all five tiers on
-  Classic Parkland (one run; Ultra at noon read 1.4 and 1.7% more at two
-  tees on the best-load line, being run again). The ease on: pictured at a
-  low sun and under the moon from the committed code, no console error by
-  day or floodlit. **Not played, not seen in motion; not measured on Desert
-  Resort, the other landscapes, the overview or at night; the build with
-  the ease on is not yet measured against the commit before it.**
+  Classic Parkland (Ultra at noon read 1.4 and 1.7% more at two tees on
+  the best-load line in one run and level when run again). The ease on:
+  pictured at a low sun and under the moon from the committed code, no
+  console error by day or floodlit. **The ease as committed against the
+  commit before it: level** on High and Ultra at golden hour and at noon
+  (High at noon over six runs, after the first three leaned about 1%
+  slower and the next three the other way; a run scatters about 2%).
+  Everything of B3 and B4 against the build before all of it: level. **Not
+  played, not seen in motion; not measured on Desert Resort, the other
+  landscapes, the overview or at night.**
   RESEARCH, *Step B4: far shadows*.
 
   Still unproven in the plan: the god-ray mask every other frame.

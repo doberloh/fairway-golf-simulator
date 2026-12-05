@@ -24426,7 +24426,7 @@ best-load line Phone, Low and Medium are within half a percent (Medium's
 median reads 2% more at two tees with its best-load line flat, and Low's
 median 2 to 3% less: that is the size of one run's scatter here). Ultra at
 noon read +1.4 and +1.7% at two tees on the best-load line in this one run:
-run again with the ease's measurement (below).
+run again with the ease's measurement (below), where it did not repeat.
 
 **The ease switched on (the owner's pick, 4 December 2026, 2:01 pm).**
 `FAR_SHADOW_EASE` true at A; renderer.js now writes the uniform only on a
@@ -24437,16 +24437,73 @@ by the uniform): at sun 10 degrees from the tee A changes 31,955 pixels
 (the sheet the owner picked from read about 33,000), the far end of the
 hole a little lighter; **at night under the moon A changes 1,882 pixels
 from the tee and nothing the eye finds** (the moon's shadows are faint to
-begin with). From 85 m up the counts (21,000 at night, 55,000 at sun 10)
-are the same for A and B and are the stills' own motion between captures
-(leaves, the fairway's night glints), as in the first pictures. Console on
+begin with). From 85 m up, 150 m down the hole: at sun 10 A changes 54,585
+pixels and B 57,823, and the difference panel shows one coherent band on
+the far hillside, where that hill's long shadows lie past the ease's start
+(from that height the lift puts both strengths' start at 340 m), with the
+stills' own leaf motion between captures also in the count (the first
+pictures put that motion at 13,000 to 98,000 pixels from above); so the
+earlier line that almost nothing changes from 85 m up holds at noon and not
+at a low sun, where a far lit hillside does ease. At night from there A
+changes 21,173 and B 22,171, and the panel shows only the near fairway's
+glints, which no ease reaches: motion. Console on
 High, Ultra and Medium by day and floodlit: no error, every ground program
-linked, `sunFarEase` active only in programs with cascades; the warnings
+linked, and `sunFarEase` active in no program without cascades (Medium:
+none of 12); with cascades it is active in 4 of High's 12 ground programs
+and 2 of Ultra's 6, the same counts the capture builds with the ease gave
+before it was switched on; why the other programs with cascades carry no
+active ease uniform was not looked into. The script's key column printed blank: it still
+matches the key at `v88`. The warnings
 are the two known ones (the old X4000, and the floodlit pages' texture
 format mismatch). **The ease's own frame cost was measured before it was
-on** (the second table above: level beside the one tap); the build as now
-committed against the commit before it is being measured and is listed
-here when it is in.
+on** (the second table above: level beside the one tap).
+
+**The ease as committed, against the commit before it** (4 December 2026,
+3:07 to 4:36 pm, card free, four rounds a run; `bench/ab/2-b4-on`, the tree
+of 4e40e5ad, against `2-b4-ease`, the tree of 88b897d7; Classic Parkland;
+median / best-load in % of card work). The processor's column read about a
+third higher through this job than in the afternoon's earlier one, on both
+builds alike; what else the machine was doing was not found.
+
+| | Tee 1 | Tee 5 | Tee 9 | All-sky | 40 m | 250 m |
+| --- | --- | --- | --- | --- | --- | --- |
+| High, golden hour | -12.1 / -1.8 | -0.3 / +0.1 | +0.8 / -0.1 | -0.9 / +0.2 | +0.4 / +0.5 | +1.1 / +1.0 |
+| Ultra, golden hour | +1.2 / -0.6 | +0.1 / -0.2 | +1.1 / -0.3 | +0.9 / +0.1 | +0.4 / 0.0 | +0.7 / +3.7 |
+| High, noon, run 1 | +2.9 / +0.4 | +2.6 / +2.1 | +2.3 / +0.1 | +2.0 / 0.0 | +1.2 / +0.5 | -0.2 / +0.4 |
+| High, noon, run 2 | +1.2 / +1.4 | +0.2 / -0.9 | +1.0 / -0.3 | 0.0 / +0.1 | +0.2 / +0.2 | +0.8 / -0.1 |
+| High, noon, run 3 | -0.1 / +2.2 | +0.6 / +0.7 | +0.6 / -0.1 | -0.6 / +0.6 | +0.7 / +0.8 | +1.5 / -0.1 |
+| High, noon, run 4 | -2.3 / -0.7 | -1.0 / +0.4 | -0.2 / -0.1 | -0.4 / +0.1 | | |
+| High, noon, run 5 | -2.2 / -1.8 | -2.2 / -0.7 | -2.7 / -2.7 | -1.1 / -0.3 | | |
+| High, noon, run 6 | -0.9 / -0.6 | -0.1 / +1.6 | -0.8 / -0.5 | +0.7 / +1.4 | | |
+| Ultra, noon, run 1 | +13.1 / -0.2 | +2.2 / +0.6 | +11.1 / +4.1 | +3.4 / +8.9 | +2.0 / +0.8 | +1.1 / +0.4 |
+| Ultra, noon, run 2 | +0.3 / -1.7 | -0.6 / +0.8 | -4.0 / -7.4 | 0.0 / +4.2 | +0.4 / -0.4 | +0.4 / +0.5 |
+| Ultra, noon, run 3 | +0.1 / -1.6 | -0.6 / -0.1 | -2.4 / -1.6 | +2.5 / -3.8 | 0.0 / +2.3 | +0.2 / +1.2 |
+
+Reading: **level.** At golden hour both tiers are within about 1% on the
+best-load line (High's first tee, -12.1% on the median, is the first spot
+of the job and a disturbance, not the ease). At noon the first three runs
+on High leaned slower, one tee of three reading +1.4 to +2.2% on the
+best-load line each time, so three more were run and leaned the other way:
+over the six, the best-load line averages +0.2, +0.5 and -0.6% at the three
+tees and the median line -0.2, 0.0 and 0.0. A single run here scatters by
+about 2% either way; the ease is inside that. Ultra's tee 9 at +4.1% did
+not repeat (-7.4, -1.6). **Not faster: level, on at the owner's pick.** The
+all-sky view (the owner's exception, reported) scatters most: on Ultra at
+noon +8.9, +4.2 and -3.8% on the best-load line, on High within 1.4%.
+
+**Everything of B3 and B4 as committed, against the build before all of
+it** (`2-b3` against `2-b4-ease`; same job, one run each): High at golden
+hour -1.5 / -1.4, +0.1 / +0.3, +0.8 / +1.0 at the tees, all-sky -3.8 /
++0.1, 40 m +0.3 / -0.7, 250 m +0.1 / -0.4; Ultra at golden hour within
+0.7% at every spot on both lines; Ultra at noon -0.8 / -0.3, -0.4 / -0.4,
+-3.4 / -5.9 at the tees, all-sky -0.6 / -6.5, 40 m -1.1 / -0.1, 250 m
+-1.5 / -1.3. **Level, a little less on Ultra at noon.** And the reading
+that asked for it: `2-b3` against `2-b4-on` on Ultra at noon, run again,
+read +0.1, 0.0 and -3.6% on the best-load line at the tees (median +5.3,
++0.1, -0.9), so the +1.4 and +1.7% of the first run did not repeat. High's
+all-sky view at noon across the day's runs of the one tap and of both
+changes has read +5.6, -4.5 and +5.4% on the best-load line with a level
+median each time: scatter of that view, not a direction.
 
 **Not verified:** `ONE_TAP_FROM` 2 in a browser; the ease's floodlit look
 in a picture (errors only); the water's probes and mirror; Safari's Metal
