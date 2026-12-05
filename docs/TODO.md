@@ -1010,9 +1010,10 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   and `chooseScramble` count `scrambleShots`), so every scramble shot a
   computer golfer plays on one hole draws the same random numbers (from a
   different spot each time, so the shots still differ). Fixing it changes a
-  computer golfer's scramble shots for an unchanged seed: **the owner's
-  call** (PROJECT_HANDOFF *THE COMPUTER GOLFERS KEY THEIR OWN SHOTS
-  DIFFERENTLY*).
+  computer golfer's scramble shots for an unchanged seed. **The owner said
+  fix it** (the work page, 4 December 2026, 5:32 pm: "Fix it"); the fix is
+  being built as a small job of its own (PROJECT_HANDOFF *THE COMPUTER
+  GOLFERS KEY THEIR OWN SHOTS DIFFERENTLY*).
 - [ ] **The `online` smoke journey's "the host flies the guest's ball" step
   timed out** (25 November 2026, branch `builder-outlines`): 30 s waiting
   for the guest's stroke on the host's card, once in the full run and once

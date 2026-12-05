@@ -62,8 +62,15 @@ RULES_HISTORY.md, *The 1.0 work*.
   the best-load line; the build before piece 1 is kept in
   `bench/ab/1-0-before/`). Frame measurements still wait for a free card, so
   a change whose measurement is owed is listed on the page as not yet
-  measured, never as faster. **The owner's two exceptions, and nothing
-  else is excused.** The desert lawns (1 December 2026: "option a. there
+  measured, never as faster. **The owner's three exceptions, and nothing
+  else is excused.** A look the owner picked that measures level (4
+  December 2026, on the work page, asked "When a look you picked measures
+  level, not faster: keep it without asking each time?": "Yes: level is
+  fine for a look I picked"): it stays, without a question, and is
+  reported with its figures as level, never as faster. It covers only a
+  look the owner chose from pictures; a change the session made and the
+  owner did not pick still has to be faster, and anything that measures
+  slower is still asked. The desert lawns (1 December 2026: "option a. there
   was no grass before, it makes sense. please do carry over any
   optimizations from other landscapes though"): Desert Resort and Desert
   Mountain keep their full green lawns although 0.9.24 drew almost no

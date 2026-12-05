@@ -867,6 +867,16 @@ against the build before it on the tiers it touches, the look at every
 visual change, the whole suite and the whole smoke run before a step is
 handed over.
 
+One stop was the owner's to remove, and the session asked. Three times
+that day a look the owner had picked from pictures (the cloud shadows'
+soft edge, the greens' evening light, the far shadows' ease) measured
+level where the rule asks for faster, and each time the work stopped for a
+question. The owner, on the work page at 5:32 pm, to "When a look you
+picked measures level, not faster: keep it without asking each time?":
+"Yes: level is fine for a look I picked". It is the frame-rate rule's
+third exception, and a narrow one: a look the owner chose, level and not
+slower, still reported with its figures.
+
 ## A work page for every branch (1 December 2026)
 
 The 1.0 branch had a page from its first day because the owner asked for
