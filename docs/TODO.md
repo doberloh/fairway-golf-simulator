@@ -1033,16 +1033,19 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     on every tier (Phone 9 to 10%, Low 23 to 33%, Medium 14 to 30%, High 18
     to 60%, Ultra 58% into the sun; one run a tier). Phone is under clear,
     so it keeps its streaks.
-  - **OPEN: on Ultra, from the tee, in a shower, about half the page loads
-    draw a slower frame than a clear day** (about 3.3 ms on the card against
-    2.2, and 1 to 2 ms more of the game's own work, with the same draws and
-    triangles; measured twice, 5 December 2026; no other tier or view).
-    Far inside any screen's budget, but slower than clear, which the
-    branch's rule does not excuse. Cause not established: RESEARCH, the same
-    section, has the readings.
+  - **Those uncapped figures are the first second of the rain easing in.**
+    With the rain at full and the rate held at 60, the page's own work a
+    frame is under clear on every tier (Phone 7%, Low 13 to 15%, Medium 12
+    to 15%, High 17 to 37%, Ultra 18 to 36%), every load alike.
+  - **Found and explained, not a fault of the rain:** uncapped, on Ultra
+    from the tee, about half the loads under a deck or a shower read slower
+    than clear (about 3.3 ms against 2.2, the same draws). It is the
+    harness's processor-held mode (*A load of the game runs in one of two
+    modes*, below, which stays open): at a held 60 no load is slow. The
+    same caution reaches C1's uncapped deck figures on Ultra from the tee.
   - **Not measured:** rain against a dry overcast by itself (the figures
-    above include the deck's own saving); a shower more than once on a tier
-    other than Ultra.
+    above include the deck's own saving); the deck by itself at a held
+    rate; a shower on e0ff6fc0 (the shower builds are 0d189005).
   - **The owner's two looks, answered** (the work page, 4 December 2026,
     11:41 pm): the streaks "B: steady" (`q-p2-rain-streaks`) and the
     distance "B: close, fading from 200 m, gone by 2 km"
@@ -1213,7 +1216,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       session picked this look, so level is not enough by the branch's rule:
       **asked of the owner on the work page with the figures**
       (`q-p2-sway-level`: keep it, or take commit d8cffaf5 back). It stays
-      in the build until the owner answers.
+      in the build until the owner answers. Taking it back is not a plain
+      revert: e0ff6fc0 changed src/vegetation.js beside it (`git apply -R
+      --check` fails at line 280), and the old ripple would then be driven
+      by the round's wind.
     The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**
@@ -1625,7 +1631,14 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   costs more a frame, and a build that asks less of the card can flip a
   cell into it (Seaside High, 12 loads of 12). Not proven as the cause.
   `tools/frame-ab.mjs --paced` holds the rate at 60 and compares the main
-  thread's work without it.
+  thread's work without it. **Seen again on 5 December 2026** (RESEARCH,
+  *Piece 2's weather, frame time*): a deck or a shower on Ultra from the
+  tee, slow in about half the uncapped loads and in none at a held rate; a
+  trace put the wait in the browser's graphics process, with the page's GL
+  calls identical in both states. **So a weather comparison is measured
+  `--paced`, with `--settle` past the rain's 3 second ease (300 frames at
+  60)**; uncapped at the default 40 frames it reads the first second of
+  the ease and may compare modes.
 - [ ] **The `online` and `online-group` smoke journeys failed in two full
   runs running (1 December 2026), by the course "Surprise me" rolled: the
   harness's faults, fixed in tools/smoke.mjs; not yet seen to exercise the

@@ -25052,8 +25052,9 @@ counts, not timings, and were taken while a game later came onto the card:
 - Frame time: **measured on 5 December 2026**, a shower against clear and a
   steady round against the build before, every tier: *Piece 2's weather,
   frame time*, below. A steady round is level. A shower is under clear on
-  every tier, with one case open: on Ultra from the tee about half the page
-  loads draw a slower frame than clear.
+  every tier. On Ultra from the tee about half the uncapped loads read
+  slower than clear; that is the harness's processor-held mode, and at a
+  held 60 frames a second no load is slow.
 
 **Programs** (counts, beside a game). A steady round (no `rainAhead`) builds
 no rain: Phone 153, Medium 149, Ultra 115 programs, the same as the build
@@ -25942,15 +25943,18 @@ a shower forced on).
 Draws are equal at every spot (146 and 201, 210 and 260, 251 and 317, 451
 and 400, 460 and 415). **The card: level, a little lower** (past 2% only on
 Phone and Low into the sun and Ultra from the tee). **The page's own time
-is scatter, not a cost**, and how that was settled is worth keeping: Medium
+is not resolved by this harness: not shown slower, not shown faster**, and
+how that was found is worth keeping: Medium
 from the tee read +6.1% here (1.23 to 1.30 ms, the CPU reading 1.0 to 1.1
 ms in all three runs), which looked like a cost. The second job measured
 the same span in two halves, one run each: `2-c1` to `2-c5` +0.2% (labels
 `p2-c1c5`) and `2-c5` to `2-c6` -6.9% (`p2-tonight`), about -6.7% chained
-against +6.1% direct. The two contradict each other, so a difference of
-0.1 ms in the page's time is not resolved by this harness (its CPU reading
-steps by 0.1 ms, 4 to 12% of these frames). A page-time figure under about
-8% is written as not shown either way.
+against +6.1% direct. The two contradict each other (two single runs
+against three that agreed, so neither is proof), and a difference of 0.1 ms
+in the page's time is not resolved by this harness (its CPU reading steps
+by 0.1 ms, 4 to 12% of these frames). A page-time figure under about 8% is
+written as not shown either way. Three Medium runs of `2-c5` against `2-c6`
+would settle this one; not made.
 
 **The two halves, one run a tier** (so each is one reading, not an
 average). `2-c5` to `2-c6`, tonight's work: card, sun and tee: Phone -3.0%
@@ -25961,8 +25965,9 @@ and -0.3%, Low -2.4% and -0.4%, Medium -1.8% and -2.5%, High -4.7% and
 +0.2%, High +2.1% and -0.5%; page, Medium -3.8% and +0.2%, High +1.2% and
 -0.2%. High into the sun's +2.1% is one reading and was not run again: the
 half after it reads -4.7% at the same spot and the whole span, three runs,
--1.3%, so it is the middle build's one reading that sits high (0.96 ms
-against 0.94 and 0.92).
+-1.3%. `2-c5` read 0.96 ms there in both its runs, where the same commit's
+other frozen copy (`sway-before`) read 0.94 in each of three: a difference
+between two copies of one commit, so it is the load, not the change.
 
 **The tree movement by itself** (`sway-before` to `sway-after`, three
 runs a tier): *How a tree moves in the wind*, above. Lower on the card at
@@ -25986,8 +25991,8 @@ The page's own time fell too on every tier but Ultra from the tee (High
 -46% and -26%, Medium -14% and -13%, Low -9% and -10%, Phone -6% and -4%).
 Phone is under clear at both spots, so it keeps its streaks.
 
-**Ultra from the tee in a shower has two modes, and one is slower than
-clear.** The four loads of the shower build, as [page's CPU ms, card ms],
+**Ultra from the tee in a shower has two modes uncapped, and one is slower
+than clear.** The four loads of the shower build, as [page's CPU ms, card ms],
 in the two jobs: [1.2, 1.88] [3.6, 3.31] [1.4, 1.85] [2.9, 3.24] and
 [2.6, 3.34] [1.6, 2.14] [2.7, 3.35] [3.5, 2.12]; the clear build's loads at
 the same spot are all about [1.6, 2.17]. Draws (276) and triangles (11.22
@@ -25997,8 +26002,69 @@ page's own work. The best-load line reads -13.4% and -2.2% because it takes
 the fast loads; the mean reads +62% and +65% at full clock. No other tier
 and no other spot shows it (Ultra into the sun: [0.9, 0.59] [1.4, 0.72]
 [0.8, 0.55] [0.9, 0.56]). At 3.3 ms a frame it is far inside any screen's
-budget, but it is a frame slower than the clear one, which the branch's
-rule does not excuse. **Cause: not established when this was written**
+budget, but it is a frame slower than the clear one.
+
+**What it is: the uncapped harness's processor-held mode, not work the
+rain adds** (traced and then measured again the same morning, 8:40 to 9:45
+am).
+
+- The table above is not a steady shower. `frame-ab` times a spot 40
+  frames after the camera moves, which with the rate uncapped is inside the
+  first second of the rain's 3 second ease: the streaks and the fog were
+  still coming in. The uncapped figures say what the first second costs.
+- A tracer agent's eight single loads and a Chrome trace of a slow stretch
+  (scripts and readings in `bench/probe/ultra-shower/`, local; its report
+  was read, and the two claims used here were checked against its saved
+  readings and the measurements below): the page's GL calls a frame are the
+  same in a fast and a slow window (6 `bufferSubData`, about 8 KB, no
+  texture upload, no read-back), the browser's graphics process takes about
+  3.2 ms a frame to run 274 draws in the slow state, and the page spends
+  about 1.8 ms a frame waiting for room to send commands. The card's timer
+  runs across that wait, so "card ms" rises with it though the card does no
+  more. A load that settled slow stayed slow when the rain, the wetness,
+  the deck and finally all weather were switched off inside it; a
+  clear-loaded page stayed fast when a full shower was switched on. Its own
+  `frame-ab` run timed past the ease (`--settle 1500`) put a dry deck and a
+  shower both slow in three loads of four on Ultra from the tee (label
+  `probe-ultra-deck-vs-shower-settled`). So the state belongs to the load,
+  and it is the one TODO already carries (*A load of the game runs in one
+  of two modes*): uncapped, a build that asks less of the card can flip a
+  load into the processor-held state. What in the browser or the driver
+  makes it so is still not known; the tracer's association (pages loaded
+  under a deck fall into it) is not proven, since its forced builds also
+  build the menu's backdrop under the deck, which the game never does.
+- **Measured at a held 60 frames a second, the rain at full** (`--paced
+  --settle 300 --frames 150`, four loads a build, `sway-before` to
+  `2-c5-shower`, labels `p2-shower-paced`). The main thread's script time a
+  frame, from the tee and into the sun, with every load of a build reading
+  the same to 0.1 ms:
+
+  | Tier | Script, tee | Script, sun | Card at full clock, tee | Card, sun |
+  | --- | --- | --- | --- | --- |
+  | Phone | 1.71 to 1.58 ms, -7.2% | 1.27 to 1.18, -6.7% | 0.26 to 0.24 ms, -7.1% | level (0.09) |
+  | Low | 1.74 to 1.50, -13.3% | 1.34 to 1.14, -14.9% | see below | -28.2% |
+  | Medium | 1.85 to 1.62, -12.4% | 1.44 to 1.23, -14.7% | -12.5% | -31.2% |
+  | High | 2.47 to 2.04, -17.4% | 2.44 to 1.53, -37.2% | see below | -61.4% |
+  | Ultra | 2.63 to 2.14, -18.3% | 2.47 to 1.57, -36.4% | -19.1% | -84.2% |
+
+  **A steady shower asks less of the page than a clear day on every tier,
+  and no load is slow**: Ultra from the tee reads 2.1 ms on all four loads.
+  Phone is under clear with the rain at full, so it keeps its streaks. The
+  card's timer still shows two states at a held rate, in either build: on
+  Low from the tee the CLEAR build's loads read 2.01, 0.55, 0.54 and 1.99
+  ms where the shower's read 0.40 to 0.42; on High from the tee the
+  shower's read 2.56, 2.57, 1.51 and 2.26 where clear's read 1.73 to 1.76.
+  Those two cells are not comparable and are written as not settled; they
+  are the same load state, seen from the card's side, and at a held rate
+  it costs the page nothing.
+- The same caution reaches back to step C1's deck figures (a hole under a
+  full deck "14% faster on Ultra from the tee"): they were timed uncapped
+  at 40 frames, and the tracer's settled run found the dry deck in the slow
+  state on three loads of four there. At a held rate the deck was not
+  measured by itself.
+
+Nothing in the game was changed for this. Whether the processor-held state
+exists outside headless Chrome with the rate uncapped is still not known
 (TODO).
 
 **How long a course takes to load:** medians of 10 to 16.5 s on both builds
@@ -26006,8 +26072,11 @@ of every pair, each run's four loads spanning 10 to 18 s, with no
 direction (first build slower in about half the runs). Not different inside
 that scatter.
 
-**Not measured:** rain against a dry overcast by itself; the deck's bake at
-a hole's start; a shower more than once on a tier other than Ultra; a round
+**Not measured:** a shower on the commit a player gets (both shower builds
+are 0d189005, before the tree movement and the scene's wind of e0ff6fc0;
+weather off was measured through to e0ff6fc0); rain against a dry overcast
+by itself; the deck by itself at a held rate; the deck's bake at
+a hole's start; a round
 in which the weather changes during play; any landscape but Classic
 Parkland; night; a built course; a wind other than the one the harness's
 course loads with.
