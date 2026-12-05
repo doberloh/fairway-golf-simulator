@@ -978,19 +978,19 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     clear on every tier: at noon from the tee 9% on Phone, 28% on Low, 14%
     on Medium, 19% on High, 14% on Ultra, and 62 to 63% looking into the
     sun on High and Ultra (the sun's shadow maps are not redrawn and the
-    god rays are skipped). A round with weather off is level on Phone, Low
-    and Medium (three runs each). **Owed, with the card free:** two more
-    runs on High (one run, level) and three on Ultra (not measured): the
-    job was stopped when the owner started a game
-    (`docs/studies/fairway-1-0/p2-c1-measure.sh`, local; builds in
-    bench/ab/2-c0 and 2-c1).
+    god rays are skipped). A round with weather off is level on every tier
+    (three runs each; High's last two and Ultra's three made on 5 December
+    2026 with the machine to itself). Nothing is owed here.
   - **The owner picked both looks** (the work page, 4 December 2026, 7:12
     pm; RESEARCH has the values): a night under a full deck with the lamps
     off is C, "moon not dimmed, soft grey sky"; the wet look is B, "about
     twice as strong". Both are in the code. **Owed:** a picture of each from
     the committed values (they were seen through a study build's options),
     with the next pictures taken.
-  - **Traps owed by C5 and C6** (whoever sets the weather in a round):
+  - **Traps for whoever changes the weather in a round** (C6 is built: a
+    Changing round sets its sky hole by hole, main.js on stroke-wind.js
+    `holeSky`; these hold for any later change, and the bake below is still
+    not timed):
     - A change of cover retakes the sky picture in every pond, one pond a
       frame, as a 6 degree move of the sun does today: on High about 0.3 s
       of 30 ms frames, plus about 70 ms on the first frame. So the cover may
@@ -1026,17 +1026,23 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   journeys (boot, no-late-shaders, ball-light-shaders, look), 4 of 4. Seen
   only in still pictures from a capture build (Phone, Medium and High; not
   Low or Ultra); not seen in motion, not played.
-  - **Owed, with the card free:** the whole suite; the whole smoke run; a
-    frame measurement of a shower against clear and of a steady round
-    against the build before, every tier. Until then nothing about C2 is
-    called faster or level (the draw and triangle counts in RESEARCH are
-    counts).
-  - **Phone keeps its streaks for now.** By count a still camera on Phone is
-    the one case above clear (one draw, about 2.4 thousand triangles more);
-    the deck measured about 9% faster than clear on Phone, so the shower is
-    expected under clear there, but not measured. If it measures slower,
-    Phone loses its streaks (`RAIN_TIERS.phone` to 0) and keeps the grey, the
-    fog and the rough water.
+  - **Checked and measured, 5 December 2026** (RESEARCH, *Piece 2's
+    weather, frame time*): the whole suite and the whole smoke run with
+    C6's; a steady round against the build before is level on every tier
+    (three runs each); a shower against a clear day is cheaper on the card
+    on every tier (Phone 9 to 10%, Low 23 to 33%, Medium 14 to 30%, High 18
+    to 60%, Ultra 58% into the sun; one run a tier). Phone is under clear,
+    so it keeps its streaks.
+  - **OPEN: on Ultra, from the tee, in a shower, about half the page loads
+    draw a slower frame than a clear day** (about 3.3 ms on the card against
+    2.2, and 1 to 2 ms more of the game's own work, with the same draws and
+    triangles; measured twice, 5 December 2026; no other tier or view).
+    Far inside any screen's budget, but slower than clear, which the
+    branch's rule does not excuse. Cause not established: RESEARCH, the same
+    section, has the readings.
+  - **Not measured:** rain against a dry overcast by itself (the figures
+    above include the deck's own saving); a shower more than once on a tier
+    other than Ultra.
   - **The owner's two looks, answered** (the work page, 4 December 2026,
     11:41 pm): the streaks "B: steady" (`q-p2-rain-streaks`) and the
     distance "B: close, fading from 200 m, gone by 2 km"
@@ -1062,9 +1068,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   journeys (boot, range, challenge, friend-challenge, cpu-group), 5 of 5;
   the fingerprints, every biome unchanged. No
   version number moves.
-  - **Owed, with the card free:** the whole suite; the whole smoke run;
-    `tools/ball-bench.mjs` (dry, expected unchanged); `tools/ai-bench.mjs`
-    on a wet round, once a round can be wet.
+  - **Owed:** `tools/ball-bench.mjs` (dry, expected unchanged) and
+    `tools/ai-bench.mjs` on a wet round (a Changing round can be wet since
+    C6). The whole suite and the whole smoke run were made with C6's, 5
+    December 2026.
   - **A wet green putts a little slower: BUILT 5 December 2026, reached in
     a Changing round since C6, not seen** (the owner on the work page, 4 December 2026, 11:41
     pm, `q-p2-wet-putts`: "B: yes, a little slower when wet"; RESEARCH, *step
@@ -1092,8 +1099,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     0.3 m); native grass and pine straw do not soften; the computer golfers'
     chip, landed 3.5 yd short, will finish short on a wet green (unmeasured);
     a wet round records shorter drives in the profile; a tour event stays
-    dry; the range's lab block reads `settings.turf`; `forecast` weather
-    needs the week's seed (C6).
+    dry; the range's lab block reads `settings.turf`. (The week's weather
+    has read the week's seed since C6.)
 
   **C5, the wind between shots: part one BUILT (C5a, C5b, C5d's code),
   reached in a Changing round since C6, not played by a person** (4 December 2026; RESEARCH, *Weather (piece 2):
@@ -1199,8 +1206,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       week's screen passes the mark with each score.
     - **How a tree moves in the wind: REBUILT, the session's pick, its own
       commit** (RESEARCH, *How a tree moves in the wind*). Seen in frame
-      sequences only; **not measured** (it must measure faster, or it goes
-      to the owner as a question with its figures); not seen in motion.
+      sequences only; not seen in motion. **Measured 5 December 2026, three
+      runs a tier:** the card's time is lower at all ten spots, faster on
+      Low (about 3%) and on Phone into the sun (4.9%), level on Medium, High
+      and Ultra (0.7 to 1.9% lower, inside the 2% a run scatters). The
+      session picked this look, so level is not enough by the branch's rule:
+      **asked of the owner on the work page with the figures**
+      (`q-p2-sway-level`: keep it, or take commit d8cffaf5 back). It stays
+      in the build until the owner answers.
     The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**

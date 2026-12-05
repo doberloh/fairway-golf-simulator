@@ -24783,12 +24783,16 @@ files in it), clear sky, noon*, best-load line, three runs and their average:
 | Phone | -0.7, +3.0, -1.9: +0.1% | -2.9, +2.0, +2.0: +0.4% |
 | Low | +0.6, +1.6, -1.4: +0.3% | -0.4, 0.0, 0.0: -0.1% |
 | Medium | 0.0, -1.0, +0.8: -0.1% | 0.0, -0.3, 0.0: -0.1% |
-| High | -0.8 (one run) | +1.2 (one run) |
-| Ultra | not measured | not measured |
+| High | -0.8, +0.5, +0.5: +0.1% | +1.2, -0.8, -5.1: -1.6% |
+| Ultra | -0.6, +0.2, +0.4: 0.0% | +0.2, -0.1, +0.2: +0.1% |
 
-**Level on Phone, Low and Medium** (every average inside the 2% a run
-scatters here). **High has one run, level by that run; Ultra was not
-measured**: two runs on High and three on Ultra are owed with the card free.
+**Level on every tier** (every average inside the 2% a run scatters here).
+High's second and third runs and Ultra's three were made on 5 December 2026,
+6:08 to 6:33 am, the machine to itself (the night's job,
+docs/studies/fairway-1-0/p2-night-measure.sh, local; labels `p2-c1s*`). The
+page's own time a frame (the game's work, not the card's) moved both ways by
+tier and spot, from -6.5% (Low, tee) to +3.7% (High, into the sun), with no
+pattern: read as level too.
 No program changed on any tier (the keys read the same on the card), so
 nothing but the settle's few comparisons a frame could differ. A steady
 round is not faster for this step: what the step brings is the saving under
@@ -25041,13 +25045,15 @@ counts, not timings, and were taken while a game later came onto the card:
 - By count the shower is under the clear frame on every tier, except Phone
   with a still camera: there the deck saves nothing and the shower is one
   draw and about 2.4 thousand triangles over clear. The deck measured about
-  9% faster than clear on Phone (C1's measurement), so the shower is expected
-  under clear there, but that is NOT measured. Phone keeps its streaks for
-  now; if it measures slower than clear, Phone loses its streaks
-  (RAIN_TIERS.phone to 0) and keeps the grey, the fog and the rough water.
-- Frame time: NOT measured (a shower against clear, and a steady round
-  against the build before, every tier: owed with the card free, TODO).
-  Nothing about C2 is called faster or level.
+  9% faster than clear on Phone (C1's measurement), so the shower was
+  expected under clear there. **Measured since** (5 December 2026): 9 to 10%
+  under clear on Phone at both spots, so Phone keeps its streaks
+  (`RAIN_TIERS.phone` stays).
+- Frame time: **measured on 5 December 2026**, a shower against clear and a
+  steady round against the build before, every tier: *Piece 2's weather,
+  frame time*, below. A steady round is level. A shower is under clear on
+  every tier, with one case open: on Ultra from the tee about half the page
+  loads draw a slower frame than clear.
 
 **Programs** (counts, beside a game). A steady round (no `rainAhead`) builds
 no rain: Phone 153, Medium 149, Ultra 115 programs, the same as the build
@@ -25091,9 +25097,11 @@ gloom).
 **Checks.** On the wired code, 4 December 2026, beside a game: seven test
 files one at a time (rain, rain-look, weather-look, weather, bank-shade,
 three-namespace, core), 85 of 85 passed; one build; four smoke journeys in
-one run (boot, no-late-shaders, ball-light-shaders, look), 4 of 4. NOT run
-on C2, owed with the card free: the whole suite, the whole smoke run, any
-frame measurement. No GENERATOR, SCHEMA or BUILT bump (drawing only):
+one run (boot, no-late-shaders, ball-light-shaders, look), 4 of 4. Not run
+on C2 that day: the whole suite, the whole smoke run, any frame measurement.
+(All three since: the suite and every smoke journey on 5 December 2026 with
+the later steps in, and the shower's frame time the same morning, *Piece
+2's weather, frame time*, below.) No GENERATOR, SCHEMA or BUILT bump (drawing only):
 `node tools/biome-fingerprint.mjs --check` on the wired code, every biome
 unchanged.
 The capture scripts (local): docs/studies/fairway-1-0/p2-shower/.
@@ -25158,7 +25166,8 @@ for endless: weather.js takes it eighteen holes at a time). The ground's
 wetness comes from (seed, hole) only. (C4 shipped with the course's seed
 alone, PLACED until C5 chose.) Dry without asking on the range, a practice
 challenge and a tour event (`round.event`; Q6, tour events stay steady). The
-`forecast` weather needs the week's seed, which is C6's to pass.
+`forecast` weather needs the week's seed, which C6 passes (main.js
+`playerAir('weekly', {weekSeed})`).
 
 **What a player would feel**, through the real ball model on a level plane,
 the default course (Stimp 10, medium, medium), carry unchanged; run is from
@@ -25331,9 +25340,10 @@ at a time (wet-play 10, turf 13, weather 18, rival 13, keys 6, leaves-wiring
 6, bank-shade 8, three-namespace 8), 82 of 82. One build, then five smoke
 journeys in one run (boot, range, challenge, friend-challenge, cpu-group):
 5 of 5. The ground fingerprints (`node tools/biome-fingerprint.mjs
---check`): every biome unchanged. NOT run, owed with the card free: the
-whole suite, the whole smoke run, `tools/ball-bench.mjs` and
-`tools/ai-bench.mjs`. No frame measurement: the step draws nothing. No
+--check`): every biome unchanged. Not run that day: the whole suite and the
+whole smoke run (both since, 5 December 2026, with the later steps in).
+STILL NOT run: `tools/ball-bench.mjs` and `tools/ai-bench.mjs`. No frame
+measurement: the step draws nothing. No
 GENERATOR, SCHEMA or BUILT bump (a round condition, like the turf).
 
 ### Weather (piece 2): step C5, part one -- the stroke's wind as a rule, the round's weather seed, the resume fix and the challenge's strokes (4 December 2026)
@@ -25434,7 +25444,8 @@ time: `npm run test:changed -- --jobs 1` (10 files, 109 tests, none
 failing); wet-play, keys, bank-shade and online-session (45 tests, none
 failing); one build; four smoke journeys (boot, friend-challenge,
 challenge, cpu-group), each passed; the ground fingerprints, every biome
-unchanged. NOT run: the whole suite, the whole smoke run. No smoke journey
+unchanged. Not run that day: the whole suite, the whole smoke run (both
+since, 5 December 2026, with the later steps in). No smoke journey
 resumes a saved round, so the resume fix is proven by its Node test only. No frame
 measurement: nothing is drawn. No version number moves.
 
@@ -25749,8 +25760,25 @@ measured from a real tree; `windMaterial`'s ninth argument `{body, unit}`):
 **Work per vertex, counted from the shader text, not measured:** a tree
 with foliage about 310 scalar operations, 9 gust hashes, 3 sines and a
 power before; about 230, 4, 3 and none after; a stick about 250 before and
-none after. **The frame measurement is owed** (the branch's rule: faster,
-or it goes to the owner as a question).
+none after.
+
+**Measured on 5 December 2026, 7:15 to 8:33 am** (the machine to itself;
+`tools/frame-ab.mjs`, Classic Parkland at noon, three runs a tier; before
+`bench/ab/sway-before`, after `bench/shots/sway-after`, the same commit with
+only this change; labels `p2-sway-s1` to `s3`). The card's time on the
+best-load line, the average of three, into the sun and from the tee: Phone
+-4.9% and -0.7%, Low -2.7% and -3.2%, Medium -1.9% and -1.5%, High -0.7% and
+-1.2%, Ultra -0.7% and -1.4%. Lower at all ten spots, past the 2% a run
+here scatters at three of them: **faster on Low and on Phone into the sun,
+level on Medium, High and Ultra and on Phone from the tee.** Draws are equal
+at every spot. The page's own time moved both ways inside its scatter (Low
++1.9% and +2.6%, Medium -2.9% and +1.6%, High -2.1% and -1.2%, Ultra +2.0%
+and -1.0%, Phone +0.3% and +4.2%; a step of the CPU reading is 0.1 ms,
+which is 4 to 12% here): not shown slower, not shown faster. The branch's
+rule asks for faster on every tier from a look the session picked, and this
+is level on three: **it went to the owner as a question on the work page
+with these figures** (`q-p2-sway-level`). Measured at the wind the harness's
+course loads with, on one landscape, in daylight.
 
 **Seen:** frame sequences 0.15 s of game time apart at 4 and 16 mph on
 Classic Parkland on High, before and after, with a per-pixel difference
@@ -25881,6 +25909,108 @@ four lines tall and ran them into the footer hints; the owner's words were
 hands it the round's wind on every load, behind the loading cover; the menu
 backdrop passes null so its own course's wind is used. The sound reads the
 round's wind.
+
+### Piece 2's weather, frame time (5 December 2026)
+
+Two jobs with the machine to itself, about 4:26 to 6:33 am and 6:39 to 8:38
+am
+(`docs/studies/fairway-1-0/p2-night-measure.sh` and `-2.sh`, local; the
+readings are `bench/ab/p2-*.json`, the tables come from
+`docs/studies/fairway-1-0/p2-night-table.mjs`). `tools/frame-ab.mjs`,
+Classic Parkland at noon, seed FAIRWAY, two spots a run (the camera into the
+sun, and from the first tee), four loads a build. Every figure is the
+change from the first build named to the second; "card" is the card's time
+on the best-load line, "page" the page's own time a frame. Frozen builds:
+`2-c1` (the overcast and wet look), `2-c5` (commit 0d189005: the shower, wet
+play, the wind rules), `2-c6` (commit e0ff6fc0: the wind as a round's
+setting, the forecast, the tree movement, the Weather screens, the scene's
+wind, the crown glow's code switched off), `sway-before` and `sway-after`
+(0d189005 without and with the tree movement), `2-c5-shower` (0d189005 with
+a shower forced on).
+
+**A round with weather off, everything since the overcast look** (`2-c1` to
+`2-c6`, labels `p2-night-s1` to `s3`, three runs a tier, the average):
+
+| Tier | Card, into the sun | Card, from the tee | Page, sun | Page, tee |
+| --- | --- | --- | --- | --- |
+| Phone | -3.4% | -0.6% | +1.1% | -0.5% |
+| Low | -2.6% | +0.1% | -2.8% | -4.9% |
+| Medium | -1.8% | -1.5% | -1.2% | +6.1% |
+| High | -1.3% | -1.3% | +3.5% | +2.2% |
+| Ultra | -1.5% | -2.2% | -1.5% | -1.6% |
+
+Draws are equal at every spot (146 and 201, 210 and 260, 251 and 317, 451
+and 400, 460 and 415). **The card: level, a little lower** (past 2% only on
+Phone and Low into the sun and Ultra from the tee). **The page's own time
+is scatter, not a cost**, and how that was settled is worth keeping: Medium
+from the tee read +6.1% here (1.23 to 1.30 ms, the CPU reading 1.0 to 1.1
+ms in all three runs), which looked like a cost. The second job measured
+the same span in two halves, one run each: `2-c1` to `2-c5` +0.2% (labels
+`p2-c1c5`) and `2-c5` to `2-c6` -6.9% (`p2-tonight`), about -6.7% chained
+against +6.1% direct. The two contradict each other, so a difference of
+0.1 ms in the page's time is not resolved by this harness (its CPU reading
+steps by 0.1 ms, 4 to 12% of these frames). A page-time figure under about
+8% is written as not shown either way.
+
+**The two halves, one run a tier** (so each is one reading, not an
+average). `2-c5` to `2-c6`, tonight's work: card, sun and tee: Phone -3.0%
+and -0.3%, Low -2.4% and -0.4%, Medium -1.8% and -2.5%, High -4.7% and
+-1.3%, Ultra -1.0% and -1.3%; page: Phone +2.0% and -1.7%, Low +6.9% and
+-3.2%, Medium -10.3% and -6.9%, High +8.4% and +1.3%, Ultra -2.1% and
++0.8%. `2-c1` to `2-c5`, Medium and High only: card, Medium -0.3% and
++0.2%, High +2.1% and -0.5%; page, Medium -3.8% and +0.2%, High +1.2% and
+-0.2%. High into the sun's +2.1% is one reading and was not run again: the
+half after it reads -4.7% at the same spot and the whole span, three runs,
+-1.3%, so it is the middle build's one reading that sits high (0.96 ms
+against 0.94 and 0.92).
+
+**The tree movement by itself** (`sway-before` to `sway-after`, three
+runs a tier): *How a tree moves in the wind*, above. Lower on the card at
+all ten spots, past 2% on Low and on Phone into the sun, level elsewhere.
+
+**A shower against a clear day** (`sway-before` to `2-c5-shower`; labels
+`p2-shower`, one run a tier, and `p2-shower2`, Ultra a second time). This
+is a shower against clear, the comparison the build before allows (it had
+no shower); rain against a dry overcast was not measured by itself, so the
+deck's own saving is inside these figures.
+
+| Tier | Card, into the sun | Card, from the tee | Draws, sun | Draws, tee |
+| --- | --- | --- | --- | --- |
+| Phone | -8.9% | -9.7% | 146 to 126 | 201 to 180 |
+| Low | -32.7% | -22.6% | 210 to 140 | 260 to 181 |
+| Medium | -30.3% | -14.0% | 251 to 162 | 317 to 216 |
+| High | -60.3% | -17.8% | 451 to 179 | 400 to 263 |
+| Ultra | -58.1%, -57.9% | see below | 460 to 186 | 415 to 276 |
+
+The page's own time fell too on every tier but Ultra from the tee (High
+-46% and -26%, Medium -14% and -13%, Low -9% and -10%, Phone -6% and -4%).
+Phone is under clear at both spots, so it keeps its streaks.
+
+**Ultra from the tee in a shower has two modes, and one is slower than
+clear.** The four loads of the shower build, as [page's CPU ms, card ms],
+in the two jobs: [1.2, 1.88] [3.6, 3.31] [1.4, 1.85] [2.9, 3.24] and
+[2.6, 3.34] [1.6, 2.14] [2.7, 3.35] [3.5, 2.12]; the clear build's loads at
+the same spot are all about [1.6, 2.17]. Draws (276) and triangles (11.22
+million) are the same on every shower load, so about half the loads draw
+the same things for about 1.2 ms more on the card and 1 to 2 ms more of the
+page's own work. The best-load line reads -13.4% and -2.2% because it takes
+the fast loads; the mean reads +62% and +65% at full clock. No other tier
+and no other spot shows it (Ultra into the sun: [0.9, 0.59] [1.4, 0.72]
+[0.8, 0.55] [0.9, 0.56]). At 3.3 ms a frame it is far inside any screen's
+budget, but it is a frame slower than the clear one, which the branch's
+rule does not excuse. **Cause: not established when this was written**
+(TODO).
+
+**How long a course takes to load:** medians of 10 to 16.5 s on both builds
+of every pair, each run's four loads spanning 10 to 18 s, with no
+direction (first build slower in about half the runs). Not different inside
+that scatter.
+
+**Not measured:** rain against a dry overcast by itself; the deck's bake at
+a hole's start; a shower more than once on a tier other than Ultra; a round
+in which the weather changes during play; any landscape but Classic
+Parkland; night; a built course; a wind other than the one the harness's
+course loads with.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 
