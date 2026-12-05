@@ -68,8 +68,8 @@ open list before the 11 November 2026 prune*.
   or it rebuilds differently; too few shots falls back to an ordinary
   course. Large: it is generation (fingerprint, bench, old saves).
   (Claude, asked by the owner for one standout feature, 29 October 2026)
-  The Combine and Coach (TODO.md, *Fairway 1.0*) would build the store of
-  shots by club that this needs first.
+  It needs a store of shots by club first. The Combine and Coach would have
+  built one, and was turned down on 5 December 2026 (*Turned down*).
 - **The Short Course: a par-3 course and a putting course.** A par-3 course
   of 9 or 18 holes from 70 to 190 yards in any landscape, a round in 20
   minutes; and a putting course, 18 holes across one huge rolling green,
@@ -441,6 +441,8 @@ pack again, with its credit put back in ATTRIBUTION.md.
 ## Turned down
 
 One line each: the idea, when, and the owner's reason.
+
+- **The Combine and Coach** (piece 5 of the 1.0 work: a set test of about 40 shots scored out of 100 with a line a skill, drills for the weakest part, a chart of the change, shots kept by club across sessions) (5 December 2026). Picked from the idea hunt on 29 November, then dropped before it was started: "Im not a huge fan of piece 5. Can we replace that with another large graphics improvement?"
 
 - **The grass carpet's exact colour on phones** (step 5 of the 1.0 work's piece 1, "phones' exact colour") (2 December 2026). Removed by the owner before it was started: "dont worry about color match on phones. remove that".
 

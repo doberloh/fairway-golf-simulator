@@ -3538,6 +3538,63 @@ const JOURNEYS = [
    });
   },
  },
+ // THE WIND SHOWN IS THE WIND FLOWN (piece 2, step C5c, 4 December 2026). No
+ // menu offers weather until step C6, so the round is switched to changing
+ // weather through the lab (`lab.weather`). Before each swing the wind chip's
+ // number and the arrow's bearing are read; after it, the wind the shot was
+ // flown in and its stroke key (`lab.wind().flown`, kept with the shot at the
+ // swing). They must agree on every stroke, and the wind must move between
+ // strokes. Then the same round steady: the course's own wind on every stroke.
+ {
+  name: 'weather-wind',
+  what: 'a round in changing weather (through the lab): the wind chip before each swing is the wind the ball flies in, and it moves between strokes; steady, the course’s own wind',
+  async run(t) {
+   const COURSE = {wind: 12, windDirection: 90};
+   await menuReady(t);
+   await t.step('a nine-hole course in a 12 mph wind', async () => {
+    await t.page.evaluate(c => window.lab.course({holes: 9, ...c}), COURSE);
+    await t.inPlay(120 * SLOW);
+   });
+   const wind = () => t.page.evaluate(() => window.lab.wind());
+   // The chip and the arrow are drawn by the frame loop and the HUD: wait until
+   // they show the stroke about to be played.
+   const settled = async () => {
+    await t.until(async () => { const w = await wind(); return w.shown.mph === Math.round(w.wind) && w.shown.direction === (w.windDirection || 0); },
+     'the wind chip and arrow to show the stroke about to be played', 10 * SLOW);
+    return wind();
+   };
+   const strike = async () => {
+    const before = await settled();
+    await t.shot();
+    await reliefFirst(t);
+    const after = await wind();
+    const f = after.flown;
+    if (!f) throw new Error('no flown wind kept with the shot');
+    if (JSON.stringify(f.stroke) !== JSON.stringify(before.stroke)) throw new Error(`shown for stroke ${JSON.stringify(before.stroke)}, flown as ${JSON.stringify(f.stroke)}`);
+    if (f.wind !== before.wind || f.windDirection !== before.windDirection) throw new Error(`shown ${before.wind} mph toward ${before.windDirection}°, flown in ${f.wind} mph toward ${f.windDirection}°`);
+    if (before.shown.mph !== Math.round(f.wind) || before.shown.direction !== (f.windDirection || 0)) throw new Error(`the chip read ${before.shown.mph} mph, ${before.shown.direction}°; the ball flew in ${f.wind} mph, ${f.windDirection}°`);
+    return before;
+   };
+   await t.step('changing weather, through the lab', async () => {
+    const w = await t.page.evaluate(() => window.lab.weather('changing'));
+    if (!w.on || w.weather !== 'changing' || !w.seed) throw new Error(`the lab's weather reads ${JSON.stringify(w)}`);
+   });
+   const seen = [];
+   await t.step('four strokes: each one shown before the swing is the one flown, and the wind moves', async () => {
+    for (let i = 0; i < 4 && !(await t.holed()); i++) seen.push(await strike());
+    const kinds = new Set(seen.map(s => `${s.wind}|${s.windDirection}`));
+    if (seen.length < 2 || kinds.size < 2) throw new Error(`${seen.length} strokes, ${kinds.size} different winds: ${[...kinds].join(', ')}`);
+   });
+   await t.step('the same round steady: the course’s own wind, shown and flown', async () => {
+    const w = await t.page.evaluate(() => window.lab.weather('steady'));
+    if (w.on || w.weather !== 'steady') throw new Error(`the lab's weather reads ${JSON.stringify(w)}`);
+    for (let i = 0; i < 2 && !(await t.holed()); i++) {
+     const s = await strike();
+     if (s.wind !== COURSE.wind || s.windDirection !== COURSE.windDirection) throw new Error(`steady showed ${s.wind} mph toward ${s.windDirection}°, the course's is ${COURSE.wind} toward ${COURSE.windDirection}°`);
+    }
+   });
+  },
+ },
  // LEVELLING UP, PLAYED (15 October 2026). The owner cannot reach most rewards
  // without weeks of play, so this golfer starts five XP short of level 2, which
  // brings the Sky tracer. Before: Sky is shown with a padlock and cannot be put

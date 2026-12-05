@@ -256,6 +256,11 @@ test('a code with weather carries each shot\'s stroke and the weather\'s round, 
  const back = R.readRivalCode(make({rules: rulesW, log: l}));
  assert.equal(back.rules.weather, 'changing');
  assert.equal(back.rules.weatherRound, 'gabcdef');
+ // The challenger's seat (step C5c), the replay's gusts being the seat's.
+ assert.equal(rulesW.weatherSeat, 0);
+ assert.equal(back.rules.weatherSeat, 0);
+ assert.equal(R.readRivalCode(make({rules: {...rulesW, weatherSeat: 2}, log: l})).rules.weatherSeat, 2);
+ assert.equal(R.readRivalCode(make({rules: {...rulesW, weatherSeat: 9}, log: l})).rules.weatherSeat, undefined);
  assert.deepEqual(back.strokes, Array.from({length: 9}, (_, h) => [1, h === 4 ? 3 : 2]), 'the penalty drop keeps its number');
  assert.deepEqual(back.shots, R.readRivalCode(make({log: l})).shots, 'the shots themselves are the same');
  // A golfer playing a friend's weather passes the friend's round on.

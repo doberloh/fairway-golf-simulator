@@ -21,11 +21,13 @@ function whereWords(hole, target) {
 // `suggestSteps` is the same in steps (golfer.js `planSteps`), for the game
 // to spread over frames.
 export const suggest = o => runSteps(suggestSteps(o));
-export function* suggestSteps({hole, from, bag, handicap = 20, settings = {}}) {
+// `wind`: the stroke's wind as a local vector (piece 2, step C5e), passed only
+// by a round with weather; without it the caddie reads the course's wind.
+export function* suggestSteps({hole, from, bag, handicap = 20, settings = {}, wind}) {
  const lie = lieAt(hole, from.x, from.z);
  if (lie === 'green') return null;
  const g = computerGolfer({handicap: Number.isFinite(handicap) ? handicap : 20, bag, settings, seed: 'caddie'});
- const p = yield* g.planSteps(hole, from, lie);
+ const p = yield* g.planSteps(hole, from, lie, wind ? {wind} : {});
  const c = g.clubs[p.id];
  if (!c) return null;
  const yd = Math.round(Math.hypot(p.target.x - from.x, p.target.z - from.z) / YARD);

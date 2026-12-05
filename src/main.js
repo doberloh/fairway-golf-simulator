@@ -99,7 +99,7 @@ import {secondRecorder,runWatch,BEFORE_SECONDS} from './device-watch.js';
 import {gridShot,recordShot,takeBackShot,normaliseShots,shotFrom,rulesOf,describeRules,rulesDiff,makeRivalCode,isRivalCode,saveRival,listRivals,findRival,rivalProblem,compareCards,compareText,holesText} from './rival.js';
 import {weatherChoice} from './weather.js';
 import {wetTurf,holeWetness} from './wet-play.js';
-import {roundWeatherSeed,weatherOn,strokeKey,resumedSettings} from './stroke-wind.js';
+import {roundWeatherSeed,weatherOn,strokeKey,resumedSettings,strokeWind,messageKey} from './stroke-wind.js';
 import {relativeToPar,parText,parSide,parTint,holeScoreName,holeOutLabel} from './scoring.js';
 import {endlessHole,newRunSeed,endlessSettings,landscapeSeed} from './endless.js';
 import {shotProfile,drawSideView,drawPlanView} from './shot-views.js';
@@ -261,17 +261,19 @@ function rivalTrails(){
  if(!rival||!course||rangeMode||round.endless||!rival.shots[round.hole])return [];
  const h=round.hole;
  if(!rivalCache.holes.has(h)){
-  // The challenger's weather is `rival.rules.weather` (weather.js). Until the
-  // wind changes between shots (piece 2, step C5) every round is steady, whose
-  // wind is the course's, so this line is still exact; C5 flies each shot here
-  // in weatherAt's wind for its stroke.
-  // A wet hole (step C4) plays as the challenger's weather wet it, from the
-  // challenger's own weather seed (their round's id, `rules.weatherRound`).
-  const rw=rival.rules.weather,wind=localWind(settings,course.rotation),
-   turf=holeTurf({turf:{...settings.turf,...rival.rules.turf},weather:rw,key:{hole:h},
-    seed:roundWeatherSeed({weather:rw,courseSeed:settings.seed,roundId:rival.rules.weatherRound||''})});
-  rivalCache.holes.set(h,rival.shots[h].map(s=>{
-   const f=shotFrom(s);
+  // The challenger's weather (`rival.rules.weather`), from the challenger's
+  // own weather seed (their round's id, `rules.weatherRound`): each shot is
+  // flown in its own stroke's wind (piece 2, step C5c; the code's `strokes`,
+  // the challenger's seat `rules.weatherSeat`) on the ground that weather wet
+  // (step C4). A steady code has neither, and every shot flies in the course's
+  // wind as it always did (`windFor` hands back `settings`).
+  // `?? 'steady'`: a steady code carries no weather, and an undefined one
+  // would fall to this round's own in `holeTurf`'s and `windFor`'s defaults.
+  const rw=rival.rules.weather??'steady',seed=roundWeatherSeed({weather:rw,courseSeed:settings.seed,roundId:rival.rules.weatherRound||''}),
+   seat=Number.isInteger(rival.rules.weatherSeat)?rival.rules.weatherSeat:0,
+   turf=holeTurf({turf:{...settings.turf,...rival.rules.turf},weather:rw,key:{hole:h},seed});
+  rivalCache.holes.set(h,rival.shots[h].map((s,i)=>{
+   const f=shotFrom(s),wind=windAt({hole:h,seat,stroke:rival.strokes?.[h]?.[i]??i+1},{weather:rw,seed});
    let points=[];
    // Leaves as flyShot had them: a friend's challenge is a round's card (never
    // the range or a practice challenge), and its flagstick flag is exactly
@@ -1544,7 +1546,8 @@ function showCaddie(){
  hide();caddieTurn='';
  if(!on||!p||isComputer(p)||!seatHere(round.active)||rangeMode||challenge||round.holeComplete||round.relief||round.scrambleSelection||!course)return;
  const q=profileOf(p),turn=caddieTurn=`${round.uid}:${round.hole}:${round.active}:${round.strokes?.[round.active]??0}`,hole=course;
- let it;try{it=suggestSteps({hole,from:{...round.position},bag:bagFor(p),handicap:q?playingIndex(q,profileSummary(q).handicap?.index)??20:20,settings});}catch{return;}
+ // With weather on, the stroke's wind (step C5e); steady, the caddie reads the course's as it always did.
+ let it;try{it=suggestSteps({hole,from:{...round.position},bag:bagFor(p),handicap:q?playingIndex(q,profileSummary(q).handicap?.index)??20:20,settings,...(weatherHere()?{wind:windAt()}:{})});}catch{return;}
  stepPlan(it,()=>caddieTurn===turn&&course===hole&&!flight,s=>{
   if(!s)return;
   el=$('caddieLine');
@@ -1597,7 +1600,8 @@ function planComputerTurn(tries=0){
   // shouldPickUp), so a hole always ends; then it putts out from there.
   if(shouldPickUp(round,course,seat)){try{const spot=pickUpSpot(course);round.simDrop(spot);toast(`${round.player.name} picks up and drops by the green.`);save();updateHUD();setUpTurn();}catch(e){console.warn('computer golfer pick-up:',e.message);}return;}
   const g=cpuGolferFor(seat),from={...round.position},hole=course;
-  let it;try{it=g.shotSteps({hole,from,key:shotKey(round,seat,round.uid),fly:false});}catch(e){console.warn('computer golfer:',e.message);toast(`${round.player.name} could not play that shot.`);return;}
+  // With weather on, the stroke's wind for its plan (step C5e); steady, the golfer reads the course's as it always did.
+  let it;try{it=g.shotSteps({hole,from,key:shotKey(round,seat,round.uid),fly:false,...(weatherHere()?{wind:windAt()}:{})});}catch(e){console.warn('computer golfer:',e.message);toast(`${round.player.name} could not play that shot.`);return;}
   // Thought over the next few frames (stepPlan), then shown and swung.
   stepPlan(it,()=>cpuTurnKey===key&&round.active===seat&&course===hole&&isComputer(round.player),(s,e)=>{
   if(!s){console.warn('computer golfer:',e?.message);toast(`${round.player.name} could not play that shot.`);return;}
@@ -2040,7 +2044,7 @@ function onlineHostShot(m,who){
   if(flight?.replay)finishShot();
   if(dropState)cancelDrop();
   if(view.config.mode==='free')cameraMode('player');
-  if(!takeShot(null,{remote:{shot:m.shot,club:m.club,typed:m.typed}}))why='The host could not play that shot just now. Try again.';
+  if(!takeShot(null,{remote:{shot:m.shot,club:m.club,typed:m.typed,key:messageKey(round,m)}}))why='The host could not play that shot just now. Try again.';
   // A HIDDEN HOST DRAWS NO FRAMES, and a flight ends in a frame: its result is
   // known already, so it lands now and the guests are not kept waiting.
   else if(document.hidden&&flight)finishShot();
@@ -2104,7 +2108,8 @@ function onlineWatch(f){
  if(flight?.replay)finishShot();
  if(dropState)cancelDrop();
  if(view.config.mode==='free')cameraMode('player');
- if(!takeShot(null,{remote:{shot:f.shot,club:f.club,typed:f.typed}})){online.follower.landed();return;}
+ // Flown on the MESSAGE's stroke key (step C5c), the wind it was struck in.
+ if(!takeShot(null,{remote:{shot:f.shot,club:f.club,typed:f.typed,key:messageKey(round,f)}})){online.follower.landed();return;}
  // A COMPUTER GOLFER'S BALL IS SHOWN AS THIS SCREEN'S OWN SHOT VIEWS SAY
  // (Golfers & rules: every shot, near the green, results only; seat.js
  // showShot), as the host's own screen shows it (planComputerTurn) -- the
@@ -2380,11 +2385,13 @@ function drawPlaysLike(){
  const el=$('playsLike');if(!el||!course?.pin)return;
  const c=clubs[$('club').value],p=round.position,pin=course.pin;
  if(!c||!p||c.code==='PT'||course.surface(p.x,p.z)==='green'){el.textContent='';return;}
- const key=[p.x,p.z,pin.x,pin.z,$('club').value,c.speed,settings.wind,settings.windDirection,course.rotation].join();
+ // The stroke's wind (windFor: `settings` itself when steady, so the key is
+ // today's).
+ const w=windFor(),key=[p.x,p.z,pin.x,pin.z,$('club').value,c.speed,w.wind,w.windDirection,course.rotation].join();
  if(key!==playsLikeKey){
   playsLikeKey=key;
   const m=playsLike({distance:Math.hypot(pin.x-p.x,pin.z-p.z),rise:course.height(pin.x,pin.z)-course.height(p.x,p.z),
-   bearing:Math.atan2(pin.x-p.x,pin.z-p.z),wind:localWind(settings,course.rotation),
+   bearing:Math.atan2(pin.x-p.x,pin.z-p.z),wind:localWind(w,course.rotation),
    altitude:course.bio.altitude,temperature:course.bio.temperature,launch:manualLaunch(c,1,1)});
   playsLikeYards=m==null?null:Math.round(m/YARD);
  }
@@ -2401,9 +2408,9 @@ function defaultAim(){
  // rough -- the turn starts at the club's reach along the fairway instead, so
  // "Out of reach" is something chosen, not where the game put you.
  if(!challenge?.aimAt&&$('club').value!=='putter'&&course?.pin){
-  const ctx=swingContext(),at=m=>fairwayAim(course,p,m);
+  const ctx=swingContext(),at=m=>fairwayAim(course,p,m),air=windAt();
   const fits=m=>{const pt=at(m),t=targetShare({...ctx,metres:Math.hypot(pt.x-p.x,pt.z-p.z),rise:course.height(pt.x,pt.z)-course.height(p.x,p.z),bearing:Math.atan2(pt.x-p.x,pt.z-p.z),
-   wind:localWind(settings,course.rotation),altitude:course.bio.altitude,temperature:course.bio.temperature});return !t||!t.out;};
+   wind:air,altitude:course.bio.altitude,temperature:course.bio.temperature});return !t||!t.out;};
   const path=clubs[$('club').value].carry*YARD,reach=longestReach(fits,path);
   // null, or under 40% of the club's carry (PLACED): the ball model has no sensible
   // answer here, so the turn keeps the fairway aim and the meter says out of reach.
@@ -3115,7 +3122,8 @@ function drawTarget(force=false){
  const box=$('swingMeter');if(!box||box.hidden||!course)return;
  const ctx=swing?.ctx||swingContext(),c=ctx.club;if(!c)return;
  const putt=c.code==='PT',range=aimRange??(putt?distance():c.carry*YARD);
- const key=[round.position.x,round.position.z,aim.toFixed(2),range.toFixed(2),c.label,c.speed,JSON.stringify(ctx.shape),ctx.short,ctx.lie,ctx.difficulty,ctx.puttRange??0,settings.wind,settings.windDirection,settings.turf.stimp].join();
+ // The stroke's wind (windFor: `settings` itself when steady, so the key is today's).
+ const w=windFor(),key=[round.position.x,round.position.z,aim.toFixed(2),range.toFixed(2),c.label,c.speed,JSON.stringify(ctx.shape),ctx.short,ctx.lie,ctx.difficulty,ctx.puttRange??0,w.wind,w.windDirection,settings.turf.stimp].join();
  if(key===targetKey)return;
  const now=performance.now();
  if(!force&&now-targetAt<100){clearTimeout(targetTimer);targetTimer=setTimeout(()=>drawTarget(true),110);return;}
@@ -3128,7 +3136,7 @@ function drawTarget(force=false){
  }else{
   const p=round.position,pt=aimTarget(p,aim,range);
   t=targetShare({...ctx,metres:range,rise:course.height(pt.x,pt.z)-course.height(p.x,p.z),bearing:aim*Math.PI/180,
-   wind:localWind(settings,course.rotation),altitude:course.bio.altitude,temperature:course.bio.temperature});
+   wind:localWind(w,course.rotation),altitude:course.bio.altitude,temperature:course.bio.temperature});
   // On a zoomed pull: the share of the full swing over the zoom.
   if(t&&ctx.zoom<1){const s=t.share/ctx.zoom;t=t.out?t:s>1?{share:1,out:true}:{share:s,out:false};}
  }
@@ -3498,14 +3506,44 @@ function weatherRoundId(){
 // flies a remote shot on its message's key its ground and wind cannot
 // disagree. With weather off -- a steady round (every round today), the
 // range, a practice challenge, a tour event (Q6) -- it returns `turf` itself.
-function holeTurf({turf=settings.turf,weather=settings.weather,key=strokeKey(round),seed}={}){
+function holeTurf({turf=settings.turf,weather=settings.weather,key,seed}={}){
  if(!weatherOn({weather,range:rangeMode,challenge:!!challenge,event:!!round.event}))return turf;
- return wetTurf(turf,holeWetness({seed:seed??weatherSeed(weather),weather,hole:key.hole,holes:round.endless?undefined:round.holes}));
+ return wetTurf(turf,holeWetness({seed:seed??weatherSeed(weather),weather,hole:(key??strokeKey(round)).hole,holes:round.endless?undefined:round.holes}));
 }
+// THE WIND A STROKE IS PLAYED IN (piece 2, step C5c): the one place a round's
+// wind is read. Every reader -- the flight, a friend's replay, plays like, the
+// opening aim, the blue stop, the wind chip's number and arrow, the pause line,
+// the computer golfers' and the caddie's plans -- asks it, with the stroke's
+// key (weather.js `shotKeyOf`: hole, seat, stroke; a remote shot its MESSAGE's
+// key), so the wind shown before the swing is the wind the ball flies in.
+// With weather off -- a steady round (every round today), the range, a
+// practice challenge, a tour event -- it returns `settings` ITSELF, so every
+// reader reads `settings.wind` and `settings.windDirection` exactly as it did:
+// the only new work is `weatherOn`'s comparison. With weather on, the answer
+// is kept for its key (the arrow asks every frame).
+// tests/wind-wiring.test.mjs holds every reader to it.
+// Function declarations and a `var`, so a HUD drawn before this line is
+// reached at start-up finds them (no temporal dead zone).
+var windMemo=null;
+function weatherHere(weather=settings.weather){return weatherOn({weather,range:rangeMode,challenge:!!challenge,event:!!round?.event});}
+function windFor(key,{weather=settings.weather,seed}={}){
+ if(!weatherHere(weather))return settings;
+ key??=strokeKey(round);
+ const s=seed??weatherSeed(weather),holes=round.endless?undefined:round.holes;
+ const k=`${s}|${weather}|${key.hole}|${key.seat}|${key.stroke}|${holes}|${settings.wind}|${settings.windDirection}`;
+ if(windMemo?.k!==k)windMemo={k,w:strokeWind({seed:s,weather,on:true,key,base:settings,holes})};
+ return windMemo.w;
+}
+// The same as a vector in the hole's own frame, as the ball model takes it.
+function windAt(key,o){return localWind(windFor(key,o),course.rotation);}
+// The wind in a word for the chip and the pause line: the course's own number
+// untouched when steady, whole miles an hour when the weather moved it.
+function windMph(w){return w===settings?settings.wind:Math.round(w.wind);}
 // THE BALL FLOWN for a shot struck from here: the one place a round's shot is
-// simulated, so a flight worked out ahead is the same flight.
-function flyShot(shot,lie,c){
- return simulateShot(shot,course,{wind:localWind(settings,course.rotation),altitude:course.bio.altitude,temperature:course.bio.temperature,turf:holeTurf(),
+// simulated, so a flight worked out ahead is the same flight. `key` is the
+// stroke's (taken at the swing; a remote shot's from its message).
+function flyShot(shot,lie,c,key){
+ return simulateShot(shot,course,{wind:windAt(key),altitude:course.bio.altitude,temperature:course.bio.temperature,turf:holeTurf({key}),
   // Only when they are actually standing lit on the course. The whole
   // floodlight group is hidden when the lights are down, and a ball stopping
   // dead against a mast nobody can see is worse than one flying through it.
@@ -3530,8 +3568,8 @@ function preflyComputerShot(s,key){
  const c=clubs[s.club],lie=course.surface(round.position.x,round.position.z),factor=onMat()?1:lieFactor(lie);
  if(!c)return null;
  const shot=gridShot({origin:{...round.position},aim:s.aim,...s.launch,...(factor<1?{lie:{surface:lie,factor,before:s.before}}:{})});
- const pre={course,shot,floodlit:!!view.floodlit},hole=course;
- requestAnimationFrame(()=>{if(cpuTurnKey!==key||course!==hole)return;try{pre.result=flyShot(shot,lie,c);}catch{return;}
+ const pre={course,shot,floodlit:!!view.floodlit,key:strokeKey(round)},hole=course;
+ requestAnimationFrame(()=>{if(cpuTurnKey!==key||course!==hole)return;try{pre.result=flyShot(shot,lie,c,pre.key);}catch{return;}
   requestAnimationFrame(()=>{if(cpuTurnKey!==key||course!==hole||!pre.result)return;pre.tv=shotCameraPlan(pre.result,course);});});
  return pre;
 }
@@ -3576,9 +3614,15 @@ function takeShot(data=null,struck=null){
  const shot=remote?remote.shot:gridShot({origin:{...round.position},aim,...launch,...(lieRecord?{lie:lieRecord}:{})});
  // A computer golfer's flight, flown ahead in its pre-shot moment
  // (`preflyComputerShot`), is this one only if it is this exact shot.
- const pre=struck?.flown,ahead=pre?.result&&pre.course===course&&pre.floodlit===!!view.floodlit&&JSON.stringify(pre.shot)===JSON.stringify(shot);
- const result=ahead?pre.result:flyShot(shot,lie,c);result.puttStroke=lie==='green';if(struck?.cpu)cpuFlownAhead[ahead?0:1]++;
- latest={shot,result,player:round.player.name,typed:!!data};priorShot=lastShot;lastShot={...latest,hole:round.hole,putting:lie==='green',aim,club:c.label,kind:c.kind,aimAt:aimPoint?{x:aimPoint.x,z:aimPoint.z}:null,aimDist:aimRange};shotInputs.set(`${round.uid}:${round.hole}:${round.active}`,data||remote?.typed?'monitor':'meter');setTreeWay(null);flight={result,elapsed:0,index:0,origin:shot.origin,record:lastShot,tv:ahead&&pre.tv?pre.tv:shotCameraPlan(result,course)};view.hitEffects(shot.origin,aim,lie,shot.speed);gameAudio?.strike({kind:c.kind,ballMs:shot.speed,monitor:!!data});lastShot.pinOut=lie==='green'||c.code==='PT';lastShot.poles=!!view.floodlit;showLiveResult();view.setTrail([]);view.aimLine.visible=false;view.aimRing.visible=false;updateHUD();
+ // THE STROKE'S KEY, taken here at the swing (piece 2, step C5c) and kept with
+ // the shot: the wind it is flown in, the ground it lands on and the stroke a
+ // friend's challenge logs are all this one key. A remote shot brings its
+ // message's (onlineWatch, onlineHostShot), so a guest whose round lags still
+ // flies it in the wind it was struck in.
+ const key=remote?.key??strokeKey(round);
+ const pre=struck?.flown,ahead=pre?.result&&pre.course===course&&pre.floodlit===!!view.floodlit&&JSON.stringify(pre.shot)===JSON.stringify(shot)&&(!weatherHere()||JSON.stringify(pre.key)===JSON.stringify(key));
+ const result=ahead?pre.result:flyShot(shot,lie,c,key);result.puttStroke=lie==='green';if(struck?.cpu)cpuFlownAhead[ahead?0:1]++;
+ latest={shot,result,player:round.player.name,typed:!!data};priorShot=lastShot;lastShot={...latest,hole:round.hole,key,flownWind:(w=>({wind:w.wind,windDirection:w.windDirection}))(windFor(key)),putting:lie==='green',aim,club:c.label,kind:c.kind,aimAt:aimPoint?{x:aimPoint.x,z:aimPoint.z}:null,aimDist:aimRange};shotInputs.set(`${round.uid}:${round.hole}:${round.active}`,data||remote?.typed?'monitor':'meter');setTreeWay(null);flight={result,elapsed:0,index:0,origin:shot.origin,record:lastShot,tv:ahead&&pre.tv?pre.tv:shotCameraPlan(result,course)};view.hitEffects(shot.origin,aim,lie,shot.speed);gameAudio?.strike({kind:c.kind,ballMs:shot.speed,monitor:!!data});lastShot.pinOut=lie==='green'||c.code==='PT';lastShot.poles=!!view.floodlit;showLiveResult();view.setTrail([]);view.aimLine.visible=false;view.aimRing.visible=false;updateHUD();
  onlineStruck({shot,club:c,typed:!!data||!!remote?.typed,remote});
  return true;
 }
@@ -3625,7 +3669,7 @@ function finishShot(){
  }
  // THE SHOT, FOR A FRIEND'S CHALLENGE (rival.js): as it was flown, with what it
  // met and where it stopped. Not an endless run's: it has no card to send.
- if(!round.endless&&lastShot){if(shotLog.uid!==round.uid)shotLog={uid:round.uid,list:[]};recordShot(shotLog.list,{hole:round.hole,seat:round.active,...(weatherOn({weather:settings.weather,range:rangeMode,challenge:!!challenge,event:!!round.event})?{stroke:round.stroke}:{}),shot:lastShot.shot,end:result.end,flagstick:!lastShot.pinOut,poles:!!lastShot.poles});}
+ if(!round.endless&&lastShot){if(shotLog.uid!==round.uid)shotLog={uid:round.uid,list:[]};recordShot(shotLog.list,{hole:round.hole,seat:round.active,...(weatherHere()?{stroke:(lastShot.key??strokeKey(round)).stroke}:{}),shot:lastShot.shot,end:result.end,flagstick:!lastShot.pinOut,poles:!!lastShot.poles});}
  // WHERE IT LAST CROSSED THE EDGE of the water or the boundary, found on the
  // ball's own path (relief.js). A ball stopped by a house that is out of bounds
  // never crossed the boundary line; the house is the edge, and it is where it
@@ -6627,10 +6671,13 @@ function hudInsets(now){
  hudInsetsCache=ins;
  return ins;
 }
-// The wind's bearing on screen, for the round screen's wind chip.
+// The wind's bearing on screen, for the round screen's wind chip. `arrowWind`:
+// the compass bearing it last drew, for the lab (smoke `weather-wind`).
+var arrowWind=null;
 function setWindArrow(){
  const hud=$('roundHud');if(!hud)return;
- const wind=settings.windDirection||0;
+ // The stroke about to be played's (windFor: `settings` itself when steady).
+ const wind=arrowWind=windFor().windDirection||0;
  let bearing=-wind;
  try{bearing=view.cameraHeading()-wind;}catch{}
  // On the arrows themselves, the only things that read it: set on the whole
@@ -6949,7 +6996,7 @@ function drawRoundHud(){
  // THE WIND, alone at the top centre (round 13: the hole panel stands alone at
  // the top left; the rise to the hole went to the pin's marker).
  const rise=course.height(course.pin.x,course.pin.z)-course.height(round.position.x,round.position.z);
- setHtml($('rhSubs'),conditions({wind:settings.wind,playsLike:putt?null:playsLikeYards,rise,putting:putt}).filter(k=>k.id==='wind').map(k=>({...k,unit:'MPH WIND'})).map(k=>
+ setHtml($('rhSubs'),conditions({wind:windFor().wind,playsLike:putt?null:playsLikeYards,rise,putting:putt}).filter(k=>k.id==='wind').map(k=>({...k,unit:'MPH WIND'})).map(k=>
   `<div class="rh-sub" data-sub="${k.id}"><span>${k.id==='wind'?WIND_SVG:''}${escape(k.value)}${k.unit?` <small>${escape(k.unit)}</small>`:''}</span></div>`).join('')
   +`<div class="rh-sub" data-sub="cam"><span><small>CAM</small>${escape(cameraName({mode:view.config.mode,sim:!!view.config.sim,tour:!!tour}))}</span></div>`);
  // The golfer cards.
@@ -7089,7 +7136,7 @@ function drawPauseInfo(){
  // only until the designer was removed, 2 November 2026; not a built course's,
  // a range's or an endless run's).
  if($('pauseBook'))$('pauseBook').hidden=rangeMode||!(world&&!world.built&&!round?.endless);
- $('pauseConditions').textContent=`${settings.wind} mph wind · ${Math.round(course.bio.temperature*9/5+32)}° · ${$('clockLabel')?.textContent||''}`;
+ $('pauseConditions').textContent=`${windMph(windFor())} mph wind · ${Math.round(course.bio.temperature*9/5+32)}° · ${$('clockLabel')?.textContent||''}`;
  // THE ROOM CODE IS SHOWN HERE ONLY in a round (the owner, 20 November 2026):
  // the host's row opens the room (who is in, watching, seated from the next
  // tee); a guest's copies the code.
@@ -9265,6 +9312,20 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
    // `hand` like every group the editor builds: a save without it is refused on
    // reload (validateSave), so a lab round could never be continued.
    group||{players:[{name:'Bench',team:'A',hand:'RH'}],mode:'stroke',tee:'blue'}),
+  // WEATHER WITHOUT A CONTROL (piece 2, step C5c; smoke `weather-wind`): the
+  // round in play switched to a weather choice, 'steady' taking the key away
+  // as a round that never had one. The lab's only: no menu offers weather
+  // until step C6. Answers the choice, whether weather is on here, the seed.
+  weather:choice=>{
+   if(choice!==undefined){if(weatherChoice(choice)==='steady')delete settings.weather;else settings.weather=weatherChoice(choice);playsLikeKey='';targetKey='';updateHUD();}
+   return {weather:weatherChoice(settings.weather),on:weatherHere(),seed:weatherSeed()};
+  },
+  // The wind as the round screen shows it for the stroke about to be played
+  // (the chip's number, the arrow's compass bearing), that stroke's key and
+  // wind, the course's own, and the wind the last shot was flown in.
+  wind:()=>{const w=windFor(),chip=document.querySelector('#rhSubs [data-sub="wind"]')?.textContent??'';
+   return {shown:{mph:Number(chip.match(/[0-9]+/)?.[0]??NaN),direction:arrowWind},stroke:{...strokeKey(round)},wind:w.wind,windDirection:w.windDirection,
+    course:{wind:settings.wind,windDirection:settings.windDirection},flown:lastShot?.flownWind?{...lastShot.flownWind,stroke:{...lastShot.key}}:null};},
   // Which view the camera is in, so a run can state what it measured rather
   // than assuming. 'player' is down at the ball; 'overview' is the whole hole
   // and is much the heavier of the two.

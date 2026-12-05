@@ -25039,10 +25039,12 @@ at 3 m and 2 degrees a frame) and `pop-teleport-high` (a 180 m jump). Not
 seen in motion, not played; Low and Ultra not pictured. On Phone only a few
 streaks show in a frame (about 70 on screen by the window's sums).
 
-**The owner's two looks are open** (the work page, `q-p2-rain-streaks`:
-fine / steady / heavy; `q-p2-rain-distance`: veil 400 m and 3 km / close
-200 m and 2 km / thick 120 m and 1.2 km). The code uses B for both until
-they answer.
+**The owner's two looks, answered** (the work page, 4 December 2026, 11:41
+pm): the streaks "B: steady" (`q-p2-rain-streaks`; the choices were fine /
+steady / heavy) and the distance "B: close, fading from 200 m, gone by 2 km"
+(`q-p2-rain-distance`; veil 400 m and 3 km / close 200 m and 2 km / thick
+120 m and 1.2 km). Both are what the code already used, so the shower's two
+values are the owner's picks now, no longer placed defaults.
 
 **Left out**: splashes on the ground and the ball, drops on the lens (new
 draws or a full-screen pass); rain stopping at the canopy (a height map read
@@ -25170,14 +25172,16 @@ takes fairways and greens to medium, and soaked to soft.
   row's restitution, which firmness moves, as between the Soft and Firm
   settings. A putt that does not reach the cup is bit-identical.
 
-**Putting speed on wet greens: not built.** Realism mostly wants wet greens
-slower (no figure found here); the plan's option (c) read "softer, slower
-greens" and placed a 1.5 ft Stimp drop, but the owner's own words were
-"Softer greens and less fairway roll". An open question for the owner on the
-work page (`q-p2-wet-putts`). Built, it would lower `stimp` in `wetTurf` and
-touch the putt meter's full length and the blue stop (`puttRange`), the
-golfer's putt read (its captured turf), the Stimp readouts and the blue
-stop's cache key.
+**Putting speed on wet greens: decided, not built yet.** Realism mostly
+wants wet greens slower (no figure found here); the plan's option (c) read
+"softer, slower greens" and placed a 1.5 ft Stimp drop, while the owner's
+first words were "Softer greens and less fairway roll". Asked on the work
+page (`q-p2-wet-putts`), the owner answered on 4 December 2026, 11:41 pm:
+"B: yes, a little slower when wet". To be built with C6 (TODO; the plan is
+local, docs/studies/fairway-1-0/p2-wet-play/PUTTS-PLAN.md): it lowers
+`stimp` in `wetTurf` and touches the putt meter's full length and the blue
+stop (`puttRange`), the golfer's putt read (its captured turf), the Stimp
+readouts and the blue stop's cache key.
 
 **Sources.**
 - USGA, *Agronomic Impacts on Bounce and Roll Distance* (Distance Insights,
@@ -25277,9 +25281,11 @@ stated none of them):**
   code (`rules.weatherRound`), so the friend meets the challenger's own
   fronts; chosen otherwise, the friend's own round. A golfer who played a
   friend's weather passes the friend's id on in their own code (main.js
-  `weatherRoundId`). Gusts are keyed on the seat too (weather.js), so a
-  friend at another seat meets the same fronts and different gusts
-  (unverified in play; owed to C5c).
+  `weatherRoundId`). Gusts are keyed on the seat too (weather.js): since
+  C5c the code carries the challenger's seat (`rules.weatherSeat`), so the
+  REPLAY of the challenger's shots meets the challenger's own gusts; the
+  friend's own shots are keyed on the friend's seat, so a friend at another
+  seat meets the same fronts and their own gusts (below).
 - **'forecast'**: the week's seed (C6 passes it); until then the course's.
 - **The stroke's wind** (`strokeWind`): `weatherAt`'s wind for (hole, seat,
   stroke); with weather off, the course's own two numbers untouched, so a
@@ -25288,9 +25294,9 @@ stated none of them):**
   (rival.js `strokeOf`), as weather.js reads it -- a whole stroke 1 to 999,
   anything else (a decimal putting mode's fractional count) as 1, which is
   what `weatherAt` makes of it. main.js `finishShot` passes it only when
-  `weatherOn(...)`, so a steady round's log has no `k`. Unverified, owed to
-  C5c: that `round.stroke` at `finishShot` is the stroke the shot was struck
-  as (C5c takes the key at the swing and should store that one).
+  `weatherOn(...)`, so a steady round's log has no `k`. Since C5c the stroke
+  logged is the key taken at the swing (`lastShot.key.stroke`), not
+  `round.stroke` read when the ball settles.
 
 **The resumed round (closed).** `resumeRound` laid the save's settings over
 the live ones, so a steady save (no `weather` key) took the live round's
@@ -25309,9 +25315,9 @@ characters, checksum `r8xqd4`; the rules without weather). The checksum
 covers the text of both parts, so the extra varint moves nothing in its
 layout. `describeRules` and `rulesDiff` never show the id; a forged id is
 dropped on reading. `rivalTrails` flies the replay's ground on the
-challenger's seed; its wind is still the course's until C5c.
+challenger's seed; its wind follows in C5c (below).
 
-**Findings for C5c (read, not run):**
+**Findings for C5c (read, not run; acted on in C5c, below):**
 - Rooms admit only the same game version (online/session.js `doorProblem`:
   the same protocol and `GAME_VERSION`), so no copy that flies steady can
   share a room with one that flies changing weather.
@@ -25343,6 +25349,101 @@ challenge, cpu-group), each passed; the ground fingerprints, every biome
 unchanged. NOT run: the whole suite, the whole smoke run. No smoke journey
 resumes a saved round, so the resume fix is proven by its Node test only. No frame
 measurement: nothing is drawn. No version number moves.
+
+### Weather (piece 2): steps C5c and C5e, the wind shown is the wind flown (4 December 2026)
+
+**What it is.** main.js `windFor(key)`: the one place a round's wind is
+read. Every reader asks it with the stroke's key (weather.js `shotKeyOf`:
+hole, seat, stroke): the flight (`flyShot`), a computer golfer's flight
+flown ahead, a friend's replay (`rivalTrails`), plays like, the opening aim
+(`defaultAim`), the blue stop (`drawTarget`), the wind chip's number and
+arrow (`setWindArrow`), the pause line, and (C5e) the computer golfers' and
+the caddie's plans. With weather off -- a steady round (every round today),
+the range, a practice challenge, a tour event -- it returns `settings`
+ITSELF, so every reader reads `settings.wind` and `settings.windDirection`
+as before; with weather on it returns stroke-wind.js `strokeWind`'s answer,
+kept for its key (the arrow asks every frame). Nobody can choose weather
+until C6: it is reachable only through the lab (`lab.weather`). Not seen by
+a person.
+
+**The key is taken at the swing** (`takeShot`: `remote?.key ??
+strokeKey(round)`) and kept with the shot (`lastShot.key`, with the wind it
+was flown in, `lastShot.flownWind`), so the wind flown, the ground it lands
+on (`holeTurf({key})`) and the stroke a friend's challenge logs
+(`finishShot` logs `lastShot.key.stroke`) are one key. A computer golfer's
+flight flown ahead carries the key it was flown on; with weather on it is
+reused only on the same key, and steady it is reused exactly as before (the
+key is compared only when `weatherHere()`). **A remote shot flies on its
+MESSAGE's key**: onlineWatch (guest) and onlineHostShot (host) pass
+`messageKey(round, message)` (stroke-wind.js: the message's hole, seat and
+stroke; a scramble's seat its team's first, as `shotKeyOf` keys it) into
+`takeShot`. No message changed (protocol.js untouched).
+
+**A friend's replay**: each re-flown shot in its own stroke's wind (the
+code's `strokes`, part one) at the challenger's seat (`rules.weatherSeat`,
+new in a code with weather, never shown; PLACED, the session's: the gusts
+are the seat's, so the replay meets the challenger's own gusts), from the
+challenger's seed. A steady code carries none of them and its shots fly in
+the course's wind. **Fixed on the way:** a steady code has no `weather` key,
+and `holeTurf`'s and `windFor`'s defaults read a missing one as this round's
+own, so a steady challenge replayed in a round with weather would have taken
+that weather; `rivalTrails` now reads `rival.rules.weather ?? 'steady'`. A
+friend's OWN shots are keyed on the friend's own seat: a friend at another
+seat meets the challenger's fronts (the same seed, when the weather choice is
+the same) and their own seat's gusts.
+
+**What the player sees** (D6): the wind chip's number (whole mph, as the
+chip always rounded) and arrow, and the pause line (whole mph with weather
+on; the course's own number untouched when steady, the line the same to the
+character). The flag, grass, trees, water and cloud banks keep the course's
+wind (the scene's wind, a look for the owner, not built), so with weather on
+the flag may point up to 35 degrees off the arrow.
+
+**C5e, the computer golfers and the caddie**: with weather on, main.js passes
+the stroke's wind (`windAt()`, a local vector) to `shotSteps({wind})` and
+caddie.js `suggestSteps({wind})` (`planSteps(..., {wind})`); golfer.js
+`air(h)` reads it before its own course wind. Steady, nothing is passed and
+the code path is the one it was. At 'normal' (theirs) `targetShare` leaves
+wind out of a plan, so the change reaches only a putt read's flight.
+
+**A steady round is today's game, reader by reader:** flyShot `windAt()` =
+`localWind(settings, course.rotation)` and `holeTurf` returns
+`settings.turf`; rivalTrails the same with the rival's turf; plays like and
+the blue stop key on `w.wind, w.windDirection` with `w === settings`, the
+same strings; the opening aim the same vector; the arrow and the chip read
+`settings`' own numbers (`conditions` rounds as before); the pause line
+prints `settings.wind` untouched; a computer golfer's flight flown ahead is
+reused as before; the golfers and the caddie receive nothing new. Per frame,
+steady: `weatherOn`'s comparison, and the arrow writes one variable for the
+lab. The helpers are function declarations (and the memo a `var`), so a HUD
+drawn during start-up meets no temporal dead zone.
+
+**Checks.** tests/wind-wiring.test.mjs (new, 2, text like leaves-wiring): no
+`settings.wind`, `settings.windDirection` or `localWind(settings` in main.js
+outside three listed reads (windFor's memo key, the chip's steady words, the
+lab's report), every `localWind` in main.js of the stroke's wind, and every
+reader's line on the helper with the stroke's key. tests/stroke-wind.test.mjs
+(+1, 8): `messageKey` keys a message as `shotKeyOf` keys the striker's own
+round, scramble included. tests/rival.test.mjs (16; one test extended):
+`weatherSeat` round-trips, a bad one dropped. New smoke journey
+`weather-wind`: a round switched to changing weather through `lab.weather`,
+four strokes each shown before the swing equal to the wind it was flown in
+and the same stroke key, the wind moving between strokes, then the same
+round steady showing and flying the course's own wind. Checked by the
+session beside a game, 4 December 2026: `npm run test:changed -- --jobs 1`,
+136 tests in 17 files, none failing; one build; `weather-wind` passed first
+time (four strokes shown equal flown, the wind moved, then steady). Then,
+before the commit and still beside a game, one job at a time (4 to 5
+December 2026): the whole suite, `npm test -- --jobs 1`, 2,189 tests in 278
+files, 2,188 passing and none failing (the runner's own line; the one test
+not counted as a pass was not traced); every smoke journey as its
+own run, all 52 passed, checked by name against `smoke.mjs --list`; the
+biome fingerprints, every biome unchanged. No frame measurement: nothing is
+drawn. No version number moves. Not seen by a person, and no player can
+reach it until the weather controls are built (C6).
+
+**Not built:** C5f (the sky by the hole, `rainAhead` before the build; owes a
+frame measurement) and the scene's wind (a look for the owner).
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

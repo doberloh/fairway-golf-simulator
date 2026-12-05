@@ -75,6 +75,15 @@ export function resumedSettings(live = {}, saved = {}) {
 
 // THE KEY OF THE STROKE ABOUT TO BE PLAYED, from the round (weather.js).
 export const strokeKey = round => shotKeyOf(round);
+// THE KEY OF A SHOT STRUCK ON ANOTHER MACHINE (step C5c), from its message
+// (protocol.js `flown` and `shot` carry hole, seat and stroke): the message's
+// own numbers, never this copy's round, which may lag while turns interleave.
+// A scramble's seat is its team's first, as `shotKeyOf` keys it.
+export function messageKey(round, {hole, seat, stroke} = {}) {
+ const p = round?.players?.[seat];
+ const s = round?.mode === 'scramble' && p ? Math.max(0, round.players.findIndex(q => q.team === p.team)) : seat;
+ return {hole, seat: s, stroke};
+}
 
 // THE WIND ONE STROKE IS FLOWN IN, in the course's own terms ({wind mph,
 // windDirection degrees}, ready to spread over the settings for

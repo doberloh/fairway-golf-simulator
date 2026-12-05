@@ -80,7 +80,15 @@ export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', set
  const turf = turfConfig(settings.turf), wind = h => localWind(settings, h.rotation || 0);
  const list = Object.entries(clubs).filter(([id]) => id !== 'putter');
  const putter = clubs.putter;
- const air = h => ({wind: wind(h), altitude: h.bio?.altitude ?? 0, temperature: h.bio?.temperature});
+ // THE STROKE'S WIND (piece 2, step C5e): a round with weather passes the wind
+ // of the stroke being planned (`wind`, a local vector as `localWind` gives),
+ // to `shotSteps` or `planSteps`, so the plan reads the wind the ball will be
+ // flown in. Nothing passed (a steady round, every round today), the golfer
+ // reads the course's wind as it always did. At 'normal' (the golfers'
+ // difficulty) `targetShare` leaves the wind out of the plan, so it changes
+ // what they play only where a flight is flown here (`fly`, a putt read).
+ let strokeWind = null;
+ const air = h => ({wind: strokeWind ?? wind(h), altitude: h.bio?.altitude ?? 0, temperature: h.bio?.temperature});
  const E = (surface, metres) => strokesFor(skill.handicap, surface, metres);
 
  // The spread of a full shot with a club, as fractions of the distance:
@@ -166,7 +174,8 @@ export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', set
  // twenty times running -- the old memory counted only shots from the very
  // same spot, a drop moves the ball, and the game never passed it in.
  // PLACED: 30 m, 1.5 strokes, three.
- function* planSteps(h, from, lie, {avoid = 0, stuck = 0, burned = null} = {}) {
+ function* planSteps(h, from, lie, {avoid = 0, stuck = 0, burned = null, wind: given} = {}) {
+  if (given !== undefined) strokeWind = given;
   const pin = h.pin, toPin = Math.hypot(pin.x - from.x, pin.z - from.z), yds = toPin / YARD;
   const rise = h.height(pin.x, pin.z) - h.height(from.x, from.z), sand = lieClass(lie) === 'sand';
   const options = [];
@@ -272,7 +281,8 @@ export function computerGolfer({handicap = 15, traits = {}, seed = 'golfer', set
  // `shotSteps` is the same shot in steps (see `planSteps`); `stuck` and
  // `last` move only when it finishes, so one dropped half way (the turn
  // cancelled) leaves the golfer as it was.
- function* shotSteps({hole: h, from, key = '', pressure = 0, avoid = 0, fly = true}) {
+ function* shotSteps({hole: h, from, key = '', pressure = 0, avoid = 0, fly = true, wind: given = null}) {
+  strokeWind = given;
   const rnd = seeded(`${seed}|${key}`), lie = lieAt(h, from.x, from.z);
   const nerves = 1 + .25 * (1 - skill.nerve) * Math.min(1, Math.max(0, pressure));
   // The ball is played from where the last shot finished (or from where it

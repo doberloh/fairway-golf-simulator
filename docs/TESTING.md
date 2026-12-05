@@ -341,7 +341,7 @@ the courses several suites share, and builds many at once on worker threads
   their metres printed. main.js `holeTurf`, its wiring, is not seen by Node:
   smoke flies balls through it, and nobody can choose weather until C6.
 - **A stroke's wind and the round's weather seed** (piece 2, step C5 part
-  one, 4 December 2026) -- `stroke-wind` (7 tests, under a second): weather
+  one, 4 December 2026; 8 tests since C5c) -- `stroke-wind` (under a second): weather
   on only when chosen, never on the range, a practice challenge or a tour
   event; steady is today's wind to the bit for every hole, seat and stroke;
   one key one wind on two copies, weatherAt's own; the seed rules (the
@@ -352,9 +352,21 @@ the courses several suites share, and builds many at once on worker threads
   steady. `rival` adds three: a steady code pinned byte for byte to the
   build before (a99d6066); a code with weather round-tripping each shot's
   stroke (a penalty drop's skipped number kept) and its weather round, never
-  shown; the log's strokes through a save, and an older log. Nothing flies
-  in the stroke's wind until C5c, whose smoke journey will prove the wind
-  shown is the wind flown.
+  shown (since C5c also the challenger's seat, `weatherSeat`, a bad one
+  dropped); the log's strokes through a save, and an older log. Since C5c,
+  `stroke-wind` also holds `messageKey` (a remote shot's key from its
+  message) to `shotKeyOf`, scramble included.
+- **The wind shown is the wind flown** (piece 2, step C5c, 4 December
+  2026) -- `wind-wiring` (2 tests, text, as `leaves-wiring` reads main.js
+  for `leavesFor`): no `settings.wind`, `settings.windDirection` or
+  `localWind(settings` in main.js outside `windFor` and three listed
+  exceptions (its memo key, the chip's steady words, `lab.wind`'s report);
+  every `localWind` in main.js of the stroke's wind; and every reader on the
+  helper with the stroke's key -- the flight, a computer golfer's flight
+  flown ahead, a remote shot's message key (onlineWatch, onlineHostShot), a
+  friend's replay on its strokes, plays like, the opening aim, the blue
+  stop, the chip, the arrow, the pause line, the golfers' and the caddie's
+  plans (only with weather on). The smoke journey `weather-wind` plays it.
 - **The weather as drawn** (piece 2, steps C1 and C3, 4 December 2026) --
   `weather-look` (15 tests, under a second; the two on rain since step C2: rain
   counts only under a deck, so `{cover 0, rain 1}` is still a steady frame and
@@ -925,6 +937,7 @@ putt now waits 30 s for the card, and the journey logs how long it took.
 | `profile`, `bag`, `look`, `level-up` | players, bags, looks, levels |
 | `challenge`, `challenge-week`, `weekly` | the Challenges screen's seven tabs and 36 cards, closest to the pin to its results with nothing saved as a round, a putting challenge holing out, a range one on the range, a long drive; the challenge of the week from its card to a ball played, nothing saved as a round; `challenge-more`: seven tabs and 36 cards, Every par 3 moving from hole to hole, a head-to-head refused alone and played by two, Bogey-free nine and Sudden death started as real rounds that save; the course of the week |
 | `friend-challenge` | a friend's challenge made in Node with the page's version (`window.lab.version`), pasted on Play's card and read, its nine-hole round started, the save remembering it and logging a shot, and the scorecard showing the friend's row. Passed on the real GPU on 20 October 2026, in 16 s |
+| `weather-wind` (piece 2, step C5c, 4 December 2026) | a nine-hole course in a 12 mph wind switched to changing weather through `window.lab.weather` (no menu offers weather until C6); four strokes (fewer if the hole is finished), each one's wind chip number and arrow bearing read before the swing equal to the wind it was flown in, with the same stroke key (`window.lab.wind().flown`), and at least two different winds among them; then the same round steady, the course's own wind shown and flown. Passed first time beside a game on 4 December 2026. Weak points: if the hole is finished within the four strokes the steady part may check nothing (it does not move to the next hole); it waits on the chip and arrow being redrawn for the stroke about to be played |
 | `range`, `range-greens`, `studio` (round 13: the settings are the whole-screen sheet with Grow this landscape and no bar, desktop to phone) | the driving range; `range-greens`: Range controls closed and reopened from the view bar, a ball finishing on the 100 target's green, the putt and chip stations on the short-game green, a slope that regrows it and can be read, and the CSV and PDF downloads; Course studio grows a course and saves it through the name box (20 October 2026), and it is listed in Saved courses from the menu |
 | (note) `ball-light-hole-out`, 30 October 2026 | On a failure it now writes each late program's switches, and -- run with `--file bench/shots/dist-exp/index.html`, the capture build -- the mesh using it, to bench/shots/smoke/late-shaders.txt. That is what found the pond and the hidden planting first drawn in the hole-out flyover (PROJECT_HANDOFF *EVERY PROGRAM IS DRAWN ONCE BEHIND THE LOADING SCREEN*). |
 | `course-pieces-round` (was `architect-round`; renamed 2 November 2026 when Architect went) | A saved generated course (Classic Parkland), with its markings and animals (no clubhouse or paths since 8 November 2026), played from Saved courses: two full shots down hole 1, a drop by the pin, putts to the hole-out, with no error |

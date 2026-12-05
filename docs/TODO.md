@@ -950,10 +950,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   December 2026: the whole suite (2,119 tests, none failing), the ground
   fingerprints unchanged, all 51 smoke journeys. Not seen in the game,
   because there is nothing to see.
-  - **Owed by C5, found in C0, closed by C5 part one (below)** except the
-    replay's wind: a challenge code with weather now carries each shot's
-    stroke (*A FRIEND'S CHALLENGE LOG CARRIES NO STROKE NUMBER*; flying the
-    replay in it is C5c); a resumed round reads its own weather (*A RESUMED
+  - **Owed by C5, found in C0, closed by C5 (below):** a challenge code with
+    weather carries each shot's stroke and the challenger's seat, and the
+    replay flies in them (*A FRIEND'S CHALLENGE LOG CARRIES NO STROKE
+    NUMBER*, closed by C5c); a resumed round reads its own weather (*A RESUMED
     ROUND TAKES THE LIVE WEATHER*, closed); a changing round's seed is the
     course's seed with the round's `uid`, a friend in the same weather the
     challenger's id from the code (PLACED; `holeTurf` reads it).
@@ -1037,10 +1037,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     expected under clear there, but not measured. If it measures slower,
     Phone loses its streaks (`RAIN_TIERS.phone` to 0) and keeps the grey, the
     fog and the rough water.
-  - **The owner's two looks are open on the work page**
-    (`q-p2-rain-streaks`: fine / steady / heavy; `q-p2-rain-distance`: veil
-    400 m and 3 km / close 200 m and 2 km / thick 120 m and 1.2 km). The code
-    uses B for both until they answer.
+  - **The owner's two looks, answered** (the work page, 4 December 2026,
+    11:41 pm): the streaks "B: steady" (`q-p2-rain-streaks`) and the
+    distance "B: close, fading from 200 m, gone by 2 km"
+    (`q-p2-rain-distance`). Both are what the code already uses, so the
+    shower's two values are the owner's picks now, no longer placed
+    defaults.
   - **Not built:** rings on the water (W2), a later option for the owner from
     pictures once the streaks and W1 have been seen.
   - **Weak points, seen in the pictures:** on Phone only a few streaks show
@@ -1062,9 +1064,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - **Owed, with the card free:** the whole suite; the whole smoke run;
     `tools/ball-bench.mjs` (dry, expected unchanged); `tools/ai-bench.mjs`
     on a wet round, once a round can be wet.
-  - **Open for the owner on the work page:** slower putting on wet greens
-    (`q-p2-wet-putts`; not built; the owner's words were "Softer greens and
-    less fairway roll").
+  - **Wet greens putt a little slower: decided, to be built with C6** (the
+    owner on the work page, 4 December 2026, 11:41 pm, `q-p2-wet-putts`:
+    "B: yes, a little slower when wet"). Open work: a Stimp drop in
+    `wetTurf` (about 1 ft at wetness 0.5, PLACED), held at or above the Stimp
+    range's floor, and every putting reader on the hole's turf -- the putt
+    meter's full length and the blue stop (`puttRange`, and its cache key),
+    the computer golfer's putt read (its turf captured when it is made), the
+    Stimp a player is shown. A steady round must putt to the bit as today.
+    Plan: docs/studies/fairway-1-0/p2-wet-play/PUTTS-PLAN.md (local).
   - **The seed `holeTurf` reads is PLACED** since C5 part one: the course's
     seed with the round's `uid` (a friend in the same weather, the
     challenger's id), main.js `weatherSeed()`.
@@ -1096,49 +1104,92 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   biome unchanged. No smoke journey resumes a saved round, so the resume
   fix is proven by its Node test only. Not seen in the
   game; nothing reachable by a player until C6. No version number moves.
-  - **Remaining.** C5c, C5e and C5f are not committed until the whole suite
-    and the whole smoke run have run with the card free.
-    - **C5c, the flight and the shown wind:** every wind reader on
-      stroke-wind.js `strokeWind` (flyShot with a stroke key; a remote shot
-      on its MESSAGE's hole, stroke and seat, which onlineWatch and
-      onlineHostShot drop today); the wind chip's number and arrow and the
-      pause line; plays like, the opening aim, the blue stop and their cache
-      keys; `rivalTrails`' wind on the code's strokes; the stroke logged as
-      the key taken at the swing; a `window.lab` hook and a smoke journey
-      proving the wind shown is the wind flown.
-    - **C5e:** the computer golfers' and the caddie's plan in the stroke's
-      wind (an `air` override; no change to their play at 'normal').
+  - **Found:** rooms admit only the same game version (`doorProblem`), so
+    no mixed versions share a room; the clock-off view is Blueprint only,
+    which play never builds.
+
+  **C5c and C5e, the wind shown is the wind flown: BUILT, reachable only
+  through the lab until C6** (4 December 2026; RESEARCH, *steps C5c and
+  C5e*). main.js `windFor` is the one place a round's wind is read (the
+  flight, a friend's replay, plays like, the opening aim, the blue stop, the
+  wind chip's number and arrow, the pause line); the stroke's key is taken at
+  the swing and kept with the shot (the stroke logged is that key's); a
+  remote shot flies on its message's key (`messageKey`); a friend's replay
+  flies each shot on its own stroke at the challenger's seat
+  (`rules.weatherSeat`); a steady challenge code is steady even in a round
+  with weather (fixed); golfer.js and caddie.js read the stroke's wind with
+  weather on; `lab.weather`, `lab.wind`; tests/wind-wiring.test.mjs and the
+  smoke journey `weather-wind`. A steady round reads every wind as before.
+  Checked by the session beside a game: `npm run test:changed -- --jobs 1`,
+  136 tests in 17 files, none failing; one build; `weather-wind` passed.
+  Before the commit, one job at a time: the whole suite (2,189 tests, 2,188
+  passing, none failing), all 52 smoke journeys each as its own run, and the
+  biome fingerprints (every biome unchanged). Not seen by a person, and not
+  reachable by a player until C6.
+  - **Remaining for C5:**
     - **C5f:** the sky by the hole (`view.weather` set at `arriveAtHole`),
       `rainAhead` set before the course is built; owes a frame measurement
       (a steady round level with the build before, a cover change behind a
       hole's start timed for the pond retake). `arriveAtHole` is not always
       behind a camera move: a mid-hole resume, and a reconnect on the same
       hole keeps its sky.
-    - **The scene's wind** (flag, grass, trees) is left out of this pass: a
-      look for the owner.
-  - **Unverified, owed to C5c:** that `round.stroke` at `finishShot` is the
-    stroke the shot was struck as; a friend at another seat meets the same
-    fronts but different gusts.
-  - **Found:** rooms admit only the same game version (`doorProblem`), so
-    no mixed versions share a room; the clock-off view is Blueprint only,
-    which play never builds.
-  - **Owed, with the card free:** the whole suite and the whole smoke run.
+    - **The scene's wind** (flag, grass, trees, water, banks): not built, a
+      look for the owner; with weather on the flag can point up to 35
+      degrees off the arrow.
+  - **Known:** a friend's own shots are keyed on the friend's seat, so a
+    friend at another seat meets the challenger's fronts and their own gusts;
+    the replay of the challenger's shots meets the challenger's gusts.
 - [ ] **3. Built courses in their real place.** Three parts: the real
-  horizon round a built course in place of one kind of scenery a side; the
-  real colours of its unmown ground as broad tones; real buildings and
-  bridges. **To prove first:** that the builder's page can fetch height data
-  for the country round a course. **The owner's calls:** colours read from
-  aerial pictures in shared course files; a real course's clubhouse, after
+  horizon round a built course in place of one kind of scenery a side; more
+  kinds of ground to paint with by hand; real buildings and bridges. **To
+  prove first:** that the builder's page can fetch height data for the
+  country round a course. **Colours read from aerial pictures are dropped**
+  (the owner, 5 December 2026: "i think aerial colors is a bad idea. I think
+  it would be much better to just code in more variety of ground types,
+  ground fill, bushes, colors, etc that the user can paint with manuallt.
+  And we can also add those into the height generation steps in the
+  builder."). So the second part is more ground types, ground fills, bushes
+  and colours in the builder's paint tools, and the same kinds laid by the
+  builder's own steps that make a course from height data (the session's
+  reading of the last sentence: a first pass from slope, height and hollows
+  that the player then paints over; to confirm when the piece is planned).
+  One kind the owner named as missing (5 December 2026, "Just thoughts"):
+  "REALLY dense forest areas that have either tall bushes, or tons of young
+  trees". It draws a great deal more than open woods, so it needs a cheap
+  way to be drawn before it is offered (the frame-rate rule).
+  **The owner's call still open:** a real course's clubhouse, after
   clubhouses left generated courses on 8 November 2026.
 - [ ] **4. Game Night.** One screen that runs an evening for a group: quick
   games in turn, one ball each, a score across games and a winner. Up to
   four golfers as a round is today; more is extra work, and the owner's
   call.
-- [ ] **5. The Combine and Coach.** A set test of about 40 shots scored out
-  of 100 with a line a skill, then drills for the weakest part and a chart
-  of the change. Needs shots kept by club across sessions. Launch-monitor
-  first, and a real monitor through the bridge is still unplayed (*Only the
-  owner can check*).
+- [ ] **5. A large graphics improvement, not yet chosen.** The Combine and
+  Coach was dropped by the owner on 5 December 2026 ("Im not a huge fan of
+  piece 5. Can we replace that with another large graphics improvement?";
+  IDEAS.md, *Turned down*). Six candidates were put to the owner on the
+  work page on 5 December 2026, from a read of the code and of pictures
+  already taken, with nothing built or measured: deep woods (a wood with an
+  edge of young trees and tall bushes, a dark floor and a closed canopy;
+  recommended, because trees deep inside a closed stand could stop being
+  drawn, which is not proven); the country round each generated landscape;
+  the green complex up close; ink and paint; a golfer at the ball; a
+  livelier course (not recommended). **The owner turned all six down the
+  same night** ("i dont like any of these and option A and B are in piece
+  2.", on the work page; "come up with some other options", in the chat):
+  none is offered again, and nothing about how dense woods are or about far
+  horizons is offered as a piece of its own (the session's reading of the
+  second half: the owner counts those as covered by the pieces planned). **A
+  second set of seven was put on the page at 1:05 am on 5 December**, again
+  from the code and existing pictures with nothing measured: every tree and
+  plant rebuilt the way it grows, lighter, with far versions made by hand
+  (recommended: the remake the owner said on 5 November would be carried to
+  the other models, and the one with a clear saving); rock on the course
+  remade for each landscape; the shot's moments (sand, splash, landing
+  puff, divot, pitch mark; no saving of its own); water that reads as water;
+  a sharper, steadier picture for fewer pixels; seasons that look right;
+  hole introductions and flyovers as a show. Looked at and not offered:
+  buildings on generated courses, flower beds. The owner has not picked.
+  Nothing is built until one is picked and its turn comes.
 - [ ] **Every graphics change leaves the frame rate better on every tier**
   (the owner, 29 November 2026), measured against the build before it; the
   build before piece 1 is `bench/ab/1-0-before/index.html` (local, 0.9.24),

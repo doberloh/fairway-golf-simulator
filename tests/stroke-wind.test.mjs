@@ -4,7 +4,7 @@
 // rules; a resumed save keeps its own weather.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {weatherOn, roundWeatherSeed, strokeWind, strokeKey, resumedSettings, isRoundId} from '../src/stroke-wind.js';
+import {weatherOn, roundWeatherSeed, strokeWind, strokeKey, resumedSettings, isRoundId, messageKey} from '../src/stroke-wind.js';
 import {weatherAt} from '../src/weather.js';
 import {Round} from '../src/game.js';
 import {DEFAULT_COURSE} from '../src/settings-schema.js';
@@ -95,6 +95,19 @@ test('the stroke key: a mulligan replays the same stroke, a scramble team shares
  const keys = mates.map(i => { sc.active = i; return strokeKey(sc); });
  for (const k of keys) assert.deepEqual(k, keys[0]);
  assert.equal(keys[0].seat, mates[0]);
+});
+
+test('a remote shot\'s key is its message\'s, keyed as shotKeyOf keys the striker\'s own round', () => {
+ // Stroke play: the message's own numbers, whatever this copy's round says.
+ const r = new Round({holes: 9, players: [{name: 'A', team: 'A'}, {name: 'B', team: 'B'}]});
+ assert.deepEqual(messageKey(r, {hole: 3, seat: 1, stroke: 4}), {hole: 3, seat: 1, stroke: 4});
+ // The striker's copy, at that stroke, keys it the same.
+ for (const seat of [0, 1]) { r.active = seat; assert.deepEqual(messageKey(r, {hole: r.hole, seat, stroke: r.stroke}), strokeKey(r)); }
+ // A scramble: any teammate's message keys on the team's first seat.
+ const sc = new Round({holes: 9, mode: 'scramble', players: [{name: 'A', team: 'B'}, {name: 'B', team: 'A'}, {name: 'C', team: 'B'}, {name: 'D', team: 'A'}]});
+ assert.equal(messageKey(sc, {hole: 0, seat: 2, stroke: 1}).seat, 0);
+ assert.equal(messageKey(sc, {hole: 0, seat: 3, stroke: 1}).seat, 1);
+ for (const seat of [0, 1, 2, 3]) { sc.active = seat; assert.deepEqual(messageKey(sc, {hole: sc.hole, seat, stroke: sc.stroke}), strokeKey(sc)); }
 });
 
 test('a resumed round takes the save\'s own weather, never the live one', () => {

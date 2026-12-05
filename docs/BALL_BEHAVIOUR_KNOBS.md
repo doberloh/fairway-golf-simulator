@@ -62,7 +62,7 @@ challenger's weather choice gets the challenger's.
 |---|---|
 | Rain to soften the fairways more or less | `WET_STEPS.course` |
 | Rain to soften the greens more or less | `WET_STEPS.green` |
-| Wet greens to putt slower too | not built: a Stimp drop in `wetTurf` (open for the owner, `q-p2-wet-putts`) |
+| Wet greens to putt slower too | not built yet: the owner chose "a little slower when wet" (4 December 2026, `q-p2-wet-putts`); a Stimp drop in `wetTurf`, to be built with C6 (TODO) |
 | How fast the course wets and dries | weather.js `WET_PER_RAIN`, `DRY_PER_HOLE` |
 | A soaked course softer than Soft | not possible with this lever: turf.js reads no firmness below -1 |
 

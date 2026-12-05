@@ -27,8 +27,11 @@ is not permission to widen an unrelated task.
 
 Five big pieces the owner chose from an idea hunt, all on the one branch
 `fairway-1-0`: the ground you stand on, sky and light by the hour, built
-courses in their real place, Game Night, and the Combine and Coach (TODO.md,
-*Fairway 1.0*). **The order is the owner's**, one piece at a time, and **the
+courses in their real place, Game Night, and a fifth still to be chosen
+(TODO.md, *Fairway 1.0*): the owner dropped the Combine and Coach on 5
+December 2026 ("Im not a huge fan of piece 5. Can we replace that with
+another large graphics improvement?") and picks its replacement from
+candidates. **The order is the owner's**, one piece at a time, and **the
 branch is merged a piece at a time and kept**: piece 1, the ground, was
 merged into `main` and released as 0.9.25 on 2 December 2026, and the owner
 sent the work back here ("merge, create patch release ... then go back onto

@@ -192,9 +192,12 @@ export function rulesOf(round, seat, settings = {}, input = 'monitor', {weatherR
   input: input === 'meter' ? 'meter' : 'monitor',
   turf,
   weather,
-  ...(weather !== 'steady' ? {weatherRound: isRoundId(weatherRound) ? weatherRound : String(round.uid)} : {}),
+  ...(weather !== 'steady' ? {weatherRound: isRoundId(weatherRound) ? weatherRound : String(round.uid), weatherSeat: seat} : {}),
  };
 }
+// `weatherSeat` (step C5c): the challenger's seat, the third part of a stroke's
+// weather key (hole, seat, stroke), so the replay meets the challenger's own
+// gusts. Never shown, like `weatherRound`.
 const WEATHER_WORDS = {steady: 'steady', changing: 'changing', forecast: 'the week’s forecast'};
 // Old codes carry no gimme circle; puttingConfig gives them the default.
 const puttingText = p => { try { return puttingName(p); } catch { return 'hole out'; } };
@@ -340,7 +343,8 @@ export function readRivalCode(code) {
  try { putting = puttingConfig(q.putting); } catch { putting = puttingConfig(); }
  const rules = {tee: isTee(q.tee) ? q.tee : 'blue', putting: {mode: putting.mode, one: putting.one, two: putting.two, three: putting.three, gimme: putting.gimme},
   ob: q.ob === 'e5' ? 'e5' : 'stroke', lie: q.lie !== false, input: q.input === 'meter' ? 'meter' : 'monitor',
-  turf: safeTurf(t), ...(weatherChoice(q.weather) !== 'steady' ? {weather: weatherChoice(q.weather), ...(isRoundId(q.weatherRound) ? {weatherRound: q.weatherRound} : {})} : {})};
+  turf: safeTurf(t), ...(weatherChoice(q.weather) !== 'steady' ? {weather: weatherChoice(q.weather), ...(isRoundId(q.weatherRound) ? {weatherRound: q.weatherRound} : {}),
+   ...(Number.isInteger(q.weatherSeat) && q.weatherSeat >= 0 && q.weatherSeat < 4 ? {weatherSeat: q.weatherSeat} : {})} : {})};
  // With weather, each shot's stroke follows its numbers (step C5d).
  const strokes = withStrokes(rules) ? [] : null;
  let shots;
