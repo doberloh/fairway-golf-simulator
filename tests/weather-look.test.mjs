@@ -62,7 +62,17 @@ test('a full deck: the key at the plan\'s .35, no shadow, the map held, no rays,
  assert.equal(l.exposure, 1);
  // At night the shade's light does not rise (only by day).
  const n = weatherLook({cover: 1, dayness: 0});
- assert.equal(n.hemiGain, 1); assert.equal(n.exposure, 1); assert.equal(n.key, KEY_OVERCAST);
+ assert.equal(n.hemiGain, 1); assert.equal(n.exposure, 1);
+ // The owner's pick for a night under a deck (C, 4 December 2026): the moon is
+ // not dimmed and the deck keeps a soft grey floor; by day there is no floor.
+ assert.equal(n.key, 1); assert.equal(n.deckFloor, .1); assert.equal(l.deckFloor, 0);
+ const sky = {top: {r: .002, g: .004, b: .02}, horizon: {r: .004, g: .006, b: .03}};
+ const grey = deckSky(n, sky);
+ const lum = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
+ assert.ok(Math.abs(lum(grey) - .1) < 1e-9, 'the night deck sits at its floor');
+ assert.ok(lum(sky.horizon) > .05 && lum(sky.horizon) < .12, 'a soft dark grey, not black and not day');
+ // No cover, no floor: a clear night is today's.
+ assert.equal(weatherLook({cover: 0, dayness: 0}).deckFloor, 0);
 });
 
 test('wherever the sun\'s map stops being redrawn, its shadow is already exactly 0', () => {

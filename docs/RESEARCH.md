@@ -24670,7 +24670,8 @@ No frame time has been measured: nothing here is called faster or level.
 said, in weather-look.js:
 | Name | Value | What |
 | --- | --- | --- |
-| KEY_OVERCAST | .35 | the key at a full deck, a share of today's (the plan's, PLACED) |
+| KEY_OVERCAST | .35 | the key at a full deck by day, a share of today's (the plan's, PLACED) |
+| KEY_NIGHT, DECK_NIGHT_FLOOR | 1, .1 | at night the moon is not dimmed by a deck, and the deck's grey is never darker than this luminance (linear); both eased out by day with `dayness`. The owner's pick, C of three; PLACED |
 | DIM_FROM, DIM_FULL | .25, .95 | the cover over which the light flattens (smoothstep), PLACED |
 | SHADOW_FROM | .25 | the shadow fades from here, PLACED ... |
 | HOLD_COVER | .85 | ... to exactly 0 here (the plan's, PLACED); from here up the sun's map is not redrawn, the god rays and the banks' ground shade stop |
@@ -24683,10 +24684,10 @@ said, in weather-look.js:
 | DECK_TOP | 1.06 | the crown a little brighter than the horizon, PLACED |
 | BANK_LIT_DECK, BANK_SHADE_DECK | 1.04, .8 | the banks' two sides as shares of the deck's grey, PLACED |
 | WATER_GREY | .5 | water's share of the way to the grey, PLACED |
-| TURF_DARK | rough .16, semi .16, fairway .14, fringe .12, green .1 | soaked turf, share of colour taken away, PLACED |
-| SAND_WET, SAND_WET_MIX | (.74, .76, .8), .7 | soaked sand: the beach's wet sand (ground.js WET SAND), not placed |
+| TURF_DARK | rough .352, semi .352, fairway .308, fringe .264, green .22 | soaked turf, share of colour taken away: the first values (.16, .16, .14, .12, .1) times 2.2, the owner's pick, B of three; PLACED |
+| SAND_WET, SAND_WET_MIX | (.74, .76, .8), 1.54 | soaked sand: the colour is the beach's wet sand (ground.js WET SAND, not placed); the mix was the beach's .7 and is now .7 times 2.2 (the owner's pick), past the beach's wet colour along the same line, about (.6, .63, .69) of dry; PLACED |
 | SHEEN_WET | .6 | the sheen cue raised by this share when soaked, PLACED |
-| BARK_DARK | .25 | soaked tree bark, share of colour taken away, PLACED |
+| BARK_DARK | .55 | soaked tree bark, share of colour taken away (.25 times 2.2, the owner's pick), PLACED |
 | WET_STEP | .05 | wetness applied in whole steps, PLACED |
 
 **Night, dusk, floodlights, the moon.** The deck's grey comes from the
@@ -24697,10 +24698,11 @@ stars, the drawn moon, the afterglow, the sun's glow and the streaks fade
 with the deck. The lamps, their shadows and their schedule are untouched (the
 block test holds that the weather code never names them); the banks' ground
 shade was already 0 while the lamps are lit. The moon is the key at night:
-its shadow fades and its map holds as the sun's does. Seen: under a full
-deck with the lamps off the course is nearly black (the moon at .35, a
-near-black dome) while the clear night is readable; two other strengths are
-on a sheet for the owner (below).
+its shadow fades and its map holds as the sun's does. As first built the
+moon was dimmed like the sun (.35) and, seen in the pictures, a full deck
+with the lamps off left the course nearly black under a near-black dome
+while the clear night was readable. The owner picked otherwise (below): at
+night the moon is not dimmed and the deck is a soft grey.
 
 **The saving under a deck (cover .85 and up), by the code**: no sun shadow
 redraw on Phone, Low and Medium; no cascade redraw on High and Ultra; no god
@@ -24803,16 +24805,20 @@ then today (fadeMaterial's copies are made when a course is built).
   together; a greens-only lift would be shader text.
 - **The fog closing in** is step C2's.
 
-**Waiting on the owner** (sheets in bench/shots/overhaul/p2-overcast-sheets/,
-local, made from one study build whose option values are set by the capture,
-src/ unchanged): night with the lamps off under a full deck,
-`optnight-parkland-high.jpg`: A as built (moon .35), B moon .7 at night and a
-dark-grey deck (luminance floor .04), C the moon undimmed and a soft grey
-deck (.1), all PLACED for the pictures; as code B and C are two constants
-(`KEY_NIGHT`, `DECK_NIGHT_FLOOR`) and two lines in `weatherLook` and
-`deckSky`. The wet strength, `optwet-parkland-high.jpg`: A as built, B the
-darkening of turf, sand and bark 2.2 times, C 3.4 times (round 1's 1.8 and 2.6
-read too close to A); as code, constants only.
+**The owner's two picks (the work page, 4 December 2026, 7:12 pm).** Sheets
+in bench/shots/overhaul/p2-overcast-sheets/ (local), made from one study
+build whose option values were set by the capture. Night with the lamps off
+under a full deck, `optnight-parkland-high.jpg`: A as first built (moon
+.35), B moon .7 at night and a dark-grey deck (luminance floor .04), C the
+moon undimmed and a soft grey deck (.1). **"C: moon not dimmed, soft grey
+sky"**: `KEY_NIGHT` 1 and `DECK_NIGHT_FLOOR` .1, the key's share eased from
+KEY_NIGHT at night to KEY_OVERCAST by day and the floor eased out by day,
+both with `dayness`, and the floor scaled in with the cover. The wet
+strength, `optwet-parkland-high.jpg`: A as first built, B the darkening of
+turf, sand and bark 2.2 times, C 3.4 times (round 1's 1.8 and 2.6 read too
+close to A). **"B: about twice as strong"**: the constants times 2.2 (the
+table above). Both are in the code as constants and were seen only through
+the study build's options: not yet pictured again from the committed values.
 
 **Checks.** tests/weather-look.test.mjs (13 tests), bank-shade and the test
 files that read vegetation.js and instance-cull.js passed on 4 December 2026;

@@ -977,14 +977,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     faster or level until then. What the code saves under a full deck
     (cover .85 and up): the sun's shadow maps are not redrawn and the god
     rays are skipped.
-  - **For the owner to pick** (sheets in
-    bench/shots/overhaul/p2-overcast-sheets/, local; A is as built):
-    - **Night under a full deck with the lamps off**
-      (`optnight-parkland-high.jpg`): A nearly black; B a dimmer moon and a
-      dark-grey sky; C the moon as bright as a clear night and a soft grey
-      sky.
-    - **How wet a soaked course looks** (`optwet-parkland-high.jpg`): A
-      subtle; B about twice as dark; C about three and a half times.
+  - **The owner picked both looks** (the work page, 4 December 2026, 7:12
+    pm; RESEARCH has the values): a night under a full deck with the lamps
+    off is C, "moon not dimmed, soft grey sky"; the wet look is B, "about
+    twice as strong". Both are in the code. **Owed:** a picture of each from
+    the committed values (they were seen through a study build's options),
+    with the next pictures taken.
   - **Traps owed by C5 and C6** (whoever sets the weather in a round):
     - A change of cover retakes the sky picture in every pond, one pond a
       frame, as a 6 degree move of the sun does today: on High about 0.3 s

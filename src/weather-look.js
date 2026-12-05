@@ -30,6 +30,14 @@
 // The key light (the sun by day, the moon by night) at a full deck, as a
 // share of today's: the plan's figure.
 export const KEY_OVERCAST = .35;
+// AT NIGHT THE MOON IS NOT DIMMED, AND THE DECK IS A SOFT GREY (the owner's
+// pick, C of three, from optnight-parkland-high.jpg on the work page, 4
+// December 2026: "C: moon not dimmed, soft grey sky"). At a moon dimmed like
+// the sun (A, .35) a night under a deck with the lamps off was nearly black.
+// KEY_NIGHT is the key's share at a full deck at night (1: undimmed), eased to
+// KEY_OVERCAST by day with `dayness`; DECK_NIGHT_FLOOR is the least luminance
+// (linear) the deck's grey takes at night, eased to none by day. Both PLACED.
+export const KEY_NIGHT = 1, DECK_NIGHT_FLOOR = .1;
 // Over this range of cover the key falls, the sky greys and the light flattens
 // (smoothstep). A fair-weather sky (weather.js FAIR_COVER, .1 to .4) dims a
 // little; a front (.9 to .98) is nearly the whole deck.
@@ -72,9 +80,15 @@ export const WATER_GREY = .5;
 // THE WET LOOK (C3).
 // Turf darker when soaked, as a share of its colour taken away; greens a
 // little less (watered every day, they show the rain least).
-export const TURF_DARK = {rough: .16, semi: .16, fairway: .14, fringe: .12, green: .1};
+// THE STRENGTH IS THE OWNER'S PICK (B of three, from optwet-parkland-high.jpg
+// on the work page, 4 December 2026: "B: about twice as strong"): the first
+// values (rough and semi .16, fairway .14, fringe .12, green .1, bark .25, the
+// sand's mix .7) times 2.2. PLACED.
+export const TURF_DARK = {rough: .352, semi: .352, fairway: .308, fringe: .264, green: .22};
 // Wet sand: the beach's swash colour and strength (ground.js WET SAND).
-export const SAND_WET = [.74, .76, .8], SAND_WET_MIX = .7;
+// The mix is past 1 at the owner's strength (.7 times 2.2): soaked sand goes
+// beyond the beach's wet colour, along the same line (about .6, .63, .69 of dry).
+export const SAND_WET = [.74, .76, .8], SAND_WET_MIX = 1.54;
 // The sheen cue raised by this share when soaked (wet blades shine more). The
 // shader clamps the result (ground.js GRASS SHEEN: .72 to 1.3 off the green,
 // one plus or minus `sheenSpan` on a putting surface), so the gain is small
@@ -85,7 +99,7 @@ export const SHEEN_WET = .6;
 // (vegetation.js: a model tree's bark, a procedural tree's trunk); benches,
 // stakes, signs, logs, rocks and other props are not tagged and stay as they
 // are.
-export const BARK_DARK = .25;
+export const BARK_DARK = .55;
 // The tag (a `userData` key: three never reads userData into a program's
 // cache key, so tagging changes no program).
 export const WET_ROLE = 'bark';
@@ -124,7 +138,7 @@ export function weatherLook({cover = 0, wetness = 0, dayness = 1} = {}) {
  const wet = Math.min(1, step(w, WET_STEP));
  return {
   identity: c === 0 && w === 0, cover: c, wetness: w,
-  dim, key: 1 - (1 - KEY_OVERCAST) * dim,
+  dim, key: 1 - (1 - (KEY_NIGHT + (KEY_OVERCAST - KEY_NIGHT) * day)) * dim, deckFloor: DECK_NIGHT_FLOOR * (1 - day) * dim,
   keyGrey: KEY_GREY * dim, hemiGrey: HEMI_GREY * dim, sky: SKY_GREY * dim,
   hemiGain: 1 + (HEMI_GAIN - 1) * dim * day, exposure: 1 + (EXPOSURE_LIFT - 1) * dim * day,
   shadow: hold ? 0 : shadow, hold, rays: hold ? 0 : shadow, cloudShade: hold ? 0 : shadow,
@@ -172,6 +186,9 @@ export function deckSky(look, u, air = [], scratch = {r: 0, g: 0, b: 0}) {
  const t = look.sky;
  if (!(t > 0)) return scratch;
  const g = deckGrey(u.horizon, scratch);
+ // At night the deck's grey is never darker than its floor (`deckFloor`, 0 by
+ // day): a soft dark grey, so the tree line still reads against it.
+ { const y = luma(g), f = look.deckFloor || 0; if (y < f) { if (y > 0) { const k = f / y; g.r *= k; g.g *= k; g.b *= k; } else { g.r = f * DECK_TINT[0]; g.g = f * DECK_TINT[1]; g.b = f * DECK_TINT[2]; } } }
  lerpInto(u.top, g.r * DECK_TOP, g.g * DECK_TOP, g.b * DECK_TOP, t);
  lerpInto(u.horizon, g.r, g.g, g.b, t);
  for (const c of air) if (c) lerpInto(c, g.r, g.g, g.b, t);
