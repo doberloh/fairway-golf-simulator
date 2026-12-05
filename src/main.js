@@ -99,6 +99,7 @@ import {secondRecorder,runWatch,BEFORE_SECONDS} from './device-watch.js';
 import {gridShot,recordShot,takeBackShot,normaliseShots,shotFrom,rulesOf,describeRules,rulesDiff,makeRivalCode,isRivalCode,saveRival,listRivals,findRival,rivalProblem,compareCards,compareText,holesText} from './rival.js';
 import {weatherChoice} from './weather.js';
 import {wetTurf,holeWetness} from './wet-play.js';
+import {roundWeatherSeed,weatherOn,strokeKey,resumedSettings} from './stroke-wind.js';
 import {relativeToPar,parText,parSide,parTint,holeScoreName,holeOutLabel} from './scoring.js';
 import {endlessHole,newRunSeed,endlessSettings,landscapeSeed} from './endless.js';
 import {shotProfile,drawSideView,drawPlanView} from './shot-views.js';
@@ -264,9 +265,11 @@ function rivalTrails(){
   // wind changes between shots (piece 2, step C5) every round is steady, whose
   // wind is the course's, so this line is still exact; C5 flies each shot here
   // in weatherAt's wind for its stroke.
-  // A wet hole (step C4) plays as the challenger's weather wet it: the
-  // wetness is the seed's and the hole's, so this is the challenger's ground.
-  const wind=localWind(settings,course.rotation),turf=holeTurf({...settings.turf,...rival.rules.turf},rival.rules.weather);
+  // A wet hole (step C4) plays as the challenger's weather wet it, from the
+  // challenger's own weather seed (their round's id, `rules.weatherRound`).
+  const rw=rival.rules.weather,wind=localWind(settings,course.rotation),
+   turf=holeTurf({turf:{...settings.turf,...rival.rules.turf},weather:rw,key:{hole:h},
+    seed:roundWeatherSeed({weather:rw,courseSeed:settings.seed,roundId:rival.rules.weatherRound||''})});
   rivalCache.holes.set(h,rival.shots[h].map(s=>{
    const f=shotFrom(s);
    let points=[];
@@ -3470,19 +3473,34 @@ function setAimView(on){
  updateExplorer();drawRoundHud();
 }
 
+// THE ROUND'S WEATHER SEED (piece 2, step C5; stroke-wind.js
+// `roundWeatherSeed`, PLACED): the course's seed (an endless run's own) with
+// the round's own id, so a course does not have the same weather every time
+// and every copy of one round -- a guest built from the host's record, a
+// resumed save -- agrees. A friend playing a challenge in the challenger's own
+// weather choice meets the challenger's fronts (the code's `weatherRound`).
+// '' when steady.
+const weatherRival=()=>{const r=activeRival();return r?{weather:r.rules.weather,round:r.rules.weatherRound}:null;};
+function weatherSeed(weather=settings.weather,rival=weatherRival()){
+ return roundWeatherSeed({weather,courseSeed:round.endless?round.seed:settings.seed,roundId:round.uid,rival});
+}
+// The id whose weather this round plays, for a friend's challenge code
+// (rival.js `rulesOf`): the challenger's when this round plays theirs.
+function weatherRoundId(){
+ const r=weatherRival(),s=weatherSeed();
+ return r&&s.endsWith('|'+r.round)?r.round:round.uid;
+}
 // THE GROUND THIS HOLE PLAYS ON (piece 2, step C4): the round's conditions
 // a step or two softer when its weather has wet the hole (wet-play.js). The
-// wetness is the seed's and the hole's alone (weather.js), so a guest, the
-// host, a resumed save and a friend's replay read the same. `weather` is the
-// rules' (a friend's challenge passes the challenger's). The seed is the one
-// a golfer's history keeps for the course (`profileMeta`:
-// `round.endless?round.seed:settings.seed`): the session to confirm before
-// C5 and C6 reuse it. Dry, and so
-// `settings.turf` itself, on a steady round (every round today), the range, a
-// practice challenge and a tour event (Q6: tour events stay steady).
-function holeTurf(turf=settings.turf,weather=settings.weather){
- return wetTurf(turf,holeWetness({seed:round.endless?round.seed:settings.seed,weather,hole:round.hole,holes:round.endless?undefined:round.holes,
-  range:rangeMode,challenge:!!challenge||!!round.event}));
+// wetness is the seed's and the hole's alone (weather.js). `weather` is the
+// rules' (a friend's replay passes the challenger's, with the challenger's
+// seed); the hole is the stroke key's (default the round's), so once C5c
+// flies a remote shot on its message's key its ground and wind cannot
+// disagree. With weather off -- a steady round (every round today), the
+// range, a practice challenge, a tour event (Q6) -- it returns `turf` itself.
+function holeTurf({turf=settings.turf,weather=settings.weather,key=strokeKey(round),seed}={}){
+ if(!weatherOn({weather,range:rangeMode,challenge:!!challenge,event:!!round.event}))return turf;
+ return wetTurf(turf,holeWetness({seed:seed??weatherSeed(weather),weather,hole:key.hole,holes:round.endless?undefined:round.holes}));
 }
 // THE BALL FLOWN for a shot struck from here: the one place a round's shot is
 // simulated, so a flight worked out ahead is the same flight.
@@ -3607,7 +3625,7 @@ function finishShot(){
  }
  // THE SHOT, FOR A FRIEND'S CHALLENGE (rival.js): as it was flown, with what it
  // met and where it stopped. Not an endless run's: it has no card to send.
- if(!round.endless&&lastShot){if(shotLog.uid!==round.uid)shotLog={uid:round.uid,list:[]};recordShot(shotLog.list,{hole:round.hole,seat:round.active,shot:lastShot.shot,end:result.end,flagstick:!lastShot.pinOut,poles:!!lastShot.poles});}
+ if(!round.endless&&lastShot){if(shotLog.uid!==round.uid)shotLog={uid:round.uid,list:[]};recordShot(shotLog.list,{hole:round.hole,seat:round.active,...(weatherOn({weather:settings.weather,range:rangeMode,challenge:!!challenge,event:!!round.event})?{stroke:round.stroke}:{}),shot:lastShot.shot,end:result.end,flagstick:!lastShot.pinOut,poles:!!lastShot.poles});}
  // WHERE IT LAST CROSSED THE EDGE of the water or the boundary, found on the
  // ball's own path (relief.js). A ball stopped by a house that is out of bounds
  // never crossed the boundary line; the house is the edge, and it is where it
@@ -6121,7 +6139,7 @@ function resumeRound(id){
    const next=Round.restore(rec.round);
    await whileGenerating('Rebuilding the course…',async report=>{
     leaveBackdrop();pendingRound=null;staleGenerator=false;
-    challenge=null;round=next;shotLog={uid:next.uid,list:normaliseShots(rec.shots)};settings=next.endless?endlessFor(next.seed,next.hole,rec.settings):{...settings,...rec.settings};
+    challenge=null;round=next;shotLog={uid:next.uid,list:normaliseShots(rec.shots)};settings=next.endless?endlessFor(next.seed,next.hole,rec.settings):resumedSettings(settings,rec.settings);
     applyPlaySettings();
     await prepareWorld(report);
     loadCourse();
@@ -6986,7 +7004,7 @@ const canSendCards=()=>round.finished&&round.mode==='stroke'&&!round.endless&&[9
 function rivalCodeFor(seat){
  const p=round.players[seat];
  return makeRivalCode({name:p.name,course:playingCourseName(),version:GAME_VERSION,settings,holes:round.holes,pars:roundPars(),card:round.cards[seat],putts:round.puttCards[seat],
-  rules:rulesOf(round,seat,settings,inputOf(seat)),log:roundShots(),seat,day:new Date().toISOString().slice(0,10),weekly:round.weekly});
+  rules:rulesOf(round,seat,settings,inputOf(seat),{weatherRound:weatherRoundId()}),log:roundShots(),seat,day:new Date().toISOString().slice(0,10),weekly:round.weekly});
 }
 // The setup's account of a pasted challenge: the score to beat, the course,
 // how many of their shots will be drawn, and the rules they played.

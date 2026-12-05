@@ -213,3 +213,65 @@ test('a challenge carries the gimme circle and its size, and an older code witho
  // A code made by 0.9.12 carries no gimme: it reads with the default circle.
  assert.equal(R.readRivalCode(make({rules: {...rules, putting: {mode: 'dartboard', one: 3, two: 10, three: 20}}})).rules.putting.gimme, 3);
 });
+
+// THE STROKE AND THE WEATHER'S ROUND (piece 2, step C5d).
+// Each shot logged with its stroke, as main.js does since C5d (`round.stroke`).
+function strokedLog() {
+ const l = [];
+ const hit = (hole, seat, raw, from, stroke) => {
+  const shot = R.gridShot(from ? {...raw, origin: from} : raw), r = simulateShot(shot, flat);
+  R.recordShot(l, {hole, seat, shot, end: r.end, flagstick: hole % 2 === 0, poles: hole === 3, stroke});
+  return r;
+ };
+ // Hole 4: the drive found water, the penalty drop skipped stroke 2, so the
+ // pitch is stroke 3 (game.js); the log's place would say 2.
+ for (let h = 0; h < 9; h++) { const d = hit(h, 0, rawDrive, null, 1); hit(h, 1, rawPitch, null, 1); hit(h, 0, rawPitch, {x: d.end.x, z: d.end.z}, h === 4 ? 3 : 2); }
+ return l;
+}
+const round1 = {players: [{tee: 'white'}], tee: 'white', putting: {mode: 'holeout'}, outOfBounds: 'stroke', monitorLie: true, uid: 'gabcdef'};
+
+test('a steady code is byte for byte what it was before strokes were logged (pinned from the build before C5d)', () => {
+ // Made by HEAD a99d6066's rival.js on these inputs (a one-off comparison of
+ // the two modules, 4 December 2026): its shots part was 504 characters with
+ // checksum r8xqd4, and its rules no weather and no weather round.
+ const rulesNow = R.rulesOf(round1, 0, {...settings, turf: {stimp: 11}}, 'meter');
+ assert.equal(rulesNow.weatherRound, undefined);
+ const code = R.makeRivalCode({name: 'Sam', course: 'Dune Run', version: VERSION, settings, holes: 9, pars: [4, 5, 3, 4, 4, 5, 3, 4, 4], card, putts: [2, 2, 1, 2, 2, 3, 1, 2, 2],
+  rules: rulesNow, log: strokedLog(), seat: 0, day: '2026-12-04'});
+ const parts = code.split('.');
+ assert.equal(parts[2].length, 504);
+ assert.equal(checksum(parts[2]), 'r8xqd4');
+ assert.deepEqual(JSON.parse(Buffer.from(parts[1], 'base64url').toString()).q,
+  {tee: 'white', putting: {mode: 'holeout', one: 3, two: 10, three: 20, gimme: 3}, ob: 'stroke', lie: true, input: 'meter', turf: {stimp: 11, greenFirmness: 'medium', courseFirmness: 'medium'}});
+ // And the same code with a log carrying no strokes at all.
+ assert.equal(code, R.makeRivalCode({name: 'Sam', course: 'Dune Run', version: VERSION, settings, holes: 9, pars: [4, 5, 3, 4, 4, 5, 3, 4, 4], card, putts: [2, 2, 1, 2, 2, 3, 1, 2, 2],
+  rules: rulesNow, log: strokedLog().map(({hole, seat, s}) => ({hole, seat, s})), seat: 0, day: '2026-12-04'}));
+ assert.equal(R.readRivalCode(code).strokes, undefined);
+});
+
+test('a code with weather carries each shot\'s stroke and the weather\'s round, and reads them back', () => {
+ const l = strokedLog();
+ const rulesW = R.rulesOf(round1, 0, {...settings, turf: {stimp: 11}, weather: 'changing'}, 'meter');
+ assert.equal(rulesW.weatherRound, 'gabcdef');
+ const back = R.readRivalCode(make({rules: rulesW, log: l}));
+ assert.equal(back.rules.weather, 'changing');
+ assert.equal(back.rules.weatherRound, 'gabcdef');
+ assert.deepEqual(back.strokes, Array.from({length: 9}, (_, h) => [1, h === 4 ? 3 : 2]), 'the penalty drop keeps its number');
+ assert.deepEqual(back.shots, R.readRivalCode(make({log: l})).shots, 'the shots themselves are the same');
+ // A golfer playing a friend's weather passes the friend's round on.
+ assert.equal(R.rulesOf(round1, 0, {weather: 'changing'}, 'meter', {weatherRound: 'gfriend1'}).weatherRound, 'gfriend1');
+ assert.equal(R.rulesOf(round1, 0, {weather: 'changing'}, 'meter', {weatherRound: 'not an id'}).weatherRound, 'gabcdef');
+ // A forged weather round is dropped, the code still reads.
+ assert.equal(R.readRivalCode(make({rules: {...rulesW, weatherRound: '../x'}, log: l})).rules.weatherRound, undefined);
+ // Never shown: no rule line names a seed or a round.
+ for (const [k, v] of R.describeRules(back.rules, true)) assert.ok(!/gabcdef/.test(k + v), `${k}: ${v}`);
+ assert.deepEqual(R.rulesDiff(back.rules, {...back.rules, weatherRound: 'gother1'}, 'Sam'), []);
+});
+
+test('the log keeps a stroke through a save, as weather.js reads it, and an older log without one', () => {
+ const l = strokedLog();
+ assert.deepEqual(R.normaliseShots(JSON.parse(JSON.stringify(l))), l);
+ assert.equal(R.strokeOf(2.5), 1); assert.equal(R.strokeOf(0), 1); assert.equal(R.strokeOf(7), 7);
+ const old = l.map(({hole, seat, s}) => ({hole, seat, s}));
+ assert.deepEqual(R.normaliseShots(old), old);
+});

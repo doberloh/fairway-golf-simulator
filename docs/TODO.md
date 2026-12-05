@@ -950,15 +950,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   December 2026: the whole suite (2,119 tests, none failing), the ground
   fingerprints unchanged, all 51 smoke journeys. Not seen in the game,
   because there is nothing to see.
-  - **Owed by C5, found in C0:** the challenge replay needs each shot's
-    stroke number (the log has none; PROJECT_HANDOFF *A FRIEND'S CHALLENGE
-    LOG CARRIES NO STROKE NUMBER*); a resumed round must read its own
-    weather, not the live one (*A RESUMED ROUND TAKES THE LIVE WEATHER*);
-    the `seed` for a 'changing' round is still to be chosen (the course seed
-    would give every round on one course the same weather; the round's
-    `uid` travels in rooms and saves but not in a challenge code). C4's
-    `holeTurf` passes the course's seed for now (PLACED); it follows
-    whatever C5 chooses.
+  - **Owed by C5, found in C0, closed by C5 part one (below)** except the
+    replay's wind: a challenge code with weather now carries each shot's
+    stroke (*A FRIEND'S CHALLENGE LOG CARRIES NO STROKE NUMBER*; flying the
+    replay in it is C5c); a resumed round reads its own weather (*A RESUMED
+    ROUND TAKES THE LIVE WEATHER*, closed); a changing round's seed is the
+    course's seed with the round's `uid`, a friend in the same weather the
+    challenger's id from the code (PLACED; `holeTurf` reads it).
   - **Naming, for the menu step:** the existing "Weather" control in the
     Time panel is the fog (`daylight.fog`). The new choice needs a
     different label, or that one renamed.
@@ -1067,9 +1065,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - **Open for the owner on the work page:** slower putting on wet greens
     (`q-p2-wet-putts`; not built; the owner's words were "Softer greens and
     less fairway roll").
-  - **The seed `holeTurf` passes is PLACED** (the course's seed; an endless
-    run's own): which seed a changing round's weather uses is C5's to
-    choose, and `holeTurf` follows it.
+  - **The seed `holeTurf` reads is PLACED** since C5 part one: the course's
+    seed with the round's `uid` (a friend in the same weather, the
+    challenger's id), main.js `weatherSeed()`.
   - **Known and left** (RESEARCH): a firm green soaked spins a heavily spun
     wedge back where dry it stopped past its mark (the ball model's soft
     column); that wedge is not monotone between the named firmnesses (about
@@ -1078,6 +1076,53 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     a wet round records shorter drives in the profile; a tour event stays
     dry; the range's lab block reads `settings.turf`; `forecast` weather
     needs the week's seed (C6).
+
+  **C5, the wind between shots: part one BUILT (C5a, C5b, C5d's code),
+  unreachable until C6** (4 December 2026; RESEARCH, *Weather (piece 2):
+  step C5, part one*). `src/stroke-wind.js` (pure: when weather is on, the
+  round's weather seed, a stroke's wind, the resume fix) and
+  tests/stroke-wind.test.mjs; rival.js (a code with weather carries each
+  shot's stroke and `rules.weatherRound`); main.js (`weatherSeed`,
+  `weatherRoundId`, `holeTurf` on the seed and a stroke key, the resume fix,
+  the stroke logged only when weather is on). A steady round's flight, shot
+  log, code, settings, save and room record are exactly what they were.
+  The seed (the course's seed with the round's `uid`), a friend playing the
+  challenger's weather, and what stays steady (the range, practice
+  challenges, tour events) are PLACED: the session's rules. The session ran
+  `npm run test:changed -- --jobs 1` (10 files, 109 tests, none failing),
+  wet-play, keys, bank-shade and online-session (45 tests, none failing),
+  one build and four smoke journeys one at a time (boot, friend-challenge,
+  challenge, cpu-group: each passed) beside a game; the fingerprints, every
+  biome unchanged. No smoke journey resumes a saved round, so the resume
+  fix is proven by its Node test only. Not seen in the
+  game; nothing reachable by a player until C6. No version number moves.
+  - **Remaining.** C5c, C5e and C5f are not committed until the whole suite
+    and the whole smoke run have run with the card free.
+    - **C5c, the flight and the shown wind:** every wind reader on
+      stroke-wind.js `strokeWind` (flyShot with a stroke key; a remote shot
+      on its MESSAGE's hole, stroke and seat, which onlineWatch and
+      onlineHostShot drop today); the wind chip's number and arrow and the
+      pause line; plays like, the opening aim, the blue stop and their cache
+      keys; `rivalTrails`' wind on the code's strokes; the stroke logged as
+      the key taken at the swing; a `window.lab` hook and a smoke journey
+      proving the wind shown is the wind flown.
+    - **C5e:** the computer golfers' and the caddie's plan in the stroke's
+      wind (an `air` override; no change to their play at 'normal').
+    - **C5f:** the sky by the hole (`view.weather` set at `arriveAtHole`),
+      `rainAhead` set before the course is built; owes a frame measurement
+      (a steady round level with the build before, a cover change behind a
+      hole's start timed for the pond retake). `arriveAtHole` is not always
+      behind a camera move: a mid-hole resume, and a reconnect on the same
+      hole keeps its sky.
+    - **The scene's wind** (flag, grass, trees) is left out of this pass: a
+      look for the owner.
+  - **Unverified, owed to C5c:** that `round.stroke` at `finishShot` is the
+    stroke the shot was struck as; a friend at another seat meets the same
+    fronts but different gusts.
+  - **Found:** rooms admit only the same game version (`doorProblem`), so
+    no mixed versions share a room; the clock-off view is Blueprint only,
+    which play never builds.
+  - **Owed, with the card free:** the whole suite and the whole smoke run.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; the
   real colours of its unmown ground as broad tones; real buildings and

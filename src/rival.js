@@ -53,6 +53,7 @@ import {puttingConfig, puttingName} from './putting.js';
 import {isTee} from './tees.js';
 import {turfConfig, FIRMNESS_LABELS, firmnessName} from './turf.js';
 import {weatherChoice} from './weather.js';
+import {isRoundId} from './stroke-wind.js';
 
 const PREFIX = 'FWC1';
 const KEY = 'fairway-rivals-v1';
@@ -146,16 +147,25 @@ const SHOT_LENGTH = s => 11 + (s[0] & HEIGHT ? 1 : 0) + (s[0] & ROLL ? 1 : 0);
 const cleanShot = s => Array.isArray(s) && s.length >= 11 && s.length <= 13 && s.every(Number.isSafeInteger) && s[0] >= 0 && s[0] < 16 && s.length === SHOT_LENGTH(s)
  && Math.abs(s[1]) < 2e7 && Math.abs(s[2]) < 2e7 && s[4] >= 0 && Math.abs(s[9]) < 2e7 && Math.abs(s[10]) < 2e7;
 
-export function recordShot(log, {hole, seat, shot, end, flagstick, poles}) {
- log.push({hole, seat, s: shotNumbers(shot, end, {flagstick, poles})});
+// THE STROKE a shot was struck as (piece 2, step C5d): the weather's key for its
+// wind is (hole, seat, stroke) (weather.js), and after a penalty drop a shot's
+// place in the log is no longer its stroke minus one, so the log keeps it as
+// `k`. Kept as weather.js reads it: a whole stroke from 1 to 999, and anything
+// else (a decimal putting mode's fractional count) as 1, which is what
+// `weatherAt` makes of it, so a replay keys its wind exactly as the challenger's
+// copy did.
+export const strokeOf = v => Number.isInteger(v) && v >= 1 && v <= 999 ? v : 1;
+export function recordShot(log, {hole, seat, shot, end, flagstick, poles, stroke}) {
+ log.push({hole, seat, s: shotNumbers(shot, end, {flagstick, poles}), ...(stroke !== undefined ? {k: strokeOf(stroke)} : {})});
  return log;
 }
 export const takeBackShot = log => { log.pop(); return log; };
 // A log read back from a save: anything that is not a clean entry is dropped.
+// A save from before step C5d has no strokes; its entries come back without one.
 export function normaliseShots(d) {
  if (!Array.isArray(d)) return [];
  return d.filter(f => f && Number.isInteger(f.hole) && f.hole >= 0 && f.hole < 18 && Number.isInteger(f.seat) && f.seat >= 0 && f.seat < 4 && cleanShot(f.s))
-  .slice(0, 18 * 4 * MAX_SHOTS_PER_HOLE).map(({hole, seat, s}) => ({hole, seat, s: [...s]}));
+  .slice(0, 18 * 4 * MAX_SHOTS_PER_HOLE).map(({hole, seat, s, k}) => ({hole, seat, s: [...s], ...(k !== undefined ? {k: strokeOf(k)} : {})}));
 }
 
 // WHAT A GOLFER PLAYED UNDER, as the code carries it and the setup shows it.
@@ -163,9 +173,17 @@ export function normaliseShots(d) {
 // and it is also what their shots are flown again on. So is the weather
 // (weather.js, piece 2 step C0): the golfer's choice, 'steady' when none was
 // made, which is every round today.
-export function rulesOf(round, seat, settings = {}, input = 'monitor') {
+//
+// THE WEATHER'S ROUND (step C5d, PLACED): with weather on, the id of the round
+// whose weather was played (stroke-wind.js `roundWeatherSeed`): the round's own
+// `uid`, or, for a golfer who played a friend's challenge in the friend's own
+// weather, that challenger's id, passed as `weatherRound`. A friend who plays
+// the same weather choice meets the same fronts (PLACED). Never shown: a seed
+// is not a rule a player reads (`describeRules` lists no `weatherRound`). A
+// steady round carries none, so its rules are what they always were.
+export function rulesOf(round, seat, settings = {}, input = 'monitor', {weatherRound} = {}) {
  const p = round.players[seat] || {}, putting = puttingConfig(round.putting);
- const turf = safeTurf(settings.turf);
+ const turf = safeTurf(settings.turf), weather = weatherChoice(settings.weather);
  return {
   tee: p.tee || round.tee,
   putting: {mode: putting.mode, one: putting.one, two: putting.two, three: putting.three, gimme: putting.gimme},
@@ -173,7 +191,8 @@ export function rulesOf(round, seat, settings = {}, input = 'monitor') {
   lie: round.monitorLie,
   input: input === 'meter' ? 'meter' : 'monitor',
   turf,
-  weather: weatherChoice(settings.weather),
+  weather,
+  ...(weather !== 'steady' ? {weatherRound: isRoundId(weatherRound) ? weatherRound : String(round.uid)} : {}),
  };
 }
 const WEATHER_WORDS = {steady: 'steady', changing: 'changing', forecast: 'the week’s forecast'};
@@ -235,18 +254,23 @@ export function makeRivalCode({name, course, version, settings, generator = gene
   // A BUILT course (the course builder): its file's hash, and the seed its
   // cups were cut from, so the challenge is played on the same file and cups.
   ...(settings?.built ? {b: settings.built, p: settings.builtPins || ''} : {})};
+ // A round with weather (step C5d) writes each shot's stroke after its numbers,
+ // so a replay keys its wind as the challenger's copy did; a steady code
+ // writes none and is byte for byte what it was.
+ const strokes = withStrokes(rules);
  const bytes = [];
  for (let h = 0; h < holes; h++) {
   const mine = log.filter(f => f.hole === h && f.seat === seat && cleanShot(f.s)).slice(0, MAX_SHOTS_PER_HOLE);
   writeUint(bytes, mine.length);
   let prev = [0, 0];
-  for (const {s} of mine) {
+  for (const {s, k} of mine) {
    const same = s[1] === prev[0] && s[2] === prev[1];
    writeUint(bytes, s[0] | (same ? SAME_SPOT : 0));
    if (!same) { writeInt(bytes, s[1] - prev[0]); writeInt(bytes, s[2] - prev[1]); }
    for (let i = 3; i < 9; i++) writeInt(bytes, s[i]);
    writeInt(bytes, s[9] - s[1]); writeInt(bytes, s[10] - s[2]);
    for (let i = 11; i < s.length; i++) writeInt(bytes, s[i]);
+   if (strokes) writeUint(bytes, strokeOf(k));
    prev = [s[9], s[10]];
   }
  }
@@ -255,12 +279,15 @@ export function makeRivalCode({name, course, version, settings, generator = gene
 }
 export const isRivalCode = code => String(code ?? '').replace(/\s+/g, '').startsWith(PREFIX + '.');
 
-function readShots(text, holes) {
+const withStrokes = rules => !!rules && typeof rules === 'object' && weatherChoice(rules.weather) !== 'steady';
+// `strokes` (an array, filled per hole) when the code carries them.
+function readShots(text, holes, strokes = null) {
  const r = reader(b64ToBytes(text)), out = [];
  for (let h = 0; h < holes; h++) {
   const n = r.uint();
   if (n > MAX_SHOTS_PER_HOLE) throw Error('too many shots');
-  const hole = [];
+  const hole = [], ks = [];
+  if (strokes) strokes.push(ks);
   let prev = [0, 0];
   for (let i = 0; i < n; i++) {
    const raw = r.uint(), flags = raw & 15;
@@ -272,6 +299,7 @@ function readShots(text, holes) {
    if (flags & HEIGHT) s.push(r.int());
    if (flags & ROLL) s.push(r.int());
    if (!cleanShot(s)) throw Error('bad shot');
+   if (strokes) { const k = r.uint(); if (k < 1 || k > 999) throw Error('bad stroke'); ks.push(k); }
    hole.push(s);
    prev = [s[9], s[10]];
   }
@@ -283,7 +311,8 @@ function readShots(text, holes) {
 
 const score = v => Number.isFinite(v) && v > 0 && v < 100;
 // Reads a code into a challenge: {name, course, version, generator, settings,
-// holes, pars, card, putts, rules, shots: [[numbers, ...] per hole], day,
+// holes, pars, card, putts, rules, shots: [[numbers, ...] per hole], strokes
+// (only with weather: [[stroke, ...] per hole], beside `shots`), day,
 // weekly}. Refuses anything incomplete, altered or from a newer Fairway, in
 // words a player can act on. Whether THIS Fairway can play it is
 // `rivalProblem`'s question, so an unplayable one can still be shown.
@@ -311,11 +340,13 @@ export function readRivalCode(code) {
  try { putting = puttingConfig(q.putting); } catch { putting = puttingConfig(); }
  const rules = {tee: isTee(q.tee) ? q.tee : 'blue', putting: {mode: putting.mode, one: putting.one, two: putting.two, three: putting.three, gimme: putting.gimme},
   ob: q.ob === 'e5' ? 'e5' : 'stroke', lie: q.lie !== false, input: q.input === 'meter' ? 'meter' : 'monitor',
-  turf: safeTurf(t), ...(weatherChoice(q.weather) !== 'steady' ? {weather: weatherChoice(q.weather)} : {})};
+  turf: safeTurf(t), ...(weatherChoice(q.weather) !== 'steady' ? {weather: weatherChoice(q.weather), ...(isRoundId(q.weatherRound) ? {weatherRound: q.weatherRound} : {})} : {})};
+ // With weather, each shot's stroke follows its numbers (step C5d).
+ const strokes = withStrokes(rules) ? [] : null;
  let shots;
- try { shots = readShots(parts[2], holes); } catch { throw Error('This challenge code’s shots could not be read.'); }
+ try { shots = readShots(parts[2], holes, strokes); } catch { throw Error('This challenge code’s shots could not be read.'); }
  return {name: String(head.n || 'Golfer').slice(0, 24), course: String(head.c || 'A Fairway course').slice(0, 40), version: typeof head.f === 'string' ? head.f.slice(0, 32) : '',
-  generator: Number.isInteger(head.g) ? head.g : 0, settings, holes, pars, card: head.k, putts, rules, shots, day: typeof head.t === 'string' ? head.t.slice(0, 10) : '',
+  generator: Number.isInteger(head.g) ? head.g : 0, settings, holes, pars, card: head.k, putts, rules, shots, ...(strokes ? {strokes} : {}), day: typeof head.t === 'string' ? head.t.slice(0, 10) : '',
   weekly: typeof head.w === 'string' && /^WEEK-[0-9]{4}-[0-9]{2}@g[0-9]{1,4}$/.test(head.w) ? head.w : '',
   ...(typeof head.b === 'string' && /^[0-9a-f]{24}$/.test(head.b) ? {built: head.b, pinSeed: typeof head.p === 'string' && /^[a-z0-9-]{4,40}$/.test(head.p) ? head.p : ''} : {})};
 }

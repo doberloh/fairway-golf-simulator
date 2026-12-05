@@ -25110,18 +25110,18 @@ step or two softer, through rows a player's Soft setting already reaches.
   USGA's rain-soaked sites (below) suggest a soaked fairway runs well under
   the soft column, so the floor understates a downpour.
 
-**The seed is PLACED, not settled.** `holeTurf` passes the course's seed
-(`settings.seed`; an endless run its own `round.seed`), the hole, and the
-round's length (none for endless: weather.js takes it eighteen holes at a
-time). The ground's wetness comes from (seed, hole) only, so with the
-course's seed a course has the same weather every time it is played. Which
-seed a changing round's weather uses is still C5's to choose (TODO owes it);
-if it changes, `holeTurf` follows. A guest's settings are `{...DEFAULT_COURSE,
-...record.settings}` (`onlineGuestStart`) and a resumed save's `{...settings,
-...rec.settings}`, so both read the same seed: checked by reading, not
-played. Dry without asking on the range, a practice challenge and a tour
-event (`round.event`; Q6, tour events stay steady). The `forecast` weather
-needs the week's seed, which is C6's to pass.
+**The seed (PLACED; since C5 part one, below).** `holeTurf` reads the
+round's weather seed, main.js `weatherSeed()` (stroke-wind.js
+`roundWeatherSeed`): the course's seed (an endless run's own) with the
+round's own id, `round.uid`, so a course does not have the same weather every
+time it is played; a friend playing a challenge in the challenger's weather
+choice takes the challenger's id from the code. It takes the hole from the
+stroke key it is given (default the round's) and the round's length (none
+for endless: weather.js takes it eighteen holes at a time). The ground's
+wetness comes from (seed, hole) only. (C4 shipped with the course's seed
+alone, PLACED until C5 chose.) Dry without asking on the range, a practice
+challenge and a tour event (`round.event`; Q6, tour events stay steady). The
+`forecast` weather needs the week's seed, which is C6's to pass.
 
 **What a player would feel**, through the real ball model on a level plane,
 the default course (Stimp 10, medium, medium), carry unchanged; run is from
@@ -25243,6 +25243,106 @@ journeys in one run (boot, range, challenge, friend-challenge, cpu-group):
 whole suite, the whole smoke run, `tools/ball-bench.mjs` and
 `tools/ai-bench.mjs`. No frame measurement: the step draws nothing. No
 GENERATOR, SCHEMA or BUILT bump (a round condition, like the turf).
+
+### Weather (piece 2): step C5, part one -- the stroke's wind as a rule, the round's weather seed, the resume fix and the challenge's strokes (4 December 2026)
+
+**What it is.** `src/stroke-wind.js` (pure; tests/stroke-wind.test.mjs),
+with rival.js and small main.js edits. The owner (3 December 2026): weather
+is "Off unless chosen"; "Make sure that wind is in the weather settings"; "A
+forecast before the round, and the wind before each shot". Part one builds
+the rule and moves nothing a steady round flies: the readers of the wind (the
+flight, the chip, plays like, the blue stop, the opening aim, the computer
+golfers, the caddie) still read the course's wind until C5c. **A steady
+round's flight, shot log, challenge code, settings, save and room record are
+exactly what they were.** Nobody can choose weather until C6, so none of it
+is seen in the game or reachable by a player.
+
+**The rules, every one PLACED (the session's, 4 December 2026; the owner
+stated none of them):**
+- **When a round has weather** (`weatherOn`): never on the range, in a
+  practice challenge (a medal stays one test) or in a tour event (Q6: the
+  field's scores are drawn from a model with no weather); otherwise when the
+  round's `weather` is not 'steady'.
+- **The seed of a changing round** (`roundWeatherSeed`):
+  `${course seed}|${round.uid}`, the course's seed (an endless run's own)
+  with the ROUND's id, so a course does not have the same weather every time
+  it is played and every copy of one round agrees. **The mint is the round's
+  own id**: game.js makes `uid` once, when the round is made (by the host or
+  the challenger); a guest builds the host's round from the room's record
+  (`Round.restore`, the uid kept), a resumed save restores it, a mulligan's
+  checkpoint keeps it. Nothing new is stored: the plan's `weatherSeed` play
+  key was not needed.
+- **A friend plays the challenger's weather**: when the friend plays the
+  same weather choice as the challenger, the challenger's round id from the
+  code (`rules.weatherRound`), so the friend meets the challenger's own
+  fronts; chosen otherwise, the friend's own round. A golfer who played a
+  friend's weather passes the friend's id on in their own code (main.js
+  `weatherRoundId`). Gusts are keyed on the seat too (weather.js), so a
+  friend at another seat meets the same fronts and different gusts
+  (unverified in play; owed to C5c).
+- **'forecast'**: the week's seed (C6 passes it); until then the course's.
+- **The stroke's wind** (`strokeWind`): `weatherAt`'s wind for (hole, seat,
+  stroke); with weather off, the course's own two numbers untouched, so a
+  steady round flies today's ball to the bit.
+- **The stroke a challenge shot was struck as**: kept in the shot log as `k`
+  (rival.js `strokeOf`), as weather.js reads it -- a whole stroke 1 to 999,
+  anything else (a decimal putting mode's fractional count) as 1, which is
+  what `weatherAt` makes of it. main.js `finishShot` passes it only when
+  `weatherOn(...)`, so a steady round's log has no `k`. Unverified, owed to
+  C5c: that `round.stroke` at `finishShot` is the stroke the shot was struck
+  as (C5c takes the key at the swing and should store that one).
+
+**The resumed round (closed).** `resumeRound` laid the save's settings over
+the live ones, so a steady save (no `weather` key) took the live round's
+weather. stroke-wind.js `resumedSettings(live, saved)` takes the save's
+own: present, read through `weatherChoice`; absent, the key stays absent
+(steady). With no weather anywhere it is the merge it always was (a test).
+SCHEMA_VERSION stays: no settings object changes shape.
+
+**The friend's challenge code (the code half of C5d).** A code from a round
+with weather writes, after each shot's numbers in the shot bytes, its stroke
+(one varint), and in its rules `weatherRound`; `readRivalCode` reads them
+back (`strokes`, per hole beside `shots`). A steady code writes neither and
+is byte for byte what it was: pinned in tests/rival.test.mjs by a one-off
+comparison with a99d6066's rival.js on the same inputs (the shots part 504
+characters, checksum `r8xqd4`; the rules without weather). The checksum
+covers the text of both parts, so the extra varint moves nothing in its
+layout. `describeRules` and `rulesDiff` never show the id; a forged id is
+dropped on reading. `rivalTrails` flies the replay's ground on the
+challenger's seed; its wind is still the course's until C5c.
+
+**Findings for C5c (read, not run):**
+- Rooms admit only the same game version (online/session.js `doorProblem`:
+  the same protocol and `GAME_VERSION`), so no copy that flies steady can
+  share a room with one that flies changing weather.
+- A remote shot's seat and stroke are dropped before `takeShot`: the
+  guest's `onlineWatch` checks only the hole, and the host's
+  `onlineHostShot` passes only `{shot, club, typed}`, though protocol.js
+  `flown` and `shot` carry hole, seat and stroke. C5c must carry the
+  message's key into `takeShot`.
+- `arriveAtHole` is not always behind a camera move: a resume of a hole
+  already started flies from the saved camera (possibly almost no move),
+  and a reconnect on the same hole does not call it (it keeps its sky).
+- The view with its clock off (`timed` false) is Blueprint only, which play
+  never builds, so no reachable view shows a wet hole dry.
+
+**Checks.** tests/stroke-wind.test.mjs (7 tests): weather on only when
+chosen and never on the range, a challenge or an event; steady is today's
+wind to the bit for every hole, seat and stroke; one key one wind on two
+copies, weatherAt's own; the seed rules; a guest's and a resumed round's
+seed equal the host's; the stroke key through a mulligan and a scramble (a
+penalty drop is weather.test's); a steady save resumed after a changing
+round stays steady. tests/rival.test.mjs (+3): the steady code pin; a code
+with weather round-tripping its strokes (a penalty drop's skipped number
+kept) and its round, never shown; the log's strokes through a save and an
+older log. The session, beside a game on 4 December 2026, one job at a
+time: `npm run test:changed -- --jobs 1` (10 files, 109 tests, none
+failing); wet-play, keys, bank-shade and online-session (45 tests, none
+failing); one build; four smoke journeys (boot, friend-challenge,
+challenge, cpu-group), each passed; the ground fingerprints, every biome
+unchanged. NOT run: the whole suite, the whole smoke run. No smoke journey
+resumes a saved round, so the resume fix is proven by its Node test only. No frame
+measurement: nothing is drawn. No version number moves.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

@@ -340,6 +340,21 @@ the courses several suites share, and builds many at once on worker threads
   whole shots (drivers, a 7 iron, wedges) through the real ball model with
   their metres printed. main.js `holeTurf`, its wiring, is not seen by Node:
   smoke flies balls through it, and nobody can choose weather until C6.
+- **A stroke's wind and the round's weather seed** (piece 2, step C5 part
+  one, 4 December 2026) -- `stroke-wind` (7 tests, under a second): weather
+  on only when chosen, never on the range, a practice challenge or a tour
+  event; steady is today's wind to the bit for every hole, seat and stroke;
+  one key one wind on two copies, weatherAt's own; the seed rules (the
+  course's seed with the round's id, a friend in the challenger's weather,
+  the forecast's week); a guest's and a resumed round's seed equal the
+  host's; the stroke key through a mulligan and a scramble (a penalty drop
+  is `weather`'s); a steady save resumed after a changing round stays
+  steady. `rival` adds three: a steady code pinned byte for byte to the
+  build before (a99d6066); a code with weather round-tripping each shot's
+  stroke (a penalty drop's skipped number kept) and its weather round, never
+  shown; the log's strokes through a save, and an older log. Nothing flies
+  in the stroke's wind until C5c, whose smoke journey will prove the wind
+  shown is the wind flown.
 - **The weather as drawn** (piece 2, steps C1 and C3, 4 December 2026) --
   `weather-look` (15 tests, under a second; the two on rain since step C2: rain
   counts only under a deck, so `{cover 0, rain 1}` is still a steady frame and

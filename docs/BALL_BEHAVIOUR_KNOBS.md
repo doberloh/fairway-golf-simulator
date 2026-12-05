@@ -52,7 +52,11 @@ per unit of wetness (both 2, PLACED: wetness 0.5 is one step, taken as about
 one irrigation cycle; RESEARCH, *Weather (piece 2): step C4*). It never goes
 below Soft, so on a medium course wetness 0.5 to 1 plays the same; it never
 touches the Stimp, sand, water or the wild grounds. Steady weather (every
-round until C6 offers a choice) changes nothing.
+round until C6 offers a choice) changes nothing. Which holes are wet comes
+from the round's weather seed: the course's seed with the round's own id
+(stroke-wind.js `roundWeatherSeed`, PLACED since step C5), so the same course
+played again has other weather; a friend playing a challenge in the
+challenger's weather choice gets the challenger's.
 
 | You want | Reach for |
 |---|---|
