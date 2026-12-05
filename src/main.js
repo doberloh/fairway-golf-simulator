@@ -65,7 +65,6 @@ import {flightOnHole,treeInFlight,treeWayShown} from './flight-trees.js';
 import {leavesFor} from './leaves.js';
 import {holeNames} from './hole-names.js';
 import {crestSvg} from './crest.js';
-import {yardageBook} from './yardage-book.js';
 import {screenPalette,paletteVars} from './ui-palette.js';
 import {shotDisplay,cardPhase,cardTab,loadChoice,saveChoice,CHOICES,CHOICE_NAMES,CARD_MAIN,CARD_ROW,CARD_FADE_MS} from './shot-display.js';
 import {celebrationFor,paperMark,turnAfter,bannerLength} from './celebration.js';
@@ -5651,7 +5650,6 @@ function toggleStudioPause(show){
   {id:'settings',label:'Studio settings',sub:n?`${n} change${n===1?'':'s'}`:'',act:()=>{toggleStudioPause(false);$('studioSettings').click();}},
   {id:'regenerate',label:'Regenerate',act:()=>{toggleStudioPause(false);$('studioRegenerate').click();}},
   {id:'save',label:'Save course',act:()=>{toggleStudioPause(false);$('studioSave').click();}},
-  ...(world&&!world.built?[{id:'book',label:'Yardage book',sub:'A PDF, a page a hole',act:()=>{toggleStudioPause(false);downloadYardageBook();}}]:[]),
   {id:'graphics',label:'Graphics & sound',act:()=>{toggleStudioPause(false);openPanel('graphics');}},
   {id:'leave',label:'Leave studio',act:()=>{toggleStudioPause(false);$('studioExit').click();}},
  ]});
@@ -5661,7 +5659,6 @@ function toggleStudioPause(show){
 function updateStudioState(){
  if(appMode!=='studio')return;
  const el=$('studioState');el.classList.toggle('dirty',studioDirty);
- if($('studioBook'))$('studioBook').hidden=!world||!!world.built;
  studioHud($('world'));
  paintStudioHud({facts:{biome:BIOMES[settings.biome]?.name||settings.biome,holes:settings.holes},changes:studioDirty?studioChanges():[],regenerate:()=>$('studioRegenerate').click()});
  el.textContent=studioDirty?'Settings changed — regenerate to see them.':panel?'Close the settings panel to fly around with W A S D.':'Fly around with W A S D. Drag to look.';
@@ -7328,11 +7325,6 @@ function drawPauseInfo(){
  const ball=i=>{const prof=profileOf(round.players[i]),l=prof?looksOf(prof):null;return l?framedPicture(l.ball,l.frame,'rh-stand-ball'):`<i class="rh-stand-dot" style="background:${playerColour(i)}"></i>`;};
  setHtml($('pauseStand'),rangeMode?'':round.players.map((p,i)=>{const {rel,played}=toPar(i),sc=parScore(rel,played),thru=(round.cards[i]||[]).filter(Number.isFinite).length;
   return `<div${i===round.active?' class="up"':''}>${ball(i)}<span>${escape(p.name)}</span><small>${thru?`THRU ${thru}`:'ON THE TEE'}</small><b${sc.under?' class="under"':''}>${escape(sc.text)}</b></div>`;}).join(''));
- // THE YARDAGE BOOK (architect-courses, phase 7; yardage-book.js): a generated
- // course's page a hole, from the menu while a round is paused (Architect's
- // only until the designer was removed, 2 November 2026; not a built course's,
- // a range's or an endless run's).
- if($('pauseBook'))$('pauseBook').hidden=rangeMode||!(world&&!world.built&&!round?.endless);
  $('pauseConditions').textContent=`${windMph(windFor())} mph wind · ${Math.round(course.bio.temperature*9/5+32)}° · ${$('clockLabel')?.textContent||''}`;
  // THE FORECAST'S LINES (C6): the card's words, under the conditions, for
  // as long as the round lasts; none in a practice challenge or on the range.
@@ -7344,12 +7336,6 @@ function drawPauseInfo(){
  // tee); a guest's copies the code.
  const room=$('pauseRoom');
  if(room){const on=online?.phase==='playing';room.hidden=!on;if(on)$('pauseRoomCode').textContent=showRoomCode(online.code);}
-}
-// The yardage book of the course on screen, as a PDF (a page a hole:
-// yardage-book.js), from the round's menu or the studio.
-function downloadYardageBook(){
- // The BUILT course's settings: the studio's may have changed unbuilt.
- if(world&&!world.built)download(`fairway-yardage-book-${String(world.settings.seed||'course').replace(/[^A-Za-z0-9-]+/g,'-')}.pdf`,yardageBook(world).bytes(),'application/pdf');
 }
 function setPause(on){
  const app=$('app');
@@ -7589,7 +7575,7 @@ const panelTitle=name=>name!=='round'?PANEL_TITLES[name]
 
 // Builds one panel's controls into whichever host is showing it. Nothing in
 // here knows whether that host is the sheet or a floating window, which is the
-// whole point: the yardage book is the same yardage book either way.
+// whole point: the panel is the same panel either way.
 // The saved-round list, rendered inside the round panel's own tab. It used to be
 // a separate panel reached from the main menu; a player looking for their saved
 // rounds now finds them beside the thing that makes them.
@@ -10013,10 +9999,6 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
   if(t==='cam')key('KeyC');else if(t==='fly')key('KeyV');else if(t==='green')key('KeyG');else if(t==='shots')key('Tab');
   else if(t==='range')toggleRangeBox();else if(t==='full')toggleFullscreen();else if(t==='menu')setPause(true);else if(t==='tools')openToolsBox();};
  // THE PAUSE LIST'S SETTINGS ROW: the one window in a round, the screen elsewhere.
- $('pauseBook').onclick=()=>{closeMenuDrop();downloadYardageBook();};
- // In the studio too (the owner's review: "need to be able to see the
- // yardage book in the course builder"), for the course on screen.
- $('studioBook').onclick=()=>{if(panel)closePanel();downloadYardageBook();};
  $('pauseSettings').onclick=()=>{setPause(false);closeMenuDrop();if(appMode==='play'&&popups)openSettingsWindow();else openPanel('camera');};
  if($('smSkip'))$('smSkip').onclick=()=>$('skipFlight').click();
  // THE FOOT, COMPACTED (the owner, 28 October 2026: "the lie should be part

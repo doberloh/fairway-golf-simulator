@@ -57,7 +57,7 @@ export function greenDistance(hole,x,z){if(hole.built)return hole.greenDist(x,z)
 // The point at angle `a` round a green's own oval, `r` out in the oval's
 // stretched frame (r = greenRadius(hole,a) is the edge), turned with the green.
 // Everything that draws or places round a green asks this, so a turned green
-// is one shape on the ground, the maps and the yardage book.
+// is one shape on the ground and the maps.
 export function greenPoint(hole,a,r){const c=hole.green??hole.pin,o=greenOffset(hole,a,r);return {x:c.x+o.x,z:c.z+o.z};}
 // The same, from the green's centre.
 export function greenOffset(hole,a,r){const x=Math.cos(a)*r*(hole.greenAspect??1.17),z=Math.sin(a)*r,t=hole.greenTurn;if(!t)return {x,z};const cs=Math.cos(t),sn=Math.sin(t);return {x:x*cs-z*sn,z:x*sn+z*cs};}

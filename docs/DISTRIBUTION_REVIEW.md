@@ -2452,3 +2452,15 @@ Played by the owner on the PC before the merge and passed; the bunker rings
 confirmed gone on the owner's iPhone. Not seen by a person: TODO, *Play the
 current build by hand*.
 
+## Addendum, 5 December 2026: the yardage book removed (branch `fairway-1-0`, not released)
+
+At the owner's word ("Please remove the "yardage book" feature entirely."),
+the yardage book and its PDF download are gone from the game: the pause
+menu and the course studio no longer offer it, and `src/yardage-book.js`
+left the bundle. The older addenda above that describe it (30 October, 31
+October, 2 November 2026) are kept as history. Every other download is
+unchanged; `src/pdf.js` stays, as the writer of the range's PDF report. No
+dependency added or removed; still one file, still no network request in
+the game. The page's size after the change is not yet measured (no build
+was made in this pass).
+

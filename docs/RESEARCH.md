@@ -10605,7 +10605,9 @@ PLACED**: two stands at the last green and one at the par three (20 x 9 m),
 the crowd's share by day (Thursday 0.35, Friday 0.5, Saturday 0.75, Sunday
 1), five spectators a 6 m rope section on Sunday, seats every 0.9 m in six
 rows; carries in the book to a hazard's near and far edge along the hole
-from the back tee. No new source was fetched.
+from the back tee. No new source was fetched. (The yardage book was removed
+on 5 December 2026 at the owner's word, so its carries no longer exist in
+the game.)
 
 ## Architect courses: how much harder, at the end (30 October 2026)
 

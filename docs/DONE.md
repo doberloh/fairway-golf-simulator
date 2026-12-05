@@ -25,6 +25,36 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## The yardage book removed (branch `fairway-1-0`, 5 December 2026)
+
+The owner, 5 December 2026: "Please remove the "yardage book" feature
+entirely." The yardage book (architect-courses, phase 7, 30 October 2026;
+every generated course's since 2 November) was a PDF download, one page a
+hole: the hole drawn tee to green, fairway and semi-rough edges, the green
+and its fall, bunkers, ponds and tees, where a good and an average drive come
+down and what is left, and the carries to each hazard from the back tee. It
+was offered from the round's pause menu (*Yardage book*), the course
+studio's bar and the studio's pause window, never on a built course, the
+range or an endless run.
+
+What went: `src/yardage-book.js` and its test `tests/yardage-book.test.mjs`;
+the pause menu's `#pauseBook` and the studio bar's `#studioBook` buttons
+(index.html), and in main.js the import, `downloadYardageBook`, the studio
+pause row, both buttons' show/hide lines and click handlers. Comments that
+named it (popups.js, course.js, main.js) and the live docs (PLAYING,
+TESTING, ARCHITECTURE, PROJECT_HANDOFF, RESEARCH, a DISTRIBUTION_REVIEW
+addendum) were changed with it.
+
+- **What stayed, and why:** `src/pdf.js` (with its `ellipse`) writes the
+  range's PDF report (range-report.js); `landingZones` (markings.js) places
+  the course's divots and feeds tools/metrics.mjs; `fairwayWidth`,
+  `ovalRadius` and `holeNames` have many other users.
+- **No setting, saved round or course changed.** The book had no schema
+  key, no saved field and no stored preference, so `SCHEMA_VERSION` stays;
+  it drew from the built course and fed nothing back, so generation and
+  `GENERATOR_VERSION` are untouched (the course.js change is a comment).
+- No smoke journey or capture ever clicked it.
+
 ## Known wrong: the computer golfers' scramble shots reused one key a hole (branch `fairway-1-0`, 4 December 2026)
 
 Found 4 December 2026 by reading the code for piece 2's C0; the owner said

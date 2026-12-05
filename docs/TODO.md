@@ -1261,6 +1261,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       course starts without its weather; mock-up pictures of the Weather
       settings and the forecast card go to the owner before those screens
       are built.
+  - **The yardage book removed, 5 December 2026, not seen by a person**
+    (DONE.md, *The yardage book removed*). To check: the round's pause
+    menu and the course studio's bar and Esc window no longer offer it, and
+    both open without an error.
 - [ ] **3. Built courses in their real place.** Three parts: the real
   horizon round a built course in place of one kind of scenery a side; more
   kinds of ground to paint with by hand; real buildings and bridges. **To
