@@ -54,22 +54,39 @@ test('the mint is the one helper, never in settleSettings, and the scene reads t
  // Until the scene reads the round's own (build step 2), loadCourse writes the
  // round's two numbers onto the world's copy of the settings, every load.
  const load = enclosing(code.indexOf('\nfunction loadCourse(') + 1).text;
- assert.match(load, /\n Object\.assign\(world\.settings,windOf\(settings\)\);\n if\(view\.world!==world/);
+ assert.match(load, /\n view\.setWind\(windOf\(settings\)\);\n view\.rainAhead=roundRainsNow\(\);\n if\(view\.world!==world/);
+ assert.ok(!/Object\.assign\(world\.settings/.test(code), 'the view holds the round\'s wind, not the world\'s copy');
+ assert.match(enclosing(code.indexOf('\nasync function loadMenuBackdrop(') + 1).text, /view\.setWind\(null\);\n view\.build\(world,'cartoon',0\)/);
+ assert.match(code, /wind:Number\(windOf\(menuBackdrop\?w\.settings:settings\)\.wind\)\|\|0/, 'the sound: the round\'s wind');
+ // C5f: the hole's sky set at the hole's start (each load), nowhere else.
+ assert.match(load, /view\.weather=skyForHole\(\);/);
+ assert.equal((code.match(/view\.weather=skyForHole\(\)/g) || []).length, 1, 'the sky is set in one place');
 });
 
 test('the fixed modes pass what they keep; an ordinary round passes nothing', () => {
  const has = (re, what) => assert.match(code, re, what);
- has(/await startRoundOn\(s,\{\.\.\.group,mode:'stroke'\},name,\{quiet:true,wind:STEADY_WIND\}\);/, 'a practice challenge and the challenge of the week: 4 toward 65');
- has(/goal:'bogeyfree'\},`\$\{CHALLENGE_COURSE_NAME\} · the nine`,\{wind:STEADY_WIND\}\);/, 'the Bogey-free nine, on the Challenge Course');
- has(/,\{wind:keptWind\(ev\.course\.settings\)\}\)/, 'a tour event: its course\'s');
- has(/pick\.course,\{wind:keptWind\(pick\.rules\)\}\);/, 'a friend\'s challenge: the challenger\'s');
- has(/await startRoundOn\(s,group,name,\{wind:\{week:true\}\}\);/, 'the course of the week: the week\'s bearing');
+ has(/await startRoundOn\(s,\{\.\.\.group,mode:'stroke'\},name,\{quiet:true,\.\.\.roundAir\('challenge'\)\}\);/, 'a practice challenge and the challenge of the week: 4 toward 65');
+ has(/goal:'bogeyfree'\},`\$\{CHALLENGE_COURSE_NAME\} · the nine`,roundAir\('challenge'\)\);/, 'the Bogey-free nine, on the Challenge Course');
+ has(/,roundAir\('event',\{course:ev\.course\.settings\}\)\)/, 'a tour event: its course\'s');
+ has(/pick\.course,roundAir\('friend',\{rules:pick\.rules\}\)\);/, 'a friend\'s challenge: the challenger\'s');
+ has(/await startRoundOn\(s,group,name,playerAir\('weekly',\{weekSeed:s\.seed\}\)\);/, 'the course of the week: the week\'s bearing');
  has(/mintWind\(settings,fresh,RANGE_WIND\);/, 'the range: none');
- has(/undefined,\{wind:keptWind\(overrides\)\}\)/, 'the lab\'s course: what it is handed');
- assert.equal((code.match(/mintWind\(settings,round,STEADY_WIND\);/g) || []).length, 2, 'the studio, entered and regrown: 4 toward 65');
+ has(/undefined,roundAir\('lab',\{lab:overrides\}\)\)/, 'the lab\'s course: what it is handed');
+ assert.equal((code.match(/mintWind\(settings,round,STEADY_WIND\);setRoundWeather\(settings,'steady'\);/g) || []).length, 2, 'the studio, entered and regrown: 4 toward 65, settled');
+ // Endless: the run's air, minted with its weather.
+ has(/mintWind\(settings,fresh,air\.wind\);setRoundWeather\(settings,air\.weather\);/);
  // The studio's Wind box is gone.
  assert.ok(!/keys:\['wind','windDirection'\]/.test(code));
- // One place threads the fixed modes into the mint.
- has(/function startRoundOn\(courseSettings,group,name,\{quiet=false,wind=\{\}\}=\{\}\)/);
- has(/buildRoundOn\(courseSettings,group,name,wind\)/);
+ // One place threads the air into the mint; given nothing, the player's own.
+ has(/function startRoundOn\(courseSettings,group,name,\{quiet=false,wind,weather\}=\{\}\)/);
+ has(/const air=wind===undefined\?playerAir\(\):\{wind,weather\};/);
+ has(/buildRoundOn\(courseSettings,group,name,air\.wind,air\.weather\)/);
+ has(/mintWind\(next,fresh,wind\);\n setRoundWeather\(next,weather\);/);
+ // A practice challenge never shows the forecast; a swing puts it away.
+ has(/if\(round===fresh&&!challengeStarting\)showForecast\(\);/);
+ // A Settled round gets no card (`card` false), only the pause screen's line.
+ has(/if\(!f\?\.card\|\|appMode!=='play'\)\{if\(el\)el\.hidden=true;return;\}/);
+ has(/\n hideForecast\(\);\n/);
+ // The week's best is recorded with its mark.
+ has(/recordWeekly\(prof,round\.weekly,score,weeklyMark\(\{weather:settings\.weather,wind:windOf\(settings\)\.wind\}\)\)/);
 });

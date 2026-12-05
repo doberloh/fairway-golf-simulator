@@ -64,7 +64,7 @@ const HEMI=.95,SUN=3.05;
 import * as T from 'three';
 import {fountainDrops,dropAt,ringAt,jetAt} from './fountain.js';
 
-import {solarState,hemiSky,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount} from './daylight.js';
+import {solarState,hemiSky,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount,CROWN_GLOW} from './daylight.js';
 import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf} from './course.js';
 import {addVegetation,farWoodGeometry,snowTopped} from './vegetation.js';
 import {makeWaterMirror} from './water-mirror.js';
@@ -93,6 +93,7 @@ applyPointLightSkip(T.ShaderChunk);
 import {bakeSky,bakeBankShade,bankWind,bankLight,bankShadeFrame,domeOffset,sunCover,shaftStrength,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL,DEFAULT_SKY} from './sky-clouds.js';
 import {weatherLook,bankCoverFor,deckSky,deckGrey,keyColour,hemiColour,wetTint,wetMaterials,lerpInto,WET_KINDS,WATER_GREY} from './weather-look.js';
 import {easeRain,rainFog,rainColour,rainWater,lampAir,LAMP_EVERY} from './rain-look.js';
+import {windOf,sameWind,cleanWind,breezeOf,windVecOf,pawKOf,pawDriftOf,mirrorWindOf,shoreLee,flagMotion} from './view-wind.js';
 import {makeRain} from './rain.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
@@ -1218,7 +1219,7 @@ export class GolfView{
   this.mirror?.dispose();this.mirror=null;if(this.mirrorUniforms){this.mirrorUniforms.mirrorMap.value=null;this.mirrorUniforms.mirrorOn.value=0;}const geometries=new Set(),materials=new Set(),textures=new Set();this.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.shadow?.dispose();if(o.geometry)geometries.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[])materials.add(m);});for(const m of materials){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const u of Object.values(m.uniforms||{}))if(u?.value?.isTexture)textures.add(u.value);m.dispose();}for(const g of geometries)g.dispose();for(const t of textures)t.dispose();for(const r of this.resources)r.dispose();this.resources=[];this.csm?.dispose();this.csm=null;this.cloudUniforms=null;this.mistUniforms=null;this.godRays?.dispose();this.godRays=null;this.bloom?.dispose();this.bloom=null;this.sky=null;this.skyMaterial=null;this.skyBanks=null;this.propRamp=null;this.envScene=null;this.environment?.dispose();this.environment=null;this.scene.environment=null;this.cull=null;this.groundLod=null;this.scene.remove(this.group);}
  build(world,style='cartoon',holeIndex=0){
   style='cartoon';
-  this.disposeCourse();this.rain=null;this.rainReady=false;this.rainNow=0;this.rainWaterBase=null;this.updateGrass=null;this.life=null;this.pathTextures=null;this.waterTime=null;this.seaDepth=null;this.probeDue=null;this.floodWarming=null;this.world=world;this.style=style;this.course=world.holes[holeIndex];this.group=new T.Group();this.scene.add(this.group);this.targets=[];this.puttingRings=null;this.greenGrid=null;this.reading=null;this.readingHeading=null;this.gridBeads=[];this.flags=[];this.inks=null;this.flagsticks=[];this.greenProps=[];this.rangeProps=null;this.makeHazardAtlas();this.waterBodies=[];
+  this.disposeCourse();this.rain=null;this.rainReady=false;this.rainNow=0;this.rainWaterBase=null;this.updateGrass=null;this.life=null;this.pathTextures=null;this.waterTime=null;this.seaDepth=null;this.probeDue=null;this.floodWarming=null;this.world=world;this.style=style;this.course=world.holes[holeIndex];this.group=new T.Group();this.scene.add(this.group);this.targets=[];this.puttingRings=null;this.greenGrid=null;this.reading=null;this.readingHeading=null;this.gridBeads=[];this.flags=[];this.inks=null;this.flagsticks=[];this.greenProps=[];this.rangeProps=null;this.makeHazardAtlas();this.waterBodies=[];this.shoreStrips=[];
   // Shared materials belonging to systems that build their meshes later. A
   // scene-graph traverse cannot find those: the near-field grass owns one
   // material for every tile but has no tiles until the camera moves, so at
@@ -1349,7 +1350,7 @@ export class GolfView{
   if(this.waterBodies.length&&this.quality.mirrorTwins&&this.style==='cartoon'){
    const bio=this.world.bio;
    this.mirror=makeWaterMirror(this,{farWoodGeometry,colors:(bio.farForest?.colors??[bio.tree??'#3c6b33']).map(c=>new T.Color(c))});
-   if(this.mirror){this.mirrorUniforms.mirrorMap.value=this.mirror.target.texture;this.mirrorUniforms.mirrorOn.value=1;this.mirrorUniforms.mirrorWind.value=Math.min(1,(this.world.settings.wind||0)/15);}
+   if(this.mirror){this.mirrorUniforms.mirrorMap.value=this.mirror.target.texture;this.mirrorUniforms.mirrorOn.value=1;this.mirrorUniforms.mirrorWind.value=mirrorWindOf(this.windNow().wind);}
   }
   this.addFloodlights();
   // Every mesh instanced across the course -- trees, deadfall, rocks, ground
@@ -1868,15 +1869,17 @@ export class GolfView{
   // blows off lies in calm. Per point, how squarely the bank faces downwind
   // (0 to 1; the outward normal against the wind's heading), scaled by how
   // hard it blows. Points are (x, -z), so the normal's second part is -z.
-  const wa=(this.world?.settings.windDirection||0)*Math.PI/180,wx=Math.sin(wa),wz=Math.cos(wa),wk=Math.min(1,(this.world?.settings.wind||0)/12),lee=[];
+  // (view-wind.js shoreLee: the same loop, written again in place whenever
+  // the round's wind is set -- `applyWind`, kept in `shoreStrips`.)
+  const now=this.windNow(),lee=shoreLee(points,inward,now.wind,now.windDirection);
   for(let i=0;i<=n;i++){
    const a=points[(i-1+n)%n],b=points[(i+1)%n],p=points[i%n];
    let tx=b.x-a.x,ty=b.y-a.y;const L=Math.hypot(tx,ty)||1;tx/=L;ty/=L;
-   const face=(ty*inward)*wx+(tx*inward)*wz,windward=.5+.5*face*wk;lee.push(windward,windward);
    pos.push(p.x,p.y,0,p.x-ty*inward*W,p.y+tx*inward*W,0);uv.push(i/n,0,i/n,1);
    if(i<n){const k=i*2,m=(i+1)*2;idx.push(k,m,k+1,k+1,m,m+1);}
   }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('foamWind',new T.Float32BufferAttribute(lee,1));g.setIndex(idx);g.computeVertexNormals();
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('foamWind',new T.BufferAttribute(lee,1));g.setIndex(idx);g.computeVertexNormals();
+  (this.shoreStrips??=[]).push({geometry:g,points,inward});
   // ONE PASS (`forceSinglePass`). Three draws a transparent double-sided
   // material twice, back faces then front, flipping its side and marking it
   // changed for each -- two draws and two program checks per strip per frame.
@@ -1952,8 +1955,10 @@ export class GolfView{
   // than in the callback so the shower (weatherRain, step C2) can raise it and
   // put it back: the same uniform the shader always had, its text and cache
   // key unchanged.
-  const pawK=kind==='still'?{value:.35+.65*Math.min(1,(this.world.settings.wind||0)/12)}:null;
-  if(pawK){material.userData.pawK=pawK;material.userData.pawBase=pawK.value;}
+  // The paws' strength and speed follow the round's wind (`applyWind` writes
+  // both again); the speed's value is still worked out when the program is.
+  const pawK=kind==='still'?{value:pawKOf(this.windNow().wind)}:null,pawDrift=kind==='still'?{value:0}:null;
+  if(pawK){material.userData.pawK=pawK;material.userData.pawBase=pawK.value;material.userData.pawDrift=pawDrift;}
   material.onBeforeCompile=shader=>{
    shader.uniforms.waterTime=time;
    shader.uniforms.waterChop=chop;shader.uniforms.waterSwell=swell;
@@ -1965,7 +1970,7 @@ export class GolfView{
     // water-clock second, the clock running WATER_SPEED times real time.
     // (Until 28 October 2026 they moved 16 m a clock second -- 160 m/s in
     // any wind -- and flashed across a pond in under half a second.)
-    shader.uniforms.pawDrift={value:Math.max(1,(this.world.settings.wind||0)*.447)/(this.waterSpeed||WATER_SPEED)};}
+    pawDrift.value=pawDriftOf(this.windNow().wind,this.waterSpeed||WATER_SPEED);shader.uniforms.pawDrift=pawDrift;}
    shader.vertexShader=shader.vertexShader.replace(...SHORE_VERT).replace(...SHORE_VERT2)
     .replace('#include <common>','#include <common>\nvarying vec3 vWaterWorld;attribute vec2 flow;attribute vec2 chan;attribute float chanEnd;varying vec2 vFlow;varying vec2 vChan;varying float vChanEnd;')
     .replace('#include <begin_vertex>','#include <begin_vertex>\nvWaterWorld=(modelMatrix*vec4(transformed,1.)).xyz;vFlow=flow;vChan=chan;vChanEnd=chanEnd;');
@@ -2035,7 +2040,7 @@ export class GolfView{
   // The drift and the texture are kept: updateBankShade folds the drift into
   // `bankOffset` each frame (bank shadows step 2: the banks pinned to the
   // course), and the ground's bank shade reads the same texture (step 3).
-  const drift=bankWind(this.world.settings?.wind||0,this.world.settings?.windDirection||0);
+  const now=this.windNow(),drift=bankWind(now.wind,now.windDirection);
   this.skyDrift=drift;this.skyBanks=banks;
   // The landscape's own bake is kept: a deck bakes a cloudier one from the
   // same seed (weatherSettle) and steady puts this one back, never re-baked.
@@ -3278,13 +3283,55 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
  // at long range, which is the player's choice to make. Read every frame, so
  // it takes effect on the next one.
  setDistantFlags(on){this.distantFlags=!!on;}
+ // THE ROUND'S WIND (piece 2, step C6 item 2; view-wind.js). `this.wind` is
+ // the round's {wind (mph), windDirection (degrees it blows toward)}, set only
+ // here; `windNow` is the ONE place the renderer reads the wind, falling back
+ // to the world's settings while nothing has set it (the game as it was).
+ // Set again with the same values it does nothing. Otherwise everything built
+ // from the wind on this course follows at once: the mirror's ripple, the
+ // still water's paws (strength and speed; a shower's raise is kept, worked
+ // from the new base), the cloud banks' drift, and the shore's lee, written
+ // again into each strip's own buffer (no new program, no rebuild). The sway,
+ // the flag and the rain's slant read `windNow` every frame. The wind outlives
+ // a course change: a round sets it before or after its course is built.
+ windNow(){return windOf(this.wind,this.world?.settings);}
+ setWind(w){
+  const next=cleanWind(w);
+  if(sameWind(this.wind??null,next))return false;
+  this.wind=next;this.applyWind();return true;
+ }
+ applyWind(){
+  if(!this.world)return;
+  const {wind,windDirection}=this.windNow();
+  if(this.mirror&&this.mirrorUniforms?.mirrorWind){const v=mirrorWindOf(wind);if(this.rainWaterBase)this.rainWaterBase.mirror=v;else this.mirrorUniforms.mirrorWind.value=v;}
+  for(const body of this.waterBodies||[]){const u=body.mesh?.material?.userData;if(!u?.pawK)continue;
+   u.pawBase=pawKOf(wind);u.pawK.value=this.rainWaterBase?rainWater({paw:u.pawBase},this.rainNow).paw:u.pawBase;
+   if(u.pawDrift)u.pawDrift.value=pawDriftOf(wind,this.waterSpeed||WATER_SPEED);}
+  if(this.skyDrift)this.skyDrift=bankWind(wind,windDirection);
+  for(const s of this.shoreStrips||[]){const a=s.geometry.attributes.foamWind;if(!a)continue;a.array.set(shoreLee(s.points,s.inward,wind,windDirection));a.needsUpdate=true;}
+ }
+ // THE CROWN GLOW TRIAL (piece 2 step B2; textures.js rimLit): for captures
+ // only, never called by the game. 'mild', 'medium' or 'strong' (daylight.js
+ // CROWN_GLOW) gives every painted crown the glow at that strength, anything
+ // else takes it away; the crowns' materials (and the cull's copies, which
+ // carry `crownRim`) are marked for a new program either way.
+ setCrownGlowPick(pick){
+  const next=CROWN_GLOW[pick]>0?pick:null;
+  if(next===(this.crownGlowPick??null))return false;
+  this.crownGlowPick=next;this.crownGlowU??={value:0};
+  this.scene.traverse(o=>{for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])if(m.userData?.crownRim)m.needsUpdate=true;});
+  return true;
+ }
  // See FLAG_MIN_PX. A few multiplies per hole per frame; nothing is rebuilt.
  holdFlagsticks(){
   const cam=this.camera,px=Math.max(1,this.cssSize().h)/(2*Math.tan(cam.fov*Math.PI/360)),grow=this.distantFlags===true;
   // The cloth flies downwind (the cartoon overhaul's flag, round 3): it used to
   // stand out along +x whatever the wind, so a player reading the flag read
   // nothing. `windDirection` is the bearing the wind blows toward.
-  const wa=(this.world?.settings.windDirection||0)*Math.PI/180,wx=Math.sin(wa),wz=Math.cos(wa),turn=wa-Math.PI/2;
+  // At No wind the cloth hangs: turned down about the top of its hoist edge
+  // (view-wind.js flagMotion `droop`), that corner kept where it was.
+  const now=this.windNow(),wa=now.windDirection*Math.PI/180,wx=Math.sin(wa),wz=Math.cos(wa),turn=wa-Math.PI/2,droop=flagMotion(now.wind).droop;
+  const corner=this.flagCorner??=new T.Vector3(),hung=this.flagHung??=new T.Vector3(),turnE=this.flagTurn??=new T.Euler(),hangE=this.flagHang??=new T.Euler();
   for(const a of this.flagsticks||[]){
    const b=a?.userData.base;if(!b||!a.visible)continue;
    const d=Math.max(1,Math.hypot(cam.position.x-b.x,cam.position.y-b.y-1,cam.position.z-b.z)),perMetre=px/d;
@@ -3295,7 +3342,13 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    pole.scale.set(thick*k,s*k,thick*k);pole.position.set(b.x,b.y+FLAGSTICK_HEIGHT*s*k/2,b.z);
    // The cloth's top stays at the top of the stick, its edge against the pole.
    const off=.24*cs+FLAGSTICK_TOP_R*(thick*k-1);
-   f.scale.setScalar(cs);f.rotation.y=turn;f.position.set(b.x+off*wx,b.y+FLAGSTICK_HEIGHT*s*k-.165*cs,b.z+off*wz);
+   f.scale.setScalar(cs);f.rotation.set(0,turn,-droop);f.position.set(b.x+off*wx,b.y+FLAGSTICK_HEIGHT*s*k-.165*cs,b.z+off*wz);
+   if(droop>0){
+    // The hoist's top corner (-.24, .165 on the .48 x .33 cloth) turned only,
+    // and turned and hung: the difference moves the cloth back onto it.
+    corner.set(-.24*cs,.165*cs,0).applyEuler(turnE.set(0,turn,0));hung.set(-.24*cs,.165*cs,0).applyEuler(hangE.set(0,turn,-droop));
+    f.position.add(corner).sub(hung);
+   }
   }
  }
  liftFlag(){if(this.flagsticks[this.course.hole])this.flagsticks[this.course.hole].userData.lift=true;}
@@ -4194,8 +4247,8 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   const fw=this.rainForward??=new T.Vector3();this.camera.getWorldDirection(fw);
   const size=this.renderer.getDrawingBufferSize(this.rainScreen??=new T.Vector2());
   const colour=rainColour(this.scene.fog?.color,this.rainLit,this.rainLampColour??=FLOOD_RAIN_COLOUR,this.rainColourNow??={r:0,g:0,b:0});
-  const s=this.world?.settings||{};
-  rain.update({rain:r,tier:this.qualityName,pick:this.rainPick,mode:this.config.mode,eye:this.camera.position,forward:fw,time:this.elapsed,wind:s.wind||0,windDirection:s.windDirection||0,colour,width:size.x,height:size.y,pixelRatio:this.renderer.getPixelRatio()});
+  const s=this.windNow();
+  rain.update({rain:r,tier:this.qualityName,pick:this.rainPick,mode:this.config.mode,eye:this.camera.position,forward:fw,time:this.elapsed,wind:s.wind,windDirection:s.windDirection,colour,width:size.x,height:size.y,pixelRatio:this.renderer.getPixelRatio()});
  }
  // THE WEATHER ENDS.
  // Advance the clock and apply the light that follows from it. Everything here
@@ -4209,7 +4262,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // EVENING_FILL; B1, 3 December 2026). `eveningFill` is never set by the game:
   // a capture build sets it on its `__view` (an option key, e.g. 'strong') to
   // show the owner each strength from one build; unset, daylight.js FILL rules.
-  const solar=solarState(d.hour,this.world.bio.sun,this.world.bio.light?.shade,this.eveningFill);this.solar=solar;
+  const solar=solarState(d.hour,this.world.bio.sun,this.world.bio.light?.shade,this.eveningFill);this.solar=solar;if(this.crownGlowU)this.crownGlowU.value=this.crownGlowPick?solar.crownGlow:0;
   // The weather as drawn (THE WEATHER, DRAWN ONLY, above): settled first, so
   // the shadow schedulers later this frame see the hold.
   const look=this.weatherFor(solar);this.weatherSettle(look);
@@ -4444,7 +4497,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // DRAWN AFTER EVERYTHING SOLID -- so the shrink is belt and braces now.)
   {const far=Math.max(1500,this.scene.fog.far*1.05);
    if(Math.abs(this.camera.far-far)>1){this.camera.far=far;this.camera.updateProjectionMatrix();}
-   if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;this.breeze.value=.55+(this.world.settings.wind||0)*.07;{const wa=(this.world.settings.windDirection||0)*Math.PI/180;this.windVec.value.set(Math.sin(wa),Math.cos(wa));}{const w=this.world.settings.wind||0,speed=1.6+.13*w,amp=.12+.016*w;for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
+   if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;{const now=this.windNow(),vec=windVecOf(now.windDirection);this.breeze.value=breezeOf(now.wind);this.windVec.value.set(vec[0],vec[1]);}{const {speed,amp}=flagMotion(this.windNow().wind),n=this.flags?.length??0,flat=amp===0&&this.flagsFlat===this.flags&&this.flagsFlatN===n;this.flagsFlat=amp===0?this.flags:null;this.flagsFlatN=n;if(!flat)for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
   // A flight drives the camera outright. The damping below is a spring toward
   // a target; running both would fight the path and round off its ends.
   this.camFlight.elapsed+=dt;

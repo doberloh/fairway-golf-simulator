@@ -782,3 +782,18 @@ body:has(#world[data-mode=studio]):has(#drawer:not([hidden])) #studioBar{display
 .event-ticker:focus-visible{outline:3px solid var(--cursor,#fff);outline-offset:2px}
 /* THE CADDIE'S HINT (caddie.js): under the hole's box, top left. */
 .caddie-line{position:absolute;z-index:32;left:calc(22px + env(safe-area-inset-left,0px));top:calc(112px + env(safe-area-inset-top,0px));max-width:min(60vw,420px);padding:5px 12px;border-left:3px solid var(--a1,#7bd389);background:var(--panel,rgba(12,24,17,.86));color:#fff;font:700 14px/1.25 "Saira Condensed",var(--font-ui),sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+/* THE FORECAST CARD (piece 2, step C6; the owner's mock-up, 5 December 2026):
+   at the first tee, centred, a swing or a tap puts it away. On a phone held
+   upright it sits at the foot of the screen. */
+.fc-card{position:absolute;z-index:34;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,620px);display:grid;gap:8px;padding:18px 24px;border-top:4px solid var(--a1,#7bd389);background:var(--panel,rgba(12,24,17,.9));color:#fff;font:700 16px/1.3 "Saira Condensed",var(--font-ui),sans-serif;cursor:pointer}
+.fc-card[hidden]{display:none}
+.fc-card .fc-title{margin:0;font-size:15px;letter-spacing:.16em;color:var(--soft)}
+.fc-card .fc-line{margin:0;font-size:18px;letter-spacing:.02em}
+.fc-card .fc-line:first-of-type{font-size:22px;font-style:italic;font-weight:800}
+.fc-card .fc-foot{margin:4px 0 0;font-size:13px;letter-spacing:.14em;color:var(--hot,#f5c542)}
+.fc-card:focus-visible{outline:3px solid var(--cursor,#fff);outline-offset:2px}
+@media (max-width:600px) and (orientation:portrait){.fc-card{top:auto;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:12px 14px}.fc-card .fc-line{font-size:16px}.fc-card .fc-line:first-of-type{font-size:19px}}
+/* The forecast's lines on the pause screen, under the conditions. */
+#app.rh-paused .topbar .rh-pause-forecast{margin:6px 0 0;padding:0 24px;font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--soft);max-width:72ch}
+.topbar .rh-pause-forecast{display:none}
+#app.rh-paused .topbar .rh-pause-forecast:not([hidden]){display:block}

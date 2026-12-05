@@ -156,6 +156,20 @@ export function rulesColumn(doc, q) {
   rules.append(make(doc, 'h3', 'sx-head', 'COMPUTER GOLFERS · BETA'));
   for (const [id, label] of cpu) rules.append(picker(doc, q(id), label));
  }
+ // THE WEATHER (piece 2, step C6; the owner's mock-ups, 5 December 2026):
+ // Wind and Weather as arrow pickers, one help line under each, above the
+ // course conditions. A kind whose air is fixed (a friend's challenge) shows
+ // one plain line instead.
+ const wind = q('roundWind'), weather = q('roundWeather'), airFixed = q('roundAirFixed');
+ if (wind || weather || airFixed) {
+  rules.append(make(doc, 'h3', 'sx-head', 'WEATHER'));
+  if (airFixed) rules.append(airFixed);
+  for (const [el, label, help] of [[wind, 'WIND', 'roundWindHelp'], [weather, 'WEATHER', 'roundWeatherHelp']]) {
+   if (!el) continue;
+   rules.append(picker(doc, el, label));
+   const h = q(help); if (h) { h.classList.add('sx-air-help'); rules.append(h); }
+  }
+ }
  // The course as it plays today (turf.js): a preset, then the three settings.
  const cond = [['roundConditions', 'COURSE'], ['roundStimp', 'GREEN SPEED'], ['roundGreens', 'GREENS'], ['roundFairways', 'FAIRWAYS']].filter(([id]) => q(id));
  if (cond.length) {

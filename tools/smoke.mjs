@@ -3595,6 +3595,64 @@ const JOURNEYS = [
    });
   },
  },
+ // THE WEATHER GROUP, BY CLICKS (piece 2, step C6, 5 December 2026): Play,
+ // Surprise me, the Rules step, Wind to Strong and Weather to Changing on
+ // their arrows, Tee off; the forecast card at the first tee says so and goes
+ // with a tap; the round's wind is 16 mph and the chip shows about that.
+ {
+  name: 'weather-menu',
+  what: 'Play → Surprise me → Rules: Wind Strong, Weather Changing; the round starts in them, the forecast card says so and goes with a tap, the chip reads about 16 mph',
+  async run(t) {
+   await menuReady(t);
+   await t.step('Play → Surprise me → Rules: Wind to Strong, Weather to Changing', async () => {
+    await fromMenu(t, 'Surprise me');
+    await t.page.locator('#drawer .sx-step[aria-label="Rules"]').click({timeout: 10000 * SLOW});
+    const next = name => t.page.getByRole('button', {name, exact: true}).filter({visible: true}).first().click({timeout: 10000 * SLOW});
+    await next('Next wind'); await next('Next wind');
+    await next('Next weather');
+    const picked = await t.page.evaluate(() => [document.getElementById('roundWind')?.value, document.getElementById('roundWeather')?.value]);
+    if (picked[0] !== 'strong' || picked[1] !== 'changing') throw new Error(`the pickers read ${picked.join(', ')}`);
+    await t.press('Tee off on the surprise course');
+    await t.inPlay(120 * SLOW);
+   });
+   await t.step('the forecast card names Changing and a strong wind, and a tap puts it away', async () => {
+    await t.until(() => t.page.locator('#forecastCard').isVisible().catch(() => false), 'the forecast card', 10 * SLOW);
+    const text = await t.page.textContent('#forecastCard');
+    if (!/CHANGING/.test(text) || !/Strong wind/.test(text)) throw new Error(`the card reads "${text}"`);
+    await t.page.locator('#forecastCard').click();
+    await t.until(async () => !(await t.page.locator('#forecastCard').isVisible().catch(() => false)), 'the card to go', 5 * SLOW);
+   });
+   await t.step('the round blows 16 mph, changing; the chip reads about that', async () => {
+    const w = await t.page.evaluate(() => ({wind: window.lab.wind(), weather: window.lab.weather()}));
+    if (w.wind.course.wind !== 16) throw new Error(`the round's wind is ${w.wind.course.wind} mph`);
+    if (w.weather.weather !== 'changing' || !w.weather.on) throw new Error(`the round's weather reads ${JSON.stringify(w.weather)}`);
+    await t.until(async () => { const s = (await t.page.evaluate(() => window.lab.wind())).shown.mph; return s >= 9 && s <= 23; }, 'the chip to read about 16 mph (a gust moves it up to 40%)', 10 * SLOW);
+   });
+  },
+ },
+ // THE COURSE OF THE WEEK'S WEATHER (step C6): its page shows the week's
+ // forecast; Play it, and the round carries the week's weather and bearing.
+ {
+  name: 'weather-week',
+  what: 'the course of the week: its page shows this week’s weather; Play it starts a round in the week’s weather from the week’s bearing',
+  async run(t) {
+   const {weekWindDirection} = await import('../src/weekly.js');
+   await menuReady(t);
+   await t.step('the week\'s page shows its forecast; Play it', async () => {
+    await fromMenu(t, 'Course of the week');
+    await t.until(async () => /THIS WEEK.S WEATHER/.test(await t.page.textContent('#drawerContent').catch(() => '')), 'the week\'s forecast', 10 * SLOW);
+    await t.page.getByRole('button', {name: 'PLAY IT', exact: true}).filter({visible: true}).first().click({timeout: 10000 * SLOW});
+    await t.press('Play the course of the week');
+    await t.inPlay(180 * SLOW);
+   });
+   await t.step('the round carries the week\'s weather and the week\'s bearing', async () => {
+    const w = await t.page.evaluate(() => ({wind: window.lab.wind(), weather: window.lab.weather()}));
+    if (w.weather.weather !== 'forecast' || !w.weather.on) throw new Error(`the round's weather reads ${JSON.stringify(w.weather)}`);
+    const seed = await t.page.evaluate(() => JSON.parse(localStorage.getItem('fairway-round-v1') || 'null')?.settings?.seed);
+    if (w.wind.course.windDirection !== weekWindDirection(seed)) throw new Error(`the round blows toward ${w.wind.course.windDirection}°, the week's ${weekWindDirection(seed)}° (${seed})`);
+   });
+  },
+ },
  // LEVELLING UP, PLAYED (15 October 2026). The owner cannot reach most rewards
  // without weeks of play, so this golfer starts five XP short of level 2, which
  // brings the Sky tracer. Before: Sky is shown with a padlock and cannot be put

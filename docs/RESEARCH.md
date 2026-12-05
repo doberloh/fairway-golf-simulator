@@ -23874,6 +23874,41 @@ itself with the first-use and link counts added (as `no-late-shaders`
 counts programs), and drawing the lamp-state programs once behind the
 loading screen (as `drawEverythingOnce` does for the day state).
 
+#### Steps 3 and 4: the glow as a trial, off in the game (5 December 2026)
+
+The owner asked for pictures to pick a strength from; none existed because
+the glow itself had never been built. It is built now as a **trial that is
+OFF in the game**, drawn only when a capture picks a strength, as
+`view.rainPick` served the shower:
+- **What a pick inserts.** textures.js `rimLit(material, strength, view)`:
+  with `view.crownGlowPick` set to 'mild', 'medium' or 'strong', the
+  crown's fragment gains, after `#include <lights_toon_pars_fragment>`,
+  `RE_Direct_Crown` (a copy of three's `RE_Direct_Toon`) and `#undef
+  RE_Direct` / `#define RE_Direct RE_Direct_Crown`. Its coordinate is
+  `glowCoord`'s pull: `mix(base, max(base, ceil), crownGlow x isSun x
+  behind^2 x edge)`, p 1 (`GLOW_EDGE`), with one ramp read; `isSun` keeps
+  the lamps out. One uniform, `crownGlow`, written each frame from
+  `solarState().crownGlow` while a pick is set (0 otherwise): no program per
+  hour. The program key gains `-glow1-<pick>`; a missing anchor throws.
+- **The three ceilings, PLACED** (daylight.js `CROWN_GLOW`): mild 0.55
+  (called "subtle" on the sheets), medium 0.7, strong 0.85; the sunlit side
+  reaches 250 of 255 on the ramp, so none passes it.
+- **Off in the game.** Nothing in the game sets a pick: only renderer.js
+  `setCrownGlowPick`, a capture handle, which marks every material carrying
+  `userData.crownRim` (the crowns and the cull's copies of them) for a new
+  program. Unpicked, a crown's shader text and program key are the build
+  before's to the character (tests/crown-glow-trial.test.mjs, pinned in
+  tests/fixtures/crown-unpicked-shaders.json).
+- **R1 is untouched and still off** (`CROWN_SHADOW_CODE` true): the
+  floodlight freeze above is still not understood, so the glow cannot be
+  paid for by R1 yet.
+- **Owed to the owner: the pictures** (docs/studies/fairway-1-0/
+  p2-crown-glow/make-glow.mjs, local, not yet run): Classic Parkland and the
+  Pacific Northwest, High and Medium, golden hour (sun 6 degrees up) and ten
+  minutes before sunset, a crown between the eye and the sun from 35 m and
+  the same crown side-lit (no glow expected), four panels a sheet (off,
+  subtle, medium, strong). Not seen, not measured.
+
 ### Step B3: greens that stay lit at a low sun (4 December 2026)
 
 **Status: SWITCHED ON at medium on 4 December 2026, at the owner's word**
@@ -25581,12 +25616,14 @@ has its own stream).
 **The scene, until build step 2.** The renderer still reads
 `world.settings.wind` and `.windDirection`. The world's key no longer holds
 them, so a world kept from the last round would carry that round's numbers;
-main.js `loadCourse` writes the round's two onto `world.settings` on every
-load. Per-frame readers (the sway, the flag, the cloud drift, the rain's
+main.js `loadCourse` wrote the round's two onto `world.settings` on every
+load. (Replaced in build step 2: `loadCourse` hands the view the round's
+wind, `view.setWind(windOf(settings))`, and the world's copy is not written.) Per-frame readers (the sway, the flag, the cloud drift, the rain's
 slant) follow at once. What the water takes when it is BUILT (the shore's
-lee, `pawK`, `pawDrift`, the mirror's wind) stays at the numbers of the
-round that built the world when a later round reuses it: step 2's to fix
-(`view.wind` and the lee rebuilt at a round's start).
+lee, `pawK`, `pawDrift`, the mirror's wind) stayed at the numbers of the
+round that built the world when a later round reused it, until build step 2:
+`setWind` now writes them again (*The scene follows the round's wind*,
+below).
 
 **Checked:** the new and changed test files, every settings, course,
 friend, tour, challenge, weekly, round-library, round-matrix and wiring file
@@ -25721,6 +25758,129 @@ sheet (`docs/studies/fairway-1-0/p2-sway/make-sway.mjs`, local): after,
 trunks and shrubs are dark at the foot and only the upper outlines of
 crowns move. Not seen in motion, on the other landscapes, or on the other
 tiers.
+
+### The scene follows the round's wind (piece 2, step C6, build step 2, 5 December 2026)
+
+One built world serves rounds of any wind now (the wind is a play key), so
+the scene cannot read it from the world. renderer.js reads it in one place,
+`windNow()` (src/view-wind.js `windOf`): the round's wind once `setWind`
+has set it, otherwise the world's settings, so a game that never calls
+`setWind` draws what it did. main.js `loadCourse` calls
+`view.setWind(windOf(settings))` on every load, behind the loading cover;
+the menu backdrop passes null.
+- **Every reader goes through it:** the sway's breeze and `windVec`, the
+  flag (ripple, heading and hang), the rain's slant, the cloud banks'
+  drift, the still water's paws and the mirror, the shore's lee.
+- **What `applyWind` rewrites** when the wind changes (the same values do
+  nothing): the mirror's ripple (kept under a shower), the paws' strength
+  (`pawK`, a shower's raise worked again from the new base) and speed
+  (`pawDrift`), the cloud banks' drift (its offset jumps at that moment,
+  which is why it is set behind the cover), and the shore's lee, written in
+  place into each strip's own buffer (`shoreStrips`, `needsUpdate`): no new
+  program, no world rebuild. Every formula moved into view-wind.js is the
+  one the renderer used (a test runs the old ones beside them).
+- **The breeze at No wind** is 0.55, as always: the grass still breathes.
+  Everything that is not grass reads its level from the same uniform,
+  `(breeze - .55) x .8929`, exactly 0 at No wind.
+- **The flag, changed (PLACED, `flagMotion`):** ripple `min(.25, .02 x
+  mph)` (times the distance along the cloth from the hoist), at `2 + .35 x
+  mph` radians a second; at low wind the cloth hangs, turned down about the
+  top corner of its hoist by `1.2 x (1 - mph / 5)^2` radians (a stiff cloth
+  cannot drape; this is its cartoon). Before: `.12 + .016 x mph` at
+  `1.6 + .13 x mph`, rippling at No wind, an 18 cm swing at the tip at 16 mph.
+
+  | Strength | Ripple | Tip swing | Beats | Hang |
+  | --- | --- | --- | --- | --- |
+  | No wind (0) | none | none | -- | 69 degrees down |
+  | Light (4) | 8 cm | 4 cm | 0.54 a second | 3 degrees |
+  | Medium (10) | 20 cm | 10 cm | 0.88 a second | straight out |
+  | Strong (16) | 25 cm (cap) | 12 cm | 1.2 a second | straight out |
+
+- **Not seen** (the flag's hang, a lee rebuilt between rounds) and **not
+  measured**.
+
+### Weather (piece 2): step C6, build steps 4 to 8 -- the Weather group, the sky by the hole, the forecast card, the week's page (5 December 2026)
+
+The owner's decisions on the mock-ups (the session, 5 December 2026): the
+Weather group uses the game's arrow picker rows only, with one help line
+under each; everything else as mocked. Built; **not seen by a person, no
+smoke run** (two journeys written, `weather-menu` and `weather-week`).
+
+**The Weather group** (main.js `airFields`, ui-lobby.js `rulesColumn`): in
+Play's Rules step above Course conditions, **Wind** (No wind 0, Light 4,
+Medium 10, Strong 16 mph; Light first; the line "4 mph, a new direction each
+round") and **Weather** (Settled, Changing; This week's only on the course of
+the week). The two choices are kept with the round rules (keys `wind` and
+`weather` beside the other rules). The course of the week's own choice
+(`weekWeather`) is NOT kept and opens on Settled each time (PLACED, from the
+owner's "default settled"). Mid-round both show as text (one disabled
+option, "Light · fixed at the first tee"), so a guest sees the host's.
+
+**What each kind of round plays in** (stroke-wind.js `roundAir`, pure, tested;
+PLACED where the plan was silent):
+- a saved course, Surprise me, a code, Play again, a replay, Endless, a
+  room: the player's Wind and Weather (This week's falls back to Settled off
+  the week);
+- the course of the week: the week's bearing always; This week's brings the
+  week's strength (`weekStrength`), Settled or Changing the player's level;
+- practice challenges, the challenge of the week, the Bogey-free nine and
+  the studio: 4 mph toward 65, Settled; Sudden death (an Endless run with a
+  goal): Light and Settled with a bearing of its own (PLACED: a goal with
+  medals is one test);
+- the range: no wind, Settled; a tour event: its course's wind, Settled;
+- a friend's challenge: the challenger's wind AND weather (PLACED: the plan
+  left the weather to the friend; playing the challenger's makes the two
+  cards comparable and meets the challenger's own fronts);
+- a fresh round on the same course (the version notice, Continue with no
+  saved round): the round's strength kept, a new bearing (PLACED).
+A Settled round's settings carry no `weather` key, as before. Since this
+step a new round's weather is always set at its start: it no longer
+inherits whatever the last round had.
+
+**The fixed kinds' line** (`fixedAirLine`): challenges' rules list gains
+"WEATHER · LIGHT WIND, SETTLED"; the range page "No wind on the range, and
+the sky stays settled."; the tour hub "Tour events play in their course's
+own wind, settled: the field was rated in it."; a friend's Rules step "You
+play in your friend's air: strong wind, changing."
+
+**C5f, the sky by the hole** (`holeSky`, main.js `skyForHole` and
+`roundRainsNow`): `view.weather` = weather.js's cover, wetness and rain for
+the hole (no seat, no gust), set in `loadCourse` and nowhere else, so the
+cover only changes at a hole's start, behind the camera's move (TODO's
+trap). `view.rainAhead` = `roundRains` for the round, set in `loadCourse`
+before the course is built. With weather off (Settled, the range, a practice
+challenge, a tour event) both are exactly today's ({0, 0, 0}, false). The
+menu's hole clears both. Not measured: the deck's bake at a hole's start.
+
+**The forecast card** (`roundForecast`, its `card`): PLACED by the session
+(5 December 2026, after the whole smoke run): shown at the first tee ONLY
+for a round in Changing or This week's weather, for a guest too; a Settled
+round (and a tour event, whose weather is off) shows no card. First it was
+shown for every round, one line when Settled; that card took the first tap
+at the tee of every Settled round and failed four smoke journeys (bag,
+hud-reachable, phone-portrait, phone-landscape), and weather is "off unless
+chosen" (the owner). The pause screen keeps the words for every round, one
+line when Settled. Never in a practice challenge or on the range. A swing
+(`takeShot`) or a tap puts it away. Its title reads "TODAY'S WEATHER ·
+CHANGING · 18 HOLES".
+
+**The week's page** (`weekForecastBlock`): the week's forecast in words
+(`forecastOf` on the week's seed, the week's strength and bearing), with
+**Play it** and **Or play it settled** (Settled pressed first); on a wide
+screen it sits in the right column under the tiles, so it is on screen at
+1280x720 without scrolling (first drawn across the page's foot, off the
+bottom). Each earlier week's score shows its mark in ONE word, CALM
+(settled; an old plain score too) or WEATHER (changing or the week's), from
+weekly.js `weeklyMarkWord`, the full words (`weeklyMarkWords`) in its title
+(the session, after the first pictures: the full words made the captions
+four lines tall and ran them into the footer hints; the owner's words were
+"marked calm or weather"). A round of the week is recorded with
+`weeklyMark` (its weather choice and its wind's level).
+
+**The view's wind** (builder B's `setWind`, renderer.js): `loadCourse`
+hands it the round's wind on every load, behind the loading cover; the menu
+backdrop passes null so its own course's wind is used. The sound reads the
+round's wind.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

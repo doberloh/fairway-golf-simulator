@@ -964,9 +964,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   **C1 and C3, overcast and a wet look, drawn only: BUILT** (4 December
   2026; RESEARCH, *Weather (piece 2): steps C1 and C3*). `src/weather-look.js`
   and tests/weather-look.test.mjs; renderer.js applies it from one state on
-  the view, `weather` = {cover, wetness} (and `rain` since C2, below). **Nothing in the game sets it yet**
-  (C5 and C6 will), so a player sees today's game; only a capture can show
-  it. Not seen by a person in play. Made only by moving values the game
+  the view, `weather` = {cover, wetness} (and `rain` since C2, below). **Since C6 (5 December 2026) a round set to Weather: Changing sets it**
+  hole by hole; a Settled round, the default, sees the game as it was.
+  Not seen by a person in play. Made only by moving values the game
   already has: no new shader code, so no program changed (the program count
   and every program's key read the same on the card at clear, at a soaked
   deck and back). A steady round is today's picture by the code and its
@@ -1018,8 +1018,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   (the streaks: one new program, one draw), tests/rain-look.test.mjs and
   tests/rain.test.mjs; `rain` joins the view's `weather` state, and
   `roundRains` in weather.js says whether a round can rain (`rainAhead`).
-  **Nothing in the game sets either yet** (C5 and C6 will), so a player sees
-  today's game; a steady round builds no rain at all. Under a deck that
+  **Since C6 (5 December 2026) a Changing round sets both** (C5f); a steady
+  round builds no rain at all. Under a deck that
   rains: thin streaks round the camera, the fog closing in, the deck a little
   darker, the water rougher (W1, no program). Checked by the session beside a
   game: seven test files one at a time, 85 of 85; one build; four smoke
@@ -1049,14 +1049,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     in a frame; the closed fog saves almost nothing in draws on this course;
     the deck's lighter gaps between banks read more under rain.
 
-  **C4, a wet course plays softer: BUILT, unreachable until C6** (4 December
+  **C4, a wet course plays softer: BUILT, reached in a Changing round since
+  C6, not played by a person** (4 December
   2026; RESEARCH, *Weather (piece 2): step C4*). `src/wet-play.js` (pure) and
   tests/wet-play.test.mjs; main.js `holeTurf` feeds it to `flyShot` and
   `rivalTrails`. A hole's wetness moves both firmnesses toward soft
   (`WET_STEPS` 2 per unit of wetness, PLACED; Soft is the floor, so on a
-  medium course wetness 0.5 to 1 plays the same). Nobody can choose weather
-  until C6, so every round is steady and a player sees today's game; **not
-  seen in the game, and cannot be until C6.** Checked by the session beside a
+  medium course wetness 0.5 to 1 plays the same). Weather is off unless chosen
+  (C6: Golfers & rules, Weather, Changing), so a Settled round plays as it
+  did; **not seen in the game by a person.** Checked by the session beside a
   game: eight test files one at a time, 82 of 82; one build; five smoke
   journeys (boot, range, challenge, friend-challenge, cpu-group), 5 of 5;
   the fingerprints, every biome unchanged. No
@@ -1064,8 +1065,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - **Owed, with the card free:** the whole suite; the whole smoke run;
     `tools/ball-bench.mjs` (dry, expected unchanged); `tools/ai-bench.mjs`
     on a wet round, once a round can be wet.
-  - **A wet green putts a little slower: BUILT 5 December 2026, unreachable
-    until C6, not seen** (the owner on the work page, 4 December 2026, 11:41
+  - **A wet green putts a little slower: BUILT 5 December 2026, reached in
+    a Changing round since C6, not seen** (the owner on the work page, 4 December 2026, 11:41
     pm, `q-p2-wet-putts`: "B: yes, a little slower when wet"; RESEARCH, *step
     C4*). wet-play.js `WET_STIMP` (2 ft of Stimp a unit of wetness, about 1 ft
     at 0.5, never under 6 ft; PLACED, no measured figure found). Every reader
@@ -1095,7 +1096,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     needs the week's seed (C6).
 
   **C5, the wind between shots: part one BUILT (C5a, C5b, C5d's code),
-  unreachable until C6** (4 December 2026; RESEARCH, *Weather (piece 2):
+  reached in a Changing round since C6, not played by a person** (4 December 2026; RESEARCH, *Weather (piece 2):
   step C5, part one*). `src/stroke-wind.js` (pure: when weather is on, the
   round's weather seed, a stroke's wind, the resume fix) and
   tests/stroke-wind.test.mjs; rival.js (a code with weather carries each
@@ -1112,13 +1113,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   challenge, cpu-group: each passed) beside a game; the fingerprints, every
   biome unchanged. No smoke journey resumes a saved round, so the resume
   fix is proven by its Node test only. Not seen in the
-  game; nothing reachable by a player until C6. No version number moves.
+  game by a person. No version number moved with it.
   - **Found:** rooms admit only the same game version (`doorProblem`), so
     no mixed versions share a room; the clock-off view is Blueprint only,
     which play never builds.
 
-  **C5c and C5e, the wind shown is the wind flown: BUILT, reachable only
-  through the lab until C6** (4 December 2026; RESEARCH, *steps C5c and
+  **C5c and C5e, the wind shown is the wind flown: BUILT, reached in a
+  Changing round since C6** (4 December 2026; RESEARCH, *steps C5c and
   C5e*). main.js `windFor` is the one place a round's wind is read (the
   flight, a friend's replay, plays like, the opening aim, the blue stop, the
   wind chip's number and arrow, the pause line); the stroke's key is taken at
@@ -1133,8 +1134,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   136 tests in 17 files, none failing; one build; `weather-wind` passed.
   Before the commit, one job at a time: the whole suite (2,189 tests, 2,188
   passing, none failing), all 52 smoke journeys each as its own run, and the
-  biome fingerprints (every biome unchanged). Not seen by a person, and not
-  reachable by a player until C6.
+  biome fingerprints (every biome unchanged). Not seen by a person.
   - **Remaining for C5:**
     - **C5f:** the sky by the hole (`view.weather` set at `arriveAtHole`),
       `rainAhead` set before the course is built; owes a frame measurement
@@ -1148,7 +1148,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - **Known:** a friend's own shots are keyed on the friend's seat, so a
     friend at another seat meets the challenger's fronts and their own gusts;
     the replay of the challenger's shots meets the challenger's gusts.
-  - **C6, the forecast and the controls: being built overnight, 5 December
+  - **C6, the forecast and the controls: BUILT overnight, 5 December
     2026, at the owner's word** ("You pick what happens for the new
     wind/tree work. Then also finish all the remaining work needed for
     piece 2. And then have it all ready for me to try out locally when i
@@ -1157,30 +1157,50 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     (`docs/studies/fairway-1-0/p2-controls/mockups/`, local; pictures sent
     in the chat); every PLACED choice is listed in RESEARCH and on the work
     page for the owner to overrule.
-    - **Build step 1, the wind is the round's: BUILT, no screen yet**
+    - **The screens: BUILT, 5 December 2026, not played by a person**
+      (RESEARCH, *step C6*; PLAYING.md). Golfers & rules has a Weather group:
+      Wind (No wind, Light, Medium, Strong) and Weather (Settled, Changing),
+      both fixed once the round is at its first tee. A forecast card shows
+      at the first tee of a Changing round only (PLACED by the session: on
+      every round it took the first tap and failed four smoke journeys) and
+      goes with a tap or a swing; the pause screen has the line on every
+      round. The course of the week's page shows the week's forecast with a
+      "play it" choice, and its board marks each score CALM or WEATHER. A practice challenge's rules and the range say what stays
+      fixed. The scene follows the round's wind (renderer.js `setWind`,
+      src/view-wind.js: the flag, which hangs at No wind, the ponds' paws and
+      lee, the cloud banks, the rain's slant). C5f: a round that will rain
+      builds its rain before the first tee, and a hole's sky is set once as
+      it loads. **To check, by a person:** Play, a course, Rules, Wind to
+      Strong, Weather to Changing, tee off; the forecast card, the flag and
+      the trees at each strength, a shower when the forecast says one, the
+      week's page and its board. **Seen by the session in pictures only**
+      (`docs/studies/fairway-1-0/p2-controls/shoot-screens.mjs`, local).
+      **Not built:** an online guest's lobby does not show the host's
+      weather before the round starts. **Not timed:** the deck's bake at a
+      hole's start.
+    - **The crown glow (step 4): a TRIAL, off in the game** (textures.js
+      `rimLit`, renderer.js `setCrownGlowPick`; RESEARCH, *the crown glow
+      trial*). Pictures at three strengths are with the owner to pick from;
+      nothing changes for a player until they do. The crowns' own shading
+      (R1) is still off: the floodlight freeze's cause is open.
+    - **Build step 1, the wind is the round's: BUILT**
       (RESEARCH, *step C6, build step 1*). `SCHEMA_VERSION` 49: `wind` and
       `windDirection` are play keys; `WIND_LEVELS` (none 0, light 4, medium
       10, strong 16 mph); a round starts on Light from a bearing minted once
       where the round is made (main.js `mintWind`, stroke-wind.js
       `roundWind`); fixed where scores must compare (challenges 4 mph toward
       65, tour events their course's, the week one bearing from its seed, the
-      range none, a friend the challenger's). A player cannot choose a
-      strength until the Weather settings are built. **Not seen in the
-      game.** A course's old stored wind is no longer read by a new round;
+      range none, a friend the challenger's). A course's old stored wind is
+      no longer read by a new round;
       a saved round in progress keeps its own.
     - **Build step 3, the forecast in words and the week's marked record:
-      BUILT as tested rules, nothing on screen** (src/forecast.js, weather.js
-      `forecastOf`, weekly.js `weeklyScore`/`weeklyMark`; RESEARCH, *step C6,
-      build step 3*). The week's best is written with a mark only once the
-      week's screen passes one.
+      BUILT** (src/forecast.js, weather.js `forecastOf`, weekly.js
+      `weeklyScore`/`weeklyMark`; RESEARCH, *step C6, build step 3*). The
+      week's screen passes the mark with each score.
     - **How a tree moves in the wind: REBUILT, the session's pick, its own
       commit** (RESEARCH, *How a tree moves in the wind*). Seen in frame
       sequences only; **not measured** (it must measure faster, or it goes
       to the owner as a question with its figures); not seen in motion.
-    - **Still to build:** the Weather settings, the forecast card and pause
-      lines, the scene following the round's wind (`view.setWind`, the
-      ponds' lee), C5f, the week's forecast, toggle and marked board, the
-      on-screen notes for what stays fixed, PLAYING.md, new smoke journeys.
     The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**

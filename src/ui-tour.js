@@ -4,6 +4,7 @@
 // data-tour action). Nothing here changes a tour.
 import {YOU, leaderboard, projectedCut, myGroup, teeTime, pairings, golferOf} from './tournament.js';
 import {standings, awards, seasonOver, eventSettings, STRENGTH_NAMES, SHIPPED} from './tour.js';
+import {fixedAirLine} from './stroke-wind.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // A score on the event's scale: to par (E, -3, +2) or points.
@@ -47,7 +48,7 @@ export function hubHtml(tour, {personName = 'You'} = {}) {
   const gi = pairings(ev, r).findIndex(g => g.includes(YOU));
   top = `<section class="tour-next"><small>${esc(ev.major ? 'MAJOR · ' : '')}EVENT ${tour.at + 1} OF ${tour.events.length}</small><h3>${esc(ev.name)}</h3>`
    + `<p>${esc(ev.course?.name || '')} · ${ev.rounds === 1 ? 'one round' : `${ev.rounds} rounds`} · ${ev.format === 'stableford' ? 'Stableford' : 'stroke play'}${ev.net ? ', net' : ''} · a field of ${ev.field.length + 1}</p>`
-   + (done ? '' : ev.cut && !ev.cut.made.includes(YOU) ? '<p>You missed the cut. The weekend is played without you.</p>' : `<p>Round ${r + 1}: you tee off at ${teeTime(ev, r, gi)} with ${esc(mine || 'nobody')}.</p>`)
+   + (done ? '' : ev.cut && !ev.cut.made.includes(YOU) ? '<p>You missed the cut. The weekend is played without you.</p>' : `<p>Round ${r + 1}: you tee off at ${teeTime(ev, r, gi)} with ${esc(mine || 'nobody')}.</p><p class="tour-air">${esc(fixedAirLine('event'))}</p>`)
    + leaderboardHtml(ev, {r: Math.max(0, ev.round - (ev.done ? 1 : 0)), thru: ev.done || ev.round > r ? ev.holes : 0, partnerThru: ev.round > 0 || ev.done ? Object.fromEntries([YOU, ...ev.field].map(id => [id, ev.holes])) : {}})
    + `<div class="tour-actions">${done ? '<button class="primary" data-tour="next">On to the next event</button>' : ev.cut && !ev.cut.made.includes(YOU) ? '<button class="primary" data-tour="finish">See how it finished</button>' : `<button class="primary" data-tour="play">Play round ${r + 1}</button>`}</div></section>`;
  } else if (next) {

@@ -216,6 +216,14 @@ export function weeklyMarkWords(entry, levels = WIND_LEVELS) {
  const wind = e.l === 'none' ? 'no wind' : `${(named ?? e.l).toLowerCase()} wind`;
  return `${weather}, ${wind}`;
 }
+// The mark in ONE word, for the earlier weeks' captions (the owner's words:
+// "each score marked calm or weather"): 'CALM' for a settled round (an old
+// plain number too), 'WEATHER' for a changing one or this week's; '' when
+// there is no best. The full words (`weeklyMarkWords`) go in its title.
+export function weeklyMarkWord(entry) {
+ const e = weeklyEntry(entry);
+ return e ? (e.w === 'settled' ? 'CALM' : 'WEATHER') : '';
+}
 // A golfer's weekly record: {[weekKey]: best}, each best a plain number or a
 // marked {s, w, l}. Cleaned on the way in, each kept in the form it came in:
 // an old backup restores as it was, and a backup from this build read by an

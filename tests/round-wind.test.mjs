@@ -7,7 +7,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WIND_LEVELS, DEFAULT_WIND_LEVEL, STEADY_WIND, PLAY_KEYS, DEFAULT_COURSE, generationKeys, playScope, randomSettings, surpriseSettings, migrateSettings, validateSettings} from '../src/settings-schema.js';
-import {roundWindDirection, roundWind, keptWind, windOf, resumedSettings, RANGE_WIND} from '../src/stroke-wind.js';
+import {roundWindDirection, roundWind, keptWind, windOf, resumedSettings, RANGE_WIND, roundAir, fixedAirLine, airWords, holeSky, roundForecast, WEATHER_NAMES} from '../src/stroke-wind.js';
+import {weatherAt, roundRains} from '../src/weather.js';
+import {weekStrength} from '../src/weekly.js';
 import {seeded} from '../src/challenges.js';
 import {random} from '../src/course.js';
 import {endlessHole, endlessSettings} from '../src/endless.js';
@@ -145,4 +147,80 @@ test('a round in progress from before keeps its exact wind; a resumed save never
  // A save with none at all plays today's old wind, not the live round's.
  const {wind: _w, windDirection: _d, ...bare} = saved;
  assert.deepEqual(windOf(resumedSettings(live, bare)), {...STEADY_WIND});
+});
+
+// THE ROUND'S AIR BY KIND (step C6, build step 4): the player's Wind and
+// Weather where they apply; what each fixed kind keeps otherwise.
+test('the player\'s Wind and Weather reach an ordinary round; the fixed kinds keep theirs', () => {
+ assert.deepEqual(roundAir('course', {level: 'strong', weather: 'changing'}), {wind: {level: 'strong'}, weather: 'changing', fixed: false});
+ assert.deepEqual(roundAir('course'), {wind: {level: 'light'}, weather: 'steady', fixed: false}, 'Light and Settled first');
+ assert.equal(roundAir('course', {weather: 'forecast'}).weather, 'steady', 'This week\'s is the week\'s only');
+ assert.equal(roundAir('endless', {level: 'none', weather: 'changing'}).wind.level, 'none');
+ assert.equal(roundAir('course', {level: 'gale'}).wind.level, 'light');
+ // The course of the week: its bearing always; This week's brings its strength.
+ assert.deepEqual(roundAir('weekly', {level: 'none', weather: 'steady', weekSeed: 'WEEK-2026-50'}).wind, {week: true, level: 'none'});
+ assert.deepEqual(roundAir('weekly', {level: 'none', weather: 'forecast', weekSeed: 'WEEK-2026-50'}), {wind: {week: true, level: weekStrength('WEEK-2026-50')}, weather: 'forecast', fixed: false});
+ for (const kind of ['challenge', 'studio']) assert.deepEqual(roundAir(kind, {level: 'strong', weather: 'changing'}), {wind: {...STEADY_WIND}, weather: 'steady', fixed: true}, kind);
+ assert.deepEqual(roundAir('range', {level: 'strong'}), {wind: {...RANGE_WIND}, weather: 'steady', fixed: true});
+ assert.deepEqual(roundAir('event', {level: 'strong', weather: 'changing', course: {wind: 9, windDirection: 300}}), {wind: {wind: 9, windDirection: 300}, weather: 'steady', fixed: true});
+ assert.deepEqual(roundAir('friend', {level: 'none', rules: {wind: 16, windDirection: 200, weather: 'changing'}}), {wind: {wind: 16, windDirection: 200}, weather: 'changing', fixed: true});
+ assert.deepEqual(roundAir('friend', {rules: {}}), {wind: {...STEADY_WIND}, weather: 'steady', fixed: true}, 'a code with none: today\'s old air');
+ assert.deepEqual(roundAir('lab', {lab: {wind: 12, windDirection: 90}}).wind, {wind: 12, windDirection: 90});
+ // And through the mint: a Strong round blows 16.
+ assert.equal(roundWind({courseSeed: 'X', roundId: 'gabc123', ...roundAir('course', {level: 'strong'}).wind}).wind, 16);
+});
+
+test('the fixed kinds say so in one plain line; the choices in words', () => {
+ assert.match(fixedAirLine('challenge'), /light wind, settled/);
+ assert.match(fixedAirLine('range'), /No wind/);
+ assert.match(fixedAirLine('event'), /course's own wind/);
+ assert.equal(fixedAirLine('friend', {rules: {wind: 16, windDirection: 200, weather: 'changing'}}), 'You play in your friend\'s air: strong wind, changing.');
+ assert.equal(fixedAirLine('friend', {rules: {}}), 'You play in your friend\'s air: light wind, settled.');
+ assert.equal(fixedAirLine('course'), '');
+ for (const k of ['challenge', 'range', 'event']) assert.ok(!/—/.test(fixedAirLine(k)), 'no em dashes');
+ assert.equal(airWords({wind: 16, weather: 'changing'}), 'Strong wind, changing');
+ assert.equal(airWords({wind: 0}), 'No wind, settled');
+ assert.equal(airWords({wind: 7, weather: 'forecast'}), '7 mph wind, this week\'s');
+ assert.deepEqual({...WEATHER_NAMES}, {steady: 'Settled', changing: 'Changing', forecast: 'This week\'s'});
+});
+
+// C5F, THE SKY BY THE HOLE: weather.js's own hole state, and today's sky with
+// weather off.
+test('the sky by the hole is weatherAt\'s; Settled or off, exactly clear', () => {
+ for (const holes of [9, 18]) for (let hole = 0; hole < holes; hole++) {
+  const w = weatherAt({seed: 'SKY|g1', weather: 'changing', hole, holes});
+  assert.deepEqual(holeSky({seed: 'SKY|g1', weather: 'changing', hole, holes}), {cover: w.cover, wetness: w.wetness, rain: w.rain});
+ }
+ assert.deepEqual(holeSky({seed: 'SKY|g1', weather: 'steady', hole: 12, holes: 18}), {cover: 0, wetness: 0, rain: 0});
+ assert.deepEqual(holeSky({seed: 'SKY|g1', weather: 'changing', on: false, hole: 12, holes: 18}), {cover: 0, wetness: 0, rain: 0});
+ // Some changing round rains somewhere, and roundRains agrees with the holes.
+ let rained = 0;
+ for (let i = 0; i < 40; i++) {
+  const seed = `SKY|g${i}`, any = Array.from({length: 18}, (_, h) => holeSky({seed, weather: 'changing', hole: h, holes: 18}).rain > 0).some(Boolean);
+  assert.equal(roundRains({seed, weather: 'changing', holes: 18}), any, seed);
+  if (any) rained++;
+ }
+ assert.ok(rained > 0);
+});
+
+test('the forecast: a card only in weather; the pause screen\'s words always, one line when Settled; never a practice challenge or the range', () => {
+ const base = {wind: 16, windDirection: 225};
+ const settled = roundForecast({weather: 'steady', seed: '', holes: 18, base});
+ assert.equal(settled.card, false, 'a Settled round shows no card');
+ assert.equal(settled.lines.length, 1);
+ assert.match(settled.title, /SETTLED · 18 HOLES/);
+ assert.match(settled.text, /strong wind from the north-east/i);
+ const changing = roundForecast({weather: 'changing', seed: 'FAIRWAY|gabc123', holes: 9, base});
+ assert.equal(changing.lines.length, 2);
+ assert.equal(changing.card, true);
+ assert.equal(roundForecast({weather: 'forecast', seed: 'WEEK-2026-50', holes: 18, base}).card, true, 'This week\'s weather gets the card');
+ assert.match(changing.title, /CHANGING · 9 HOLES/);
+ assert.match(changing.lines[0], /^Strong wind from the north-east, gusting shot to shot\.$/);
+ // Weather off (a tour event): Settled, whatever was chosen.
+ const off = roundForecast({weather: 'changing', on: false, seed: 'X', holes: 18, base});
+ assert.equal(off.lines.length, 1);
+ assert.equal(off.card, false, 'weather off (a tour event): no card');
+ assert.equal(roundForecast({weather: 'changing', challenge: true, holes: 18, base}), null);
+ assert.equal(roundForecast({weather: 'steady', range: true, base}), null);
+ assert.match(roundForecast({weather: 'changing', seed: 'RUN|g1', base, from: 40}).title, /ENDLESS/);
 });

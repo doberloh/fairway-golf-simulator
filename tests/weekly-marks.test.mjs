@@ -7,7 +7,7 @@
 // strength from its seed, Light, Medium or Strong 2:2:1.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {recordWeekly, normaliseWeekly, bestEverWeekly, weeklyEntry, weeklyScore, weeklyMark, weeklyMarkWords, weekStrength, weekWindDirection, WEEK_STRENGTH_WEIGHTS, weekSeed} from '../src/weekly.js';
+import {recordWeekly, normaliseWeekly, bestEverWeekly, weeklyEntry, weeklyScore, weeklyMark, weeklyMarkWords, weeklyMarkWord, weekStrength, weekWindDirection, WEEK_STRENGTH_WEIGHTS, weekSeed} from '../src/weekly.js';
 import {seeded} from '../src/challenges.js';
 
 const K = 'WEEK-2026-49@g140', K2 = 'WEEK-2026-50@g140';
@@ -102,4 +102,14 @@ test('the week\'s wind: one bearing and one strength from its seed, Light, Mediu
  assert.deepEqual(WEEK_STRENGTH_WEIGHTS, [['light', 2], ['medium', 2], ['strong', 1]]);
  for (const [k, w] of WEEK_STRENGTH_WEIGHTS) assert.ok(Math.abs(count[k] / N - w / 5) < .03, `${k}: ${count[k]}`);
  assert.equal(bearings.size, 8, 'every way round the compass');
+});
+
+// The board's one word (the owner: "each score marked calm or weather").
+test('a best is marked in one word: CALM settled (an old plain number too), WEATHER otherwise', () => {
+ assert.equal(weeklyMarkWord(71), 'CALM');
+ assert.equal(weeklyMarkWord({s: 73, w: 'settled', l: 'none'}), 'CALM');
+ assert.equal(weeklyMarkWord({s: 76, w: 'changing', l: 'strong'}), 'WEATHER');
+ assert.equal(weeklyMarkWord({s: 74, w: 'week', l: 'medium'}), 'WEATHER');
+ assert.equal(weeklyMarkWord(undefined), '');
+ assert.equal(weeklyMarkWord({s: 74, w: 'bad', l: 'medium'}), '');
 });

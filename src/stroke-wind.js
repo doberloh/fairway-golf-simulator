@@ -35,10 +35,11 @@
 //   stroke has the same number and the same wind; a penalty drop skips a
 //   number; a scramble team is keyed on its first seat, one gust a team.
 
-import {weatherAt, weatherChoice, shotKeyOf} from './weather.js';
+import {weatherAt, weatherChoice, shotKeyOf, forecastOf} from './weather.js';
+import {forecastWords} from './forecast.js';
 import {seeded} from './challenges.js';
-import {weekWindDirection} from './weekly.js';
-import {STEADY_WIND, DEFAULT_WIND_LEVEL, windLevel, isWindMph, isWindBearing} from './settings-schema.js';
+import {weekWindDirection, weekStrength} from './weekly.js';
+import {STEADY_WIND, DEFAULT_WIND_LEVEL, WIND_LEVELS, windLevel, isWindMph, isWindBearing} from './settings-schema.js';
 
 // DOES THIS ROUND HAVE WEATHER (PLACED, above).
 export function weatherOn({weather, range = false, challenge = false, event = false} = {}) {
@@ -131,6 +132,99 @@ export const windOf = s => ({wind: s?.wind, windDirection: s?.windDirection});
 // PLACED): practice challenges, the challenge of the week and the studio's
 // preview play today's 4 mph toward 65 degrees; the range has no wind.
 export const RANGE_WIND = Object.freeze({wind: 0, windDirection: STEADY_WIND.windDirection});
+
+// THE ROUND'S AIR: WHAT A KIND OF ROUND PLAYS IN (piece 2, step C6, build
+// step 4). The player's two choices on Play's Rules step -- `level` (a
+// WIND_LEVELS id, Light by default) and `weather` ('steady' Settled,
+// 'changing' Changing, 'forecast' This week's) -- and what each kind of round
+// keeps fixed instead (PLACED, the plan's section 2 and the session's word of
+// 5 December 2026). Pure: main.js hands the answer to `startRoundOn`.
+// In:  kind, {level, weather, weekSeed (the week's course seed), rules (a
+//      friend's code's), course (a tour event's course settings), lab (the
+//      lab's overrides)}.
+// Out: {wind (for `roundWind`: a level, fixed numbers, or the week's
+//      bearing), weather (a weather.js choice), fixed (true when the player's
+//      choices do not apply: the Rules step says so in one line)}.
+export const WEATHER_NAMES = Object.freeze({steady: 'Settled', changing: 'Changing', forecast: 'This week\'s'});
+export function roundAir(kind, {level = DEFAULT_WIND_LEVEL, weather, weekSeed = '', rules = {}, course = {}, lab = {}} = {}) {
+ const choice = weatherChoice(weather), lv = windLevel(level).id;
+ switch (kind) {
+  // The course of the week: one bearing for everyone; "This week's" brings
+  // the week's own strength (weekly.js `weekStrength`), Settled or Changing
+  // the player's own level.
+  case 'weekly': return {wind: {week: true, level: choice === 'forecast' ? weekStrength(weekSeed) : lv}, weather: choice, fixed: false};
+  // A practice challenge, the challenge of the week, a round with a goal on
+  // the Challenge Course, the studio's preview: today's 4 mph toward 65,
+  // settled, so a medal is the same test.
+  case 'challenge': case 'studio': return {wind: {...STEADY_WIND}, weather: 'steady', fixed: true};
+  // The range: no wind, settled.
+  case 'range': return {wind: {...RANGE_WIND}, weather: 'steady', fixed: true};
+  // A tour event: its course's own wind, and steady (the field's model has no
+  // weather; weather.js is never on in an event anyway).
+  case 'event': return {wind: keptWind(course), weather: 'steady', fixed: true};
+  // A friend's challenge: the challenger's wind and weather (PLACED: the
+  // weather too, so the two cards were played in the same air; the same
+  // choice also meets the challenger's own fronts, `roundWeatherSeed`).
+  case 'friend': return {wind: keptWind(rules), weather: weatherChoice(rules?.weather), fixed: true};
+  // The lab's course: the wind it was handed, its weather if it names one.
+  case 'lab': return {wind: keptWind(lab), weather: weatherChoice(lab?.weather), fixed: true};
+  // Any other round (a saved course, Surprise me, a code, Endless, a room):
+  // the player's choices; "This week's" belongs to the week only.
+  default: return {wind: {level: lv}, weather: choice === 'forecast' ? 'steady' : choice, fixed: false};
+ }
+}
+// The one line a fixed kind shows on the Rules step instead of the two
+// choices. Plain words; the friend's names their strength and weather.
+export function fixedAirLine(kind, {rules = {}} = {}) {
+ if (kind === 'challenge') return 'Challenges play in a light wind, settled: the same test every time.';
+ if (kind === 'range') return 'No wind on the range, and the sky stays settled.';
+ if (kind === 'event') return 'Tour events play in their course\'s own wind, settled: the field was rated in it.';
+ if (kind === 'friend') {
+  const w = keptWind(rules), l = WIND_LEVELS.find(x => x.mph === w.wind);
+  const wind = w.wind === 0 ? 'no wind' : `${l ? l.name.toLowerCase() : `${w.wind} mph`} wind`;
+  return `You play in your friend's air: ${wind}, ${WEATHER_NAMES[weatherChoice(rules?.weather)].toLowerCase()}.`;
+ }
+ return '';
+}
+// THE SKY BY THE HOLE (C5f): the view's weather state {cover, wetness, rain}
+// for a hole, from the round's own seed. With weather off (Settled, the
+// range, a practice challenge, a tour event) exactly {0, 0, 0}, today's
+// frame. The sky is the hole's, never a stroke's (no seat, no gust).
+export function holeSky({seed = '', weather, on = true, hole = 0, holes} = {}) {
+ if (!on || weatherChoice(weather) === 'steady') return {cover: 0, wetness: 0, rain: 0};
+ const w = weatherAt({seed, weather, hole, seat: 0, stroke: 1, base: {}, holes});
+ return {cover: w.cover, wetness: w.wetness, rain: w.rain};
+}
+
+// THE FORECAST (step C6, build step 6; PLACED by the session, 5 December
+// 2026): the CARD at the first tee only for a round in Changing (or This
+// week's) weather (`card` true): weather is "off unless chosen", and a
+// Settled round's wind is on the chip already (a card there also took the
+// first tap at the tee: smoke's bag, hud-reachable and phone journeys). The
+// pause screen keeps the words for every round, ONE line when Settled. None
+// in a practice challenge or on the range (their air is fixed and said on
+// their own screens). From weather.js `forecastOf` on the round's own
+// weather seed, worded by forecast.js `forecastWords`, so it says only what
+// the round will do. A tour event is Settled, its course's wind.
+// In:  {weather, on (weatherOn's answer), seed (the round's weather seed),
+//      holes (9 or 18; an endless run nothing), base {wind, windDirection},
+//      from (the hole, 0-based), challenge, range}.
+// Out: null, or {title, lines, text, card (shown at the first tee)}.
+export function roundForecast({weather, on = true, seed = '', holes, base = {}, from = 0, challenge = false, range = false} = {}) {
+ if (challenge || range) return null;
+ const kind = on ? weatherChoice(weather) : 'steady';
+ const words = forecastWords(forecastOf({seed, weather: kind, holes, base, from}));
+ const count = holes === 9 || holes === 18 ? `${holes} HOLES` : 'ENDLESS';
+ return {title: `TODAY'S WEATHER · ${WEATHER_NAMES[kind].toUpperCase()} · ${count}`, lines: words.lines, text: words.text, card: kind !== 'steady'};
+}
+
+// The two choices in words, for the Rules step's text mid-round and a
+// guest's view: "Light wind, settled".
+export function airWords({wind, weather} = {}) {
+ const l = WIND_LEVELS.find(x => x.mph === wind);
+ const w = wind === 0 ? 'No wind' : `${l ? l.name : `${Math.round(Number(wind) || 0)} mph`} wind`;
+ return `${w}, ${WEATHER_NAMES[weatherChoice(weather)].toLowerCase()}`;
+}
 
 // THE KEY OF THE STROKE ABOUT TO BE PLAYED, from the round (weather.js).
 export const strokeKey = round => shotKeyOf(round);

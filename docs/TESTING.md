@@ -414,6 +414,33 @@ the courses several suites share, and builds many at once on worker threads
   week seeds, and `built-world` adds one: a built world handed no wind (the
   Course Builder's preview and test round) keeps 4 toward 65, one handed a
   wind keeps it.
+- **The Weather group, the sky by the hole, the forecast card** (piece 2,
+  step C6, build steps 4 to 8, 5 December 2026) -- `round-wind` adds four
+  (13 tests in all): `roundAir` for every kind (the player's Wind and
+  Weather on an ordinary round and Endless, This week's only on the week,
+  the week's strength with its weather, challenges and the studio 4 toward
+  65 settled, the range none, an event its course's, a friend the
+  challenger's wind and weather, the lab what it is handed; a Strong round
+  blows 16); `fixedAirLine` and `airWords` in plain words; `holeSky` equal
+  to `weatherAt`'s sky on every hole of 9 and 18, clear with weather off,
+  and `roundRains` agreeing with the holes over 40 seeds; `roundForecast`
+  one line and no card Settled, two lines and a card Changing or This
+  week's, no card with weather off, none in a challenge or on the range, an
+  endless title. `weekly-marks` adds one: the board's one word
+  (`weeklyMarkWord`), CALM for settled and an old plain score, WEATHER
+  otherwise, nothing for no best or a bad mark. `round-wind-wiring` (3
+  tests) now also holds: `loadCourse` hands the view `setWind(windOf(...))`
+  and sets `rainAhead` before the course is built and `view.weather` once,
+  nowhere else; the menu's hole `setWind(null)`; the sound on the round's
+  wind; every fixed kind's `roundAir`; the player's air by default; the
+  forecast never for a practice challenge and put away by a swing; the
+  week's best recorded with its mark. Smoke journeys written, **not yet
+  run**: `weather-menu` (by clicks: Play, Surprise me, Rules, Wind to
+  Strong, Weather to Changing, Tee off; the forecast card names Changing and
+  a strong wind and a tap puts it away; the round's wind 16 mph and
+  changing, the chip about 16) and `weather-week` (the week's page shows
+  its forecast; Play it; the round in the week's weather from the week's
+  bearing).
 - **How a tree moves in the wind** (5 December 2026) -- `wind-body` (3
   tests): the grass's shader text and program keys (the colonies, native
   stands and carpet, the nearby blades, the long-grass models painted and
@@ -442,6 +469,29 @@ the courses several suites share, and builds many at once on worker threads
   week's strength 2:2:1 over 6,000 seeds, its bearing on every side. The
   existing `weekly`, `profile` and `round-matrix` tests stay as they are:
   unmarked records are plain numbers.
+- **The scene follows the round's wind** (piece 2, step C6, build step 2,
+  5 December 2026) -- `view-wind` (5 tests): `windOf` takes the view's wind
+  when set (No wind set is No wind) and the world's otherwise, missing
+  reading as 0; every formula moved into view-wind.js against the
+  renderer's old one, the shore's lee against the old loop over a pond at
+  five winds and both windings; the non-grass level is exactly 0 at No wind
+  while the grass's breeze stays 0.55; the flag at 0, 4, 10, 16 and 25 mph;
+  and a source guard on renderer.js: no `settings.wind` or
+  `settings.windDirection` read, `windOf(` once in `windNow`, `this.wind`
+  written only in `setWind`, every reader and every `applyWind` rewrite
+  present, the strips reset with each course. Not seen moving: the flag's
+  hang and a lee rebuilt between rounds want pictures.
+- **The crown glow trial** (piece 2, step B2, 5 December 2026) --
+  `crown-glow-trial` (2 tests): unpicked (the game, and five other "no
+  pick" views), a painted crown's shader text and program key equal the
+  copy pinned before the change (tests/fixtures/crown-unpicked-shaders.json;
+  the bare-material case compares text only, its key being three's default),
+  no game file sets a pick, R1 still off; picked at each strength, exactly
+  `crownGlowGlsl(ceil)` inserted after `<lights_toon_pars_fragment>`, one
+  ramp read, glowCoord's pull, three's toon light defined before ours
+  replaces it, one uniform shared whatever the hour, the `crownRim` mark on
+  the material and its clone, and a missing anchor throws. The pictures are
+  `docs/studies/fairway-1-0/p2-crown-glow/make-glow.mjs` (local).
 - **The weather as drawn** (piece 2, steps C1 and C3, 4 December 2026) --
   `weather-look` (15 tests, under a second; the two on rain since step C2: rain
   counts only under a deck, so `{cover 0, rain 1}` is still a steady frame and
@@ -1013,6 +1063,8 @@ putt now waits 30 s for the card, and the journey logs how long it took.
 | `challenge`, `challenge-week`, `weekly` | the Challenges screen's seven tabs and 36 cards, closest to the pin to its results with nothing saved as a round, a putting challenge holing out, a range one on the range, a long drive; the challenge of the week from its card to a ball played, nothing saved as a round; `challenge-more`: seven tabs and 36 cards, Every par 3 moving from hole to hole, a head-to-head refused alone and played by two, Bogey-free nine and Sudden death started as real rounds that save; the course of the week |
 | `friend-challenge` | a friend's challenge made in Node with the page's version (`window.lab.version`), pasted on Play's card and read, its nine-hole round started, the save remembering it and logging a shot, and the scorecard showing the friend's row. Passed on the real GPU on 20 October 2026, in 16 s |
 | `weather-wind` (piece 2, step C5c, 4 December 2026) | a nine-hole course in a 12 mph wind switched to changing weather through `window.lab.weather` (no menu offers weather until C6); four strokes (fewer if the hole is finished), each one's wind chip number and arrow bearing read before the swing equal to the wind it was flown in, with the same stroke key (`window.lab.wind().flown`), and at least two different winds among them; then the same round steady, the course's own wind shown and flown. Passed first time beside a game on 4 December 2026. Weak points: if the hole is finished within the four strokes the steady part may check nothing (it does not move to the next hole); it waits on the chip and arrow being redrawn for the stroke about to be played |
+| `weather-menu` (piece 2, step C6, 5 December 2026) | by clicks: Play, Surprise me, the Rules step, Wind's arrow twice to Strong, Weather's once to Changing, Tee off; the forecast card names Changing and a strong wind and goes with a tap; `lab.wind()` reads the round's 16 mph and `lab.weather()` changing and on; the wind chip reads between 9 and 23 mph (a gust moves it up to 40%). Written, not yet run |
+| `weather-week` (piece 2, step C6, 5 December 2026) | the course of the week's page shows THIS WEEK'S WEATHER; Play it; Play the course of the week; the round's weather is 'forecast' and on, and its bearing is weekly.js `weekWindDirection` of the saved round's seed. Written, not yet run |
 | `range`, `range-greens`, `studio` (round 13: the settings are the whole-screen sheet with Grow this landscape and no bar, desktop to phone) | the driving range; `range-greens`: Range controls closed and reopened from the view bar, a ball finishing on the 100 target's green, the putt and chip stations on the short-game green, a slope that regrows it and can be read, and the CSV and PDF downloads; Course studio grows a course and saves it through the name box (20 October 2026), and it is listed in Saved courses from the menu |
 | (note) `ball-light-hole-out`, 30 October 2026 | On a failure it now writes each late program's switches, and -- run with `--file bench/shots/dist-exp/index.html`, the capture build -- the mesh using it, to bench/shots/smoke/late-shaders.txt. That is what found the pond and the hidden planting first drawn in the hole-out flyover (PROJECT_HANDOFF *EVERY PROGRAM IS DRAWN ONCE BEHIND THE LOADING SCREEN*). |
 | `course-pieces-round` (was `architect-round`; renamed 2 November 2026 when Architect went) | A saved generated course (Classic Parkland), with its markings and animals (no clubhouse or paths since 8 November 2026), played from Saved courses: two full shots down hole 1, a drop by the pin, putts to the hole-out, with no error |
