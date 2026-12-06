@@ -519,16 +519,20 @@ export function fitPondBasin(h,p,shapedLand){
 }
 
 export function insideOval(x,z,o,margin=0){return hazardMetric(x,z,o,margin)<1;}
-export function generateCourse(settings={},hole=0){
+// `found` (optional, from the hole finder, piece 6): `{shape, teeBase,
+// greenBase, patches}`. `shape` goes to `holeLine` (course-plan.js, its units
+// there); the other three are carried on the hole untouched for later steps.
+// Without it, the hole is the one this function has always built.
+export function generateCourse(settings={},hole=0,found){
  const s={...SCHEMA_DEFAULTS,...settings,courseYards:settings.courseYards??(settings.holes===18?6480:3240)},rng=random(s.seed+':'+hole),bio=biomeOf(s.biome)||BIOMES.pnw;
  const planned=planCourse(s).holes[hole%s.holes],par=planned.par;
  // THE SKELETON COMES FROM course-plan.js, so the scorecard shown before a
  // course is built and the course that gets built cannot disagree: they run
  // the same function over the same seeded stream. It consumes a contiguous
  // prefix of `rng`, and everything below carries on from where it left off.
- const line=holeLine(s,planned,rng);
+ const line=holeLine(s,planned,rng,found?.shape);
  const {greenSize,greenAspect,greenWave2,greenWave3,greenWave5,phase,angle,isDogleg,
-  turnFraction,soft,slope,unitCenter,arc,length,pivot,center,tees}=line;
+  turnFraction,soft,slope,unitCenter,arc,length,pivot,center,tees,turns}=line;
  // Each edge is an independent, smooth random field. No outline/profile catalogue.
  const widthTrend=(rng()-.5)*1.8;
  const makeEdge=()=>{const count=4+Math.floor(rng()*5),knots=[0,...Array.from({length:count-2},(_,i)=>(i+1+(rng()-.5)*.65)/(count-1)),1],trend=widthTrend+(rng()-.5)*.65,base=.85+rng()*.35,values=knots.map(u=>clamp(base+trend*(u-.5)+(rng()-.5)*1.05,.42,1.85));return{knots,values};};
@@ -569,6 +573,11 @@ export function generateCourse(settings={},hole=0){
  // approach down most of its length and read as a narrow fairway again.
  const mowStart=par===3?Math.max(Math.max(...Object.values(tees).map(t=>t.z))+22,length*.55,length-(greenSize+38)):fairwayStart;
  const tee={x:0,z:0},green={x:center(length),z:length},bounds={x:Math.max(220,s.doglegAngle*3+100),minZ:-180,maxZ:length+150},ponds=[],bunkers=[];
+ // A found shape can bulge further sideways than the setting's dogleg (two
+ // bends add up), and a lone hole's out-of-bounds (physics.js) reads
+ // `bounds.x`: keep it 120 m (PLACED) past the line's widest point. Unshaped
+ // holes keep the old bound.
+ if(found?.shape){let widest=0;for(let z=0;z<=length;z+=5)widest=Math.max(widest,Math.abs(center(z)));bounds.x=Math.max(bounds.x,widest+120);}
  const fairwayGuide={fairwayStart,length,greenSize,greenAspect,leftWidth,rightWidth,width};
  // A LANDSCAPE'S SHARE OF HOLES WITH A POND (`pondShare`; Desert Mountain, the owner, 8 November
  // 2026: "1.5 ponds per 18 holes"): at the default Pond frequency only that share of holes try for
@@ -635,7 +644,8 @@ export function generateCourse(settings={},hole=0){
  }
  let routeLength=0;for(let z=0;z<length;z+=1){const next=Math.min(length,z+1);routeLength+=Math.hypot(center(next)-center(z),next-z);}
 
- const h={greenSize,greenAspect,greenWave2,greenWave3,greenWave5,leftEdge,rightEdge,fairwayStart,mowStart,tees,turnFraction,routeLength,settings:s,bio,par,length,tee,green,bounds,center,width:z=>Math.max(leftWidth(z),rightWidth(z)),leftWidth,rightWidth,ponds,bunkers,seed:s.seed,hole,phase,doglegAngle:angle};
+ const h={greenSize,greenAspect,greenWave2,greenWave3,greenWave5,leftEdge,rightEdge,fairwayStart,mowStart,tees,turnFraction,routeLength,settings:s,bio,par,length,tee,green,bounds,center,width:z=>Math.max(leftWidth(z),rightWidth(z)),leftWidth,rightWidth,ponds,bunkers,seed:s.seed,hole,phase,doglegAngle:angle,turns};
+ if(found){h.teeBase=found.teeBase;h.greenBase=found.greenBase;h.patches=found.patches;}
  h.toWorld=p=>({...p});h.toLocal=p=>({...p});h.rotation=0;
  // The cup, cut from the green's own contours. It needs the shape and the phase,
  // both of which are on h by now, and nothing from the wider world.

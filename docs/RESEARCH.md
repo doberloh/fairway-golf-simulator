@@ -27113,6 +27113,42 @@ closed hollow 0.6%, tee sites on 16% of the land that is not rock.
 `landModel` takes 60 to 85 ms; `readLand` 50 to 66 ms at 8 m (175 x 187
 cells) and 20 to 28 ms at 12 m, best of three, on this desktop.
 
+### A hole's line with up to two bends (step 4)
+
+Built 6 December 2026, unwired: no course asks for a shape yet, and a hole
+built without one is the hole the generator has always built (pinned by
+digests in `tests/hole-shape.test.mjs`, and the fingerprint check).
+
+- **The line is a sum of soft corners** (`cornerLine`, course-plan.js). A
+  corner is `{at, turn}`: `at` a fraction of the straight tee-to-green line,
+  `turn` the line's change of direction there, in radians, signed like
+  today's dogleg angle. One corner is today's dogleg exactly. With two, each
+  adds its own slope, so the turn seen at a corner is close to its value,
+  not exact. Same signs make a double dogleg, opposite signs an S.
+- **A found shape replaces only the drawn angle and its place.** Every
+  seeded draw is still taken in the same order, so the hole's ponds, bunkers
+  and contours keep their place in the stream.
+- **Yards stay exact:** the straight line is scaled until the walked line is
+  the planned yards, as before.
+- **PLACED: 60 degrees at most a corner** (`SHAPE_TURN_MAX`). The plan's
+  figure; today's steepest dogleg setting is 70 and is not clamped on a
+  hole without a shape.
+- **PLACED: 70 degrees at most for the steepest leg off the straight line**
+  (`SHAPE_LEG_MAX`). Turns are scaled down together past it. With the 60
+  degree clamp and corners held to .20-.86 of the line the worst reachable
+  leg is about 67 degrees, so it is a guard that does not act today, and no
+  test reaches it.
+- **PLACED: 120 m past the line's widest point** for a shaped hole's own
+  side bound (`bounds.x`), since two bends can carry the line further out
+  than the dogleg setting allows for. A hole without a shape keeps its old
+  bound.
+- **Only the first two corners are kept**, and a corner's place is held to
+  .20-.86, the range a drawn dogleg has always had.
+- **Not done here:** `planScorecard` does not know a found shape, so the
+  card's forward-tee yards can differ slightly from a shaped hole's until
+  the wiring step gives it the same shape; range and built holes carry no
+  `turns`.
+
 ### Tee complexes
 
 **Types on real courses.**

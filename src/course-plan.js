@@ -212,7 +212,103 @@ export function spreadHarmonics(waves,slider){
  const even=sum/waves.length;
  return waves.map(w=>{const sign=w<0?-1:1;return sign*(Math.abs(w)+(even-Math.abs(w))*t);});
 }
-export function holeLine(s,planned,rng){
+// A HOLE'S CENTRE LINE AS A SUM OF SOFT CORNERS (piece 6, part 1, step 4).
+//
+// UNITS. Everything here is in the hole's local frame with the line drawn in
+// UNIT form: `u` runs 0..1 from the back tee (u=0) to the green (u=1) along the
+// tee-to-green chord, and `unitCenter(u)` is the sideways offset as a fraction
+// of the chord. A corner is `{at, turn}`: `at` is a fraction of the CHORD (z
+// over length, the same as `turnFraction`), `turn` a signed angle in RADIANS.
+// A positive turn bends the way today's positive `angle` does: the first leg
+// heads to +x (screen-left looking down the hole) and the line turns back to
+// the green, so `doglegAngle>0` still names a left turn (hole-names.js).
+//
+// WHAT `turn` MEANS. It is the line's total change of direction at the corner,
+// exactly what today's one-bend `angle` (in degrees) has always meant: split
+// into the two legs' angles to the chord, `a + b = |turn|`, chosen so the line
+// comes back to the chord at the green. Each corner is one such "tent" and the
+// line is their SUM. One corner is today's dogleg to the last bit (the old
+// path runs through `cornerLine` below, and tests/hole-shape.test.mjs pins its
+// output). With two corners the tents add their slopes, so the direction change
+// actually seen at each corner is close to, not exactly, its `turn`; same-sign
+// corners make a double dogleg, opposite signs an S.
+//
+// `soft` is the corner's rounding width in `u`; a generated hole draws it
+// (.025-.070). Wiggles are NOT included here: `holeLine` adds them.
+const cornerLine=(corners,soft)=>{
+ const corner=t=>(t+Math.sqrt(t*t+soft*soft))/2;
+ const tents=corners.map(({at,turn})=>{
+  const raw=u=>u-corner(u-at)/(1-at),r0=raw(0),r1=raw(1),T=Math.abs(turn);
+  let lo=0,hi=T;
+  for(let i=0;i<35;i++){const a=(lo+hi)/2,b=T-a;if(at*Math.tan(a)>(1-at)*Math.tan(b))hi=a;else lo=a;}
+  const slope=Math.sign(turn)*Math.tan((lo+hi)/2);
+  return {raw,r0,r1,slope,at};
+ });
+ // Starting the sum from 0 keeps a single corner's arithmetic exactly what it
+ // was: `0 + x` is `x` to the last bit.
+ const unitCenter=u=>{let v=0;for(const t of tents)v+=t.slope*(t.raw(u)-t.r0-(t.r1-t.r0)*u);return v;};
+ return {tents,unitCenter};
+};
+// How sharp a found shape may be.
+// PLACED: each corner turns by at most 60 degrees (the plan, 1.4).
+export const SHAPE_TURN_MAX=Math.PI/3;
+// PLACED: the steepest leg of a shaped line, before rounding, may run at most
+// 70 degrees off the chord. Two same-sign corners add their legs' slopes, and
+// past this a leg runs nearly sideways: the line stays a function of z (it
+// cannot fold, it is a graph) but a leg that steep is a corridor drawn across
+// the hole, and its arc length runs away. Turns over it are scaled down
+// together until the line fits, never folded. With the 60 degree clamp and
+// SHAPE_AT the steepest leg reachable is about 67 degrees (two 60 degree bends
+// the same way, both at .86), so today this is a guard, not a limit: it bites
+// only if those two are loosened.
+export const SHAPE_LEG_MAX=70*Math.PI/180;
+// A corner's place is held to the range a generated dogleg's has always had
+// (.20-.86 of the chord, below), so `1-at` never nears zero.
+export const SHAPE_AT=[.20,.86];
+// The rounding a finder gets when it does not name one: the middle of the
+// range a generated hole draws (.025 + .045/2). Not placed: derived.
+export const SHAPE_SOFT=.0475;
+// Clean a found shape: at most two corners, zero turns dropped, `at` held to
+// SHAPE_AT, each turn clamped to SHAPE_TURN_MAX, sorted by `at`, then scaled
+// together until no leg passes SHAPE_LEG_MAX. Pure; returns new objects.
+export function shapeCorners(corners){
+ let list=(corners||[]).filter(c=>c&&Number.isFinite(c.at)&&Number.isFinite(c.turn)&&c.turn!==0)
+  .slice(0,2).map(c=>({at:clamp(c.at,SHAPE_AT[0],SHAPE_AT[1]),turn:clamp(c.turn,-SHAPE_TURN_MAX,SHAPE_TURN_MAX)}))
+  .sort((a,b)=>a.at-b.at);
+ const steepest=list=>{const {tents}=cornerLine(list,0);
+  // The sharp (unrounded) line's leg slopes: each tent is tan(a) before its
+  // corner and -tan(a)*at/(1-at) after it, and the legs between corners add.
+  const cuts=[0,...tents.map(t=>t.at),1];let worst=0;
+  for(let k=0;k<cuts.length-1;k++){const u=(cuts[k]+cuts[k+1])/2;let d=0;for(const t of tents)d+=u<t.at?t.slope:-t.slope*t.at/(1-t.at);worst=Math.max(worst,Math.abs(d));}
+  return worst;};
+ if(list.length&&steepest(list)>Math.tan(SHAPE_LEG_MAX)){
+  let lo=0,hi=1;
+  for(let i=0;i<30;i++){const f=(lo+hi)/2;if(steepest(list.map(c=>({...c,turn:c.turn*f})))>Math.tan(SHAPE_LEG_MAX))hi=f;else lo=f;}
+  list=list.map(c=>({...c,turn:c.turn*lo}));
+ }
+ return list;
+}
+// THE CENTRE LINE OF A SHAPE, WITHOUT BUILDING A HOLE. For the hole finder.
+// `length` is the chord in METRES (back tee to green), `corners` as above
+// (cleaned by `shapeCorners`), `soft` the rounding in chord fractions.
+// Returns `center(z)`: metres sideways (local +x) at `z` metres down the chord,
+// clamped to 0..length; `arc`: the line's length in metres; `corners`: what
+// was actually used; `unitCenter(u)` and `unitArc` (arc per metre of chord).
+// A built hole adds small wiggles on top and scales its chord so the arc is
+// the planned yards, so its line differs from this one by those wiggles and by
+// its drawn `soft`. To get the chord for a wanted arc A: `length = A/unitArc`.
+export function shapedCenter(length,corners,soft=SHAPE_SOFT){
+ const used=shapeCorners(corners),{unitCenter}=cornerLine(used,soft);
+ let unitArc=0;for(let i=0;i<1000;i++)unitArc+=Math.hypot(unitCenter((i+1)/1000)-unitCenter(i/1000),.001);
+ return {center:z=>length*unitCenter(clamp(z/length,0,1)),arc:length*unitArc,unitArc,unitCenter,corners:used};
+}
+// `shape` (optional, from the hole finder): `{corners:[{at,turn},...]}`, zero to
+// two corners in the units above. With a shape, its corners replace the drawn
+// angle, turn fraction and slope; EVERY draw below is still taken, in the same
+// order, so the hazards `generateCourse` draws next keep their place in the
+// stream (PROJECT_HANDOFF.md, *A HOLE'S SKELETON*). Without one, the line is
+// the one this function has always drawn.
+export function holeLine(s,planned,rng,shape){
  const par=planned.par;
  // GREENS AT REAL SIZE (the owner, 15 October 2026). 14-21 m gave a median
  // putting surface of about 12,000 sq ft -- twice the US average of 5,600-5,700
@@ -250,17 +346,27 @@ export function holeLine(s,planned,rng){
   greenWave2=even[0]*use;greenWave3=even[1]*use;greenWave5=even[2]*use;
  }
  const phase=rng()*6.28;
- const isDogleg=par!==3&&!!planned.turnSign;
- const angle=isDogleg?planned.turnSign*(s.doglegAngle??45)*(.72+rng()*.28):0;
- const turnFraction=clamp((s.doglegPosition??55)/100+(rng()-.5)*.44,.20,.86),soft=.025+rng()*.045;
- const corner=t=>(t+Math.sqrt(t*t+soft*soft))/2,raw=u=>u-corner(u-turnFraction)/(1-turnFraction),r0=raw(0),r1=raw(1);
- let lo=0,hi=Math.abs(angle)*Math.PI/180;
- for(let i=0;i<35;i++){const a=(lo+hi)/2,b=Math.abs(angle)*Math.PI/180-a;if(turnFraction*Math.tan(a)>(1-turnFraction)*Math.tan(b))hi=a;else lo=a;}
- const slope=Math.sign(angle)*Math.tan((lo+hi)/2);
+ // THE DRAWS ARE TIED TO THE PLAN, NOT TO THE SHAPE. Whether the angle is
+ // drawn depends on `planned` alone, with or without a shape, so a shaped hole
+ // takes exactly the draws an unshaped one would.
+ const drawsAngle=par!==3&&!!planned.turnSign;
+ const drawnAngle=drawsAngle?planned.turnSign*(s.doglegAngle??45)*(.72+rng()*.28):0;
+ const drawnFraction=clamp((s.doglegPosition??55)/100+(rng()-.5)*.44,.20,.86),soft=.025+rng()*.045;
+ // The drawn bend as one corner. Today's line, through the shared form.
+ const corners=shape?shapeCorners(shape.corners):drawsAngle?[{at:drawnFraction,turn:drawnAngle*Math.PI/180}]:[];
+ const isDogleg=shape?corners.length>0:drawsAngle;
+ // `angle` (degrees, signed) is the larger corner's turn: read as the hole's
+ // dogleg by hole-names.js. An unshaped hole keeps the drawn value itself, not
+ // a round trip through radians, which could move its last bit.
+ const angle=shape?(corners.length?corners.reduce((m,c)=>Math.abs(c.turn)>Math.abs(m.turn)?c:m).turn*180/Math.PI:0):drawnAngle;
+ const turnFraction=shape&&corners.length?corners[0].at:drawnFraction;
+ const {tents,unitCenter:bend}=cornerLine(corners,soft);
+ const slope=tents.length?tents[0].slope:0;
  const wiggles=Array.from({length:3},(_,i)=>({frequency:i+2,amplitude:(rng()-.5)*.018/(i+1)}));
- const unitCenter=u=>slope*(raw(u)-r0-(r1-r0)*u)+(isDogleg?wiggles.reduce((v,w)=>v+Math.sin(u*Math.PI*w.frequency)*w.amplitude,0):0);
+ const unitCenter=u=>bend(u)+(isDogleg?wiggles.reduce((v,w)=>v+Math.sin(u*Math.PI*w.frequency)*w.amplitude,0):0);
  let arc=0;for(let i=0;i<1000;i++)arc+=Math.hypot(unitCenter((i+1)/1000)-unitCenter(i/1000),.001);
  const length=planned.yards*.9144/arc,pivot=length*turnFraction,center=z=>length*unitCenter(clamp(z/length,0,1));
+ const turns=corners.map(c=>({...c}));
  const shortHole=par===3;
  const tees=Object.fromEntries(enabledTees(s).map((name,i)=>{
   // THE SAME DRAWS IN THE SAME ORDER WHATEVER THE PAR. The short-hole branch
@@ -275,7 +381,7 @@ export function holeLine(s,planned,rng){
   return[name,{x,z,yards:d/.9144}];
  }));
  return {greenSize,greenAspect,greenWave2,greenWave3,greenWave5,
-  phase,angle,isDogleg,turnFraction,soft,slope,unitCenter,arc,length,pivot,center,tees};
+  phase,angle,isDogleg,turnFraction,soft,slope,unitCenter,arc,length,pivot,center,tees,turns};
 }
 
 // The full card, before anything is built. Same seed, same numbers as the
