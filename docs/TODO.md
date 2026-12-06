@@ -1500,21 +1500,30 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     adding "Depending on how many steps down there are I would be OK with
     two steps below our default being easier". The outline's reading,
     PLACED until the owner changes it: one difficulty control of five
-    steps (Gentle, Friendly, Standard, Testing, Championship), Standard
-    the default, Friendly about today's play; "default" taken as every
-    course that does not choose a step, the starting course included.
+    steps, the third the default and the second about today's play;
+    "default" taken as every course that does not choose a step, the
+    starting course included. The steps' names are open: the owner
+    turned down "Friendly" and "Testing" ("I don't like the 'testing' or
+    'friendly' difficulty names", in the chat), and three sets are
+    offered on the work page (`q-p6-step-names`).
   - **Tee sets, settled by the owner on 6 December 2026** (work page,
     `q-p6-tee-sets`): "Let's keep it at three. The builder can have the
     same amount that we've moved it up to today. And then for procedural
     courses, let's add a fourth option that can be toggled at course
-    generation to add par 3 tees." So a generated course keeps blue,
-    white and red, the Builder keeps its six, and a setting chosen when a
-    course is made adds par 3 tees. Read, and asked back on the page
-    (`q-p6-par3-tees`), as a forward set on every hole from which the
-    hole plays as a par 3; a hole has one par whatever the tee today, so
-    scoring from those tees is designed before they are built.
-  - **Not started: the owner approved the outline's content and has not
-    said start** (asked on the work page, `q-p6-start`). A plan for part
+    generation to add par 3 tees." Changed in the chat the same day:
+    "Make the par three tees a toggle when setting up a round. They
+    should not render of not turned on." So a generated course keeps
+    blue, white and red, the Builder keeps its six, and par 3 tees are a
+    setting of the round: every generated course has their places worked
+    out, and they are drawn only in a round that has them on, so a course
+    and its code are the same either way. Read as a forward set on every
+    hole from which the hole plays as a par 3 (the owner saw that reading
+    and changed only where the switch sits); a hole has one par whatever
+    the tee today, so scoring from those tees is designed before they are
+    built.
+  - **Not started: the owner approved the outline's content and, asked
+    whether to start, said "Don't start yet"** (6 December 2026, in the
+    chat). A plan for part
     1, the land, is drafted meanwhile as a local note
     (`docs/studies/fairway-1-0/PIECE-6-PART-1-PLAN.md`).
   - **What it costs, known now:** it moves generated ground, so

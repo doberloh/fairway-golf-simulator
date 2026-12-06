@@ -73,9 +73,12 @@ so please don't start till I say so"). **The owner read the outline on 6
 December and answered on the work page ("I think you kind of nailed it
 without needing a part zero so maybe we shouldn't do that?"): its part 0,
 a measuring study first, is dropped; generated courses keep three tee sets
-and the Builder its six, with par 3 tees as a fourth that can be switched
-on when a course is made. That answer did not say start, and the hold
-stands until the owner does.** Mapping the code, research and
+and the Builder its six, with par 3 tees as a fourth, switched on when a
+round is set up and not drawn otherwise (first "toggled at course
+generation", changed in the chat the same day: "Make the par three tees a
+toggle when setting up a round. They should not render of not turned
+on"). Asked then whether to start, the owner said "Don't start yet": the
+hold stands until they say start.** Mapping the code, research and
 writing the outline are not building; a change under `src/` is. Pieces 3
 to 5 wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
