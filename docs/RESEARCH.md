@@ -2522,7 +2522,7 @@ This is recorded because the search is otherwise repeatable: the assets exist, a
 
 ## Wind that the whole scene agrees on
 
-The course has always carried a wind bearing — `windDirection`, described in its own setting as the compass bearing the wind blows **toward** — and three systems read it: the ball's drift in `shot-visuals.js`, the clouds in `clouds.js`, and the HUD arrow. All three resolve it the same way, as `(sin a, cos a)` in world XZ.
+The course has always carried a wind bearing — `windDirection`, described in its own setting as the compass bearing the wind blows **toward** — and three systems read it: the ball's drift in `shot-visuals.js`, the clouds in `clouds.js` (removed 4 December 2026; the painted banks' drift, sky-clouds.js `bankWind`, follows the same bearing), and the HUD arrow. All three resolve it the same way, as `(sin a, cos a)` in world XZ.
 
 The plants did not. `windMaterial` displaced along a hard-coded diagonal, `x + z*0.45`, with the gust phase taken from a second fixed diagonal. So on any given hole the ball faded one way, the clouds crossed the sky that way, the arrow pointed that way, and the grass leaned somewhere else. It moved, which is why it read as finished; it just moved wrongly.
 
@@ -4552,8 +4552,12 @@ fog only faded what was drawn. It now ends 5% past the fog's end, per view
 (player or overview), with a 1.5 km floor. The sky is a 7.5 km dome that a
 nearer far plane would cut, so it follows the camera and is scaled to 90% of
 the far plane; its colour depends on direction only, so neither changes its
-look -- except for the water probes, which render the scene from each pond:
+look (since bank shadows step 2 the banks' place over the course also takes
+the camera's ground position, through a uniform, not the mesh's position) -- except for the water probes, which render the scene from each pond:
 the sky goes back to full size at the origin for them and returns after.
+(Since 3 December 2026 the dome's shader also puts it at the far plane and it
+is drawn after everything solid, so the scaling is belt and braces: RESEARCH,
+*Sky and light by the hour: the first steps*, step A1.)
 **Measured, it saves nothing on the courses as generated.** From the player's
 view on Low (fog ends at 3.5 km) a nine-hole course has nothing past the fog to
 cut: draws 364 and triangles 42,369,644 identical before and after, 2.41 ms of
@@ -8573,7 +8577,10 @@ twice at both tees, steady. Two exact reductions followed:
   first (`allCloudShadows`). `tests/cloud-pack.test.mjs` checks the shade at
   random points in view is exactly what all sixteen gave, for low and high suns
   (and fails when the packing is given the sun reversed); on its random skies
-  it leaves out more than three clouds in sixteen on average.
+  it leaves out more than three clouds in sixteen on average. (All of this,
+  discs, packing and test, was removed with the 3D clouds on 4 December 2026:
+  *Shadows from the painted banks: step 5*. The cloud shade is now one
+  texture read a pixel.)
 
 ### Checkpoints 4 and 5: -18% and -21% (runs 12-15)
 
@@ -9569,7 +9576,10 @@ captures unless it says otherwise.
   chunk is patched to read all three.
 - **The rim** (textures.js `rimLit`, painted crowns only): (1 - n.v)^4 times
   .35, times the hemisphere's sky colour plus the sun's colour times
-  (sun behind)^2 times .9, times the surface colour. Round 1 had (1 - n.v)^3
+  (sun behind)^2 times .9, times the surface colour. (Since 3 December 2026
+  that sky colour goes cool and a little brighter at a low sun, not toward
+  dusk's orange: RESEARCH, *Sky and light by the hour: the first steps*,
+  step B1.) Round 1 had (1 - n.v)^3
   and .6 of the sun: pale crowns (birch, aspen, autumn yellows) went pastel.
   Not on grass: its normals point up, so the term would light every clump.
 - **The bounce**: the hemisphere's ground colour is half the old olive #777855
@@ -9586,7 +9596,12 @@ captures unless it says otherwise.
 - **Twilight** (daylight.js): the air's tint runs DUSK #e8925c, TWILIGHT
   #8a77a8, NIGHT #16233f as the sun goes from 1.5 degrees up to 3.5 under;
   luminance .385, .213, .015, so it still only darkens. Without the middle
-  colour the half-way air was a brown-grey.
+  colour the half-way air was a brown-grey. Since 3 December 2026 the
+  hemisphere's sky half no longer simply follows this tint below 25 degrees
+  of sun: its hue leans to the landscape's shade colour and its value rises
+  a little before night (the evening fill; RESEARCH, *Sky and light by the
+  hour: the first steps*, step B1). The dome, fog, water and mist still
+  follow it.
 - **The afterglow** (renderer.js sky shader): strength smoothstep(-6, -.5,
   sun elevation) times (1 - smoothstep(1, 12, elevation)) -- from twelve
   degrees up to six under, strongest at the horizon. Near the horizon (exp(-7
@@ -10590,7 +10605,9 @@ PLACED**: two stands at the last green and one at the par three (20 x 9 m),
 the crowd's share by day (Thursday 0.35, Friday 0.5, Saturday 0.75, Sunday
 1), five spectators a 6 m rope section on Sunday, seats every 0.9 m in six
 rows; carries in the book to a hazard's near and far edge along the hole
-from the back tee. No new source was fetched.
+from the back tee. No new source was fetched. (The yardage book was removed
+on 5 December 2026 at the owner's word, so its carries no longer exist in
+the game.)
 
 ## Architect courses: how much harder, at the end (30 October 2026)
 
@@ -12762,6 +12779,24 @@ opened it and played a 136 m tee shot (tools/play-built.mjs).
 
 ## The seasons (step 9, 3 November 2026)
 
+**Changed 5 December 2026 (schema 50): three seasons, summer the default,
+picked for the round.** The owner: "please make the default season summer for
+everything. Not 'current season'. Winter being the default season makes
+everything difficult. I think we should remove winter entirely and just keep
+the three seasons", and "Can we make season a weather setting when you are
+setting up the round?". So winter and today's season (the date's
+meteorological season below) are gone from the game: a round is spring,
+summer or autumn, picked on Play's Rules step, summer at first; an old
+'today', 'winter' or missing season reads as summer (seasons.js
+`roundSeason`, settings-schema.js `MIGRATIONS[49]`). A round played in
+December had opened in winter, which was the difficulty. The research below
+stands as written, as the record of what was built: winter's drawing code
+(the snow by region, frost and dormant turf, snow on the tops, bare trees and
+their twigs, the winter tints) was stripped the same night, eb91f3c4 (the
+owner: "remove the winter code that needs to go"), so every winter figure
+below describes code that no longer exists; the meteorological months no
+longer pick anything.
+
 PLAN.md section 3, built. Every figure below is PLACED from the pictures,
 not measured; the species' colours are the packs' own (their specs' Seasons
 tables, via tools/blender/dump-tints.mjs: 172 species).
@@ -13517,6 +13552,10 @@ corridor guard wet 40-181 cells of play. All numbers PLACED.
 
 ## The twig layer, the spring bloom and snow on the walls (3 November 2026)
 
+(5 December 2026: the twig layer, src/twigs.js, and the snow on the walls
+were removed with winter's drawing code, eb91f3c4. The spring bloom stays.
+The record below is kept as written.)
+
 The three seasons items left open by the seasons step. All drawing: the
 fingerprints did not move, no generator step. New models: none.
 
@@ -13759,6 +13798,10 @@ same file tests. A green or a tee beside the water keeps its ground. Not seen
 in the game.
 
 ## How green the rough is, season by season (4 November 2026)
+
+(5 December 2026: winter went from the game, *The seasons* above; the three
+seasons this section tunes are the three a round can now be played in, summer
+the default. Nothing below changed.)
 
 The owner: "Spring doesnt look too much different across the landscapes", and
 grasses "would be much greener", California wine country the example; a pass
@@ -15231,6 +15274,104 @@ redwood 1 back again ("Bowl cut style again here"): redrawn twice more with the 
 cut. Their far versions in the `skirts` style were stacked tiers -- the bowl cut again, in the
 distance -- so the four conifers' far versions were rebuilt in `tufts` (clumps along the limbs;
 outline .63 to .71 against .57 to .67); the cypress keeps `tufts` as it had. Credits: 2,588 left.
+
+### The big map's ground between the holes (5 December 2026)
+
+Placed here beside *relief on the maps* (round 11 above). The owner, on the
+build of d1097458: "big map seems to have lost its resolution outside the
+holes?". **Not a regression**: 0.9.24, 0.9.25 and that evening's build draw
+pixel-identical big maps for one seed. The full-course map painted
+everything outside the holes from one 150 x 150 tile (renderer.js `drawMap`,
+`world.mapBackground`): on a 9-hole world of about 1,524 x 1,214 m that is
+a point sample every 10 m, which breaks the fallen needles and native-grass
+patches (a few metres across) into a speckle of squares about 11 px wide on
+a big map 1,900 px across. Winter's paler rough had hidden it, and the owner
+had been seeing winter rounds (the date's season) until the season became
+summer that evening (schema 50).
+
+**Rejected first: 5 m, softened (579ffc8a).** A finer tile built in one task
+the first time the big map opened (the small tile's texel at 3 canvas
+pixels or more): 5 m a texel, at most 360 a side (305 x 243 for that 9-hole
+world), a one-texel [1,2,1] blur, drawn with smoothing; about 0.28 s (0.1 s
+before). 4 m had been tried and dropped (0.39 s, edges still staircased).
+Shown it beside the corner hole map, the owner: "its still really blurry.
+look at the difference between the small map in the corner and the big
+map." The hole map paints its ground from 96 x 96 point samples of the lie
+over its own canvas, about 3 m a texel, unblurred: the blur and the coarser
+step were what read as blurry.
+
+**Now (4f4c1fd3): 2 m, hard edges, built in slices.** src/map-ground.js
+`MAP_GROUND = {coarse 150, metres 2, max 2048, from 4.5, slice 8, every 64}`,
+**all PLACED**: the lie read every 2 m at each texel's centre, no blur, lit
+from the small tile's own relief (`world.mapLight`), the same colours;
+762 x 607 texels for that 9-hole world, 893 x 718 for the 18-hole one
+tried, at most 2,048 a side in proportion. It switches on when the small
+tile's texel would cover 4.5 canvas pixels or more (the big map at 1,370 px
+is 0.88 px a metre and does; the corner map in free flight, about 484 px at
+two device pixels a point, 0.3 px a metre, does not). In one go it is about
+half a million samples, a second and a half to two seconds holding the page,
+so a resumable job (`fineGroundJob`, `slicePlan`, `fineGroundPixels`) fills
+it in 8 ms slices between frames, reading the clock every 64 texels, while
+a big map of that world drew within the last second; the coarse tile shows
+until it is whole. Measured on this desktop: about 3 s to finish on 9
+holes and 4.5 s on 18, the longest slice 8.3 to 8.5 ms, no frame dropped.
+Kept on its world (`world.mapGroundFine`), stopped when the map closes or
+the world changes, resumed when it opens again; nothing per frame once
+built. Seen in a side-by-side of the same ground on both maps: the big map
+is the crisper. The hole map's needle patches were a darker rust than the
+big map's tan (the hole map wrote linear colour as bytes; the big map
+converts, as its coarse tile always did): settled by the next step.
+
+**One source for every map (5-6 December 2026, after 4f4c1fd3).** The
+owner, 11:15 pm: "why does the minimap even draw something different.
+Shouldnt it just be the zoomed in view on the larger map? seems
+inefficient. Fix that plz." Built:
+- **One palette** (renderer.js `groundPalette`): each ground's map colour
+  taken as linear, lit, written back as sRGB, for every map.
+- **Two pictures from one pass** (`fineGroundJob`): lit for the big map
+  (`world.mapGroundFine`), unlit for the hole map in the corner
+  (`world.mapGroundFlat`). The hole map draws the unlit tile turned with the
+  hole (`tileAffine`, from the same `mapPoint` the outlines use), smoothing
+  on, under its own 72 x 72 relief film. The relief stays per map because
+  the hole map is turned and the light must come from the top left of the
+  screen on both: a light baked into the tile would turn hills into hollows
+  on a turned map.
+- **The hole map keeps its own 96-point sampling** in the same colours until
+  the tile is whole, and whenever a 2 m texel would be bigger than
+  min(w, h) / 96 canvas pixels (`holeTileSharp`), which comes to the map's
+  shorter side showing under 192 m (zoomed in, or framed on the green). Past
+  the world's edge it paints from the lie on the same 96 grid under the
+  tile; its base coat stays the rough. Rejected first: the big map's frame
+  colour there (`bio.mapWater`), a near-black band on Seaside Links. It now
+  shows sea and shore sand, which it never drew.
+- **Who starts the job** (`mapMayAsk`): only a map a player can see, by an
+  IntersectionObserver per canvas (no layout read per frame); the hole map
+  behind the menu and a phone's map before MAP is pressed build nothing;
+  Course studio's visible map does ask. The corner course map (flyover, free
+  camera) keeps the coarse tile. The coarse tile is sliced too when a corner
+  map asks first; a big map drawn first finishes it in one go, the same
+  bytes.
+- **The pace** (`groundJobPace`): 8 ms slices back to back while a big map
+  asked within the second, otherwise 4 ms slices 12 ms apart; it stops when
+  no map of that world asked within 1 s or the world changes, and resumes
+  later. **PLACED:** `sliceCorner` 4 ms, `gapCorner` 12 ms, `within` 1,000
+  ms, `grid` 96 (the rest unchanged: 2 m, 2,048 a side at most, from 4.5,
+  slice 8, the clock every 64 texels).
+
+**Measured** (tools/capture/map-shots.mjs, one run each, unsettled; 9-hole
+Pacific Northwest): at the corner pace 7.4 to 8.1 s to the whole tile, 1.45
+to 1.57 s of work in 355 to 383 slices (the big map alone built it in 2.8 s
+at its pace). With Chrome's processor slowed 4x -- **an estimate of a slower
+device, not a reading from one** -- 68 s to the whole tile, 8.2 s of work in
+1,756 slices; frame gaps over 50 ms were 18 of 2,351 frames with the job
+against 12 of 2,121 on the build before without it, the longest 83 ms
+against 67. The longest slice passed its 4 ms target in every run (5.5 to
+16.8 ms), cause not found. The big map's pixels against the build before:
+identical outside the animated aim line. **Not a measured saving:** it is
+the same picture drawn from one source; no frame measurement was made (waived
+by the owner for this merge), and the job now runs at the start of every
+round on a desktop, where before it ran only when the big map was opened.
+Not timed on a phone or the Mac.
 
 ## Frame rate on every tier: the large built courses (9 November 2026)
 
@@ -19288,7 +19429,8 @@ was judged in pictures, `p6-sheets`, local:
   That is within 0.3 s of 0.9.24 everywhere.
 - **New work on the card**, NOT measured:
   - the ramp: a min, a max and a divide per carpet and colony blade
-    fragment (the lawn's included, where it changes nothing);
+    fragment (the lawn's included, where it changes nothing; the min a
+    clamp since 5 December 2026, *The grass's shimmer*);
   - the tint: a distance and two smoothsteps per native-ground fragment.
 
 **Seen and not seen:**
@@ -21826,3 +21968,4953 @@ and no page error in either. (The swap reaches the main bundle only; a
 player's shot is flown there.)
 
 **Not seen.** No person has watched a drive roll out in the game with this.
+
+## Sky and light by the hour: the first steps (3 December 2026, the fairway-1-0 branch)
+
+Piece 2 of the 1.0 work, built at the owner's "Go" (3 December 2026, on the
+work page; the plan is `docs/studies/fairway-1-0/PIECE-2-PLAN.md`, local).
+Rendering and tooling only: no generated ground moved, no version number
+changes. The owner's other answers that day, word for word: how far the
+midday look may move, "change whatever you need that helps with the re
+work."; weather on by default, "Off unless chosen" ("Make sure that wind is
+in the weather settings, course of the week having its own generated
+weather is cool. Lets display that and let the user decide if they want the
+weather on or off."); rain, "Softer greens and less fairway roll"; how
+weather is announced, "A forecast before the round, and the wind before
+each shot".
+
+### Step 0: measuring and picturing at an hour
+
+- **`frame-ab --hour <decimal hour | dawn | morning | noon | afternoon |
+  golden | dusk | night>`** times frames with the round's clock set and
+  frozen at that hour. A name is a sun HEIGHT, so a different clock in each
+  landscape (tools/capture/capture.mjs `hourFor`, the hours the capture views
+  take). It drives the player's own Time popover (`#clockButton`, the
+  `#timeHour` slider, the Frozen chip), opened, set and closed before any
+  frame is timed, because a plain built page has no other way in: a round
+  starts at 12:00 whatever hour was saved (daylight.js `roundHour`), and
+  `window.__view` exists only in capture builds. So it works on older builds
+  too: tried on the frozen 0.9.25 build (`bench/ab/2-before/index.html`,
+  local) at 18.5, the header read "hour 18.50, clock 6:30 PM frozen". The
+  hour goes into the result's JSON (`hour`, `hourName`, and the clock as the
+  page showed it per round and per spot) and into the card's run log; a run
+  stops if the slider did not take the hour, the popover stayed open over the
+  frames or the clock moved between spots. The menu spots refuse it (the
+  backdrop keeps its own hour). `frame-sweep --hour` passes it on and puts
+  the hour in each saved run's name.
+- **Five capture views** (tools/capture/overhaul.mjs) stand where a golfer
+  does: `tee-sun-golden` and `tee-sun-noon` (hole 1's back tee at 1.7 m,
+  facing the sun's bearing; at golden hour pitched so the low sun is at the
+  top of the frame, at noon level), and `green-low-noon`, `green-low-golden`,
+  `green-low-dusk` (hole 2's green from 25 m short of its centre, 1.7 m up).
+  The capture loop now sets the hour, lets two frames pass, then places the
+  camera: a sun-facing camera placed in the same step read the sun of the
+  view before. Each view's hour is written into meta.json. Tried once on a
+  capture build of 0.9.25 (Classic Parkland, Medium): four views, no errors.
+- The card's run log for the goal `fairway-1-0` met its 1,000-run cap;
+  piece 2's runs log as `fairway-1-0-p2`. The 0.9.25 build is kept as piece
+  2's "before" in `bench/ab/2-before/` (local), as `bench/ab/1-0-before/` is
+  0.9.24 for piece 1.
+
+### Step A1: the sky dome drawn after everything solid
+
+**What the plan assumed, checked by reading.** three.js 0.186.0 sorts the
+solid list (src/renderers/webgl/WebGLRenderLists.js, `painterSortStable`)
+by group order, then `renderOrder`, then material id, then the material's
+variant, then distance. The dome was `renderOrder` 0 and one of the first
+materials made, so it was drawn first and shaded nearly the whole screen --
+its noise clouds, stars and glow -- before the ground (`renderOrder` 1), the
+trees and everything else painted over most of it. The plan's unproven
+premise (TODO, piece 2: "that the sky dome is drawn before the course
+today") is true.
+
+**Why `renderOrder = 2` alone would have been wrong.** Drawn last with the
+depth test, the dome is kept only where it is nearer than what is drawn.
+But it is scaled to 90% of the far plane and capped at a 7.5 km radius,
+while the far ring reaches 13 km and the overview's far plane 10.5-16.8 km:
+drawn last at its own depth it would have painted over every piece of solid
+land beyond its radius. So the dome's vertex shader now ends
+`gl_Position.z = gl_Position.w`, as three's own Sky and cube backgrounds do:
+the dome sits at the far plane, depth 1, and passes three's default
+LessEqual test only where nothing solid was drawn. renderer.js `addSky`,
+*THE SKY IS DRAWN AFTER EVERYTHING SOLID*; the shrink to fit the far plane
+is kept, now belt and braces.
+
+**The other passes, read one by one.** The god rays' mask hides the sky
+anyway. The water mirror renders its own scene. The water probes
+(CubeCamera, near 1, far 20,000 m) put the sky back at the origin at full
+size first, as before, and with z = w it still lies at their far plane. The
+environment map is a clone of the dome sharing its material; PMREM's pass
+never clears or writes depth, so the depth stays 1.0 and the sky passes.
+Transparent things (water, clouds) are drawn after the
+whole solid list, so they still lie over the sky.
+
+**Checked in the browser:** the smoke journeys `boot`, `no-late-shaders`
+and `floodlit-night` pass on the new build (3 December 2026, card free).
+
+**Measured, 3 December 2026, no game on the card** (`tools/frame-ab.mjs`,
+`dist/` against `bench/ab/2-before/index.html`, four rounds, spots
+tee1/tee5/tee9/sun, 1600x900 at 2x; the table is
+`node docs/studies/fairway-1-0/p2-table.mjs p2-a1`, local). The card's
+median time a frame, before and after, real GPU arm. B1 is in the same
+build and costs the card nothing (uniform values), so the change is A1's.
+
+| Landscape, hour | Tier | tee 1 | tee 5 | tee 9 | toward the sun |
+|---|---|---|---|---|---|
+| Classic Parkland, noon | Phone | 0.39 to 0.32 ms (-18%) | 0.31 to 0.22 (-27%) | 0.33 to 0.26 (-21%) | 0.12 to 0.13 (+8%) |
+| | Low | 0.50 to 0.50 (+1%; best load -1%) | 0.43 to 0.41 (-3%) | 0.45 to 0.43 (-3%) | 0.25 to 0.26 (+2%) |
+| | Medium | 1.00 to 0.97 (-3%) | 0.88 to 0.83 (-6%) | 0.92 to 0.87 (-5%) | 0.37 to 0.40 (+8%) |
+| | High | 1.86 to 1.78 (-4%) | 1.49 to 1.41 (-5%) | 1.66 to 1.58 (-5%) | 1.05 to 1.07 (+2%) |
+| | Ultra | 2.42 to 2.36 (-2%) | 1.79 to 1.72 (-4%) | 2.10 to 2.03 (-4%) | 1.40 to 1.42 (+1%) |
+| Classic Parkland, golden hour (19.04 h) | Phone | 0.37 to 0.31 (-16%) | 0.30 to 0.23 (-21%) | 0.34 to 0.27 (-20%) | 0.35 to 0.29 (-17%) |
+| | Medium | 1.04 to 0.99 (-5%) | 0.93 to 0.87 (-6%) | 1.03 to 0.97 (-6%) | 1.09 to 1.03 (-6%) |
+| | Ultra | 2.65 to 2.62 (-1%) | 2.16 to 2.12 (-2%) | 2.64 to 2.60 (-1%) | 3.65 to 3.59 (-2%) |
+| Seaside Links, noon | Low | 0.58 to 0.57 (-1%) | 0.46 to 0.45 (-1%) | 0.60 to 0.59 (0%) | 0.24 to 0.25 (+3%) |
+| | High | 1.89 to 1.81 (-4%) | 2.40 to 2.35 (-2%) | 3.41 to 3.36 (-1%) | 2.08 to 2.15 (+3%) |
+
+- **Every playing view is faster or level on every tier**, most on Phone
+  (a fifth to a quarter of the card's frame), least on Low and on Seaside,
+  where less of the screen was sky under the course.
+- **The view straight up at the noon sun reads 0.01 to 0.07 ms slower**
+  (+1 to +8%). It is nearly all sky, so nothing is saved there, and it is
+  the lightest frame in the game. Measured by itself (`--spots sun`,
+  400 frames): Medium is level (0.38 to 0.38 ms best load, card at full
+  clock -2%), Phone still reads 0.13 to 0.14 ms. Not explained; a guess,
+  unproven, is that a depth test against the far plane itself costs the
+  card a little more than one it could pass wholesale. At golden hour the
+  same spot is faster, because a low sun puts the course in the picture.
+  A2 replaces the dome's noise with a texture read, which is where an
+  all-sky view gets its saving. **The owner accepted this reading** (3
+  December 2026: "for the staring straight up at the sky, just leave that.
+  Its ok."), so it is not chased and holds nothing up; the spot is still
+  one of `frame-ab`'s and is reported with every later step.
+- **The picture is unchanged** (`--shots`, Classic Parkland, Medium, noon):
+  pixels changed between the two builds 0.03 to 0.31% a spot, under the
+  2.5 to 4.4% between two loads of one build (the moving grass and clouds).
+- The processor's time a frame reads the same within the timer's 0.1 ms.
+- Not measured: the other thirteen landscapes, Low and High at golden hour,
+  and the phone profile (`--device iphone-13`).
+
+### Step B1: the evening fill
+
+**What was wrong.** Inside a cast shadow the only light is the hemisphere
+light's SKY half. As the sun dropped, that half went toward the air's DUSK
+tint (#e8925c), an orange as warm as the sun's own, so evening shade was the
+sunlit side's colour made darker, not the cool, lit shade a low sun gives.
+The Godot experiment had found the same thing from the other side: "What
+lit the shade was the fill light, not exposure"
+(docs/history/GODOT_EXPERIMENT.md, *Dead ends, kept so nobody repeats
+them*, adaptive exposure); a fixed exposure alone left its evening ground
+black.
+
+**The model** (daylight.js `EVENING_FILL`, `FILL`, `FILL_COOL`,
+`FILL_FROM` / `FILL_FULL` / `FILL_PEAK`, `hemiSky`; `solarState(hour,
+biomeSun, shade, fill)`; applied in renderer.js `updateDaylight`). Only the
+sky half's colour changes:
+
+- its HUE is pulled toward the landscape's `light.shade` (the colour the
+  toon ramp's dark steps already lean to; #8494bc for a landscape with no
+  light record, the cool of the Midwest and Parkland records), from nothing
+  at 25 degrees of sun to the option's whole `pull` at 15 degrees;
+- its LUMINANCE is set to the old luminance times a gain: 1 at 15 degrees,
+  rising (eased) to the option's `gain` at 3 degrees, and back to 1 by full
+  night (it fades with `nightness`, so a night is exactly the old night).
+  The pull alone would dim the shade (the shade colours, #7f93b0 and the
+  like, are far darker than the sky half's #cce5ff), so the colour is
+  rescaled to the wanted luminance after the hue is set.
+
+Options, all PLACED (the plan's guesses, not measured): `off` gain 1, pull
+0 (the old light to the last digit); `mild` 1.12, .5; `medium` 1.25, .75;
+`strong` 1.4, 1. The elevations 25, 15 and 3 degrees are PLACED too, and so
+is #8494bc. **`FILL` is `medium`, the owner's pick** from pictures of the
+three strengths beside 0.9.25 (3 December 2026, on the work page: "B:
+medium"). At 8 degrees of sun on
+Puget Sound the sky half's luminance against the old is 1.075 / 1.156 /
+1.25 (mild / medium / strong; pinned in tests/evening-fill.test.mjs).
+
+**What it does not change.** Nothing moves with the sun 25 degrees up or
+higher, nor at full night: both weights are exactly 0 there and `hemiSky`
+does the old arithmetic. The ground half (the bounce) and `hemi.intensity`
+are untouched: the rise is in the colour because the intensity scales the
+bounce too, and a bounce that rises at sunset is the tall grass glowing
+after sunset (daylight.js, above `DUSK_GROUND`). No light is added (a light
+count change rebuilds every shader program) and the exposure is not
+touched. The dome, fog, water and mist keep the air's tint as before.
+
+**What else it moves.** It is keyed on the sun's height, so dawn changes as
+well as evening, and with it twilight, floodlit dusk and the menu
+backdrop's low-sun hours. The painted crowns' rim (textures.js `rimLit`)
+and the High and Ultra clouds' rim (clouds.js, removed with the 3D clouds
+on 4 December 2026) read the hemisphere's sky
+colour, so at a low sun they go cooler and a little brighter too.
+
+**Departures.** The lift is for a cartoon picture whose evening shade stays
+readable, not taken from any measurement of real evening light (our
+reasoning, unsourced: real shade gets darker as the sun drops, if bluer).
+Its size is the plan's guess, chosen by the owner's eye from stills
+(medium), not measured. A capture build can
+switch it live (`window.__view.eveningFill = 'off' | 'mild' | 'medium' |
+'strong'`); the game never sets it, and there is no player setting.
+
+**Tests:** tests/evening-fill.test.mjs (nine: off equals the old light at
+every hour; unchanged at 25 degrees and above and at night; the value rises
+and the hue cools between 15 and 3 degrees; the bounce never rises from
+12:45 to 22:00; below 3 degrees the sky half only falls; the fallbacks);
+tests/daylight.test.mjs's last check reads the sky half through `hemiSky`.
+
+**Seen, in stills only** (3 December 2026; `docs/studies/fairway-1-0/p2-fill/`
+makes them, local: capture builds of 0.9.25 and of the working tree with
+`FILL` at mild, medium and strong; seed FAIRWAY, Medium, 1600x900; views
+`tee-sun-golden`, `green-low-golden`, `h1-golden`, `green-low-dusk`,
+`h2-dusk`; Classic Parkland, Desert Resort, Seaside, the Pacific Northwest,
+Hawaii; 0 page errors).
+- **Golden hour** (the sun 5 degrees up): cast shade on turf goes from a
+  dark brown-olive to a cool green, a step more with each strength. Strong
+  turns Parkland's shaded rough toward teal, and on Seaside sets a
+  blue-green bank against golden fescue.
+- **Dusk** (the capture's `dusk` hour: about 1.93 degrees under, not the
+  1.5 it asks for; *The dusk trial*, below, says why): no difference to the
+  eye at any strength.
+  The ground is close to black with or without the fill, because both of
+  its weights are multiplied by `1 - nightness` and the hemisphere's scale
+  has already fallen. Asked whether the cool light should carry on through
+  dusk, the owner said "Yes, try it and show me" (3 December 2026, on the
+  work page): tried outside `src` and the owner's pick, C2, landed in the
+  game, *The dusk trial* below. Night stays as it is.
+- A green in full cast shadow at golden hour stays very dark at every
+  strength (the plan's B3).
+
+- **Ultra** (Desert Resort and Seaside, `tee-sun-golden`, `h1-golden`,
+  `h2-dusk`, the same four builds): the same step in the shade. With the
+  sky drawn last (A1) the far mountains, the sea's horizon, the god rays
+  and a 3D cloud at the frame's edge are as in 0.9.25's picture; no sky
+  shows through land. Dusk reads a little lighter than on Medium (the
+  mist) and still does not differ between strengths.
+
+**Not seen:** in play; at dawn, which moves the same way; the menu
+backdrop's low-sun hours; the other ten landscapes; Phone, Low and High.
+
+### The dusk trial (3 December 2026): the cool light carried through twilight
+
+**The owner picked C2, and it is in the game** (on the work page, 3
+December 2026, 8:51 pm: "C2: course stays readable, sky stays twilight,
+never brighter than sunset"). Four candidates were built as whole copies
+of daylight.js in `docs/studies/fairway-1-0/p2-dusk/` (local), swapped in
+at build time (tools/capture/build-hooked.mjs `SWAP`), and pictured beside
+the game as it was; C2 then went into daylight.js as real code (*C2 as
+landed*, at the end of this section). "Today" below means the game before
+C2.
+
+**Why dusk was black.** The light inside shade is the hemisphere's sky
+half: its luminance times `hemiScale`. As a share of its value at golden
+hour (the sun 5 degrees up), Classic Parkland and Seaside alike: 52% at
+sunset, 27% at 1.5 degrees under, **17% at the capture's `dusk` hour**,
+8% at 2.5 under, 1% from 3.5 under on. The evening fill's gain cannot
+hold it up: both its weights fade with `nightness`
+(`smoothstep(1.5, -3.5, elevation)`), and at the dusk view the fill's gain
+is about 1.09, 1.25 even unfaded. The night is brighter than late
+twilight: the moon's light and the night exposure lift arrive after the
+sky half has gone, so in today's game the course is darker just after
+sunset than at 10 PM (the lower half of the frame, 0 to 255: Seaside's
+hole 2 from the side, 2 at 3.5 degrees under against 17 at night;
+Parkland's, 0 against 5).
+
+**The capture's `dusk` hour is about 1.93 degrees under, not 1.5.**
+daylight.js `hourForElevation` keeps the day half's pace below the
+horizon, where the clock's night half runs slower (10.5 hours against
+13.5), so its -1.5 lands at about -1.93 on every landscape. capture.mjs
+`hourFor('dusk')` keeps that hour, so older `dusk` pictures still match;
+the new names `sunset`, `twilight` (3.5 under) and `late-twilight` (5
+under) use the night half's own pace. **The in-game Dusk preset (19.45)
+is about 0.5 degrees ABOVE the horizon** (0.54 Parkland, 0.57 Seaside,
+0.60 the Pacific Northwest), so no candidate touches it.
+
+**The candidates.** One constant in each copy, `DUSK_HOLD = {share, holdTo,
+end, dome, even}`. Below the horizon the shade's light is held at no less
+than `share` x its golden-hour value x `smoothstep(end, holdTo,
+elevation)` (`hemiSky` takes the larger of today's value and that floor,
+divided by `hemiScale`, so the lift is carried in the sky half's colour
+only). The cool shade hue is held at the fill's whole pull (.75) to the
+same end, joined to today's between 0 and 1.5 degrees under. The floor is
+off from the horizon up, where today's value is higher anyway. The ground
+half (`groundTint`), `tintAmount`, `nightness`, `hemiScale` and
+`hemi.intensity` are untouched. All numbers PLACED.
+
+- **A** (`daylight-hold-half.js`): share .5, holdTo -1.5, end -6.
+- **B** (`daylight-hold-long.js`): share .5, holdTo -3.5, end -6.
+- **C** (`daylight-blue-hour.js`): B, and `dome`: the colour of the dome,
+  fog, water and mist (`tint`) turns to night by 6 degrees under instead
+  of 3.5, joined to today's between 0 and 1.5 under. `tintAmount` is not
+  touched, so the ground half's mix is as before.
+- **C2** (`daylight-blue-even.js`): C, and `even`: the floor is divided by
+  the night exposure lift (`exposureScale`, up to 1.22), so the shade AS
+  SHOWN holds at half golden hour's and never above sunset's 58%.
+
+Every candidate is today's light exactly from about 0.1 degrees under up,
+and from 6 degrees under down (the last difference at 5.65 to 5.95 under).
+Hour 22 (capture `night`, `frame-ab --hour night`, smoke `floodlit-night`)
+is 31.6 to 35.2 degrees under on the three landscapes; hour 20, pinned in
+tests/evening-fill.test.mjs, is 6.9 to 7.7 under. A "three quarters" hold,
+first in the plan, was dropped: sunset is only 52%, so it would have
+brightened the course after sunset and moved the light from 1.75 degrees
+up.
+
+**The numbers** (`p2-dusk/numbers.mjs`, local; Classic Parkland, Seaside
+the same; the shade's light as a share of golden hour's, in brackets as
+shown, with the night exposure lift):
+
+| Sun | Today | A | B | C | C2 |
+|---|---|---|---|---|---|
+| 3 up | 86% | 86 | 86 | 86 | 86 |
+| sunset | 52% (58) | 52 | 52 | 52 | 52 (58) |
+| 1.5 under | 27% (31) | 50 | 50 | 50 | 43 (50) |
+| 1.93 under (`dusk`) | 17% (20) | 49 | 50 | 50 | 43 (50) |
+| 3.5 under | 1% | 29 | 50 (60) | 50 (60) | 42 (50) |
+| 5 under | 1% | 6 | 18 | 18 | 15 |
+| 6 under and below | 1% | 1 | 1 | 1 | 1 |
+
+The sky half's own colour in B and C reaches a luminance of about 1.0 at
+3.5 under (noon's is .76), its blue channel 1.72. That is a light colour,
+not a pixel: what reaches the shade, and the crowns' rim (textures.js
+`rimLit` reads three's `skyColor`, already times the intensity), is the
+product above.
+
+**Seen** (stills; seed FAIRWAY; 1600x900; Medium for Classic Parkland,
+Seaside and the Pacific Northwest, four or five views each, at golden
+hour, sunset, `dusk`, twilight, late twilight and night; Ultra for Seaside,
+today, B and C; 0 page errors; sheets in
+`bench/shots/overhaul/p2-dusk-sheets/`, local):
+
+- **Night is unchanged** in every candidate: 0.1 to 0.4 of 255 from
+  today's frame (1.3 on the sea), the moving water, clouds and grass.
+  Golden hour and sunset likewise.
+- **Today**, just after sunset and at twilight, the course is close to
+  black (lower half 0 to 5 of 255) and darker than at night.
+- **A**: the course reads just after sunset, but by twilight it is
+  dimming again and at late twilight it is darker than night (Parkland
+  lower half 2 against 5).
+- **B, C, C2**: fairway stripes, green, bunkers and rough read just after
+  sunset and through twilight on all three landscapes, and come down to
+  about night's level at late twilight (Seaside's side view, lower half,
+  B 17, C 18, C2 15 against night's 17). The Pacific Northwest is the
+  darkest, still readable.
+- **Failure look 1, tall grass glowing over dark turf: not seen** in any
+  candidate. Seaside's fescue and rough keep their daytime relation to the
+  fairway. Expected: the ground bounce is untouched.
+- **Failure look 2, a lit course under a night sky: seen, mildly, in B**
+  (and in A at twilight): a readable course under a navy, starry dome. **On
+  Ultra it is plainer in B**: the 3D clouds' undersides take the lifted
+  sky light and read as lit, bluish-rimmed shapes on a night dome. **C and
+  C2 put it right**: the dome and fog stay lavender through twilight and
+  the clouds sit in them.
+- **Tree crowns**: no pasted-on rims on Parkland's sky view. The Pacific
+  Northwest's yellow-green crowns turn a saturated green at dusk under the
+  cool light, a visible change of hue from sunset's brown-gold.
+- **Water and fog**: the sea is fine in all; in C and C2 it takes a
+  lavender sheen at twilight, and the far haze and mist are lighter and
+  lavender.
+- **Steps**: on Seaside (Ultra, and Medium's side view) B and C read
+  a touch brighter at twilight than at sunset (lower half 37 against
+  34), the exposure lift; C2 takes that out (31 just after sunset, 33 at
+  twilight). From 5 to 6 degrees under (about 7 minutes of the clock)
+  the hold lets go; no jump shows in the strip.
+
+**Not seen:** the clock running through it; dawn, which moves the same way
+(everything is keyed on the sun's height); the desert landscapes, and any
+landscape with a `light.exposure`, whose exposure also rises as daylight
+fades (C2 does not divide that out); Phone, Low and High; Ultra on Classic
+Parkland and the Pacific Northwest; floodlights at twilight. No frame
+measurement: only uniform values change.
+
+**Recommended C2**, or C for a slightly brighter, smoother twilight; both
+carry the cool light through dusk, and their lavender sky keeps the lit
+course and the sky saying the same hour. B showed what the dome change
+buys; A was still dark by twilight. **The owner picked C2.**
+
+**C2 as landed** (daylight.js, *THE LIGHT AFTER SUNSET*). Real code, not
+the trial's constant: each `EVENING_FILL` option carries a `hold` (off 0,
+so `off` holds nothing; mild, medium and strong .5, the owner's half), and
+`DUSK_JOIN` 0, `DUSK_JOINED` -1.5, `DUSK_HOLD_TO` -3.5, `DUSK_END` -6 and
+`DUSK_REFERENCE` 5 degrees, all PLACED. `solarState` returns `duskFloor`
+(the hold left, as a share of golden hour's shade) and `fill` (the
+option); `tint` turns to night through a stretched `nightness` joined to
+the old between 0 and 1.5 under, while `nightness`, `tintAmount`,
+`groundTint`, `hemiScale` and `exposureScale` are as they were; `hemiSky`
+takes the larger of the old value and the floor divided by `hemiScale` and
+`exposureScale`. The medium evening fill is unchanged. The trial's other
+candidates were not carried in.
+
+- **The same light as the pick:** `solarState` and `hemiSky` from `src`
+  against the C2 copy, every field, every 0.001 hour of the day on three
+  landscapes (72,000 instants): the largest difference 4.4e-16
+  (`p2-dusk/equivalence.mjs`, local).
+- **Where it differs from the committed light before it:** only with the
+  sun between 0.014 and 6.000 degrees under, on six landscapes, and
+  nowhere else to the last digit (`p2-dusk/against-head.mjs`, local).
+- **Tests:** tests/evening-fill.test.mjs (eleven): "night is the old night
+  exactly" now holds from six degrees under (`DUSK_END`) and checks the
+  hold, the pull and the gain are all gone there; a new pin that from the
+  horizon up the medium light is the light before, to the last digit, at
+  five hours on three landscapes; a new pin that after sunset the light a
+  player is shown (sky half x `hemiScale` x `exposureScale`) never rises,
+  sits at exactly half golden hour's from 1.5 to 3.5 degrees under, is
+  above 45% at the old Dusk capture hour and never above sunset's, and
+  that `off` holds nothing. "Below 3 degrees the sky half, times the
+  intensity, only falls" passes unchanged. tests/daylight.test.mjs's "no
+  lit shelf just below the horizon" no longer compares the AIR's tint
+  between 19.733 and 19.933 (the sky stays twilight there on purpose); its
+  ground tint, `tintAmount` and `nightness` checks, which are what the
+  shelf was, stand. tests/sky-clouds.test.mjs (eighteen), mist,
+  floodlights and flood-shadows pass unchanged.
+- **Seen as landed, with the new cloud banks** (3 December 2026, beside a
+  game, one build and one capture at a time; capture build of the tree
+  against `bench/shots/dist-2-a3`, a capture build of HEAD 4492afe0 whose
+  sources were all older than it but daylight.js; Seaside and Classic
+  Parkland, Medium, 1600x900, `strip-green` and `strip-sky` at the six
+  hours; 0 page errors; sheets in
+  `bench/shots/overhaul/p2-dusk-sheets/c2-landed/`, local). Golden hour,
+  sunset and night match the build before to the eye. Just after sunset
+  the course reads where before it was near black, the sky lavender, not
+  blue; the banks pink-mauve. At twilight the turf, the tee's stripes,
+  the green and the trees read under a lavender sky, where before the
+  ground was black under a navy one; the banks take the lavender and sit a
+  shade pinker and lighter than the sky round them, soft-edged, neither
+  muddy nor glaring. Late twilight is dim in both, a little lighter with
+  C2, the banks a dark violet on a blue-violet sky; then night. No jump
+  between the hours in the strip. The green seen from 25 m in its own cast
+  shade is still dark (the plan's B3). **Not seen:** the clock running
+  through it; dawn; the deserts; Phone, Low and High as landed; Ultra's 3D
+  clouds as landed (the trial saw them right in C and C2); floodlights at
+  twilight.
+
+### Step A2: the painted cloud banks (3 December 2026)
+
+**What the dome did before.** renderer.js `addSky` (lines 1916-1987 as
+they were) drew its clouds from five octaves of value noise (`fbm`,
+line 1918, over Hoskins's hash), on the plane `d.xz / max(d.y + .14, .09)`
+scaled by 2.8, cut by `smoothstep` with the landscape's `waterMurk` as
+cover, and mixed toward one colour, `cloudLight` (`CLOUD_DAY`, line 548,
+lerped to the clock's tint at line 3922). The cut was multiplied by
+`cloudAmount`, set once as `quality.clouds ? 0 : 1` (line 1917): Phone, Low
+and Medium (graphics.js `clouds: 0`) drew the noise; High and Ultra
+(`clouds: .55`) computed it on every sky pixel and multiplied it by zero, so
+their sixteen 3D clouds (clouds.js) had nothing behind them. Fractal noise
+had already read as smears and wisps at every cover tried in the Godot
+trial (docs/history/GODOT_EXPERIMENT.md, *Fractal-noise clouds*); round blobs
+in cells were the answer there.
+
+**The bake** (src/sky-clouds.js `bakeSky`). At course load, from the seed
+`String(world.seed) + ':sky'` (a built course's `built:<name>` seed when it
+has no other) and the landscape's `cloudBanks` record.
+- **512 x 512 RGBA8, tiling in both directions** (every blob is painted
+  modulo the size; the wind can blow from any bearing). PLACED. The plan
+  placed 1024 x 256; the sky plane is a disc round the camera, not a strip,
+  so with square texels a 4:1 texture repeats four times as often across
+  its short side, inside a single view. Same texels, same bytes (1 MB, about
+  1.33 MB with mipmaps). Reasoned, not rendered.
+- **Banks** are chains of 2 to 6 cells along one axis (cloud streets; the
+  axis is the seed's, not yet the wind's), biggest in the middle. A cell is
+  a core blob, 4 to 7 puffs round its rim and 0 to 2 loose bits just past it
+  (the broken rim). No blob is under 2 texels: a smaller one draws as a
+  blocky diamond overhead and is gone in the first mip. Banks are added
+  until the cover reaches the record's.
+- **R, the shape**: the highest of the blobs' bumps, 1 - .5 (d/r)^2, so a
+  blob's outline is exactly where R crosses .5. The soft field is stored and
+  the cut is made in the shader, so the rim stays crisp at any
+  magnification; a baked hard mask would go soft overhead. **G, the
+  thickness**: the bumps summed and saturated (gain .6). **B** is left empty
+  for step A3's high streaks; A is 255.
+- **The plane offset is .3, not the noise's .14** (`SKY_LIFT`, PLACED from
+  the CPU preview). At .14 a cell near the horizon is squashed about 12
+  times flatter than overhead, and below about 15 degrees the banks turned
+  into thin flat streaks: the smear again. At .3 the squash is about 6
+  times; the banks keep a heaped look and still stack toward the horizon.
+  The plane now runs from 0 overhead to about 2.1 plane units at ten
+  degrees up and 3.3 on the horizon. One tile spans 6 units (`SKY_TILE`,
+  PLACED), so a repeat never shows in one picture; a middling cell
+  (`CELL_PLANE` .13 units, PLACED) is about 19 degrees across overhead and
+  about 7 wide and 3 tall at ten degrees up.
+- **Time on the owner's desktop**: 12.3 ms cold for the heaviest record
+  (Pacific Northwest), plus 1.8 ms to load the module; 3.9 to 9.4 ms warm,
+  desert to Pacific Northwest. The aim was under 30 ms (PLACED).
+
+**The shader** (`SKY_BANK_GLSL`, `skyBank(d)`; spliced into the dome and
+composited last, over the stars and the moon, as the noise was). **Two
+texture reads on every sky pixel, always**: no branch, because a read or a
+derivative inside a branch the pixels of a quad disagree on is undefined.
+1. The shape at the pixel, cut at .5 with `smoothstep` over `fwidth`, so the
+   rim is about a pixel wide at any distance. Faded into the haze between
+   sines of elevation .01 and .08 (about half a degree to four and a half;
+   PLACED; the noise faded from .02 to .15, which left a bare band about
+   eight degrees deep).
+2. A blend of shape and thickness (half each, `BANK_PUFF`) read .2 plane
+   units toward the light's place on the same plane (`BANK_REACH`, PLACED);
+   over .6 (`BANK_SHADE`) the pixel is in shade. Near the horizon the light
+   is up the screen, so each bank's lower part is shaded and its round top
+   lit; overhead at noon the step shrinks to nothing and the thick middles
+   are grey bellies with lit rims; at a low sun the side facing it is lit.
+   The shade side is mixed .78 of the way to the shade colour
+   (`BANK_SHADE_MIX`), the whole bank drawn at .97 opacity (PLACED).
+- **About 65 scalar operations a sky pixel, against about 330 for the five
+  octaves** (four hashes, a smoothing and three mixes each). Counted from the
+  text; what the card measured is under *Frame measurement*, below.
+
+**The light** (`bankLight`, pure, written every frame in `updateDaylight`
+as uniform values: `bankLit`, `bankShade`, `bankSun`).
+- **Lit side**: the old cloud white (`CLOUD_DAY`, moved here) pulled toward
+  the key light's colour taken 70% of the way to a cream-gold, #ffe9a8
+  (`KEY_CREAM`), by .6 x warmth (`LIT_KEY`): nothing at noon (warmth 0),
+  cream-gold at golden hour. Then the air's tint, by .3 of `tintAmount` by
+  day (`LIT_TINT`) rising to .96 by night (`LIT_NIGHT`). After sunset the
+  key is the moon, so the low sun's own colour (#ff7a42, which `keyTint`
+  reaches on the horizon) stands in and fades with nightness.
+- **Shade side**: the landscape's `light.shade`, taking the tint by .3 by
+  day (`SHADE_TINT`) and fully by night, and dimmed by .22 x warmth
+  (`SHADE_DIM`) so it is darker than the evening sky. As the afterglow
+  rises it goes toward a dusky pink, `vec3(.78,.44,.5)` times the lit
+  side's brightness, by afterglow x .6.
+- **The banks' own sun**: the sun's real direction even after it sets (from
+  `solarState`'s `phase` and `elevation` on daylight.js's arc), eased to the
+  moon's (the same arc half a turn on) by nightness alone, with a lift of
+  sin(PI x nightness) that carries the light over the zenith. The dome's
+  `sun` uniform swaps to the moon in one frame at sunset; lit by it the
+  banks' lit side jumped across the sky (CPU preview). Its place on the
+  plane is worked out on the processor. Now the light moves at most about
+  1.2 plane units in 3 game minutes and the crossing takes about 20 game
+  minutes; the dome's own `sun` moves about 6.6 units in one step at the
+  swap (tests/sky-clouds.test.mjs).
+- All the light's constants are PLACED, tuned on the game's own pictures
+  (below).
+
+**Cover per landscape**: a new record, `cloudBanks: {cover, size}` (the
+share of the sky plane under cloud, and the cells' scale), PLACED per
+region, in `DEFAULTS` (.3, 1) and each of the 15 `LAND` entries in
+biomes.js: Desert Resort .12 / .8, Desert Mountain .14 / .85, California
+Coast .18 / .9, Badlands .24 / 1, Prairie .26 / 1.05, Southern Pines .28 /
+1, Lowcountry and Gulf .3 / 1.05, Florida Palms .3 / 1, Classic Parkland .3
+/ 1, Mountain .3 / .95, Hawaiian Resort .32 / .95, Northern Woods .34 / 1,
+Seaside Links .4 / 1.1, Redwood Coast .42 / 1.15, Pacific Northwest .46 /
+1.2. The bake lands within .002 of each on two seeds. **Not named `sky`**:
+`bio.sky` is already the horizon colour the dome reads. `waterMurk` is no
+longer read by the sky. A record change: no ground moved
+(`biome-fingerprint --check`: "every existing biome is unchanged") and no
+version number changes.
+
+**What else shows the banks.** The environment map (a clone of the dome
+sharing its material), so on High and Ultra props now reflect banks where
+their map had none; the water probes, which render the scene's dome.
+(Corrected 3 December 2026, bank shadows step 2: this said the planar mirror
+renders the dome too. It does not: it draws its own scene of unlit twins and
+pond skirts, src/water-mirror.js, with no dome and no clouds.) **What does
+not**: the god rays' mask, which hides the sky
+(so rays streamed from a sun a bank hides, until bank shadows step 4
+dimmed them from a processor look-up of the bake); the Course Builder's
+previews, which have no dome. Every tier and both styles draw the same dome
+program now (no tier-dependent text), so a tier change compiles nothing. The
+texture is freed with the course (`disposeCourse` collects textures held in
+uniforms).
+
+**Seen in the game, in stills** (capture build, seed FAIRWAY, 3 December
+2026; sheets in `bench/shots/overhaul/p2-clouds-sheets/`, local, Before
+against After):
+- No page error and no shader error on Phone, Medium or Ultra, at any hour
+  pictured.
+- **Noon, Medium**, on Classic Parkland, Desert Resort, the Pacific
+  Northwest and Seaside Links: crisp round tops, flat-ish lavender shaded
+  bases (mauve on the desert, from its shade colour), clear blue between,
+  banks stacking toward the horizon behind hills and tree lines; looking up
+  50 degrees the edges stay crisp. The desert sparse, the northwest heavy.
+- **Golden hour**: cream-gold sun side over a pink-lavender shade. It reads,
+  but with less contrast than noon, because the whole evening dome is pale.
+- **The evening strip** (golden hour, sunset, dusk, twilight, late twilight,
+  night; Classic Parkland and Seaside, Medium): no jump in the lit side
+  across sunset; cream tops and pink undersides at sunset; slate and navy
+  at twilight and night, dimmer than the old noise clouds, which read pale
+  at night; the stars stop at the banks' edges.
+- **Phone** (Classic Parkland) looks the same as Medium.
+- **Ultra** (Classic Parkland, Seaside): the 3D clouds' lit side agrees in
+  colour with the banks (warm white), but they are shaded in a soft
+  gradient and the banks in two flat tones, so where one overlaps a bank
+  they read as two kinds of cloud, near puffs and painted far banks.
+  clouds.js was not changed.
+- The Seaside sea at noon and golden hour shows its haze and ripples; no
+  bank is visible in it.
+
+**Not seen**: the drift in motion (shimmer); a pond close-up; the god rays
+on Ultra with a bank near the sun; blueprint style (the game's settings keep
+every course cartoon, and `view.build(..., 'blueprint')` came back cartoon:
+probably no player can reach it; the code path draws the banks); a drawn
+moon (no landscape has one); the time an environment-map refresh takes now
+it carries the banks; Low and High; the other eleven landscapes.
+
+**Open observation**: two shader WARNINGS (not errors) in the browser's log,
+`X4000 use of potentially uninitialized variable (f_groundPaint)` and
+`X4122 ... cannot be represented accurately in double precision`. Seen in
+the Phone run of the new build and in a run that rebuilt the course in
+place; not seen in the first Phone run or in any run of the old build. The
+first names a ground variable; neither is traced to its program.
+
+**Pre-existing, left as it is**: the old dome's afterglow follows the dome's
+`sun`, which is the moon after sunset, so its orange band burns under the
+moon in the east.
+
+**Dead ends**:
+- The noise's plane offset .14: thin flat streaks near the horizon.
+- A straight mix of the sun's and moon's directions for the banks' light:
+  the two stand on opposite horizons at the swap, so the mix is near zero
+  half way and its direction flipped across the sky in 3 game minutes
+  (traced, `docs/studies/fairway-1-0/p2-clouds/dusk-trace.mjs`, local).
+- The first golden hour (lit side tinted .92 by the air and taking the
+  key's colour as it is): both sides the same peach-pink in the game, the
+  lit one only a little lighter. Then the lit side at .92 of the night tint
+  stood pale grey on the dark sky, and a warm cream underside left the two
+  sides the same colour at sunset.
+
+**Frame measurement** (3 December 2026, card free, `tools/frame-ab.mjs`,
+four rounds, A the build before the banks `bench/ab/2-a1`, B the banks
+`bench/ab/2-a2`; twelve runs by `docs/studies/fairway-1-0/p2-a2-measure.sh`,
+local; results `bench/ab/p2-a2-*.json`). Card time, the best-load line, B
+against A, at tee 1 / tee 5 / tee 9, then the all-sky view (`sun`):
+
+| Run | Tees | All sky |
+|---|---|---|
+| Classic Parkland, noon, Phone | -2.9 / -2.7 / -1.5% | -31.4% (0.14 to 0.10 ms) |
+| Classic Parkland, noon, Low (eight rounds) | -0.2 / +0.2 / -0.2% | -3.2% (0.26 to 0.25) |
+| Classic Parkland, noon, Medium | -0.5 / -0.8 / -0.2% | -10.8% (0.38 to 0.34) |
+| Classic Parkland, noon, High | -1.3 / -0.9 / -3.3% | -5.6% (1.07 to 1.01) |
+| Classic Parkland, noon, Ultra | +1.1 / -0.2 / -1.2% | -3.8% (1.42 to 1.36) |
+| Classic Parkland, golden hour, Phone | -2.0 / -1.3 / -0.4% | -1.1% |
+| Classic Parkland, golden hour, Medium | -1.7 / -0.8 / -1.8% | -1.9% |
+| Classic Parkland, golden hour, Ultra | -0.3 / -0.3 / -1.5% | -1.5% |
+| Pacific Northwest, noon, Low | +0.6 / -0.2 / +0.1% | -1.7% |
+| Pacific Northwest, noon, High | -1.6 / -0.3 / +0.8% | -2.1% |
+| Desert Resort, noon, Phone | -3.9 / +0.2 / +0.2% | -12.0% |
+| Desert Resort, noon, Medium | -0.4 / +0.2 / -0.2% | -6.1% |
+
+- **The dome itself is cheaper on every tier**: the all-sky view is faster in
+  all twelve runs. This is the measured side of "65 operations against 330".
+- **Playing views: faster on Phone on Classic Parkland (1.5 to 2.9% at noon,
+  0.4 to 2.0% at golden hour) and level on Desert Resort's Phone at two tees
+  of three; level within about 1% on Low, Medium, High and Ultra.** Eight of
+  the 36 tee readings are over zero, three of them by more than half a
+  percent (Ultra tee 1 +1.1%, Pacific Northwest High tee 9 +0.8%, Low tee 1
+  +0.6%). **Not shown faster in playing views on Low to Ultra, nor on Phone
+  outside Classic Parkland**, so the branch's rule (every tier better, held
+  is not enough) is not met by measurement. Put to the owner as a question
+  on the work page, not excused here.
+- **Why so little shows from a tee**: the whole all-sky frame fell by 0.01 to
+  0.06 ms. A tee view shows a fraction of that sky (not counted), so its
+  saving is a few thousandths of a millisecond on a frame of 0.4 to 2.5 ms,
+  under what the tool can read. The tool printed "one build never had the
+  card as its limit: more rounds" on nearly every Phone, Low and Medium
+  line.
+- **A false alarm on Low, run down.** In the four-round Classic Parkland Low
+  run the median line read B 3.8 to 5.2% slower at all four spots (B's
+  loads alternated 0.43 and 0.46 ms at tee 9 while A held 0.44); the
+  best-load line read level. Eight rounds (`p2-a2b-noon-parkland-low`)
+  showed the slow load on BOTH builds (A at tee 1: 0.50 and 0.51 ms in two
+  of eight), medians +3.2 / +0.7 / -0.2 / -2.8%, best loads as in the table.
+  It is the two states of a load on this card, not the banks. Classic
+  Parkland Medium at noon reads the same way (median +1.7 to +3.1% at the
+  tees, best load level) and was not rerun.
+- **Loads** (Classic Parkland, Low): start to main menu 14.08 against 14.11
+  s, a course 9.53 against 9.58 s. Level.
+- **Tried for a saving and dropped: anisotropy 1 on the bank texture** (it is
+  4). `bench/ab/2-a2-an1` against `2-a2`, Classic Parkland, Medium and High,
+  four rounds: the medians agree within 0.02 ms at every spot (Medium 0.93 /
+  0.81 / 0.85 / 0.34 on both). The texture's filtering is not where the time
+  is; 4 is kept, as pictured.
+- **Not measured**: the other twelve landscapes; Low and High at golden hour;
+  night; the course load on the other tiers.
+
+**A2's gate pictures and the drift in motion** (3 December 2026, the frozen
+A2 capture build `bench/shots/dist-2-clouds/`, rebuilt once from the
+committed tree; Medium, seed FAIRWAY; sheets
+`bench/shots/overhaul/p2-clouds-sheets/all15/`, local).
+- **All fifteen landscapes at morning, noon, golden hour and floodlit night**,
+  hole 1's back tee looking up the hole. Nothing reads wrong for a place:
+  the deserts sparse (Desert Mountain shows only small puffs low on the
+  horizon), the Pacific Northwest, Redwood Coast and Seaside heavy. No
+  visible repeat. At floodlit night the banks are dim navy and slate, not
+  lit by the floodlights and not brighter than the sky; the stars stop at
+  their edges. Every landscape uses the SAME seed here, so the same layout
+  of banks shows in every sheet; in the game each course has its own seed.
+- **The drift**, Classic Parkland, noon, wind 20 mph (`bankWind` -0.0034 of
+  the texture a second), crops of eight frames 0.55 s apart and eight 2.05
+  s apart (`docs/studies/fairway-1-0/p2-clouds/motion.mjs`, local). Each
+  frame's sky/cloud mask was lined up with the next by the best shift:
+  overhead (looking 60 degrees up) the banks move a steady 11 px every 0.55
+  s (20 px a second) and 41 to 45 px every 2.05 s, the same shift every step;
+  after the shift 0.7 to 1.4% of the crop still differs, which is the
+  trees standing still at the crop's edge, not the bank edges. Near the
+  horizon the banks move 1 to 4 px in 2 s, too slow to judge in four
+  seconds (the trees' sway dominates that crop). **No crawl, flicker or
+  stair-step seen** in the strip: the rim keeps its shape while it moves.
+- **A pond** (Classic Parkland, noon) shows no banks in its water; the
+  banks overhead are crisp.
+- **Ultra, golden hour toward the sun** (Classic Parkland): faint god rays
+  show from a sun low behind the trees; no bank sat near enough to the sun
+  to test rays streaming from a hidden sun, so that is still not seen. The
+  3D clouds there read salmon-orange and soft against the banks' cream and
+  lavender, a clearer mismatch than at noon (clouds.js was the owner's open
+  question; answered 4 December 2026, the 3D clouds removed: *Shadows from
+  the painted banks: step 5*).
+- **Found, not A2's**: floodlit night logs about 257 WebGL warnings in the
+  capture page, "GL_INVALID_OPERATION: glDrawElementsInstanced: Mismatch
+  between texture format and sampler type", on the build before the banks
+  too (259 on `bench/shots/dist-2-medium/`). Something drawn under the
+  floodlights samples a texture with the wrong sampler type, so a draw is
+  dropped. Not traced. Smoke's `floodlit-night` fails only on errors, and
+  these are warnings.
+
+### Step A3: the high streaks and the sun's wide glow (3 December 2026)
+
+**What it adds.** Thin high cirrus behind the banks, and a second, wide halo
+round the sun. Both ride in the A2 dome: no new pass, no new texture, no
+third texture read, no tier-dependent shader text.
+
+**The streaks** (src/sky-clouds.js, *THE HIGH STREAKS*; the bake's B channel,
+which A2 left empty).
+- Tapered brush strokes: a few long sweeps along one high-wind axis (spread
+  +-0.175 rad), each bowed sideways by up to `STREAK_BEND` .36 of its length,
+  its width swelling from the ends as sin^0.6, with 1 or 2 wisps trailing
+  off its tail end (starting 72 to 92% along it, 20 to 40% of its length,
+  55 to 75% of its width), each leaving along the sweep's own heading at
+  that point (its bow turns it) turned only 0.02 to 0.05 rad, and bowed the
+  same way at .3 to .6 of the sweep's bow. The same soft field as the banks, 1 - .5 (d/w)^2 stamped along
+  the stroke and kept as the highest, wrapped at the edges, cut at .5 in
+  the shader with `fwidth`. All PLACED by eye in the game: `STREAK_SWEEPS`
+  16 sweeps at `streaks` 1; lengths 110 to 300 texels (1.3 to 3.5 plane
+  units); radius 2 to 4 texels at the middle, no stamp under 2 (a texel is
+  about .87 degrees overhead).
+- **Faded toward the zenith**: full below a sine of elevation of .34 (20
+  degrees), gone above .71 (45 degrees), `STREAK_FADE`, PLACED: one more
+  smoothstep in the shader. Overhead the plane is least squashed, so a
+  stroke that reads as a thin streak low in the sky is a broad ribbon
+  there. With the day factor below, the streaks are mostly an evening
+  feature.
+- **Only across the view** (round 8): a sweep running toward the viewer on
+  the sky plane projects as a vertical bar, which no fade or opacity cures
+  (it is geometry). Every sweep lies within .175 rad of one axis, so the
+  bake returns it (`bake.streakAxis`, a unit vector on the plane) and the
+  dome takes it as a uniform, `streakAxis`, set once per course. The
+  streak's alpha is weighted by `smoothstep(.3, .7, across)`,
+  `across = 1 - |dot(normalize(q), streakAxis)|` (`STREAK_ACROSS`, PLACED):
+  none looking along the axis either way, full looking across it. About
+  six more operations; still two texture reads, no branch.
+- **Their own seeded stream**, `seed + ':streaks'`, drawn after the banks.
+  The banks' R and G are byte for byte A2's: FNV-1a hashes of R and G were
+  taken from A2's bake before the edit (FAIRWAY/Classic Parkland a6b0adb8,
+  pin-2/Pacific Northwest 6ef0f9d1, FAIRWAY/Desert Resort 39304a2b) and a
+  test holds them.
+- **Amount per landscape**: a new field `cloudBanks.streaks`, 0 to 1, PLACED
+  by climate: Badlands and Prairie .5 and Mountain .45 (the jet stream
+  over open plains and mountain wave cirrus); Classic Parkland, Northern
+  Woods and Desert Mountain .35; Southern Pines, Lowcountry and Gulf,
+  Florida Palms, Seaside and Desert Resort .3 (and the default); the
+  Pacific Northwest .25; Redwood Coast and California Coast .2 (under a
+  marine layer); Hawaiian Resort .15 (under the trade-wind inversion).
+  The share of the texture under a cut streak, seed FAIRWAY (round 5):
+  1.3% at .15, 1.8% at .2, 2.0% at .25, 2.3% at .3, 3.2% at .35, 3.6% at
+  .45, 4.1% at .5. The bake with streaks takes about 5 to 11 ms warm and
+  13 ms for the first bake of a session (A2's: 3.9 to 9.4 warm, 12.3
+  cold). `biome-fingerprint --check`: every biome unchanged.
+- **Drawing**: from the first texture read's `.b` (renamed `here`), cut and
+  faded into the haze as the banks are, handed back through an `out vec4
+  streak`; the dome lays the streaks down first and the banks over them.
+  About 10 operations a sky pixel with the zenith fade, counted from the
+  text.
+- **Light** (`bankLight`, uniform `bankStreak`): white by day; toward a
+  gold-pink, #ffc4a2 (`STREAK_WARM`), by the whole of warmth
+  (`STREAK_WARMTH` 1; the banks' lit side takes only .6 of it), so they
+  colour before the banks (warmth rises from 26 degrees of sun down; the
+  dome's afterglow, which the plan named, starts only at 12 degrees, too
+  late to colour them first); the air's tint as the lit side takes it;
+  opacity .5 (`STREAK_OPACITY`) times (`STREAK_DAY` .3 + .7 x warmth), so
+  .15 at noon and nearly .5 at golden hour, falling to a tenth by night
+  (`STREAK_NIGHT` .9). PLACED.
+
+**The wide glow** (`skyGlow`, uniforms `glowSun` and `glowTint`): `pow(max(dot(d,
+glowSun), 0.), 8.)` (`GLOW_POWER`) times the key light's colour times a
+strength from .04 at noon (`GLOW_NOON`) to .42 at a low sun (`GLOW_LOW`),
+by warmth, times (1 - nightness); added to the dome beside the sun's own
+glow, under the stars, the moon, the streaks and the banks. PLACED.
+**Centred on the sun's own direction**, not the dome's `sun` and not the
+banks' eased light: the sun's direction keeps going under the horizon after
+sunset and never jumps (a test: under 2 degrees a three-minute step from
+19.0 to 21.0 h), and nightness takes the glow to nothing as it sets. The
+banks' light was not used because it crosses the zenith toward the moon
+in the twenty minutes after sunset, and a halo following it would climb
+overhead. The key's colour after the swap is the low sun's own, as for the
+lit side.
+
+**Tuning rounds** (A3 capture build `bench/shots/dist-2-a3/`; Classic
+Parkland, Desert Resort, the Pacific Northwest and Seaside on Medium at noon,
+golden hour and sunset, Classic Parkland on Phone and Ultra):
+1. 10 sweeps, radius 1.4 to 3.2 texels, 0 to 2 wisps, opacity .45:
+   hairlines, hardly seen from a tee.
+2. 16 sweeps, radius 3 to 6.5, 2 to 5 wisps turned up to .48 rad, opacity
+   .5: seen, but nearly straight, like vapour trails from aircraft.
+3. Bowed more (.36 of their length, was .22) and shorter (110 to 300 texels,
+   was 130 to 360). Low in the sky right (long peach sweeps at golden hour
+   on Seaside); overhead, broad pale ribbons with a fork, pinned against
+   the banks (Desert Resort, looking 50 degrees up): at radius 6.5 texels a
+   stroke is about 11 degrees wide overhead against about 5 degrees tall at
+   30 degrees up, and a wisp leaving at up to .48 rad reads as a split
+   trail.
+4. Radius 2 to 4 texels, 1 or 2 wisps off the end turned only 0.03 to
+   0.09 rad from the sweep's START heading, faded out from 35 to 60
+   degrees of elevation (Medium only, Classic Parkland, Desert Resort,
+   Seaside, Pacific Northwest; noon at 30 and 50 degrees up, golden hour,
+   sunset). Golden hour and sunset right. Looking 30 degrees up, still two
+   pale ribbons in a Y: the sweep's bow had turned its tail away from its
+   start heading, so a wisp leaving "parallel" to the start split from the
+   tail; and at 30 degrees the fade had not begun.
+5. Wisps leave along the sweep's own heading where they start and bow the
+   same way; the fade runs from 20 to 45 degrees. Overhead clean, golden
+   hour and sunset as good as before; 30 degrees up, one sweep seen end-on
+   still hung under a bank as two pale strips, like drips.
+6. The fade from about 12 to 30 degrees, and the streaks faint by day
+   (`STREAK_DAY` .3). Noon clean at 50 and 30 degrees up and from the tee
+   (the drips gone, a trace at most), **but golden hour and sunset lost
+   most of their sweeps** (Seaside, Desert Resort): round 5's long arcs ran
+   about 15 to 35 degrees up, and the fade took most of them.
+7. Round 5's fade (20 to 45 degrees) with round 6's day factor
+   (`STREAK_DAY` .3): kept. Golden hour and sunset as round 5 (Seaside's
+   long peach arcs, Desert Resort's arc over the mountains). At noon the
+   end-on stroke on seed FAIRWAY still shows as two faint pale strips under
+   a bank on Desert Resort, 30 degrees up and from the tee: much fainter
+   than round 5, still readable; and at golden hour and sunset a pale
+   vertical bar beside the good arc.
+8. The streaks weighted by how far the view looks across their axis
+   (above), the fade and day factor as round 7: kept. Desert Resort's tee
+   view at noon clean (the strips gone), and nothing at 30 or 50 degrees
+   up; at golden hour and sunset the pale vertical bar gone, the arc kept
+   but fainter than round 7 where the view is not square across the axis;
+   Seaside's evening sweeps likewise kept, fainter. Turned 90 degrees from
+   the sun at golden hour (along the axis on seed FAIRWAY) there are no
+   streaks, as designed. Medium only; Classic Parkland, Desert Resort,
+   Seaside.
+
+**Seen in the game**, stills, no page or shader error:
+- Round 3 (Phone, Medium, Ultra): at noon a few pale curved strokes, faint
+  against the blue, behind the banks; at golden hour long warm-pink sweeps
+  across the sky near the sun, ahead of the banks' own cream; at sunset
+  pink streaks over the desert's mountains. Overhead, broad forked ribbons
+  (above).
+- Round 8, kept (Medium; Classic Parkland, Desert Resort, Seaside; the
+  session looked at Seaside's sheet, and at Desert Resort's from round 7):
+  noon clean from the tee and looking 30 and 50 degrees up; at golden hour
+  toward the sun a long warm sweep high in the picture and a fainter one
+  lower; turned 90 degrees, none; at sunset a soft sweep over the banks.
+  Subtle, and right.
+- The wide glow shows at golden hour as a warmer, lighter sky round the sun
+  (Seaside, toward the sun); faint otherwise; not seen at noon.
+- Sheets, A2 beside A3: `bench/shots/overhaul/p2-a3-sheets/`, local (Classic
+  Parkland, Desert Resort and Seaside on Medium from round 8; the Pacific
+  Northwest from round 7; Phone and Ultra from round 3, before the streaks
+  were thinned and faded).
+
+**Not seen**: the streaks drifting (same plane and drift as the banks); night
+and twilight with streaks; the glow across the minutes of sunset in the game
+(tested in Node only); Low and High; the kept version on Phone and Ultra;
+the other twelve landscapes; the environment map's refresh with streaks. A
+course whose axis points at the sun at golden hour will show no streaks
+toward the sunset; which seeds do is the seed's (not weighed).
+
+**Dead ends**: hairline strokes (round 1); straight strokes, read as
+aircraft trails (round 2); broad ribbons overhead at radius 6.5 texels, and
+wisps forking off at up to .48 rad, read as a split vapour trail (round 3);
+wisps "parallel" to a bowed sweep's start heading, which still split from
+its tail, and a zenith fade starting at 35 degrees, too high (round 4);
+end-on strips at 30 degrees, which read as drips at full day opacity
+(round 5); a fade of 12 to 30 degrees removes the evening sweeps (round 6);
+fades and opacity for the end-on sweeps at all (rounds 5 to 7): they
+project as vertical bars whatever their strength.
+A halo centred on the banks' eased light, ruled out on paper (it climbs
+overhead after sunset).
+
+**Frame measurement: level** (`tools/frame-ab.mjs`, four rounds, A the
+banks alone `bench/ab/2-a2`, B this step `bench/ab/2-a3`, seed FAIRWAY;
+results `bench/ab/p2-a3-*.json`, table by
+`docs/studies/fairway-1-0/p2-table.mjs p2-a3`, local). Measured in two
+sittings: **3 December 2026**, Classic Parkland at noon on Phone, Low and
+Medium (`docs/studies/fairway-1-0/p2-a3-measure.sh`, local; the owner
+started a game during the fourth run, the run was stopped, and nothing
+measured after that is kept); and **4 December 2026, between 12:47 and 2:47
+am, no game on the card** (`bench/ab/p2-night.out`, local), the seven runs
+that were owed, Low again among them. Each cell: the median card time in
+ms, A > B, then two percentages, B against A: first the median line, then
+the best-load line (the line the rule is judged on). Tee 1, tee 5, tee 9,
+then the all-sky view (`sun`):
+
+| Run | Tee 1 | Tee 5 | Tee 9 | All sky |
+|---|---|---|---|---|
+| Parkland, noon, Phone (3 Dec) | 0.32 > 0.32, +0.6 / +0.3% | 0.23 > 0.23, 0.0 / 0.0% | 0.27 > 0.27, 0.0 / -0.8% | 0.10 > 0.11, +8.2 / +6.3% |
+| Parkland, noon, Low (3 Dec, disturbed; percentages only) | +0.8 / -2.8% | +8.6 / +0.7% | +0.7 / +0.2% | +1.2 / +0.8% |
+| Parkland, noon, Medium (3 Dec) | 0.96 > 0.95, -1.4 / 0.0% | 0.81 > 0.83, +2.0 / -0.1% | 0.86 > 0.87, +1.7 / -0.1% | 0.34 > 0.36, +5.4 / +1.5% |
+| Parkland, noon, Low (4 Dec) | 0.51 > 0.50, -0.4 / -0.2% | 0.45 > 0.45, +0.2 / +0.2% | 0.47 > 0.47, +0.2 / 0.0% | 0.27 > 0.27, +0.8 / +0.4% |
+| Parkland, noon, High (4 Dec) | 1.80 > 1.80, -0.1 / -0.6% | 1.40 > 1.41, +0.3 / +1.6% | 1.57 > 1.58, +0.9 / -2.6% | 1.02 > 1.03, +1.3 / +0.7% |
+| Parkland, noon, Ultra (4 Dec) | 2.35 > 2.34, -0.6 / -1.0% | 1.70 > 1.70, -0.1 / +1.3% | 2.04 > 2.05, +0.4 / +2.8% | 1.53 > 1.58, +3.4 / -2.2% |
+| Parkland, golden hour, Phone (4 Dec) | 0.32 > 0.31, -3.5 / -0.7% | 0.24 > 0.23, -5.2 / 0.0% | 0.28 > 0.27, -5.5 / 0.0% | 0.29 > 0.28, -4.9 / -1.1% |
+| Parkland, golden hour, Medium (4 Dec) | 0.97 > 0.97, +0.1 / -0.5% | 0.87 > 0.86, -0.5 / -0.2% | 0.96 > 0.96, -0.6 / -1.3% | 1.02 > 1.02, +0.1 / -0.3% |
+| Parkland, golden hour, Ultra (4 Dec) | 2.55 > 2.55, +0.2 / +0.5% | 2.07 > 2.07, +0.2 / -0.5% | 2.55 > 2.54, -0.4 / -1.1% | 3.56 > 3.57, +0.3 / +0.1% |
+| Desert Resort, noon, Medium (4 Dec) | 1.40 > 1.38, -1.0 / -0.3% | 1.10 > 1.09, -0.7 / -0.5% | 1.30 > 1.28, -1.0 / -0.6% | 0.53 > 0.53, +0.4 / +0.2% |
+
+- **Level, on every tier measured, from a tee and in the all-sky view**:
+  most cells within about 1% either way, at noon and at golden hour, where
+  the streaks and the glow are at full strength. **Not faster**: recorded as
+  level under the owner's acceptance of level for the cloud work (work page,
+  3 December 2026: "Accept level for the clouds"), worded to cover this
+  step too.
+- **Lines that read slower by more than about 1.5%**, each on one line of
+  the two and not repeated on the other: High at noon, tee 5, best load
+  +1.6% (1.38 > 1.40 ms; median +0.3%); Ultra at noon, tee 9, best load
+  +2.8% (1.98 > 2.04 ms; median +0.4%); Ultra at noon, all sky, median
+  +3.4% (1.53 > 1.58 ms; best load -2.2%, 1.49 > 1.46). From 3 December:
+  Medium at noon, median +2.0% at tee 5 (0.81 > 0.83 ms) and +1.7% at tee 9
+  (0.86 > 0.87), best load -0.1% at both; the all-sky view on Phone, +8.2 /
+  +6.3% (0.10 > 0.11 ms median; best loads 0.097 > 0.103) and on Medium
+  +5.4 / +1.5% (0.34 > 0.36 ms median), a hundredth of a millisecond or less
+  on a view of 0.1 to 0.4 ms; the disturbed Low run's tee 5 median +8.6%
+  (best load +0.7%). The all-sky view is the owner's exception (3 December
+  2026: "for the staring straight up at the sky, just leave that. Its
+  ok."), still reported.
+- **Ultra at noon measured a second time** (4 December 2026, 4:29 am, the
+  same two builds, card free), because of its tee 9 line: tee 1 2.37 >
+  2.34 ms, -1.3 / +0.4%; tee 5 1.70 > 1.71, +0.6 / +0.6%; tee 9 2.13 >
+  2.04, -4.5 / -2.0%; all sky 1.57 > 1.64, +4.2 / +4.2%. The tee 9 line
+  did not repeat (it reads faster this time); the all-sky view reads
+  slower on both lines here, the owner's exception.
+- **Golden hour on Phone**: the median line reads 3.5 to 5.5% faster at
+  every spot, the best-load line level (0.0 to -1.1%): called level.
+- The 3 December Low run's fourth round is disturbed on both builds
+  (processor time 1.3 to 1.5 ms against 0.8 to 0.9, card time up 0.02 to
+  0.06 ms): something else started on the machine. Its best-load line is
+  from the earlier rounds; its medians are kept from that run's log
+  (`bench/ab/p2-a3.out`, local), since the 4 December rerun replaced its
+  result file. The rerun reads level on both lines.
+- The tool printed "one build never had the card as its limit: more rounds"
+  on nearly every line, as in *Step A2*.
+- **Not measured**: night; the other landscapes; Low and High at golden
+  hour.
+
+### Shadows from the painted banks: step 1, the arithmetic (3 December 2026)
+
+The owner wants the painted banks to cast the ground shadows the sixteen 3D
+clouds cast today, and the 3D clouds gone (done in step 5, 4 December 2026). Step 1 of five is the arithmetic
+alone, in src/sky-clouds.js with Node tests; **nothing in the game reads it
+yet: nothing is drawn, nothing seen, nothing measured.** The plan it follows
+is local (`docs/studies/fairway-1-0/p2-bank-shadows/PLAN.md`, option A).
+
+**The idea.** Pin the banks to the course instead of the camera. A ground
+point P reads the same texture, at the same uv, that the dome shows from P in
+the direction of the light. One expression gives both (`bankUv`):
+
+- uv = (x, z) / 12 000 + q / 6 + `bankWind` x t, wrapped to [0, 1).
+- (x, z) is a ground position in metres: the camera's for the dome, the
+  point's for the ground. 12 000 m is `PLANE_METRES` (2000 m a plane unit,
+  A2's PLACED figure) times `SKY_TILE` (6 plane units a tile): one tile is
+  12 km, one texel 23.4 m.
+- q is a direction's place on the sky plane, `d.xz / max(d.y + .3, .09)`
+  (`skyPlane`, the dome's own): the view direction for the dome, the light's
+  for the ground.
+- t is the dome's clock, `skyTime` (the renderer's `elapsed`, seconds);
+  `bankWind` is texture units a second, so the drift on the ground is the
+  3D clouds' 9 + 1.6 x wind m/s.
+- So "P is in shade exactly when the dome, seen from P, shows a bank over the
+  light" holds by construction, at every light height. (Since step 6 the
+  shade is that footprint blurred: its half-way line holds this on a
+  straight edge, and small lobes round off. *The soft shade*, below.)
+
+**The plan's constants checked.** `q / 6`, `C.xz / 12000` and a light term
+over 6 are right for the file as it stands. A landscape's `cloudBanks.size`
+does not enter the uv: it only sets how many texels a cell spans in the bake
+(`cell = CELL x size`), so its cells are bigger on the ground, not the scale.
+Tested: over a whole tile every one of the 15 landscapes' shade shares lands
+within a point of its bake's cover. **One departure from the plan:** the
+plan's light term was `bankSun` (bankLight's eased light). It leaves the
+sun's place from 1.5 degrees of sun, while the shade is still on, and
+measured up to 3,460 m away from it on the ground (every landscape, a game
+minute at a time); through the handover it is lifted over the zenith, which
+would bring the shade back mid-dusk. The ground uses the key light,
+`solar.direction`, instead (below).
+
+**Split for the card** (the contract steps 2 and 3 must match). Everything
+but the per-pixel term is folded on the processor into one wrapped vec2:
+
+- the dome: uv = q * `bankScale` + `bankOffset`, with `bankOffset` =
+  `domeOffset(camera x, camera z, bankWind, t)`. This replaces
+  `bankWind*skyTime`: one vec2 multiply fewer than today on every tier
+  (counted from the text, not measured), so Phone, Low and Medium pay
+  nothing for the pinning. The plan's cost objection to option A (one add a
+  sky pixel) is gone; what is left to ask the owner is the parallax look.
+- the ground: uv = P.xz * `BANK_GROUND` (1 / 12 000) + `bankShift`, with
+  `bankShift` = `groundShift(solar.direction, bankWind, t)`.
+- `bankShadeFrame` gives the offset, the shift and the strength for a frame
+  from one clock. The dome's offset and the ground's shift must be written
+  in the same frame from the same t.
+- Wrapped, a float32 uniform keeps its precision. With the camera 50 km off
+  and 100 hours on at the strongest drift, the wrapped offset is within 0.36
+  mm of the exact one; the unwrapped sum the card adds today would be 0.44 m
+  off there. Measured in Node, float32 by `Math.fround`.
+
+**The shade at a point** (`bankShadeAt`, as steps 1 to 5 had it; since step
+6, 4 December 2026, the ground's shade is soft and `bankShadeAt` is its twin,
+*the soft shade* below, while this hard cut is kept as `bankCut` for the
+sun's cover and as the outline the soft shade is blurred from): one read of R, bilinear on the base
+level as the card filters it (texel centres at (i + .5) / 512, repeating),
+cut by `smoothstep(.488, .512, r)`: `BANK_EDGE` .5 plus or minus
+`BANK_GROUND_EDGE` .012, **PLACED** for a crisp cartoon edge. A constant band
+in R, so the shader needs no `fwidth` (its read sits beside a per-pixel
+branch; the plan, section 3). R falls 1 / r a texel at a blob's outline (r
+its radius in texels), so the soft band is about 1 m wide on the smallest
+puffs (2 texels), about 6 m on a middling cell (11 texels) and about 12 m on
+the largest (about 21 texels, Pacific Northwest), all **reasoned from the
+bump, not seen**. The twin reads the base level only; the card's mipmaps
+soften far ground, which it does not model.
+
+**The strength** (`bankShadeNow`), multiplied by the tier's depth outside:
+the dome's own `BANK_FADE` smoothstep (.01 to .08) on the key light's height,
+so the shade goes with the banks the dome fades into the haze: none below
+about .6 degrees, full above about 4.6. The key light is `solar.direction`,
+the sun by day and the moon by night, as the 3D clouds' disc shadows had it
+(`cloudSun`, removed with them in step 5). The key swaps where sun and moon both stand at 0 degrees, so
+the strength is 0 on both sides of the swap: no jump. Walking every
+landscape's evening (16:00 to 22:00) and morning (3:00 to 9:00) a game
+minute at a time, the strength steps at most .098 a minute, and while it is
+on the pattern on the ground moves at most 98 m a game minute (the light's
+own motion; the wind's drift comes on top). **PLACED: the shade at night is
+the moonlight's**, as today; the drawn moon disc leads the moonlight
+(`MOON_LEAD`), so at night a bank over the drawn disc is not exactly the one
+shading the ground. (Since 4 December 2026 the moon's shade is half the
+sun's, `MOON_SHADE` .5, at the owner's word: *the soft shade* below.)
+
+**Shade shares, measured** (of the hard cut; the soft shade's are in *the soft shade* below) (seed FAIRWAY, size 1, a 384 x 384 grid over a
+whole tile): cover .12 gives .121, .3 gives .300, .46 gives .461. Over a
+course-sized square, 2 km a side, at twenty places: .00 to .40, .00 to .63
+and .17 to .77. A whole course can sit in sun or largely in shade for a
+while, as banks 1 to 4 km long pass.
+
+**Approximations**, all from the plan:
+- Height is ignored, the camera's and the ground's: a hill 100 m up at a
+  30-degree sun takes its shade about 170 m short of where a real layer
+  would throw it, and a tree's crown is shaded with the ground under it.
+- The banks gain parallax on the dome (step 2): about a degree overhead for
+  every 27 m the camera travels.
+- The low-sun fade above: shade from banks no one can see is never drawn.
+
+**What the tests pin** (tests/sky-clouds.test.mjs, 8 tests; TESTING.md):
+the scale, the bilinear read and the cut, the dome-ground identity in
+float32 as the card adds it (3,000 random points, lights down to the plane's
+clamp), the shade still when the camera moves, the drift at the dome's rate,
+the wrap and its precision, the shares, and the strength through the
+evening.
+
+**Rejected** (the plan, *Dead ends*): a shade worked out from the camera's
+position (it swims on every camera move); a flat layer at a fixed height (it
+lines up with the dome only above about 40 degrees, and at a low sun its
+offset runs to many km); `bankSun` (above); `fwidth` or a filtered read inside the
+direct-light branch; the bank texture in the floodlit programs (the last
+spare texture unit); and keeping the dome at infinity (option B), which
+leaves the shade lined up with nothing in the sky.
+
+**Reversed from the plan:** the plan listed `solar.direction` as a dead end,
+because it swaps to the moon in one frame and the shade's place jumps
+kilometres. It is the light used here, safe only because the strength is 0 on
+both sides of the swap (tested). The plan also wanted no shade at night
+(`(1 - nightness)`); with the moon's shade kept, only step 3's
+`#if NUM_SPOT_LIGHT_SHADOWS == 0` keeps it off the floodlights' light, a
+decision for step 3.
+
+### Shadows from the painted banks: step 2, the banks pinned to the course (3 December 2026)
+
+**Built, on every tier, on at the defaults.** The dome's lookup is now
+`uv = q*bankScale + bankOffset` (sky-clouds.js `SKY_BANK_GLSL`), where it was
+`q*bankScale + bankWind*skyTime`. `bankWind` is gone from the GLSL and from
+`SKY_BANK_UNIFORMS`; `skyTime` stays on the dome for the stars, but the banks
+no longer read it. One vec2 multiply fewer a sky pixel than before (counted
+from the text). `bankOffset` is step 1's `domeOffset`: the camera's ground
+position over 12 000 m plus the drift times the clock, wrapped to [0, 1) on
+the processor.
+
+**Where it is written.** renderer.js `updateBankShade`, called once a frame in
+`render` just before the draw: after `elapsed += dt` and after the camera's
+flight, lerp and look for the frame, so the offset is never a frame behind the
+camera. It calls `bankShadeFrame(camera x, camera z, solar, drift,
+this.elapsed)` once and writes the dome's offset, and (step 3) the ground's
+shift and strength, from that one result. `elapsed` is float64 and never
+accumulated in a float32. The drift is kept from `addSky` (`skyDrift`), the
+texture too (`skyBanks`). The key light is `solar.direction` while the clock
+runs and the fixed sun otherwise (`updateDaylight` returns early on an
+untimed view, so the write could not live there: the banks would stop
+drifting). Not `updateDaylight` for a second reason: it runs before the
+camera moves.
+
+**Other draws of the dome, decided:**
+- **The water probes** (`takeProbe`): the dome's offset is set from the
+  pond's own ground position (same drift, same `elapsed`) before the six
+  faces, so a pond reflects the banks that stand over it; the next frame's
+  `updateBankShade` puts the camera's back. The ground's shade needs nothing:
+  it is fixed to the ground.
+- **The environment map** (`envScene`, a clone of the dome sharing its
+  material, blurred for the props' reflections): keeps whatever offset the
+  last frame wrote (the course origin at build). Its reflections are a blur
+  on props; a few hundred metres of bank position cannot be seen there.
+  PLACED, not checked in a picture.
+- **The planar mirror** draws no dome (its own scene of unlit twins and pond
+  skirts). A2's part said it did; corrected there.
+
+**What it looks like.** The banks now move over the course as the camera
+travels: about a degree overhead for every 27 m (step 1's figure). The step 3
+walk strip looks at the horizon, where over 150 m the banks barely move and
+nothing jumps. **The overhead shift was pictured in step 4** (a strip looking
+52 degrees up over 250 m of travel, and the tee-to-drive cut): read there,
+*Shadows from the painted banks: step 4*, *The overhead shift*. Stills only,
+High only.
+
+**Frame measurement: level** (4 December 2026, between 12:47 and 2:47 am,
+no game on the card; `tools/frame-ab.mjs`, four rounds, seed FAIRWAY, A the
+A3 build `bench/ab/2-a3`, B the commit of steps 2 and 3 `bench/ab/2-s3`
+(6526373f) with step 3's shade at its default, off, so this measures the
+pinned banks and not the shade; results `bench/ab/p2-s2-*.json`, log
+`bench/ab/p2-night.out`, local). Each cell: the median card time in ms,
+A > B, then B against A on the median line and on the best-load line (the
+line the rule is judged on):
+
+| Run | Tee 1 | Tee 5 | Tee 9 | All sky |
+|---|---|---|---|---|
+| Parkland, noon, Phone | 0.32 > 0.31, -0.3 / +0.7% | 0.23 > 0.23, 0.0 / -0.5% | 0.27 > 0.27, 0.0 / 0.0% | 0.11 > 0.10, -1.9 / -2.9% |
+| Parkland, noon, Low | 0.53 > 0.51, -2.7 / +0.4% | 0.48 > 0.45, -4.7 / -0.5% | 0.50 > 0.47, -4.9 / -0.4% | 0.29 > 0.27, -8.0 / -0.4% |
+| Parkland, noon, Medium | 0.94 > 0.95, +0.3 / -0.2% | 0.82 > 0.82, -0.1 / -0.3% | 0.87 > 0.87, +0.8 / +0.8% | 0.36 > 0.36, -0.3 / 0.0% |
+| Parkland, noon, High | 1.79 > 1.79, -0.3 / +0.4% | 1.40 > 1.40, +0.1 / +4.5% | 1.56 > 1.57, +1.0 / +0.9% | 1.03 > 1.03, +0.1 / -0.1% |
+| Parkland, noon, Ultra | 2.34 > 2.33, -0.3 / -0.6% | 1.70 > 1.70, -0.5 / -2.8% | 2.06 > 2.06, +0.1 / -0.4% | 1.56 > 1.62, +3.5 / -0.1% |
+
+- **Level on all five tiers**, as the one vec2 multiply fewer a sky pixel
+  would give: recorded as level, not as faster. The owner's "Accept level
+  for the clouds" (3 December 2026) was asked of the painted banks and
+  covered the streaks and glow; it was not asked of this step, so level
+  here was put to the owner on the work page rather than filed under that
+  answer; the owner accepted it (4 December 2026, 12:12 pm: "Accept: faster
+  as a whole is enough"). Low's median line reads 2.7 to 8.0% faster at every spot and its
+  best-load line level (-0.5 to +0.4%): called level.
+- **Lines that read slower by more than about 1.5%**, each on one line of
+  the two and not repeated on the other: High, tee 5, best load +4.5%
+  (1.33 > 1.39 ms; median +0.1%, 1.40 on both); Ultra, all sky, median
+  +3.5% (1.56 > 1.62 ms; best load -0.1%, 1.44 on both). The all-sky view
+  is the owner's exception (3 December 2026: "for the staring straight up
+  at the sky, just leave that. Its ok."), still reported.
+- **High measured a second time** (4 December 2026, 4:16 am, the same two
+  builds, card free), because of its tee 5 line: tee 1 1.79 > 1.79 ms,
+  -0.2 / -0.1%; tee 5 1.40 > 1.40, -0.1 / +0.6%; tee 9 1.57 > 1.57, +0.1 /
+  -0.3%; all sky 1.02 > 1.03, +0.6 / +0.1%. The +4.5% did not repeat:
+  level.
+- Not measured: golden hour; the other landscapes; night.
+
+### Shadows from the painted banks: step 3, the shade on the ground, behind a switch (3 December 2026)
+
+**Built, off by default** (as of step 3; since step 5, 4 December 2026, the
+only form, on by default, with no define and no switch: below; since step 6
+the same day, soft: `bankGroundShade`, a read of A at an explicit level, *the
+soft shade* below, replaced the crisp `bankGroundCut` described here). cloud-shadows.js
+kept the disc form word for word and gained a second, chosen by a `BANK_SHADE` define: one read of the
+dome's own bank texture, `bankGroundCut(P.xz)` = `smoothstep(.488, .512,
+texture2D(skyBanks, P.xz / 12000 + bankShift).r)` (sky-clouds.js
+`BANK_GROUND_GLSL`, built from `BANK_EDGE`, `BANK_GROUND_EDGE` and
+`BANK_GROUND`, the twin of `bankShadeAt`), and the shade
+`1 - cut * cloudDepth * bankNow` on direct diffuse only, as today. Today's
+darkness is kept: `cloudDepth` is the tier's .55. `bankNow` is step 1's
+`bankShadeNow` (the dome's own fade on the key light's height), **forced to 0
+on the processor whenever the floodlights are lit** (the session's decision:
+lamp light is never dimmed by a cloud, casters or not); the moon's shade with
+the lamps off is kept, as the discs had it.
+
+**Decisions, and what was rejected:**
+- **A define, not a flag read in onBeforeCompile.** three's program key is
+  `customProgramCacheKey()` (a fixed string on the ground, the water and many
+  more) plus the defines: a flag read while compiling would silently reuse the
+  old program. `setBankShade` flips the define on every material in the
+  course's switch (`cloudShadowSwitch`: its form and every patched material,
+  so lazily built materials and instance-cull's fade copies follow) and marks
+  each for a recompile; a material patched later takes the form held.
+- **The read outside the direct-light branch, and no branch at all in this
+  form.** A filtered read picks its mip level from the uv's derivatives, which
+  are undefined where the pixels of a quad disagree on a branch. Where direct
+  light is zero the product is zero anyway. The cost: the read is made in tree
+  shade too. The read stays mipmapped (anisotropy 4, the dome's own texture
+  object), so far ground takes a softer mip and does not shimmer; `textureLod`
+  at 0 inside the branch was rejected for that shimmer.
+- **No `fwidth`**: the cut is a constant band in R (step 1), so the edge is
+  about 1 m on the smallest puffs and 6 to 12 m on the larger cells, by the
+  bump, not by the pixel.
+- **Texture units.** The form is wrapped in `#if NUM_SPOT_LIGHT_SHADOWS==0`
+  (three replaces the token with the count before compiling, so it works on
+  injected text): a floodlit program with spot-light shadow maps declares
+  `cloudShadowAt` as 1 and never the sampler. **Counted in the page** (active
+  sampler uniforms per linked program, vertex and fragment together, against
+  `MAX_TEXTURE_IMAGE_UNITS` 16 on this card, Chrome D3D11, High, Classic
+  Parkland): the fullest daytime ground program has 10 samplers with the
+  discs and 11 with the bank shade (`skyBanks` added to the water field,
+  the ground's own textures, the toon gradient and the cascades' maps); the
+  floodlit ground programs, which carry `spotShadowMap` (built ahead at
+  course load, so they are listed by day too), have 13 in both forms and no
+  bank texture; every program linked. Ultra not counted at step 3 (counted in
+  step 5: the same 11 and 13). (graphics.js's "four link, five fail" margin is for the floodlit
+  ground, which this does not touch.)
+- **Tiers.** Only where cloud shadows are today (High, Ultra:
+  `quality.clouds`): Phone, Low and Medium build no cloud uniforms, so no term
+  and no new uniform reach their lit materials.
+- **The 3D clouds stayed** until step 5 removed them. `view.cloudMeshes` hid them
+  for the pictures. While the bank shade is on, the discs are not packed and,
+  with the meshes hidden too, the clouds are not moved.
+
+**The switch** (removed in step 5, with the define and the discs). `view.bankShade` (false) and `view.cloudMeshes` (true), plain
+properties on the renderer, held across courses, no setting and nothing saved.
+A capture flips them at runtime; the patched programs recompile on their next
+draw (a second or two, seen as nothing worse than the wait). At the defaults
+High and Ultra draw exactly today's programs and the discs.
+
+**What the pictures showed** (High, seed FAIRWAY, 1600 x 900, one build,
+the columns made by the switches: A today, B bank shade with the 3D clouds,
+C bank shade without them; `bench/shots/overhaul/p2-bankshade-sheets/`,
+local; the clock was held and chosen per view so a view's ground is about
+half in shade, round 2, since at the first clock every view sat in a gap):
+- From 400 m up, noon: Desert Resort shows one large patch with smooth,
+  lobed, crisp edges, reading as a cloud's shadow; Classic Parkland a band of
+  shade across the second hole; the Pacific Northwest most of the view in
+  shade with an edge across hole 1's fairway. No seam, no repeat, no stair
+  steps or polygons were seen at this distance; far edges are softer (the
+  mip). No close view of a small puff's edge beside the player was taken:
+  the edge up close is not seen. The ponds look a deeper blue in C than in
+  A from above, because their probes no longer photograph the 3D clouds.
+- From the tee toward the sun at noon, at a moment the tee is in shade: the
+  sun sits under the edge of a bank and the ground round the tee is darker
+  than in A. The page's own check, from the uniforms the frame wrote and the
+  texture's bytes: at the camera the ground reads R .72 and the dome toward
+  the sun the same .72 (equal in every picture, to four places; this shows
+  the two uniforms were written together from one frame, the identity
+  itself being step 1's tested arithmetic). The god rays still streamed from
+  the covered sun at step 3; step 4 dims them.
+- The drift (wind 20 mph, the camera still, 5 s a frame): the shade's edge
+  comes in from the far fairway and crosses it toward the camera, about
+  200 m a frame, a clean curved edge.
+- The walk (150 m up hole 1, the clock held): the edge that lies across the
+  far fairway at the start is where the camera walks into the shade at 90 to
+  120 m; it stayed on the ground in all six frames. No shimmer was seen
+  between frames (stills only).
+- **Not shown by the strips**: the banks themselves moving with the shade in
+  the drift, or shifting overhead in the walk. Both strips look along the
+  fairway at the horizon, where the banks are small and far; the strip
+  looking up was taken in step 4. Step 2 is seen on High only.
+- Golden hour: inconclusive. Neither column shows a shade that can be picked
+  out by eye (the ground is dark toward a low sun either way); the check at
+  the view's ground says about half of it is under a bank.
+- Water barely shows the shade from a tee: a pond's look is mostly its
+  reflection, and only its direct diffuse is dimmed, as with the discs.
+- Under the floodlights: the strength read 0 at floodlit night (the page's
+  check), but the one night picture shows no lamp's pool, so "lamp light is
+  never dimmed" is not seen in a picture. The moon's shade with the lamps
+  off was not pictured.
+- Not this change's: a see-through near tree's dither column in the tee
+  views and the walk (piece 1); and 256 WebGL "mismatch between texture
+  format and sampler type" warnings in rounds 1 and 2, likely TODO's
+  *Floodlit night logs WebGL warnings* (both rounds include a floodlit-night
+  step; round 3, with none, logged 2 warnings), though the warnings were not
+  timed against the steps.
+
+**Not seen, not measured:** not played; not seen in motion in a live game
+(stills and stepped strips only); Ultra not pictured at step 3 (pictured in
+step 5); smoke not run (the
+daytime journeys on High and Ultra, and `floodlit-night`, owed: they prove the
+programs link in the game's own flow). **The bank shade against the discs
+was never measured alone**: step 5's measurement (4 December 2026) takes
+the discs and the 3D clouds out and puts this shade in together, and reads
+faster on High and Ultra (*step 5*, *Frame measurement*).
+
+### Shadows from the painted banks: step 4, the sun's shafts behind a bank (3 December 2026)
+
+**The problem.** Since the painted banks went in (A2), the god rays
+(godrays.js) streamed from the sun even with a bank drawn over it, on every
+tier that draws them: the shafts smear a mask of solid things, and the banks
+are a texture on the dome, not geometry. Only the sixteen 3D clouds, which
+are meshes and so in the mask, ever hid the shafts.
+
+**Built, on by default** wherever shafts are drawn (High and Ultra,
+`quality.godRays` .85; Phone, Low and Medium draw none and do no new work).
+Not behind step 3's `bankShade` switch (since removed): the banks are on
+every tier's dome already (the session's decision). sky-clouds.js:
+- `domeCoverAt(bake, d, offset)`: one tap, the dome's own expression for a
+  direction: d normalised, its sky plane, `q / SKY_TILE + bankOffset`, R cut
+  by `bankCut` (the constant band .488 to .512, not the dome's fwidth, which
+  is a screen pixel's width), times the dome's horizon fade `BANK_FADE` on
+  d's height, so a bank the dome has faded into the haze hides nothing.
+- `sunCover(bake, sun, offset)`: the mean of 17 taps (`SUN_TAPS`) over a
+  patch round the sun: the centre and two rings of eight at 1 and 2 degrees
+  (`SUN_PATCH` 2 degrees, the outer ring turned half a step), laid in angle
+  round the sun, not on the sky plane, which stretches toward the horizon.
+  **PLACED**: the drawn disc's rim runs from about 1.1 to 1.7 degrees out
+  (the dome's `smoothstep(.99955, .9998)` on the dot), so the patch is the
+  disc and a little more. 0 clear, 1 covered, exactly 0 in clear sky.
+- `shaftStrength(cover)` = `1 - cover * SHAFT_DEPTH`; **`SHAFT_DEPTH` .95,
+  PLACED** (round 1): a covered sun keeps a twentieth of its shafts, a trace,
+  as the bank itself (opacity .97) leaves a trace of the disc's glow. At 1 the
+  pass would stop (the composite's early return) and the mask not be drawn.
+
+renderer.js `updateBankShade` (once a frame, after the camera and the clock,
+before `godRays.render`, the dome's own offset of that frame): where
+`this.godRays` exists, `shaftScale = shaftStrength(sunCover(bake bytes,
+sunDir, bankOffset))`; godrays.js multiplies its `intensity` by
+`view.shaftScale ?? 1`. `sunDir` is where the shafts start and where the
+dome draws the sun disc (its `sun` uniform is `solar.direction`, the same).
+One processor look-up of 17 bilinear taps a frame; no new uniform on any lit
+material, no new texture read in any shader, no new pass. Reset to 1 each
+frame before the dome check, so a view without a dome keeps full shafts.
+
+**Decisions, and what was rejected:**
+- **One tap**: a crisp cut at the sun's centre snapped the shafts. In Node
+  (tests/sky-clouds.test.mjs, *the sun's cover eases*), wind 20 mph, camera
+  still, 1/60 s frames for ten minutes on Classic Parkland's bake: one tap
+  stepped up to .33 to .39 in a frame; the 17-tap patch at most .034 to
+  .051 (sun 8, 12, 30 and 60 degrees up), about one tap's share. No ease
+  over time was added: the strip below eased without it.
+- **`solar.direction` for the cover**: it is the moon after sunset. After
+  sunset (`solar.sunUp` false) the cover is not worked out and the shafts are
+  as before: **nothing new at night**, and so nothing new under the
+  floodlights (lit at night). Before the swap the dome's fade on the sun's
+  height takes the cover to 0 anyway (the whole patch is faded once its top
+  tap is under about .57 degrees).
+- **Untimed views** (no clock: the fixed sun): the same code with the fixed
+  `sunDir`, which is where that dome draws its sun, so a bank over it dims
+  the shafts there too. No special case. **Blueprint style**: the dome draws
+  the banks in both styles and shafts follow the tier, so the same holds;
+  neither was pictured.
+- **The 3D clouds stayed** in the mask until step 5: they hid shafts as
+  before, and the bank's cover multiplied on top. Since step 5 the mask holds
+  the course alone and the bank's cover is the only thing that dims the
+  shafts behind a cloud.
+- **The sun's halo and bloom are not touched.** The dome's own glow and the
+  wide glow are drawn under the banks, so a bank covers them already; bloom
+  (Ultra) works from the frame's bright pixels, so it follows what is drawn.
+  Bloom through a bank was not seen (the pictures are High).
+
+**What the pictures showed** (High, seed FAIRWAY, Classic Parkland, 1600 x
+900, the evening sun 10 degrees up, wind 20 mph; the 3D clouds hidden for the
+comparisons, since they drift on the frame clock and would stand in
+different places in two pages; the clock moments found from the new build's
+own cover; the HEAD column from the hooked build of steps 2 and 3;
+`bench/shots/overhaul/p2-bankshade-sheets/p2-bankrays-*.jpg`, local):
+- Clear sky (cover 0): the two builds show the same shafts round the sun
+  over the trees.
+- Behind a bank (cover 1): before, bright shafts streamed down through the
+  lavender bank over the trees; after, none can be seen, and the sky round
+  the hidden sun is the bank's own colour. With the 3D clouds drawn the same
+  moment reads the same.
+- The drift strip (eight frames, 3 s apart, as a bank's edge comes over the
+  sun): cover 0, .12, .21, .41, .53, .87, .94, 1, the shafts fading over
+  about 20 s with no visible jump. A 41-point curve of the cover over the
+  crossing rose with one small dip (1 to .97 and back), a lobe of the
+  bank's outline.
+
+**The overhead shift (step 2), pictured here** (`p2-bankshift-*.jpg`; 3 pm,
+the clock held, default settings with the 3D clouds drawn; hole 7, 495 m;
+the camera 1.8 m up on the line from the tee to the pin):
+- Looking 52 degrees up and down the hole, 0 to 250 m in 50 m steps: the
+  painted banks move up the frame (toward overhead, as clouds ahead do when
+  walked toward) by about a sixth of the frame's height over the 250 m,
+  roughly 8 degrees, against about 7 expected for a layer 2 km up (step 1's
+  plane); evenly between frames. The 3D clouds in the same frames move the
+  same way and somewhat further (they are lower). **It reads as natural
+  parallax, not the sky sliding**: the two kinds of cloud move together in
+  direction, the painted ones a little less, as a higher layer would.
+- The cut from the tee to 230 m down the hole, looking 8 degrees up: the
+  painted banks near the horizon move by about a degree or two, a few
+  percent of the frame; the 3D clouds move more. Nothing reads as a jump.
+- Stills only, by eye from the sheets; the shift was not measured in pixels.
+
+**Not seen:** not played; not seen in motion in a live game
+(stills and a stepped strip); Ultra not pictured at step 4 (bloom through a
+bank pictured in step 5); night, floodlights, untimed views and blueprint not pictured (by
+reading only); smoke not run.
+
+**Frame measurement: level** (4 December 2026, between 12:47 and 2:47 am,
+no game on the card; `tools/frame-ab.mjs`, four rounds, seed FAIRWAY,
+golden hour, where the shafts are drawn; A steps 2 and 3 `bench/ab/2-s3`,
+B this step `bench/ab/2-s4` (547e111a); results `bench/ab/p2-s4-*.json`,
+log `bench/ab/p2-night.out`, local). Each cell: the median card time in ms,
+A > B, then B against A on the median line and on the best-load line (the
+line the rule is judged on):
+
+| Run | Tee 1 | Tee 5 | Tee 9 | All sky |
+|---|---|---|---|---|
+| Parkland, golden hour, High | 1.95 > 1.97, +0.9 / -0.4% | 1.67 > 1.67, -0.1 / -0.1% | 1.99 > 1.98, -0.7 / -3.9% | 2.71 > 2.70, -0.4 / -1.6% |
+| Parkland, golden hour, Ultra | 2.56 > 2.56, -0.1 / +0.4% | 2.07 > 2.08, +0.4 / +0.6% | 2.56 > 2.56, -0.1 / +3.9% | 3.58 > 3.56, -0.4 / +0.1% |
+
+- **Level on both tiers that draw shafts**, as one small processor sum a
+  frame and no new work on the card would give (with a covered sun the
+  mask is still drawn, strength .05, not 0). Recorded as level, not as
+  faster; the owner's "Accept level for the clouds" (3 December 2026) was
+  not asked of this step, so level here was put to the owner on the work
+  page with step 2's, and accepted (4 December 2026, 12:12 pm: "Accept:
+  faster as a whole is enough"). Phone, Low and Medium draw no
+  shafts and do no new work.
+- **One line reads slower by more than about 1.5%**: Ultra, tee 9, best
+  load +3.9% (2.44 > 2.54 ms; median -0.1%, 2.56 on both). It is one line
+  of the two and is not repeated on the other.
+- **Ultra measured a second time** (4 December 2026, 4:23 am, the same two
+  builds, card free): tee 1 2.57 > 2.56 ms, -0.2 / +0.9%; tee 5 2.07 >
+  2.07, 0.0 / -1.2%; tee 9 2.57 > 2.55, -0.4 / -0.5%; all sky 3.56 > 3.55,
+  -0.2 / -0.2%. The +3.9% did not repeat: level.
+- Not measured: noon; the other landscapes.
+
+### Shadows from the painted banks: step 5, the 3D clouds removed (4 December 2026)
+
+**The owner's word.** Asked on the work page, of the pictures of steps 2 to 4,
+"Shadows from the painted clouds: good enough for the 3D clouds to come out?",
+the owner answered on 3 December 2026 (built on the 4th): "Yes: take the 3D clouds out and use
+these shadows" (and on 3 December: "i dont know why the new clouds cant
+replace the old ones and also cast shadows").
+
+**Removed.** The sixteen 3D cloud meshes and everything only they used:
+`src/clouds.js` whole (`makeClouds`, `applyCloudFade`, `MAX_CLOUDS`,
+`CLOUD_FADE_SECONDS`, `cloudAltitude`); in cloud-shadows.js the disc form
+(`cloudDiscs`, `cloudFade`, `cloudCount`, `cloudSun`, `cloudEdge` and the disc
+GLSL), `packCloudShadows`, `allCloudShadows`, the `BANK_SHADE` define,
+`cloudShadowSwitch` and `setBankShade`; in renderer.js the meshes' build,
+update, fade, dispose and probe reset, `packClouds` and `receiverSpan`, the
+`cloudSun` write, and the `view.bankShade` and `view.cloudMeshes` switches;
+mist.js's `cloudMesh` check (no material sets it). Tests:
+`tests/clouds.test.mjs` and `tests/cloud-pack.test.mjs` deleted (every test in
+them was about the meshes, their discs, drift, wrap, fade or packing; the one
+idea still alive, that the shade falls where the light throws it rather than
+under the cloud, is held by tests/sky-clouds.test.mjs, *from any ground point
+the dome shows over the light exactly what the ground reads there*).
+
+**Kept.** `cloudShadowAt`, `cloudDepth` (the tier's .55, written once at
+build), `view.cloudUniforms`, `userData.cloudShadowed`, `CLOUD_HOOK` and the
+apply line `reflectedLight.directDiffuse*=cloudShadowAt(vCloudWorld);`, all
+named by tools (rough-ball.mjs zeroes `cloudDepth` for a picture,
+late-shaders.mjs looks for `cloudShadowAt`, variants/ultra-air.mjs strips the
+apply line). `cloudAltitude` was read only by the meshes and one test:
+`skyBase` itself stays (ground.js, surround.js and the haze read it), and the
+test keeps its `skyBaseOf` checks. The tier flag `quality.clouds` keeps its
+name and meaning, the shade's depth: .55 on High and Ultra, 0 on Phone, Low
+and Medium. No player setting names clouds; the High tier's description
+("drifting cloud shade") stays true. No version number moves (rendering
+only; `node tools/biome-fingerprint.mjs --check`: every existing biome
+unchanged).
+
+**The single form.** The shade is built where `quality.clouds` is non-zero,
+the style is not blueprint and the dome's bank texture exists; anywhere
+else `cloudUniforms` is null and no lit material takes a term, a uniform or a
+sampler. In a program with spot-light shadow maps the term is still
+compiled out (`cloudShadowAt` returns 1); `bankNow` is still 0 while the
+floodlights are lit, and the moon's shade with the lamps off is kept. The
+apply line has no branch (it did not in step 3's bank form either). The
+carpet's per-vertex path (`hazeAtVertex`, off in the game) now reads the bank
+texture in the vertex shader; it is unused and not pictured.
+
+**The shafts.** godrays.js needed no change: the 3D clouds were in the mask
+only because they were in the scene. With them gone the mask holds the
+course alone, and step 4's `shaftScale` is the only thing that dims the
+shafts behind a cloud.
+
+**The water.** A pond's probe photographs the course and the dome's painted
+banks (seen from the pond, step 2); there are no 3D clouds left for it to
+show. Nothing was added.
+
+**Links and texture units, counted in the game** (the capture build of this
+change, Classic Parkland, seed FAIRWAY, 1600 x 900, Chrome D3D11, every
+program three holds read with `LINK_STATUS` and its active sampler uniforms,
+vertex and fragment together, against `MAX_TEXTURE_IMAGE_UNITS` 16):
+- **Every program linked on all five tiers, by day and at floodlit night**
+  (Phone 158 and 192 programs, Low 154 and 187, Medium 154 and 190, High 158
+  and 194, Ultra 119 and 119). No console error, no page error.
+- **High and Ultra, by day:** the fullest daytime ground program with the
+  shade has 11 samplers (`skyBanks`, the water field, the ground's five
+  textures, the toon gradient, the cascades' map); the fullest ground program
+  of all is the floodlit ground with lamp shadows, built ahead at course load,
+  at 13, with no bank texture. **Ultra, never counted before: the same 11 and
+  13.** At floodlit night on both: 13, and no program anywhere carries both
+  `skyBanks` and a spot-light shadow map.
+- **Phone, Low and Medium:** no cloud uniforms; no ground program carries
+  `skyBanks` (four to six programs there do; by reading the code they are
+  the dome's own, which reads the banks on every tier since A2, since
+  `cloudUniforms` is null on these tiers; the capture did not record their
+  names). Their fullest ground: 11 (Phone)
+  and 13 (Low, Medium), the floodlit ground.
+- Warnings, not this change's: about 250 a tier of WebGL "Mismatch between
+  texture format and sampler type" (until the browser stops reporting), on
+  every tier including Phone, Low and Medium where this change adds nothing:
+  TODO's *Floodlit night logs WebGL warnings*; and two program-log warnings
+  of a "potentially uninitialized variable (f_groundPaint)" on Phone, Low
+  and High, likely A2's untraced pair. Round 2 (Ultra, golden hour only, no
+  floodlit step) logged no warning at all, which points the mismatch
+  warnings at the floodlit step.
+- **Unexplained:** on Ultra the program count was 119 by day and 119 after
+  the floodlights were lit, with the same ground list, where every other tier
+  grew by 33 to 36. Every program linked either way; why Ultra's count did
+  not grow was not looked into.
+
+**What the pictures showed** (sheets `p2-s5-*.jpg` in
+`bench/shots/overhaul/p2-bankshade-sheets/`, local; the clock held at the
+moments steps 2 and 3 picked, so the shade lies where their column C had it;
+each with a twin frame with `cloudDepth` at 0 to show the shade):
+- **High, Classic Parkland, noon, from above and from the tee toward the
+  sun:** the same as column C (the 3D clouds hidden) of steps 2 and 3, as
+  expected: the shade is the same code. From the tee the ground round the
+  camera is plainly darker than with the shade off. The one difference from
+  column C, the shafts at the sun now faint, is step 4's (cover .71, shafts at
+  33%). Golden hour: as before, the shade cannot be picked out by eye.
+- **High, Pacific Northwest and Desert Resort from above:** the same as
+  column C.
+- **The moon's shade, never pictured before** (night, lamps off, key light
+  the moon at 25 degrees, strength 1, a clock putting about half the view's
+  ground under a bank): large patches of the course darker than with the
+  shade off; it reads as cloud shade on moonlit ground.
+- **Floodlit night at a lamp's pool** (strength 0): the frame and its
+  shade-off twin match; the lamp's light is not dimmed.
+- **Ultra, never pictured before:** from above at noon the shade is faint by
+  eye at this height; from the tee toward the sun the ground round the
+  camera is plainly darker than with it off. At golden hour toward the sun
+  (5 degrees up), round 2: in clear sky the shafts and the sun's bloom show
+  through the trees; with a bank over the sun (cover .96, shafts at 9%) both
+  are gone and the sky round the sun is the bank's colour. Cover never
+  reaches 1 at 5 degrees: the lower taps sit in the dome's horizon fade
+  (round 1 searched for exactly 1 and found none).
+- **Medium, noon, the tee toward the sun:** no cloud shade (the ground the
+  same light as High with the shade off), the painted banks in the sky as on
+  High.
+- Seen in every tee view and not this change's: the dither column of a
+  see-through near tree (piece 1), as in steps 2 to 4.
+
+**Not seen.** Not played; not seen in motion (stills only);
+**Smoke on this build** (4 December 2026, one job at a time): `boot`,
+`look`, `no-late-shaders`, and `floodlit-night` (Ultra, a random course) 8
+runs of 8 with no freeze when the lamps came on (the journey where the
+crown saving R1 froze in 6 runs of 16); the other journeys and the whole
+test suite were not run on this build (both ran on step 6's, below).
+Blueprint style and built courses not pictured.
+
+**Frame measurement: faster on High and Ultra, so the removal is kept**
+(the condition was that it be kept only if they measured faster). 4
+December 2026, between 12:47 and 2:47 am, no game on the card;
+`tools/frame-ab.mjs`, four rounds, seed FAIRWAY; A step 4 `bench/ab/2-s4`
+(547e111a, the 3D clouds and their disc shadows), B this step
+`bench/ab/2-s5` (4da4786b, the banks' shade alone); results
+`bench/ab/p2-s5-*.json`, log `bench/ab/p2-night.out`, local. Each cell: the
+median card time in ms, A > B, then B against A on the median line and on
+the best-load line (the line the rule is judged on):
+
+| Run | Tee 1 | Tee 5 | Tee 9 | All sky |
+|---|---|---|---|---|
+| Parkland, noon, High | 1.85 > 1.62, -12.5 / -10.6% | 1.41 > 1.29, -8.0 / -7.6% | 1.58 > 1.44, -8.4 / -8.4% | 1.03 > 0.98, -5.0 / -4.8% |
+| Parkland, noon, Ultra | 2.38 > 2.19, -8.1 / -8.9% | 1.72 > 1.63, -5.1 / -6.0% | 2.03 > 1.89, -6.9 / -6.4% | 1.39 > 1.32, -4.7 / -4.6% |
+| Parkland, golden hour, High | 2.26 > 2.02, -10.5 / -6.7% | 1.69 > 1.61, -4.8 / -4.2% | 2.07 > 1.85, -10.7 / -6.7% | 3.12 > 2.77, -11.2 / -2.3% |
+| Parkland, golden hour, Ultra | 2.62 > 2.48, -5.6 / -5.1% | 2.10 > 2.01, -4.1 / -3.9% | 2.61 > 2.41, -7.5 / -7.2% | 3.66 > 3.55, -2.9 / -1.9% |
+| Pacific Northwest, noon, High | 3.65 > 3.40, -6.7 / -6.6% | 2.26 > 2.09, -7.6 / -6.0% | 2.88 > 2.74, -5.0 / -5.6% | 1.86 > 1.78, -4.2 / -3.4% |
+| Pacific Northwest, noon, Ultra | 4.84 > 4.29, -11.3 / -4.7% | 2.63 > 2.50, -5.0 / -3.9% | 3.77 > 3.63, -3.6 / -2.9% | 2.45 > 2.40, -2.1 / -1.4% |
+
+- **Less card work at every spot on both tiers, on both lines**: from a tee
+  2.9 to 10.6% on the best-load line (3.6 to 12.5% on the median), the
+  all-sky view 1.4 to 4.8% (2.1 to 11.2%). No line reads slower. What was
+  removed (sixteen meshes in the frame and the shafts' mask, and the disc
+  arithmetic on every lit pixel, for one texture read of the bank) was not
+  split part by part.
+- **Where the two lines part**: golden hour High's all-sky view (median
+  -11.2%, best load -2.3%: A's four loads ran 2.57 to 3.28 ms) and the
+  Pacific Northwest Ultra's tee 1 (median -11.3%, best load -4.7%). The
+  best-load line is the one claimed.
+- **Phone, Low and Medium were not measured, and need not be**: they never
+  drew the 3D clouds or their shadows (`quality.clouds` 0), so nothing was
+  removed there.
+- Not measured: the other landscapes; night.
+
+### Shadows from the painted banks: the soft shade, and the moon's at half (step 6, 4 December 2026)
+
+**The owner's words** (4 December 2026). Of the crisp shade steps 3 to 5
+drew: "these shadows on the ground don't really look like the shape of the
+cloud. They look maybe like the old cloud shapes?? For the new clouds I don't
+want shadows to be the EXACT shape, but it should be roughly the same shape
+with smoothing and very soft edges." And on the work page, to "Night with
+the lamps off: how dark should cloud shade be?": "Lighter: about half as dark
+under moonlight".
+
+**What the bake holds** (sky-clouds.js `bakeSky`, read from the code). One
+512 x 512 RGBA8 texture, repeating both ways, linear with trilinear mipmaps
+(`LinearMipmapLinearFilter`, `generateMipmaps`, anisotropy up to 4); one
+texel is 23.4 m on the ground, one tile 12 km.
+- **R, the shape**: the highest of the blobs' bumps, 1 - .5 (d/r)^2, so a
+  blob's outline is where R is .5. A smooth field only near an outline: it
+  rises to 1 at a blob's centre (r texels in) and falls to 0 at d = r x 1.41,
+  only .41 of a radius outside it (under a texel past a 2-texel puff, about
+  4.5 texels, 105 m, past a middling 11-texel cell). Lopsided about .5 and
+  short-reaching: a wide band cut straight from R moves the outline (in on
+  small puffs, out where cells overlap) and cannot be softer than R's own
+  slope. Its mips are box averages of that lopsided field, read bilinearly:
+  gridded at the levels (3 and up, 187 m texels) that would blur enough.
+- **G, the thickness** (the blobs' cores summed and saturated) and **B, the
+  high streaks**: used by the dome, not free.
+- **A: 255, unused.** Free.
+
+**The design as built.** The soft shade is the bank's hard footprint
+blurred, not R:
+- **A holds the hard cut blurred** (`bakeBankShade`): `bankCut(R)` (the
+  crisp .488 to .512 cut steps 3 to 5 drew) through three box passes each way
+  of radius `BANK_SOFT_RADIUS` 3 texels, wrapping, which is close to a
+  Gaussian of sigma 3.46 texels, 81 m (**PLACED**, round 3 of the pictures;
+  4 before it, *Why the radius is 3*, below). It reaches 9 texels (211 m)
+  each way. Written once per course where the renderer builds the
+  cloud shade (High and Ultra only): plain loops in O(texels), a few
+  milliseconds by reasoning, **not measured**. Phone, Low and Medium bake
+  nothing more and their A stays 255, unread. The card's mips of A come with
+  the texture's upload. bakeSky itself is unchanged (A still 255; R, G and B
+  byte for byte), so the dome is unchanged on every tier.
+- **The ground reads A once, at an explicit level**: `smoothstep(bankSoft.x,
+  bankSoft.y, textureLod(skyBanks, P.xz / 12000 + bankShift, bankBlur).a)`
+  (`BANK_GROUND_GLSL`, `bankGroundShade`), times `cloudDepth` and `bankNow`
+  as before. The same one sampler as the crisp cut (the ground program's 11
+  of 16 by day does not grow), one read, no loop, no branch, still compiled
+  out under `NUM_SPOT_LIGHT_SHADOWS>0`. An explicit level needs no
+  derivatives, so the read would be defined even inside a branch (the
+  apply line keeps none). `texture2D` with a bias was rejected: near the
+  camera the card's own level is far below 0 (a texel is 23 m, a pixel
+  centimetres), so a bias of a few levels still reads level 0.
+- **The two numbers** (sky-clouds.js, one place, **PLACED**, 4 December
+  2026): the band's half-width about .5, `BANK_SOFT_HALF`, and the level,
+  `BANK_SOFT_BLUR`. They feed the uniforms `bankSoft` (lo, hi) and
+  `bankBlur` on `cloudShadowUniforms`, set at build and never written per
+  frame, so a capture can show other options from one build; and the JS
+  twin `bankShadeAt` (`bankSoftCover` trilinear on the levels, `bankSoftCut`).
+  The twin's level 0 is the bytes in A exactly; its higher levels are 2 x 2
+  averages, which is what drivers' `generateMipmap` does, not what the
+  specification promises.
+- **Where the line falls.** A blurred footprint is .5 on the outline of a
+  straight edge, so the shade's half-way line stays on the drawn bank; on a
+  small puff or a loose bit it falls inside the outline and the bit fades or
+  goes, and a narrow bay between puffs fills: the rounding the owner asked
+  for. Where A reaches the band's top the shade is full, the tier's
+  `cloudDepth` (.55), as before under a bank's middle.
+
+**The three options for the owner's pictures** (`BANK_SOFT_OPTIONS`). Edge
+width is the ground from no shade to full shade across a bank's edge,
+**measured** on seed FAIRWAY's bakes by tests/sky-clouds.test.mjs (*soft
+shade: the three options*): the area in part shade over the length of the
+half-way line, on Classic Parkland (cover .30), the Pacific Northwest (.46)
+and Desert Resort (.12), which agree within 2 m. Worked out beforehand from
+the blur (sigma x (z(.5 + half) - z(.5 - half)), z the normal quantile, the
+card's level L adding a sigma of about 2^(L - 1) texels), the figures came
+within about 10% of these.
+- **A, soft**: half .10, level 0: edge **45 to 46 m**. Full shade on 27.6%
+  of the tile on Parkland (cover 30%), 43.8% on the Northwest (46%), 10.5%
+  on Desert Resort (12%).
+- **B, softer**: half .28, level 0: edge **137 to 139 m**. Full shade 23.1%,
+  38.6% and 8.0%; part shade 13.8%, 15.5% and 7.8%. **The default in the
+  code, and the owner's pick** (the work page, 4 December 2026, 12:12 pm:
+  "B: softer (edge about 140 m)").
+- **C, softest**: half .30, level 3: edge **229 to 231 m**, a broad gentle
+  dimming. Full shade 19.0%, 34.2% and 5.7%; part shade 21.9%, 24.4% and
+  12.4%.
+The shade's mean over a tile stays within half a point of the cover for
+every option, so nothing is washed to a grey average. **The half-way line**
+departs from the drawn outline on 1.1 to 2.1% of the tile at level 0 and
+1.7 to 3.2% at level 3, never more than 3 texels (70 m) from it at level 0
+(A and B share it) and 4 (94 m) at level 3. A and B share one smoothing
+(the blur), and differ in the edge's width; C smooths more as well.
+Rejected: a cut straight from R's mips (R's field above), a second small
+texture (no channel was short), a loop of taps (more than one read a pixel).
+
+**Why the radius is 3** (round 3 of the pictures, 4 December 2026). Rounds
+1 and 2 blurred with radius 4 (sigma 4.47 texels, 105 m) and B's half .22
+(edge measured 137 m). Straight down on Desert Resort at noon, the round
+part of a bank over hole 1's pond, about 350 m across (15 texels) and
+plainly drawn in the sky, lost most of its shade: a disc R texels across
+the middle reaches 1 - exp(-R^2 / 2 sigma^2) of full cover at its centre,
+.75 at R 7.5 with sigma 4.47, about B's top then, so only its very middle
+was full. At radius 3 (sigma 3.46) the same disc reaches .90, and B's band
+was widened from .22 to .28 to keep the edge as wide (137 m before, 138
+after). In the pictures the lobe is plainly shaded again, still lighter
+than the hard edge drew it. At radius 4 the measured widths were A 59, B
+(half .22) 137 and C 265 m, the full-shade share on Desert Resort under B
+7.9%.
+
+**The moon's shade at half** (`MOON_SHADE` .5, **PLACED** at the owner's
+"about half", 4 December 2026). `bankShadeNow` multiplies the strength by
+it while the key light is the moon (`sunUp` false); by day nothing changes,
+and a solar with no `sunUp` is the sun. The handover stays continuous: the
+strength is 0 on both sides of the sun-moon swap (both stand at 0 degrees
+there), so halving the night side adds no step (tests/sky-clouds.test.mjs
+walks every landscape's evening and morning ten game seconds at a time:
+worst step .016). Floodlit: still 0.
+**Which routes reach it** (read from renderer.js and seen in the game).
+`updateDaylight` works out `solarState` from the hour every frame whenever
+the view is timed, whether the clock runs or not (`rate` only moves the
+hour), and the view is timed in every style but Blueprint. So night with
+the clock stopped (a player who picks Night) and night reached by the
+running clock both give `sunUp` false. The fixed-sun object without
+`sunUp` in `updateBankShade` is used only when the view is not timed:
+Blueprint, which builds no cloud shade. In the capture build on High,
+Classic Parkland: clock stopped at 22:00 (moon 25.2 degrees up), strength
+0.5 where the build before gave 1; the clock run from 19:10 at half an
+hour a second, 0.737 in both builds just after 19:10 with the sun still up
+(day unchanged) and 0.5 against 1 at about 21:30 (moon 21 degrees up);
+floodlit, 0 in both, on High and Ultra.
+
+**Unchanged.** The sun's cover and the shafts (`sunCover`, `domeCoverAt`,
+`shaftStrength`, `bankCut`, `BANK_GROUND_EDGE`), the dome, `bankShift`, the
+scale, the drift, `cloudDepth`. No version number moves (rendering only),
+no settings shape, no player setting.
+
+**On the card** (capture builds `bench/shots/dist-2-s6`, radius 4, and
+`dist-2-s6b`, radius 3, against step 5's `dist-2-s5`; Classic Parkland,
+seed FAIRWAY, 1600 x 900, Chrome D3D11; three rounds). Every program
+compiled and linked on High and Ultra, by day and with the floodlights
+lit; no console error, no page error. Programs: High 158 by day, Ultra 119
+by day and floodlit, the same as the build before (High floodlit 187 or
+159 from run to run, in both builds). The fullest ground program reading
+the bank texture has 11 samplers and the fullest ground program 13 (the
+floodlit ground with lamp shadows), both as before; no program carries the
+bank texture and a spot-light shadow map. No new warning: only the
+floodlit "Mismatch between texture format and sampler type" flood (0 to
+about 258 a run, in both builds alike) and the known `f_groundPaint`
+uninitialised-variable note.
+
+**The pictures** (`bench/shots/overhaul/p2-bankshade-sheets/`, local; the
+capture is docs/studies/fairway-1-0/p2-bank-shadows/capture-s6.mjs, which
+sets the options through the uniforms from one build):
+- `p2-s6-options-high.jpg`: High, Parkland, noon, from 80 m up looking down
+  hole 1 and from 700 m up; before (hard edge), A, B, C. A bank's edge
+  crosses the fairway; each option softer than the last.
+- `p2-s6-options-ultra-golden.jpg`: Ultra, golden hour, the same views,
+  before against B.
+- `p2-s6-shape.jpg`: straight down from 1100 m, before and B, each also with
+  the cloud's outline (R = .5 traced along the sunlight onto the ground) drawn
+  as a white line; and the sky toward the sun from the picture's middle. The
+  hard shade fills the line exactly (the tracing is right); B follows it
+  with a fading edge, and a small round puff fades out.
+- `p2-s6-moon.jpg`: night by the game's clock, lamps off, 700 m up: before
+  (strength 1), now (0.5), no shade; and the three brightened on the sheet.
+- `p2-s6-desert.jpg` and `p2-s6-radius.jpg`: Desert Resort, before, A and B,
+  and B at radius 4 against radius 3 (*Why the radius is 3*).
+
+**Not seen.** Seen in stills only: not played, not seen in motion. Phone,
+Low and Medium not re-captured (no code path reaches them). The blur's
+cost at course load on High and Ultra (a few milliseconds by reasoning) is
+not measured.
+
+**Frame measurement: level on the median line; on High at noon up to 3.5%
+slower on the best-load line, in both of two runs; the cloud-shadow work
+as a whole is faster** (4 December 2026, 3:48 to 5:05 am, no game on the
+card, tools/frame-ab.mjs, four rounds, seed FAIRWAY, card work at full
+clock in ms). Each cell: median before > after, then median % / best-load
+% (the best-load line is the one the rule is judged on).
+
+The soft shade against the hard cut (`bench/ab/2-s5` > `2-s6`, 4da4786b >
+4edf5a87):
+
+| | tee 1 | tee 5 | tee 9 | all sky |
+|---|---|---|---|---|
+| Parkland, noon, High | 1.60 > 1.60, +0.3 / +1.0% | 1.29 > 1.29, +0.1 / +3.5% | 1.44 > 1.45, +0.7 / +3.4% | 0.96 > 0.97, +0.1 / 0.0% |
+| the same, a second run | 1.58 > 1.61, +1.7 / +3.0% | 1.29 > 1.30, +0.2 / +3.5% | 1.46 > 1.46, +0.1 / +0.6% | 0.97 > 0.97, 0.0 / +0.1% |
+| Parkland, noon, Ultra | 2.14 > 2.16, +0.6 / -0.4% | 1.60 > 1.60, -0.2 / -2.6% | 1.93 > 1.99, +3.2 / +0.3% | 1.47 > 1.49, +1.2 / +4.2% |
+| Parkland, golden hour, High | 1.86 > 1.91, +2.6 / -1.7% | 1.59 > 1.59, +0.1 / +0.3% | 1.83 > 1.85, +0.8 / +0.2% | 2.62 > 2.67, +2.0 / -1.6% |
+| Parkland, golden hour, Ultra | 2.42 > 2.42, 0.0 / -0.8% | 2.00 > 2.00, +0.3 / +1.7% | 2.39 > 2.40, +0.4 / -3.0% | 3.49 > 3.50, +0.2 / +0.3% |
+| Desert Resort, noon, High | 2.67 > 2.66, -0.3 / -2.7% | 1.77 > 1.74, -1.4 / +0.4% | 2.54 > 2.54, 0.0 / +1.8% | 1.85 > 1.70, -7.9 / -8.0% |
+
+- **Not faster.** The median line is level nearly everywhere (within 1%
+  at 17 of 24 cells; the others +1.2 to +3.2%, -1.4% and -7.9%).
+- **High at noon reads slower on the best-load line in both runs**: tee 5
+  +3.5% and +3.5%, tee 1 +1.0% and +3.0%, tee 9 +3.4% and +0.6%, about
+  0.02 to 0.05 ms. A line that repeats is not explained away: the soft
+  shade may cost High that much at noon. The likely reason, not tested:
+  the hard cut let the card choose the texture's level, a small one on far
+  ground; option B reads level 0 everywhere. **A saving to try, not
+  built**: read the default at level 1 (the blur is 3.46 texels wide, so
+  little is lost), which the options' `bankBlur` uniform already allows.
+- Ultra's lines disagree with each other in both directions (-3.0 to
+  +4.2% on the best-load line) and no cell is slower on both lines.
+- Not measured: the Pacific Northwest; night; the load-time blur.
+
+The cloud-shadow work as a whole, the build before step 2 against this one
+(`bench/ab/2-a3` > `2-s6`: the sixteen 3D clouds and their disc shadows
+against the pinned banks' soft shade and the shafts' fade):
+
+| | tee 1 | tee 5 | tee 9 | all sky |
+|---|---|---|---|---|
+| Parkland, noon, High | 1.80 > 1.62, -10.0 / -11.4% | 1.41 > 1.30, -8.0 / -5.6% | 1.59 > 1.46, -7.8 / -8.6% | 1.03 > 0.97, -5.4 / -5.9% |
+| Parkland, noon, Ultra | 2.36 > 2.18, -7.8 / -7.8% | 1.73 > 1.61, -6.5 / -8.1% | 2.08 > 1.94, -6.8 / -7.0% | 1.56 > 1.55, -0.5 / +0.1% |
+| Parkland, golden hour, High | 2.01 > 1.82, -9.2 / -7.8% | 1.67 > 1.59, -4.4 / -2.9% | 2.01 > 1.86, -7.7 / -10.0% | 2.65 > 2.55, -3.9 / -2.8% |
+| Parkland, golden hour, Ultra | 2.59 > 2.42, -6.4 / -7.0% | 2.08 > 2.00, -3.8 / -2.5% | 2.60 > 2.38, -8.2 / -10.4% | 3.59 > 3.51, -2.0 / -2.3% |
+
+- **Faster on High and Ultra from every tee, on both lines**: 2.5 to 11.4%
+  less card work on the best-load line (noon 5.6 to 11.4%, golden hour 2.5
+  to 10.4%). The all-sky view is faster or level.
+- Phone, Low and Medium draw no cloud shade and no shafts; of this work
+  only step 2's pinned banks reach them, measured level (*step 2*).
+- **Level at steps 2, 4 and 6 taken alone is accepted by the owner** (the
+  work page, 4 December 2026, 12:12 pm: "Accept: faster as a whole is
+  enough"). It was asked because the rule asks every change to be faster,
+  and their "Accept level for the clouds" was asked of the painted banks
+  and the streaks and glow.
+
+**Checks on this build** (4 December 2026, no game on the card): the whole
+Node suite, 2,074 tests, none failing (the runner counts 2,073 passes and no failure);
+all 51 smoke journeys; `floodlit-night` 8 more runs of 8 with no freeze
+when the lamps came on; `tools/biome-fingerprint.mjs --check`, every
+landscape unchanged.
+
+### Step B2: crowns that glow at a low sun (3 December 2026)
+
+**Where it stands (5 December 2026).** The glow is **built in its final
+form and on in the code, on every tier**, at the owner's pick from pictures
+("B: Bolder 1, brighter leaves", 12:02 pm): at a low sun, where a painted
+crown stands between the eye and the sun, the ramp coordinate of its outer
+part is pulled up toward the top of the ramp and the sun's light on the leaf
+is made brighter there, so the crown's own green lights up at its edge and
+stays dark at its core. It passes the crown's sunlit side **on purpose**,
+overriding design A's first rule (never brighter than the sunlit side),
+which left about 7 levels of 255 and read as nothing. The names and numbers
+are in *The glow in its final form*, below; the trial's strengths and the
+bolder candidates that led to it were removed the same day and are kept
+below as the record. The whole suite passes and it measures level on every
+tier against `bench/ab/2-c6` (5 December; figures in the same section).
+`floodlit-night` (Ultra) passed 14 runs of 14 with it on and all 54 smoke
+journeys pass (5 December, 2:47 to 3:07 pm, the card free). **Not played
+by a person.** R1, compiling the painted
+crowns' programs without the shadow-receiving code they never use, was
+meant to pay for it and is **BUILT AND SWITCHED OFF** (`CROWN_SHADOW_CODE`
+true: R1's switch adds nothing to a crown's program; the glow's insert is
+separate): with it on, the `floodlit-night` smoke journey froze when the
+floodlights came on, and the cause was not found (*Why R1 is off*, below).
+The glow does not wait on it. Open work under TODO's piece 2 entry.
+
+#### Step 1: the curve and the coordinate (the trial's ceilings, removed)
+
+daylight.js, pure, Node-tested (tests/daylight.test.mjs, the curve;
+tests/crown-glow.test.mjs, the coordinate). The curve below is still the
+game's. The ceilings, the edge's power and `glowCoord` were the trial's and
+**were removed on 5 December 2026**, replaced by the final glow's numbers
+and `crownGlowAt` (*The glow in its final form*, below):
+- `crownGlow(elevation)` = `smoothstep(GLOW_FROM, GLOW_FULL, e) *
+  smoothstep(GLOW_END, GLOW_HOLD, e)`, with **`GLOW_FROM` 20, `GLOW_FULL` 6,
+  `GLOW_HOLD` 2, `GLOW_END` 0 degrees, all PLACED** (the plan's choice, not
+  published or measured): nothing from 20 degrees of sun up, whole from 6
+  down to 2, gone at the horizon. `solarState(...).crownGlow` is it while
+  the sun is the key light and 0 while the moon is (`sunUp` false), so the
+  light after sunset (C2) carries none. Dawn takes the same heights (the
+  owner's question 5 in the plan; one rule for the sun). 0 at every
+  landscape's noon: the lowest noon of the fifteen is 45.8 degrees (sun 18).
+- `CROWN_GLOW = {off: 0, mild: .55, medium: .7, strong: .85}` was the
+  trial's ceilings, **PLACED**, three for the owner to pick from pictures
+  (removed 5 December 2026). On the eight-step ramp (textures.js `RAMP`, 70
+  to 250 of 255, linearly filtered) they landed near 145, 175 and 215; the
+  sunlit side reaches 250, so no strength could pass it. `GLOW_EDGE` (the
+  edge's power p) was 1, **PLACED** (1.5 was the other to try).
+- `glowCoord(base, glow, behind, edge, ceil, p)` was the shader's coordinate
+  in JavaScript, so the GLSL and the tests read the same numbers: `w = glow
+  x behind^2 x edge^p`, `coord = base + (max(base, ceil) - base) x w`, where
+  `base` is the unglowed `N.L x .5 + .5`, `behind` the view direction
+  against the sun and `edge` `1 - N.V`. A pull, not a floor: the plan's
+  first draft (`max(base, ceil x edge^2)`) rose above `base` only where
+  `edge > .5 / ceil` on a round crown with the sun behind it, which is the
+  outer 1.4% of the radius at .6 and never at .45. The test still keeps
+  that as the reason, and `crownGlowAt` keeps the same pull.
+- **The share of a round crown that rose by at least one ramp step (1/8)**
+  at the trial's strengths, the sun dead behind, glow 1, area-weighted over
+  the disc (and over its outer half, r of .5 and more): off 0% (0%), **mild
+  41.2% (55.0%), medium 62.4% (83.2%), strong 70.1% (93.5%)**. The middle
+  of the disc never moved; the outline reached the ceiling. The plan's
+  worked rows at medium (r .5, .866, 1 -> .15, .48, .7) held to .01. (The
+  final glow's share is printed by tests/crown-glow.test.mjs when it runs;
+  the test asserts only that it is more than half of the outer half.)
+
+#### Step 2: R1, the crowns' programs without shadow receiving (built, switched off)
+
+Everything below "Why" to "Not measured" describes R1 with the switch on,
+as it was built and pictured; the game ships it off. **Why R1 is off**
+follows it.
+
+**Why.** A painted crown has `receiveShadow` false (its bent normals put
+the shadow lookup on the wrong side of its own lobes: acne). three makes
+that flag a uniform (WebGLRenderer.js, `p_uniforms.setValue('receiveShadow')`),
+not part of the program, so every crown was still built with
+`USE_SHADOWMAP` (three 0.186, the `shadowmap_vertex` and `worldpos_vertex`
+chunks):
+- on each vertex, a world position (two matrix-vector products), a shadow
+  normal (a mat3 and a normalise), and per shadow map a bias add and a
+  matrix-vector product into a vec4 varying (one on Phone, Low and Medium,
+  three cascades on High and Ultra);
+- on each pixel, the guarded `getShadow` (five PCF taps), and on High and
+  Ultra CSM's cascade selection: three unrolled iterations, each with two
+  depth compares.
+All of it to multiply by a shadow the crown never reads.
+
+**Built** (textures.js `CROWN_NO_SHADOW_HEAD`; on when `CROWN_SHADOW_CODE`
+is false, which the game does NOT ship): `rimLit` puts `#ifdef USE_SHADOWMAP / #undef USE_SHADOWMAP / #endif` at the
+head of both stages. three assembles a program as version + its own
+defines + the body, after including chunks, writing the light counts in as
+plain numbers (`replaceLightNums`) and unrolling loops (WebGLProgram.js), so
+the head comes after three's `#define USE_SHADOWMAP` and the counts are
+untouched. The program key is unchanged (`-rim` already holds these
+programs apart). `CROWN_SHADOW_CODE` true is the build before: the crown's
+shader text from HEAD's textures.js and from today's with the switch true
+are equal byte for byte, vertex, fragment and key (checked once with a
+script against `git show HEAD:src/textures.js`, again once the switch was
+put back to true; the test holds R1's text as the game's plus the head).
+That was 3 December 2026, before the crown glow; since 5 December the
+game's crown also carries the glow's insert, which R1's switch does not
+touch (*The glow in its final form*, below).
+
+**The four things checked before building:**
+1. **Who shares the material.** `rimLit` is applied only in vegetation.js
+   `materialFor` (`painted && role==='leaf'`); `painted` is a shipped part's
+   `paintAt`, which is also what writes the `flex` attribute
+   (mesh-assets.js), so the same leaf parts get `receiveShadow` false
+   (vegetation.js, `if(mesh.geometry.attributes.flex&&...role==='leaf')`).
+   Bare winter trees (`bareParts`) are bark plus `keep` roles (only
+   `accent`), never a leaf. Every copy the cull makes on the material
+   (instance-cull.js): the shadow-twin casters set it false, the far, tiny,
+   fade and see-through meshes copy it. Nothing else in `src/` takes a
+   crown's material: far-trees.js, clubhouse, homes and props have their
+   own. In Node, tests/crown-glow.test.mjs builds Classic Parkland, the
+   Pacific Northwest and Hawaiian Resort on all five tiers' cull settings
+   and finds no mesh on a crown's material receiving; in the game, all five
+   tiers on Classic Parkland: 59 to 104 such meshes, none receiving.
+2. **What else reads shadow-only names.** None. The haze (mist.js) and the
+   cloud shadows (cloud-shadows.js, both forms) use their own world point
+   (world-point.js says why: three's `worldPosition` is declared only under
+   its own conditions); the wind, the snow, the dissolve (instance-cull.js
+   `ditherFade`, which prepends its varyings before the head), the rim,
+   world-point.js and light-skip.js name nothing from the shadow chunks.
+3. **The lamps and the light counts.** The counts are text, so the head
+   does not touch them. Under floodlights a spot light's coordinate
+   (`vSpotLightCoord`) and the world position it is made from are worked
+   out OUTSIDE `USE_SHADOWMAP` in three (they also carry a spot's projected
+   picture), so they stay; only the normal's bias and the lookups go. So
+   "the same by day and under the lamps" holds for the lookups, not for the
+   whole vertex saving: at night with lamps the vertex still makes the
+   world position and the lamps' coordinates.
+4. **CSM (High, Ultra).** With `USE_SHADOWMAP` undefined, CSM's chunk
+   (three/addons CSMShader) skips both shadowed branches and takes its
+   `#elif ( NUM_DIR_LIGHT_SHADOWS > 0 )` branch: one
+   `getDirectionalLightInfo(directionalLights[0])` and one `RE_Direct`.
+   Before, exactly one cascade's `RE_Direct` ran per pixel: the ranges
+   start at 0 and are contiguous (CSM.js, `prev = breaks[i - 1] || 0`) and
+   the last is open-ended, and with `receiveShadow` false its colour was
+   not multiplied. renderer.js gives every cascade light the same colour,
+   intensity and direction, and three sorts shadow-casting lights first, so
+   `directionalLights[0]` is a cascade. The zero-intensity sun is counted
+   in `NUM_DIR_LIGHTS` and runs in the non-casting loop identically in both.
+   Only crown programs carry the head; bark, the ground and everything else
+   keep their cascade loop (the test checks bark).
+
+**The Node test** (tests/crown-glow.test.mjs) builds the crown's text as
+three does (includes, light counts, unrolled loops, three's defines first)
+and runs it through a small preprocessor that throws on any `#if` it cannot
+read; by day (one map), with cascades, and under eight lamps four casting,
+with and without cascades: after, no `vDirectionalShadowCoord`,
+`directionalShadowMatrix`, `shadowNormalBias`, `getShadow(`,
+`directionalShadowMap` or `spotShadowMap`, and by day no `worldPosition`
+or `shadowWorldNormal`; before, the same preprocessor finds all of them.
+
+**In the real game** (a hooked capture build, bench/shots/dist-2-b2-r1,
+against bench/shots/dist-2-bankrays, the hooked build of HEAD's source
+apart from one comment; Chrome on ANGLE D3D11, the owner's card while a
+game ran; 1600 x 900, Classic Parkland, seed FAIRWAY, the clock and the
+wind held, the 3D clouds hidden; script
+docs/studies/fairway-1-0/p2-crown-glow/capture-r1.mjs, local):
+- **No compile or link error on any tier**: Phone, Low, Medium, High and
+  Ultra, 121 to 161 programs a load, every one linked (`LINK_STATUS` read
+  for each), no console error. Warnings were the same kind in both builds
+  (below).
+- **The linked crown programs** (found as the renderer's programs whose
+  key carries `-rim`: 12 a load, 8 on Ultra, 15 at night; the main one's
+  key ends `breeze-wind-v3-1-false-true-true-false-true-rim0.35`): their
+  ACTIVE uniforms, read from the linked program, before on Medium:
+  `directionalShadowMap[0]`, `directionalShadowMatrix[0]`,
+  `directionalLightShadows[0].*` and `receiveShadow`; before on High, the
+  three cascades' `directionalLightShadows[0..2].*`, `CSM_cascades[0]` and
+  `shadowFar` as well, also at night under the lamps. **After, on every
+  tier and at night: none** (0 crown programs of 12, 8 or 15 with any).
+  An active uniform is one the driver's compiler kept, so the shadow code
+  and the cascade selection are gone from the card's program, not just
+  from the text. The driver's translated source could not be read: three
+  deletes its shaders once linked, and `getTranslatedShaderSource` then
+  refuses; the raw source still names everything, inside `#ifdef` blocks.
+- **Pixels** (each pair the same view and moment; "noise" is the build
+  before loaded twice):
+  | View | After vs before: differ, over 2 levels, largest | Noise: differ, over 2, largest |
+  | --- | --- | --- |
+  | Medium, noon, a stand of trees | 5, 5, 116 | 7, 7, 116 |
+  | Medium, noon, hole 1's tee | 1,253, 272, 109 | 1,435, 571, 109 |
+  | High, noon, a stand of trees | 4,307, 53, 118 | 4,292, 37, 119 |
+  | High, noon, hole 1's tee | 1,626, 10, 87 | 1,976, 3, 83 |
+  | High, night, floodlit (57 lamps, 3 casting), hole 1's tee | 153, 6, 136 | 17, 2, 135 |
+
+  Of 1,440,000 pixels. By day the change sits inside the two-load noise.
+  At night it is a little above it: 136 more pixels, all but four of them
+  one or two levels of 255, which by eye on the amplified difference is
+  scattered single pixels, nothing on a crown's shape. Not chased further
+  (the lamps' maps are redrawn on their own beat, and a two-level step is
+  under what a player can see). Sheets:
+  bench/shots/overhaul/p2-crown-sheets/p2-crown-r1-{medium,high}-b2-r1.jpg
+  (local).
+- **Found on the way, not caused by this:** High logs about 245
+  `GL_INVALID_OPERATION: ... Mismatch between texture format and sampler
+  type (signed/unsigned/float/shadow)` warnings a load, in the build before
+  (both loads) as in this one, so some draw on High is being refused by
+  the driver today. Not looked into here. The ground program's
+  `X4000: use of potentially uninitialized variable (f_groundPaint)`
+  appeared once, on this build's first High load only; the ground program
+  is unchanged, so it is likely the browser's compile cache. Every load
+  also logged `getTranslatedShaderSource` refusals: the capture's own
+  reading.
+
+**Not measured, not seen:** no frame measurement (the owner was gaming).
+Not played; the whole suite not run (the test files for what changed
+were). Ultra, Phone and Low were checked for errors and programs, not
+pictured; golden hour not pictured (nothing hourly changes in R1).
+
+**Why R1 is off: the floodlight freeze (3 December 2026).** The smoke
+journey `floodlit-night` (Ultra, "Surprise me", a random course each run,
+a round that starts at midday, then "Floodlight the course" ticked in the
+clock settings about a second into play, failing on any frame over 500 ms
+in the next three seconds) was run one at a time beside the owner's game,
+alternating a plain build with R1 on (`dist/`) and one of the build before
+(the session's `bench/ab/2-s4`, HEAD 547e111a):
+- With R1 on: **6 of 16 runs froze** (the session's 8: 950, 733 and 933
+  ms, on Rectory Heights, seed QUARRY-6768, and Fan Palm Walk Village Golf
+  Links, seed WILDFLOWER-2252, among them; this build's 8: 817, 4,366 and
+  1,117 ms).
+- The build before: **0 of 14** (the session's 7 and 3 earlier tonight,
+  this build's 4).
+So it is R1's, not the busy card alone: the same journey had failed beside
+a game on 0.9.24 and 0.9.25 alike (DONE.md, *Known wrong: floodlit-night
+fails beside a game*), but not once tonight on the build before.
+
+**What was tried, and not found.** A capture (docs/studies/fairway-1-0/
+p2-crown-glow/flood-switch.mjs, local; Ultra, 1600 x 900, the hooked
+builds of each) built the course with `lab.course` (the loading screen's
+warm-ups included), lights off at noon, then switched them on with
+`lab.floodlights(true)` and counted GL calls for three seconds: programs
+three created, shaders compiled, programs linked, and every GL program
+used for the first time (on ANGLE's Direct3D a program is finished at its
+first draw), named by three's key. Five courses (Classic Parkland FAIRWAY
+and QUARRY-6768, Fan Palm Walk WILDFLOWER-2252, Pacific Northwest FAIRWAY),
+switched after settling and 0.8 s after the build:
+- **In both builds alike, at every switch: 0 programs created, 0 shaders
+  compiled, 0 links;** 20 to 25 programs drawn for the first time, the same
+  keys in both builds (the lamp-state versions the warm-up builds but never
+  draws, crowns and their fade copies among them, all within 90 ms of the
+  switch, plus three ground-cover ones later).
+- **No freeze in either build** (worst frame 33 to 133 ms in ten loads).
+So R1 changes nothing three does at the switch, and the lab path did not
+reproduce the freeze; what the smoke path does differently (the round
+opened from the menu with night and the lights saved on, the switch from
+the settings panel) was not traced within the budget. Guesses, unproved:
+that the lamp-state crown programs, first drawn at the switch, cost the
+driver more with R1's text than without (it differs: the shadow uniforms
+gone, the lamps' coordinate kept); or that a cold driver shader cache for
+R1's new text is what the smoke runs met. To try next: the smoke journey
+itself with the first-use and link counts added (as `no-late-shaders`
+counts programs), and drawing the lamp-state programs once behind the
+loading screen (as `drawEverythingOnce` does for the day state).
+
+#### Steps 3 and 4: the trial at three strengths, a capture's pick (5 December 2026, removed the same day)
+
+The record of the trial; everything named here as code was removed on 5
+December 2026 and replaced by the final glow (*The glow in its final form*,
+below). The owner asked for pictures to pick a strength from; none existed
+because the glow itself had never been built. It was built as a **trial
+that was OFF in the game**, drawn only when a capture picked a strength, as
+`view.rainPick` served the shower:
+- **What a pick inserted.** textures.js `rimLit(material, strength, view)`:
+  with `view.crownGlowPick` set to 'mild', 'medium' or 'strong', the
+  crown's fragment gained, after `#include <lights_toon_pars_fragment>`,
+  `RE_Direct_Crown` (a copy of three's `RE_Direct_Toon`) and `#undef
+  RE_Direct` / `#define RE_Direct RE_Direct_Crown` (`crownGlowGlsl`). Its
+  coordinate was `glowCoord`'s pull: `mix(base, max(base, ceil), crownGlow
+  x isSun x behind^2 x edge)`, p 1 (`GLOW_EDGE`), with one ramp read;
+  `isSun` kept the lamps out. One uniform, `crownGlow`, written each frame
+  from `solarState().crownGlow` while a pick was set (0 otherwise): no
+  program per hour. The program key gained `-glow1-<pick>`; a missing
+  anchor threw. The insert's place, the one uniform and the throw are kept
+  in the final form.
+- **The three ceilings, PLACED** (daylight.js `CROWN_GLOW`): mild 0.55
+  (called "subtle" on the sheets), medium 0.7, strong 0.85; the sunlit side
+  reaches 250 of 255 on the ramp, so none passed it.
+- **Off in the game.** Nothing in the game set a pick: only renderer.js
+  `setCrownGlowPick`, a capture handle, which marked every material
+  carrying `userData.crownRim` (the crowns and the cull's copies of them)
+  for a new program. Unpicked, a crown's shader text and program key were
+  the build before's to the character (tests/crown-glow-trial.test.mjs,
+  pinned in tests/fixtures/crown-unpicked-shaders.json; that pin is now the
+  final glow switched off).
+- **R1 was untouched and still off** (`CROWN_SHADOW_CODE` true): the
+  floodlight freeze above was still not understood, so the glow could not
+  be paid for by R1. It still cannot; the final glow goes on without it.
+- **The pictures** (docs/studies/fairway-1-0/p2-crown-glow/make-glow.mjs,
+  local): Classic Parkland and the Pacific Northwest, High and Medium,
+  golden hour (sun 6 degrees up) and ten minutes before sunset, a crown
+  between the eye and the sun from 35 m and the same crown side-lit (no
+  glow expected), four panels a sheet (off, subtle, medium, strong).
+- **The owner's answer, 5 December 2026, 11:14 am, on the work page: "E:
+  Make it bolder and show me again".** The sheets retaken at 6:39 am (the
+  first set was shot from the wrong side) had been counted per pixel: mild
+  changes nothing an eye could find, medium 2 to 4% of the picture by a
+  hair, strong about a tenth of the picture slightly at golden hour and 2
+  to 4% at sunset.
+
+#### Why the trial was faint, and three bolder candidates (5 December 2026)
+
+**The owner's answer, 5 December 2026, 12:02 pm, on the work page
+(`q-p2-crown-glow-2`): "B: Bolder 1, brighter leaves".** bold1 became the
+game's glow (next subsection); the other candidates and the trial's three
+strengths were removed the same day. What follows is the record of how the
+candidates were found and judged; the names in it (`CROWN_GLOW_BOLD`,
+`boldGlow`, `crownGlowBoldGlsl`, the picks) no longer exist.
+
+**Why it was faint, measured in the page** (an instrumented copy drawing
+only the crowns, each pixel writing the shader's own values; Classic
+Parkland, High, seed FAIRWAY, the "into" view, sun 6.0 degrees up, the hour
+curve at 1.00; `docs/studies/fairway-1-0/p2-crown-glow/diag-glow.mjs`,
+local). Medians over all the joined foreground crowns (397,000 pixels):
+
+| part of the crown | behind | behind^2 | edge | weight | coordinate, off to strong | ramp of 255, off to strong |
+|---|---|---|---|---|---|---|
+| outline | .77 | .59 | .68 | .49 | .27 to .55 | about 95 to 146 |
+| outer crown | .89 | .79 | .82 | .62 | .37 to .68 | about 111 to 181 |
+| middle | .86 | .74 | .40 | .29 | .21 to .40 | about 78 to 119 |
+
+(The ramp values are worked from the coordinates. Medium reads the same:
+outer crown weight .62, coordinate .37 to .68.)
+- **Not the shadows.** A painted crown receives none: 0 of 103 crown meshes
+  on High and 0 of 61 on Medium have `receiveShadow`, so three hands
+  `RE_Direct` the sun's colour whole. The cloud shade read 1.0 on both.
+- **The sun's own term is a minority of a back-lit crown's light.** On the
+  outer crown, with strong on: the sun's term about 0.020, the sky's fill
+  about 0.015, the older sky rim (`rimLit`'s `lights_fragment_end` part,
+  on in the game) about 0.019; read at 8-bit precision, about 10% either
+  way. The pull acts on the first only, raising it about 1.6 times: about
+  17% more light in all, about 4 screen levels.
+- **There is almost no room under the sunlit side.** At that hour the sun
+  is deep orange (linear 2.99, 0.93, 0.40) and a green leaf returns little
+  of it. The crowns in the picture average 43.9 of 255 with the glow off,
+  49.3 at strong, and the same crowns' lit faces seen from the sun's side
+  51.2; pulling fully to the lit side with a wider reach gave only 53.5.
+  The design's rule, never brighter than the sunlit side, left about 7
+  levels, and strong already used 5.4.
+So a glow an eye can find has to pass the sunlit side. All three
+candidates do, which design A forbade; that is put to the owner in pictures.
+
+**The candidates** (daylight.js `CROWN_GLOW_BOLD` and `boldGlow`, textures.js
+`crownGlowBoldGlsl`, all removed 5 December 2026; picks 'bold1', 'bold2',
+'bold3' beside the trial's three). Every number is **PLACED**, picked by eye from prototype pictures,
+not measured or published. The weight is `crownGlow x isSun x behind^b x
+edge^e`, the coordinate pulled toward `ceil` by it as before:
+- **bold1, "brighter leaves":** ceil 1, e 1, b 2; the sun's term on the
+  leaf times (1 + 1.5 x weight). The leaf's own colour, brighter. Adds one
+  multiply-add to the trial's shader.
+- **bold2, "light through the leaves":** ceil .85, e 1.5 (edge x
+  sqrt(edge)), b 2; adds the sun's colour x the leaf's hue (its colour over
+  its largest channel) mixed 25% toward (0.7, 1, 0.25), x 0.3 x weight / pi.
+- **bold3, "golden edge":** ceil .85, e 3, b 3; the same added light at 1.0
+  x weight, mixed 70% toward (1, 0.85, 0.35).
+No texture read beyond the ramp's one, no `pow`, no branch. Every added
+term is times `directLight.color`, so a lamp (`isSun` 0), the sun's
+zero-strength twin on High and Ultra and the moon add nothing.
+
+**Pictured and counted** (`make-glow-bold.mjs`, local; hooked build in
+`bench/shots/glow-bold`; seventeen sheets, `bench/shots/overhaul/
+p2-crown-glow-sheets/bold-*.jpg`; the clock held, so panels differ only by
+the pick). Average change of the crown pixels against off, of 255, the
+"into" view then the "side" view:
+
+| | today's strong | bold1 | bold2 | bold3 |
+|---|---|---|---|---|
+| Classic Parkland, Medium, golden | +4.4 / -0.2 | +17.5 / +0.7 | +30.7 / +1.9 | +55.3 / +2.6 |
+| Classic Parkland, High, golden | +3.2 / -0.2 | +12.8 / +0.7 | +22.5 / +1.9 | +40.6 / +2.6 |
+| Pacific Northwest, High, golden | +2.3 / -0.3 | +9.6 / +0.4 | +19.5 / +2.0 | +33.3 / +2.9 |
+| Pacific Northwest, Medium, golden (into only) | +2.6 | +10.8 | +22.0 | +37.4 |
+| Classic Parkland, Medium, sunset (into only) | +2.3 | +9.3 | +18.2 | +38.4 |
+
+Across the "into" panels the candidates change the crowns 3.1 to 4.2, 5.3
+to 8.5 and 10.5 to 16.7 times as much as strong does; side-lit, 2.9 levels
+at most. In the "into" view at golden hour on Medium the crowns average 62,
+69 and 99 against 51 to 52 for the lit face. On a whole hole toward the low
+sun (hole 13 from behind the tee): +4.3, +6.0, +9.1 against +1.1 for
+strong, and only the crowns standing against the sun light up. The
+Classic Parkland High "into" mask caught some pixels that are not crown
+(off averages 71 where the prototype read 44), so its rises are understated.
+
+**Seen by the session** (four of the seventeen sheets): bold1 stays green
+and keeps each crown's lobes; bold2 reads most as light through leaves but
+lifts a fir evenly, so its tiers flatten; bold3 is the most striking and
+turns firs and a broadleaf gold, which can read as autumn; nothing shows
+side-lit beyond one crown at the picture's sunward edge. **Not seen:** in
+motion; on Phone, Low or Ultra; on pale or autumn species or palms; where a
+crown swaps to its middle or far version (both since pictured for the
+final glow, next subsection). The far trees' flat pictures got no glow.
+None of the candidates was measured or run through the whole suite or
+smoke; the two test files passed, 7 of 7, at the time.
+
+#### The glow in its final form: Bolder 1, on in the game (5 December 2026)
+
+**On in the game on every tier. The whole suite passes, it measures level
+on every tier, `floodlit-night` passed 14 runs of 14 and all 54 smoke
+journeys pass (below); not played by a person.**
+
+**What it is.** Every painted crown's fragment (textures.js `rimLit`, when
+it is given a view and `view.crownGlowOff !== true`) gains
+`CROWN_GLOW_GLSL` after `#include <lights_toon_pars_fragment>`, the trial's
+place: `RE_Direct_Crown`, three's toon light with the glow, replacing
+`RE_Direct`. The program key gains `-glow`; a missing anchor throws. Its
+numbers (daylight.js, all **PLACED**: the owner's pick by eye from
+pictures, not measured or published):
+- `CROWN_GLOW_CEIL` 1: the ramp coordinate the pull goes toward, the top of
+  the ramp, the sunlit side.
+- `CROWN_GLOW_BEHIND_POW` 2: behind's power, how narrow the angle to the
+  sun it shows in.
+- `CROWN_GLOW_EDGE_POW` 1: edge's power, how fast it falls from the
+  silhouette toward the middle.
+- `CROWN_GLOW_GAIN` 1.5: the sun's term on the leaf is times (1 + 1.5 x w).
+The weight is `w = crownGlow x isSun x behind^2 x edge` (the powers are
+whole numbers, written as plain multiplies), the coordinate `mix(base,
+max(base, 1), w)`. daylight.js `crownGlowAt(base, glow, behind, edge)`
+works the same numbers in JavaScript and returns `{w, coord, gain}`; the
+tests read the shader's own text against it. One ramp read, no branch, no
+`pow`. On a round crown with the sun dead behind it, glow 1, the
+coordinate and gain at r .5, .866 and 1 are .192 and 1.201, .625 and 1.75,
+1 and 2.5 (tests/crown-glow.test.mjs); the middle of the disc does not move.
+The hour curve is step 1's, unchanged (`crownGlow`, whole from 6 to 2
+degrees of sun, 0 from 20 up and under the moon).
+
+**It passes the crown's sunlit side, on purpose.** Design A's rule, never
+brighter than the sunlit side, left about 7 levels of 255 and read as
+nothing (*Why the trial was faint*, above). The owner picked from pictures
+a glow that passes it; that pick overrides the rule.
+
+**Where it is not drawn.** `isSun` keeps the lamps out, and the added light
+is times `directLight.color`, so the sun's zero-strength twin on High and
+Ultra and the moon add nothing. renderer.js writes the one uniform every
+frame from `solarState().crownGlow` (one program whatever the hour) and
+sets it to 0 for a blueprint course. A crown built with no view (no
+uniform to drive) gets no glow. The flat pictures of trees past the
+property line (far-trees.js) are not painted crowns and get none.
+
+**The capture switch.** renderer.js `setCrownGlowPick('off')` sets
+`view.crownGlowOff` and marks every `userData.crownRim` material for a new
+program; the crown's shader text and key are then the build before the
+glow's to the character (tests/fixtures/crown-unpicked-shaders.json). Any
+other value puts the glow back. It is for captures and frame measurements
+only; nothing in the game calls it (tests/crown-glow-trial.test.mjs checks
+every file in `src/`).
+
+**Passed over in the same pictures:** mild, medium and strong (the trial's
+ceilings, under the sunlit side), bold2 (light through the leaves) and
+bold3 (a golden edge).
+
+**Pictured: the swap between a crown's versions** (a separate hooked build
+of the final code, `bench/shots/glow-final`;
+`docs/studies/fairway-1-0/p2-crown-glow/make-glow-swap.mjs`, local; sheets
+`bench/shots/overhaul/p2-crown-glow-sheets/swap-final-parkland-<tier>.jpg`).
+A line of trees toward the low sun on Classic Parkland, seed FAIRWAY, sun 6
+degrees up, all five tiers, glow off against on. Mean change of crown
+pixels, on minus off, of 255, in a plain render of the crowns only, by
+distance band:
+
+| tier | 30-60 m | 60-90 | 90-130 | 130-180 | 180-250 | 250-350 | 350-500 | 500-750 | 750-1100 | beyond |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Phone | 22.2 | 19.0 | 18.7 | 18.6 | 17.0 | 17.8 | 11.6 | 7.9 | 0.9 | 0 |
+| Low | 21.5 | 17.9 | 17.9 | 18.0 | 17.2 | 16.8 | 13.4 | 11.6 | 3.1 | 0 |
+| High | 21.6 | 18.2 | 18.2 | 18.6 | 17.9 | 16.6 | 14.5 | 12.9 | 5.4 | 0 |
+| Ultra | 21.5 | 18.0 | 17.8 | 18.0 | 17.3 | 16.2 | 14.3 | 13.1 | 5.6 | 0 |
+
+Medium reads as High within about 1 level. By version of the crown on High:
+whole 13 to 23, the far mesh 15 to 18.5 from 130 m, the tiny twin 10 to 13,
+the surround's flat pictures 0. Phone's crowns are the far mesh from 60 m
+and read 18 to 19 there. So no step between a crown's whole, fading,
+far-mesh and twin versions that the eye found in the two sheets the session
+looked at (High and Phone). The flat pictures of trees past the property
+line get no glow, a step of about 13 levels where they take over; in this
+view they stand behind nearer trees, and that step was not isolated in a
+picture.
+
+**Pictured earlier at the same numbers** (the trial build's 'bold1'): the
+"into" and "side" views on Classic Parkland and the Pacific Northwest, High
+and Medium, at golden hour and ten minutes before sunset, and on Classic
+Parkland on Phone, Low and Ultra at golden hour. Crowns into the sun rise
+17.7 (Phone), 16.8 (Low), 11.8 (Ultra), 12.8 (High) and 17.5 (Medium) of
+255; side-lit 0.7 to 2.5. The session looked at the Phone and Ultra sheets;
+Low was counted, not looked at.
+
+**Tested:** tests/crown-glow.test.mjs and tests/crown-glow-trial.test.mjs
+pass (8 tests), and tests/daylight.test.mjs passes. R1's tests in
+crown-glow.test.mjs build the crown with no view, so without the glow: R1
+and the glow together are not tested. `node tools/biome-fingerprint.mjs
+--check`: every biome unchanged; rendering only, no version number moves.
+
+**The whole test suite** (5 December, 12:33 pm): 2,241 tests in 286 files,
+2,240 pass, none fail.
+
+**Frame time: level on every tier, not faster** (5 December 2026, 12:34 to
+2:20 pm, the card free; one job, `docs/studies/fairway-1-0/p2-glow-measure.sh`,
+local). `bench/ab/2-c6` (e0ff6fc0, the build before) against `bench/ab/2-glow`
+(the working tree with the glow), Classic Parkland, `tools/frame-ab.mjs`,
+four rounds, the tee and the view toward the sun; three repeats at noon (the
+shader has no branch, so noon pays for the glow's instructions too) and one
+pass at golden hour, where the glow is drawn. The best-load line, card
+milliseconds before to after, and the difference:
+
+| tier | noon, tee (mean of 3) | noon, toward the sun (mean of 3) | golden, tee (1 pass) | golden, toward the sun (1 pass) |
+|---|---|---|---|---|
+| Phone | 0.31 to 0.31, +0.1% | 0.10 to 0.10, 0.0% | 0.31 to 0.31, -2.6% | 0.28 to 0.28, +0.7% |
+| Low | 0.48 to 0.48, 0.0% | 0.25 to 0.25, -1.2% | 0.46 to 0.45, -0.9% | 0.47 to 0.47, -0.2% |
+| Medium | 0.91 to 0.92, +0.3% | 0.34 to 0.34, -0.6% | 0.95 to 0.96, +0.5% | 1.01 to 1.01, +0.3% |
+| High | 1.55 to 1.56, +0.6% | 0.92 to 0.91, -1.3% | 1.74 to 1.76, +0.7% | 2.46 to 2.47, +0.5% |
+| Ultra | 2.11 to 2.11, +0.1% | 1.29 to 1.30, +0.3% | 2.41 to 2.40, -0.2% | 3.50 to 3.50, -0.1% |
+
+No mean of three passes 2% either way (the rule's line for a second run),
+so nothing was run again; single runs spread from -3.2% to +2.1%. The draw
+calls are the same in both builds on every tier. The Phone tee at golden
+hour, -2.6%, is one pass and is not claimed as a saving. **Level, which the
+owner's standing answer covers for a look they picked** ("Yes: level is fine
+for a look I picked", 4 December); it is not reported as faster anywhere.
+Raw: `bench/ab/p2-glow-s{1,2,3}-noon-parkland-<tier>.json`,
+`bench/ab/p2-glow-golden-parkland-<tier>.json` (ignored).
+
+**The floodlights and the play-through** (5 December 2026, 2:47 to 3:07 pm,
+the card free, at the owner's word to replace the build: "yes please make a
+fresh build"; `docs/studies/fairway-1-0/p2-glow-checks.sh`, local). `dist/`
+was rebuilt from the tree with the glow (a copy in `bench/ab/2-glow-dist`).
+`floodlit-night` (Ultra; it fails on any frame over 500 ms in the three
+seconds after the lamps come on) was run fourteen times one after another:
+**14 of 14 passed.** R1's change to the same crowns' shader text had frozen
+it in 6 runs of 16, cause never found, so the glow, which also changes the
+crown's text on every tier, was held to this before it was committed; those
+R1 runs were beside the owner's game and these were not, so this shows the
+glow does not freeze it with the card free and no more. Then every smoke
+journey (`node tools/smoke-shards.mjs`): **54 of 54 passed** in 624 s.
+**Not seen:** in motion; at dawn; on the other
+thirteen landscapes; on pale or autumn species or palms; on a built course.
+
+### Step B3: greens that stay lit at a low sun (4 December 2026)
+
+**Status: SWITCHED ON at medium on 4 December 2026, at the owner's word**
+(`ground.js GREENS_LIT_CODE = true`, the ground's program key v89). On the
+work page, 12:13 pm, to "Greens in evening shade: how much light should
+they keep?" the owner answered "Medium"; to "The greens light measures
+level, not faster. Is level enough to switch it on?" the owner answered
+"Yes: level is enough for the greens light". It measured level, not faster
+(*Frame measurement* at the end); B3 on with P1 against the build before
+both was never measured in one run. Until then it was built and switched
+off. The saving P1 is ON
+(`FAR_FLOOR_SKIP = true`); P2 (`SUN_TERMS_ON_CPU`) and P3
+(`ground-bake.js BAKE_DECODE_ONCE`) are built and OFF. Seen in stills on
+Medium and High on Classic Parkland, the Pacific Northwest and Desert Resort,
+and on Phone on Classic Parkland; on Low and Ultra since (Classic Parkland
+hole 13, sun 10 degrees, below). **Not played, not seen in motion, not seen
+on a built course.** Plan and study
+scripts: `docs/studies/fairway-1-0/p2-greens-lit/` (local).
+
+**The problem.** At a low sun a putting green in a tree's or a hill's cast
+shadow was drawn very dark (seen at golden hour on Classic Parkland's
+`green-low-golden`, *Step B1* and *The dusk trial* above, with the evening
+fill at medium). Inside a cast shadow the ground is lit by the hemisphere's
+sky half alone. Worked by hand at 8.1 degrees of sun, assuming a key colour
+near `#fff0d6` (each landscape's `sunColor` not read): a sunlit flat green
+gets about .92 direct (`SUN` 3.05 x the warm key, luminance about .51, x the
+ramp at .57, about 152/255) plus about .67 from the sky (`#cce5ff` pulled 44%
+to DUSK, the medium fill's gain about 1.15, x `HEMI` .95); in full shadow it
+keeps the .67 only, **about 42% of its sunlit light**, before the tone curve
+squeezes the darks further. Reasoned, not measured.
+
+**Why the earlier plan's "ramp floor" cannot work** (the local piece 2 plan's
+B3: "the ramp lookup gets a floor that rises as the sun drops"). three
+multiplies the sun's light by the shadow BEFORE the toon ramp is read:
+`directLight.color *= getShadow(...)` in `lights_fragment_begin` (CSM's copy,
+`CSMShader.js`, has the line three times), then `RE_Direct_Toon` takes
+`ramp(N.L) * directLight.color`. Inside a cast shadow any ramp value is
+multiplied by zero. A floor would brighten only greens already in the sun --
+the floodlit look -- and leave the shadowed green exactly as dark. Dropped
+before anything was built.
+
+**What the model does (design A, `src/greens-lit.js`).** On the putting
+surface the directional shadow is drawn a share weaker. three's `getShadow`
+returns `mix(1, shadow, shadowIntensity)`; the ground's program multiplies
+that intensity by `groundKeep = 1 - lift x share`. A lit pixel (shadow 1) is
+exactly as lit as before at any lift; a fully shadowed one gets `lift x
+share` of the sun's own light back -- its warm colour and its ramp -- and
+never more than it would have in the sun. The shadow's shape and soft edge
+stay. Floodlight shadows (spot lights, `spotLightShadow.shadowIntensity`) are
+a different line and are never thinned.
+- How: the ground's `onBeforeCompile` replaces `#include
+  <lights_fragment_begin>` with the chunk's text as it stands in
+  `T.ShaderChunk` at that moment, every `directionalLightShadow.
+  shadowIntensity` times `groundKeep` (`thinGroundShadow`). CSM swaps its own
+  chunk into `T.ShaderChunk` when the cascades are made, before any course
+  material compiles, and light-skip.js patches whichever chunk is there, so
+  this is the text the include would have given, with one change.
+- The weight `puttShare` is worked out at the end of the turf, after every
+  surface code is final, from the green's signed edge distance (`greenD`, the
+  built field's on a built course).
+- The strength is one uniform (`greenShadeLift`), written each frame by
+  renderer.js `updateDaylight` from the sun's height; a capture build sets
+  `__view.greenLightPick` ('off', 'mild', 'medium', 'strong') to show every
+  strength from one build.
+
+**PLACED** (chosen, not measured or published):
+- The curve, in degrees of sun above the horizon: nothing from **20** up
+  (`GREEN_FROM`; every landscape's noon is 35 or more), whole by **8**
+  (`GREEN_FULL`), held whole down to **2** (`GREEN_HOLD`), back to nothing at
+  **0**, the horizon (`GREEN_END`), and nothing below. It reaches 0 smoothly
+  at the horizon, so nothing steps at sunset or sunrise, where the key light
+  hands over to the moon. It reads the sun's height only: dawn takes the
+  same light as dusk. (The plan held it whole to the horizon; built, it fades
+  out from 2 degrees so there is no step.) The lowest default-hour sun among
+  the playable landscapes is printed by the test; it stays under .01 there.
+- The strengths, the share of the sunlight a cast shadow takes that is let
+  back when the curve is whole: **mild .25, medium .4, strong .55** (and `off`
+  0), **medium** the default (`GREEN_LIGHT_PICK`). By the hand figures above,
+  a shadowed green goes from about 42% of the sunlit green's light to about
+  57%, 65% or 74%.
+- The reach: 1 on the whole green, falling smoothly to 0 over the first
+  **1.5 m** past its edge whatever ground lies there (`GREEN_FADE`), 0 on sand
+  and water. Not gated to the fringe: a course from the builder has no collar
+  (`builtFringe` 0) and a fringe gate would step from 1 to 0 at the green's own
+  edge.
+
+The share of the sun's light let back on a green in full cast shadow, by the
+sun's height (tests/greens-lit.test.mjs prints it):
+
+| Sun, degrees | Mild | Medium | Strong |
+| --- | --- | --- | --- |
+| 25, 20 | 0 | 0 | 0 |
+| 15 | 9.4% | 15.0% | 20.7% |
+| 12 | 18.5% | 29.6% | 40.7% |
+| 10 | 23.1% | 37.0% | 50.9% |
+| 8 to 2 | 25% | 40% | 55% |
+| 1 | 12.5% | 20% | 27.5% |
+| 0 and under | 0 | 0 | 0 |
+
+**Cost** (reasoned, not run): about 8 operations a ground pixel (the weight's
+smoothstep and test, two multiplies, the multiply at the shadow call), no
+texture read, no varying, no new sampler (confirmed: the ground programs'
+sampler counts are the build before's on all five tiers); the Phone tier's
+baked ground about 5.
+
+**The Phone path, and a bug found in pictures.** The Phone tier draws its
+near ground from pictures painted before light (ground-bake.js), so its small
+program cannot work out the weight: the painter writes it into each
+picture's alpha and `bakeFragment` mixes it with the colour. The first build
+wrote the weight itself and cleared the pictures with alpha 0. **three
+premultiplies the clear colour by its alpha**, so the cleared texels came out
+black instead of the rough's colour the pictures are cleared to (so their
+edges fade into rough). It showed as the course picture's RGB hashing
+differently from the build before's, and a cleared corner reading (0, 0, 0,
+0). Fixed by writing ONE MINUS the weight: the clear keeps its alpha 1 (no
+weight where nothing is painted) and its colour. After the fix the course
+picture's RGB hashes the same as the build before's (7449f382, Classic
+Parkland), only the alpha differs, and the weight reads back 255 on the
+green and 1 m inside its edge, 197 at 0.75 m past it (the course picture's
+texel is 0.94 m), 0 at 6 m and in a cleared corner.
+
+**The savings built beside it** (whether they pay for it is under *Frame
+measurement* below: on Desert Resort's Phone, Low and Medium yes, on a
+landscape ringed by painted forest no), each its
+own switch, each with its "before"
+value giving the build before's text to the character
+(tests/greens-lit.test.mjs; `before-text.mjs` against 4edf5a87, IDENTICAL on
+Classic Parkland, Desert Resort, Mountain and Seaside Links and the Phone
+baked ground):
+- **P1, `FAR_FLOOR_SKIP`, ON, exact by construction.** Past the property
+  line the painted forest's floor (the groves, a nine-cell jittered search
+  with eighteen `sin` hashes, two more noises) was worked out on every far
+  pixel and mixed in at its weight `mask`; the search fed a term weighted
+  `mSharp`. Now: the whole block is skipped on a landscape that paints no
+  floor (`farPaint` 0: the desert's record, so Desert Resort and Desert
+  Mountain), the floor where `mask` is 0 (open country, cliffs, the sea, above
+  the treeline), the search where `mSharp` is 0 (a pixel over about 15.6 m of
+  ground: flat far ground past about 180 m from eye height on a 1080-line
+  screen, worked by hand). Exact because `mix(a, b, 0.)` is `a`, nothing
+  skipped writes anything read later (the test checks it), and the one
+  derivative (`fwidth(wp)`) moves only within the same branch, before the new
+  ones. It reaches all five tiers (the far ring is drawn with the full ground
+  program on every tier, Phone included). Program key v87 to v88.
+- **P2, `SUN_TERMS_ON_CPU`, OFF, not exact.** The raking light's bearing from
+  the sun (two normalises, a length, a smoothstep and a mix on every
+  non-water ground pixel), the green's rake and the sheen's cap read uniforms
+  only; on, they are worked out once on the processor (`groundSunTerms`).
+  JavaScript works in double, the card in single precision with its own
+  normalise and smoothstep, so a value can differ in its last bits and an
+  8-bit colour move one step on a rounding edge. Off for that reason; recent
+  NVIDIA cards may already work uniform-only arithmetic once, so its size on
+  the owner's card is unknown. Low to Ultra only.
+- **P3, `BAKE_DECODE_ONCE`, OFF, not exact.** The Phone baked ground mixes its
+  four pictures as stored and decodes once (three decodes fewer a pixel).
+  Where two squares blend (the last 6% of a square's half-width) the result
+  differs from today's by `2 w (1 - w) (sa - sb)^2`, at most half the squared
+  gap between the two stored values; exact elsewhere. Off for that reason.
+  So the Phone tier's near ground has no picture-identical saving; P1 reaches
+  only its far ring.
+
+**P1 changes no pixel.** Noon, a stepped clock (the same frames and game
+time in every load), a tee view and a view from 160 m up with far ground in
+it; differing pixels / largest channel difference, two loads of the default
+build against each other (the noise floor) and P1 off against on:
+
+| View | Two loads, same build | P1 off against on |
+| --- | --- | --- |
+| Phone, Classic Parkland, tee / high | 11/84, 5/128 | 7/112, 1/69 |
+| Phone, Pacific Northwest, tee / high | 4/120, 3/112 | 1/111, 5/112 |
+| Phone, Desert Resort, tee / high | 265/191, 96/44 | 111/188, 98/44 |
+| Medium, Classic Parkland, tee / high | 4/113, 301/109 | 0/0, 18/109 |
+| Medium, Pacific Northwest, tee / high | 17/105, 6/104 | 17/105, 10/119 |
+| Medium, Desert Resort, tee / high | 7/31, 191/52 | **242/68**, 194/53 |
+| Ultra, Classic Parkland, tee / high | 257/136, 327/110 | 245/125, 300/140 |
+| Ultra, Pacific Northwest, tee / high | 167/138, 362/100 | 175/138, 7/134 |
+| Ultra, Desert Resort, tee / high | 228/127, 10/46 | **372/127**, **196/58** |
+
+15 of 18 within the floor. The three over it (Desert Resort) were single
+loads that differed from every other load, the differing pixels scattered
+over the whole frame including near grass P1 cannot touch. More loads
+settled them: three of the default build and three with P1 off on each;
+the best match of a P1-off load to a default load was 1 pixel (Medium tee),
+3 (Medium high) and 5 to 8 (Ultra high); on Ultra's tee loads of either build
+differ from each other by 28 to 390 pixels, so that view cannot be judged
+tighter. Nowhere does P1 differ by more than two loads of one build do.
+
+**What the pictures show** (seed FAIRWAY, 18 holes, 1600 x 900; the capture
+tools' "golden hour" is the sun 5 degrees up; pictures at 10 degrees, the
+curve at .93, and 5, whole; sheets in
+`bench/shots/overhaul/p2-greens-lit-sheets/`, local):
+- `_find-parkland-medium-sun10.jpg`, `_find-pacnw-medium-sun10.jpg`,
+  `_find-dresort-medium-sun10.jpg`, `_find-parkland-medium-sundawn5.jpg`: every
+  green from straight above. At 10 degrees most greens on all three lie
+  partly in tree shadow, at 5 most wholly; the lift's footprint is the green
+  and its 1.5 m fade, nothing else.
+- `strength-parkland-medium-sun10-hole13-{close,approach,above}.jpg`: Off,
+  Mild, Medium, Strong where a tree's shadow crosses hole 13's green. Medium
+  lifts the shaded part so its mowing reads while the shadow stays plain.
+- `strength-parkland-medium-sun5-hole13-*.jpg`: the whole green in shade;
+  Medium and Strong make it a warm, lit-looking patch against dark
+  surroundings, its stripes clear; Strong reads as lit from somewhere.
+- `strength-parkland-high-sun10-hole13-*.jpg`, `-high-sun5-hole13-*.jpg`:
+  High matches Medium (the cascades' path).
+- `strength-pacnw-medium-sun10-hole11-*.jpg` (deep conifer shade) and
+  `strength-dresort-medium-sun10-hole5-*.jpg` (palm shadows).
+- `strength-parkland-medium-sun10-hole13-*-grid.jpg`: the putting grid, flow
+  and heat map draw over it unchanged.
+- `reach-parkland-medium-sun10-hole13.jpg`, `reach-dresort-medium-sun10-hole5.jpg`:
+  Off, Medium and |Medium - Off| x4 from 30 m above: only the green and its
+  fade lift; fairway and rough in the same shadow stay as they were.
+- `times-parkland-medium.jpg`: Off against Medium, stepped clock. Dawn (5
+  degrees) lifts (147,084 pixels); noon, ten minutes after sunset, moonlit
+  night and floodlit night differ by 2 to 17 pixels, the same as Off against
+  itself.
+- `phone-parkland-sun10-hole13.jpg`: the Phone tier, with the alpha read-back
+  above.
+- From eye height at 25 m (`green-low`) the green is a thin band and the
+  change a lighter band; from 9 m up it is plain.
+
+**Two looks for the owner to judge:**
+- **The green's outline shows inside a shadow that also covers the collar and
+  fairway**: the shadow is lighter on the green than beside it; the 1.5 m fade
+  is soft but visible from above (clearest on Desert Resort hole 5).
+- **The lifted light is the sun's own warm colour**, so a shaded green goes
+  olive-gold at a low sun, not cool like B1's shade.
+
+**Console** (B3 compiled in against the build before, all five tiers by day
+on Classic Parkland; floodlights lit on High and Ultra): no page or link
+errors; program counts identical (Phone 159, Low 155, Medium 155, High 159,
+Ultra 119; floodlit High 186, Ultra 119); every ground program linked; the
+ground programs' sampler counts identical. No new warning: an intermittent
+X4122 ("cannot be represented accurately in double precision"), the X4000
+"potentially uninitialized f_groundPaint", and on High and Ultra
+`GL_INVALID_OPERATION: Mismatch between texture format and sampler type`
+appear in both builds (the last not traced; it is not B3's). That check lit
+the floodlights on High and Ultra in the same page, and the earlier records
+have the Mismatch warning under floodlights only. A check by day alone (the
+sun 5 degrees up, floodlights off, four seconds a page, High and Ultra) on
+the capture builds of step A3, step 5, step 6 and both of B3's (off and on)
+logged no error and no warning on any of the ten pages. The control: the
+same script on step 6's build and B3's switched-on build, by day and then
+with the floodlights lit in the same page, logged the Mismatch warning on
+all four floodlit pages (High and Ultra, both builds) and on none by day
+(one day page logged the X4000 alone). So the script can see it, the warning
+is the floodlights', not a daytime one, and step 6's "no new warning"
+stands.
+
+**Frame measurement** (4 December 2026, 6:20 to 10:40 am, no game on the
+card; `tools/frame-ab.mjs`, four rounds, three tees and the all-sky view;
+each pair below is the median line then the best-load line, at tees 1, 5 and
+9; minus is less card work). Frozen builds: `bench/ab/2-s6` (step 6,
+4edf5a87), `2-b3` (this tree as committed: P1 on, B3 off), `2-b3-lit` (the
+same with `GREENS_LIT_CODE` true, the strength at its default, medium).
+
+*P1 alone, what is committed switched on (2-s6 against 2-b3, noon):*
+
+| Landscape, tier | Tee 1 | Tee 5 | Tee 9 |
+| --- | --- | --- | --- |
+| Desert Resort, Phone | -7.9 / -7.8% | -9.8 / -8.6% | -7.3 / -7.7% |
+| Desert Resort, Low | -8.4 / -4.1% | -7.0 / -3.8% | -2.4 / -3.0% |
+| Desert Resort, Medium | -5.2 / -3.5% | -7.7 / -5.0% | -7.0 / -4.1% |
+| Desert Resort, High | -0.5 / +1.3% | -5.1 / -1.8% | -4.8 / -4.5% |
+| Desert Resort, Ultra | -9.3 / -2.6% | -1.4 / -1.3% | -4.9 / 0.0% |
+| Classic Parkland, Phone | +2.0 / -0.7% | +3.2 / -1.4% | +1.9 / -1.5% |
+| Classic Parkland, Low | -2.9 / +0.4% | -2.7 / 0.0% | -3.2 / -0.2% |
+| Classic Parkland, Medium | +2.7 / +0.7% | +1.6 / 0.0% | +1.2 / -0.2% |
+| Classic Parkland, High | +0.1 / +0.4% | +0.5 / +4.1% | +0.1 / +4.0% |
+| Classic Parkland, Ultra | +0.5 / +0.7% | -0.1 / +0.6% | +1.7 / +0.1% |
+| Pacific Northwest, Medium | +0.7 / +0.3% | +0.3 / -0.4% | +1.2 / -0.2% |
+| Pacific Northwest, High | -0.6 / -1.6% | -0.1 / -0.2% | -0.6 / +0.6% |
+
+**Faster on Desert Resort on every tier** (its record paints no far floor, so
+the whole block is skipped: 3 to 9% on Phone, Low and Medium from every tee,
+less and not at every tee on High and Ultra). **Level on Classic Parkland and
+the Pacific Northwest**, which are ringed by painted forest. Classic
+Parkland's two +4% best-load lines on High were measured again with Phone,
+Medium and Ultra: High +0.6 / +0.3, -0.3 / +1.6, -0.1 / -0.1%; Medium -3.0 /
+0.0, +0.7 / +0.5, +1.4 / +1.1%; Phone -1.3 / -2.2, -0.9 / -1.3, -0.7 / -1.8%;
+Ultra -0.4 / +0.5, -0.6 / +0.1, +3.2 / -1.5%. They did not repeat. The
+all-sky view (the owner's exception, reported): Desert Resort High +2.4 /
++8.9%, Ultra -2.8 / +6.3%, the other tiers faster; Classic Parkland within
+4% either way.
+
+*B3's own cost (2-b3 against 2-b3-lit, both with P1 on):*
+
+| Landscape, hour, tier | Tee 1 | Tee 5 | Tee 9 |
+| --- | --- | --- | --- |
+| Classic Parkland, golden, Phone | -2.5 / +0.3% | -1.7 / +0.9% | -3.2 / -0.7% |
+| Classic Parkland, golden, Low | +2.5 / -1.5% | +2.9 / -1.6% | +2.4 / -1.1% |
+| the same, again | +7.1 / +4.8% | +6.9 / +6.5% | +6.6 / +6.7% |
+| the same, a third time | +2.4 / +0.2% | -0.5 / -0.2% | -0.4 / -0.4% |
+| the same, a fourth time | +5.1 / +0.7% | 0.0 / -0.5% | 0.0 / +0.6% |
+| Classic Parkland, golden, Medium | -1.4 / -0.4% | -1.3 / -0.7% | -1.5 / -1.2% |
+| Classic Parkland, golden, High | +0.8 / -0.2% | -1.3 / +0.4% | -0.9 / +2.9% |
+| Classic Parkland, golden, Ultra | -0.4 / -0.2% | +0.1 / -0.5% | -0.9 / -0.1% |
+| Classic Parkland, noon, Phone | -4.3 / -2.5% | -4.9 / -1.3% | -2.8 / -1.8% |
+| Classic Parkland, noon, Low | +0.4 / +0.8% | +0.2 / -0.2% | -0.4 / -0.9% |
+| Classic Parkland, noon, Medium | -2.1 / +0.2% | -1.6 / +0.6% | -2.1 / +1.7% |
+| Classic Parkland, noon, High | -0.2 / +0.3% | +0.2 / +0.3% | -0.6 / -0.2% |
+| Classic Parkland, noon, Ultra | -1.7 / +1.0% | +2.1 / +0.5% | -3.2 / +1.3% |
+| Desert Resort, golden, Phone | +0.6 / +1.4% | +2.0 / +0.5% | -0.6 / +0.8% |
+| Desert Resort, golden, Low | +0.3 / +0.1% | +1.2 / +0.2% | +1.1 / -0.3% |
+| Desert Resort, golden, Medium | -0.2 / -0.7% | +0.2 / -0.4% | -0.1 / -0.7% |
+| Desert Resort, golden, High | +3.9 / +11.1% | -4.1 / -4.2% | +1.3 / +8.4% |
+| the same, again | -2.9 / -3.4% | -1.7 / -2.4% | -0.2 / -2.2% |
+| the same, a third time | +1.2 / +3.7% | +2.7 / +3.0% | +3.1 / +2.8% |
+| Desert Resort, golden, Ultra | +7.7 / -2.1% | -0.9 / +2.8% | -6.1 / -8.1% |
+
+**B3 is level, not faster, and it is not shown to be free.** On Classic
+Parkland it reads level on Phone, Medium, High and Ultra at both hours and on
+Low at noon (a faster reading there is noise: B3 only adds work). **On Low at
+golden hour four runs were made: on the best-load line, the one the rule is
+judged on, one run reads slower (4.8 to 6.7%) and three read level (within
+1.6% either way); on the median line the first two read slower (2.4 to 7.1%)
+and the last two level from two tees of three. Taken as level, with one slow
+run of four not explained.** Desert Resort on High is not
+settled: three runs read slower, faster and slower, each by a few per cent,
+so the runs disagree by more than the change; Ultra there is as scattered
+inside one run.
+
+**So B3 does not meet the frame-rate rule with P1 alone.** On Desert Resort's
+Phone, Low and Medium, P1's saving (3 to 9%) is larger than anything B3 read
+there. On Classic Parkland and every landscape ringed by painted forest P1
+saves nothing, so B3 with it is level, not faster. **B3 on with P1 against the build before both (2-s6 against 2-b3-lit)
+was not measured directly**; the two halves were. It was to go on only with
+a saving measured beside it that covers it on every tier (step B4, far
+shadows, where the piece 2 plan meant it to come from) or on the owner's
+word that level is enough for it. Step B4 gave no such saving (below and
+*Step B4*), and the owner said level is enough (4 December 2026, 12:13 pm),
+so it is ON at medium.
+
+**Seen on Low and Ultra** (4 December 2026, the B3 capture build,
+`docs/studies/fairway-1-0/p2-greens-lit/shoot.mjs strength parkland <tier>
+10 13`; sheets `strength-parkland-{low,ultra}-sun10-hole13-{close,approach,above}.jpg`
+in `bench/shots/overhaul/p2-greens-lit-sheets/`, local). From 9 m up the
+shaded part of the green goes from a dark green to an olive green with its
+mowing stripes showing, on both tiers; the sunlit strip is unchanged and
+the dark collar round the green stays dark, so the green's outline shows
+inside the shade (the known look). On Low the shadows are softer and
+blotchier (its 512 map) and the lift reads the same way. From eye height
+at 25 m the green is a thin band and the change is hard to see. The pixel
+counts on these sheets are not usable: this capture mode runs the game's
+clock, so swaying shadows move between panels (on Ultra mild changed more
+pixels than medium).
+
+**Smoke.** On the committed tree (B3 off, P1 on): 51 of 51 journeys, and
+`floodlit-night` 8 times of 8 with no freeze. On the build with B3 on:
+`floodlit-night` 8 times of 8 with no freeze (`node tools/smoke.mjs --only
+floodlit-night --file bench/ab/2-b3-lit/index.html`); the other journeys were
+not run with B3 on.
+
+**A saving tried for Phone, Low and Medium and NOT built: a smaller shadow
+box** (4 December 2026, 10:45 to 11:13 am, card free). The plan drafted for
+step B4 (`docs/studies/fairway-1-0/p2-far-shadows/PLAN.md`, local) reasons
+that no per-pixel change can show on the one-map tiers and that the lever is
+the pass that draws the shadow map: a box 38% smaller draws fewer trees into
+it (`graphics.js shadowSpan`, Phone and Low half 140 to 110 m, top 190 to
+150, bottom -120 to -95; Medium 185 to 145, 250 to 195, -160 to -125; all
+PLACED). Measured as a throwaway build with that one change and nothing
+else (`bench/ab/x-box`, never committed) against `2-b3`, median / best-load
+at tees 1, 5 and 9:
+
+| Landscape, hour, tier | Tee 1 | Tee 5 | Tee 9 |
+| --- | --- | --- | --- |
+| Classic Parkland, noon, Phone | -0.3 / -0.6% | 0.0 / 0.0% | +0.4 / +0.8% |
+| Classic Parkland, noon, Low | +4.1 / +1.9% | +3.9 / +0.7% | +4.0 / +0.9% |
+| Classic Parkland, noon, Medium | -2.1 / -2.4% | -1.0 / +0.3% | -1.4 / -1.0% |
+| Classic Parkland, golden, Low | +1.1 / 0.0% | +0.2 / +0.2% | -1.1 / -0.9% |
+| Classic Parkland, golden, Medium | -0.6 / -1.2% | +0.2 / +0.1% | -1.1 / -1.3% |
+| Pacific Northwest, noon, Medium | -1.6 / -1.3% | +1.0 / -0.2% | -1.3 / -1.1% |
+
+**About 1% on Medium at two tees of three, nothing on Phone or Low** (Low at
+noon reads a little slower, which a smaller box cannot cause: noise of that
+size is the floor on a 0.45 ms frame). On this desktop the shadow map's
+casters are not where a frame's card time goes on these tiers. (The iPhone's
+51% for the shadow pass, `graphics.js`, was that device's; the frame tool's
+phone profile on this card does not show it.) A 38% smaller box is a visible
+trade (shadows end 30 to 40 m nearer) for a saving that cannot be measured
+here, so it is dropped, and **step B4 has no measured saving to offer B3 on
+Phone, Low or Medium**. Whether level was enough for B3 was put to the owner
+on the work page; the answer, yes, is under *Status* above.
+
+### Step B4: far shadows (4 December 2026)
+
+**Status: BUILT; the one tap ON, the ease ON at strength A.**
+src/far-shadows.js (`FAR_CASCADE_ONE_TAP = true`, `ONE_TAP_FROM = 1`,
+`FAR_SHADOW_EASE = true`, `FAR_SHADOW_PICK = 'A'`); ground.js splices it,
+renderer.js writes the ease's uniform each frame on a ground with cascades
+only. The ease was first committed switched off (4e40e5ad: it barely shows
+in the pictures and saves nothing of its own) and the question put to the
+owner with the sheets; **the owner picked A** (the work page, 4 December
+2026, 2:01 pm: "A: far shadows fade to half strength by 600 m"), and it is
+on from the commit after. The step's saving is the one tap's; the ease is
+level beside it (the second table below). **Not played, not seen in
+motion.** Plan, scripts and pictures:
+`docs/studies/fairway-1-0/p2-far-shadows/` and
+`bench/shots/overhaul/p2-far-shadows-sheets/` (local).
+
+**What it does.** High and Ultra only (programs with cascaded shadow maps,
+the material define `USE_CSM`), and the ground only. Phone, Low and Medium,
+and every other material (trees, the grass carpet, models, water), keep
+the build before's program text to the character.
+- **The one tap.** The middle and far cascades (past 100 m of view depth)
+  read the sun's shadow with one hardware compare tap (a 2x2 bilinear
+  compare), with three's bias and frustum test, instead of five taps, the
+  noise and ten sine and cosine. The nearest cascade keeps three's own line,
+  verbatim. `ONE_TAP_FROM` 2 (one tap only past 500 m) is the fallback if
+  the 100 m seam shows; it is tested as text only, never linked in a
+  browser.
+- **The ease (on, strength A).** The sun's cast shadow on the ground keeps a share of
+  its strength that falls with the straight-line distance from the camera,
+  and fades to nothing over the last 20% of the cascades' reach. The share
+  multiplies three's `shadowIntensity`, so a lit pixel is untouched and the
+  shadow keeps its shape and edge. Strengths, all PLACED:
+  - A: whole to 120 m, half from 600 m. Kept: 1.00 at 120 m, .96 at 200 m,
+    .84 at 300 m, .62 at 450 m, .50 from 600 m.
+  - B: whole to 200 m, .7 from 800 m. Kept: 1.00 at 200 m, .98 at 300 m,
+    .89 at 450 m, .78 at 600 m, .70 from 800 m.
+  - The plan's worked figures were off: it gave A .63 at 450 m (exactly
+    .616), and B .96, .85 and .74 at 300, 450 and 600 m (too low).
+  - The reach fade, PLACED: from .8 of the reach to its end, worked on
+    CSM's own `linearDepth` (the value CSM cuts its last cascade with), so
+    it reaches 0 exactly at High's 2.5 km and Ultra's 3.5 km cut.
+  - The lift, PLACED: start and end move out together by 4 x the eye's
+    height above the ground, less the start. From the play camera (9 m up)
+    A is 120 to 600 m; 85 m up, 340 to 820 m; 250 m up, 1,000 to 1,480 m.
+  - The overview has neither: keep 1 and reach 0, exactly today's shadows.
+    **Found in the pictures:** with the fade in the overview (the plan's
+    first design), High's overview camera stands about 2.27 km up inside a
+    2.5 km reach, so the course sat at about .9 of the reach and its tree
+    shadows were drawn at roughly 40%, less on the far side (pick Off
+    against pick A in one build: 112,853 pixels changed, 39,464 by more
+    than 8 levels). Fixed: `farShadowFrame` writes reach 0 in the overview.
+    After the fix the same comparison is 948 pixels (16 over 8 levels, the
+    largest 28), the level of two stills of one build.
+- **The one gap in "near is untouched" under A.** The nearest cascade is
+  cut by view depth, the ease runs on distance. At a screen corner (a view
+  53 degrees tall, 16:9) a pixel 100 m deep is about 143 m away, so under A
+  the middle cascade's first pixels there would keep 99.6%: a step under
+  half a percent of the shadow's strength at the 100 m seam, in the corners
+  only. None under B. Worked in tests/far-shadows.test.mjs.
+- The floodlights' shadows (spot lights) are never touched: three's
+  `getShadow` and the spot line stay as three wrote them. The sun light is
+  the moon at night, so the one tap reads the moon's shadow the same way.
+
+**Settled by reading.**
+- **No leaf mesh receives the sun's shadow** (the plan's item 12). Every
+  model in `asset-meshes.js` with a leaf part (474 models, the Meshy packs
+  among them, and all 366 far-version leaf parts) carries the cartoon
+  paint, so its geometry has `flex`, so vegetation.js sets `receiveShadow`
+  false on every leaf mesh. In the running game: 31 leaf meshes in Classic
+  Parkland's scene, 0 receiving, on High and Ultra. So a ground-only change
+  misses no crown; what keeps its full shadow beside the ground is trunks,
+  rocks, houses, walls, the far heath and shrubs, few pixels far off.
+- **The call-site `#if` on the cascade is safe.** three resolves includes,
+  writes the light counts, then unrolls the loops, writing
+  `UNROLLED_LOOP_INDEX` as a literal (WebGLProgram.js, `unrollLoops`)
+  before the GLSL preprocessor runs; CSM's own `#if` relies on it.
+- **Not settled:** whether Direct3D keeps the shadow branches real (if it
+  flattens them, every pixel pays all three cascades' lookups, and the
+  saving would be larger). Not probed.
+
+**The console** (Classic Parkland, High and Ultra, the evening tee then
+floodlit night; builds with both parts off, both on, and both on with B3):
+program counts equal with the parts on and off (High 153 by day, 181
+floodlit; Ultra 115 and 115), every ground program linked, no page error
+and no console error. The only compiler warning is the old X4000
+"potentially uninitialized variable (f_groundPaint)" on High, also in the
+build with both off, at shifted line numbers; the floodlight "Mismatch
+between texture format and sampler type" warnings are the old known ones.
+
+**What the pictures show** (seed FAIRWAY, 18 holes, hole 10 of 408 m,
+1600 x 900):
+- The one tap is not visible to the eye. From the tee the change is a thin
+  band at the far end of the hole (6,000 to 35,000 pixels, against 50 to
+  255 for two loads of the build without it); from 85 m up the difference
+  x4 shows the outlines of tree shadows 100 to 400 m off, their edges a
+  texel harder. No seam at 100 m was seen. In the overview (everything in
+  the far cascade there) it is a light, even speckle over the course's tree
+  shadows.
+- The ease is small on these courses: far ground is mostly forest, and a
+  crown never receives. From the tee at sun 10 degrees on Classic Parkland
+  High, A changed about 33,000 pixels (2.3% of the frame) and B about
+  8,500; at full size the shade at the far end of the hole is a little
+  lighter under A, nothing nearer than 120 m changes. From 85 m and 250 m
+  up the lift moves it out and almost nothing changes. Off in the ease
+  build against the build with both parts off, first view of each load: 59
+  pixels on High, 55 on Ultra, noise.
+- The far cascade's hard line was not seen in any play view, before or
+  after: past 2 km these courses show forest, or rock with no cast shadow
+  on it (Desert Resort, Ultra, 3.3 km).
+
+**Frame measurement** (4 December 2026, 11:57 am to 12:52 pm, card free,
+`tools/frame-ab.mjs`, four rounds; builds `bench/ab/2-b4` both parts off,
+`2-b4-tap` one tap only, `2-b4-both` one tap and the ease at A; B3 off in
+all three; each pair median / best-load, in % of card work against
+`2-b4`; spots tee 1, tee 5, tee 9, all-sky, 40 m over hole 1, 250 m up):
+
+| One tap alone | Tee 1 | Tee 5 | Tee 9 | All-sky | 40 m | 250 m |
+| --- | --- | --- | --- | --- | --- | --- |
+| Classic Parkland, High, noon | 0.0 / +0.3 | +1.5 / -1.2 | +1.0 / -0.5 | +2.1 / +5.6 | -0.6 / -1.2 | -1.8 / -1.5 |
+| Classic Parkland, High, golden hour | -1.0 / -2.5 | -0.3 / +2.4 | -0.4 / +0.3 | -0.7 / -0.2 | -1.8 / -4.6 | -2.4 / -1.5 |
+| Pacific Northwest, High, noon | +1.5 / +0.2 | -0.2 / -0.7 | +0.1 / +1.5 | +0.2 / +1.0 | +0.5 / -0.1 | -0.6 / -0.6 |
+| Classic Parkland, Ultra, noon, run 1 | 0.0 / -0.7 | -0.3 / -0.1 | +0.1 / +3.3 | +0.1 / +0.2 | 0.0 / -0.4 | -1.0 / -1.9 |
+| Classic Parkland, Ultra, noon, run 2 | +0.3 / +1.9 | -0.6 / -0.5 | +0.1 / -3.4 | +0.1 / 0.0 | -1.3 / -2.8 | -0.9 / +1.7 |
+| Classic Parkland, Ultra, noon, run 3 | -0.5 / -0.3 | -0.1 / -0.1 | -0.5 / -0.2 | +0.6 / -0.4 | -0.9 / -1.4 | -1.0 / +0.5 |
+| Classic Parkland, Ultra, golden hour | -0.8 / -0.3 | -0.2 / -0.3 | -0.9 / +0.3 | -1.0 / -0.8 | -0.8 / -1.0 | -1.2 / -1.7 |
+
+| One tap and the ease at A | Tee 1 | Tee 5 | Tee 9 | All-sky | 40 m | 250 m |
+| --- | --- | --- | --- | --- | --- | --- |
+| Classic Parkland, High, noon | -1.0 / -0.4 | -0.6 / -0.4 | +0.2 / +0.1 | -0.3 / -4.5 | -0.9 / -0.9 | -1.6 / -4.1 |
+| Classic Parkland, Ultra, noon | -0.7 / -0.8 | +0.3 / +0.1 | +0.4 / +2.4 | +1.9 / -0.2 | -0.7 / -0.6 | -1.7 / -3.5 |
+| Classic Parkland, High, golden hour | -0.4 / -3.6 | -0.7 / -0.7 | -0.2 / -0.2 | -0.6 / +0.2 | -0.8 / +2.1 | -1.8 / -2.1 |
+| Classic Parkland, Ultra, golden hour | -0.1 / -1.0 | +0.1 / -0.1 | -0.7 / +2.2 | -0.1 / -1.7 | -0.5 / +1.6 | -0.9 / -0.5 |
+
+Reading: **level from a tee on both tiers** (within about 1.5% on the
+median line). **From 250 m up the median line reads 0.6 to 2.4% less card
+work in all eleven runs** (the seven with the tap alone and the four with
+the ease; an earlier count of nine here was wrong). On the best-load line,
+the one the rule is judged on, nine of the eleven read less (0.5 to 4.1%)
+and two of Ultra's three noon runs read +1.7 and +0.5%: High less on both
+lines, Ultra at noon level on the judged line. From 40 m up the median
+line reads 0.5 to 1.8% less on Classic
+Parkland, level on the Pacific Northwest. The ease adds no saving of its
+own. Ultra's tee 9 read +2.2 to +3.3% on the best-load line in the first
+three Ultra runs with a level median; in three more runs it read -3.4,
+-0.2 and +0.3%: it did not repeat. Said plainly: a small saving from high
+cameras, level from a tee, not faster where a round is played. **Not
+measured:** Desert Resort, the other landscapes, the overview, night.
+
+**B3 on and the one tap together, against the build before both** (4
+December 2026, 1:46 to 2:21 pm, card free, one run of four rounds each;
+`bench/ab/2-b3`, B3 off and no B4, against `2-b4-on`, the tree of
+4e40e5ad: B3 on at medium, the one tap on, the ease off; Classic Parkland;
+median / best-load in % of card work):
+
+| | Tee 1 | Tee 5 | Tee 9 | All-sky |
+| --- | --- | --- | --- | --- |
+| Phone, golden hour | -0.3 / -0.3 | -1.8 / +0.5 | -1.9 / -0.4 | -1.1 / +0.7 |
+| Low, golden hour | -2.6 / -0.2 | -2.1 / 0.0 | -2.9 / 0.0 | -2.3 / -0.2 |
+| Medium, golden hour | +1.8 / -0.1 | +0.5 / 0.0 | +2.1 / 0.0 | +1.2 / -0.1 |
+| High, golden hour | -0.1 / -1.0 | -0.5 / -1.0 | -0.4 / -0.5 | -0.6 / +1.4 |
+| Ultra, golden hour | -0.8 / -2.2 | +0.4 / +0.1 | -0.5 / -2.3 | +0.6 / -0.9 |
+| High, noon | +0.3 / -0.3 | +0.2 / -0.2 | +0.5 / -1.0 | +0.1 / +5.4 |
+| Ultra, noon | +0.5 / +1.4 | +0.4 / +1.7 | +0.7 / +0.1 | -0.1 / +0.2 |
+
+Reading: **level on all five tiers**; the two changes together cost
+nothing that can be measured and save nothing from a tee. On the judged
+best-load line Phone, Low and Medium are within half a percent (Medium's
+median reads 2% more at two tees with its best-load line flat, and Low's
+median 2 to 3% less: that is the size of one run's scatter here). Ultra at
+noon read +1.4 and +1.7% at two tees on the best-load line in this one run:
+run again with the ease's measurement (below), where it did not repeat.
+
+**The ease switched on (the owner's pick, 4 December 2026, 2:01 pm).**
+`FAR_SHADOW_EASE` true at A; renderer.js now writes the uniform only on a
+ground whose defines carry `USE_CSM`, so the other tiers pay one check a
+frame and their programs are unchanged. Pictured from this code (a capture
+build of it, High, Classic Parkland, hole 10, Off, A and B from one build
+by the uniform): at sun 10 degrees from the tee A changes 31,955 pixels
+(the sheet the owner picked from read about 33,000), the far end of the
+hole a little lighter; **at night under the moon A changes 1,882 pixels
+from the tee and nothing the eye finds** (the moon's shadows are faint to
+begin with). From 85 m up, 150 m down the hole: at sun 10 A changes 54,585
+pixels and B 57,823, and the difference panel shows one coherent band on
+the far hillside, where that hill's long shadows lie past the ease's start
+(from that height the lift puts both strengths' start at 340 m), with the
+stills' own leaf motion between captures also in the count (the first
+pictures put that motion at 13,000 to 98,000 pixels from above); so the
+earlier line that almost nothing changes from 85 m up holds at noon and not
+at a low sun, where a far lit hillside does ease. At night from there A
+changes 21,173 and B 22,171, and the panel shows only the near fairway's
+glints, which no ease reaches: motion. Console on
+High, Ultra and Medium by day and floodlit: no error, every ground program
+linked, and `sunFarEase` active in no program without cascades (Medium:
+none of 12); with cascades it is active in 4 of High's 12 ground programs
+and 2 of Ultra's 6, the same counts the capture builds with the ease gave
+before it was switched on; why the other programs with cascades carry no
+active ease uniform was not looked into. The script's key column printed blank: it still
+matches the key at `v88`. The warnings
+are the two known ones (the old X4000, and the floodlit pages' texture
+format mismatch). **The ease's own frame cost was measured before it was
+on** (the second table above: level beside the one tap).
+
+**The ease as committed, against the commit before it** (4 December 2026,
+3:07 to 4:36 pm, card free, four rounds a run; `bench/ab/2-b4-on`, the tree
+of 4e40e5ad, against `2-b4-ease`, the tree of 88b897d7; Classic Parkland;
+median / best-load in % of card work). The processor's column read about a
+third higher through this job than in the afternoon's earlier one, on both
+builds alike; what else the machine was doing was not found.
+
+| | Tee 1 | Tee 5 | Tee 9 | All-sky | 40 m | 250 m |
+| --- | --- | --- | --- | --- | --- | --- |
+| High, golden hour | -12.1 / -1.8 | -0.3 / +0.1 | +0.8 / -0.1 | -0.9 / +0.2 | +0.4 / +0.5 | +1.1 / +1.0 |
+| Ultra, golden hour | +1.2 / -0.6 | +0.1 / -0.2 | +1.1 / -0.3 | +0.9 / +0.1 | +0.4 / 0.0 | +0.7 / +3.7 |
+| High, noon, run 1 | +2.9 / +0.4 | +2.6 / +2.1 | +2.3 / +0.1 | +2.0 / 0.0 | +1.2 / +0.5 | -0.2 / +0.4 |
+| High, noon, run 2 | +1.2 / +1.4 | +0.2 / -0.9 | +1.0 / -0.3 | 0.0 / +0.1 | +0.2 / +0.2 | +0.8 / -0.1 |
+| High, noon, run 3 | -0.1 / +2.2 | +0.6 / +0.7 | +0.6 / -0.1 | -0.6 / +0.6 | +0.7 / +0.8 | +1.5 / -0.1 |
+| High, noon, run 4 | -2.3 / -0.7 | -1.0 / +0.4 | -0.2 / -0.1 | -0.4 / +0.1 | | |
+| High, noon, run 5 | -2.2 / -1.8 | -2.2 / -0.7 | -2.7 / -2.7 | -1.1 / -0.3 | | |
+| High, noon, run 6 | -0.9 / -0.6 | -0.1 / +1.6 | -0.8 / -0.5 | +0.7 / +1.4 | | |
+| Ultra, noon, run 1 | +13.1 / -0.2 | +2.2 / +0.6 | +11.1 / +4.1 | +3.4 / +8.9 | +2.0 / +0.8 | +1.1 / +0.4 |
+| Ultra, noon, run 2 | +0.3 / -1.7 | -0.6 / +0.8 | -4.0 / -7.4 | 0.0 / +4.2 | +0.4 / -0.4 | +0.4 / +0.5 |
+| Ultra, noon, run 3 | +0.1 / -1.6 | -0.6 / -0.1 | -2.4 / -1.6 | +2.5 / -3.8 | 0.0 / +2.3 | +0.2 / +1.2 |
+
+Reading: **level.** At golden hour both tiers are within about 1% on the
+best-load line (High's first tee, -12.1% on the median, is the first spot
+of the job and a disturbance, not the ease). At noon the first three runs
+on High leaned slower, one tee of three reading +1.4 to +2.2% on the
+best-load line each time, so three more were run and leaned the other way:
+over the six, the best-load line averages +0.2, +0.5 and -0.6% at the three
+tees and the median line -0.2, 0.0 and 0.0. A single run here scatters by
+about 2% either way; the ease is inside that. Ultra's tee 9 at +4.1% did
+not repeat (-7.4, -1.6). **Not faster: level, on at the owner's pick.** The
+all-sky view (the owner's exception, reported) scatters most: on Ultra at
+noon +8.9, +4.2 and -3.8% on the best-load line, on High within 1.4%.
+
+**Everything of B3 and B4 as committed, against the build before all of
+it** (`2-b3` against `2-b4-ease`; same job, one run each): High at golden
+hour -1.5 / -1.4, +0.1 / +0.3, +0.8 / +1.0 at the tees, all-sky -3.8 /
++0.1, 40 m +0.3 / -0.7, 250 m +0.1 / -0.4; Ultra at golden hour within
+0.7% at every spot on both lines; Ultra at noon -0.8 / -0.3, -0.4 / -0.4,
+-3.4 / -5.9 at the tees, all-sky -0.6 / -6.5, 40 m -1.1 / -0.1, 250 m
+-1.5 / -1.3. **Level, a little less on Ultra at noon.** And the reading
+that asked for it: `2-b3` against `2-b4-on` on Ultra at noon, run again,
+read +0.1, 0.0 and -3.6% on the best-load line at the tees (median +5.3,
++0.1, -0.9), so the +1.4 and +1.7% of the first run did not repeat. High's
+all-sky view at noon across the day's runs of the one tap and of both
+changes has read +5.6, -4.5 and +5.4% on the best-load line with a level
+median each time: scatter of that view, not a direction.
+
+**Not verified:** `ONE_TAP_FROM` 2 in a browser; the ease's floodlit look
+in a picture (errors only); the water's probes and mirror; Safari's Metal
+path; the builder's Game view; play.
+
+**Checks on the committed build** (B3 on, the one tap on; 4 December 2026,
+1:01 to 1:45 pm, no game on the card): the whole suite, 2,099 tests, 2,098
+passes and no failure; the ground fingerprints unchanged; `floodlit-night`
+8 times of 8 with no freeze; smoke 50 of 51 journeys in the full run. The one
+failure was `online-again`, "waited 5s for the putt to start" on the jump to
+the last hole of a Surprise me scramble (Olive Court Lakes, seed EMBER-7603):
+the same intermittent failure TESTING records for 23 November. Run alone it
+then passed 3 times of 3. Not traced; nothing in it touches the ground's
+light.
+
+**Checks on the build with the ease on** (B3 on, the one tap on, the ease
+at A; 4 December 2026, 2:22 to 3:06 pm, no game on the card): the whole
+suite, 2,099 tests, 2,098 passes and no failure; the ground fingerprints
+unchanged; smoke 50 of 51 journeys in the full run, which ran beside the
+capture build and the pictures above and took 1,536 s where it takes about
+300 alone. The one failure was `online-host-leaves`, "waited 30s for the
+guest's turn" after the host's and the guest's tee shots with a computer
+golfer in the group (Longshadow Stand, seed WILDFLOWER-9801): a different
+online journey from the morning's, on a loaded machine. Alone it then
+passed 3 times of 3, and `online`, `online-group`, `online-again` and
+`floodlit-night` passed 4 of 4 in one run. Not traced; whether it was the
+load is not shown, only that it has not repeated.
+
+### Weather (piece 2): step C0, the round's weather as a pure function (4 December 2026)
+
+The round's weather, src/weather.js. **Every number here is PLACED**: none
+is from a published source. Sources would be wanted for the gust bounds (a
+measured gust factor at 2 m over open turf) and for the wetting and drying
+rates before step C4 lets wetness change play (C4, below, sized its effect
+from the USGA's irrigation cycle; the wetting rate stays PLACED). At C0
+nothing read it for the ball or the sky (C1 to C4 do now), and no menu
+offers it: a player sees today's game.
+
+- **Choices**: 'steady' (today's game: the course's wind returned untouched,
+  cover 0, rain 0, wetness 0), 'changing', 'forecast'. Missing, unknown or
+  garbled values read as 'steady' (a room's `record.settings` arrives
+  unvalidated).
+- **Cover** is the weather's addition to the sky, 0 to 1: 0 is today's sky
+  (A2's painted banks as they are), 1 a full deck. **Rain** is 0 dry to 1 a
+  downpour. **Wetness** is 0 dry to 1 soaked.
+- **Streams**: challenges.js `seeded`, one fresh stream per key string. A
+  round's plan: `${seed}|changing|b${block}`, or for the forecast
+  `${seed}:weather` (the plan's C6 name; a later endless block adds
+  `:${block}`). A hole's sky under a front:
+  `${seed}|${kind}|sky|b${block}|h${index in block}`. A stroke's gust:
+  `${seed}|${kind}|gust|h${hole}|p${seat}|s${stroke}`. The sky and the
+  ground come from (seed, hole) only; only the gust uses the seat and the
+  stroke.
+- **A changing round** (all PLACED):
+  - fair-weather cover 0.1 to 0.4, before and after any front;
+  - a front comes in 65% of rounds;
+  - **it arrives no earlier than hole 10 of 18 (index 9), and on nine holes
+    no earlier than hole 6 (index 5)**: `frontEarliest(holes) =
+    ceil(holes / 2)`, never before the turn, so a round opens in the weather
+    it was set up in. The arrival hole is uniform from there to the last;
+  - the hole before it, the cloud builds halfway to the deck (no rain, no
+    wind change yet);
+  - it stays 2 to 4 holes on 18, half that on 9 (at least one), cut off at
+    the last hole;
+  - under it, cover 0.90 to 0.98 and rain at its peak 0.4 to 1, each hole
+    0.6 to 1.0 of that peak;
+  - its wind freshens by 10 to 25% of the course's speed and veers 10 to 25
+    degrees either way; behind it the sky clears and the wind STAYS veered
+    (a front's wind shift), at the course's speed;
+  - wetness: each hole, the last hole's wetness times 0.8 (it dries a fifth
+    a hole) plus half the hole's rain, kept within 0 to 1. A round starts
+    dry.
+- **A stroke's gust**: on top of the hole's wind, up to plus or minus 20% of
+  the course's speed and 10 degrees, uniform. **The bounds**: the stroke's
+  wind is held within plus or minus 40% of the course's speed and 35 degrees
+  of its direction (the plan's PLACED bounds). The bounds are reached (a
+  front's 25% plus a 20% gust is clamped at 40%). A course wind of 0 stays
+  0. At the course's top setting, 25 mph, a stroke can see 35 mph, past the
+  slider's range: it is a stroke's wind, not a setting.
+- **Endless** has no last hole: its holes are taken 18 at a time, each block
+  a round of its own with its own front. The wetness loop never runs more
+  than 18 steps.
+- **The forecast** is the same model with the week's seed; `forecastFor`
+  gives each hole's sky for C6's card.
+- **Departure from the plan**: the plan's signature has no round length;
+  `weatherAt` takes `holes` (9 or 18; anything else is an endless block of
+  18), because the front's rule depends on it.
+
+**Checks**: tests/weather.test.mjs (17 tests) and the settings-schema,
+rival, round-matrix, endless, course-library, round-library, online-session
+and ui-online suites passed on 4 December 2026; the ground fingerprints are
+unchanged. Checked by the session the same day, no game on the card: the
+whole suite, 2,119 tests, 2,118 passes and no failure; the ground
+fingerprints unchanged; all 51 smoke journeys against the build
+(`tools/smoke-shards.mjs`, 688 s). No frame measurement: the step draws
+nothing. Not seen in the game, because there is nothing to see.
+
+### Weather (piece 2): steps C1 and C3, overcast and a wet look, drawn only (4 December 2026)
+
+**What it is.** `src/weather-look.js` (pure; tests/weather-look.test.mjs)
+turns one state, `{cover, wetness}` (0 to 1 each, step C0's numbers), into
+every value the drawing needs; renderer.js applies it each frame from
+`view.weather`, default `{0, 0}` (the block *THE WEATHER, DRAWN ONLY*;
+since step C2 the state also carries `rain`, default 0: *step C2*, below).
+Nothing in the game sets it yet: steps C5 and C6 will, from `weatherAt`. A
+capture sets `window.__view.weather`. Not seen by a person in play.
+
+**No program changes** (the owner's frame-rate rule, and a steady round is
+every round today): no shader text, no uniform added to any program, no
+define, no `castShadow` switch. Everything moves a value the game already had:
+- the key light's colour: greyed and scaled, the whole fall in the colour,
+  so the water's glint (which reads the sun's colour) falls with it; with
+  cascades the dark single sun's colour is rebuilt from its base;
+- the hemisphere's SKY colour, greyed and, by day, raised: never
+  `hemi.intensity` (THE EVENING FILL's dead end, the ground bounce rising
+  into the tall-grass glow); the ground half is never touched;
+- each sun shadow's `shadow.intensity` (three's `LightShadow.intensity`,
+  already a uniform of every lit program; far-shadows.js's one tap,
+  greens-lit.js and floor.js's one tap all keep it);
+- whether the sun's map, or each cascade, is redrawn (`shadow.autoUpdate`, in
+  `scheduleSunShadow` and `scheduleCascades`);
+- the dome's uniforms (`top`, `horizon`, `discColor`, `glowColor`,
+  `starness`, `moonAmount`, `afterglow`) and A2/A3's banks (`bankLit`,
+  `bankShade`, `glowTint`, the streaks' opacity);
+- the banks' texture pixels (a cloudier bake from the same seed);
+- the fog, background and water colours, and the exposure (its lift is off);
+- the ground's `tint_*` uniforms (the colour lab's) and the `cueSheen` cue;
+- tree bark materials' colour;
+- `bankNow` (the banks' ground shade, High and Ultra) and `shaftScale` (the
+  god rays' strength).
+On the card (`shoot.mjs programs`, local study tool; Classic Parkland, hole
+10's tee, sun 10 degrees up and floodlit at 22:00): the program count and
+every program's cache key and active uniform names are the same at clear, at
+a soaked full deck and back at clear, on Phone (153 by day, 180 floodlit),
+Medium (149, 178) and Ultra (115, 118); the build before has the same counts.
+Keys compared across the two builds with the minifier's short names taken
+out: Ultra identical; Phone and Medium differ in six keys by one light-count
+field, and a second load of the same new build differed from its first load
+in that field too (4, 5, 6), so it varies load to load, not with the change.
+
+**Steady is today's frame, by the code and its tests.** At `{0, 0}`
+`weatherLook` gives every factor exactly 1 and every amount exactly 0, the
+renderer skips every per-frame write (`look.identity`), and the settle only
+compares (tests/weather-look.test.mjs). The pictures do not prove "to the
+bit"; what they show:
+- a same-page round trip (`shoot.mjs roundtrip`: clear, a soaked full deck,
+  clear again, each settled, the ponds' ripple clock held) returned every
+  weather value to today's (shadow strength 1, maps redrawing, wetness 0, the
+  landscape's own bank image) and left pixels differing from the first clear
+  frame of 1,758 / 14,007 / 1,698 / 2,943 on Ultra and 828 / 445 / 54,380 /
+  1,311 on Low (sun 10 tee, sun 10 85 m up, noon tee, noon 85 m up, of
+  1,440,000; at most 346 differ by more than 8 of 255 on Ultra). The same
+  page captured twice with no weather between differs by up to 54,463 pixels
+  in this harness (Low, noon). What stands above the page's own noise: on Low
+  at sun 10 from the tee, a thin line where the green's far edge meets the
+  shadow map's reach (the map redrawn after the release with the cull
+  re-sorted); on Ultra at sun 10 from 85 m up, 14,007 pixels of which 6
+  differ by more than 8. Without the ripple clock held, the water alone adds
+  25,000 to 100,000 pixels;
+- old against new builds at `{0, 0}` sit inside the load-to-load spread
+  (`shoot.mjs scatter`, Medium, 85 m up): three loads of the old build differ
+  from each other by 766 to 21,009 pixels at sun 10 and 11,987 to 17,428 at
+  noon, the new build from them by 3,399 to 20,701 and 187 to 12,059.
+No frame time has been measured: nothing here is called faster or level.
+
+**The numbers, all PLACED** (chosen, not measured or published) except where
+said, in weather-look.js:
+| Name | Value | What |
+| --- | --- | --- |
+| KEY_OVERCAST | .35 | the key at a full deck by day, a share of today's (the plan's, PLACED) |
+| KEY_NIGHT, DECK_NIGHT_FLOOR | 1, .1 | at night the moon is not dimmed by a deck, and the deck's grey is never darker than this luminance (linear); both eased out by day with `dayness`. The owner's pick, C of three; PLACED |
+| DIM_FROM, DIM_FULL | .25, .95 | the cover over which the light flattens (smoothstep), PLACED |
+| SHADOW_FROM | .25 | the shadow fades from here, PLACED ... |
+| HOLD_COVER | .85 | ... to exactly 0 here (the plan's, PLACED); from here up the sun's map is not redrawn, the god rays and the banks' ground shade stop |
+| BANK_DECK | .9 | the banks at a full deck: bakeSky's own cap, not placed |
+| BANK_STEP | .05 | the banks are baked again only per whole step, PLACED |
+| KEY_GREY, HEMI_GREY, SKY_GREY | .6, .7, .9 | how far the key, the shade's light and the dome go grey at a full deck, PLACED |
+| HEMI_GAIN | 1.3 | the shade's light (sky colour) at a full deck, by day only, PLACED |
+| EXPOSURE_LIFT | 1 (off) | PLACED off: daylight.js records lighting the shade through the exposure as a dead end |
+| DECK_TINT | .96, 1, 1.06 | the deck's grey from the clock's horizon luminance, a touch cool, PLACED |
+| DECK_TOP | 1.06 | the crown a little brighter than the horizon, PLACED |
+| BANK_LIT_DECK, BANK_SHADE_DECK | 1.04, .8 | the banks' two sides as shares of the deck's grey, PLACED |
+| WATER_GREY | .5 | water's share of the way to the grey, PLACED |
+| TURF_DARK | rough .352, semi .352, fairway .308, fringe .264, green .22 | soaked turf, share of colour taken away: the first values (.16, .16, .14, .12, .1) times 2.2, the owner's pick, B of three; PLACED |
+| SAND_WET, SAND_WET_MIX | (.74, .76, .8), 1.54 | soaked sand: the colour is the beach's wet sand (ground.js WET SAND, not placed); the mix was the beach's .7 and is now .7 times 2.2 (the owner's pick), past the beach's wet colour along the same line, about (.6, .63, .69) of dry; PLACED |
+| SHEEN_WET | .6 | the sheen cue raised by this share when soaked, PLACED |
+| BARK_DARK | .55 | soaked tree bark, share of colour taken away (.25 times 2.2, the owner's pick), PLACED |
+| WET_STEP | .05 | wetness applied in whole steps, PLACED |
+
+**Night, dusk, floodlights, the moon.** The deck's grey comes from the
+clock's own horizon each frame, so a deck at dusk is a dull warm grey and at
+night a dark one. The shade's light rises only by day (`dayness`), and the
+greying keeps luminance, so C2's dusk hold (a luminance floor) stands. The
+stars, the drawn moon, the afterglow, the sun's glow and the streaks fade
+with the deck. The lamps, their shadows and their schedule are untouched (the
+block test holds that the weather code never names them); the banks' ground
+shade was already 0 while the lamps are lit. The moon is the key at night:
+its shadow fades and its map holds as the sun's does. As first built the
+moon was dimmed like the sun (.35) and, seen in the pictures, a full deck
+with the lamps off left the course nearly black under a near-black dome
+while the clear night was readable. The owner picked otherwise (below): at
+night the moon is not dimmed and the deck is a soft grey.
+
+**The saving under a deck (cover .85 and up), by the code**: no sun shadow
+redraw on Phone, Low and Medium; no cascade redraw on High and Ultra; no god
+rays (godrays.js returns at a strength of 0, skipping its mask render and
+its 48-sample pass). The banks' ground shade still reads its texture (its
+strength is 0; the program is unchanged), so that part is a look, not a
+saving.
+
+**Frame time, measured (4 December 2026, 7:15 to 9:00 pm, card free;
+`tools/frame-ab.mjs`, Classic Parkland seed FAIRWAY, 1600x900, four loads a
+build, the tee of hole 1 and the view into the sun; the best-load line is the
+one judged; one job, docs/studies/fairway-1-0/p2-c1-measure.sh, local, output
+bench/ab/p2-c1.out). The job was stopped at 9:00 pm when the owner started a
+game, with five runs still to make.**
+
+*A full deck against clear, the same code* (two hooked builds of cbfa5f7d's
+tree, one starting with cover 1; one run a tier; the deck arm's draws fell
+on every tier, so it was under a deck: High at the tee 400 draws to 262,
+10.5 M triangles to 6.4 M):
+
+| Tier | Noon, tee | Noon, into the sun | Golden hour, tee | Golden hour, into the sun |
+| --- | --- | --- | --- | --- |
+| Phone | -9.3% (0.31 to 0.28 ms) | -8.1% | | |
+| Low | -28.4% (0.50 to 0.40 ms) | -41.5% | | |
+| Medium | -14.4% (0.93 to 0.80 ms) | -31.3% | -14.3% (1.02 to 0.86 ms) | -13.8% |
+| High | -18.7% (1.60 to 1.30 ms) | -62.7% (0.97 to 0.37 ms) | -25.2% (1.94 to 1.40 ms) | -40.6% |
+| Ultra | -14.2% (2.26 to 1.85 ms) | -63.3% (1.52 to 0.55 ms) | | |
+
+The card's time a frame, median in brackets, the percentage from the
+best-load line. A hole under a full deck is faster than the same hole clear
+on every tier, most where the god rays were drawn (into the sun on High and
+Ultra).
+
+*A steady round, the build before (bench/ab/2-c0, 7aab3b57's tree) against
+the change (bench/ab/2-c1, d737c30b's tree with the next step's unwired pure
+files in it), clear sky, noon*, best-load line, three runs and their average:
+
+| Tier | Tee | Into the sun |
+| --- | --- | --- |
+| Phone | -0.7, +3.0, -1.9: +0.1% | -2.9, +2.0, +2.0: +0.4% |
+| Low | +0.6, +1.6, -1.4: +0.3% | -0.4, 0.0, 0.0: -0.1% |
+| Medium | 0.0, -1.0, +0.8: -0.1% | 0.0, -0.3, 0.0: -0.1% |
+| High | -0.8, +0.5, +0.5: +0.1% | +1.2, -0.8, -5.1: -1.6% |
+| Ultra | -0.6, +0.2, +0.4: 0.0% | +0.2, -0.1, +0.2: +0.1% |
+
+**Level on every tier** (every average inside the 2% a run scatters here).
+High's second and third runs and Ultra's three were made on 5 December 2026,
+6:08 to 6:33 am, the machine to itself (the night's job,
+docs/studies/fairway-1-0/p2-night-measure.sh, local; labels `p2-c1s*`). The
+page's own time a frame (the game's work, not the card's) moved both ways by
+tier and spot, from -6.5% (Low, tee) to +3.7% (High, into the sun), with no
+pattern: read as level too.
+No program changed on any tier (the keys read the same on the card), so
+nothing but the settle's few comparisons a frame could differ. A steady
+round is not faster for this step: what the step brings is the saving under
+a deck, and under the owner's rule that the look they chose may measure
+level it stays (AGENTS.md, the third exception); it is reported as level,
+never as faster.
+
+**The way back.** The release (cover under .85) sets `cascadeForce`, clears
+`sunShadowAt` and calls `cull.dirty()` in `weatherSettle`, at the top of
+`updateDaylight`, before the schedulers in the same frame: every map is
+redrawn on the frame its strength leaves 0. A map is never held before its
+first picture (`s.map`). Seen (`shoot.mjs hold`, High, Medium, Phone): the
+first frame after a deck lifts, on a camera moved 200 m while held, against
+a settled frame: no stale shadow; the differences are the ponds' ripples.
+
+**A change of cover retakes the ponds.** When the dome's grey moves a tenth
+the environment's picture is retaken, and with it every probed pond, one a
+frame: the same retake a 6 degree move of the sun causes today (renderer.js
+`updateDaylight`'s `envElevation` check, `queueWaterProbes`); a pond's retake
+draws the whole course six times. Measured on High (`probe-draws.mjs high
+retake`, local; Classic Parkland hole 10, RTX 4090 with no game on it;
+three's own draw and triangle counts; each stepped frame timed by the wall
+clock and ended by a one-pixel `readPixels` so the card's work is in it):
+- the cover from 0 to 1: the first frame 101 ms (the deck's bake and upload,
+  the environment's picture, the first pond), then seven frames of 28 to
+  30 ms with about 1,270 draws and 394 million triangles each, then the steady
+  deck frame, 3 to 4 ms, 269 draws, 6.9 million triangles;
+- the sun past the threshold (the clock jumped 1.2 h): eight frames of 30 to
+  33 ms with 1,370 to 1,580 draws and about 400 million triangles each, then
+  9 to 12 ms.
+So a cover change costs what a sun step costs today, about 0.3 s of 30 ms
+frames on High, plus about 70 ms on its first frame, most of it the deck's
+bake at .9 (inferred from the two first frames; the bake was not timed by
+itself; 5 to 11 ms at the landscapes' own covers, *Step A3*).
+
+**The environment follows a deck onto a new course.** The environment's
+picture records the dome's grey step it was taken at (`envSky`, from
+`skyGreyed`); the settle retakes it whenever the dome's step differs,
+including a new course's first frame under a standing deck (addSky's picture
+is step 0). The first build retook only when the step changed, so a second
+course loaded under a deck kept a clear sky in its ponds: found by reading
+and shown (`shoot.mjs secondcourse`, High): the pond as loaded against a
+forced retake, 261,290 pixels differing (63,528 by more than 8) before the
+fix, 85,491 (623 by more than 8, the ripples) after. A steady round's step
+and the picture's are both 0: nothing is retaken.
+
+**The banks' deck.** A cloudier bake from the same seed at
+`bankCoverFor(own, cover)`: the bake's loop runs on from where the
+landscape's own stopped, so it only adds banks (tested: no bank of the own
+sky lost, the streaks byte for byte). The same DataTexture, a new image; on
+High and Ultra its soft shade (A) is written as the build does. At cover 0
+the landscape's own image is put back, never baked again. Baked only when
+the cover moves a whole step. Not eased. Seen: the deck still shows lighter
+gaps (bakeSky caps at .9).
+
+**The wet look.** The ground's tint uniforms are written from their dry
+colours (kept on the terrain material while wet, copied back exactly when
+dry); the colour lab's `setTurfTint` writes the dry colour and the wet look
+is applied again. Phone's painted squares are marked for repainting, as a
+Graphics cue does; the grass carpet repaints itself when the rough's tint
+moves (vegetation.js `carpetPainter.refresh`). The sheen cue is multiplied,
+so a player's "sheen off" stays off; the shader clamps the sheen (.72 to 1.3
+off the green, one plus or minus `sheenSpan` on a putting surface), so the
+gain is small where the sheen is already strong. Seen: subtle, greens and
+fairways a little darker, sand barely changed; two stronger options are on a
+sheet for the owner.
+
+**Bark.** Tree bark only. vegetation.js tags the materials where they are
+made, `userData.wetRole = 'bark'`: a model tree's bark (`materialFor`, role
+'bark') and a procedural tree's trunk. three never reads `userData` into a
+program's cache key (`getProgramCacheKey` and `getProgramCacheKeyParameters`
+in WebGLPrograms.js, and WebGLRenderer.js, name none), so the tag changes no
+program. `wetMaterials` (weather-look.js) writes each tagged material's
+colour from its dry colour, kept in a WeakMap on the view, never in
+`userData` (Material.clone copies userData through JSON, which would turn a
+kept colour into a plain number on a copy); back at 0 each is written back
+exactly and forgotten. The walk takes every object's materials, arrays
+included, so it reaches the see-through copies kept off the scene on their
+carrier (instance-cull.js): a copy brought back while wet is already wet, one
+taken out while wet is dried with the rest. Walked only while wet or drying,
+once per course and wetness step: a steady round never walks the scene.
+Benches, stakes, signs, logs, rocks and props are not tagged and stay as
+they are. The first build selected by the mesh's part role, which would have
+darkened rocks (one material for every part) and missed the copies off the
+scene; both found by reading. The one limit: a copy cloned from a material
+while it is wet would be taken as dry and darkened twice; none is cloned
+then today (fadeMaterial's copies are made when a course is built).
+
+**Left out** (cost read from the code, not measured):
+- **The native ground and far land under a stand** (ground.js `gt_*`,
+  `nativeFar`) and **the far trees' pictures** (far-trees.js) stay dry: the
+  ground's could be darkened as uniforms, but the carpet's native blades are
+  painted from a copy (vegetation.js `native`) and would stay dry over wet
+  ground, so both are left dry together.
+- **The wet look "after the Phone bake is read"** (the plan's wording) needs
+  a multiply in the painted ground's shader: shader text. Repainting the
+  squares instead costs one repaint per wetness step, spread over frames.
+- **A greens-only sheen**: `cueSheen` covers fairway, fringe and green
+  together; a greens-only lift would be shader text.
+- **The fog closing in** is step C2's (built: *step C2, a passing shower*,
+  below).
+
+**The owner's two picks (the work page, 4 December 2026, 7:12 pm).** Sheets
+in bench/shots/overhaul/p2-overcast-sheets/ (local), made from one study
+build whose option values were set by the capture. Night with the lamps off
+under a full deck, `optnight-parkland-high.jpg`: A as first built (moon
+.35), B moon .7 at night and a dark-grey deck (luminance floor .04), C the
+moon undimmed and a soft grey deck (.1). **"C: moon not dimmed, soft grey
+sky"**: `KEY_NIGHT` 1 and `DECK_NIGHT_FLOOR` .1, the key's share eased from
+KEY_NIGHT at night to KEY_OVERCAST by day and the floor eased out by day,
+both with `dayness`, and the floor scaled in with the cover. The wet
+strength, `optwet-parkland-high.jpg`: A as first built, B the darkening of
+turf, sand and bark 2.2 times, C 3.4 times (round 1's 1.8 and 2.6 read too
+close to A). **"B: about twice as strong"**: the constants times 2.2 (the
+table above). Both are in the code as constants and were seen only through
+the study build's options: not yet pictured again from the committed values.
+
+**Checks.** tests/weather-look.test.mjs (13 tests), bank-shade and the test
+files that read vegetation.js and instance-cull.js passed on 4 December 2026;
+the ground fingerprints are unchanged; no GENERATOR, SCHEMA or BUILT bump.
+Console through every state by day and floodlit on Phone, Medium and Ultra:
+no error (a GL_INVALID_OPERATION texture-format warning appears in the
+capture harness on the build before as well). The capture scripts (local):
+docs/studies/fairway-1-0/p2-overcast/.
+
+### Weather (piece 2): step C2, a passing shower, drawn only (4 December 2026)
+
+**What it is.** Under a deck that rains: fine streaks round the camera, the
+distance closing in, the deck a little darker, the water rained on. From one
+more field of the view's state, `rain` (0 to 1, weather.js `weatherAt`'s own
+number), beside `cover` and `wetness`: `view.weather = {cover, wetness,
+rain}`. Nothing in the game sets it yet (steps C5 and C6 will); a capture sets
+`window.__view.weather`. Drawn only: no ball, no save, no room touched.
+
+**The rule: rain is paid for by the deck.** The effective rain is exactly 0
+below a cover of HOLD_COVER (.85), whatever the state says (weather-look.js
+`effectiveRain`, `rainState`), and the streaks and the fog move only while
+the sun's map is held (`weatherHold`) and the clock runs (renderer.js
+`weatherRain`). weather.js's fronts rain under a cover of .9 to .98 only, so
+the game never asks for rain in a clear sky. Under a deck C1 has already
+stopped the sun's shadow redraws, the cascades and the god rays; the shower
+spends part of that: one draw.
+
+**Where it is drawn.**
+- `src/rain.js` (three.js): the streaks. ONE new program
+  (`'fairway-rain-v1'`), one draw, one quad per streak (an instanced quad, a
+  pool of 11,200 seeds, about 180 kB, built once for every tier and pick).
+  Unlit; the tone-mapping and colour-space chunks a lit material has; drawn
+  from both sides (below, *a bug the pictures found*).
+- `src/rain-look.js` (pure, Node tests): every number below.
+- `src/renderer.js`, THE WEATHER, DRAWN ONLY: `weatherRain` (after the tier's
+  fog is written each frame: the ease, the fog, the lamps, the water) and
+  `weatherRainDraw` (just before the frame is drawn: the streaks' numbers).
+  Outside the block: `prepareRain`, `settleRain`, `litLampPlaces`, and hooks
+  in `ready`, `probeCapture`, `dressWater`, `build` and `applyQuality`.
+
+**Built only for a round that can rain.** `view.rainAhead` (from weather.js
+`roundRains`, which C5 and C6 will use; a capture sets it now, before the
+course is built) builds the streaks in `ready` as a stand-in, so the compile
+and the first frame build and first draw the program behind the loading
+screen. A steady round never builds them: no rain geometry, material,
+program or attribute, and the frame pays two comparisons (`weatherRain`) and
+one (`weatherRainDraw`). Rain with no warning builds them on the spot
+(`compileAsync`, one draw into one pixel, shown once linked); the fog, the
+gloom and the water come in meanwhile. The rain is hidden from the ponds'
+photographs and from `ready`'s probe compile, so no probe version of its
+program is built.
+
+**A field fixed in the world, seen through a window.** Each streak is a seed
+spread over a 36 x 32 x 36 m box that repeats along the world's axes and
+falls with time; it is drawn only inside a box of that size centred 10 m
+along the view. A streak leaving one face comes back on the opposite one;
+the fades are 0 wherever that can be seen. Tested over three 240-frame
+paths: a camera moving 3 m and climbing 1 m a frame, turning 5 and tilting 2
+degrees a frame near level, and any view up or down at a walking pace: no
+wrapping streak shows above 5% of its strength within 60 degrees of the
+view's centre. A first window (36 x 22 x 36 m, centred along the level view,
+faded over 4 m from each face, judged by "behind the eye" alone) failed it:
+a world-aligned box's face is as near as 18 - 10 sin 45 = 11 m from the eye
+on the diagonal, and streaks wrapping there showed at up to 95%. The limit:
+a player's own lens past about 100 degrees (the camera settings allow 140)
+could see a face. The fall's offset is worked in JavaScript doubles and
+wrapped before the shader sees it (FALL x time after an hour is 25 km, which
+32-bit floats jitter by centimetres).
+
+**The numbers, all PLACED** (chosen, not measured or published; rain-look.js,
+and RAIN_GLOOM in weather-look.js):
+| Name | Value | What |
+| --- | --- | --- |
+| RAIN_TIERS streaks | Phone 1,200, Low 1,500, Medium 4,000, High 6,000, Ultra 8,000 | at full rain; about 6% of them in view (the window's volume against the view's cone out to 18 m) |
+| RAIN_TIERS length | .55, .6, .7, .7, .7 m | a streak's length |
+| RAIN_PICKS | fine (count .6, length .7, opacity .8), steady (1, 1, 1), heavy (1.4, 1.35, 1.15) | the owner's options (`view.rainPick`); steady is what the code uses |
+| BOX, AHEAD | 36 x 32 x 36 m, 10 m | the window, and its centre along the view |
+| NEAR, FAR, EDGE | 1.2 to 2.5 m, 13 to 18 m, 5 m | the fades: in near the eye, out far from it, out inside each face |
+| FALL | 7 m/s | placed a little above a 2 mm drop's fall of about 6.5 m/s (general physics, no source recorded) |
+| SLANT_SHARE, SLANT_MAX | .7, 30 degrees | the wind's speed carried sideways, and the cap; drifting the way the cloud banks drift (sky-clouds.js `bankWind`) |
+| WIDTH_PX, ALPHA | 1.4 CSS px, .32 | a streak's width (times the pixel ratio, plus about a pixel of soft side) and peak opacity (half of it at the lightest rain) |
+| RAIN_BRIGHT | 1.25 | the streaks' colour: the fog's grey times this |
+| LAMP_LIFT, LAMP_CAP | .55, .9 | under lit floodlights, this share of the way to the lamps' colour; luminance never above .9 (bloom starts at 1.05, bloom.js) |
+| LAMP_NEAR, LAMP_FAR, LAMP_EVERY | 25 m, 70 m, .5 s | how lit the air near the camera is (`lampAir`): full within 25 m of a lit lamp, nothing past 70; one number, worked twice a second |
+| RAIN_GLOOM | .12 | the deck's grey this much darker at full rain (weather-look.js); the owner's night floor (DECK_NIGHT_FLOOR .1) is applied after it, so a rainy night is never darker than a dry one under the same deck |
+| FOG_PICKS | veil 400 m / 3 km, close 200 m / 2 km, thick 120 m / 1.2 km | the fog's near and far at full rain (`view.rainFogPick`), never further than the tier's own; close is what the code uses |
+| FOG_OVERVIEW | .6 | the overview's own fog times this at full rain (no streaks in the overview: its near plane is lifted past most of the window) |
+| EASE | 3 s | a whole rain's change; the streaks, the fog and the water follow it |
+| WATER_CHOP, WATER_PAW, WATER_MIRROR | +.35, +.5, +.6 (mirror at most 1) | added at full rain to the shared chop (.55), each pond's cat's-paws (.35 to 1) and the pond mirror's blur (0 to 1) |
+
+**The fog is the draw distance.** The rain's fog is applied after the tier
+writes its own each frame, and the far plane (5% past the fog, at least
+1.5 km) follows: on High at full rain from 9.45 km to 2.1 km. In full rain
+the longest hole's green is under a quarter fogged from 600 m (tested).
+
+**Night.** The streaks take the fog's colour, which the clock darkens and the
+deck greys: with the lamps off they are the dark fog's grey times 1.25,
+never brighter (tested). Under lit floodlights they go toward the lamps'
+colour by how lit the air near the camera is, never past luminance .9.
+
+**The water rained on (W1, every tier, no program).** Three values the water
+already had: the shared chop (`waterChop`), the pond mirror's blur
+(`mirrorWind`, where the mirror is drawn) and each pond's cat's-paws
+(`pawK`). `pawK` was made inside the water's `onBeforeCompile`, out of
+reach; it is now made once beside it, the same uniform, with the shader text
+and cache key unchanged (`fairway-water-v29-*`). Each value is written back
+exactly from its base when the rain has gone. Rings on the water (W2) are
+not built: a later option for the owner, from pictures.
+
+**What is drawn, counted** (4 December 2026; three's own counts over every
+render of one frame, shadow maps, mask, probes and the main one included;
+Classic Parkland, seed FAIRWAY, tee of hole 10, 17:30, 1600 x 900; a still
+camera, then a camera moving 1 m a frame averaged over 30 frames). These are
+counts, not timings, and were taken while a game later came onto the card:
+| Tier | Clear | Deck (C1) | Shower | Moving: clear / deck / shower |
+| --- | --- | --- | --- | --- |
+| Phone | 174 draws, 828 k triangles | 174, 828 k | 175, 830 k | 213, 1,046 k / 175, 866 k / 176, 869 k |
+| Low | 261, 5.67 M | 186, 3.21 M | 187, 3.21 M | 255, 5.64 M / 182, 3.19 M / 183, 3.19 M |
+| Medium | 339, 6.73 M | 237, 4.14 M | 237, 4.15 M | 320, 6.63 M / 224, 4.05 M / 224, 4.06 M |
+| High | 453, 13.19 M | 265, 6.94 M | 265, 6.94 M | 398, 11.84 M / 260, 6.97 M / 260, 6.98 M |
+| Ultra | 371, 14.21 M | 273, 10.44 M | 273, 10.45 M | 414, 15.76 M / 273, 10.54 M / 273, 10.55 M |
+- The streaks are in every shower count: three counts a draw's triangles as
+  submitted (index count times instances), whatever the card then culls, so
+  these counts, taken before the both-sides fix below, include the streaks'
+  draw on every tier. On Phone and Low the shower is exactly the deck plus
+  one draw and twice the streaks in triangles (+2,400, +3,000). On Medium,
+  High and Ultra the draws are equal and the triangles rise by less than the
+  streaks' 8, 12 and 16 thousand (+7,114, +5,208, +6,770): something else
+  stopped being drawn, one draw and about 0.9, 6.8 and 9.2 thousand
+  triangles. Which object that is was not recorded: not established (the
+  shorter far plane, 9.45 or 5.8 km down to 2.1 km, is the likely cause, not
+  checked). Either way the closed fog takes back at most a draw and a few
+  thousand triangles on this course.
+- By count the shower is under the clear frame on every tier, except Phone
+  with a still camera: there the deck saves nothing and the shower is one
+  draw and about 2.4 thousand triangles over clear. The deck measured about
+  9% faster than clear on Phone (C1's measurement), so the shower was
+  expected under clear there. **Measured since** (5 December 2026): 9 to 10%
+  under clear on Phone at both spots, so Phone keeps its streaks
+  (`RAIN_TIERS.phone` stays).
+- Frame time: **measured on 5 December 2026**, a shower against clear and a
+  steady round against the build before, every tier: *Piece 2's weather,
+  frame time*, below. A steady round is level. A shower is under clear on
+  every tier. On Ultra from the tee about half the uncapped loads read
+  slower than clear; that is the harness's processor-held mode, and at a
+  held 60 frames a second no load is slow.
+
+**Programs** (counts, beside a game). A steady round (no `rainAhead`) builds
+no rain: Phone 153, Medium 149, Ultra 115 programs, the same as the build
+before (C1's). Medium's cache keys are identical; Phone's and Ultra's differ
+in 30 and 22 keys exactly as two loads of the build before differ from each
+other (shader ids by load order and a light-count field): load to load, not
+the change. A `rainAhead` course builds the rain's programs behind the
+loading screen (Ultra: two, one per light state) and none after the course
+is up when a shower starts; rain with no warning builds the same two on the
+spot (the fallback).
+
+**A bug the pictures found.** The streak's quad is widened across its line
+on screen, so which way it winds depends on which way the streak runs there.
+Drawn from the front side only, every streak was culled and nothing showed,
+while the frame's draw count still listed the draw. The material is drawn
+from both sides (`side: DoubleSide`); tests/rain.test.mjs holds it.
+
+**Seen** only in still pictures from a hooked capture build (local, in
+bench/shots/overhaul/p2-shower-sheets/): `look-phone`, `look-medium` and
+`look-high` (with full-size crops `*-crop`), `options-streaks-high`,
+`options-distance-high`, `night-high` (lamps off: barely seen, no glow;
+floodlit: the streaks lighten), `pop-flyover-high` (six consecutive frames
+at 3 m and 2 degrees a frame) and `pop-teleport-high` (a 180 m jump). Not
+seen in motion, not played; Low and Ultra not pictured. On Phone only a few
+streaks show in a frame (about 70 on screen by the window's sums).
+
+**The owner's two looks, answered** (the work page, 4 December 2026, 11:41
+pm): the streaks "B: steady" (`q-p2-rain-streaks`; the choices were fine /
+steady / heavy) and the distance "B: close, fading from 200 m, gone by 2 km"
+(`q-p2-rain-distance`; veil 400 m and 3 km / close 200 m and 2 km / thick
+120 m and 1.2 km). Both are what the code already used, so the shower's two
+values are the owner's picks now, no longer placed defaults.
+
+**Left out**: splashes on the ground and the ball, drops on the lens (new
+draws or a full-screen pass); rain stopping at the canopy (a height map read
+in the streaks' shader); puddles (the ground's program, which every round
+uses); rings on rivers and creeks; rain outside a deck; the darker rain deck
+in the ponds' sky picture (it is retaken by the dome's grey step, not the
+gloom).
+
+**Checks.** On the wired code, 4 December 2026, beside a game: seven test
+files one at a time (rain, rain-look, weather-look, weather, bank-shade,
+three-namespace, core), 85 of 85 passed; one build; four smoke journeys in
+one run (boot, no-late-shaders, ball-light-shaders, look), 4 of 4. Not run
+on C2 that day: the whole suite, the whole smoke run, any frame measurement.
+(All three since: the suite and every smoke journey on 5 December 2026 with
+the later steps in, and the shower's frame time the same morning, *Piece
+2's weather, frame time*, below.) No GENERATOR, SCHEMA or BUILT bump (drawing only):
+`node tools/biome-fingerprint.mjs --check` on the wired code, every biome
+unchanged.
+The capture scripts (local): docs/studies/fairway-1-0/p2-shower/.
+
+### Weather (piece 2): step C4, a wet course plays softer (4 December 2026)
+
+**What it is.** `src/wet-play.js` (pure; tests/wet-play.test.mjs). The owner,
+3 December 2026: rain means "Softer greens and less fairway roll", and
+weather is "Off unless chosen". A hole's wetness (weather.js `weatherAt`, 0
+dry to 1 soaked) moves the round's two firmness conditions toward soft:
+`greenFirmness` (greens, fringe) and `courseFirmness` (tees, fairways,
+semi-rough, rough), and since 5 December 2026 the Stimp too (a wet green
+putts a little slower, below). Nothing else moves: not sand, water or the
+wild ground types (grounds.js, `firm: null`), not the air. main.js `holeTurf` applies it where a round's shot is flown
+(`flyShot`, which a computer golfer's turn also goes through) and where a
+friend's shots are flown again (`rivalTrails`, with the challenger's
+weather). **Unreachable until C6**: nobody can choose weather, every round is
+steady, and steady returns the round's own conditions object untouched, so
+a player sees today's game. Not seen in the game, and it cannot be until C6.
+
+**The lever is the game's own.** turf.js already plays a ball off any
+firmness from -1 to +1, each column read on a straight line between soft,
+medium and firm (`turfOf`). The soft columns are the wet ones: the soft
+green rests on Haake's soft, wet greens (spin spent in one bite, the ball
+stopping near its mark), and the soft fairway was placed from the USGA's
+irrigation cycle (BALL_PHYSICS.md, *What the other surfaces rest on*). So no
+new column and no new ball-model number: a wet course is the same course a
+step or two softer, through rows a player's Soft setting already reaches.
+
+**The size: `WET_STEPS = {green: 2, course: 2}`, PLACED.** Firmness steps
+(soft to medium is one) per unit of wetness.
+- One step is one irrigation cycle on the USGA's fairway: 0.15 to 0.2 in
+  (3.8 to 5 mm) of water, soil moisture up 5 to 8 percentage points, 7.7 yd
+  less bounce and roll on average (USGA 2018, below).
+- weather.js adds half of soaked for a hole of full rain (`WET_PER_RAIN`, C0,
+  PLACED). **A hole of full rain is taken as about one irrigation cycle**
+  (4 to 5 mm in the quarter of an hour a hole takes: heavy rain). That
+  equation of weather.js's wetness with millimetres of water is PLACED:
+  nothing publishes it.
+- So wetness 0.5 (one hole of downpour, or two or three of an ordinary
+  shower) is one step softer; soaked is two, and a firm course plays soft.
+- **On the default (medium) course, wetness 0.5 already reaches Soft, so
+  wetness 0.5 to 1 plays the same**: most fronts act on the ground as on or
+  off. The alternative is `WET_STEPS` 1 (soaked = one step): a middle shower
+  would then play as the 0.25 column below (the driver runs 11.1 m, 4.5 m
+  less than dry; the pitching wedge 0.4 m). The session kept 2.
+- **The soft floor.** turf.js reads no firmness below -1, so a course on
+  Soft stays as it is in the rain (the plan's "a soft course staying soft").
+  The Everyday preset's soft greens never change in rain; its medium
+  fairways do. Wetter-than-soft columns would need their own sources; the
+  USGA's rain-soaked sites (below) suggest a soaked fairway runs well under
+  the soft column, so the floor understates a downpour.
+
+**The seed (PLACED; since C5 part one, below).** `holeTurf` reads the
+round's weather seed, main.js `weatherSeed()` (stroke-wind.js
+`roundWeatherSeed`): the course's seed (an endless run's own) with the
+round's own id, `round.uid`, so a course does not have the same weather every
+time it is played; a friend playing a challenge in the challenger's weather
+choice takes the challenger's id from the code. It takes the hole from the
+stroke key it is given (default the round's) and the round's length (none
+for endless: weather.js takes it eighteen holes at a time). The ground's
+wetness comes from (seed, hole) only. (C4 shipped with the course's seed
+alone, PLACED until C5 chose.) Dry without asking on the range, a practice
+challenge and a tour event (`round.event`; Q6, tour events stay steady). The
+`forecast` weather needs the week's seed, which C6 passes (main.js
+`playerAir('weekly', {weekSeed})`).
+
+**What a player would feel**, through the real ball model on a level plane,
+the default course (Stimp 10, medium, medium), carry unchanged; run is from
+the pitch mark (tests/wet-play.test.mjs prints it):
+
+| Shot (launch) | Carry | Dry | Wetness 0.25 | 0.5, "wet after a shower" | 1, soaked |
+| --- | --- | --- | --- | --- | --- |
+| Driver, 150 mph, 12 deg, 2,700 rpm | 221.9 m | 15.6 m | 11.1 m | 7.7 m | 7.7 m |
+| Driver, 167 mph, 10.9 deg, 2,686 rpm | 251.5 m | 14.4 m | 10.0 m | 6.7 m | 6.7 m |
+| Low driver, 150 mph, 9 deg, 2,200 rpm | 207.5 m | 31.0 m | 24.2 m | 18.7 m | 18.7 m |
+| 7 iron into a green, 120 mph, 16.5 deg, 7,000 rpm | 149.5 m | 3.4 m | 2.3 m | 1.6 m | 1.5 m |
+| Pitching wedge into a green, 100 mph, 24 deg, 8,500 rpm | 117.0 m | 1.2 m | 0.4 m | 0.2 m | 0.2 m |
+| Spun sand wedge, 88 mph, 30 deg, 11,500 rpm | 96.2 m | -1.2 m | -1.5 m | -1.3 m | -1.2 m |
+| A putt struck at 7 mph (3.13 m/s) | -- | 4.80 m | | 4.38 m (Stimp 9) | |
+
+(The green rows since 5 December 2026, when a wet green also putts slower:
+the Stimp's drop takes another 0.1 to 0.2 m off a green shot's last roll.
+On the firmness alone, 4 December, the 7 iron ran 2.4 / 1.7 / 1.7 m and the
+spun wedge came back 1.6 / 1.4 / 1.4 m.)
+
+So a "wet after a shower" costs the driver about 8 m (8.6 yd) of run, against
+the USGA's 7.7 yd for one irrigation cycle, and the flat landing 12.3 m (13.5
+yd) against their "more than 12 yards" at 32 degrees; a wedge that ran a
+metre stops on its mark. On a firm (Tournament) course the same wetness
+takes fairways and greens to medium, and soaked to soft.
+
+**Known and left** (none of them C4's to fix; the wedge figures below were
+measured on 4 December 2026, before the Stimp drop, which changes them by a
+tenth of a metre or so and leaves both findings standing --
+tests/wet-play.test.mjs prints them):
+- **A firm green soaked turns a heavily spun wedge from stopping past its
+  mark to spinning back**: the 11,500 rpm wedge above finishes +0.48 m dry on
+  a firm green and -1.66 m soaked. The ball model's soft column spins this
+  landing back further than its firm one, which sits uneasily with Haake
+  (soft greens stop a ball; firm ones bring it back). Recorded for whoever
+  next works on the green columns.
+- **The spun wedge is not monotone between the named firmnesses**: on the
+  default green it comes back -1.23 m medium, -1.55 m at firmness -0.4 and
+  -1.44 m soft. turf.js interpolates in a straight line, and the medium
+  green's rule ("never back further than BOTH soft and firm",
+  BALL_PHYSICS.md) is held only at the three named points; a wet hole walks
+  through the values between. tests/wet-play.test.mjs holds the wobble under
+  0.4 m and holds every other shot monotone.
+- Native grass, pine straw and the other wild grounds do not soften.
+- The computer golfers' chip is landed 3.5 yd short to run to the hole
+  (golfer.js `shotFrom`) and will finish short on a wet green: unmeasured.
+  Their full shots are planned by carry, so they make no roll allowance to
+  get wrong. Their putts read the hole's green since 5 December 2026: with
+  weather on, main.js passes `holeTurf()` to `shotSteps({turf})`, and
+  golfer.js reads its turf only through `turfNow()` (the turf captured when
+  the golfer is made, golfer.js line 80, when nothing is passed).
+- A wet round records shorter drives in the profile (a shot's recorded
+  yards are its total).
+- A tour event stays dry; the lab block on the range (`window.lab`) reads
+  `settings.turf` (the range is dry anyway).
+- At the cup a wet green is felt slightly: the cup's contacts read the green
+  row's restitution, which firmness moves, as between the Soft and Firm
+  settings.
+
+**A wet green putts a little slower (built 5 December 2026).** Realism mostly
+wants wet greens slower; the plan's option (c) read "softer, slower greens"
+and placed a 1.5 ft Stimp drop, while the owner's first words were "Softer
+greens and less fairway roll". Asked on the work page (`q-p2-wet-putts`),
+the owner answered on 4 December 2026, 11:41 pm: "B: yes, a little slower
+when wet".
+- **The rule** (wet-play.js `WET_STIMP`, **PLACED**: no measured figure was
+  found): the Stimp drops 2 ft per unit of wetness -- about **1 ft at
+  wetness 0.5** ("wet after a shower"; Stimp 10 to 9) and 2 ft soaked --
+  never below the Stimp range's floor (`STIMP_RANGE.min`, 6 ft), and a
+  green already under it is never made faster. The firmness drop is as
+  before. A putt struck the same rolls about the Stimp's share shorter: a 7
+  mph (3.13 m/s) putt runs 4.80 m at Stimp 10 and 4.38 m at wetness 0.5.
+- **Sources** (search summaries; none measured): a superintendent's blog,
+  *Stimpmeter readings* (2016),
+  https://highlandsccgolfmaintenance.blogspot.com/2016/07/stimpmeter-readings.html
+  -- greens rolled to 12 ft 1 in, then rain, "easily a full foot slower",
+  not re-measured: the only number found, and the size agrees with it. USGA
+  Green Section, *Why do putting green conditions change throughout the
+  day?*,
+  https://www.usga.org/content/usga/home-page/course-care/green-section-record/61/issue-08/why-do-putting-green-conditions-change-throughout-the-day-.html
+  -- a midday rain leaves greens "slower and more receptive"; with USGA-cited
+  research that the average golfer cannot tell a difference under 6 in on
+  the Stimpmeter: taken, that 1 ft is "a little" a golfer still feels; no
+  figure. Penn State Extension, *Factors affecting green speed*,
+  https://extension.psu.edu/factors-affecting-green-speed -- moisture among
+  the factors; no figure taken.
+- **Every reader of the green's speed takes the hole's conditions from one
+  place**, main.js `holeTurf` (returning `settings.turf` itself with weather
+  off): the roll (`flyShot`, on the stroke's key, so a remote putt in a
+  room rolls on the striker's green), the putt meter's full length, the blue
+  stop and the struck putt's speed (`swingContext`'s `turf` and
+  `puttRange`), the blue stop's cache key (`holeTurf().stimp`), a friend's
+  replay (`rivalTrails`, the challenger's weather and seed) and a computer
+  golfer's putt read and pace (`shotSteps({turf})` with weather on;
+  golfer.js `turfNow()`). The caddie reads no green speed (it suggests no
+  putt). Left on `settings.turf`, deliberately: the player's own conditions
+  (the Turf menu, `presetOf`, a friend's challenge rules, saves), and the
+  range's lab and `window.lab` tools (the range is always dry).
+  tests/turf-wiring.test.mjs fails on any other read.
+- **A steady round putts to the bit as before**: `wetTurf` returns the very
+  object at wetness 0 and `holeTurf` returns `settings.turf` itself with
+  weather off, so the meter, the blue stop (its key the same number), the
+  putt and the golfers' putts are today's.
+- **Checked, 5 December 2026**: the whole suite (2,192 tests, 2,191
+  passing, none failing, 279 files) and all 52 smoke journeys, each as its
+  own run. Not putted on by a person: no player can reach weather until
+  the controls are built.
+
+**Sources.**
+- USGA, *Agronomic Impacts on Bounce and Roll Distance* (Distance Insights,
+  2018 tests),
+  https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/cdd48ad2-2ed1-4e67-ad53-1a6522110779/R03%20-%20Agronomic%20Impacts%20on%20Bounce%20and%20Roll%20Distance.pdf
+  -- fetched and read. A launcher firing driver-like balls (1,800 rpm; 32,
+  38, 44 and 50 degrees in) at fairways, 12 balls a treatment. On creeping
+  bentgrass a 15-minute irrigation of 0.15 to 0.2 in raised soil moisture 5
+  to 8 percentage points and cut bounce and roll by 7.7 yd on average; at 32
+  degrees by more than 12 yd (read off its Figure 2: about 47 to 29.5 yd), at
+  38 to 50 degrees by under 5 yd (about 25 to 20, 14.7 to 12.5, 12 to 7 yd).
+  Soil moisture had "the most significant impact" of all it tested. The two
+  sites tested after rain (Poa annua/ryegrass at the 2018 Northern Trust;
+  zoysiagrass) ran "significantly lower" (Poa medians about 9 and 5 yd at
+  0.400 and 0.450 in mowing heights, read off its Figure 3). Pre-irrigation
+  sites averaged 17.8 +/- 13.3 yd; 2007 tour fairways 30.1 +/- 3.5 yd
+  (Quintavalla and Rogers 2008). Soil moisture 29 to 42%, mostly 36%.
+  Followed: one firmness step = one irrigation cycle, as the soft fairway
+  column already was.
+- USGA, *Golf Course Distance Effects* (Distance Insights, 2023),
+  https://digital-pd.usga.org/content/dam/usga/pdf/2023/Golf-Course-Distance-Effects-Final.pdf
+  -- not fetched (HTTP 403); through a search summary only: a regression with
+  a soft-fairway coefficient of about -9.8 yd and a medium one of about -4.5
+  yd, against a baseline the summary did not name. No number taken.
+- USGA Green Section, *365 days with the TruFirm: four things I've learned*
+  (2013),
+  https://www.usga.org/course-care/2013/10/365-days-with-the-trufirm-four-things-ive-learned-21474861011.html
+  -- not fetched (HTTP 403). Wanted for how far rain moves a green's firmness
+  reading. Through a search summary: a larger TruFirm reading (inches of
+  penetration) is a softer green; firmness and soil moisture are inversely
+  related but more weakly than expected (a 2009 study: verdure, thatch and
+  soil also matter). No figure taken.
+- STRI pilot study of about 600 UK greens, through a search summary of
+  https://archive.lib.msu.edu/tic/bigga/gki/article/2003dec41.pdf (not read
+  whole): players judged greens under 76 gravities (Clegg) too soft, and the
+  stopping distance of simulated 5- and 9-iron shots rose with Clegg
+  hardness. Agrees in direction with a soft green stopping a ball; no number
+  taken (the game has no Clegg scale).
+- SkyTrak, *Understanding golf ball data*,
+  https://www.skytrakgolf.com/blogs/articles/understanding-golf-ball-data-what-every-metric-actually-means-for-your-game
+  -- through a search summary: a shot rolling about 20 yd on a dry summer
+  fairway "might stop within five yards on a soft spring morning". Anecdote,
+  recorded and not followed (no measurement behind it).
+- Golf Digest's robot test of a wet ball,
+  https://www.golfdigest.com/story/moisture-on-the-golf-ball-wet-vs-dry-golf-ball-robot-test-mythbusters
+  -- through a search summary; rejected: it is the ball's wetness, not the
+  ground's (a driver shorter and more off line, a 5 iron lower and longer).
+
+**Checks.** tests/wet-play.test.mjs (10 tests): dry returns the very object;
+ten shots on six conditions fly deep-equal with wetness 0 and with the
+module absent; steady, the range and a challenge are dry on every hole; a
+changing round's wetness is weatherAt's, the same on every call; bounded
+(toward soft only, never below -1, every other key kept; since 5 December
+the Stimp 2 ft a unit of wetness slower, never under 6 ft); sand, water and
+wild grounds untouched; (until 5 December, a putt bit-identical at any
+wetness; since then, 11 tests: a putt rolls shorter by about the Stimp's
+share and never further as the green wets, and the putt meter sized on the
+wet green rolls the putt it asks for while one sized dry comes up short);
+monotone run and total over an 11-step wetness grid for every shot but the
+spun-back wedge, which has its own bounded test; the whole shots above.
+Checked by the session beside a game, 4 December 2026: eight test files one
+at a time (wet-play 10, turf 13, weather 18, rival 13, keys 6, leaves-wiring
+6, bank-shade 8, three-namespace 8), 82 of 82. One build, then five smoke
+journeys in one run (boot, range, challenge, friend-challenge, cpu-group):
+5 of 5. The ground fingerprints (`node tools/biome-fingerprint.mjs
+--check`): every biome unchanged. Not run that day: the whole suite and the
+whole smoke run (both since, 5 December 2026, with the later steps in).
+`tools/ball-bench.mjs` on a dry course, 5 December 2026: 148 of 148 checks
+pass. NOT run: the computer golfers on a wet round (`tools/ai-bench.mjs`
+has no switch for wetness). No frame
+measurement: the step draws nothing. No
+GENERATOR, SCHEMA or BUILT bump (a round condition, like the turf).
+
+### Weather (piece 2): step C5, part one -- the stroke's wind as a rule, the round's weather seed, the resume fix and the challenge's strokes (4 December 2026)
+
+**What it is.** `src/stroke-wind.js` (pure; tests/stroke-wind.test.mjs),
+with rival.js and small main.js edits. The owner (3 December 2026): weather
+is "Off unless chosen"; "Make sure that wind is in the weather settings"; "A
+forecast before the round, and the wind before each shot". Part one builds
+the rule and moves nothing a steady round flies: the readers of the wind (the
+flight, the chip, plays like, the blue stop, the opening aim, the computer
+golfers, the caddie) still read the course's wind until C5c. **A steady
+round's flight, shot log, challenge code, settings, save and room record are
+exactly what they were.** Nobody can choose weather until C6, so none of it
+is seen in the game or reachable by a player.
+
+**The rules, every one PLACED (the session's, 4 December 2026; the owner
+stated none of them):**
+- **When a round has weather** (`weatherOn`): never on the range, in a
+  practice challenge (a medal stays one test) or in a tour event (Q6: the
+  field's scores are drawn from a model with no weather); otherwise when the
+  round's `weather` is not 'steady'.
+- **The seed of a changing round** (`roundWeatherSeed`):
+  `${course seed}|${round.uid}`, the course's seed (an endless run's own)
+  with the ROUND's id, so a course does not have the same weather every time
+  it is played and every copy of one round agrees. **The mint is the round's
+  own id**: game.js makes `uid` once, when the round is made (by the host or
+  the challenger); a guest builds the host's round from the room's record
+  (`Round.restore`, the uid kept), a resumed save restores it, a mulligan's
+  checkpoint keeps it. Nothing new is stored: the plan's `weatherSeed` play
+  key was not needed.
+- **A friend plays the challenger's weather**: when the friend plays the
+  same weather choice as the challenger, the challenger's round id from the
+  code (`rules.weatherRound`), so the friend meets the challenger's own
+  fronts; chosen otherwise, the friend's own round. A golfer who played a
+  friend's weather passes the friend's id on in their own code (main.js
+  `weatherRoundId`). Gusts are keyed on the seat too (weather.js): since
+  C5c the code carries the challenger's seat (`rules.weatherSeat`), so the
+  REPLAY of the challenger's shots meets the challenger's own gusts; the
+  friend's own shots are keyed on the friend's seat, so a friend at another
+  seat meets the same fronts and their own gusts (below).
+- **'forecast'**: the week's seed (C6 passes it); until then the course's.
+- **The stroke's wind** (`strokeWind`): `weatherAt`'s wind for (hole, seat,
+  stroke); with weather off, the course's own two numbers untouched, so a
+  steady round flies today's ball to the bit.
+- **The stroke a challenge shot was struck as**: kept in the shot log as `k`
+  (rival.js `strokeOf`), as weather.js reads it -- a whole stroke 1 to 999,
+  anything else (a decimal putting mode's fractional count) as 1, which is
+  what `weatherAt` makes of it. main.js `finishShot` passes it only when
+  `weatherOn(...)`, so a steady round's log has no `k`. Since C5c the stroke
+  logged is the key taken at the swing (`lastShot.key.stroke`), not
+  `round.stroke` read when the ball settles.
+
+**The resumed round (closed).** `resumeRound` laid the save's settings over
+the live ones, so a steady save (no `weather` key) took the live round's
+weather. stroke-wind.js `resumedSettings(live, saved)` takes the save's
+own: present, read through `weatherChoice`; absent, the key stays absent
+(steady). With no weather anywhere it is the merge it always was (a test).
+SCHEMA_VERSION stays: no settings object changes shape.
+
+**The friend's challenge code (the code half of C5d).** A code from a round
+with weather writes, after each shot's numbers in the shot bytes, its stroke
+(one varint), and in its rules `weatherRound`; `readRivalCode` reads them
+back (`strokes`, per hole beside `shots`). A steady code writes neither and
+is byte for byte what it was: pinned in tests/rival.test.mjs by a one-off
+comparison with a99d6066's rival.js on the same inputs (the shots part 504
+characters, checksum `r8xqd4`; the rules without weather). The checksum
+covers the text of both parts, so the extra varint moves nothing in its
+layout. `describeRules` and `rulesDiff` never show the id; a forged id is
+dropped on reading. `rivalTrails` flies the replay's ground on the
+challenger's seed; its wind follows in C5c (below).
+
+**Findings for C5c (read, not run; acted on in C5c, below):**
+- Rooms admit only the same game version (online/session.js `doorProblem`:
+  the same protocol and `GAME_VERSION`), so no copy that flies steady can
+  share a room with one that flies changing weather.
+- A remote shot's seat and stroke are dropped before `takeShot`: the
+  guest's `onlineWatch` checks only the hole, and the host's
+  `onlineHostShot` passes only `{shot, club, typed}`, though protocol.js
+  `flown` and `shot` carry hole, seat and stroke. C5c must carry the
+  message's key into `takeShot`.
+- `arriveAtHole` is not always behind a camera move: a resume of a hole
+  already started flies from the saved camera (possibly almost no move),
+  and a reconnect on the same hole does not call it (it keeps its sky).
+- The view with its clock off (`timed` false) is Blueprint only, which play
+  never builds, so no reachable view shows a wet hole dry.
+
+**Checks.** tests/stroke-wind.test.mjs (7 tests): weather on only when
+chosen and never on the range, a challenge or an event; steady is today's
+wind to the bit for every hole, seat and stroke; one key one wind on two
+copies, weatherAt's own; the seed rules; a guest's and a resumed round's
+seed equal the host's; the stroke key through a mulligan and a scramble (a
+penalty drop is weather.test's); a steady save resumed after a changing
+round stays steady. tests/rival.test.mjs (+3): the steady code pin; a code
+with weather round-tripping its strokes (a penalty drop's skipped number
+kept) and its round, never shown; the log's strokes through a save and an
+older log. The session, beside a game on 4 December 2026, one job at a
+time: `npm run test:changed -- --jobs 1` (10 files, 109 tests, none
+failing); wet-play, keys, bank-shade and online-session (45 tests, none
+failing); one build; four smoke journeys (boot, friend-challenge,
+challenge, cpu-group), each passed; the ground fingerprints, every biome
+unchanged. Not run that day: the whole suite, the whole smoke run (both
+since, 5 December 2026, with the later steps in). No smoke journey
+resumes a saved round, so the resume fix is proven by its Node test only. No frame
+measurement: nothing is drawn. No version number moves.
+
+### Weather (piece 2): steps C5c and C5e, the wind shown is the wind flown (4 December 2026)
+
+**What it is.** main.js `windFor(key)`: the one place a round's wind is
+read. Every reader asks it with the stroke's key (weather.js `shotKeyOf`:
+hole, seat, stroke): the flight (`flyShot`), a computer golfer's flight
+flown ahead, a friend's replay (`rivalTrails`), plays like, the opening aim
+(`defaultAim`), the blue stop (`drawTarget`), the wind chip's number and
+arrow (`setWindArrow`), the pause line, and (C5e) the computer golfers' and
+the caddie's plans. With weather off -- a steady round (every round today),
+the range, a practice challenge, a tour event -- it returns `settings`
+ITSELF, so every reader reads `settings.wind` and `settings.windDirection`
+as before; with weather on it returns stroke-wind.js `strokeWind`'s answer,
+kept for its key (the arrow asks every frame). Nobody can choose weather
+until C6: it is reachable only through the lab (`lab.weather`). Not seen by
+a person.
+
+**The key is taken at the swing** (`takeShot`: `remote?.key ??
+strokeKey(round)`) and kept with the shot (`lastShot.key`, with the wind it
+was flown in, `lastShot.flownWind`), so the wind flown, the ground it lands
+on (`holeTurf({key})`) and the stroke a friend's challenge logs
+(`finishShot` logs `lastShot.key.stroke`) are one key. A computer golfer's
+flight flown ahead carries the key it was flown on; with weather on it is
+reused only on the same key, and steady it is reused exactly as before (the
+key is compared only when `weatherHere()`). **A remote shot flies on its
+MESSAGE's key**: onlineWatch (guest) and onlineHostShot (host) pass
+`messageKey(round, message)` (stroke-wind.js: the message's hole, seat and
+stroke; a scramble's seat its team's first, as `shotKeyOf` keys it) into
+`takeShot`. No message changed (protocol.js untouched).
+
+**A friend's replay**: each re-flown shot in its own stroke's wind (the
+code's `strokes`, part one) at the challenger's seat (`rules.weatherSeat`,
+new in a code with weather, never shown; PLACED, the session's: the gusts
+are the seat's, so the replay meets the challenger's own gusts), from the
+challenger's seed. A steady code carries none of them and its shots fly in
+the course's wind. **Fixed on the way:** a steady code has no `weather` key,
+and `holeTurf`'s and `windFor`'s defaults read a missing one as this round's
+own, so a steady challenge replayed in a round with weather would have taken
+that weather; `rivalTrails` now reads `rival.rules.weather ?? 'steady'`. A
+friend's OWN shots are keyed on the friend's own seat: a friend at another
+seat meets the challenger's fronts (the same seed, when the weather choice is
+the same) and their own seat's gusts.
+
+**What the player sees** (D6): the wind chip's number (whole mph, as the
+chip always rounded) and arrow, and the pause line (whole mph with weather
+on; the course's own number untouched when steady, the line the same to the
+character). The flag, grass, trees, water and cloud banks keep the course's
+wind (the scene's wind, a look for the owner, not built), so with weather on
+the flag may point up to 35 degrees off the arrow.
+
+**C5e, the computer golfers and the caddie**: with weather on, main.js passes
+the stroke's wind (`windAt()`, a local vector) to `shotSteps({wind})` and
+caddie.js `suggestSteps({wind})` (`planSteps(..., {wind})`); golfer.js
+`air(h)` reads it before its own course wind. Steady, nothing is passed and
+the code path is the one it was. At 'normal' (theirs) `targetShare` leaves
+wind out of a plan, so the change reaches only a putt read's flight.
+
+**A steady round is today's game, reader by reader:** flyShot `windAt()` =
+`localWind(settings, course.rotation)` and `holeTurf` returns
+`settings.turf`; rivalTrails the same with the rival's turf; plays like and
+the blue stop key on `w.wind, w.windDirection` with `w === settings`, the
+same strings; the opening aim the same vector; the arrow and the chip read
+`settings`' own numbers (`conditions` rounds as before); the pause line
+prints `settings.wind` untouched; a computer golfer's flight flown ahead is
+reused as before; the golfers and the caddie receive nothing new. Per frame,
+steady: `weatherOn`'s comparison, and the arrow writes one variable for the
+lab. The helpers are function declarations (and the memo a `var`), so a HUD
+drawn during start-up meets no temporal dead zone.
+
+**Checks.** tests/wind-wiring.test.mjs (new, 2, text like leaves-wiring): no
+`settings.wind`, `settings.windDirection` or `localWind(settings` in main.js
+outside three listed reads (windFor's memo key, the chip's steady words, the
+lab's report), every `localWind` in main.js of the stroke's wind, and every
+reader's line on the helper with the stroke's key. tests/stroke-wind.test.mjs
+(+1, 8): `messageKey` keys a message as `shotKeyOf` keys the striker's own
+round, scramble included. tests/rival.test.mjs (16; one test extended):
+`weatherSeat` round-trips, a bad one dropped. New smoke journey
+`weather-wind`: a round switched to changing weather through `lab.weather`,
+four strokes each shown before the swing equal to the wind it was flown in
+and the same stroke key, the wind moving between strokes, then the same
+round steady showing and flying the course's own wind. Checked by the
+session beside a game, 4 December 2026: `npm run test:changed -- --jobs 1`,
+136 tests in 17 files, none failing; one build; `weather-wind` passed first
+time (four strokes shown equal flown, the wind moved, then steady). Then,
+before the commit and still beside a game, one job at a time (4 to 5
+December 2026): the whole suite, `npm test -- --jobs 1`, 2,189 tests in 278
+files, 2,188 passing and none failing (the runner's own line; the one test
+not counted as a pass was not traced); every smoke journey as its
+own run, all 52 passed, checked by name against `smoke.mjs --list`; the
+biome fingerprints, every biome unchanged. No frame measurement: nothing is
+drawn. No version number moves. Not seen by a person, and no player can
+reach it until the weather controls are built (C6).
+
+**Not built:** C5f (the sky by the hole, `rainAhead` before the build; owes a
+frame measurement) and the scene's wind (a look for the owner).
+
+### Weather (piece 2): step C6, build step 1 -- the wind is the round's (5 December 2026)
+
+**The owner's words** (the work page, 5 December 2026): "wind should be
+decoupled from the course it should be a round setting no wind -> light ->
+medium -> strong"; strengths "A: No wind 0, Light 4, Medium 10, Strong 16";
+direction "B: A new direction each round". No screen is built in this step:
+every ordinary round plays Light until the menu's Wind control (build step 4).
+
+**What moved.** `wind` (mph) and `windDirection` (the compass bearing it
+blows toward) left `SETTINGS`, `DEFAULT_COURSE`, `VARY`, the world's key,
+course codes and saved courses, and joined `PLAY_KEYS` (settings-schema.js).
+SCHEMA_VERSION 48 -> 49. No GENERATOR_VERSION: nothing in generation read
+either key (the fingerprints, every landscape unchanged). The four strengths
+are one table, settings-schema.js `WIND_LEVELS` (`none` 0, `light` 4,
+`medium` 10, `strong` 16 mph; the owner's figures), so the menu, the week's
+board and the forecast read one list. A round starts on Light
+(`DEFAULT_WIND_LEVEL`), the old default strength.
+
+**The bearing (PLACED, the session's plan):** stroke-wind.js
+`roundWindDirection`: `floor(360 * seeded('<course seed>|<round uid>|wind')())`,
+an Endless run's own seed in place of the course's. Written into the round's
+settings ONCE where the round is made (main.js `mintWind`, from `roundWind`),
+never by `settleSettings`, which runs again mid-round. Stored, not worked out
+each time, so a save, a room's record and a friend's code carry it as they
+carry the turf and the weather, and a fixed mode can set one that is not
+drawn. Over 200 round ids on one course the draw took 120 or more of the 360
+bearings and every quarter (tests/round-wind.test.mjs).
+
+**Where it is fixed, not drawn (PLACED; the owner may overrule each):**
+- Practice challenges, the challenge of the week and the Bogey-free nine: 4
+  mph toward 65 degrees (`STEADY_WIND`, the two old defaults), so a medal is
+  the same test it was. Sudden death is an Endless run and draws its own.
+- The course of the week: one bearing for everyone that week,
+  `floor(360 * seeded('<week seed>:wind')())`; the strength is the player's
+  (Light until the menu). The week's bearing moves once, the week this
+  ships, from 65 degrees to the week's own.
+- A tour event: its course's stored wind (tour.js `eventCourse` now writes 4
+  toward 65 into the event's course itself, as every event course carried
+  before); one with none (a library course picked since schema 49, which no
+  longer carries a wind) plays 4 toward 65 (`keptWind`).
+- A friend's challenge: the challenger's strength and bearing, carried in
+  the code's rules (below).
+- The range: no wind (0 mph; the bearing 65, moot).
+- Endless: one bearing per run, the run's round id (a run is one round). An
+  Endless round saved before this build resumes at 4 toward 65: its old
+  per-hole rolled wind (0-14 mph) no longer exists.
+- The course studio: no wind control (its Wind box went); the preview flies
+  4 toward 65.
+- The menu's showcase hole: Light, its bearing drawn from the backdrop's run
+  seed (a picture, not a round).
+- `lab.course` (captures, benches, smoke): the wind it is handed, else 4
+  toward 65, so a build is compared with the one before on the same air.
+
+**Old data.** `MIGRATIONS[48]` keeps a settings object's two numbers as its
+round's, and writes 4 toward 65 where a schema 48 object had none (what a
+missing key meant then). A course record and a course code drop both
+(`courseSettings`, `settingsDiff` derive from the generation keys). A round
+in progress from a save or a room's record keeps its exact wind; a resumed
+save that somehow carries none plays 4 toward 65, never the live round's
+(stroke-wind.js `resumedSettings`; main.js `validateSave` fills the same for
+the save at load, an imported save and a guest's copy of a room's record). `validateSettings` checks the two as the
+old sliders did, when present (0-25 mph, 0-359 degrees).
+
+**A friend's code (PLACED).** rival.js `rulesOf` writes `wind` and
+`windDirection` only when they are not 4 toward 65, so a code from a round in
+that wind is byte for byte the code it was (the a99d6066 pin holds); a code
+without them reads as 4 toward 65. `describeRules` words the strength ("Wind:
+strong"; a strength between the levels as its mph), never the bearing, and
+lists it only when it is not Light; `rulesDiff` names a different strength.
+
+**The Surprise me and Endless rolls did not move.** The wind was the last two
+draws of `randomSettings`, and Endless draws a hole's length from the same
+stream after the roll (endless.js `endlessHole`): dropping the draws would
+have grown every Endless hole, and the menu's showcase hole, at another
+length, which the fingerprint tool does not see. The two draws are still
+taken and thrown away. tests/round-wind.test.mjs pins a Surprise me roll, a
+plain roll, two Endless holes and one week's course to the values the build
+before printed, wind left out. The week's course never rolled (its length
+has its own stream).
+
+**The scene, until build step 2.** The renderer still reads
+`world.settings.wind` and `.windDirection`. The world's key no longer holds
+them, so a world kept from the last round would carry that round's numbers;
+main.js `loadCourse` wrote the round's two onto `world.settings` on every
+load. (Replaced in build step 2: `loadCourse` hands the view the round's
+wind, `view.setWind(windOf(settings))`, and the world's copy is not written.) Per-frame readers (the sway, the flag, the cloud drift, the rain's
+slant) follow at once. What the water takes when it is BUILT (the shore's
+lee, `pawK`, `pawDrift`, the mirror's wind) stayed at the numbers of the
+round that built the world when a later round reused it, until build step 2:
+`setWind` now writes them again (*The scene follows the round's wind*,
+below).
+
+**Checked:** the new and changed test files, every settings, course,
+friend, tour, challenge, weekly, round-library, round-matrix and wiring file
+(listed in TESTING.md); the biome fingerprints, every landscape unchanged.
+No frame measurement: nothing is drawn differently on a fresh build. Not
+seen by a person; no smoke run yet.
+
+### Weather (piece 2): step C6, build step 3 -- the forecast in words and the week's marked board (5 December 2026)
+
+Pure modules and tests only; no screen shows any of it yet.
+
+**What the card can say.** weather.js `forecastOf({seed, weather, holes,
+base, from})` reads the same round plan and hole states as `weatherAt`
+(`roundPlan`, `holeState`), hole by hole, with no stroke's gust: each hole's
+cover, rain, wetness, and the round's wind freshened and veered by the
+front. A test holds it equal to `weatherAt` on every hole of 9, 18 and an
+endless block, so the card cannot say what the round will not do.
+`forecastFor(weekSeed, holes)` (the week's) is now this function with
+'forecast' and no wind; its output is unchanged.
+
+**The words** (src/forecast.js `forecastWords(forecast, levels)`, the levels
+being settings-schema.js `WIND_LEVELS`, whose field is `id`):
+- The wind: the nearest level's name ("Light wind"), and where it comes FROM
+  on eight compass points ("from the north-east"). The setting is the bearing
+  the wind blows toward, so the phrase is the opposite point. Changing
+  weather adds "gusting shot to shot" unless there is no wind. PLACED: eight
+  points, not sixteen; a speed halfway between two levels takes the lower (7
+  mph is Light, 13 is Medium).
+- The holes in stretches, each a run of holes in one state: dry; the cloud
+  building (the one hole before a front: weather.js only clouds it over,
+  halfway to the deck, no rain and no wind change); rain; "clearing, still
+  damp" after the rain while the ground's wetness is at least 0.15 (PLACED,
+  `DAMP_FROM`; the ground dries a fifth a hole); dry again. Example: "Dry to
+  the 11th. Cloud builds on the 12th. A shower on the 13th to 15th, the wind
+  stronger and turning. Clearing, still damp, to the finish."
+- Rain words by the stretch's heaviest hole (PLACED): "Heavy rain" from 0.75,
+  "Rain" from 0.5, "A shower" under (a front's rain is 0.4 to 1, times 0.6 to
+  1 a hole). "The wind stronger and turning" during the front (it freshens
+  10 to 25% and veers 10 to 25 degrees, and stays veered after; the words do
+  not name the after-veer, PLACED as unsaid).
+- Settled: one line, "Settled: dry and clear, light wind from the
+  north-east."
+- Endless: weather.js takes a run eighteen holes at a time, each block its
+  own round with at most one front after its turn, so the words cover the
+  block the player is in ("Holes 37 to 54: ...") and end "After that, the
+  next eighteen bring their own weather." Nothing further ahead is said
+  because nothing further is one round's plan. PLACED: the wording.
+
+**The week's board** (weekly.js): one board, each best marked with the
+weather it was played in ('settled', 'changing', 'week') and the wind's
+level ('none', 'light', 'medium', 'strong'); the best is the lowest score
+whatever its mark (the owner, 5 December 2026: "A: One board, each score
+marked calm or weather"). An old plain number reads as settled, light wind
+(it was played at 4 mph with no weather). The mark words: "settled, light
+wind", "changing weather, medium wind", "this week's weather, strong wind".
+PLACED: the mark covers the strength too, not only "calm or weather" (the
+owner's words). `recordWeekly` writes the marked form only when it is given
+a mark; nothing passes one yet (it comes with the week's screen), and the
+game's three readers of a week's best read it through `weeklyScore`.
+
+**The week's own wind** (weekly.js): `weekWindDirection(seed)` =
+`floor(360 x seeded(seed + ':wind'))`, the bearing the wind blows toward,
+for everyone that week; stroke-wind.js `roundWindDirection` calls it for the
+course of the week, so the round and its forecast name one bearing.
+`weekStrength(seed)` from `seeded(seed + ':strength')`: Light, Medium or
+Strong weighted 2:2:1, never No wind (PLACED: the weights, and that the
+week's weather always blows).
+
+### How a tree moves in the wind (5 December 2026)
+
+The owner, on the work page, 5 December 2026: "I would like to see the
+'wind effect' on the trees and things other than grass change. It kinda
+looks like you are on an acid trip. Not that the wind is moving the
+trees. Something needs to change there." Asked whether to fix it with the
+weather work or leave it for piece 5: "A: Now, with the weather work", and
+in the chat, "You pick what happens for the new wind/tree work." The
+grass was not part of the complaint and is unchanged to the character
+(tests/wind-body.test.mjs, against a copy of the shader text pinned from
+0d189005 in tests/fixtures/wind-grass-shaders.json).
+
+**What was wrong** (read from textures.js `windMaterial` as it stood, then
+seen in frame sequences at 16 mph on Classic Parkland: every lobe of every
+crown and whole shrubs moved; `bench/shots/overhaul/p2-sway-sheets/`,
+local):
+- A leaf rustle, one wave about 1.9 m long, rolled through every crown on
+  the course in a fixed direction that ignored the wind: up to 16 cm at 16
+  mph and 8 cm at 4 mph, the same on a 1 m bush as on a 30 m oak, and
+  still moving at no wind (the breeze never fell below 0.55). A crown lobe
+  1 to 2 m across swelled and squashed, and whole stands rippled together.
+- Heath and the model flowers ran at 4 times the strength, 1.2 times a
+  second; the small round flowers slid whole, base and all, up to 40 cm at
+  16 mph; fern fronds were pushed nearly their own height and stretched.
+- A tree's sway was one pure sine, so the repeat could be counted, and the
+  short gust ripple twitched its whole lean every 2 to 3 seconds.
+
+**What it does now** (the session's pick; every number PLACED, none
+measured from a real tree; `windMaterial`'s ninth argument `{body, unit}`):
+- The foot is still and the plant leans as one body, curved back to its
+  own length. The lean is 0.85% of its height times w to the power 1.5,
+  where w is the wind over 16 mph: 0.1% at Light (4 mph), 0.42% at Medium
+  (10), 0.85% at Strong (16), held past 16. A gust multiplies it by up to
+  2.2, with a rock of a third of it that calms between gusts. That much was
+  under a pixel at 60 m, and since the evening of 5 December 2026 a
+  separate body sway rides on top of it (next section, *The trees move
+  more*): lean and sway together peak at 3.7% of the height on the trunk's
+  line at Strong, 4.4% at an outer spray (2.2% and 2.6% before the sway).
+- **At no wind nothing that is not grass moves at all** (the sway too: it
+  goes with the square root of the wind's level, which is 0).
+- Trees read only the grass's large gust band (45 m by 160 m), so a gust
+  still crosses the rough and then the trees; the small band is replaced
+  by its mean. The sway is two sines a golden ratio apart, so no repeat
+  can be counted.
+- Limbs move by their distance out from the trunk's line, squared, up to
+  20% more than the trunk (the models' `flex` value means different things
+  in different packs and is not used). Foliage flutters along the wind on
+  a 6 m wave carried downwind: at most 2.6 cm at Strong, never more than
+  3% of a small plant's height.
+- Heath and flowers at strength 2 (were 4); the small round flowers bend
+  from their middle and never slide; fern fronds bend on their own height
+  (`unit` 0.26). A plant of strength 0 (sticks) takes a still path with no
+  gust code.
+- Unchanged: the grass colonies, the carpet, native stands, the nearby
+  blades and the long-grass models. Shadows do not sway, as before (no
+  depth material). The far tree pictures stand still, as before; a near
+  tree's top moved at most 2.6% of its height where it moved 3.3%, and
+  4.4% since the sway was added.
+
+**Work per vertex, counted from the shader text, not measured:** a tree
+with foliage about 310 scalar operations, 9 gust hashes, 3 sines and a
+power before; about 230, 4, 3 and none after; a stick about 250 before and
+none after.
+
+**Measured on 5 December 2026, 7:15 to 8:33 am** (the machine to itself;
+`tools/frame-ab.mjs`, Classic Parkland at noon, three runs a tier; before
+`bench/ab/sway-before`, after `bench/shots/sway-after`, the same commit with
+only this change; labels `p2-sway-s1` to `s3`). The card's time on the
+best-load line, the average of three, into the sun and from the tee: Phone
+-4.9% and -0.7%, Low -2.7% and -3.2%, Medium -1.9% and -1.5%, High -0.7% and
+-1.2%, Ultra -0.7% and -1.4%. Lower at all ten spots, past the 2% a run
+here scatters at three of them: **faster on Low and on Phone into the sun,
+level on Medium, High and Ultra and on Phone from the tee.** Draws are equal
+at every spot. The page's own time moved both ways inside its scatter (Low
++1.9% and +2.6%, Medium -2.9% and +1.6%, High -2.1% and -1.2%, Ultra +2.0%
+and -1.0%, Phone +0.3% and +4.2%; a step of the CPU reading is 0.1 ms,
+which is 4 to 12% here): not shown slower, not shown faster. The branch's
+rule asks for faster on every tier from a look the session picked, and this
+is level on three: **it went to the owner as a question on the work page
+with these figures** (`q-p2-sway-level`), **and the owner kept it on 5
+December 2026, 11:14 am: "A: Keep it. Level is fine here"**. It stands as
+level on Medium, High and Ultra, not as faster. Measured at the wind the harness's
+course loads with, on one landscape, in daylight. **These figures are the lean
+alone, before the sway of the next section was added; the program with the
+sway is measured in the next section, with the grass's clamp: level.**
+
+**Seen:** frame sequences 0.15 s of game time apart at 4 and 16 mph on
+Classic Parkland on High, before and after, with a per-pixel difference
+sheet (`docs/studies/fairway-1-0/p2-sway/make-sway.mjs`, local): after,
+trunks and shrubs are dark at the foot and only the upper outlines of
+crowns move. Not seen in motion, on the other landscapes, or on the other
+tiers.
+
+### The trees move more (5 December 2026, evening)
+
+The owner, 5 December 2026, after playing the build on the Mac mini (Apple
+M4, Chrome, Ultra, 1920x870 at pixel ratio 1), mostly at noon, in winds of
+4 mph and 8 to 11 mph, on Desert Resort and Seaside Links: "The trees are
+not moving enough IMO."
+
+**Why the movement above read as nothing** (worked from the shader's own
+arithmetic, not measured). The lean on a 15 m broadleaf is 16 mm at Light,
+63 mm at Medium, 128 mm at Strong. Its back and forth (the rock, .35 of the
+lean times .3 + .7 x gust) was 3 to 11 mm at Light, 13 to 44 mm at Medium
+and 27 to 89 mm at Strong, peak to peak. A view 870 pixels high at the
+game's 53 degrees gives about 14.5 pixels a metre at 60 m and 6 at 150 m:
+0.05 to 0.16 px at Light and 0.2 to 0.6 px at Medium at 60 m, under a
+pixel. The gust's extra lean (1.2 of the lean: 1.9 cm at Light, 7.6 cm at
+Medium) is larger but slow -- a 45 m gust band carried at the wind's speed
+passes every 25 s at Light and 10 s at Medium -- so it does not read as
+movement either.
+
+**What was built** (textures.js `windMaterial` `body`; view-wind.js
+`BODY_SWAY`, `bodySwayOf`; renderer.js writes the uniform each frame). The
+lean, the gust's lean, the lean's rock, the limbs' dip and the leaf flutter
+are exactly as above. On top, the whole body -- bark, limbs and foliage
+together, foot still, the same cantilever shape and the same pull back to
+its length, so nothing warps -- swings back and forth at its own period
+(the same two sines: 3 H^-0.75 a second and 1.618 times it, 2.5 s at 15 m,
+3.7 s at 25 m) by
+
+  height x strength x K x sqrt(level) x (calm + (1 - calm) x gust)
+
+along the wind, with a crosswind part .4 of it; level = mph / 16, capped at
+1; outer limbs 20% more, as the lean. **K = 0.015, calm = 0.5, cross = 0.4:
+PLACED** (first proposed at K .01; the coordinator chose .015, "a little
+bolder"). The three numbers are one uniform, `bodySway` (K x sqrt(level),
+calm, cross / 2), the square root taken on the processor once a frame, so a
+later "more" or "less" changes a value, not the program. No wind: sqrt(0)
+is 0 and nothing moves. Strength is the plant's as before: 1 broadleaves,
+palms and shrubs, 0.7 conifers, 2 the small flowers, ferns and heath (whose
+heights make it centimetres or less).
+
+Peak to peak at the top of the trunk, along the wind, between gusts to a
+full gust (the lean's rock and the sway together; the pull back to length
+shortens them very slightly), and on screen at 60 m (870 px high, pixel
+ratio 1):
+
+| | Light 4 mph | Medium 10 mph | Strong 16 mph |
+|---|---|---|---|
+| 15 m broadleaf, before | 3 - 11 mm (0.05 - 0.16 px) | 13 - 44 mm (0.2 - 0.6 px) | 27 - 89 mm (0.4 - 1.3 px) |
+| 15 m broadleaf, now | 12 - 24 cm (1.7 - 3.4 px) | 19 - 40 cm (2.8 - 5.8 px) | 25 - 54 cm (3.7 - 7.8 px) |
+| 25 m conifer, before | 4 - 13 mm (0.06 - 0.19 px) | 15 - 51 mm (0.2 - 0.7 px) | 31 - 104 mm (0.5 - 1.5 px) |
+| 25 m conifer, now | 14 - 28 cm (2.0 - 4.0 px) | 22 - 47 cm (3.2 - 6.8 px) | 29 - 63 cm (4.3 - 9.1 px) |
+
+The sway alone on the 15 m broadleaf is 11 - 22, 18 - 36 and 22 - 45 cm.
+At Strong's peak, lean and sway together reach 3.7% of the height at the top
+of the trunk (2.2% before), 4.4% at an outer spray (2.6%); a conifer 0.7 of
+that. The figure to watch if Strong looks blown over: lower K or the calm.
+
+**Passed over:**
+- Raising every plant's strength 3 times (one literal): Light's gusty back
+  and forth would still be about half a pixel at 60 m, because the lean
+  goes with the level to the power 1.5 (Light is an eighth of Strong), and
+  Strong's peak would reach about 1 m on a 15 m tree, 6.5% of its height:
+  the blown-over look the owner rejects.
+- Flattening the lean's curve (square root of the level, a smaller lean
+  coefficient, a larger rock): about 1 to 1.7 px at 60 m at Light and
+  Medium, still marginal, and it changes the lean, which was not the
+  complaint.
+- No route leaves the program text alone: the old numbers were literals in
+  it, and the shared `breeze` and `sway` uniforms also move the grass.
+
+**Work per vertex, counted from the text, not measured:** one added line,
+about 10 scalar operations and 5 two-part vector operations (the sines,
+the rock, the limb factor and s1 - s2 are the lean's own, reused), against
+about 230 a vertex on the body path. No square root, power, texture read
+or branch. This is a change the owner asked for in words, not a look picked
+from pictures, so level is asked of the owner and slower is not accepted.
+
+**Measured, with the grass's clamp of the next section, in one job** (5
+December 2026, 6:00 to 7:17 pm; `tools/frame-ab.mjs`, the build of the crown
+glow, `bench/ab/2-glow-dist`, against the build of 916b48ee,
+`bench/ab/2-final-dist`; Classic Parkland at noon, four loads a repeat,
+three repeats; the graphics card's time a frame on the best-load line, the
+mean of three, with each repeat's difference). The two changes were not
+measured apart: neither is over the 2% at which they would be.
+
+| Tier | Tee: before, after | Difference (each repeat) | Toward the sun: before, after | Difference (each repeat) |
+|---|---|---|---|---|
+| Phone | 0.30, 0.31 ms | +0.4% (0.0, +0.3, +1.0) | 0.10, 0.10 ms | -0.4% (-2.1, 0.0, +1.1) |
+| Low | 0.48, 0.46 ms | -3.7% (-2.8, +0.9, -9.1) | 0.24, 0.24 ms | +0.3% (+0.8, 0.0, 0.0) |
+| Medium | 0.92, 0.92 ms | 0.0% (-0.1, +0.7, -0.4) | 0.34, 0.34 ms | -0.2% (-0.6, 0.0, 0.0) |
+| High | 1.53, 1.56 ms | +1.7% (+3.1, +0.6, +1.3) | 0.90, 0.91 ms | +1.2% (+6.0, +0.6, -2.9) |
+| Ultra | 2.06, 2.08 ms | +0.8% (+0.3, +1.1, +1.0) | 1.29, 1.29 ms | +0.2% (+1.0, +0.1, -0.3) |
+
+**Level on every tier**: no mean passes 2% slower, and the same number of
+draws on both builds at every spot. It is not faster. Read plainly: from
+the tee on High and Ultra all three repeats lean the same way, +0.3 to
++3.1%, and the tool's other column, the card's time scaled to its full
+clock, reads +3.2% on High and +4.0% on Ultra from the tee (level or under
+1% at the other spots and tiers, Medium toward the sun +2.6%). So a small
+cost from the tee on the two tiers that draw most trees is likely, and it
+is under what this method can call. Low's -3.7% from the tee is one stray
+repeat (-9.1%). An earlier single repeat of the same job (4:34 to 5:00 pm,
+stopped for other work) read +2.7% on Low and +2.3% on Ultra from the tee,
+which the three repeats did not bear out. Not known: whether the desktop
+was left alone for the whole job (the owner was out; the card's watcher
+records no program names).
+
+Unchanged: the grass (its program text pinned to the character), the flags,
+the far trees' flat pictures (far-trees.js has no wind) and the water
+mirror's twins, which still do not move; shadows do not sway (three's shadow
+pass draws no wind).
+
+**Checked (5 December 2026, 3:13 to 3:39 pm):** the whole suite, 2,242
+tests, none failing; `floodlit-night` (Ultra) 14 runs of 14 on the build
+with it, since the painted crowns' program text changed; all 54 smoke
+journeys. Another capture job was on the card beside the floodlight and
+smoke runs, which makes a pass harder, not easier. **Seen by the session
+in frame-by-frame sheets at Light only** (`docs/studies/fairway-1-0/p2-sway/make-sway.mjs`,
+Classic Parkland, High, a stand of 19 trees from 28 m, each frame's
+difference from the first; `bench/shots/overhaul/p2-sway-sheets/more-4-*`
+against `after-*`, the build before): the build before leaves no trace of
+its trees in the difference sheet, only grass and a flag; with the sway the
+trunks' and crowns' outlines show from 0.3 s on. Medium and Strong were
+pictured and not looked at. **Not seen in motion by anyone**; a person's
+look at No wind, Light, Medium and Strong is the open check (does Strong
+look blown over).
+
+### The grass's shimmer (piece 1's carpet, fixed in piece 2, 5 December 2026)
+
+The owner: "There is a lot of "shimmering" in the new grass? I saw
+specifically on redwood coast. and some on seaside links." Asked where: "On
+the desktop too", "Its looks like its both near and far. and i think its
+across all versions." (seen on the Mac mini, M4, Chrome, Ultra, 1920x870,
+pixel ratio 1, and on this desktop).
+
+**The metric** (`docs/studies/fairway-1-0/p2-fixes/grass-shimmer-measure.mjs`,
+local; the running log beside it, `grass-shimmer-findings.md`). A build is
+served, a course loaded by landscape, the hour frozen at noon, the free
+camera placed, the page's clock stepped 16.7 ms a frame for 30 frames, each
+frame copied to a CSS-pixel grid. Per pixel, on brightness (0-255):
+**hf** = |L(t) - (L(t-1) + L(t+1))/2|, the part of a change that is not
+smooth (near zero for smooth motion, large for sparkle); **spark** the share
+of samples with hf over 30; **flicker** the share of pixels reversing
+direction by more than 8 at least three times in the run. Reported by
+distance band over flat ground (near 0-12 m, carpet 12-30, middle 30-120,
+far 120-400), grass-coloured pixels only. The thresholds (8, 30, 3 flips),
+the bands and the colour test are PLACED. Each run also saves a heat map and
+a 3x six-frame strip of its worst window.
+
+**What it found** (Ultra, pixel ratio 1, 4 mph, behind hole 1's tee in the
+rough, eye 1.7 m; "slow" walks 5 mm a frame, 0.3 m/s; spark near / carpet):
+
+| Run | spark | flicker near |
+|---|---|---|
+| Redwood, camera still | .01% / .02% | .04% |
+| Redwood, slow walk | .91% / .40% | 4.7% |
+| Redwood, walk 3 m/s | 1.8% / 1.9% | 84% (mostly motion) |
+| Parkland, slow walk | .93% / .45% | 4.8% |
+| Seaside (10 mph), slow walk | .07% / .11% | 2.5% |
+| Redwood, dappled tree shade, walk 0.6 m/s | .91% / .29% | 8.8% |
+| Redwood, slow walk, 0.9.25's build | .59% / .13% | 5.6% |
+| Redwood, slow walk, Medium | .48% / .13% | 5.9% |
+| Redwood, slow walk, pixel ratio 2 | .06% / .01% | 5.2% |
+| Redwood, slow walk, shadows off | .91% / .38% | 4.6% |
+| Redwood, slow walk, the clamp | **0 / 0** | 2.4% |
+| Parkland/Seaside/shade, the clamp | ~0 / .01-.03% | |
+
+The strips show what flickers: one-pixel-tall pale yellow-white dashes and
+rows of dark dots along the blades' roots, in new places each frame, far
+brighter than any blade's tip. With the camera still nothing flickers at 4
+or 10 mph on any landscape (the blades' wind is smooth), and the specks
+barely shrink at a tenth of the walking speed (.91% against 1.8%): sparkle,
+not motion.
+
+**The cause.** floor.js `RAMP_FRAGMENT` (piece 1's tip ramp; not in 0.9.24)
+multiplies a blade's colour run by `min(1.,vRamp.y)/max(vRamp.x,1e-4)`.
+Inside a blade y = K x and the factor is the ramp K. Under 4x multisampling
+a pixel at a thin blade's edge is shaded from values carried past the
+triangle's edge; just past the root x and y go slightly negative, and the
+negative y over the 1e-4 floor is a factor of hundreds: the colour is thrown
+far past the tip (the pale dashes) or below the root (the dark dots). The
+same slightly-negative values reach every lawn-rough landscape's carpet
+(Redwood Coast, Classic Parkland: the same figures), much less Seaside's
+fescue. Checked by swapping the text in the served copy only, then in the
+source.
+
+**Ruled out**: the shadows (shadow map off: the same .91%; in dappled shade
+the clamp alone removes the carpet band's spark, .29% to .01%, and the shade
+adds none of its own); the blades' wind (still camera quiet at 4 and 10
+mph); piece 2 (0.9.25's build has it, at .59% against .91%: the difference
+not separated).
+
+**The fix**: `clamp(vRamp.y,0.,1.)` in place of `min(1.,vRamp.y)`. Past the
+root the factor is 0 and the pixel takes the root's colour; inside a blade
+y is never negative, so nothing else changes; the same instructions.
+tests/grass-ramp-clamp.test.mjs. **Passed over**: `centroid` interpolation
+on `vRamp` and `vRampRoot`, which measured the same to the third place;
+not added, since the clamp does not depend on how a driver honours it.
+No other blade fragment divides by a varying (floor.js, vegetation.js and
+the grass path of textures.js searched; the wind's grass text is vertex
+only).
+
+**Confirmed on a plain build of the source** (`bench/ab/2-grass` against
+`bench/ab/2-sway`, Ultra, pixel ratio 1, slow walk; spark near / carpet,
+flicker near): Redwood .91% / .39%, 4.7% before; 0 / 0, 2.4% after.
+Parkland .92% / .43%, 5.1% before; 0 / 0, 2.8% after. The middle and far
+bands read the same on both builds.
+
+**What it leaves**, plainly:
+- **Blade edges still crawl under a moving camera at pixel ratio 1**:
+  Redwood near flicker 2.4% with the fix, hf .77, against 0.02% and hf .33
+  on 0.9.24's painted ground at the same walk. That is the carpet's own
+  geometry moving, and the owner may still call it shimmer.
+- **Seaside's fescue tips and tussocks flicker in the middle distance**
+  (slow walk, flicker 2.2% at 30-120 m; the tee sign and posts too). That
+  is older than piece 1 and less than 0.9.24's (13.3% there).
+- **Not separated or not run**: the owner's "far" (no far spark on these
+  poses; the distant native colonies share the ramp line but were not
+  posed); 0 mph and the wind look off; auto-resolution under 1 (the Mac's
+  can drop); a player's unfrozen shot with the default settings.
+
+**Checked (5 December 2026, 4:11 to 4:30 pm):** the whole suite, 2,246
+tests, none failing; the ground fingerprints, every landscape unchanged;
+all 54 smoke journeys on the build with it. **The frame time was measured
+with the trees' sway in one job** (*The trees move more*, above, the
+table): level on every tier, the two not measured apart. Not seen by a
+person.
+
+**Course studio, the same evening** (the owner had opened the fixed build
+in Course studio on the Mac; `p2-fixes/grass-shimmer-studio.mjs`, local,
+the same metric, driving the studio's own buttons and flight keys; Ultra,
+1920x870, pixel ratio 1, on this desktop). The studio's camera does not
+move by itself: it parks 38 m above hole 1 looking down 27.5 degrees and
+moves only when flown (the menu's backdrop is the camera that circles).
+Share of pixels flickering by band (0-12 / 12-32 / 32-120 / 120-400 m; a
+dash is a band not on screen):
+
+| Shot | 916b48ee | 0.9.25 | 0.9.24 |
+|---|---|---|---|
+| Redwood, parked | - / 0 / 0 / .01 | - / 0 / .03 / .09 | - / 0 / .04 / .09 |
+| Redwood, slow pan | - / .25 / 2.7 / 19 | - / 1.6 / 4.6 / 29 | - / 1.7 / 5.5 / 30 |
+| Redwood, flying 5 m/s | - / .37 / .94 / 2.4 | - / 1.5 / 2.8 / 4.9 | - / 1.7 / 3.4 / 5.0 |
+| Redwood rough, walking 3 m/s | 19.9 / .54 / 4.9 / 8.6 | 20.4 / .73 / 5.4 / 11 | 1.0 / .46 / 5.9 / 15 |
+| Seaside, slow pan | - / .35 / 7.6 / 42 | - / .26 / 9.4 / 49 | - / 21 / 37 / 67 |
+| Parkland, slow pan | - / 0 / 2.7 / 23 | - / .01 / 3.1 / 30 | - / .86 / 4.0 / 31 |
+| Parkland rough, walking 3 m/s | 19.7 / 1.3 / 2.1 / 12 | 20.3 / 1.5 / 2.9 / 14 | 8.5 / 1.3 / 4.4 / 23 |
+
+- **From studio height the fixed build flickers least of the three**, in
+  every band, on all three landscapes; parked it is quiet with the wind,
+  the trees' sway and the crown glow all on.
+- **The one place it is worse than 0.9.24: blades within 12 m under a
+  walking camera** (20% against 1% on Redwood). The strips show blades 10
+  to 30 pixels wide moving as solid shapes: detail the painted ground
+  never had, not specks.
+- **What flickers in the studio when the camera turns is not grass:** far
+  tree crowns (old, on every build) and the green-reading grid, which is
+  on by default there: its window reads 24.9% with the grid on and .24%
+  with it off. Not changed: a design call.
+- **The automatic resolution holds outside a round** and steps at most
+  once in 1.6 s inside one, so it cannot flicker a frame; at fixed steps
+  of .85 and .72 a pan reads no worse than at 1.
+- **Not done:** the trees, water and shadow edges separated by kind; the
+  far colonies posed alone; a run with uneven frame times like the Mac's;
+  any reading on the Mac. No grass candidate was built, since no grass
+  term was found there to fix.
+
+**At night under the floodlights: looked for and not found (5 December
+2026, 9:30 to 9:55 pm).** The owner, after an evening on the fixed build
+and after answering that the daytime shimmer was gone: "there is actually
+still some shimmering at night when the flood lights are on near where the
+grass blades meet the ground. Seen on parkland on ultra. probably present
+on others". Measured on the build of 916b48ee, Classic Parkland, Ultra,
+1920 x 870 at pixel ratio 1, in rough inside a shadow-casting lamp's pool
+(hole 1, 70 m along, 25 m across, eye 1.8 m, pitched 12 degrees down), with
+the same measure as above taken over everything below the horizon. Near
+band (0 to 12 m), hf / flicker:
+
+| | still | walk 5 mm a frame | walk 3 m/s | pan .05° a frame |
+|---|---|---|---|---|
+| summer, floodlit | .043 / .0001 | .757 / .018 | 4.69 / .72 | 1.43 / .129 |
+| summer, day | .045 / .0001 | .767 / .022 | 4.84 / .75 | 1.46 / .143 |
+| summer, night, lamps off | .011 / 0 | .231 / .0004 | 1.24 / .014 | .45 / .005 |
+| winter, floodlit | .049 / .0002 | .797 / .027 | 5.33 / .79 | 1.56 / .169 |
+| winter, day | .048 / .0002 | .776 / .026 | 5.23 / .79 | 1.52 / .165 |
+
+- **Floodlit reads as day does, within about 3%**, in every band and every
+  motion; the dark night is lower only because it is dark. Winter (the
+  season a round took from the date that day, before schema 50) reads about
+  5% over summer by day and under the lamps alike, so the season is not it.
+- **Each on its own made no difference** (summer, floodlit, slow walk): the
+  ball's glow light on the grass (.777 against .772), the lamps' shadows
+  switched off (.761 against .757), the wet look (.637, the same drop as by
+  day).
+- **Read in the shaders, no fault found:** the ground and the blades share
+  the toon material and its eight-step ramp; a blade's normal is the
+  ground's (vegetation.js `groundLit`), so a lamp lights a root as it lights
+  the ground beside it; the root's colour is blended before lighting
+  (floor.js), which can leave a steady difference but not a flicker.
+- **Not covered, and the likeliest gap:** the automatic resolution stepping
+  in a real round at night (the runs held it at full scale; a try at .72
+  and .5 did not take, since main.js puts the scale back each frame with
+  the setting off). Also not: the camera behind a ball, a tree's lamp
+  shadow in view, the day's own weather, another landscape, High.
+- Nothing was changed. The next run stands where the owner saw it: asked
+  for the hole, a screenshot or a short clip. The tool and its pictures are
+  local (`docs/studies/fairway-1-0/p2-fixes/night-measure.mjs`,
+  `bench/shots/shimmer/night-*`).
+- The owner, 5 December 2026, about 10:10 pm: "shimmer i cant reproduce.
+  lets just forget it." Closed, nothing changed.
+
+### The scene follows the round's wind (piece 2, step C6, build step 2, 5 December 2026)
+
+One built world serves rounds of any wind now (the wind is a play key), so
+the scene cannot read it from the world. renderer.js reads it in one place,
+`windNow()` (src/view-wind.js `windOf`): the round's wind once `setWind`
+has set it, otherwise the world's settings, so a game that never calls
+`setWind` draws what it did. main.js `loadCourse` calls
+`view.setWind(windOf(settings))` on every load, behind the loading cover;
+the menu backdrop passes null.
+- **Every reader goes through it:** the sway's breeze and `windVec`, the
+  flag (ripple, heading and hang), the rain's slant, the cloud banks'
+  drift, the still water's paws and the mirror, the shore's lee.
+- **What `applyWind` rewrites** when the wind changes (the same values do
+  nothing): the mirror's ripple (kept under a shower), the paws' strength
+  (`pawK`, a shower's raise worked again from the new base) and speed
+  (`pawDrift`), the cloud banks' drift (its offset jumps at that moment,
+  which is why it is set behind the cover), and the shore's lee, written in
+  place into each strip's own buffer (`shoreStrips`, `needsUpdate`): no new
+  program, no world rebuild. Every formula moved into view-wind.js is the
+  one the renderer used (a test runs the old ones beside them).
+- **The breeze at No wind** is 0.55, as always: the grass still breathes.
+  Everything that is not grass reads its level from the same uniform,
+  `(breeze - .55) x .8929`, exactly 0 at No wind.
+- **The flag, changed (PLACED, `flagMotion`):** ripple `min(.25, .02 x
+  mph)` (times the distance along the cloth from the hoist), at `2 + .35 x
+  mph` radians a second; at low wind the cloth hangs, turned down about the
+  top corner of its hoist by `1.2 x (1 - mph / 5)^2` radians (a stiff cloth
+  cannot drape; this is its cartoon). Before: `.12 + .016 x mph` at
+  `1.6 + .13 x mph`, rippling at No wind, an 18 cm swing at the tip at 16 mph.
+
+  | Strength | Ripple | Tip swing | Beats | Hang |
+  | --- | --- | --- | --- | --- |
+  | No wind (0) | none | none | -- | 69 degrees down |
+  | Light (4) | 8 cm | 4 cm | 0.54 a second | 3 degrees |
+  | Medium (10) | 20 cm | 10 cm | 0.88 a second | straight out |
+  | Strong (16) | 25 cm (cap) | 12 cm | 1.2 a second | straight out |
+
+- **Not seen** (the flag's hang, a lee rebuilt between rounds) and **not
+  measured**.
+
+### Weather (piece 2): step C6, build steps 4 to 8 -- the Weather group, the sky by the hole, the forecast card, the week's page (5 December 2026)
+
+The owner's decisions on the mock-ups (the session, 5 December 2026): the
+Weather group uses the game's arrow picker rows only, with one help line
+under each; everything else as mocked. Built; **not seen by a person, no
+smoke run** (two journeys written, `weather-menu` and `weather-week`).
+
+**The Weather group** (main.js `airFields`, ui-lobby.js `rulesColumn`): in
+Play's Rules step above Course conditions, **Wind** (No wind 0, Light 4,
+Medium 10, Strong 16 mph; Light first; the line "4 mph, a new direction each
+round") and **Weather** (Settled, Changing; This week's only on the course of
+the week). The two choices are kept with the round rules (keys `wind` and
+`weather` beside the other rules). The course of the week's own choice
+(`weekWeather`) is NOT kept and opens on Settled each time (PLACED, from the
+owner's "default settled"). Mid-round both show as text (one disabled
+option, "Light · fixed at the first tee"), so a guest sees the host's.
+
+**What each kind of round plays in** (stroke-wind.js `roundAir`, pure, tested;
+PLACED where the plan was silent):
+- a saved course, Surprise me, a code, Play again, a replay, Endless, a
+  room: the player's Wind and Weather (This week's falls back to Settled off
+  the week);
+- the course of the week: the week's bearing always; This week's brings the
+  week's strength (`weekStrength`), Settled or Changing the player's level;
+- practice challenges, the challenge of the week, the Bogey-free nine and
+  the studio: 4 mph toward 65, Settled; Sudden death (an Endless run with a
+  goal): Light and Settled with a bearing of its own (PLACED: a goal with
+  medals is one test);
+- the range: no wind, Settled; a tour event: its course's wind, Settled;
+- a friend's challenge: the challenger's wind AND weather (PLACED: the plan
+  left the weather to the friend; playing the challenger's makes the two
+  cards comparable and meets the challenger's own fronts);
+- a fresh round on the same course (the version notice, Continue with no
+  saved round): the round's strength kept, a new bearing (PLACED).
+A Settled round's settings carry no `weather` key, as before. Since this
+step a new round's weather is always set at its start: it no longer
+inherits whatever the last round had.
+
+**The fixed kinds' line** (`fixedAirLine`): challenges' rules list gains
+"WEATHER · LIGHT WIND, SETTLED"; the range page "No wind on the range, and
+the sky stays settled."; the tour hub "Tour events play in their course's
+own wind, settled: the field was rated in it."; a friend's Rules step "You
+play in your friend's air: strong wind, changing."
+
+**C5f, the sky by the hole** (`holeSky`, main.js `skyForHole` and
+`roundRainsNow`): `view.weather` = weather.js's cover, wetness and rain for
+the hole (no seat, no gust), set in `loadCourse` and nowhere else, so the
+cover only changes at a hole's start, behind the camera's move (TODO's
+trap). `view.rainAhead` = `roundRains` for the round, set in `loadCourse`
+before the course is built. With weather off (Settled, the range, a practice
+challenge, a tour event) both are exactly today's ({0, 0, 0}, false). The
+menu's hole clears both. Not measured: the deck's bake at a hole's start.
+
+**The forecast card** (`roundForecast`, its `card`): PLACED by the session
+(5 December 2026, after the whole smoke run): shown at the first tee ONLY
+for a round in Changing or This week's weather, for a guest too; a Settled
+round (and a tour event, whose weather is off) shows no card. First it was
+shown for every round, one line when Settled; that card took the first tap
+at the tee of every Settled round and failed four smoke journeys (bag,
+hud-reachable, phone-portrait, phone-landscape), and weather is "off unless
+chosen" (the owner). The pause screen keeps the words for every round, one
+line when Settled. Never in a practice challenge or on the range. A swing
+(`takeShot`) or a tap puts it away. Its title reads "TODAY'S WEATHER ·
+CHANGING · 18 HOLES".
+
+**The week's page** (`weekForecastBlock`): the week's forecast in words
+(`forecastOf` on the week's seed, the week's strength and bearing), with
+**Play it** and **Or play it settled** (Settled pressed first); on a wide
+screen it sits in the right column under the tiles, so it is on screen at
+1280x720 without scrolling (first drawn across the page's foot, off the
+bottom). Each earlier week's score shows its mark in ONE word, CALM
+(settled; an old plain score too) or WEATHER (changing or the week's), from
+weekly.js `weeklyMarkWord`, the full words (`weeklyMarkWords`) in its title
+(the session, after the first pictures: the full words made the captions
+four lines tall and ran them into the footer hints; the owner's words were
+"marked calm or weather"). A round of the week is recorded with
+`weeklyMark` (its weather choice and its wind's level).
+
+**The view's wind** (builder B's `setWind`, renderer.js): `loadCourse`
+hands it the round's wind on every load, behind the loading cover; the menu
+backdrop passes null so its own course's wind is used. The sound reads the
+round's wind.
+
+### Piece 2's weather, frame time (5 December 2026)
+
+Two jobs with the machine to itself, about 4:26 to 6:33 am and 6:39 to 8:38
+am
+(`docs/studies/fairway-1-0/p2-night-measure.sh` and `-2.sh`, local; the
+readings are `bench/ab/p2-*.json`, the tables come from
+`docs/studies/fairway-1-0/p2-night-table.mjs`). `tools/frame-ab.mjs`,
+Classic Parkland at noon, seed FAIRWAY, two spots a run (the camera into the
+sun, and from the first tee), four loads a build. Every figure is the
+change from the first build named to the second; "card" is the card's time
+on the best-load line, "page" the page's own time a frame. Frozen builds:
+`2-c1` (the overcast and wet look), `2-c5` (commit 0d189005: the shower, wet
+play, the wind rules), `2-c6` (commit e0ff6fc0: the wind as a round's
+setting, the forecast, the tree movement, the Weather screens, the scene's
+wind, the crown glow's code switched off), `sway-before` and `sway-after`
+(0d189005 without and with the tree movement), `2-c5-shower` (0d189005 with
+a shower forced on).
+
+**A round with weather off, everything since the overcast look** (`2-c1` to
+`2-c6`, labels `p2-night-s1` to `s3`, three runs a tier, the average):
+
+| Tier | Card, into the sun | Card, from the tee | Page, sun | Page, tee |
+| --- | --- | --- | --- | --- |
+| Phone | -3.4% | -0.6% | +1.1% | -0.5% |
+| Low | -2.6% | +0.1% | -2.8% | -4.9% |
+| Medium | -1.8% | -1.5% | -1.2% | +6.1% |
+| High | -1.3% | -1.3% | +3.5% | +2.2% |
+| Ultra | -1.5% | -2.2% | -1.5% | -1.6% |
+
+Draws are equal at every spot (146 and 201, 210 and 260, 251 and 317, 451
+and 400, 460 and 415). **The card: level, a little lower** (past 2% only on
+Phone and Low into the sun and Ultra from the tee). **The page's own time
+is not resolved by this harness: not shown slower, not shown faster**, and
+how that was found is worth keeping: Medium
+from the tee read +6.1% here (1.23 to 1.30 ms, the CPU reading 1.0 to 1.1
+ms in all three runs), which looked like a cost. The second job measured
+the same span in two halves, one run each: `2-c1` to `2-c5` +0.2% (labels
+`p2-c1c5`) and `2-c5` to `2-c6` -6.9% (`p2-tonight`), about -6.7% chained
+against +6.1% direct. The two contradict each other (two single runs
+against three that agreed, so neither is proof), and a difference of 0.1 ms
+in the page's time is not resolved by this harness (its CPU reading steps
+by 0.1 ms, 4 to 12% of these frames). A page-time figure under about 8% is
+written as not shown either way. Three Medium runs of `2-c5` against `2-c6`
+would settle this one; not made.
+
+**The two halves, one run a tier** (so each is one reading, not an
+average). `2-c5` to `2-c6`, tonight's work: card, sun and tee: Phone -3.0%
+and -0.3%, Low -2.4% and -0.4%, Medium -1.8% and -2.5%, High -4.7% and
+-1.3%, Ultra -1.0% and -1.3%; page: Phone +2.0% and -1.7%, Low +6.9% and
+-3.2%, Medium -10.3% and -6.9%, High +8.4% and +1.3%, Ultra -2.1% and
++0.8%. `2-c1` to `2-c5`, Medium and High only: card, Medium -0.3% and
++0.2%, High +2.1% and -0.5%; page, Medium -3.8% and +0.2%, High +1.2% and
+-0.2%. High into the sun's +2.1% is one reading and was not run again: the
+half after it reads -4.7% at the same spot and the whole span, three runs,
+-1.3%. `2-c5` read 0.96 ms there in both its runs, where the same commit's
+other frozen copy (`sway-before`) read 0.94 in each of three: a difference
+between two copies of one commit, so it is the load, not the change.
+
+**The tree movement by itself** (`sway-before` to `sway-after`, three
+runs a tier): *How a tree moves in the wind*, above. Lower on the card at
+all ten spots, past 2% on Low and on Phone into the sun, level elsewhere.
+
+**A shower against a clear day** (`sway-before` to `2-c5-shower`; labels
+`p2-shower`, one run a tier, and `p2-shower2`, Ultra a second time). This
+is a shower against clear, the comparison the build before allows (it had
+no shower); rain against a dry overcast was not measured by itself, so the
+deck's own saving is inside these figures.
+
+| Tier | Card, into the sun | Card, from the tee | Draws, sun | Draws, tee |
+| --- | --- | --- | --- | --- |
+| Phone | -8.9% | -9.7% | 146 to 126 | 201 to 180 |
+| Low | -32.7% | -22.6% | 210 to 140 | 260 to 181 |
+| Medium | -30.3% | -14.0% | 251 to 162 | 317 to 216 |
+| High | -60.3% | -17.8% | 451 to 179 | 400 to 263 |
+| Ultra | -58.1%, -57.9% | see below | 460 to 186 | 415 to 276 |
+
+The page's own time fell too on every tier but Ultra from the tee (High
+-46% and -26%, Medium -14% and -13%, Low -9% and -10%, Phone -6% and -4%).
+Phone is under clear at both spots, so it keeps its streaks.
+
+**Ultra from the tee in a shower has two modes uncapped, and one is slower
+than clear.** The four loads of the shower build, as [page's CPU ms, card ms],
+in the two jobs: [1.2, 1.88] [3.6, 3.31] [1.4, 1.85] [2.9, 3.24] and
+[2.6, 3.34] [1.6, 2.14] [2.7, 3.35] [3.5, 2.12]; the clear build's loads at
+the same spot are all about [1.6, 2.17]. Draws (276) and triangles (11.22
+million) are the same on every shower load, so about half the loads draw
+the same things for about 1.2 ms more on the card and 1 to 2 ms more of the
+page's own work. The best-load line reads -13.4% and -2.2% because it takes
+the fast loads; the mean reads +62% and +65% at full clock. No other tier
+and no other spot shows it (Ultra into the sun: [0.9, 0.59] [1.4, 0.72]
+[0.8, 0.55] [0.9, 0.56]). At 3.3 ms a frame it is far inside any screen's
+budget, but it is a frame slower than the clear one.
+
+**What it is: the uncapped harness's processor-held mode, not work the
+rain adds** (traced and then measured again the same morning, 8:40 to 9:45
+am).
+
+- The table above is not a steady shower. `frame-ab` times a spot 40
+  frames after the camera moves, which with the rate uncapped is inside the
+  first second of the rain's 3 second ease: the streaks and the fog were
+  still coming in. The uncapped figures say what the first second costs.
+- A tracer agent's eight single loads and a Chrome trace of a slow stretch
+  (scripts and readings in `bench/probe/ultra-shower/`, local; its report
+  was read, and the two claims used here were checked against its saved
+  readings and the measurements below): the page's GL calls a frame are the
+  same in a fast and a slow window (6 `bufferSubData`, about 8 KB, no
+  texture upload, no read-back), the browser's graphics process takes about
+  3.2 ms a frame to run 274 draws in the slow state, and the page spends
+  about 1.8 ms a frame waiting for room to send commands. The card's timer
+  runs across that wait, so "card ms" rises with it though the card does no
+  more. A load that settled slow stayed slow when the rain, the wetness,
+  the deck and finally all weather were switched off inside it; a
+  clear-loaded page stayed fast when a full shower was switched on. Its own
+  `frame-ab` run timed past the ease (`--settle 1500`) put a dry deck and a
+  shower both slow in three loads of four on Ultra from the tee (label
+  `probe-ultra-deck-vs-shower-settled`). So the state belongs to the load,
+  and it is the one TODO already carries (*A load of the game runs in one
+  of two modes*): uncapped, a build that asks less of the card can flip a
+  load into the processor-held state. What in the browser or the driver
+  makes it so is still not known; the tracer's association (pages loaded
+  under a deck fall into it) is not proven, since its forced builds also
+  build the menu's backdrop under the deck, which the game never does.
+- **Measured at a held 60 frames a second, the rain at full** (`--paced
+  --settle 300 --frames 150`, four loads a build, `sway-before` to
+  `2-c5-shower`, labels `p2-shower-paced`). The main thread's script time a
+  frame, from the tee and into the sun, with every load of a build reading
+  the same to 0.1 ms:
+
+  | Tier | Script, tee | Script, sun | Card at full clock, tee | Card, sun |
+  | --- | --- | --- | --- | --- |
+  | Phone | 1.71 to 1.58 ms, -7.2% | 1.27 to 1.18, -6.7% | 0.26 to 0.24 ms, -7.1% | level (0.09) |
+  | Low | 1.74 to 1.50, -13.3% | 1.34 to 1.14, -14.9% | see below | -28.2% |
+  | Medium | 1.85 to 1.62, -12.4% | 1.44 to 1.23, -14.7% | -12.5% | -31.2% |
+  | High | 2.47 to 2.04, -17.4% | 2.44 to 1.53, -37.2% | see below | -61.4% |
+  | Ultra | 2.63 to 2.14, -18.3% | 2.47 to 1.57, -36.4% | -19.1% | -84.2% |
+
+  **A steady shower asks less of the page than a clear day on every tier,
+  and no load is slow**: Ultra from the tee reads 2.1 ms on all four loads.
+  Phone is under clear with the rain at full, so it keeps its streaks. The
+  card's timer still shows two states at a held rate, in either build: on
+  Low from the tee the CLEAR build's loads read 2.01, 0.55, 0.54 and 1.99
+  ms where the shower's read 0.40 to 0.42; on High from the tee the
+  shower's read 2.56, 2.57, 1.51 and 2.26 where clear's read 1.73 to 1.76.
+  Those two cells are not comparable and are written as not settled; they
+  are the same load state, seen from the card's side, and at a held rate
+  it costs the page nothing.
+- The same caution reaches back to step C1's deck figures (a hole under a
+  full deck "14% faster on Ultra from the tee"): they were timed uncapped
+  at 40 frames, and the tracer's settled run found the dry deck in the slow
+  state on three loads of four there. At a held rate the deck was not
+  measured by itself.
+
+Nothing in the game was changed for this. Whether the processor-held state
+exists outside headless Chrome with the rate uncapped is still not known
+(TODO).
+
+**How long a course takes to load:** medians of 10 to 16.5 s on both builds
+of every pair, each run's four loads spanning 10 to 18 s, with no
+direction (first build slower in about half the runs). Not different inside
+that scatter.
+
+**Not measured:** a shower on the commit a player gets (both shower builds
+are 0d189005, before the tree movement and the scene's wind of e0ff6fc0;
+weather off was measured through to e0ff6fc0); rain against a dry overcast
+by itself; the deck by itself at a held rate; the deck's bake at
+a hole's start; a round
+in which the weather changes during play; any landscape but Classic
+Parkland; night; a built course; a wind other than the one the harness's
+course loads with.
+
+### The owner's Mac mini on the build of e0ff6fc0 (5 December 2026)
+
+The owner asked for a test copy to try the build on their Mac mini and send
+its figures (AGENTS.md, *A test copy may report back*): `node
+tools/phone-probe.mjs --script docs/studies/fairway-1-0/probe-mac.js` (the
+script is local; it adds a button that runs the game's own Measure this
+device, `lab.bench()`, and a once-a-minute record of the gaps between
+frames). Readings in `bench/probe/2026-12-05T22-*` (ignored). **These are
+that device's own readings on one hole each, drawn by a person's round; no
+earlier build was measured on it, so nothing here is faster, slower or
+level against anything.**
+
+**The device:** Apple M4, Chrome 157 (ANGLE on Metal), 10 cores, a 1920x1080
+screen at pixel ratio 1, the game drawing 1920x870, on Ultra (whether the
+game chose that or the owner did was not recorded).
+
+**Measure this device, twice, both on Ultra at noon on hole 1 of 9, 60
+frames a second shown at every place in both:**
+
+| | Desert Resort, weather off (2:27 pm) | Seaside Links, a Changing round, cloud 0.24, no rain (2:35 pm) |
+|---|---|---|
+| tee, work of a frame | 19.7 to 21.1 ms (script 2.8 to 3.7) | 17.9 to 20.3 ms (script 2.9 to 3.4) |
+| fairway | 18.5 | 18.5 |
+| green | 16.7 | 18.0 |
+| 250 m up | 24.3 | 20.1 |
+| nothing drawn (the read-back's own floor) | 6.4 to 6.6 | 6.1 |
+| tee, no trees, plants or ground | 12.3 to 13.0 (-38%) | 13.0 to 13.1 (-32%) |
+| 250 m up, no trees, plants or ground | 13.6 (-43%) | 15.5 (-22%) |
+| tee, half the pixels | 19.0 (-11%) | 19.5 (+4%) |
+| 250 m up, half the pixels | 20.3 (-14%) | 22.4 (+13%) |
+| tee, ground in plain paint | 17.8 (-16%) | 20.5 (+10%; 57 frames a second shown in that reading) |
+| 250 m up, ground in plain paint | 16.9 (-30%) | 17.6 (-12%) |
+| draws, triangles at the tee | 485, 12.0 M | 325, 6.6 M |
+
+The work column is a draw and a one-pixel read back (device-bench.js), so
+it carries the read-back's floor of about 6.5 ms on this machine and is not
+the time a frame takes as shown: the display's 16.7 ms was held throughout
+with work readings of 17 to 24 ms. **Read with that floor taken off, Ultra
+on this Mac holds 60 with little room, least from a high camera; that is a
+reading of the table, not a measurement of headroom.** Halving the pixels
+bought 11 to 14% on Desert Resort and nothing on Seaside, so the picture's
+size is not what limits this chip on Ultra; trees, plants and ground
+together are 22 to 43% of the work.
+
+**As played** (gaps between shown frames, a minute at a time): 60 a second
+with no frame over 25 ms in the quiet minutes. The minutes in which a
+course loaded carry pauses of 0.9 to 1.75 s (the load). **Two minutes at
+the start of the Seaside round (2:29 and 2:30 pm) had 548 and 535 of about
+2,900 frames at 33 ms**, a sixth of them at half rate, then clean again from
+2:32. Not explained: the owner changed the frame cap (follow display to 60)
+and automatic resolution (on to off) between the two measurements, the
+round had just started (the forecast card, the first hole's flyover from a
+high camera, the heaviest view above), and the page cannot tell these
+apart. **No shower was measured:** that round's rain falls on hole 6
+(stroke-wind.js `holeSky` from the round's weather seed), and both
+measurements were on hole 1.
+
+**The graphics lost on the Mac (5 December 2026, 4:38 pm).** On the build of
+916b48ee, in Course studio, the Mac lost its 3D drawing (the WebGL context)
+about 80 s after the page loaded: the picture froze, with no word, because
+the game had no handler for a lost context. On reload, Chrome 157 refused
+to make a new one, with the console line "Web page caused context loss and
+was blocked", and the game's startup screen said the browser "needs WebGL
+2", which was wrong. **The cause of the loss was not known when this was
+written** (it is being looked into separately). What the game does about
+any loss since then: src/graphics-lost.js picks the words (lost while
+playing: the graphics stopped, reload; blocked at startup: quit the browser
+completely, a reload will not help), main.js stops the frame loop and
+reloads when the browser gives the context back; smoke `graphics-lost`.
+Not seen working on the Mac.
+
+**What was looked for on this desktop, the same day** (RTX 4090, Chrome,
+Ultra, 1920x870, pixel ratio 1; none of it a reading from the Mac;
+`docs/studies/fairway-1-0/p2-fixes/studio-memory.mjs`, local: it counts
+live WebGL objects and bytes and reads the browser's graphics-process
+memory from Windows' counter). Course studio rebuilt eight times round four
+landscapes, and one landscape re-rolled eight times, on four builds:
+
+| Build | Settled after a rebuild | Peak during one | Climbs? |
+|---|---|---|---|
+| 0.9.24 | 1,355 to 1,465 MB | 1,468 to 1,716 MB | no |
+| 0.9.25 | 1,348 to 1,457 MB | 1,459 to 1,707 MB | no |
+| e0ff6fc0 (piece 2's weather) | 1,353 to 1,371 MB | 1,489 to 1,615 MB | no |
+| 916b48ee (the build that lost it) | 1,347 to 1,375 MB | 1,496 to 1,721 MB | no |
+
+- **Nothing leaks and nothing in Course studio is new.** Textures 787 to
+  798 MB and 111 to 129 programs on every build; one WebGL context only;
+  the same landscape rebuilt returns to the same figures. `build()` frees
+  the old course before it makes the new one (renderer.js `disposeCourse`).
+- **What a rebuild costs every time, on every build:** Ultra's shadow
+  cascades, about 704 MB (two at 6144 squared and one at 4096 squared,
+  colour and depth each), freed and made again; about 110 programs linked
+  anew, since the old ones go with their materials. The longest frame
+  under the loading cover is 1.0 to 6.2 s by landscape, nearly all of it
+  the processor generating the course (waits in graphics calls total 80 to
+  130 ms); after the cover no frame passes 17 ms. The Mac's worst frame in
+  its studio minute, 1,850 ms, is one ordinary build.
+- **What the Mac had never drawn before that build:** the crown glow
+  (4efce73e: e0ff6fc0 never switched it on) and the trees' body sway
+  (d17f193c). The Mac's hours of rounds were on e0ff6fc0, so "Course
+  studio, not rounds" is not established: the studio was the first thing it
+  opened on 916b48ee.
+- **Ranked, none confirmed:** (1) one of the new tree programs on Chrome's
+  Metal back end (a translator crash or a faulting program is a loss
+  Chrome blames on the page); (2) a burst of late program links or a long
+  hang that Chrome's graphics watchdog ends; (3) graphics memory on Ultra,
+  which is the same on every build and so unlikely alone.
+- **How it is to be told apart:** only on the Mac. Four builds are served
+  to it (e0ff6fc0; the glow alone; the glow and the sway; all of
+  916b48ee), and the test copy now reports the loss itself with the frame
+  gaps before it (`docs/studies/fairway-1-0/probe-mac.js`, local). Not
+  answered when written.
+- **Not done, and noted for later if (2) or (3) is the answer:** keeping
+  the shadow cascades and the programs across a rebuild; a smaller cascade
+  on a Metal back end.
+
+### The floodlit-night smoke journey with the card free (3 December 2026)
+
+Owed since the 0.9.25 release run, where it failed beside a game on both
+0.9.25's and 0.9.24's builds (DISTRIBUTION_REVIEW, *Addendum, 2 December
+2026: v0.9.25*). Run with no game on the card (the gate read 1.1%), three
+times on each build, alternating (0.9.24 by `--file
+bench/ab/1-0-before/index.html`): 6 of 6 passed
+(bench/shots/smoke-logs/flood-free-card.log, local). The failure in the
+release run was the busy card, on both builds alike. The longest frame of
+each run was not recorded, so whether 0.9.25's stalls beside a game are
+longer than 0.9.24's stays unmeasured; it is not owed, since a timing taken
+beside a game means nothing.

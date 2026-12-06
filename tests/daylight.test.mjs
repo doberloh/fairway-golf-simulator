@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
- solarState, solarPhase, advance, wrapHour, formatClock, phaseName,
+ solarState, hemiSky, solarPhase, advance, wrapHour, formatClock, phaseName,
  defaultHour, legacyElevation, peakElevation, hourForElevation,
  SUNRISE, SUNSET, TIME_RATES, PRESETS, starRotation, STAR_AXIS,
+ crownGlow, GLOW_FROM, GLOW_FULL, GLOW_HOLD, GLOW_END,
 } from '../src/daylight.js';
+import {BIOMES} from '../src/biomes.js';
 import {generateWorld, DEFAULT_COURSE} from '../src/course.js';
 import * as T from 'three';
 
@@ -233,7 +235,11 @@ test('there is no lit shelf just below the horizon', () => {
  const near = (a, b, what) => {
   for (const c of ['r', 'g', 'b']) assert.ok(Math.abs(a[c] - b[c]) < .01, `${what} matches on ${c}`);
  };
- near(bad.tint, good.tint, 'the air tint');
+ // The AIR's tint is no longer compared: since the light after sunset (the
+ // owner's C2, 3 December 2026) the sky's colour turns to night by six
+ // degrees under on purpose, so a lit twilight course sits under a twilight
+ // sky. The shelf this pins was the ground half staying lit, and that is
+ // what is still checked, with tintAmount and nightness above.
  // The ground colour is the one upright surfaces drink from, so it matters most.
  near(bad.groundTint, good.groundTint, 'the hemisphere ground tint');
 
@@ -282,6 +288,38 @@ test('ground bounce only ever dims as the sun goes down', () => {
  // The sky may stay bright through dusk -- that half is a lit sky and is allowed
  // to be. Only the ground half is bounce.
  const SKY_BASE = new T.Color('#cce5ff');
- const skyAt = h => { const s = solarState(h, 23); return lum(SKY_BASE.clone().lerp(s.tint, s.tintAmount)); };
+ // hemiSky: the sky half as the renderer applies it, the evening fill included
+ // (B1, 3 December 2026; tests/evening-fill.test.mjs).
+ const skyAt = h => { const s = solarState(h, 23, '#8a98b0'); return lum(hemiSky(SKY_BASE, s)); };
  assert.ok(skyAt(19.3) > skyAt(20), 'the sky still darkens into night');
+});
+
+// TREE CROWNS THAT GLOW AT A LOW SUN (piece 2, step B2; daylight.js crownGlow).
+// Not read by the game yet: this pins the curve before any shader carries it.
+test('the crown glow lives only in a low sun, and never under the moon', () => {
+ assert.deepEqual([GLOW_FROM, GLOW_FULL, GLOW_HOLD, GLOW_END], [20, 6, 2, 0]);
+ // Nothing at 20 degrees and above, nothing at and under the horizon.
+ for (let e = 20; e <= 90; e += .5) assert.equal(crownGlow(e), 0, `glows at ${e} degrees`);
+ for (let e = 0; e >= -30; e -= .5) assert.equal(crownGlow(e), 0, `glows at ${e} degrees`);
+ // Whole from 6 down to 2 degrees, never above 1.
+ for (let e = 2; e <= 6; e += .25) assert.ok(Math.abs(crownGlow(e) - 1) < 1e-12, `not whole at ${e}`);
+ for (let e = -10; e <= 30; e += .1) assert.ok(crownGlow(e) >= 0 && crownGlow(e) <= 1, `out of range at ${e.toFixed(1)}`);
+ // Rises as the sun falls from 20 to 6 degrees.
+ let was = -1;
+ for (let e = 20; e >= 6; e -= .1) { const g = crownGlow(e); assert.ok(g >= was - 1e-12, `falls at ${e.toFixed(1)} degrees`); was = g; }
+ for (const [key, land] of Object.entries(BIOMES)) {
+  const noon = solarState((SUNRISE + SUNSET) / 2, land.sun);
+  assert.equal(noon.crownGlow, 0, `${key} glows at noon`);
+  // Golden hour glows wherever the sun stands between the curve's ends then.
+  for (let h = 0; h < 24; h += .05) {
+   const s = solarState(h, land.sun);
+   if (!s.sunUp) assert.equal(s.crownGlow, 0, `${key}: the moon glows a crown at ${h.toFixed(2)}`);
+   else assert.equal(s.crownGlow, crownGlow(s.elevation));
+   // Dawn mirrors dusk: the same distance from noon, the same glow.
+   const m = solarState(SUNRISE + SUNSET - h, land.sun);
+   assert.ok(Math.abs(m.crownGlow - s.crownGlow) < 1e-9, `${key}: dawn and dusk differ at ${h.toFixed(2)}`);
+  }
+ }
+ // It does glow at golden hour somewhere: the preset hour on a mid landscape.
+ assert.ok(solarState(19.2, 28).crownGlow > .5, 'no glow near sunset');
 });

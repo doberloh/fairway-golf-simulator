@@ -77,7 +77,7 @@ async function shoot(browser, game, tag, tier, biome) {
  await take('fly', 150);
  if (tier === 'high' || tier === 'ultra') {
   await page.evaluate(() => window.lab.camera({hole: 0, along: 60, height: 3, look: 'sun', pitch: 'sun'})); await take('sun', 150);
-  // From above, where the clouds' shadows lie on the course (High and Ultra draw clouds).
+  // From above, where the painted banks' shade lies on the course (High and Ultra).
   await page.evaluate(() => window.lab.camera({hole: 2, along: 120, height: 160, look: 'pin', pitch: -35})); await take('over', 150);
  }
  await page.context().close();

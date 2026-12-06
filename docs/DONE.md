@@ -25,6 +25,345 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Release 0.9.26 (5 December 2026)
+
+The owner, 5 December 2026, about 10:35 pm: "get the final tests moving (do
+not worry about measuring framerate for this final merge. It has been tested
+by me and runs well). Finish those tests, merge back to main, build a new
+patch release and push to github and the live website." It carries piece 2
+of the 1.0 work: everything under *branch `fairway-1-0`* from 3 December 2026
+in the sections below and in TODO's *Fairway 1.0*. Notes in
+docs/releases/v0.9.26.md, checks in DISTRIBUTION_REVIEW's addendum. The
+release's line in TODO's *Play the current build by hand* replaced 0.9.25's,
+which was (its unplayed items carried into the new line):
+
+- **Release 0.9.25** (2 December 2026: piece 1 of the 1.0 work -- the
+  carpet of thin grass on every landscape, native ground on three more,
+  see-through trees and their warnings, leaves that slow or stop a ball,
+  the fairway's crawl fixed, Skip, Course studio's fly pad on a phone).
+  Every smoke journey on the release build is in DISTRIBUTION_REVIEW's
+  addendum. **Played by the owner on the PC before the merge** and passed
+  (the creeping drive, the steeper banks); the bunker rings confirmed gone
+  on the owner's iPhone. Not seen by a person: leaves stopping a ball
+  (ten shots by script), the tree warnings in a round, Course studio's fly
+  pad on the iPhone, the dotted lines across the rough on the iPhone, and
+  the six landscapes on the looks page the owner has not passed.
+
+## Fairway 1.0, piece 2: the owner's evening look (branch `fairway-1-0`, 5 December 2026)
+
+The owner tried the build on 5 December 2026 and closed these. In the chat at
+9:24 pm: "New tree sway is good, keep that and mark as complete." and "tree
+glow is good."; on the work page at 9:12 pm: "A: No, the shimmer is gone" and,
+to `q-p2-sway-grass-level` (the sway and the grass's clamp measured level
+together), "A: Keep both. Level is fine here".
+
+- **The trees move more** (the owner, after playing on the Mac mini at 4 and
+  8 to 11 mph: "The trees are not moving enough IMO."; RESEARCH, *The trees
+  move more*). The lean is unchanged; the whole body swings back and forth on
+  top of it, foot still, at its own period, its size one uniform (view-wind.js
+  `BODY_SWAY`, K .015 PLACED): on a 15 m broadleaf 12 to 24 cm peak to peak at
+  Light, 19 to 40 at Medium, 25 to 54 at Strong (it was 3 to 11 mm, 13 to 44
+  mm, 27 to 89 mm), still at No wind. The whole suite (2,242 tests) and all 54
+  smoke journeys passed with it, `floodlit-night` 14 of 14. Measured with the
+  grass's clamp on every tier (5 December, 6:00 to 7:17 pm, three repeats):
+  no mean past 2%, from the tee on High and Ultra +1.7% and +0.8%; level, kept
+  at the owner's word above, never called faster.
+- **The crown glow** (the owner's pick, 5 December 2026, 12:02 pm: "B: Bolder
+  1, brighter leaves"; daylight.js `CROWN_GLOW_*` and `crownGlowAt`,
+  textures.js `CROWN_GLOW_GLSL` in `rimLit`; RESEARCH, *The glow in its final
+  form*). On every tier; it passes the crown's sunlit side on purpose.
+  Pictured on all five tiers; the whole suite (2,241 tests) and all 54 smoke
+  journeys passed, `floodlit-night` 14 of 14; level on every tier against
+  `bench/ab/2-c6` (a look the owner picked, so level is fine). Seen by the
+  owner: "tree glow is good." What is left open is not the glow: the crowns'
+  own shading (R1) is still off and the floodlight freeze's cause is open
+  (TODO.md).
+- **The grass's shimmer** (the owner: "There is a lot of "shimmering" in the
+  new grass? I saw specifically on redwood coast. and some on seaside
+  links."; RESEARCH, *The grass's shimmer*). Piece 1's tip ramp (floor.js
+  `RAMP_FRAGMENT`) threw blade-edge pixels far past the tip colour under
+  multisampling: one-pixel specks in new places every frame. Clamped
+  (`clamp(vRamp.y,0.,1.)`, same work); tests/grass-ramp-clamp.test.mjs; the
+  whole suite (2,246 tests) and all 54 smoke journeys passed, the ground
+  fingerprints unchanged; measured level with the sway. The owner: "No, the
+  shimmer is gone". Known and left: blade edges still crawl under a moving
+  camera at pixel ratio 1, and Seaside's fescue tips flicker in the middle
+  distance, older than piece 1.
+- **Shimmer in Course studio**: looked for on the fixed build and not found
+  in the grass (from the studio's height the fixed build flickers less than
+  0.9.25 and 0.9.24 in every band; what flickers when the camera turns is far
+  tree crowns and the green-reading grid). The owner's "the shimmer is gone"
+  closes it.
+- **The grass shimmering at night under the floodlights** (the owner: "there
+  is actually still some shimmering at night when the flood lights are on
+  near where the grass blades meet the ground. Seen on parkland on ultra.";
+  RESEARCH, *The grass's shimmer*, at night). Not reproduced on this desktop
+  (Classic Parkland on Ultra, still, walking and turning); nothing was
+  changed for it. Closed by the owner, about 10:10 pm: "shimmer i cant
+  reproduce. lets just forget it."
+
+The owner, the same night, about 10:10 pm, after trying the build of
+d1097458: "all the other changes look great." That covers the three below.
+For each, the whole test suite, all smoke journeys and frame measurements
+are still owed before a merge (TODO.md, *Owed before a merge*).
+
+- **Tools & settings is one window** (the owner: "in game, can we just
+  combine the tools and settings pop up windows please. There is no need for
+  them to be differrent."). The round's Tools and Settings windows are one,
+  titled Tools & settings: its first tab, TOOLS, holds the tray (mulligan,
+  replay, sim drop, My bag, shot views, the course code, the resets); T and
+  TOOLS in the tool column open it on that tab or close it from any tab; the
+  pause list's row (renamed Tools & settings) opens it on the tab last used.
+  The phone's own Tools row in the pause list is gone, and on a phone the ten
+  tabs are one row that slides sideways. ui-settings.js `windowTab` and
+  `toolsKeyStep`, tests/ui-settings.test.mjs; PROJECT_HANDOFF, *THE PAUSE
+  LIST IS SIX ROWS AND TOOLS & SETTINGS IS ONE WINDOW*. Smoke's helpers were
+  changed for it; `bag`, `relief` and `phone-portrait` passed through them.
+- **The computer golfers' words are always on** (the owner: "for cpu golfers,
+  remove the 'their words' setting. Just leave it on by default."). The rules
+  step's *Computer golfers' words* is gone, and an old stored "off" is
+  ignored (main.js `cpuChat` removed; frame-round.mjs lost `--chat`).
+- **Three seasons, summer the default, picked for the round** (the owner:
+  "please make the default season summer for everything. Not 'current
+  season'. ... remove winter entirely and just keep the three seasons"; "Can
+  we make season a weather setting when you are setting up the round?").
+  Schema 50: `season` left the course settings and is a play key; an old
+  'today', 'winter' or missing season reads as summer; the Season picker
+  heads the Weather group on Play's Rules step and is kept with the rules;
+  every kind of round takes the pick; Course studio, the menu's hole and the
+  lab are summer; the world key holds the season. PROJECT_HANDOFF, *THE
+  SEASONS*. Winter's drawing code is still in the files, unreachable (TODO.md).
+- **Winter on the two desert landscapes** ("Stay Green. Winter in the desert
+  doesn't change on golf courses."), owed a look in a winter round: moot,
+  since winter went from the game the same day (the owner: "remove winter
+  entirely and just keep the three seasons").
+
+- **Winter's drawing code is still in the files, unreachable: stripped**
+  (eb91f3c4; the owner: "remove the winter code that needs to go", after
+  "remove winter entirely and just keep the three seasons"). Gone: seasons.js
+  `WINTER`, `WINTER_OF`, the winter branch of `seasonPalette`,
+  `bareInWinter`, `UNDER_SNOW`, `dullInWinter`, `curedInWinter` and
+  `SNOW_GRASS_HEIGHT` (the snow by region, frost and dormant turf, plants
+  under snow, dulled or cured); vegetation.js `snowTopped` and
+  `view.snowTops` (snow on tree tops, roofs, walls, homes and the far trees'
+  baked pictures); src/twigs.js and tests/twigs.test.mjs; mesh-assets.js
+  `bareParts` and `withTwigs`; a bare tree's own far twin
+  (`userData.farGeometry`) in instance-cull.js; the winter column of
+  src/season-tints.js (tools/blender/dump-tints.mjs and cartoon.py write
+  three seasons; the pack scripts tools/blender/cartoon_*.py keep their
+  winter colours as source, read by nothing). Kept: a save, settings object
+  or course code carrying 'winter' or 'today' loads as summer
+  (`roundSeason`, `roundSeasonChoice`, `MIGRATIONS[49]` and their tests).
+  Checked: season-tints compared by script against the commit before (1,758
+  spring, summer and autumn colours identical, no winter key left); no
+  reference to a removed name left in src; 24 before and after picture
+  pairs from frozen builds, 5 identical and the rest within what a second
+  capture of the same build differs by, but for two far views of the
+  Pacific Northwest (autumn and spring) at 3 to 5 times it: their
+  differences lie in the sky and in one patch of open meadow, where the
+  clouds and their shade had moved between captures (the clouds run on time
+  added up frame by frame, which the capture's fixed clock does not pin; a
+  reading from where the differences lie, not from pinning the clouds).
+  None gathers on a roof, a wall, a crown or the grass. So the pictures are
+  NOT pixel-identical proof; the proof is the code, whose every removed
+  branch asked for winter or for snow first, and the colour tables. The
+  ground fingerprints came back unchanged. The whole suite and smoke are
+  in the release's checks. Nobody has played the stripped build.
+- **The big map's ground, first fix (579ffc8a): replaced.** For the owner's
+  "big map seems to have lost its resolution outside the holes?", the big
+  map was given a second ground tile, 5 m a texel, at most 360 a side,
+  softened by a one-texel [1,2,1] blur and drawn with smoothing, built in one
+  task of about 0.28 s the first time the map opened. Shown it beside the
+  corner hole map, the owner: "its still really blurry. look at the
+  difference between the small map in the corner and the big map." It was
+  replaced in 4f4c1fd3 by a 2 m tile with hard edges, built in 8 ms slices
+  between frames (below; RESEARCH, *The big map's ground between the
+  holes*).
+- **The big map's ground, second fix (4f4c1fd3): folded into one source for
+  every map.** The 2 m tile with hard edges, built in 8 ms slices while the
+  big map was open, made the big map crisper than the corner hole map, which
+  drew the same ground again from its own 96-point sampling in darker
+  colours. The owner, 11:15 pm: "why does the minimap even draw something
+  different. Shouldnt it just be the zoomed in view on the larger map? seems
+  inefficient. Fix that plz." So one pass over the lie now gives a lit
+  picture for the big map and an unlit one the hole map draws turned with
+  the hole, in one palette for every map, started by any map a player can
+  see (TODO.md, *The maps' ground, one source for every map*, open until the
+  owner has seen it). **Rejected on the way:** painting the hole map's
+  framing past the world's edge in the big map's frame colour
+  (`bio.mapWater`), which gave a near-black band on Seaside Links; it paints
+  from the lie there instead.
+
+The owner, about 10:35 pm the same night: "mark the mac tests as done. Not
+able to repro" and "dont do any of the 'not built, none of it asked for'".
+
+- **Why the Mac lost its graphics on the build of 916b48ee: never found.**
+  About 80 s after loading it and opening Course studio, the Mac mini's
+  Chrome dropped the WebGL context and refused a new one (4:38 pm). On this
+  desktop Course studio leaks nothing and holds the same graphics memory on
+  four builds back to 0.9.24; what the Mac had never drawn before was the
+  crown glow and the trees' body sway, and the next suspects were the 110
+  programs linked and the 704 MB of shadow cascades re-made at every build
+  on Ultra (RESEARCH, *The graphics lost on the Mac*). Four builds were
+  served to the Mac to tell them apart; the owner chose not to run them
+  ("Just run the most recent build with all the changes. I don't need
+  comparison.", 9:24 pm) and could not make it happen again. Closed at the
+  owner's word; nothing was changed for it, and if it happens again the
+  game says so (below).
+- **When the graphics are lost, the game says so** (src/graphics-lost.js
+  picks the words, main.js wires them). A loss while running stops the
+  frame loop and shows "The graphics stopped." with Reload (and "Your round
+  is saved." only when save() really writes the round); the browser giving
+  the graphics back reloads the page; a startup refused after a crash says
+  to quit the browser completely, since a reload will not help; any other
+  startup failure keeps the old words. Checked: tests/graphics-lost.test.mjs;
+  the whole suite (2,253 tests); all 55 smoke journeys, the new
+  `graphics-lost` among them (it loses the game's own context mid-round and
+  reads the box); one picture of the box looked at. Not seen on the Mac,
+  since the loss never came back; the "switched off" words at startup are
+  tested as a rule only, and a controller cannot press Reload (the pad is
+  read in the frame loop, which has stopped).
+- **The computer golfers measured on a wet round: dropped** at the owner's
+  word ("dont do any of the 'not built, none of it asked for'").
+  `tools/ai-bench.mjs` has no switch for wetness and was never given one;
+  what was run is `tools/ball-bench.mjs` on a dry course (148 of 148 checks)
+  and the whole suite and smoke with C6's.
+
+## The yardage book removed (branch `fairway-1-0`, 5 December 2026)
+
+The owner, 5 December 2026: "Please remove the "yardage book" feature
+entirely." The yardage book (architect-courses, phase 7, 30 October 2026;
+every generated course's since 2 November) was a PDF download, one page a
+hole: the hole drawn tee to green, fairway and semi-rough edges, the green
+and its fall, bunkers, ponds and tees, where a good and an average drive come
+down and what is left, and the carries to each hazard from the back tee. It
+was offered from the round's pause menu (*Yardage book*), the course
+studio's bar and the studio's pause window, never on a built course, the
+range or an endless run.
+
+What went: `src/yardage-book.js` and its test `tests/yardage-book.test.mjs`;
+the pause menu's `#pauseBook` and the studio bar's `#studioBook` buttons
+(index.html), and in main.js the import, `downloadYardageBook`, the studio
+pause row, both buttons' show/hide lines and click handlers. Comments that
+named it (popups.js, course.js, main.js) and the live docs (PLAYING,
+TESTING, ARCHITECTURE, PROJECT_HANDOFF, RESEARCH, a DISTRIBUTION_REVIEW
+addendum) were changed with it.
+
+- **What stayed, and why:** `src/pdf.js` (with its `ellipse`) writes the
+  range's PDF report (range-report.js); `landingZones` (markings.js) places
+  the course's divots and feeds tools/metrics.mjs; `fairwayWidth`,
+  `ovalRadius` and `holeNames` have many other users.
+- **No setting, saved round or course changed.** The book had no schema
+  key, no saved field and no stored preference, so `SCHEMA_VERSION` stays;
+  it drew from the built course and fed nothing back, so generation and
+  `GENERATOR_VERSION` are untouched (the course.js change is a comment).
+- No smoke journey or capture ever clicked it.
+
+## Known wrong: the computer golfers' scramble shots reused one key a hole (branch `fairway-1-0`, 4 December 2026)
+
+Found 4 December 2026 by reading the code for piece 2's C0; the owner said
+"Fix it" on the work page (5:32 pm). `shotKey` in src/ai/play.js keyed a
+computer golfer's random numbers on `round.strokes[seat]`, the strokes the
+seat had taken. In a scramble game.js never moves that count (`takeShot`,
+`takeRelief` and `chooseScramble` count the team's `scrambleShots`), so it
+stayed 0 all hole and every scramble shot a computer golfer played on one
+hole drew the same random numbers (from a different spot each time, so the
+shots still differed).
+
+What was built: in a scramble the key's stroke is now the team's count,
+`scrambleShots[team of the seat]`; in every other format it is the seat's
+count, as before. The key keeps its form (`<round>|h<hole>|p<seat>|s<n>`).
+The seat's team is read, not `round.stroke`, because a relief shot is keyed
+on `relief.player`, who is not always the golfer up.
+
+- **No other format changed.** Outside a scramble the key is the same string
+  as before, character for character: a test plays stroke play, match play,
+  skins and Stableford (every format in `FORMATS` but the scramble, and it
+  fails when a format is added), both orders of play, with and without a
+  seed and a round key, through a water ball, its drop, a reload and a
+  second hole, and compares every seat's key with the old formula at every
+  turn. Tournaments, the Tour, the rating rounds and the builder's test
+  round play those formats, so their computer golfers' shots are unchanged
+  for an unchanged seed.
+- **A scramble's first stroke on each hole keeps its old key** (the team's
+  count is 0 then, as the seat's was); from the second team stroke on, a
+  computer golfer's scramble shots differ from before for the same round.
+  A saved scramble resumed after this change plays its later shots from the
+  new keys. No version number moves: no ground and no settings shape
+  changed (`biome-fingerprint --check`: every biome unchanged).
+- **A mulligan or a reload asks for the same key.** The team's count is in
+  the round's checkpoint and its save (`toJSON`, `Round.restore`), so taking
+  a shot back, or resuming a saved round mid-hole, gives the same key and
+  the same shot; tested in a scramble, including a teammate up mid-stroke.
+- **Two computer teammates hitting one team stroke draw their own numbers**:
+  the seat stays in the key. Tested.
+- **Online**: computer golfers are played only by the host (main.js runs
+  `planComputerTurn`, a computer's relief and a computer team's pick only
+  when the machine is not a guest), and the guest flies the host's shot as
+  sent; a guest never builds this key.
+- **Not the weather's key**: weather.js `shotKeyOf` keys a scramble team on
+  its first seat so every ball meets one gust; this key keeps the real seat
+  so teammates differ. Both are right for what they key.
+
+Tests: tests/ai-shot-key.test.mjs (7 tests). Before the fix four failed (the
+builder's report: a seat's keys on one scramble hole were `U|h0|p0|s0` six
+times over; on a real course, the Starting course with seed AI-TEST, a
+computer team asked again for `scramble|h0|p0|s0`). After it all pass, with
+round-matrix, the ai tests, weather, leaves-wiring, cpu-trouble,
+builder-test-round and challenge-virtual (100 tests, run by the session).
+
+Not seen in play, and no smoke journey run on it yet: TODO, *Known wrong*,
+which also lists what was found beside it and left (the turn card's "Shot 1"
+in a scramble).
+
+## Fairway 1.0, piece 2: the sixteen 3D clouds on High and Ultra (branch `fairway-1-0`, 4 December 2026)
+
+- [x] **The sixteen 3D clouds on High and Ultra no longer matched the
+  painted banks behind them.** The owner would remove them and wanted the
+  banks to cast the ground shadows in their place (3 December 2026: "i dont
+  know why the new clouds cant replace the old ones and also cast
+  shadows"). Answered on the work page on 3 December 2026, of the pictures
+  of bank shadows steps 2 to 4: "Yes: take the 3D clouds out and use these
+  shadows". Built as bank shadows step 5: src/clouds.js, the disc shadows,
+  their packing, the `BANK_SHADE` define and the `view.bankShade` /
+  `view.cloudMeshes` switches removed; the banks' shade is the only cloud
+  shadow on High and Ultra (RESEARCH, *Shadows from the painted banks: step
+  5*). What is still owed (the frame measurement on High and Ultra, which
+  decides whether the removal is kept; smoke; a play) stays in TODO's piece
+  2 bullet *Shadows from the painted banks*.
+
+## Known wrong: `floodlit-night` fails beside a game on the card (branch `fairway-1-0`, 3 December 2026)
+
+- [x] **`floodlit-night` fails beside a game on the card, on 0.9.24's
+  build as on 0.9.25's: closed 3 December 2026, the card was the cause.**
+  The entry as it stood: found in the release's smoke run (2 December 2026;
+  DISTRIBUTION_REVIEW, *Addendum, 2 December 2026: v0.9.25*). Switching the
+  floodlights on about a second after a round opens froze the picture 667
+  to 2,650 ms, two to three seconds after the switch, while the arrival
+  camera was still coming down: 5 of 10 runs on 0.9.25, 2 of 5 on 0.9.24,
+  on more than one landscape. No shader program is created at the switch
+  and no game code runs long in the frozen frame
+  (docs/studies/fairway-1-0/flood-programs.mjs, flood-matrix.mjs,
+  flood-frames.mjs, local); a switch five seconds into play did not freeze.
+  Owed, with the card free: the journey on the 0.9.25 build, and whether
+  0.9.25's stalls are longer than 0.9.24's.
+
+  **What was done.** Run on 3 December 2026 with no game on the card (the
+  gate read 1.1%), three times on each build, alternating (0.9.24 by
+  `--file bench/ab/1-0-before/index.html`): **6 of 6 passed**
+  (bench/shots/smoke-logs/flood-free-card.log, local; RESEARCH, *Sky and
+  light by the hour: the first steps*). So the release run's failures were
+  the busy card, on both builds alike. The journey also passed on the
+  branch's build with the sky drawn last (step A1, the same day). The
+  longest frame of each run was not recorded, so whether 0.9.25's stalls
+  beside a game are longer than 0.9.24's stays unmeasured, and is not owed:
+  a timing taken beside a game means nothing. The entry's other notes were
+  observations no fault was traced to, and none is carried as open work
+  (dropped, 3 December 2026): a see-through tree copy is compiled with
+  no trees in it, so its first real draw may come in play; `whenLinked`
+  gives up after 15 s; a run of the journey beside a game would be fairer
+  switching after the arrival camera lands.
+
 ## Release 0.9.25 (2 December 2026)
 
 The owner, after playing piece 1 on the PC: "Looks good. merge, create patch

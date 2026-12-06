@@ -33,6 +33,7 @@ import {TREE_NAMES} from '../../src/builder/tree-names.js';
 const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
 const label = opt('label', 'r1'), season = opt('season', 'summer'), SIZE = Number(opt('size', 900));
+if (!['spring', 'summer', 'autumn'].includes(season)) throw Error(`--season is spring, summer or autumn (winter went at schema 50), not ${season}`);
 const flags = new Set(['--label', '--season', '--size']);
 const biomes = argv.filter((a, i) => !a.startsWith('--') && !flags.has(argv[i - 1]));
 for (const b of biomes) if (!BIOME_KEYS.includes(b)) throw Error(`unknown landscape "${b}"; one of ${BIOME_KEYS.join(', ')}`);

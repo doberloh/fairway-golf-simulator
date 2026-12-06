@@ -19,13 +19,15 @@ import {TEE_COLOURS} from './tees.js';
 import {greenDistance} from './course.js';
 import {worldOf,biomeOf} from './biomes.js';
 import {clubhouseModel} from './clubhouse.js';
-import {roundSeason,seasonPalette,WINTER} from './seasons.js';
+import {roundSeason,seasonPalette} from './seasons.js';
 import {regionOf,LANDSCAPES,currentKey} from './regions.js';
 import {cameraRig,loadCamera} from './camera-prefs.js';
 // The amber every tracer used to be, kept as the fallback for a trail that
 // names no golfer.
 const SHOT_LINE_COLOR='#ffe0a0';
-import {groundGeometry,groundMaterial,HOLE_ATLAS,RANGE_GREENS} from './ground.js';
+import {groundGeometry,groundMaterial,HOLE_ATLAS,RANGE_GREENS,GREENS_LIT_CODE,syncGroundSunTerms} from './ground.js';
+import {greenLift,GREENS_LIT_PARS,thinGroundShadow} from './greens-lit.js';
+import {farShadowFrame} from './far-shadows.js';
 import {uiZoom} from './ui-scale.js';
 import {writeRangeGreens,activeGreen} from './range.js';
 import {tracerStyle,summaryStyle,stopColour,hexRgb} from './rewards.js';
@@ -62,12 +64,12 @@ const HEMI=.95,SUN=3.05;
 import * as T from 'three';
 import {fountainDrops,dropAt,ringAt,jetAt} from './fountain.js';
 
-import {solarState,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount} from './daylight.js';
+import {solarState,hemiSky,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount} from './daylight.js';
 import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf} from './course.js';
-import {addVegetation,farWoodGeometry,snowTopped} from './vegetation.js';
+import {addVegetation,farWoodGeometry} from './vegetation.js';
 import {makeWaterMirror} from './water-mirror.js';
 import {buildGroundLod, select as selectGround, nodeBox as groundNodeBox, GROUND_LOD} from './ground-lod.js';
-import {BAKE, levelCenter, courseSquare, pickRepaint, bakeFragment, encodeTurf} from './ground-bake.js';
+import {BAKE, levelCenter, courseSquare, pickRepaint, bakeFragment, encodeTurf, BAKE_DECODE_ONCE} from './ground-bake.js';
 import {holePath} from './low-trees.js';
 import {cullInstances} from './instance-cull.js';
 import {playerCameraPose,flightCameraPose,followPose,framedForBall,puttAimPose,stepOrbit,orbitEye,chasePose,puttChasePose} from './camera.js';
@@ -78,22 +80,27 @@ const AIM_COLOUR='#ff5a14';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {teeAim} from './camera-tours.js';
-import {tierOf,greenCues} from './graphics.js';
+import {tierOf,greenCues,TIERS} from './graphics.js';
 import {CSM} from 'three/addons/csm/CSM.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeGodRays} from './godrays.js';
-import {applyCloudShadows,cloudShadowUniforms,packCloudShadows,allCloudShadows} from './cloud-shadows.js';
+import {applyCloudShadows,cloudShadowUniforms} from './cloud-shadows.js';
 import {applyPointLightSkip} from './light-skip.js';
 // A dark point light (the ball's glow by day) costs no pixel anything: three's
 // stock lights chunk, before any program is built (light-skip.js). CSM puts its
 // own chunk in when it is made, so makeCascades applies it again.
 applyPointLightSkip(T.ShaderChunk);
-import {makeClouds,applyCloudFade} from './clouds.js';
+import {bakeSky,bakeBankShade,bankWind,bankLight,bankShadeFrame,domeOffset,sunCover,shaftStrength,SKY_TILE,SKY_BANK_UNIFORMS,SKY_BANK_GLSL,DEFAULT_SKY} from './sky-clouds.js';
+import {weatherLook,bankCoverFor,deckSky,deckGrey,keyColour,hemiColour,wetTint,wetMaterials,lerpInto,WET_KINDS,WATER_GREY} from './weather-look.js';
+import {easeRain,rainFog,rainColour,rainWater,lampAir,LAMP_EVERY} from './rain-look.js';
+import {windOf,sameWind,cleanWind,breezeOf,bodySwayOf,windVecOf,pawKOf,pawDriftOf,mirrorWindOf,shoreLee,flagMotion} from './view-wind.js';
+import {makeRain} from './rain.js';
 import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWaterField} from './mist.js';
 
 import {makeBloom} from './bloom.js';
 import {hideForProbe,restoreAfterProbe} from './water-bodies.js';
 import {reliefShade,reliefOverlay} from './map-relief.js';
+import {MAP_GROUND,wantsFineGround,fineGroundSize,fineGroundJob,slicedJob,gridAt,mapMayAsk,groundJobPace,holeTileSharp,tileAffine,framingPastWorld} from './map-ground.js';
 import {makeTreeWay,AIM_PAST_OPACITY} from './tree-way.js';
 // The interface font, for text painted onto a canvas: the same one the page
 // uses (style.css --font-ui), so a sign on the course matches the HUD over it.
@@ -454,6 +461,10 @@ const waterOpacity=(depth,ocean)=>ocean?.93:clamp(.5+depth*.11,.5,.88);
 // square of that ratio is 1.29 -- so about a third of this number only buys back
 // what the extra height spent. The rest is the asked-for lift.
 const FLOOD_INTENSITY=4200;
+// The lamps' colour (the SpotLight's, addFloodlights), which the shower's
+// streaks take on where the air near the camera is lit (rain-look.js
+// rainColour). Linear, as three's Color holds it.
+const FLOOD_RAIN_COLOUR=new T.Color('#fff4d2');
 // Half-angle of the cone, so the full spread is twice this. Widened along with
 // the mast: a taller pole aimed with the old cone lit a tighter circle from
 // further away, which is the opposite of what raising it was for.
@@ -476,7 +487,7 @@ const CASCADE_SUNWARD=1000,CASCADE_BASE_FAR=2000,fitScratch=new T.Vector3();
 // A sun moved further than this since a far map was drawn redraws it now
 // (scheduleCascades); a quarter of a degree is a minute of the clock.
 const CASCADE_SUN_TURN=Math.cos(.25*Math.PI/180);
-const cloudFrustum=new T.Frustum(),cloudScratch=new T.Matrix4();
+const bankKeyScratch=new T.Vector3();
 const snapScratch={m:new T.Matrix4(),i:new T.Matrix4(),o:new T.Vector3(),up:new T.Vector3(0,1,0),p:new T.Vector3()};
 // Small maps on purpose: these light a pool of fairway a few dozen metres
 // across, not a whole course, and six of them at 1024 is 24 MB for shadows
@@ -545,7 +556,8 @@ function haloTexture(){
 // Sky colours the clock moves between. Held here rather than in daylight.js
 // because they belong to this sky shader, not to the solar model.
 const WHITE=new T.Color(1,1,1);
-const CLOUD_DAY=new T.Color(.97,.975,.96);
+// (The clouds' daytime white, CLOUD_DAY, moved to sky-clouds.js with the
+// painted banks: bankLight.)
 const GLOW_DAY=new T.Color(1,.72,.35),GLOW_NIGHT=new T.Color(.42,.52,.78);
 const DISC_DAY=new T.Color(1,.96,.83),DISC_NIGHT=new T.Color(.88,.92,1);
 
@@ -630,13 +642,22 @@ export class GolfView{
   // The clock is session state, not course state. `hour` is null until a course
   // is built, where the biome's own default supplies the opening light.
   this.daylight={...loadDaylight(),elapsedSinceSave:0};this.solar=null;this.envElevation=null;
-  this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(53,1,.15,20000);this.look=new T.Vector3();this.targetPos=new T.Vector3();this.targetLook=new T.Vector3();this.config={...loadCamera()};this.freeYaw=0;this.freePitch=-.32;this.orbit={yaw:0,pitch:0,zoom:1};this.orbitAt=null;this.raycaster=new T.Raycaster();this.targets=[];this.elapsed=0;this.foliageTime={value:0};this.breeze={value:1};this.sway={value:1};
+  // THE WEATHER AS DRAWN (weather-look.js; piece 2 steps C1 and C3): cover and
+  // wetness, 0 to 1 each. Nothing in the game sets it yet; a capture sets it
+  // on its `__view`. {0, 0} writes nothing, so it is today's frame by the code
+  // and its tests (THE WEATHER, DRAWN ONLY, before updateDaylight).
+  // Step C2 adds `rain` (0 to 1), and `rainAhead`: this round can rain, so the
+  // rain is built behind the loading screen (`ready`); a steady round builds
+  // none. Nothing in the game sets either yet. `rainPick` and `rainFogPick`
+  // (rain-look.js RAIN_PICKS, FOG_PICKS) are for the owner's pictures only.
+  this.weather={cover:0,wetness:0,rain:0};this.rainNow=0;this.rainAhead=false;this.rain=null;this.rainReady=false;this.rainLit=0;this.rainLampAt=-1;this.rainWaterBase=null;this.weatherRays=1;this.weatherShade=1;this.weatherSheen=1;this.weatherHold=false;
+  this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(53,1,.15,20000);this.look=new T.Vector3();this.targetPos=new T.Vector3();this.targetLook=new T.Vector3();this.config={...loadCamera()};this.freeYaw=0;this.freePitch=-.32;this.orbit={yaw:0,pitch:0,zoom:1};this.orbitAt=null;this.raycaster=new T.Raycaster();this.targets=[];this.elapsed=0;this.foliageTime={value:0};this.breeze={value:1};this.sway={value:1};this.bodySway={value:new T.Vector3(0,.5,.2)};
   // Where the carpet parts (floor.js CLEAR; vegetation.js addNearbyGrass):
   // the ball's position and whether the camera's lane to it clears, written
   // each frame by the ring.
   this.floorClear={value:new T.Vector4(1e6,0,1e6,0)};
   // The bearing the wind blows TOWARD, as a unit vector in world XZ -- the same
-  // convention `shot-visuals.js` and `clouds.js` already use.
+  // convention `shot-visuals.js` already uses.
   this.windVec={value:new T.Vector2(0,1)};this.resources=[];this.resize();new ResizeObserver(()=>this.resize()).observe(canvas.parentElement);
  }
  // Applies everything a tier can change live. Grass density and foliage detail
@@ -695,19 +716,36 @@ export class GolfView{
    light.shadow.bias=this.quality.shadowBias.constant*CASCADE_BASE_FAR/far;
   });
  }
- // THE CLOUD SHADOWS THIS FRAME CAN SHOW (cloud-shadows.js packCloudShadows).
- // Receivers stand between the lowest and highest ground -- the course and the
- // distant landscape -- and the tallest tree above it (redwoods reach 186 m;
- // 250 m covers them, the ball and the floodlight poles), measured once a course.
- packClouds(){
-  if(!this.receiverSpan){
-   let low=Infinity,high=-Infinity;
-   for(const m of [this.terrain,this.landscape]){const g=m?.geometry;if(!g)continue;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox.clone().applyMatrix4(m.matrixWorld);low=Math.min(low,b.min.y);high=Math.max(high,b.max.y);}
-   this.receiverSpan=isFinite(low)?{low:low-10,high:high+250}:{low:-1e4,high:1e4};
-  }
-  const cam=this.camera;cam.updateMatrixWorld();
-  cloudFrustum.setFromProjectionMatrix(cloudScratch.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-  packCloudShadows(this.cloudUniforms,this.clouds.discs,this.clouds.fades,this.cloudUniforms.cloudSun.value,cloudFrustum,this.receiverSpan.low,this.receiverSpan.high);
+ // THE BANKS PINNED TO THE COURSE (bank shadows step 2; sky-clouds.js
+ // bankShadeFrame). Every frame, once the camera has its final place and
+ // `elapsed` its final value (render, just before the draw): the dome's
+ // `bankOffset` from the camera's ground position, the ground's `bankShift`
+ // and the shade's strength, all from the one clock. `elapsed` is float64 and
+ // the offsets are wrapped on the processor, so nothing is accumulated in a
+ // float32. Every tier (the dome draws the banks on all five); the ground's
+ // uniforms only where there is cloud shade (High, Ultra: the banks' shade
+ // is the game's only cloud shadow since step 5, 4 December 2026). The key
+ // light is `solar.direction` when the clock runs, the fixed sun otherwise.
+ // The strength is 0 while the floodlights are lit: lamp light is never
+ // dimmed by a cloud (the session's decision, 3 December 2026); with the
+ // lamps off at night the banks shade the moonlight.
+ updateBankShade(){
+  // `weatherRays` (weatherSettle): 1 today, 0 under a deck, where godrays.js
+  // then skips its passes (it returns at a strength of 0).
+  this.shaftScale=this.weatherRays;this.shaftCover=0;const u=this.skyMaterial?.uniforms;if(!u?.bankOffset||!this.skyDrift)return;
+  const solar=this.timed&&this.solar?this.solar:{direction:bankKeyScratch.copy(this.sunDir).normalize()};
+  const f=bankShadeFrame(this.camera.position.x,this.camera.position.z,solar,this.skyDrift,this.elapsed,this.bankFrame??={offset:[0,0],shift:[0,0],now:0});
+  u.bankOffset.value.set(f.offset[0],f.offset[1]);
+  const c=this.cloudUniforms;if(c?.bankShift){c.bankShift.value.set(f.shift[0],f.shift[1]);c.bankNow.value=this.floodlit?0:f.now*this.weatherShade;}
+  // THE SHAFTS BEHIND A BANK (bank shadows step 4; sky-clouds.js sunCover):
+  // where the shafts are drawn (High, Ultra), how much of the drawn sun the
+  // banks cover from this camera at this frame's offset, read on the processor
+  // (17 bilinear taps of the bake's bytes) and handed to godrays.js as a
+  // strength. The shafts' mask holds the course alone (the 3D clouds, meshes
+  // in it, went in step 5); this is what dims them behind a bank. Nothing new
+  // after sunset: the key is then the moon, so the cover is 0 there and the
+  // shafts are as before.
+  if(this.godRays){const img=this.skyBanks?.image,up=!this.timed||!this.solar||this.solar.sunUp;if(img&&up)this.shaftScale=shaftStrength(this.shaftCover=sunCover(img,this.sunDir,f.offset))*this.weatherRays;}
  }
  // THE NEAREST CASCADE'S OWN SIZE (graphics.js `nearShadow`, Ultra): CSM gives
  // every cascade one size, so the nearest map is reallocated at its own.
@@ -760,7 +798,10 @@ export class GolfView{
   csm.lights.forEach((light,i)=>{
    const s=light.shadow,sc=s.camera,last=light.userData.cascadeDir;
    let draw=force||i===0||n<3||!s.map||!last||last.dot(dir)<CASCADE_SUN_TURN||f%4===(i===n-1?1:3);
-   if(!draw){
+   // Under a deck (weatherSettle): no cascade is redrawn once it has a map. The
+   // release sets `cascadeForce`, which redraws all of them on that frame.
+   if(this.weatherHold&&s.map)draw=false;
+   else if(!draw){
     const fr=csm.frustums[i];
     outer:for(const set of [fr.vertices.near,fr.vertices.far])for(const corner of set){
      v.copy(corner).applyMatrix4(cam.matrixWorld).applyMatrix4(sc.matrixWorldInverse);
@@ -843,12 +884,9 @@ export class GolfView{
    if(this.mistUniforms)applyMistTo(m,this.mistUniforms);
    if(!GolfView.isLit(m))return;
    this.setupCascadeMaterial(m);
-   // Clouds after cascades: CSM assigns onBeforeCompile rather than wrapping
-   // it, so anything installed before it is lost.
+   // The banks' shade after cascades: CSM assigns onBeforeCompile rather than
+   // wrapping it, so anything installed before it is lost.
    if(this.cloudUniforms)applyCloudShadows(m,this.cloudUniforms);
-   // And the clouds' own opacity, which has to come after CSM for the same
-   // reason: it assigns onBeforeCompile rather than wrapping it.
-   applyCloudFade(m);
   };
   this.group.traverse(o=>{for(const m of mats(o))register(m);});
   for(const m of this.lazyMaterials||[])register(m);
@@ -959,8 +997,12 @@ export class GolfView{
  // cartoon ground's uniform: a phone's baked ground keeps its picture.
  setTurfTint(kind,hex){
   const m=this.terrain?.material,t=m?.userData?.tints?.['tint_'+kind];if(!t)return false;
-  const base=m.userData.tintBase||(m.userData.tintBase={});if(!base[kind])base[kind]=t.value.clone();
-  t.value.copy(hex?turfGrade(hex):base[kind]);return true;
+  // The course's own colour is the DRY one (weatherSettle keeps it while wet).
+  const base=m.userData.tintBase||(m.userData.tintBase={});if(!base[kind])base[kind]=(m.userData.wetDry?.[kind]??t.value).clone();
+  t.value.copy(hex?turfGrade(hex):base[kind]);
+  // While wet, the lab's colour is the new dry one, wetted again next frame.
+  if(m.userData.wetDry){m.userData.wetDry[kind]=t.value.clone();m.userData.wetAt=null;}
+  return true;
  }
  setGroundCues(cues){
   this.groundCues={...(this.groundCues||{relief:true,slopeTint:true,contours:false,stripes:true,sheen:true}),...(cues||{})};
@@ -970,7 +1012,7 @@ export class GolfView{
   u.cueSlope.value=this.groundCues.slopeTint?1:0;
   u.cueContours.value=this.groundCues.contours?1:0;
   u.cueStripes.value=this.groundCues.stripes===false?0:1;
-  if(u.cueSheen)u.cueSheen.value=this.groundCues.sheen===false?0:1;
+  if(u.cueSheen)u.cueSheen.value=(this.groundCues.sheen===false?0:1)*this.weatherSheen;
   if(u.cuePatches)u.cuePatches.value=(this.groundCues.patches??60)/100;
   if(u.cueShade)u.cueShade.value=(this.groundCues.shade??60)/100;
   // Wind in the trees and grass (U2): one uniform every swaying material shares.
@@ -981,6 +1023,8 @@ export class GolfView{
   const g=greenCues(this.groundCues);
   for(const k of ['greenLift','greenBend','greenBandSoft'])
    if(u[k])u[k].value=g[k];
+  // ground.js SUN_TERMS_ON_CPU (P2): the terms read from sunDir and greenLift.
+  syncGroundSunTerms(u);
   // The Phone tier's painted ground carries the cues: repainted, a square at a time.
   if(this.groundBake)for(const s of this.groundBake.squares)if(s.painted)s.dirty=true;
   return this.groundCues;
@@ -1102,6 +1146,9 @@ export class GolfView{
  scheduleSunShadow(){
   const s=this.sun?.shadow,every=this.quality.shadowEvery??1;
   if(!s||this.csm||!this.sun.castShadow)return;
+  // Under a deck (weatherSettle): its strength is 0, so it is not redrawn.
+  // Never before its first picture: a map is still made once.
+  if(this.weatherHold&&s.map){s.autoUpdate=false;s.needsUpdate=false;return;}
   if(every<=1){if(s.autoUpdate===false){s.autoUpdate=true;this.sunShadowAt=null;}return;}
   const f=this.sunShadowFrame=(this.sunShadowFrame??0)+1,cam=this.camera.position,last=this.sunShadowAt;
   // (The sun as the cascades judge it: a quarter of a degree, CASCADE_SUN_TURN;
@@ -1112,6 +1159,9 @@ export class GolfView{
  }
  applyQuality(name){
   this.quality=tierOf(name);
+  // The tier's name, for the rain's counts (rain-look.js RAIN_TIERS); an
+  // unknown name is the tier tierOf falls back to.
+  this.qualityName=TIERS[name]?name:'medium';
   this.setResolutionScale(this.resolutionScale??1);
   // A tier carries its own count of shadow-casting lamps.
   if(this.floodLamps)this.setFloodShadows(this.floodShadowsOn!==false);
@@ -1167,10 +1217,10 @@ export class GolfView{
   // The Phone tier's painted ground (buildGroundBake): its pictures, the
   // meshes it paints with and its own material, none of them in the group.
   if(this.groundBake){const B=this.groundBake;for(const s of B.squares){s.rt.dispose();s.spare?.dispose();}for(const m of B.meshes.values())m.geometry.dispose();B.full?.geometry.dispose();B.material.dispose();this.groundBake=null;}
-  this.mirror?.dispose();this.mirror=null;if(this.mirrorUniforms){this.mirrorUniforms.mirrorMap.value=null;this.mirrorUniforms.mirrorOn.value=0;}const geometries=new Set(),materials=new Set(),textures=new Set();this.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.shadow?.dispose();if(o.geometry)geometries.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[])materials.add(m);});for(const m of materials){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const u of Object.values(m.uniforms||{}))if(u?.value?.isTexture)textures.add(u.value);m.dispose();}for(const g of geometries)g.dispose();for(const t of textures)t.dispose();for(const r of this.resources)r.dispose();this.resources=[];this.csm?.dispose();this.csm=null;this.cloudUniforms=null;this.clouds?.dispose();this.clouds=null;this.mistUniforms=null;this.godRays?.dispose();this.godRays=null;this.bloom?.dispose();this.bloom=null;this.sky=null;this.skyMaterial=null;this.propRamp=null;this.envScene=null;this.environment?.dispose();this.environment=null;this.scene.environment=null;this.cull=null;this.groundLod=null;this.scene.remove(this.group);}
+  this.mirror?.dispose();this.mirror=null;if(this.mirrorUniforms){this.mirrorUniforms.mirrorMap.value=null;this.mirrorUniforms.mirrorOn.value=0;}const geometries=new Set(),materials=new Set(),textures=new Set();this.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.shadow?.dispose();if(o.geometry)geometries.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[])materials.add(m);});for(const m of materials){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const u of Object.values(m.uniforms||{}))if(u?.value?.isTexture)textures.add(u.value);m.dispose();}for(const g of geometries)g.dispose();for(const t of textures)t.dispose();for(const r of this.resources)r.dispose();this.resources=[];this.csm?.dispose();this.csm=null;this.cloudUniforms=null;this.mistUniforms=null;this.godRays?.dispose();this.godRays=null;this.bloom?.dispose();this.bloom=null;this.sky=null;this.skyMaterial=null;this.skyBanks=null;this.propRamp=null;this.envScene=null;this.environment?.dispose();this.environment=null;this.scene.environment=null;this.cull=null;this.groundLod=null;this.scene.remove(this.group);}
  build(world,style='cartoon',holeIndex=0){
   style='cartoon';
-  this.disposeCourse();this.updateGrass=null;this.life=null;this.pathTextures=null;this.waterTime=null;this.seaDepth=null;this.probeDue=null;this.floodWarming=null;this.world=world;this.style=style;this.course=world.holes[holeIndex];this.group=new T.Group();this.scene.add(this.group);this.targets=[];this.puttingRings=null;this.greenGrid=null;this.reading=null;this.readingHeading=null;this.gridBeads=[];this.flags=[];this.inks=null;this.flagsticks=[];this.greenProps=[];this.rangeProps=null;this.makeHazardAtlas();this.waterBodies=[];
+  this.disposeCourse();this.rain=null;this.rainReady=false;this.rainNow=0;this.rainWaterBase=null;this.updateGrass=null;this.life=null;this.pathTextures=null;this.waterTime=null;this.seaDepth=null;this.probeDue=null;this.floodWarming=null;this.world=world;this.style=style;this.course=world.holes[holeIndex];this.group=new T.Group();this.scene.add(this.group);this.targets=[];this.puttingRings=null;this.greenGrid=null;this.reading=null;this.readingHeading=null;this.gridBeads=[];this.flags=[];this.inks=null;this.flagsticks=[];this.greenProps=[];this.rangeProps=null;this.makeHazardAtlas();this.waterBodies=[];this.shoreStrips=[];
   // Shared materials belonging to systems that build their meshes later. A
   // scene-graph traverse cannot find those: the near-field grass owns one
   // material for every tile but has no tiles until the camera moves, so at
@@ -1180,15 +1230,14 @@ export class GolfView{
   // One hidden mesh per such material, shown only while shaders are built
   // (withStandIns), so the warm-up compiles what the camera will meet later.
   this.standIns=[];
-  // THE ROUND'S SEASON (the US landscapes goal, step 9; seasons.js): today's
-  // or the one the round was started in (main.js writes it into the round's
-  // settings), a tropical landscape always summer. Its palette is laid over a
+  // THE ROUND'S SEASON (the US landscapes goal, step 9; seasons.js): the one
+  // the round was started in (main.js writes it into the round's settings, a
+  // play key since schema 50), anything missing or unknown summer, a tropical
+  // landscape always summer. Its palette is laid over a
   // copy of the landscape's record -- the turf, snow, the far woods -- and the
   // summer record kept, so a rebuild never lays it twice. Looks only.
-  this.season=roundSeason(world.settings.season??'today',{tropical:!!LANDSCAPES[currentKey(world.settings.biome)]?.tropical});
+  this.season=roundSeason(world.settings.season,{tropical:!!LANDSCAPES[currentKey(world.settings.biome)]?.tropical});
   world.summerBio??=world.bio;
-  // Snow on the trees' tops where the winter is snow (vegetation.js snowTopped).
-  this.snowTops=this.season==='winter'&&WINTER[regionOf(world.settings.biome)]==='snow';
   world.bio={...world.summerBio,...seasonPalette(world.summerBio,this.season,regionOf(world.settings.biome))};
   const bio=world.bio,blue=style==='blueprint',toon=style==='cartoon',flat=style==='lowpoly',add=o=>{this.group.add(o);return o;};
   this.scene.background=new T.Color(blue?'#152e46':bio.sky);this.scene.fog=new T.Fog(blue?'#263e57':bio.sky,this.quality.fog.near,this.quality.fog.far);
@@ -1204,7 +1253,7 @@ export class GolfView{
   this.hemiBaseIntensity=HEMI;
   // Blueprint is a diagram, not a place: it keeps its flat even light and
   // ignores the clock entirely.
-  this.timed=!blue;this.baseExposure=blue?1:toon?bio.light?.exposure??1:.94;
+  this.timed=!blue;if(blue&&this.crownGlowU)this.crownGlowU.value=0;this.baseExposure=blue?1:toon?bio.light?.exposure??1:.94;
   // Each biome opens at the hour that reproduces the light it always had, so
   // an existing course looks unchanged until the slider moves.
   if(this.daylight.hour===null)this.daylight.hour=this.daylight.syncToLocal?localHour():defaultHour(bio.sun);
@@ -1301,7 +1350,7 @@ export class GolfView{
   if(this.waterBodies.length&&this.quality.mirrorTwins&&this.style==='cartoon'){
    const bio=this.world.bio;
    this.mirror=makeWaterMirror(this,{farWoodGeometry,colors:(bio.farForest?.colors??[bio.tree??'#3c6b33']).map(c=>new T.Color(c))});
-   if(this.mirror){this.mirrorUniforms.mirrorMap.value=this.mirror.target.texture;this.mirrorUniforms.mirrorOn.value=1;this.mirrorUniforms.mirrorWind.value=Math.min(1,(this.world.settings.wind||0)/15);}
+   if(this.mirror){this.mirrorUniforms.mirrorMap.value=this.mirror.target.texture;this.mirrorUniforms.mirrorOn.value=1;this.mirrorUniforms.mirrorWind.value=mirrorWindOf(this.windNow().wind);}
   }
   this.addFloodlights();
   // Every mesh instanced across the course -- trees, deadfall, rocks, ground
@@ -1407,9 +1456,9 @@ export class GolfView{
   // terrain cut it into a broken arc, worst from the aim point view above it.
   this.aimRing=add(new T.Mesh(new T.RingGeometry(2.5,2.7,64),new T.MeshBasicMaterial({color:AIM_COLOUR,side:T.DoubleSide,depthTest:false,transparent:true,opacity:.95})));this.aimRing.rotation.x=-Math.PI/2;this.aimRing.renderOrder=5;
   if(this.config.mode==='free'){const pose=playerCameraPose(this.course,this.course.tee,0,this.config);this.camera.position.set(pose.eye.x,pose.eye.y,pose.eye.z);this.look.set(pose.target.x,pose.target.y,pose.target.z);this.wasFree=false;}this.setHole(holeIndex,true);this.renderer.shadowMap.needsUpdate=true;
-  // Real clouds in the sky, and the discs they shade the ground with. Built
-  // before material registration, because every lit material reads the discs.
-  // Every tier carries the patch now, because the distance haze (U4) lives in
+  // The haze, and below it the cloud shade, built before material
+  // registration, because every lit material reads them.
+  // Every tier carries the haze patch now, because the distance haze (U4) lives in
   // it and belongs to every tier; the MIST stays where the tier has it (its
   // densities are zero otherwise), and so does the water field it needs.
   if(!blue){
@@ -1422,16 +1471,20 @@ export class GolfView{
     if(texture)this.resources.push(texture);
    }
   }
-  if(this.quality.clouds&&!blue){
-   this.cloudUniforms=cloudShadowUniforms();
+  // THE CLOUD SHADE (High, Ultra: `quality.clouds`, its depth): the painted
+  // banks' shade, read from the dome's own texture (cloud-shadows.js; bank
+  // shadows steps 3 and 5). No dome, no shade. Since 4 December 2026 the only
+  // cloud shadow: the sixteen 3D cloud meshes and their disc shadows were
+  // removed at the owner's word.
+  // The soft shade (step 6, 4 December 2026) is the texture's A, written here
+  // and only here, so the lower tiers bake nothing more: without it A is 255
+  // and the whole course would sit in full shade, so no path builds these
+  // uniforms without it.
+  if(this.quality.clouds&&!blue&&this.skyBanks){
+   if(bakeBankShade(this.skyBanks.image))this.skyBanks.needsUpdate=true;
+   this.cloudUniforms=cloudShadowUniforms(this.skyBanks);
    this.cloudUniforms.cloudDepth.value=this.quality.clouds;
-   this.cloudUniforms.cloudSun.value.copy(sunDir).normalize();
-   this.clouds=makeClouds(this,world.seed);
-   // Copied each frame, and only the clouds whose shadow can be seen
-   // (packCloudShadows, in render); every cloud until the first frame.
-   allCloudShadows(this.cloudUniforms,this.clouds.discs,this.clouds.fades);this.receiverSpan=null;
-   this.group.add(this.clouds.group);
-  }else{this.cloudUniforms=null;this.clouds=null;}
+  }else this.cloudUniforms=null;
   this.registerCascadeMaterials();
   this.godRays=this.quality.godRays?makeGodRays(this):null;
   this.bloom=this.quality.bloom?makeBloom(this):null;
@@ -1492,6 +1545,42 @@ export class GolfView{
  // `compile` creates every program before it returns (only the driver's link
  // waits), so hiding them once the call returns is safe.
  showStandIns(on){for(const m of this.standIns||[])m.visible=on;}
+ // THE SHOWER'S STREAKS (rain.js; piece 2 step C2). Built only for a round
+ // that can rain: from `ready` when `rainAhead` (behind the loading screen, as
+ // a stand-in, so the compile and the first frame build and first draw its one
+ // program), or, as a fallback, from weatherRain when rain comes with no
+ // warning (`late`: compiled without blocking and drawn once into one pixel
+ // before it is shown; the fog, the gloom and the water come in meanwhile). A
+ // steady round never calls this: no rain geometry, material or program. A
+ // child of the course's group, so disposeCourse frees it with the course.
+ prepareRain(late=false){
+  if(this.rain||!this.group)return;
+  const s=String(this.world?.seed??this.world?.settings?.seed??'rain');let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
+  const rain=this.rain=makeRain({seed:h>>>0});this.group.add(rain.mesh);this.rainReady=!late;
+  if(!late){rain.warm(true);this.standIns.push(rain.mesh);return;}
+  const r=this.renderer,course=this.group;
+  const done=()=>{if(this.rain!==rain||this.group!==course)return;
+   rain.warm(true);const scissorOn=r.getScissorTest(),box=r.getScissor(new T.Vector4()),auto=r.autoClear;
+   try{this.asDrawn(()=>{r.autoClear=false;r.setScissorTest(true);r.setScissor(0,0,1,1);r.render(rain.mesh,this.camera);});}
+   catch(e){console.warn('Fairway: rain warm-up skipped',e);}
+   finally{r.autoClear=auto;r.setScissor(box);r.setScissorTest(scissorOn);rain.warm(false);this.rainReady=true;}};
+  rain.warm(true);
+  Promise.resolve(r.compileAsync?this.asDrawn(()=>r.compileAsync(rain.mesh,this.camera,this.scene)):null).catch(()=>{}).then(done);
+  rain.warm(false);
+ }
+ // After `ready`'s first frame: the warmed rain leaves the stand-ins, drawn
+ // again only when it rains.
+ settleRain(){
+  if(!this.rain)return;
+  this.rain.warm(false);this.standIns=this.standIns.filter(m=>m!==this.rain.mesh);
+ }
+ // Where the lit floodlights stand, for how lit the air near the camera is
+ // (rain-look.js lampAir): none unless the lamps are on.
+ litLampPlaces(){
+  if(!this.floodlit)return [];
+  const out=[];for(const l of this.floodLamps||[])if(l.intensity>0)out.push(l.position);
+  return out;
+ }
  // PROGRAMS BUILT FOR A STATE THE SCENE IS NOT IN YET. `compileAsync` cannot
  // wait for these: it waits on each material's CURRENT program, and once the
  // state is put back the next frame makes the old, finished programs current
@@ -1545,6 +1634,9 @@ export class GolfView{
   if(!this.group)return 0;
   this.readying=true;
   const t0=performance.now();
+  // A round that can rain (`rainAhead`, step C2) builds its rain here, as a
+  // stand-in; a steady round builds none.
+  if(this.rainAhead)this.prepareRain();
   this.showStandIns(true);
   try{if(this.renderer.compileAsync)await this.asDrawn(()=>this.renderer.compileAsync(this.scene,this.camera));}
   catch(e){console.warn('Fairway: shader warm-up skipped',e);}
@@ -1558,8 +1650,12 @@ export class GolfView{
    // probe retake after a load built twenty-odd programs on the spot, one after
    // another -- 1.3 s frozen the first time the sun moved, Medium, 10 October
    // (RESEARCH, *Wasted drawing*). So they are built here, in parallel, first.
+   // The rain is never photographed into a pond (probeCapture hides it), so
+   // no probe version of its program is built.
+   if(this.rain)this.rain.mesh.visible=false;
    try{if(this.renderer.compileAsync)await this.asProbe(()=>this.renderer.compileAsync(this.scene,this.camera));}
    catch(e){console.warn('Fairway: probe warm-up skipped',e);}
+   if(this.rain)this.rain.mesh.visible=true;
    this.takeDueProbes();
    try{if(this.renderer.compileAsync)await this.asDrawn(()=>this.renderer.compileAsync(this.scene,this.camera));}
    catch(e){console.warn('Fairway: water warm-up skipped',e);}
@@ -1581,6 +1677,8 @@ export class GolfView{
   try{this.render(0);}catch(e){console.warn('Fairway: first frame skipped',e);}
   finally{this.showStandIns(false);}
   this.drawEverythingOnce();
+  // The rain's program is built and drawn: it leaves the stand-ins.
+  this.settleRain();
   // For the lab: how long each half took. The first is time the page stays
   // live; the second blocks it, so it is the one to keep small.
   this.readyTimes={shaders:Math.round(t1-t0),firstFrame:Math.round(performance.now()-t1)};
@@ -1771,15 +1869,17 @@ export class GolfView{
   // blows off lies in calm. Per point, how squarely the bank faces downwind
   // (0 to 1; the outward normal against the wind's heading), scaled by how
   // hard it blows. Points are (x, -z), so the normal's second part is -z.
-  const wa=(this.world?.settings.windDirection||0)*Math.PI/180,wx=Math.sin(wa),wz=Math.cos(wa),wk=Math.min(1,(this.world?.settings.wind||0)/12),lee=[];
+  // (view-wind.js shoreLee: the same loop, written again in place whenever
+  // the round's wind is set -- `applyWind`, kept in `shoreStrips`.)
+  const now=this.windNow(),lee=shoreLee(points,inward,now.wind,now.windDirection);
   for(let i=0;i<=n;i++){
    const a=points[(i-1+n)%n],b=points[(i+1)%n],p=points[i%n];
    let tx=b.x-a.x,ty=b.y-a.y;const L=Math.hypot(tx,ty)||1;tx/=L;ty/=L;
-   const face=(ty*inward)*wx+(tx*inward)*wz,windward=.5+.5*face*wk;lee.push(windward,windward);
    pos.push(p.x,p.y,0,p.x-ty*inward*W,p.y+tx*inward*W,0);uv.push(i/n,0,i/n,1);
    if(i<n){const k=i*2,m=(i+1)*2;idx.push(k,m,k+1,k+1,m,m+1);}
   }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('foamWind',new T.Float32BufferAttribute(lee,1));g.setIndex(idx);g.computeVertexNormals();
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('foamWind',new T.BufferAttribute(lee,1));g.setIndex(idx);g.computeVertexNormals();
+  (this.shoreStrips??=[]).push({geometry:g,points,inward});
   // ONE PASS (`forceSinglePass`). Three draws a transparent double-sided
   // material twice, back faces then front, flipping its side and marking it
   // changed for each -- two draws and two program checks per strip per frame.
@@ -1851,18 +1951,26 @@ export class GolfView{
   const sea=kind==='sea'||kind==='still'&&!body?.ocean?this.seaDepthMap():null;
   // This course's sun, by reference: both change through the day.
   const sun={value:this.sunDir},sunColor={value:this.sun.color};
+  // The cat's-paws' strength, one object for the material, made here rather
+  // than in the callback so the shower (weatherRain, step C2) can raise it and
+  // put it back: the same uniform the shader always had, its text and cache
+  // key unchanged.
+  // The paws' strength and speed follow the round's wind (`applyWind` writes
+  // both again); the speed's value is still worked out when the program is.
+  const pawK=kind==='still'?{value:pawKOf(this.windNow().wind)}:null,pawDrift=kind==='still'?{value:0}:null;
+  if(pawK){material.userData.pawK=pawK;material.userData.pawBase=pawK.value;material.userData.pawDrift=pawDrift;}
   material.onBeforeCompile=shader=>{
    shader.uniforms.waterTime=time;
    shader.uniforms.waterChop=chop;shader.uniforms.waterSwell=swell;
    shader.uniforms.glintSun=sun;shader.uniforms.glintColor=sunColor;
    if(sea){shader.uniforms.seaHeights={value:sea.texture};shader.uniforms.seaGrid={value:sea.grid};shader.uniforms.seaLevel={value:body.level};const lake=!!biomeOf(this.world.settings.biome).lakeWaves;shader.uniforms.seaSwash={value:new T.Vector2(lake?5:9,lake?.6:1)};const shelf=biomeOf(this.world.settings.biome).seaShelf||[.55,.72,.6,.4];shader.uniforms.seaShelf={value:new T.Vector4(...shelf)};}
    if(kind==='still'&&this.mirrorUniforms)Object.assign(shader.uniforms,this.mirrorUniforms);
-   if(kind==='still'){shader.uniforms.waterWind=this.windVec;shader.uniforms.pawK={value:.35+.65*Math.min(1,(this.world.settings.wind||0)/12)};
+   if(kind==='still'){shader.uniforms.waterWind=this.windVec;shader.uniforms.pawK=pawK;
     // The paws travel at the wind's own speed, as gusts do: metres per
     // water-clock second, the clock running WATER_SPEED times real time.
     // (Until 28 October 2026 they moved 16 m a clock second -- 160 m/s in
     // any wind -- and flashed across a pond in under half a second.)
-    shader.uniforms.pawDrift={value:Math.max(1,(this.world.settings.wind||0)*.447)/(this.waterSpeed||WATER_SPEED)};}
+    pawDrift.value=pawDriftOf(this.windNow().wind,this.waterSpeed||WATER_SPEED);shader.uniforms.pawDrift=pawDrift;}
    shader.vertexShader=shader.vertexShader.replace(...SHORE_VERT).replace(...SHORE_VERT2)
     .replace('#include <common>','#include <common>\nvarying vec3 vWaterWorld;attribute vec2 flow;attribute vec2 chan;attribute float chanEnd;varying vec2 vFlow;varying vec2 vChan;varying float vChanEnd;')
     .replace('#include <begin_vertex>','#include <begin_vertex>\nvWaterWorld=(modelMatrix*vec4(transformed,1.)).xyz;vFlow=flow;vChan=chan;vChanEnd=chanEnd;');
@@ -1914,8 +2022,34 @@ export class GolfView{
  }
 
  addSky(sunDir){
-  const bio=this.world.bio,blue=this.style==='blueprint',toon=this.style==='cartoon',material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(blue?'#0c2035':toon?'#64bcdf':bio.waterTint)},horizon:{value:new T.Color(blue?'#3c6176':bio.sky)},sun:{value:sunDir},skyTime:this.foliageTime,cloud:{value:bio.waterMurk},cloudAmount:{value:this.quality.clouds?0:1},cloudLight:{value:new T.Color(.97,.975,.96)},glowColor:{value:new T.Color(1,.72,.35)},afterglow:{value:0},discColor:{value:new T.Color(1,.96,.83)},starness:{value:0},starAngle:{value:0},starAxis:{value:new T.Vector3(...STAR_AXIS)},moonDir:{value:new T.Vector3(0,-1,0)},moonColor:{value:new T.Color()},moonRadius:{value:.04},moonAmount:{value:0}},vertexShader:'varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 vSky;uniform vec3 top,horizon,sun,cloudLight,glowColor,discColor;uniform vec3 starAxis;uniform float cloud,cloudAmount,skyTime,starness,starAngle,afterglow;uniform vec3 moonDir,moonColor;uniform float moonRadius,moonAmount;
- /* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}float fbm(vec2 p){float f=0.;float a=.5;for(int i=0;i<5;i++){f+=a*noise(p);p=p*2.03+3.1;a*=.5;}return f;}
+  const bio=this.world.bio,blue=this.style==='blueprint',toon=this.style==='cartoon';
+  // THE PAINTED CLOUD BANKS (sky-clouds.js; Fairway 1.0, piece 2, step A2, 3
+  // December 2026). A 512 x 512 texture baked here from the course's seed and
+  // the landscape's `cloudBanks` record (about 4-12 ms), read twice per sky
+  // pixel. It replaced five octaves of fractal noise that Phone, Low and Medium
+  // drew as smears and High and Ultra computed and multiplied by zero. Every
+  // tier and both styles draw the banks, so the dome's program is the same on
+  // every tier and a tier change compiles nothing. Repeat both ways (the sky
+  // plane is unbounded and the wind blows from any bearing), linear with mips
+  // (the plane is squeezed toward the horizon). The texture sits in a uniform
+  // of a mesh in the group, so disposeCourse's sweep frees it with the course.
+  const bake=bakeSky(String(this.world.seed??this.world.settings?.seed??'sky'),bio.cloudBanks);
+  const banks=new T.DataTexture(bake.data,bake.width,bake.height,T.RGBAFormat,T.UnsignedByteType);
+  banks.wrapS=banks.wrapT=T.RepeatWrapping;banks.magFilter=T.LinearFilter;banks.minFilter=T.LinearMipmapLinearFilter;banks.generateMipmaps=true;
+  banks.anisotropy=Math.min(4,this.renderer.capabilities.getMaxAnisotropy());banks.needsUpdate=true;
+  // The drift and the texture are kept: updateBankShade folds the drift into
+  // `bankOffset` each frame (bank shadows step 2: the banks pinned to the
+  // course), and the ground's bank shade reads the same texture (step 3).
+  const now=this.windNow(),drift=bankWind(now.wind,now.windDirection);
+  this.skyDrift=drift;this.skyBanks=banks;
+  // The landscape's own bake is kept: a deck bakes a cloudier one from the
+  // same seed (weatherSettle) and steady puts this one back, never re-baked.
+  this.skyBankBake={seed:String(this.world.seed??this.world.settings?.seed??'sky'),record:bio.cloudBanks,base:banks.image,cover:null};
+  this.skyShadeBase=new T.Color(bio.light?.shade||'#8494bc');
+  const material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(blue?'#0c2035':toon?'#64bcdf':bio.waterTint)},horizon:{value:new T.Color(blue?'#3c6176':bio.sky)},sun:{value:sunDir},skyTime:this.foliageTime,skyBanks:{value:banks},bankScale:{value:1/SKY_TILE},bankOffset:{value:new T.Vector2(...domeOffset(0,0,drift,0))},bankSun:{value:new T.Vector2(0,0)},bankLit:{value:new T.Color(.97,.975,.96)},bankShade:{value:this.skyShadeBase.clone()},bankStreak:{value:new T.Vector4(.97,.975,.96,0)},streakAxis:{value:new T.Vector2(...(bake.streakAxis||[1,0]))},glowSun:{value:new T.Vector3(0,1,0)},glowTint:{value:new T.Color(0,0,0)},glowColor:{value:new T.Color(1,.72,.35)},afterglow:{value:0},discColor:{value:new T.Color(1,.96,.83)},starness:{value:0},starAngle:{value:0},starAxis:{value:new T.Vector3(...STAR_AXIS)},moonDir:{value:new T.Vector3(0,-1,0)},moonColor:{value:new T.Color()},moonRadius:{value:.04},moonAmount:{value:0}},vertexShader:'varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',fragmentShader:`varying vec3 vSky;uniform vec3 top,horizon,sun,glowColor,discColor;uniform vec3 starAxis;uniform float skyTime,starness,starAngle,afterglow;uniform vec3 moonDir,moonColor;uniform float moonRadius,moonAmount;${SKY_BANK_UNIFORMS}
+ /* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+ // (The moon's seas still use noise(); the clouds' fbm went with A2.)
+ ${SKY_BANK_GLSL}
  float hash3(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
  // Stars are cells on the sky dome, nearly all of them empty. Quantising the
  // view direction rather than screen space is what makes them hold still
@@ -1933,7 +2067,7 @@ export class GolfView{
   float core=smoothstep(.42,0.,length(f-c));core*=core*core;
   return step(1.-density,h)*core*(.55+.45*sin(t*1.7+h*63.));
  }
- void main(){vec3 d=normalize(vSky);float h=max(d.y,0.);vec3 col=mix(horizon,top,pow(h,.55));float glow=pow(max(dot(d,sun),0.),64.);col+=glowColor*glow*.35;col=mix(col,discColor,smoothstep(.99955,.9998,dot(d,sun)));
+ void main(){vec3 d=normalize(vSky);float h=max(d.y,0.);vec3 col=mix(horizon,top,pow(h,.55));float glow=pow(max(dot(d,sun),0.),64.);col+=glowColor*glow*.35;col+=skyGlow(d);col=mix(col,discColor,smoothstep(.99955,.9998,dot(d,sun)));
   // THE AFTERGLOW (the cartoon overhaul's lighting, round 2): while the sun is
   // low and for a while after it sets, the horizon under it burns orange and
   // the horizon opposite takes a pink band (the Belt of Venus) -- the colour a
@@ -1963,13 +2097,30 @@ export class GolfView{
     col=mix(col,face,disc*up);col+=moonColor*halo*up*.28;
    }
   }
-  vec2 q=d.xz/max(d.y+.14,.09)*2.8;float n=fbm(q+vec2(skyTime*.008,skyTime*.003));float clouds=smoothstep(.55-cloud*.18,.76-cloud*.16,n)*smoothstep(.02,.15,h);col=mix(col,cloudLight,clouds*.83*cloudAmount);gl_FragColor=vec4(col,1.);
+  // The banks last, over the stars and the moon (sky-clouds.js skyBank).
+  vec4 streak;vec4 bank=skyBank(d,streak);col=mix(col,streak.rgb,streak.a);col=mix(col,bank.rgb,bank.a);gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
-    const sky=new T.Mesh(new T.SphereGeometry(7500,32,16),material);this.sky=sky;this.skyMaterial=material;this.group.add(sky);this.skyTopBase=material.uniforms.top.value.clone();this.skyHorizonBase=material.uniforms.horizon.value.clone();
+    const sky=new T.Mesh(new T.SphereGeometry(7500,32,16),material);this.sky=sky;this.skyMaterial=material;this.group.add(sky);
+  // THE SKY IS DRAWN AFTER EVERYTHING SOLID (piece 2 of the 1.0 work, step A1,
+  // 3 December 2026). It was renderOrder 0 with one of the first materials
+  // made, so it shaded nearly the whole screen -- its noise, stars and glow --
+  // before the course painted over most of it. Drawn after the ground's 1, the
+  // depth test skips every pixel something solid already covers. That needs
+  // the vertex shader's `z = w` above (three's own Sky and cube background do
+  // the same): the dome sits at the far plane, depth 1, and passes (three's
+  // default LessEqual) only where nothing was drawn. Without it the dome, shrunk
+  // to 90% of the far plane and capped at 7.5 km, would paint over the far
+  // ring beyond it -- and in the overview, whose far plane reaches 10-17 km,
+  // over most of the distant land. Transparent things (the water) are
+  // drawn after the solid list either way, so they still lie over the sky.
+  sky.renderOrder=2;this.skyTopBase=material.uniforms.top.value.clone();this.skyHorizonBase=material.uniforms.horizon.value.clone();
   // Capture the sky for physically based material reflections. Kept as its own
   // pass because a moving sun has to be able to run it again.
+  // A new dome shows no weather yet: its picture is taken at grey step 0, and
+  // weatherSettle retakes it on the first frame if a deck is standing.
+  this.skyGreyed=0;
   this.envScene=new T.Scene();this.envScene.add(sky.clone());this.refreshEnvironment();
  }
  // The one part of a moving sun that is not a uniform write: PMREM convolves a
@@ -1991,6 +2142,8 @@ export class GolfView{
   const env=this.pmremFor('sky').fromScene(this.envScene,.04,.1,10000);
   this.environment?.dispose();this.environment=env;this.scene.environment=env.texture;
   this.envElevation=this.solar?this.solar.elevation:null;
+  // The dome's grey step this picture holds (weatherSettle compares it).
+  this.envSky=this.skyGreyed??0;
   if(spread&&this.waterBodies?.some(b=>b.probeEnv))this.queueWaterProbes();
   else this.refreshWaterEnvironment();
  }
@@ -2083,6 +2236,9 @@ export class GolfView{
   // The tree-in-the-way ring draws over everything (no depth test): never in
   // a pond's photograph.
   const wayShown=this.treeWay?.object.visible;if(this.treeWay)this.treeWay.object.visible=false;
+  // Nor the shower's streaks (step C2): they follow the eye, and a probe
+  // version of their program would be built for nothing.
+  const rainShown=this.rain?.mesh.visible;if(this.rain)this.rain.mesh.visible=false;
   // The sky follows the camera, shrunk to fit its far plane (see the frame
   // loop); a probe taken from a pond far from the camera would be outside it.
   // Full size and centred for the probes, put back after.
@@ -2097,6 +2253,7 @@ export class GolfView{
    shadows.autoUpdate=autoUpdate;shadows.needsUpdate=needsUpdate;
    restoreAfterProbe(shown);
    if(this.treeWay)this.treeWay.object.visible=wayShown;
+   if(this.rain)this.rain.mesh.visible=rainShown;
    if(this.sky){this.sky.position.copy(skyAt);this.sky.scale.setScalar(skySize);}
   }
  }
@@ -2104,9 +2261,14 @@ export class GolfView{
  // water keeps the same texture and its material is not touched.
  takeProbe(cam,pmrem,b,into=null){
   cam.position.set(b.center?.x??0,b.level+4,b.center?.z??0);
-  // Seen from the pond, not the camera: every cloud's shadow (the next frame
-  // packs them again).
-  if(this.cloudUniforms)allCloudShadows(this.cloudUniforms,this.clouds.discs,this.clouds.fades);
+  // The banks as seen from the pond (bank shadows step 2), at the frame's
+  // clock: the dome is pinned to the course, so from a pond a few hundred
+  // metres off they stand elsewhere overhead. The next frame's
+  // updateBankShade puts the camera's back. The ground's shade needs nothing:
+  // it is fixed to the ground. (The environment map, the dome alone for the
+  // props' blurred reflections, keeps whatever offset the last frame wrote.)
+  const sky=this.skyMaterial?.uniforms;
+  if(sky?.bankOffset&&this.skyDrift){const o=domeOffset(cam.position.x,cam.position.z,this.skyDrift,this.elapsed);sky.bankOffset.value.set(o[0],o[1]);}
   cam.update(this.renderer,this.scene);
   return pmrem.fromCubemap(this.waterCubeTarget.texture,into);
  }
@@ -2535,8 +2697,7 @@ export class GolfView{
      for(let i=0;i<n;i++){col[i*3]=c.r*(paint?paint.getX(i):1);col[i*3+1]=c.g*(paint?paint.getY(i):1);col[i*3+2]=c.b*(paint?paint.getZ(i):1);}
      const out=new T.BufferGeometry();out.setAttribute('position',src.attributes.position);out.setAttribute('normal',src.attributes.normal);out.setAttribute('color',new T.BufferAttribute(col,3));return out;});
     const merged=mergeGeometries(geos);for(const x of geos)x.dispose();
-    // Snow on its roof in a snowy winter (vegetation.js snowTopped).
-    const bm=this.surfaceMaterial('#ffffff',{vertexColors:true}),m=new T.Mesh(merged,this.snowTops?snowTopped(bm):bm);m.castShadow=m.receiveShadow=true;g.add(m);
+    const m=new T.Mesh(merged,this.surfaceMaterial('#ffffff',{vertexColors:true}));m.castShadow=m.receiveShadow=true;g.add(m);
     const ink=new T.Mesh(merged,this.inkMaterial(b.height));ink.castShadow=ink.receiveShadow=false;g.add(ink);}
    // The model's front is glTF +z (its Blender -y); the building's front is
    // its local -z, toward the first tee -- hence the half turn.
@@ -2568,9 +2729,7 @@ export class GolfView{
    if(!list.length)return;
    const parts=modelParts(model),info=MESH_MODELS[model];if(!parts||!info)return;
    for(const p of parts){
-    // Snow along the walls' tops and on everything else out here, in a snowy
-    // winter, as on the roofs and the trees (vegetation.js snowTopped).
-    const lit=this.surfaceMaterial(colours[p.role]??'#ffffff',{vertexColors:p.painted}),mat=this.snowTops?snowTopped(lit,true):lit,mesh=new T.InstancedMesh(p.geometry,mat,list.length);
+    const mat=this.surfaceMaterial(colours[p.role]??'#ffffff',{vertexColors:p.painted}),mesh=new T.InstancedMesh(p.geometry,mat,list.length);
     list.forEach((it,i)=>{place(it,info);mesh.setMatrixAt(i,m4.compose(pos,q,sc));});
     mesh.castShadow=mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();this.group.add(mesh);this.resources.push(mat);
     if(inked){const ink=new T.InstancedMesh(p.geometry,this.inkMaterial(1.2),list.length);ink.instanceMatrix.copy(mesh.instanceMatrix);ink.castShadow=ink.receiveShadow=false;ink.computeBoundingSphere();this.group.add(ink);}
@@ -3121,13 +3280,56 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
  // at long range, which is the player's choice to make. Read every frame, so
  // it takes effect on the next one.
  setDistantFlags(on){this.distantFlags=!!on;}
+ // THE ROUND'S WIND (piece 2, step C6 item 2; view-wind.js). `this.wind` is
+ // the round's {wind (mph), windDirection (degrees it blows toward)}, set only
+ // here; `windNow` is the ONE place the renderer reads the wind, falling back
+ // to the world's settings while nothing has set it (the game as it was).
+ // Set again with the same values it does nothing. Otherwise everything built
+ // from the wind on this course follows at once: the mirror's ripple, the
+ // still water's paws (strength and speed; a shower's raise is kept, worked
+ // from the new base), the cloud banks' drift, and the shore's lee, written
+ // again into each strip's own buffer (no new program, no rebuild). The sway,
+ // the flag and the rain's slant read `windNow` every frame. The wind outlives
+ // a course change: a round sets it before or after its course is built.
+ windNow(){return windOf(this.wind,this.world?.settings);}
+ setWind(w){
+  const next=cleanWind(w);
+  if(sameWind(this.wind??null,next))return false;
+  this.wind=next;this.applyWind();return true;
+ }
+ applyWind(){
+  if(!this.world)return;
+  const {wind,windDirection}=this.windNow();
+  if(this.mirror&&this.mirrorUniforms?.mirrorWind){const v=mirrorWindOf(wind);if(this.rainWaterBase)this.rainWaterBase.mirror=v;else this.mirrorUniforms.mirrorWind.value=v;}
+  for(const body of this.waterBodies||[]){const u=body.mesh?.material?.userData;if(!u?.pawK)continue;
+   u.pawBase=pawKOf(wind);u.pawK.value=this.rainWaterBase?rainWater({paw:u.pawBase},this.rainNow).paw:u.pawBase;
+   if(u.pawDrift)u.pawDrift.value=pawDriftOf(wind,this.waterSpeed||WATER_SPEED);}
+  if(this.skyDrift)this.skyDrift=bankWind(wind,windDirection);
+  for(const s of this.shoreStrips||[]){const a=s.geometry.attributes.foamWind;if(!a)continue;a.array.set(shoreLee(s.points,s.inward,wind,windDirection));a.needsUpdate=true;}
+ }
+ // THE CROWN GLOW'S SWITCH, for captures and measurements only (textures.js
+ // rimLit; the glow is on in the game and nothing in the game calls this).
+ // 'off' takes the glow out of every painted crown, giving back the build
+ // before the glow's crown program; any other value puts it back. The crowns'
+ // materials (and the cull's copies, which carry `crownRim`) are marked for a
+ // new program either way.
+ setCrownGlowPick(pick){
+  const off=pick==='off';
+  if(off===(this.crownGlowOff===true))return false;
+  this.crownGlowOff=off;
+  this.scene.traverse(o=>{for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])if(m.userData?.crownRim)m.needsUpdate=true;});
+  return true;
+ }
  // See FLAG_MIN_PX. A few multiplies per hole per frame; nothing is rebuilt.
  holdFlagsticks(){
   const cam=this.camera,px=Math.max(1,this.cssSize().h)/(2*Math.tan(cam.fov*Math.PI/360)),grow=this.distantFlags===true;
   // The cloth flies downwind (the cartoon overhaul's flag, round 3): it used to
   // stand out along +x whatever the wind, so a player reading the flag read
   // nothing. `windDirection` is the bearing the wind blows toward.
-  const wa=(this.world?.settings.windDirection||0)*Math.PI/180,wx=Math.sin(wa),wz=Math.cos(wa),turn=wa-Math.PI/2;
+  // At No wind the cloth hangs: turned down about the top of its hoist edge
+  // (view-wind.js flagMotion `droop`), that corner kept where it was.
+  const now=this.windNow(),wa=now.windDirection*Math.PI/180,wx=Math.sin(wa),wz=Math.cos(wa),turn=wa-Math.PI/2,droop=flagMotion(now.wind).droop;
+  const corner=this.flagCorner??=new T.Vector3(),hung=this.flagHung??=new T.Vector3(),turnE=this.flagTurn??=new T.Euler(),hangE=this.flagHang??=new T.Euler();
   for(const a of this.flagsticks||[]){
    const b=a?.userData.base;if(!b||!a.visible)continue;
    const d=Math.max(1,Math.hypot(cam.position.x-b.x,cam.position.y-b.y-1,cam.position.z-b.z)),perMetre=px/d;
@@ -3138,7 +3340,13 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    pole.scale.set(thick*k,s*k,thick*k);pole.position.set(b.x,b.y+FLAGSTICK_HEIGHT*s*k/2,b.z);
    // The cloth's top stays at the top of the stick, its edge against the pole.
    const off=.24*cs+FLAGSTICK_TOP_R*(thick*k-1);
-   f.scale.setScalar(cs);f.rotation.y=turn;f.position.set(b.x+off*wx,b.y+FLAGSTICK_HEIGHT*s*k-.165*cs,b.z+off*wz);
+   f.scale.setScalar(cs);f.rotation.set(0,turn,-droop);f.position.set(b.x+off*wx,b.y+FLAGSTICK_HEIGHT*s*k-.165*cs,b.z+off*wz);
+   if(droop>0){
+    // The hoist's top corner (-.24, .165 on the .48 x .33 cloth) turned only,
+    // and turned and hung: the difference moves the cloth back onto it.
+    corner.set(-.24*cs,.165*cs,0).applyEuler(turnE.set(0,turn,0));hung.set(-.24*cs,.165*cs,0).applyEuler(hangE.set(0,turn,-droop));
+    f.position.add(corner).sub(hung);
+   }
   }
  }
  liftFlag(){if(this.flagsticks[this.course.hole])this.flagsticks[this.course.hole].userData.lift=true;}
@@ -3675,13 +3883,19 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   const rects=squares.map(()=>new T.Vector4(0,0,1,0));
   const uniforms={bake0:{value:squares[0].rt.texture},bake1:{value:squares[1].rt.texture},bake2:{value:squares[2].rt.texture},bake3:{value:squares[3].rt.texture},bakeRect:{value:rects},bakePin:{value:new T.Vector2(1e9,1e9)}};
   const material=new T.MeshToonMaterial({color:'#ffffff',gradientMap:toonRamp(this)});
+  // B3 (ground.js GREENS_LIT_CODE): the putting weight rides in the pictures'
+  // alpha (the painter writes it), and this program thins the directional
+  // shadow on it as the full ground does, from the same uniform.
+  const lit=GREENS_LIT_CODE&&!!this.terrain?.material?.userData?.greensLit;
+  if(lit)uniforms.greenShadeLift=this.terrain.material.userData.greensLit;
   material.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,uniforms);
    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 groundPoint;').replace('#include <begin_vertex>','#include <begin_vertex>\ngroundPoint=position;');
-   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 groundPoint;uniform sampler2D bake0,bake1,bake2,bake3;uniform vec4 bakeRect[4];uniform vec2 bakePin;')
-    .replace('#include <color_fragment>','#include <color_fragment>\n'+bakeFragment(CUP_RADIUS));
+   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 groundPoint;uniform sampler2D bake0,bake1,bake2,bake3;uniform vec4 bakeRect[4];uniform vec2 bakePin;'+(lit?'\n'+GREENS_LIT_PARS:''))
+    .replace('#include <color_fragment>','#include <color_fragment>\n'+bakeFragment(CUP_RADIUS,{lit}));
+   if(lit){const lights=thinGroundShadow(T.ShaderChunk.lights_fragment_begin);shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',()=>lights);}
   };
-  material.customProgramCacheKey=()=>'phone-baked-ground-v1';
+  material.customProgramCacheKey=()=>'phone-baked-ground-v1'+(lit?'-lit1':'')+(BAKE_DECODE_ONCE?'-once1':'');
   const camera=new T.OrthographicCamera(-1,1,1,-1,1,20000);camera.up.set(0,0,-1);
   // ITS PROGRAMS BUILT BEHIND THE LOADING SCREEN (the iPhone watch, 15
   // November 2026: "built ground, coarse / ground, fine / ground, mid" in
@@ -3864,6 +4078,177 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   this.trail.material.color.copy(this.trailBase).lerp(GLOW_BALL,glow);
   this.trailHead.material.color.copy(this.trail.material.color);this.trailCore.material.color.copy(this.trail.material.color);
  }
+ // THE WEATHER, DRAWN ONLY (weather-look.js; piece 2 of the 1.0 work, steps C1
+ // and C3, overcast and a wet look, 4 December 2026; C2, the passing shower).
+ // From one state, `this.weather` = {cover, wetness, rain}. The shower's
+ // one program, its streaks, lives in rain.js and is built only for a round
+ // that can rain (prepareRain); this block only hands it numbers. Otherwise
+ // NO PROGRAM CHANGES: everything below
+ // moves a value the game already has (a light's colour, a shadow's
+ // `intensity`, whether a shadow map is redrawn, the dome's, banks' and turf's
+ // uniform values, a tree bark material's colour, the fog's colour, a texture's
+ // pixels). No shader text, no uniform added, no define, no `castShadow`
+ // switch (tests/weather-look.test.mjs reads this block for them).
+ //
+ // At {0, 0} `look.identity` is true and every per-frame write is skipped;
+ // weatherSettle then only compares and restores, so a steady round is
+ // today's frame by the code and its tests.
+ //
+ // THE SAVING UNDER A DECK (cover from HOLD_COVER, .85): the sun's map, or
+ // every cascade, stops being redrawn (`autoUpdate` off, in the schedulers),
+ // the god rays skip their passes (strength 0), the banks' ground shade is 0.
+ // The shadow's strength is already exactly 0 there, so the map left as it was
+ // cannot show. ON THE WAY BACK the release forces every map to be redrawn on
+ // the same frame (`cascadeForce`, `sunShadowAt` null, the cull re-sorted),
+ // before the strength leaves 0: no stale shadow is ever seen.
+ //
+ // NOT EASED: a change of state shows on the next frame (steps C5 and C6 set
+ // it at a hole's start, behind the camera's move). A deck's banks are a new
+ // bake (bakeSky, about 5 to 11 ms at the landscape's own cover; at the deck's
+ // .9 not yet measured), made only when the cover moves a whole BANK_STEP.
+ // A view whose clock is off (`timed` false) draws no weather.
+ weatherFor(solar){
+  const w=this.weather||{},d=solar?.dayness??1,m=this.weatherMemo;
+  if(m&&m.c===w.cover&&m.w===w.wetness&&m.r===w.rain&&m.d===d)return m.look;
+  const look=weatherLook({cover:w.cover,wetness:w.wetness,rain:w.rain,dayness:d});
+  this.weatherMemo={c:w.cover,w:w.wetness,r:w.rain,d,look};return look;
+ }
+ // Each frame, before anything reads it: the hold, the shafts' and the shade's
+ // shares, and on a change only the banks' bake, the sky's picture for
+ // reflections, the wet turf, the bark and the sheen.
+ weatherSettle(look){
+  // The release redraws every map this frame, and re-sorts the trees each map
+  // draws (as a re-split cascade does, render()): the camera may have moved far
+  // while the maps were held.
+  if(look.hold!==this.weatherHold){this.weatherHold=look.hold;if(!look.hold){this.sunShadowAt=null;this.cascadeForce=true;this.cull?.dirty();}}
+  this.weatherRays=look.rays;this.weatherShade=look.cloudShade;
+  // Each sun shadow's own strength (three's LightShadow.intensity, already a
+  // uniform of every lit program). 1 is three's default: nothing is written
+  // on a steady round.
+  const v=look.shadow,fade=l=>{if(l?.shadow&&l.shadow.intensity!==v)l.shadow.intensity=v;};
+  fade(this.sun);for(const l of this.csm?.lights||[])fade(l);
+  // The banks: the landscape's own bake, or a cloudier one from the same seed
+  // (it only adds banks: tests/weather-look.test.mjs). The same texture, a new
+  // image; High and Ultra write its soft shade (A) as the build did, or the
+  // whole course would sit in shade.
+  const B=this.skyBankBake,banks=this.skyBanks;
+  if(B&&banks){
+   const own=bankCoverFor(B.record?.cover??DEFAULT_SKY.cover,0),to=bankCoverFor(own,look.cover),goal=to===own?null:to;
+   if(goal!==B.cover){
+    B.cover=goal;
+    if(goal===null)banks.image=B.base;
+    else{const k=bakeSky(B.seed,{...(B.record||{}),cover:goal}),img={data:k.data,width:k.width,height:k.height};if(this.cloudUniforms)bakeBankShade(img);banks.image=img;}
+    banks.needsUpdate=true;
+   }
+  }
+  // The dome greys: the environment's picture of it (and the ponds') is
+  // retaken, by updateDaylight's own check later this frame, whenever the
+  // dome's grey step differs from the one the picture was taken at
+  // (`envSky`, written by refreshEnvironment from `skyGreyed`). A new course's
+  // picture is taken at step 0 (addSky), so a deck left standing is retaken on
+  // its first frame. A steady round's step is 0 and so is the picture's:
+  // nothing is retaken.
+  if(Math.round(look.sky*10)!==(this.envSky??0))this.envElevation=null;
+  // Wet turf: the ground's tint uniforms from their dry colours (kept while
+  // wet; copied back exactly when dry). The Phone tier's painted squares are
+  // painted again, as for a Graphics cue; the grass carpet repaints itself
+  // when the rough's tint moves (vegetation.js carpetPainter).
+  const m=this.terrain?.material,tints=m?.userData?.tints;
+  if(m&&tints&&m.userData.wetAt!==look.wet){
+   if(look.wet>0||m.userData.wetDry){
+    const dry=m.userData.wetDry??=Object.fromEntries(WET_KINDS.filter(k=>tints['tint_'+k]).map(k=>[k,tints['tint_'+k].value.clone()]));
+    for(const k of WET_KINDS){const t=tints['tint_'+k];if(t&&dry[k])wetTint(k,dry[k],look.wet,t.value);}
+    if(!(look.wet>0))m.userData.wetDry=null;
+    if(this.groundBake)for(const s of this.groundBake.squares)if(s.painted)s.dirty=true;
+   }
+   m.userData.wetAt=look.wet;
+  }
+  // Wet tree bark (weather-look.js wetMaterials): every material tagged
+  // `userData.wetRole='bark'` where it was made (vegetation.js; tree bark only,
+  // never props), from its dry colour in a WeakMap on the view. The walk takes
+  // every object's materials, arrays included, so it reaches the see-through
+  // copies kept off the scene on their carrier (instance-cull.js, `see-through
+  // materials`): a copy brought back while wet is already wet, and one taken
+  // out while wet is put back dry with the rest. Only while wet or coming back
+  // from wet, so a steady round never walks the scene; once per course and
+  // wetness step.
+  if((look.wet>0||this.weatherBarkAt>0)&&(look.wet!==this.weatherBarkAt||this.weatherBarkWorld!==this.world)&&this.group){
+   this.weatherBarkAt=look.wet;this.weatherBarkWorld=this.world;const mats=new Set(),dry=this.weatherBarkDry??=new WeakMap();
+   this.group.traverse(o=>{for(const m of [].concat(o.material||[]))if(m)mats.add(m);});
+   wetMaterials(mats,dry,look.wet);
+  }
+  if(look.sheen!==this.weatherSheen){this.weatherSheen=look.sheen;const u=m?.userData?.cues;if(u?.cueSheen)u.cueSheen.value=(this.groundCues?.sheen===false?0:1)*look.sheen;}
+ }
+ // The dome and its banks under a deck, after the clock has written them.
+ weatherSky(look,u){
+  const o=this.weatherDome??={};
+  o.top=u.top.value;o.horizon=u.horizon.value;o.bankLit=u.bankLit?.value;o.bankShade=u.bankShade?.value;o.discColor=u.discColor.value;o.glowColor=u.glowColor.value;o.glowTint=u.glowTint?.value;
+  o.starness=u.starness.value;o.moonAmount=u.moonAmount.value;o.afterglow=u.afterglow.value;o.streak=u.bankStreak?u.bankStreak.value.w:undefined;
+  deckSky(look,o,[],this.deckGreyNow??={r:0,g:0,b:0});
+  u.starness.value=o.starness;u.moonAmount.value=o.moonAmount;u.afterglow.value=o.afterglow;if(u.bankStreak)u.bankStreak.value.w=o.streak;
+  this.deckGreyAt=this.elapsed;
+ }
+ // The fog and the background follow the dome's horizon to the same grey, or
+ // the sky detaches from the land (the mist takes the fog's colour after this).
+ weatherAir(look){
+  const g=this.deckGreyAt===this.elapsed&&this.deckGreyNow?this.deckGreyNow:deckGrey(this.scene.fog?.color??{r:0,g:0,b:0},this.deckGreyNow??={r:0,g:0,b:0},look.gloom??1);
+  if(this.scene.fog)lerpInto(this.scene.fog.color,g.r,g.g,g.b,look.sky);
+  if(this.scene.background?.isColor)lerpInto(this.scene.background,g.r,g.g,g.b,look.sky);
+ }
+ weatherWater(look){
+  const g=this.deckGreyNow;if(!g)return;
+  for(const body of this.waterBodies||[]){const mat=body.mesh?.material;if(mat?.userData?.waterBase)lerpInto(mat.color,g.r,g.g,g.b,look.sky*WATER_GREY);}
+ }
+ // THE SHOWER (step C2, 4 December 2026; rain-look.js, rain.js). Rain falls
+ // only while the sun's map is held under a deck (`weatherHold`, from cover
+ // .85: the look's `rain` is already 0 below it) and the clock runs, so it is
+ // always paid for by C1's saving. Eased over rain-look.js EASE (3 s).
+ // Called from `render` after the tier's fog is written: the fog closes in
+ // (rainFog), and the far plane, which follows the fog, with it; how lit the
+ // air near the camera is by lit floodlights, every LAMP_EVERY seconds; the
+ // water rained on (W1: the shared chop, the pond mirror's blur and each
+ // pond's cat's-paws, values the water already had, put back exactly when the
+ // rain has gone). A steady round: two comparisons and a return.
+ weatherRain(dt){
+  const look=this.weatherMemo?.look,goal=this.timed&&this.weatherHold&&look?look.rain:0;
+  if(this.rainNow===0&&goal===0)return;
+  if(this.readying)return;
+  const r=this.rainNow=easeRain(this.rainNow,goal,dt);
+  const fog=this.scene.fog;
+  if(fog&&r>0){const f=rainFog(fog,r,this.config.mode==='overview',this.rainFogPick);fog.near=f.near;fog.far=f.far;}
+  if(r>0&&(this.elapsed-this.rainLampAt>=LAMP_EVERY||this.elapsed<this.rainLampAt)){this.rainLampAt=this.elapsed;this.rainLit=lampAir(this.camera.position,this.litLampPlaces());}
+  // Rain with no warning (no `rainAhead`): the fallback build, shown once
+  // its program is linked and drawn (prepareRain).
+  if(r>0&&!this.rain)this.prepareRain(true);
+  this.rainOnWater(r);
+ }
+ rainOnWater(r){
+  if(!this.waterBodies?.length||!this.waterChop)return;
+  const mirror=this.mirrorUniforms?.mirrorWind;
+  if(r>0){
+   const b=this.rainWaterBase??={chop:this.waterChop.value,mirror:mirror?mirror.value:0};
+   const w=rainWater({chop:b.chop,paw:0,mirror:b.mirror},r);
+   this.waterChop.value=w.chop;if(mirror)mirror.value=w.mirror;
+   for(const body of this.waterBodies){const u=body.mesh?.material?.userData;if(u?.pawK)u.pawK.value=rainWater({paw:u.pawBase},r).paw;}
+  }else if(this.rainWaterBase){
+   const b=this.rainWaterBase;this.waterChop.value=b.chop;if(mirror)mirror.value=b.mirror;
+   for(const body of this.waterBodies){const u=body.mesh?.material?.userData;if(u?.pawK)u.pawK.value=u.pawBase;}
+   this.rainWaterBase=null;
+  }
+ }
+ // The streaks, for this frame's camera, just before the frame is drawn. No
+ // rain built (every steady round): one comparison.
+ weatherRainDraw(){
+  const rain=this.rain;if(!rain||this.readying)return;
+  const r=this.rainNow;
+  if(!(r>0)||!this.rainReady){if(rain.mesh.visible)rain.update({rain:0});return;}
+  const fw=this.rainForward??=new T.Vector3();this.camera.getWorldDirection(fw);
+  const size=this.renderer.getDrawingBufferSize(this.rainScreen??=new T.Vector2());
+  const colour=rainColour(this.scene.fog?.color,this.rainLit,this.rainLampColour??=FLOOD_RAIN_COLOUR,this.rainColourNow??={r:0,g:0,b:0});
+  const s=this.windNow();
+  rain.update({rain:r,tier:this.qualityName,pick:this.rainPick,mode:this.config.mode,eye:this.camera.position,forward:fw,time:this.elapsed,wind:s.wind,windDirection:s.windDirection,colour,width:size.x,height:size.y,pixelRatio:this.renderer.getPixelRatio()});
+ }
+ // THE WEATHER ENDS.
  // Advance the clock and apply the light that follows from it. Everything here
  // is a uniform write and costs nothing per frame; CSM re-reads lightDirection
  // inside its own update(), so a moving sun never needs updateFrustums().
@@ -3871,35 +4256,66 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   if(!this.timed||!this.world)return;
   const d=this.daylight;
   if(d.rate)d.hour=advance(d.hour,d.rate,dt);
-  const solar=solarState(d.hour,this.world.bio.sun);this.solar=solar;
+  // The landscape's shade hue and the evening fill's strength (daylight.js
+  // EVENING_FILL; B1, 3 December 2026). `eveningFill` is never set by the game:
+  // a capture build sets it on its `__view` (an option key, e.g. 'strong') to
+  // show the owner each strength from one build; unset, daylight.js FILL rules.
+  const solar=solarState(d.hour,this.world.bio.sun,this.world.bio.light?.shade,this.eveningFill);this.solar=solar;(this.crownGlowU??={value:0}).value=solar.crownGlow;
+  // The weather as drawn (THE WEATHER, DRAWN ONLY, above): settled first, so
+  // the shadow schedulers later this frame see the hold.
+  const look=this.weatherFor(solar);this.weatherSettle(look);
   this.sunDir.copy(solar.direction);
   // The green shading follows the real sun rather than a fixed bearing, so it
   // needs the direction every time the clock moves.
-  {const u=this.terrain?.material?.userData?.cues;if(u?.sunDir)u.sunDir.value.copy(this.sunDir);}
+  {const u=this.terrain?.material?.userData?.cues;if(u?.sunDir){u.sunDir.value.copy(this.sunDir);syncGroundSunTerms(u);}}
+  // Greens in evening shade (greens-lit.js; B3, ground.js GREENS_LIT_CODE):
+  // the share of a cast shadow's missing sun let back on the putting surface,
+  // 0 from 20 degrees of sun up and at night. `greenLightPick` is never set
+  // by the game: a capture build sets it on its `__view` ('mild', 'strong',
+  // 'off') to show each strength from one build, as `eveningFill` above.
+  {const g=this.terrain?.material?.userData?.greensLit;if(g)g.value=greenLift(solar.elevation,this.greenLightPick);}
   // One directional light by day, or the cascades' own set; both take the same
   // colour and direction so the swap at dusk is invisible.
   const key=this.sunBase.clone().lerp(solar.keyTint,solar.keyTintAmount);
+  // Under cloud the key greys and falls (weather-look.js keyColour): in its
+  // colour, so the water's glint, which reads the sun's colour, falls too.
+  if(!look.identity)keyColour(look,key);
   const keyIntensity=solar.keyScale*this.sunBaseIntensity+solar.moonIntensity;
   if(!this.csm){this.sun.color.copy(key);this.sun.intensity=keyIntensity;}
   for(const light of this.csm?.lights||[]){light.color.copy(key);light.intensity=keyIntensity;}
+  // With cascades the single sun is dark and its colour is only the glint's,
+  // the shafts' and the air's: under cloud it greys and falls from its own
+  // base (never the clock's key, so below DIM_FROM it is its base exactly),
+  // and goes back to its base after.
+  if(this.csm){if(!look.identity){keyColour(look,this.sun.color.copy(this.sunBase));this.sunColourMoved=true;}else if(this.sunColourMoved){this.sun.color.copy(this.sunBase);this.sunColourMoved=false;}}
   if(this.csm)this.csm.lightDirection.copy(solar.direction).negate().normalize();
   const t=solar.tintAmount;
-  this.hemi.color.copy(this.hemiSkyBase).lerp(solar.tint,t);
+  // The sky half takes the evening fill (daylight.js hemiSky): the shade's own
+  // light goes cool and a little brighter at a low sun. The ground half below
+  // and the intensity are as they were, so the bounce still only falls.
+  hemiSky(this.hemiSkyBase,solar,this.hemi.color);
+  // Under cloud the shade's light greys and, by day, rises -- in the sky
+  // colour, never `hemi.intensity` (THE EVENING FILL in daylight.js).
+  if(!look.identity)hemiColour(look,this.hemi.color);
   this.hemi.groundColor.copy(this.hemiGroundBase).lerp(solar.groundTint,t);
   this.hemi.intensity=this.hemiBaseIntensity*solar.hemiScale;
   // A landscape's own exposure (biomes.js light) is a daylight setting: the
   // night keeps the one exposure every landscape is read by.
-  this.renderer.toneMappingExposure=(1+(this.baseExposure-1)*solar.dayness)*solar.exposureScale;
+  this.renderer.toneMappingExposure=(1+(this.baseExposure-1)*solar.dayness)*solar.exposureScale*look.exposure;
   if(this.skyMaterial){
    const u=this.skyMaterial.uniforms;u.sun.value.copy(solar.direction);
    // The dome's crown holds its colour a little longer than its horizon, which
    // is the order the real sky loses the light.
    u.top.value.copy(this.skyTopBase).lerp(solar.tint,t*.88);
    u.horizon.value.copy(this.skyHorizonBase).lerp(solar.tint,t);
-   // The painted clouds take the same tint as the air. They were mixing toward
-   // a hardcoded near-white, which is why they stayed daylight-bright against a
-   // midnight sky -- the one thing in the scene the clock could not reach.
-   u.cloudLight.value.copy(CLOUD_DAY).lerp(solar.tint,t*.92);
+   // The painted cloud banks' own light (sky-clouds.js bankLight): the lit side
+   // takes the air's tint as the noise clouds did (they had once mixed toward a
+   // fixed near-white and stayed daylight-bright against a midnight sky) and
+   // the key light's gold at a low sun; the shade side the landscape's shade
+   // colour, cool at golden hour and dark by night; and their own sun, which
+   // keeps the setting sun's bearing and eases to the moon, where `sun` above
+   // swaps to the moon in one frame.
+   if(u.bankLit){const o=this.skyBankLight??={lit:null,shade:null,sun:[0,0],streak:{r:0,g:0,b:0,a:0},glow:null,glowSun:[0,1,0]};o.lit=u.bankLit.value;o.shade=u.bankShade.value;o.glow=u.glowTint.value;bankLight(solar,this.skyShadeBase,o);u.bankSun.value.set(o.sun[0],o.sun[1]);u.bankStreak.value.set(o.streak.r,o.streak.g,o.streak.b,o.streak.a);u.glowSun.value.set(o.glowSun[0],o.glowSun[1],o.glowSun[2]);}
    // The sun's halo and its disc cool off as the moon takes over.
    u.glowColor.value.copy(GLOW_DAY).lerp(GLOW_NIGHT,1-solar.dayness);
    u.discColor.value.copy(DISC_DAY).lerp(DISC_NIGHT,1-solar.dayness);
@@ -3915,12 +4331,15 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
     // follow, so the moon is at its strongest by Dusk, not hours after it.
     u.moonAmount.value=moon.day+(1-moon.day)*Math.min(1,solar.lamplight*1.5);
    }else u.moonAmount.value=0;
+   if(!look.identity)this.weatherSky(look,u);
+   // The grey step the dome now shows, for the environment's retake.
+   this.skyGreyed=look.identity?0:Math.round(look.sky*10);
   }
   this.updateGlowBall(solar,d);
   // Fog and background track the horizon, or the sky detaches from the land.
   this.scene.background?.copy?.(this.skyBgBase).lerp(solar.tint,t);
   this.scene.fog?.color.copy(this.fogBase).lerp(solar.tint,t);
-  this.cloudUniforms?.cloudSun.value.copy(solar.direction).normalize();
+  if(!look.identity)this.weatherAir(look);
   if(this.mistUniforms){
    const u=this.mistUniforms,p=profileFor(this.world.settings.biome),damp=mistAmount(d.hour);
    // Mist is lit by the sky, so it takes the air's own colour and sits a little
@@ -3962,6 +4381,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    const base=body.mesh?.material?.userData?.waterBase;
    if(base)body.mesh.material.color.copy(base).lerp(solar.tint,solar.tintAmount);
   }
+  if(!look.identity)this.weatherWater(look);
   // Not while a new course is on its way (`retiring`, set by whileGenerating):
   // starting a round moves the clock from the menu's hour to the player's, and
   // this used to re-photograph every pond of the scene being thrown away --
@@ -4045,8 +4465,6 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // pond with no reflector from a sheet of glass, so it runs whatever else is
   // happening -- including while the ball is in the air.
   if(this.waterTime)this.waterTime.value+=dt*(this.waterSpeed??1);
-  // No clouds in the overview: it stands above them, and they hid the course.
-  if(this.clouds){this.clouds.group.visible=this.config.mode!=='overview';this.clouds.update(dt);}
   this.updateDaylight(dt);
   // The ball's light is the ball's neighbour, not its child (see its note in
   // `build`): it follows, and is dark while the ball is hidden.
@@ -4059,6 +4477,10 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   this.fountains?.update(dt,this.elapsed);
   if(this.markings)this.markings.visible=!this.lightTier();
   const fog=this.quality.fog,over=this.config.mode==='overview';this.scene.fog.near=over?fog.overviewNear:fog.near;this.scene.fog.far=over?fog.overviewFar:fog.far;
+  // THE SHOWER CLOSES THE FOG IN (THE WEATHER, DRAWN ONLY: weatherRain): after
+  // the tier's fog is written, before the far plane follows it below. Two
+  // comparisons on a steady round.
+  this.weatherRain(dt);
   // THE FOG IS THE DRAW DISTANCE (F5a in TODO). The far plane was a fixed 20 km
   // while fog only faded what was drawn, so Low's short fog hid the distance and
   // still paid for it: every tree and every ring of land out to the horizon,
@@ -4066,10 +4488,14 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // goes solid, and the frustum and the instance cull do the rest. The sky dome
   // is 7.5 km across and would be cut by a nearer far plane, so it follows the
   // camera and shrinks to fit inside it; its colour is a function of direction
-  // only, so neither move changes what it looks like.
+  // only, so neither move changes what it looks like. (The banks' place over
+  // the course comes from the camera through a uniform, `bankOffset`, written
+  // in updateBankShade, never from where the mesh stands.) (Since 3 December 2026
+  // the dome's shader puts it at the far plane itself -- addSky, THE SKY IS
+  // DRAWN AFTER EVERYTHING SOLID -- so the shrink is belt and braces now.)
   {const far=Math.max(1500,this.scene.fog.far*1.05);
    if(Math.abs(this.camera.far-far)>1){this.camera.far=far;this.camera.updateProjectionMatrix();}
-   if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;this.breeze.value=.55+(this.world.settings.wind||0)*.07;{const wa=(this.world.settings.windDirection||0)*Math.PI/180;this.windVec.value.set(Math.sin(wa),Math.cos(wa));}{const w=this.world.settings.wind||0,speed=1.6+.13*w,amp=.12+.016*w;for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
+   if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;{const now=this.windNow(),vec=windVecOf(now.windDirection);this.breeze.value=breezeOf(now.wind);this.bodySway.value.fromArray(bodySwayOf(now.wind));this.windVec.value.set(vec[0],vec[1]);}{const {speed,amp}=flagMotion(this.windNow().wind),n=this.flags?.length??0,flat=amp===0&&this.flagsFlat===this.flags&&this.flagsFlatN===n;this.flagsFlat=amp===0?this.flags:null;this.flagsFlatN=n;if(!flat)for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
   // A flight drives the camera outright. The damping below is a spring toward
   // a target; running both would fight the path and round off its ends.
   this.camFlight.elapsed+=dt;
@@ -4089,6 +4515,14 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    const over=this.config.mode==='overview';
    if(this.csm.maxFar!==reach||this.csmOverview!==over){this.csm.maxFar=reach;this.csmOverview=over;this.csm.updateFrustums();this.cull?.dirty();this.cascadeForce=true;}
    this.camera.updateMatrixWorld();this.csm.update();this.snapNearCascade();this.scheduleCascades();this.fitCascadeDepth();
+   // FAR SHADOWS EASE (far-shadows.js, step B4; only when ground.js made the
+   // uniform): the ease's start and end lifted by the eye's height above the
+   // ground, the strength (kept whole in the overview), the reach fade. The
+   // fade's end is CSM's own cut, worked in the shader from linearDepth.
+   // Only a ground with cascades reads it (High and Ultra): the other tiers
+   // pay this one check and nothing else.
+   const fs=this.terrain?.material?.defines?.USE_CSM&&this.terrain.material.userData?.farShadow;
+   if(fs){const p=this.camera.position;fs.value.fromArray(farShadowFrame({eye:p.y-this.world.height(p.x,p.z),overview:over,pick:this.farShadowPick}));}
   }
   // After the cascades have moved, so each shadow map gets the trees it can
   // reach this frame (instance-cull.js). Their shadow cameras are placed here
@@ -4120,8 +4554,12 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
     for(const lamp of this.floodLamps||[])if(lamp.castShadow)lamp.shadow.needsUpdate=true;
    }
   }
-  if(this.cloudUniforms)this.packClouds();
+  // The banks' offset, shift and strength for this frame's camera and clock.
+  this.updateBankShade();
   if(this.mirror){const s=this.renderer.getDrawingBufferSize(this.mirrorUniforms.mirrorScreen.value);this.mirror.render(this.renderer,this.camera,s);}
+  // The shower's streaks for this frame's camera (THE WEATHER, DRAWN ONLY:
+  // weatherRainDraw; one comparison on a steady round).
+  this.weatherRainDraw();
   this.bloom?.begin(this.renderer);
   {const m0=performance.now();this.renderer.render(this.scene,this.camera);this.frameWork.mainMs=performance.now()-m0;}
   this.godRays?.render(this.renderer,this.scene,this.camera,this.sunDir,this.sun.color,this.readying);
@@ -4208,6 +4646,86 @@ function mapLayers(canvas,key,w,h){
  if(c.fresh){c.key=key;for(const l of [c.base,c.over]){l.width=w;l.height=h;}}
  return c;
 }
+// THE MAPS' GROUND, BUILT BETWEEN FRAMES (map-ground.js; 5 December 2026).
+// Every map of a world paints its ground from the same tiles: the coarse one
+// (150 by 150, `world.mapBackground`, its light `world.mapLight`) and the fine
+// one (the lie every 2 m: `world.mapGroundFine` lit for the big map,
+// `world.mapGroundFlat` unlit for the hole map, under its own relief film).
+// About half a million samples of the lie on a 9-hole world, two seconds of
+// work in one go: so they are built a slice a task, the frames drawn between
+// them, while a map of THIS world that a player can see keeps asking (a draw
+// within the last second; map-ground.js `groundJobPace`): at the big map's pace
+// while a big map asks, gently while only a corner map does. A world changed or
+// left, or every map hidden, and the next slice finds that and stops, the
+// half-built job kept on its world to carry on later. Whole, the layer key
+// changes and each map's next draw paints it. Nothing per frame after that.
+// `world.mapGroundStats` keeps what it cost (tools/capture/map-shots.mjs reads it).
+//
+// THE MAPS' COLOURS, written once for every map's ground (5 December 2026): each
+// ground's map colour taken as linear, lit, and written back as sRGB, so at
+// light 1 it is the hex it was written as. The hole map wrote the linear values
+// as bytes until then, a darker rust than the big map's tan for the same ground.
+function groundPalette(world){
+ if(world.mapPalette)return world.mapPalette;
+ const hexes=new Map(),flats=new Map(),col=new T.Color();
+ const base=hex=>{let v=hexes.get(hex);if(!v){const k=new T.Color(hex);v=[k.r,k.g,k.b];hexes.set(hex,v);}return v;};
+ const finish=(rgb,lit)=>{col.setRGB(rgb[0]*lit,rgb[1]*lit,rgb[2]*lit,T.LinearSRGBColorSpace).convertLinearToSRGB();return [col.r*255,col.g*255,col.b*255];};
+ const unlit=rgb=>{let v=flats.get(rgb);if(!v){v=finish(rgb,1);flats.set(rgb,v);}return v;};
+ const colourAt=(x,z,y)=>base(world.bio.shoreSand&&y<2?'#e9dec0':GROUNDS[world.surface(x,z)]?.map??world.bio.rough);
+ return world.mapPalette={base,finish,unlit,colourAt,water:finish(base('#6eb8c0'),.9)};
+}
+// THE COARSE TILE, a slice at a time or in one go (a big map drawn before it is
+// whole finishes it at once, as it always built it). Each texel is the code the
+// big map ran inline until 5 December, so its picture is the same bytes.
+function coarseGroundJob(world){
+ if(world.mapCoarseJob)return world.mapCoarseJob;
+ const n=MAP_GROUND.coarse,img=new ImageData(n,n),s=Math.max(world.halfX,world.halfZ)/75,light=new Float32Array(n*n);
+ const job=slicedJob(n*n,t=>{const i=t%n,j=(t-i)/n,x=(i/149*2-1)*world.halfX,z=(j/149*2-1)*world.halfZ,y=world.land(x,z),relief=y<0?1:reliefShade(y,world.land(x-s,z),world.land(x,z-s),s),lit=(.9+Math.min(Math.max(y,0),80)/500)*relief,color=new T.Color(y<0?'#6eb8c0':world.bio.shoreSand&&y<2?'#e9dec0':GROUNDS[world.surface(x,z)]?.map??world.bio.rough).multiplyScalar(lit).convertLinearToSRGB();light[t]=lit;img.data.set([color.r*255,color.g*255,color.b*255,255],t*4);});
+ job.finish=()=>{const tile=document.createElement('canvas');tile.width=tile.height=n;tile.getContext('2d').putImageData(img,0,0);world.mapBackground=tile;world.mapLight=light;world.mapCoarseJob=null;};
+ return world.mapCoarseJob=job;
+}
+function coarseGround(world){if(!world.mapBackground){const job=coarseGroundJob(world);job.run();job.finish();}return world.mapBackground;}
+const tileCanvas=(w,h,px)=>{const tile=document.createElement('canvas');tile.width=w;tile.height=h;tile.getContext('2d').putImageData(new ImageData(px,w,h),0,0);return tile;};
+let groundWorld=null,groundAsked=0,groundBigAsked=0;
+function groundWanted(world,big){
+ const now=performance.now();
+ if(groundWorld!==world){groundWorld=world;groundBigAsked=0;}
+ groundAsked=now;if(big)groundBigAsked=now;
+ if(world.mapGroundFine||world.mapGroundSlicing)return;
+ world.mapGroundSlicing=true;setTimeout(()=>groundSlice(world),0);
+}
+// One slice: the coarse tile first if no map has built it, then the fine one;
+// whole, its two canvases are made in two tasks (the unlit one first, the lit
+// one last, since the key and the stats hang on `mapGroundFine`).
+function groundSlice(world){
+ world.mapGroundSlicing=false;
+ const t0=performance.now(),pace=!world.mapGroundFine&&groundWorld===world?groundJobPace({now:t0,askedAt:groundAsked,bigAskedAt:groundBigAsked}):null;
+ if(!pace)return;
+ const clock=()=>performance.now();
+ let st=world.mapGroundStats;
+ if(!st){const {w:fw,h:fh}=fineGroundSize(world.halfX,world.halfZ);st=world.mapGroundStats={w:fw,h:fh,started:t0,slices:0,corner:0,work:0,longest:0};}
+ if(!world.mapLight){const job=coarseGroundJob(world);if(job.run(t0+pace.slice,clock)){job.finish();st.coarse=performance.now()-st.started;}}
+ else{
+  let job=world.mapGroundJob;
+  if(!job){const p=groundPalette(world);
+   job=world.mapGroundJob=fineGroundJob({w:st.w,h:st.h,halfX:world.halfX,halfZ:world.halfZ,land:(x,z)=>world.land(x,z),water:p.water,finish:p.finish,unlit:p.unlit,colourAt:p.colourAt,
+    lightAt:(u,v)=>gridAt(world.mapLight,MAP_GROUND.coarse,u,v)});}
+  if(!job.done)job.run(t0+pace.slice,clock);
+  else if(!world.mapGroundFlat)world.mapGroundFlat=tileCanvas(job.w,job.h,job.flat);
+  else{world.mapGroundFine=tileCanvas(job.w,job.h,job.px);world.mapGroundJob=null;}
+ }
+ const t1=performance.now();st.slices++;if(pace.gap)st.corner++;st.work+=t1-t0;st.longest=Math.max(st.longest,t1-t0);
+ if(world.mapGroundFine)st.finished=t1;else{world.mapGroundSlicing=true;setTimeout(()=>groundSlice(world),pace.gap);}
+}
+// WHETHER THE PLAYER CAN SEE THE MAP, without a layout read per frame: an
+// IntersectionObserver per canvas says so when it changes (map-ground.js
+// `mapMayAsk`). A page without one counts every map as seen.
+const mapsWatched=new WeakSet();
+function mapOnScreen(canvas){
+ if(typeof IntersectionObserver!=='function')return true;
+ if(!mapsWatched.has(canvas)){mapsWatched.add(canvas);new IntersectionObserver(es=>{for(const e of es)canvas.mapOnScreen=e.isIntersecting;}).observe(canvas);}
+ return canvas.mapOnScreen;
+}
 export function drawMap(canvas,course,position,candidates=[],full=false,camera=null,aimPoint=null,time=0){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,world=course.world;
  // THE BASE COAT IS WHAT YOU SEE AROUND THE HOLE, so it has to be ground.
@@ -4244,18 +4762,43 @@ export function drawMap(canvas,course,position,candidates=[],full=false,camera=n
  // 60 ms a time on the owner's PC, twice a tee shot, three times as often
  // with three computer golfers (18 November 2026; RESEARCH *Frame rate with
  // computer golfers*).
- const layers=mapLayers(canvas,`${worldKey(world)}|${course.hole}|${full?1:0}|${canvas.mapHeat!==false?1:0}|${w}x${h}|${transform.cx.toFixed(2)},${transform.cz.toFixed(2)},${transform.scale.toFixed(4)},${transform.focus??''}|${course.active??''}|${g.x},${g.z}|${course.pin?.x},${course.pin?.z}`,w,h);
+ // THE GROUND TILES (above): asked for by any map of this world a player can
+ // see; the big map (`fine`) builds them at its own pace and draws the lit fine
+ // tile, the hole map the unlit one, turned, wherever it is no coarser than its
+ // own sampling (`holeTile`). The corner course map keeps the coarse tile.
+ const fine=full&&wantsFineGround(scale,world.halfX,world.halfZ);
+ if(mapMayAsk({connected:canvas.isConnected,onScreen:mapOnScreen(canvas),w,h,halfX:world.halfX,halfZ:world.halfZ}))groundWanted(world,fine);
+ canvas.mapGroundStats=world.mapGroundStats;
+ const holeTile=!full&&!!world.mapGroundFlat&&holeTileSharp(scale,w,h);
+ const layers=mapLayers(canvas,`${worldKey(world)}|${course.hole}|${full?1:0}${(full?fine&&world.mapGroundFine:holeTile)?'f':''}|${canvas.mapHeat!==false?1:0}|${w}x${h}|${transform.cx.toFixed(2)},${transform.cz.toFixed(2)},${transform.scale.toFixed(4)},${transform.focus??''}|${course.active??''}|${g.x},${g.z}|${course.pin?.x},${course.pin?.z}`,w,h);
  if(layers.fresh){const ctx=layers.base.getContext('2d');
+ // Where a hole map is centred, in the world (the map capture lines the big map up with it).
+ canvas.mapCentre=full?null:course.toWorld({x:transform.cx,z:transform.cz});
  ctx.fillStyle=full?world.bio.mapWater:(world.bio.mapGround??world.bio.rough);
  ctx.fillRect(0,0,w,h);
  // THE OVERHAUL'S GROUND TYPES ON THE HOLE MAP: rock, hardpan, heather and
  // the rest in their map colours (grounds.js `map`), from the lie itself --
  // `surface` asked over a grid across the canvas -- so the map shows where a
  // ball would play from rock. Only the still layer, so only when it changes.
- if(!full&&(world.wild||world.fallenField||world.built)){
-  const N=96,tile=document.createElement('canvas');tile.width=tile.height=N;const tc=tile.getContext('2d'),img=tc.createImageData(N,N),col=new T.Color();
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=mapPosition(transform,(i+.5)/N*w,(j+.5)/N*h),p=course.toWorld(q),g=GROUNDS[world.surface(p.x,p.z)];if(!g)continue;col.set(g.map);img.data.set([col.r*255,col.g*255,col.b*255,255],(j*N+i)*4);}
-  tc.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(tile,0,0,w,h);
+ // In the big map's colours (`groundPalette`: the same ground, the same
+ // colour, sea and shore sand included). A coast draws it too, for its sea and
+ // sand. Past the world's edge it asks the lie as anywhere: the lie carries on
+ // out there (under the water on a coast's sea side, ground on its land sides),
+ // so the hole map never shows the course map's dark frame.
+ // Once the fine tile is whole and no coarser than this sampling, the hole map
+ // draws THAT instead, turned with the hole (`tileAffine`, from the same
+ // `mapPoint` the outlines use): the big map's own ground, the zoomed-in view
+ // of it, on every world. Where the framing reaches past the world (map-ground.js
+ // `framingPastWorld`) the tile has nothing, so this sampling goes under it.
+ if(!full){
+  const past=holeTile&&framingPastWorld([[0,0],[w,0],[0,h],[w,h]].map(([x,y])=>course.toWorld(mapPosition(transform,x,y))),world.halfX,world.halfZ);
+  if(holeTile?past:(world.wild||world.fallenField||world.built||world.bio.sea||world.bio.shoreSand)){
+   const N=MAP_GROUND.grid,tile=document.createElement('canvas');tile.width=tile.height=N;const tc=tile.getContext('2d'),img=tc.createImageData(N,N),pal=groundPalette(world);
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=mapPosition(transform,(i+.5)/N*w,(j+.5)/N*h),p=course.toWorld(q),y=world.land(p.x,p.z);if(!Number.isFinite(y))continue;const c=y<0?pal.water:pal.unlit(pal.colourAt(p.x,p.z,y));img.data.set([c[0],c[1],c[2],255],(j*N+i)*4);}
+   tc.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(tile,0,0,w,h);
+  }
+  if(holeTile){const t=world.mapGroundFlat,a=tileAffine((x,z)=>mapPoint(transform,course.toLocal({x,z})),world.halfX,world.halfZ,t.width,t.height);
+   ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.transform(...a);ctx.drawImage(t,0,0);ctx.restore();}
  }
  // RELIEF ON THE HOLE MAP (map-relief.js; the owner, 8 November 2026): the same light from the top
  // left of the screen, as a dark and light film over the ground (the holes are drawn over it). The
@@ -4275,7 +4818,15 @@ export function drawMap(canvas,course,position,candidates=[],full=false,camera=n
  // RELIEF (map-relief.js; the owner, 8 November 2026): lit from the top left of the SCREEN, and
  // the map turns the world through 180 degrees (`mapPoint` negates both axes), so the pixel to the
  // right on screen is the ground at -x and the one below it the ground at -z.
- if(full){if(!world.mapBackground){const tile=document.createElement('canvas');tile.width=tile.height=150;const c=tile.getContext('2d'),img=c.createImageData(150,150),s=Math.max(world.halfX,world.halfZ)/75;for(let j=0;j<150;j++)for(let i=0;i<150;i++){const x=(i/149*2-1)*world.halfX,z=(j/149*2-1)*world.halfZ,y=world.land(x,z),relief=y<0?1:reliefShade(y,world.land(x-s,z),world.land(x,z-s),s),color=new T.Color(y<0?'#6eb8c0':world.bio.shoreSand&&y<2?'#e9dec0':GROUNDS[world.surface(x,z)]?.map??world.bio.rough).multiplyScalar((.9+Math.min(Math.max(y,0),80)/500)*relief).convertLinearToSRGB(),k=(j*150+i)*4;img.data.set([color.r*255,color.g*255,color.b*255,255],k);}c.putImageData(img,0,0);world.mapBackground=tile;}
+ // The coarse tile (`coarseGroundJob`, above): finished here in one go if no
+ // corner map's slices have finished it already.
+ if(full){coarseGround(world);
+  // THE BIG MAP'S FINE GROUND (map-ground.js): the 150-texel tile above puts a
+  // sample every 10 m, a speckle of squares once the map is drawn large. A map
+  // that draws those texels 4.5 canvas pixels or more gets the fine tile (the lie
+  // every 2 m, unsoftened, like the hole map's own ground) once it is whole;
+  // until then the small one. `groundWanted` builds it a slice at a time.
+  const ground=fine&&world.mapGroundFine||world.mapBackground;
   // PLACED THROUGH `tilePlacement`, LIKE EVERY OTHER TILE ON THIS MAP.
   //
   // This used to be drawn at `w/2 - halfX*scale`, which silently assumes the
@@ -4288,8 +4839,8 @@ export function drawMap(canvas,course,position,candidates=[],full=false,camera=n
   // Deriving the placement from `mapPoint` is what makes that impossible, which
   // is the whole reason `tilePlacement` exists; this was the one tile that was
   // not using it.
-  const bg=tilePlacement(transform,{x:0,z:0,rx:world.halfX,rz:world.halfZ},world.mapBackground.width,world.mapBackground.height);
-  ctx.save();ctx.translate(bg.x,bg.y);ctx.scale(bg.sx,bg.sy);ctx.drawImage(world.mapBackground,0,0);ctx.restore();}
+  const bg=tilePlacement(transform,{x:0,z:0,rx:world.halfX,rz:world.halfZ},ground.width,ground.height);
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.translate(bg.x,bg.y);ctx.scale(bg.sx,bg.sy);ctx.drawImage(ground,0,0);ctx.restore();}
 
  // AN ARCHITECT COURSE'S CART PATHS on the map (the owner's review, 30
  // October 2026), under the holes, at their width (never thinner than a line).

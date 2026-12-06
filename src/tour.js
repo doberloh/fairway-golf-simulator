@@ -8,7 +8,7 @@
 import {seeded} from './challenges.js';
 import {newEvent, YOU, golferOf} from './tournament.js';
 import {ROSTER, rosterGolfer} from './ai/roster.js';
-import {STARTING_COURSE, BIOME_KEYS} from './settings-schema.js';
+import {STARTING_COURSE, BIOME_KEYS, STEADY_WIND} from './settings-schema.js';
 
 export const TOUR_KIND = 'fairway-tour', TOUR_VERSION = 1;
 export const MAX_EVENTS = 60, MAX_NAME = 48;
@@ -21,7 +21,13 @@ export const STRENGTH_NAMES = {tour: 'Tour strength', strong: 'Strong', mixed: '
 // An eighteen on a landscape, at a length a field of good golfers plays
 // (PLACED: 6,900 yd from the back), seeded so every copy grows the same
 // course.
-export const eventCourse = (biome, seed, name = '') => ({name, settings: {...STARTING_COURSE, holes: 18, courseYards: 6900, biome, seed: String(seed).slice(0, 40)}});
+// ITS WIND IS ITS OWN (piece 2, step C6): an event plays the wind its course
+// carries, never a round's drawn one, because the computer golfers' ratings
+// were flown in it (ai/rating.js). Since schema 49 the starting course has no
+// wind (it is a round's), so the event's course writes today's 4 mph toward
+// 65 degrees in itself, exactly what every event course carried before.
+// main.js `startEventRound` keeps it (stroke-wind.js `keptWind`).
+export const eventCourse = (biome, seed, name = '') => ({name, settings: {...STARTING_COURSE, ...STEADY_WIND, holes: 18, courseYards: 6900, biome, seed: String(seed).slice(0, 40)}});
 
 // A NEW TOUR: a name, a calendar, its defaults and its members (the roster
 // golfers who make up its fields, so the same rivals turn up week after

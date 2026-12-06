@@ -309,33 +309,46 @@ class Trip {
   await this.page.locator('#menuDrop').getByRole('menuitem', {name}).click();
  }
 
- // THE SETTINGS WINDOW (21 October 2026): Settings in the pause list, then a tab.
+ // THE TOOLS & SETTINGS WINDOW (21 October 2026; one window with Tools since
+ // 5 December 2026): Tools & settings in the pause list, then a tab.
  async settings(tab) {
   if (!await this.page.locator('.popup[data-popup=settings]').isVisible().catch(() => false)) {
    await this.chrome();
    if (!await this.page.locator('#pauseSettings').isVisible()) await this.page.click('#menuNav');
    await this.page.click('#pauseSettings');
-   await this.until(() => this.page.locator('.popup[data-popup=settings]').isVisible(), 'the Settings window', 5 * SLOW);
+   await this.until(() => this.page.locator('.popup[data-popup=settings]').isVisible(), 'the Tools & settings window', 5 * SLOW);
   }
   await this.page.click(`.popup[data-popup=settings] [data-sw="${tab}"]`);
  }
 
- // Out of the monitor screen opened from the round's Settings window: Esc goes
- // back to the window (22 October 2026), which is then closed too.
+ // Out of the monitor screen opened from the round's Tools & settings window:
+ // Esc goes back to the window (22 October 2026), which is then closed too.
  async leaveMonitor() {
   await this.key('Escape');
   const win = this.page.locator('.popup[data-popup=settings]');
   await this.until(async () => !(await this.drawerOpen()), 'the monitor screen to close', 5 * SLOW);
-  if (await win.isVisible().catch(() => false)) await this.page.getByRole('button', {name: 'Close Settings', exact: true}).click();
-  await this.until(async () => !(await win.isVisible().catch(() => false)), 'the Settings window to close', 5 * SLOW);
+  if (await win.isVisible().catch(() => false)) await this.page.getByRole('button', {name: 'Close Tools & settings', exact: true}).click();
+  await this.until(async () => !(await win.isVisible().catch(() => false)), 'the Tools & settings window to close', 5 * SLOW);
  }
 
+ // The tools tray is the TOOLS tab of the Tools & settings window (5 December
+ // 2026). T opens the window on that tab, but CLOSES it when it is already
+ // open on another tab, so an open window gets its tab pressed instead.
  async tool(id) {
   if (await this.page.evaluate(() => document.getElementById('toolsTray')?.hidden !== false)) {
-   // T on the round screen (the pause list lost its Tools row, 21 October
-   // 2026); the pause list's Tools row on a phone, which keeps it.
-   if (await this.hud1()) { await this.unpause(); await this.key('KeyT'); }
-   else { await this.chrome(); await this.page.locator('#barTools').click(); }
+   const win = this.page.locator('.popup[data-popup=settings]');
+   if (await win.isVisible().catch(() => false)) await this.page.click('.popup[data-popup=settings] [data-sw="tools"]');
+   // T on the round screen; on a phone (no tool column, no keys), the pause
+   // list's Tools & settings row, then the TOOLS tab (it opens on the tab
+   // last used).
+   else if (await this.hud1()) { await this.unpause(); await this.key('KeyT'); }
+   else {
+    await this.chrome();
+    if (!await this.page.locator('#pauseSettings').isVisible()) await this.page.click('#menuNav');
+    await this.page.click('#pauseSettings');
+    await this.until(() => win.isVisible(), 'the Tools & settings window', 5 * SLOW);
+    await this.page.click('.popup[data-popup=settings] [data-sw="tools"]');
+   }
    await this.until(() => this.page.evaluate(() => document.getElementById('toolsTray')?.hidden === false), 'the tools tray', 5 * SLOW);
   }
   // An id, or a selector for a tray button that has none (`[data-panel="bag"]`).
@@ -353,9 +366,10 @@ class Trip {
  async closeTools() {
   if (await this.page.evaluate(() => document.getElementById('toolsTray')?.hidden === false)) {
    // By the window's own close button, the way a person closes it. On a phone
-   // the Tools window sits over the Tools BUTTON, so pressing the button a
+   // the Tools window sat over the Tools BUTTON, so pressing the button a
    // second time -- which is what this did first -- is not possible there.
-   await this.page.getByRole('button', {name: 'Close Tools', exact: true}).click();
+   // The window is Tools & settings since 5 December 2026.
+   await this.page.getByRole('button', {name: 'Close Tools & settings', exact: true}).click();
    await this.until(() => this.page.evaluate(() => document.getElementById('toolsTray')?.hidden !== false), 'the tools tray to close', 5 * SLOW);
   }
  }
@@ -1434,7 +1448,7 @@ const JOURNEYS = [
     await box.setChecked(true);
     const worst = await watch;
     if (worst > 500) throw new Error(`switching the floodlights on froze the picture for ${Math.round(worst)} ms`);
-    await t.closePanel('Settings');
+    await t.closePanel('Tools & settings');
     await t.unpause();
    });
    await t.step('the lamps nearest the shot cast shadows', async () => {
@@ -1449,7 +1463,7 @@ const JOURNEYS = [
     await box.setChecked(on);
     // The new programs are built before the switch lands, so it takes a moment.
     await t.until(async () => (await casting()) === (on ? 3 : 0), `floodlight shadows ${on ? 'on' : 'off'}`, 20 * SLOW);
-    await t.closePanel('Settings');
+    await t.closePanel('Tools & settings');
    };
    await t.step('Graphics → Floodlight shadows off', () => flip(false));
    await t.step('and on again', () => flip(true));
@@ -1871,7 +1885,7 @@ const JOURNEYS = [
     // Every rule is ON it, not left in the put-away old sections: the order of
     // play and the fairway-tour goal's caddie and computer-golfer settings were
     // drawn and never shown until the owner looked (19 November 2026).
-    const hidden = await t.page.evaluate(() => ['roundOB', 'roundOrder', 'roundCaddie', 'roundCpuWatch', 'roundCpuChat'].filter(id => { const el = document.getElementById(id); return !el || !!el.closest('.sx-emptied') || !el.closest('.lb-pick'); }));
+    const hidden = await t.page.evaluate(() => ['roundOB', 'roundOrder', 'roundCaddie', 'roundCpuWatch'].filter(id => { const el = document.getElementById(id); return !el || !!el.closest('.sx-emptied') || !el.closest('.lb-pick'); }));
     if (hidden.length) throw new Error(`not on the Golfers & rules screen: ${hidden.join(', ')}`);
     await t.page.selectOption('#roundOB', 'e5');
     await t.closeDrawer();
@@ -1945,6 +1959,46 @@ const JOURNEYS = [
   },
  },
 
+ // THE GRAPHICS TAKEN AWAY MID-ROUND (5 December 2026: the owner's Mac mini
+ // froze with no word when the browser dropped its 3D drawing). The game's own
+ // context is lost through WEBGL_lose_context; the frame loop must stop and
+ // the box say so, with Reload, and nothing may throw or console.error. three
+ // logs "THREE.WebGLRenderer: Context Lost." with console.log (three.core.js
+ // `log`), which this harness does not count, so nothing is allowed for it.
+ // The context is not restored: restoring reloads the page by design.
+ {
+  name: 'graphics-lost',
+  what: 'the browser takes the graphics away mid-round: the box says the round is saved and offers Reload, and nothing throws',
+  async run(t) {
+   await menuReady(t);
+   await t.step('Play → Surprise me → Tee off', async () => {
+    await fromMenu(t, 'Surprise me');
+    await t.press('Tee off on the surprise course');
+    await t.inPlay(120 * SLOW);
+   });
+   await t.step('the game\'s own context is lost', async () => {
+    const how = await t.page.evaluate(() => {
+     const gl = document.getElementById('scene')?.getContext('webgl2');
+     if (!gl) return 'the scene canvas has no WebGL 2 context';
+     const ext = gl.getExtension('WEBGL_lose_context');
+     if (!ext) return 'WEBGL_lose_context is not offered';
+     ext.loseContext();
+     return '';
+    });
+    if (how) throw new Error(how);
+   });
+   await t.step('the box says the graphics stopped and the round is saved, with Reload', async () => {
+    await t.until(() => t.page.evaluate(() => !!document.getElementById('graphicsLost')), 'the graphics-lost box', 10 * SLOW);
+    const box = t.page.locator('#graphicsLost');
+    const text = (await box.textContent()) ?? '';
+    if (!text.includes('The graphics stopped.')) throw new Error(`the box reads "${text}"`);
+    if (!text.includes('Your round is saved.')) throw new Error(`a round in play is not called saved: "${text}"`);
+    if (!await box.getByRole('button', {name: 'Reload', exact: true}).isVisible()) throw new Error('no visible Reload button');
+    await t.page.screenshot({path: 'bench/shots/smoke/graphics-lost.png'}).catch(() => {});
+   });
+  },
+ },
+
  {
   name: 'surprise-round',
   what: 'Play → Surprise me → Tee off builds a nine-hole course, and every in-round tool opens',
@@ -1977,6 +2031,8 @@ const JOURNEYS = [
    // opening the scorecard puts its blur over the Tools window; Escape used to
    // shut the hidden Tools window first and need a second press for the
    // scorecard. The Tools window must survive, for when the card is gone.
+   // (Since 5 December 2026 it is the Tools & settings window on its TOOLS
+   // tab; the step is the same.)
    await t.step('the scorecard over an open Tools window, closed by one Escape', async () => {
     await t.tool('replayShot').catch(() => {});
     if (await t.inFlight()) { await t.key('Enter'); await t.until(async () => !(await t.inFlight()), 'the replay to finish', 30 * SLOW); }
@@ -1994,7 +2050,7 @@ const JOURNEYS = [
    // label the player reads in the top menu.
    // Menu label -> the title of the window it opens. Not always the same:
    // Help opens as "Keys & help" (round 14, frame c-help).
-   for (const [entry, title] of [['Settings', 'Settings'], ['Help & controls', 'Keys & help']]) {
+   for (const [entry, title] of [['Tools & settings', 'Tools & settings'], ['Help & controls', 'Keys & help']]) {
     await t.step(`menu → ${entry}`, async () => {
      await t.menuItem(entry);
      await t.until(async () => !!(await t.panelShowing(title)), `a window called "${title}"`, 5 * SLOW);
@@ -2458,7 +2514,7 @@ const JOURNEYS = [
     await t.settings('graphics');
     await t.page.$eval('#gfxTextSize', el => { el.value = 200; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); });
     await t.until(async () => Math.abs((await zoom()) - 2) < .01, 'the interface at 200%', 5 * SLOW);
-    await t.closePanel('Settings');
+    await t.closePanel('Tools & settings');
     await play('2560x1440 at 200%');
    });
    await t.step('the same 200% on a 1080p screen is held to 150%', async () => {
@@ -2544,7 +2600,13 @@ const JOURNEYS = [
    await t.step('the shot button, then Skip', swing);
    await t.step('drop beside the pin, through the tools', async () => {
     await reliefFirst(t, tap);
-    await t.chrome(); await tap('#barTools');
+    // The pause list's Tools & settings row, then its TOOLS tab (the phone's
+    // own Tools row, #barTools, went on 5 December 2026).
+    await t.chrome();
+    if (!await t.page.locator('#pauseSettings').isVisible()) await tap('#menuNav');
+    await tap('#pauseSettings');
+    await t.until(() => t.page.locator('.popup[data-popup=settings]').isVisible(), 'the Tools & settings window', 5 * SLOW);
+    await tap('.popup[data-popup=settings] [data-sw="tools"]');
     await t.until(() => t.page.evaluate(() => document.getElementById('toolsTray')?.hidden === false), 'the tools', 5 * SLOW);
     await tap('#simDrop');
     await tap('#dropAtGreen');
@@ -2819,7 +2881,8 @@ const JOURNEYS = [
  // Served here by the harness's own server, with a pretend bridge answering at
  // the address the page came from, which is where the real bridge would be.
  // The phone's top bar has no room for "Connect monitor", so the ways in are
- // the main menu and the Tools window -- the first cut hid the button with no
+ // the main menu and the Tools & settings window's LAUNCH MONITOR tab -- the
+ // first cut hid the button with no
  // way in at all, which the owner found on an iPhone.
  // A MIXED GROUP (Phase 3, 14 October 2026): one golfer on the launch monitor,
  // one on the Swing Meter, the monitor armed throughout. Stroke play keeps a
@@ -3535,6 +3598,121 @@ const JOURNEYS = [
     await t.page.getByRole('button', {name: /Open the scorecard/}).first().click();
     await t.until(() => t.drawerOpen(), 'the scorecard', 5 * SLOW);
     await t.until(async () => /Sam.s card/.test(await t.page.textContent('#drawerContent').catch(() => '')), 'the friend’s row', 10 * SLOW);
+   });
+  },
+ },
+ // THE WIND SHOWN IS THE WIND FLOWN (piece 2, step C5c, 4 December 2026). No
+ // menu offers weather until step C6, so the round is switched to changing
+ // weather through the lab (`lab.weather`). Before each swing the wind chip's
+ // number and the arrow's bearing are read; after it, the wind the shot was
+ // flown in and its stroke key (`lab.wind().flown`, kept with the shot at the
+ // swing). They must agree on every stroke, and the wind must move between
+ // strokes. Then the same round steady: the course's own wind on every stroke.
+ {
+  name: 'weather-wind',
+  what: 'a round in changing weather (through the lab): the wind chip before each swing is the wind the ball flies in, and it moves between strokes; steady, the course’s own wind',
+  async run(t) {
+   const COURSE = {wind: 12, windDirection: 90};
+   await menuReady(t);
+   await t.step('a nine-hole course in a 12 mph wind', async () => {
+    await t.page.evaluate(c => window.lab.course({holes: 9, ...c}), COURSE);
+    await t.inPlay(120 * SLOW);
+   });
+   const wind = () => t.page.evaluate(() => window.lab.wind());
+   // The chip and the arrow are drawn by the frame loop and the HUD: wait until
+   // they show the stroke about to be played.
+   const settled = async () => {
+    await t.until(async () => { const w = await wind(); return w.shown.mph === Math.round(w.wind) && w.shown.direction === (w.windDirection || 0); },
+     'the wind chip and arrow to show the stroke about to be played', 10 * SLOW);
+    return wind();
+   };
+   const strike = async () => {
+    const before = await settled();
+    await t.shot();
+    await reliefFirst(t);
+    const after = await wind();
+    const f = after.flown;
+    if (!f) throw new Error('no flown wind kept with the shot');
+    if (JSON.stringify(f.stroke) !== JSON.stringify(before.stroke)) throw new Error(`shown for stroke ${JSON.stringify(before.stroke)}, flown as ${JSON.stringify(f.stroke)}`);
+    if (f.wind !== before.wind || f.windDirection !== before.windDirection) throw new Error(`shown ${before.wind} mph toward ${before.windDirection}°, flown in ${f.wind} mph toward ${f.windDirection}°`);
+    if (before.shown.mph !== Math.round(f.wind) || before.shown.direction !== (f.windDirection || 0)) throw new Error(`the chip read ${before.shown.mph} mph, ${before.shown.direction}°; the ball flew in ${f.wind} mph, ${f.windDirection}°`);
+    return before;
+   };
+   await t.step('changing weather, through the lab', async () => {
+    const w = await t.page.evaluate(() => window.lab.weather('changing'));
+    if (!w.on || w.weather !== 'changing' || !w.seed) throw new Error(`the lab's weather reads ${JSON.stringify(w)}`);
+   });
+   const seen = [];
+   await t.step('four strokes: each one shown before the swing is the one flown, and the wind moves', async () => {
+    for (let i = 0; i < 4 && !(await t.holed()); i++) seen.push(await strike());
+    const kinds = new Set(seen.map(s => `${s.wind}|${s.windDirection}`));
+    if (seen.length < 2 || kinds.size < 2) throw new Error(`${seen.length} strokes, ${kinds.size} different winds: ${[...kinds].join(', ')}`);
+   });
+   await t.step('the same round steady: the course’s own wind, shown and flown', async () => {
+    const w = await t.page.evaluate(() => window.lab.weather('steady'));
+    if (w.on || w.weather !== 'steady') throw new Error(`the lab's weather reads ${JSON.stringify(w)}`);
+    for (let i = 0; i < 2 && !(await t.holed()); i++) {
+     const s = await strike();
+     if (s.wind !== COURSE.wind || s.windDirection !== COURSE.windDirection) throw new Error(`steady showed ${s.wind} mph toward ${s.windDirection}°, the course's is ${COURSE.wind} toward ${COURSE.windDirection}°`);
+    }
+   });
+  },
+ },
+ // THE WEATHER GROUP, BY CLICKS (piece 2, step C6, 5 December 2026): Play,
+ // Surprise me, the Rules step, Wind to Strong and Weather to Changing on
+ // their arrows, Tee off; the forecast card at the first tee says so and goes
+ // with a tap; the round's wind is 16 mph and the chip shows about that.
+ {
+  name: 'weather-menu',
+  what: 'Play → Surprise me → Rules: Wind Strong, Weather Changing; the round starts in them, the forecast card says so and goes with a tap, the chip reads about 16 mph',
+  async run(t) {
+   await menuReady(t);
+   await t.step('Play → Surprise me → Rules: Wind to Strong, Weather to Changing', async () => {
+    await fromMenu(t, 'Surprise me');
+    await t.page.locator('#drawer .sx-step[aria-label="Rules"]').click({timeout: 10000 * SLOW});
+    const next = name => t.page.getByRole('button', {name, exact: true}).filter({visible: true}).first().click({timeout: 10000 * SLOW});
+    await next('Next wind'); await next('Next wind');
+    await next('Next weather');
+    const picked = await t.page.evaluate(() => [document.getElementById('roundWind')?.value, document.getElementById('roundWeather')?.value]);
+    if (picked[0] !== 'strong' || picked[1] !== 'changing') throw new Error(`the pickers read ${picked.join(', ')}`);
+    await t.press('Tee off on the surprise course');
+    await t.inPlay(120 * SLOW);
+   });
+   await t.step('the forecast card names Changing and a strong wind, and a tap puts it away', async () => {
+    await t.until(() => t.page.locator('#forecastCard').isVisible().catch(() => false), 'the forecast card', 10 * SLOW);
+    const text = await t.page.textContent('#forecastCard');
+    if (!/CHANGING/.test(text) || !/Strong wind/.test(text)) throw new Error(`the card reads "${text}"`);
+    await t.page.locator('#forecastCard').click();
+    await t.until(async () => !(await t.page.locator('#forecastCard').isVisible().catch(() => false)), 'the card to go', 5 * SLOW);
+   });
+   await t.step('the round blows 16 mph, changing; the chip reads about that', async () => {
+    const w = await t.page.evaluate(() => ({wind: window.lab.wind(), weather: window.lab.weather()}));
+    if (w.wind.course.wind !== 16) throw new Error(`the round's wind is ${w.wind.course.wind} mph`);
+    if (w.weather.weather !== 'changing' || !w.weather.on) throw new Error(`the round's weather reads ${JSON.stringify(w.weather)}`);
+    await t.until(async () => { const s = (await t.page.evaluate(() => window.lab.wind())).shown.mph; return s >= 9 && s <= 23; }, 'the chip to read about 16 mph (a gust moves it up to 40%)', 10 * SLOW);
+   });
+  },
+ },
+ // THE COURSE OF THE WEEK'S WEATHER (step C6): its page shows the week's
+ // forecast; Play it, and the round carries the week's weather and bearing.
+ {
+  name: 'weather-week',
+  what: 'the course of the week: its page shows this week’s weather; Play it starts a round in the week’s weather from the week’s bearing',
+  async run(t) {
+   const {weekWindDirection} = await import('../src/weekly.js');
+   await menuReady(t);
+   await t.step('the week\'s page shows its forecast; Play it', async () => {
+    await fromMenu(t, 'Course of the week');
+    await t.until(async () => /THIS WEEK.S WEATHER/.test(await t.page.textContent('#drawerContent').catch(() => '')), 'the week\'s forecast', 10 * SLOW);
+    await t.page.getByRole('button', {name: 'PLAY IT', exact: true}).filter({visible: true}).first().click({timeout: 10000 * SLOW});
+    await t.press('Play the course of the week');
+    await t.inPlay(180 * SLOW);
+   });
+   await t.step('the round carries the week\'s weather and the week\'s bearing', async () => {
+    const w = await t.page.evaluate(() => ({wind: window.lab.wind(), weather: window.lab.weather()}));
+    if (w.weather.weather !== 'forecast' || !w.weather.on) throw new Error(`the round's weather reads ${JSON.stringify(w.weather)}`);
+    const seed = await t.page.evaluate(() => JSON.parse(localStorage.getItem('fairway-round-v1') || 'null')?.settings?.seed);
+    if (w.wind.course.windDirection !== weekWindDirection(seed)) throw new Error(`the round blows toward ${w.wind.course.windDirection}°, the week's ${weekWindDirection(seed)}° (${seed})`);
    });
   },
  },

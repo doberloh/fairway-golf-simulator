@@ -23,7 +23,8 @@ import {clearOfGround, flyAxes, samePose} from './game-look.js';
 
 const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const breathe = () => new Promise(r => setTimeout(r, 30));
-const SEASONS = [['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['winter', 'Winter']];
+// Three seasons since schema 50 (winter went; summer the default).
+const SEASONS = [['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn']];
 const FLYING = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight']);
 
 export function createGameView(parent, {onBack, busy}) {

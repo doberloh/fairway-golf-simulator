@@ -1404,3 +1404,21 @@
 /* An Architect dial's sentence: what the chosen style, club, age or heritage
    does to the course (the owner's review, 30 October 2026), under its list. */
 .choice-note{margin:-4px 0 12px;padding:0 4px;font:400 13px/1.45 var(--font-ui);color:var(--soft);max-width:72ch}
+/* THE WEATHER GROUP'S HELP LINES (piece 2, step C6; the owner's mock-ups):
+   one under each picker, in the rules column. */
+#drawer .sx-air-help{margin:2px 0 10px;padding:0 4px;font-size:14px;line-height:1.35;color:var(--soft);letter-spacing:.02em}
+/* The course of the week's forecast block, its two buttons. On a wide screen
+   it sits in the right column under the tiles, beside the earlier weeks, so
+   it is on screen without scrolling at 1280x720; on a phone (the one-column
+   rules for #app[data-mode]) it follows the picture, in the page's order. */
+#drawer .wk{grid-template-areas:'hero facts' 'weeks air'}
+#drawer .wk-earlier{max-width:none}
+#drawer .wk-forecast{grid-area:air;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:6px 18px 8px;background:var(--panel);font-size:13px;line-height:1.25;font-weight:700}
+/* The heading and the two buttons share the first line; the words below. */
+#drawer .wk-forecast b{flex:1 1 auto;color:var(--hot);letter-spacing:.12em;font-size:13px}
+#drawer .wk-forecast span{order:2;flex:1 0 100%}
+#drawer .wk-forecast button{padding:3px 10px;border:1px solid rgba(167,216,207,.35);background:none;color:var(--soft);font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer}
+#drawer .wk-forecast button[aria-pressed="true"]{background:var(--hot);border-color:var(--hot);color:var(--on-hot)}
+/* The board's one word: CALM, or WEATHER on the hot colour. */
+#drawer .wk-mark{justify-self:start;padding:0 6px;font-size:12px;letter-spacing:.08em;background:rgba(167,216,207,.18);color:var(--soft)}
+#drawer .wk-mark.wx{background:var(--hot);color:var(--on-hot)}

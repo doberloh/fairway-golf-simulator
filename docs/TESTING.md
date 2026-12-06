@@ -10,7 +10,7 @@ changes what it covers.
 | --- | --- | --- | --- | --- |
 | **Node tests** | `npm test` (whole suite); `npm run test:changed`, `npm run test:fast` (*Running the Node tests*) | the processor, about 3 1/2 minutes whole; seconds for the fast set | the rules, the ball, the generator, saves -- every pure module | anything `main.js` wires up, anything drawn |
 | **Generator checks** | `node tools/biome-fingerprint.mjs --check`, `node tools/bench.mjs --tier quick` (and `seated --set trees=65`: no plant's drawn foot above its ground; its `surround` metric, on every course with no setting: no tree past the property line inside the property, in water, or more than 5 cm off the ground drawn under it -- the invariants `surroundInside`, `surroundWet` and `surroundOffGround`, which replaced the far woods' `farSeated` on 12 November 2026) | the processor, seconds | whether generated ground moved; course invariants that must be zero | how a course looks |
-| **Smoke test** | `npm run smoke` | **the graphics card**, about 5 minutes for all | the built single file in a real browser: buttons, panels, journeys a player takes, any error or network request | whether it LOOKS right; real phones, real monitors |
+| **Smoke test** | `npm run smoke` | **the graphics card**, about 24 minutes for all 51 one after another (measured twice on 4 December 2026; it was 5 when there were fewer), about 12.5 with `node tools/smoke-shards.mjs` | the built single file in a real browser: buttons, panels, journeys a player takes, any error or network request | whether it LOOKS right; real phones, real monitors |
 | **The owner's own phone** | `node tools/phone-probe.mjs` (AGENTS.md, *A test copy may report back*), port 1923, the owner opens the printed address | **the phone**; nothing on this computer's card | the real device's layout: window, visual viewport and zoom, page width, every element past the screen's sides (8 s and 20 s after load, after a turn or resize, on a tap of the yellow strip), uncaught errors, console errors and warnings, and anything a `--script` file sends (`tools/probe-frames.js`: every frame over 50 ms in a played round, with whose strike came before it and how long before); written to `bench/probe/` (not committed) | anything the owner does not open or do; a pass on one phone says nothing of another |
 | **Frame profile** | `npm run profile` | **the graphics card**, minutes at full load | what a frame costs | correctness |
 | **Interface audit** | `node tools/ui-audit.mjs` (UI_POLISH.md) | **the graphics card**, about 14 minutes for every screen at sixteen sizes (four side by side), about 5 for `--quick` | every screen's layout at phone to 4K and both Text size ends: overlapping or cut-off text, things off screen or off-centre, two highlights alike, touch targets under 44 px, contrast read from the picture, text under the kit's floor; a picture of each | whether it works (the smoke test's job), whether it is pleasant |
@@ -18,7 +18,7 @@ changes what it covers.
 | **A controller alone** | `node tools/ui-pad-check.mjs` (UI_POLISH.md T2) | **the graphics card**, about three minutes | a pretend standard pad in `navigator.getGamepads`, at six sizes: the d-pad moves the main menu, Play and the pause list; A opens and presses; B closes a sheet with the cursor back on its tile; A alone starts the course of the week; Start pauses and B resumes | a real pad's own quirks (non-standard mappings, stick drift) |
 | **The pieces a player moves** | `node tools/ui-movable-check.mjs` (UI_POLISH.md T3) | **the graphics card**, about two minutes | in a round at six sizes, the map (by its header) and the shot numbers (Tab) follow a drag, stop inside the playing area when dragged past it, stay inside when the window shrinks, and go back on a double click; on a phone the map stays in its own place (by design) |  a finger's drag on a real phone |
 | **Presses into each mode** | `node tools/ui-flows.mjs` (UI_POLISH.md) | **the graphics card**, about two minutes | from the main menu to a swing ready, per mode: clicks, and arrows plus Enter by the game's own focus rule, actually pressed; a path the keys cannot finish fails | whether the screens look right |
-| **Frame comparison** | `node tools/frame-ab.mjs --goal <name>` (two builds, alternately; use `--rounds 4` and its *best load* line: a load of either build runs card-bound or held up on the processor's side, SURROUNDINGS *A load runs in one of two modes*; `--paced` (1 December 2026) leaves the browser's own 60 a second in place and adds the main thread's script and task time a frame for each build -- use it to compare the processor's work, since uncapped a build that asks less of the card can flip into the held mode and read slower, RESEARCH *Seaside High with the rate held at 60*; `--cpuprofile` saves the main thread's time by function; `--season` for a season's costs; the spot `native` stands the free camera at eye height on the capture's native spot (`tools/capture/native-spot.mjs`: inside the property, native ground 8 m all round, nearest a hole's centre line, looking at the fairway it faces), since the tees show little native ground -- both pages must then be capture builds, `tools/capture/build-hooked.mjs`, as the search reads the world; spots `menu`, `lobby`, `courses`, `studio` measure the menus, and every run reports the wait from start to the main menu, and `page ms`: the browser's whole main-thread time per frame, which the probe's CPU figure misses -- styles, layout, painting, timers), `node tools/frame-variants.mjs` (ideas live in one page); `node tools/frame-round.mjs --goal <name> --a <page> --b <page> --tier <t> --rounds 4` (a round being played, not a spot: every frame for `--seconds` from the first tee, A's group the person alone, B's `--b-cpu` computer golfers out first with every shot watched, the person swinging on the pad on their turns, with Next hole pressed; per-load and best-load lines, the mean of each 30 s, every frame over 50 ms laid against what happened in the second before it and the three longest named; `--cpuprofile` adds the functions inside those three, read on an unminified build, `vite build --minify false`; `--chat 0` turns the golfers' words off; keep loads to 60 s, since a person alone reaches the green, a cheap view, sooner than three golfers do); `--built <x.fairway>` on frame-ab, frame-variants, frame-look and frame-motion plays a built course from its file, frame-ab's `--scene` lists what the scene holds and `fly1`/`flyhigh` fly the camera; `node tools/builder-frames.mjs` times the Course Builder opening a course and its Game view, and measures their frames (`--editor-only`: the editor alone, about 40 s a run, for repeated comparisons -- the card's timer drops a whole page on some runs) | **the graphics card**, about a minute a run, through `tools/gpu-gate.mjs` | a change's frame time, draws and triangles against noise; pixels changed against two loads of one build; with `--device`, a phone or laptop's screen and processor and an ESTIMATE of its graphics; `tools/frame-look.mjs`: two hooked builds with the renderer's clock stopped, so wind, clouds and water stand still and every changed pixel is the code, plus the pin label, wind arrows, map and page errors; `tools/frame-motion.mjs`: the same round in both builds on a virtual clock (a driver, the TV cameras, the overview, free flight), each frame read inside the frame it shows, both rounds on one pin seed (a built course cuts new cups every round), the drawn camera recorded beside each picture | whether a person would notice; real devices; the menus and panels (the smoke test's job) |
+| **Frame comparison** | `node tools/frame-ab.mjs --goal <name>` (two builds, alternately; use `--rounds 4` and its *best load* line: a load of either build runs card-bound or held up on the processor's side, SURROUNDINGS *A load runs in one of two modes*; `--paced` (1 December 2026) leaves the browser's own 60 a second in place and adds the main thread's script and task time a frame for each build -- use it to compare the processor's work, since uncapped a build that asks less of the card can flip into the held mode and read slower, RESEARCH *Seaside High with the rate held at 60*; `--cpuprofile` saves the main thread's time by function; `--season` for a season's costs; `--hour 18.5` or `--hour golden` (3 December 2026) times every spot with the round's clock frozen at that hour, set through the player's own Time popover so it works on any build, the clock read back into the result and the run stopped if it moved (not with the menu spots; `frame-sweep --hour` passes it on); the spot `native` stands the free camera at eye height on the capture's native spot (`tools/capture/native-spot.mjs`: inside the property, native ground 8 m all round, nearest a hole's centre line, looking at the fairway it faces), since the tees show little native ground -- both pages must then be capture builds, `tools/capture/build-hooked.mjs`, as the search reads the world; spots `menu`, `lobby`, `courses`, `studio` measure the menus, and every run reports the wait from start to the main menu, and `page ms`: the browser's whole main-thread time per frame, which the probe's CPU figure misses -- styles, layout, painting, timers), `node tools/frame-variants.mjs` (ideas live in one page); `node tools/frame-round.mjs --goal <name> --a <page> --b <page> --tier <t> --rounds 4` (a round being played, not a spot: every frame for `--seconds` from the first tee, A's group the person alone, B's `--b-cpu` computer golfers out first with every shot watched, the person swinging on the pad on their turns, with Next hole pressed; per-load and best-load lines, the mean of each 30 s, every frame over 50 ms laid against what happened in the second before it and the three longest named; `--cpuprofile` adds the functions inside those three, read on an unminified build, `vite build --minify false`; keep loads to 60 s, since a person alone reaches the green, a cheap view, sooner than three golfers do); `--built <x.fairway>` on frame-ab, frame-variants, frame-look and frame-motion plays a built course from its file, frame-ab's `--scene` lists what the scene holds and `fly1`/`flyhigh` fly the camera; `node tools/builder-frames.mjs` times the Course Builder opening a course and its Game view, and measures their frames (`--editor-only`: the editor alone, about 40 s a run, for repeated comparisons -- the card's timer drops a whole page on some runs) | **the graphics card**, about a minute a run, through `tools/gpu-gate.mjs` | a change's frame time, draws and triangles against noise; pixels changed against two loads of one build; with `--device`, a phone or laptop's screen and processor and an ESTIMATE of its graphics; `tools/frame-look.mjs`: two hooked builds with the renderer's clock stopped, so wind, clouds and water stand still and every changed pixel is the code, plus the pin label, wind arrows, map and page errors; `tools/frame-motion.mjs`: the same round in both builds on a virtual clock (a driver, the TV cameras, the overview, free flight), each frame read inside the frame it shows, both rounds on one pin seed (a built course cuts new cups every round), the drawn camera recorded beside each picture | whether a person would notice; real devices; the menus and panels (the smoke test's job) |
 
 **The graphics card rule** (AGENTS.md, *One job at a time while the owner
 games; otherwise no limit*; permanent since 19 November 2026): nothing is asked
@@ -70,6 +70,7 @@ files. Three other ways to run it:
 | `node --test tests/tour-file.test.mjs` | **a tour as one file**: two built and two generated events written and read back the same (no results travel, the rivals whole), the ZIP64 records forced on a small file, and refusals: cut short, not a ZIP, a course's bytes swapped (its hash), a course left out, a newer version, an entry named outside the tour | under a second |
 | `node --test tests/built-store.test.mjs` | **a built course's hash without the browser's SHA-256** (28 November 2026): the game's own (`@noble/hashes`, used on a plain-http page such as a phone served by run_fairway_server) equals the browser's on the standard check value, on sizes either side of a block and an ArrayBuffer, and gives the builder fixture the hash 0.9.22 gave it in the browser | under a second |
 | `node --test tests/ui-tour.test.mjs` | **the tour's screens** draw in every state (before, during and after an event; the season over) with their buttons, the start screen and the editor, names escaped, scores and money as printed | under a second |
+| `node --test tests/ai-shot-key.test.mjs` | **a computer golfer's shot key** (4 December 2026): every scramble shot on a hole asks for its own key, on a scripted hole and with real computer golfers on the Starting course; outside a scramble the key is the old string, character for character, in every other format in `FORMATS` (it fails when a format is added), through a water ball, its drop, a reload and a second hole; a mulligan and a reload ask for the same key in a scramble; two computer teammates on one team stroke get different keys | 4 seconds |
 | `node --test tests/ai-adapt.test.mjs` | **opponents that adapt**: the person's form against their handicap, the opponent's handicap moving at most 1.5 a hole and never past its bound (4 over eighteen, 2 over nine), and, through the ball model, a "person" stated as a 15 who plays like scratch pulling an Adaptive opponent's handicap down and one who plays like a 30 pushing it up | 6 seconds |
 | `node --test tests/net.test.mjs` | **handicap rounds and Stableford** (the fairway-tour goal): stroke play's 95% and the strokes adding up to the playing handicap (over 18: a stroke on every hole), match play off the lowest and four-ball's 90%, a scramble team's shares, a course rated by the computer golfers changing the strokes, net cards, Stableford points (a stroke turns a bogey into a net par), and net match play deciding a hole on net scores with the strokes riding through a save. The round matrix plays Stableford as a fifth format and counts its points by hand on the generated course | 1 second |
 | `node --test tests/ai-roster.test.mjs` | **the 150 invented golfers**: every id and name unique, none a real professional's (`REAL_PROS`), every look a real ball finish and tracer, the field from tour strength to club golfers, `pickField` the same for the same seed, and the whole roster pinned by a hash (a change means golfers added with new ids, never renamed) | 1 second |
@@ -311,6 +312,266 @@ the courses several suites share, and builds many at once on worker threads
   `achievements`, `challenges`, `challenge-play`, `challenge-matrix`,
   `challenge-spots`, `challenge-week`, `challenge-virtual`, `weekly` (also: every week before Lakeshore Dunes' debut keeps the landscape it had, the debut week is the newcomer's, and the splash's copy of the rotation agrees; and the week's course: every week before 149 keeps the old short course at the bare defaults, every week from it is on the starting course and 6,400 to 6,850 yards from the blue tees in steps of 10, the same all week, and plans to that length at par 71 or 72; `settings-schema` pins the starting course's eighteen figures, that the defaults under them have not moved, and that Surprise me holds those figures and rolls the rest on the same roll Endless uses), `surround` (the trees past the property line, surround.js, which replaced the far woods and the deleted `far-woods` suite on 12 November 2026: the same every time, cached on the world and equal on a fresh one; the near band's trees just past the line, on the course's ground, of the landscape's own stand and never in `world.trees`; far sites within reach, out of the water and under the treeline, thinning with distance and drawn between once and twice their size; a shorter reach holding fewer, `nearMax` changing how the band is drawn and never what stands in it; scrub far sparser than woodland; the drawn ground reproducing the ring's vertices; each of the water mirror's twin shapes flat-based and as wide and tall as `FAR_SHAPES` says. **The far trees' DRAWING, far-trees.js -- the atlas, the material, the upright pictures -- has no Node test: it needs a renderer, and is seen through captures**, `tools/capture/overhaul.mjs` with the `edge-eye` and `far-*` views), `edge-woods` (the course's woods carried past its line, 15 November 2026: the edge measured side by side, wooded where a stand is and open where none is; past the line the course's share holds and the country takes over by the band's end, along an edge that wanders; on a Pacific Northwest course the trees just outside the line as thick as just inside it, 0.8 to 1.25 of it -- 0.42 before; ground.js handed the same numbers and writing out the same noise. How the carried woods look needs a graphics card), `surround-sides` (what a course may say stands on each side, landscape-edge.js `sidedRelief`: a file's record made safe and one that changes nothing no record at all; a world with no record keeping its landscape's ring exactly; a range one way, flat country another, a sea a third; one mountain off the side that asks and nowhere else; a lake with a far shore; height scaling the relief; no step in the ring at a corner; since 29 November 2026, water past a corner a shape and not a blend -- walking out from each corner along rays 2 degrees apart, no beach run over 150 m on a lake side, a sea beside hills, a lake beside a range or sea and islands (220 to 760 m before), and two sides of lake, or of sea, wet straight out from their shared corner), (the smoke journey `no-late-shaders` reports, since 13 November 2026, WHICH shader was built late -- its defines and the telling names in its text -- after a failure on one drawn course could not be traced from "MeshToonMaterial"; and since 18 November 2026, on the capture build (`--file bench/shots/dist-exp/index.html`), the object it was drawn for in the full-circle step, which named the green reading's grid in the god rays' mask; `tools/late-shaders.mjs` does the same for a course named by hand, but strikes no shot, so it misses what only shows after one), `gpu-gate` (the graphics card's gate, tools/gpu-gate.mjs, since it was fixed on 13 November 2026: the card's work is every program's share added up and the busiest sample of the look; an idle desktop may start a run where nvidia-smi calls it a third busy; one program taking 15% is a game and holds back a frame measurement whatever limit was asked; heat, another job and an unreadable card each hold a measurement back; and, since 19 November 2026, the owner's permanent rule for a job that only needs to run -- one beside a game, never two, any number with no game; and, since 29 November 2026, the memory's room, `roomFor`: the commit left decides wherever it can be read -- 6.9 GB left is tight whatever RAM is free, under 4 is no room -- and free RAM alone on a system with no commit figure. Reading the memory itself needs the machine), `mid-trees` (the frame-rate pass, 13 November 2026; and round F5: in the far shadow maps a crown with three versions is one mesh holding every tree in view exactly once as its twin, the family's other meshes out of those maps, the nearest map and a floodlight's as before, and a tier without middle versions keeps the twin on the tree's own buffer: a tree's middle version is the model at its share of the triangles or finer, never over 0.6, finer than its twin, with its paint, wind and normals, and keeps the model's outline at its tier's size by the packer's own score; src/mid-cells.js is exactly what tools/mid-cells.mjs writes, for High's and Ultra's shares and no other tier's, with thin wood left whole; on a tier that asks, the far mesh is the middle version and the shadow stand-in still the twin; two kinds of tree in the same squares swap each by its own height; the line in pixels wins where it is more of the screen and moves with the screen's height; a tree out of the picture kept for its shadow is its far version however near; with a middle version a tree has three -- whole, middle, twin -- in that order of distance, each held once; a part with no middle version of its own, a trunk, still goes to its twin by the twin's line; where the twin's line is above the middle version's no tree is drawn as a middle version), `surround-crags` (the mountainsides, 13 November 2026: a peaked range's crags only where the ring's cells can draw them, bounded, none on a valley floor and none on a landscape with no range; no crag on the ring's last row; the ring's baked shade nothing at the seam, within -1 to 1 and stronger on a range than on rolling country; a landscape's named far plants the only ones past its line, each one the course grows. The rock face's paint needs a graphics card and is looked at in captures), `surround-round11` (round 11 of the rework, 13 November 2026: Hawaii's range rounded -- under a tenth of its far ground to 4 km over 45 degrees, a quarter of Mountain's share at most, its top between 250 and 720 m, no crag anywhere on it; no far plant on a steep face, counted eight ways at 8 m where the rule looks six ways at 7 m, on Mountain, Hawaii, both deserts and Classic Parkland; Desert Mountain and the Desert Resort bare above their `farLine` with the range standing well over it; no landscape's `farFace` naming a setting the paint no longer reads; the far woods' edges wander -- the wave is at most 160 m, the ground shader's text holds the same numbers, and no edge of Hawaii's cover holds one x for 900 m. The paint and the far trees' lighting need a graphics card and are looked at in captures), `surround-built` (a built course's own surroundings: the file keeping the record and leaving it out when every choice is the landscape's; the game's world carrying it, a side of water a sea 2.5 m under the lowest land that changes no lie on the course, the ring under water past that side and dry past the others, no tree in that sea, a file's own sea keeping its level; cover 0 no trees and cover 1 thousands; the builder's model holding it, saving it, dropping it when set back, and carrying it to door 2 -- the editor's Surroundings block itself, the selects and the slider on the page, is pressed by no Node test), `water-mirror` (trees in still water: each twin under its own pond's level, straight below its tree; none for a tree far from still water, nor for the sea; a pond made from its outline gets its bank's reflection, under the water and outside the pond), `seasons` (Haunted Hollow's window to the minute, offered with and without the setting, a picker keeping a chosen landscape, an off-season endless run never rolling it and staying deterministic, the weekly stand-in only out of season and only from 9 November 2026, the splash's copy of the rotation, and an old graphics record loading with the setting off), `rival`, `player-colours`, `bag`,
   `range-report` (the range's CSV and PDF: the numbers, and a PDF a reader accepts).
+- **The round's weather** (piece 2, step C0, 4 December 2026) -- `weather`
+  (17 tests, about 6 s, most of it one pair of nine-hole worlds): the same
+  weather on two copies of the module; 'steady' returns the course's wind
+  untouched, dry and clear, for every hole, seat and stroke; a missing or
+  garbled choice is steady; every stroke's wind inside plus or minus 40% and
+  35 degrees, and the bounds reached; no front before hole 10 of 18 or 6 of
+  9, and one can come on that hole; the sky and ground shared by every seat
+  and stroke on a hole, the gust each stroke's own; wetness drying after
+  rain; endless blocks, each its own round; the week's forecast from its
+  seed; the key through a mulligan, a penalty drop and a scramble (game.js
+  `Round`); `weather` a play key that never reaches the generator (the same
+  world under two weathers); a challenge's rules carrying and comparing it,
+  and a steady challenge code identical to one made without it; the weather
+  read back from a saved round, a kept challenge and a room's `start`
+  message (protocol.js `readMessage`). No menu offers it yet (C6), so nothing
+  is seen in the game.
+- **A wet course plays softer** (piece 2, step C4, 4 December 2026) --
+  `wet-play` (11 tests since a wet green putts slower, 5 December 2026;
+  under a second): dry is the identity (the very object back; ten shots on
+  six conditions fly deep-equal with wetness 0 and with the module absent);
+  steady, the range and a challenge are dry on every hole; a changing round's
+  wetness is weatherAt's and the same on every call; bounded (never below
+  Soft, every other key kept, the Stimp 2 ft a unit of wetness slower and
+  never under 6 ft); sand, water and the wild grounds untouched; a putt rolls
+  shorter on a wet green by about the Stimp's share and never further as it
+  wets, the very putt when dry; the putt meter sized on the wet green rolls
+  the putt it asks for, one sized dry comes up short; monotone run and total
+  over a wetness grid for every shot but a spun-back wedge, whose wobble is
+  held under 0.4 m in its own test; and whole shots (drivers, a 7 iron,
+  wedges, a putt) through the real ball model with their metres printed.
+  main.js `holeTurf`, its wiring, is not seen by Node: `turf-wiring` reads
+  it (below), smoke flies balls through it, and nobody can choose weather
+  until C6.
+- **The green's speed is read in one place** (a wet green putts slower, 5
+  December 2026) -- `turf-wiring` (2 tests, text, as `wind-wiring`): no
+  `settings.turf` read in main.js outside `holeTurf` and a listed set (the
+  replay passing through it; the player's own conditions read, set and
+  checked; the range's lab, and everything in `window.lab`), each pattern
+  still matching something; the roll, the putt meter and blue stop
+  (`swingContext`), the blue stop's cache key and a computer golfer's putt
+  read on `holeTurf`; golfer.js reads its turf only through `turfNow()`.
+- **A stroke's wind and the round's weather seed** (piece 2, step C5 part
+  one, 4 December 2026; 8 tests since C5c) -- `stroke-wind` (under a second): weather
+  on only when chosen, never on the range, a practice challenge or a tour
+  event; steady is today's wind to the bit for every hole, seat and stroke;
+  one key one wind on two copies, weatherAt's own; the seed rules (the
+  course's seed with the round's id, a friend in the challenger's weather,
+  the forecast's week); a guest's and a resumed round's seed equal the
+  host's; the stroke key through a mulligan and a scramble (a penalty drop
+  is `weather`'s); a steady save resumed after a changing round stays
+  steady. `rival` adds three: a steady code pinned byte for byte to the
+  build before (a99d6066); a code with weather round-tripping each shot's
+  stroke (a penalty drop's skipped number kept) and its weather round, never
+  shown (since C5c also the challenger's seat, `weatherSeat`, a bad one
+  dropped); the log's strokes through a save, and an older log. Since C5c,
+  `stroke-wind` also holds `messageKey` (a remote shot's key from its
+  message) to `shotKeyOf`, scramble included.
+- **The wind shown is the wind flown** (piece 2, step C5c, 4 December
+  2026) -- `wind-wiring` (2 tests, text, as `leaves-wiring` reads main.js
+  for `leavesFor`): no `settings.wind`, `settings.windDirection` or
+  `localWind(settings` in main.js outside `windFor` and three listed
+  exceptions (its memo key, the chip's steady words, `lab.wind`'s report);
+  every `localWind` in main.js of the stroke's wind; and every reader on the
+  helper with the stroke's key -- the flight, a computer golfer's flight
+  flown ahead, a remote shot's message key (onlineWatch, onlineHostShot), a
+  friend's replay on its strokes, plays like, the opening aim, the blue
+  stop, the chip, the arrow, the pause line, the golfers' and the caddie's
+  plans (only with weather on). The smoke journey `weather-wind` plays it.
+- **The wind is the round's** (piece 2, step C6, build step 1, 5 December
+  2026) -- `round-wind` (9 tests, under a second): a Surprise me roll, a
+  plain roll, two Endless holes and one week's course pinned to what the
+  build before printed, wind left out (the wind's two old draws are still
+  taken: Endless draws a hole's length after them); the owner's four
+  strengths and the two old defaults; the two keys play keys, out of the
+  generation keys and `DEFAULT_COURSE`, carried across an Endless hole,
+  validated as the old sliders were; the bearing drawn from the course's
+  seed and the round's id, the same on a guest's or a resumed copy, all the
+  way round over 200 rounds; Light by default and each fixed mode keeping
+  what it is given (challenges and the studio 4 toward 65, the range none,
+  a friend the challenger's); the week's one bearing for every round of it;
+  `keptWind`; a tour event's course carrying its own; a schema 48 save at 13
+  mph toward 200 degrees resuming so, and a save with none never taking the
+  live round's. `round-wind-wiring` (3 tests, text, as `wind-wiring`):
+  every `new Round` in main.js that starts a round has `mintWind` after it
+  in its function (the check-only ones and the legacy three-hole saves
+  listed), the starts named in full, the menu's showcase hole given its
+  own; `settleSettings` never touches the wind; `loadCourse` writes the
+  round's two onto `world.settings`; each fixed mode passes what it keeps;
+  the studio's Wind box gone. `settings-schema` adds one: a schema 48 save
+  keeps 7 toward 200 as the round's, neither in its course; a 48 course
+  code reads with neither and a new one writes none. `rival` adds two: a
+  round in 4 toward 65 makes the pinned code (a99d6066's bytes) and a Strong
+  code from 200 degrees round-trips (a forged number dropped); the strength
+  worded, the bearing never, `rulesDiff` naming a different strength. The
+  millimetre replay test flies on the rules' wind, as the friend's round
+  does. `stroke-wind`'s resume test and `tour-old-saves`'s course test now
+  expect the old course's wind dropped, and `ai-adapt` gives its round
+  today's old wind (the result moved with a calm round). `round-wind` also
+  holds the week's bearing equal to weekly.js `weekWindDirection` for ten
+  week seeds, and `built-world` adds one: a built world handed no wind (the
+  Course Builder's preview and test round) keeps 4 toward 65, one handed a
+  wind keeps it.
+- **The Weather group, the sky by the hole, the forecast card** (piece 2,
+  step C6, build steps 4 to 8, 5 December 2026) -- `round-wind` adds four
+  (13 tests in all): `roundAir` for every kind (the player's Wind and
+  Weather on an ordinary round and Endless, This week's only on the week,
+  the week's strength with its weather, challenges and the studio 4 toward
+  65 settled, the range none, an event its course's, a friend the
+  challenger's wind and weather, the lab what it is handed; a Strong round
+  blows 16); `fixedAirLine` and `airWords` in plain words; `holeSky` equal
+  to `weatherAt`'s sky on every hole of 9 and 18, clear with weather off,
+  and `roundRains` agreeing with the holes over 40 seeds; `roundForecast`
+  one line and no card Settled, two lines and a card Changing or This
+  week's, no card with weather off, none in a challenge or on the range, an
+  endless title. `weekly-marks` adds one: the board's one word
+  (`weeklyMarkWord`), CALM for settled and an old plain score, WEATHER
+  otherwise, nothing for no best or a bad mark. `round-wind-wiring` (3
+  tests) now also holds: `loadCourse` hands the view `setWind(windOf(...))`
+  and sets `rainAhead` before the course is built and `view.weather` once,
+  nowhere else; the menu's hole `setWind(null)`; the sound on the round's
+  wind; every fixed kind's `roundAir`; the player's air by default; the
+  forecast never for a practice challenge and put away by a swing; the
+  week's best recorded with its mark. Smoke journeys written, **not yet
+  run**: `weather-menu` (by clicks: Play, Surprise me, Rules, Wind to
+  Strong, Weather to Changing, Tee off; the forecast card names Changing and
+  a strong wind and a tap puts it away; the round's wind 16 mph and
+  changing, the chip about 16) and `weather-week` (the week's page shows
+  its forecast; Play it; the round in the week's weather from the week's
+  bearing).
+- **How a tree moves in the wind** (5 December 2026) -- `wind-body` (5
+  tests): the grass's shader text and program keys (the colonies, native
+  stands and carpet, the nearby blades, the long-grass models painted and
+  not) are identical to the character to a copy pinned from the commit
+  before (tests/fixtures/wind-grass-shaders.json), and vegetation.js still
+  passes those arguments; seven callers take the body path and a plant of
+  strength 0 the still path; the lean and flutter rule is zero at no wind,
+  holds its Light and Strong caps, and holds past 16 mph. Since the trees
+  were made to move more (the evening of 5 December 2026): the body's sway
+  is the view's one uniform (`bodySway`), its line is in the program to the
+  character with no root or power added, a view without it is still, and
+  view-wind.js `BODY_SWAY` holds K .015, calm .5, cross .4; the sway is
+  zero at No wind for every gust and phase, 11 to 22 cm peak to peak on a
+  15 m broadleaf at Light, 18 to 36 at Medium, 22 to 45 at Strong, capped
+  past 16 mph, its crosswind .4 of it, and Strong's peak with the lean 3.7%
+  of the height on the trunk, under 4.5% at a spray. The cache key is
+  `breeze-body-v2`. **The crown fixture was re-pinned with it**
+  (tests/fixtures/crown-unpicked-shaders.json, read by `crown-glow-trial`:
+  two of its three entries, the key's v1 to v2, the uniform's declaration
+  and the one sway line, nothing else) by
+  `docs/studies/fairway-1-0/p2-fixes/repin-crown-fixture.mjs` (local),
+  which builds the crowns as the test does and refuses to write if anything
+  else differs. Node cannot see it move: `docs/studies/fairway-1-0/p2-sway/make-sway.mjs` (local) takes
+  frame sequences.
+- **The forecast in words and the week's marked board** (piece 2, step C6,
+  build step 3, 5 December 2026) -- `forecast` (9 tests): `forecastOf`
+  equals `weatherAt`'s sky on every hole of 9, 18 and an endless block, for
+  'changing' and 'forecast'; a hole's wind moves only with the front and
+  never before the turn; `forecastFor` unchanged through it; levels by
+  nearest (halfway takes the lower), the compass phrase (the setting blows
+  toward), ordinals; Settled in one line; the example's exact words; over
+  400 seeds by two choices by 9 and 18, the first rain worded is after the
+  turn, the hole before it is the only "Cloud builds", one front, every
+  hole in one stretch; an endless block says so. `weekly-marks` (7 tests):
+  an old plain number reads as settled, light wind; the mark words; one
+  board (lowest wins whatever its mark, a tie is not better, an old plain
+  best beaten by a marked round); no mark keeps the plain number;
+  `normaliseWeekly` keeps each form and drops bad marks; a profile backup
+  round trip with both forms, and an old backup restoring as it was; the
+  week's strength 2:2:1 over 6,000 seeds, its bearing on every side. The
+  existing `weekly`, `profile` and `round-matrix` tests stay as they are:
+  unmarked records are plain numbers.
+- **The scene follows the round's wind** (piece 2, step C6, build step 2,
+  5 December 2026) -- `view-wind` (5 tests): `windOf` takes the view's wind
+  when set (No wind set is No wind) and the world's otherwise, missing
+  reading as 0; every formula moved into view-wind.js against the
+  renderer's old one, the shore's lee against the old loop over a pond at
+  five winds and both windings; the non-grass level is exactly 0 at No wind
+  while the grass's breeze stays 0.55; the flag at 0, 4, 10, 16 and 25 mph;
+  and a source guard on renderer.js: no `settings.wind` or
+  `settings.windDirection` read, `windOf(` once in `windNow`, `this.wind`
+  written only in `setWind`, every reader and every `applyWind` rewrite
+  present, the strips reset with each course. Not seen moving: the flag's
+  hang and a lee rebuilt between rounds want pictures.
+- **The crown glow, on in the game** (piece 2, step B2, 5 December 2026,
+  the owner's Bolder 1; the file kept its trial name) --
+  `crown-glow-trial` (3 tests): in the game (a view, with `crownGlowOff`
+  unset, false or any other value than true) a painted crown's vertex text
+  equals the pin (tests/fixtures/crown-unpicked-shaders.json, the build
+  before the glow) and its fragment text is the pin plus exactly
+  `CROWN_GLOW_GLSL` after `<lights_toon_pars_fragment>`, its key the pin's
+  plus `-glow` (the bare-material case compares text only, its key being
+  three's default); `CROWN_GLOW_GLSL` is the 'bold1' text the owner picked
+  from, written out by hand, to the character; one ramp read, no branch,
+  three's toon light defined before ours replaces it, one uniform, the
+  view's, shared whatever the hour; the weight, coordinate and gain worked
+  from the shader's own text equal daylight.js `crownGlowAt`, and a lamp
+  weighs nothing; the `crownRim` mark on the material and its clone; a
+  missing anchor throws. Switched off (`crownGlowOff` true, what
+  `setCrownGlowPick('off')` sets) or with no view at all, text and key are
+  the pin's exactly and there is no `crownGlow` uniform. No file in `src/`
+  but renderer.js calls `setCrownGlowPick` or names `crownGlowOff` (bar
+  textures.js reading it), the renderer writes the uniform from
+  `solarState` every frame, and R1 is still off. The pictures are
+  `docs/studies/fairway-1-0/p2-crown-glow/make-glow-bold.mjs` and
+  `make-glow-swap.mjs` (local).
+- **The weather as drawn** (piece 2, steps C1 and C3, 4 December 2026) --
+  `weather-look` (15 tests, under a second; the two on rain since step C2: rain
+  counts only under a deck, so `{cover 0, rain 1}` is still a steady frame and
+  the gloom is exactly 1 with no rain; rain darkens the deck by day and the
+  owner's night floor still holds): a steady state gives every
+  factor exactly 1 and every amount exactly 0 at any hour, and every colour
+  helper returns its colour to the bit; below the cover where the light
+  starts to flatten the key and the shade's light are untouched; a full deck
+  puts the key at .35, the shadow at 0, the map held, no god rays and no
+  cloud shade, and the shade's light rises only by day; wherever the sun's
+  map is held its shadow is already exactly 0, and the shadow eases there
+  without a jump; the light only flattens as the cover rises; the banks bake
+  nothing at cover 0 and rise to the deck in whole steps; a deck bake only
+  adds banks (sky-clouds.js `bakeSky`, no bank of the landscape's own sky
+  lost, the streaks byte for byte); a deck at night stays dark and by day
+  keeps the horizon's brightness; the wet tints, sand toward the beach's wet
+  sand, and whole steps; wet bark (`wetMaterials`): only tagged materials,
+  from their dry colours, never compounding, put back exactly, a copy held
+  off the scene wetted and dried with the rest; read as text, renderer.js
+  walks for bark only while wet or drying, keeps the dry colours in a
+  WeakMap, vegetation.js tags exactly two materials, a steady round retakes
+  no environment picture, and the weather block names no shader text,
+  uniform, define, `castShadow` switch or floodlight. `bank-shade` reads the
+  weather's shares into the shafts and the ground's shade, and the deck's
+  soft shade written inside the weather block. **What Node cannot see** --
+  that no program changed, and what the weather looks like -- is checked on
+  the card by the local `docs/studies/fairway-1-0/p2-overcast/shoot.mjs`
+  (`programs`: every program's cache key and active uniforms at clear, deck
+  and back; `roundtrip`, `scatter`, `hold`, `secondcourse`, the pictures).
+- **The shower** (piece 2, step C2, 4 December 2026) -- `rain-look` (16
+  tests, under a second): no rain is today to the bit (effective rain 0,
+  gloom 1, no streaks, the tier's own fog, the water's own values); rain only
+  under a deck; streak counts whole, growing with the rain, never above the
+  tier and pick; the wrap never seen (camera paths: 3 m and 1 m a frame near
+  level, any view at a walking pace; no wrapping streak above 5% of its
+  strength within 60 degrees of the view); a jump of the camera shows the same
+  rain; the window never NaN; the slant follows the cloud banks; the fall
+  worked in doubles; the fog closes in steadily and the longest hole still
+  reads; no glow at night with the lamps off and nothing over bloom under
+  them; how lit the air is by the lamps; the water's values back exactly; the
+  ease; rain-look.js is pure and rain.js's shader is its twin. `rain` (8
+  tests): rain.js built in Node without a card (nothing drawn until it rains,
+  the count rain-look.js gives, none in the overview, the warm-up, the same
+  seed on every copy, drawn from both sides), and renderer.js read as text:
+  `makeRain` only in `prepareRain`, `prepareRain` only behind `rainAhead` or
+  past `weatherRain`'s return, `weatherRain` and `weatherRainDraw` return at
+  once on a steady round, the rain's fog lands between the tier's fog and the
+  far plane, the rain is kept out of the ponds' photographs and their compile,
+  the water's cache key is unchanged and its values are put back. `weather`
+  gains `roundRains` (a round rains exactly when it says so; steady never).
+  **On the card** (local, `docs/studies/fairway-1-0/p2-shower/shoot.mjs`):
+  `counts` (draws and triangles, clear, deck and shower), `programs` and
+  `keys-compare.mjs` (a steady round's programs against the build before),
+  `late` (programs built after the course is up, with and without
+  `rainAhead`), and the picture sheets.
 - **The ball** (rebuilt 11 November 2026; docs/BALL_PHYSICS.md) -- `ball-bench`
   (runs `tools/ball-bench.mjs`: the ball against 148 real measurements, one
   test a section, so a failure names what a player would notice), `aero` (the
@@ -364,15 +625,16 @@ the courses several suites share, and builds many at once on worker threads
   `graphics` (a software renderer -- SwiftShader, llvmpipe, softpipe, Basic Render -- known by its name, a real card not; a machine with one starts on Low),
   `worker-imports` (course.js asks no module that reads the models, and the built page has them once), and the bench's `pathInParts` (a course's cart paths are one network);
   `country` (generator 85: a soft field keeps a plane and takes the point off a crease; no hole lies in a trough on three landscapes), and the bench's `teeCollarTilted`;
-  `seasons` (snow winters' `snowTopped` is by eye, the `wall` capture view; a prairie grass in its own colours by the season, an older family in the landscape's, the bluebonnets' heads kept; a date's meteorological season, flipped south of the equator; a round's season today's or the one picked but never one not yet drawn, a tropical landscape always summer; a record's look in a season; every region's winter, the season's palette moving the turf and never the greens on its own (since 26 November 2026 a landscape's greens follow its fairway's season in one hue, tests/turf-ladder.test.mjs; a spring green in the fairway's hue, never the bloom's), the bare-in-winter rule; every landscape's spring bloom, its months and colours, falling in spring only and none where the months miss it, the wild ground taking it and never a green; tests/built-world and settings-schema carry the Season setting), `twigs` (the winter branches on the real models: the same every time, every twig joined to the tree, each species' twigs filling its own crown's width and height, a child never thicker than its parent, the twin far fewer triangles, a bare tree cheaper than in leaf with its wood in one part and the bark's own attributes, an aspen's trunk marks kept),
+  `seasons` (three seasons, summer the default, the date no longer picking one; a round's season one of the three picked, and anything else -- an old 'today' or 'winter', nothing, nonsense -- summer, the schema's `roundSeasonChoice` agreeing with it (schema 50, 5 December 2026), a tropical landscape always summer; a choice one of the three, a season's look the record's own table; the season's palette moving the turf and never the greens on its own, and summer nothing (since 26 November 2026 a landscape's greens follow its fairway's season in one hue, tests/turf-ladder.test.mjs; a spring green in the fairway's hue, never the bloom's); every landscape's rough green for three seasons; every landscape's spring bloom, its months and colours, falling in spring only and none where the months miss it, the wild ground taking it and never a green; a prairie grass in its own colours through the year, a field in bloom keeping its own; no evergreen turning in autumn. Winter's tests went with its drawing code on 5 December 2026 (eb91f3c4), `twigs` with them. tests/settings-schema checks schema 50's migration to the round's season; tests/round-wind-wiring checks main.js passes the player's pick to every round, keys the cached world on it and keeps the studio and the menu's hole in summer),
   `landscape-map` (the projection puts every landscape on the picture, Alaska and Hawaii in their insets, west left and north up; fifteen reference courses find their own landscape, Key West by the nearest shape, and 37 of 39 landscapes find themselves at their own place; the sea and Scotland are nowhere; an overlay wins over the shape under it; the globe an SVG with its dot, land cut at the horizon, and Hawaii's globe mostly sea),
   `far-heath` (the heath past the near tiles: domes only on heather, at the ground, in the cushions' colours, no shadow; every patch found, one a 2.6 m square within 10% of a full scan; a moor spaced out to the cap; thinner on Low, none without heather or without a reach; the grow-in and sink really in the compiled toon shader),
   `corridor-seam` (no bank where two holes' corridors meet: on played ground where the nearest hole changes, clear of sand, water, paths and tee pads, the sharpest bend under 0.3 -- Lakeshore HZ-2 and Links ST-1, which bent 0.94 and 0.56 with the fade off),
   `blowouts` (Lakeshore Dunes' sand: the field baked on the atlas grid and read back as a linear filter reads it, the gate off the playing lines, water clearance, about a tenth of the dune rough, nothing planted on it, no other biome building a field, and the ground shader asking the same questions in the same order -- a structure check, since no test runs the shader),
   `landforms` (the cartoon overhaul's country between the holes: every recipe names real ground types, the field baked and read back as the blowouts' is, a seed's own bytes, every gate keeping its ground off the playing lines (and the shader opening its gates on a rock tee's outcrop by course.js's own numbers, 7 November 2026), the range flat and plain, each landscape getting the ground it asks for -- off the corridor, clear of creeks, no tree on what will not hold one -- pine straw played from the bytes it is painted with, and the shader painting in the lie's order), `native-slots` (generator 104, 30 November 2026: the third ground slot -- no array unless a record names it, never with a floor, Mountain's meadow keeping every point of rock and scree; California Coast's drift; the Pacific Northwest's native grass under the rough's trees and straw under the forest's; and the ground program built in Node: since 1 December 2026 every generated landscape, Mountain included, has one text and one set of defines, Mountain's third field in the surface field's green byte for byte and `wildFieldC` 1 only there),
-  `twigs` also checks every Meshy tree's bare winter branches are finite (8 November 2026: a zero distance had made 17 NaN);
   `roads`, `paths` and `clubhouse` build their courses with `facilities` on (off on a generated course since 8 November 2026), and terrain-true keeps the Badlands' road check as a to-do;
   `map-relief` (the maps' relief shading: flat ground unchanged, a slope facing the top left lit, its bounds; 8 November 2026);
+  `map-ground-built` (a Course Builder course on the maps' ground, 6 December 2026: no smoke journey plays a built course, so this stands in -- a built world has finite half-extents, its visible map may ask for the tile, its land and its ground answer inside the world and out to twice its half-size, where the hole map now samples, and the fine job runs to the end with every pixel written; it does not draw anything),
+  `map-ground` (the ground every map draws, 5-6 December 2026, 13 tests: 2 m a texel, capped at 2,048 a side in proportion; only a course map that draws the small tile large is the big map; only a map a player can see may ask for the tile; the pace -- the big map back to back, a corner map gently, nothing once no map asks; the hole map draws the tile only where it is no coarser than its own sampling; the turned tile lands where the map puts the world on a hole turned any way; water unlit, ground lit, every texel sampled at its centre, nothing blurred; one pass gives two pictures, the unlit one the colour at light 1, the same water, one lookup a texel; the job run a slice at a time by the clock ends with the same texels as one go; a sliced loop fills every index once in order; the slice plan at both paces; the small tile's light read bilinearly and held at its edges);
   `rock-tees` (Desert Mountain's rock tees, 7 November 2026; its ranges' blind tee shots are measured by the bench's `blind`, not here: on two eighteens, two to four holes tee off an outcrop, the back tee on its pad more than 6 m above the start of the fairway, the fairway itself never rock, the line from the eye on the back tee to 60 m past the fairway's start never blocked, the outcrops' flanks rock; no other landscape grows one).
   `terrain-true` (no two landscapes share their ground; generator 76, terrain true to place: each landscape in biomes.js TERRAIN has the recipe its research names; every recipe finite, seeded and repeatable; the recipes make their shapes -- the Bluegrass's sinkholes, the Hill Country's treads, Ponderosa's cones, the Ozarks' hollows, Florida Palms' few metres (the Bayou's, then the Flatwoods', until they left); Desert Mountain taller, more of it hill and its tops piled with `boulders`, against the Sonoran; and a Florida Palms course is flat, under 6 m from low to high land and less than half Classic Parkland's; and the California Coast's 18 holes (Monterey's until 8 November 2026) have at least three with the sea within 80 m, below its cliff, with nothing in play wet; the Lowcountry's tidal creeks hold the sea in a marsh at the tide line with nothing in play wet, generator 80; the High Plains a flat table with bare playa floors and the Sand Hills' dunes over twice a links', generator 81; the Badlands carved, generator 83: tall summits, prairie between them, lowered and not squashed by the fade and gone at a corridor, the road on gentle ground, the far country standing up, and a built course's far land only rising).
   `builder-skin` (the builder's Paint rock on slopes, src/builder/skin.js: every landscape names a face and an apron; a butte's steep sides painted rock with its apron below and its flat top and the plain left grass; every face and apron the landscape's own, `layersFor`, so no grey rock on a dune; nothing under the holes' turf; added beside hand painting or replacing it) -- and builder-editing's own case for the editor's one-undo-step skin.
@@ -380,9 +642,11 @@ the courses several suites share, and builds many at once on worker threads
   `groves` (the Pacific Northwest's native grass in groves and bands, generator 105: a lone tree and an isolated pair lay nothing, three chained trees make one band holding every trunk, a grove is one piece with the gaps between linked trees filled, a small pocket filled and a big clearing left open; `native-slots` checks it on a real course),
   `stands` (the overhaul's uncleared woods and thickets: every record whole and never reaching within 25 m of a corridor, a stand planted thicker than the open scatter, back from play and on ground that holds a tree, none on the Redwood or the range, the sites and field the seed's alone, and every landscape's far-forest record one the ground shader can take, and its long-grass record naming families the model module carries; the understory trunkless and inside stands only). `tee-corridor` counts the open scatter alone against its target and its tee surrounds, per hectare of ground that can hold a tree (a stand stands back from every tee by design). `instance-cull` (its thinned-twin checks on the rebuilt Redwood Coast's `Blender_RwRedwood_1` since 7 November 2026) holds that a painted crown swaps only to the far twin it ships (or, where the packing step refused one because none kept the outline, `MESH_NO_FAR`, is drawn whole), by `farPainted`, and -- since 9 November 2026, when every model over 1,500 triangles got a far version -- that every painted crown big enough to thin ships one and is drawn with it; that inside the swap's band a crown is held by both meshes with complementary dissolves and a mesh that does not swap carries no level; and that Low (`thinTrees`) thins far trees but never one of the hole, and keeps a flying camera's ring. `low-trees` (the rule itself: every hole of a generated and a built course walked tee to green, none of the hole's trees thinned, a square's share never under its trees'), `ground-lod` (the ground's squares cover it once from near and far, a leaf's triangles are exactly the grid's, and what is drawn coarse stands off the ground the ball meets by under the tolerance in pixels), `far-cluster` (a far version has fewer triangles, the same box, the paint and the winding, and is not made where it would not save; the outline score finds nothing lost in a model against itself and finds missing canes and a clump; thin canes are stepped up past an eighth, and get no far version where none keeps their area).
 - **The roads and the homes' streets** (`tests/roads.test.mjs`): no road, street or lane on play, on water or through anything built; every drive left reaches a road down a lane; every street joined; a house's front away from the fairway; a mailbox on the verge. The bench's `roads` metric holds the same rules over every landscape, but its fixture has homes off: run `node tools/bench.mjs roads --tier full --set homes=true` after a change to them.
-- **The world round the holes** (Architect's pieces, the generator's since 2 November 2026, on every course but the range; the Architect suites -- `designer`, `architect`, `biome-architect`, `hand-tools` -- went with it, and `occasion` and `leaderboard` with tournament week). `paths` (cart paths: a network a course long, never within 10 m of a green, no step steeper than 30%, a dozen sharp corners at most, the path its own lie and never on a green, tee, sand or water, nothing planted or built on it, out of play beside its hole, free relief off it stance and all and no nearer the hole, a creek it crosses bridged, and a ball dropped on a bridge stopping on its deck, in the penalty area; one network, every end on another piece or well clear of it, no short jog joined at both ends -- PA-2 Midwest, whose hole 10 pull-off sat in a pocket, included; no building or house on a path or with one through it, and the footprint test itself; no end stopping within 12 m past a junction or running on 8 m past a path it crosses; no more than 2% of ends folding back on themselves; **every path over water is a bridge**, on every landscape -- no path point over a stream, pond, lake or ravine off a bridge, the clubhouse's link included -- and `paths` holds the clubhouses' height table to the models). `waterworks` (each landscape dresses its ponds its own way; rip-rap at the water and never on a green, tee, sand or path; fountains in open water, two at most, only where the landscape has them). `paths` also holds the owner's rule of 2 November 2026 -- no right angles, no dead ends -- on the courses that meet it and as a budget on the rest; `roads` (no road or lot on anything played on seven landscapes; the lot beside the clubhouse, full or half size; a public road and a drive wherever a straight dry edge allows -- not on the Keys; a ball on a road reads Road, past the road is out of bounds), `story` (every landscape its own walls, farm, ruins, landmark and circle, the Heartland's corn by its red barn; everything out of play, off the paths and the water, nothing grown inside a building; a wall stops a rolled ball and is never out of bounds). `life` (every landscape its own animals; nothing on a played surface or inside a tree). `yardage-book` (a page a hole, the PDF well formed by the range report's check, every hole's number, name, par, carries and what is left). The pause menu's *Yardage book* item is not driven by a smoke journey. `clubhouse` (every landscape's course has one; clear ground, facing the first tee, nothing grown or built on it or its lawn; the path reaching its door; a ball fired at it stops against it and is never out of bounds for it, with residential out of bounds on or off). `markings` (stakes, posts and rakes, every kind present; none in water, on a path, green, tee or sand; every pond staked and every bunker raked; posts at their distance just off the fairway; every rake in its bunker's sand at least a metre in; nine divots in ten within 16 degrees of the line to the green). `surface-field` (bunkers past the slots and only those marked; no field without one; the baked field's 0.5 line on the bunker's edge within 15 cm; the packed table texture keeps each table where the shader reads it; a turned green is one shape to `greenDistance` and `greenPoint`, and an unturned one the plain formula to the bit). `fountain` (the owner's review: every drop a parabola from the nozzle, apex 2.9-4.3 m, landing within 3.5 m; the plume filled from the water to the top at any moment; it moves; the same seed draws the same fountain; rings spread and fade, the jet breathes about 3.7 m). `hole-names` (every hole named, all different, Home last, seeded; no famous hole's nickname; the crest an escaped SVG; the flag red front, white middle, blue back where the cup actually is).
+- **The world round the holes** (Architect's pieces, the generator's since 2 November 2026, on every course but the range; the Architect suites -- `designer`, `architect`, `biome-architect`, `hand-tools` -- went with it, and `occasion` and `leaderboard` with tournament week). `paths` (cart paths: a network a course long, never within 10 m of a green, no step steeper than 30%, a dozen sharp corners at most, the path its own lie and never on a green, tee, sand or water, nothing planted or built on it, out of play beside its hole, free relief off it stance and all and no nearer the hole, a creek it crosses bridged, and a ball dropped on a bridge stopping on its deck, in the penalty area; one network, every end on another piece or well clear of it, no short jog joined at both ends -- PA-2 Midwest, whose hole 10 pull-off sat in a pocket, included; no building or house on a path or with one through it, and the footprint test itself; no end stopping within 12 m past a junction or running on 8 m past a path it crosses; no more than 2% of ends folding back on themselves; **every path over water is a bridge**, on every landscape -- no path point over a stream, pond, lake or ravine off a bridge, the clubhouse's link included -- and `paths` holds the clubhouses' height table to the models). `waterworks` (each landscape dresses its ponds its own way; rip-rap at the water and never on a green, tee, sand or path; fountains in open water, two at most, only where the landscape has them). `paths` also holds the owner's rule of 2 November 2026 -- no right angles, no dead ends -- on the courses that meet it and as a budget on the rest; `roads` (no road or lot on anything played on seven landscapes; the lot beside the clubhouse, full or half size; a public road and a drive wherever a straight dry edge allows -- not on the Keys; a ball on a road reads Road, past the road is out of bounds), `story` (every landscape its own walls, farm, ruins, landmark and circle, the Heartland's corn by its red barn; everything out of play, off the paths and the water, nothing grown inside a building; a wall stops a rolled ball and is never out of bounds). `life` (every landscape its own animals; nothing on a played surface or inside a tree). `clubhouse` (every landscape's course has one; clear ground, facing the first tee, nothing grown or built on it or its lawn; the path reaching its door; a ball fired at it stops against it and is never out of bounds for it, with residential out of bounds on or off). `markings` (stakes, posts and rakes, every kind present; none in water, on a path, green, tee or sand; every pond staked and every bunker raked; posts at their distance just off the fairway; every rake in its bunker's sand at least a metre in; nine divots in ten within 16 degrees of the line to the green). `surface-field` (bunkers past the slots and only those marked; no field without one; the baked field's 0.5 line on the bunker's edge within 15 cm; the packed table texture keeps each table where the shader reads it; a turned green is one shape to `greenDistance` and `greenPoint`, and an unturned one the plain formula to the bit). `fountain` (the owner's review: every drop a parabola from the nozzle, apex 2.9-4.3 m, landing within 3.5 m; the plume filled from the water to the top at any moment; it moves; the same seed draws the same fountain; rings spread and fade, the jet breathes about 3.7 m). `hole-names` (every hole named, all different, Home last, seeded; no famous hole's nickname; the crest an escaped SVG; the flag red front, white middle, blue back where the cup actually is).
 - **The ground a ball plays from** -- `grounds` (the overhaul's ground types: a row in every table -- bounce, roll, skid, lie, relief rank, roll hop, sound, map colour, HUD label -- no restitution a dropped ball could gain height from, the orderings that make each one itself, what may stand on each, a pitch running further on rock than in heather, the shot card naming the ground).
 - **The carpet round the camera** -- `floor` (floor.js, Fairway 1.0 piece 1 slice 1: since the last five (30 November 2026) every landscape has a carpet and none names `none` (a record of nothing but `none` still resolves to the old ring), its rough a lawn but Seaside's and Badlands' fescue kinds and Desert Mountain's scrub, and on every carpet every ground that grows grass has a kind; the last five's ring wholly of rough against 0.9.24's ring at the landscape's own tufts a tile plus the course-wide blades it frees, on every tier, with Desert Resort's full lawn (every tier) and Redwood's (Low, Medium) pinned at their triangle counts and biomes.js `THINNER`'s version of each under; Southern Pines' wiregrass one draw a tile over the old ring's bound, said in the test; the scrub kind seven fine blades with its records' shares, `vary` the family's shape with the stands' variance and nothing else, and floor.js `GROUND_TONE` found in ground.js's hardpan and waste text; a ground's entry may carry the landscape's own height for its kind and nothing else of the kind moves, `colonyShapes` is not a ground and sets the colonies' draws, each landscape's native carpet tops out no taller than its shortest long-grass family's tallest clump, and (since stage C) each landscape's native ground grows its leading long-grass family's stand, still a fescue kind, with no stage-B `accent` override left; every tier's ring reaches the end of its fade from anywhere in the camera's tile; tiles nearest first, (2r+1)² of them; 1,600 candidates a tile or fewer on every tier; every tier draws the same jittered grid, one patch a cell, from the carpet's own hash, and a lower density grows a subset of a higher one's patches where they stood; the thinning with distance keeps every patch near the feet, falls monotonically to its share by the fade, and its GLSL is written from the same numbers; the paint at a spot is the tint on flat open ground with the cues off, lighter on a crown and toward the sun, darker under trees, drier on a slope; every number of floor.js `PAINT` is found in ground.js's shader text in the expression it comes from (a number changed on one side only fails; a new term or reordered formula does not); the ring centres on the ball in play, else the camera, and slides there -- only for a play camera, and held on the ball out to 48 m so a camera at the 40 m line does not swap it; a patch seeded, its kind's blades, no taller than one, its roots inside its footprint; since p8, nothing cleared for the ball, the aim or the camera -- `CLEAR` the lane alone, nothing lowered round the ball or on the aim's side, only heights in the lane under the eye's line to the ball, its GLSL written from the same numbers; the carpet's patches' triangles under the old tufts' and their draws no more, on every tier, every carpeted landscape (`patchBudget`, the patches only); since the review (30 November 2026), the heath and the forest floor fading on 0.9.24's 28-48 m or further, on a ring that reaches the fade's end and is no wider than the old ring, with no more cushion candidates than it had; across the rough's edge with native ground the share of native patches following the paint's share and their mean height rising evenly with it, each ground's own kind and height at either end and a tee's edge still holding native grass to the lawn's height; a tip worked out against its own ground and two grounds sharing a mesh only where their tips agree within `TIP_MERGE`; the paint read again on a cue or tint moved, or the sun turned past 3 degrees and not before; a shader patch that misses throwing; the long grass's old models' triangles and parts read from the shipped meshes; and, since step 2 stage A, the long-grass colonies on a carpet landscape -- since stage C each its own family's (floor.js `FAMILIES`): all nine families and tall fescue with a look and every family a carpeted landscape plants with a colony shape; a colony patch 12 to 40 triangles, heads counted, grown by no ground's carpet record, taller at the middle than the rim, each blade's root its base's middle and each head's vertices its own colour, the heads its family's (none for sedge, three fingers for bluestem's turkey foot), standing on stems above the leaves within the patch's height; a family's blades splaying out (sedge) or any way (fescue), drooping (sedge lower than wheat), taller blades further toward the accent, the stand's tip half way from the paint to the family's colour at each blade's point on its run, and no stand carrying heads or more blades than the lawn the budget counts; a short clump no narrower than one `COLONY.seen` tall and none wider than 1.3 of its shape; a colony's heads, root share and variation packed into its instance colour and back out (in float32 too), the tip done to as the paint did to the ground's base, and the shader written from the same numbers; stage C's native stand past the carpet (no longer built: `NATIVE_LOOK.farStand` 0) spending its count evenly, covering its ground and never over its cap; since the native look (30 November 2026), a stand blade showing a third of its tip colour straight and 77% at a ramp of 4, every family's stand kind within the lawn's 14 triangles a patch with a head of four triangles or fewer on a share of its patches, its heads' own colour taken whole and shaded toward the base, the stand landscapes' Low and Phone colony clumps no more triangles than stage C's and the full clump broader but not more, Seaside's colonies, native carpet, streaks and ground unchanged, the under-tint's ratio taking the paint its share of the way to the leaf, and no far stand on any tier; pine straw's painted share following the ground's five samples and blend and the carpet giving way to it; a clump today's height at a colony's middle and never taller further out; and the colonies' triangles and draws under the clump models' on every tier, every carpeted landscape, from each family's measured models). **`carpet-wiring`** (the review) builds Seaside's, Classic Parkland's and (since the last five) each newly carpeted landscape's vegetation in Node, grows the ring round a ball 23 m ahead of a play camera, and compiles every carpet material against three's own toon shader: the carpet's clearance and fade, the colonies' clearance and (Seaside's, the only far blades since the native look; Parkland has none) the far blades' sink are in the text (every carpet patch throws on a miss); the far blades also end at a reach (their own `beyond` sink, each mesh carrying `cullReach`), and on every tier that reach is at least the long grass's and starts shrinking no nearer than 100 m; Seaside's cushions and far domes fade on one range from the ring's centre, with tiles at the ring's outer row; every landscape grows a carpet, and the last five (Prairie on native ground, Badlands, Desert Resort and Redwood on rough, Desert Mountain on hardpan) and Southern Pines on its waste build, grow round the ball and compile on High, Low and Phone with no old-ring fade (until the last five this held the Prairie's near ring as 0.9.24's text); Desert Mountain's scrub one mesh; Southern Pines' wiregrass its own mesh, rooted in the sand's paint, the aim line over it; Badlands' course-wide blades ended at the far-blade reach; Parkland's native stand (tall fescue's stand kind) tipped against the native ground, each blade at its own point on the family's run and each head its own colour shaded toward its base; every carpeted landscape's colonies grown only in its own families' kinds for the tier (`colonyKindFor`), in no more meshes than the models drew, every vertex its family's colour (a stand landscape's body darker and richer, its heads their own colour), heads only where the family has them, each instance's packed colour sound and the colonies' shader writing three's vec4 colour; on Hawaii and Florida, High, Low and Phone, no far stand mesh, no native patch and no single scatter blade on native ground (within 0.9.24's course-wide count, which is not spent there at all); the ground shader's text painting native ground with the under-tint and the far tint on the carpet's own thinning and fade, and the Pacific Northwest's painter rooting its blades in the same ratio, set on the ground's uniform, centred on `floorFocus` (Seaside: no tint); since the tussock round (30 November 2026), on all nine stand landscapes the far native paint from the uniforms vegetation.js sets nearer the palette's native colour than the rough's and no more than `NATIVE_CAP` (.25) of the way to the stand's leaf (it prints each landscape's figure), the painted tussocks' mean the JS twin's; (but on the owner's green, floor.js OWNER_TINTED: Florida, Hawaii and the California coast, held at the tints he chose); since p8, Florida's and Hawaii's stands fine and continuous on the carpet's one material, the ground's text without the tussocks, no carpet or colony shader reading an aim or shrinking a patch for the ball, and the view's grass top for the aim line (the stand's top on native ground, nothing on a fairway; Prairie's bluestem since the last five, when no landscape is off a carpet) (and in floor.test: the cover lever's share and subset, the lane under the eye's line to the ball, Florida's plume slim); Northern Woods' colonies in its own tone; every carpet material lowering the lane by each blade's own root; the colonies on Florida, Hawaii, Lowcountry, Parkland, Southern Pines and Mountain on Low and Phone no more triangles than pinned; a cue moved rebuilds every tile and repaints the colonies on Parkland, and on Seaside repaints every far blade mesh too, a 1 degree turn of the sun does not and a further 5 does; and a free camera keeps the ring at its own feet. **`carpet-contrast`** (the rough's contrast, 30 November 2026) holds the lawn's and the stands' colour levers to the paint at every stop of floor.js `CONTRAST_STOPS` (since the last five also the Badlands' `grama` rough at the stop drawn: its levers the lawn's, within 1% of the paint from every height, tier and distance, and over the stop's contrast floor, through the same rasteriser at grama's own height): the stop drawn is one of them and the lawn and stands carry it, each stop stronger than the last; each blade's spread averaging 1 by area with stems and heads untouched, and carried in the ramp's root colour so a ramp of 4 scales the whole blade alike; each patch's colour averaging 1 over a tile and any 8 m circle, a lighter patch a touch yellower, and a kind without the levers (Seaside's fescue) exactly as before; every family's stand moving its average under 1% for a cream-over-green and a green-over-gold look, its run never past its cap; the same triangles a patch; and, through a small rasteriser of real lawn patches over flat paint (tests/carpet-contrast-raster.mjs, not a test file), each stop within 1% of the paint from 13 degrees to overhead and at 0 to 24 m past the ball with the card's thinning, the fade and the densities 1, .75 and .5, and its s.d. between screen pixels at the ball above its own floor (5%, 7%, 9%). Since the carpet's end (1 December 2026) it also holds that end, on High, Low and Phone from knee height, the play camera and a slope falling with the eye (seen at a constant 10 degrees), in 4 m bands from the ring's centre over the paint with its detail-atlas grain: the mean within 1% of the paint in every band and .2% past the carpet, the texture falling no more than 5 points from band to band, and from the fade's start on within 1.5 points of the bare paint's own; and that the lawn's mottle is on the card (`patchColour` gives the paint alone, `easeGlsl` carries the same numbers). How the carpet LOOKS is judged in pictures (`tools/capture/overhaul.mjs`, views `rough-eye`, `rough-feet`, `h1-tee`, and `colony-eye` for a colony, on Ultra, Low and Phone; `tools/capture/rough-ball.mjs` for the ball in the rough, the aim line, the same with the clouds' shadows off, the ball in a long-grass colony, and two wind stills; since stage C with `--ground edge` and `--ground native` on every carpeted landscape, and `--build` for the same stills from the kept 0.9.24 build). Not seen: High and Medium, the carpet from a moving camera, gust fronts in motion; the frame rate not measured.
+- **The ramp's clamp** -- `grass-ramp-clamp` (5 December 2026): floor.js `RAMP_FRAGMENT`'s factor, read from the shader text and run in JS, keeps a blade's colour between its root's and its tip's a little outside the blade (x and y slightly below 0, or past 1, ramps 1, 3 and 4), equals `rampAt` inside it, and the text carries `clamp(vRamp.y,0.,1.)`; the old `min(1.,vRamp.y)` is shown to throw the colour past the tip (RESEARCH *The grass's shimmer*).
+- **When the graphics are lost** -- `graphics-lost` (5 December 2026): the words graphics-lost.js picks: lost while running says the graphics stopped and offers Reload, and calls the round saved only when told it is; a startup whose message names a block or a context loss (the browser's own reason, joined to three's generic error) says to quit the browser completely, by file or served page; any other startup failure keeps the old needs-WebGL-2 words; none of the new words carries jargon. The wiring in main.js is played by the smoke journey `graphics-lost`.
 - **The carpet's performance pass** -- `carpet-perf` (1 December 2026): the thinning hash's GLSL text run as uint arithmetic against floor.js `thinHash` (equal on 20,000 points, evenly spread); `tileShown` never cuts a patch the shader's keep would show, on High, Low and Phone, nor any patch of a group with heads short of the fade's end; real rings (Parkland High and Phone, Desert Mountain Low, Southern Pines and Hawaii High) hold each mesh at exactly the patches that grew, in hash order, the hash of the position the card reads, and drawn to the bound; the carpet's keep and its early out come before the wind's gusts in the compiled text; the plain and the eased carpet are one cache key and one text on Parkland, Hawaii, Desert Mountain and Southern Pines, and the eased uniforms carry the numbers the text carried; on every lawn-rough landscape whose scatter is skipped whole, the old per-blade test finds nothing it would have drawn. Since the card's round (the same day): the carpet's one-tap shadow chunk (the 2D taps gone, the cube shadow kept, the shared chunk untouched, the carpet's program inlining it); the dark point light's skip on three's lights chunk and on CSM's, run through three's own loop unrolling for two lights with the braces matched, the text either side of the point lights' block unchanged, and applying it twice changing nothing; the lane's early out in the compiled text. Since the processor's fixes (the same day): after the ring re-centres it holds no tile `Group`, every carpet mesh sits at the identity with `matrixAutoUpdate` off and `renderOrder` 0, and the meshes, their order and their settings are those of the module loaded with `FLAT_TILES` off (`tests/switched-off.mjs` loads a src module with one switch line flipped). `instance-cull`: an empty see-through copy is out of the scene and keeps its buffers and geometry with no dispose call, a copy with trees is in and its material is still found by a walk of the scene, and with `SEE_COPIES_ON_DEMAND` off every copy stays in.
 - **A cloud's shadow on what the wind moves** -- `cloud-shadows-wind` (30 November 2026): a tree's, a tuft's, a rooted tree's, a flower's and a plain toon material, each with the cloud shadows applied, compiled against three's toon shader through three's own include step: the world position the shadow is read at is written after the projection and read by the fragment (on a wind material it was never written until then: windMaterial replaces the `<project_vertex>` the patch hooked), and a shader with nowhere to hook is left whole rather than half patched. Since 1 December 2026: no matrix-matrix product is left in the haze's and the cloud shadows' hooks (world-point.js), and the carpet's per-vertex haze and cloud shade (`CARPET_HAZE_AT_VERTEX`, off in the game) compile to a text with one world point, in the right order, whose values on black and on white give the haze whole.
 - **Drawing, by structure only** (no test loads `renderer.js`) --
@@ -414,7 +678,208 @@ the courses several suites share, and builds many at once on worker threads
   local), `glsl-reserved`,
   `three-namespace`, `flood-shadows` (five samplers since the tables were packed), `instance-cull` (also: a mesh with a reach drops
   whole squares past it and only those; a near-shadow plant casts into the nearest map alone; the Phone tier's shorter near ring drops the squares behind the camera, and the next cull has 60 m again; its own thinning figures set by its cull and cleared by the next; since Fairway 1.0 a cleared tree on a mesh that asks is drawn see-through by its own mesh, its level in its colour, cast into every map, and solid again when cleared no more; a mesh that does not ask is hidden as before, and the see-through mesh is warmed with the rest; the see-through pattern is the 4x4 ordered matrix, level L dropping exactly L of 16; the near ring keeps the same squares with NEAR_UNSEEN on or off, out of view past 25 m counted unseen), `occlusion`, `clouds`,
-  `mist`, `daylight`, `floodlights` (also, since 8 November 2026, no more live lamps than a card's
+  `mist`, `daylight` (its bounce check reads the sky half through `hemiSky`
+  since 3 December 2026; its "no lit shelf just below the horizon" checks
+  the ground tint, `tintAmount` and `nightness`, and no longer the air's
+  tint, which stays twilight to six degrees under on purpose; since B2 step
+  1 the crown glow's curve: nothing from 20 degrees up or at and under the
+  horizon, whole from 6 to 2 degrees, rising from 20 to 6, never above 1,
+  0 at every landscape's noon and whenever the moon is the key light, dawn
+  the same as dusk), `evening-fill` (Fairway 1.0 piece 2, step B1, 3
+  December 2026: the hemisphere's sky half at a low sun; 11 tests -- `off`
+  is the old arithmetic at every hour; every strength is the old light
+  with the sun 25 degrees up or more, and the old night to the last digit
+  from six degrees under (`DUSK_END`, since the light after sunset); from
+  the horizon up the medium light is the light before the hold, to the last
+  digit (pinned at five hours on three landscapes); after sunset the light
+  a player is shown (sky half x `hemiScale` x `exposureScale`) never rises,
+  holds exactly half golden hour's from 1.5 to 3.5 degrees under and never
+  exceeds sunset's, and `off` holds nothing; between 15 and 3 degrees
+  the value rises by the strength and the hue cools; the ground bounce never
+  rises from 12:45 to 22:00, and below 3 degrees the sky half only falls; a
+  landscape with no light record, an unknown strength or a broken one fall
+  back; golden hour's lift per strength pinned), `crown-glow` (Fairway 1.0
+  piece 2, step B2, 3 December 2026, rewritten 5 December for the owner's
+  Bolder 1; 5 tests: the glow's numbers pinned (`CROWN_GLOW_CEIL` 1, the
+  powers 2 and 1, the gain 1.5) and `crownGlowAt` on a round crown with
+  the sun dead behind it -- nothing moves at glow 0 or with the sun behind
+  the eye, the coordinate never below the unglowed one or past the
+  ceiling, the gain never under 1, the light never below the unglowed
+  light, the middle of the disc unmoved and darker than its outer part,
+  the weight never falling outward, the worked rows (r .5, .866, 1), and
+  a floor kept as the reason it is a pull; the shader's weight is times
+  `isSun` (a lamp adds nothing) and its added light times the light's
+  colour; the share of the disc that rises by one ramp step printed, more
+  than half of the outer half; R1, built and
+  switched off: the game's `CROWN_SHADOW_CODE` is true and its crown carries
+  no head, and with the switch turned (a copy through switched-off.mjs) a
+  painted crown's program, built as three builds it (includes, light counts as numbers,
+  loops unrolled, three's defines first) and run through a small
+  preprocessor that throws on any `#if` it cannot read, has no shadow
+  coordinate, no shadow-only world position and no `getShadow(` by day,
+  with CSM's cascades, and under the lamps' spot shadows (where the
+  lamps' own coordinate stays), while the same preprocessor finds them
+  all in the game's own form, and R1's text is the game's plus the head
+  byte for byte; bark keeps its shadow; and every mesh on a crown's
+  material, the cull's copies included (which keep `rimLit`'s patch), has
+  `receiveShadow` false on three landscapes and all
+  five tiers. R1's crowns are built with no view, so without the glow: R1
+  and the glow together are not tested. The glow's curve itself is in
+  `daylight`), `greens-lit`
+  (Fairway 1.0 piece 2, step B3 and its savings, 4 December 2026; 13 tests:
+  the low-sun curve -- 0 from 20 degrees up and at and below the horizon,
+  whole from 8 to 2, no step anywhere, and on every playable landscape 0 at
+  noon, under .01 at its default hour, no step through sunrise or sunset and
+  dawn as dusk; the strengths, medium the default, the uniform the curve
+  times the strength; the reach -- 1 on the green, 0 past 1.5 m and on sand
+  and water, no step at a collarless green's edge; the shadow term -- a lit
+  pixel never moves, a shadowed one gets back lift x share and never more,
+  and the share let back printed by sun height and strength; `thinGroundShadow`
+  on three's and CSM's lights chunks, with and without light-skip, changes
+  only the directional shadow's strength (once and three times), never the
+  lamps'; the four switches' defaults (B3 on at Medium since 4 December
+  2026, the owner's word; the key v89); the ground program, built in Node:
+  a switched-off copy (through switched-off.mjs) has no trace of B3, and
+  the committed ground.js, B3 on, is that off text plus exactly four
+  additions, no new sampler, one text for any strength; P1's text is the switched-off text
+  plus the skip and nothing in the skipped block writes outside it or takes
+  a derivative; P2's processor terms equal the shader's over 4,000 sun
+  directions and its text and uniforms; the Phone baked fragment is
+  4edf5a87's word for word by default, B3 adds only the alpha (one minus the
+  weight), P3's difference is `2 w (1 - w) (sa - sb)^2`; the renderer's
+  wiring by its text, the bake's clear left at alpha 1. The program text
+  against the commit before, to the byte, is
+  `docs/studies/fairway-1-0/p2-greens-lit/before-text.mjs`, local, with
+  git), `far-shadows` (Fairway 1.0 piece 2, step B4, 4 December 2026; 12
+  tests: the switches, one tap on and the ease on at A; the ease, the reach
+  fade and the lift with the eye's height at their ends with no step, the
+  start always below the end, the overview with neither ease nor fade, and
+  Off exactly 1 everywhere; the small step the ease A would make at the
+  100 m seam in the screen's corners bounded under half a percent; CSM's
+  sun line found once in three's real chunk, with and without light-skip,
+  never in the stock chunk, and made one per cascade, the nearest verbatim,
+  checked through a small preprocessor for each unrolled cascade; the
+  floodlights' line and the light-skip marker untouched; B3's scaling after
+  B4 in every combination; the ground program in every combination of the
+  two switches and the fallback with B3 on and off: without cascades (and
+  with CSM's chunk left installed after High to Low) the switched-off
+  text, key and uniforms, with cascades exactly the planned additions and
+  no new sampler; the committed ground.js carries the one tap and the
+  ease at A, only with cascades, and without them no program is handed
+  the ease's uniform. The text against the commit before both, to the
+  byte, is `docs/studies/fairway-1-0/p2-far-shadows/before-text.mjs`,
+  local, with git), `sky-clouds` (Fairway 1.0
+  piece 2, steps A2 and A3 and bank shadows steps 1, 4 and 6, 3 and 4
+  December 2026; 36 tests: the bake is 512 x
+  512 RGBA8; the banks' R and G are A2's byte for byte (hashes taken before
+  A3) and the streaks' amount touches only B; B holds streaks in
+  proportion to the record (none at 0, more with more, under a sixth of
+  the sky at the most) and every landscape sets its own amount; the same
+  for a seed and different between seeds; a missing or partial record
+  bakes the default; all three channels tile across both edges, by the
+  mean and worst step at the wrap against the busiest column inside, with
+  a control that a cropped bake fails the same check; every
+  one of the 15 landscapes carries its own `cloudBanks` record and the bake
+  lands within 2 points of its cover; the desert sparse and the northwest
+  heavy; a bake under a loose 500 ms; the drift follows the wind's bearing
+  and strength; the banks' light is the real sun by day and moves only in
+  small steps across sunset, where the dome's own `sun` jumps; noon's lit
+  side is the old cloud white, golden hour's lit side warmer and brighter
+  than its shade, midnight dark; the streaks white and faint at noon
+  (`STREAK_DAY` of their evening opacity), full and warmer than
+  the banks at golden hour and nearly gone at night; the wide glow faint
+  at noon, strong at a low sun, zero at night and turning under 2 degrees
+  a three-minute step across sunset; the GLSL has no `fbm`, exactly two
+  texture reads (the streaks from the first one's B), the streaks faded
+  out toward the zenith by `STREAK_FADE` and weighted across their axis
+  (the bake returns a unit `streakAxis`, the same for a seed, which the
+  streaks lie along), no reserved words and
+  no integer literals, and declares the uniforms `addSky` supplies; and,
+  read as text, `addSky` has lost the noise and its uniforms, keeps the
+  moon's noise, draws the glow before the stars, the streaks and then the
+  banks after the stars and the moon, and sets the texture's wrapping,
+  filters and mipmaps; and the bank shadows' arithmetic, which the dome
+  and the ground's bank shade read since steps 2 and 3 (RESEARCH, *Shadows
+  from the painted banks*):
+  the ground scale is the dome's, 12 km a tile, and no landscape's `size`
+  changes it (every record's shade share over a tile within a point of its
+  cover); the read is the card's bilinear on R at texel centres, repeating,
+  with the cut's band pinned; from 3,000 random ground points, light
+  directions (down to the plane's clamp) and times, the dome standing there
+  and looking at the light reads the same uv as the ground, in float32 as
+  the card adds it, within a millionth of a tile; the ground's shade does
+  not change when the camera moves, while the dome's offset moves with the
+  walk; the shade drifts at 9 + 1.6 x wind m/s toward the wind's bearing,
+  the dome at the same rate; the wrapped offsets stay in [0, 1) (in
+  float32 too), equal the unwrapped sum modulo 1, and keep a float32's
+  precision 50 km out and 100 hours on; the hard footprint's share over a
+  tile lands within 2.5 points of cover .12, .3 and .46; and the strength is
+  full at noon and half under the moon (`MOON_SHADE`), none on the horizon,
+  and walking every landscape's evening and morning a game minute at a time
+  it steps under .12 a minute, is 0 on both sides of every sun-to-moon swap,
+  and its pattern moves under 150 m a minute while it is on; the moon at
+  half (4 December 2026): by day the strength is the fade alone, by night the
+  fade on the moon's height times .5, a solar with no `sunUp` is the sun,
+  and walked ten game seconds at a time on every landscape it is 0 on both
+  sides of each swap and steps under .03; step 6, the soft shade: the two
+  numbers in one place with B the default, A, B, C in order and the blur's
+  radius 3; the soft cut
+  monotonic in cover, 0 at the band's foot, 1 at its top, a half at .5;
+  `bakeBankShade` writes A once and nothing else, bakeSky still leaves A at
+  255, and the twin's level 0 is A's bytes (built from R, the same before
+  and after A is written); the blur keeps the footprint's mean, and a texel
+  with only full footprint (or none) for 9 texels round is in full shade
+  (or none); the twin's levels are 2 x 2 averages read trilinearly and
+  clamped; and per option on Classic Parkland, the Pacific Northwest and
+  Desert Resort, printed and bounded round what was measured: the edge
+  width (A 30 to 65 m, B 110 to 170, C 190 to 290), the half-way line
+  within 4 texels of the drawn outline (6 for C), full shade on more than
+  a quarter of the cover and the mean within .06 of it; step 4, the sun's
+  shafts behind a bank: one tap of `sunCover` is the dome's own lookup
+  toward the sun from the camera at 500 places, times and heights; the
+  cover is 0 to 1, exactly 0 often in clear sky (full shafts) and exactly 1
+  often deep in a bank, 0 once the whole patch is under the dome's horizon
+  fade and never above the fade of its top tap part way up it; and with
+  wind 20 mph and the camera still, ten minutes of frames at a sun 8, 12,
+  30 and 60 degrees up cross banks and step under .08 a frame, under a
+  quarter of one tap's step), `bank-shade` (bank
+  shadows steps 2 to 6, 3 and 4 December 2026; 8 tests, read as text: the
+  ground's GLSL read carries the twin's own scale, one `textureLod` of A at
+  `bankBlur` cut by `bankSoft` (nothing of the crisp .488 to .512 cut), no
+  derivative, branch or loop, and done in JS with the scale from its text
+  and the band and level from the uniforms equals `bankShadeAt` at 300
+  points for the default and each of options A, B and C; the soft shade's
+  uniforms start at the constants (B), each build gets its own, nothing in
+  renderer.js, main.js or cloud-shadows.js writes them, and A is written in
+  the shade's block before its uniforms and nowhere else; the dome's lookup is
+  `q*bankScale+bankOffset` with no clock and no `bankWind`; one form only
+  since step 5: cloud-shadows.js exports no switch and no disc packing, its
+  uniforms are the six the bank read needs, no material carries a
+  `BANK_SHADE` define, no disc uniform is left in the shader text and
+  src/clouds.js is gone; a patched toon shader run through a small
+  preprocessor makes one read of the bank texture (one sampler, as before),
+  applied on a line with no
+  branch round it, declared before main, and none at all where spot-light
+  shadow maps are counted (the shade there is 1); the vertex shader writes
+  the world point and reads nothing; a material is patched once, and the
+  patch reaches the toon, Lambert, Phong and standard templates sharing the
+  dome's texture; in renderer.js `updateBankShade` writes the dome's offset,
+  the ground's shift and a strength of 0 under the floodlights from one
+  `bankShadeFrame` with `elapsed`, called after the clock and the camera
+  move and before the draw, the water probes' own offset, the shade built
+  only with `quality.clouds` and the dome's texture, `cloudDepth` written
+  once, and nothing of the 3D clouds, their packing or the switches left;
+  step 4: the shafts' strength reset to 1 each frame, worked out only where
+  shafts are drawn and not after sunset, from `sunCover` at `sunDir` and the
+  frame's offset, multiplied into godrays.js's intensity, before
+  `godRays.render`; and only High and Ultra have a cloud depth, the other
+  three tiers 0. `clouds` (the 3D clouds' discs, drift, wrap and fade) and
+  `cloud-pack` (the discs packed for the view) were deleted with what they
+  tested in step 5; the one living idea in them, that the shade falls where
+  the light throws it and not under the cloud, is `sky-clouds`'s *from any
+  ground point the dome shows over the light exactly what the ground reads
+  there*),
+  `floodlights` (also, since 8 November 2026, no more live lamps than a card's
   shaders hold: `lampBudget`), `distant-flags`,
   `auto-resolution`, `ui-scale`, `roll-hop`, `toon-ramp` (the overhaul's coloured
   ramp: grey without a shade colour, brighter step by step in every landscape,
@@ -476,17 +941,23 @@ the courses several suites share, and builds many at once on worker threads
   stylesheet's sizes match the rules, the two font files are local woff2
   with their licence, text escaped).
   `ui-settings` also checks every in-round setting is a tab of the one
-  Settings window and only the monitor opens a screen. The smoke harness reaches
-  settings through `t.settings(tab)` (pause → Settings → the tab), Tools with T
-  on the round screen (the pause list's Tools row on a phone), the cameras with
-  C and G, and the mid-round group through *Golfers & rules*.
+  Tools & settings window and only the monitor opens a screen, that the tools
+  tray is its first tab and never a `renderPanel` panel, which tab the window
+  opens on (`windowTab`: the one asked for, else the last used, else Tools),
+  and that T opens it on Tools or closes it from any tab (`toolsKeyStep`;
+  5 December 2026). The smoke harness reaches settings through
+  `t.settings(tab)` (pause → Tools & settings → the tab), the tools through
+  `t.tool(id)` (the TOOLS tab if the window is open, else T on the round
+  screen, else on a phone the pause list's Tools & settings row and the TOOLS
+  tab), the cameras with C and G, and the mid-round group through *Golfers &
+  rules*.
   `keys` (UI/UX pass: every key listed once, Tab is the numbers and ? the
   list, each tool's key matches, the swing strip by input, main.js answers each
   key, a step passed without what it needs is not ticked, and Esc on a step
   sheet goes back one step, closing only from the first). The smoke harness's
   `closePanel`/`closeDrawer` press Escape until the sheet is gone, and
-  `leaveMonitor` closes the Settings window that Esc in the monitor screen goes
-  back to.
+  `leaveMonitor` and `closeTools` close the Tools & settings window (by its
+  "Close Tools & settings" button) that Esc in the monitor screen goes back to.
   `round-hud` (phase 1: what the round screen's pieces say -- hole slab, conditions,
   club, scores with a real minus, golfer cards, keys, the ball light, the
   camera's name beside the wind, the aim point's distance left to the hole, the
@@ -564,7 +1035,8 @@ the courses several suites share, and builds many at once on worker threads
   the smoke journeys reach the top bar's controls through `t.chrome()` /
   `t.menuItem()`, which open the Esc list where the round screen hides the bar
   (17 October 2026). On a phone the journeys tap the Swing Meter's bar (there
-  is no Swing button), and reach Tools through the menu list;
+  is no Swing button), and reach Tools through the menu list (its Tools &
+  settings row and the TOOLS tab, since 5 December 2026);
   the 44 px thumb check covers the new pieces. All 37 journeys pass on the
   real GPU (17 October 2026, overnight; again on 18 October 2026, in 13 small
   batches, after the hidden old interface was removed).
@@ -596,6 +1068,19 @@ error, `console.error` or network request; a failed journey leaves a
 screenshot in `bench/shots/smoke/`. `--only a,b` runs some; `--software` runs
 without the graphics card (much slower; it once crashed this machine, so never
 beside a game).
+`tools/smoke-shards.mjs` (4 December 2026) runs every journey in three smoke
+processes side by side (`--shards`), the online journeys kept together in
+one of them, then runs any failed journey once more alone and says which
+failed only beside the others; it refuses while a game is on the card. Its
+first whole run took 753 s against 1,438 s one after another; in it
+`phone-landscape` failed beside the others ("six putts from two yards and
+the ball never dropped") and passed alone. Its sharing-out and its reading
+of a run's last line are tested in `tests/smoke-shards.test.mjs` (3 tests);
+the run itself is not. That trial was of a frozen copy with `--file`, where
+`home-screen`, `home-screen-private` and `bridge-bundle` cannot pass (they
+need the manifest and the bridge bundle beside the page). Its first whole
+run against `dist/`, the same evening on the weather's first step: 51 of 51
+in 688 s, nothing failing beside the others.
 `--endless-seed HARROW-4021` makes every fresh Endless run take that seed
 (the game's `lab.pinRun`; the journeys still press Start an endless run), so
 a run that failed can be played again on the same holes; the journey checks
@@ -610,6 +1095,7 @@ putt now waits 30 s for the card, and the journey logs how long it took.
 | `boot` | opens from file:// and reaches the menu |
 | `endless-round` | one golfer: clubs, aim, cameras, the Swing Meter, a tee shot, a drop, putting out, the scorecard, the next hole. Logs the course and seed, and the hole's par and its hole-out banner ("BIRDIE! 3 strokes") on every run |
 | `surprise-round` | a nine-hole course, every in-round tool opens |
+| `graphics-lost` (5 December 2026) | a surprise round, then the game's own 3D context lost through `WEBGL_lose_context`: the box shows "The graphics stopped.", calls the round saved and offers Reload, and nothing throws or logs an error (three's "Context Lost." is a `console.log`, which smoke does not count). The context is never given back, since that reloads the page |
 | `mixed-group` | two golfers, one on the monitor and one on the Swing Meter |
 | `tour-event` (the fairway-tour goal, 17 November 2026) | a Quick season from the main menu's Fairway Tour: the start screen and the hub, the first event started, round one begun on its course, the field ready with the leaderboard line on the round screen (the event and its field before anyone has scored, or the leader and the person's place once groups ahead are out), the person's group of four with three computer golfers and the person up first, the first shot. Pictures: tour-start.png, tour-hub.png, tour-first-tee.png |
 | `cpu-group` (the fairway-tour goal, 17 November 2026) | a computer golfer made in the seat editor (Computer golfer in the seat, level 10) with a new player after it; the game chosen again on step one and the computer golfer still one, at level 10 (20 November 2026: it came back as a new person); it is up first, its turn card names a club and the yards, its ball flies, the swing is not offered on its turn, and it plays its hole out by itself and hands the turn over with a score on its card. Pictures: cpu-turn-card.png, cpu-flight.png, cpu-handed-over.png. Passing since 18 November 2026 |
@@ -621,6 +1107,9 @@ putt now waits 30 s for the card, and the journey logs how long it took.
 | `profile`, `bag`, `look`, `level-up` | players, bags, looks, levels |
 | `challenge`, `challenge-week`, `weekly` | the Challenges screen's seven tabs and 36 cards, closest to the pin to its results with nothing saved as a round, a putting challenge holing out, a range one on the range, a long drive; the challenge of the week from its card to a ball played, nothing saved as a round; `challenge-more`: seven tabs and 36 cards, Every par 3 moving from hole to hole, a head-to-head refused alone and played by two, Bogey-free nine and Sudden death started as real rounds that save; the course of the week |
 | `friend-challenge` | a friend's challenge made in Node with the page's version (`window.lab.version`), pasted on Play's card and read, its nine-hole round started, the save remembering it and logging a shot, and the scorecard showing the friend's row. Passed on the real GPU on 20 October 2026, in 16 s |
+| `weather-wind` (piece 2, step C5c, 4 December 2026) | a nine-hole course in a 12 mph wind switched to changing weather through `window.lab.weather` (no menu offers weather until C6); four strokes (fewer if the hole is finished), each one's wind chip number and arrow bearing read before the swing equal to the wind it was flown in, with the same stroke key (`window.lab.wind().flown`), and at least two different winds among them; then the same round steady, the course's own wind shown and flown. Passed first time beside a game on 4 December 2026. Weak points: if the hole is finished within the four strokes the steady part may check nothing (it does not move to the next hole); it waits on the chip and arrow being redrawn for the stroke about to be played |
+| `weather-menu` (piece 2, step C6, 5 December 2026) | by clicks: Play, Surprise me, the Rules step, Wind's arrow twice to Strong, Weather's once to Changing, Tee off; the forecast card names Changing and a strong wind and goes with a tap; `lab.wind()` reads the round's 16 mph and `lab.weather()` changing and on; the wind chip reads between 9 and 23 mph (a gust moves it up to 40%). Written, not yet run |
+| `weather-week` (piece 2, step C6, 5 December 2026) | the course of the week's page shows THIS WEEK'S WEATHER; Play it; Play the course of the week; the round's weather is 'forecast' and on, and its bearing is weekly.js `weekWindDirection` of the saved round's seed. Written, not yet run |
 | `range`, `range-greens`, `studio` (round 13: the settings are the whole-screen sheet with Grow this landscape and no bar, desktop to phone) | the driving range; `range-greens`: Range controls closed and reopened from the view bar, a ball finishing on the 100 target's green, the putt and chip stations on the short-game green, a slope that regrows it and can be read, and the CSV and PDF downloads; Course studio grows a course and saves it through the name box (20 October 2026), and it is listed in Saved courses from the menu |
 | (note) `ball-light-hole-out`, 30 October 2026 | On a failure it now writes each late program's switches, and -- run with `--file bench/shots/dist-exp/index.html`, the capture build -- the mesh using it, to bench/shots/smoke/late-shaders.txt. That is what found the pond and the hidden planting first drawn in the hole-out flyover (PROJECT_HANDOFF *EVERY PROGRAM IS DRAWN ONCE BEHIND THE LOADING SCREEN*). |
 | `course-pieces-round` (was `architect-round`; renamed 2 November 2026 when Architect went) | A saved generated course (Classic Parkland), with its markings and animals (no clubhouse or paths since 8 November 2026), played from Saved courses: two full shots down hole 1, a drop by the pin, putts to the hole-out, with no error |
@@ -632,7 +1121,7 @@ putt now waits 30 s for the card, and the journey logs how long it took.
 | `online-group` (20 November 2026) | Four golfers on three screens, each guest a browser of its own: the host, Ann, Bea and the host's computer golfer, farthest out first; everyone tees off on their own screen and the three cards agree; a hidden host (`document.hidden` forced) lands a guest's ball without flying it; Bea's tab closes, BEA LOST on the chip, *Play on without them* after 20 seconds, her seat the host's on both screens; Bea back from a new tab, *Let in to play* (her golfer found by name), WATCHING until the next tee, then her own golfer back with the hole the host played for her, and teeing off on her own screen. Pictures: online-group.png, online-play-on.png |
 | `online-again` (20 November 2026; on 23 November it failed once in the full run, "waited 5s for the putt to start" on the jump to the last hole, while the builder journeys ran beside it, and passed alone at once: a wait too short under load, not a fault seen) | A scramble -- the host one side, Ann and a computer golfer the other, farthest out first -- with Ann's side's ball chosen on her own screen (online-scramble-pick.png); jumped to the last hole and finished; the host leaves the finished round and the room stays open, Ann back in it and still connected; a second round on the course of the week (always stroke play), net, Ann named on Play's last step, her handicap strokes from the index typed on her own device the same on both screens |
 | `online-host-gone` (20 November 2026) | The host (Hal) in another browser, this page the guest; tee off; Hal's window closes with no goodbye: HAL LOST on the guest's chip, then (the two-minute wait shortened to 4 s by `lab.onlineGiveUp`) *Leave the round*, which goes to the menu without the keep-the-round question and out of the room. Picture: online-host-gone.png |
-| `online-host-leaves` (20 November 2026) | Two screens from the file through the relay's Node twin: the host's group with a computer golfer and farthest-out order; the guest's own Shot views set to *Results only*, and the computer golfer's drive landing on the guest's screen without a flight (the owner: "results only" had worked on the host alone); then the host leaves for the menu mid-hole, and the guest is taken to the menu with *Smoke has left* over it, never asked to keep the round, and out of the room. Picture: bench/shots/smoke/online-host-left.png |
+| `online-host-leaves` (20 November 2026; on 4 December it failed once in the full run, "waited 30s for the guest's turn" after both tee shots, while a capture build and pictures ran beside it and the run took 1,536 s; alone it then passed 3 times of 3; not traced) | Two screens from the file through the relay's Node twin: the host's group with a computer golfer and farthest-out order; the guest's own Shot views set to *Results only*, and the computer golfer's drive landing on the guest's screen without a flight (the owner: "results only" had worked on the host alone); then the host leaves for the menu mid-hole, and the guest is taken to the menu with *Smoke has left* over it, never asked to keep the round, and out of the room. Picture: bench/shots/smoke/online-host-left.png |
 | `menu-panels` | (round 14) the driving range's steps are pressed by name: The range, Golfers |
 | (round 14) every journey | `press(name)` goes to an open step sheet's last step first when the button is not on screen -- the start buttons (Start an endless run, Play the course of the week) are on the Golfers step now, as a player would find them |
 | `hud-reachable`, `text-size`, `phone-portrait`, `phone-landscape`, `home-screen-hint` | layout from desktop to phone, larger text, a hole by touch (since round 13 the menu journeys on a phone open the 1.0 sheets, laid out for a phone) |

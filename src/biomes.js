@@ -84,6 +84,17 @@ const DEFAULTS = {
  // the sky is exactly what it was; the small pale disc the sun's disc becomes
  // after dark is separate and every biome keeps it.
  moon: null,
+ // The painted cloud banks on the sky dome (sky-clouds.js; Fairway 1.0, piece
+ // 2, step A2): `cover` the share of the sky plane under cloud, `size` the
+ // cells' scale. PLACED per region in each landscape's LAND entry: deserts
+ // sparse (.12-.14), the plains and the south middling (.24-.3), the coast and
+ // the Pacific Northwest heavy (.4-.46). A record for the drawing only: no
+ // ground reads it. Not named `sky`, which is the horizon colour.
+ // `streaks` (step A3): how many thin high cirrus strokes, 0 to 1 (PLACED by
+ // climate): most over the plains and the mountains, where the jet stream
+ // runs over open sky; fewest under the Pacific's marine layer and Hawaii's
+ // trade-wind inversion; middling elsewhere.
+ cloudBanks: {cover: .3, size: 1, streaks: .3},
  // How much of their combined crown radius two trees may share before one of
  // them is moved elsewhere. Zero is off, which is where every biome but
  // redwood stands -- not because they would not benefit, but because their
@@ -785,7 +796,7 @@ const LAND = {
  // did; what it frees is the course-wide scatter blades, which a lawn draws
  // none of. The pine-straw rule keeps its patches off the painted needles.
  // `share` the thinner fallback, THINNER below. PLACED.
- redwood: {fringe: '#6e9a4d', carpet: {rough: {kind: 'lawn', ...(THINNER.redwood.on ? {share: THINNER.redwood.share} : {})}, native: 'lawn'}},
+ redwood: {cloudBanks: {cover: .42, size: 1.15, streaks: .2}, fringe: '#6e9a4d', carpet: {rough: {kind: 'lawn', ...(THINNER.redwood.on ? {share: THINNER.redwood.share} : {})}, native: 'lawn'}},
  // The Badlands (the owner, 3 November 2026; the study's plains.badlands):
  // South Dakota's White River badlands and North Dakota's Little Missouri --
  // mixed-grass prairie tables broken into banded clay. Western wheatgrass and
@@ -801,7 +812,7 @@ const LAND = {
  // from the study's pictures.
  // The last batch's trees (8 November 2026): Meshy green ash and Rocky Mountain juniper, and the
  // Prairie's plains cottonwood, in place of the hand-built ones; crowns kept apart (`crownShare`).
- badlands: {crownShare: .9, fallen: {from: ['bdjuniper'], kind: 'pinestraw'}, title: 'Badlands Wall', tag: 'Banded spires over the mixed-grass prairie.',
+ badlands: {cloudBanks: {cover: .24, size: 1, streaks: .5}, crownShare: .9, fallen: {from: ['bdjuniper'], kind: 'pinestraw'}, title: 'Badlands Wall', tag: 'Banded spires over the mixed-grass prairie.',
   rough: '#9a9868', rock: '#c8b8a4', sky: '#bed6ec', altitude: 750, temperature: 22, sun: 45, treeKind: 'pine',
   rockStyle: 'badlands', rockMoss: '#c8a050', treeDensity: .5, hills: {base: 30, severity: 60, reach: 80},
   ringLift: 34, ringFace: 'rock',
@@ -848,7 +859,7 @@ const LAND = {
  // first look, so this has summer light of its own, and its woods stand well back. The default lets
  // crowns run through each other, which the owner saw at once on tall open trees
  // (6 November 2026), so `crownShare` and the stands' `share` keep them apart.
- parkland: {crownShare: .9, light: {shade: '#8494bc'}, sunColor: '#fff0d6', leafFall: false, leafLitter: false, fallen: null, rough: '#5f8a44', semi: '#538e42', tree: '#3f6a30', sky: '#b9d3e8', treeDensity: 2.2,
+ parkland: {cloudBanks: {cover: .3, size: 1, streaks: .35}, crownShare: .9, light: {shade: '#8494bc'}, sunColor: '#fff0d6', leafFall: false, leafLitter: false, fallen: null, rough: '#5f8a44', semi: '#538e42', tree: '#3f6a30', sky: '#b9d3e8', treeDensity: 2.2,
   title: 'Golden Age', tag: 'Tall oaks and maples along mown fairways.',
   farForest: {cover: .85, size: 11, colors: ['#3f6a30', '#4a7436', '#56803a']},
   longGrass: {families: [['grassfescue', 2, .8], ['grassbluestem', 1, 1.1]], count: 900, near: 22, leaf: '#7a8a46', accent: '#a07a3e'},
@@ -876,7 +887,7 @@ const LAND = {
  // Meshy, with Classic Parkland's lessons: crowns kept apart, woods set back, a
  // mown green rough. The default rough tint is a pale yellow that blotched it, and the
  // South's fairway read neon close up, so both are set here. Density and colours PLACED.
- southpines: {groundTints: {pinestraw: '#73683e'}, crownShare: .9, treeDensity: 2.4, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8ab063', roughTint: '#8aa45a', sand: '#ece2c8', temperature: 24,
+ southpines: {cloudBanks: {cover: .28, size: 1, streaks: .3}, groundTints: {pinestraw: '#73683e'}, crownShare: .9, treeDensity: 2.4, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8ab063', roughTint: '#8aa45a', sand: '#ece2c8', temperature: 24,
   title: 'Long Shadows', tag: 'Tall pines, pine straw and white sand.',
   fallen: {from: ['southloblolly', 'southlongleaf', 'southwhitepine'], kind: 'pinestraw'},
   longGrass: {...TRAITS.south.longGrass, count: 1200},
@@ -902,7 +913,7 @@ const LAND = {
  // Town photos), sabal palms, and bald cypress in the shallows of ponds and lakes, as on
  // the Bayou. No hanging moss, the owner's call (7 November 2026). Southern Pines' mown
  // greens, for the same reasons. Density and colours PLACED.
- lowgulf: {landform: {...TRAITS.south.landform, cover: .68, kinds: {a: 'native'}}, groundTints: {native: '#c4b468', pinestraw: '#73683e'}, water: '#4e6a5e', inWater: ['lowcypress'],
+ lowgulf: {cloudBanks: {cover: .3, size: 1.05, streaks: .3}, landform: {...TRAITS.south.landform, cover: .68, kinds: {a: 'native'}}, groundTints: {native: '#c4b468', pinestraw: '#73683e'}, water: '#4e6a5e', inWater: ['lowcypress'],
   crownShare: .9, treeDensity: 2.2, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8ab063', roughTint: '#8aa45a', sky: '#c8d8de', temperature: 28,
   title: 'Tidewater', tag: 'Live oaks, salt marsh and tidal creeks.',
   // THE CARPET (step 2, stage B): a mown rough as lawn; the marsh's native
@@ -921,7 +932,7 @@ const LAND = {
  // and belts (the owner's photographs), ironwood windbreaks, monkeypods as specimens and
  // coconut palms by the sea. No lava: the old Hawaii's black flows read as the Big Island,
  // not a resort. Planted only from Meshy. Density and colours PLACED.
- hiresort: {crownShare: .9, treeDensity: 1.2, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8cb973', roughTint: '#8aa45a',
+ hiresort: {cloudBanks: {cover: .32, size: .95, streaks: .15}, crownShare: .9, treeDensity: 1.2, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8cb973', roughTint: '#8aa45a',
   title: 'Plantation Point', tag: 'Cook pines in lines, green slopes and the Pacific.',
   // THE CARPET (step 2, stage B): a mown rough as lawn; the green slopes'
   // native bunchgrass as its leading family's stand (stage C), under its
@@ -951,7 +962,7 @@ const LAND = {
  // 7 November 2026: mountainous, rocky and craggy, between the desert and the Rockies, with
  // Desert Resort the flatter desert. Planted from Meshy; cholla, ocotillo, agave and the desert shrubs
  // are still hand-built. Density PLACED.
- dmountain: {treeDensity: 1.2, title: 'Granite Crags', tag: 'Holes winding through rocky granite hills and saguaros.',
+ dmountain: {cloudBanks: {cover: .14, size: .85, streaks: .35}, treeDensity: 1.2, title: 'Granite Crags', tag: 'Holes winding through rocky granite hills and saguaros.',
   // A GREEN ROUGH (the last five, 30 November 2026; the owner, shown the
   // rough as tan desert floor with sparse scrub on it: "desert courses do have
   // green rough.", and of how much: "All of the rough"). Watered, mown rough
@@ -984,7 +995,7 @@ const LAND = {
  // holes (the owner's Shadow Creek photographs), willows by the ponds, olives, date and very tall
  // thin fan palms (Palm Desert), velvet mesquite, past the edge the open desert. No cypress, the
  // owner's rule (5 November). Planted from Meshy. Density and colours PLACED.
- dresort: {rough: '#6a9448', semi: '#659546', fairway: '#629b50', fringe: '#7eab60', sand: '#efe6d6', rock: '#a9a59c', sky: '#bcd4ea', water: '#3e7fa0',
+ dresort: {cloudBanks: {cover: .12, size: .8, streaks: .3}, rough: '#6a9448', semi: '#659546', fairway: '#629b50', fringe: '#7eab60', sand: '#efe6d6', rock: '#a9a59c', sky: '#bcd4ea', water: '#3e7fa0',
   altitude: 700, temperature: 33, rockStyle: 'angular', treeDensity: 2, crownShare: .9, arid: false, sandLand: false, dust: false, speckleRock: false,
   title: 'Desert Oasis', tag: 'Tall pines, willows and palms on watered green.',
   longGrass: {...TRAITS.desert.longGrass, count: 300},
@@ -1004,7 +1015,7 @@ const LAND = {
  // red cedar and hemlock lining every hole, bigleaf maple and red alder at the edges, ferns and
  // huckleberry under them (the owner's Sahalee photographs). Puget Sound's ground and air. Planted
  // only from Meshy, the understorey hand-built. Density and colours PLACED.
- pacnw: {crownShare: .9, treeDensity: 4.4, fringe: '#6e9a44', title: 'Cedar Hollow', tag: 'Holes cut through tall fir, cedar and hemlock.',
+ pacnw: {cloudBanks: {cover: .46, size: 1.2, streaks: .25}, crownShare: .9, treeDensity: 4.4, fringe: '#6e9a44', title: 'Cedar Hollow', tag: 'Holes cut through tall fir, cedar and hemlock.',
   // THE CARPET (step 2, stage B): a mown rough as lawn; the wet hollows'
   // native ground grows sedge, not knee-high fescue -- its colonies stand
   // 0.5 m -- so its stand is the sedge's, shorter, under them (stage C). Its
@@ -1029,7 +1040,7 @@ const LAND = {
  // small groups, Torrey pines and eucalyptus, coast live oaks inland, ice plant and coastal sage
  // (the owner's photographs). Monterey's ground, sea and stacks. Planted from Meshy, the low
  // plants hand-built. Density and colours PLACED.
- calcoast: {sea: true, edgeCoast: true, coastSeek: true, shoreSand: false, hills: {base: 16, severity: 45, reach: 50}, treeDensity: 1.6,
+ calcoast: {cloudBanks: {cover: .18, size: .9, streaks: .2}, sea: true, edgeCoast: true, coastSeek: true, shoreSand: false, hills: {base: 16, severity: 45, reach: 50}, treeDensity: 1.6,
   // Sandstone cliffs at the sea, the coast line just outside the eastern holes (course.js `cliffCoast`).
   cliffCoast: {offset: 46, width: 11, cove: 24, flute: 3.5, ribs: 0},
   // Native: a dry gold between its rough and its long grass's accent, for the terraces'
@@ -1054,7 +1065,7 @@ const LAND = {
  // ground, fescue and marram, gorse and heather, upright shore pines in small clumps and the odd lone Douglas fir (Bandon), very light; trees at 0 in Course studio
  // gives Scotland, as the owner ruled ("Scottish Links ... would look a lot like Bandon dunes
  // without trees"). The links region's ground, grasses and coast. Density and colours PLACED.
- seaside: {treeDensity: .6, title: 'Gorse Bluff', tag: 'Fescue, gorse and dunes above the sea.',
+ seaside: {cloudBanks: {cover: .4, size: 1.1, streaks: .3}, treeDensity: .6, title: 'Gorse Bluff', tag: 'Fescue, gorse and dunes above the sea.',
   // The rough thick with fescue and marram (the owner: "rough coastlines that are thick with fescue
   // and tall grasses"): more than twice the links' tall grass. PLACED.
   longGrass: {...TRAITS.links.longGrass, count: 16000},
@@ -1070,7 +1081,7 @@ const LAND = {
  // Engelmann spruce and stands of quaking aspen, a Douglas fir or two (the Pacific Northwest's), under
  // the high peaks (the owner's photographs; docs/studies/us-golf-courses). The Rockies' region and air.
  // Planted only from Meshy, the understorey and meadow flowers hand-built. Density PLACED.
- mountains: {crownShare: .9, treeDensity: 3.4, title: 'Timberline', tag: 'Pines, spruce and aspen under the high peaks.',
+ mountains: {cloudBanks: {cover: .3, size: .95, streaks: .45}, crownShare: .9, treeDensity: 3.4, title: 'Timberline', tag: 'Pines, spruce and aspen under the high peaks.',
   // THE CARPET (step 2, stage B): a mown rough as lawn; native ground in its
   // landform's meadows since 30 November 2026 (the third slot beside rock and
   // scree, TERRAIN below), and on a built course's, the alpine meadow
@@ -1109,7 +1120,7 @@ const LAND = {
  // cottonwoods in the low ground (the owner's photographs). The Sand Hills' region and air. Planted
  // only from Meshy, the grasses and forbs hand-built. Density PLACED.
  // Its wild ground and tall grass green up in spring (`springNative`, seasons.js; the owner, 8 November 2026).
- prairie: {crownShare: .9, treeDensity: .3, blowouts: .25, springNative: .55, title: 'Blowout Ridge', tag: 'Grassed dunes under a big sky, a few cedars.',
+ prairie: {cloudBanks: {cover: .26, size: 1.05, streaks: .5}, crownShare: .9, treeDensity: .3, blowouts: .25, springNative: .55, title: 'Blowout Ridge', tag: 'Grassed dunes under a big sky, a few cedars.',
   fallen: {from: ['prcedar'], kind: 'pinestraw'},
   // THE CARPET (the last five, 30 November 2026): a mown rough as lawn, and
   // on the dunes' native ground its leading family's stand, big bluestem
@@ -1142,7 +1153,7 @@ const LAND = {
  // Mainland, not an island: the Atlantic along one side with its beach (Seminole), flat
  // ground and lakes inland (TPC Sawgrass). The first capture took the Keys' ring island,
  // which read as the Keys.
- flpalms: {sea: true, coastal: false, edgeCoast: true, inlandWater: true, shoreSand: true, ringIslands: 0, crownShare: .9, treeDensity: .7, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8cb973', roughTint: '#8aa45a',
+ flpalms: {cloudBanks: {cover: .3, size: 1, streaks: .3}, sea: true, coastal: false, edgeCoast: true, inlandWater: true, shoreSand: true, ringIslands: 0, crownShare: .9, treeDensity: .7, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8cb973', roughTint: '#8aa45a',
   title: 'Palm Coast', tag: 'Tall palms, live oaks, white sand and blue water.',
   // THE CARPET (step 2, stage B): a mown rough as lawn; the lowland's native
   // ground as its plume grass's understory (stage C): the family's green
@@ -1166,7 +1177,7 @@ const LAND = {
  // paper birch, sugar maple and white oak (Classic Parkland's) and a few aspen (the Mountain's), round
  // blue lakes (the owner's plan, 8 November 2026). Planted only from Meshy, the understorey hand-built;
  // jack pine, tamarack and balsam fir left with the hand-built trees. Density PLACED.
- northwoods: {crownShare: .9, fallen: {from: ['norpine', 'southwhitepine'], kind: 'pinestraw'},
+ northwoods: {cloudBanks: {cover: .34, size: 1, streaks: .35}, crownShare: .9, fallen: {from: ['norpine', 'southwhitepine'], kind: 'pinestraw'},
   // THE CARPET (step 2, stage B): a mown rough as lawn; the kettles' native
   // ground as its leading family's stand, fescue (stage C). Its long grass's
   // copper (#c96d36) is its own again: stage B turned it to a summer straw,

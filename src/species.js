@@ -151,7 +151,7 @@ export function tallHeight(bio, kind, a, scale = 1) {
  return (low + a * span) * scale;
 }
 
-// KEPT GREEN THROUGH LEAF FALL AND WINTER (vegetation.js). A species that is not
+// KEPT GREEN THROUGH LEAF FALL (vegetation.js). A species that is not
 // here and has no season tints of its own turns orange in autumn, so an evergreen
 // left off is the bug the owner found on Puget Sound (5 November 2026): its cedars
 // turned with the maples. tests/seasons.test.mjs holds every conifer and palm to it.

@@ -86,7 +86,12 @@ export function makeGodRays(view, scale = .25) {
   const sx = sunPoint.x * .5 + .5, sy = sunPoint.y * .5 + .5;
   const offScreen = Math.max(Math.abs(sx - .5), Math.abs(sy - .5));
   const strength = Math.max(0, facing) * (1 - T.MathUtils.smoothstep(offScreen, .5, 1.15));
-  material.uniforms.intensity.value = warm ? 0 : strength * view.quality.godRays;
+  // `shaftScale` (renderer.js updateBankShade; sky-clouds.js sunCover): the
+  // painted banks over the sun, which the mask cannot see -- they are a texture
+  // on the dome, not geometry. 1 in clear sky; behind a bank the shafts fade
+  // to 1 - SHAFT_DEPTH (.05), so the mask pass still runs: the card's work is
+  // the same as before, covered or not.
+  material.uniforms.intensity.value = warm ? 0 : strength * view.quality.godRays * (view.shaftScale ?? 1);
   if (material.uniforms.intensity.value <= 0 && !warm) return;
   material.uniforms.sunPos.value.set(sx, sy);
   material.uniforms.sunColor.value.copy(sunColor);

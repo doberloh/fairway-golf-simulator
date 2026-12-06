@@ -188,7 +188,8 @@ const SCREENS = [
  {name: 'round-scorecard', round: 4, go: async p => { await p.keyboard.press('Escape'); await wait(p, 600); await byId(p, 'scoreNav').catch(() => {}); await wait(p, 1200); }},
  {name: 'round-bigmap', round: 1, go: async p => { await p.keyboard.press('KeyM'); await hold(p, 1200); }},
  // The tool windows from the tray (TODO: "the floating tool windows are not
- // swept for layout"): T opens the tray, each of its rows opens a window.
+ // swept for layout"): T opens the tray (the TOOLS tab of Tools & settings
+ // since 5 December 2026), each of its rows opens a window.
  {name: 'round-tools', round: 1, walk: true, go: async (p, shot) => {
   await p.keyboard.press('KeyT'); await wait(p, 700); await shot('tray');
   const n = await p.evaluate(() => [...document.querySelectorAll('#world .tools-tray .tools-row>button')].filter(b => b.checkVisibility()).length);

@@ -57,6 +57,15 @@ test('the lie follows the outlines, in the generator\'s order', () => {
  assert.equal(at(40, -100), 'rough');
 });
 
+// The wind is a round's since schema 49: a built world with none handed in
+// (the Course Builder's preview and test round) keeps 4 mph toward 65 degrees;
+// one handed a wind keeps it.
+test('a built world keeps today\'s old wind unless it is handed one', () => {
+ assert.deepEqual([world.settings.wind, world.settings.windDirection], [4, 65]);
+ const windy = worldFromDoc(doc(), {wind: 16, windDirection: 200});
+ assert.deepEqual([windy.settings.wind, windy.settings.windDirection], [16, 200]);
+});
+
 // The owner, 24 November 2026: a fringe on a builder course only where it is
 // painted; a file from before (no `fringe`) keeps the 2 m collar.
 test('a builder course has the fringe it was painted with and no other', () => {

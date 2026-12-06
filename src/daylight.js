@@ -111,11 +111,166 @@ const TWILIGHT = new T.Color('#8a77a8');
 const DUSK_GROUND = new T.Color('#6b4526');
 
 const mix = (a, b, t) => a.clone().lerp(b, t);
+const luminance = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
+
+// THE EVENING FILL (piece 2 of the 1.0 work, step B1, 3 December 2026). At a
+// low sun the hemisphere's SKY half -- the only light inside a cast shadow --
+// went toward DUSK, an orange as warm as the sun's own, so evening shade was
+// the sunlit side's colour made darker. Now, as the sun drops, that half is
+// pulled toward the landscape's cool shade hue (biomes.js `light.shade`, the
+// colour the toon ramp's dark steps already lean to), and its value rises: 1 at
+// 15 degrees, the option's `gain` by 3 degrees (eased), back to 1 as the sun
+// goes under (by `nightness`, so a night is exactly today's night).
+//
+// - The rise is in the COLOUR, never `hemi.intensity`: that scales the ground
+//   bounce too, and a rising bounce is the tall-grass glow recorded above.
+//   The ground half, the bounce, is untouched and still only falls.
+// - The pull sets the hue only. The colour is then scaled so its luminance is
+//   today's times the gain: the shade colours are far darker than the sky
+//   half (#7f93b0 against #cce5ff), and a plain mix toward one would dim the
+//   shade further -- the opposite of the point.
+// - Nothing moves with the sun 25 degrees up or higher (the owner's midday
+//   look): both weights are exactly 0 there, and `hemiSky` then does the old
+//   arithmetic, step for step.
+// - No light is added (a light count change rebuilds every program) and the
+//   exposure is not touched (the Godot dead end: the fill lit the shade, not
+//   exposure).
+//
+// Three strengths were built and one line chooses (`FILL`). THE OWNER PICKED
+// MEDIUM from pictures of all three beside 0.9.25 (3 December 2026, "B:
+// medium"); the others stay for a capture build to switch to.
+// `off` is the light before this, to the last digit. PLACED, all of them: the gains
+// 1.12 / 1.25 / 1.4 and pulls .5 / .75 / 1 are the plan's guesses, and the
+// anchors 25, 15 and 3 degrees were chosen, not measured.
+//
+// `hold` is the light after sunset (DUSK_HOLD_TO below): the share of the
+// golden-hour shade held through twilight. `off` holds nothing and keeps the
+// old arithmetic; the strengths all hold the owner's half. (Between the
+// horizon and DUSK_END `off`'s colour is still not the colour before the
+// hold, because the air's `tint` it mixes toward turns to night later for
+// every option. Outside that band it is the old light to the last digit.)
+export const EVENING_FILL = {
+ off: {gain: 1, pull: 0, hold: 0},
+ mild: {gain: 1.12, pull: .5, hold: .5},
+ medium: {gain: 1.25, pull: .75, hold: .5},
+ strong: {gain: 1.4, pull: 1, hold: .5},
+};
+export const FILL = EVENING_FILL.medium;
+// A landscape with no `light` record (biomes.js TRAITS default `light: null`)
+// is pulled toward this, the cool of the midwest and parkland records. PLACED.
+export const FILL_COOL = '#8494bc';
+// Elevations, degrees: the pull starts at FILL_FROM and is whole by FILL_FULL;
+// the value starts rising at FILL_FULL and peaks at FILL_PEAK.
+export const FILL_FROM = 25, FILL_FULL = 15, FILL_PEAK = 3;
+const fillOption = f => typeof f === 'string' ? EVENING_FILL[f] ?? FILL : f && Number.isFinite(f.gain) && Number.isFinite(f.pull) ? f : FILL;
+
+// THE LIGHT AFTER SUNSET (piece 2 of the 1.0 work, the dusk trial; THE OWNER
+// PICKED C2 from a strip of hours beside today's game, 3 December 2026, 8:51
+// pm: "C2: course stays readable, sky stays twilight, never brighter than
+// sunset"). Before it the shade's light fell from 52% of its golden-hour
+// value at sunset to 17% two degrees under and 1% by three and a half: the
+// course went nearly black just after sunset, darker than at night under
+// the moon. Now, below the horizon:
+//
+// - The shade's light AS SHOWN (sky half x hemiScale x the night's exposure
+//   lift) is held at no less than the option's `hold` of its golden-hour
+//   value, down to DUSK_HOLD_TO, then eased to the old night by DUSK_END. It
+//   is a floor: where the old light is brighter, the old light stands, so
+//   nothing is ever brighter than sunset. The exposure is divided out (the
+//   trial's B and C, without it, read brighter at twilight than at sunset).
+// - The cool fill's hue is held at the option's whole pull to the same end.
+// - The dome, fog, water, mist and clouds (`tint`) turn to night by DUSK_END
+//   instead of by three and a half under, so a readable course sits under a
+//   twilight sky, not a night one (the trial's B: a lit course under a navy
+//   sky, its clouds' undersides lit against it).
+// - Unchanged: `tintAmount`, `nightness`, `groundTint`, `hemiScale` and
+//   `hemi.intensity`, so the ground bounce still only falls (the tall-grass
+//   glow below). All of it joins the old light between DUSK_JOIN and
+//   DUSK_JOINED, so from the horizon up the light is the old light exactly,
+//   and from DUSK_END down a night is the old night exactly.
+//
+// Elevations in degrees, all PLACED (the trial's guesses, picked by eye from
+// pictures, not measured): joined between 0 and 1.5 under, held to 3.5 under,
+// back to the old night by 6 under (civil twilight's end). DUSK_REFERENCE is
+// the golden hour the held share is a share of, the sun 5 degrees up.
+export const DUSK_JOIN = 0, DUSK_JOINED = -1.5, DUSK_HOLD_TO = -3.5, DUSK_END = -6, DUSK_REFERENCE = 5;
+// The shade's light as shown at DUSK_REFERENCE, before any hold, for this sky
+// base and fill option: what the held share is a share of.
+const referenceShade = (base, f) => {
+ const e = DUSK_REFERENCE, warmth = 1 - smoothstep(1, 26, e), gain = 1 + (f.gain - 1) * smoothstep(FILL_FULL, FILL_PEAK, e);
+ return luminance(base.clone().lerp(DUSK, warmth * .55)) * gain * (.30 + .70 * smoothstep(-5, 7, e)) * (1 + .22 * (1 - smoothstep(-5, 7, e)));
+};
+
+// TREE CROWNS THAT GLOW AT A LOW SUN (piece 2 of the 1.0 work, step B2:
+// docs/RESEARCH.md, *Step B2: crowns that glow at a low sun*). ON IN THE GAME,
+// on every tier, at the owner's pick of 5 December 2026 from pictures: "B:
+// Bolder 1, brighter leaves". Facing a low sun, a painted crown standing
+// between the eye and the sun has its ramp coordinate pulled up over its
+// outer part, as if the sun were on it, and the sun's light on the leaf made
+// brighter there: the crown's own green, strongest at the silhouette, dark at
+// the core. It passes the crown's sunlit side ON PURPOSE: the design's first
+// ceiling (never brighter than the sunlit side) left about 7 levels of 255
+// and read as nothing (docs/RESEARCH.md, *Why the trial was faint, and three
+// bolder candidates*). Passed over in the same pictures: mild, medium and
+// strong (that first ceiling), bold2 (light through the leaves) and bold3
+// (a golden edge).
+//
+// The curve, degrees of sun, all PLACED (the plan's choice, not measured or
+// published): nothing from GLOW_FROM up, whole by GLOW_FULL, held whole down
+// to GLOW_HOLD, gone again at GLOW_END (the horizon), and nothing while the
+// sun is down (`solarState` gives 0 when `!sunUp`, so the moon never glows a
+// crown and the light after sunset carries none). Dawn takes the same heights.
+export const GLOW_FROM = 20, GLOW_FULL = 6, GLOW_HOLD = 2, GLOW_END = 0;
+export const crownGlow = elevation => smoothstep(GLOW_FROM, GLOW_FULL, elevation) * smoothstep(GLOW_END, GLOW_HOLD, elevation);
+// The glow's numbers, the owner's pick ("Bolder 1"), all PLACED: picked by
+// eye from pictures on 5 December 2026, not measured or published.
+//   CROWN_GLOW_CEIL       the ramp coordinate the pull goes toward (1: the
+//                         top of the ramp, the sunlit side)
+//   CROWN_GLOW_BEHIND_POW behind's power: how narrow the angle to the sun it
+//                         shows in (a whole number: the shader multiplies)
+//   CROWN_GLOW_EDGE_POW   edge's power: how fast it falls from the silhouette
+//                         toward the middle (a whole number, as above)
+//   CROWN_GLOW_GAIN       the sun's term on the leaf times (1 + gain x w)
+export const CROWN_GLOW_CEIL = 1, CROWN_GLOW_BEHIND_POW = 2, CROWN_GLOW_EDGE_POW = 1, CROWN_GLOW_GAIN = 1.5;
+// The shader's numbers at one pixel, in JavaScript, for the tests
+// (textures.js CROWN_GLOW_GLSL works the same): `base` the unglowed ramp
+// coordinate (N.L x .5 + .5), `glow` crownGlow's 0 to 1, `behind` how far the
+// sun stands behind the crown (the view direction against the light, 0 to 1),
+// `edge` 1 - N.V (1 at the silhouette). Gives `w` the weight, `coord` the
+// ramp coordinate and `gain` what the sun's term on the leaf is multiplied
+// by. A pull, not a floor: a floor of ceil x edge^2 rose above `base` only on
+// the outer few percent of a round crown (found in review, before any shader
+// was written).
+export function crownGlowAt(base, glow, behind, edge) {
+ const w = glow * Math.max(behind, 0) ** CROWN_GLOW_BEHIND_POW * Math.max(edge, 0) ** CROWN_GLOW_EDGE_POW;
+ return {w, coord: base + (Math.max(base, CROWN_GLOW_CEIL) - base) * w, gain: 1 + CROWN_GLOW_GAIN * w};
+}
+
+// The hemisphere's sky colour for one instant, written into `out`: the base
+// (renderer.js hemiSkyBase) pulled toward the air's tint as it always was,
+// then -- only where the evening fill or the hold after sunset is at work --
+// its hue moved toward the cool fill and its value lifted. The renderer
+// applies exactly this.
+export function hemiSky(base, s, out = new T.Color()) {
+ out.copy(base).lerp(s.tint, s.tintAmount);
+ if (!(s.fillShare > 0) && (s.fillGain ?? 1) === 1 && !(s.duskFloor > 0)) return out;
+ const today = luminance(out);
+ let target = today * s.fillGain;
+ // The hold after sunset: a floor on the light as shown, so the hemisphere's
+ // scale and the night's exposure lift are divided out of it.
+ if (s.duskFloor > 0) target = Math.max(target, s.duskFloor * referenceShade(base, s.fill || FILL) / (s.hemiScale * s.exposureScale));
+ out.copy(base).lerp(s.fillTint, s.tintAmount);
+ return out.multiplyScalar(target / Math.max(luminance(out), 1e-6));
+}
 
 // Everything the renderer needs for one instant, derived from sun elevation
 // rather than from the clock. Keying off elevation means a biome with a high
 // noon and one with a low noon both get a correct dusk without a special case.
-export function solarState(hour, biomeSun) {
+//
+// `shade` (the landscape's `light.shade`) and `fill` (an EVENING_FILL option or
+// its key) only shape the evening fill; a caller that passes neither gets the
+// fallback cool and the chosen FILL.
+export function solarState(hour, biomeSun, shade = null, fill = FILL) {
  const peak = peakElevation(biomeSun), phase = solarPhase(hour);
  const elevation = Math.sin(phase) * peak;
  // The moon rides the opposite half of the same arc, so it is up exactly when
@@ -150,11 +305,33 @@ export function solarState(hour, biomeSun) {
  // this is a cartoon sky over a dark course, not an atmosphere sim: holding any
  // dusk warmth past about three degrees leaves the sky reading as night while
  // the ambient is still lighting upright surfaces for a sunset that is over.
+ // That reasoning still governs the GROUND half (`groundTint`, `tintAmount`),
+ // which is why both stay on `nightness`. The sky's own colour, `tint`, now
+ // turns to night by DUSK_END (the light after sunset, above), because the
+ // course is now lit through the twilight and the sky has to agree with it.
  const nightness = smoothstep(1.5, -3.5, elevation);
- const tint = nightness < .5 ? mix(DUSK, TWILIGHT, nightness * 2) : mix(TWILIGHT, NIGHT, nightness * 2 - 1);
+ // 0 from DUSK_JOIN up, 1 from DUSK_JOINED down: how far the light after
+ // sunset has taken over from the old light.
+ const join = smoothstep(DUSK_JOIN, DUSK_JOINED, elevation);
+ // 1 down to DUSK_HOLD_TO, 0 by DUSK_END: how much of the hold is left.
+ const held = smoothstep(DUSK_END, DUSK_HOLD_TO, elevation);
+ const skyNight = nightness + (smoothstep(1.5, DUSK_END, elevation) - nightness) * join;
+ const tint = skyNight < .5 ? mix(DUSK, TWILIGHT, skyNight * 2) : mix(TWILIGHT, NIGHT, skyNight * 2 - 1);
  // Reaches a full 1. The old ceiling of .92 left eight percent of the daytime
  // sky blue mixed into the ambient permanently, so night never quite arrived.
  const tintAmount = Math.max(warmth * .55, nightness);
+ // The evening fill (EVENING_FILL above). The gain is exactly 1 from FILL_FROM
+ // up and once nightness is 1; the hue's pull is 0 from FILL_FROM up and from
+ // DUSK_END down, held at the option's whole pull through the twilight.
+ const f = fillOption(fill), evening = 1 - nightness;
+ const pullBefore = f.pull * smoothstep(FILL_FROM, FILL_FULL, elevation) * evening;
+ const fillShare = pullBefore + (f.pull * held - pullBefore) * join;
+ const fillGain = 1 + (f.gain - 1) * smoothstep(FILL_FULL, FILL_PEAK, elevation) * evening;
+ const fillTint = fillShare > 0 ? mix(tint, new T.Color(shade || FILL_COOL), fillShare) : tint;
+ // The hold after sunset, as a share of golden hour's shade (hemiSky applies
+ // it). Off from the horizon up, where the old light is higher anyway (52% of
+ // golden hour at sunset), so the day keeps its exact arithmetic.
+ const duskFloor = elevation < DUSK_JOIN ? (f.hold ?? 0) * held : 0;
 
  return {
   hour: wrapHour(hour), phase, elevation, moonElevation, dayness, warmth, sunUp, nightness,
@@ -172,6 +349,10 @@ export function solarState(hour, biomeSun) {
   keyScale: sunUp ? dayness : 0,
   moonIntensity: sunUp ? 0 : .34 * smoothstep(-2, 10, moonElevation),
   tint, tintAmount,
+  // The hemisphere's sky half only (hemiSky); the dome, fog, water and mist
+  // keep `tint` and `tintAmount`. `fill` is the option, for hemiSky's
+  // reference; `duskFloor` the hold after sunset.
+  fillTint, fillShare, fillGain, duskFloor, fill: f,
   groundTint: mix(DUSK_GROUND, GROUND_NIGHT, nightness),
   // Also a scale reaching exactly 1 by day. Ambient never falls to zero: a
   // course you cannot read is a bug, not a mood, and the glow ball only solves
@@ -194,6 +375,10 @@ export function solarState(hour, biomeSun) {
   // you reach for a light while there is still colour in the sky, well before
   // the first star shows.
   lamplight: smoothstep(10, -2, elevation),
+  // How much a crown between the eye and a low sun glows (crownGlow above):
+  // 0 to 1, and 0 whenever the key light is the moon. The renderer writes it
+  // into the crowns' one uniform every frame (textures.js rimLit).
+  crownGlow: sunUp ? crownGlow(elevation) : 0,
  };
 }
 

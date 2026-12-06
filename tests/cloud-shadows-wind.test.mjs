@@ -42,7 +42,7 @@ test('every wind-moved material writes the position its cloud shadow is read at'
   // Written after the projection, in code: the hook is a real include.
   assert.ok(v.indexOf('vCloudWorld=') > v.indexOf('gl_Position'), `${what}: written before the projection`);
   assert.ok(resolve(s.fragmentShader).includes('cloudShadowAt(vCloudWorld)'), `${what}: the shadow is not read`);
-  assert.ok(s.uniforms.cloudDiscs, `${what}: no cloud uniforms`);
+  assert.ok(s.uniforms.skyBanks && s.uniforms.bankShift, `${what}: no cloud uniforms`);
  }
  assert.equal(CLOUD_HOOK, '#include <fog_vertex>');
  assert.ok(T.ShaderLib.toon.vertexShader.includes(CLOUD_HOOK), 'three\'s toon shader has no <fog_vertex>');

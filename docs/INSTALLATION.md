@@ -308,6 +308,7 @@ For a connector on another computer, PLAYING.md explains **FAIRWAY_TCP_HOST**. B
 | Symptom | What to check |
 | --- | --- |
 | Blank scene or graphics error | Use a current browser, enable hardware acceleration where available, and update OS/GPU drivers. Confirm WebGL 2 works. Try the built app via localhost rather than a file preview. |
+| "The graphics stopped." mid-game, or "The browser has switched off 3D graphics" at start | The browser dropped the game's WebGL context. Press Reload; a saved round waits behind Continue. If the browser then blocks 3D for the page (Chrome: "Web page caused context loss and was blocked"), reloading does not help: quit the browser completely and reopen it. |
 | Browser reloads or becomes very slow | Start with nine holes and fewer trees/waterways/houses; close other heavy tabs and lower the display resolution if needed. Generation is synchronous and may take several seconds. |
 | `npm`/`node` not found | Install Node with npm, reopen the terminal and check PATH/version. |
 | `package.json` missing | Change into the extracted source folder, not the portable folder or its parent. |

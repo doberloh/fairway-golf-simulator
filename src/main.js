@@ -6,8 +6,9 @@ import projectLicense from '../LICENSE?raw';
 // this line does not fail a test, it fails the build.
 import thirdPartyNotices from '../docs/THIRD_PARTY_NOTICES.txt?raw';
 import {fairwayAim,makeHoleTour} from './camera-tours.js';
-import {roundSeason} from './seasons.js';
+import {roundSeason,SEASONS} from './seasons.js';
 import {quietRightClick} from './quiet-right-click.js';
+import {graphicsLost} from './graphics-lost.js';
 import {LANDSCAPES,currentKey} from './regions.js';
 import {FOOTPRINTS,footprintIcon} from './footprints.js';
 import {REPLAY_HOLD_SECONDS,SHOT_HOLD_SECONDS,HOLED_HOLD_SECONDS,REVIEW_HOLD_SECONDS,HOLE_REVEAL_MS,replayFinished,shotSettled,shotDistance} from './presentation.js';
@@ -43,7 +44,7 @@ import {newPlay,turn,playBall,results,ballFacts,progressText} from './challenge-
 import {holeAdapter,planChallenge,playContext} from './challenge-spots.js';
 import {goalStatus} from './round-goals.js';
 import {skins,decidedHoles,skinsWinner,holeSkinLine,skinsStatus,skinsText} from './skins.js';
-import {isoWeek,weekIndex,weekKey,weeklySettings,weeklyBiome,recordWeekly,bestEverWeekly,WEEKLY_XP,weeklyChallenge,challengeWeekKey,recordChallengeWeek,WEEKLY_CHALLENGE_XP} from './weekly.js';
+import {isoWeek,weekIndex,weekKey,weeklySettings,weeklyBiome,recordWeekly,bestEverWeekly,weeklyScore,weeklyMark,weeklyMarkWords,weeklyMarkWord,weekStrength,weekWindDirection,WEEKLY_XP,weeklyChallenge,challengeWeekKey,recordChallengeWeek,WEEKLY_CHALLENGE_XP} from './weekly.js';
 import {ACHIEVEMENTS,achievement,blankProgress,markOnce,sandSave,holeAchievements,roundAchievements,countedAchievements,earn,progressOf} from './achievements.js';
 import {ballPixels} from './ball-finishes.js';
 import {customizeClubs,manualLaunch,CLUB_KINDS,MAX_BAG,MAX_CLUB_NAME,stockBag,bagClubs} from './clubs.js';
@@ -65,7 +66,6 @@ import {flightOnHole,treeInFlight,treeWayShown} from './flight-trees.js';
 import {leavesFor} from './leaves.js';
 import {holeNames} from './hole-names.js';
 import {crestSvg} from './crest.js';
-import {yardageBook} from './yardage-book.js';
 import {screenPalette,paletteVars} from './ui-palette.js';
 import {shotDisplay,cardPhase,cardTab,loadChoice,saveChoice,CHOICES,CHOICE_NAMES,CARD_MAIN,CARD_ROW,CARD_FADE_MS} from './shot-display.js';
 import {celebrationFor,paperMark,turnAfter,bannerLength} from './celebration.js';
@@ -74,7 +74,7 @@ import {buildMonitorSetup} from './ui-monitor-setup.js';
 import {TIPS} from './tips.js';
 import {rememberPlay,lastPlay,againLine} from './last-play.js';
 import {buildProfileHub,overviewTiles} from './ui-profile-hub.js';
-import {SETTINGS_TABS,WINDOW_SETTINGS,buildSettings} from './ui-settings.js';
+import {SETTINGS_TABS,WINDOW_SETTINGS,windowTab,toolsKeyStep,buildSettings} from './ui-settings.js';
 import {buildChallenges,buildLibrary,buildHelp} from './ui-menu-screens.js';
 import {pictureQueue} from './course-picture.js';
 import {createPictureLoop} from './picture-loop.js';
@@ -97,6 +97,10 @@ import {buildLabel,buildStamp,deviceFacts,webglFacts,frameMeter,errorLog,diagnos
 import {runBench,readingOf} from './device-bench.js';
 import {secondRecorder,runWatch,BEFORE_SECONDS} from './device-watch.js';
 import {gridShot,recordShot,takeBackShot,normaliseShots,shotFrom,rulesOf,describeRules,rulesDiff,makeRivalCode,isRivalCode,saveRival,listRivals,findRival,rivalProblem,compareCards,compareText,holesText} from './rival.js';
+import {weatherChoice,roundRains,forecastOf} from './weather.js';
+import {forecastWords} from './forecast.js';
+import {wetTurf,holeWetness} from './wet-play.js';
+import {roundWeatherSeed,weatherOn,strokeKey,resumedSettings,strokeWind,messageKey,roundWind,keptWind,windOf,RANGE_WIND,roundAir,fixedAirLine,airWords,WEATHER_NAMES,roundForecast,holeSky} from './stroke-wind.js';
 import {relativeToPar,parText,parSide,parTint,holeScoreName,holeOutLabel} from './scoring.js';
 import {endlessHole,newRunSeed,endlessSettings,landscapeSeed} from './endless.js';
 import {shotProfile,drawSideView,drawPlanView} from './shot-views.js';
@@ -133,7 +137,7 @@ import {listCourses,findCourse,saveCourse,deleteCourse,renameCourse,exportCourse
 import {loadGraphics,saveGraphics,needsRebuild,greenCues,QUALITY,QUALITY_LABELS,FRAME_CAPS,READINGS,READING_LABELS,readingCues,isSoftwareRenderer,hasSavedGraphics,isPhoneDevice,PHONE,PHONE_FRAME_CAP} from './graphics.js';
 import {createAutoResolution} from './auto-resolution.js';
 import {createGameAudio,canopyContacts,nearestWater} from './audio.js';
-import {surpriseSettings,BIOME_KEYS} from './settings-schema.js';
+import {surpriseSettings,BIOME_KEYS,STEADY_WIND,WIND_LEVELS,DEFAULT_WIND_LEVEL,windLevel} from './settings-schema.js';
 import {newRoomCode,readRoomCode,showRoomCode} from './online/room-code.js';
 import {createLink} from './online/link.js';
 import {RELAY} from './online/relay-address.js';
@@ -258,9 +262,19 @@ function rivalTrails(){
  if(!rival||!course||rangeMode||round.endless||!rival.shots[round.hole])return [];
  const h=round.hole;
  if(!rivalCache.holes.has(h)){
-  const wind=localWind(settings,course.rotation),turf={...settings.turf,...rival.rules.turf};
-  rivalCache.holes.set(h,rival.shots[h].map(s=>{
-   const f=shotFrom(s);
+  // The challenger's weather (`rival.rules.weather`), from the challenger's
+  // own weather seed (their round's id, `rules.weatherRound`): each shot is
+  // flown in its own stroke's wind (piece 2, step C5c; the code's `strokes`,
+  // the challenger's seat `rules.weatherSeat`) on the ground that weather wet
+  // (step C4). A steady code has neither, and every shot flies in the course's
+  // wind as it always did (`windFor` hands back `settings`).
+  // `?? 'steady'`: a steady code carries no weather, and an undefined one
+  // would fall to this round's own in `holeTurf`'s and `windFor`'s defaults.
+  const rw=rival.rules.weather??'steady',seed=roundWeatherSeed({weather:rw,courseSeed:settings.seed,roundId:rival.rules.weatherRound||''}),
+   seat=Number.isInteger(rival.rules.weatherSeat)?rival.rules.weatherSeat:0,
+   turf=holeTurf({turf:{...settings.turf,...rival.rules.turf},weather:rw,key:{hole:h},seed});
+  rivalCache.holes.set(h,rival.shots[h].map((s,i)=>{
+   const f=shotFrom(s),wind=windAt({hole:h,seat,stroke:rival.strokes?.[h]?.[i]??i+1},{weather:rw,seed});
    let points=[];
    // Leaves as flyShot had them: a friend's challenge is a round's card (never
    // the range or a practice challenge), and its flagstick flag is exactly
@@ -452,7 +466,9 @@ const puttingGuard=()=>{if(flight||round.scrambleSelection||round.candidates.len
 const courseFallback=s=>({...DEFAULT_COURSE,
  style:s?.style??'cartoon',
  ...(s?.clubYardages?{clubYardages:s.clubYardages}:{}),
- ...(s?.turf?{turf:s.turf}:{})});
+ ...(s?.turf?{turf:s.turf}:{}),
+ ...(s?.weather!==undefined?{weather:s.weather}:{}),
+ ...(s?.season!==undefined?{season:s.season}:{})});
 const courseOnly=s=>{
  if(!s?.range)return s;
  const{range,...rest}=s;
@@ -484,7 +500,7 @@ const colourLab=()=>colourLabUi||(colourLabUi=createColourLab({
  keyNow:()=>world?.settings?.biome??null,paintNow:()=>view?.terrain?.material??null,
  apply:(surface,hex)=>view?.setTurfTint(surface,hex),
  lookAt:m=>{if(appMode!=='play'||!world?.holes?.[round.hole])return;placePose(m==='above'?{hole:round.hole,fromPin:40,height:30,pitch:-45}:{hole:round.hole,fromPin:18,height:1.6,pitch:-9});},
- tryLandscape:k=>startRoundOn({...DEFAULT_COURSE,biome:k,seed:'FAIRWAY',holes:9,season:'summer'}),
+ tryLandscape:k=>startRoundOn({...DEFAULT_COURSE,biome:k,seed:'FAIRWAY',holes:9},undefined,undefined,{season:'summer'}),
  version:GAME_VERSION??''}));
 // Every generation setting, at its schema default. This used to be a hand-written
 // partial copy holding eleven of the thirty-eight, which was fine until something
@@ -516,18 +532,35 @@ const CONDITIONS_KEY='fairway-conditions-v1';
 let playerTurf=(()=>{try{return turfConfig(JSON.parse(localStorage.getItem(CONDITIONS_KEY)||'null')||{});}catch{return turfConfig();}})();
 const conditionsNow=()=>{try{return turfConfig(settings.turf??playerTurf);}catch{return playerTurf;}};
 const keepConditions=turf=>{playerTurf=settings.turf=turfConfig(turf);try{localStorage.setItem(CONDITIONS_KEY,JSON.stringify(playerTurf));}catch{}};
-const saveRules=()=>{try{localStorage.setItem(RULES_KEY,JSON.stringify({outOfBounds:Round.defaultOutOfBounds,monitorLie:Round.defaultMonitorLie,playOrder:Round.defaultPlayOrder,cpuWatch,cpuChat,caddie:caddieMode}));}catch{}};
+const saveRules=()=>{try{localStorage.setItem(RULES_KEY,JSON.stringify({outOfBounds:Round.defaultOutOfBounds,monitorLie:Round.defaultMonitorLie,playOrder:Round.defaultPlayOrder,cpuWatch,caddie:caddieMode,wind:windPick,weather:weatherPick,season:seasonPick}));}catch{}};
+// THE WEATHER GROUP'S TWO CHOICES (piece 2, step C6, build step 4): the
+// wind's level (settings-schema.js WIND_LEVELS, Light at first) and the
+// weather (weather.js: 'steady' Settled or 'changing' Changing), kept with
+// the round rules for the next round, as the other rules are. The course of
+// the week's own choice, `weekWeather` ('steady' or 'forecast', This week's),
+// is not kept: the week's page opens on Settled each time (PLACED).
+// THE SEASON is the third (schema 50; the owner, 5 December 2026: "Can we
+// make season a weather setting when you are setting up the round?"):
+// spring, summer or autumn, summer at first, kept with the rules too. Looks
+// only: the ball plays the same. Every kind of round takes it -- a friend's
+// challenge, the course of the week and a tour event included -- since it
+// changes nothing a score depends on. Anything stored that is not one of the
+// three (an old 'today' or 'winter') loads as summer (seasons.js roundSeason).
+// Function-scoped `var`s: saveRules can be reached before this line runs.
+var windPick=DEFAULT_WIND_LEVEL,weatherPick='steady',weekWeather='steady',seasonPick='summer';
 // COMPUTER GOLFERS (the fairway-tour goal, src/ai/): how much of their play
-// is shown (seat.js WATCH), whether they say a word now and then, the golfer
-// behind each computer seat (one per round and seat, so its memory of a shot
-// that went nowhere lasts the round), and the timer of the turn being played.
-let cpuWatch=DEFAULT_WATCH,cpuChat=true,cpuTimer=0,cpuTurnKey='';
+// is shown (seat.js WATCH), the golfer behind each computer seat (one per
+// round and seat, so its memory of a shot that went nowhere lasts the round),
+// and the timer of the turn being played. Their word now and then is always
+// on: its setting was removed at the owner's word (5 December 2026), and an
+// old stored `cpuChat` is ignored.
+let cpuWatch=DEFAULT_WATCH,cpuTimer=0,cpuTurnKey='';
 // THE CADDIE (caddie.js): 'auto' -- on for a golfer on the swing pad, off for
 // one on a launch monitor (PLACED: a monitor golfer has a real bag in hand) --
 // 'on' or 'off'. Kept with the round rules.
 let caddieMode='auto';
 const cpuGolfers=new Map();
-try{const r=JSON.parse(localStorage.getItem(RULES_KEY)||'null');if(WATCH.some(([k])=>k===r?.cpuWatch))cpuWatch=r.cpuWatch;if(typeof r?.cpuChat==='boolean')cpuChat=r.cpuChat;if(['auto','on','off'].includes(r?.caddie))caddieMode=r.caddie;}catch{}
+try{const r=JSON.parse(localStorage.getItem(RULES_KEY)||'null');if(WATCH.some(([k])=>k===r?.cpuWatch))cpuWatch=r.cpuWatch;if(['auto','on','off'].includes(r?.caddie))caddieMode=r.caddie;if(WIND_LEVELS.some(l=>l.id===r?.wind))windPick=r.wind;if(['steady','changing'].includes(r?.weather))weatherPick=r.weather;seasonPick=roundSeason(r?.season);}catch{}
 let settings={...DEFAULT_COURSE,style:'cartoon'},round=new Round(),course,world,worldKey='',view,aim=0,shotShape={...DEFAULT_SHAPE},swing=null,flight=null,latest=null,ws=null,monitorConnected=false,armed=false,armSwitch=false,monitorDevice=null,panel=null,toastTimer,keys=new Set(),gamepadLast=[],lastTick=performance.now();
 // The 1.0 lobby's course colours, and launch monitor setup's redraw, while open.
 // CARD PICTURES (the 1.0 polish; they were tiny turning 3D models, round 14):
@@ -729,7 +762,9 @@ function weeklyRoundDone(prof,seat,items){
  if(!round.weekly)return;
  const team=round.players[seat]?.team,card=round.mode==='scramble'?round.teamCards[team]:round.cards[seat];
  if(!card||card.filter(Number.isFinite).length<round.holes)return;
- const score=Math.round(sumScores(card)),got=recordWeekly(prof,round.weekly,score);
+ // Marked with what it was played in (C6): the weather choice and the wind's
+ // level (one board, the owner's A).
+ const score=Math.round(sumScores(card)),got=recordWeekly(prof,round.weekly,score,weeklyMark({weather:settings.weather,wind:windOf(settings).wind}));
  if(got.first&&award(prof,`${round.weekly}:first`,WEEKLY_XP.first)>0)items.push({label:'Course of the week',xp:WEEKLY_XP.first});
  if(got.better&&award(prof,`${round.uid}:weekbest`,WEEKLY_XP.best)>0)items.push({label:'Best this week',xp:WEEKLY_XP.best});
  const prog=(prof.progress||=blankProgress()),w=weekIndex();if(!prog.weeks.includes(w))prog.weeks.push(w);
@@ -813,7 +848,10 @@ async function startChallenge(id,group,{week=false}={}){
   return;
  }
  const s=wk?weeklySettings():challengeCourseSettings(),name=wk?`${suggestCourseName(s)} · Week ${isoWeek().week}`:CHALLENGE_COURSE_NAME;
- await startRoundOn(s,{...group,mode:'stroke'},name,{quiet:true});
+ // Today's 4 mph toward 65 degrees, fixed: the medals were set in it, so a
+ // challenge stays the same test (*THE ROUND'S WIND*). The week's challenge
+ // too, though it plays on the course of the week.
+ await startRoundOn(s,{...group,mode:'stroke'},name,{quiet:true,...roundAir('challenge')});
  if(appMode!=='play'||!world)return;
  // WHERE IT PLAYS (challenge-spots.js `planChallenge`, which the tests use
  // too): its hole and spots, or its spots across holes. Greens in regulation's
@@ -844,6 +882,7 @@ function driverCarry(player){
 // `playContext`), then challenge-play.js takes over. A challenge across holes
 // has no one hole (`challenge.hole` null); its turns say which.
 function beginChallenge(def,plan,name,week=null){
+ hideForecast();
  const kinds=p=>{try{return bagFor(p).map(c=>({kind:c.kind,carry:c.carry}));}catch{return [];}};
  const pc=playContext(def,{hole:holeAdapter(course,round.tee),callSeed:plan.callSeed,players:round.players.map(p=>({driver:driverCarry(p),hand:p.hand,clubs:kinds(p)}))});
  if(!pc){toast('No fairway for the zone on this hole.');return;}
@@ -1041,7 +1080,9 @@ let goalSummary=null,goalShown='';
 async function startGoalRound(def,group){
  goalSummary=null;
  if(def.goal==='suddendeath'){await startEndless({...group,mode:'stroke',goal:'suddendeath'});return;}
- await startRoundOn(challengeCourseSettings(9),{...group,mode:'stroke',goal:'bogeyfree'},`${CHALLENGE_COURSE_NAME} · the nine`);
+ // On the Challenge Course, so in its fixed wind like every challenge there
+ // (PLACED); Sudden death is an Endless run and draws its own.
+ await startRoundOn(challengeCourseSettings(9),{...group,mode:'stroke',goal:'bogeyfree'},`${CHALLENGE_COURSE_NAME} · the nine`,roundAir('challenge'));
 }
 function roundGoalDone(prof,seat,items){
  if(!round.goal)return;
@@ -1277,8 +1318,9 @@ function applyRoundCamera(saved){
 // endless forces cartoon, which is the mode's own choice and not a loss.
 const endlessFor=(seed,hole,from)=>({...endlessSettings(endlessHole(seed,hole)),...playScope(from)});
 // A fresh endless run's seed, a picker's landscapes and Surprise me. (Haunted
-// Hollow's season -- seasons.js, its date switch -- went with the landscape,
-// 2 November 2026; every landscape is offered all year.)
+// Hollow's date switch went with the landscape, 2 November 2026; every
+// landscape is offered all year, and since schema 50 nothing reads the date
+// for a season either: the round's is the player's pick.)
 const freshRunSeed=()=>newRunSeed();
 const seasonalBiomes=()=>Object.entries(BIOMES);
 // Surprise me is settings-schema.js `surpriseSettings`: a roll on the starting course.
@@ -1353,7 +1395,10 @@ function saveRecord(){return {version:2,schema:SCHEMA_VERSION,generator:round.en
 // still slides without a rebuild. A cup's place is never in it: recutting one
 // changes no ground.
 const rangeKey=s=>{if(!s.range)return '';const c=centreSetup(s),q=shortSetup(s),k=g=>[g.slope,g.tilt,g.contour,g.seed];return JSON.stringify(['range',k(c),k(q),shapes(c)?rangeGreenYards(s):null]);};
-const worldKeyFor=s=>JSON.stringify([generatorFor(s),rangeKey(s),s.built??null,s.builtPins??null,...generationKeys().map(k=>s[k])]);
+// The ROUND'S SEASON is in it too (schema 50: it left the generation keys
+// with `SETTINGS`): the trees, their bloom and the grass are built for a
+// season, so a world cached from an autumn round is not a summer round's.
+const worldKeyFor=s=>JSON.stringify([generatorFor(s),rangeKey(s),s.built??null,s.builtPins??null,roundSeason(s.season),...generationKeys().map(k=>s[k])]);
 // Settling `settings` into the exact shape the world is keyed on.
 //
 // Pulled out of loadCourse so `prepareWorld` can key on the same thing without a
@@ -1401,7 +1446,20 @@ const worldHole=n=>round.endless?0:n;
 function loadCourse(){
  stopTour();cancelAdvance();endHoleSummary();resetTrails();resetMapNav();view.clearShotHistory?.();if(round.hole===0&&!round.teePlaced){lastShot=null;priorShot=null;}
  const key=settleSettings();
- if(!world||key!==worldKey){lastShot=null;priorShot=null;world=worldNow(settings);worldKey=key;}if(view.world!==world||view.style!==settings.style){view.build(world,settings.style,worldHole(round.hole));}else view.setHole(worldHole(round.hole));
+ if(!world||key!==worldKey){lastShot=null;priorShot=null;world=worldNow(settings);worldKey=key;}
+ // THE SCENE'S WIND IS THE ROUND'S (piece 2, step C6, build step 2): the
+ // world's key holds no wind since schema 49, so the view is handed the
+ // round's own (renderer.js `setWind`: the sway, the flag, the clouds, the
+ // rain's slant and the water follow it, the shore's lee rewritten). Every
+ // start goes through here (a round, a resume, a guest, the studio, the
+ // range, each hole), behind the loading cover: the cloud banks' drift
+ // jumps when it changes.
+ view.setWind(windOf(settings));
+ // THE SKY BY THE HOLE (C5f): a round that can rain builds its rain behind
+ // this load (`rainAhead`, read when the course is built); a Settled round,
+ // the range and a practice challenge build none, as before.
+ view.rainAhead=roundRainsNow();
+ if(view.world!==world||view.style!==settings.style){view.build(world,settings.style,worldHole(round.hole));}else view.setHole(worldHole(round.hole));
  // Every computer golfer in the group made now, under the loading screen:
  // making one (its bag's carries, flown) is 110-135 ms on the owner's PC,
  // which at its first turn was the round's longest frame (18 November 2026).
@@ -1417,6 +1475,10 @@ function loadCourse(){
  // What the hole was worth is recorded now, because the landscape behind it is
  // thrown away the moment the next one grows and the scorecard still needs par.
  round.pars[round.hole]=course.par;
+ // The hole's sky, set here at the hole's start and nowhere else (TODO's
+ // "Traps owed by C5 and C6": a change of cover retakes every pond's sky
+ // picture, so it may only change behind a hole's start).
+ view.weather=skyForHole();
  round.placeTee(course.tees);view.setPutting(round.putting);latest=null;showStandingResult();setUpTurn();if(activeRival())view.setShotHistory?.(visibleTrails());updateExplorer();requestAnimationFrame(updateExplorer);save();
 }
 function updateExplorer(){
@@ -1532,7 +1594,8 @@ function showCaddie(){
  hide();caddieTurn='';
  if(!on||!p||isComputer(p)||!seatHere(round.active)||rangeMode||challenge||round.holeComplete||round.relief||round.scrambleSelection||!course)return;
  const q=profileOf(p),turn=caddieTurn=`${round.uid}:${round.hole}:${round.active}:${round.strokes?.[round.active]??0}`,hole=course;
- let it;try{it=suggestSteps({hole,from:{...round.position},bag:bagFor(p),handicap:q?playingIndex(q,profileSummary(q).handicap?.index)??20:20,settings});}catch{return;}
+ // With weather on, the stroke's wind (step C5e); steady, the caddie reads the course's as it always did.
+ let it;try{it=suggestSteps({hole,from:{...round.position},bag:bagFor(p),handicap:q?playingIndex(q,profileSummary(q).handicap?.index)??20:20,settings,...(weatherHere()?{wind:windAt()}:{})});}catch{return;}
  stepPlan(it,()=>caddieTurn===turn&&course===hole&&!flight,s=>{
   if(!s)return;
   el=$('caddieLine');
@@ -1571,7 +1634,7 @@ function cpuGolferFor(seat){
 }
 // Nothing a person must see first: a panel, the relief or pick bars, a
 // hole-out banner, the lab, a flight, a challenge.
-const cpuMayPlay=()=>appMode==='play'&&!rangeMode&&!challenge&&!flight&&!dropState&&!panel&&!round.holeComplete&&!round.finished&&!round.scrambleSelection&&$('versionNotice').hidden&&$('generating')?.hidden!==false&&view.config.mode!=='free';
+const cpuMayPlay=()=>!graphicsDown&&appMode==='play'&&!rangeMode&&!challenge&&!flight&&!dropState&&!panel&&!round.holeComplete&&!round.finished&&!round.scrambleSelection&&$('versionNotice').hidden&&$('generating')?.hidden!==false&&view.config.mode!=='free';
 function cancelComputerTurn(){clearTimeout(cpuTimer);cpuTimer=0;cpuTurnKey='';}
 function planComputerTurn(tries=0){
  cancelComputerTurn();
@@ -1585,7 +1648,10 @@ function planComputerTurn(tries=0){
   // shouldPickUp), so a hole always ends; then it putts out from there.
   if(shouldPickUp(round,course,seat)){try{const spot=pickUpSpot(course);round.simDrop(spot);toast(`${round.player.name} picks up and drops by the green.`);save();updateHUD();setUpTurn();}catch(e){console.warn('computer golfer pick-up:',e.message);}return;}
   const g=cpuGolferFor(seat),from={...round.position},hole=course;
-  let it;try{it=g.shotSteps({hole,from,key:shotKey(round,seat,round.uid),fly:false});}catch(e){console.warn('computer golfer:',e.message);toast(`${round.player.name} could not play that shot.`);return;}
+  // With weather on, the stroke's wind for its plan (step C5e) and the hole's
+  // green (a wet one putts slower: its putt read and pace); steady, the golfer
+  // reads the course's wind and its own turf as it always did.
+  let it;try{it=g.shotSteps({hole,from,key:shotKey(round,seat,round.uid),fly:false,...(weatherHere()?{wind:windAt(),turf:holeTurf()}:{})});}catch(e){console.warn('computer golfer:',e.message);toast(`${round.player.name} could not play that shot.`);return;}
   // Thought over the next few frames (stepPlan), then shown and swung.
   stepPlan(it,()=>cpuTurnKey===key&&round.active===seat&&course===hole&&isComputer(round.player),(s,e)=>{
   if(!s){console.warn('computer golfer:',e?.message);toast(`${round.player.name} could not play that shot.`);return;}
@@ -1622,7 +1688,6 @@ function cpuCard(s){
 function afterComputerShot(result){
  const s=cpuShooting;cpuShooting=null;if(!s)return;
  const g=cpuGolferFor(s.seat);g.landed?.(course,s.from,result.end,result.hazard||null);
- if(!cpuChat)return;
  const after=Math.hypot(course.pin.x-result.end.x,course.pin.z-result.end.z);
  const toEnd=(result.end.x-s.from.x)*(course.pin.x-s.from.x)+(result.end.z-s.from.z)*(course.pin.z-s.from.z);
  const say=reaction({holed:!!result.holed,lipped:!!result.lipped,hazard:result.hazard,putt:s.putt,before:s.before,after,short:toEnd<s.before*s.before},s.key);
@@ -2028,7 +2093,7 @@ function onlineHostShot(m,who){
   if(flight?.replay)finishShot();
   if(dropState)cancelDrop();
   if(view.config.mode==='free')cameraMode('player');
-  if(!takeShot(null,{remote:{shot:m.shot,club:m.club,typed:m.typed}}))why='The host could not play that shot just now. Try again.';
+  if(!takeShot(null,{remote:{shot:m.shot,club:m.club,typed:m.typed,key:messageKey(round,m)}}))why='The host could not play that shot just now. Try again.';
   // A HIDDEN HOST DRAWS NO FRAMES, and a flight ends in a frame: its result is
   // known already, so it lands now and the guests are not kept waiting.
   else if(document.hidden&&flight)finishShot();
@@ -2075,6 +2140,9 @@ async function onlineGuestStart(m){
    loadCourse();setMode('play');
   });
   arriveAtHole();drawOnlineChip();
+  // The host's forecast, the same words: the record carries the round's id,
+  // weather and wind.
+  showForecast();
   // Let in (or back) while the hole's card is up: their card shows too, and
   // the host's countdown, waiting for it, goes on.
   if(round.holeComplete&&!round.finished)showHoleCompletion();
@@ -2092,7 +2160,8 @@ function onlineWatch(f){
  if(flight?.replay)finishShot();
  if(dropState)cancelDrop();
  if(view.config.mode==='free')cameraMode('player');
- if(!takeShot(null,{remote:{shot:f.shot,club:f.club,typed:f.typed}})){online.follower.landed();return;}
+ // Flown on the MESSAGE's stroke key (step C5c), the wind it was struck in.
+ if(!takeShot(null,{remote:{shot:f.shot,club:f.club,typed:f.typed,key:messageKey(round,f)}})){online.follower.landed();return;}
  // A COMPUTER GOLFER'S BALL IS SHOWN AS THIS SCREEN'S OWN SHOT VIEWS SAY
  // (Golfers & rules: every shot, near the green, results only; seat.js
  // showShot), as the host's own screen shows it (planComputerTurn) -- the
@@ -2166,7 +2235,8 @@ function startEventRound(){
  const player={name:me.name.slice(0,24),...(prof?{profile:prof.id}:{}),team:'A',hand:prof?.hand||'RH',input:prof?.input==='meter'?'meter':'monitor',...(prof?.tee?{tee:prof.tee}:{})};
  const group={players:[player,...partners],mode:ev.format,tee:prof?.tee||'blue',handicaps:!!ev.net,event:`${t.id}.${ev.id}.${r}`,outOfBounds:Round.defaultOutOfBounds,monitorLie:Round.defaultMonitorLie};
  closePanel();
- startRoundOn({...ev.course.settings,holes:ev.holes},group,`${ev.name} · round ${r+1}`).catch(e=>toast(e.message));
+ // The event's own wind, the one its field was rated in (tour.js `eventCourse`).
+ startRoundOn({...ev.course.settings,holes:ev.holes},group,`${ev.name} · round ${r+1}`,roundAir('event',{course:ev.course.settings})).catch(e=>toast(e.message));
 }
 // GETTING THE FIELD READY: the course's holes and pars, the computer golfers'
 // rating of it (kept, so a course is rated once), the hole model, net
@@ -2368,11 +2438,13 @@ function drawPlaysLike(){
  const el=$('playsLike');if(!el||!course?.pin)return;
  const c=clubs[$('club').value],p=round.position,pin=course.pin;
  if(!c||!p||c.code==='PT'||course.surface(p.x,p.z)==='green'){el.textContent='';return;}
- const key=[p.x,p.z,pin.x,pin.z,$('club').value,c.speed,settings.wind,settings.windDirection,course.rotation].join();
+ // The stroke's wind (windFor: `settings` itself when steady, so the key is
+ // today's).
+ const w=windFor(),key=[p.x,p.z,pin.x,pin.z,$('club').value,c.speed,w.wind,w.windDirection,course.rotation].join();
  if(key!==playsLikeKey){
   playsLikeKey=key;
   const m=playsLike({distance:Math.hypot(pin.x-p.x,pin.z-p.z),rise:course.height(pin.x,pin.z)-course.height(p.x,p.z),
-   bearing:Math.atan2(pin.x-p.x,pin.z-p.z),wind:localWind(settings,course.rotation),
+   bearing:Math.atan2(pin.x-p.x,pin.z-p.z),wind:localWind(w,course.rotation),
    altitude:course.bio.altitude,temperature:course.bio.temperature,launch:manualLaunch(c,1,1)});
   playsLikeYards=m==null?null:Math.round(m/YARD);
  }
@@ -2389,9 +2461,9 @@ function defaultAim(){
  // rough -- the turn starts at the club's reach along the fairway instead, so
  // "Out of reach" is something chosen, not where the game put you.
  if(!challenge?.aimAt&&$('club').value!=='putter'&&course?.pin){
-  const ctx=swingContext(),at=m=>fairwayAim(course,p,m);
+  const ctx=swingContext(),at=m=>fairwayAim(course,p,m),air=windAt();
   const fits=m=>{const pt=at(m),t=targetShare({...ctx,metres:Math.hypot(pt.x-p.x,pt.z-p.z),rise:course.height(pt.x,pt.z)-course.height(p.x,p.z),bearing:Math.atan2(pt.x-p.x,pt.z-p.z),
-   wind:localWind(settings,course.rotation),altitude:course.bio.altitude,temperature:course.bio.temperature});return !t||!t.out;};
+   wind:air,altitude:course.bio.altitude,temperature:course.bio.temperature});return !t||!t.out;};
   const path=clubs[$('club').value].carry*YARD,reach=longestReach(fits,path);
   // null, or under 40% of the club's carry (PLACED): the ball model has no sensible
   // answer here, so the turn keeps the fairway aim and the meter says out of reach.
@@ -2536,13 +2608,10 @@ $('lieLabel').textContent=surfaceLabel(lie);
  // way back to them once closed -- there was none, so a closed window stayed
  // closed until the range was left and entered again.
  if($('rangeTool'))$('rangeTool').hidden=!rangeMode;
- // Putting mode is forced to hole-out on a practice ground, so this would edit
- // a setting for the NEXT round while appearing to change where you are. A
- // dedicated putting mode is the plan; until then it is simply not offered.
- // On the range the button says WHY it is off. A disabled control with no
- // explanation reads as broken, and "putting" on a practice ground is a
- // reasonable thing to go looking for -- there is simply no putting there yet.
- if($('puttingLabel')){$('puttingLabel').disabled=rangeMode;$('puttingLabel').title=rangeMode?'The range always holes out: choose putts in Range controls':'Putting: '+puttingName(round.putting);}icon();
+ // (The tray's hidden "Putting options" button, #puttingLabel, went when Tools
+ // and Settings became one window, 5 December 2026: putting is the window's
+ // PUTTING tab.)
+ icon();
 }
 // A putt is previewed by running the shot, not by describing it. Everything else
 // keeps a straight target line, which is what an aim line means for a ball that
@@ -2642,8 +2711,13 @@ function swingContext(){const c=clubs[$('club').value],short=isShortGame(),putt=
  // The bar zooms to the shot the circle asks for (swing-meter.js): a putt to a
  // share of the putter's roll, a short full shot to a half or quarter swing.
  const zoom=!c||putt?1:swingZoom(fullCarry(c,shapedLaunch(c,shotShape,{short})),aimRange??c.carry*YARD);
- return {club:c,shape:{...shotShape},short,lie:currentLie(),difficulty:golferDifficulty(),turf:settings.turf,zoom,
-  ...(putt?{puttRange:puttRange(c,settings.turf,aimRange??distance())}:{})};}
+ // The green as this hole plays it (`holeTurf`: a wet green putts a little
+ // slower; `settings.turf` itself with weather off), so the putt meter's full
+ // length, the blue stop and the struck putt's speed are sized on the green
+ // the ball will roll on.
+ const turf=holeTurf();
+ return {club:c,shape:{...shotShape},short,lie:currentLie(),difficulty:golferDifficulty(),turf,zoom,
+  ...(putt?{puttRange:puttRange(c,turf,aimRange??distance())}:{})};}
 function canSwing(){return appMode==='play'&&!tour&&!flight&&!dropState&&view.config.mode!=='free'&&!round.holeComplete&&!round.scrambleSelection&&!round.relief&&!round.finished&&$('versionNotice').hidden&&!armed&&!isComputer(round.player)&&seatHere(round.active);}
 // The stroke struck: hand it to the shot.
 function releaseSwing(){
@@ -3103,7 +3177,8 @@ function drawTarget(force=false){
  const box=$('swingMeter');if(!box||box.hidden||!course)return;
  const ctx=swing?.ctx||swingContext(),c=ctx.club;if(!c)return;
  const putt=c.code==='PT',range=aimRange??(putt?distance():c.carry*YARD);
- const key=[round.position.x,round.position.z,aim.toFixed(2),range.toFixed(2),c.label,c.speed,JSON.stringify(ctx.shape),ctx.short,ctx.lie,ctx.difficulty,ctx.puttRange??0,settings.wind,settings.windDirection,settings.turf.stimp].join();
+ // The stroke's wind (windFor: `settings` itself when steady, so the key is today's).
+ const w=windFor(),key=[round.position.x,round.position.z,aim.toFixed(2),range.toFixed(2),c.label,c.speed,JSON.stringify(ctx.shape),ctx.short,ctx.lie,ctx.difficulty,ctx.puttRange??0,w.wind,w.windDirection,holeTurf().stimp].join();
  if(key===targetKey)return;
  const now=performance.now();
  if(!force&&now-targetAt<100){clearTimeout(targetTimer);targetTimer=setTimeout(()=>drawTarget(true),110);return;}
@@ -3116,7 +3191,7 @@ function drawTarget(force=false){
  }else{
   const p=round.position,pt=aimTarget(p,aim,range);
   t=targetShare({...ctx,metres:range,rise:course.height(pt.x,pt.z)-course.height(p.x,p.z),bearing:aim*Math.PI/180,
-   wind:localWind(settings,course.rotation),altitude:course.bio.altitude,temperature:course.bio.temperature});
+   wind:localWind(w,course.rotation),altitude:course.bio.altitude,temperature:course.bio.temperature});
   // On a zoomed pull: the share of the full swing over the zoom.
   if(t&&ctx.zoom<1){const s=t.share/ctx.zoom;t=t.out?t:s>1?{share:1,out:true}:{share:s,out:false};}
  }
@@ -3461,10 +3536,124 @@ function setAimView(on){
  updateExplorer();drawRoundHud();
 }
 
+// THE ROUND'S WEATHER SEED (piece 2, step C5; stroke-wind.js
+// `roundWeatherSeed`, PLACED): the course's seed (an endless run's own) with
+// the round's own id, so a course does not have the same weather every time
+// and every copy of one round -- a guest built from the host's record, a
+// resumed save -- agrees. A friend playing a challenge in the challenger's own
+// weather choice meets the challenger's fronts (the code's `weatherRound`).
+// '' when steady.
+const weatherRival=()=>{const r=activeRival();return r?{weather:r.rules.weather,round:r.rules.weatherRound}:null;};
+function weatherSeed(weather=settings.weather,rival=weatherRival()){
+ return roundWeatherSeed({weather,courseSeed:round.endless?round.seed:settings.seed,roundId:round.uid,rival});
+}
+// The id whose weather this round plays, for a friend's challenge code
+// (rival.js `rulesOf`): the challenger's when this round plays theirs.
+function weatherRoundId(){
+ const r=weatherRival(),s=weatherSeed();
+ return r&&s.endsWith('|'+r.round)?r.round:round.uid;
+}
+// THE GROUND THIS HOLE PLAYS ON (piece 2, step C4): the round's conditions
+// a step or two softer when its weather has wet the hole (wet-play.js). The
+// wetness is the seed's and the hole's alone (weather.js). `weather` is the
+// rules' (a friend's replay passes the challenger's, with the challenger's
+// seed); the hole is the stroke key's (default the round's), so once C5c
+// flies a remote shot on its message's key its ground and wind cannot
+// disagree. With weather off -- a steady round (every round today), the
+// range, a practice challenge, a tour event (Q6) -- it returns `turf` itself.
+// THE ONE PLACE A ROUND'S GREEN SPEED IS READ (a wet green putts a little
+// slower, 5 December 2026): the putt's roll (`flyShot`), the putt meter's full
+// length and the blue stop (`swingContext`, `drawTarget`'s key), a friend's
+// replay and a computer golfer's putt read all take it; tests/turf-wiring
+// fails on any other read of `settings.turf` for a round's ball.
+// Kept from the last ask (the putt meter and the blue stop ask every frame):
+// the same conditions, seed and hole give back the same object, never worked
+// out again. `var`, as windMemo is: asked before this line has run.
+var turfMemo=null;
+function holeTurf({turf=settings.turf,weather=settings.weather,key,seed}={}){
+ if(!weatherOn({weather,range:rangeMode,challenge:!!challenge,event:!!round.event}))return turf;
+ const s=seed??weatherSeed(weather),hole=(key??strokeKey(round)).hole,holes=round.endless?undefined:round.holes,m=turfMemo;
+ if(m&&m.turf===turf&&m.s===s&&m.weather===weather&&m.hole===hole&&m.holes===holes)return m.out;
+ const out=wetTurf(turf,holeWetness({seed:s,weather,hole,holes}));
+ turfMemo={turf,s,weather,hole,holes,out};return out;
+}
+// THE WIND A STROKE IS PLAYED IN (piece 2, step C5c): the one place a round's
+// wind is read. Every reader -- the flight, a friend's replay, plays like, the
+// opening aim, the blue stop, the wind chip's number and arrow, the pause line,
+// the computer golfers' and the caddie's plans -- asks it, with the stroke's
+// key (weather.js `shotKeyOf`: hole, seat, stroke; a remote shot its MESSAGE's
+// key), so the wind shown before the swing is the wind the ball flies in.
+// With weather off -- a steady round (every round today), the range, a
+// practice challenge, a tour event -- it returns `settings` ITSELF, so every
+// reader reads `settings.wind` and `settings.windDirection` exactly as it did:
+// the only new work is `weatherOn`'s comparison. With weather on, the answer
+// is kept for its key (the arrow asks every frame).
+// tests/wind-wiring.test.mjs holds every reader to it.
+// Function declarations and a `var`, so a HUD drawn before this line is
+// reached at start-up finds them (no temporal dead zone).
+var windMemo=null;
+function weatherHere(weather=settings.weather){return weatherOn({weather,range:rangeMode,challenge:!!challenge,event:!!round?.event});}
+function windFor(key,{weather=settings.weather,seed}={}){
+ if(!weatherHere(weather))return settings;
+ key??=strokeKey(round);
+ const s=seed??weatherSeed(weather),holes=round.endless?undefined:round.holes;
+ const k=`${s}|${weather}|${key.hole}|${key.seat}|${key.stroke}|${holes}|${settings.wind}|${settings.windDirection}`;
+ if(windMemo?.k!==k)windMemo={k,w:strokeWind({seed:s,weather,on:true,key,base:settings,holes})};
+ return windMemo.w;
+}
+// The same as a vector in the hole's own frame, as the ball model takes it.
+function windAt(key,o){return localWind(windFor(key,o),course.rotation);}
+// THE ROUND'S WIND (piece 2, step C6, build step 1; stroke-wind.js
+// `roundWind`): `wind` and `windDirection` are the round's play keys, written
+// into its settings ONCE, here, where a round is made -- beside every `new
+// Round` that starts one (tests/round-wind-wiring.test.mjs) -- and never in
+// `settleSettings`, which runs again mid-round. An ordinary round: Light, from
+// a bearing drawn from the course's seed (an Endless run's own) and the
+// round's id, so every round on a course meets its own. `fixed`, for a mode
+// that keeps it (the plan's section 2, PLACED): practice challenges, the
+// challenge of the week and the studio's preview today's 4 mph toward 65
+// degrees (`STEADY_WIND`); the range none (`RANGE_WIND`); a tour event its
+// course's; a friend's challenge the challenger's; the course of the week the
+// week's bearing (`{week:true}`); the lab's course what it was handed. A round
+// carried whole -- a resumed save, a guest's copy of the host's, an Endless
+// hole after the first -- keeps the numbers it carries and is not minted.
+function mintWind(s,r,fixed={}){return Object.assign(s,roundWind({courseSeed:r.endless?r.seed:s.seed,roundId:r.uid,...fixed}));}
+// THE SKY BY THE HOLE (piece 2, C5f; stroke-wind.js `holeSky`, weather.js
+// `roundRains`): the hole's cover, wetness and rain from the round's own
+// weather seed, and whether the round can rain at all. With weather off both
+// are exactly today's ({0, 0, 0}, false).
+function skyForHole(){
+ return holeSky({seed:weatherSeed(),weather:settings.weather,on:weatherHere(),hole:round.hole,holes:round.endless?undefined:round.holes});
+}
+function roundRainsNow(){
+ return weatherHere()&&roundRains({seed:weatherSeed(),weather:settings.weather,holes:round.endless?undefined:round.holes});
+}
+// THE FORECAST CARD (piece 2, C6; stroke-wind.js `roundForecast`): at the
+// first tee once a round is made, for a guest too; a swing or a tap puts it
+// away, and the pause screen keeps its lines. Never in a practice challenge
+// or on the range (PLACED).
+function forecastNow(){
+ return roundForecast({weather:settings.weather,on:weatherHere(),seed:weatherSeed(),holes:round.endless?undefined:round.holes,base:windOf(settings),from:round.hole,challenge:!!challenge,range:rangeMode});
+}
+function showForecast(){
+ const f=forecastNow();let el=$('forecastCard');
+ // Only a round in weather gets the card (`card`); a Settled one has its
+ // wind on the chip and its one line on the pause screen.
+ if(!f?.card||appMode!=='play'){if(el)el.hidden=true;return;}
+ if(!el){el=document.createElement('div');el.id='forecastCard';el.className='fc-card';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Today’s weather: tap to play');
+  el.onclick=hideForecast;el.onkeydown=e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();hideForecast();}};$('world').append(el);}
+ setHtml(el,`<h3 class="fc-title">${escape(f.title)}</h3>${f.lines.map(l=>`<p class="fc-line">${escape(l)}</p>`).join('')}<p class="fc-foot">${matchMedia('(pointer: coarse)').matches?'TAP TO PLAY':'SWING OR TAP TO PLAY'} · ALSO ON THE PAUSE SCREEN</p>`);
+ el.hidden=false;
+}
+function hideForecast(){const el=$('forecastCard');if(el)el.hidden=true;}
+// The wind in a word for the chip and the pause line: the course's own number
+// untouched when steady, whole miles an hour when the weather moved it.
+function windMph(w){return w===settings?settings.wind:Math.round(w.wind);}
 // THE BALL FLOWN for a shot struck from here: the one place a round's shot is
-// simulated, so a flight worked out ahead is the same flight.
-function flyShot(shot,lie,c){
- return simulateShot(shot,course,{wind:localWind(settings,course.rotation),altitude:course.bio.altitude,temperature:course.bio.temperature,turf:settings.turf,
+// simulated, so a flight worked out ahead is the same flight. `key` is the
+// stroke's (taken at the swing; a remote shot's from its message).
+function flyShot(shot,lie,c,key){
+ return simulateShot(shot,course,{wind:windAt(key),altitude:course.bio.altitude,temperature:course.bio.temperature,turf:holeTurf({key}),
   // Only when they are actually standing lit on the course. The whole
   // floodlight group is hidden when the lights are down, and a ball stopping
   // dead against a mast nobody can see is worse than one flying through it.
@@ -3489,13 +3678,15 @@ function preflyComputerShot(s,key){
  const c=clubs[s.club],lie=course.surface(round.position.x,round.position.z),factor=onMat()?1:lieFactor(lie);
  if(!c)return null;
  const shot=gridShot({origin:{...round.position},aim:s.aim,...s.launch,...(factor<1?{lie:{surface:lie,factor,before:s.before}}:{})});
- const pre={course,shot,floodlit:!!view.floodlit},hole=course;
- requestAnimationFrame(()=>{if(cpuTurnKey!==key||course!==hole)return;try{pre.result=flyShot(shot,lie,c);}catch{return;}
+ const pre={course,shot,floodlit:!!view.floodlit,key:strokeKey(round)},hole=course;
+ requestAnimationFrame(()=>{if(cpuTurnKey!==key||course!==hole)return;try{pre.result=flyShot(shot,lie,c,pre.key);}catch{return;}
   requestAnimationFrame(()=>{if(cpuTurnKey!==key||course!==hole||!pre.result)return;pre.tv=shotCameraPlan(pre.result,course);});});
  return pre;
 }
 function takeShot(data=null,struck=null){
  if(appMode!=='play'||tour||flight||dropState||view.config.mode==='free'||round.holeComplete||round.scrambleSelection||round.relief||round.finished||!$('versionNotice').hidden)return false;
+ // A swing puts the forecast card away (the pause screen keeps it).
+ hideForecast();
  // A SHOT FROM ANOTHER MACHINE (online play): {shot, club, typed}, already on
  // the grid and flown exactly as it was there -- a guest's on the host, which
  // the referee has ruled on (onlineHostShot), and any golfer's on a guest
@@ -3535,9 +3726,15 @@ function takeShot(data=null,struck=null){
  const shot=remote?remote.shot:gridShot({origin:{...round.position},aim,...launch,...(lieRecord?{lie:lieRecord}:{})});
  // A computer golfer's flight, flown ahead in its pre-shot moment
  // (`preflyComputerShot`), is this one only if it is this exact shot.
- const pre=struck?.flown,ahead=pre?.result&&pre.course===course&&pre.floodlit===!!view.floodlit&&JSON.stringify(pre.shot)===JSON.stringify(shot);
- const result=ahead?pre.result:flyShot(shot,lie,c);result.puttStroke=lie==='green';if(struck?.cpu)cpuFlownAhead[ahead?0:1]++;
- latest={shot,result,player:round.player.name,typed:!!data};priorShot=lastShot;lastShot={...latest,hole:round.hole,putting:lie==='green',aim,club:c.label,kind:c.kind,aimAt:aimPoint?{x:aimPoint.x,z:aimPoint.z}:null,aimDist:aimRange};shotInputs.set(`${round.uid}:${round.hole}:${round.active}`,data||remote?.typed?'monitor':'meter');setTreeWay(null);flight={result,elapsed:0,index:0,origin:shot.origin,record:lastShot,tv:ahead&&pre.tv?pre.tv:shotCameraPlan(result,course)};view.hitEffects(shot.origin,aim,lie,shot.speed);gameAudio?.strike({kind:c.kind,ballMs:shot.speed,monitor:!!data});lastShot.pinOut=lie==='green'||c.code==='PT';lastShot.poles=!!view.floodlit;showLiveResult();view.setTrail([]);view.aimLine.visible=false;view.aimRing.visible=false;updateHUD();
+ // THE STROKE'S KEY, taken here at the swing (piece 2, step C5c) and kept with
+ // the shot: the wind it is flown in, the ground it lands on and the stroke a
+ // friend's challenge logs are all this one key. A remote shot brings its
+ // message's (onlineWatch, onlineHostShot), so a guest whose round lags still
+ // flies it in the wind it was struck in.
+ const key=remote?.key??strokeKey(round);
+ const pre=struck?.flown,ahead=pre?.result&&pre.course===course&&pre.floodlit===!!view.floodlit&&JSON.stringify(pre.shot)===JSON.stringify(shot)&&(!weatherHere()||JSON.stringify(pre.key)===JSON.stringify(key));
+ const result=ahead?pre.result:flyShot(shot,lie,c,key);result.puttStroke=lie==='green';if(struck?.cpu)cpuFlownAhead[ahead?0:1]++;
+ latest={shot,result,player:round.player.name,typed:!!data};priorShot=lastShot;lastShot={...latest,hole:round.hole,key,flownWind:(w=>({wind:w.wind,windDirection:w.windDirection}))(windFor(key)),putting:lie==='green',aim,club:c.label,kind:c.kind,aimAt:aimPoint?{x:aimPoint.x,z:aimPoint.z}:null,aimDist:aimRange};shotInputs.set(`${round.uid}:${round.hole}:${round.active}`,data||remote?.typed?'monitor':'meter');setTreeWay(null);flight={result,elapsed:0,index:0,origin:shot.origin,record:lastShot,tv:ahead&&pre.tv?pre.tv:shotCameraPlan(result,course)};view.hitEffects(shot.origin,aim,lie,shot.speed);gameAudio?.strike({kind:c.kind,ballMs:shot.speed,monitor:!!data});lastShot.pinOut=lie==='green'||c.code==='PT';lastShot.poles=!!view.floodlit;showLiveResult();view.setTrail([]);view.aimLine.visible=false;view.aimRing.visible=false;updateHUD();
  onlineStruck({shot,club:c,typed:!!data||!!remote?.typed,remote});
  return true;
 }
@@ -3584,7 +3781,7 @@ function finishShot(){
  }
  // THE SHOT, FOR A FRIEND'S CHALLENGE (rival.js): as it was flown, with what it
  // met and where it stopped. Not an endless run's: it has no card to send.
- if(!round.endless&&lastShot){if(shotLog.uid!==round.uid)shotLog={uid:round.uid,list:[]};recordShot(shotLog.list,{hole:round.hole,seat:round.active,shot:lastShot.shot,end:result.end,flagstick:!lastShot.pinOut,poles:!!lastShot.poles});}
+ if(!round.endless&&lastShot){if(shotLog.uid!==round.uid)shotLog={uid:round.uid,list:[]};recordShot(shotLog.list,{hole:round.hole,seat:round.active,...(weatherHere()?{stroke:(lastShot.key??strokeKey(round)).stroke}:{}),shot:lastShot.shot,end:result.end,flagstick:!lastShot.pinOut,poles:!!lastShot.poles});}
  // WHERE IT LAST CROSSED THE EDGE of the water or the boundary, found on the
  // ball's own path (relief.js). A ball stopped by a house that is out of bounds
  // never crossed the boundary line; the house is the edge, and it is where it
@@ -3694,7 +3891,8 @@ function updateSoundScene(){
  const at=ball&&h?h.toWorld(ball):{x:cam.x,z:cam.z};
  // The nearest water says how loud, which sound, and from which side.
  const water=nearestWater(w,at.x,at.z),e=view.camera.matrixWorld.elements,dx=water.x-cam.x,dz=water.z-cam.z,d=Math.hypot(dx,dz);
- gameAudio.setScene({biome:w.settings?.biome,wind:Number(w.settings?.wind)||0,tempC:h?.bio?.temperature??w.bio?.temperature,
+ // The round's wind (C6); the menu's hole, its own.
+ gameAudio.setScene({biome:w.settings?.biome,wind:Number(windOf(menuBackdrop?w.settings:settings).wind)||0,tempC:h?.bio?.temperature??w.bio?.temperature,
   night:!!view.solar&&view.solar.elevation<-4,waterDist:water.dist,waterKind:water.kind,waterPan:d>1?clamp((dx*e[0]+dz*e[2])/d,-1,1):0});
 }
 // SKINS ON THE BANNER: the last golfer in decides the hole, so their banner
@@ -4604,7 +4802,8 @@ function beginDrop(){
  // Tools window was always open at this moment -- and on a phone held sideways
  // it sat squarely on the drop bar, over "Place ball", the one button needed
  // next. Found by the smoke test's phone journey, which could not reach it.
- if(popups?.isOpen('tools'))popups.close('tools');
+ // Since 5 December 2026 that is the Tools & settings window, closed whole.
+ if(popups?.isOpen('settings'))popups.close('settings');
  closePanel();dropState={origin:{...round.position},candidate:{...round.position},mode:view.config.mode};$('dropBar').hidden=false;keys.clear();
  view.config.mode='free';view.wasFree=true;const p=course.toWorld(round.position);view.targetPos.set(p.x,world.height(p.x,p.z)+50,p.z-30);view.freeYaw=0;view.freePitch=-1.03;view.updateFreeLook();updateExplorer();$('world').classList.add('dropping');previewDrop(round.position);updateHUD();
 }
@@ -4701,9 +4900,17 @@ function readGroup(){return {players:readDraft(),mode:$('roundMode').value,tee:$
 // code all had to invent something when there was.
 // `quiet`: a practice challenge's course -- nothing is saved while it grows,
 // set only once the build really starts (a guard answered "Stay" never starts it).
-function startRoundOn(courseSettings,group,name,{quiet=false}={}){
+// `wind` and `weather`: the round's air (stroke-wind.js `roundAir`: what a
+// kind of round keeps fixed, or the player's choices). Given nothing, the
+// round plays the player's own Wind and Weather from Play's Rules step
+// (`playerAir`), from a bearing of its own (*THE ROUND'S WIND*).
+// `season`: the round's season; given nothing, the player's own pick
+// (`seasonPick`), whatever kind of round this is (looks only). The lab and the
+// owner's landscape tour pass 'summer'.
+function startRoundOn(courseSettings,group,name,{quiet=false,wind,weather,season=seasonPick}={}){
  return new Promise(resolve=>{
-  const go=()=>{challengeStarting=quiet;return buildRoundOn(courseSettings,group,name).finally(()=>{challengeStarting=false;}).then(resolve);};
+  const air=wind===undefined?playerAir():{wind,weather};
+  const go=()=>{challengeStarting=quiet;return buildRoundOn(courseSettings,group,name,air.wind,air.weather,season).finally(()=>{challengeStarting=false;}).then(resolve);};
   if(appMode==='studio')return guardStudio(go);
   if(appMode==='play')return guardRound(go);
   go();
@@ -4712,7 +4919,7 @@ function startRoundOn(courseSettings,group,name,{quiet=false}={}){
 // The driving range. One flat rectangle, no round, no score -- you stand on a mat
 // and hit, and the only thing that comes back is what the ball did.
 async function enterRange(options={}){
- rememberPutting();
+ rememberPutting();hideForecast();
  const fresh=new Round({players:options.players||round.players,mode:'stroke',putting:{mode:'holeout'}});
  await whileGenerating('Opening the range…',async report=>{
   leaveBackdrop();pendingRound=null;staleGenerator=false;rangeMode=true;
@@ -4738,6 +4945,8 @@ async function enterRange(options={}){
     ...(options.firmness!=null?{greenFirmness:options.firmness}:{}),
     ...(options.stimp?{stimp:options.stimp}:{})}),
    rangeGreen:options.green??rangeGreenPref};
+  // No wind on the range, as always (*THE ROUND'S WIND*).
+  mintWind(settings,fresh,RANGE_WIND);
   closePanel();loadCourse();
   // The green-reading tools OFF, whatever the player last left them on.
   // They are a putting aid and the range green is dead flat, so the slope grid
@@ -5008,9 +5217,11 @@ function syncLabTool(){
  for(const b of document.querySelectorAll('[data-firm]'))b.classList.toggle('on',Math.abs(FIRMNESS[b.dataset.firm]-firm)<1e-9);
  for(const b of document.querySelectorAll('[data-stimp]'))b.classList.toggle('on',Math.abs(Number(b.dataset.stimp)-stimp)<1e-9);
 }
-function startEndless(group,replaySeed){
+// `air`: the run's wind and weather (stroke-wind.js `roundAir`); none, Light
+// and Settled (Sudden death, a replay).
+function startEndless(group,replaySeed,air=roundAir('endless')){
  return new Promise(resolve=>{
-  const go=()=>buildEndless(group,replaySeed).then(resolve);
+  const go=()=>buildEndless(group,replaySeed,air).then(resolve);
   if(appMode==='studio')return guardStudio(go);
   if(appMode==='play')return guardRound(go);
   go();
@@ -5022,13 +5233,18 @@ function startEndless(group,replaySeed){
 // fresh run takes, once -- so a run that failed can be played again on the
 // same holes through the same button.
 let pinnedRun=null;
-async function buildEndless(group,replaySeed){
+async function buildEndless(group,replaySeed,air=roundAir('endless')){
  if(!replaySeed&&pinnedRun){replaySeed=pinnedRun;pinnedRun=null;}
  // Straight off the main menu there is nothing to grow: the hole on screen is
  // already hole one, so the run adopts its seed and its world and starts. No
  // overlay either, because an overlay over work that is not happening is a lie.
- const adopt=menuBackdrop&&backdropRun&&(!replaySeed||replaySeed===backdropRun.seed);
- const seed=replaySeed||(adopt?backdropRun.seed:freshRunSeed());
+ // The run's season is the player's pick (looks only), the same on every hole
+ // (`endlessFor` carries it). The menu's hole is summer, so it is adopted only
+ // for a summer run; another season grows hole one again in its own look.
+ const season=roundSeason(air.season??seasonPick);
+ const adopt=menuBackdrop&&backdropRun&&(!replaySeed||replaySeed===backdropRun.seed)&&season===roundSeason(backdropRun.settings.season);
+ // (Not adopted for its season alone, the run still plays the hole on screen.)
+ const seed=replaySeed||(menuBackdrop&&backdropRun?backdropRun.seed:freshRunSeed());
  const fresh=new Round({players:round.players,mode:'stroke',tee:round.tee,...group,putting:restorePutting(),endless:true,seed});
  const begin=()=>{
   // Not leaveBackdrop(): that clears the world key to force a rebuild, which is
@@ -5040,6 +5256,9 @@ async function buildEndless(group,replaySeed){
   else{leaveBackdrop();lightsOffForRound();clockForRound();}
   pendingRound=null;staleGenerator=false;
   challenge=null;round=fresh;settings=adopt?{...backdropRun.settings,...playScope(settings)}:endlessFor(seed,0,settings);
+  // One wind for the whole run, minted from the run's round (PLACED: a run is
+  // one round); every later hole carries it (`endlessFor`'s play scope).
+  mintWind(settings,fresh,air.wind);setRoundWeather(settings,air.weather);settings.season=season;
   closePanel();
  };
  // Adopting the showcase hole there is nothing to grow, so it stays synchronous
@@ -5049,8 +5268,14 @@ async function buildEndless(group,replaySeed){
  else await whileGenerating('Growing the first hole…',async report=>{
   begin();await prepareWorld(report);loadCourse();setMode('play');
  });
+ if(round===fresh)showForecast();
 }
-async function buildRoundOn(courseSettings,group,name){
+// The player's own air for an ordinary round: the Rules step's two choices.
+function playerAir(kind='course',o={}){return roundAir(kind,{level:windPick,weather:kind==='weekly'?weekWeather:weatherPick,...o});}
+// The round's weather choice written into its settings: a play key, absent
+// when Settled (every save from before is Settled by having none).
+function setRoundWeather(s,weather){const w=weatherChoice(weather);if(w==='steady')delete s.weather;else s.weather=w;return s;}
+async function buildRoundOn(courseSettings,group,name,wind={},weather='steady',season=seasonPick){
  const next={...settings,...courseSettings};
  // A built course's file, or none: never one carried over from the last round.
  next.built=courseSettings.built??null;
@@ -5058,14 +5283,20 @@ async function buildRoundOn(courseSettings,group,name){
  // anything is saved, and it is not in the world key, so naming a course can
  // never move a metre of its ground.
  next.courseName=String(name||'').trim()||suggestCourseName(next);
- // The round's season, fixed now (seasons.js): 'today' becomes today's, so the
- // saved round -- resumed next month -- still looks as it did.
- next.season=roundSeason(next.season??'today',{tropical:!!LANDSCAPES[currentKey(next.biome)]?.tropical});
+ // The round's season, fixed now (seasons.js): the one handed in (the
+ // player's pick unless the caller names one), never the last round's nor one
+ // an old course or code carried, so a saved round resumes as it looked.
+ next.season=roundSeason(season,{tropical:!!LANDSCAPES[currentKey(next.biome)]?.tropical});
  // A seat for an online guest only when that guest is in the room open now
  // (a remembered group, Play again, carries the last room's).
  group={...group,players:(group.players||[]).map(p=>p?.online&&!onlineGuestIn(p.online)?(({online:_,...q})=>q)(p):p)};
  // Build the Round first: an invalid group must fail before the overlay appears.
  const fresh=new Round({...group,holes:next.holes,putting:restorePutting()});
+ // The round's wind, minted now from its own id: never the last round's,
+ // never the course's (*THE ROUND'S WIND*).
+ mintWind(next,fresh,wind);
+ // Its weather, fixed now too (never the last round's).
+ setRoundWeather(next,weather);
  await whileGenerating('Building the course…',async report=>{
   leaveBackdrop();pendingRound=null;staleGenerator=false;
   lightsOffForRound();clockForRound();
@@ -5073,6 +5304,9 @@ async function buildRoundOn(courseSettings,group,name){
   await prepareWorld(report);
   loadCourse();setMode('play');
  });
+ // The forecast, once the round is made; never for a practice challenge
+ // (`challengeStarting`: its `challenge` is set only after this).
+ if(round===fresh&&!challengeStarting)showForecast();
  // THE HOST TEES OFF: every guest seated is sent the round whole, as a save
  // holds it, and builds the same course from it (onlineGuestStart).
  if(online?.role==='host'&&online.phase==='lobby'&&round===fresh&&round.players.some(p=>p.online))onlineHostStart();
@@ -5120,7 +5354,10 @@ async function loadMenuBackdrop(report){
  // instead of discarding it and growing another. It is built under the key
  // loadCourse will ask for, which is what lets the world survive the handover.
  const seed=freshRunSeed();
- const backdrop=endlessSettings(endlessHole(seed,0));
+ // A picture, not a round: Light, from a bearing of the run's seed (PLACED),
+ // so its trees and flag move as a round's would.
+ // Always summer (the owner, 5 December 2026), whatever the player picks.
+ const backdrop={...endlessSettings(endlessHole(seed,0)),...roundWind({courseSeed:seed,roundId:'menu'}),season:'summer'};
  backdropRun={seed,settings:backdrop};
  // Its own hour, drawn from the seed so the hole and the light that falls on it
  // come out of the same shuffle. Always daylight since 30 September (MENU_HOURS).
@@ -5133,7 +5370,11 @@ async function loadMenuBackdrop(report){
  view.daylight.hour=hour;view.daylight.floodlights=dark;view.borrowedClock=true;
  menuBackdrop=true;world=await generateProgressively(backdrop,report);worldKey=worldKeyFor(backdrop);
  challenge=null;round=new Round();course=world.holes[0];round.placeTee(course.tees);
- view.build(world,'cartoon',0);view.setPutting(round.putting);
+ // The menu's hole is a clear sky in its own wind, whatever the last round had.
+ // `setWind(null)`: the backdrop flies its own course's wind (`roundWind`
+ // above), never the last round's.
+ view.rainAhead=false;view.setWind(null);
+ view.build(world,'cartoon',0);view.setPutting(round.putting);view.weather={cover:0,wetness:0,rain:0};hideForecast();
  view.config.mode='free';view.wasFree=true;
  view.ball.visible=false;view.ballRing.visible=false;view.aimLine.visible=false;view.aimRing.visible=false;
  latest=null;lastShot=null;priorShot=null;
@@ -5411,7 +5652,7 @@ async function continueRound(){
  if(menuBackdrop)await whileGenerating('Rebuilding the course…',async report=>{
   leaveBackdrop();
   if(pendingRound){challenge=null;round=pendingRound;pendingRound=null;if(round.endless)settings=endlessFor(round.seed,round.hole,settings);}
-  else{challenge=null;round=new Round({players:round.players,mode:round.mode,holes:settings.holes===18?18:9,tee:round.tee,putting:round.putting});}
+  else{challenge=null;round=new Round({players:round.players,mode:round.mode,holes:settings.holes===18?18:9,tee:round.tee,putting:round.putting});mintWind(settings,round,{wind:windOf(settings).wind});}
   await prepareWorld(report);
   loadCourse();
  });
@@ -5431,7 +5672,6 @@ function toggleStudioPause(show){
   {id:'settings',label:'Studio settings',sub:n?`${n} change${n===1?'':'s'}`:'',act:()=>{toggleStudioPause(false);$('studioSettings').click();}},
   {id:'regenerate',label:'Regenerate',act:()=>{toggleStudioPause(false);$('studioRegenerate').click();}},
   {id:'save',label:'Save course',act:()=>{toggleStudioPause(false);$('studioSave').click();}},
-  ...(world&&!world.built?[{id:'book',label:'Yardage book',sub:'A PDF, a page a hole',act:()=>{toggleStudioPause(false);downloadYardageBook();}}]:[]),
   {id:'graphics',label:'Graphics & sound',act:()=>{toggleStudioPause(false);openPanel('graphics');}},
   {id:'leave',label:'Leave studio',act:()=>{toggleStudioPause(false);$('studioExit').click();}},
  ]});
@@ -5441,7 +5681,6 @@ function toggleStudioPause(show){
 function updateStudioState(){
  if(appMode!=='studio')return;
  const el=$('studioState');el.classList.toggle('dirty',studioDirty);
- if($('studioBook'))$('studioBook').hidden=!world||!!world.built;
  studioHud($('world'));
  paintStudioHud({facts:{biome:BIOMES[settings.biome]?.name||settings.biome,holes:settings.holes},changes:studioDirty?studioChanges():[],regenerate:()=>$('studioRegenerate').click()});
  el.textContent=studioDirty?'Settings changed — regenerate to see them.':panel?'Close the settings panel to fly around with W A S D.':'Fly around with W A S D. Drag to look.';
@@ -6047,6 +6286,11 @@ async function enterStudio(){
   // midnight, because an unset hour reads as 0:00.
   leaveBackdrop();lightsOffForRound();clockForRound();
   challenge=null;round=new Round({holes:settings.holes===18?18:9,tee:round.tee,putting:round.putting});
+  // The studio has no wind of its own (its Wind box went with schema 49): the
+  // preview flies Light from 65 degrees, today's old default (PLACED). It is
+  // always summer (the owner, 5 December 2026): `settings` still holds the last
+  // round's season, a play key `courseOnly` keeps.
+  mintWind(settings,round,STEADY_WIND);setRoundWeather(settings,'steady');settings.season='summer';
   await prepareWorld(report);
   loadCourse();
  });
@@ -6061,6 +6305,7 @@ async function regenerateStudio(){
  if(!applyStudioSettings())return;
  await whileGenerating('Growing the landscape…',async report=>{
   challenge=null;round=new Round({players:round.players,mode:'stroke',holes:settings.holes,tee:round.tee,putting:round.putting});
+  mintWind(settings,round,STEADY_WIND);setRoundWeather(settings,'steady');settings.season='summer';
   await prepareWorld(report);
   loadCourse();studioDirty=false;studioChangeList=[];setMode('studio');updateStudioState();
   cameraMode('free');view.flyToHole(0);updateExplorer();
@@ -6098,7 +6343,7 @@ function resumeRound(id){
    const next=Round.restore(rec.round);
    await whileGenerating('Rebuilding the course…',async report=>{
     leaveBackdrop();pendingRound=null;staleGenerator=false;
-    challenge=null;round=next;shotLog={uid:next.uid,list:normaliseShots(rec.shots)};settings=next.endless?endlessFor(next.seed,next.hole,rec.settings):{...settings,...rec.settings};
+    challenge=null;round=next;shotLog={uid:next.uid,list:normaliseShots(rec.shots)};settings=next.endless?endlessFor(next.seed,next.hole,rec.settings):resumedSettings(settings,rec.settings);
     applyPlaySettings();
     await prepareWorld(report);
     loadCourse();
@@ -6121,7 +6366,7 @@ function resumeRound(id){
 function showVersionNotice(){
  const box=$('versionNotice');box.hidden=false;updateHUD();
  $('versionContinue').onclick=()=>{box.hidden=true;save();updateHUD();toast('Playing on the rebuilt landscape.');};
- $('versionFresh').onclick=()=>{box.hidden=true;challenge=null;round=new Round({players:round.players,mode:round.mode,holes:round.holes===18?18:9,tee:round.tee,putting:round.putting});loadCourse();toast('Fresh round started on this course.');};
+ $('versionFresh').onclick=()=>{box.hidden=true;challenge=null;round=new Round({players:round.players,mode:round.mode,holes:round.holes===18?18:9,tee:round.tee,putting:round.putting});mintWind(settings,round,{wind:windOf(settings).wind});loadCourse();toast('Fresh round started on this course.');};
  $('versionContinue').focus();
 }
 // The top nav shows where you are. A panel with its own tab (the scorecard)
@@ -6323,7 +6568,40 @@ const FORMAT_NOTES={stroke:'Each golfer plays their own ball. Lowest total wins.
 // carry simply runs on (the owner, 16 October 2026).
 // `strokeOnly`: the course of the week, whose bests are strokes for the
 // eighteen, so its format is fixed (the owner, 15 October 2026).
-const formatFields=({match=true,strokeOnly=false}={})=>`<label class="field">Format<select id="roundMode"${strokeOnly?' disabled':''}><option value="stroke">${strokeOnly?'Stroke play only':'Stroke play'}</option>${strokeOnly?'':`<option value="scramble">Team scramble</option>${match?'<option value="match">Match play · best ball teams</option>':''}<option value="skins">Skins · two to four golfers</option><option value="stableford">Stableford · points per hole</option>`}</select></label>${strokeOnly||!match?'':`<label class="field">Scoring<select id="roundNet"><option value="gross">Gross · strokes as played</option><option value="net" ${round.handicaps?'selected':''}>Net · each golfer’s handicap strokes off</option></select></label>`}<label class="field">Play from<select id="roundTee">${setupTees().map(t=>`<option value="${t}" ${teeFor(round.tee,setupTees())===t?'selected':''}>${teeName(t)} tees</option>`).join('')}</select></label><label class="field">Order of play<select id="roundOrder">${PLAY_ORDERS.map(k=>`<option value="${k}" ${round.playOrder===k?'selected':''}>${ORDER_LABELS[k]}</option>`).join('')}</select></label><label class="field">Out of bounds<select id="roundOB">${Object.entries(OB_RULES).map(([k,v])=>`<option value="${k}" ${round.outOfBounds===k?'selected':''}>${v.label}</option>`).join('')}</select></label><label class="field">Lie penalty for launch-monitor shots<select id="roundMonLie"><option value="on" ${round.monitorLie?'selected':''}>On: rough and sand cost ball speed</option><option value="off" ${round.monitorLie?'':'selected'}>Off: monitor shots fly as measured</option></select></label><label class="field">Computer golfers’ shots<select id="roundCpuWatch">${WATCH.map(([k,t])=>`<option value="${k}" ${cpuWatch===k?'selected':''}>${t}</option>`).join('')}</select></label><label class="field">Caddie’s suggestion<select id="roundCaddie"><option value="auto" ${caddieMode==='auto'?'selected':''}>For swing pad golfers</option><option value="on" ${caddieMode==='on'?'selected':''}>For everyone</option><option value="off" ${caddieMode==='off'?'selected':''}>Off</option></select></label><label class="field">Computer golfers’ words<select id="roundCpuChat"><option value="on" ${cpuChat?'selected':''}>On: a word after a shot worth one</option><option value="off" ${cpuChat?'':'selected'}>Off: they play in silence</option></select></label><label class="field">Course conditions<select id="roundConditions">${Object.entries(CONDITION_PRESETS).map(([k,p])=>`<option value="${k}">${p.label} · ${p.line}</option>`).join('')}<option value="custom">Your own mix · set each below</option></select></label><label class="field">Green speed<select id="roundStimp">${stimpOptions()}</select></label><label class="field">Green firmness<select id="roundGreens">${firmnessOptions('green')}</select></label><label class="field">Fairway firmness<select id="roundFairways">${firmnessOptions('course')}</select></label><label class="field">Putting<select id="roundPuttingMode">${PUTTING_MODES}</select></label><div id="roundPutting-distances">${puttingFields('roundPutting',playerPutting())}</div>`;
+const formatFields=({match=true,strokeOnly=false}={})=>`<label class="field">Format<select id="roundMode"${strokeOnly?' disabled':''}><option value="stroke">${strokeOnly?'Stroke play only':'Stroke play'}</option>${strokeOnly?'':`<option value="scramble">Team scramble</option>${match?'<option value="match">Match play · best ball teams</option>':''}<option value="skins">Skins · two to four golfers</option><option value="stableford">Stableford · points per hole</option>`}</select></label>${strokeOnly||!match?'':`<label class="field">Scoring<select id="roundNet"><option value="gross">Gross · strokes as played</option><option value="net" ${round.handicaps?'selected':''}>Net · each golfer’s handicap strokes off</option></select></label>`}<label class="field">Play from<select id="roundTee">${setupTees().map(t=>`<option value="${t}" ${teeFor(round.tee,setupTees())===t?'selected':''}>${teeName(t)} tees</option>`).join('')}</select></label><label class="field">Order of play<select id="roundOrder">${PLAY_ORDERS.map(k=>`<option value="${k}" ${round.playOrder===k?'selected':''}>${ORDER_LABELS[k]}</option>`).join('')}</select></label><label class="field">Out of bounds<select id="roundOB">${Object.entries(OB_RULES).map(([k,v])=>`<option value="${k}" ${round.outOfBounds===k?'selected':''}>${v.label}</option>`).join('')}</select></label><label class="field">Lie penalty for launch-monitor shots<select id="roundMonLie"><option value="on" ${round.monitorLie?'selected':''}>On: rough and sand cost ball speed</option><option value="off" ${round.monitorLie?'':'selected'}>Off: monitor shots fly as measured</option></select></label><label class="field">Computer golfers’ shots<select id="roundCpuWatch">${WATCH.map(([k,t])=>`<option value="${k}" ${cpuWatch===k?'selected':''}>${t}</option>`).join('')}</select></label><label class="field">Caddie’s suggestion<select id="roundCaddie"><option value="auto" ${caddieMode==='auto'?'selected':''}>For swing pad golfers</option><option value="on" ${caddieMode==='on'?'selected':''}>For everyone</option><option value="off" ${caddieMode==='off'?'selected':''}>Off</option></select></label><label class="field">Course conditions<select id="roundConditions">${Object.entries(CONDITION_PRESETS).map(([k,p])=>`<option value="${k}">${p.label} · ${p.line}</option>`).join('')}<option value="custom">Your own mix · set each below</option></select></label><label class="field">Green speed<select id="roundStimp">${stimpOptions()}</select></label><label class="field">Green firmness<select id="roundGreens">${firmnessOptions('green')}</select></label><label class="field">Fairway firmness<select id="roundFairways">${firmnessOptions('course')}</select></label><label class="field">Putting<select id="roundPuttingMode">${PUTTING_MODES}</select></label><div id="roundPutting-distances">${puttingFields('roundPutting',playerPutting())}</div>`;
+// THE WEATHER GROUP (piece 2, step C6, build step 4; the owner's mock-ups of 5
+// December 2026, arrow pickers only, one help line under each): Wind (the
+// four levels, Light first) and Weather (Settled, Changing; This week's only
+// on the course of the week). Each option reads "<value> · <line>" for the
+// picker (ui-lobby.js `optionWords`). MID-ROUND both are the round's own,
+// fixed at the first tee: one disabled option each, so the picker shows
+// them as text (a guest sees the host's). A friend's challenge plays the
+// challenger's air: one plain line instead (`fixedAirLine`).
+const WIND_LINES={none:'still air all round',light:'4 mph, a new direction each round',medium:'10 mph, a new direction each round',strong:'16 mph, a new direction each round'};
+const WEATHER_LINES={steady:'the sky stays as it is all round',changing:'the wind shifts, a shower may come',forecast:'the week’s own sky and wind'};
+const WIND_HELP='How hard it blows for the whole round. The direction is drawn when you tee off, and the wind chip shows it before every shot.';
+const WEATHER_HELP='Changing: the wind shifts a little between shots, and a shower may come through in the second half of the round, softening the greens and fairways.';
+// THE SEASON (schema 50; the owner, 5 December 2026): the third choice, looks
+// only, so every kind of round offers it -- a friend's challenge too, whose
+// fixed line stays about its wind and weather. Mid-round it is fixed as the
+// other two are.
+const SEASON_NAMES={spring:'Spring',summer:'Summer',autumn:'Autumn'};
+const SEASON_LINES={spring:'fresh green and blossom',summer:'full green',autumn:'the leaves turn'};
+const SEASON_HELP='Looks only: the trees and grass change with the season, and the ball plays the same.';
+function seasonField(playing){
+ if(playing)return `<label class="field">Season<select id="roundSeason" disabled><option>${escape(SEASON_NAMES[roundSeason(settings.season)])} · fixed at the first tee</option></select></label>`;
+ return `<label class="field">Season<select id="roundSeason">${SEASONS.map(k=>`<option value="${k}" ${seasonPick===k?'selected':''}>${SEASON_NAMES[k]} · ${SEASON_LINES[k]}</option>`).join('')}</select></label><p class="note" id="roundSeasonHelp">${SEASON_HELP}</p>`;
+}
+function airFields({kind='course',playing=false}={}){
+ if(playing){
+  const l=WIND_LEVELS.find(x=>x.mph===windOf(settings).wind),wn=l?l.name:`${Math.round(Number(windOf(settings).wind)||0)} mph`;
+  return seasonField(true)+`<label class="field">Wind<select id="roundWind" disabled><option>${escape(wn)} · fixed at the first tee</option></select></label><label class="field">Weather<select id="roundWeather" disabled><option>${escape(WEATHER_NAMES[weatherChoice(settings.weather)])} · fixed at the first tee</option></select></label>`;
+ }
+ if(kind==='friend'){const pick=listRivals().find(r=>r.id===rivalPick);return seasonField(false)+`<p class="note" id="roundAirFixed">${escape(pick?fixedAirLine('friend',{rules:pick.rules}):'You play in your friend’s wind and weather.')}</p>`;}
+ const weekly=kind==='weekly',wv=weekly?weekWeather:weatherPick;
+ return seasonField(false)+`<label class="field">Wind<select id="roundWind">${WIND_LEVELS.map(l=>`<option value="${l.id}" ${windPick===l.id?'selected':''}>${l.name} · ${WIND_LINES[l.id]}</option>`).join('')}</select></label><p class="note" id="roundWindHelp">${WIND_HELP}</p>`
+  +`<label class="field">Weather<select id="roundWeather">${['steady','changing',...(weekly?['forecast']:[])].map(k=>`<option value="${k}" ${wv===k?'selected':''}>${WEATHER_NAMES[k]} · ${WEATHER_LINES[k]}</option>`).join('')}</select></label><p class="note" id="roundWeatherHelp">${WEATHER_HELP}${weekly?' This week’s: the week’s own forecast and wind strength, the same for everyone.':''}</p>`;
+}
 // THE THREE COURSE CONDITIONS (turf.js), as the options of a drop-down each:
 // green speed in Stimp feet with a word beside it, and the two firmnesses.
 const stimpOptions=()=>{let s='';for(let v=STIMP_RANGE.min;v<=STIMP_RANGE.max+1e-9;v+=STIMP_RANGE.step)s+=`<option value="${v}">Stimp ${v} · ${stimpWord(v)}</option>`;return s;};
@@ -6370,13 +6648,20 @@ function wireFormatFields(){
  $('roundOrder').onchange=()=>{const v=$('roundOrder').value;if(!validPlayOrder(v))return;Round.defaultPlayOrder=v;round.playOrder=v;saveRules();save();formatNote();};
  // The computer golfers' two settings: kept for every round after.
  if($('roundCpuWatch'))$('roundCpuWatch').onchange=()=>{const v=$('roundCpuWatch').value;if(WATCH.some(([k])=>k===v)){cpuWatch=v;saveRules();}};
- if($('roundCpuChat'))$('roundCpuChat').onchange=()=>{cpuChat=$('roundCpuChat').value!=='off';saveRules();};
  if($('roundCaddie'))$('roundCaddie').onchange=()=>{const v=$('roundCaddie').value;if(['auto','on','off'].includes(v)){caddieMode=v;saveRules();showCaddie();}};
  // The lie rule for monitor shots, the same way: this round and every one after.
  // Swing Meter shots keep the lie either way -- on the meter it is part of the
  // swing, not an adjustment to a measurement.
  $('roundMonLie').onchange=()=>{const v=$('roundMonLie').value!=='off';Round.defaultMonitorLie=v;round.monitorLie=v;saveRules();save();updateHUD();};
  wireConditions('round');
+ // The Weather group's two choices: kept for the next round, as the other
+ // rules are; mid-round they are disabled, the round's own.
+ if($('roundSeason')&&!$('roundSeason').disabled)$('roundSeason').onchange=()=>{const v=$('roundSeason').value;if(SEASONS.includes(v)){seasonPick=v;saveRules();}};
+ if($('roundWind')&&!$('roundWind').disabled)$('roundWind').onchange=()=>{const v=$('roundWind').value;if(WIND_LEVELS.some(l=>l.id===v)){windPick=v;saveRules();}};
+ // The course of the week's select carries This week's: its choice is the
+ // week's own (`weekWeather`, not kept); any other is the player's.
+ if($('roundWeather')&&!$('roundWeather').disabled)$('roundWeather').onchange=()=>{const sel=$('roundWeather'),v=sel.value,weekly=[...sel.options].some(o=>o.value==='forecast');
+  if(weekly){if(['steady','changing','forecast'].includes(v))weekWeather=v;paintWeekAir();}else if(['steady','changing'].includes(v)){weatherPick=v;saveRules();}};
  $('roundMode').onchange=formatNote;formatNote();
  return formatNote;
 }
@@ -6416,7 +6701,9 @@ async function startEndlessRun(base){
  const group={...base,...(endlessGoal?{mode:'stroke',goal:endlessGoal}:{})};new Round({...group,endless:true});
  endlessSetup=false;closePanel();
  if(endlessGoal)goalSummary=null;
- await startEndless(group,endlessLandscape!=='any'?landscapeSeed(freshRunSeed(),endlessLandscape):undefined);
+ // The player's Wind and Weather; Sudden death keeps Light and Settled
+ // (PLACED: a goal with medals is the same test for everyone).
+ await startEndless(group,endlessLandscape!=='any'?landscapeSeed(freshRunSeed(),endlessLandscape):undefined,endlessGoal?roundAir('endless'):playerAir('endless'));
  toast('Endless: hole out and the next one grows.');
 }
 // A FRIEND'S CHALLENGE FOR A GROUP: stroke play against their card.
@@ -6429,7 +6716,9 @@ async function startRivalRound(base){
  if(pick.built&&!await builtStore.load(pick.built))throw Error('This challenge was played on a course built in the course builder, which is not on this device. Ask for its .fairway file and open it in Saved courses.');
  const group={...base,mode:'stroke',rival:pick.id,...(pick.built&&pick.pinSeed?{pinSeed:pick.pinSeed}:{})};new Round({...group,holes:pick.holes});
  rivalSetup=false;closePanel();
- await startRoundOn(pick.built?{...pick.settings,built:pick.built}:pick.settings,group,pick.course);
+ // In the challenger's wind, strength and bearing (rival.js `rulesOf`; a code
+ // without one, today's old 4 mph toward 65 degrees), and weather.
+ await startRoundOn(pick.built?{...pick.settings,built:pick.built}:pick.settings,group,pick.course,roundAir('friend',{rules:pick.rules}));
  toast(`${pick.name}’s challenge: ${scoreText(sumScores(pick.card))} to beat.`);
 }
 // THE COURSE OF THE WEEK'S PAGE, Play's step after choosing it (UI/UX pass V2,
@@ -6440,17 +6729,39 @@ async function startRivalRound(base){
 function weeklyBlocks(s,w,me,best,ever){
  const day=864e5,now=Date.now(),b=BIOMES[s.biome],plan=planCourse(s);
  const earlier=[1,2,3,4].map(i=>{const d=new Date(now-i*7*day),k=weekKey(d),bb=BIOMES[weeklyBiome(d)];
-  return `<div class="wk-week" data-week-ago="${i}"><span class="sx-pic wk-week-pic"></span><span class="wk-week-cap"><strong>WEEK ${isoWeek(d).week}</strong><small>${escape((bb?.name||'').toUpperCase())} · ${me?.weekly?.[k]??'—'}</small></span></div>`;}).join('');
+  // THE ONE BOARD, MARKED (C6; the owner: "each score marked calm or
+  // weather"): one word, CALM or WEATHER (an old plain score is CALM), the
+  // full words (the weather and the wind's level) in its title.
+  const e=me?.weekly?.[k],mk=weeklyMarkWord(e),full=weeklyMarkWords(e);
+  return `<div class="wk-week" data-week-ago="${i}"><span class="sx-pic wk-week-pic"></span><span class="wk-week-cap"><strong>WEEK ${isoWeek(d).week}</strong><small>${escape((bb?.name||'').toUpperCase())} · ${weeklyScore(e)??'—'}</small>${mk?`<small class="wk-mark${mk==='WEATHER'?' wx':''}" title="${escape(full)}">${mk}</small>`:''}</span></div>`;}).join('');
  const toMonday=((8-new Date(now).getDay())%7)||7,next=BIOMES[weeklyBiome(new Date(now+toMonday*day))];
  const tile=(k,v,sub='',hot=false)=>`<div class="wk-tile${hot?' hot':''}"><span>${k}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+ const bestMark=weeklyMarkWords(me?.weekly?.[weekKey()]);
  return `<div class="wk-hero"><span class="wk-tag">WEEK ${w.week} · ${escape((b?.name||s.biome).toUpperCase())}</span><strong>${escape(suggestCourseName(s).toUpperCase())}</strong></div>`
+  +weekForecastBlock(s)
   +`<div class="wk-earlier"><h4>EARLIER WEEKS</h4><div class="wk-weeks">${earlier}</div></div>`
-  +`<div class="wk-facts">`+tile('HOLES',`${plan.holes.length} · PAR ${plan.par}`)+tile('LENGTH',`${Math.round(plan.yards).toLocaleString()} YDS`)+tile('BEST THIS WEEK',best??'—')+tile('BEST ON ANY WEEK',ever??'—')+tile('FIRST FINISH',best!=null?'DONE \u2713':`+${WEEKLY_XP.first} XP`)+tile('BEAT YOUR BEST',`+${WEEKLY_XP.best} XP`)+tile('FORMAT','STROKE PLAY')+tile('NEXT COURSE',escape((next?.name||'').toUpperCase()),`IN ${toMonday} DAY${toMonday===1?'':'S'}`,true)+`</div>`;
+  +`<div class="wk-facts">`+tile('HOLES',`${plan.holes.length} · PAR ${plan.par}`)+tile('LENGTH',`${Math.round(plan.yards).toLocaleString()} YDS`)+tile('BEST THIS WEEK',best??'—',bestMark?escape(bestMark.toUpperCase()):'')+tile('BEST ON ANY WEEK',ever??'—')+tile('FIRST FINISH',best!=null?'DONE \u2713':`+${WEEKLY_XP.first} XP`)+tile('BEAT YOUR BEST',`+${WEEKLY_XP.best} XP`)+tile('FORMAT','STROKE PLAY')+tile('NEXT COURSE',escape((next?.name||'').toUpperCase()),`IN ${toMonday} DAY${toMonday===1?'':'S'}`,true)+`</div>`;
+}
+// THE WEEK'S FORECAST (C6, build step 7): the week's own sky and wind (its
+// seed, its strength `weekStrength`, its bearing `weekWindDirection`), and the
+// choice to play it or play it settled (Settled first, PLACED; the Rules
+// step's Weather picker shows the same choice).
+function weekForecastBlock(s){
+ const strength=windLevel(weekStrength(s.seed));
+ const fw=forecastWords(forecastOf({seed:s.seed,weather:'forecast',holes:18,base:{wind:strength.mph,windDirection:weekWindDirection(s.seed)}}));
+ const on=weekWeather==='forecast';
+ return `<div class="wk-forecast"><b>THIS WEEK’S WEATHER</b><span>${escape(fw.text)}</span><button type="button" data-week-air="forecast" aria-pressed="${on}">PLAY IT</button><button type="button" data-week-air="steady" aria-pressed="${!on}">OR PLAY IT SETTLED</button></div>`;
+}
+// The week page's two buttons and the Rules step's Weather picker agree.
+function paintWeekAir(){
+ for(const b of document.querySelectorAll('#drawer [data-week-air]'))b.setAttribute('aria-pressed',String(b.dataset.weekAir===weekWeather||(b.dataset.weekAir==='steady'&&weekWeather!=='forecast')));
+ const sel=$('roundWeather');if(sel&&!sel.disabled&&[...sel.options].some(o=>o.value==='forecast')&&sel.value!==weekWeather){sel.value=weekWeather;sel.dispatchEvent(new Event('paint'));}
 }
 // Fills a section with the week's page and queues its pictures.
 function weeklyPage(sec){
  const me=mainProfile(profiles),day=864e5;
- sec.innerHTML=weeklyBlocks(weeklySettings(),isoWeek(),me,me?.weekly?.[weekKey()],bestEverWeekly(me));
+ sec.innerHTML=weeklyBlocks(weeklySettings(),isoWeek(),me,weeklyScore(me?.weekly?.[weekKey()]),bestEverWeekly(me));
+ for(const b of sec.querySelectorAll('[data-week-air]'))b.onclick=()=>{weekWeather=b.dataset.weekAir==='forecast'?'forecast':'steady';paintWeekAir();};
  const hero=sec.querySelector('.wk-hero');
  if(hero)cardPictures([{el:hero,settings:weeklySettings()},...[...sec.querySelectorAll('[data-week-ago] .wk-week-pic')].map(el=>({el,settings:weeklySettings(new Date(Date.now()-Number(el.closest('[data-week-ago]').dataset.weekAgo)*7*day))}))],720,360);
  return sec;
@@ -6468,7 +6779,10 @@ async function startWeeklyRound(base){
  const group={...base,mode:'stroke',weekly:weekKey()};new Round({...group,holes:18});
  weeklySetup=false;closePanel();
  const name=`${suggestCourseName(s)} · Week ${w.week}`;
- await startRoundOn(s,group,name);
+ // One bearing for everyone this week, from the week's seed (PLACED); This
+ // week's weather brings the week's strength, Settled or Changing the
+ // player's own level.
+ await startRoundOn(s,group,name,playerAir('weekly',{weekSeed:s.seed}));
  toast(`The course of the week: ${name}.`);
 }
 function openRangePanel(){rangeSetup=true;rangeSetupStep=0;openPanel('round');}
@@ -6586,10 +6900,13 @@ function hudInsets(now){
  hudInsetsCache=ins;
  return ins;
 }
-// The wind's bearing on screen, for the round screen's wind chip.
+// The wind's bearing on screen, for the round screen's wind chip. `arrowWind`:
+// the compass bearing it last drew, for the lab (smoke `weather-wind`).
+var arrowWind=null;
 function setWindArrow(){
  const hud=$('roundHud');if(!hud)return;
- const wind=settings.windDirection||0;
+ // The stroke about to be played's (windFor: `settings` itself when steady).
+ const wind=arrowWind=windFor().windDirection||0;
  let bearing=-wind;
  try{bearing=view.cameraHeading()-wind;}catch{}
  // On the arrows themselves, the only things that read it: set on the whole
@@ -6908,7 +7225,7 @@ function drawRoundHud(){
  // THE WIND, alone at the top centre (round 13: the hole panel stands alone at
  // the top left; the rise to the hole went to the pin's marker).
  const rise=course.height(course.pin.x,course.pin.z)-course.height(round.position.x,round.position.z);
- setHtml($('rhSubs'),conditions({wind:settings.wind,playsLike:putt?null:playsLikeYards,rise,putting:putt}).filter(k=>k.id==='wind').map(k=>({...k,unit:'MPH WIND'})).map(k=>
+ setHtml($('rhSubs'),conditions({wind:windFor().wind,playsLike:putt?null:playsLikeYards,rise,putting:putt}).filter(k=>k.id==='wind').map(k=>({...k,unit:'MPH WIND'})).map(k=>
   `<div class="rh-sub" data-sub="${k.id}"><span>${k.id==='wind'?WIND_SVG:''}${escape(k.value)}${k.unit?` <small>${escape(k.unit)}</small>`:''}</span></div>`).join('')
   +`<div class="rh-sub" data-sub="cam"><span><small>CAM</small>${escape(cameraName({mode:view.config.mode,sim:!!view.config.sim,tour:!!tour}))}</span></div>`);
  // The golfer cards.
@@ -6963,7 +7280,7 @@ const canSendCards=()=>round.finished&&round.mode==='stroke'&&!round.endless&&[9
 function rivalCodeFor(seat){
  const p=round.players[seat];
  return makeRivalCode({name:p.name,course:playingCourseName(),version:GAME_VERSION,settings,holes:round.holes,pars:roundPars(),card:round.cards[seat],putts:round.puttCards[seat],
-  rules:rulesOf(round,seat,settings,inputOf(seat)),log:roundShots(),seat,day:new Date().toISOString().slice(0,10),weekly:round.weekly});
+  rules:rulesOf(round,seat,settings,inputOf(seat),{weatherRound:weatherRoundId()}),log:roundShots(),seat,day:new Date().toISOString().slice(0,10),weekly:round.weekly});
 }
 // The setup's account of a pasted challenge: the score to beat, the course,
 // how many of their shots will be drawn, and the rules they played.
@@ -7043,23 +7360,17 @@ function drawPauseInfo(){
  const ball=i=>{const prof=profileOf(round.players[i]),l=prof?looksOf(prof):null;return l?framedPicture(l.ball,l.frame,'rh-stand-ball'):`<i class="rh-stand-dot" style="background:${playerColour(i)}"></i>`;};
  setHtml($('pauseStand'),rangeMode?'':round.players.map((p,i)=>{const {rel,played}=toPar(i),sc=parScore(rel,played),thru=(round.cards[i]||[]).filter(Number.isFinite).length;
   return `<div${i===round.active?' class="up"':''}>${ball(i)}<span>${escape(p.name)}</span><small>${thru?`THRU ${thru}`:'ON THE TEE'}</small><b${sc.under?' class="under"':''}>${escape(sc.text)}</b></div>`;}).join(''));
- // THE YARDAGE BOOK (architect-courses, phase 7; yardage-book.js): a generated
- // course's page a hole, from the menu while a round is paused (Architect's
- // only until the designer was removed, 2 November 2026; not a built course's,
- // a range's or an endless run's).
- if($('pauseBook'))$('pauseBook').hidden=rangeMode||!(world&&!world.built&&!round?.endless);
- $('pauseConditions').textContent=`${settings.wind} mph wind · ${Math.round(course.bio.temperature*9/5+32)}° · ${$('clockLabel')?.textContent||''}`;
+ $('pauseConditions').textContent=`${windMph(windFor())} mph wind · ${Math.round(course.bio.temperature*9/5+32)}° · ${$('clockLabel')?.textContent||''}`;
+ // THE FORECAST'S LINES (C6): the card's words, under the conditions, for
+ // as long as the round lasts; none in a practice challenge or on the range.
+ {let fc=$('pauseForecast');const f=forecastNow();
+  if(!fc&&$('pauseConditions')){fc=document.createElement('p');fc.id='pauseForecast';fc.className='rh-pause-forecast';$('pauseConditions').after(fc);}
+  if(fc){fc.hidden=!f;fc.textContent=f?f.text:'';}}
  // THE ROOM CODE IS SHOWN HERE ONLY in a round (the owner, 20 November 2026):
  // the host's row opens the room (who is in, watching, seated from the next
  // tee); a guest's copies the code.
  const room=$('pauseRoom');
  if(room){const on=online?.phase==='playing';room.hidden=!on;if(on)$('pauseRoomCode').textContent=showRoomCode(online.code);}
-}
-// The yardage book of the course on screen, as a PDF (a page a hole:
-// yardage-book.js), from the round's menu or the studio.
-function downloadYardageBook(){
- // The BUILT course's settings: the studio's may have changed unbuilt.
- if(world&&!world.built)download(`fairway-yardage-book-${String(world.settings.seed||'course').replace(/[^A-Za-z0-9-]+/g,'-')}.pdf`,yardageBook(world).bytes(),'application/pdf');
 }
 function setPause(on){
  const app=$('app');
@@ -7172,24 +7483,39 @@ function openTool(name){
  if(name==='bag'){bagOwner=null;bagReturn=null;}
  popups.open(name,{title:panelTitle(name),...POPUP_SIZE[name],render:body=>renderPanel(name,body)});
 }
-// THE SETTINGS WINDOW (ui-settings.js SETTINGS_TABS): a tab per kind of
-// setting, the chosen one drawn by the panel's own renderPanel. A panel that
-// redraws itself (openPanel(same name)) lands here again and redraws in place.
-let settingsTab='camera';
+// THE TOOLS & SETTINGS WINDOW (ui-settings.js SETTINGS_TABS): one window in a
+// round (the owner, 5 December 2026: Tools and Settings combined), a tab per
+// kind of setting, the chosen one drawn by the panel's own renderPanel, with
+// the tools tray as its first tab. A panel that redraws itself
+// (openPanel(same name)) lands here again and redraws in place. Opening it
+// ends a flyover, a drop and any sheet, as Settings always did (the old Tools
+// window did none of these).
+let settingsTab='tools';
 function openSettingsWindow(tab=settingsTab){
  if(tab==='monitor'){popups?.close('settings');openSheet('monitor');monitorReturn=()=>openSettingsWindow(settingsTab);return;}
- settingsTab=WINDOW_SETTINGS.has(tab)?tab:'camera';
+ settingsTab=windowTab(tab,settingsTab);
  stopTour();if(dropState)cancelDrop();closePanel();keys.clear();
- popups.open('settings',{title:'Settings',width:470,height:620,render:renderSettingsWindow,onClose:homeClockPop});
+ popups.open('settings',{title:'Tools & settings',width:470,height:620,render:renderSettingsWindow,onClose:()=>{homeClockPop();homeToolsTray();}});
 }
 // The time of day is the top bar's popover, lent to the window and given back.
 function homeClockPop(){const pop=$('clockPop'),home=$('clockButton')?.closest('.sim-time');if(pop&&home&&pop.parentElement!==home){home.append(pop);pop.hidden=true;}}
+// The tools tray is lent the same way, and goes home hidden. Its buttons are
+// *moved*, never rebuilt, so their ids, their handlers and everything that
+// enables and disables them from updateHUD keep working -- and they must be
+// home before the window's body is rewritten, or they are thrown away with it.
+function homeToolsTray(){const tray=$('toolsTray'),home=document.querySelector('.bottom-area');if(!tray)return;if(home&&tray.parentElement!==home)home.append(tray);tray.hidden=true;}
 function renderSettingsWindow(body){
- homeClockPop();
- body.innerHTML=`<nav class="sw-tabs" aria-label="Settings">${SETTINGS_TABS.map(([k,l])=>`<button type="button" class="sw-tab${k===settingsTab?' on':''}" data-sw="${k}" aria-pressed="${k===settingsTab}">${escape(l)}</button>`).join('')}</nav><div class="sw-body"></div>`;
+ homeClockPop();homeToolsTray();
+ body.innerHTML=`<nav class="sw-tabs" aria-label="Tools and settings">${SETTINGS_TABS.map(([k,l])=>`<button type="button" class="sw-tab${k===settingsTab?' on':''}" data-sw="${k}" aria-pressed="${k===settingsTab}">${escape(l)}</button>`).join('')}</nav><div class="sw-body"></div>`;
  body.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>openSettingsWindow(b.dataset.sw));
+ // On a phone the tabs are one row that scrolls sideways (ui-windows.css):
+ // the chosen one is brought into it, centred where it can be. Set by hand,
+ // since scrollIntoView would scroll the window's body or the page too.
+ const nav=body.querySelector('.sw-tabs'),on=nav?.querySelector('.sw-tab.on');
+ if(nav&&on&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=on.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-on.offsetWidth)/2;
  const host=body.querySelector('.sw-body');
- if(settingsTab==='time'){const pop=$('clockPop');if(view?.daylight&&view.daylight.hour!==null){host.append(pop);pop.hidden=false;buildClockPop();}else host.innerHTML='<p class="note">The time of day is set once a course is out.</p>';}
+ if(settingsTab==='tools'){const tray=$('toolsTray');if(tray){host.append(tray);tray.hidden=false;}}
+ else if(settingsTab==='time'){const pop=$('clockPop');if(view?.daylight&&view.daylight.hour!==null){host.append(pop);pop.hidden=false;buildClockPop();}else host.innerHTML='<p class="note">The time of day is set once a course is out.</p>';}
  else{
   if(settingsTab==='shotdata')host.insertAdjacentHTML('beforeend',`<div class="sw-choice"><span>SHOT NUMBERS</span>${CHOICES.map(c=>`<button type="button" class="sw-pick${c===shotChoice?' on':''}" data-choice="${c}">${escape(CHOICE_NAMES[c])}</button>`).join('')}</div>`);
   const panelHost=document.createElement('div');host.append(panelHost);
@@ -7198,21 +7524,15 @@ function renderSettingsWindow(body){
  }
  icon();
 }
-// The tools box is the old utility bar, rehoused. Its buttons are *moved* into
-// the window rather than rebuilt, so their ids, their handlers and everything
-// that enables and disables them from updateHUD keep working untouched -- and
-// they are handed back to the page before the window is torn down.
+// T and TOOLS in the tool column: the Tools & settings window on its TOOLS
+// tab, or closed if it is open on any tab (ui-settings.js toolsKeyStep). The
+// tray is the old utility bar, rehoused (homeToolsTray). Nothing in the studio
+// reaches this: T is a round's key, and the studio's tool column has no Tools.
 function openToolsBox(){
- // Open in the studio too. Most of the tray is about playing a shot and means
- // nothing there, but Arrange windows and Reset windows are exactly what you
- // want while laying a course out, and refusing to open at all made the button
- // look broken. The play-only controls are disabled instead -- see updateHUD.
  if(!popups)return;
- if(popups.isOpen('tools')){popups.close('tools');return;}
- const tray=$('toolsTray');
- popups.open('tools',{title:'Tools',width:296,height:376,
-  render:body=>{tray.hidden=false;body.append(tray);},
-  onClose:()=>{tray.hidden=true;document.querySelector('.bottom-area').append(tray);}});
+ const step=toolsKeyStep(popups.isOpen('settings'));
+ if(step.close){popups.close('settings');return;}
+ openSettingsWindow(step.tab);
 }
 // The range's controls, open or closed: the tool column, R, and the Esc list.
 function toggleRangeBox(){if(popups?.isOpen('range'))closeRangeBox();else openPanel('range');}
@@ -7299,7 +7619,7 @@ const panelTitle=name=>name!=='round'?PANEL_TITLES[name]
 
 // Builds one panel's controls into whichever host is showing it. Nothing in
 // here knows whether that host is the sheet or a floating window, which is the
-// whole point: the yardage book is the same yardage book either way.
+// whole point: the panel is the same panel either way.
 // The saved-round list, rendered inside the round panel's own tab. It used to be
 // a separate panel reached from the main menu; a player looking for their saved
 // rounds now finds them beside the thing that makes them.
@@ -7574,7 +7894,7 @@ function updateMenuChallenges(){
 function updateMenuWeekly(){
  updateMenuChallenges();
  const el=$('menuWeeklyNote');if(!el)return;
- const w=isoWeek(),s=weeklySettings(),best=mainProfile(profiles)?.weekly?.[weekKey()];
+ const w=isoWeek(),s=weeklySettings(),best=weeklyScore(mainProfile(profiles)?.weekly?.[weekKey()]);
  el.textContent=`Week ${w.week} · ${BIOMES[s.biome]?.name||s.biome} · stroke play${best?` · your best ${best}`:''}`;
 }
 function updateMenuProfile(){
@@ -7893,11 +8213,9 @@ function renderPanel(name,content){
   const FIELD_GROUPS=[
    // A label only where the box needs naming. "Houses" earns one: it holds a
    // toggle, two sliders and a second toggle whose labels do not otherwise say
-   // they belong together. Wind went without one while it sat under its own
-   // Weather heading; since the 1.0 polish it shares Course with the landscape,
-   // holes and length, and its box says WIND.
+   // they belong together. (The Wind box, speed and direction, went with
+   // schema 49: the wind is a round's, not a course's; piece 2, step C6.)
    {category:'scenery',label:'Houses',keys:['homes','homeDensity','homeSetback','residentialOB']},
-   {category:'course',label:'Wind',keys:['wind','windDirection']},
    // One box per water feature. Two of these boxes hold settings that serve
    // TWO features rather than one, and they are separate for that reason: the
    // depth range is read identically by ponds and by lakes, and the channel
@@ -7916,7 +8234,7 @@ function renderPanel(name,content){
   // course's detail rather than its character, folded under More settings in
   // their menu. A group folds whole, by its first member (the depth of ponds
   // and lakes; the rivers' and creeks' shape). The landscape, holes, length,
-  // seed and wind, the land's character, fairways, greens, bunkers, water and
+  // seed, the land's character, fairways, greens, bunkers, water and
   // trees stay in view.
   const STUDIO_MORE=new Set(['spacing','doglegAngle','doglegPosition','blindTees','falseFronts','raisedGreens','sunkenGreens','pinDay','bunkerGap','waterMin','streamDepth','fairwayFeature','greenTrees']);
   const group=([key,label,note])=>{
@@ -8069,7 +8387,7 @@ function renderPanel(name,content){
    +`<section class="rs-golfers"><h3>Who’s playing · 1 to 4</h3><div class="players-list" id="playerRows"></div>`
    +`<p class="note">Each golfer's shots are recorded separately. The card shows who is up; click it to change.</p>`
    +`<p class="field-error" id="roundError"></p></section>`
-   +`<section class="rs-range"><div class="rs-col"><h3>Hit from</h3><div class="rs-hit" role="group" aria-label="Hit from">${[['mats','The mats','Full shots at the greens and flags'],['chip','Short game','Chips and pitches to the short-game green'],['putt','Putting','Putts on a green you shape']].map(([k,t,w])=>`<button type="button" class="rs-hit-pick${rangeSetupHit===k?' on':''}" data-hit="${k}" aria-pressed="${rangeSetupHit===k}"><strong>${t}</strong><small>${w}</small></button>`).join('')}</div>`
+   +`<section class="rs-range"><div class="rs-col"><p class="note" id="rangeAirLine">${escape(fixedAirLine('range'))}</p><h3>Hit from</h3><div class="rs-hit" role="group" aria-label="Hit from">${[['mats','The mats','Full shots at the greens and flags'],['chip','Short game','Chips and pitches to the short-game green'],['putt','Putting','Putts on a green you shape']].map(([k,t,w])=>`<button type="button" class="rs-hit-pick${rangeSetupHit===k?' on':''}" data-hit="${k}" aria-pressed="${rangeSetupHit===k}"><strong>${t}</strong><small>${w}</small></button>`).join('')}</div>`
    +`<div class="rs-note"><span>The range</span><p>500 yards deep and dead flat, the same every visit, so shots a week apart compare.</p></div></div>`
    +`<div class="rs-col"><h3>Targets</h3>${slider('rangeSetupGreen','Centre green',Math.round(rangeGreenYards(settings)),GREEN_RANGE[0],GREEN_RANGE[1],' yd',5)}`
    +`<label class="field">Slope<select id="rangeSetupSlope" aria-label="Centre green slope">${SLOPES.map(k=>`<option value="${k}"${(rangeGreensPref.centre?.slope??'flat')===k?' selected':''}>${SLOPE_NAMES[k]}</option>`).join('')}</select></label>`
@@ -8126,7 +8444,7 @@ function renderPanel(name,content){
   <p class="research-label">Surprise me builds a fresh nine-hole course from randomised settings and tees straight off. Save it afterwards from Course studio if you want to keep it.</p>
   ${playingNow?'':'<div class="code-import" id="lobbyImport"><label class="field">Course code<textarea id="lobbyCode" rows="2" placeholder="FW1.…"></textarea></label><button class="secondary" id="lobbyImportGo">Import this code</button></div>'}
   ${lobbyKind==='friend'?friendStepHtml():''}${lobbyKind==='endless'?`<label class="field">Goal<select id="endlessGoal"><option value="" ${endlessGoal?'':'selected'}>None · play as long as you like</option><option value="suddendeath" ${endlessGoal==='suddendeath'?'selected':''}>Sudden death · out at your first bogey</option></select></label>`:''}
-  <h3>Format &amp; tees</h3>${formatFields({match:lobbyKind!=='endless'})}<h3>Your group</h3><div class="players-list" id="playerRows"></div><p id="formatNote" class="note"></p><p class="field-error" id="roundError"></p>${(appMode==='play'&&!rangeMode)?'<button class="secondary" id="applyGroup">Apply to this session</button>':''}${playingNow?'':'<button class="primary" data-panel-action id="startRound">Start fresh round <i data-lucide="arrow-right"></i></button>'}
+  <h3>Format &amp; tees</h3>${formatFields({match:lobbyKind!=='endless'})}${airFields({kind:lobbyKind,playing:playingNow})}<h3>Your group</h3><div class="players-list" id="playerRows"></div><p id="formatNote" class="note"></p><p class="field-error" id="roundError"></p>${(appMode==='play'&&!rangeMode)?'<button class="secondary" id="applyGroup">Apply to this session</button>':''}${playingNow?'':'<button class="primary" data-panel-action id="startRound">Start fresh round <i data-lucide="arrow-right"></i></button>'}
   <h3>Saved rounds</h3>
   ${roundCards()}
   <p class="field-error" id="roundsError"></p>
@@ -8884,6 +9202,13 @@ function validateSave(d){
  if(!d.settings.courseYards)d.settings.courseYards=d.round.holes*360;
  d.settings=validateSettings(d.settings);
  turfConfig(d.settings.turf);customizeClubs(d.settings.clubYardages);
+ // The weather (weather.js) as a save or a room carries it: anything that is
+ // not one of the choices reads as steady. A save with none keeps none.
+ if(d.settings.weather!==undefined)d.settings.weather=weatherChoice(d.settings.weather);
+ // The round's wind (schema 49): the save's own two numbers; a save, an
+ // import or a room's record without them plays today's old 4 mph toward 65
+ // degrees, never whatever the live round had (*THE ROUND'S WIND*).
+ Object.assign(d.settings,keptWind(d.settings));
  if(![3,9,18].includes(d.round.holes)||!FORMATS.includes(d.round.mode)||!Array.isArray(d.round.players)||!d.round.players.every(p=>typeof p.name==='string'&&p.name.length<=24&&['A','B'].includes(p.team)&&['RH','LH'].includes(p.hand)))throw Error('Invalid players or format.');
  if(!d.round.positions?.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<20000&&Math.abs(p.z)<20000))throw Error('Invalid positions.');
  return d.generator!==(d.round?.endless?GENERATOR_VERSION:generatorFor(d.settings));
@@ -9217,10 +9542,30 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
   // A BUILT course's file handed in as bytes, kept as an import keeps it; the
   // hash it answers is what lab.course({built}) plays (tools/freeze-capture.mjs).
   built:async bytes=>(await builtStore.put(new Uint8Array(bytes))).hash,
+  // Its wind is the one it is handed, else today's old 4 mph toward 65
+  // degrees, never a drawn one (PLACED): captures, benches and smoke compare
+  // a build with the one before it on the same air.
   course:(overrides={},group)=>startRoundOn({...DEFAULT_COURSE,season:'summer',...overrides},
    // `hand` like every group the editor builds: a save without it is refused on
    // reload (validateSave), so a lab round could never be continued.
-   group||{players:[{name:'Bench',team:'A',hand:'RH'}],mode:'stroke',tee:'blue'}),
+   group||{players:[{name:'Bench',team:'A',hand:'RH'}],mode:'stroke',tee:'blue'},undefined,
+   // Summer unless the call names a season (captures, frame-ab --season):
+   // never the pick stored on this device, so two machines compare alike.
+   {...roundAir('lab',{lab:overrides}),season:overrides.season??'summer'}),
+  // WEATHER WITHOUT A CONTROL (piece 2, step C5c; smoke `weather-wind`): the
+  // round in play switched to a weather choice, 'steady' taking the key away
+  // as a round that never had one. The lab's only: no menu offers weather
+  // until step C6. Answers the choice, whether weather is on here, the seed.
+  weather:choice=>{
+   if(choice!==undefined){if(weatherChoice(choice)==='steady')delete settings.weather;else settings.weather=weatherChoice(choice);playsLikeKey='';targetKey='';updateHUD();}
+   return {weather:weatherChoice(settings.weather),on:weatherHere(),seed:weatherSeed()};
+  },
+  // The wind as the round screen shows it for the stroke about to be played
+  // (the chip's number, the arrow's compass bearing), that stroke's key and
+  // wind, the course's own, and the wind the last shot was flown in.
+  wind:()=>{const w=windFor(),chip=document.querySelector('#rhSubs [data-sub="wind"]')?.textContent??'';
+   return {shown:{mph:Number(chip.match(/[0-9]+/)?.[0]??NaN),direction:arrowWind},stroke:{...strokeKey(round)},wind:w.wind,windDirection:w.windDirection,
+    course:{wind:settings.wind,windDirection:settings.windDirection},flown:lastShot?.flownWind?{...lastShot.flownWind,stroke:{...lastShot.key}}:null};},
   // Which view the camera is in, so a run can state what it measured rather
   // than assuming. 'player' is down at the ball; 'overview' is the whole hole
   // and is much the heavier of the two.
@@ -9450,8 +9795,8 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
    trails:holeTrails.length,
    // WIND, as the SHADER has it -- the HUD arrow and the grass disagreed for a
    // long time, and this is how that is checked rather than eyeballed.
-   wind:view.windVec?{direction:view.world?.settings?.windDirection,
-    speed:view.world?.settings?.wind,
+   wind:view.windVec?{direction:(view.windNow?.()??view.world?.settings)?.windDirection,
+    speed:(view.windNow?.()??view.world?.settings)?.wind,
     vec:[+view.windVec.value.x.toFixed(3),+view.windVec.value.y.toFixed(3)],
     breeze:+(view.breeze?.value??-1).toFixed(3)}:null,
    // The ball's contact darkening. `castShadow` on the ball draws nothing at any
@@ -9624,7 +9969,7 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
     const e=groups[key]??={meshes:0,instances:0,triangles:0,held:0,alwaysDrawn:0};
     e.meshes++;e.instances+=n;e.triangles+=per*n;e.held+=held;if(!o.frustumCulled&&o.userData.cullTotal===undefined)e.alwaysDrawn++;
     const r=o.isInstancedMesh?(o.boundingSphere?.radius??null):(g.boundingSphere?.radius??null);
-    meshes.push({group:key,name:o.userData.model?`${o.userData.model} ${o.userData.role}${o.userData.farGeometry?' (has far)':''}`:(o.name||o.material?.type||''),perInstance:Math.round(per),instances:n,held,triangles:per*n,radius:r==null?null:Math.round(r),shadow:!!o.castShadow});
+    meshes.push({group:key,name:o.userData.model?`${o.userData.model} ${o.userData.role}`:(o.name||o.material?.type||''),perInstance:Math.round(per),instances:n,held,triangles:per*n,radius:r==null?null:Math.round(r),shadow:!!o.castShadow});
    });
    meshes.sort((a,b)=>b.triangles-a.triangles);
    // `drawn`: by what is held in view now (instances held x triangles each), the
@@ -9700,11 +10045,8 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
   const key=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code,key:code==='Tab'?'Tab':code.slice(3).toLowerCase(),bubbles:true}));
   if(t==='cam')key('KeyC');else if(t==='fly')key('KeyV');else if(t==='green')key('KeyG');else if(t==='shots')key('Tab');
   else if(t==='range')toggleRangeBox();else if(t==='full')toggleFullscreen();else if(t==='menu')setPause(true);else if(t==='tools')openToolsBox();};
- // THE PAUSE LIST'S SETTINGS ROW: the one window in a round, the screen elsewhere.
- $('pauseBook').onclick=()=>{closeMenuDrop();downloadYardageBook();};
- // In the studio too (the owner's review: "need to be able to see the
- // yardage book in the course builder"), for the course on screen.
- $('studioBook').onclick=()=>{if(panel)closePanel();downloadYardageBook();};
+ // THE PAUSE LIST'S TOOLS & SETTINGS ROW: the one window in a round, on the tab
+ // last used (TOOLS the first time); the settings screen elsewhere.
  $('pauseSettings').onclick=()=>{setPause(false);closeMenuDrop();if(appMode==='play'&&popups)openSettingsWindow();else openPanel('camera');};
  if($('smSkip'))$('smSkip').onclick=()=>$('skipFlight').click();
  // THE FOOT, COMPACTED (the owner, 28 October 2026: "the lie should be part
@@ -9754,9 +10096,6 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
   if(!b||b.closest('.sim-time,.clock-pop,.tee-control,.rh-pause-choice'))return;
   setPause(false);
  });
- // Tools from the top bar, where a phone keeps it.
- $('barTools').onclick=openToolsBox;
- $('toolsSettings').onclick=()=>{popups?.close('tools');openSettingsWindow();};
  // THE MONITOR, from the play screen: arm it or put it down -- the switch in
  // the launch monitor window and the one on the shot controls' strip are the
  // same switch as the one in Connect monitor -- and reconnect it.
@@ -10048,7 +10387,26 @@ function autoResolutionFrame(now,interval){
  const scale=autoRes.sample(interval,now,graphics.frameCap);
  if(scale!==view.resolutionScale){view.setResolutionScale(scale);autoResolutionNote();}
 }
+// THE GRAPHICS CAN BE TAKEN AWAY (5 December 2026: the owner's Mac froze with
+// no word). The browser may drop the 3D drawing at any time; the loop stops
+// asking for frames, and a box in the version notice's style says so in the
+// words graphics-lost.js picks. Nothing is saved here: save() already runs
+// after every stroke and on `beforeunload`, so the Reload saves the round.
+let graphicsDown=false,creationReason='';
+function onGraphicsLost(e){
+ e.preventDefault();if(graphicsDown)return;graphicsDown=true;
+ const w=graphicsLost({phase:'running',saved:appMode==='play'&&!rangeMode&&!challenge&&!challengeStarting&&online?.phase!=='playing',fromDisk:location.protocol==='file:'});
+ const box=document.createElement('div');box.id='graphicsLost';box.className='version-notice';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.style.zIndex=210;// over the loading screen and the splash
+ box.innerHTML=`<div><h2></h2>${w.lines.map(()=>'<p></p>').join('')}<div class="version-actions">${w.buttons.includes('reload')?'<button class="primary">Reload</button>':''}</div></div>`;
+ box.querySelector('h2').textContent=w.title;box.querySelectorAll('p').forEach((p,i)=>p.textContent=w.lines[i]);
+ const b=box.querySelector('button');if(b)b.onclick=()=>location.reload();
+ document.body.append(box);b?.focus();
+ // No key reaches the game behind the box (a swing, a shot); Enter or Space
+ // still press the focused Reload, which is the browser's own default.
+ window.addEventListener('keydown',k=>k.stopImmediatePropagation(),true);
+}
 function tick(now){
+ if(graphicsDown)return;
  requestAnimationFrame(tick);
  // A cap trades refresh for headroom: skip the frame instead of rendering one
  // the display will not show. Zero means follow the display.
@@ -10256,7 +10614,15 @@ try{
  // Text size first: the view measures its canvas as it is built.
  applyUiScale();addEventListener('resize',applyUiScale);
  globalThis.__splashStep?.('Starting the renderer',.12);
+ // The browser's own reason a context could not be made (three only throws
+ // its generic text): it tells a page Chrome has blocked after a crash apart
+ // from a browser without WebGL 2 (graphics-lost.js).
+ $('scene').addEventListener('webglcontextcreationerror',e=>{creationReason=e.statusMessage||'';});
  view=new GolfView($('scene'),graphics.quality);
+ $('scene').addEventListener('webglcontextlost',onGraphicsLost);
+ // Given back: a fresh page rebuilds every texture and program the simplest
+ // correct way, and the autosave carries the round across.
+ $('scene').addEventListener('webglcontextrestored',()=>location.reload());
  // The green reading's defaults (READING_DEFAULT): on from the first round.
  for(const [k,v] of Object.entries(READING_DEFAULT))view.config[k]??=v;
  // No graphics card, no tier chosen: start on Low (graphics.js isSoftwareRenderer).
@@ -10287,7 +10653,7 @@ try{
  await smoothFrames();
  globalThis.__splashStep?.('Ready',1);
  dismissSplash();
-}catch(e){console.error(e);dismissSplash();$('world').innerHTML=`<div class="fatal"><div><h1>Let’s get you on the course.</h1><p>This simulator needs WebGL 2. Enable hardware acceleration or open it in a current Chrome, Edge, Firefox, or Safari browser.</p><p>${escape(e.message)}</p></div></div>`;}
+}catch(e){console.error(e);dismissSplash();const w=graphicsLost({phase:'startup',message:[e?.message,creationReason].filter(Boolean).join(' '),fromDisk:location.protocol==='file:'});$('world').innerHTML=`<div class="fatal"><div><h1>${escape(w.title)}</h1>${w.lines.map(l=>`<p>${escape(l)}</p>`).join('')}<p>${escape(w.detail)}</p></div></div>`;}
 
 // THE ARCHITECT'S DIALS SAY WHAT THEY DO (the owner's review): when a choice
 // with a `describe` changes, its sentence under the list follows.

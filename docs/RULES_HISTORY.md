@@ -833,6 +833,50 @@ DONE (they were never done), and the rule is that such a check is named
 once, where the claim it would have tested is made, as a limit of what is
 known.
 
+## Six hours behind the card (4 December 2026)
+
+Piece 2 of the 1.0 work, its light steps. The owner, at about 4:40 pm:
+"Just Try to be more efficient with time. It seems things are taking a
+really long time. Figure out why and make changes if it won't sacrifice
+quality." The session added the day up from its own job logs. From 8:01 am
+to 4:37 pm, ten frame-measurement jobs had run 65 comparisons for 5 hours
+56 minutes; two whole smoke runs had taken 24 and 26 minutes, with the
+repeats of a failed journey about another 20. In those eight and a half
+hours three small changes went in (a green that keeps its light in evening
+shade, a cheaper shadow read for far ground, far shadows that ease), and
+nearly every comparison read level. Two things made it slow, and neither
+was the measuring itself:
+
+- **Nothing else was started while the card measured.** A measurement must
+  have the machine to itself, so the session waited, and the weather's
+  first step, a pure module that draws nothing, began three hours after it
+  could have.
+- **Single runs were chased.** One run of `tools/frame-ab.mjs` scatters by
+  about 2% on this machine, and the changes were worth 1% or nothing. A
+  spot that read 1.5 to 4% slower once was run again, and again: the far
+  shadows' ease took fifteen runs to be called level, where three designed
+  as one job would have said the same. A change was also measured in its
+  parts, then together, then as committed.
+
+AGENTS.md said a whole smoke run takes five minutes; with 51 journeys it
+takes 24. `tools/smoke-shards.mjs` was written that afternoon to run them
+several at a time when no game is on the card.
+
+What was not changed: the owner's rule that a graphics change is measured
+against the build before it on the tiers it touches, the look at every
+visual change, the whole suite and the whole smoke run before a step is
+handed over.
+
+One stop was the owner's to remove, and the session asked. Three times
+that day a look the owner had picked from pictures (the cloud shadows'
+soft edge, the greens' evening light, the far shadows' ease) measured
+level where the rule asks for faster, and each time the work stopped for a
+question. The owner, on the work page at 5:32 pm, to "When a look you
+picked measures level, not faster: keep it without asking each time?":
+"Yes: level is fine for a look I picked". It is the frame-rate rule's
+third exception, and a narrow one: a look the owner chose, level and not
+slower, still reported with its figures.
+
 ## A work page for every branch (1 December 2026)
 
 The 1.0 branch had a page from its first day because the owner asked for

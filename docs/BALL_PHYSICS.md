@@ -48,7 +48,11 @@ USGA's guide for ordinary play (slow 8, medium 10, fast 12 ft).
 They are asked in the rules step when a round is set up and can be changed
 during a round (Golfers & rules, or Settings, Turf). Inside the code firmness is
 a number from -1 (soft) to +1 (firm), so the range's lab can set anything
-between.
+between. A hole wet by the round's weather plays as the same course a step
+or two softer, never past Soft, and its greens a little slower (about 1 ft
+of Stimp after a shower, never under 6 ft; since 5 December 2026)
+(wet-play.js, since 4 December 2026; RESEARCH, *Weather (piece 2): step
+C4*); nobody can choose weather until piece 2's step C6.
 
 **What firm, medium and soft mean.** FIRM is a measured thing: the USGA's
 championship-green launcher tests (below). SOFT and MEDIUM are PLACED from the
@@ -474,8 +478,8 @@ passes as before (148 of 148).
 - **A ball staying up in a tree.** One that loses nearly all its speed in a
   crown falls out of it instead. No rate is published, and staying up would
   need the lost-ball rules in mid-flight.
-- **Bare trees in winter.** Leaves are on all year; the Season setting is
-  looks only.
+- **Bare trees in winter.** Leaves are on all year; the season is looks only,
+  and since 5 December 2026 there is no winter to play in at all.
 - **Wind inside a crown.**
 - **Grain.** Putting with or against the grain moves a Stimpmeter roll by
   24 to 30 in (Penn State). No published directional model exists.

@@ -4,7 +4,7 @@
 //   node tools/frame-ab.mjs --goal <name> --cap 40 --a bench/ab/base.html --b dist/index.html
 //   node tools/frame-ab.mjs --goal <name> --a bench/ab/base.html            one build alone
 //   ... --tier ultra --biome redwood --rounds 2 --frames 150 --spots tee1,tee5,tee9
-//   ... --season winter         the course in that season (summer by default)
+//   ... --season autumn         the course in that season: spring, summer (the default) or autumn
 //   ... --device iphone-13      that device's screen and processor, its graphics scaled
 //   ... --shots                 a screenshot per spot, compared A against B
 //   ... --homes 45              the course with fairway homes at that density (its streets)
@@ -16,6 +16,12 @@
 //                               the wait from the file handed in to the course drawn
 //   ... --spots fly1,fly5,flyhigh  free flight: 40 m over the middle of a hole, and
 //                               250 m over the course (Low's trees follow the camera)
+//   ... --hour 18.5             the course at that hour, the clock frozen there,
+//   ... --hour golden           or at a time of day the capture views use
+//                               (dawn, morning, noon, afternoon, golden, dusk,
+//                               night: tools/capture/capture.mjs hourFor, a sun
+//                               HEIGHT for --biome); without it the round's own
+//                               clock, which starts at 12:00 and runs in real time
 //
 // WHY NOT tools/profile.mjs. The profiler measures ONE build against a saved
 // baseline from another day, and on this card that comparison is mostly noise:
@@ -52,6 +58,7 @@ const DEVICE = DEVICES[flag('device', 'desktop')];
 if (!DEVICE) throw Error(`No device ${flag('device')}; one of ${Object.keys(DEVICES).join(', ')}`);
 const TIER = flag('tier', DEVICE.tier);
 const BIOME = flag('biome', 'redwood'), HOLES = Number(flag('holes', 9)), SEED = flag('seed', 'PROFILE'), SEASON = flag('season', 'summer');
+if (!['spring', 'summer', 'autumn'].includes(SEASON)) throw Error(`--season is spring, summer or autumn (winter went at schema 50), not ${SEASON}`);
 const ROUNDS = Number(flag('rounds', 2)), FRAMES = Number(flag('frames', 150)), SETTLE = Number(flag('settle', 40));
 const HOMES = flag('homes', null), SHOTS = !!flag('shots', false), LABEL = flag('label', new Date().toISOString().replace(/[:.]/g, '-'));
 const PREFS = JSON.parse(flag('prefs', '{}'));
@@ -60,6 +67,20 @@ const PREFS = JSON.parse(flag('prefs', '{}'));
 // would be gigabytes of text.
 const BUILT = flag('built', null);
 const SCENE = !!flag('scene', false);
+// THE HOUR (Fairway 1.0, piece 2, step 0: light work is measured at golden
+// hour too). A decimal hour, or a time of day by name, which is a sun height
+// and so a different clock in each landscape (capture.mjs hourFor, the same
+// hours the capture views take; a --built course reads it for --biome).
+// capture.mjs is loaded only for a name: it reads src/, and a run without
+// --hour, or with a number, should not depend on the working tree.
+const HOUR_ARG = flag('hour', null);
+const HOUR = await (async () => {
+ if (HOUR_ARG == null) return null;
+ if (HOUR_ARG === true) throw Error('--hour needs a value: a decimal hour (18.5) or a time of day (dawn, morning, noon, afternoon, golden, sunset, dusk, twilight, late-twilight, night)');
+ const n = Number(HOUR_ARG);
+ if (Number.isFinite(n)) { if (n < 0 || n >= 24) throw Error(`--hour ${HOUR_ARG}: an hour from 0 to under 24`); return n; }
+ return (await import('./capture/capture.mjs')).hourFor(BIOME, String(HOUR_ARG));
+})();
 
 // Where the camera stands. A tee, 4 m behind it at eye height, looking at the
 // pin: what a player sees most. Tees 1, 5 and 9 of seed PROFILE span the cull's
@@ -108,6 +129,34 @@ const SPOTS = {
 };
 const spotNames = String(flag('spots', 'tee1,tee5,tee9')).split(',');
 for (const s of spotNames) if (!SPOTS[s]) throw Error(`No spot ${s}; one of ${Object.keys(SPOTS).join(', ')}`);
+// The menus are measured before any course is out, over a backdrop that
+// borrows its own hour: --hour cannot reach them.
+if (HOUR != null && spotNames.some(n => 'menu' in SPOTS[n])) throw Error('--hour applies to a course; the menu spots (menu, lobby, courses, studio) show the backdrop at its own hour');
+
+// THE HOUR IS SET AS A PLAYER SETS IT, through the Time popover (main.js
+// buildClockPop: the hour slider and the Frozen chip), because that is the one
+// way in every build has: the capture tools' `__view.daylight` exists only in a
+// capture build (tools/capture/build-hooked.mjs), not in dist/ or a frozen
+// release such as bench/ab/2-before, and no saved preference can do it (a round
+// starts at 12:00 whatever the saved hour: daylight.js roundHour). Opened,
+// set, frozen and closed again, so no popover is on the page while frames are
+// timed. Any step that fails stops the run: a noon run under a golden label is
+// the worst result this could give.
+const setHour = (page, hour) => page.evaluate(h => {
+ const btn = document.getElementById('clockButton'), pop = document.getElementById('clockPop');
+ if (!btn || !pop) return {error: 'no Time button or popover on this page'};
+ if (pop.hidden) btn.click();
+ const slider = document.getElementById('timeHour');
+ if (pop.hidden || !slider) return {error: 'the Time popover did not open (no course out yet, or the page has changed)'};
+ slider.value = String(h);
+ slider.dispatchEvent(new Event('input', {bubbles: true}));
+ const frozen = pop.querySelector('.time-chip[data-rate="0"]');
+ if (!frozen) return {error: 'no Frozen chip in the Time popover'};
+ frozen.click();
+ const set = Number(slider.value);
+ if (!pop.hidden) btn.click();
+ return {set, label: document.getElementById('clockLabel')?.textContent ?? null, closed: pop.hidden};
+}, hour);
 
 // --paced (1 December 2026): the page runs at the display's 60 frames a second
 // (the browser's own pacing: the two switches that lift it are left off), so
@@ -218,6 +267,13 @@ async function measureBuild(file, tag, round) {
     await page.screenshot({path: shot});
    }
    out[name] = {...st, shot, card: cardWas, gpuFull: cardWas && st.gpuMedian != null ? st.gpuMedian * cardWas.clock / cardWas.clockMax : null};
+   // --hour: the clock as the page showed it once the spot was timed (frozen,
+   // so the same as set), and that no popover stood over the frames.
+   if (HOUR != null) {
+    out[name].clock = await page.evaluate(() => ({label: document.getElementById('clockLabel')?.textContent ?? null, popOpen: !document.getElementById('clockPop')?.hidden}));
+    if (out[name].clock.popOpen) throw Error(`--hour: the Time popover was open while ${name} was timed`);
+    if (out.clock && out[name].clock.label !== out.clock.label) throw Error(`--hour: the clock moved from ${out.clock.label} to ${out[name].clock.label} by ${name}`);
+   }
    // --cpuprofile: where the page's main thread went over the same view, by
    // function, heaviest first (the frame-rate pass, 14 November 2026: one
    // load in five of a build ran its frames at twice the processor time of
@@ -257,6 +313,13 @@ async function measureBuild(file, tag, round) {
   await page.evaluate(o => window.lab.course(o), {biome: BIOME, holes: HOLES, seed: SEED, season: SEASON, ...(HOMES ? {homes: true, homeDensity: Number(HOMES)} : {}), ...(built ? {built} : {})});
   await frames(page, 2);
   out.loadMs = await page.evaluate(t0 => performance.now() - t0, loadFrom);
+  if (HOUR != null) {
+   const c = await setHour(page, HOUR);
+   if (c.error) throw Error(`--hour: ${c.error}`);
+   if (!(Math.abs(c.set - HOUR) <= .006)) throw Error(`--hour: asked ${HOUR}, the slider took ${c.set}`);
+   if (!c.closed) throw Error('--hour: the Time popover would not close');
+   out.clock = c;
+  }
   const renderer = await page.evaluate(() => {
    const gl = document.createElement('canvas').getContext('webgl2');
    const d = gl && gl.getExtension('WEBGL_debug_renderer_info');
@@ -322,13 +385,13 @@ try {
  }
 } catch (e) { failed = String(e.message).split('\n')[0]; console.log(`FAILED ${failed}`); }
 const after = (() => { try { return readCard(); } catch { return null; } })();
-logRun({goal, run: gate.run, tool: 'frame-ab', label: LABEL, tier: TIER, device: flag('device', 'desktop'), spots: spotNames, ...(PACED ? {paced: true} : {}),
+logRun({goal, run: gate.run, tool: 'frame-ab', label: LABEL, tier: TIER, device: flag('device', 'desktop'), spots: spotNames, ...(PACED ? {paced: true} : {}), ...(HOUR != null ? {hour: HOUR} : {}),
  a: A, b: B, before: {util: gate.util, temp: gate.temp}, after, seconds: Math.round((Date.now() - started) / 1000), failed});
 if (failed) process.exit(1);
 
 // ------------------------------------------------------------------ report
 const scale = gpuScale(DEVICE);
-console.log(`\n${TIER} · ${BUILT ? path.basename(BUILT) : BIOME + " " + SEED} · ${DEVICE.label} · ${DEVICE.viewport.join('x')} @${DEVICE.dpr}` +
+console.log(`\n${TIER} · ${BUILT ? path.basename(BUILT) : BIOME + " " + SEED}${HOUR != null ? ` · hour ${HOUR.toFixed(2)}${Number.isFinite(Number(HOUR_ARG)) ? '' : ` (${HOUR_ARG})`}, clock ${results.A[0]?.clock?.label ?? '?'} frozen` : ''} · ${DEVICE.label} · ${DEVICE.viewport.join('x')} @${DEVICE.dpr}` +
  (scale > 1.01 ? ` · CPU throttled ${cpuThrottle(DEVICE).toFixed(1)}x, GPU estimate = card ms x ${scale.toFixed(0)}` : ''));
 console.log('  spot      build   CPU ms   GPU ms   draws   triangles   page ms' + (scale > 1.01 ? '   est. device GPU ms' : ''));
 const summary = {};
@@ -403,5 +466,6 @@ const errs = [...results.A, ...results.B].flatMap(r => r.errors);
 if (errs.length) console.log(`\n  page errors: ${[...new Set(errs)].slice(0, 5).join(' | ')}`);
 fs.mkdirSync(OUT, {recursive: true});
 fs.writeFileSync(path.join(OUT, `${LABEL}.json`), JSON.stringify({label: LABEL, tier: TIER, device: DEVICE, biome: BIOME, seed: SEED,
- a: A, b: B, ...(PACED ? {paced: true} : {}), summary, results}, null, 1));
+ // hour: null is the round's own clock (12:00, running in real time).
+ a: A, b: B, ...(PACED ? {paced: true} : {}), hour: HOUR, ...(HOUR != null && !Number.isFinite(Number(HOUR_ARG)) ? {hourName: String(HOUR_ARG)} : {}), summary, results}, null, 1));
 console.log(`\n  ${((Date.now() - started) / 1000).toFixed(0)} s on the card; saved bench/ab/${LABEL}.json`);

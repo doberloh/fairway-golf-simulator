@@ -53,8 +53,8 @@ idea hunt. **Piece 1, the ground, was merged into `main` and released as
 create patch release, release to github, push demo to the live site, then
 go back onto the fairway 1.0 branch and start planning out piece 2");
 what it left open is in the lists below. **Piece 2, sky and light by the
-hour with the weather, is being planned** (the same message); it is built
-only when the owner has seen the plan. Pieces 3 to 5 are not to be raised
+hour with the weather, is being built** (planned at the same message; the
+owner's "Go", 3 December 2026). Pieces 3 to 5 are not to be raised
 until the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
@@ -150,8 +150,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   and not a ring; the ball inside a colony from the play camera was never
   pictured; Parkland's native ground at eye height was not pictured after
   the tip colour changed; on these two landscapes the colonies lost their
-  bloom heads, winter curing and spring green, which the seasons will want
-  back.
+  bloom heads and spring green, which the seasons will want back (their
+  winter curing went with winter, 5 December 2026).
   **Stage B put the lawn on eight more landscapes** (30a749f1: Northern
   Woods, Southern Pines, Pacific Northwest, Mountain, Hawaiian Resort,
   Florida Palms, Lowcountry and Gulf, California Coast; Redwood Coast an
@@ -323,9 +323,6 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     performance pass*): Desert Resort and Desert Mountain still slower on
     the card after the pass, Redwood Coast level, Southern Pines faster.
     Medium, Ultra, the phone profile and the rough and native spots owed.
-  - Winter on the two desert landscapes is fixed (the owner: "Stay Green.
-    Winter in the desert doesn't change on golf courses."); not seen in a
-    winter round.
   - **The line where the carpet ends** (the owner, shown Badlands at knee
     height: "Yes, fix it"). **Built (RESEARCH, *The carpet's end*), not
     seen played:** the regular rough's light and dark eases to the paint
@@ -425,7 +422,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - On Low the lawn in deep tree shade shows a scatter of light specks
     (the blades' lighter tips, the contrast's stop `stronger`, at three
     quarters of a pixel a point): seen in Parkland's grove stills, in the
-    build before the card's round too. Not shown to the owner.
+    build before the card's round too. Not shown to the owner. Possibly
+    the ramp's specks fixed on 5 December 2026 (RESEARCH, *The grass's
+    shimmer*); not looked at again on Low since that fix.
   - Redwood Low's whole frame: +8 / 0 / +4% in both runs, 13 more draws
     than 0.9.24 at tee 1. Not traced, and an uncapped Low whole frame is
     the wrong measure (above): owed a `--paced` run.
@@ -637,34 +636,836 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   sparser may start at a radius from the camera. On lawn the course-wide
   scatter blades go altogether; on fescue they take the carpet's height and
   colour.
-- [ ] **2. Sky and light by the hour.** A painted sky on every tier (Phone,
-  Low and Medium have no clouds today), then morning and evening light:
-  coloured shade, crowns that glow at low sun. **Weather is part of this
-  piece** (the owner, 1 December 2026: "together. Move the weather pieces
-  to piece 2"): overcast, showers and a wet course, and wind and rain that
-  change during a round (IDEAS.md, *Rain and a wet course* and the weather
-  idea above it, both marked as this piece's). **Next after piece 1, and
-  not started until the owner says** ("piece 2 next but not until i say
-  so").
+- [ ] **2. Sky and light by the hour.** A painted sky on every tier (until
+  step A2, Phone, Low and Medium drew fractal-noise clouds, flat and of one
+  colour, and High and Ultra sixteen lit clouds with nothing behind them;
+  painted cloud banks on every tier since A2), then morning
+  and evening light: coloured shade, crowns that glow at low sun. **Weather
+  is part of this piece** (the owner, 1 December 2026: "together. Move the
+  weather pieces to piece 2"): overcast, showers and a wet course, and wind
+  and rain that change during a round (IDEAS.md, *Rain and a wet course*
+  and the weather idea above it, both marked as this piece's). **Being
+  built** at the owner's "Go" (3 December 2026, on the work page), from the
+  plan in ten steps (`docs/studies/fairway-1-0/PIECE-2-PLAN.md`, local).
+  The owner's other answers that day, word for word: how far the midday
+  look may move, "change whatever you need that helps with the re work.";
+  weather on by default, "Off unless chosen" ("Make sure that wind is in
+  the weather settings, course of the week having its own generated
+  weather is cool. Lets display that and let the user decide if they want
+  the weather on or off."); rain, "Softer greens and less fairway roll";
+  announced, "A forecast before the round, and the wind before each shot".
+  For the weather's design: the wind's controls move in with the weather
+  settings; the course of the week shows its own forecast and each player
+  chooses whether to play it. Open for later: one board for a week's
+  scores with and without its weather.
+
+  **Done so far** (RESEARCH, *Sky and light by the hour: the first steps*):
+  - Step 0, the tools: `frame-ab --hour` (and `frame-sweep --hour`) and
+    five capture views at eye height at set hours (`tee-sun-*`,
+    `green-low-*`), each tried once on the 0.9.25 build; the 0.9.25 build
+    kept as `bench/ab/2-before/index.html` (local); runs log as
+    `--goal fairway-1-0-p2`.
+  - Step A1, the sky dome drawn after everything solid: built; the smoke
+    journeys `boot`, `no-late-shaders` and `floodlit-night` pass. The plan's
+    premise, that the dome was drawn before the course, is true (checked
+    by reading three's sort). Measured against 0.9.25 with the card free
+    (3 December 2026): every playing view faster or level on all five
+    tiers, Classic Parkland at noon and golden hour and Seaside at noon
+    (Phone 16 to 27%, Medium 3 to 6%, High 4 to 5%, Ultra 1 to 4%, Low 0 to
+    3%). The all-sky view straight up at the noon sun reads 0.01 to
+    0.07 ms slower (level on Medium when measured alone, 0.13 to 0.14 ms
+    on Phone), unexplained, and **the owner accepted it** (3 December 2026:
+    "just leave that. Its ok."): not chased; the spot is still reported
+    with each later step. Thirteen landscapes not measured.
+  - Step B1, the evening fill (cooler, slightly brighter shade at a low
+    sun): built at `medium`, the owner's pick. Seen in stills only
+    (3 December 2026): Classic Parkland, Desert Resort, Seaside, the
+    Pacific Northwest and Hawaii on Medium, five views each at golden hour
+    and dusk, 0.9.25 beside mild, medium and strong
+    (`docs/studies/fairway-1-0/p2-fill/`, local; sheets sent to the owner).
+    At golden hour the shade goes from brown to a cool green, more with
+    each strength; strong turns Parkland's shade toward teal. **The owner
+    picked medium** (3 December 2026, on the work page: "B: medium").
+    Ultra seen on Desert Resort and Seaside, where the far mountains, the
+    sea's horizon and the clouds are intact with the sky drawn last.
+    **Not seen:** in play; at dawn, which moves the same way; the menu
+    backdrop's low-sun hours; the other ten landscapes; Phone, Low, High.
+    At dusk (the capture's `dusk` hour, the sun about 1.93 degrees under)
+    the ground was close to black with or without the fill. **The light
+    after sunset is landed**: four candidates were pictured as a strip of
+    hours (RESEARCH, *The dusk trial*), and **the owner picked C2** (3
+    December 2026, 8:51 pm: "C2: course stays readable, sky stays twilight,
+    never brighter than sunset"); it is in daylight.js (*THE LIGHT AFTER
+    SUNSET*): the shade's light as shown held at half golden hour's to 3.5
+    degrees under, the sky's colour twilight to 6 under, the old night from
+    6 under. **Seen in stills only**: the trial on Classic Parkland, Seaside
+    and the Pacific Northwest on Medium and Seaside on Ultra; as landed,
+    Seaside and Classic Parkland on Medium with the new cloud banks.
+    **Not seen:** the clock running through it; at dawn, which moves the
+    same way; the desert landscapes; Phone, Low and High as landed;
+    floodlights at twilight. A green in full shadow at golden hour is still
+    very dark (the plan's B3, greens stay lit).
+  - Step A2, the painted cloud banks: built (src/sky-clouds.js: a 512 x 512
+    texture baked at course load from the seed and the landscape's new
+    `cloudBanks` record, read twice a sky pixel; the five octaves of noise
+    deleted on every tier). Seen in stills only (3 December 2026, sheets
+    sent to the owner): no page or shader error on Phone, Medium and Ultra;
+    Classic Parkland, Desert Resort, the Pacific Northwest and Seaside
+    Links on Medium at noon and golden hour; the evening strip from golden
+    hour to night on Classic Parkland and Seaside (no jump at sunset, dim
+    at night); Phone and Ultra on Classic Parkland, Ultra on Seaside.
+    **Not seen:** the drift in motion; a pond close-up; god rays with a
+    bank near the sun (seen on High since bank shadows step 4); blueprint (not reachable from the settings); a drawn
+    moon; the environment map's refresh time; Low and High; the other
+    eleven landscapes. (On Ultra the 3D clouds read as a different kind of
+    cloud from the banks; they were removed on 4 December 2026, bank
+    shadows step 5.) Two shader
+    warnings, not errors, seen in two runs and not traced (RESEARCH, *Step
+    A2*).
+    **Measured** (3 December 2026, card free, against the build before the
+    banks; RESEARCH, *Step A2*, *Frame measurement*): the sky itself is
+    cheaper on every tier (the all-sky view 1 to 31% faster in all twelve
+    runs); playing views are 0.4 to 2.9% faster on Phone on Classic
+    Parkland, level on Desert Resort's Phone at two tees of three, and
+    level within about 1% on Low, Medium, High and Ultra. **Level is not the branch's
+    rule**: asked on the work page, the owner answered "Accept level for
+    the clouds" (3 December 2026). Anisotropy 1 on the texture was tried
+    for a saving and made no difference. Not measured: twelve landscapes,
+    night.
+    **The gate pictures, taken** (3 December 2026, the frozen A2 build):
+    all fifteen landscapes at morning, noon, golden hour and floodlit night
+    on Medium (`bench/shots/overhaul/p2-clouds-sheets/all15/`, local), and
+    the drift at 20 mph in motion: a steady 20 px a second overhead, no
+    crawl, flicker or stair-step (RESEARCH, *A2's gate pictures and the
+    drift in motion*). The session looked at five of the fifteen sheets and
+    the motion strip; the builder at all of them. Found there, not A2's:
+    WebGL warnings under floodlights (*Known wrong*, below).
+  - Step A3, the high streaks and the sun's wide glow: built (the bake's
+    B channel, from its own seeded stream, the banks' R and G byte for
+    byte A2's; a new `cloudBanks.streaks` per landscape; still two texture
+    reads). **The streaks are an evening feature**: faint by day (.15
+    opacity at noon, about .5 at golden hour), gone above 45 degrees of
+    elevation, and drawn only where the view looks across their common
+    axis, because a sweep seen end-on reads as a pale bar hanging from a
+    bank (eight picture rounds; RESEARCH, *Step A3*). Seen in stills only
+    (3 December 2026, sheets A2 beside A3): Classic Parkland, Desert Resort
+    and Seaside on Medium at noon (three heights), golden hour (two
+    bearings) and sunset; no page or shader error. The Phone, Ultra and
+    Pacific Northwest sheets are from earlier rounds. **Not seen:** the
+    streaks drifting; twilight and night with streaks; the glow across
+    sunset in the game (tested in Node); Low and High; the final version on
+    Phone and Ultra; the other twelve landscapes. The wide glow shows at
+    golden hour as a warmer sky round the sun and is faint otherwise.
+    Checks: 2,047 tests, none failing; all 51 smoke journeys.
+    **Measured level** (3 and 4 December 2026, card free, against the
+    banks alone; Classic Parkland on all five tiers at noon and on Phone,
+    Medium and Ultra at golden hour, and Desert Resort on Medium), under the owner's "Accept level for the
+    clouds"; not faster. RESEARCH, *Step A3*, *Frame measurement*.
+  - Shadows from the painted banks, steps 1 to 5 of 5: step 1, the
+    arithmetic (src/sky-clouds.js, `bankUv` and its helpers). Step 2,
+    **built and on in the game, every tier**: the dome's banks pinned to
+    the course (`bankOffset`, written each frame by renderer.js
+    `updateBankShade`), so the banks now shift a little overhead as the
+    camera moves. Step 3: the banks' shade on the ground on High and Ultra,
+    first behind a switch beside the 3D clouds. **Step 5, built at the
+    owner's word** ("Yes: take the 3D clouds out and use these shadows", 3
+    December 2026; built 4 December): the sixteen 3D clouds, their round shadows, their
+    packing and the switches are removed (src/clouds.js,
+    tests/clouds.test.mjs and tests/cloud-pack.test.mjs deleted), and the
+    banks' shade is the only cloud shadow, on High and Ultra as before;
+    Phone, Low and Medium have none, as before. tests/bank-shade.test.mjs
+    restated (7 tests). **Seen in stills only** (High: Classic Parkland
+    from above, from the tee, golden hour, the moon's shade with the lamps
+    off, a floodlit lamp's pool; the Pacific Northwest and Desert Resort
+    from above; Ultra: Classic Parkland from above, the tee and golden hour
+    with a bank over the sun; Medium: a tee at noon;
+    `bench/shots/overhaul/p2-bankshade-sheets/p2-s5-*.jpg`, local); every
+    program linked on all five tiers by day and at floodlit night (RESEARCH,
+    *step 5*). Smoke on step 5's build (4 December 2026, one job at a
+    time): `boot`, `look`, `no-late-shaders`, and `floodlit-night` 8 runs
+    of 8 with no freeze; every journey and the whole test suite ran on
+    step 6's build (below). **Not played, not seen in motion.** **Measured faster on
+    High and Ultra, so the removal is kept** (4 December 2026, card free,
+    against step 4: 2.9 to 10.6% less card work from a tee on the
+    best-load line, Classic Parkland at noon and golden hour, the Pacific
+    Northwest at noon; Phone, Low and Medium never drew the 3D clouds).
+    Step 2 measured level on all five tiers, not faster: **level at steps
+    2, 4 and 6 accepted by the owner** (the work page, 4 December 2026,
+    12:12 pm: "Accept: faster as a whole is enough"). RESEARCH, *step 5* and *step
+    2*, *Frame measurement*. Smoke at steps 2 and 3: `boot`, `no-late-shaders` and
+    `floodlit-night` passed (3 December 2026, beside a game). Step 4, **built and on by default on High and Ultra**
+    (the tiers that draw sun shafts): the shafts fade when a painted bank
+    covers the sun (renderer.js `updateBankShade`, sky-clouds.js
+    `sunCover`), nothing new after sunset; 3 more Node tests. **Seen in
+    stills only** (High, Classic Parkland, the evening sun 10 degrees up:
+    before and after, and a drift strip); the overhead shift of step 2 is
+    pictured with it; on Ultra with bloom in step 5. **Not played.**
+    Measured level on High and Ultra at golden hour (4 December 2026, card
+    free), not faster (accepted with step 2's, above). RESEARCH,
+    *Shadows from the painted banks*, steps 1 to 5.
+    **Step 6, the soft shade, built** (4 December 2026, the owner: "roughly
+    the same shape with smoothing and very soft edges"): the ground's shade
+    is the bank's footprint blurred into the texture's spare A channel
+    (High and Ultra only) and read once at an explicit level with a wide
+    band, no longer the crisp cut; blur radius 3 texels (about 81 m; 4 took
+    most of the shade off a 350 m Desert Resort lobe); two PLACED numbers,
+    as uniforms, with three options pictured (edges measured: A 45 m, B
+    138 m, C 230 m). **B, the default, is the owner's pick** (the work
+    page, 4 December 2026, 12:12 pm: "B: softer (edge about 140 m)"; the
+    sheets are `bench/shots/overhaul/p2-bankshade-sheets/p2-s6-*.jpg`,
+    local). **The moon's shade at half** (`MOON_SHADE` .5, the owner's
+    "Lighter: about half as dark under moonlight"): seen at 0.5 on both
+    routes to night (clock stopped at Night, clock running). The sun's
+    shafts unchanged. Tests in tests/sky-clouds.test.mjs and
+    tests/bank-shade.test.mjs pass. Compiled and linked on High and Ultra
+    by day and floodlit, ground samplers 11 and 13 as before, no new
+    warning. Checks on this build (4 December 2026, no game on the card):
+    the whole Node suite, 2,074 tests, none failing; all 51 smoke journeys;
+    `floodlit-night` 8 more runs of 8 with no freeze; no fingerprint moved.
+    **Seen in stills only; not played, not seen in motion; the blur's
+    course-load cost not measured.** **Measured level, not faster** (4
+    December 2026, card free, against step 5's build): the median line
+    level on High and Ultra; on High at noon the best-load line reads up
+    to 3.5% slower in both of two runs (0.02 to 0.05 ms). A saving to try,
+    not built: read the default at the texture's level 1. **The
+    cloud-shadow work as a whole (before step 2 against now) is 2.5 to
+    11.4% less card work on High and Ultra from a tee.** Level at steps 2,
+    4 and 6 taken alone is accepted by the owner ("Accept: faster as a
+    whole is enough", 4 December 2026).
+    The three lines of the night that read slower at steps A3, 2 and 4 did
+    not repeat when measured again. RESEARCH, *the soft shade, and the moon's at
+    half (step 6)*.
+
+  **B3, greens that stay lit at a low sun: SWITCHED ON at medium** (4
+  December 2026, at the owner's word on the work page, 12:13 pm: "Medium",
+  and "Yes: level is enough for the greens light"; src/greens-lit.js,
+  ground.js `GREENS_LIT_CODE` true, the ground's program key v89; plan and
+  study scripts in docs/studies/fairway-1-0/p2-greens-lit/, local).
+  The plan's ramp floor was dropped before building: inside a cast shadow
+  three multiplies the ramp by zero. Built instead: at a low sun the
+  directional shadow is drawn a share weaker on the green and 1.5 m round it
+  (mild .25, medium .4, strong .55 of the missing sun let back; medium the
+  default), nothing from 20 degrees of sun up or after sunset; floodlight
+  shadows never touched; the Phone tier carries the weight in its pictures'
+  alpha (one minus the weight -- a clear at alpha 0 had turned the pictures'
+  cleared edges black; found and fixed in the pictures). Built beside it, a
+  saving: P1, the far forest floor skipped where unpainted
+  (`FAR_FLOOR_SKIP`, **on**, exact; pixel-checked on Phone, Medium and Ultra
+  on three landscapes, within two-load noise); P2 (`SUN_TERMS_ON_CPU`) and P3 (`BAKE_DECODE_ONCE`, Phone)
+  built and **off**, not exact. Tests: tests/greens-lit.test.mjs, 13. **Seen
+  in stills only**: Medium and High on Classic Parkland, the Pacific
+  Northwest and Desert Resort, Phone on Classic Parkland (sheets in
+  `bench/shots/overhaul/p2-greens-lit-sheets/`, local). **Measured (4
+  December, card free): P1 is faster on Desert Resort on every tier (3 to
+  9% on Phone, Low and Medium) and level on Classic Parkland and the Pacific
+  Northwest; B3 itself is level on Classic Parkland on all five tiers (on
+  Low at golden hour one run of four read 5 to 7% slower, three level), and
+  unsettled on Desert Resort's High (three runs disagree).
+  B3 measured level, not faster; the owner said level is enough for it.
+  B3 on with P1 against the build before both was never measured in one
+  run.** Smoke: 51 of 51 with B3 off; `floodlit-night` 8 of 8 with B3 off
+  and 8 of 8 with it on; the other journeys not yet run with it on
+  (see B4's checks, below). A smaller shadow box was tried as a saving for Phone,
+  Low and Medium (38% less area, a throwaway build): about 1% on Medium,
+  nothing on Phone or Low, so it is dropped. Built as recommended and the
+  owner's to overrule: the reach (the green and a 1.5 m fade, not fairways)
+  and dawn lit as dusk is. Two looks to judge: the green's outline shows
+  inside a shadow that also covers the collar, and the lifted light is the
+  sun's warm colour (a shaded green goes olive-gold). Pictured on Low and
+  Ultra since (4 December 2026, Classic Parkland hole 13, sun 10 degrees;
+  `strength-parkland-{low,ultra}-sun10-hole13-*.jpg`). **Not played, not
+  seen in motion, not seen on a built course; the other twelve landscapes
+  not pictured.** RESEARCH, *Step B3: greens that stay lit at a low sun*.
+
+  **B4, far shadows: BUILT; one tap ON, the ease ON at strength A** (4
+  December 2026;
+  src/far-shadows.js, `FAR_CASCADE_ONE_TAP` true, `FAR_SHADOW_EASE` true;
+  plan, scripts and sheets in docs/studies/fairway-1-0/p2-far-shadows/ and
+  `bench/shots/overhaul/p2-far-shadows-sheets/`, local). High and Ultra
+  only, the ground only. The middle and far shadow cascades (past 100 m)
+  read the sun's shadow with one tap instead of five; the nearest keeps
+  three's own. **Measured** (card free): level from a tee on both tiers,
+  0.6 to 2.4% less card work from 250 m up on the median line (on the
+  best-load line High reads less and Ultra at noon is level), 0.5 to 1.8%
+  less from 40 m up
+  on Classic Parkland (level on the Pacific Northwest): a small saving from
+  high cameras, not faster where a round is played. Not visible to the eye
+  in the pictures. The ease (far shadows lighter with distance, strengths A
+  and B pictured) adds no saving and barely shows on these courses. It was
+  first committed switched off and put to the owner with the sheets; **the
+  owner picked A** (the work page, 4 December 2026, 2:01 pm: "A: far
+  shadows fade to half strength by 600 m") and it is on. Fixed in the pictures: the ease's reach fade put High's overview
+  course inside it (shadows at about 40%); the overview now takes no fade.
+  Checks on the committed build (B3 on, one tap on): the whole suite (2,099
+  tests, none failing), `floodlit-night` 8 of 8, smoke 50 of 51 in the full
+  run with `online-again` failing once on its known intermittent "waited 5s
+  for the putt to start" and passing 3 of 3 alone. B3 on and the one tap
+  together against the build before both: level on all five tiers on
+  Classic Parkland (Ultra at noon read 1.4 and 1.7% more at two tees on
+  the best-load line in one run and level when run again). The ease on:
+  pictured at a low sun and under the moon from the committed code, no
+  console error by day or floodlit. **The ease as committed against the
+  commit before it: level** on High and Ultra at golden hour and at noon
+  (High at noon over six runs, after the first three leaned about 1%
+  slower and the next three the other way; a run scatters about 2%).
+  Everything of B3 and B4 against the build before all of it: level. **Not
+  played, not seen in motion; not measured on Desert Resort, the other
+  landscapes, the overview or at night.**
+  RESEARCH, *Step B4: far shadows*.
+
+  Still unproven in the plan: the god-ray mask every other frame.
+
+  **B2, crowns that glow at a low sun: the glow is built in its final form
+  at the owner's pick** (plan in docs/studies/fairway-1-0/p2-crown-glow/
+  PLAN.md, local; its state and owed checks are in the entry *The crown
+  glow* under the work added below). It goes on without R1. R1 (the
+  painted crowns' programs compiled without the shadow-receiving code they
+  never use), **BUILT AND SWITCHED OFF**: textures.js `CROWN_SHADOW_CODE`
+  is true, so R1's switch adds nothing to a crown's program (the glow's
+  insert is separate). With it on, a capture build linked on all five tiers, the
+  crowns' linked programs had no shadow uniforms left, and noon pictures on
+  High and Medium matched the build before within two-load noise; but the
+  `floodlit-night` smoke journey froze 0.7 to 4.4 s when the floodlights
+  came on in 6 of 16 runs beside a game, the build before in 0 of 14. No
+  program is created or linked at the switch in either build, and a lab
+  switch did not reproduce it; the cause is **open**: trace the smoke
+  path's switch (first draws and links counted in the journey), try drawing
+  the lamp-state programs once behind the loading screen, then turn R1 on
+  and rerun the journey 8 of 8 (RESEARCH, *Step B2*, *Why R1 is off*).
+  tests/crown-glow.test.mjs proves both forms (without the glow: R1 with
+  the glow on is not tested). Not measured either way.
+
+  **C0, the round's weather as a pure function: BUILT** (4 December 2026;
+  RESEARCH, *Weather (piece 2)*). `src/weather.js` and
+  tests/weather.test.mjs; the `weather` play key beside `turf`, carried by
+  saves, rooms (`record.settings`), the endless path (`playScope`), the
+  range's fallback (`courseFallback`) and a friend's challenge (`rulesOf`,
+  `describeRules`, `rulesDiff`, `readRivalCode`; a steady code is unchanged
+  to the character). No menu offers it: a player sees today's game. (Since
+  C1 to C4 the sky and the ball can read it: C4 below.) Checked by the session on 4
+  December 2026: the whole suite (2,119 tests, none failing), the ground
+  fingerprints unchanged, all 51 smoke journeys. Not seen in the game,
+  because there is nothing to see.
+  - **Owed by C5, found in C0, closed by C5 (below):** a challenge code with
+    weather carries each shot's stroke and the challenger's seat, and the
+    replay flies in them (*A FRIEND'S CHALLENGE LOG CARRIES NO STROKE
+    NUMBER*, closed by C5c); a resumed round reads its own weather (*A RESUMED
+    ROUND TAKES THE LIVE WEATHER*, closed); a changing round's seed is the
+    course's seed with the round's `uid`, a friend in the same weather the
+    challenger's id from the code (PLACED; `holeTurf` reads it).
+  - **Naming, for the menu step:** the existing "Weather" control in the
+    Time panel is the fog (`daylight.fog`). The new choice needs a
+    different label, or that one renamed.
+
+  **C1 and C3, overcast and a wet look, drawn only: BUILT** (4 December
+  2026; RESEARCH, *Weather (piece 2): steps C1 and C3*). `src/weather-look.js`
+  and tests/weather-look.test.mjs; renderer.js applies it from one state on
+  the view, `weather` = {cover, wetness} (and `rain` since C2, below). **Since C6 (5 December 2026) a round set to Weather: Changing sets it**
+  hole by hole; a Settled round, the default, sees the game as it was.
+  Not seen by a person in play. Made only by moving values the game
+  already has: no new shader code, so no program changed (the program count
+  and every program's key read the same on the card at clear, at a soaked
+  deck and back). A steady round is today's picture by the code and its
+  tests; on screen, a clear-deck-clear round trip on one page put every
+  value back and left differences no larger than two clear captures of the
+  same page show (up to about 54,000 of 1.4 million pixels in this harness).
+  - **Frame time, measured 4 December 2026 on Classic Parkland** (RESEARCH
+    has the tables). A hole under a full deck is faster than the same hole
+    clear on every tier: at noon from the tee 9% on Phone, 28% on Low, 14%
+    on Medium, 19% on High, 14% on Ultra, and 62 to 63% looking into the
+    sun on High and Ultra (the sun's shadow maps are not redrawn and the
+    god rays are skipped). A round with weather off is level on every tier
+    (three runs each; High's last two and Ultra's three made on 5 December
+    2026 with the machine to itself). Nothing is owed here.
+  - **The owner picked both looks** (the work page, 4 December 2026, 7:12
+    pm; RESEARCH has the values): a night under a full deck with the lamps
+    off is C, "moon not dimmed, soft grey sky"; the wet look is B, "about
+    twice as strong". Both are in the code. **Owed:** a picture of each from
+    the committed values (they were seen through a study build's options),
+    with the next pictures taken.
+  - **Traps for whoever changes the weather in a round** (C6 is built: a
+    Changing round sets its sky hole by hole, main.js on stroke-wind.js
+    `holeSky`; these hold for any later change, and the bake below is still
+    not timed):
+    - A change of cover retakes the sky picture in every pond, one pond a
+      frame, as a 6 degree move of the sun does today: on High about 0.3 s
+      of 30 ms frames, plus about 70 ms on the first frame. So the cover may
+      only change behind a hole's start, where the camera is moving.
+    - The deck's cloud bake at .9 cover has not been timed by itself (most
+      of that 70 ms, by inference): time it (`p2-clouds/bake-time.mjs`,
+      local) or bake ahead.
+    - A view with its clock off never settles the weather, so a standing
+      deck would leave the sun's shadow maps frozen and invisible. Not
+      reachable today (every course is built with the clock on).
+    - A bark material cloned while the course is wet would be read as dry
+      and darkened twice. None is cloned then today (the see-through and
+      fading copies are made when a course is built).
+  - **Weak points, seen in the pictures:**
+    - the far trees' pictures and the native ground under a stand stay dry;
+    - cover .7 and a full deck look almost alike;
+    - the full deck still shows lighter gaps between banks (the bake stops at
+      .9 cover);
+    - the darker grass tufts on a fairway's edge seemed to go under the wet
+      look: not checked whether that is the carpet still repainting or the
+      look itself.
+
+  **C2, a passing shower, drawn only: BUILT** (4 December 2026; RESEARCH,
+  *Weather (piece 2): step C2*). `src/rain-look.js` (pure) and `src/rain.js`
+  (the streaks: one new program, one draw), tests/rain-look.test.mjs and
+  tests/rain.test.mjs; `rain` joins the view's `weather` state, and
+  `roundRains` in weather.js says whether a round can rain (`rainAhead`).
+  **Since C6 (5 December 2026) a Changing round sets both** (C5f); a steady
+  round builds no rain at all. Under a deck that
+  rains: thin streaks round the camera, the fog closing in, the deck a little
+  darker, the water rougher (W1, no program). Checked by the session beside a
+  game: seven test files one at a time, 85 of 85; one build; four smoke
+  journeys (boot, no-late-shaders, ball-light-shaders, look), 4 of 4. Seen
+  only in still pictures from a capture build (Phone, Medium and High; not
+  Low or Ultra); not seen in motion, not played.
+  - **Checked and measured, 5 December 2026** (RESEARCH, *Piece 2's
+    weather, frame time*): the whole suite and the whole smoke run with
+    C6's; a steady round against the build before is level on every tier
+    (three runs each); a shower against a clear day is cheaper on the card
+    on every tier (Phone 9 to 10%, Low 23 to 33%, Medium 14 to 30%, High 18
+    to 60%, Ultra 58% into the sun; one run a tier). Phone is under clear,
+    so it keeps its streaks.
+  - **Those uncapped figures are the first second of the rain easing in.**
+    With the rain at full and the rate held at 60, the page's own work a
+    frame is under clear on every tier (Phone 7%, Low 13 to 15%, Medium 12
+    to 15%, High 17 to 37%, Ultra 18 to 36%), every load alike.
+  - **Found and explained, not a fault of the rain:** uncapped, on Ultra
+    from the tee, about half the loads under a deck or a shower read slower
+    than clear (about 3.3 ms against 2.2, the same draws). It is the
+    harness's processor-held mode (*A load of the game runs in one of two
+    modes*, below, which stays open): at a held 60 no load is slow. The
+    same caution reaches C1's uncapped deck figures on Ultra from the tee.
+  - **Not measured:** rain against a dry overcast by itself (the figures
+    above include the deck's own saving); the deck by itself at a held
+    rate; a shower on e0ff6fc0 (the shower builds are 0d189005).
+  - **The owner's two looks, answered** (the work page, 4 December 2026,
+    11:41 pm): the streaks "B: steady" (`q-p2-rain-streaks`) and the
+    distance "B: close, fading from 200 m, gone by 2 km"
+    (`q-p2-rain-distance`). Both are what the code already uses, so the
+    shower's two values are the owner's picks now, no longer placed
+    defaults.
+  - **Weak points, seen in the pictures:** on Phone only a few streaks show
+    in a frame; the closed fog saves almost nothing in draws on this course;
+    the deck's lighter gaps between banks read more under rain.
+
+  **C4, a wet course plays softer: BUILT, reached in a Changing round since
+  C6, not played by a person** (4 December
+  2026; RESEARCH, *Weather (piece 2): step C4*). `src/wet-play.js` (pure) and
+  tests/wet-play.test.mjs; main.js `holeTurf` feeds it to `flyShot` and
+  `rivalTrails`. A hole's wetness moves both firmnesses toward soft
+  (`WET_STEPS` 2 per unit of wetness, PLACED; Soft is the floor, so on a
+  medium course wetness 0.5 to 1 plays the same). Weather is off unless chosen
+  (C6: Golfers & rules, Weather, Changing), so a Settled round plays as it
+  did; **not seen in the game by a person.** Checked by the session beside a
+  game: eight test files one at a time, 82 of 82; one build; five smoke
+  journeys (boot, range, challenge, friend-challenge, cpu-group), 5 of 5;
+  the fingerprints, every biome unchanged. No
+  version number moves.
+  - **A wet green putts a little slower: BUILT 5 December 2026, reached in
+    a Changing round since C6, not seen** (the owner on the work page, 4 December 2026, 11:41
+    pm, `q-p2-wet-putts`: "B: yes, a little slower when wet"; RESEARCH, *step
+    C4*). wet-play.js `WET_STIMP` (2 ft of Stimp a unit of wetness, about 1 ft
+    at 0.5, never under 6 ft; PLACED, no measured figure found). Every reader
+    of the green's speed takes main.js `holeTurf`: the roll, the putt meter
+    and the blue stop (`swingContext`), the blue stop's cache key, a friend's
+    replay, a computer golfer's putt read (`shotSteps({turf})`, golfer.js
+    `turfNow()`); tests/turf-wiring.test.mjs. A steady round putts to the bit
+    as before. **Checked, 5 December 2026:** the whole suite (2,192 tests,
+    2,191 passing, none failing, 279 files) and all 52 smoke journeys, each
+    as its own run beside a game (two readers a steady round uses, the putt
+    meter and the blue stop's key, now go through `holeTurf`, which hands
+    back `settings.turf` itself when weather is off). Not played by a
+    person.
+    - **For C6:** whether a wet hole's slower Stimp is shown to the player
+      (the forecast card or the green reading); the Turf menu keeps showing
+      the player's own setting.
+  - **The seed `holeTurf` reads is PLACED** since C5 part one: the course's
+    seed with the round's `uid` (a friend in the same weather, the
+    challenger's id), main.js `weatherSeed()`.
+  - **Known and left** (RESEARCH): a firm green soaked spins a heavily spun
+    wedge back where dry it stopped past its mark (the ball model's soft
+    column); that wedge is not monotone between the named firmnesses (about
+    0.3 m); native grass and pine straw do not soften; the computer golfers'
+    chip, landed 3.5 yd short, will finish short on a wet green (unmeasured);
+    a wet round records shorter drives in the profile; a tour event stays
+    dry; the range's lab block reads `settings.turf`. (The week's weather
+    has read the week's seed since C6.)
+
+  **C5, the wind between shots: part one BUILT (C5a, C5b, C5d's code),
+  reached in a Changing round since C6, not played by a person** (4 December 2026; RESEARCH, *Weather (piece 2):
+  step C5, part one*). `src/stroke-wind.js` (pure: when weather is on, the
+  round's weather seed, a stroke's wind, the resume fix) and
+  tests/stroke-wind.test.mjs; rival.js (a code with weather carries each
+  shot's stroke and `rules.weatherRound`); main.js (`weatherSeed`,
+  `weatherRoundId`, `holeTurf` on the seed and a stroke key, the resume fix,
+  the stroke logged only when weather is on). A steady round's flight, shot
+  log, code, settings, save and room record are exactly what they were.
+  The seed (the course's seed with the round's `uid`), a friend playing the
+  challenger's weather, and what stays steady (the range, practice
+  challenges, tour events) are PLACED: the session's rules. The session ran
+  `npm run test:changed -- --jobs 1` (10 files, 109 tests, none failing),
+  wet-play, keys, bank-shade and online-session (45 tests, none failing),
+  one build and four smoke journeys one at a time (boot, friend-challenge,
+  challenge, cpu-group: each passed) beside a game; the fingerprints, every
+  biome unchanged. No smoke journey resumes a saved round, so the resume
+  fix is proven by its Node test only. Not seen in the
+  game by a person. No version number moved with it.
+  - **Found:** rooms admit only the same game version (`doorProblem`), so
+    no mixed versions share a room; the clock-off view is Blueprint only,
+    which play never builds.
+
+  **C5c and C5e, the wind shown is the wind flown: BUILT, reached in a
+  Changing round since C6** (4 December 2026; RESEARCH, *steps C5c and
+  C5e*). main.js `windFor` is the one place a round's wind is read (the
+  flight, a friend's replay, plays like, the opening aim, the blue stop, the
+  wind chip's number and arrow, the pause line); the stroke's key is taken at
+  the swing and kept with the shot (the stroke logged is that key's); a
+  remote shot flies on its message's key (`messageKey`); a friend's replay
+  flies each shot on its own stroke at the challenger's seat
+  (`rules.weatherSeat`); a steady challenge code is steady even in a round
+  with weather (fixed); golfer.js and caddie.js read the stroke's wind with
+  weather on; `lab.weather`, `lab.wind`; tests/wind-wiring.test.mjs and the
+  smoke journey `weather-wind`. A steady round reads every wind as before.
+  Checked by the session beside a game: `npm run test:changed -- --jobs 1`,
+  136 tests in 17 files, none failing; one build; `weather-wind` passed.
+  Before the commit, one job at a time: the whole suite (2,189 tests, 2,188
+  passing, none failing), all 52 smoke journeys each as its own run, and the
+  biome fingerprints (every biome unchanged). Not seen by a person.
+  - **Remaining for C5:**
+    - **C5f:** the sky by the hole (`view.weather` set at `arriveAtHole`),
+      `rainAhead` set before the course is built; owes a frame measurement
+      (a steady round level with the build before, a cover change behind a
+      hole's start timed for the pond retake). `arriveAtHole` is not always
+      behind a camera move: a mid-hole resume, and a reconnect on the same
+      hole keeps its sky.
+    - **The scene's wind** (flag, grass, trees, water, banks): not built, a
+      look for the owner; with weather on the flag can point up to 35
+      degrees off the arrow.
+  - **Known:** a friend's own shots are keyed on the friend's seat, so a
+    friend at another seat meets the challenger's fronts and their own gusts;
+    the replay of the challenger's shots meets the challenger's gusts.
+  - **C6, the forecast and the controls: BUILT overnight, 5 December
+    2026, at the owner's word** ("You pick what happens for the new
+    wind/tree work. Then also finish all the remaining work needed for
+    piece 2. And then have it all ready for me to try out locally when i
+    wake up in the morning."). The screens are built from the session's
+    mock-ups without waiting for the owner's look
+    (`docs/studies/fairway-1-0/p2-controls/mockups/`, local; pictures sent
+    in the chat); every PLACED choice is listed in RESEARCH and on the work
+    page for the owner to overrule.
+    - **The screens: BUILT, 5 December 2026, not played by a person**
+      (RESEARCH, *step C6*; PLAYING.md). Golfers & rules has a Weather group:
+      Wind (No wind, Light, Medium, Strong) and Weather (Settled, Changing),
+      both fixed once the round is at its first tee. A forecast card shows
+      at the first tee of a Changing round only (PLACED by the session: on
+      every round it took the first tap and failed four smoke journeys) and
+      goes with a tap or a swing; the pause screen has the line on every
+      round. The course of the week's page shows the week's forecast with a
+      "play it" choice, and its board marks each score CALM or WEATHER. A practice challenge's rules and the range say what stays
+      fixed. The scene follows the round's wind (renderer.js `setWind`,
+      src/view-wind.js: the flag, which hangs at No wind, the ponds' paws and
+      lee, the cloud banks, the rain's slant). C5f: a round that will rain
+      builds its rain before the first tee, and a hole's sky is set once as
+      it loads. **To check, by a person:** Play, a course, Rules, Wind to
+      Strong, Weather to Changing, tee off; the forecast card, the flag and
+      the trees at each strength, a shower when the forecast says one, the
+      week's page and its board. **Seen by the session in pictures only**
+      (`docs/studies/fairway-1-0/p2-controls/shoot-screens.mjs`, local).
+      **Not timed:** the deck's bake at a
+      hole's start.
+    - **The crowns' own shading (R1) is still off, and the floodlight
+      freeze's cause is open** (what is left of the crown glow entry; the
+      glow itself is finished, DONE.md, *Fairway 1.0, piece 2: the owner's
+      evening look*).
+    - **Build step 1, the wind is the round's: BUILT**
+      (RESEARCH, *step C6, build step 1*). `SCHEMA_VERSION` 49: `wind` and
+      `windDirection` are play keys; `WIND_LEVELS` (none 0, light 4, medium
+      10, strong 16 mph); a round starts on Light from a bearing minted once
+      where the round is made (main.js `mintWind`, stroke-wind.js
+      `roundWind`); fixed where scores must compare (challenges 4 mph toward
+      65, tour events their course's, the week one bearing from its seed, the
+      range none, a friend the challenger's). A course's old stored wind is
+      no longer read by a new round;
+      a saved round in progress keeps its own.
+    - **Build step 3, the forecast in words and the week's marked record:
+      BUILT** (src/forecast.js, weather.js `forecastOf`, weekly.js
+      `weeklyScore`/`weeklyMark`; RESEARCH, *step C6, build step 3*). The
+      week's screen passes the mark with each score.
+    - **How a tree moves in the wind: REBUILT, the session's pick, its own
+      commit** (RESEARCH, *How a tree moves in the wind*). Seen in frame
+      sequences only; not seen in motion. **Measured 5 December 2026, three
+      runs a tier:** the card's time is lower at all ten spots, faster on
+      Low (about 3%) and on Phone into the sun (4.9%), level on Medium, High
+      and Ultra (0.7 to 1.9% lower, inside the 2% a run scatters). The
+      session picked this look, so level was not enough by the branch's
+      rule and it went to the owner with the figures (`q-p2-sway-level`).
+      **Kept at the owner's word, 5 December 2026, 11:14 am, on the work
+      page: "A: Keep it. Level is fine here".** It is reported as level on
+      those three tiers, never as faster; the answer covers this look only.
+      (Had it been taken back: not a plain revert, e0ff6fc0 changed
+      src/vegetation.js beside it, `git apply -R --check` fails at line
+      280, and the old ripple would then be driven by the round's wind.)
+      Those figures are the lean alone, before the sway (finished: DONE.md,
+      *Fairway 1.0, piece 2: the owner's evening look*).
+    - **The maps' ground, one source for every map: BUILT 5-6 December
+      2026, seen by the owner in pictures only, not in the game** (sent the
+      before and after of a Pacific Northwest hole map and a Seaside Links
+      one, 6 December 2026: "pics look fine put them in.") (the owner: "big map seems to have lost
+      its resolution outside the holes?"; then, of the 5 m softened tile,
+      "its still really blurry. look at the difference between the small map
+      in the corner and the big map."; then, 11:15 pm: "why does the minimap
+      even draw something different. Shouldnt it just be the zoomed in view
+      on the larger map? seems inefficient. Fix that plz."). The first two
+      fixes are in DONE.md. Now one pass over the lie every 2 m with hard
+      edges (src/map-ground.js `fineGroundJob`) gives two pictures: lit for
+      the big map (`world.mapGroundFine`) and unlit for the hole map in the
+      corner (`world.mapGroundFlat`), drawn turned with the hole
+      (`tileAffine`) under the hole map's own relief film, in one palette for
+      every map (renderer.js `groundPalette`: the hole map's needle patches
+      are no longer a darker rust than the big map's tan). The hole map shows
+      sea and shore sand, which it never drew; past the world's edge it
+      paints from the lie under the tile. It keeps its own 96-point sampling
+      until the tile is whole, and when zoomed in or framed on the green
+      (`holeTileSharp`). Only a map a player can see starts the job
+      (`mapMayAsk`); a corner map builds it gently (4 ms slices, 12 ms
+      apart), a big map back to back in 8 ms slices (`groundJobPace`); it
+      stops when no map of that world asked within a second. RESEARCH,
+      *The big map's ground between the holes*; PROJECT_HANDOFF, *THE MAPS
+      SHARE ONE GROUND*. **Not a measured saving**: no frame measurement
+      was made (waived for this merge), and the job now runs at the start
+      of every round on a desktop, where before it ran only when the big
+      map was opened. The longest slice passed its 4 ms target in every run
+      (5.5 to 16.8 ms), cause not found. Checked: tests/map-ground (12
+      tests), map-relief and course-map; ground fingerprints unchanged; the
+      big map's pixels identical to the build before outside the animated
+      aim line; seen by the session in pictures on the Pacific Northwest and
+      Seaside Links. Not seen: a built course, the range, Course studio, the
+      green view, the job stopping and resuming in a browser. **To check, by
+      a person:** the hole map in the corner on a forest landscape and on a
+      coastal one, beside the big map (M), zoomed in and out, and the few
+      seconds the corner map takes to sharpen at a round's start.
+    - **The checks before the merge of piece 2, 5 December 2026.** Frame
+      measurements are waived for this merge by the owner ("do not worry
+      about measuring framerate for this final merge. It has been tested by
+      me and runs well"), which also covers the branch's rule that a
+      graphics change is measured, for the maps' shared ground and the winter
+      strip. The whole test suite and every smoke journey are run before the
+      merge, on the build with everything built on the evening of 5 December
+      2026 (Tools & settings as one window, the computer golfers' words
+      always on, the three seasons picked for the round, the big map's
+      ground; DONE.md, *Fairway 1.0, piece 2: the owner's evening look*).
+      Results (6 December 2026, 12:10 to 1:35 am, beside a game, one job at
+      a time): the whole suite, 2,258 tests, 2,257 pass, one skipped, none
+      failing; all 55 smoke journeys in one run; `floodlit-night` 5 of 5;
+      the builder's 10 of 10. **Run and passed; the entry stays only for
+      what a person has not seen, listed above and under *Play the current
+      build by hand*.**
+    The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
+    from the owner on the work page, 5 December 2026, 1:45 am, that the
+    build must follow:**
+    - **The wind leaves the course and becomes a setting of the round**:
+      "wind should be decoupled from the course it should be a round setting
+      no wind -> light -> medium -> strong". Asked whether the wind could be
+      changed in the round's Weather settings or only seen there, the owner
+      took none of the three options offered. Today `wind` and
+      `windDirection` are course settings (settings-schema.js, the world's
+      rebuild key, course codes, saved courses), so this is a change of
+      shape: a `SCHEMA_VERSION` bump with a migration, and a plan for what
+      a saved course's and a course code's old wind becomes. **The owner's
+      two further answers (work page, 5 December 2026, 1:55 am):** the four
+      strengths are "A: No wind 0, Light 4, Medium 10, Strong 16" mph (a
+      round starts on Light, today's default), and the direction is "B: A
+      new direction each round" (the session had recommended the course
+      keeping its own), so `windDirection` leaves the course too. Where one
+      direction must be shared so scores compare (the course of the week,
+      practice challenges, tour events, a friend's challenge) is not the
+      owner's words and will be PLACED and shown before the build.
+    - **The course of the week keeps one board**, each score marked calm or
+      weather: "A: One board, each score marked calm or weather" (the
+      session had recommended two).
+    - Settled by earlier words: weather is off unless chosen, so the week's
+      course starts without its weather; mock-up pictures of the Weather
+      settings and the forecast card go to the owner before those screens
+      are built.
+  - **The yardage book removed, 5 December 2026, not seen by a person**
+    (DONE.md, *The yardage book removed*). To check: the round's pause
+    menu and the course studio's bar and Esc window no longer offer it, and
+    both open without an error.
 - [ ] **3. Built courses in their real place.** Three parts: the real
-  horizon round a built course in place of one kind of scenery a side; the
-  real colours of its unmown ground as broad tones; real buildings and
-  bridges. **To prove first:** that the builder's page can fetch height data
-  for the country round a course. **The owner's calls:** colours read from
-  aerial pictures in shared course files; a real course's clubhouse, after
+  horizon round a built course in place of one kind of scenery a side; more
+  kinds of ground to paint with by hand; real buildings and bridges. **To
+  prove first:** that the builder's page can fetch height data for the
+  country round a course. **Colours read from aerial pictures are dropped**
+  (the owner, 5 December 2026: "i think aerial colors is a bad idea. I think
+  it would be much better to just code in more variety of ground types,
+  ground fill, bushes, colors, etc that the user can paint with manuallt.
+  And we can also add those into the height generation steps in the
+  builder."). So the second part is more ground types, ground fills, bushes
+  and colours in the builder's paint tools, and the same kinds laid by the
+  builder's own steps that make a course from height data (the session's
+  reading of the last sentence: a first pass from slope, height and hollows
+  that the player then paints over; to confirm when the piece is planned).
+  One kind the owner named as missing (5 December 2026, "Just thoughts"):
+  "REALLY dense forest areas that have either tall bushes, or tons of young
+  trees". It draws a great deal more than open woods, so it needs a cheap
+  way to be drawn before it is offered (the frame-rate rule).
+  **The owner's call still open:** a real course's clubhouse, after
   clubhouses left generated courses on 8 November 2026.
 - [ ] **4. Game Night.** One screen that runs an evening for a group: quick
   games in turn, one ball each, a score across games and a winner. Up to
   four golfers as a round is today; more is extra work, and the owner's
   call.
-- [ ] **5. The Combine and Coach.** A set test of about 40 shots scored out
-  of 100 with a line a skill, then drills for the weakest part and a chart
-  of the change. Needs shots kept by club across sessions. Launch-monitor
-  first, and a real monitor through the bridge is still unplayed (*Only the
-  owner can check*).
+- [ ] **5. The owner's five, set on 5 December 2026** (on the work page, at
+  2:25 am: "Replace piece 5 with these things as well as the retained other
+  parts from the previous question iteration"). Nothing is planned or built;
+  each waits for the owner's word like the rest of pieces 3 to 5.
+  - **The wind's look on trees and everything that is not grass.** The
+    owner: "I would like to see the 'wind effect' on the trees and things
+    other than grass change. It kinda looks like you are on an acid trip.
+    Not that the wind is moving the trees. Something needs to change
+    there." The grass is not part of the complaint. Drawing only, so no
+    version number moves; under the frame-rate rule it has to draw less
+    than today's sway or bring a saving. Piece 2 makes the scene follow a
+    round's wind (up to Strong, 16 mph), which drives the same sway harder;
+    whether the look is fixed there first was asked on the page
+    (`q-p2-sway-when`).
+  - **Much more varied bunker and pond shapes.** The owner: "Not just the
+    pretty standard ovals we have today." It moves generated ground, so
+    `GENERATOR_VERSION` goes up: saved rounds, course codes and the course
+    of the week rebuild differently; built courses are untouched.
+  - **Drawing a generated course's layout.** The owner: "allow the user to
+    'draw the course layout' instead of choosing a shape for the
+    procedurral courses. The game would then try its best to make that
+    layout." A new setting, so `SCHEMA_VERSION` and a migration; whether
+    the ready-made shapes stay beside the drawing is to be settled when its
+    turn comes. Not graphical; it is the owner's.
+  - **The shot's moments** and **hole introductions and flyovers as a
+    show**, kept by the owner from the second set (below).
+  - **Bolder land is not part of piece 5.** The owner, of the Classic
+    Parkland picture: "I think the parkland course you shared is flat
+    because the default settings are agreeable on purpose. The same would
+    go for other courses. that shouldnt change." An hour later the owner
+    made it piece 6, for generated courses (below). The comparison
+    pictures were not taken (`docs/studies/fairway-1-0/p5-land/`, local,
+    never run). Shade baked into the models was not picked.
+
+  *How it got there.* The Combine and
+  Coach was dropped by the owner on 5 December 2026 ("Im not a huge fan of
+  piece 5. Can we replace that with another large graphics improvement?";
+  IDEAS.md, *Turned down*). Six candidates were put to the owner on the
+  work page on 5 December 2026, from a read of the code and of pictures
+  already taken, with nothing built or measured: deep woods (a wood with an
+  edge of young trees and tall bushes, a dark floor and a closed canopy;
+  recommended, because trees deep inside a closed stand could stop being
+  drawn, which is not proven); the country round each generated landscape;
+  the green complex up close; ink and paint; a golfer at the ball; a
+  livelier course (not recommended). **The owner turned all six down the
+  same night** ("i dont like any of these and option A and B are in piece
+  2.", on the work page; "come up with some other options", in the chat):
+  none is offered again, and nothing about how dense woods are or about far
+  horizons is offered as a piece of its own (the session's reading of the
+  second half: the owner counts those as covered by the pieces planned). **A
+  second set of seven was put on the page at 1:05 am on 5 December**, again
+  from the code and existing pictures with nothing measured: every tree and
+  plant rebuilt the way it grows (**wrong as offered, corrected the same
+  night** when the owner asked whether it meant ditching the Meshy models:
+  every tree planted on the 15 landscapes is already a Meshy model, about
+  133, and the cartoon broadleaf and conifer kinds are in no planting list;
+  what is left is about 60 cartoon shrubs and small plants and the far
+  versions 18 of the 22 Meshy remakes lack, a small job, and the
+  recommendation was withdrawn); rock on the course
+  remade for each landscape; the shot's moments (sand, splash, landing
+  puff, divot, pitch mark; no saving of its own); water that reads as water;
+  a sharper, steadier picture for fewer pixels; seasons that look right;
+  hole introductions and flyovers as a show. Looked at and not offered:
+  buildings on generated courses, flower beds. **The owner kept two of the
+  seven** ("give me a new set of piece 5 graphics options while keeping
+  option G and C", in the chat, 5 December 2026): the shot's moments and
+  hole introductions and flyovers as a show. The other five are not offered
+  again. **A third set went on the page at 2:00 am on 5 December**
+  (`docs/studies/fairway-1-0/piece-5-candidates-3.md`, local): those two,
+  beside instant replays and a round-end reel, a photo mode, the shot drawn
+  in the world (apex, landing and roll markers), a broadcast layer of
+  captions and transitions, the loading screen as an illustrated map, and
+  the putt's line shown. The session recommends the shot's moments, hole
+  introductions and replays as one piece. None of them makes a frame
+  faster; they add no cost in ordinary play, so under the frame-rate rule
+  each needs the owner's word or a paired saving, and that was put with the
+  question. **The owner's answer, in the chat:** "the other options you
+  added are not large graphical changes. Im looking to make the game more
+  beautiful. keep 1 and 2 still." So the shot's moments and hole
+  introductions stay kept, the six new ones are out, and the bar for
+  anything further is large, graphical and about beauty: a change to how
+  every ordinary frame looks. **A fourth search held to that bar**
+  (`docs/studies/fairway-1-0/piece-5-candidates-4.md`, local) checked seven
+  ideas against the code in use and current pictures. Five are already
+  built or already inside pieces 1 and 2: soft shade where things meet
+  (occlusion.js and the ground's baked relief), light through backlit
+  crowns (piece 2's step B2), each landscape's colour and tone and air with
+  depth (piece 2, with mist.js and godrays.js built), a richer middle
+  distance (piece 1's), and colour at scale, which came down to flower beds
+  and seasons again. **Two survive.** *Bolder land*, very large: tees on
+  rises, fairways through valleys and over saddles, greens on shelves
+  against drops. Today the only relief a course has is the `elevation`
+  setting ("Elevation severity", default 35 of 100) and its landscape's
+  landform. It moves ground, so it would bump `GENERATOR_VERSION`: saved
+  rounds, course codes and the course of the week rebuild differently, and
+  built courses are untouched. It draws nothing new, so its frame rate can
+  be level at best and it needs the owner's word under the frame-rate
+  rule. *Shade baked into the models' vertex colours* when a pack is made,
+  medium, the models' shapes untouched. The free first look at bolder land
+  is the same seed at elevation 35, 55 and 75 on three landscapes
+  (`docs/studies/fairway-1-0/p5-land/make-land.mjs`, local; written,
+  never run). The owner was also asked on the page where they see the gap,
+  and answered at 2:25 am with the five parts at the head of this entry,
+  turning bolder land down.
+- [ ] **6. Bolder land: a generated course that looks much closer to a
+  well built Course Builder course.** Added by the owner on 5 December
+  2026, about 2:36 am, an hour after turning the same idea down as a
+  replacement for piece 5: "Add the 'bolder land' as a piece 6. Honestly we
+  should do this for our procedural courses. I want a procedural course to
+  come out looking much closer to what a well built course builder course
+  looks like. Put it in the doc for now with basic ideas, and then when we
+  get to it we can flesh it out even more." Basic ideas only; not planned,
+  nothing built, to be fleshed out when its turn comes.
+  - **The aim is the builder's look, not a steeper slider.** A built course
+    takes its land from real ground and a designer's routing; a generated
+    one lays holes on a gentle rolling sheet. So: tees set on rises,
+    fairways through valleys and over saddles, greens on shelves against
+    drops, holes that follow the land's features instead of crossing an
+    even lawn, and the ground between holes shaped too (ridges, hollows,
+    banks) so light and shade fall across real slopes.
+  - **A first, free step when it starts:** put a well built builder course
+    beside a generated one of the same landscape, in pictures and in
+    numbers (height change from tee to green, relief across a hole, how
+    often a fairway sits in a valley or a green on a shelf), so "closer"
+    has a measure. The capture script for the relief setting alone exists
+    and was never run (`docs/studies/fairway-1-0/p5-land/make-land.mjs`,
+    local).
+  - **To settle then, with the owner:** the owner also said, of the
+    Classic Parkland picture, "the default settings are agreeable on
+    purpose ... that shouldnt change". How the two fit (the defaults stay
+    gentle and the new land is a choice; or the shapes get bolder while a
+    default course stays easy to play) is the first question of its plan,
+    and is not assumed here.
+  - **What it costs, known now:** it moves generated ground, so
+    `GENERATOR_VERSION` goes up: rounds saved part way, course codes and
+    the course of the week rebuild differently; built courses are
+    untouched. It draws nothing new, so its frame rate can be level at
+    best and it needs the owner's word under the frame-rate rule. Piece
+    5's bunker and pond shapes move the same ground; doing the two
+    together would spend one version change, not two.
+  - Today's only relief controls: the `elevation` setting ("Elevation
+    severity", default 35 of 100; Surprise me rolls 10 to 75) and each
+    landscape's landform.
 - [ ] **Every graphics change leaves the frame rate better on every tier**
   (the owner, 29 November 2026), measured against the build before it; the
-  build before piece 1 is `bench/ab/1-0-before/index.html` (local, 0.9.24).
+  build before piece 1 is `bench/ab/1-0-before/index.html` (local, 0.9.24),
+  before piece 2 `bench/ab/2-before/index.html` (local, 0.9.25).
   A change not yet measured, because a game was on the card, is listed on
   the page as not measured.
 - [ ] **The memory lines in `tools/gpu-gate.mjs` are PLACED** (2 GB of RAM
@@ -687,24 +1488,21 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
 
-- [ ] **`floodlit-night` fails beside a game on the card, on 0.9.24's
-  build as on 0.9.25's** (2 December 2026, the release's smoke run;
-  DISTRIBUTION_REVIEW, *Addendum, 2 December 2026: v0.9.25*). Switching the
-  floodlights on about a second after a round opens froze the picture 667
-  to 2,650 ms, two to three seconds after the switch, while the arrival
-  camera was still coming down: 5 of 10 runs on 0.9.25, 2 of 5 on 0.9.24,
-  on more than one landscape. No shader program is created at the switch and no
-  game code runs long in the frozen frame
-  (docs/studies/fairway-1-0/flood-programs.mjs, flood-matrix.mjs,
-  flood-frames.mjs, local); a switch five seconds into play did not freeze.
-  **Owed, with the card free:** the journey on the 0.9.25 build (it passed
-  in every earlier full run on the branch), and whether 0.9.25's
-  stalls are longer than 0.9.24's, which ten runs beside a game read as
-  yes and cannot settle. If the journey is to be run beside a game at all,
-  it should switch after the arrival camera lands. Seen and not checked: a
-  see-through tree copy is compiled with no trees in it, so its first real
-  draw may come in play; `whenLinked` gives up after 15 s.
-
+- [ ] **A computer golfer's turn card says "Shot 1" for every scramble
+  shot** (found 4 December 2026 by reading the code while the scramble key
+  was fixed; not seen in play, not fixed). `cpuCard` in src/main.js numbers
+  the shot from `round.strokes[i]`, which a scramble never moves;
+  `round.stroke` is the team's stroke. The same count builds
+  `planComputerTurn`'s turn key (`cpuTurnKey`), so in a scramble a computer
+  seat's turns on one hole share that key too: harmless as far as read
+  (each turn cancels the one before it starts), not checked in play.
+- [ ] **The scramble key's fix has not been seen in the game** (4 December
+  2026; DONE *the computer golfers' scramble shots reused one key a hole*).
+  Its tests pass; no scramble with computer golfers was played, and no
+  smoke journey has run on it yet (it rides with the next whole run, with
+  piece 2's overcast step). To check: a scramble with two computer
+  golfers, a few holes; their second and later shots on a hole should not
+  all miss the same way.
 - [ ] **The `online` smoke journey's "the host flies the guest's ball" step
   timed out** (25 November 2026, branch `builder-outlines`): 30 s waiting
   for the guest's stroke on the host's card, once in the full run and once
@@ -849,9 +1647,9 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   small). The limb fix has not reached the Redwood Coast's Meshy trees (a
   re-run of `--far` and `--convert` is free; the owner decides). The
   brittlebush is shardy close up. Southern Pines' trunks are dark in deep
-  shade; a dark patch sits low on Sabal palm 2's trunk. Winter's bare
-  hardwoods look thin and dead (the branches are the game's, twigs.js, not
-  Meshy's; the owner: "keep a note for later"). The grasses are to be
+  shade; a dark patch sits low on Sabal palm 2's trunk. (Winter's bare
+  hardwoods, which looked thin and dead, went with winter's drawing code,
+  5 December 2026.) The grasses are to be
   regenerated on Meshy at the end (the owner, 5 November). The landscape menu
   pictures were taken with cart paths and clubhouses and may still show them.
   (was: *Models to check*, *The limb fix...*, *One look left in Southern
@@ -881,7 +1679,14 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   costs more a frame, and a build that asks less of the card can flip a
   cell into it (Seaside High, 12 loads of 12). Not proven as the cause.
   `tools/frame-ab.mjs --paced` holds the rate at 60 and compares the main
-  thread's work without it.
+  thread's work without it. **Seen again on 5 December 2026** (RESEARCH,
+  *Piece 2's weather, frame time*): a deck or a shower on Ultra from the
+  tee, slow in about half the uncapped loads and in none at a held rate; a
+  trace put the wait in the browser's graphics process, with the page's GL
+  calls identical in both states. **So a weather comparison is measured
+  `--paced`, with `--settle` past the rain's 3 second ease (300 frames at
+  60)**; uncapped at the default 40 frames it reads the first second of
+  the ease and may compare modes.
 - [ ] **The `online` and `online-group` smoke journeys failed in two full
   runs running (1 December 2026), by the course "Surprise me" rolled: the
   harness's faults, fixed in tools/smoke.mjs; not yet seen to exercise the
@@ -948,7 +1753,28 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   with the hole-out's XP card up**: the ball HAD dropped, and the step
   missed the flourish (it waits 3 s after each putt for
   `#flourish:not([hidden])`). So at least this failure is the step's wait,
-  not a putt that never dropped.
+  not a putt that never dropped. **And 3 December 2026** (`fairway-1-0`,
+  the painted cloud banks; 50 of 51 in both full runs): the old way, "six
+  putts from two yards and the ball never dropped", on a different Endless
+  seed each time (BRAMBLE-4533-2 and DRIFT-7089-2 among them). Run alone
+  (`node tools/smoke.mjs --only look`), the new build failed 4 times in 13;
+  the build before the banks (`--file bench/ab/2-a1/index.html`) failed
+  the same way once in 8. Too few runs to say the rate moved, and the sky
+  runs no ball or putting code; but it now fails often enough to hide a
+  real failure, so the step's wait is worth mending. Logs:
+  bench/shots/smoke-logs/look-try.log and look-old.log (local).
+- [ ] **Floodlit night logs WebGL warnings** (found 3 December 2026 while
+  picturing the cloud banks; not the banks'): about 257 lines of
+  "GL_INVALID_OPERATION: glDrawElementsInstanced: Mismatch between texture
+  format and sampler type" in the capture page's log at floodlit night, on
+  Medium, on every landscape pictured. The build before the banks
+  (`bench/ab/2-a1`) logs 259, so it predates piece 2's clouds; whether
+  0.9.25 does is not checked. A draw that fails this way is skipped, so
+  something under the floodlights is probably not being drawn. Smoke's
+  `floodlit-night` does not catch it: these are warnings, and smoke fails on
+  errors. Not traced. Where to look first: an instanced material that
+  samples a data or depth texture only when the floodlights are on. RESEARCH,
+  *A2's gate pictures and the drift in motion*.
 - [ ] **The `no-late-shaders` smoke journey failed once** on round F3's build
   (Ultra, a drawn Lowcountry nine, seed HOLLOW-1812: one lit shader built 142
   ms after the course appeared), passed ten times alone, and passed in the
@@ -1037,22 +1863,43 @@ here is a claim of support until it is done.
     flight's end waited on something.
   - `lab.state().lastStroke` holds the last reading, with its sample count.
 
-- [ ] **Play the current build by hand** (0.9.25, 2 December 2026). What has
+- [ ] **Play the current build by hand** (0.9.26, 6 December 2026). What has
   been built and seen only in captures, measurements or smoke runs, and still
   exists in the game. The archive has each item's full list.
-  - **Release 0.9.25** (2 December 2026: piece 1 of the 1.0 work -- the
-    carpet of thin grass on every landscape, native ground on three more,
-    see-through trees and their warnings, leaves that slow or stop a ball,
-    the fairway's crawl fixed, Skip, Course studio's fly pad on a phone).
-    Every smoke journey on the release build is in DISTRIBUTION_REVIEW's
-    addendum. **Played by the owner on the PC before the merge** and passed
-    (the creeping drive, the steeper banks); the bunker rings confirmed gone
-    on the owner's iPhone. Not seen by a person: leaves stopping a ball
-    (ten shots by script), the tree warnings in a round, Course studio's fly
-    pad on the iPhone (*Only the owner can check*, above), the dotted lines
-    across the rough on the iPhone, and the six landscapes on the looks page
-    the owner has not passed (California Coast, Lowcountry, Northern Woods,
-    Parkland, Florida, Seaside). Still unplayed from 0.9.24: a lake or sea
+  - **Release 0.9.26** (6 December 2026: piece 2 of the 1.0 work -- sky and
+    light by the hour, weather, trees that sway and glow, three seasons
+    picked with the weather, Tools & settings as one window). The whole
+    suite and every smoke journey on the release build are in
+    DISTRIBUTION_REVIEW's addendum; frame measurements were waived by the
+    owner for this merge. **Tried by the owner before the merge** ("all
+    the other changes look great."; "It has been tested by me and runs
+    well"). To play, by
+    hand:
+    - An evening and a night round: the sky and light by the hour, dusk,
+      the moon, clouds and their soft shadows.
+    - A round with Weather set to Changing: Play, a course, Rules, Wind to
+      Strong, Weather to Changing, tee off; the forecast card, overcast, a
+      shower when the forecast says one, wet ground playing softer and
+      putts slower, the wind shifting between shots.
+    - The wind levels (No wind to Strong) and the flag and trees at each;
+      the week's weather on the course of the week, its page and its board.
+    - Trees swaying, and crowns glowing at a low sun with trees between you
+      and the sun.
+    - The three seasons picked in the Weather group; a round saved in winter
+      on an older version resuming as summer; Course studio and the menu in
+      summer after an autumn round; an endless run keeping the pick.
+    - Tools & settings as one window: T from every tab, the pause list's
+      row, the tab row on the iPhone, Sim drop closing it.
+    - The big map (M) on a forest landscape, zoomed in and out.
+    - A computer golfer's word after a shot worth one.
+    - The "graphics stopped" box, only if a loss ever happens: does Reload
+      bring the round back through Continue.
+    Still unplayed from 0.9.25: leaves stopping a ball (ten shots by
+    script), the tree warnings in a round, Course studio's fly pad on the
+    iPhone (*Only the owner can check*, above), the dotted lines across the
+    rough on the iPhone, and the six landscapes on the looks page the owner
+    has not passed (California Coast, Lowcountry, Northern Woods, Parkland,
+    Florida, Seaside). Still unplayed from 0.9.24: a lake or sea
     side's shores in the builder's Game view on the owner's draft (Course
     Builder, *A lake or sea side's new shores*). From 0.9.23: a built
     course opened over run_fairway_server's 192.168.x.x address reaching the

@@ -29,7 +29,7 @@
 import {makeGroundGrid, groundHeight} from './terrain-grid.js';
 import {biomeOf} from './biomes.js';
 import {placeHole} from './routing.js';
-import {DEFAULT_COURSE} from './settings-schema.js';
+import {DEFAULT_COURSE, STEADY_WIND} from './settings-schema.js';
 import {TREE_STRIDE, TREE_ROLES, CREEK_FIELDS} from './course-doc.js';
 import {streamIndex} from './streams.js';
 import {GROUND_PLANTS, TREE_SIZE, tallHeight, crownRadius, CONIFERS, PALMS} from './species.js';
@@ -450,7 +450,10 @@ export function worldFromDoc(doc, settings = {}, {field: baked = null} = {}) {
  const surround = normaliseSurround(doc.surround), waterSides = !!surround && SURROUND_SIDES.some(k => waterSide(surround.sides[k]));
  const farSea = waterSides && !doc.sea ? seaLevelUnder(doc.land.heights) : null;
  const bio = {...bio0, sea: !!doc.sea || waterSides, inlandWater: true};
- const s = {...DEFAULT_COURSE, ...settings, biome: doc.landscape, holes: doc.holes.length, built: settings.built ?? null,
+ // `STEADY_WIND` (schema 49): the wind is a round's, not in DEFAULT_COURSE, so
+ // the Course Builder's preview and test round keep the 4 mph toward 65 they
+ // had; in a round, main.js `loadCourse` writes the round's own over it.
+ const s = {...DEFAULT_COURSE, ...STEADY_WIND, ...settings, biome: doc.landscape, holes: doc.holes.length, built: settings.built ?? null,
   fringe: doc.fringe ?? DEFAULT_COURSE.fringe, semiRough: doc.semiRough ?? DEFAULT_COURSE.semiRough, seed: settings.seed ?? `built:${doc.name}`,
   // The file's own mowing (course-doc.js `mowing`), never the player's last
   // generated course's: absent, as every course was mown before 26 November

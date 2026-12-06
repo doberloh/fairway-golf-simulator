@@ -3,8 +3,8 @@ import {uiZoom} from './ui-scale.js';
 //
 // The bottom sheet is the right shape for setting something up: it is wide, it
 // blurs everything behind it, and it expects your whole attention. That is
-// exactly wrong for the tools you want *while* playing -- a yardage book, the
-// green reading grid, the camera controls. Those belong beside the shot rather
+// exactly wrong for the tools you want *while* playing -- the green reading
+// grid, the camera controls. Those belong beside the shot rather
 // than on top of it, several can be useful at once, and they have to stay where
 // they were put.
 //

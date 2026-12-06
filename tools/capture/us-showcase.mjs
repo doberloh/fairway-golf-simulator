@@ -8,8 +8,9 @@
 // `take` builds each landscape's generated nine-hole course (seed SHOW-<key>)
 // from the capture build (run `node tools/capture/build-hooked.mjs` first) and
 // photographs it: in summer from behind the first green, over the course, and
-// beside the second; in spring, autumn and winter from behind the first
-// green (a tropical landscape has summer only: seasons.js). JPEGs at
+// beside the second; in spring and autumn from behind the first green
+// (winter went at schema 50; a tropical landscape has summer only:
+// seasons.js). JPEGs at
 // 1600 by 900 under bench/shots/showcase-us/<key>/ (git-ignored). A
 // landscape whose pictures are all there is skipped, so a batch can be
 // stopped and taken up again; --again takes the named landscapes afresh, for
@@ -34,7 +35,7 @@ const VIEWS = {
  overview: {hole: 0, when: 'afternoon', cam: `w => ({x: -w.halfX * .2, z: -w.halfZ * 1.05, yaw: 15, height: 240, pitch: -26})`},
  'h2-side': {hole: 1, when: 'afternoon', cam: {hole: 1, fromPin: 95, around: 130, height: 34, pitch: -18}},
 };
-const SHOTS = {summer: ['h1-behind', 'overview', 'h2-side'], spring: ['h1-behind'], autumn: ['h1-behind'], winter: ['h1-behind']};
+const SHOTS = {summer: ['h1-behind', 'overview', 'h2-side'], spring: ['h1-behind'], autumn: ['h1-behind']};
 const shotsFor = key => Object.entries(SHOTS).filter(([s]) => s === 'summer' || !LANDSCAPES[key]?.tropical)
  .flatMap(([season, views]) => views.map(view => ({season, view, file: path.join(OUT, key, `${season}-${view}.jpg`)})));
 
@@ -84,7 +85,7 @@ function doc() {
  fs.writeFileSync(DOC, `<!doctype html><meta charset="utf-8"><title>Fairway landscapes</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;margin:24px auto;max-width:1400px;padding:0 16px;color:#1f2a24;background:#f6f5f0}h1{margin:0 0 4px}h2{margin:40px 0 8px;border-bottom:2px solid #c9c3b2}h3{margin:20px 0 2px}p{margin:0 0 8px;color:#5a6058}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}figure{margin:0}img{width:100%;border-radius:6px;display:block}figcaption{font-size:12px;color:#6a7066}img{cursor:zoom-in}
 #box{position:fixed;inset:0;background:rgba(10,12,10,.93);display:none;align-items:center;justify-content:center;z-index:9;flex-direction:column}#box.on{display:flex}#box img{max-width:96vw;max-height:88vh;width:auto;cursor:default;border-radius:4px}#box p{color:#e8e6dc;margin:10px 0 0}#box button{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;font-size:32px;width:56px;height:56px;border-radius:28px;cursor:pointer}#box button:hover{background:rgba(255,255,255,.25)}#prev{left:16px;top:calc(50% - 28px)}#next{right:16px;top:calc(50% - 28px)}#shut{right:16px;top:16px}</style>
-<h1>Every landscape</h1><p>${BIOME_KEYS.length} landscapes, each a generated nine (seed SHOW-&lt;key&gt;), in summer from three views and in spring, autumn and winter from one (the tropics stay in summer). Click a picture to see it full size; arrow keys or the side buttons step through them, Escape closes. Made by tools/capture/us-showcase.mjs.</p>
+<h1>Every landscape</h1><p>${BIOME_KEYS.length} landscapes, each a generated nine (seed SHOW-&lt;key&gt;), in summer from three views and in spring and autumn from one (the tropics stay in summer). Click a picture to see it full size; arrow keys or the side buttons step through them, Escape closes. Made by tools/capture/us-showcase.mjs.</p>
 ${sections}
 <div id="box" role="dialog" aria-modal="true" aria-label="Picture, full size"><img alt=""><p></p><button id="prev" aria-label="Previous picture">&#8249;</button><button id="next" aria-label="Next picture">&#8250;</button><button id="shut" aria-label="Close">&#215;</button></div>
 <script>

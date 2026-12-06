@@ -180,7 +180,8 @@ test('shots from a code fly again to the same millimetre on a freshly grown cour
  const {localWind} = await import('../src/shot-visuals.js');
  const turf = {stimp: 11, greenFirmness: 'medium', courseFirmness: 'medium'};
  const fly = (shot, hole, s, f) => simulateShot(shot, hole, {wind: localWind(s, hole.rotation), altitude: hole.bio.altitude, temperature: hole.bio.temperature, turf, flagsticks: {current: f}});
- const mine = {...DEFAULT_COURSE, seed: 'RIVAL-WORLD', holes: 9, trees: 70, wind: 12};
+ // The wind is the round's (step C6): it travels in the rules, not the course.
+ const mine = {...DEFAULT_COURSE, seed: 'RIVAL-WORLD', holes: 9, trees: 70, wind: 12, windDirection: 65};
  const here = generateWorld(mine), l = [];
  for (let h = 0; h < 2; h++) {
   const hole = here.holes[h];
@@ -194,11 +195,15 @@ test('shots from a code fly again to the same millimetre on a freshly grown cour
    pos = {x: r.end.x, z: r.end.z};
   }
  }
- const back = R.readRivalCode(R.makeRivalCode({name: 'Sam', course: 'Wooded', version: VERSION, settings: mine, holes: 9, pars: here.holes.map(h => h.par), card: Array(9).fill(4), rules: {...rules, turf}, log: l}));
+ const back = R.readRivalCode(R.makeRivalCode({name: 'Sam', course: 'Wooded', version: VERSION, settings: mine, holes: 9, pars: here.holes.map(h => h.par), card: Array(9).fill(4), rules: R.rulesOf({players: [{tee: 'white'}], tee: 'white', putting: {mode: 'holeout'}, outOfBounds: 'stroke', monitorLie: true, uid: 'gwind12'}, 0, {...mine, turf}, 'meter'), log: l}));
+ assert.ok(!('wind' in back.settings), 'the course carries no wind');
+ assert.deepEqual([back.rules.wind, back.rules.windDirection], [12, 65], 'the rules carry the challenger\'s');
  const there = generateWorld({...DEFAULT_COURSE, ...back.settings});
+ // The friend's round is started in the challenger's wind (main.js startRivalRound, keptWind(rules)).
+ const friend = {...back.settings, wind: back.rules.wind, windDirection: back.rules.windDirection};
  let n = 0;
  back.shots.forEach((hole, h) => hole.forEach(s => {
-  const f = R.shotFrom(s), r = fly(f.shot, there.holes[h], back.settings, f.flagstick);
+  const f = R.shotFrom(s), r = fly(f.shot, there.holes[h], friend, f.flagstick);
   assert.deepEqual([Math.round(r.end.x * 1000), Math.round(r.end.z * 1000)], [s[9], s[10]], `hole ${h + 1}, shot ${++n}`);
  }));
  assert.equal(n, 8);
@@ -212,4 +217,110 @@ test('a challenge carries the gimme circle and its size, and an older code witho
  assert.deepEqual(R.readRivalCode(make({rules: {...rules, putting: {mode: 'gimme', gimme: 4}}})).rules.putting, {mode: 'gimme', one: 3, two: 10, three: 20, gimme: 4});
  // A code made by 0.9.12 carries no gimme: it reads with the default circle.
  assert.equal(R.readRivalCode(make({rules: {...rules, putting: {mode: 'dartboard', one: 3, two: 10, three: 20}}})).rules.putting.gimme, 3);
+});
+
+// THE STROKE AND THE WEATHER'S ROUND (piece 2, step C5d).
+// Each shot logged with its stroke, as main.js does since C5d (`round.stroke`).
+function strokedLog() {
+ const l = [];
+ const hit = (hole, seat, raw, from, stroke) => {
+  const shot = R.gridShot(from ? {...raw, origin: from} : raw), r = simulateShot(shot, flat);
+  R.recordShot(l, {hole, seat, shot, end: r.end, flagstick: hole % 2 === 0, poles: hole === 3, stroke});
+  return r;
+ };
+ // Hole 4: the drive found water, the penalty drop skipped stroke 2, so the
+ // pitch is stroke 3 (game.js); the log's place would say 2.
+ for (let h = 0; h < 9; h++) { const d = hit(h, 0, rawDrive, null, 1); hit(h, 1, rawPitch, null, 1); hit(h, 0, rawPitch, {x: d.end.x, z: d.end.z}, h === 4 ? 3 : 2); }
+ return l;
+}
+const round1 = {players: [{tee: 'white'}], tee: 'white', putting: {mode: 'holeout'}, outOfBounds: 'stroke', monitorLie: true, uid: 'gabcdef'};
+
+test('a steady code is byte for byte what it was before strokes were logged (pinned from the build before C5d)', () => {
+ // Made by HEAD a99d6066's rival.js on these inputs (a one-off comparison of
+ // the two modules, 4 December 2026): its shots part was 504 characters with
+ // checksum r8xqd4, and its rules no weather and no weather round.
+ const rulesNow = R.rulesOf(round1, 0, {...settings, turf: {stimp: 11}}, 'meter');
+ assert.equal(rulesNow.weatherRound, undefined);
+ const code = R.makeRivalCode({name: 'Sam', course: 'Dune Run', version: VERSION, settings, holes: 9, pars: [4, 5, 3, 4, 4, 5, 3, 4, 4], card, putts: [2, 2, 1, 2, 2, 3, 1, 2, 2],
+  rules: rulesNow, log: strokedLog(), seat: 0, day: '2026-12-04'});
+ const parts = code.split('.');
+ assert.equal(parts[2].length, 504);
+ assert.equal(checksum(parts[2]), 'r8xqd4');
+ assert.deepEqual(JSON.parse(Buffer.from(parts[1], 'base64url').toString()).q,
+  {tee: 'white', putting: {mode: 'holeout', one: 3, two: 10, three: 20, gimme: 3}, ob: 'stroke', lie: true, input: 'meter', turf: {stimp: 11, greenFirmness: 'medium', courseFirmness: 'medium'}});
+ // And the same code with a log carrying no strokes at all.
+ assert.equal(code, R.makeRivalCode({name: 'Sam', course: 'Dune Run', version: VERSION, settings, holes: 9, pars: [4, 5, 3, 4, 4, 5, 3, 4, 4], card, putts: [2, 2, 1, 2, 2, 3, 1, 2, 2],
+  rules: rulesNow, log: strokedLog().map(({hole, seat, s}) => ({hole, seat, s})), seat: 0, day: '2026-12-04'}));
+ assert.equal(R.readRivalCode(code).strokes, undefined);
+});
+
+test('a code with weather carries each shot\'s stroke and the weather\'s round, and reads them back', () => {
+ const l = strokedLog();
+ const rulesW = R.rulesOf(round1, 0, {...settings, turf: {stimp: 11}, weather: 'changing'}, 'meter');
+ assert.equal(rulesW.weatherRound, 'gabcdef');
+ const back = R.readRivalCode(make({rules: rulesW, log: l}));
+ assert.equal(back.rules.weather, 'changing');
+ assert.equal(back.rules.weatherRound, 'gabcdef');
+ // The challenger's seat (step C5c), the replay's gusts being the seat's.
+ assert.equal(rulesW.weatherSeat, 0);
+ assert.equal(back.rules.weatherSeat, 0);
+ assert.equal(R.readRivalCode(make({rules: {...rulesW, weatherSeat: 2}, log: l})).rules.weatherSeat, 2);
+ assert.equal(R.readRivalCode(make({rules: {...rulesW, weatherSeat: 9}, log: l})).rules.weatherSeat, undefined);
+ assert.deepEqual(back.strokes, Array.from({length: 9}, (_, h) => [1, h === 4 ? 3 : 2]), 'the penalty drop keeps its number');
+ assert.deepEqual(back.shots, R.readRivalCode(make({log: l})).shots, 'the shots themselves are the same');
+ // A golfer playing a friend's weather passes the friend's round on.
+ assert.equal(R.rulesOf(round1, 0, {weather: 'changing'}, 'meter', {weatherRound: 'gfriend1'}).weatherRound, 'gfriend1');
+ assert.equal(R.rulesOf(round1, 0, {weather: 'changing'}, 'meter', {weatherRound: 'not an id'}).weatherRound, 'gabcdef');
+ // A forged weather round is dropped, the code still reads.
+ assert.equal(R.readRivalCode(make({rules: {...rulesW, weatherRound: '../x'}, log: l})).rules.weatherRound, undefined);
+ // Never shown: no rule line names a seed or a round.
+ for (const [k, v] of R.describeRules(back.rules, true)) assert.ok(!/gabcdef/.test(k + v), `${k}: ${v}`);
+ assert.deepEqual(R.rulesDiff(back.rules, {...back.rules, weatherRound: 'gother1'}, 'Sam'), []);
+});
+
+// THE ROUND'S WIND IN A CODE (piece 2, step C6): carried in the rules only
+// when it is not today's old 4 mph toward 65 degrees.
+test('a round in today\'s old wind makes the pinned code; a Strong one from 200 degrees round-trips', () => {
+ const steady = R.rulesOf(round1, 0, {...settings, turf: {stimp: 11}, wind: 4, windDirection: 65}, 'meter');
+ assert.ok(!('wind' in steady) && !('windDirection' in steady), '4 toward 65 writes nothing');
+ const code = R.makeRivalCode({name: 'Sam', course: 'Dune Run', version: VERSION, settings: {...settings, wind: 4, windDirection: 65}, holes: 9, pars: [4, 5, 3, 4, 4, 5, 3, 4, 4], card, putts: [2, 2, 1, 2, 2, 3, 1, 2, 2],
+  rules: steady, log: strokedLog(), seat: 0, day: '2026-12-04'});
+ const parts = code.split('.');
+ assert.equal(parts[2].length, 504);
+ assert.equal(checksum(parts[2]), 'r8xqd4');
+ const head = JSON.parse(Buffer.from(parts[1], 'base64url').toString());
+ assert.deepEqual(head.q, {tee: 'white', putting: {mode: 'holeout', one: 3, two: 10, three: 20, gimme: 3}, ob: 'stroke', lie: true, input: 'meter', turf: {stimp: 11, greenFirmness: 'medium', courseFirmness: 'medium'}});
+ assert.ok(!('wind' in head.d) && !('windDirection' in head.d), 'the course part carries no wind');
+ const back = R.readRivalCode(code);
+ assert.ok(!('wind' in back.rules), 'a code without one reads without one: today\'s old wind');
+ // Strong, from 200 degrees.
+ const strong = R.rulesOf(round1, 0, {...settings, wind: 16, windDirection: 200}, 'meter');
+ assert.deepEqual([strong.wind, strong.windDirection], [16, 200]);
+ const read = R.readRivalCode(make({rules: strong}));
+ assert.deepEqual([read.rules.wind, read.rules.windDirection], [16, 200]);
+ // Light from another bearing is carried too: the friend meets that bearing.
+ assert.deepEqual([R.rulesOf(round1, 0, {wind: 4, windDirection: 120}).windDirection], [120]);
+ // A forged number is not kept: the other stays, and the bad one is today's old one.
+ assert.deepEqual([R.readRivalCode(make({rules: {...strong, wind: 99}})).rules.wind, R.readRivalCode(make({rules: {...strong, wind: 99}})).rules.windDirection], [4, 200]);
+ assert.equal(R.readRivalCode(make({rules: {...rules, wind: 'x', windDirection: 'y'}})).rules.wind, undefined);
+});
+
+test('the wind\'s strength is a rule a player reads, the bearing never', () => {
+ const strong = {...rules, wind: 16, windDirection: 200};
+ assert.deepEqual(R.describeRules(strong).find(([k]) => k === 'Wind'), ['Wind', 'strong']);
+ assert.equal(R.describeRules(rules).find(([k]) => k === 'Wind'), undefined, 'Light, the old default, is left off the list');
+ assert.deepEqual(R.describeRules(rules, true).find(([k]) => k === 'Wind'), ['Wind', 'light']);
+ assert.deepEqual(R.describeRules({...rules, wind: 7, windDirection: 10}).find(([k]) => k === 'Wind'), ['Wind', '7 mph']);
+ assert.deepEqual(R.describeRules({...rules, wind: 0, windDirection: 65}).find(([k]) => k === 'Wind'), ['Wind', 'no wind']);
+ for (const [k, v] of R.describeRules(strong, true)) assert.ok(!/200/.test(k + v), `${k}: ${v}`);
+ assert.deepEqual(R.rulesDiff(strong, rules, 'Sam'), ['Wind: Sam strong, you light.']);
+ assert.deepEqual(R.rulesDiff(strong, {...rules, wind: 16, windDirection: 10}, 'Sam'), [], 'a bearing is not named');
+});
+
+test('the log keeps a stroke through a save, as weather.js reads it, and an older log without one', () => {
+ const l = strokedLog();
+ assert.deepEqual(R.normaliseShots(JSON.parse(JSON.stringify(l))), l);
+ assert.equal(R.strokeOf(2.5), 1); assert.equal(R.strokeOf(0), 1); assert.equal(R.strokeOf(7), 7);
+ const old = l.map(({hole, seat, s}) => ({hole, seat, s}));
+ assert.deepEqual(R.normaliseShots(old), old);
 });

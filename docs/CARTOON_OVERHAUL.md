@@ -179,6 +179,10 @@ not counted as a change. Typical loop:
    `h1-sign-near`, `h1-markers`, `h2-flag`, `h2-flag-back`, `h2-bunker`,
    `h1-pond`, `h1-cliff`, `h1-heath`, `h2-putt`, `h2-green-b`, and the four
    hours of `h2-side` (`h2-dawn`, `h2-dusk`, `h2-night`, `h2-flood`).
+   Since 3 December 2026 (Fairway 1.0, piece 2), five at a golfer's eye
+   height: `green-low-noon`, `green-low-golden`, `green-low-dusk` (hole 2's
+   green from 25 m) and `tee-sun-golden`, `tee-sun-noon` (hole 1's back
+   tee, facing the sun); each view's hour is in meta.json.
 3. A rendering change that could move a frame: `node tools/gpu-run.mjs ...
    -- node tools/profile.mjs --only <group> --build <file> --json` against
    main's kept build (`bench/shots/overhaul/main-build/`).

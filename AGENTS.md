@@ -25,15 +25,38 @@ is not permission to widen an unrelated task.
 
 ## The 1.0 work is on `fairway-1-0` (from 29 November 2026)
 
-Five big pieces the owner chose from an idea hunt, all on the one branch
-`fairway-1-0` until the owner merges it: the ground you stand on, sky and
-light by the hour, built courses in their real place, Game Night, and the
-Combine and Coach (TODO.md, *Fairway 1.0*). **The order is the owner's**, one
-piece at a time: **piece 1, the ground, is the only one chosen** (29 November
-2026); the others wait for the owner's word. **Piece 2 is next, and does not
-start until the owner says** (1 December 2026: "piece 2 next but not until i
-say so"); weather belongs to piece 2 ("together. Move the weather pieces to
-piece 2"). These terms are the branch's and end at its merge.
+Six big pieces, the first four chosen by the owner from an idea hunt, all
+on the one branch `fairway-1-0`: the ground you stand on, sky and light by
+the hour, built courses in their real place, Game Night, a fifth the owner
+set on 5
+December 2026 in place of the Combine and Coach ("Im not a huge fan of
+piece 5"; then, after four sets of candidates, "Replace piece 5 with these
+things as well as the retained other parts from the previous question
+iteration"): the wind's look on trees and everything that is not grass,
+more varied bunker and pond shapes, drawing a generated course's layout,
+the shot's moments, and hole introductions (TODO.md, *Fairway 1.0*); and a
+sixth added the same night, bolder land ("I want a procedural course to
+come out looking much closer to what a well built course builder course
+looks like. Put it in the doc for now with basic ideas"), which is basic
+ideas only until its turn. The owner also said a default course is
+"agreeable on purpose ... that shouldnt change"; how that fits piece 6 is
+its plan's first question. **The order is the owner's**, one piece at a time, and **the
+branch is merged a piece at a time and kept**: piece 1, the ground, was
+merged into `main` and released as 0.9.25 on 2 December 2026, and the owner
+sent the work back here ("merge, create patch release ... then go back onto
+the fairway 1.0 branch and start planning out piece 2"; "1.0 will come at
+some point once we get more pieces done"). **Piece 2, sky and light with
+weather** ("together. Move the weather pieces to piece 2"), **was merged
+into `main` and released as 0.9.26 on 6 December 2026, at the owner's word
+of the night before**, its frame measurements waived for that merge alone ("do not worry
+about measuring framerate for this final merge. It has been tested by me
+and runs well"; what was built: DONE.md, *Fairway 1.0*). **Piece 6, bolder
+land, is next, and it starts as a conversation** ("Then next i want to
+build piece 6. So lets go back and forth on that once piece 2 work is out
+merged, released, and pushed"): nothing of it is built until the owner has
+agreed a plan. Pieces 3 to 5 wait for the owner's word and are not raised. A
+merge of one piece is still the owner's to ask for, each time. These terms
+are the branch's and hold while it carries the remaining pieces.
 RULES_HISTORY.md, *The 1.0 work*.
 
 - **Spend the session's own tokens sparingly, and delegate as much as can
@@ -56,12 +79,51 @@ RULES_HISTORY.md, *The 1.0 work*.
   the best-load line; the build before piece 1 is kept in
   `bench/ab/1-0-before/`). Frame measurements still wait for a free card, so
   a change whose measurement is owed is listed on the page as not yet
-  measured, never as faster. **The owner's one exception** (1 December
-  2026: "option a. there was no grass before, it makes sense. please do
-  carry over any optimizations from other landscapes though"): Desert
-  Resort and Desert Mountain keep their full green lawns although 0.9.24
-  drew almost no grass there, and get every saving the other landscapes
-  get. It excuses those two lawns, nothing else.
+  measured, never as faster. **The owner's three exceptions, and nothing
+  else is excused.** A look the owner picked that measures level (4
+  December 2026, on the work page, asked "When a look you picked measures
+  level, not faster: keep it without asking each time?": "Yes: level is
+  fine for a look I picked"): it stays, without a question, and is
+  reported with its figures as level, never as faster. It covers only a
+  look the owner chose from pictures; a change the session made and the
+  owner did not pick still has to be faster, and anything that measures
+  slower is still asked. The desert lawns (1 December 2026: "option a. there
+  was no grass before, it makes sense. please do carry over any
+  optimizations from other landscapes though"): Desert Resort and Desert
+  Mountain keep their full green lawns although 0.9.24 drew almost no
+  grass there, and get every saving the other landscapes get. The camera
+  pointed straight up at the sky (3 December 2026, of that view reading
+  0.01 to 0.07 ms slower once the sky was drawn after the course: "for
+  the staring straight up at the sky, just leave that. Its ok."): that
+  all-sky view is still measured and reported with each step, and is not
+  held to the rule.
+- **Time is not spent waiting on the card** (the owner, 4 December 2026:
+  "Just Try to be more efficient with time. It seems things are taking a
+  really long time. Figure out why and make changes if it won't sacrifice
+  quality."). That day six hours of eight and a half were frame
+  measurements, nearly all reading level, with the next step waiting
+  behind them. RULES_HISTORY.md, *Six hours behind the card*. So:
+  - **While a frame measurement runs, the next step is being written**: a
+    builder agent works on its code and runs no job (a syntax check only)
+    until the measurement ends. A measurement reads frozen copies, so the
+    builder may write into `src/`; **while tests, a build or smoke of the
+    step before are in flight it may not** (they read `src/`, and smoke
+    refuses a build older than it): it designs, and drafts outside `src/`
+    and `tests/`, until they finish.
+  - **One measurement job a change, designed before it starts**: the tiers
+    whose program or per-frame code the change touches (a tier a test
+    proves unchanged to the character is reported as that, not measured),
+    three repeats of the spots that matter inside the one job, the change
+    as committed and not part by part. A run here scatters about 2%: a
+    reading is run again only when the average of three passes 2% on the
+    best-load line at one spot, and under that it is written as level.
+  - **A step that draws nothing gets no frame measurement** (a pure
+    module, a rule, a menu).
+  - **Smoke: the journeys touched while a step is worked on, the whole run
+    once a step** (`node tools/smoke-shards.mjs`, several journeys at a
+    time, with no game on the card), with nothing else running beside it.
+  - None of this drops a check another rule asks for, or lets anything be
+    called faster, working or seen that was not measured or looked at.
 - **Beside a game, a job is low and memory aware**: permanent since 2
   December 2026, in *One job at a time while the owner games; otherwise no
   limit*, below. It began as this branch's.
@@ -549,8 +611,9 @@ on Low).
 real browser** and fails on any uncaught error, `console.error` or network
 request. **Run it after any change to `main.js`, `index.html`, `style.css`,
 `renderer.js`, `popups.js`, `layout.js`, or anything the frame loop calls**
-(about a minute for the journeys touched, 5 for all; one job at a time while
-the owner games, above). It proves it works, not that it looks right -- look too. **When it
+(about a minute for the journeys touched, 24 for all one after another;
+`node tools/smoke-shards.mjs` runs all of them several at a time when no
+game is on the card; one job at a time while the owner games, above). It proves it works, not that it looks right -- look too. **When it
 fails, find out whether the game or the harness is wrong before changing
 anything**; the screenshot in `bench/shots/smoke/` usually tells. Every journey
 should be green, including `hud-reachable`, `phone-portrait` and

@@ -93,21 +93,45 @@ export function pickRepaint(squares, {now, last = -Infinity, speed = 0} = {}, ru
 export const encodeTurf = c => Math.sqrt(Math.min(1, Math.max(0, c / 2)));
 export const decodeTurf = s => 2 * s * s;
 
+// THE SAVING P3 (piece 2, step B3's payment on the Phone tier; docs/studies/
+// fairway-1-0/p2-greens-lit/PLAN.md, local): the four squares mixed as they
+// are stored and decoded once, rather than each decoded and then mixed --
+// three decodes (six multiplies each) fewer on every near ground pixel. NOT
+// EXACT, so OFF (false is the build before, to the character): where two
+// squares blend (the last BAKE.edge of a square's half-width) the result
+// differs from today's by 2 w (1 - w) (sa - sb)^2, sa and sb the same turf
+// painted at two texel sizes (`blendGap` below, for the test); everywhere
+// else one weight is 1 or 0 and it is exact.
+export const BAKE_DECODE_ONCE = false;
+// How far the decode-once colour stands from today's, for stored values `a`,
+// `b` and weight `w` (b over a): today's mix(2a^2, 2b^2, w) minus the new
+// 2 mix(a, b, w)^2.
+export const blendGap = (a, b, w) => (2 * a * a * (1 - w) + 2 * b * b * w) - 2 * Math.pow(a * (1 - w) + b * w, 2);
+
 // The baked material's fragment: the four squares sampled, each always (a
 // texture read inside a branch has no mip level at a square's edge), weighted
 // by whether the pixel lies in it and how far inside, finest last; the cup cut
 // as the painter cuts it. `bakeRect[i]`: (centre x, centre z, side, painted).
 // Square 3 is the course's.
-export function bakeFragment(cupRadius) {
+// `lit` (ground.js GREENS_LIT_CODE, step B3): the painter wrote ONE MINUS the
+// putting weight into each picture's alpha (so the clear's alpha 1, where
+// nothing is painted, means no weight, and the clear stays as it was: a clear
+// with alpha 0 would be premultiplied by three to black, and the pictures'
+// edges would fade to black instead of the rough's colour); it is mixed with
+// the colour and sets the lights chunk's `groundKeep` (greens-lit.js), the
+// same as the full ground.
+// `once`: P3, above. With both false the text is the build before's.
+export function bakeFragment(cupRadius, {lit = false, once = BAKE_DECODE_ONCE} = {}) {
+ const dec = s => once ? s : `2.*${s}*${s}`;
  return `
  vec2 bwp=groundPoint.xz;
- vec3 bc=vec3(.5);
- {vec4 r=bakeRect[3];vec4 s=texture2D(bake3,vec2((bwp.x-r.x)/r.z+.5,-(bwp.y-r.y)/r.z+.5));bc=2.*s.rgb*s.rgb;}
- #define BAKE_SQUARE(T,R) {vec4 r=R;vec2 uv=vec2((bwp.x-r.x)/r.z+.5,-(bwp.y-r.y)/r.z+.5);vec4 s=texture2D(T,uv);float e=.5-max(abs(uv.x-.5),abs(uv.y-.5));float w=r.w*smoothstep(0.,${BAKE.edge.toFixed(3)},e);bc=mix(bc,2.*s.rgb*s.rgb,w);}
+ vec3 bc=vec3(.5);${lit ? 'float ba=0.;' : ''}
+ {vec4 r=bakeRect[3];vec4 s=texture2D(bake3,vec2((bwp.x-r.x)/r.z+.5,-(bwp.y-r.y)/r.z+.5));bc=${dec('s.rgb')};${lit ? 'ba=s.a;' : ''}}
+ #define BAKE_SQUARE(T,R) {vec4 r=R;vec2 uv=vec2((bwp.x-r.x)/r.z+.5,-(bwp.y-r.y)/r.z+.5);vec4 s=texture2D(T,uv);float e=.5-max(abs(uv.x-.5),abs(uv.y-.5));float w=r.w*smoothstep(0.,${BAKE.edge.toFixed(3)},e);bc=mix(bc,${dec('s.rgb')},w);${lit ? 'ba=mix(ba,s.a,w);' : ''}}
  BAKE_SQUARE(bake2,bakeRect[2])
  BAKE_SQUARE(bake1,bakeRect[1])
  BAKE_SQUARE(bake0,bakeRect[0])
- diffuseColor.rgb=bc;
+ diffuseColor.rgb=${once ? '2.*bc*bc' : 'bc'};${lit ? '\n groundKeep=1.-greenShadeLift*(1.-ba);' : ''}
  if(distance(bwp,bakePin)<${cupRadius.toFixed(6)})discard;
 `;
 }

@@ -30,7 +30,7 @@ test('every landscape\'s playing turf is one hue, the fairway\'s as written', ()
 });
 
 test('every season keeps the playing turf one hue (snow on the semi-rough excepted)', () => {
- for (const [k, b] of Object.entries(BIOMES)) for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+ for (const [k, b] of Object.entries(BIOMES)) for (const season of ['spring', 'summer', 'autumn']) { // winter went at schema 50
   const p = {...b, ...seasonPalette(b, season, b.region)}, h0 = hexToHsl(p.fairway).h;
   for (const s of ['fringe', 'green']) assert.ok(hueGap(hexToHsl(p[s]).h, h0) <= 2, `${k} ${season} ${s}`);
  }

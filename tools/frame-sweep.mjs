@@ -10,6 +10,7 @@
 //        [--tiers high,ultra] [--biomes mountains,parkland] [--spots tee1,flyhigh]
 //        [--rounds 2] [--label sweep] [--util 30 --temp 75 --rest 1] [--cap <runs a goal may log>, none by default]
 //        [--settle 600 --frames 400]   frames drawn before timing, and timed
+//        [--hour 18.5 | --hour golden]  every run at that hour (frame-ab --hour)
 //   node tools/frame-sweep.mjs --table --label sweep [--tiers ...] [--biomes ...]
 //        the table again from the saved runs, starting nothing
 //
@@ -35,7 +36,12 @@ import {BIOMES} from '../src/biomes.js';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1'), '..');
 const argv = process.argv.slice(2);
 const flag = (name, fallback) => { const i = argv.indexOf('--' + name); return i >= 0 ? (argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : true) : fallback; };
-const LABEL = flag('label', 'sweep'), TIERS = String(flag('tiers', 'high,ultra')).split(',');
+// --hour 18.5 or --hour golden: passed to frame-ab (its --hour). The hour joins
+// each run's saved name (<label>-h<hour>-<biome>-<tier>), so a run at another
+// hour is never picked up as already made, and --table takes the same --hour.
+const HOUR = flag('hour', null);
+if (HOUR === true) throw Error('--hour needs a value: a decimal hour (18.5) or a time of day (golden)');
+const LABEL = String(flag('label', 'sweep')) + (HOUR != null ? `-h${HOUR}` : ''), TIERS = String(flag('tiers', 'high,ultra')).split(',');
 const all = Object.keys(BIOMES).filter(k => BIOMES[k].studio !== false && !BIOMES[k].hidden);
 const NAMED = flag('biomes', null), LANDSCAPES = NAMED ? String(NAMED).split(',') : all;
 const SPOTS = String(flag('spots', 'tee1,flyhigh')), saved = (b, t) => path.join(ROOT, 'bench', 'ab', `${LABEL}-${b}-${t}.json`);
@@ -78,7 +84,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.join(ROOT, 'tools'
     '--a', String(flag('a')), '--b', String(flag('b')), '--rounds', String(flag('rounds', 2)), '--biome', biome, '--tier', tier, '--spots', SPOTS, '--label', `${LABEL}-${biome}-${tier}`,
     ...(flag('settle', null) ? ['--settle', String(flag('settle'))] : []), ...(flag('frames', null) ? ['--frames', String(flag('frames'))] : []),
     // --paced: frame-ab at the display's 60 a second, its main-thread work compared (frame-ab.mjs PACED).
-    ...(flag('paced', false) ? ['--paced'] : [])];
+    ...(flag('paced', false) ? ['--paced'] : []),
+    ...(HOUR != null ? ['--hour', String(HOUR)] : [])];
    const r = spawnSync(process.execPath, args, {cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20});
    if (r.status !== 0 || !fs.existsSync(file)) { console.log(`${biome} ${tier}: the run failed -- ${whyFailed(r)}`); continue; }
   }

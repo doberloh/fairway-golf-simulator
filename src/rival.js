@@ -47,11 +47,13 @@
 // Pure: no DOM, no three.js. main.js records the shots, flies them again, draws
 // them and shows the comparison; tests/rival.test.mjs checks the rest.
 
-import {SCHEMA_VERSION, generatorFor, validateSettings, migrateSettings} from './settings-schema.js';
+import {SCHEMA_VERSION, generatorFor, validateSettings, migrateSettings, STEADY_WIND, levelOfMph, isWindMph, isWindBearing} from './settings-schema.js';
 import {courseSettings, settingsDiff, checksum} from './course-library.js';
 import {puttingConfig, puttingName} from './putting.js';
 import {isTee} from './tees.js';
 import {turfConfig, FIRMNESS_LABELS, firmnessName} from './turf.js';
+import {weatherChoice} from './weather.js';
+import {isRoundId, keptWind} from './stroke-wind.js';
 
 const PREFIX = 'FWC1';
 const KEY = 'fairway-rivals-v1';
@@ -145,24 +147,51 @@ const SHOT_LENGTH = s => 11 + (s[0] & HEIGHT ? 1 : 0) + (s[0] & ROLL ? 1 : 0);
 const cleanShot = s => Array.isArray(s) && s.length >= 11 && s.length <= 13 && s.every(Number.isSafeInteger) && s[0] >= 0 && s[0] < 16 && s.length === SHOT_LENGTH(s)
  && Math.abs(s[1]) < 2e7 && Math.abs(s[2]) < 2e7 && s[4] >= 0 && Math.abs(s[9]) < 2e7 && Math.abs(s[10]) < 2e7;
 
-export function recordShot(log, {hole, seat, shot, end, flagstick, poles}) {
- log.push({hole, seat, s: shotNumbers(shot, end, {flagstick, poles})});
+// THE STROKE a shot was struck as (piece 2, step C5d): the weather's key for its
+// wind is (hole, seat, stroke) (weather.js), and after a penalty drop a shot's
+// place in the log is no longer its stroke minus one, so the log keeps it as
+// `k`. Kept as weather.js reads it: a whole stroke from 1 to 999, and anything
+// else (a decimal putting mode's fractional count) as 1, which is what
+// `weatherAt` makes of it, so a replay keys its wind exactly as the challenger's
+// copy did.
+export const strokeOf = v => Number.isInteger(v) && v >= 1 && v <= 999 ? v : 1;
+export function recordShot(log, {hole, seat, shot, end, flagstick, poles, stroke}) {
+ log.push({hole, seat, s: shotNumbers(shot, end, {flagstick, poles}), ...(stroke !== undefined ? {k: strokeOf(stroke)} : {})});
  return log;
 }
 export const takeBackShot = log => { log.pop(); return log; };
 // A log read back from a save: anything that is not a clean entry is dropped.
+// A save from before step C5d has no strokes; its entries come back without one.
 export function normaliseShots(d) {
  if (!Array.isArray(d)) return [];
  return d.filter(f => f && Number.isInteger(f.hole) && f.hole >= 0 && f.hole < 18 && Number.isInteger(f.seat) && f.seat >= 0 && f.seat < 4 && cleanShot(f.s))
-  .slice(0, 18 * 4 * MAX_SHOTS_PER_HOLE).map(({hole, seat, s}) => ({hole, seat, s: [...s]}));
+  .slice(0, 18 * 4 * MAX_SHOTS_PER_HOLE).map(({hole, seat, s, k}) => ({hole, seat, s: [...s], ...(k !== undefined ? {k: strokeOf(k)} : {})}));
 }
 
 // WHAT A GOLFER PLAYED UNDER, as the code carries it and the setup shows it.
 // The turf is the challenger's own (it is a player setting, not the course's),
-// and it is also what their shots are flown again on.
-export function rulesOf(round, seat, settings = {}, input = 'monitor') {
+// and it is also what their shots are flown again on. So is the weather
+// (weather.js, piece 2 step C0): the golfer's choice, 'steady' when none was
+// made, which is every round today.
+//
+// THE WEATHER'S ROUND (step C5d, PLACED): with weather on, the id of the round
+// whose weather was played (stroke-wind.js `roundWeatherSeed`): the round's own
+// `uid`, or, for a golfer who played a friend's challenge in the friend's own
+// weather, that challenger's id, passed as `weatherRound`. A friend who plays
+// the same weather choice meets the same fronts (PLACED). Never shown: a seed
+// is not a rule a player reads (`describeRules` lists no `weatherRound`). A
+// steady round carries none, so its rules are what they always were.
+//
+// THE ROUND'S WIND (piece 2, step C6): since the wind is the round's and not
+// the course's (schema 49), the course part of a code (`d`) carries none, so
+// the rules carry the challenger's `wind` (mph) and `windDirection` (degrees),
+// and the friend plays in them (main.js `startRivalRound`). ONLY WHEN THEY ARE
+// NOT TODAY'S OLD 4 MPH TOWARD 65 DEGREES (PLACED): a code from a round in
+// that wind (a default course, a practice challenge's) is byte for byte the
+// code it always was, and a code without them reads as that wind.
+export function rulesOf(round, seat, settings = {}, input = 'monitor', {weatherRound} = {}) {
  const p = round.players[seat] || {}, putting = puttingConfig(round.putting);
- const turf = safeTurf(settings.turf);
+ const turf = safeTurf(settings.turf), weather = weatherChoice(settings.weather);
  return {
   tee: p.tee || round.tee,
   putting: {mode: putting.mode, one: putting.one, two: putting.two, three: putting.three, gimme: putting.gimme},
@@ -170,16 +199,35 @@ export function rulesOf(round, seat, settings = {}, input = 'monitor') {
   lie: round.monitorLie,
   input: input === 'meter' ? 'meter' : 'monitor',
   turf,
+  weather,
+  ...(weather !== 'steady' ? {weatherRound: isRoundId(weatherRound) ? weatherRound : String(round.uid), weatherSeat: seat} : {}),
+  ...windRules(settings),
  };
 }
+// The wind as the rules carry it: nothing for today's old wind or for none.
+function windRules(s) {
+ if (!isWindMph(s?.wind) && !isWindBearing(s?.windDirection)) return {};
+ const w = keptWind(s);
+ return w.wind === STEADY_WIND.wind && w.windDirection === STEADY_WIND.windDirection ? {} : w;
+}
+// The strength in a word ("light"), never the bearing: a bearing is not a
+// rule a player reads. A strength between the four levels is its mph.
+const windWords = r => { const w = keptWind(r), l = levelOfMph(w.wind); return l ? l.name.toLowerCase() : `${w.wind} mph`; };
+// `weatherSeat` (step C5c): the challenger's seat, the third part of a stroke's
+// weather key (hole, seat, stroke), so the replay meets the challenger's own
+// gusts. Never shown, like `weatherRound`.
+const WEATHER_WORDS = {steady: 'steady', changing: 'changing', forecast: 'the week’s forecast'};
 // Old codes carry no gimme circle; puttingConfig gives them the default.
 const puttingText = p => { try { return puttingName(p); } catch { return 'hole out'; } };
 // The three course conditions, whatever shape they arrived in (a code written
 // before them carried one firmness and roll percentages; turf.js reads both).
 const safeTurf = t => { try { return turfConfig(t); } catch { return turfConfig(); } };
-// Each rule in words, for the setup's list.
-export function describeRules(r) {
- const t = r.turf || {};
+// Each rule in words, for the setup's list. Steady weather is left off the
+// list (it is every round there has ever been, and the list a player sees is
+// unchanged by it); `all` puts it on, so `rulesDiff` can see changing against
+// steady.
+export function describeRules(r, all = false) {
+ const t = r.turf || {}, weather = weatherChoice(r.weather);
  return [
   ['Tees', `${r.tee[0].toUpperCase()}${r.tee.slice(1)}`],
   ['Putting', puttingText(r.putting)],
@@ -189,12 +237,17 @@ export function describeRules(r) {
   ...(Number.isFinite(t.stimp) ? [['Green speed', `Stimp ${t.stimp}`]] : []),
   ...(t.greenFirmness != null ? [['Greens', FIRMNESS_LABELS[firmnessName(t.greenFirmness)].toLowerCase()]] : []),
   ...(t.courseFirmness != null ? [['Fairways', FIRMNESS_LABELS[firmnessName(t.courseFirmness)].toLowerCase()]] : []),
+  // The wind's strength (step C6): listed when it is not Light, today's old
+  // default (PLACED, as steady weather is left off); `all` always, so
+  // `rulesDiff` names a different strength. A code without one is Light.
+  ...(all || keptWind(r).wind !== STEADY_WIND.wind ? [['Wind', windWords(r)]] : []),
+  ...(all || weather !== 'steady' ? [['Weather', WEATHER_WORDS[weather]]] : []),
  ];
 }
 // WHERE TWO GOLFERS' RULES DIFFERED, as sentences naming the challenger. Empty
 // when they played the same game.
 export function rulesDiff(theirs, mine, name = 'They') {
- const a = new Map(describeRules(theirs)), b = new Map(describeRules(mine)), out = [];
+ const a = new Map(describeRules(theirs, true)), b = new Map(describeRules(mine, true)), out = [];
  for (const [k, v] of a) if (b.has(k) && b.get(k) !== v) out.push(`${k}: ${name} ${v}, you ${b.get(k)}.`);
  return out;
 }
@@ -209,27 +262,40 @@ export function rulesDiff(theirs, mine, name = 'They') {
 // is measured from nothing. `log` is the round's shot log, of which only this
 // golfer's entries are packed.
 const SAME_SPOT = 16;
+// Steady weather is not written into a code, so a code from a steady round
+// (every round today) is the same, character for character, as before the
+// weather existed; reading one back, no `weather` is 'steady'.
+const rulesForCode = rules => {
+ if (!rules || typeof rules !== 'object' || weatherChoice(rules.weather) !== 'steady') return rules;
+ const {weather, ...rest} = rules;
+ return rest;
+};
 export function makeRivalCode({name, course, version, settings, generator = generatorFor(settings), holes, pars, card, putts = [], rules, log = [], seat = 0, day = '', weekly = ''}) {
  if (![9, 18].includes(holes)) throw Error('Only a round of 9 or 18 holes can be sent.');
  if (!Array.isArray(card) || card.length !== holes || !card.every(v => Number.isFinite(v) && v > 0 && v < 100)) throw Error('Only a finished card can be sent.');
  if (typeof version !== 'string' || !version) throw Error('This build of Fairway has no version to put on a challenge.');
  const head = {v: 1, s: SCHEMA_VERSION, g: generator, f: version.slice(0, 32), n: String(name || 'Golfer').slice(0, 24), c: String(course || 'A Fairway course').slice(0, 40),
-  d: settingsDiff(validateSettings({...settings, holes})), h: holes, r: pars, k: card, u: putts.slice(0, holes).map(v => Number.isFinite(v) ? v : null), q: rules, t: String(day).slice(0, 10), w: weekly || '',
+  d: settingsDiff(validateSettings({...settings, holes})), h: holes, r: pars, k: card, u: putts.slice(0, holes).map(v => Number.isFinite(v) ? v : null), q: rulesForCode(rules), t: String(day).slice(0, 10), w: weekly || '',
   // A BUILT course (the course builder): its file's hash, and the seed its
   // cups were cut from, so the challenge is played on the same file and cups.
   ...(settings?.built ? {b: settings.built, p: settings.builtPins || ''} : {})};
+ // A round with weather (step C5d) writes each shot's stroke after its numbers,
+ // so a replay keys its wind as the challenger's copy did; a steady code
+ // writes none and is byte for byte what it was.
+ const strokes = withStrokes(rules);
  const bytes = [];
  for (let h = 0; h < holes; h++) {
   const mine = log.filter(f => f.hole === h && f.seat === seat && cleanShot(f.s)).slice(0, MAX_SHOTS_PER_HOLE);
   writeUint(bytes, mine.length);
   let prev = [0, 0];
-  for (const {s} of mine) {
+  for (const {s, k} of mine) {
    const same = s[1] === prev[0] && s[2] === prev[1];
    writeUint(bytes, s[0] | (same ? SAME_SPOT : 0));
    if (!same) { writeInt(bytes, s[1] - prev[0]); writeInt(bytes, s[2] - prev[1]); }
    for (let i = 3; i < 9; i++) writeInt(bytes, s[i]);
    writeInt(bytes, s[9] - s[1]); writeInt(bytes, s[10] - s[2]);
    for (let i = 11; i < s.length; i++) writeInt(bytes, s[i]);
+   if (strokes) writeUint(bytes, strokeOf(k));
    prev = [s[9], s[10]];
   }
  }
@@ -238,12 +304,15 @@ export function makeRivalCode({name, course, version, settings, generator = gene
 }
 export const isRivalCode = code => String(code ?? '').replace(/\s+/g, '').startsWith(PREFIX + '.');
 
-function readShots(text, holes) {
+const withStrokes = rules => !!rules && typeof rules === 'object' && weatherChoice(rules.weather) !== 'steady';
+// `strokes` (an array, filled per hole) when the code carries them.
+function readShots(text, holes, strokes = null) {
  const r = reader(b64ToBytes(text)), out = [];
  for (let h = 0; h < holes; h++) {
   const n = r.uint();
   if (n > MAX_SHOTS_PER_HOLE) throw Error('too many shots');
-  const hole = [];
+  const hole = [], ks = [];
+  if (strokes) strokes.push(ks);
   let prev = [0, 0];
   for (let i = 0; i < n; i++) {
    const raw = r.uint(), flags = raw & 15;
@@ -255,6 +324,7 @@ function readShots(text, holes) {
    if (flags & HEIGHT) s.push(r.int());
    if (flags & ROLL) s.push(r.int());
    if (!cleanShot(s)) throw Error('bad shot');
+   if (strokes) { const k = r.uint(); if (k < 1 || k > 999) throw Error('bad stroke'); ks.push(k); }
    hole.push(s);
    prev = [s[9], s[10]];
   }
@@ -266,7 +336,8 @@ function readShots(text, holes) {
 
 const score = v => Number.isFinite(v) && v > 0 && v < 100;
 // Reads a code into a challenge: {name, course, version, generator, settings,
-// holes, pars, card, putts, rules, shots: [[numbers, ...] per hole], day,
+// holes, pars, card, putts, rules, shots: [[numbers, ...] per hole], strokes
+// (only with weather: [[stroke, ...] per hole], beside `shots`), day,
 // weekly}. Refuses anything incomplete, altered or from a newer Fairway, in
 // words a player can act on. Whether THIS Fairway can play it is
 // `rivalProblem`'s question, so an unplayable one can still be shown.
@@ -294,11 +365,17 @@ export function readRivalCode(code) {
  try { putting = puttingConfig(q.putting); } catch { putting = puttingConfig(); }
  const rules = {tee: isTee(q.tee) ? q.tee : 'blue', putting: {mode: putting.mode, one: putting.one, two: putting.two, three: putting.three, gimme: putting.gimme},
   ob: q.ob === 'e5' ? 'e5' : 'stroke', lie: q.lie !== false, input: q.input === 'meter' ? 'meter' : 'monitor',
-  turf: safeTurf(t)};
+  turf: safeTurf(t), ...(weatherChoice(q.weather) !== 'steady' ? {weather: weatherChoice(q.weather), ...(isRoundId(q.weatherRound) ? {weatherRound: q.weatherRound} : {}),
+   ...(Number.isInteger(q.weatherSeat) && q.weatherSeat >= 0 && q.weatherSeat < 4 ? {weatherSeat: q.weatherSeat} : {})} : {}),
+  // The challenger's wind (step C6), each number in its bounds or today's old
+  // one; none carried is 4 mph toward 65 degrees, and stays absent.
+  ...windRules(q)};
+ // With weather, each shot's stroke follows its numbers (step C5d).
+ const strokes = withStrokes(rules) ? [] : null;
  let shots;
- try { shots = readShots(parts[2], holes); } catch { throw Error('This challenge code’s shots could not be read.'); }
+ try { shots = readShots(parts[2], holes, strokes); } catch { throw Error('This challenge code’s shots could not be read.'); }
  return {name: String(head.n || 'Golfer').slice(0, 24), course: String(head.c || 'A Fairway course').slice(0, 40), version: typeof head.f === 'string' ? head.f.slice(0, 32) : '',
-  generator: Number.isInteger(head.g) ? head.g : 0, settings, holes, pars, card: head.k, putts, rules, shots, day: typeof head.t === 'string' ? head.t.slice(0, 10) : '',
+  generator: Number.isInteger(head.g) ? head.g : 0, settings, holes, pars, card: head.k, putts, rules, shots, ...(strokes ? {strokes} : {}), day: typeof head.t === 'string' ? head.t.slice(0, 10) : '',
   weekly: typeof head.w === 'string' && /^WEEK-[0-9]{4}-[0-9]{2}@g[0-9]{1,4}$/.test(head.w) ? head.w : '',
   ...(typeof head.b === 'string' && /^[0-9a-f]{24}$/.test(head.b) ? {built: head.b, pinSeed: typeof head.p === 'string' && /^[a-z0-9-]{4,40}$/.test(head.p) ? head.p : ''} : {})};
 }

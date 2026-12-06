@@ -36,6 +36,7 @@ const mode = argv.shift();
 const review = argv.includes('--review') && argv.splice(argv.indexOf('--review'), 1).length > 0;
 if (review && !argv.includes('--size')) argv.push('--size', '1280x720');
 const label = opt('--label', 'latest'), only = review ? ['overview', 'h2-side', 'h3-low', 'h2-green', 'h1-low'] : opt('--views')?.split(','), from = opt('--from', 'latest'), season = opt('--season', 'summer');
+if (!['spring', 'summer', 'autumn'].includes(season)) throw Error(`--season is spring, summer or autumn (winter went at schema 50), not ${season}`);
 // `--picks`: only the views each landscape's cards use (PICKS), when the land
 // has moved and the cards want retaking.
 const picks = argv.includes('--picks') && argv.splice(argv.indexOf('--picks'), 1).length > 0;
@@ -43,7 +44,10 @@ const picks = argv.includes('--picks') && argv.splice(argv.indexOf('--picks'), 1
 // another course than the card's (the `street` views need houses; they are a
 // course setting, off by default).
 const homes = opt('--homes'), seedOverride = review ? 'FAIRWAY' : opt('--seed'), holes = Number(opt('--holes', 9)); // --holes 18: a whole eighteen
-const noClouds = argv.includes('--no-clouds') && argv.splice(argv.indexOf('--no-clouds'), 1).length > 0; // a high camera over a big course sits in them
+// `--no-clouds` hid the 3D clouds, which a high camera over a big course sat
+// in; they were removed on 4 December 2026, so it is taken and does nothing
+// (old commands still run).
+if (argv.includes('--no-clouds')) argv.splice(argv.indexOf('--no-clouds'), 1);
 // `--size 1280x720`: a page of that size at density 1, for looking a set over
 // (not masters for the cards).
 const size = opt('--size')?.split('x').map(Number);
@@ -212,10 +216,9 @@ async function take(biomes) {
    let hole = 0;
    for (const v of VIEWS.filter(v => (picks ? PICKS[biome] : only ?? [v.name]).includes(v.name))) {
     if (v.hole !== hole) { await p.evaluate(h => window.lab.hole(h), v.hole); hole = v.hole; await p.waitForTimeout(4000); await p.addStyleTag({content: HIDE_HUD}); }
-    await p.evaluate(([cam, at, flood, bare]) => { const view = window.__view; view.daylight.hour = at; view.daylight.rate = 0;
+    await p.evaluate(([cam, at, flood]) => { const view = window.__view; view.daylight.hour = at; view.daylight.rate = 0;
      if (view.setFloodlights) view.setFloodlights(flood);
-     if (bare && view.clouds) view.clouds.group.visible = false;
-     window.lab.camera(typeof cam === 'string' ? (0, eval)(cam)(view.world) : cam); }, [v.cam, hourFor(biome, v.when), v.when === 'night', noClouds]);
+     window.lab.camera(typeof cam === 'string' ? (0, eval)(cam)(view.world) : cam); }, [v.cam, hourFor(biome, v.when), v.when === 'night']);
     if (v.when === 'night') await p.waitForTimeout(3000);
     await hideBallAndAim(p);
     // Near grass is built a tile a frame, and the far cascades redraw every

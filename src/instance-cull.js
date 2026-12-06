@@ -78,7 +78,7 @@ export const NEAR_UNSEEN = true, NEAR_WHOLE = 25;
 // heavy frames, with nothing fading. So the dissolve lives on a copy of each
 // material, drawn by a fade mesh holding only the trees inside a fade (cull
 // `write`); every other tree is drawn with the material as it was.
-// Copied with the patches already on it (wind, rim, snow -- three's clone
+// Copied with the patches already on it (wind, rim -- three's clone
 // leaves out an assigned onBeforeCompile and cache key), and before the
 // renderer's cascades, mist and cloud shadows register the scene, which then
 // register the copy as a material of its own.
@@ -325,16 +325,14 @@ export function cullInstances(root, {minInstances = 2, thinShadowsFrom = Infinit
   // It is never drawn into the picture: only into shadow maps.
   // A PAINTED TREE SHIPS ITS TWIN (mesh-assets.js `hasShippedTwin`): every
   // part of it, trunk too, swaps -- by its own line, `farPainted`.
-  // A BARE TREE BRINGS ITS OWN (mesh-assets.js `bareParts`): its bark and
-  // twigs are one part, so its twin is too, and every bare species has one.
-  const own = mesh.userData.farGeometry, painted = !!own || !!mesh.userData.model && hasShippedTwin(mesh.userData.model);
+  const painted = !!mesh.userData.model && hasShippedTwin(mesh.userData.model);
   const far = (painted || mesh.userData.role === 'leaf') && (thinShadowsFrom !== Infinity || farTrees > 0 || farPainted > 0)
-   ? own ?? farParts(mesh.userData.model)?.[mesh.userData.part]?.geometry : null;
+   ? farParts(mesh.userData.model)?.[mesh.userData.part]?.geometry : null;
   record.painted = painted;
   // What the far mesh is drawn with: the middle version where the tier asks
   // for one and the model has one, else the twin. A part the middle version
   // left as it was (a small trunk) has no far mesh and is drawn whole.
-  const mids = midShare > 0 && painted && !own && mesh.userData.model ? midParts(mesh.userData.model, midShare) : null;
+  const mids = midShare > 0 && painted && mesh.userData.model ? midParts(mesh.userData.model, midShare) : null;
   const midGeo = mids?.[mesh.userData.part]?.geometry;
   // A PART WITH NO MIDDLE VERSION STILL GOES TO ITS TWIN (the frame-rate pass,
   // found by the first sweep of every landscape). A trunk is left out of the

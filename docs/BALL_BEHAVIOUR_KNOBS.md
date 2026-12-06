@@ -43,6 +43,34 @@ rest. Every green is checked against every club that lands on one.
 | Fairway firmness (`courseFirmness`) | soft, medium, firm | the same on tees, fairways, semi-rough and rough: how high and how often a drive bounces, how far it runs |
 | `CONDITION_PRESETS` | Everyday, Club, Tournament | the three at once: 8.5 / soft / medium, 10 / medium / medium, 12 / firm / firm |
 
+## A wet hole — `WET_STEPS` and `WET_STIMP` in `src/wet-play.js`
+
+A hole wet by the round's weather (weather.js `weatherAt`, wetness 0 to 1)
+plays a step or two softer: `wetTurf` moves `greenFirmness` and
+`courseFirmness` toward soft by `WET_STEPS.green` and `.course` firmness steps
+per unit of wetness (both 2, PLACED: wetness 0.5 is one step, taken as about
+one irrigation cycle; RESEARCH, *Weather (piece 2): step C4*). It never goes
+below Soft, so on a medium course wetness 0.5 to 1 plays the same. Since 5
+December 2026 its green also putts a little slower: the Stimp drops
+`WET_STIMP` feet per unit of wetness (2, PLACED: about 1 ft after a shower),
+never under the Stimp range's 6 ft. It never touches sand, water or the wild
+grounds. Every reader of the green's speed takes the hole's conditions from
+main.js `holeTurf` (the roll, the putt meter, the blue stop, the computer
+golfers' putts); the Turf menu shows the player's own setting. Steady weather (every
+round until C6 offers a choice) changes nothing. Which holes are wet comes
+from the round's weather seed: the course's seed with the round's own id
+(stroke-wind.js `roundWeatherSeed`, PLACED since step C5), so the same course
+played again has other weather; a friend playing a challenge in the
+challenger's weather choice gets the challenger's.
+
+| You want | Reach for |
+|---|---|
+| Rain to soften the fairways more or less | `WET_STEPS.course` |
+| Rain to soften the greens more or less | `WET_STEPS.green` |
+| Wet greens to putt more or less slowly | `WET_STIMP` (2 ft of Stimp a unit of wetness, about 1 ft after a shower, never under 6 ft; PLACED; the owner's "a little slower when wet", 4 December 2026) |
+| How fast the course wets and dries | weather.js `WET_PER_RAIN`, `DRY_PER_HOLE` |
+| A soaked course softer than Soft | not possible with this lever: turf.js reads no firmness below -1 |
+
 ## Per-surface table — `SURFACES` in `src/turf.js`
 
 One row per surface. A column written `[soft, medium, firm]` moves with that
@@ -105,6 +133,19 @@ landing angle and time in the air, not only carry.
 | `spinTau` | how fast spin dies in the air: spin at landing, so everything a ball does on a green |
 | `windHeight`, `windShear`, `windFloor` | the height the stated wind is at, and how much slower it is near the ground: how much less a low shot is moved than a high one |
 
+### How hard the round's wind blows — `WIND_LEVELS` in `src/settings-schema.js`
+
+The stated wind is the ROUND's since schema 49 (piece 2, step C6), never the
+course's. Its strength is one of the owner's four (5 December 2026): **No
+wind 0, Light 4, Medium 10, Strong 16 mph**; a round starts on Light
+(`DEFAULT_WIND_LEVEL`). Its bearing is drawn fresh each round (stroke-wind.js
+`roundWindDirection`). Fixed where scores must compare (PLACED): practice
+challenges, the challenge of the week, the studio's preview and a tour event
+without its own at 4 mph toward 65 degrees (`STEADY_WIND`); the range at 0.
+"Changing" weather moves the strength and bearing around the round's
+(weather.js). Change a level's mph here, and every round at that level
+plays it; a saved round in progress keeps the numbers it carries.
+
 ## The hole — `CUP` in `src/cup.js`
 
 | Knob | What it changes |
@@ -145,6 +186,8 @@ the 1.3 and the 0.4 in physics.js `simulateShot`'s trunk block.
   anywhere; both fall out of the numbers above. A request to "make it lip out
   less" is a request about `rimE` or `rimMu`.
 - **Graphics quality.** No tier touches a played surface.
+- **A wet hole's conditions.** Weather never writes into `settings.turf`; a
+  wet hole's conditions exist only for the flight (main.js `holeTurf`).
 - **The firm green.** It is fitted to the USGA and R&A's launcher measurements
   as one piece (`tilt`, `eHi`, `mu`, `shear`, `arm` together). Moving one alone
   breaks the `firmgreen` section of the bench.

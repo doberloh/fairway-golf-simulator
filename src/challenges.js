@@ -219,6 +219,9 @@ export const CHALLENGE_RULE_ROWS = [
  ['PUTTING', 'HOLE OUT', 'Every putt is holed'],
  ['OUT OF BOUNDS', 'RULES OF GOLF', 'Stroke and distance'],
  ['LIE PENALTY', 'ON', 'Rough and sand cost ball speed'],
+ // The air is fixed too (piece 2, step C6): 4 mph toward 65 degrees, no
+ // weather (main.js `roundAir('challenge')`).
+ ['WEATHER', 'LIGHT WIND, SETTLED', 'The same air every time'],
 ];
 
 export const challenge = id => CHALLENGES.find(c => c.id === id) || null;

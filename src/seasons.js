@@ -1,52 +1,46 @@
 // SEASONS (the US landscapes goal, 2 November 2026; PLAN.md section 3, local).
-// Which season a date falls in, which season a round is played in, and what
+// Which season a round is played in, and what
 // a landscape looks like then. Pure: no DOM, no three.js; tests/seasons.test.mjs.
 //
-// The owner's answers: a round's season is chosen when it starts -- today's
-// (from the date, the default) or one the player picks -- and saved with the
-// round, so a resumed round looks as it did. Snow is for looks only: a season
-// never changes how a ball plays. Autumn is a season everywhere.
-//
-// Meteorological seasons, by whole months (PLACED: simpler than the
-// equinoxes and what weather services report): spring March-May, summer
-// June-August, autumn September-November, winter December-February. A
+// The owner's answers: a round's season is chosen when it starts -- summer
+// unless the player picks spring or autumn (schema 50; the date no longer
+// picks it) -- and saved with the round, so a resumed round looks as it did.
+// A season never changes how a ball plays. Autumn is a season everywhere. A
 // tropical landscape (the record's `tropical`: the Keys, Hawaii) has one
-// green look the year round, so its season is always summer and only its
-// flowering would change.
+// green look the year round, so its season is always summer.
 //
-// All four are drawn since the goal's step 9 (3 November 2026): each species
-// in its own season's colours (src/season-tints.js, from the packs' specs),
-// deciduous trees bare in winter, the ground's turf and snow by region
-// (`seasonPalette`, below). Looks only: a season never changes a ball.
+// Drawn from the goal's step 9 (3 November 2026; winter, the fourth, was
+// removed with its drawing code after schema 50): each species in its own
+// season's colours (src/season-tints.js, from the packs' specs), the ground's
+// turf by region (`seasonPalette`, below). Looks only: a season never changes
+// a ball.
 
 import {GROUND_TINT} from './grounds.js';
 import {turfLadder} from './turf-ladder.js';
-export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
-// The seasons the game can draw so far. Step 9 lists all four.
+// THREE SEASONS, SUMMER THE DEFAULT (schema 50; the owner, 5 December 2026:
+// "please make the default season summer for everything. Not 'current
+// season'. ... I think we should remove winter entirely and just keep the
+// three seasons"; "Can we make season a weather setting when you are setting
+// up the round?"). The season is the ROUND'S now, a play key like the wind
+// (settings-schema.js PLAY_KEYS), not the course's. 'today' (the date's
+// season) and 'winter' are gone as choices: anything that is not spring or
+// autumn is summer. Winter's drawing code (snow by region, snow on the tops,
+// bare trees, the far trees' and roofs' snow) went with it.
+export const SEASONS = ['spring', 'summer', 'autumn'];
+export const DEFAULT_SEASON = 'summer';
+// The seasons the game can draw.
 export const DRAWN = SEASONS;
 
-const BY_MONTH = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer',
- 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
-
-// The season on a date in the northern hemisphere (every landscape so far is
-// north of the equator; `south` flips it for one that is not).
-export function seasonOf(date = new Date(), {south = false} = {}) {
- const s = BY_MONTH[date.getMonth()];
- return south ? SEASONS[(SEASONS.indexOf(s) + 2) % 4] : s;
+// A round's season: spring, summer or autumn as chosen; anything else (an old
+// save's 'today' or 'winter', a missing key, a hand-made value) is summer. A
+// tropical landscape is always summer: it has one green look the year round.
+export function roundSeason(choice = DEFAULT_SEASON, {tropical = false} = {}) {
+ if (tropical) return DEFAULT_SEASON;
+ return SEASONS.includes(choice) ? choice : DEFAULT_SEASON;
 }
 
-// A round's season: `choice` is 'today' or one of SEASONS; anything else is
-// today's. A tropical landscape is always summer. The answer is a season the
-// game can draw (DRAWN), so an old or hand-made save never asks for a look
-// that does not exist.
-export function roundSeason(choice = 'today', {date = new Date(), tropical = false} = {}) {
- if (tropical) return 'summer';
- const s = SEASONS.includes(choice) ? choice : seasonOf(date);
- return DRAWN.includes(s) ? s : 'summer';
-}
-
-// Is `choice` something a round may carry: 'today' or a season.
-export const validSeasonChoice = choice => choice === 'today' || SEASONS.includes(choice);
+// Is `choice` something a round may carry: one of the three seasons.
+export const validSeasonChoice = choice => SEASONS.includes(choice);
 
 // What a landscape record changes in a season: a partial record laid over it
 // (the turf, the leaves, the light), from the record's own `seasons` table.
@@ -56,27 +50,6 @@ export function seasonLook(record, season) {
  return record.seasons[season] || {};
 }
 
-// WINTER BY REGION (PLAN.md section 3: snow, frost, dormant or green; PLACED
-// from the regions' climates). Snow lies on the rough of the north and the
-// mountains, frost greys the turf of the mild north-west and the uplands,
-// the South's and the deserts' bermuda goes dormant straw-gold, and the
-// tropics stay green (they never leave summer: roundSeason).
-export const WINTER = {
- alaska: 'snow', mountain: 'snow', northwoods: 'snow', northeast: 'snow', midwest: 'snow', plains: 'snow', lakeshore: 'snow',
- appalachia: 'frost', highdesert: 'frost', pnw: 'frost', redwood: 'frost', links: 'frost',
- south: 'dormant', texas: 'dormant', desert: 'dormant', california: 'dormant',
- florida: 'green', hawaii: 'green',
-};
-// A landscape that winters unlike its region: a Las Vegas resort is overseeded and
-// stays green (the owner, 5 November 2026: "Winter should stay green"; the USGA
-// says water limits are ending full overseeding there: RESEARCH).
-// The landscape's own key is `dresort` since the rename (the regions' table
-// maps the old `desertresort` to it), so the line above had stopped reaching
-// it and Desert Resort wintered as the desert's dormant straw. Desert
-// Mountain's rough is green grass too since 30 November 2026, and the owner,
-// asked that night whether the two should stay green in winter: "Stay Green.
-// Winter in the desert doesn't change on golf courses."
-export const WINTER_OF = {desertresort: 'green', dresort: 'green', dmountain: 'green'};
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
 // HOW GREEN EACH LANDSCAPE'S ROUGH IS, SPRING, SUMMER AND AUTUMN (the owner, 4
@@ -118,13 +91,11 @@ export const GREEN = {
 export const roughGreen = (key, season) => GREEN[key]?.[['spring', 'summer', 'autumn'].indexOf(season)] ?? 0;
 // THE GROUND IN A SEASON: the record's turf and tree colours moved toward the
 // season's (fractions PLACED from the pictures): spring a fresher green,
-// autumn the rough gone gold, winter by the region's WINTER -- snow whitens
-// the rough (fairways and greens are kept clear, so only a touch reaches
-// them), frost greys it, dormant turns it straw. Summer is the record, with its
+// autumn the rough gone gold. Summer is the record, with its
 // rough as green as GREEN says. Spring went further on 4 November 2026 (the
 // owner: "Spring doesnt look too much different across the landscapes"): at
 // .18 of the way to fresh green its rough could not be told from summer's.
-const SPRING = '#7ab84a', AUTUMN = '#c09a4a', SNOW = '#eef2f4', FROST = '#b8c0b4', STRAW = '#c8b47a';
+const SPRING = '#7ab84a', AUTUMN = '#c09a4a';
 // A REAL SUMMER FOR A LANDSCAPE BUILT AS ITS AUTUMN (the owner, 4 November 2026:
 // "For new england summer make it not autumn. make it real summer. Autumn can
 // just be real autumn"): everything in the record that is October. The hills
@@ -144,8 +115,7 @@ function realSummer(bio) {
 // November 2026): whatever a season does to the fairway, the semi-rough,
 // fringe and green are stepped off it again, so they never part from it --
 // before, spring moved the fairway and fringe and never the green, and the
-// semi-rough went greener with the rough. Snow lying on the semi-rough is
-// weather, not grass, and stays.
+// semi-rough went greener with the rough.
 // Only a landscape the ladder made (biomes.js, `turfAsWritten`), and only
 // what changes: a season that leaves the fairway alone hands back no fringe
 // or green, and the semi-rough is always the ladder's -- never the rough's
@@ -153,15 +123,14 @@ function realSummer(bio) {
 export function seasonPalette(bio, season, region) {
  const out = seasonColours(bio, season, region);
  if (!bio?.turfAsWritten) return out;
- const snow = season === 'winter' && (WINTER_OF[bio.key] ?? WINTER[region] ?? 'frost') === 'snow';
  const res = {...out};
- if (!snow) delete res.semi;
- if (out.fairway) { const ladder = turfLadder(out.fairway); res.fringe = ladder.fringe; res.green = ladder.green; if (!snow) res.semi = ladder.semi; }
+ delete res.semi;
+ if (out.fairway) { const ladder = turfLadder(out.fairway); res.fringe = ladder.fringe; res.green = ladder.green; res.semi = ladder.semi; }
  return res;
 }
 function seasonColours(bio, season, region) {
  if (!bio) return {};
- const green = season === 'winter' ? 0 : roughGreen(bio.key, season);
+ const green = roughGreen(bio.key, season);
  // The rough and the pale tint the ground lays over it (renderer.js) as green
  // as the season has them; the season's own colour goes on top of that.
  const base = k => mix(bio[k].toLowerCase(), RICH, k === 'semi' ? green * .5 : green);
@@ -201,30 +170,6 @@ function seasonColours(bio, season, region) {
   if (Object.keys(tints).length) out.groundTints = tints;
  }
  else if (season === 'autumn') { put('rough', AUTUMN, .3); put('semi', AUTUMN, .12); }
- else if (season === 'winter') {
-  const w = WINTER_OF[bio.key] ?? WINTER[region] ?? 'frost';
-  if (w === 'snow') {
-   // A landscape whose record IS its autumn goes further, as in spring: at
-   // .85 and .75 its snow was cream with orange showing through (4 November
-   // 2026, the picture of a New England wall; PLACED).
-   const autumnal = !!bio.leafFall;
-   // No leaf litter through it either (ground.js litterAmount), and the
-   // fallen leaves' patches one colour under it (ground.js litterVary): their
-   // pink and yellow tiles showed on snow.
-   out.litter = null; out.litterVary = 0;
-   // New England's low orange sun is its autumn: a winter's is whiter (PLACED).
-   if (autumnal) out.sunColor = '#fff0dc';
-   put('rough', SNOW, autumnal ? .96 : .85); put('semi', SNOW, autumnal ? .6 : .45); put('bank', SNOW, .6); put('fairway', FROST, .15);
-   // The natural grounds under the snow too (grounds.js GROUND_TINT and the
-   // record's groundTints): a winter with orange leaf litter under bare
-   // trees read as autumn through the snow (3 November 2026). Rock keeps
-   // more of itself. Fractions PLACED from the New England picture.
-   out.groundTints = Object.fromEntries(Object.entries({...GROUND_TINT, ...(bio.groundTints || {})})
-    .map(([k, v]) => [k, mix(v.toLowerCase(), SNOW, k === 'rock' || k === 'scree' ? .35 : autumnal ? .94 : .75)]));
-  }
-  else if (w === 'frost') { put('rough', FROST, .35); put('semi', FROST, .2); put('fairway', FROST, .1); }
-  else if (w === 'dormant') { put('rough', STRAW, .45); put('semi', STRAW, .3); put('fairway', STRAW, .18); }
- }
  const woods = farWoodsInSeason(bio, season, region);
  if (woods) out.farForest = woods;
  return out;
@@ -264,36 +209,18 @@ export function bloomIn(key, season) {
  return spring ? {amount: spring / (last - first + 1), colours} : null;
 }
 
-// The far woods of a broadleaf forest turn with it: gold-brown in autumn,
-// bare grey-brown in winter (PLACED). A conifer forest's stay green.
+// The far woods of a broadleaf forest turn with it: gold-brown in autumn
+// (PLACED). A conifer forest's stay green.
 const BROADLEAF_WOODS = new Set(['northeast', 'midwest', 'appalachia', 'south', 'texas', 'plains', 'lakeshore']);
 export function farWoodsInSeason(bio, season, region) {
  const f = bio?.farForest;
  // Every broadleaf forest's far woods in new leaf in spring, paler and fresher
  // than summer's (4 November 2026; before, only New England's changed).
  const springGreen = season === 'spring';
- if (!f?.colors || !BROADLEAF_WOODS.has(region) || (season !== 'autumn' && season !== 'winter' && !springGreen)) return null;
- // Winter at .85: New England's summer record is already its autumn, and
- // .55 of the way from orange still read orange (3 November 2026). Its spring
- // woods are green for the same reason (PLACED).
- // Under snow they are paler than bare wood alone (PLACED).
- const to = springGreen ? (bio.leafFall ? '#7c9c52' : '#8fb05a') : season === 'autumn' ? '#b0703a' : WINTER[region] === 'snow' ? '#a9a6a0' : '#7a6e62', t = season === 'autumn' ? .45 : springGreen && !bio.leafFall ? .4 : .85;
+ if (!f?.colors || !BROADLEAF_WOODS.has(region) || (season !== 'autumn' && !springGreen)) return null;
+ // New England's spring woods at .85: its summer record is already its
+ // autumn, and .55 of the way from orange still read orange (3 November
+ // 2026; PLACED).
+ const to = springGreen ? (bio.leafFall ? '#7c9c52' : '#8fb05a') : '#b0703a', t = season === 'autumn' ? .45 : springGreen && !bio.leafFall ? .4 : .85;
  return {...f, colors: f.colors.map(c => (/^#[0-9a-f]{6}$/i.test(c) ? mix(c.toLowerCase(), to, t) : c))};
 }
-// Bare in winter: a broadleaf tree that drops its leaves -- not an evergreen,
-// a palm, a cactus or a ground plant (each set is the caller's: vegetation.js
-// knows its species). Drawn with no leaf or flower parts, the limbs only.
-export const bareInWinter = (kind, {evergreen, palms, ground}) => !evergreen.has(kind) && !palms.has(kind) && !ground.has(kind);
-// THE WILD GROUND IN A SNOW WINTER (4 November 2026, the first pictures of a
-// wall: orange bracken stood a metre wide on the snow, and lime shrubs and
-// yellow huckleberry flowers with it). A fern lies flat under the snow, so it
-// is not drawn; a plant with no winter of its own in its pack goes dull, with
-// no flower or berry. Drawing only: nothing a ball meets moves. PLACED.
-export const UNDER_SNOW = new Set(['fern', 'swordfern', 'bracken', 'sorrel']);
-export const dullInWinter = leaf => mix(leaf.toLowerCase(), '#6e6a54', .65);
-// Long grass with no winter of its own, in a snowy one: cured to pale straw,
-// its heads with it, and knocked down to this share of its height (PLACED: it
-// stood in New England's snow in the landscape's autumn orange, the Badlands'
-// wheatgrass green).
-export const curedInWinter = hex => mix(hex.toLowerCase(), '#c4b48c', .8);
-export const SNOW_GRASS_HEIGHT = .6;

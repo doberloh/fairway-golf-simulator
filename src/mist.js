@@ -28,7 +28,7 @@ import {INSTANCED_WORLD_POINT} from './world-point.js';
 // in any way you would notice: three logged nothing, and the WebGL warnings it
 // did produce were suppressed after the first few. The scene rendered as a flat
 // wash of sky, with only the objects this patch SKIPS -- the Line2 aim line,
-// the cloud meshes -- still drawing. The terrain geometry was there the whole
+// the 3D cloud meshes of the time -- still drawing. The terrain geometry was there the whole
 // time; the aim line proved it by following the contours of ground you could
 // not see.
 //
@@ -356,7 +356,7 @@ vec3 applyMist(vec3 color){
 `;
 
 export function applyMistTo(material, uniforms) {
- if (!material || material.userData.mist || material.userData.cloudMesh) return;
+ if (!material || material.userData.mist) return;
  const previous = material.onBeforeCompile;
  material.onBeforeCompile = function (shader, renderer) {
   // Same discipline as the cloud shadows: CSM and windMaterial both ASSIGN

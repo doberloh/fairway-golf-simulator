@@ -2,6 +2,7 @@ import * as T from 'three';
 import {random} from './course.js';
 import {biomeOf} from './biomes.js';
 import {regionOf} from './regions.js';
+import {CROWN_GLOW_CEIL,CROWN_GLOW_BEHIND_POW,CROWN_GLOW_EDGE_POW,CROWN_GLOW_GAIN} from './daylight.js';
 // Locally generated, tileable albedo + relief. Different turf cuts have their
 // own blade scale and coverage; exposed land changes with the biome.
 // The scene's one toon ramp.
@@ -91,10 +92,85 @@ export function toonRamp(view){
 // with no constants of its own, and the sun's colour on top where the sun
 // stands behind the crown. Times the surface's colour, so a red maple's rim is
 // red. Chained after any other `onBeforeCompile` (windMaterial).
-export function rimLit(material,strength=.35){
+//
+// A PAINTED CROWN'S PROGRAM WITHOUT ITS SHADOW-RECEIVING CODE, BUILT AND
+// SWITCHED OFF (piece 2 of the 1.0 work, step B2's saving, R1; RESEARCH.md
+// *Step B2: crowns that glow at a low sun*; see CROWN_SHADOW_CODE below for
+// why it is off). What it does when on: every mesh drawn with this material -- the painted leaf parts
+// vegetation.js addModelSpecies builds, and instance-cull.js's far, tiny,
+// fade, see-through and shadow-twin copies of them -- has `receiveShadow`
+// false (vegetation.js, A PAINTED CROWN DOES NOT RECEIVE THE SHADOW MAP). But
+// three makes that a uniform, not part of the program, so the program was
+// still built with USE_SHADOWMAP: a world position, a shadow normal and one
+// shadow coordinate per map (three on High and Ultra) on every crown vertex,
+// handed on as varyings, and on High and Ultra CSM's cascade selection on
+// every crown pixel, all to multiply by a shadow that is never read. The head
+// below takes USE_SHADOWMAP away again in both stages (three puts its own
+// defines before the body, and works the light counts in as plain numbers, so
+// the counts are untouched). With no shadow map named, CSM's chunk takes its
+// own one-light branch, the same light for a pixel that receives none.
+// Under floodlights a spot light's coordinate is worked out outside
+// USE_SHADOWMAP and stays, as three needs it for a spot's projected picture.
+// THE TRAP, when on: a mesh on this material can never receive a shadow,
+// whatever its flag says. The casting is untouched (three's own depth material).
+// CROWN_SHADOW_CODE true is the build before, to the byte, and IT IS TRUE:
+// R1 is built and SWITCHED OFF (3 December 2026). With it off (false), the
+// smoke journey `floodlit-night` (Ultra, lights switched on early in a
+// round) froze 0.7 to 4.4 s in 6 of 16 runs beside the owner's game, the
+// build before in 0 of 14; no program is created or linked at the switch in
+// either build, and the cause was not found (RESEARCH.md *Step B2*, R1).
+// Open work under the piece 2 entry in TODO.md. Not measured either way.
+export const CROWN_SHADOW_CODE=true;
+export const CROWN_NO_SHADOW_HEAD='#ifdef USE_SHADOWMAP\n#undef USE_SHADOWMAP\n#endif\n';
+// THE CROWN GLOW, ON IN THE GAME on every tier (piece 2, step B2; the
+// owner's pick of 5 December 2026 from pictures: "B: Bolder 1, brighter
+// leaves"). Every painted crown's direct light is three's toon light with
+// the glow: at a low sun (`crownGlow`, daylight.js solarState, written by the
+// renderer into the view's one uniform every frame: one program whatever the
+// hour), where the crown stands between the eye and the sun, its ramp
+// coordinate is pulled toward CROWN_GLOW_CEIL by the weight glow x behind^2 x
+// edge and the sun's term on the leaf is times (1 + 1.5 x weight)
+// (daylight.js crownGlowAt, the same numbers). It passes the crown's sunlit
+// side on purpose (daylight.js says why). Only the sun's light (`isSun`),
+// never a lamp; the term is times `directLight.color`, so the sun's
+// zero-strength twin on High and Ultra adds nothing. One ramp read, no branch.
+// Passed over: mild, medium, strong, bold2 (light through the leaves), bold3
+// (a golden edge). A capture can take it out (renderer.js `setCrownGlowPick`
+// with 'off', `view.crownGlowOff`): the crown's text and program key are then
+// the build before the glow's to the character (tests/crown-glow-trial.test.mjs
+// pins them); nothing in the game does. No view (no uniform to drive): no glow.
+// R1 (CROWN_SHADOW_CODE) is untouched and stays off.
+export const CROWN_GLOW_ANCHOR='#include <lights_toon_pars_fragment>';
+const timesGlsl=(x,n)=>Array(n).fill(x).join('*');
+export const CROWN_GLOW_GLSL=`
+uniform float crownGlow;
+#if defined( USE_GRADIENTMAP ) && NUM_DIR_LIGHTS>0
+void RE_Direct_Crown(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in ToonMaterial material,inout ReflectedLight reflectedLight){
+ float base=dot(geometryNormal,directLight.direction)*.5+.5;
+ float isSun=step(.9999,dot(directLight.direction,directionalLights[0].direction));
+ float behind=max(dot(-geometryViewDir,directLight.direction),0.);
+ float edge=1.-max(dot(geometryNormal,geometryViewDir),0.);
+ float w=crownGlow*isSun*${timesGlsl('behind',CROWN_GLOW_BEHIND_POW)}*${timesGlsl('edge',CROWN_GLOW_EDGE_POW)};
+ float coord=mix(base,max(base,${CROWN_GLOW_CEIL.toFixed(3)}),w);
+ vec3 irradiance=vec3(texture2D(gradientMap,vec2(coord,0.)).r)*directLight.color;
+ reflectedLight.directDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor)*(1.+${CROWN_GLOW_GAIN.toFixed(3)}*w);
+}
+#undef RE_Direct
+#define RE_Direct RE_Direct_Crown
+#endif`;
+export function rimLit(material,strength=.35,view=null){
  const compile=material.onBeforeCompile,key=material.customProgramCacheKey;
- material.customProgramCacheKey=()=>key.call(material)+'-rim'+strength;
- material.onBeforeCompile=shader=>{compile?.(shader);shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ const glows=()=>!!view&&view.crownGlowOff!==true;
+ material.userData.crownRim=true;
+ material.customProgramCacheKey=()=>key.call(material)+'-rim'+strength+(glows()?'-glow':'');
+ material.onBeforeCompile=shader=>{compile?.(shader);
+  if(glows()){
+   if(!shader.fragmentShader.includes(CROWN_GLOW_ANCHOR))throw Error('rimLit: the crown glow\'s anchor is missing');
+   shader.uniforms.crownGlow=view.crownGlowU??={value:0};
+   shader.fragmentShader=shader.fragmentShader.replace(CROWN_GLOW_ANCHOR,CROWN_GLOW_ANCHOR+CROWN_GLOW_GLSL);
+  }
+  if(!CROWN_SHADOW_CODE){shader.vertexShader=CROWN_NO_SHADOW_HEAD+shader.vertexShader;shader.fragmentShader=CROWN_NO_SHADOW_HEAD+shader.fragmentShader;}
+  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  #if NUM_HEMI_LIGHTS>0
  {vec3 toEye=normalize(vViewPosition);float edge=1.-clamp(dot(normal,toEye),0.,1.);edge*=edge;edge*=edge;
   vec3 rim=hemisphereLights[0].skyColor;
@@ -174,7 +250,99 @@ export function surfaceTextures(biome,kind){
 // freely each moves (`flex`, 0 rooted to 1 a leaf tip). The rustle on top of
 // the bend follows it, so a crown's outer lobes flutter and its core holds
 // still, instead of every leaf vertex shivering alike.
-export function windMaterial(material,view,strength=1,ground=false,crown=false,leaf=true,rooted=false,flexed=false){
+//
+// THE GRASS KEEPS ALL OF THE ABOVE; EVERYTHING ELSE THAT MOVES IS A BODY
+// (piece 2, 5 December 2026). The owner, of the trees and everything else
+// that is not grass: "It kinda looks like you are on an acid trip. Not that
+// the wind is moving the trees." What did it, read from the code
+// (docs/studies/fairway-1-0/p2-sway/DESIGN.md, local): the leaf rustle was one
+// 1.9 m plane wave rolling through every crown on the course in a fixed
+// direction whatever the wind, up to 16 cm on a tree and a bush alike, so
+// lobes swelled and squashed and whole stands rippled as one sheet; it ran at
+// No wind (breeze never falls below .55); small plants were four times as
+// free, the round flowers slid whole and the ferns sheared; and each tree
+// rocked on one pure sine you could count.
+// `body` (an options object, the ninth argument: {body: true, unit}) is what
+// trees, shrubs, palms, flowers, heath and ferns take now:
+// - The foot is still and the plant leans as one body along the wind, the
+//   cantilever bend from its root as before, curved back to its length.
+// - The lean is a share of the plant's height by the wind's LEVEL: with
+//   w = mph / 16, 0.85% x w^1.5 of the height (Light 0.1%, Medium 0.42%,
+//   Strong 0.85%), times (1 + 1.2 gust) and a sway of a third of it; at its
+//   peak at Strong 2.2% of the height on the trunk, 2.6% at an outer spray.
+//   NOTHING moves at No wind.
+// - Only the gust field's big bands (the grass's own 45 m by 160 m octave,
+//   carried downwind at the wind's speed, the small octave replaced by its
+//   mean): a front bends the rough and then the trees, and a crown no longer
+//   twitches to the 2-second ripples.
+// - Its own sway at 3 H^-0.75 a second as before, but two sines a golden
+//   ratio apart that calm between gusts: no loop to count.
+// - Limbs and sprays more toward their tips: a vertex's weight is how far
+//   out from the trunk's axis it is (2 x distance / height, to 1), on every
+//   model -- not `flex`, which means height in one pack and outwardness in
+//   another. Under a gust they lean further and dip a little.
+// - Foliage (`leaf`) flutters at most 2.6 cm at Strong, along the wind, on
+//   a 6 m wave carried downwind: each lobe moves as one piece.
+// `unit`: the model's own height in its units when it is not 1 (a fern frond
+// is .26), so the bend is measured on the plant's real height.
+// A `strength` of 0 (the fallen sticks) is drawn still: no gust work at all.
+// PLACED: every number in this block.
+// THE BODY'S OWN SWAY (5 December 2026; the owner, having played it: "The
+// trees are not moving enough IMO."). The lean above was a few millimetres to
+// a few centimetres of back and forth, under a pixel at 60 m. On top of it,
+// unchanged, the whole body now swings back and forth at its own period (the
+// same two sines), by height x strength x K x sqrt(level), K .015, at half of
+// that between gusts and all of it in one, with a crosswind part of .4: on a
+// 15 m broadleaf 11 to 22 cm peak to peak at Light, 18 to 36 at Medium, 22 to
+// 45 at Strong. Its three numbers are one uniform, `bodySway` (view-wind.js
+// BODY_SWAY, bodySwayOf, written by the renderer each frame from the round's
+// wind, sqrt included), so a "more" or "less" is a value, not a new program.
+// x is 0 at No wind: nothing moves. Without a view's uniform it is still.
+const NO_BODY_SWAY = {value: new T.Vector3(0, .5, .2)};
+export function windMaterial(material,view,strength=1,ground=false,crown=false,leaf=true,rooted=false,flexed=false,{body=false,unit=1}={}){
+ if(strength===0||body){
+  const still=strength===0,S=strength.toFixed(3),U=(+unit).toFixed(3);
+  material.onBeforeCompile=shader=>{
+   if(!still){
+    shader.uniforms.foliageTime=view.foliageTime;shader.uniforms.breeze=view.breeze;
+    shader.uniforms.windVec=view.windVec;shader.uniforms.sway=view.sway??{value:1};
+    shader.uniforms.bodySway=view.bodySway??NO_BODY_SWAY;
+    shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+uniform float foliageTime; uniform float breeze; uniform vec2 windVec; uniform float sway; uniform vec3 bodySway;${rooted?'\nattribute vec4 treeRoot;':''}
+/* Hash without Sine, (c)2014 David Hoskins, MIT: THIRD_PARTY_NOTICES.txt */float gustHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float gustNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gustHash(i),gustHash(i+vec2(1.,0.)),f.x),mix(gustHash(i+vec2(0.,1.)),gustHash(i+vec2(1.,1.)),f.x),f.y);}`);
+   }
+   shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=vec4(transformed,1.0);
+  #ifdef USE_INSTANCING
+   mvPosition=instanceMatrix*mvPosition;${still?'':`
+   // The wind's level, 0 at No wind to 1 at Strong (breeze is .55 + .07 a mph).
+   float windW=clamp((breeze-.55)*.8929,0.,1.),windA=windW*sqrt(windW);
+   vec3 root=${rooted?'treeRoot.xyz':'instanceMatrix[3].xyz'};float H=${rooted?'treeRoot.w':'length(instanceMatrix[1].xyz)'}*${U};
+   float L=H*sway*${S}*.0085*windA;
+   if(L>0.){
+    vec2 across=vec2(-windVec.y,windVec.x);
+    float carry=max(1.5,(breeze-.55)/.07*.447);
+    float gust=smoothstep(.35,.8,gustNoise(vec2((dot(root.xz,windVec)-carry*foliageTime)/45.,dot(root.xz,across)/160.))*.75+.125);
+    float phase=fract(root.x*.618+root.z*.382)*6.2832;
+    vec3 rel=mvPosition.xyz-root;float len=length(rel);
+    float up=clamp(rel.y/H,0.,1.2),shape=up*up*(3.-up)*.5;
+    float swing=clamp(3.*inversesqrt(H*sqrt(H)),.12,1.2)*6.2832*foliageTime;
+    float s1=sin(swing+phase),s2=sin(1.618*swing+2.4*phase),calm=.3+.7*gust;
+    float limb=clamp(2.*length(rel.xz)/H,0.,1.);limb*=limb;
+    float bend=L*(1.+1.2*gust+.35*calm*(.62*s1+.38*s2))*(1.+.2*limb);
+    rel.xz+=(windVec*bend+across*(L*.25*calm*(s1-s2)))*shape;
+    float bodyA=H*sway*${S}*bodySway.x*(bodySway.y+(1.-bodySway.y)*gust);rel.xz+=(windVec*((.62*s1+.38*s2)*(1.+.2*limb))+across*(bodySway.z*(s1-s2)))*(bodyA*shape);
+    rel.y-=.2*L*gust*limb;
+    if(len>1e-4)rel=normalize(rel)*len;
+    mvPosition.xyz=root+rel;${leaf?`
+    mvPosition.xyz+=vec3(windVec.x,.25,windVec.y)*(sin(1.05*(dot(mvPosition.xz,windVec)-carry*foliageTime)+phase)*min(.03*H*${S},.026*windA)*(.4+.6*gust)*limb*sway);`:''}
+   }`}
+  #endif
+  mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`);
+  };
+  material.customProgramCacheKey=()=>still?'breeze-still':`breeze-body-v2-${strength}-${unit}-${leaf}-${rooted}`;
+  return material;
+ }
  material.onBeforeCompile=shader=>{
   shader.uniforms.foliageTime=view.foliageTime;shader.uniforms.breeze=view.breeze;
   shader.uniforms.windVec=view.windVec;shader.uniforms.sway=view.sway??{value:1};

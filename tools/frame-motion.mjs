@@ -7,7 +7,7 @@
 //
 // tools/frame-look.mjs stops the clock, so it cannot see what only happens in
 // motion: the far shadow maps that now wait up to three frames, the cloud
-// shadows packed for the view, the map redrawn as the ball flies. This runs
+// shade drifting with the clock, the map redrawn as the ball flies. This runs
 // the clock instead, but a VIRTUAL one: every animation frame is exactly 1/60
 // s on performance.now and on the frame's timestamp, and the clock only moves
 // when the tool steps it. So both builds play an identical round -- the same
