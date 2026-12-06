@@ -18,7 +18,7 @@ export const TIPS = [
  {text: 'C shows the whole course from above. C again goes back to your ball.', keys: ['C']},
  {text: 'G looks at your aim point, then the green. Drag to turn round it.', keys: ['G']},
  {text: 'Tab shows every number of your last shot.', keys: ['Tab']},
- {text: 'T opens the tools: mulligan, replay, sim drop, shot views and your bag.', keys: ['T']},
+ {text: 'T opens Tools & settings: mulligan, replay, sim drop, shot views, your bag and every setting.', keys: ['T']},
  {text: 'H hides everything over the course. Esc brings it back.', keys: ['H', 'Esc']},
  {text: '? lists every key.', keys: ['?']},
  // hud-places.js: the map and the Tab numbers keep the place they are dragged to, per device.

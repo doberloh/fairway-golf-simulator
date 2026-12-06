@@ -62,8 +62,8 @@ async function measure(file, withCpu) {
    // A player already made, so the first tee's welcome does not cover the pad (frame-ab's).
    try { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 2, main: 'pprof', profiles: [{id: 'pprof', name: 'Profiler', created: Date.now(), counters: {}, bests: {}, rounds: []}]})); } catch {}
    // Every computer golfer's shot flown in full: the heaviest watching.
-   try { localStorage.setItem('fairway-rules-v1', JSON.stringify({cpuWatch: 'all', cpuChat: p.chat})); } catch {}
-  }, {quality: TIER, frameCap: 0, autoResolution: false, chat: flag('chat', '1') !== '0'});
+   try { localStorage.setItem('fairway-rules-v1', JSON.stringify({cpuWatch: 'all'})); } catch {}
+  }, {quality: TIER, frameCap: 0, autoResolution: false});
   const errors = [];
   page.on('pageerror', e => errors.push(String(e.message).split('\n')[0]));
   await page.goto(`http://127.0.0.1:${port}/`, {waitUntil: 'load'});

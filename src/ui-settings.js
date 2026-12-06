@@ -35,7 +35,15 @@ export const SETTINGS_CATEGORIES = [
 // the pause list had a row or a chip for each and the Tools window repeated
 // half of them. Each tab is a panel renderPanel already draws (`time` is the
 // time-of-day popover, moved in; `monitor` opens its full screen, a setup).
+//
+// TOOLS AND SETTINGS ARE ONE WINDOW (the owner, 5 December 2026: "combine the
+// tools and settings pop up windows please. There is no need for them to be
+// differrent"). The Tools window's tray (#toolsTray: mulligan, replay, sim
+// drop, your bag, shot views, the course code, the window resets) is the
+// first tab, `tools`, lent into the window as `time` lends the clock. It is
+// not a panel: renderPanel never draws it, so it is not in WINDOW_SETTINGS.
 export const SETTINGS_TABS = [
+ ['tools', 'TOOLS'],
  ['camera', 'CAMERA'],
  ['graphics', 'GRAPHICS'],
  ['time', 'TIME OF DAY'],
@@ -46,8 +54,22 @@ export const SETTINGS_TABS = [
  ['sound', 'SOUND'],
  ['monitor', 'LAUNCH MONITOR'],
 ];
-// The panels the window holds (every tab but the one that opens a screen).
-export const WINDOW_SETTINGS = new Set(SETTINGS_TABS.map(t => t[0]).filter(t => t !== 'monitor'));
+// The settings panels the window draws with renderPanel: every tab but the
+// tray (`tools`, lent, not drawn) and the one that opens a screen.
+export const WINDOW_SETTINGS = new Set(SETTINGS_TABS.map(t => t[0]).filter(t => t !== 'monitor' && t !== 'tools'));
+
+// The tab the window shows when it is asked for `want`: that tab if the window
+// holds it, else the tab last used, else TOOLS (where it opens the first time).
+export function windowTab(want, last) {
+ const ok = t => t === 'tools' || WINDOW_SETTINGS.has(t);
+ return ok(want) ? want : ok(last) ? last : 'tools';
+}
+
+// T, and TOOLS in the tool column: open the window on the TOOLS tab, or close
+// it when it is open on any tab (a toggle, as T always was).
+export function toolsKeyStep(windowOpen) {
+ return windowOpen ? {close: true} : {tab: 'tools'};
+}
 export const SETTINGS_SCREENS = new Set(['camera', 'graphics', 'sound']);
 
 // The help line for a row: its own note or tip, else what its label says.

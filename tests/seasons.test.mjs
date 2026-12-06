@@ -1,41 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {SEASONS, DRAWN, seasonOf, roundSeason, validSeasonChoice, seasonLook, seasonPalette, UNDER_SNOW, dullInWinter} from '../src/seasons.js';
+import {SEASONS, DRAWN, DEFAULT_SEASON, roundSeason, validSeasonChoice, seasonLook, seasonPalette, UNDER_SNOW, dullInWinter} from '../src/seasons.js';
+import {roundSeasonChoice} from '../src/settings-schema.js';
 import {BIOMES} from '../src/biomes.js';
 import {grassLook} from '../src/vegetation.js';
 
-test('a date falls in its meteorological season, flipped south of the equator', () => {
- const on = (m, d = 15) => new Date(2026, m, d);
- assert.equal(seasonOf(on(0)), 'winter');
- assert.equal(seasonOf(on(2, 1)), 'spring');
- assert.equal(seasonOf(on(5)), 'summer');
- assert.equal(seasonOf(on(8)), 'autumn');
- assert.equal(seasonOf(on(10, 30)), 'autumn');
- assert.equal(seasonOf(on(11, 1)), 'winter');
- assert.equal(seasonOf(on(5), {south: true}), 'winter');
- assert.equal(seasonOf(on(0), {south: true}), 'summer');
- // Every month has a season, and all four occur.
- assert.deepEqual(new Set(Array.from({length: 12}, (_, m) => seasonOf(on(m)))), new Set(SEASONS));
+// Schema 50 (the owner, 5 December 2026): three seasons, summer the default;
+// 'today' and 'winter' are gone as choices.
+test('three seasons, summer the default; the date no longer picks one', () => {
+ assert.deepEqual(SEASONS, ['spring', 'summer', 'autumn']);
+ assert.equal(DEFAULT_SEASON, 'summer');
+ assert.deepEqual(DRAWN, SEASONS);
 });
 
-test('a round\'s season is today\'s or the one picked, never one the game cannot draw', () => {
- const july = new Date(2026, 6, 4), dec = new Date(2026, 11, 25);
- assert.equal(roundSeason('today', {date: july}), 'summer');
- assert.equal(roundSeason('nonsense', {date: july}), 'summer');
- for (const s of SEASONS) {
-  const got = roundSeason(s, {date: july});
-  assert.ok(DRAWN.includes(got), `${s} -> ${got}`);
-  if (DRAWN.includes(s)) assert.equal(got, s);
- }
- assert.ok(DRAWN.includes(roundSeason('today', {date: dec})));
+test('a round\'s season is the one picked, anything else summer, the tropics always summer', () => {
+ for (const s of SEASONS) assert.equal(roundSeason(s), s);
+ for (const old of ['today', 'winter', 'nonsense', undefined, null, 7]) assert.equal(roundSeason(old), 'summer', String(old));
+ assert.equal(roundSeason(), 'summer');
  // A tropical landscape is always its one green look.
- assert.equal(roundSeason('winter', {date: dec, tropical: true}), 'summer');
+ for (const s of SEASONS) assert.equal(roundSeason(s, {tropical: true}), 'summer');
+ // The schema's own copy of the rule agrees (it imports nothing, so it is written out there).
+ for (const v of [...SEASONS, 'today', 'winter', undefined, 'x']) assert.equal(roundSeasonChoice(v), roundSeason(v), String(v));
 });
 
-test('a choice is today or a season; a season\'s look is the record\'s own table', () => {
- assert.ok(validSeasonChoice('today'));
+test('a choice is one of the three seasons; a season\'s look is the record\'s own table', () => {
  for (const s of SEASONS) assert.ok(validSeasonChoice(s));
+ assert.ok(!validSeasonChoice('today'));
+ assert.ok(!validSeasonChoice('winter'));
  assert.ok(!validSeasonChoice('fall'));
  assert.ok(!validSeasonChoice(undefined));
  const rec = {rough: '#111111', seasons: {autumn: {rough: '#aa6633'}}};
@@ -45,6 +37,9 @@ test('a choice is today or a season; a season\'s look is the record\'s own table
  assert.deepEqual(seasonLook({}, 'autumn'), {});
 });
 
+// The winter cases below test winter's drawing code, which is KEPT though no
+// round can reach it since schema 50 (roundSeason never returns winter), so
+// it still works if winter is ever brought back.
 test('every region has its winter; a season moves the turf, never the greens, and summer nothing', async () => {
  const {WINTER, seasonPalette, bareInWinter} = await import('../src/seasons.js');
  const {REGIONS} = await import('../src/regions.js');

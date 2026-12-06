@@ -323,9 +323,6 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     performance pass*): Desert Resort and Desert Mountain still slower on
     the card after the pass, Redwood Coast level, Southern Pines faster.
     Medium, Ultra, the phone profile and the rough and native spots owed.
-  - Winter on the two desert landscapes is fixed (the owner: "Stay Green.
-    Winter in the desert doesn't change on golf courses."); not seen in a
-    winter round.
   - **The line where the carpet ends** (the owner, shown Badlands at knee
     height: "Yes, fix it"). **Built (RESEARCH, *The carpet's end*), not
     seen played:** the regular rough's light and dark eases to the paint
@@ -1188,26 +1185,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       **Not built:** an online guest's lobby does not show the host's
       weather before the round starts. **Not timed:** the deck's bake at a
       hole's start.
-    - **The crown glow: built in its final form, on in the code on every
-      tier** (the owner's pick on the work page, 5 December 2026, 12:02 pm:
-      "B: Bolder 1, brighter leaves"; daylight.js `CROWN_GLOW_*` and
-      `crownGlowAt`, textures.js `CROWN_GLOW_GLSL` in `rimLit`; RESEARCH,
-      *The glow in its final form*). It passes the crown's sunlit side on
-      purpose. Pictured on all five tiers, the swap between a crown's
-      versions included. The whole suite passes (2,241 tests, none
-      failing), and it measures level on every tier against
-      `bench/ab/2-c6` (5 December, three repeats at noon and one pass at
-      golden hour, nothing past 2% on a mean of three; level is fine for a
-      look the owner picked, and it is not called faster). `floodlit-night`
-      (Ultra) passed 14 runs of 14 with it on, and all 54 smoke journeys
-      pass (5 December, the card free). **Not played by a person.** **To
-      check, by a person:** a round at
-      golden hour, or the Daylight slider near sunset, with trees between
-      you and the sun, on Classic Parkland and the Pacific Northwest: their
-      crowns' edges light up, side-lit and sunlit trees do not. Not seen: in
-      motion, at dawn, the other thirteen landscapes, pale or autumn
-      species and palms, a built course. The crowns' own shading (R1) is
-      still off: the floodlight freeze's cause is open.
+    - **The crowns' own shading (R1) is still off, and the floodlight
+      freeze's cause is open** (what is left of the crown glow entry; the
+      glow itself is finished, DONE.md, *Fairway 1.0, piece 2: the owner's
+      evening look*).
     - **Build step 1, the wind is the round's: BUILT**
       (RESEARCH, *step C6, build step 1*). `SCHEMA_VERSION` 49: `wind` and
       `windDirection` are play keys; `WIND_LEVELS` (none 0, light 4, medium
@@ -1236,58 +1217,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       (Had it been taken back: not a plain revert, e0ff6fc0 changed
       src/vegetation.js beside it, `git apply -R --check` fails at line
       280, and the old ripple would then be driven by the round's wind.)
-      Those figures are the lean alone, before the sway below.
-    - **The trees move more: BUILT, not committed when written, 5 December
-      2026, evening** (the owner, after playing on the Mac mini at 4 and 8
-      to 11 mph: "The trees are not moving enough IMO."; RESEARCH, *The
-      trees move more*). The lean is unchanged; the whole body now swings
-      back and forth on top of it, foot still, at its own period, its size
-      one uniform (view-wind.js `BODY_SWAY`, K .015 PLACED): on a 15 m
-      broadleaf 12 to 24 cm peak to peak at Light, 19 to 40 at Medium, 25 to
-      54 at Strong (it was 3 to 11 mm, 13 to 44 mm, 27 to 89 mm), and still
-      at No wind. Run so far: tests/wind-body, crown-glow, crown-glow-trial,
-      cloud-shadows-wind and view-wind pass; the crown fixture re-pinned
-      (TESTING.md). The whole suite passes (2,242 tests, none failing),
-      `floodlit-night` passed 14 runs of 14 (the crowns' program text
-      changed) and all 54 smoke journeys pass on the build with it (5
-      December, 3:19 to 3:39 pm; another capture job was on the card beside
-      them). The session looked at frame-by-frame sheets at Light only: the
-      trees now show in the difference sheet, where the build before left
-      no trace. Owed:
-      - **Measured level, with the grass's clamp, on every tier** (5
-        December, 6:00 to 7:17 pm, three repeats; RESEARCH, *The trees move
-        more*, the table): no mean passes 2%; from the tee on High and
-        Ultra it leans +1.7% and +0.8%. Not faster. This is not a look
-        picked from pictures, so level is asked of the owner: the work
-        page's question `q-p2-sway-grass-level`. Slower is not acceptable.
-      - **To check, by a person:** the look in motion, at No wind
-        (nothing but grass moves), Light, Medium and Strong (does Strong
-        look blown over: its peak is 3.7% of the height on the trunk, 4.4%
-        at an outer spray).
-    - **The grass's shimmer: FIXED, 5 December 2026, not measured for
-      frame time and not seen by a person** (the owner: "There is a lot of
-      "shimmering" in the new grass? I saw specifically on redwood coast.
-      and some on seaside links."; RESEARCH, *The grass's shimmer*). Piece
-      1's tip ramp (floor.js `RAMP_FRAGMENT`) threw blade-edge pixels far
-      past the tip colour under multisampling: pale and dark one-pixel
-      specks in new places every frame while the camera moves, on every
-      lawn-rough landscape. Now clamped (`clamp(vRamp.y,0.,1.)`, same work);
-      tests/grass-ramp-clamp.test.mjs; the specks measured on a plain
-      build against the one before (RESEARCH). The whole suite passes
-      (2,246 tests, none failing), the ground fingerprints are unchanged
-      and all 54 smoke journeys pass on the build with it (5 December,
-      4:11 to 4:30 pm). Left:
-      - **Measured level with the trees' sway in one job, on every tier**
-        (5 December, 6:00 to 7:17 pm; the trees' entry above and RESEARCH,
-        *The trees move more*, the table). The two were not measured apart,
-        since together they are under 2%. Level is asked of the owner with
-        the sway (`q-p2-sway-grass-level`).
-      - **To check, by a person:** Redwood Coast and Seaside Links while
-        walking and while following a ball: are the specks gone.
-      - Known, not owed: blade edges still crawl under a moving camera at
-        pixel ratio 1 (more than 0.9.24's painted ground did); Seaside's
-        fescue tips and tussocks flicker in the middle distance, older than
-        piece 1 and less than 0.9.24's.
+      Those figures are the lean alone, before the sway (finished: DONE.md,
+      *Fairway 1.0, piece 2: the owner's evening look*).
     - **Why the Mac loses its graphics on the build of 916b48ee: OPEN, 5
       December 2026.** About 80 s after loading it and opening Course
       studio, the Mac's Chrome dropped the WebGL context and refused a new
@@ -1300,16 +1231,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       Nothing is changed for it until the Mac has answered. If neither tree
       program is the cause, the next suspects are the 110 programs linked
       and the 704 MB of shadow cascades re-made at every build on Ultra.
-    - **Shimmer in Course studio: looked for on the fixed build and not
-      found in the grass, 5 December 2026** (RESEARCH, *The grass's
-      shimmer*, Course studio). From the studio's height the fixed build
-      flickers less than 0.9.25 and 0.9.24 in every band; what flickers
-      there when the camera turns is far tree crowns (old) and the
-      green-reading grid, which is on by default in the studio. Blades
-      within 12 m under a walking camera move as large shapes, more than
-      the painted ground did. Nothing changed. Open: whether the owner
-      still sees shimmer on the fixed build, and where (the Mac lost its
-      graphics before that could be looked at).
+      The owner chose not to run the four-build comparison ("Just run the
+      most recent build with all the changes. I don't need comparison.",
+      5 December 2026, 9:24 pm), so the cause stays unknown unless it
+      happens again.
     - **When the graphics are lost: BUILT, 5 December 2026, passes smoke,
       not seen on the Mac** (the owner's Mac mini lost its 3D
       drawing in Course studio at 4:38 pm, froze with no word, and on reload
@@ -1334,6 +1259,62 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         does the box show, does Reload bring back the round through
         Continue, and after a block, does quitting Chrome fully bring the
         game back. (Do not cause a loss on purpose on the desktop.)
+    - **Tools & settings is one window: BUILT 5 December 2026, not tested,
+      not seen by anyone** (the owner: "in game, can we just combine the
+      tools and settings pop up windows please"). The round's Tools and
+      Settings windows are one, titled Tools & settings: its first tab,
+      TOOLS, holds the tray (mulligan, replay, sim drop, My bag, shot views,
+      the course code, the resets); T and TOOLS in the tool column open it
+      on that tab or close it from any tab; the pause list's row (renamed
+      Tools & settings) opens it on the tab last used. The phone's own Tools
+      row in the pause list is gone, and on a phone the ten tabs are one row
+      that slides sideways. PROJECT_HANDOFF, *THE PAUSE LIST IS SIX ROWS AND
+      TOOLS & SETTINGS IS ONE WINDOW*. **To check, by a person:** T toggles
+      from every tab; the tray's buttons still work after switching tabs and
+      reopening; Sim drop closes the window; Esc in the launch monitor
+      screen comes back to the window; on the iPhone the tab row scrolls and
+      the chosen tab shows. Smoke's helpers were changed for it: `bag`,
+      `relief` and `phone-portrait` pass through them, the other journeys
+      that use them have not run.
+    - **The computer golfers' words are always on: BUILT 5 December 2026,
+      not tested, not seen by anyone** (the owner: "for cpu golfers, remove
+      the 'their words' setting. Just leave it on by default."). The rules
+      step's *Computer golfers' words* is gone, and an old stored "off" is
+      ignored. **To check, by a person:** Golfers & rules has no words
+      picker, and the golfers still say a word after a shot worth one.
+    - **Three seasons, summer the default, picked for the round: BUILT 5
+      December 2026, not tested, not seen by anyone** (the owner: "please
+      make the default season summer for everything. Not 'current season'.
+      ... remove winter entirely and just keep the three seasons"; "Can we
+      make season a weather setting when you are setting up the round?").
+      Schema 50; the Season picker heads the Weather group on Play's Rules
+      step; Course studio and the menu's hole are always summer; PROJECT_HANDOFF,
+      *THE SEASONS*. **To check, by a person:** a round set up in each of the
+      three seasons; a round saved in winter on an older build resuming as
+      summer; the Course studio and the menu in summer after an autumn round;
+      an endless run keeping the pick from hole to hole; Golfers & rules
+      mid-round showing the season as fixed.
+    - **Winter's drawing code is still in the files, unreachable** (snow
+      tops, bare trees, twigs.js, the far trees' snow, roof snow, the WINTER
+      tables): strip it, the owner said "remove winter entirely".
+    - **The grass shimmering at night under the floodlights: OPEN, not
+      reproduced, 5 December 2026** (the owner: "there is actually still
+      some shimmering at night when the flood lights are on near where the
+      grass blades meet the ground. Seen on parkland on ultra. probably
+      present on others"; RESEARCH, *The grass's shimmer*, at night). On
+      this desktop floodlit grass on Classic Parkland on Ultra reads as it
+      does by day, still, walking and turning, in summer and in winter;
+      nothing was changed. Not tried: the automatic resolution stepping in
+      a real round at night, and the camera behind a ball. Waiting on the
+      owner for the hole, a screenshot or a short clip.
+    - **Owed before a merge, at the owner's word of 5 December 2026** ("We
+      don't need test runs and profiles for all of this yet. We can do that
+      when we are ready to merge."): the whole test suite, all smoke
+      journeys, and frame measurements of anything drawn differently, for
+      everything built that evening. Run so far on the build with all of
+      it: the single test files the builders touched, the ground
+      fingerprints (unchanged), and three smoke journeys (`bag`, `relief`,
+      `phone-portrait`), all passing.
     The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**

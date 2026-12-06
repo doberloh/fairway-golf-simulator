@@ -1229,12 +1229,13 @@ export class GolfView{
   // One hidden mesh per such material, shown only while shaders are built
   // (withStandIns), so the warm-up compiles what the camera will meet later.
   this.standIns=[];
-  // THE ROUND'S SEASON (the US landscapes goal, step 9; seasons.js): today's
-  // or the one the round was started in (main.js writes it into the round's
-  // settings), a tropical landscape always summer. Its palette is laid over a
+  // THE ROUND'S SEASON (the US landscapes goal, step 9; seasons.js): the one
+  // the round was started in (main.js writes it into the round's settings, a
+  // play key since schema 50), anything missing or unknown summer, a tropical
+  // landscape always summer. Its palette is laid over a
   // copy of the landscape's record -- the turf, snow, the far woods -- and the
   // summer record kept, so a rebuild never lays it twice. Looks only.
-  this.season=roundSeason(world.settings.season??'today',{tropical:!!LANDSCAPES[currentKey(world.settings.biome)]?.tropical});
+  this.season=roundSeason(world.settings.season,{tropical:!!LANDSCAPES[currentKey(world.settings.biome)]?.tropical});
   world.summerBio??=world.bio;
   // Snow on the trees' tops where the winter is snow (vegetation.js snowTopped).
   this.snowTops=this.season==='winter'&&WINTER[regionOf(world.settings.biome)]==='snow';

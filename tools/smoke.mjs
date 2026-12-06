@@ -309,33 +309,46 @@ class Trip {
   await this.page.locator('#menuDrop').getByRole('menuitem', {name}).click();
  }
 
- // THE SETTINGS WINDOW (21 October 2026): Settings in the pause list, then a tab.
+ // THE TOOLS & SETTINGS WINDOW (21 October 2026; one window with Tools since
+ // 5 December 2026): Tools & settings in the pause list, then a tab.
  async settings(tab) {
   if (!await this.page.locator('.popup[data-popup=settings]').isVisible().catch(() => false)) {
    await this.chrome();
    if (!await this.page.locator('#pauseSettings').isVisible()) await this.page.click('#menuNav');
    await this.page.click('#pauseSettings');
-   await this.until(() => this.page.locator('.popup[data-popup=settings]').isVisible(), 'the Settings window', 5 * SLOW);
+   await this.until(() => this.page.locator('.popup[data-popup=settings]').isVisible(), 'the Tools & settings window', 5 * SLOW);
   }
   await this.page.click(`.popup[data-popup=settings] [data-sw="${tab}"]`);
  }
 
- // Out of the monitor screen opened from the round's Settings window: Esc goes
- // back to the window (22 October 2026), which is then closed too.
+ // Out of the monitor screen opened from the round's Tools & settings window:
+ // Esc goes back to the window (22 October 2026), which is then closed too.
  async leaveMonitor() {
   await this.key('Escape');
   const win = this.page.locator('.popup[data-popup=settings]');
   await this.until(async () => !(await this.drawerOpen()), 'the monitor screen to close', 5 * SLOW);
-  if (await win.isVisible().catch(() => false)) await this.page.getByRole('button', {name: 'Close Settings', exact: true}).click();
-  await this.until(async () => !(await win.isVisible().catch(() => false)), 'the Settings window to close', 5 * SLOW);
+  if (await win.isVisible().catch(() => false)) await this.page.getByRole('button', {name: 'Close Tools & settings', exact: true}).click();
+  await this.until(async () => !(await win.isVisible().catch(() => false)), 'the Tools & settings window to close', 5 * SLOW);
  }
 
+ // The tools tray is the TOOLS tab of the Tools & settings window (5 December
+ // 2026). T opens the window on that tab, but CLOSES it when it is already
+ // open on another tab, so an open window gets its tab pressed instead.
  async tool(id) {
   if (await this.page.evaluate(() => document.getElementById('toolsTray')?.hidden !== false)) {
-   // T on the round screen (the pause list lost its Tools row, 21 October
-   // 2026); the pause list's Tools row on a phone, which keeps it.
-   if (await this.hud1()) { await this.unpause(); await this.key('KeyT'); }
-   else { await this.chrome(); await this.page.locator('#barTools').click(); }
+   const win = this.page.locator('.popup[data-popup=settings]');
+   if (await win.isVisible().catch(() => false)) await this.page.click('.popup[data-popup=settings] [data-sw="tools"]');
+   // T on the round screen; on a phone (no tool column, no keys), the pause
+   // list's Tools & settings row, then the TOOLS tab (it opens on the tab
+   // last used).
+   else if (await this.hud1()) { await this.unpause(); await this.key('KeyT'); }
+   else {
+    await this.chrome();
+    if (!await this.page.locator('#pauseSettings').isVisible()) await this.page.click('#menuNav');
+    await this.page.click('#pauseSettings');
+    await this.until(() => win.isVisible(), 'the Tools & settings window', 5 * SLOW);
+    await this.page.click('.popup[data-popup=settings] [data-sw="tools"]');
+   }
    await this.until(() => this.page.evaluate(() => document.getElementById('toolsTray')?.hidden === false), 'the tools tray', 5 * SLOW);
   }
   // An id, or a selector for a tray button that has none (`[data-panel="bag"]`).
@@ -353,9 +366,10 @@ class Trip {
  async closeTools() {
   if (await this.page.evaluate(() => document.getElementById('toolsTray')?.hidden === false)) {
    // By the window's own close button, the way a person closes it. On a phone
-   // the Tools window sits over the Tools BUTTON, so pressing the button a
+   // the Tools window sat over the Tools BUTTON, so pressing the button a
    // second time -- which is what this did first -- is not possible there.
-   await this.page.getByRole('button', {name: 'Close Tools', exact: true}).click();
+   // The window is Tools & settings since 5 December 2026.
+   await this.page.getByRole('button', {name: 'Close Tools & settings', exact: true}).click();
    await this.until(() => this.page.evaluate(() => document.getElementById('toolsTray')?.hidden !== false), 'the tools tray to close', 5 * SLOW);
   }
  }
@@ -1434,7 +1448,7 @@ const JOURNEYS = [
     await box.setChecked(true);
     const worst = await watch;
     if (worst > 500) throw new Error(`switching the floodlights on froze the picture for ${Math.round(worst)} ms`);
-    await t.closePanel('Settings');
+    await t.closePanel('Tools & settings');
     await t.unpause();
    });
    await t.step('the lamps nearest the shot cast shadows', async () => {
@@ -1449,7 +1463,7 @@ const JOURNEYS = [
     await box.setChecked(on);
     // The new programs are built before the switch lands, so it takes a moment.
     await t.until(async () => (await casting()) === (on ? 3 : 0), `floodlight shadows ${on ? 'on' : 'off'}`, 20 * SLOW);
-    await t.closePanel('Settings');
+    await t.closePanel('Tools & settings');
    };
    await t.step('Graphics → Floodlight shadows off', () => flip(false));
    await t.step('and on again', () => flip(true));
@@ -1871,7 +1885,7 @@ const JOURNEYS = [
     // Every rule is ON it, not left in the put-away old sections: the order of
     // play and the fairway-tour goal's caddie and computer-golfer settings were
     // drawn and never shown until the owner looked (19 November 2026).
-    const hidden = await t.page.evaluate(() => ['roundOB', 'roundOrder', 'roundCaddie', 'roundCpuWatch', 'roundCpuChat'].filter(id => { const el = document.getElementById(id); return !el || !!el.closest('.sx-emptied') || !el.closest('.lb-pick'); }));
+    const hidden = await t.page.evaluate(() => ['roundOB', 'roundOrder', 'roundCaddie', 'roundCpuWatch'].filter(id => { const el = document.getElementById(id); return !el || !!el.closest('.sx-emptied') || !el.closest('.lb-pick'); }));
     if (hidden.length) throw new Error(`not on the Golfers & rules screen: ${hidden.join(', ')}`);
     await t.page.selectOption('#roundOB', 'e5');
     await t.closeDrawer();
@@ -2017,6 +2031,8 @@ const JOURNEYS = [
    // opening the scorecard puts its blur over the Tools window; Escape used to
    // shut the hidden Tools window first and need a second press for the
    // scorecard. The Tools window must survive, for when the card is gone.
+   // (Since 5 December 2026 it is the Tools & settings window on its TOOLS
+   // tab; the step is the same.)
    await t.step('the scorecard over an open Tools window, closed by one Escape', async () => {
     await t.tool('replayShot').catch(() => {});
     if (await t.inFlight()) { await t.key('Enter'); await t.until(async () => !(await t.inFlight()), 'the replay to finish', 30 * SLOW); }
@@ -2034,7 +2050,7 @@ const JOURNEYS = [
    // label the player reads in the top menu.
    // Menu label -> the title of the window it opens. Not always the same:
    // Help opens as "Keys & help" (round 14, frame c-help).
-   for (const [entry, title] of [['Settings', 'Settings'], ['Help & controls', 'Keys & help']]) {
+   for (const [entry, title] of [['Tools & settings', 'Tools & settings'], ['Help & controls', 'Keys & help']]) {
     await t.step(`menu → ${entry}`, async () => {
      await t.menuItem(entry);
      await t.until(async () => !!(await t.panelShowing(title)), `a window called "${title}"`, 5 * SLOW);
@@ -2498,7 +2514,7 @@ const JOURNEYS = [
     await t.settings('graphics');
     await t.page.$eval('#gfxTextSize', el => { el.value = 200; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); });
     await t.until(async () => Math.abs((await zoom()) - 2) < .01, 'the interface at 200%', 5 * SLOW);
-    await t.closePanel('Settings');
+    await t.closePanel('Tools & settings');
     await play('2560x1440 at 200%');
    });
    await t.step('the same 200% on a 1080p screen is held to 150%', async () => {
@@ -2584,7 +2600,13 @@ const JOURNEYS = [
    await t.step('the shot button, then Skip', swing);
    await t.step('drop beside the pin, through the tools', async () => {
     await reliefFirst(t, tap);
-    await t.chrome(); await tap('#barTools');
+    // The pause list's Tools & settings row, then its TOOLS tab (the phone's
+    // own Tools row, #barTools, went on 5 December 2026).
+    await t.chrome();
+    if (!await t.page.locator('#pauseSettings').isVisible()) await tap('#menuNav');
+    await tap('#pauseSettings');
+    await t.until(() => t.page.locator('.popup[data-popup=settings]').isVisible(), 'the Tools & settings window', 5 * SLOW);
+    await tap('.popup[data-popup=settings] [data-sw="tools"]');
     await t.until(() => t.page.evaluate(() => document.getElementById('toolsTray')?.hidden === false), 'the tools', 5 * SLOW);
     await tap('#simDrop');
     await tap('#dropAtGreen');
@@ -2859,7 +2881,8 @@ const JOURNEYS = [
  // Served here by the harness's own server, with a pretend bridge answering at
  // the address the page came from, which is where the real bridge would be.
  // The phone's top bar has no room for "Connect monitor", so the ways in are
- // the main menu and the Tools window -- the first cut hid the button with no
+ // the main menu and the Tools & settings window's LAUNCH MONITOR tab -- the
+ // first cut hid the button with no
  // way in at all, which the owner found on an iPhone.
  // A MIXED GROUP (Phase 3, 14 October 2026): one golfer on the launch monitor,
  // one on the Swing Meter, the monitor armed throughout. Stroke play keeps a

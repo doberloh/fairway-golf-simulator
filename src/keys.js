@@ -21,7 +21,7 @@ export const ROUND_KEYS = [
  {keys: ['V'], words: 'Free flight (W A S D to fly, R F up and down)', tool: 'fly'},
  {keys: ['M'], words: 'The big map'},
  {keys: ['Tab'], words: 'Every number of the last shot', tool: 'shots'},
- {keys: ['T'], words: 'Tools: mulligan, replay, sim drop, shot views, your bag', tool: 'tools'},
+ {keys: ['T'], words: 'Tools & settings: mulligan, replay, sim drop, shot views, your bag, settings', tool: 'tools'},
  {keys: ['H'], words: 'Hide everything over the course'},
  {keys: ['F11'], words: 'Full screen', tool: 'full'},
  {keys: ['?'], words: 'This list of keys'},

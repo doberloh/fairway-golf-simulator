@@ -203,11 +203,11 @@ open list before the 11 November 2026 prune*.
 - **A third crown shape for the trees** -- a single-mass conifer, or a plume
   built from overlapping foliage. Medium. (was: *Only two crown shapes*)
 
-- **Bare winter trees, or better limbs, from Meshy 7.1.** One test on white oak 1 gave
-  very good tapering limbs and almost no leaves, a bare winter tree from a summer picture.
-  Those could stand as winter or dead trees, or be the wood under Meshy 6 leaves, which
-  would suit real taper and limbs. Rough cost: 30 credits a tree, plus joining two
-  models in tools/blender/meshy_game.py. Noticed by Claude, 6 November 2026.
+- **Better limbs from Meshy 7.1.** One test on white oak 1 gave very good tapering
+  limbs and almost no leaves. They could be the wood under Meshy 6 leaves, which
+  would suit real taper and limbs (or dead trees). Rough cost: 30 credits a tree,
+  plus joining two models in tools/blender/meshy_game.py. Noticed by Claude,
+  6 November 2026. (Its use as bare winter trees is turned down, below.)
 
 - **A grass colour for each kind of ground, and seed heads for each landscape.**
   A landscape has one long-grass leaf and one accent, shared by its native stand
@@ -415,7 +415,7 @@ clickable map -- is now the goal on the `course-builder` branch: TODO.md
 *US landscapes*, the local study docs/studies/us-landscapes/ (PLAN.md). The
 ideas it covers left this list with it: Heathland / Sandbelt (the Pine
 Barrens), Volcanic Coast (Hawaii), Winter (the winter season, snow for looks
-only), Nordic Birch (the North Woods), Lowcountry Marsh, Spring Blossom (the
+only; built, then removed on 5 December 2026: *Turned down*), Nordic Birch (the North Woods), Lowcountry Marsh, Spring Blossom (the
 spring season's flowering), Countryside (the Heartland's fields) and Red
 Rock Canyon. Haunted Hollow, built from this list, is being removed (the
 owner, 2 November 2026).
@@ -443,6 +443,10 @@ pack again, with its credit put back in ATTRIBUTION.md.
 ## Turned down
 
 One line each: the idea, when, and the owner's reason.
+
+- **The winter season** (snow, bare trees, dormant turf; built in the US landscapes goal, removed 5 December 2026): "Winter being the default season makes everything difficult. I think we should remove winter entirely and just keep the three seasons."
+
+- **Bare winter trees from Meshy 7.1** (5 December 2026): winter went from the game ("remove winter entirely"), so there is nothing for them to stand in.
 
 - **The candidates offered for piece 5 of the 1.0 work and not taken** (5 December 2026; detail in TODO.md, *Fairway 1.0*, piece 5, and the local `docs/studies/fairway-1-0/piece-5-candidates*.md`). First set, "i dont like any of these and option A and B are in piece 2.": deep woods, the country round each landscape, the green complex up close, ink and paint, a golfer at the ball, a livelier course. Second set, passed over when the owner kept only the shot's moments and hole introductions: rock remade for each landscape, water that reads as water, a sharper and steadier picture, seasons that look right, and "every tree and plant rebuilt", which was described wrongly (every planted tree is already a Meshy model). Third set, "the other options you added are not large graphical changes. Im looking to make the game more beautiful.": instant replays and a round-end reel, a photo mode, the shot drawn in the world, a broadcast layer, the loading screen as a map, the putt's line shown. Fourth: shade baked into the models' colours, not picked. (Bolder land on generated courses was turned down for piece 5 with "the default settings are agreeable on purpose ... that shouldnt change", then made piece 6 by the owner an hour later; it is in TODO.md, not here.) The owner then set piece 5 in their own words.
 

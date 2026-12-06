@@ -25,6 +25,56 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Fairway 1.0, piece 2: the owner's evening look (branch `fairway-1-0`, 5 December 2026)
+
+The owner tried the build on 5 December 2026 and closed these. In the chat at
+9:24 pm: "New tree sway is good, keep that and mark as complete." and "tree
+glow is good."; on the work page at 9:12 pm: "A: No, the shimmer is gone" and,
+to `q-p2-sway-grass-level` (the sway and the grass's clamp measured level
+together), "A: Keep both. Level is fine here".
+
+- **The trees move more** (the owner, after playing on the Mac mini at 4 and
+  8 to 11 mph: "The trees are not moving enough IMO."; RESEARCH, *The trees
+  move more*). The lean is unchanged; the whole body swings back and forth on
+  top of it, foot still, at its own period, its size one uniform (view-wind.js
+  `BODY_SWAY`, K .015 PLACED): on a 15 m broadleaf 12 to 24 cm peak to peak at
+  Light, 19 to 40 at Medium, 25 to 54 at Strong (it was 3 to 11 mm, 13 to 44
+  mm, 27 to 89 mm), still at No wind. The whole suite (2,242 tests) and all 54
+  smoke journeys passed with it, `floodlit-night` 14 of 14. Measured with the
+  grass's clamp on every tier (5 December, 6:00 to 7:17 pm, three repeats):
+  no mean past 2%, from the tee on High and Ultra +1.7% and +0.8%; level, kept
+  at the owner's word above, never called faster.
+- **The crown glow** (the owner's pick, 5 December 2026, 12:02 pm: "B: Bolder
+  1, brighter leaves"; daylight.js `CROWN_GLOW_*` and `crownGlowAt`,
+  textures.js `CROWN_GLOW_GLSL` in `rimLit`; RESEARCH, *The glow in its final
+  form*). On every tier; it passes the crown's sunlit side on purpose.
+  Pictured on all five tiers; the whole suite (2,241 tests) and all 54 smoke
+  journeys passed, `floodlit-night` 14 of 14; level on every tier against
+  `bench/ab/2-c6` (a look the owner picked, so level is fine). Seen by the
+  owner: "tree glow is good." What is left open is not the glow: the crowns'
+  own shading (R1) is still off and the floodlight freeze's cause is open
+  (TODO.md).
+- **The grass's shimmer** (the owner: "There is a lot of "shimmering" in the
+  new grass? I saw specifically on redwood coast. and some on seaside
+  links."; RESEARCH, *The grass's shimmer*). Piece 1's tip ramp (floor.js
+  `RAMP_FRAGMENT`) threw blade-edge pixels far past the tip colour under
+  multisampling: one-pixel specks in new places every frame. Clamped
+  (`clamp(vRamp.y,0.,1.)`, same work); tests/grass-ramp-clamp.test.mjs; the
+  whole suite (2,246 tests) and all 54 smoke journeys passed, the ground
+  fingerprints unchanged; measured level with the sway. The owner: "No, the
+  shimmer is gone". Known and left: blade edges still crawl under a moving
+  camera at pixel ratio 1, and Seaside's fescue tips flicker in the middle
+  distance, older than piece 1.
+- **Shimmer in Course studio**: looked for on the fixed build and not found
+  in the grass (from the studio's height the fixed build flickers less than
+  0.9.25 and 0.9.24 in every band; what flickers when the camera turns is far
+  tree crowns and the green-reading grid). The owner's "the shimmer is gone"
+  closes it.
+- **Winter on the two desert landscapes** ("Stay Green. Winter in the desert
+  doesn't change on golf courses."), owed a look in a winter round: moot,
+  since winter went from the game the same day (the owner: "remove winter
+  entirely and just keep the three seasons").
+
 ## The yardage book removed (branch `fairway-1-0`, 5 December 2026)
 
 The owner, 5 December 2026: "Please remove the "yardage book" feature

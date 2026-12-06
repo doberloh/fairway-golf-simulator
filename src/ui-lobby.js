@@ -149,9 +149,9 @@ export function rulesColumn(doc, q) {
  // The computer golfers' features are beta (the owner, 19 November 2026,
  // at the merge): the caddie's suggestion comes from their model.
  if (caddie) rules.append(picker(doc, caddie, 'CADDIE · BETA'));
- // The computer golfers (the fairway-tour goal): how their shots are shown
- // and whether they speak.
- const cpu = [['roundCpuWatch', 'THEIR SHOTS'], ['roundCpuChat', 'THEIR WORDS']].filter(([id]) => q(id));
+ // The computer golfers (the fairway-tour goal): how their shots are shown.
+ // Their words are always on, with no setting (the owner, 5 December 2026).
+ const cpu = [['roundCpuWatch', 'THEIR SHOTS']].filter(([id]) => q(id));
  if (cpu.length) {
   rules.append(make(doc, 'h3', 'sx-head', 'COMPUTER GOLFERS · BETA'));
   for (const [id, label] of cpu) rules.append(picker(doc, q(id), label));
@@ -159,10 +159,17 @@ export function rulesColumn(doc, q) {
  // THE WEATHER (piece 2, step C6; the owner's mock-ups, 5 December 2026):
  // Wind and Weather as arrow pickers, one help line under each, above the
  // course conditions. A kind whose air is fixed (a friend's challenge) shows
- // one plain line instead.
- const wind = q('roundWind'), weather = q('roundWeather'), airFixed = q('roundAirFixed');
- if (wind || weather || airFixed) {
+ // one plain line instead. The SEASON comes first (schema 50; the owner, 5
+ // December 2026: "Can we make season a weather setting when you are setting
+ // up the round?"): looks only, so it is offered on every kind of round, a
+ // friend's challenge included, above that fixed line.
+ const season = q('roundSeason'), wind = q('roundWind'), weather = q('roundWeather'), airFixed = q('roundAirFixed');
+ if (season || wind || weather || airFixed) {
   rules.append(make(doc, 'h3', 'sx-head', 'WEATHER'));
+  if (season) {
+   rules.append(picker(doc, season, 'SEASON'));
+   const h = q('roundSeasonHelp'); if (h) { h.classList.add('sx-air-help'); rules.append(h); }
+  }
   if (airFixed) rules.append(airFixed);
   for (const [el, label, help] of [[wind, 'WIND', 'roundWindHelp'], [weather, 'WEATHER', 'roundWeatherHelp']]) {
    if (!el) continue;

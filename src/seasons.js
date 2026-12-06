@@ -1,52 +1,46 @@
 // SEASONS (the US landscapes goal, 2 November 2026; PLAN.md section 3, local).
-// Which season a date falls in, which season a round is played in, and what
+// Which season a round is played in, and what
 // a landscape looks like then. Pure: no DOM, no three.js; tests/seasons.test.mjs.
 //
-// The owner's answers: a round's season is chosen when it starts -- today's
-// (from the date, the default) or one the player picks -- and saved with the
-// round, so a resumed round looks as it did. Snow is for looks only: a season
-// never changes how a ball plays. Autumn is a season everywhere.
-//
-// Meteorological seasons, by whole months (PLACED: simpler than the
-// equinoxes and what weather services report): spring March-May, summer
-// June-August, autumn September-November, winter December-February. A
+// The owner's answers: a round's season is chosen when it starts -- summer
+// unless the player picks spring or autumn (schema 50; the date no longer
+// picks it) -- and saved with the round, so a resumed round looks as it did.
+// A season never changes how a ball plays. Autumn is a season everywhere. A
 // tropical landscape (the record's `tropical`: the Keys, Hawaii) has one
-// green look the year round, so its season is always summer and only its
-// flowering would change.
+// green look the year round, so its season is always summer.
 //
-// All four are drawn since the goal's step 9 (3 November 2026): each species
+// All four were drawn from the goal's step 9 (3 November 2026; winter
+// unreachable since schema 50, its code kept): each species
 // in its own season's colours (src/season-tints.js, from the packs' specs),
 // deciduous trees bare in winter, the ground's turf and snow by region
 // (`seasonPalette`, below). Looks only: a season never changes a ball.
 
 import {GROUND_TINT} from './grounds.js';
 import {turfLadder} from './turf-ladder.js';
-export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
-// The seasons the game can draw so far. Step 9 lists all four.
+// THREE SEASONS, SUMMER THE DEFAULT (schema 50; the owner, 5 December 2026:
+// "please make the default season summer for everything. Not 'current
+// season'. ... I think we should remove winter entirely and just keep the
+// three seasons"; "Can we make season a weather setting when you are setting
+// up the round?"). The season is the ROUND'S now, a play key like the wind
+// (settings-schema.js PLAY_KEYS), not the course's. 'today' (the date's
+// season) and 'winter' are gone as choices: anything that is not spring or
+// autumn is summer. Winter's drawing code below (WINTER, snow tops, bare
+// trees, the far trees' and roofs' snow) is left in place, unreachable.
+export const SEASONS = ['spring', 'summer', 'autumn'];
+export const DEFAULT_SEASON = 'summer';
+// The seasons the game can draw.
 export const DRAWN = SEASONS;
 
-const BY_MONTH = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer',
- 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
-
-// The season on a date in the northern hemisphere (every landscape so far is
-// north of the equator; `south` flips it for one that is not).
-export function seasonOf(date = new Date(), {south = false} = {}) {
- const s = BY_MONTH[date.getMonth()];
- return south ? SEASONS[(SEASONS.indexOf(s) + 2) % 4] : s;
+// A round's season: spring, summer or autumn as chosen; anything else (an old
+// save's 'today' or 'winter', a missing key, a hand-made value) is summer. A
+// tropical landscape is always summer: it has one green look the year round.
+export function roundSeason(choice = DEFAULT_SEASON, {tropical = false} = {}) {
+ if (tropical) return DEFAULT_SEASON;
+ return SEASONS.includes(choice) ? choice : DEFAULT_SEASON;
 }
 
-// A round's season: `choice` is 'today' or one of SEASONS; anything else is
-// today's. A tropical landscape is always summer. The answer is a season the
-// game can draw (DRAWN), so an old or hand-made save never asks for a look
-// that does not exist.
-export function roundSeason(choice = 'today', {date = new Date(), tropical = false} = {}) {
- if (tropical) return 'summer';
- const s = SEASONS.includes(choice) ? choice : seasonOf(date);
- return DRAWN.includes(s) ? s : 'summer';
-}
-
-// Is `choice` something a round may carry: 'today' or a season.
-export const validSeasonChoice = choice => choice === 'today' || SEASONS.includes(choice);
+// Is `choice` something a round may carry: one of the three seasons.
+export const validSeasonChoice = choice => SEASONS.includes(choice);
 
 // What a landscape record changes in a season: a partial record laid over it
 // (the turf, the leaves, the light), from the record's own `seasons` table.
@@ -61,6 +55,7 @@ export function seasonLook(record, season) {
 // mountains, frost greys the turf of the mild north-west and the uplands,
 // the South's and the deserts' bermuda goes dormant straw-gold, and the
 // tropics stay green (they never leave summer: roundSeason).
+// Winter cannot be reached since schema 50 (roundSeason never returns it); kept, not stripped.
 export const WINTER = {
  alaska: 'snow', mountain: 'snow', northwoods: 'snow', northeast: 'snow', midwest: 'snow', plains: 'snow', lakeshore: 'snow',
  appalachia: 'frost', highdesert: 'frost', pnw: 'frost', redwood: 'frost', links: 'frost',

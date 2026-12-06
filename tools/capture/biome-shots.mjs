@@ -36,6 +36,7 @@ const mode = argv.shift();
 const review = argv.includes('--review') && argv.splice(argv.indexOf('--review'), 1).length > 0;
 if (review && !argv.includes('--size')) argv.push('--size', '1280x720');
 const label = opt('--label', 'latest'), only = review ? ['overview', 'h2-side', 'h3-low', 'h2-green', 'h1-low'] : opt('--views')?.split(','), from = opt('--from', 'latest'), season = opt('--season', 'summer');
+if (!['spring', 'summer', 'autumn'].includes(season)) throw Error(`--season is spring, summer or autumn (winter went at schema 50), not ${season}`);
 // `--picks`: only the views each landscape's cards use (PICKS), when the land
 // has moved and the cards want retaking.
 const picks = argv.includes('--picks') && argv.splice(argv.indexOf('--picks'), 1).length > 0;

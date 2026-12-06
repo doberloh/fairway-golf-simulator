@@ -60,8 +60,8 @@ test('flying stays over the ground, and the keys mean what they say', () => {
 test('the course it draws is the editor\'s, at the chosen season', () => {
  const e = createEditor(doc());
  e.paint({kind: 'sand', x: 30, z: 0, radius: 4});
- const w = worldFromDoc(e.toDoc(), {season: 'winter'});
- assert.equal(w.settings.season, 'winter');
+ const w = worldFromDoc(e.toDoc(), {season: 'autumn'});
+ assert.equal(w.settings.season, 'autumn');
  assert.equal(w.surface(30, 0), 'sand');
  w.settings.season = 'spring'; assert.equal(w.settings.season, 'spring', 'a season changes on the same world');
 });

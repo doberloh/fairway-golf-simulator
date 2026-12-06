@@ -12,7 +12,20 @@
 //                     rather than applied behind their back.
 //   (ARCHITECT_VERSION, the Architect designer's own number, went with the
 //   designer on 2 November 2026: the owner. Its history is kept below.)
-export const SCHEMA_VERSION=49;
+export const SCHEMA_VERSION=50;
+// 50: `season` leaves the course and becomes the ROUND'S, and winter and
+//     'today' (the date's season) go (piece 2; the owner, 5 December 2026:
+//     "please make the default season summer for everything. Not 'current
+//     season'. ... remove winter entirely and just keep the three seasons";
+//     "Can we make season a weather setting when you are setting up the
+//     round?"). A play key now (`PLAY_KEYS`), out of `SETTINGS`,
+//     `DEFAULT_COURSE`, the Course studio, the builder's Generate door,
+//     course codes and saved courses. Spring, summer or autumn; anything else
+//     is summer (seasons.js `roundSeason`). No ground moved: nothing in
+//     generation read it. A save from before keeps spring or autumn and turns
+//     anything else to summer (MIGRATIONS[49]); a course or a code from before
+//     loses it (course-library.js `courseSettings`); a record that skips
+//     migration is set right by `validateSettings` (tests/settings-schema.test.mjs).
 // 49: `wind` and `windDirection` leave the course and become the ROUND'S (piece
 //     2, step C6; the owner, 5 December 2026: "wind should be decoupled from
 //     the course it should be a round setting no wind -> light -> medium ->
@@ -763,9 +776,7 @@ export const SETTINGS=[
  {key:'courseYards',category:'course',kind:'range',min:s=>s.holes*110,max:s=>s.holes*470,step:10,unit:' yd',def:3240,label:'Course length',tip:'Target total yardage from the blue tees; all three tee sets are built, and each golfer picks theirs when playing. Par stays within 68–72 for eighteen holes or 34–36 for nine; past those limits the holes keep changing length while par holds.'},
 
  {key:'biome',category:'course',kind:'choice',options:BIOME_KEYS,def:'pacnw',label:'Landscape',tip:'Regional planting, ground colours, light, temperature and altitude.'},
- // Looks only (the owner, 2 November 2026: snow is for looks): never part of
- // the ground, so no generator step and no world key (seasons.js).
- {key:'season',category:'course',kind:'choice',options:['today','spring','summer','autumn','winter'],def:'today',label:'Season',tip:'Today\'s season from the date, or one you pick: spring green, summer, autumn colour, or winter with bare trees and snow in the north. Looks only; the ball plays the same.'},
+ // `season` was here until schema 50: the round's now (PLAY_KEYS, seasons.js).
  {key:'landform',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:70,label:'Landscape character',tip:'How much the country around the holes stands out: its mountains, dunes, mesas or island channels. The land rises and falls on both sides of a hole.'},
  {key:'elevation',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Elevation severity',tip:'Height change along the playing corridors, taken from the land they lie on. At 0 every hole is level; at the top end a hole climbs or falls tens of metres, while tees and greens keep gentle surfaces.'},
  {key:'blindTees',category:'landscape',kind:'range',min:0,max:100,step:5,unit:'%',def:0,label:'Blind tee shots',tip:'How often a tee shot is left blind. A tee complex is normally raised until the shot clears the ground in front of it; this is the share of holes allowed to keep the hidden landing area instead. Only holes the land makes blind are affected, so the true rate tops out around one in five.'},
@@ -857,6 +868,11 @@ export const STEADY_WIND=Object.freeze({wind:4,windDirection:65});
 // The bounds the old sliders had, kept for anything a save or a code carries.
 export const isWindMph=v=>Number.isFinite(v)&&v>=0&&v<=25;
 export const isWindBearing=v=>Number.isFinite(v)&&v>=0&&v<=359;
+// THE ROUND'S SEASON (schema 50): spring or autumn as chosen, anything else
+// summer. Written out rather than imported so this module imports nothing;
+// held equal to seasons.js `roundSeason` (without its tropical rule) by
+// tests/settings-schema.test.mjs.
+export const roundSeasonChoice=v=>v==='spring'||v==='autumn'?v:'summer';
 
 export const FIELD=Object.fromEntries(SETTINGS.map(f=>[f.key,f]));
 export const DEFAULT_COURSE=Object.fromEntries(SETTINGS.map(f=>[f.key,f.def]));
@@ -917,6 +933,10 @@ export function validateSettings(input={}){
  // bounds. Absent is allowed: a course has none.
  if(s.wind!==undefined&&!isWindMph(s.wind))throw Error('Wind speed must be between 0 and 25 mph.');
  if(s.windDirection!==undefined&&!isWindBearing(s.windDirection))throw Error('Wind direction must be between 0 and 359°.');
+ // The round's season (schema 50), when the object carries it: set right, never
+ // refused. A profile's Replay record skips migration and may still hold
+ // 'today' or 'winter'; it loads as summer.
+ if(s.season!==undefined)s.season=roundSeasonChoice(s.season);
  for(const c of CONSTRAINTS)if(!c.test(s))throw Error(c.message);
  return s;
 }
@@ -1044,6 +1064,7 @@ const MIGRATIONS={
  // 24 -> 25: the round's season (the US landscapes goal, step 9). An old save
  // has none: today's, the default, which is what it would have been drawn in
  // had seasons existed; filled in by the defaults.
+ // (Since schema 50 MIGRATIONS[49] turns 'today' and a missing season to summer.)
  24:s=>s,
  // 25 -> 26: one more landscape (the Badlands); no save changes shape.
  25:s=>s,
@@ -1107,6 +1128,12 @@ const MIGRATIONS={
  // `courseSettings`), so nothing reads an old course's wind for a new round
  // (tests/settings-schema.test.mjs).
  48:s=>({...s,wind:s.wind??STEADY_WIND.wind,windDirection:s.windDirection??STEADY_WIND.windDirection}),
+ // 49 -> 50: the season is the round's, and only spring, summer and autumn
+ // remain. A settings object keeps spring or autumn; 'today', 'winter' or
+ // none becomes summer, so a round resumed from a save, a room's record or a
+ // code from before loads. A course or a code drops it (course-library.js
+ // `courseSettings`) (tests/settings-schema.test.mjs).
+ 49:s=>({...s,season:roundSeasonChoice(s.season)}),
 };
 
 // Play-scope keys (turf, club yardages, art style) ride along in
@@ -1136,7 +1163,11 @@ const MIGRATIONS={
 // (stroke-wind.js `roundWind`, main.js `mintWind`), never by `settleSettings`.
 // Carried here so an Endless hole grown from its seed, a resumed save and a
 // guest's copy keep the round's wind (tests/round-wind.test.mjs).
-export const PLAY_KEYS=['clubYardages','turf','weather','wind','windDirection'];
+//
+// `season` ('spring', 'summer' or 'autumn'), since schema 50: the round's,
+// picked when a round is set up, like the wind; looks only, never a
+// generation key. Missing or unknown reads as summer (`roundSeasonChoice`).
+export const PLAY_KEYS=['clubYardages','turf','weather','wind','windDirection','season'];
 export const playScope=s=>Object.fromEntries(PLAY_KEYS.filter(k=>s?.[k]!==undefined).map(k=>[k,s[k]]));
 export function migrateSettings(settings={},from=1){
  let s={...settings};

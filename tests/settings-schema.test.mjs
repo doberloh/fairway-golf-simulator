@@ -151,6 +151,38 @@ test('a schema 48 save keeps its wind as the round\'s; a 48 course or course cod
  assert.ok(!SETTINGS.some(f=>f.key==='wind'||f.key==='windDirection'));
 });
 
+// 49 -> 50 (5 December 2026): the season is the round's, and only spring,
+// summer and autumn remain, summer the default (the owner).
+test('a schema 49 save keeps spring or autumn, and winter or today read as summer; a course carries no season',async()=>{
+ const {courseSettings,exportCourse,importCourse,checksum}=await import('../src/course-library.js');
+ assert.equal(SCHEMA_VERSION,50);
+ assert.ok(PLAY_KEYS.includes('season'));
+ assert.ok(!SETTINGS.some(f=>f.key==='season'),'not a course control');
+ assert.ok(!('season' in DEFAULT_COURSE)&&!generationKeys().includes('season'));
+ for(const [old,now] of [['winter','summer'],['today','summer'],['spring','spring'],['autumn','autumn'],['summer','summer'],[undefined,'summer']]){
+  const s=validateSettings(migrateSettings({...DEFAULT_COURSE,seed:'OLDSEASON',...(old?{season:old}:{})},49));
+  assert.equal(s.season,now,`49 ${old}`);
+  assert.equal(playScope(s).season,now);
+  assert.ok(!('season' in courseSettings(s)),'a course has no season');
+ }
+ // A record that skips migration (a profile's Replay) is set right, never refused.
+ assert.equal(validateSettings({...DEFAULT_COURSE,season:'today'}).season,'summer');
+ assert.equal(validateSettings({...DEFAULT_COURSE,season:'winter'}).season,'summer');
+ assert.equal(validateSettings({...DEFAULT_COURSE,season:'autumn'}).season,'autumn');
+ // A new course object has none.
+ assert.ok(!('season' in validateSettings({})));
+ // A course code made at 49 with a season among its differences: it imports, without one.
+ for(const season of ['winter','today','autumn']){
+  const body=Buffer.from(JSON.stringify({v:49,g:1,n:'Old season',d:{seed:'OLDSEASON',season}})).toString('base64url');
+  const read=importCourse(`FW1.${body}.${checksum(body)}`);
+  assert.ok(!('season' in read.settings),season);
+  assert.equal(read.settings.seed,'OLDSEASON');
+ }
+ // And a code made now never writes one.
+ const code=exportCourse({name:'New',settings:{...DEFAULT_COURSE,seed:'NEW',season:'autumn'}});
+ assert.ok(!/season/.test(Buffer.from(code.split('.')[1],'base64url').toString()));
+});
+
 test('the green slope slider warns past 75%, and says 100% is extreme',()=>{
  // The studio turns the slider red and shows this note past `above`; the owner
  // asked for the top of the range to be called out. A warning is not a setting,

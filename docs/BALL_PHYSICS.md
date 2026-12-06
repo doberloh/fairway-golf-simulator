@@ -478,8 +478,8 @@ passes as before (148 of 148).
 - **A ball staying up in a tree.** One that loses nearly all its speed in a
   crown falls out of it instead. No rate is published, and staying up would
   need the lost-ball rules in mid-flight.
-- **Bare trees in winter.** Leaves are on all year; the Season setting is
-  looks only.
+- **Bare trees in winter.** Leaves are on all year; the season is looks only,
+  and since 5 December 2026 there is no winter to play in at all.
 - **Wind inside a crown.**
 - **Grain.** Putting with or against the grain moves a Stimpmeter roll by
   24 to 30 in (Penn State). No published directional model exists.

@@ -567,7 +567,6 @@ button.danger:hover{background:rgba(141,63,44,.1)}
 /* The chips ARE the way to the scorecard now, and on a practice ground the
    way to the shot list, so the old Scorecard chip would be a second copy. */
 #scoreNav{display:none}
-.bar-tools{display:none}
 /* Nothing to say about a hole on the menu or in the studio. */
 body:has(#world[data-mode="menu"]) .hole-strip,body:has(#world[data-mode="studio"]) .hole-strip{visibility:hidden}
 @container app (max-width:1300px){
@@ -741,13 +740,13 @@ body:has(#world[data-mode="menu"]) .hole-strip,body:has(#world[data-mode="studio
  .topbar{height:56px;gap:8px;padding:0 calc(10px + env(safe-area-inset-right,0px)) 0 calc(10px + env(safe-area-inset-left,0px))}
  
  /* "Connect monitor" leaves the phone's top bar for room; a phone reaches the
-    monitor from Tools and from the main menu ("Launch monitor"). It was
-    first hidden with no way in at all, and the owner found it. */
- .topbar .brand,#modePill,.header-right .divider,.sim-time-label,.topbar #clockIcon,.topbar #clockLabel,.connection,.header-right .icon-button:not(.bar-tools),.header-right .avatar{display:none}
+    monitor from Tools & settings (its LAUNCH MONITOR tab) and from the main
+    menu ("Launch monitor"). It was first hidden with no way in at all, and
+    the owner found it. (The bar's own Tools button, .bar-tools, went on 5
+    December 2026; the pause list's Tools & settings row is the way in.) */
+ .topbar .brand,#modePill,.header-right .divider,.sim-time-label,.topbar #clockIcon,.topbar #clockLabel,.connection,.topbar .header-right .icon-button,.header-right .avatar{display:none}
  .topbar nav .nav-item{font-size:0;gap:0;width:40px;height:40px;padding:0;justify-content:center}
  .topbar nav .nav-item svg{display:block;width:19px;height:19px}
- .header-right .bar-tools{display:grid;place-items:center;width:40px;height:40px;border-radius:0;border:1px solid var(--glass-line);color:var(--ink)}
- .header-right .bar-tools svg{width:18px;height:18px}
  .header-right{gap:6px}
  .hole-strip{gap:10px}
  .bar-divider,.bar-course{display:none}
@@ -804,7 +803,7 @@ body:has(#world[data-mode="menu"]) .hole-strip,body:has(#world[data-mode="studio
  .bar-hole small{font-size:8px}
  .score-chip:not(.up){display:flex}
  .score-chip .chip-more{display:none}
- .topbar nav .nav-item,.header-right .bar-tools{width:34px;height:34px}
+ .topbar nav .nav-item{width:34px;height:34px}
  #world .minimap[class]{top:calc(var(--weather-bottom,48px) + var(--gap));bottom:calc(var(--edge-b) + 136px + var(--gap));right:calc(var(--edge-r) + 0px)}
  #world .minimap[class] #map{height:auto;flex:1 1 auto;min-height:40px}
  #world .minimap .map-footer{display:none}

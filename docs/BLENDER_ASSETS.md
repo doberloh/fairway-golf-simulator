@@ -725,7 +725,9 @@ round 18 was the second cost pass, after the game's A/B.
 
 The deciduous ones (Garry oak, bigleaf maple, dogwood, vine maple) go bare
 in winter by drawing without their leaf and flower parts, their branches
-grown from the model's own leaf part when a round asks (src/twigs.js,
+grown from the model's own leaf part when a round asks -- and since 5
+December 2026, when winter went from the game, no round asks; the code
+stays until it is stripped (src/twigs.js,
 mesh-assets.js `bareParts`), not as separate models: a pack makes no bare
 variant, and every deciduous model has its twig layer for nothing. A
 species' crown must still be its leaf part's outline, since that is what
@@ -755,8 +757,9 @@ and 4 far twins: what the Rockies lacked. Fifteen rounds each, logged.
 The fence is the Rockies' story wall (biomes.js WORLD.mountain
 `story.walls: 'rail'`): renderer.js addStory draws it, story.js gives it
 a 1.3 m wide solid box (`WALL_WIDTH`) so a ball meets the zig-zag's
-width. Willow thicket is a ground plant and keeps its colour in winter; bare
-stems for it are still owed (TODO *Seasons, still to do*).
+width. Willow thicket is a ground plant and kept its colour in winter; bare
+stems for it are no longer owed, since winter went from the game on 5
+December 2026.
 
 ### Silhouette first (the owner, 2 November 2026)
 

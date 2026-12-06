@@ -57,7 +57,7 @@
  #app[data-mode=play] .topbar{font-family:"Saira Condensed",var(--font-ui),sans-serif;font-synthesis:style}
  /* A leaning coloured box behind upright contents. */
  #world[data-mode=play] :is(.club-control .club-select,.lie-readout,.shape-pick,.shot-panel,.monitor-panel)::before,
- #app.rh-paused .topbar :is(.menu-drop-item,#scoreNav,#barTools,.connection,.avatar,.meter-button,.rh-resume,.sim-time,.tee-control)::before{
+ #app.rh-paused .topbar :is(.menu-drop-item,#scoreNav,.connection,.avatar,.meter-button,.rh-resume,.sim-time,.tee-control)::before{
   content:"";position:absolute;inset:0;z-index:-1;background:var(--panel);transform:none}
 
  /* The top bar shows only as the pause list; the bottom bars hand their pieces to the round screen. */
@@ -271,14 +271,13 @@
  #app.rh-paused .topbar .menu-drop-line{display:none}
  #app.rh-paused .topbar .header-right{grid-area:right;display:grid;align-content:start;gap:6px;margin:6px 0 0}
  #app.rh-paused .topbar .rh-pause-extra{grid-area:extra;grid-row:1/5;display:grid;align-content:start;gap:6px;padding-top:64px}
- #app.rh-paused .topbar :is(.menu-drop-item,#scoreNav,#barTools,.connection,.avatar,.meter-button,.rh-resume,.sim-time,.tee-control){position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;height:44px;margin:0;padding:0 26px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font:800 italic 19px/1 "Saira Condensed",var(--font-ui),sans-serif;letter-spacing:.02em;text-transform:uppercase;text-align:left;filter:none;cursor:pointer}
- #app.rh-paused .topbar :is(.menu-drop-item,#scoreNav,#barTools,.connection,.avatar,.meter-button,.rh-resume) svg{width:18px;height:18px;color:var(--a1)}
- #app.rh-paused .topbar :is(.menu-drop-item,#scoreNav,#barTools,.connection,.avatar,.meter-button,.rh-resume):focus-visible{outline:none;box-shadow:0 0 0 3px var(--cursor)}
- #app.rh-paused .topbar :is(.menu-drop-item,#scoreNav,#barTools,.connection,.avatar,.meter-button):hover::before{background:color-mix(in srgb,var(--panel) 70%,var(--a2))}
+ #app.rh-paused .topbar :is(.menu-drop-item,#scoreNav,.connection,.avatar,.meter-button,.rh-resume,.sim-time,.tee-control){position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;height:44px;margin:0;padding:0 26px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font:800 italic 19px/1 "Saira Condensed",var(--font-ui),sans-serif;letter-spacing:.02em;text-transform:uppercase;text-align:left;filter:none;cursor:pointer}
+ #app.rh-paused .topbar :is(.menu-drop-item,#scoreNav,.connection,.avatar,.meter-button,.rh-resume) svg{width:18px;height:18px;color:var(--a1)}
+ #app.rh-paused .topbar :is(.menu-drop-item,#scoreNav,.connection,.avatar,.meter-button,.rh-resume):focus-visible{outline:none;box-shadow:0 0 0 3px var(--cursor)}
+ #app.rh-paused .topbar :is(.menu-drop-item,#scoreNav,.connection,.avatar,.meter-button):hover::before{background:color-mix(in srgb,var(--panel) 70%,var(--a2))}
  #app.rh-paused .topbar .rh-resume{grid-area:resume;height:52px;color:var(--on-hot);font-size:24px}
  #app.rh-paused .topbar .rh-resume::before{background:linear-gradient(135deg,var(--a1),var(--a2-text,var(--a2)))}
  #app.rh-paused .topbar .rh-resume kbd{margin-left:auto;font:700 13px/1 "Saira Condensed",var(--font-ui),sans-serif;font-style:normal;padding:2px 6px;border:2px solid currentColor;border-radius:0}
- #app.rh-paused .topbar #barTools::after{content:"Tools"}
  #app.rh-paused .topbar .avatar{font-size:0!important;background:none!important;color:#fff!important}
  #app.rh-paused .topbar .avatar::after{content:"Golfers & rules";font-size:20px}
  #app.rh-paused .topbar [data-panel=help]{display:none}
@@ -521,17 +520,18 @@
  #app.rh-paused .topbar .rh-resume{grid-column:1/5;grid-row:2;height:56px}
  #app.rh-paused .topbar #scoreNav{grid-column:1/5;grid-row:3}
  /* SIX ROWS (UI/UX pass, 21 October 2026; the owner: cut it down): Resume,
-    Scorecard, Golfers & rules, Settings (one window over the course, with
-    a tab for each kind of setting), Help, Main menu. Tools (T), the cameras
-    (the tool column), the tee (each golfer's seat), the meter's difficulty,
-    the shot numbers, graphics, sound, the clock and the monitor all moved to
-    Settings or the tool column; saved courses left the round. */
+    Scorecard, Golfers & rules, Tools & settings (one window over the course,
+    the tools tray as its first tab and a tab for each kind of setting; Tools
+    and Settings were two windows until 5 December 2026), Help, Main menu.
+    The cameras (the tool column), the tee (each golfer's seat), the meter's
+    difficulty, the shot numbers, graphics, sound, the clock and the monitor
+    all moved to that window or the tool column; saved courses left the round. */
  #app.rh-paused .topbar .avatar{grid-column:1/5;grid-row:4}
  #app.rh-paused .topbar #pauseSettings{grid-column:1/5;grid-row:5}
  #app.rh-paused .topbar #dropHelp{grid-column:1/5;grid-row:6}
  #app.rh-paused .topbar #dropMenu{grid-column:1/5;grid-row:7}
  #app.rh-paused .topbar :is(#scoreNav,.avatar,#pauseSettings,#dropHelp,#dropMenu){height:56px;font-size:24px!important}
- #app.rh-paused .topbar :is(#barTools,#dropGraphics,#dropSound,#dropLibrary,.connection,.sim-time,.tee-control,.meter-button,.rh-pause-choice,.rh-pause-cams){display:none!important}
+ #app.rh-paused .topbar :is(#dropGraphics,#dropSound,#dropLibrary,.connection,.sim-time,.tee-control,.meter-button,.rh-pause-choice,.rh-pause-cams){display:none!important}
  #app.rh-paused .topbar #dropGraphics{grid-column:1/3;grid-row:8}
  #app.rh-paused .topbar #dropSound{grid-column:3/5;grid-row:8}
  #app.rh-paused .topbar #dropLibrary{grid-column:1/3;grid-row:9}
@@ -635,7 +635,7 @@
 @container app (min-width:561px) and (min-height:501px){
  #app[data-mode=play].rh-paused .topbar{grid-template-columns:repeat(4,minmax(0,117px)) minmax(0,520px);justify-content:start;align-content:start;gap:8px 8px;padding:120px 40px 40px 170px;background:rgba(5,8,6,.55)}
  /* tan 12 degrees: a row above the middle moves right by that much of its height above it. */
- #app.rh-paused .topbar :is(.rh-pause-head,.menu-drop-item,#scoreNav,#barTools,.connection,.avatar,.sim-time,.rh-resume,.rh-pause-stand>div,.tee-control,.meter-button,.rh-pause-choice,.rh-pause-cond){translate:none}
+ #app.rh-paused .topbar :is(.rh-pause-head,.menu-drop-item,#scoreNav,.connection,.avatar,.sim-time,.rh-resume,.rh-pause-stand>div,.tee-control,.meter-button,.rh-pause-choice,.rh-pause-cond){translate:none}
  #app.rh-paused .topbar .rh-pause-head{position:relative;isolation:isolate;display:grid;gap:4px;margin:0 0 4px;padding:12px 34px}
  #app.rh-paused .topbar .rh-pause-head::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--panel);transform:none}
  #app.rh-paused .topbar .rh-pause-head strong{font-size:31px}
@@ -643,7 +643,7 @@
  /* Where you are, centred over the left column in its PAUSED panel, and only
     there (the owner, 18 October 2026; it was also over the standings). */
  #app.rh-paused .topbar .rh-pause-head{justify-items:center;text-align:center}
- #app.rh-paused .topbar :is(.rh-resume,#scoreNav,#barTools,.avatar,#pauseSettings,#dropHelp,#dropMenu){height:52px;padding:0 34px!important;font-size:21px!important}
+ #app.rh-paused .topbar :is(.rh-resume,#scoreNav,.avatar,#pauseSettings,#dropHelp,#dropMenu){height:52px;padding:0 34px!important;font-size:21px!important}
  #app.rh-paused .topbar .avatar::after{font-size:21px}
  #app.rh-paused .topbar :is(#dropGraphics,#dropSound,#dropLibrary,.connection,.sim-time){height:38px;font-size:14px!important}
  #app.rh-paused .topbar .rh-pause-extra{margin-left:52px;padding-top:0;gap:6px}

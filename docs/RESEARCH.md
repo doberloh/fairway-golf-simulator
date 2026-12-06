@@ -12779,6 +12779,21 @@ opened it and played a 136 m tee shot (tools/play-built.mjs).
 
 ## The seasons (step 9, 3 November 2026)
 
+**Changed 5 December 2026 (schema 50): three seasons, summer the default,
+picked for the round.** The owner: "please make the default season summer for
+everything. Not 'current season'. Winter being the default season makes
+everything difficult. I think we should remove winter entirely and just keep
+the three seasons", and "Can we make season a weather setting when you are
+setting up the round?". So winter and today's season (the date's
+meteorological season below) are gone from the game: a round is spring,
+summer or autumn, picked on Play's Rules step, summer at first; an old
+'today', 'winter' or missing season reads as summer (seasons.js
+`roundSeason`, settings-schema.js `MIGRATIONS[49]`). A round played in
+December had opened in winter, which was the difficulty. The research below
+stands as written: the winter figures are kept, unused, with the code that
+draws them, until that code is stripped (TODO.md); the meteorological
+months no longer pick anything.
+
 PLAN.md section 3, built. Every figure below is PLACED from the pictures,
 not measured; the species' colours are the packs' own (their specs' Seasons
 tables, via tools/blender/dump-tints.mjs: 172 species).
@@ -13776,6 +13791,10 @@ same file tests. A green or a tee beside the water keeps its ground. Not seen
 in the game.
 
 ## How green the rough is, season by season (4 November 2026)
+
+(5 December 2026: winter went from the game, *The seasons* above; the three
+seasons this section tunes are the three a round can now be played in, summer
+the default. Nothing below changed.)
 
 The owner: "Spring doesnt look too much different across the landscapes", and
 grasses "would be much greener", California wine country the example; a pass
@@ -26328,6 +26347,48 @@ dash is a band not on screen):
   far colonies posed alone; a run with uneven frame times like the Mac's;
   any reading on the Mac. No grass candidate was built, since no grass
   term was found there to fix.
+
+**At night under the floodlights: looked for and not found (5 December
+2026, 9:30 to 9:55 pm).** The owner, after an evening on the fixed build
+and after answering that the daytime shimmer was gone: "there is actually
+still some shimmering at night when the flood lights are on near where the
+grass blades meet the ground. Seen on parkland on ultra. probably present
+on others". Measured on the build of 916b48ee, Classic Parkland, Ultra,
+1920 x 870 at pixel ratio 1, in rough inside a shadow-casting lamp's pool
+(hole 1, 70 m along, 25 m across, eye 1.8 m, pitched 12 degrees down), with
+the same measure as above taken over everything below the horizon. Near
+band (0 to 12 m), hf / flicker:
+
+| | still | walk 5 mm a frame | walk 3 m/s | pan .05° a frame |
+|---|---|---|---|---|
+| summer, floodlit | .043 / .0001 | .757 / .018 | 4.69 / .72 | 1.43 / .129 |
+| summer, day | .045 / .0001 | .767 / .022 | 4.84 / .75 | 1.46 / .143 |
+| summer, night, lamps off | .011 / 0 | .231 / .0004 | 1.24 / .014 | .45 / .005 |
+| winter, floodlit | .049 / .0002 | .797 / .027 | 5.33 / .79 | 1.56 / .169 |
+| winter, day | .048 / .0002 | .776 / .026 | 5.23 / .79 | 1.52 / .165 |
+
+- **Floodlit reads as day does, within about 3%**, in every band and every
+  motion; the dark night is lower only because it is dark. Winter (the
+  season a round took from the date that day, before schema 50) reads about
+  5% over summer by day and under the lamps alike, so the season is not it.
+- **Each on its own made no difference** (summer, floodlit, slow walk): the
+  ball's glow light on the grass (.777 against .772), the lamps' shadows
+  switched off (.761 against .757), the wet look (.637, the same drop as by
+  day).
+- **Read in the shaders, no fault found:** the ground and the blades share
+  the toon material and its eight-step ramp; a blade's normal is the
+  ground's (vegetation.js `groundLit`), so a lamp lights a root as it lights
+  the ground beside it; the root's colour is blended before lighting
+  (floor.js), which can leave a steady difference but not a flicker.
+- **Not covered, and the likeliest gap:** the automatic resolution stepping
+  in a real round at night (the runs held it at full scale; a try at .72
+  and .5 did not take, since main.js puts the scale back each frame with
+  the setting off). Also not: the camera behind a ball, a tree's lamp
+  shadow in view, the day's own weather, another landscape, High.
+- Nothing was changed. The next run stands where the owner saw it: asked
+  for the hole, a screenshot or a short clip. The tool and its pictures are
+  local (`docs/studies/fairway-1-0/p2-fixes/night-measure.mjs`,
+  `bench/shots/shimmer/night-*`).
 
 ### The scene follows the round's wind (piece 2, step C6, build step 2, 5 December 2026)
 

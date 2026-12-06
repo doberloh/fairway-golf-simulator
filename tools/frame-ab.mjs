@@ -4,7 +4,7 @@
 //   node tools/frame-ab.mjs --goal <name> --cap 40 --a bench/ab/base.html --b dist/index.html
 //   node tools/frame-ab.mjs --goal <name> --a bench/ab/base.html            one build alone
 //   ... --tier ultra --biome redwood --rounds 2 --frames 150 --spots tee1,tee5,tee9
-//   ... --season winter         the course in that season (summer by default)
+//   ... --season autumn         the course in that season: spring, summer (the default) or autumn
 //   ... --device iphone-13      that device's screen and processor, its graphics scaled
 //   ... --shots                 a screenshot per spot, compared A against B
 //   ... --homes 45              the course with fairway homes at that density (its streets)
@@ -58,6 +58,7 @@ const DEVICE = DEVICES[flag('device', 'desktop')];
 if (!DEVICE) throw Error(`No device ${flag('device')}; one of ${Object.keys(DEVICES).join(', ')}`);
 const TIER = flag('tier', DEVICE.tier);
 const BIOME = flag('biome', 'redwood'), HOLES = Number(flag('holes', 9)), SEED = flag('seed', 'PROFILE'), SEASON = flag('season', 'summer');
+if (!['spring', 'summer', 'autumn'].includes(SEASON)) throw Error(`--season is spring, summer or autumn (winter went at schema 50), not ${SEASON}`);
 const ROUNDS = Number(flag('rounds', 2)), FRAMES = Number(flag('frames', 150)), SETTLE = Number(flag('settle', 40));
 const HOMES = flag('homes', null), SHOTS = !!flag('shots', false), LABEL = flag('label', new Date().toISOString().replace(/[:.]/g, '-'));
 const PREFS = JSON.parse(flag('prefs', '{}'));
