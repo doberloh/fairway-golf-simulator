@@ -1479,21 +1479,44 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     drops, holes that follow the land's features instead of crossing an
     even lawn, and the ground between holes shaped too (ridges, hollows,
     banks) so light and shade fall across real slopes.
-  - **A first, free step when it starts:** put a well built builder course
-    beside a generated one of the same landscape, in pictures and in
-    numbers (height change from tee to green, relief across a hole, how
-    often a fairway sits in a valley or a green on a shelf), so "closer"
-    has a measure. The capture script for the relief setting alone exists
-    and was never run (`docs/studies/fairway-1-0/p5-land/make-land.mjs`,
-    local).
-  - **Settled by the owner on 6 December 2026: every course changes.** On
-    5 December the owner had said, of the Classic Parkland picture, "the
-    default settings are agreeable on purpose ... that shouldnt change";
-    on 6 December, "I think it should change every course", with options
-    a player can turn to make a course easier or harder. How hard a
-    default course plays after piece 6 is asked on the work page
-    (`q-p6-default`; the outline proposes a bold look with today's ease)
-    and is not assumed.
+  - **No measuring study first: dropped by the owner on 6 December 2026**
+    (on the work page, of the outline's part 0: "I think you kind of
+    nailed it without needing a part zero so maybe we shouldn't do
+    that?"). The side-by-side study of a Builder course and generated
+    ones, and a "corridor score", are not made; the owner judges the land
+    from pictures. Two counts are kept and go into `tools/bench.mjs` with
+    the land and tee work: how far each tee stands above its landing
+    area, and how many tee shots are blind. The capture script for the
+    relief setting alone exists and was never run
+    (`docs/studies/fairway-1-0/p5-land/make-land.mjs`, local).
+  - **Settled by the owner on 6 December 2026: every course changes, and
+    a default course plays a little harder than today.** On 5 December
+    the owner had said, of the Classic Parkland picture, "the default
+    settings are agreeable on purpose ... that shouldnt change"; on 6
+    December, "I think it should change every course", with options a
+    player can turn to make a course easier or harder. Asked on the work
+    page how hard a default course then plays (`q-p6-default`), they
+    picked "B: A little harder than today, with easier one step down",
+    adding "Depending on how many steps down there are I would be OK with
+    two steps below our default being easier". The outline's reading,
+    PLACED until the owner changes it: one difficulty control of five
+    steps (Gentle, Friendly, Standard, Testing, Championship), Standard
+    the default, Friendly about today's play; "default" taken as every
+    course that does not choose a step, the starting course included.
+  - **Tee sets, settled by the owner on 6 December 2026** (work page,
+    `q-p6-tee-sets`): "Let's keep it at three. The builder can have the
+    same amount that we've moved it up to today. And then for procedural
+    courses, let's add a fourth option that can be toggled at course
+    generation to add par 3 tees." So a generated course keeps blue,
+    white and red, the Builder keeps its six, and a setting chosen when a
+    course is made adds par 3 tees. Read, and asked back on the page
+    (`q-p6-par3-tees`), as a forward set on every hole from which the
+    hole plays as a par 3; a hole has one par whatever the tee today, so
+    scoring from those tees is designed before they are built.
+  - **Not started: the owner approved the outline's content and has not
+    said start** (asked on the work page, `q-p6-start`). A plan for part
+    1, the land, is drafted meanwhile as a local note
+    (`docs/studies/fairway-1-0/PIECE-6-PART-1-PLAN.md`).
   - **What it costs, known now:** it moves generated ground, so
     `GENERATOR_VERSION` goes up: rounds saved part way, course codes and
     the course of the week rebuild differently. Built courses keep their

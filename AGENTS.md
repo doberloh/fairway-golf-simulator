@@ -42,9 +42,10 @@ looks like. Put it in the doc for now with basic ideas"). **On 6 December
 (TODO.md, *Fairway 1.0*, piece 6, has every quote): it changes every
 generated course ("I think it should change every course"; the night
 before they had said a default course is "agreeable on purpose ... that
-shouldnt change", and how hard a default course plays after piece 6 is a
-question put to the owner, not assumed); players get options that make a
-course easier or harder; **"All
+shouldnt change"; asked on the work page how hard a default course then
+plays, they picked "A little harder than today, with easier one step
+down", and allowed two easier steps below the default); players get
+options that make a course easier or harder; **"All
 previous decisions in have made in any document are up for review and
 overturning related to generation and landscapes"**; the Builder is
 updated where the work needs it; the visible hole corridors go
@@ -68,7 +69,13 @@ build piece 6. So lets go back and forth on that once piece 2 work is out
 merged, released, and pushed"): **nothing of it is built until the owner
 has read an outline of what will change and said to start** (6 December
 2026: "I want to review an outline of what you are going to change first
-so please don't start till I say so"). Mapping the code, research and
+so please don't start till I say so"). **The owner read the outline on 6
+December and answered on the work page ("I think you kind of nailed it
+without needing a part zero so maybe we shouldn't do that?"): its part 0,
+a measuring study first, is dropped; generated courses keep three tee sets
+and the Builder its six, with par 3 tees as a fourth that can be switched
+on when a course is made. That answer did not say start, and the hold
+stands until the owner does.** Mapping the code, research and
 writing the outline are not building; a change under `src/` is. Pieces 3
 to 5 wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
