@@ -49,6 +49,34 @@ which was (its unplayed items carried into the new line):
   pad on the iPhone, the dotted lines across the rough on the iPhone, and
   the six landscapes on the looks page the owner has not passed.
 
+## Known wrong: a course's rating by the computer golfers was kept without the generator's version (branch `fairway-1-0`, 6 December 2026)
+
+Found on 6 December 2026 by reading the code while piece 6 was mapped;
+never reproduced in a played round. `ratingKey` in src/tour-store.js was
+the course's built name, seed, landscape, holes, length and tee, and
+nothing else, so a rating stored before a `GENERATOR_VERSION` change was
+read back for a course whose ground had since moved (0.9.25 moved three
+landscapes).
+
+**Fixed the same day, ahead of piece 6's first ground-moving step:** the
+key now ends with the course's stamp (`generatorFor(settings)`: the
+generator's version, or `BUILT_STAMP + BUILT_VERSION` on a built course).
+A rating stored under an older stamp, or under the old key with no stamp,
+is never asked for again; it stays in the store until the cap of 200
+ratings pushes it out, oldest first, and is not cleaned otherwise (simple
+on purpose). The key is also the rating's seed (main.js
+`rateCourseSteps`), so a course is rated afresh once for each stamp.
+`tests/tour-store.test.mjs`. Not seen in the game: no tour round was
+played after the change.
+
+**With it, the course pictures' cache key** (src/course-picture.js
+`keyOf`) was a hand-written list that had gone wrong: it named
+`fairwayWidth` and `par3s`, which are not settings, and lacked `width`,
+`doglegAngle`, `doglegPosition`, `semiRough`, `greenScale`, `elevation`
+and `landform`, so two courses that differed only in those shared one
+picture. It is now the schema's own list, `generationKeys()`.
+`tests/course-picture.test.mjs`.
+
 ## Fairway 1.0, piece 2: the owner's evening look (branch `fairway-1-0`, 5 December 2026)
 
 The owner tried the build on 5 December 2026 and closed these. In the chat at

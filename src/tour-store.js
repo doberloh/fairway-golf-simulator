@@ -6,6 +6,7 @@
 // read is checked (tour.js `readTour`), and one unreadable tour does not
 // take the rest with it.
 import {readTour} from './tour.js';
+import {generatorFor} from './settings-schema.js';
 
 export const TOURS_KEY = 'fairway-tours-v1', RATINGS_KEY = 'fairway-ratings-v1';
 export const MAX_TOURS = 20, MAX_RATINGS = 200;
@@ -40,8 +41,15 @@ export function removeTour(store, id) {
 }
 
 // A course's rating by the computer golfers, kept by what grows the course
-// (its settings) and the tee rated.
-export const ratingKey = (settings, tee) => JSON.stringify([settings?.built || '', settings?.seed || '', settings?.biome || '', settings?.holes || 18, settings?.courseYards || 0, tee]);
+// (its settings), the tee rated, and THE COURSE'S STAMP (`generatorFor`: the
+// generator's version, or a built course's BUILT_VERSION). Without the stamp a
+// rating made before a GENERATOR_VERSION change was read back for a course
+// whose ground had since moved (TODO *Known wrong*, 6 December 2026). A rating
+// stored under an older stamp is simply never asked for again: it stays in
+// the store until `storeRating`'s cap of MAX_RATINGS pushes it out, oldest
+// first, and is not cleaned otherwise. The key is also the rating's seed
+// (main.js `rateCourseSteps`), so a course is rated afresh once per stamp.
+export const ratingKey = (settings, tee) => JSON.stringify([settings?.built || '', settings?.seed || '', settings?.biome || '', settings?.holes || 18, settings?.courseYards || 0, tee, generatorFor(settings)]);
 export function storedRating(key) {
  try { const d = JSON.parse(ls()?.getItem(RATINGS_KEY) || '{}'); return d[key] || null; } catch { return null; }
 }

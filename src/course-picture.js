@@ -15,6 +15,7 @@
 
 import {generateCourse, DEFAULT_COURSE, random, BIOMES, biomeOf, fairwayWidth, greenRadius, greenPoint, ovalRadius} from './course.js';
 import {routeHoles} from './routing.js';
+import {generationKeys} from './settings-schema.js';
 
 const TAU = Math.PI * 2;
 
@@ -33,7 +34,14 @@ export function courseLayout(settings = {}) {
 }
 
 const cache = new Map();
-const keyOf = s => JSON.stringify([s.seed, s.biome, s.holes, s.courseYards, s.footprint, s.spacing, s.doglegs, s.fairwayWidth, s.par3s]);
+// KEYED ON EVERY GENERATION SETTING (piece 6, 6 December 2026). The list here
+// was written by hand and had gone wrong: it named `fairwayWidth` and `par3s`,
+// which are not settings (always undefined), and missed `width`,
+// `doglegAngle`, `doglegPosition`, `semiRough`, `greenScale` and others the
+// routing reads, so two courses differing only in those shared one picture.
+// It also missed `elevation` and `landform`, which a land-first layout reads.
+// `generationKeys()` is the schema's own list, so it cannot fall behind.
+export const keyOf = s => JSON.stringify(generationKeys().map(k => s[k]));
 // Kept by settings, so a list drawn twice routes each course once.
 export function layoutFor(settings) {
  const k = keyOf({...DEFAULT_COURSE, ...settings});

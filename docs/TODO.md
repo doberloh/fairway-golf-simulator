@@ -1596,15 +1596,6 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   first suspect and are not confirmed. Piece 6's land work replaces this
   shaping (landing areas eased to a gentle slope), so it is to be read
   again on the new land rather than fixed on the old.
-- [ ] **A course's rating by the computer golfers is kept without the
-  generator's version** (found 6 December 2026 by reading the code while
-  piece 6 was mapped; not reproduced, not fixed). `ratingKey` in
-  src/tour-store.js is the course's built name, seed, landscape, holes,
-  length and tee, and nothing else, so a rating stored before a
-  `GENERATOR_VERSION` change is read back for a course whose ground has
-  since moved (0.9.25 moved three landscapes). Piece 6 moves every course;
-  the key gets the course's stamp (`generatorFor(settings)`) then at the
-  latest.
 - [ ] **A computer golfer's turn card says "Shot 1" for every scramble
   shot** (found 4 December 2026 by reading the code while the scramble key
   was fixed; not seen in play, not fixed). `cpuCard` in src/main.js numbers
