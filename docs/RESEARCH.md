@@ -12790,9 +12790,12 @@ summer or autumn, picked on Play's Rules step, summer at first; an old
 'today', 'winter' or missing season reads as summer (seasons.js
 `roundSeason`, settings-schema.js `MIGRATIONS[49]`). A round played in
 December had opened in winter, which was the difficulty. The research below
-stands as written: the winter figures are kept, unused, with the code that
-draws them, until that code is stripped (TODO.md); the meteorological
-months no longer pick anything.
+stands as written, as the record of what was built: winter's drawing code
+(the snow by region, frost and dormant turf, snow on the tops, bare trees and
+their twigs, the winter tints) was stripped the same night, eb91f3c4 (the
+owner: "remove the winter code that needs to go"), so every winter figure
+below describes code that no longer exists; the meteorological months no
+longer pick anything.
 
 PLAN.md section 3, built. Every figure below is PLACED from the pictures,
 not measured; the species' colours are the packs' own (their specs' Seasons
@@ -13548,6 +13551,10 @@ point left every green 115-250 m from the sea; a line 60 m in without the
 corridor guard wet 40-181 cells of play. All numbers PLACED.
 
 ## The twig layer, the spring bloom and snow on the walls (3 November 2026)
+
+(5 December 2026: the twig layer, src/twigs.js, and the snow on the walls
+were removed with winter's drawing code, eb91f3c4. The spring bloom stays.
+The record below is kept as written.)
 
 The three seasons items left open by the seasons step. All drawing: the
 fingerprints did not move, no generator step. New models: none.
@@ -15282,16 +15289,89 @@ a big map 1,900 px across. Winter's paler rough had hidden it, and the owner
 had been seeing winter rounds (the date's season) until the season became
 summer that evening (schema 50).
 
-Now a finer tile is built once per world when the map draws a small tile's
-texel at 3 canvas pixels or more (src/map-ground.js): `MAP_GROUND` 5 m a
-texel, at most 360 a side (305 x 243 for that 9-hole world; an 18-hole one
-hits the cap at about 8 m), a one-texel [1,2,1] blur, lit from the small
-tile's own relief (`world.mapLight`), the same colours, drawn with
-smoothing. **All three figures PLACED**, from pictures on the Pacific
-Northwest. 4 m was tried and dropped: 0.39 s to build and its edges still
-staircased. Cost: one extra task of about 0.28 s the first time the big map
-opens on a world (0.1 s before). The corner map is too small to switch it
-on.
+**Rejected first: 5 m, softened (579ffc8a).** A finer tile built in one task
+the first time the big map opened (the small tile's texel at 3 canvas
+pixels or more): 5 m a texel, at most 360 a side (305 x 243 for that 9-hole
+world), a one-texel [1,2,1] blur, drawn with smoothing; about 0.28 s (0.1 s
+before). 4 m had been tried and dropped (0.39 s, edges still staircased).
+Shown it beside the corner hole map, the owner: "its still really blurry.
+look at the difference between the small map in the corner and the big
+map." The hole map paints its ground from 96 x 96 point samples of the lie
+over its own canvas, about 3 m a texel, unblurred: the blur and the coarser
+step were what read as blurry.
+
+**Now (4f4c1fd3): 2 m, hard edges, built in slices.** src/map-ground.js
+`MAP_GROUND = {coarse 150, metres 2, max 2048, from 4.5, slice 8, every 64}`,
+**all PLACED**: the lie read every 2 m at each texel's centre, no blur, lit
+from the small tile's own relief (`world.mapLight`), the same colours;
+762 x 607 texels for that 9-hole world, 893 x 718 for the 18-hole one
+tried, at most 2,048 a side in proportion. It switches on when the small
+tile's texel would cover 4.5 canvas pixels or more (the big map at 1,370 px
+is 0.88 px a metre and does; the corner map in free flight, about 484 px at
+two device pixels a point, 0.3 px a metre, does not). In one go it is about
+half a million samples, a second and a half to two seconds holding the page,
+so a resumable job (`fineGroundJob`, `slicePlan`, `fineGroundPixels`) fills
+it in 8 ms slices between frames, reading the clock every 64 texels, while
+a big map of that world drew within the last second; the coarse tile shows
+until it is whole. Measured on this desktop: about 3 s to finish on 9
+holes and 4.5 s on 18, the longest slice 8.3 to 8.5 ms, no frame dropped.
+Kept on its world (`world.mapGroundFine`), stopped when the map closes or
+the world changes, resumed when it opens again; nothing per frame once
+built. Seen in a side-by-side of the same ground on both maps: the big map
+is the crisper. The hole map's needle patches were a darker rust than the
+big map's tan (the hole map wrote linear colour as bytes; the big map
+converts, as its coarse tile always did): settled by the next step.
+
+**One source for every map (5-6 December 2026, after 4f4c1fd3).** The
+owner, 11:15 pm: "why does the minimap even draw something different.
+Shouldnt it just be the zoomed in view on the larger map? seems
+inefficient. Fix that plz." Built:
+- **One palette** (renderer.js `groundPalette`): each ground's map colour
+  taken as linear, lit, written back as sRGB, for every map.
+- **Two pictures from one pass** (`fineGroundJob`): lit for the big map
+  (`world.mapGroundFine`), unlit for the hole map in the corner
+  (`world.mapGroundFlat`). The hole map draws the unlit tile turned with the
+  hole (`tileAffine`, from the same `mapPoint` the outlines use), smoothing
+  on, under its own 72 x 72 relief film. The relief stays per map because
+  the hole map is turned and the light must come from the top left of the
+  screen on both: a light baked into the tile would turn hills into hollows
+  on a turned map.
+- **The hole map keeps its own 96-point sampling** in the same colours until
+  the tile is whole, and whenever a 2 m texel would be bigger than
+  min(w, h) / 96 canvas pixels (`holeTileSharp`), which comes to the map's
+  shorter side showing under 192 m (zoomed in, or framed on the green). Past
+  the world's edge it paints from the lie on the same 96 grid under the
+  tile; its base coat stays the rough. Rejected first: the big map's frame
+  colour there (`bio.mapWater`), a near-black band on Seaside Links. It now
+  shows sea and shore sand, which it never drew.
+- **Who starts the job** (`mapMayAsk`): only a map a player can see, by an
+  IntersectionObserver per canvas (no layout read per frame); the hole map
+  behind the menu and a phone's map before MAP is pressed build nothing;
+  Course studio's visible map does ask. The corner course map (flyover, free
+  camera) keeps the coarse tile. The coarse tile is sliced too when a corner
+  map asks first; a big map drawn first finishes it in one go, the same
+  bytes.
+- **The pace** (`groundJobPace`): 8 ms slices back to back while a big map
+  asked within the second, otherwise 4 ms slices 12 ms apart; it stops when
+  no map of that world asked within 1 s or the world changes, and resumes
+  later. **PLACED:** `sliceCorner` 4 ms, `gapCorner` 12 ms, `within` 1,000
+  ms, `grid` 96 (the rest unchanged: 2 m, 2,048 a side at most, from 4.5,
+  slice 8, the clock every 64 texels).
+
+**Measured** (tools/capture/map-shots.mjs, one run each, unsettled; 9-hole
+Pacific Northwest): at the corner pace 7.4 to 8.1 s to the whole tile, 1.45
+to 1.57 s of work in 355 to 383 slices (the big map alone built it in 2.8 s
+at its pace). With Chrome's processor slowed 4x -- **an estimate of a slower
+device, not a reading from one** -- 68 s to the whole tile, 8.2 s of work in
+1,756 slices; frame gaps over 50 ms were 18 of 2,351 frames with the job
+against 12 of 2,121 on the build before without it, the longest 83 ms
+against 67. The longest slice passed its 4 ms target in every run (5.5 to
+16.8 ms), cause not found. The big map's pixels against the build before:
+identical outside the animated aim line. **Not a measured saving:** it is
+the same picture drawn from one source; no frame measurement was made (waived
+by the owner for this merge), and the job now runs at the start of every
+round on a desktop, where before it ran only when the big map was opened.
+Not timed on a phone or the Mac.
 
 ## Frame rate on every tier: the large built courses (9 November 2026)
 

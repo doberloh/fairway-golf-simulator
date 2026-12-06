@@ -25,6 +25,30 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Release 0.9.26 (5 December 2026)
+
+The owner, 5 December 2026, about 10:35 pm: "get the final tests moving (do
+not worry about measuring framerate for this final merge. It has been tested
+by me and runs well). Finish those tests, merge back to main, build a new
+patch release and push to github and the live website." It carries piece 2
+of the 1.0 work: everything under *branch `fairway-1-0`* from 3 December 2026
+in the sections below and in TODO's *Fairway 1.0*. Notes in
+docs/releases/v0.9.26.md, checks in DISTRIBUTION_REVIEW's addendum. The
+release's line in TODO's *Play the current build by hand* replaced 0.9.25's,
+which was (its unplayed items carried into the new line):
+
+- **Release 0.9.25** (2 December 2026: piece 1 of the 1.0 work -- the
+  carpet of thin grass on every landscape, native ground on three more,
+  see-through trees and their warnings, leaves that slow or stop a ball,
+  the fairway's crawl fixed, Skip, Course studio's fly pad on a phone).
+  Every smoke journey on the release build is in DISTRIBUTION_REVIEW's
+  addendum. **Played by the owner on the PC before the merge** and passed
+  (the creeping drive, the steeper banks); the bunker rings confirmed gone
+  on the owner's iPhone. Not seen by a person: leaves stopping a ball
+  (ten shots by script), the tree warnings in a round, Course studio's fly
+  pad on the iPhone, the dotted lines across the rough on the iPhone, and
+  the six landscapes on the looks page the owner has not passed.
+
 ## Fairway 1.0, piece 2: the owner's evening look (branch `fairway-1-0`, 5 December 2026)
 
 The owner tried the build on 5 December 2026 and closed these. In the chat at
@@ -113,6 +137,97 @@ are still owed before a merge (TODO.md, *Owed before a merge*).
   doesn't change on golf courses."), owed a look in a winter round: moot,
   since winter went from the game the same day (the owner: "remove winter
   entirely and just keep the three seasons").
+
+- **Winter's drawing code is still in the files, unreachable: stripped**
+  (eb91f3c4; the owner: "remove the winter code that needs to go", after
+  "remove winter entirely and just keep the three seasons"). Gone: seasons.js
+  `WINTER`, `WINTER_OF`, the winter branch of `seasonPalette`,
+  `bareInWinter`, `UNDER_SNOW`, `dullInWinter`, `curedInWinter` and
+  `SNOW_GRASS_HEIGHT` (the snow by region, frost and dormant turf, plants
+  under snow, dulled or cured); vegetation.js `snowTopped` and
+  `view.snowTops` (snow on tree tops, roofs, walls, homes and the far trees'
+  baked pictures); src/twigs.js and tests/twigs.test.mjs; mesh-assets.js
+  `bareParts` and `withTwigs`; a bare tree's own far twin
+  (`userData.farGeometry`) in instance-cull.js; the winter column of
+  src/season-tints.js (tools/blender/dump-tints.mjs and cartoon.py write
+  three seasons; the pack scripts tools/blender/cartoon_*.py keep their
+  winter colours as source, read by nothing). Kept: a save, settings object
+  or course code carrying 'winter' or 'today' loads as summer
+  (`roundSeason`, `roundSeasonChoice`, `MIGRATIONS[49]` and their tests).
+  Checked: season-tints compared by script against the commit before (1,758
+  spring, summer and autumn colours identical, no winter key left); no
+  reference to a removed name left in src; 24 before and after picture
+  pairs from frozen builds, 5 identical and the rest within what a second
+  capture of the same build differs by, but for two far views of the
+  Pacific Northwest (autumn and spring) at 3 to 5 times it: their
+  differences lie in the sky and in one patch of open meadow, where the
+  clouds and their shade had moved between captures (the clouds run on time
+  added up frame by frame, which the capture's fixed clock does not pin; a
+  reading from where the differences lie, not from pinning the clouds).
+  None gathers on a roof, a wall, a crown or the grass. So the pictures are
+  NOT pixel-identical proof; the proof is the code, whose every removed
+  branch asked for winter or for snow first, and the colour tables. The
+  ground fingerprints came back unchanged. The whole suite and smoke are
+  in the release's checks. Nobody has played the stripped build.
+- **The big map's ground, first fix (579ffc8a): replaced.** For the owner's
+  "big map seems to have lost its resolution outside the holes?", the big
+  map was given a second ground tile, 5 m a texel, at most 360 a side,
+  softened by a one-texel [1,2,1] blur and drawn with smoothing, built in one
+  task of about 0.28 s the first time the map opened. Shown it beside the
+  corner hole map, the owner: "its still really blurry. look at the
+  difference between the small map in the corner and the big map." It was
+  replaced in 4f4c1fd3 by a 2 m tile with hard edges, built in 8 ms slices
+  between frames (below; RESEARCH, *The big map's ground between the
+  holes*).
+- **The big map's ground, second fix (4f4c1fd3): folded into one source for
+  every map.** The 2 m tile with hard edges, built in 8 ms slices while the
+  big map was open, made the big map crisper than the corner hole map, which
+  drew the same ground again from its own 96-point sampling in darker
+  colours. The owner, 11:15 pm: "why does the minimap even draw something
+  different. Shouldnt it just be the zoomed in view on the larger map? seems
+  inefficient. Fix that plz." So one pass over the lie now gives a lit
+  picture for the big map and an unlit one the hole map draws turned with
+  the hole, in one palette for every map, started by any map a player can
+  see (TODO.md, *The maps' ground, one source for every map*, open until the
+  owner has seen it). **Rejected on the way:** painting the hole map's
+  framing past the world's edge in the big map's frame colour
+  (`bio.mapWater`), which gave a near-black band on Seaside Links; it paints
+  from the lie there instead.
+
+The owner, about 10:35 pm the same night: "mark the mac tests as done. Not
+able to repro" and "dont do any of the 'not built, none of it asked for'".
+
+- **Why the Mac lost its graphics on the build of 916b48ee: never found.**
+  About 80 s after loading it and opening Course studio, the Mac mini's
+  Chrome dropped the WebGL context and refused a new one (4:38 pm). On this
+  desktop Course studio leaks nothing and holds the same graphics memory on
+  four builds back to 0.9.24; what the Mac had never drawn before was the
+  crown glow and the trees' body sway, and the next suspects were the 110
+  programs linked and the 704 MB of shadow cascades re-made at every build
+  on Ultra (RESEARCH, *The graphics lost on the Mac*). Four builds were
+  served to the Mac to tell them apart; the owner chose not to run them
+  ("Just run the most recent build with all the changes. I don't need
+  comparison.", 9:24 pm) and could not make it happen again. Closed at the
+  owner's word; nothing was changed for it, and if it happens again the
+  game says so (below).
+- **When the graphics are lost, the game says so** (src/graphics-lost.js
+  picks the words, main.js wires them). A loss while running stops the
+  frame loop and shows "The graphics stopped." with Reload (and "Your round
+  is saved." only when save() really writes the round); the browser giving
+  the graphics back reloads the page; a startup refused after a crash says
+  to quit the browser completely, since a reload will not help; any other
+  startup failure keeps the old words. Checked: tests/graphics-lost.test.mjs;
+  the whole suite (2,253 tests); all 55 smoke journeys, the new
+  `graphics-lost` among them (it loses the game's own context mid-round and
+  reads the box); one picture of the box looked at. Not seen on the Mac,
+  since the loss never came back; the "switched off" words at startup are
+  tested as a rule only, and a controller cannot press Reload (the pad is
+  read in the frame loop, which has stopped).
+- **The computer golfers measured on a wet round: dropped** at the owner's
+  word ("dont do any of the 'not built, none of it asked for'").
+  `tools/ai-bench.mjs` has no switch for wetness and was never given one;
+  what was run is `tools/ball-bench.mjs` on a dry course (148 of 148 checks)
+  and the whole suite and smoke with C6's.
 
 ## The yardage book removed (branch `fairway-1-0`, 5 December 2026)
 

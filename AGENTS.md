@@ -46,10 +46,15 @@ merged into `main` and released as 0.9.25 on 2 December 2026, and the owner
 sent the work back here ("merge, create patch release ... then go back onto
 the fairway 1.0 branch and start planning out piece 2"; "1.0 will come at
 some point once we get more pieces done"). **Piece 2, sky and light with
-weather** ("together. Move the weather pieces to piece 2"), **is being
-built from the plan the owner saw, at their go of 3 December 2026** (the
-plan and the owner's five answers: TODO.md, *Fairway 1.0*); pieces 3 to 6
-wait for the owner's word and are not raised. A
+weather** ("together. Move the weather pieces to piece 2"), **was merged
+into `main` and released as 0.9.26 on 6 December 2026, at the owner's word
+of the night before**, its frame measurements waived for that merge alone ("do not worry
+about measuring framerate for this final merge. It has been tested by me
+and runs well"; what was built: DONE.md, *Fairway 1.0*). **Piece 6, bolder
+land, is next, and it starts as a conversation** ("Then next i want to
+build piece 6. So lets go back and forth on that once piece 2 work is out
+merged, released, and pushed"): nothing of it is built until the owner has
+agreed a plan. Pieces 3 to 5 wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
 are the branch's and hold while it carries the remaining pieces.
 RULES_HISTORY.md, *The 1.0 work*.

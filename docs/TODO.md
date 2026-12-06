@@ -150,8 +150,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   and not a ring; the ball inside a colony from the play camera was never
   pictured; Parkland's native ground at eye height was not pictured after
   the tip colour changed; on these two landscapes the colonies lost their
-  bloom heads, winter curing and spring green, which the seasons will want
-  back.
+  bloom heads and spring green, which the seasons will want back (their
+  winter curing went with winter, 5 December 2026).
   **Stage B put the lawn on eight more landscapes** (30a749f1: Northern
   Woods, Southern Pines, Pacific Northwest, Mountain, Hawaiian Resort,
   Florida Palms, Lowcountry and Gulf, California Coast; Redwood Coast an
@@ -1048,8 +1048,6 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     (`q-p2-rain-distance`). Both are what the code already uses, so the
     shower's two values are the owner's picks now, no longer placed
     defaults.
-  - **Not built:** rings on the water (W2), a later option for the owner from
-    pictures once the streaks and W1 have been seen.
   - **Weak points, seen in the pictures:** on Phone only a few streaks show
     in a frame; the closed fog saves almost nothing in draws on this course;
     the deck's lighter gaps between banks read more under rain.
@@ -1067,11 +1065,6 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   journeys (boot, range, challenge, friend-challenge, cpu-group), 5 of 5;
   the fingerprints, every biome unchanged. No
   version number moves.
-  - **Owed:** the computer golfers measured on a wet round.
-    `tools/ai-bench.mjs` has no switch for wetness, so it cannot be run as
-    it stands: it needs one first. Done on 5 December 2026:
-    `tools/ball-bench.mjs` on a dry course, 148 of 148 checks, and the
-    whole suite and the whole smoke run with C6's.
   - **A wet green putts a little slower: BUILT 5 December 2026, reached in
     a Changing round since C6, not seen** (the owner on the work page, 4 December 2026, 11:41
     pm, `q-p2-wet-putts`: "B: yes, a little slower when wet"; RESEARCH, *step
@@ -1182,8 +1175,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       the trees at each strength, a shower when the forecast says one, the
       week's page and its board. **Seen by the session in pictures only**
       (`docs/studies/fairway-1-0/p2-controls/shoot-screens.mjs`, local).
-      **Not built:** an online guest's lobby does not show the host's
-      weather before the round starts. **Not timed:** the deck's bake at a
+      **Not timed:** the deck's bake at a
       hole's start.
     - **The crowns' own shading (R1) is still off, and the floodlight
       freeze's cause is open** (what is left of the crown glow entry; the
@@ -1219,88 +1211,59 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       280, and the old ripple would then be driven by the round's wind.)
       Those figures are the lean alone, before the sway (finished: DONE.md,
       *Fairway 1.0, piece 2: the owner's evening look*).
-    - **Why the Mac loses its graphics on the build of 916b48ee: OPEN, 5
-      December 2026.** About 80 s after loading it and opening Course
-      studio, the Mac's Chrome dropped the WebGL context and refused a new
-      one. On this desktop Course studio leaks nothing and holds the same
-      graphics memory on four builds back to 0.9.24; what the Mac had never
-      drawn before is the crown glow and the trees' body sway (RESEARCH,
-      *The graphics lost on the Mac*). Only the Mac can tell which: four
-      builds are served to it (before today's changes; the glow alone; the
-      glow and the sway; everything), and the test copy reports the loss.
-      Nothing is changed for it until the Mac has answered. If neither tree
-      program is the cause, the next suspects are the 110 programs linked
-      and the 704 MB of shadow cascades re-made at every build on Ultra.
-      The owner chose not to run the four-build comparison ("Just run the
-      most recent build with all the changes. I don't need comparison.",
-      5 December 2026, 9:24 pm), so the cause stays unknown unless it
-      happens again.
-    - **When the graphics are lost: BUILT, 5 December 2026, passes smoke,
-      not seen on the Mac** (the owner's Mac mini lost its 3D
-      drawing in Course studio at 4:38 pm, froze with no word, and on reload
-      was told it "needs WebGL 2" while Chrome had in fact blocked the page;
-      RESEARCH, *The graphics lost on the Mac*). src/graphics-lost.js picks
-      the words, main.js wires them: a loss while running stops the frame
-      loop and shows "The graphics stopped." with Reload (and "Your round is
-      saved." only when save() really writes the round); the browser giving
-      the graphics back reloads the page; a startup refused after a crash
-      says to quit the browser completely, since a reload will not help;
-      any other startup failure keeps the old words. Checked:
-      tests/graphics-lost.test.mjs; the whole suite (2,253 tests, none
-      failing); all 55 smoke journeys, the new `graphics-lost` among them
-      (it loses the game's own context mid-round and reads the box); one
-      picture of the box looked at (bench/shots/smoke/graphics-lost.png,
-      local: it reads clearly on the blank picture; the first-swing card
-      shows through just under it on a first shot). The "switched off"
-      words at startup are tested as a rule only: no browser here has been
-      put in that state. A controller cannot press Reload (the pad is read
-      in the frame loop, which has stopped).
-      - **To check, by a person:** only if it happens again on the Mac:
-        does the box show, does Reload bring back the round through
-        Continue, and after a block, does quitting Chrome fully bring the
-        game back. (Do not cause a loss on purpose on the desktop.)
-    - **Winter's drawing code is still in the files, unreachable** (snow
-      tops, bare trees, twigs.js, the far trees' snow, roof snow, the WINTER
-      tables): strip it, the owner said "remove winter entirely".
-    - **The big map's ground between the holes drawn finer: BUILT 5
-      December 2026, not seen by the owner** (the owner: "big map seems to
-      have lost its resolution outside the holes?"). Not a regression:
-      0.9.24, 0.9.25 and that evening's build draw pixel-identical big maps
-      for one seed. The full-course map painted everything outside the holes
-      from one 150 x 150 tile (renderer.js `drawMap`, `world.mapBackground`),
-      a sample every 10 m on a 9-hole world, which broke the fallen needles
-      and native-grass patches (a few metres across) into a speckle of
-      squares about 11 px wide at 1,900 px; winter's paler rough hid it, and
-      the owner had been seeing winter rounds until the season became summer
-      that evening. Now a finer tile is built once per world when the map
-      draws a small tile's texel at 3 canvas pixels or more (src/map-ground.js:
-      `MAP_GROUND` 5 m a texel, at most 360 a side, all PLACED;
-      `fineGroundSize`, `wantsFineGround`, `fineGroundPixels`, `softenPixels`
-      a one-texel [1,2,1] blur, `gridAt`), lit from the small tile's own
-      relief (`world.mapLight`), the same colours, drawn with smoothing, kept
-      as `world.mapGroundFine`. The corner map is too small to switch it on
-      and is unchanged; the hole overview's path is untouched. Cost: one
-      extra task of about 0.28 s the first time the big map opens on a world
-      (0.1 s before). Checked: tests/map-ground.test.mjs (5 tests) and
-      tests/map-relief.test.mjs pass; the session looked at before and after
-      pictures on the Pacific Northwest. Not checked: a built course's big
-      map, an 18-hole map (capped at 360 texels, about 8 m a texel), zooming
-      with the wheel, the Mac. **To check, by a person:** the big map (M) on
-      a forest landscape, zoomed in and out.
-    - **Owed before a merge, at the owner's word of 5 December 2026** ("We
-      don't need test runs and profiles for all of this yet. We can do that
-      when we are ready to merge."): the whole test suite, all smoke
-      journeys, and frame measurements of anything drawn differently, for
-      everything built on the evening of 5 December 2026 -- Tools &
-      settings as one window (smoke's helpers changed for it), the computer
-      golfers' words always on, the three seasons picked for the round
-      (schema 50), and the big map's finer ground -- all seen by the owner
-      ("all the other changes look great.") except the map, and recorded in
-      DONE.md, *Fairway 1.0, piece 2: the owner's evening look*. Run so far
-      on the build with all of it but the map: the single test files the
-      builders touched, the ground fingerprints (unchanged), and three smoke
-      journeys (`bag`, `relief`, `phone-portrait`), all passing; for the
-      map, tests/map-ground and map-relief.
+    - **The maps' ground, one source for every map: BUILT 5-6 December
+      2026, seen by the owner in pictures only, not in the game** (sent the
+      before and after of a Pacific Northwest hole map and a Seaside Links
+      one, 6 December 2026: "pics look fine put them in.") (the owner: "big map seems to have lost
+      its resolution outside the holes?"; then, of the 5 m softened tile,
+      "its still really blurry. look at the difference between the small map
+      in the corner and the big map."; then, 11:15 pm: "why does the minimap
+      even draw something different. Shouldnt it just be the zoomed in view
+      on the larger map? seems inefficient. Fix that plz."). The first two
+      fixes are in DONE.md. Now one pass over the lie every 2 m with hard
+      edges (src/map-ground.js `fineGroundJob`) gives two pictures: lit for
+      the big map (`world.mapGroundFine`) and unlit for the hole map in the
+      corner (`world.mapGroundFlat`), drawn turned with the hole
+      (`tileAffine`) under the hole map's own relief film, in one palette for
+      every map (renderer.js `groundPalette`: the hole map's needle patches
+      are no longer a darker rust than the big map's tan). The hole map shows
+      sea and shore sand, which it never drew; past the world's edge it
+      paints from the lie under the tile. It keeps its own 96-point sampling
+      until the tile is whole, and when zoomed in or framed on the green
+      (`holeTileSharp`). Only a map a player can see starts the job
+      (`mapMayAsk`); a corner map builds it gently (4 ms slices, 12 ms
+      apart), a big map back to back in 8 ms slices (`groundJobPace`); it
+      stops when no map of that world asked within a second. RESEARCH,
+      *The big map's ground between the holes*; PROJECT_HANDOFF, *THE MAPS
+      SHARE ONE GROUND*. **Not a measured saving**: no frame measurement
+      was made (waived for this merge), and the job now runs at the start
+      of every round on a desktop, where before it ran only when the big
+      map was opened. The longest slice passed its 4 ms target in every run
+      (5.5 to 16.8 ms), cause not found. Checked: tests/map-ground (12
+      tests), map-relief and course-map; ground fingerprints unchanged; the
+      big map's pixels identical to the build before outside the animated
+      aim line; seen by the session in pictures on the Pacific Northwest and
+      Seaside Links. Not seen: a built course, the range, Course studio, the
+      green view, the job stopping and resuming in a browser. **To check, by
+      a person:** the hole map in the corner on a forest landscape and on a
+      coastal one, beside the big map (M), zoomed in and out, and the few
+      seconds the corner map takes to sharpen at a round's start.
+    - **The checks before the merge of piece 2, 5 December 2026.** Frame
+      measurements are waived for this merge by the owner ("do not worry
+      about measuring framerate for this final merge. It has been tested by
+      me and runs well"), which also covers the branch's rule that a
+      graphics change is measured, for the maps' shared ground and the winter
+      strip. The whole test suite and every smoke journey are run before the
+      merge, on the build with everything built on the evening of 5 December
+      2026 (Tools & settings as one window, the computer golfers' words
+      always on, the three seasons picked for the round, the big map's
+      ground; DONE.md, *Fairway 1.0, piece 2: the owner's evening look*).
+      Results (6 December 2026, 12:10 to 1:35 am, beside a game, one job at
+      a time): the whole suite, 2,258 tests, 2,257 pass, one skipped, none
+      failing; all 55 smoke journeys in one run; `floodlit-night` 5 of 5;
+      the builder's 10 of 10. **Run and passed; the entry stays only for
+      what a person has not seen, listed above and under *Play the current
+      build by hand*.**
     The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**
@@ -1684,9 +1647,9 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   small). The limb fix has not reached the Redwood Coast's Meshy trees (a
   re-run of `--far` and `--convert` is free; the owner decides). The
   brittlebush is shardy close up. Southern Pines' trunks are dark in deep
-  shade; a dark patch sits low on Sabal palm 2's trunk. Winter's bare
-  hardwoods look thin and dead (the branches are the game's, twigs.js, not
-  Meshy's; the owner: "keep a note for later"). The grasses are to be
+  shade; a dark patch sits low on Sabal palm 2's trunk. (Winter's bare
+  hardwoods, which looked thin and dead, went with winter's drawing code,
+  5 December 2026.) The grasses are to be
   regenerated on Meshy at the end (the owner, 5 November). The landscape menu
   pictures were taken with cart paths and clubhouses and may still show them.
   (was: *Models to check*, *The limb fix...*, *One look left in Southern
@@ -1900,22 +1863,43 @@ here is a claim of support until it is done.
     flight's end waited on something.
   - `lab.state().lastStroke` holds the last reading, with its sample count.
 
-- [ ] **Play the current build by hand** (0.9.25, 2 December 2026). What has
+- [ ] **Play the current build by hand** (0.9.26, 6 December 2026). What has
   been built and seen only in captures, measurements or smoke runs, and still
   exists in the game. The archive has each item's full list.
-  - **Release 0.9.25** (2 December 2026: piece 1 of the 1.0 work -- the
-    carpet of thin grass on every landscape, native ground on three more,
-    see-through trees and their warnings, leaves that slow or stop a ball,
-    the fairway's crawl fixed, Skip, Course studio's fly pad on a phone).
-    Every smoke journey on the release build is in DISTRIBUTION_REVIEW's
-    addendum. **Played by the owner on the PC before the merge** and passed
-    (the creeping drive, the steeper banks); the bunker rings confirmed gone
-    on the owner's iPhone. Not seen by a person: leaves stopping a ball
-    (ten shots by script), the tree warnings in a round, Course studio's fly
-    pad on the iPhone (*Only the owner can check*, above), the dotted lines
-    across the rough on the iPhone, and the six landscapes on the looks page
-    the owner has not passed (California Coast, Lowcountry, Northern Woods,
-    Parkland, Florida, Seaside). Still unplayed from 0.9.24: a lake or sea
+  - **Release 0.9.26** (6 December 2026: piece 2 of the 1.0 work -- sky and
+    light by the hour, weather, trees that sway and glow, three seasons
+    picked with the weather, Tools & settings as one window). The whole
+    suite and every smoke journey on the release build are in
+    DISTRIBUTION_REVIEW's addendum; frame measurements were waived by the
+    owner for this merge. **Tried by the owner before the merge** ("all
+    the other changes look great."; "It has been tested by me and runs
+    well"). To play, by
+    hand:
+    - An evening and a night round: the sky and light by the hour, dusk,
+      the moon, clouds and their soft shadows.
+    - A round with Weather set to Changing: Play, a course, Rules, Wind to
+      Strong, Weather to Changing, tee off; the forecast card, overcast, a
+      shower when the forecast says one, wet ground playing softer and
+      putts slower, the wind shifting between shots.
+    - The wind levels (No wind to Strong) and the flag and trees at each;
+      the week's weather on the course of the week, its page and its board.
+    - Trees swaying, and crowns glowing at a low sun with trees between you
+      and the sun.
+    - The three seasons picked in the Weather group; a round saved in winter
+      on an older version resuming as summer; Course studio and the menu in
+      summer after an autumn round; an endless run keeping the pick.
+    - Tools & settings as one window: T from every tab, the pause list's
+      row, the tab row on the iPhone, Sim drop closing it.
+    - The big map (M) on a forest landscape, zoomed in and out.
+    - A computer golfer's word after a shot worth one.
+    - The "graphics stopped" box, only if a loss ever happens: does Reload
+      bring the round back through Continue.
+    Still unplayed from 0.9.25: leaves stopping a ball (ten shots by
+    script), the tree warnings in a round, Course studio's fly pad on the
+    iPhone (*Only the owner can check*, above), the dotted lines across the
+    rough on the iPhone, and the six landscapes on the looks page the owner
+    has not passed (California Coast, Lowcountry, Northern Woods, Parkland,
+    Florida, Seaside). Still unplayed from 0.9.24: a lake or sea
     side's shores in the builder's Game view on the owner's draft (Course
     Builder, *A lake or sea side's new shores*). From 0.9.23: a built
     course opened over run_fairway_server's 192.168.x.x address reaching the

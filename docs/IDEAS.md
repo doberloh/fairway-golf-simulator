@@ -444,6 +444,10 @@ pack again, with its credit put back in ATTRIBUTION.md.
 
 One line each: the idea, when, and the owner's reason.
 
+- **Rings on the water in a shower** (W2, piece 2's weather, a later option after the rain streaks; RESEARCH, *Weather (piece 2)*) (5 December 2026): "dont do any of the 'not built, none of it asked for'".
+
+- **An online guest's lobby showing the host's weather before the round starts** (piece 2's weather screens) (5 December 2026): "dont do any of the 'not built, none of it asked for'". A guest sees the host's weather once the round starts.
+
 - **The winter season** (snow, bare trees, dormant turf; built in the US landscapes goal, removed 5 December 2026): "Winter being the default season makes everything difficult. I think we should remove winter entirely and just keep the three seasons."
 
 - **Bare winter trees from Meshy 7.1** (5 December 2026): winter went from the game ("remove winter entirely"), so there is nothing for them to stand in.

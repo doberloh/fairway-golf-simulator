@@ -678,7 +678,9 @@ study's pictures for it (photos/models/<id>/, local) on one sheet,
 bench/shots/blender/iter/<pack>/r<round>.png, with each model's own row
 saved as <id>-r<round>.png (local). `--season spring|autumn|winter` draws
 the pack in that season's colours (the pack's `LOOK` table, from the
-study's models/<id>.md *Seasons*); `--far` puts each far twin beside its
+study's models/<id>.md *Seasons*; the packs keep their winter colours as
+source, though the game has drawn no winter since 5 December 2026 and
+dump-tints.mjs writes three seasons); `--far` puts each far twin beside its
 model. What was wrong and what changed go into tools/blender/logs/<id>.md,
 one line a round (`--log notes.json`), committed; a model is not done
 below fifteen lines. The pack names its models' study ids in
@@ -723,15 +725,12 @@ mostly quads, so a model's triangles run 1.6-1.8 times its faces. The pack
 met its budgets by faces after round 12 and was still double by triangles;
 round 18 was the second cost pass, after the game's A/B.
 
-The deciduous ones (Garry oak, bigleaf maple, dogwood, vine maple) go bare
+The deciduous ones (Garry oak, bigleaf maple, dogwood, vine maple) went bare
 in winter by drawing without their leaf and flower parts, their branches
-grown from the model's own leaf part when a round asks -- and since 5
-December 2026, when winter went from the game, no round asks; the code
-stays until it is stripped (src/twigs.js,
-mesh-assets.js `bareParts`), not as separate models: a pack makes no bare
-variant, and every deciduous model has its twig layer for nothing. A
-species' crown must still be its leaf part's outline, since that is what
-the twigs fill.
+grown from the model's own leaf part (src/twigs.js, mesh-assets.js
+`bareParts`), not as separate models. That code was stripped with winter on
+5 December 2026 (eb91f3c4): a pack still makes no bare variant, and none is
+drawn.
 
 **Every variant ships** (since 2 November 2026, the owner: "I dont want to
 end up not using the models we create"). For a day only one variant of the

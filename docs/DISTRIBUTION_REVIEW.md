@@ -2464,3 +2464,45 @@ dependency added or removed; still one file, still no network request in
 the game. The page's size after the change is not yet measured (no build
 was made in this pass).
 
+## Addendum, 5 December 2026: v0.9.26
+
+**v0.9.26** is published at the owner's request ("Finish those tests, merge
+back to main, build a new patch release and push to github and the live
+website"), as "Fairway 0.9.26 (beta)", tag `v0.9.26`, not a pre-release,
+the same six files, from the merge of `fairway-1-0` into `main`, notes in
+`docs/releases/v0.9.26.md`. Content: piece 2 of the 1.0 work -- the
+painted sky and cloud banks on every tier, cloud shade, low-sun light and
+the crowns' glow, twilight, the weather (the wind as a round setting, the
+forecast, changing weather with showers and a wet course that plays softer
+and putts slower, the week's weather), the trees' sway, three seasons
+picked with the weather, Tools & settings as one window, the computer
+golfers' words always on, the yardage book removed (addendum above), the
+grass's shimmer fixed, one finer ground for the big map and the hole map
+(built from the lie a slice at a time between frames, in the page; no
+request), and the "graphics
+stopped" box. **Schema 50** (48 in 0.9.25: 49 made the wind the round's,
+50 made the season the round's and turned an old 'today' or 'winter' into
+summer, both silent migrations); **generator 105 and built 3 unchanged**,
+so every seed and course file gives the same ground as in 0.9.25. The
+build stamp keeps two versions apart online and in a friend's challenge.
+**Still one offline file**, no request of its own (every smoke journey
+checks; the one connection is Play online's relay, in a room). The game's
+page is 60,874,573 bytes against 0.9.25's 60,835,434 (39 KB more; the
+branch's final build, the release being rebuilt on `main` from the same
+source); the builder's 56,463,291. No dependency changed.
+
+Checked on the released code, on the branch's final build beside a game,
+one job at a time (6 December 2026, 12:10 to 1:35 am): the whole Node suite
+(2,258 tests, 2,257 pass, one skipped, none failing; 287 files); the game's
+55 smoke journeys, 55 of 55 in one run after the eleven likeliest to fail
+had passed by themselves; `floodlit-night` 5 of 5 in all; the builder's 10
+of 10.
+
+**Not run:** frame measurements, waived by the owner for this merge ("do
+not worry about measuring framerate for this final merge. It has been
+tested by me and runs well"), which covers the maps' shared ground (its job
+now runs at the start of every round on a desktop) and the winter code's
+removal as well. Nothing was run on a Mac or an iPhone that
+night beyond the owner's own play. Not seen by a person: TODO, *Play the
+current build by hand*.
+
