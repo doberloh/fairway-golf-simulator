@@ -1502,10 +1502,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     PLACED until the owner changes it: one difficulty control of five
     steps, the third the default and the second about today's play;
     "default" taken as every course that does not choose a step, the
-    starting course included. The steps' names are open: the owner
-    turned down "Friendly" and "Testing" ("I don't like the 'testing' or
-    'friendly' difficulty names", in the chat), and three sets are
-    offered on the work page (`q-p6-step-names`).
+    starting course included. The steps are named Beginner, Casual,
+    Standard, Tough and Championship: the owner's pick of three sets
+    ("I like b for the names", in the chat), after turning down
+    "Friendly" and "Testing".
   - **Tee sets, settled by the owner on 6 December 2026** (work page,
     `q-p6-tee-sets`): "Let's keep it at three. The builder can have the
     same amount that we've moved it up to today. And then for procedural
@@ -1521,11 +1521,18 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     and changed only where the switch sits); a hole has one par whatever
     the tee today, so scoring from those tees is designed before they are
     built.
-  - **Not started: the owner approved the outline's content and, asked
-    whether to start, said "Don't start yet"** (6 December 2026, in the
-    chat). A plan for part
-    1, the land, is drafted meanwhile as a local note
-    (`docs/studies/fairway-1-0/PIECE-6-PART-1-PLAN.md`).
+  - **Started on 6 December 2026, at the owner's word** ("I like b for the
+    names. And go ahead and get started."), with part 1, the land. Its
+    build plan is a local note
+    (`docs/studies/fairway-1-0/PIECE-6-PART-1-PLAN.md`): twelve steps,
+    Classic Parkland, Seaside Links and Desert Mountain first, pictures
+    for the owner and a stop before the other twelve. Being built now:
+    step 1 (two bench counts, tee height above the landing area and blind
+    tee shots, with "before" figures) and steps 2 and 3 (the land model
+    and the reading of it, as new modules nothing calls yet). The owner's
+    terms for the piece are in AGENTS.md, *The 1.0 work*: test
+    efficiently, and note the total slowdowns for review instead of
+    optimising step by step.
   - **What it costs, known now:** it moves generated ground, so
     `GENERATOR_VERSION` goes up: rounds saved part way, course codes and
     the course of the week rebuild differently. Built courses keep their

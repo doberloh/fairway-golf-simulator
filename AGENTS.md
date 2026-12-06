@@ -64,12 +64,13 @@ into `main` and released as 0.9.26 on 6 December 2026, at the owner's word
 of the night before**, its frame measurements waived for that merge alone ("do not worry
 about measuring framerate for this final merge. It has been tested by me
 and runs well"; what was built: DONE.md, *Fairway 1.0*). **Piece 6, bolder
-land, is next, and it starts as a conversation** ("Then next i want to
-build piece 6. So lets go back and forth on that once piece 2 work is out
-merged, released, and pushed"): **nothing of it is built until the owner
-has read an outline of what will change and said to start** (6 December
-2026: "I want to review an outline of what you are going to change first
-so please don't start till I say so"). **The owner read the outline on 6
+land, is being built, at the owner's word of 6 December 2026** ("I like b
+for the names. And go ahead and get started."), from an outline they read
+first ("I want to review an outline of what you are going to change first
+so please don't start till I say so"; the outline is on the work page and
+its content in TODO.md, *Fairway 1.0*, piece 6). **A change the outline
+does not cover is put to the owner before it is built.** **The owner read
+the outline on 6
 December and answered on the work page ("I think you kind of nailed it
 without needing a part zero so maybe we shouldn't do that?"): its part 0,
 a measuring study first, is dropped; generated courses keep three tee sets
@@ -77,14 +78,42 @@ and the Builder its six, with par 3 tees as a fourth, switched on when a
 round is set up and not drawn otherwise (first "toggled at course
 generation", changed in the chat the same day: "Make the par three tees a
 toggle when setting up a round. They should not render of not turned
-on"). Asked then whether to start, the owner said "Don't start yet": the
-hold stands until they say start.** Mapping the code, research and
-writing the outline are not building; a change under `src/` is. Pieces 3
+on"). The difficulty control's five steps are named Beginner, Casual,
+Standard, Tough and Championship (the owner's pick), Standard the
+default.** Pieces 3
 to 5 wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
 are the branch's and hold while it carries the remaining pieces.
 RULES_HISTORY.md, *The 1.0 work*.
 
+- **Piece 6 is tested efficiently, and its slowdowns are noted, not chased**
+  (the owner, 6 December 2026, saying start: "Since this is such a big
+  piece. Please test efficiently so we aren't spending all our time running
+  full test suites. Also. If course generation is a bit slower that's fine.
+  And as long as we don't have massive slowdowns. Let's save optimization
+  passes for the end oof we need them. Just note what the total slowdowns
+  are so I can review."). For piece 6 only:
+  - **A step is checked by the test files for what it changed**
+    (`npm run test:changed`, or the files named), the fingerprint and the
+    bench tier that covers it. **The whole test run and the whole smoke run
+    are made at the gates, not at every step:** when the new land is first
+    switched on in the game, before pictures go to the owner for a part,
+    and before any merge. Nothing is called working or seen that was not
+    run or looked at.
+  - **The wait when a course is made may grow.** It is measured
+    (`tools/gen-time.mjs`) and written on the work page as a running total
+    against the build before piece 6; it is not optimised step by step.
+  - **Frame rate, as the session reads the same words** (the owner named
+    generation; "massive slowdowns" is read as covering frames too, and
+    that reading was told to the owner): a piece 6 step that draws is
+    still measured, its figures go into the same running total, and a
+    reading that is slower but not massive does not stop the work or need
+    a question each time. Optimisation passes come at the end of the
+    piece, if the owner asks for them after reading the total. A massive
+    slowdown, on any tier, stops the step and is put to the owner.
+    "Massive" is not defined by the owner; PLACED at 10% on the best-load
+    line for frames, and half as long again for the wait on an 18-hole
+    course, until they say.
 - **Spend the session's own tokens sparingly, and delegate as much as can
   be** (the owner, 29 November 2026: "I'm very concerned about not finishing
   this work with the tokens i have while using fable ... delegate as much as
