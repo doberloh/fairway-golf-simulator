@@ -1259,62 +1259,48 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         does the box show, does Reload bring back the round through
         Continue, and after a block, does quitting Chrome fully bring the
         game back. (Do not cause a loss on purpose on the desktop.)
-    - **Tools & settings is one window: BUILT 5 December 2026, not tested,
-      not seen by anyone** (the owner: "in game, can we just combine the
-      tools and settings pop up windows please"). The round's Tools and
-      Settings windows are one, titled Tools & settings: its first tab,
-      TOOLS, holds the tray (mulligan, replay, sim drop, My bag, shot views,
-      the course code, the resets); T and TOOLS in the tool column open it
-      on that tab or close it from any tab; the pause list's row (renamed
-      Tools & settings) opens it on the tab last used. The phone's own Tools
-      row in the pause list is gone, and on a phone the ten tabs are one row
-      that slides sideways. PROJECT_HANDOFF, *THE PAUSE LIST IS SIX ROWS AND
-      TOOLS & SETTINGS IS ONE WINDOW*. **To check, by a person:** T toggles
-      from every tab; the tray's buttons still work after switching tabs and
-      reopening; Sim drop closes the window; Esc in the launch monitor
-      screen comes back to the window; on the iPhone the tab row scrolls and
-      the chosen tab shows. Smoke's helpers were changed for it: `bag`,
-      `relief` and `phone-portrait` pass through them, the other journeys
-      that use them have not run.
-    - **The computer golfers' words are always on: BUILT 5 December 2026,
-      not tested, not seen by anyone** (the owner: "for cpu golfers, remove
-      the 'their words' setting. Just leave it on by default."). The rules
-      step's *Computer golfers' words* is gone, and an old stored "off" is
-      ignored. **To check, by a person:** Golfers & rules has no words
-      picker, and the golfers still say a word after a shot worth one.
-    - **Three seasons, summer the default, picked for the round: BUILT 5
-      December 2026, not tested, not seen by anyone** (the owner: "please
-      make the default season summer for everything. Not 'current season'.
-      ... remove winter entirely and just keep the three seasons"; "Can we
-      make season a weather setting when you are setting up the round?").
-      Schema 50; the Season picker heads the Weather group on Play's Rules
-      step; Course studio and the menu's hole are always summer; PROJECT_HANDOFF,
-      *THE SEASONS*. **To check, by a person:** a round set up in each of the
-      three seasons; a round saved in winter on an older build resuming as
-      summer; the Course studio and the menu in summer after an autumn round;
-      an endless run keeping the pick from hole to hole; Golfers & rules
-      mid-round showing the season as fixed.
     - **Winter's drawing code is still in the files, unreachable** (snow
       tops, bare trees, twigs.js, the far trees' snow, roof snow, the WINTER
       tables): strip it, the owner said "remove winter entirely".
-    - **The grass shimmering at night under the floodlights: OPEN, not
-      reproduced, 5 December 2026** (the owner: "there is actually still
-      some shimmering at night when the flood lights are on near where the
-      grass blades meet the ground. Seen on parkland on ultra. probably
-      present on others"; RESEARCH, *The grass's shimmer*, at night). On
-      this desktop floodlit grass on Classic Parkland on Ultra reads as it
-      does by day, still, walking and turning, in summer and in winter;
-      nothing was changed. Not tried: the automatic resolution stepping in
-      a real round at night, and the camera behind a ball. Waiting on the
-      owner for the hole, a screenshot or a short clip.
+    - **The big map's ground between the holes drawn finer: BUILT 5
+      December 2026, not seen by the owner** (the owner: "big map seems to
+      have lost its resolution outside the holes?"). Not a regression:
+      0.9.24, 0.9.25 and that evening's build draw pixel-identical big maps
+      for one seed. The full-course map painted everything outside the holes
+      from one 150 x 150 tile (renderer.js `drawMap`, `world.mapBackground`),
+      a sample every 10 m on a 9-hole world, which broke the fallen needles
+      and native-grass patches (a few metres across) into a speckle of
+      squares about 11 px wide at 1,900 px; winter's paler rough hid it, and
+      the owner had been seeing winter rounds until the season became summer
+      that evening. Now a finer tile is built once per world when the map
+      draws a small tile's texel at 3 canvas pixels or more (src/map-ground.js:
+      `MAP_GROUND` 5 m a texel, at most 360 a side, all PLACED;
+      `fineGroundSize`, `wantsFineGround`, `fineGroundPixels`, `softenPixels`
+      a one-texel [1,2,1] blur, `gridAt`), lit from the small tile's own
+      relief (`world.mapLight`), the same colours, drawn with smoothing, kept
+      as `world.mapGroundFine`. The corner map is too small to switch it on
+      and is unchanged; the hole overview's path is untouched. Cost: one
+      extra task of about 0.28 s the first time the big map opens on a world
+      (0.1 s before). Checked: tests/map-ground.test.mjs (5 tests) and
+      tests/map-relief.test.mjs pass; the session looked at before and after
+      pictures on the Pacific Northwest. Not checked: a built course's big
+      map, an 18-hole map (capped at 360 texels, about 8 m a texel), zooming
+      with the wheel, the Mac. **To check, by a person:** the big map (M) on
+      a forest landscape, zoomed in and out.
     - **Owed before a merge, at the owner's word of 5 December 2026** ("We
       don't need test runs and profiles for all of this yet. We can do that
       when we are ready to merge."): the whole test suite, all smoke
       journeys, and frame measurements of anything drawn differently, for
-      everything built that evening. Run so far on the build with all of
-      it: the single test files the builders touched, the ground
-      fingerprints (unchanged), and three smoke journeys (`bag`, `relief`,
-      `phone-portrait`), all passing.
+      everything built on the evening of 5 December 2026 -- Tools &
+      settings as one window (smoke's helpers changed for it), the computer
+      golfers' words always on, the three seasons picked for the round
+      (schema 50), and the big map's finer ground -- all seen by the owner
+      ("all the other changes look great.") except the map, and recorded in
+      DONE.md, *Fairway 1.0, piece 2: the owner's evening look*. Run so far
+      on the build with all of it but the map: the single test files the
+      builders touched, the ground fingerprints (unchanged), and three smoke
+      journeys (`bag`, `relief`, `phone-portrait`), all passing; for the
+      map, tests/map-ground and map-relief.
     The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**

@@ -70,6 +70,45 @@ together), "A: Keep both. Level is fine here".
   0.9.25 and 0.9.24 in every band; what flickers when the camera turns is far
   tree crowns and the green-reading grid). The owner's "the shimmer is gone"
   closes it.
+- **The grass shimmering at night under the floodlights** (the owner: "there
+  is actually still some shimmering at night when the flood lights are on
+  near where the grass blades meet the ground. Seen on parkland on ultra.";
+  RESEARCH, *The grass's shimmer*, at night). Not reproduced on this desktop
+  (Classic Parkland on Ultra, still, walking and turning); nothing was
+  changed for it. Closed by the owner, about 10:10 pm: "shimmer i cant
+  reproduce. lets just forget it."
+
+The owner, the same night, about 10:10 pm, after trying the build of
+d1097458: "all the other changes look great." That covers the three below.
+For each, the whole test suite, all smoke journeys and frame measurements
+are still owed before a merge (TODO.md, *Owed before a merge*).
+
+- **Tools & settings is one window** (the owner: "in game, can we just
+  combine the tools and settings pop up windows please. There is no need for
+  them to be differrent."). The round's Tools and Settings windows are one,
+  titled Tools & settings: its first tab, TOOLS, holds the tray (mulligan,
+  replay, sim drop, My bag, shot views, the course code, the resets); T and
+  TOOLS in the tool column open it on that tab or close it from any tab; the
+  pause list's row (renamed Tools & settings) opens it on the tab last used.
+  The phone's own Tools row in the pause list is gone, and on a phone the ten
+  tabs are one row that slides sideways. ui-settings.js `windowTab` and
+  `toolsKeyStep`, tests/ui-settings.test.mjs; PROJECT_HANDOFF, *THE PAUSE
+  LIST IS SIX ROWS AND TOOLS & SETTINGS IS ONE WINDOW*. Smoke's helpers were
+  changed for it; `bag`, `relief` and `phone-portrait` passed through them.
+- **The computer golfers' words are always on** (the owner: "for cpu golfers,
+  remove the 'their words' setting. Just leave it on by default."). The rules
+  step's *Computer golfers' words* is gone, and an old stored "off" is
+  ignored (main.js `cpuChat` removed; frame-round.mjs lost `--chat`).
+- **Three seasons, summer the default, picked for the round** (the owner:
+  "please make the default season summer for everything. Not 'current
+  season'. ... remove winter entirely and just keep the three seasons"; "Can
+  we make season a weather setting when you are setting up the round?").
+  Schema 50: `season` left the course settings and is a play key; an old
+  'today', 'winter' or missing season reads as summer; the Season picker
+  heads the Weather group on Play's Rules step and is kept with the rules;
+  every kind of round takes the pick; Course studio, the menu's hole and the
+  lab are summer; the world key holds the season. PROJECT_HANDOFF, *THE
+  SEASONS*. Winter's drawing code is still in the files, unreachable (TODO.md).
 - **Winter on the two desert landscapes** ("Stay Green. Winter in the desert
   doesn't change on golf courses."), owed a look in a winter round: moot,
   since winter went from the game the same day (the owner: "remove winter

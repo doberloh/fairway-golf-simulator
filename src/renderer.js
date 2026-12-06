@@ -100,6 +100,7 @@ import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWate
 import {makeBloom} from './bloom.js';
 import {hideForProbe,restoreAfterProbe} from './water-bodies.js';
 import {reliefShade,reliefOverlay} from './map-relief.js';
+import {wantsFineGround,fineGroundSize,fineGroundPixels,softenPixels,gridAt} from './map-ground.js';
 import {makeTreeWay,AIM_PAST_OPACITY} from './tree-way.js';
 // The interface font, for text painted onto a canvas: the same one the page
 // uses (style.css --font-ui), so a sign on the course matches the HUD over it.
@@ -4717,7 +4718,24 @@ export function drawMap(canvas,course,position,candidates=[],full=false,camera=n
  // RELIEF (map-relief.js; the owner, 8 November 2026): lit from the top left of the SCREEN, and
  // the map turns the world through 180 degrees (`mapPoint` negates both axes), so the pixel to the
  // right on screen is the ground at -x and the one below it the ground at -z.
- if(full){if(!world.mapBackground){const tile=document.createElement('canvas');tile.width=tile.height=150;const c=tile.getContext('2d'),img=c.createImageData(150,150),s=Math.max(world.halfX,world.halfZ)/75;for(let j=0;j<150;j++)for(let i=0;i<150;i++){const x=(i/149*2-1)*world.halfX,z=(j/149*2-1)*world.halfZ,y=world.land(x,z),relief=y<0?1:reliefShade(y,world.land(x-s,z),world.land(x,z-s),s),color=new T.Color(y<0?'#6eb8c0':world.bio.shoreSand&&y<2?'#e9dec0':GROUNDS[world.surface(x,z)]?.map??world.bio.rough).multiplyScalar((.9+Math.min(Math.max(y,0),80)/500)*relief).convertLinearToSRGB(),k=(j*150+i)*4;img.data.set([color.r*255,color.g*255,color.b*255,255],k);}c.putImageData(img,0,0);world.mapBackground=tile;}
+ if(full){if(!world.mapBackground){const tile=document.createElement('canvas');tile.width=tile.height=150;const c=tile.getContext('2d'),img=c.createImageData(150,150),s=Math.max(world.halfX,world.halfZ)/75,light=new Float32Array(150*150);for(let j=0;j<150;j++)for(let i=0;i<150;i++){const x=(i/149*2-1)*world.halfX,z=(j/149*2-1)*world.halfZ,y=world.land(x,z),relief=y<0?1:reliefShade(y,world.land(x-s,z),world.land(x,z-s),s),lit=(.9+Math.min(Math.max(y,0),80)/500)*relief,color=new T.Color(y<0?'#6eb8c0':world.bio.shoreSand&&y<2?'#e9dec0':GROUNDS[world.surface(x,z)]?.map??world.bio.rough).multiplyScalar(lit).convertLinearToSRGB(),k=(j*150+i)*4;light[j*150+i]=lit;img.data.set([color.r*255,color.g*255,color.b*255,255],k);}c.putImageData(img,0,0);world.mapBackground=tile;world.mapLight=light;}
+  // THE BIG MAP'S FINER GROUND (map-ground.js): the 150-texel tile above put a
+  // sample every 10 m, which turned the needles and native grass between the
+  // holes into a speckle of squares once the map was drawn large. Built once per
+  // world, and only for a map that draws those texels 3 canvas pixels or more:
+  // the lie every 5 m, lit from the small tile's own relief, in the same
+  // colours, softened by a texel so a patch's edge is not a staircase.
+  let ground=world.mapBackground;
+  if(wantsFineGround(scale,world.halfX,world.halfZ)){
+   if(!world.mapGroundFine){const {w:fw,h:fh}=fineGroundSize(world.halfX,world.halfZ),hexes=new Map(),col=new T.Color();
+    const base=hex=>{let v=hexes.get(hex);if(!v){const k=new T.Color(hex);v=[k.r,k.g,k.b];hexes.set(hex,v);}return v;};
+    const finish=(rgb,lit)=>{col.setRGB(rgb[0]*lit,rgb[1]*lit,rgb[2]*lit,T.LinearSRGBColorSpace).convertLinearToSRGB();return [col.r*255,col.g*255,col.b*255];};
+    const px=fineGroundPixels({w:fw,h:fh,halfX:world.halfX,halfZ:world.halfZ,land:(x,z)=>world.land(x,z),water:finish(base('#6eb8c0'),.9),finish,
+     colourAt:(x,z,y)=>base(world.bio.shoreSand&&y<2?'#e9dec0':GROUNDS[world.surface(x,z)]?.map??world.bio.rough),
+     lightAt:(u,v)=>gridAt(world.mapLight,150,u,v)});
+    const tile=document.createElement('canvas');tile.width=fw;tile.height=fh;const c=tile.getContext('2d'),img=c.createImageData(fw,fh);img.data.set(softenPixels(px,fw,fh));c.putImageData(img,0,0);world.mapGroundFine=tile;}
+   ground=world.mapGroundFine;
+  }
   // PLACED THROUGH `tilePlacement`, LIKE EVERY OTHER TILE ON THIS MAP.
   //
   // This used to be drawn at `w/2 - halfX*scale`, which silently assumes the
@@ -4730,8 +4748,8 @@ export function drawMap(canvas,course,position,candidates=[],full=false,camera=n
   // Deriving the placement from `mapPoint` is what makes that impossible, which
   // is the whole reason `tilePlacement` exists; this was the one tile that was
   // not using it.
-  const bg=tilePlacement(transform,{x:0,z:0,rx:world.halfX,rz:world.halfZ},world.mapBackground.width,world.mapBackground.height);
-  ctx.save();ctx.translate(bg.x,bg.y);ctx.scale(bg.sx,bg.sy);ctx.drawImage(world.mapBackground,0,0);ctx.restore();}
+  const bg=tilePlacement(transform,{x:0,z:0,rx:world.halfX,rz:world.halfZ},ground.width,ground.height);
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.translate(bg.x,bg.y);ctx.scale(bg.sx,bg.sy);ctx.drawImage(ground,0,0);ctx.restore();}
 
  // AN ARCHITECT COURSE'S CART PATHS on the map (the owner's review, 30
  // October 2026), under the holes, at their width (never thinner than a line).

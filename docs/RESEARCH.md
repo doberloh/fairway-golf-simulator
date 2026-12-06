@@ -15268,6 +15268,31 @@ cut. Their far versions in the `skirts` style were stacked tiers -- the bowl cut
 distance -- so the four conifers' far versions were rebuilt in `tufts` (clumps along the limbs;
 outline .63 to .71 against .57 to .67); the cypress keeps `tufts` as it had. Credits: 2,588 left.
 
+### The big map's ground between the holes (5 December 2026)
+
+Placed here beside *relief on the maps* (round 11 above). The owner, on the
+build of d1097458: "big map seems to have lost its resolution outside the
+holes?". **Not a regression**: 0.9.24, 0.9.25 and that evening's build draw
+pixel-identical big maps for one seed. The full-course map painted
+everything outside the holes from one 150 x 150 tile (renderer.js `drawMap`,
+`world.mapBackground`): on a 9-hole world of about 1,524 x 1,214 m that is
+a point sample every 10 m, which breaks the fallen needles and native-grass
+patches (a few metres across) into a speckle of squares about 11 px wide on
+a big map 1,900 px across. Winter's paler rough had hidden it, and the owner
+had been seeing winter rounds (the date's season) until the season became
+summer that evening (schema 50).
+
+Now a finer tile is built once per world when the map draws a small tile's
+texel at 3 canvas pixels or more (src/map-ground.js): `MAP_GROUND` 5 m a
+texel, at most 360 a side (305 x 243 for that 9-hole world; an 18-hole one
+hits the cap at about 8 m), a one-texel [1,2,1] blur, lit from the small
+tile's own relief (`world.mapLight`), the same colours, drawn with
+smoothing. **All three figures PLACED**, from pictures on the Pacific
+Northwest. 4 m was tried and dropped: 0.39 s to build and its edges still
+staircased. Cost: one extra task of about 0.28 s the first time the big map
+opens on a world (0.1 s before). The corner map is too small to switch it
+on.
+
 ## Frame rate on every tier: the large built courses (9 November 2026)
 
 The owner withdrew the 26 October acceptance ("Large courses in the builder can tank framerates
@@ -26389,6 +26414,8 @@ band (0 to 12 m), hf / flicker:
   for the hole, a screenshot or a short clip. The tool and its pictures are
   local (`docs/studies/fairway-1-0/p2-fixes/night-measure.mjs`,
   `bench/shots/shimmer/night-*`).
+- The owner, 5 December 2026, about 10:10 pm: "shimmer i cant reproduce.
+  lets just forget it." Closed, nothing changed.
 
 ### The scene follows the round's wind (piece 2, step C6, build step 2, 5 December 2026)
 
