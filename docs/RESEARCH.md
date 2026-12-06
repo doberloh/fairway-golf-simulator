@@ -27144,10 +27144,15 @@ digests in `tests/hole-shape.test.mjs`, and the fingerprint check).
   bound.
 - **Only the first two corners are kept**, and a corner's place is held to
   .20-.86, the range a drawn dogleg has always had.
-- **Not done here:** `planScorecard` does not know a found shape, so the
-  card's forward-tee yards can differ slightly from a shaped hole's until
-  the wiring step gives it the same shape; range and built holes carry no
-  `turns`.
+- **The card before a course is built stays plan-only** (`planScorecard`).
+  The back tee's yards are exact with or without a shape. The forward tees'
+  yards on the card come from the drawn line, and a shaped hole's can differ
+  slightly; they already differ today, since a built course re-measures the
+  forward tees after siting them. The gap on shaped holes is to be measured
+  when the finder is wired, and the card given the shape only if the gap is
+  worth it (the commit that added shapes, 1b059720, says the wiring step
+  gives the card the shape: this entry is the later word). Range and built
+  holes carry no `turns`.
 
 ### Tee complexes
 
