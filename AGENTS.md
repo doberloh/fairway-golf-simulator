@@ -40,9 +40,11 @@ come out looking much closer to what a well built course builder course
 looks like. Put it in the doc for now with basic ideas"). **On 6 December
 2026 the owner widened piece 6 and moved two of piece 5's parts into it**
 (TODO.md, *Fairway 1.0*, piece 6, has every quote): it changes every
-generated course ("I think it should change every course", which overturns
-their "agreeable on purpose ... that shouldnt change" of the night
-before); players get options that make a course easier or harder; **"All
+generated course ("I think it should change every course"; the night
+before they had said a default course is "agreeable on purpose ... that
+shouldnt change", and how hard a default course plays after piece 6 is a
+question put to the owner, not assumed); players get options that make a
+course easier or harder; **"All
 previous decisions in have made in any document are up for review and
 overturning related to generation and landscapes"**; the Builder is
 updated where the work needs it; the visible hole corridors go

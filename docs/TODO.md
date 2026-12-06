@@ -1439,8 +1439,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   2026, after 0.9.26, and the owner widened it the same day (next
   bullet). Nothing is built, and nothing is to be built until the owner
   has read an outline of what will change and said to start.** The outline
-  and the maps behind it are local (`docs/studies/fairway-1-0/`,
-  `PIECE-6-*.md`) and on the work page.
+  is on the work page (its source is local), written 6 December 2026 and
+  waiting for the owner; the notes behind it are local too
+  (`docs/studies/fairway-1-0/PIECE-6-MAP.md`, how a course is generated
+  today with file and line; `PIECE-6-RESEARCH.md`, how real courses do
+  tees, shapes and routing, with sources, to go into RESEARCH.md when the
+  work starts).
   - **The owner's direction, 6 December 2026, in their words.** "I think
     it should change every course. Users should be able to tweak whatever
     options we land on to make their courses easier or harder. All
@@ -1485,10 +1489,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - **Settled by the owner on 6 December 2026: every course changes.** On
     5 December the owner had said, of the Classic Parkland picture, "the
     default settings are agreeable on purpose ... that shouldnt change";
-    asked how that fits, they answered "I think it should change every
-    course", with options a player can turn to make a course easier or
-    harder. How far a default course stays easy to play is for the
-    outline to propose and the owner to rule on.
+    on 6 December, "I think it should change every course", with options
+    a player can turn to make a course easier or harder. How hard a
+    default course plays after piece 6 is asked on the work page
+    (`q-p6-default`; the outline proposes a bold look with today's ease)
+    and is not assumed.
   - **What it costs, known now:** it moves generated ground, so
     `GENERATOR_VERSION` goes up: rounds saved part way, course codes and
     the course of the week rebuild differently. Built courses keep their
@@ -1528,6 +1533,15 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
 
+- [ ] **A course's rating by the computer golfers is kept without the
+  generator's version** (found 6 December 2026 by reading the code while
+  piece 6 was mapped; not reproduced, not fixed). `ratingKey` in
+  src/tour-store.js is the course's built name, seed, landscape, holes,
+  length and tee, and nothing else, so a rating stored before a
+  `GENERATOR_VERSION` change is read back for a course whose ground has
+  since moved (0.9.25 moved three landscapes). Piece 6 moves every course;
+  the key gets the course's stamp (`generatorFor(settings)`) then at the
+  latest.
 - [ ] **A computer golfer's turn card says "Shot 1" for every scramble
   shot** (found 4 December 2026 by reading the code while the scramble key
   was fixed; not seen in play, not fixed). `cpuCard` in src/main.js numbers
