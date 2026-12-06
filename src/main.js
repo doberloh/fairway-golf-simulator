@@ -8,6 +8,7 @@ import thirdPartyNotices from '../docs/THIRD_PARTY_NOTICES.txt?raw';
 import {fairwayAim,makeHoleTour} from './camera-tours.js';
 import {roundSeason} from './seasons.js';
 import {quietRightClick} from './quiet-right-click.js';
+import {graphicsLost} from './graphics-lost.js';
 import {LANDSCAPES,currentKey} from './regions.js';
 import {FOOTPRINTS,footprintIcon} from './footprints.js';
 import {REPLAY_HOLD_SECONDS,SHOT_HOLD_SECONDS,HOLED_HOLD_SECONDS,REVIEW_HOLD_SECONDS,HOLE_REVEAL_MS,replayFinished,shotSettled,shotDistance} from './presentation.js';
@@ -1619,7 +1620,7 @@ function cpuGolferFor(seat){
 }
 // Nothing a person must see first: a panel, the relief or pick bars, a
 // hole-out banner, the lab, a flight, a challenge.
-const cpuMayPlay=()=>appMode==='play'&&!rangeMode&&!challenge&&!flight&&!dropState&&!panel&&!round.holeComplete&&!round.finished&&!round.scrambleSelection&&$('versionNotice').hidden&&$('generating')?.hidden!==false&&view.config.mode!=='free';
+const cpuMayPlay=()=>!graphicsDown&&appMode==='play'&&!rangeMode&&!challenge&&!flight&&!dropState&&!panel&&!round.holeComplete&&!round.finished&&!round.scrambleSelection&&$('versionNotice').hidden&&$('generating')?.hidden!==false&&view.config.mode!=='free';
 function cancelComputerTurn(){clearTimeout(cpuTimer);cpuTimer=0;cpuTurnKey='';}
 function planComputerTurn(tries=0){
  cancelComputerTurn();
@@ -10342,7 +10343,26 @@ function autoResolutionFrame(now,interval){
  const scale=autoRes.sample(interval,now,graphics.frameCap);
  if(scale!==view.resolutionScale){view.setResolutionScale(scale);autoResolutionNote();}
 }
+// THE GRAPHICS CAN BE TAKEN AWAY (5 December 2026: the owner's Mac froze with
+// no word). The browser may drop the 3D drawing at any time; the loop stops
+// asking for frames, and a box in the version notice's style says so in the
+// words graphics-lost.js picks. Nothing is saved here: save() already runs
+// after every stroke and on `beforeunload`, so the Reload saves the round.
+let graphicsDown=false,creationReason='';
+function onGraphicsLost(e){
+ e.preventDefault();if(graphicsDown)return;graphicsDown=true;
+ const w=graphicsLost({phase:'running',saved:appMode==='play'&&!rangeMode&&!challenge&&!challengeStarting&&online?.phase!=='playing',fromDisk:location.protocol==='file:'});
+ const box=document.createElement('div');box.id='graphicsLost';box.className='version-notice';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.style.zIndex=210;// over the loading screen and the splash
+ box.innerHTML=`<div><h2></h2>${w.lines.map(()=>'<p></p>').join('')}<div class="version-actions">${w.buttons.includes('reload')?'<button class="primary">Reload</button>':''}</div></div>`;
+ box.querySelector('h2').textContent=w.title;box.querySelectorAll('p').forEach((p,i)=>p.textContent=w.lines[i]);
+ const b=box.querySelector('button');if(b)b.onclick=()=>location.reload();
+ document.body.append(box);b?.focus();
+ // No key reaches the game behind the box (a swing, a shot); Enter or Space
+ // still press the focused Reload, which is the browser's own default.
+ window.addEventListener('keydown',k=>k.stopImmediatePropagation(),true);
+}
 function tick(now){
+ if(graphicsDown)return;
  requestAnimationFrame(tick);
  // A cap trades refresh for headroom: skip the frame instead of rendering one
  // the display will not show. Zero means follow the display.
@@ -10550,7 +10570,15 @@ try{
  // Text size first: the view measures its canvas as it is built.
  applyUiScale();addEventListener('resize',applyUiScale);
  globalThis.__splashStep?.('Starting the renderer',.12);
+ // The browser's own reason a context could not be made (three only throws
+ // its generic text): it tells a page Chrome has blocked after a crash apart
+ // from a browser without WebGL 2 (graphics-lost.js).
+ $('scene').addEventListener('webglcontextcreationerror',e=>{creationReason=e.statusMessage||'';});
  view=new GolfView($('scene'),graphics.quality);
+ $('scene').addEventListener('webglcontextlost',onGraphicsLost);
+ // Given back: a fresh page rebuilds every texture and program the simplest
+ // correct way, and the autosave carries the round across.
+ $('scene').addEventListener('webglcontextrestored',()=>location.reload());
  // The green reading's defaults (READING_DEFAULT): on from the first round.
  for(const [k,v] of Object.entries(READING_DEFAULT))view.config[k]??=v;
  // No graphics card, no tier chosen: start on Low (graphics.js isSoftwareRenderer).
@@ -10581,7 +10609,7 @@ try{
  await smoothFrames();
  globalThis.__splashStep?.('Ready',1);
  dismissSplash();
-}catch(e){console.error(e);dismissSplash();$('world').innerHTML=`<div class="fatal"><div><h1>Let’s get you on the course.</h1><p>This simulator needs WebGL 2. Enable hardware acceleration or open it in a current Chrome, Edge, Firefox, or Safari browser.</p><p>${escape(e.message)}</p></div></div>`;}
+}catch(e){console.error(e);dismissSplash();const w=graphicsLost({phase:'startup',message:[e?.message,creationReason].filter(Boolean).join(' '),fromDisk:location.protocol==='file:'});$('world').innerHTML=`<div class="fatal"><div><h1>${escape(w.title)}</h1>${w.lines.map(l=>`<p>${escape(l)}</p>`).join('')}<p>${escape(w.detail)}</p></div></div>`;}
 
 // THE ARCHITECT'S DIALS SAY WHAT THEY DO (the owner's review): when a choice
 // with a `describe` changes, its sentence under the list follows.

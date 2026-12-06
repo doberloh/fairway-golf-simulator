@@ -1198,6 +1198,14 @@ The number tiles and the shot line stay on screen through the flight, counting c
 
 ## Reporting a problem
 
+**If the picture stops and a box says "The graphics stopped."**, the browser
+has taken the game's 3D graphics away (a graphics crash or a driver
+hiccup). Press Reload. When the box says your round is saved, Continue on
+the menu carries it on from the last stroke you finished (a challenge, an
+online round and the range are not kept this way). If Fairway then says the browser has switched off
+3D graphics, a reload will not help: quit the browser completely and open
+it again.
+
 **Help & controls → Report a problem → Copy diagnostic.** It puts a short
 summary on your clipboard and shows it in the box underneath, so you can read
 what you are about to send before you send it.

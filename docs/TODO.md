@@ -1280,14 +1280,64 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         build before (the carpet's and colonies' program text changed; the
         same amount of work, so level is the expectation and must still be
         shown). It is to be run with the trees' sway in one job,
-        `bench/ab/2-glow-dist` against `bench/ab/2-grass-dist`, and each
-        alone only if the two together read slower.
+        `bench/ab/2-glow-dist` against `bench/ab/2-final-dist`, and each
+        alone only if the two together read slower. One repeat of three was
+        run before the job was stopped for other work (5 December, 4:34 to
+        5:00 pm; tee / toward the sun): High +0.4 / 0.0%, Medium -0.6 /
+        0.0%, Phone +0.7 / -1.0%, Low +2.7 / 0.0%, Ultra +2.3 / +0.5%. One
+        pass is not a result; the three repeats are owed.
       - **To check, by a person:** Redwood Coast and Seaside Links while
         walking and while following a ball: are the specks gone.
       - Known, not owed: blade edges still crawl under a moving camera at
         pixel ratio 1 (more than 0.9.24's painted ground did); Seaside's
         fescue tips and tussocks flicker in the middle distance, older than
         piece 1 and less than 0.9.24's.
+    - **Why the Mac loses its graphics on the build of 916b48ee: OPEN, 5
+      December 2026.** About 80 s after loading it and opening Course
+      studio, the Mac's Chrome dropped the WebGL context and refused a new
+      one. On this desktop Course studio leaks nothing and holds the same
+      graphics memory on four builds back to 0.9.24; what the Mac had never
+      drawn before is the crown glow and the trees' body sway (RESEARCH,
+      *The graphics lost on the Mac*). Only the Mac can tell which: four
+      builds are served to it (before today's changes; the glow alone; the
+      glow and the sway; everything), and the test copy reports the loss.
+      Nothing is changed for it until the Mac has answered. If neither tree
+      program is the cause, the next suspects are the 110 programs linked
+      and the 704 MB of shadow cascades re-made at every build on Ultra.
+    - **Shimmer in Course studio: looked for on the fixed build and not
+      found in the grass, 5 December 2026** (RESEARCH, *The grass's
+      shimmer*, Course studio). From the studio's height the fixed build
+      flickers less than 0.9.25 and 0.9.24 in every band; what flickers
+      there when the camera turns is far tree crowns (old) and the
+      green-reading grid, which is on by default in the studio. Blades
+      within 12 m under a walking camera move as large shapes, more than
+      the painted ground did. Nothing changed. Open: whether the owner
+      still sees shimmer on the fixed build, and where (the Mac lost its
+      graphics before that could be looked at).
+    - **When the graphics are lost: BUILT, 5 December 2026, passes smoke,
+      not seen on the Mac** (the owner's Mac mini lost its 3D
+      drawing in Course studio at 4:38 pm, froze with no word, and on reload
+      was told it "needs WebGL 2" while Chrome had in fact blocked the page;
+      RESEARCH, *The graphics lost on the Mac*). src/graphics-lost.js picks
+      the words, main.js wires them: a loss while running stops the frame
+      loop and shows "The graphics stopped." with Reload (and "Your round is
+      saved." only when save() really writes the round); the browser giving
+      the graphics back reloads the page; a startup refused after a crash
+      says to quit the browser completely, since a reload will not help;
+      any other startup failure keeps the old words. Checked:
+      tests/graphics-lost.test.mjs; the whole suite (2,253 tests, none
+      failing); all 55 smoke journeys, the new `graphics-lost` among them
+      (it loses the game's own context mid-round and reads the box); one
+      picture of the box looked at (bench/shots/smoke/graphics-lost.png,
+      local: it reads clearly on the blank picture; the first-swing card
+      shows through just under it on a first shot). The "switched off"
+      words at startup are tested as a rule only: no browser here has been
+      put in that state. A controller cannot press Reload (the pad is read
+      in the frame loop, which has stopped).
+      - **To check, by a person:** only if it happens again on the Mac:
+        does the box show, does Reload bring back the round through
+        Continue, and after a block, does quitting Chrome fully bring the
+        game back. (Do not cause a loss on purpose on the desktop.)
     The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**

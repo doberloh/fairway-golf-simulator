@@ -26264,6 +26264,44 @@ measured**: the carpet's and colonies' program text changed by one call for
 another of the same cost, so level is the expectation, and it is owed a
 measurement all the same (TODO.md). Not seen by a person.
 
+**Course studio, the same evening** (the owner had opened the fixed build
+in Course studio on the Mac; `p2-fixes/grass-shimmer-studio.mjs`, local,
+the same metric, driving the studio's own buttons and flight keys; Ultra,
+1920x870, pixel ratio 1, on this desktop). The studio's camera does not
+move by itself: it parks 38 m above hole 1 looking down 27.5 degrees and
+moves only when flown (the menu's backdrop is the camera that circles).
+Share of pixels flickering by band (0-12 / 12-32 / 32-120 / 120-400 m; a
+dash is a band not on screen):
+
+| Shot | 916b48ee | 0.9.25 | 0.9.24 |
+|---|---|---|---|
+| Redwood, parked | - / 0 / 0 / .01 | - / 0 / .03 / .09 | - / 0 / .04 / .09 |
+| Redwood, slow pan | - / .25 / 2.7 / 19 | - / 1.6 / 4.6 / 29 | - / 1.7 / 5.5 / 30 |
+| Redwood, flying 5 m/s | - / .37 / .94 / 2.4 | - / 1.5 / 2.8 / 4.9 | - / 1.7 / 3.4 / 5.0 |
+| Redwood rough, walking 3 m/s | 19.9 / .54 / 4.9 / 8.6 | 20.4 / .73 / 5.4 / 11 | 1.0 / .46 / 5.9 / 15 |
+| Seaside, slow pan | - / .35 / 7.6 / 42 | - / .26 / 9.4 / 49 | - / 21 / 37 / 67 |
+| Parkland, slow pan | - / 0 / 2.7 / 23 | - / .01 / 3.1 / 30 | - / .86 / 4.0 / 31 |
+| Parkland rough, walking 3 m/s | 19.7 / 1.3 / 2.1 / 12 | 20.3 / 1.5 / 2.9 / 14 | 8.5 / 1.3 / 4.4 / 23 |
+
+- **From studio height the fixed build flickers least of the three**, in
+  every band, on all three landscapes; parked it is quiet with the wind,
+  the trees' sway and the crown glow all on.
+- **The one place it is worse than 0.9.24: blades within 12 m under a
+  walking camera** (20% against 1% on Redwood). The strips show blades 10
+  to 30 pixels wide moving as solid shapes: detail the painted ground
+  never had, not specks.
+- **What flickers in the studio when the camera turns is not grass:** far
+  tree crowns (old, on every build) and the green-reading grid, which is
+  on by default there: its window reads 24.9% with the grid on and .24%
+  with it off. Not changed: a design call.
+- **The automatic resolution holds outside a round** and steps at most
+  once in 1.6 s inside one, so it cannot flicker a frame; at fixed steps
+  of .85 and .72 a pan reads no worse than at 1.
+- **Not done:** the trees, water and shadow edges separated by kind; the
+  far colonies posed alone; a run with uneven frame times like the Mac's;
+  any reading on the Mac. No grass candidate was built, since no grass
+  term was found there to fix.
+
 ### The scene follows the round's wind (piece 2, step C6, build step 2, 5 December 2026)
 
 One built world serves rounds of any wind now (the wind is a play key), so
@@ -26613,6 +26651,65 @@ high camera, the heaviest view above), and the page cannot tell these
 apart. **No shower was measured:** that round's rain falls on hole 6
 (stroke-wind.js `holeSky` from the round's weather seed), and both
 measurements were on hole 1.
+
+**The graphics lost on the Mac (5 December 2026, 4:38 pm).** On the build of
+916b48ee, in Course studio, the Mac lost its 3D drawing (the WebGL context)
+about 80 s after the page loaded: the picture froze, with no word, because
+the game had no handler for a lost context. On reload, Chrome 157 refused
+to make a new one, with the console line "Web page caused context loss and
+was blocked", and the game's startup screen said the browser "needs WebGL
+2", which was wrong. **The cause of the loss was not known when this was
+written** (it is being looked into separately). What the game does about
+any loss since then: src/graphics-lost.js picks the words (lost while
+playing: the graphics stopped, reload; blocked at startup: quit the browser
+completely, a reload will not help), main.js stops the frame loop and
+reloads when the browser gives the context back; smoke `graphics-lost`.
+Not seen working on the Mac.
+
+**What was looked for on this desktop, the same day** (RTX 4090, Chrome,
+Ultra, 1920x870, pixel ratio 1; none of it a reading from the Mac;
+`docs/studies/fairway-1-0/p2-fixes/studio-memory.mjs`, local: it counts
+live WebGL objects and bytes and reads the browser's graphics-process
+memory from Windows' counter). Course studio rebuilt eight times round four
+landscapes, and one landscape re-rolled eight times, on four builds:
+
+| Build | Settled after a rebuild | Peak during one | Climbs? |
+|---|---|---|---|
+| 0.9.24 | 1,355 to 1,465 MB | 1,468 to 1,716 MB | no |
+| 0.9.25 | 1,348 to 1,457 MB | 1,459 to 1,707 MB | no |
+| e0ff6fc0 (piece 2's weather) | 1,353 to 1,371 MB | 1,489 to 1,615 MB | no |
+| 916b48ee (the build that lost it) | 1,347 to 1,375 MB | 1,496 to 1,721 MB | no |
+
+- **Nothing leaks and nothing in Course studio is new.** Textures 787 to
+  798 MB and 111 to 129 programs on every build; one WebGL context only;
+  the same landscape rebuilt returns to the same figures. `build()` frees
+  the old course before it makes the new one (renderer.js `disposeCourse`).
+- **What a rebuild costs every time, on every build:** Ultra's shadow
+  cascades, about 704 MB (two at 6144 squared and one at 4096 squared,
+  colour and depth each), freed and made again; about 110 programs linked
+  anew, since the old ones go with their materials. The longest frame
+  under the loading cover is 1.0 to 6.2 s by landscape, nearly all of it
+  the processor generating the course (waits in graphics calls total 80 to
+  130 ms); after the cover no frame passes 17 ms. The Mac's worst frame in
+  its studio minute, 1,850 ms, is one ordinary build.
+- **What the Mac had never drawn before that build:** the crown glow
+  (4efce73e: e0ff6fc0 never switched it on) and the trees' body sway
+  (d17f193c). The Mac's hours of rounds were on e0ff6fc0, so "Course
+  studio, not rounds" is not established: the studio was the first thing it
+  opened on 916b48ee.
+- **Ranked, none confirmed:** (1) one of the new tree programs on Chrome's
+  Metal back end (a translator crash or a faulting program is a loss
+  Chrome blames on the page); (2) a burst of late program links or a long
+  hang that Chrome's graphics watchdog ends; (3) graphics memory on Ultra,
+  which is the same on every build and so unlikely alone.
+- **How it is to be told apart:** only on the Mac. Four builds are served
+  to it (e0ff6fc0; the glow alone; the glow and the sway; all of
+  916b48ee), and the test copy now reports the loss itself with the frame
+  gaps before it (`docs/studies/fairway-1-0/probe-mac.js`, local). Not
+  answered when written.
+- **Not done, and noted for later if (2) or (3) is the answer:** keeping
+  the shadow cascades and the programs across a rebuild; a smaller cascade
+  on a Metal back end.
 
 ### The floodlit-night smoke journey with the card free (3 December 2026)
 

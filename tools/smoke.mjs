@@ -1945,6 +1945,46 @@ const JOURNEYS = [
   },
  },
 
+ // THE GRAPHICS TAKEN AWAY MID-ROUND (5 December 2026: the owner's Mac mini
+ // froze with no word when the browser dropped its 3D drawing). The game's own
+ // context is lost through WEBGL_lose_context; the frame loop must stop and
+ // the box say so, with Reload, and nothing may throw or console.error. three
+ // logs "THREE.WebGLRenderer: Context Lost." with console.log (three.core.js
+ // `log`), which this harness does not count, so nothing is allowed for it.
+ // The context is not restored: restoring reloads the page by design.
+ {
+  name: 'graphics-lost',
+  what: 'the browser takes the graphics away mid-round: the box says the round is saved and offers Reload, and nothing throws',
+  async run(t) {
+   await menuReady(t);
+   await t.step('Play → Surprise me → Tee off', async () => {
+    await fromMenu(t, 'Surprise me');
+    await t.press('Tee off on the surprise course');
+    await t.inPlay(120 * SLOW);
+   });
+   await t.step('the game\'s own context is lost', async () => {
+    const how = await t.page.evaluate(() => {
+     const gl = document.getElementById('scene')?.getContext('webgl2');
+     if (!gl) return 'the scene canvas has no WebGL 2 context';
+     const ext = gl.getExtension('WEBGL_lose_context');
+     if (!ext) return 'WEBGL_lose_context is not offered';
+     ext.loseContext();
+     return '';
+    });
+    if (how) throw new Error(how);
+   });
+   await t.step('the box says the graphics stopped and the round is saved, with Reload', async () => {
+    await t.until(() => t.page.evaluate(() => !!document.getElementById('graphicsLost')), 'the graphics-lost box', 10 * SLOW);
+    const box = t.page.locator('#graphicsLost');
+    const text = (await box.textContent()) ?? '';
+    if (!text.includes('The graphics stopped.')) throw new Error(`the box reads "${text}"`);
+    if (!text.includes('Your round is saved.')) throw new Error(`a round in play is not called saved: "${text}"`);
+    if (!await box.getByRole('button', {name: 'Reload', exact: true}).isVisible()) throw new Error('no visible Reload button');
+    await t.page.screenshot({path: 'bench/shots/smoke/graphics-lost.png'}).catch(() => {});
+   });
+  },
+ },
+
  {
   name: 'surprise-round',
   what: 'Play → Surprise me → Tee off builds a nine-hole course, and every in-round tool opens',
