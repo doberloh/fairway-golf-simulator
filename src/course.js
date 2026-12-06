@@ -3,7 +3,15 @@ import {generateHomes} from './homes.js';
 import {generateStreams,shoreBands,WATER_FREEBOARD,WATER_LIP,cutFor} from './streams.js';
 import {planCourse,holeLine,enabledTees,greenContour,greenPedestal,rng,shapeGain,spreadHarmonics,GREEN_SHAPE,BUNKER_SHAPE} from './course-plan.js';
 import {makeGroundGrid,makeGroundGridSteps,makeGroundGridPooled,groundHeight} from './terrain-grid.js';
-import {routeHoles} from './routing.js';
+import {routeHoles,placeHole} from './routing.js';
+// LAND FIRST (piece 6, part 1). A MODULE CYCLE: hole-finder.js imports
+// landing-view.js and markings.js, which import this file. So nothing at this
+// file's top level may read an export of hole-finder.js, land-shape.js,
+// land-read.js or landing-view.js (a test that imports the finder first
+// evaluates this file inside the cycle, and such a read throws); inside a
+// function it is safe. PROJECT_HANDOFF *Land first*.
+import {layoutHoles} from './hole-finder.js';
+import {moved} from './land-shape.js';
 import {buildRange,rangeContour} from './range.js';
 import {clamp} from './physics.js';
 import {DEFAULT_COURSE as SCHEMA_DEFAULTS} from './settings-schema.js';
@@ -520,8 +528,12 @@ export function fitPondBasin(h,p,shapedLand){
 
 export function insideOval(x,z,o,margin=0){return hazardMetric(x,z,o,margin)<1;}
 // `found` (optional, from the hole finder, piece 6): `{shape, teeBase,
-// greenBase, patches}`. `shape` goes to `holeLine` (course-plan.js, its units
-// there); the other three are carried on the hole untouched for later steps.
+// greenBase, patches, forced}`. `shape` goes to `holeLine` (course-plan.js,
+// its units there); the others are carried on the hole untouched (`forced`:
+// the finder's fallback rungs; the rest for step 7's land).
+// ON A LAND-FIRST LANDSCAPE `generateCourse(s, i)` ALONE IS NOT THE WORLD'S
+// HOLE: the world's is `layoutCourse(s).holes[i]`, built with the finder's
+// `found[i]` (same plan, same draws, another line).
 // Without it, the hole is the one this function has always built.
 export function generateCourse(settings={},hole=0,found){
  const s={...SCHEMA_DEFAULTS,...settings,courseYards:settings.courseYards??(settings.holes===18?6480:3240)},rng=random(s.seed+':'+hole),bio=biomeOf(s.biome)||BIOMES.pnw;
@@ -645,7 +657,7 @@ export function generateCourse(settings={},hole=0,found){
  let routeLength=0;for(let z=0;z<length;z+=1){const next=Math.min(length,z+1);routeLength+=Math.hypot(center(next)-center(z),next-z);}
 
  const h={greenSize,greenAspect,greenWave2,greenWave3,greenWave5,leftEdge,rightEdge,fairwayStart,mowStart,tees,turnFraction,routeLength,settings:s,bio,par,length,tee,green,bounds,center,width:z=>Math.max(leftWidth(z),rightWidth(z)),leftWidth,rightWidth,ponds,bunkers,seed:s.seed,hole,phase,doglegAngle:angle,turns};
- if(found){h.teeBase=found.teeBase;h.greenBase=found.greenBase;h.patches=found.patches;}
+ if(found){h.teeBase=found.teeBase;h.greenBase=found.greenBase;h.patches=found.patches;h.forced=found.forced;}
  h.toWorld=p=>({...p});h.toLocal=p=>({...p});h.rotation=0;
  // The cup, cut from the green's own contours. It needs the shape and the phase,
  // both of which are on h by now, and nothing from the wider world.
@@ -1314,6 +1326,16 @@ function* stepGrid(it){
  }
  return r.value;
 }
+// 'Reading the land' (piece 6): the land model, its reading and the hole
+// finder, shown only on a land-first landscape (`layoutCourse`) before the
+// rest; elsewhere the bar starts past it. It sits ahead of PHASE so the
+// indices below keep their meaning. PLACED at .05, taken from the grid's
+// share (.74 -> .69), NOT MEASURED: tools/gen-time.mjs is to set it.
+const READING_LAND=.05;
+// How far sideways of the centre line a tee may be re-sited on a land-first
+// course (plan section 2, a bridge until part 3's tees). Metres. PLACED.
+const LAND_TEE_REACH=12;
+const readingLand=()=>({label:'Reading the land',done:0});
 const PHASE=[
  ['Routing the holes',.03],
  ['Shaping the land',.09],
@@ -1322,11 +1344,11 @@ const PHASE=[
  // wait in one Node process (the grid runs on workers in the browser, so its
  // share there is smaller still): .03 -> .10, taken from the grid. Measured on
  // Autumn, PNW, Links and Desert, 18 holes; PLACED between them.
- ['Building the ground',.74],
+ ['Building the ground',.69],
  ['Planting',.10],
 ];
 const phaseAt=(i,local=0)=>{
- let base=0;for(let k=0;k<i;k++)base+=PHASE[k][1];
+ let base=READING_LAND;for(let k=0;k<i;k++)base+=PHASE[k][1];
  return {label:PHASE[i][0],done:base+PHASE[i][1]*Math.min(1,Math.max(0,local))};
 };
 // THE RANGE'S GREENS IN THE GROUND (16 October 2026). Each green with a slope
@@ -1348,6 +1370,27 @@ function rangeGreensShape(h,p,y,base,fringe){
  }
  return y;
 }
+// A LAND-FIRST COURSE'S HOLES (piece 6, part 1, step 6; the plan's stages 2-6).
+// The land is made (land-shape.js), read (land-read.js) and the holes found on
+// it (hole-finder.js `layoutHoles`); each hole is then built by
+// `generateCourse(s, i, found[i])` -- the same plan and draws as ever, the
+// finder's line -- and placed at the finder's tee and bearing, less the
+// course's `shift` (the property's centre), as routing.js places one. Pure and
+// deterministic: generateWorldSteps, course-picture.js and every ground worker
+// (which re-runs it from the settings, gen-worker.js) get the same holes.
+// Returns the routing's form ({holes, halfX, halfZ, footprint: null, shift})
+// plus `model` (the land, moved by `shift` into the course's frame), `found`
+// and `placed` (the finder's, in the land model's own frame).
+export function layoutCourse(settings={}){
+ const s={...SCHEMA_DEFAULTS,...settings,courseYards:settings.courseYards??(settings.holes===18?6480:3240)};s.holes=s.holes===18?18:s.holes===1?1:9;s.waterMin=clamp(s.waterMin,.2,8);s.waterMax=clamp(s.waterMax,s.waterMin,12);
+ const bio=biomeOf(s.biome);
+ const out=layoutHoles(bio,s);
+ if(!out.placed)throw new Error(`layoutCourse: no layout was found for ${s.biome} '${s.seed}' (${s.holes} holes), even past the finder's last rung`);
+ const {shift}=out;
+ const holes=out.found.map((f,i)=>generateCourse(s,i,f));
+ holes.forEach((h,i)=>{const p=out.placed[i];placeHole(h,{x:p.origin.x-shift.x,z:p.origin.z-shift.z},p.rot);});
+ return {holes,halfX:out.halfX,halfZ:out.halfZ,footprint:null,shift,model:moved(out.model,shift),found:out.found,placed:out.placed};
+}
 export function generateWorld(settings={}){
  const it=generateWorldSteps(settings);
  let r=it.next();while(!r.done)r=it.next();
@@ -1361,7 +1404,15 @@ export function* generateWorldSteps(settings={},options={}){
  // The driving range is one hand-built hole rather than a generated one, but it
  // is still a hole, so everything past this line -- routing, terrain, ground
  // textures, vegetation -- treats it exactly like any other and needs no branch.
- const bio=biomeOf(s.biome),holes=s.range?[buildRange(s,0)]:Array.from({length:s.holes},(_,i)=>generateCourse(s,i)),{halfX,halfZ,footprint,shift:routeShift}=routeHoles(holes,s,random),waterLevel=0,severity=s.elevation/100;
+ // LAND FIRST (`bio.landFirst`, piece 6): the land is made and the holes are
+ // found on it (`layoutCourse`), in place of building them flat and routing
+ // them blind. Never the range. Every other landscape keeps the line below
+ // as it was. `land` (the per-corridor blend) is kept for this step; what it
+ // reads on this path is said there.
+ const bio=biomeOf(s.biome),landFirst=!!bio.landFirst&&!s.range;
+ if(landFirst)yield readingLand();
+ const laid=landFirst?layoutCourse(s):null,landM=laid?.model??null;
+ const holes=laid?laid.holes:s.range?[buildRange(s,0)]:Array.from({length:s.holes},(_,i)=>generateCourse(s,i)),{halfX,halfZ,footprint,shift:routeShift}=laid??routeHoles(holes,s,random),waterLevel=0,severity=s.elevation/100;
  yield phaseAt(1);
  // WHERE AN EDGE COAST RUNS (`coastAt(z)`: the middle of the shore's ramp at
  // each z; the water itself starts about 40 m further out). 90 m in from the
@@ -1376,7 +1427,11 @@ export function* generateWorldSteps(settings={},options={}){
  // and its coves are rounded. Generator 79; every number PLACED.
  // landscape-edge.js and vegetation.js read it from the world.
  const coastFar=halfX-90;let coastAt=()=>coastFar,coastMin=coastFar,coastMax=coastFar;
- if(bio.edgeCoast&&bio.coastSeek){
+ // On a land-first course the coast is the land model's (land-shape.js: 90 m
+ // inside the search box with its 30 m wave over 150 m, fixed before the
+ // holes), moved into the course's frame; `land` lays it on below.
+ if(landM?.coast){const c=landM.coast;coastAt=c.at;coastMin=c.line-30;coastMax=c.line+30;}
+ else if(bio.edgeCoast&&bio.coastSeek){
   const step=10,z0=-halfZ-200,n=Math.ceil((2*halfZ+400)/step)+1,east=new Float32Array(n).fill(-Infinity);
   for(const h of holes){
    const line=[...Object.values(h.tees||{}).slice(0,1),...(h.aims||[]),h.green].filter(Boolean).map(p=>h.toWorld(p));
@@ -1400,10 +1455,14 @@ export function* generateWorldSteps(settings={},options={}){
  // Not on the driving range: it is a hand-built hole whose flatness is the
  // instrument (PROJECT_HANDOFF *The range is a hole*), and a crag or a wash
  // across it is a variable nobody set.
- let landform=landformOf(s.range?{}:bio,s.seed);
+ // On a land-first course it is the land model's own recipe (turned, where its
+ // `relief` turns it), already moved by the course's shift (land-shape.js
+ // `moved`): the {lift, raw, treeKeep, kinds, gates, ...} shape, the land's
+ // own pattern.
+ let landform=landM?landM.parts.recipe:landformOf(s.range?{}:bio,s.seed);
  // A course routed round its ranges (routing.js) was moved to the middle after routing; the ranges
  // move with it, or the holes would land back on them.
- if((landform.longLift||landform.routed)&&routeShift&&(routeShift.x||routeShift.z)){const o=routeShift,F=f=>f&&((x,z,...r)=>f(x+o.x,z+o.z,...r));
+ if(!landM&&(landform.longLift||landform.routed)&&routeShift&&(routeShift.x||routeShift.z)){const o=routeShift,F=f=>f&&((x,z,...r)=>f(x+o.x,z+o.z,...r));
   landform={...landform,lift:F(landform.lift),longLift:F(landform.longLift),raw:F(landform.raw),treeKeep:F(landform.treeKeep),rocky:F(landform.rocky)};}const liftScale=(s.landform??70)/70;
  // THE GREEN-END ALLOWANCE IS RAMPED, NOT SWITCHED.
  //
@@ -1529,7 +1588,9 @@ export function* generateWorldSteps(settings={},options={}){
  // setting as the hills are, so a flat course stays gentle. PLACED.
  const cliffSalt=saltOf(s.seed,'cliff');
  const tiltAt=bio.tilt&&!s.range&&!coastal?(()=>{const a=massifHeading(s.seed),ux=Math.cos(a),uz=Math.sin(a),T=bio.tilt.height*Math.min(1,.4+severity);return (x,z)=>T*Math.tanh((x*ux+z*uz)/bio.tilt.over);})():()=>0;
- const base=(x,z)=>tiltAt(x,z)+Math.max(coastal?1.8:-100,(coastal?3.5:bio.baseHeight??12)+severity*baseRoll*((coastal?15:22)+(coastal?12:22)*Math.sin(x/145+phase)*Math.cos(z/190)+(coastal?6:12)*Math.sin(z/94+x/180)));
+ // On a land-first course `base` is the land model's (its own roll, base height and tilt, land-shape.js),
+ // so a pond's first level (below; fitPondBasin sets the one it keeps) reads the same land.
+ const base=landM?landM.parts.base:(x,z)=>tiltAt(x,z)+Math.max(coastal?1.8:-100,(coastal?3.5:bio.baseHeight??12)+severity*baseRoll*((coastal?15:22)+(coastal?12:22)*Math.sin(x/145+phase)*Math.cos(z/190)+(coastal?6:12)*Math.sin(z/94+x/180)));
  // Hazards follow their local ground elevation instead of draining every lake
  // down to a single sea level. Depth is the selected maximum basin depth.
  for(const h of holes){h.ponds=h.ponds.filter(p=>{const q=h.toWorld(p);return nearby(q.x,q.z)===h&&Array.from({length:24},(_,i)=>{const edge=ovalRadius(p,i*Math.PI/12,1);const v=h.toWorld({x:p.x+edge.x,z:p.z+edge.z});return nearby(v.x,v.z)===h;}).every(Boolean)&&!holes.some(other=>other!==h&&['tee','green','fringe','fairway'].includes(localSurface(other,other.toLocal(q).x,other.toLocal(q).z)));});for(const p of h.ponds){const q=h.toWorld(p);p.level=base(q.x,q.z)-.45;}}
@@ -1571,11 +1632,16 @@ export function* generateWorldSteps(settings={},options={}){
  const relief=s.landform/100;
  const rollingAt=(x,z)=>.45+.28*Math.sin(x/96+phase)*Math.cos(z/113)+.2*Math.sin(x/49-z/71);
  const hillsAt=(x,z)=>relief*(bio.hills.base+severity*bio.hills.severity)*rollingAt(x,z);
- const countryAt=(x,z)=>base(x,z)+hillsAt(x,z)+(landform.sinks?0:liftScale*landform.lift(x,z));
+ // LAND FIRST (step 6): the country is the land model's whole land, `full` (macro + micro: base,
+ // hills, valleys, shelves, hollows, washes, drain and the recipe's lift), moved into the course's
+ // frame, so the holes lie on the land they were found on. The blend below (`floor`, `fade`) is kept
+ // for this step; step 7 replaces it. No recipe that `sinks` is land-first yet.
+ const countryAt=landM?landM.full:(x,z)=>base(x,z)+hillsAt(x,z)+(landform.sinks?0:liftScale*landform.lift(x,z));
  // A recipe may keep part of its lift out of the long shape (`longLift`, Desert Mountain's ranges):
  // a hole crossing a range then keeps the valley floor -- a draw -- instead of climbing onto it,
- // which hid a landing area 13 m deep (round 5).
- const longAt=landform.longLift&&!landform.sinks?(x,z)=>base(x,z)+hillsAt(x,z)+liftScale*landform.longLift(x,z):countryAt;
+ // which hid a landing area 13 m deep (round 5). On a land-first course: the whole land less the
+ // ranges' part of the lift (`lift - longLift`), the same split.
+ const longAt=landform.longLift&&!landform.sinks?(landM?(x,z)=>landM.full(x,z)-liftScale*(landform.lift(x,z)-landform.longLift(x,z)):(x,z)=>base(x,z)+hillsAt(x,z)+liftScale*landform.longLift(x,z)):countryAt;
  const fieldBox=[-halfX-COUNTRY_MARGIN,-halfZ-COUNTRY_MARGIN,halfX+COUNTRY_MARGIN,halfZ+COUNTRY_MARGIN];
  const longShape=s.range||coastal?null:softField(...fieldBox,24,longAt,COUNTRY_SOFT);
  const longMean=longShape?fieldMean(...fieldBox,60,longShape):0,longSpread=longShape?Math.sqrt(fieldMean(...fieldBox,60,(x,z)=>(longShape(x,z)-longMean)**2)):0;
@@ -1707,6 +1773,9 @@ export function* generateWorldSteps(settings={},options={}){
     // read as a pale sand flat against the rock).
     y=y*(1-k)+(-Math.max(9,s.waterMax*2)+rib)*k;}
    return y;}
+  // A land-first coast is the land model's (its own line and wave, the fall over its `shore`), with the
+  // beach (`foreshore`) laid on here as before.
+  if(landM?.coast){const coast=landM.coast.share(x,z);y=foreshore(y*(1-coast)-s.waterMax*coast,coast);return y;}
   if(bio.edgeCoast){n??=nearest(x,z);const coast=smooth((x-(coastAt(z)+Math.sin(z/150)*30*(bio.coastSeek?.3:1)))/90)*(bio.coastSeek?smooth((n.d-5)/20):1);y=foreshore(y*(1-coast)-s.waterMax*coast,coast);}
   return y;
  }
@@ -1962,7 +2031,9 @@ export function* generateWorldSteps(settings={},options={}){
     const cz=attempt===0?home.z:backLimit+siteRng()*(frontLimit-backLimit);
     if(cz>frontLimit)continue;
     const side=siteRng()<.5?-1:1,corridor=fairwayWidth(h,cz,0,side);
-    const reach=corridor+s.semiRough+34;
+    // On a land-first course the finder chose the tee's ground, so a pad keeps within 12 m
+    // (LAND_TEE_REACH, PLACED) of the line rather than wandering 34 m past the semi-rough.
+    const reach=landM?LAND_TEE_REACH:corridor+s.semiRough+34;
     const cx=attempt===0?home.x:h.center(cz)+side*(corridor*.15+siteRng()*(reach-corridor*.15));
     // A tee on a rock outcrop stays on the flat cut for it, its home (`rockTees`). After the
     // draws, so a course without one takes the same numbers as before.

@@ -75,6 +75,13 @@ function fingerprint(biome) {
   for (const hole of w.holes) {
    h.update(`H${hole.hole},${n(hole.length)},${n(hole.par)},${n(hole.greenSize)};`);
    for (const t of Object.values(hole.tees)) h.update(`t${n(t.x)},${n(t.z)},${n(t.yards)};`);
+   // LAND FIRST (generator 106): what the hole finder chose -- where the hole is placed, its bends,
+   // the fallback rungs it was forced down and the site heights it read. Only a land-first hole
+   // carries `teeBase` (course.js `generateCourse` with `found`), so no other landscape's hash moves.
+   if (hole.teeBase !== undefined) {
+    h.update(`F${n(hole.origin?.x)},${n(hole.origin?.z)},${n(hole.rotation)},${n(hole.teeBase)},${n(hole.greenBase)},${(hole.forced || []).join('.')};`);
+    for (const c of hole.turns || []) h.update(`c${n(c.at)},${n(c.turn)};`);
+   }
    for (const p of hole.ponds) h.update(`p${n(p.x)},${n(p.z)},${n(p.rx)},${n(p.rz)},${n(p.level)};`);
    for (const b of hole.bunkers) h.update(`b${n(b.x)},${n(b.z)},${n(b.rx)};`);
    for (const t of hole.trees || []) h.update(`T${n(t.x)},${n(t.z)},${n(t.h)},${n(t.r)};`);

@@ -1251,7 +1251,25 @@ const TERRAIN = {
  northwoods: {landform: {type: 'glacial', hummock: 7, cell: 160, chance: .5, radius: [25, 55], size: [4, 9], esker: 220, eskerHeight: 6, reach: 70,
   kinds: {a: 'rock', b: 'native'}, gates: {a: gate(10, 10), b: gate(10, 12)}}, groundTints: {native: '#8a8a50'}},
  parkland: {landform: {type: 'glacial', hummock: 4, cell: 200, chance: .3, radius: [25, 50], size: [3, 6], esker: 260, eskerHeight: 3, reach: 70,
-  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 10), b: gate(12, 12)}}},
+  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 10), b: gate(12, 12)}},
+  // LAND FIRST (piece 6, part 1, step 6; generator 106): the land is made
+  // before any hole (land-shape.js `landModel`, from `relief` below) and the
+  // holes are found on it (hole-finder.js), course.js `layoutCourse`.
+  // `relief` is the landscape's feature layer, moved here from land-shape.js's
+  // table unchanged; its fields are explained there (*relief records*).
+  // Classic Parkland: broad connected valleys 6-12 m deep about 300 m apart,
+  // gentle two-step shelves on their sides, the recipe's kettles kept. Every
+  // number PLACED, tuned on tools/land-map.mjs's hillshades.
+  landFirst: true,
+  relief: {
+   valley: {depth: 11, spacing: 300, cell: 20, wander: 6, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .12, blur: 3, stretch: 1, along: null},
+   shelves: {steps: 2, riser: .35, mix: .45},
+   hollows: {cell: 260, chance: .35, radius: [30, 55], size: [1.5, 3]},
+   // At 1 the roll spread 19 m across the box against the valleys' 10 and hid
+   // them (first round 5); at .6, 12 m, beside them (first round 6); at .3 it
+   // sits well under them.
+   hills: .3, roll: .3,
+  }},
  southpines: {landform: {type: 'sandridges', scale: 240, height: 9, bare: .84, reach: 60, kinds: {a: 'waste'}, gates: {a: gate(12, 12)}}},
  // Desert Mountain: long, wide, joined granite ranges (`range`) with boulder-piled upper slopes,
  // the holes in the draws between them, rising close beside the play (reach 26 m); one big
@@ -1284,7 +1302,24 @@ const TERRAIN = {
   // 270, the top of the talus. PLACED.
   farLine: 250,
   // About 1.5 holes in 18 tee off a rock outcrop (course.js, *Tees up on the rock*).
-  rockTees: .083},
+  rockTees: .083,
+  // LAND FIRST (generator 106; see Classic Parkland above). The ranges kept,
+  // broad washes as its valleys, draws running down the bajada (the tilt).
+  // Every number PLACED.
+  landFirst: true,
+  relief: {
+   valley: {depth: 10, spacing: 340, cell: 20, wander: 5, low: 0, line: .035, trunk: 1.3, h0: 1.3, floor: .15, blur: 3, stretch: 2.6, along: 'tilt'},
+   shelves: {steps: 2, riser: .3, mix: .3},
+   hollows: null,
+   // Broad washes (width .25): the fan between two is convex, so it reads as
+   // a rise a tee can stand on. At .12 their sides were too steep for a pad
+   // and only 5% of the land was a good tee site; stronger three-step shelves
+   // did not help (follow-up rounds 1-2).
+   wash: {scale: 260, width: .25, depth: 5},
+   // The roll and hills at half and .6, so the draws read against the tilt.
+   hills: .6, roll: .5,
+   rock: [.04, .2],
+  }},
  // Desert Resort: nearly flat, built ground -- a rare low knob, no washes, and the desert's pale
  // cobble starting short and hard where the watering stops. Grey limestone ranges behind (Earth
  // Magazine; RESEARCH). The first Desert Resort's recipe, a little broader (PLACED); it left at
@@ -1338,7 +1373,23 @@ const TERRAIN = {
  // Links while both stand).
  // Round 2 (the owner: "too smooth"; Bandon's and Chambers Bay's rough between holes, the owner's
  // photographs): taller dunes, smaller hummocks, a sharp rumple over all of it, more marram.
- seaside: {landform: {...TRAITS.links.landform, scale: 160, hummock: 22, height: 8, rugged: 1.6, marram: .38}},
+ seaside: {landform: {...TRAITS.links.landform, scale: 160, hummock: 22, height: 8, rugged: 1.6, marram: .38},
+  // LAND FIRST (generator 106; see Classic Parkland above). Dune ridges along
+  // the coast, slacks between them as the valleys, 4-10 m; hollows are more
+  // slacks. Every number PLACED.
+  landFirst: true,
+  relief: {
+   valley: {depth: 8, spacing: 220, cell: 20, wander: 4, low: 0, line: .035, trunk: 1.2, h0: 1.3, floor: .15, blur: 3, stretch: 2.6, along: 'z'},
+   hills: .4, roll: .35,
+   // A links lies low: the ground's base -2 m before the roll, hills, dunes
+   // and valleys stand on it (today 12, biomes.js `baseHeight` default), so
+   // most of it is 3-12 m above the sea; falling to the sea over 160 m.
+   baseHeight: -2, shore: 160,
+   shelves: {steps: 2, riser: .4, mix: .25},
+   // Stretched 2.6 along the coast with the valleys, so fewer (chance .2).
+   hollows: {cell: 200, chance: .2, radius: [25, 45], size: [1.5, 3]},
+   turn: Math.PI / 2,
+  }},
  calcoast: {landform: {type: 'steps', scale: 380, height: 13, steps: 3, riser: .18, from: .3, to: .85, ledge: .3, reach: 60,
   // Broad drifts of bunchgrass on the terraces (the owner, 30 November 2026, of Southern Pines, Mountain
   // and California Coast: "add to all three"): the recipe's channel b drift, a 110 m noise, its scattered

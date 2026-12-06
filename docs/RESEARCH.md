@@ -27224,9 +27224,104 @@ patches carry both the hole's own coordinates and the land's.
 **Not checked in this step:** the finder plans on `shapedCenter`'s line
 and its own corridor discs; a built hole adds small wiggles and its own
 rounding. The built hole against the found line is tested when it is
-wired (step 6). The same holes in another browser engine: the search
-makes yes-or-no choices from decimal sums, so it is to be compared across
-engines at the wiring step.
+wired (step 6).
+
+**The same holes in another browser engine** (`node
+tools/layout-engines.mjs`, 6 December 2026). The search makes yes-or-no
+choices from decimal sums built on `Math.sin`, `cos`, `exp`, `pow`,
+`atan2` and `hypot`, whose last digits differ between engines, and
+players share courses by seed and play one room from different browsers.
+The tool lays 18 cases (the three landscapes, seeds FAIRWAY, S1 and S2,
+at 18 holes and at 1) in Node and in headless Chromium 153 and WebKit
+26.6 through Playwright, and compares the layout rounded to 0.001 and
+exact. **Rounded: the same in all 18 cases in all three.** Exact: 13 of
+18 differ, in the last digits of heights and positions, changing no
+choice. The engines' own `Math` did differ on this machine (150 of 3,600
+probe values in Chromium against Node, 302 in WebKit), so "the same" was
+tested against real differences. **Not run:** Firefox (Playwright's copy
+will not start on this PC: Windows reports a side-by-side configuration
+error for `mozglue`; nothing was installed or changed), and Safari on an
+iPhone or a Mac, whose `Math` is not Playwright's WebKit on Windows. A
+"same" here is evidence for Apple devices, not proof. The whole list
+takes about 18 s.
+
+### Land first, switched on for three landscapes (step 6, generator 106)
+
+6 December 2026. On Classic Parkland, Seaside Links and Desert Mountain
+`generateWorld` now takes its holes from `layoutCourse` (land model, read,
+finder, `generateCourse(s, i, found[i])`, `placeHole`). The land is still
+eased under each hole in this step: `country` is the model's whole land,
+`floor` and `fade` are as before (on Desert Mountain the long shape is the
+land less the ranges' part of the lift). The other twelve landscapes'
+fingerprints did not move.
+
+**The bench's `land` group, 15 courses of 18 holes, 810 tee shots, before
+(generator 105) and after:** blind tee shots 4 to 1; tees more than 10 m
+above their landing area 14 to 8; the back tee above its landing area,
+median 1.46 to 1.14 m, 95th 9.49 to 5.67, highest 19.51 to 17.54; landing
+slope on fairway, median 3.66 to 1.73%, 95th 17.13 to 11.79, steepest
+34.86 to 31.23; the ground a green sits on, median 2.63 to 1.57%; a hole's
+climb from tee to green, -17.2..8.4 m to -17.5..6.7 m. The steep fairway
+at Seaside recorded in TODO is still there in part (the 95th and the
+steepest), under the blend that step 7 removes.
+
+**The wait when a course is made** (`tools/gen-time.mjs`, one process,
+medians of three seeds, both taken the same hour on a quiet machine, the
+"before" from the source at d4109bf4): 18 holes, Parkland 3.72 to 3.96 s
+(+6%), Seaside 4.78 to 3.91 s (-18%), Desert Mountain 5.56 to 4.59 s
+(-17%); 9 holes, 1.89 to 1.79, 2.07 to 1.71, 2.78 to 2.29 s. The finder
+adds 0.6 to 0.8 s an 18 and the property it lays is smaller (Parkland
+seed a: 1.80 km2 against 2.56), so the ground grid has less to build. In
+the game each ground worker repeats the layout beside the main thread;
+that wait is not measured yet.
+
+**A built hole against the finder's line** (tests/land-first.test.mjs):
+the green at most 4.83 m and the line at most 5.76 m away (the built hole
+adds its wiggles and its own rounding); bounds PLACED at 8 and 10 m.
+**The card before a course is built against the built course, forward
+tees:** worst 24.4 yd, mean 13.95 yd over the three 18s; on the old path
+the Pacific Northwest reads 22.7 and 12.1, so the gap is tee siting's and
+was there before. The card stays plan-only.
+
+**Seaside's shared fairways** needed a change to the finder. Its first
+version used routing.js's rough test for a pair and offered "beside" tees
+that always collided (the offset ignored the collision test's half-cell
+slack, twice) or ran a bent hole into its partner. Now `shareCover`
+measures a pair by the join's own rules (stretch, reach, heading), full
+weight at 75% cover both ways, and beside tees allow for the slack, need
+room for 80% of the shorter hole, and offer a 60 m shift; a bent hole is
+offered its mirror and a line along its last leg. Holes sharing, by seed:
+overhaul 2 to 3, S1 0 to 8, S3 2 to 4; tests/shared-fairways.test.mjs
+passes unchanged. PLACED: cover 0.75, reach 0.7 of the join's gap,
+heading cos 0.93, partial credit 0.3, the first hole not paired. Cost:
+Seaside's holes on a fallback rung over six seeds went from 5 to 11 of
+108, and an 18 takes about 0.78 s to find.
+
+**The whole suite at this step: 2,309 tests, 10 failed, in 7 files. What
+each was** (none a fault a player meets):
+- Fixtures the new layout no longer suits, changed with the reason in the
+  test: surround-sides (it borrows a generated world as land for a built
+  course's lake sides; now the Pacific Northwest, and it needs a land of
+  its own when that landscape switches); paths' bridge tests (seed BR-5's
+  path no longer crosses a creek; BR-1 has four bridges); paths' network
+  tests (PA-3 now shows the path router's known short end and run-ons;
+  PA-4 is clean; PA-3 and PA-5 are added to the test's list of seeds the
+  router is not clean on; paths are off on generated courses).
+- A measure that was wrong for a bent line: water-keep-out judged a
+  pond's far side against the pond's centre, which a 45 degree bend
+  swings past. It now uses the pond's own side, with a new case proving
+  it still catches a pond laid across a fairway. 0 of 142 ponds cross.
+- An expectation the new land changes on purpose: Seaside's highest point
+  is 29.1 m (was 79.5 m; the links are laid low, dunes 4 to 10 m), and
+  landscape-biomes now asks for over 25 m, not 30.
+- **Left red on purpose, three:** terrain-true (Classic Parkland's spread
+  between low and high ground fell from 16.5 m to 9.7 m, under twice
+  Florida Palms' 5.5 m; the land's relief is to be raised, not the test
+  loosened), tee-corridor (trees near a tee are unchanged in number, but
+  the same trees on a smaller property doubled the course's density, 7.0
+  to 14.3 a hectare, so the ratio fell from 84% to 50%; to be judged on
+  pictures), and corridor-seam's Seaside ST-1 (too few places left where
+  two holes' blends meet; step 7 rewrites the test).
 
 ### Tee complexes
 

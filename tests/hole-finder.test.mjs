@@ -72,6 +72,20 @@ for (const biome of THREE) for (const holes of [1, 9, 18]) {
  });
 }
 
+test('a links lays holes side by side, and nothing else does', () => {
+ // Seaside's `routeParallel`: the finder's own pairs (each hole's shareable
+ // stretch at least PAIR_COVER beside the other), over the shared-fairways
+ // test's three seeds. 8 when written (4, 3, 1); the bar is well under it.
+ let pairs = 0;
+ for (const seed of ['overhaul', 'S1', 'S3']) {
+  const r = layoutHoles(biomeOf('seaside'), {seed, biome: 'seaside', holes: 18});
+  pairs += r.found.filter(f => f.pair && f.pair.cover >= FIND.PAIR_COVER).length;
+  assert.ok(r.found.every(f => !f.pair || f.pair.with >= FIND.PAIR_FROM));
+ }
+ assert.ok(pairs >= 4, `${pairs} pairs on the links`);
+ for (const b of ['parkland', 'dmountain']) assert.ok(run(b, 18).found.every(f => f.pair === null), `${b} pairs`);
+});
+
 test('the same settings give the same holes, to the byte', () => {
  for (const biome of THREE) {
   const a = run(biome, 9), b = layoutHoles(biomeOf(biome), {seed: 'FAIRWAY', biome, holes: 9});

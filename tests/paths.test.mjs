@@ -100,8 +100,10 @@ test('free relief from a path: off it, stance and all, no nearer the hole, no pe
 });
 
 test('a creek the path crosses gets a bridge', () => {
- // PATHS-T crosses no creek; BR-5 on the Heartland with three creeks crosses two.
- const bridged = world({seed: 'BR-5', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
+ // PATHS-T crosses no creek. BR-1 on Classic Parkland with three creeks has four bridges (spans
+ // 10-12 m). (6 December 2026, piece 6 step 6, generator 106: was BR-5, whose land-first layout
+ // took the path off every creek -- 0 path points over a channel, 126 before.)
+ const bridged = world({seed: 'BR-1', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
  assert.ok(bridged.bridges.length >= 1, 'no bridge where the path crosses a creek');
  for (const b of [...arch.bridges, ...bridged.bridges]) {
   assert.ok(b.span > 3 && b.span < 60, `bridge span ${b.span}`);
@@ -127,7 +129,9 @@ test('every clubhouse keeps its model\'s own proportions (clubhouse.js CLUBHOUSE
 // edge runs straight up).
 import {simulateShot} from '../src/physics.js';
 test('a ball dropped on a bridge stops on its deck, in the penalty area', () => {
- const w = world({seed: 'BR-5', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
+ // BR-1 (6 December 2026, piece 6 step 6, generator 106; was BR-5, which no longer has a bridge):
+ // its first deck stands 1.23 m over the creek bed.
+ const w = world({seed: 'BR-1', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
  assert.ok(w.bridges.length, 'this course has a bridge');
  const b = w.bridges[0], h = w.nearest(b.x, b.z).h, at = h.toLocal({x: b.x, z: b.z});
  assert.ok(b.deck > w.height(b.x, b.z) + .3, 'the deck stands over the water');
@@ -150,7 +154,10 @@ const lengthOf = pts => pts.reduce((a, p, k) => a + (k ? Math.hypot(p.x - pts[k 
 test('the paths are one network, joined where they meet', () => {
  // PA-2 Midwest came in two halves: hole 10's pull-off sat in a pocket.
  // Every course is one network since generator 86 (the bench's `pathInParts`).
- for (const w of [world({seed: 'PA-3', holes: 18, biome: 'parkland'}), world({seed: 'PA-2', holes: 18, biome: 'parkland'})]) {
+ // PA-4 in place of PA-3 (6 December 2026, piece 6 step 6, generator 106): PA-3's land-first
+ // layout leaves one end 7.7 m short of another path (the seeds the router is not clean on are
+ // listed at the next test).
+ for (const w of [world({seed: 'PA-4', holes: 18, biome: 'parkland'}), world({seed: 'PA-2', holes: 18, biome: 'parkland'})]) {
   const P = w.paths, par = P.map((_, i) => i), f = i => par[i] === i ? i : (par[i] = f(par[i]));
   P.forEach((p, i) => {
    const ends = [p.points[0], p.points[p.points.length - 1]], d = ends.map(e => toOthers(w, p, e));
@@ -186,8 +193,11 @@ test('no building or house stands on a path, and the clubhouse\'s own path goes 
 // runs at least 12 m along its own piece before any other piece joins it.
 test('no end stops just past a junction or a crossing', () => {
  // These seeds are clean on Classic Parkland. PATHS-T, PA-4 (9 holes) and `overhaul`, the
- // Midwest capture's course where the wedge was seen, are not: docs/TODO.md.
- for (const w of [world({seed: 'PA-1', holes: 9, biome: 'parkland'}), world({seed: 'PA-2', holes: 18, biome: 'parkland'}), world({seed: 'PA-3', holes: 18, biome: 'parkland'})]) for (const p of w.paths) for (const end of [0, 1]) {
+ // Midwest capture's course where the wedge was seen, are not: docs/TODO.md. Nor, on the
+ // land-first layouts (6 December 2026, piece 6 step 6, generator 106), are PA-3 (18 holes: one
+ // end 7.7 m short of another path, three ends running on past a path they cross) and PA-5 (18
+ // holes: five run-ons); PA-4 (18 holes) took PA-3's place here, clean on all three counts.
+ for (const w of [world({seed: 'PA-1', holes: 9, biome: 'parkland'}), world({seed: 'PA-2', holes: 18, biome: 'parkland'}), world({seed: 'PA-4', holes: 18, biome: 'parkland'})]) for (const p of w.paths) for (const end of [0, 1]) {
   const pts = end ? [...p.points].reverse() : p.points;
   const loose = toOthers(w, p, pts[0]) >= .05;
   let run = 0;

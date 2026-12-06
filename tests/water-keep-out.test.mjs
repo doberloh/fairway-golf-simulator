@@ -86,6 +86,24 @@ test('a pond bites into a fairway but never crosses one', () => {
  assert.ok(deepest > 6, `the deepest bite is only ${deepest.toFixed(1)} m`);
 });
 
+// THE MEASURE STILL SEES A CROSSING (6 December 2026, piece 6 step 6, generator
+// 106): it now judges the far side by the pond's own `side`, so it must still
+// catch a pond that truly lies across a fairway -- a synthetic one laid over the
+// line, on a straight hole and on a bent one -- and pass one beside it.
+import {pondCrossing} from './measure/water-keep-out.mjs';
+import {generateCourse, fairwayWidth as halfWidth} from '../src/course.js';
+test('the crossing measure catches a pond laid across the line, and passes one beside it', () => {
+ const straight = generateCourse({seed: 'CROSS', holes: 9, doglegs: 0}, 1);
+ const bent = generateCourse({seed: 'CROSS', holes: 9}, 1, {shape: {corners: [{at: .5, turn: .8}]}});
+ for (const h of [straight, bent]) for (const side of [-1, 1]) {
+  const z = h.length * .5, half = halfWidth(h, z, 0, side);
+  const across = {x: h.center(z), z, rx: half * 1.6, rz: 20, phase: 0, side};
+  const beside = {x: h.center(z) + side * (half + 30), z, rx: 10, rz: 20, phase: 0, side};
+  assert.equal(pondCrossing(h, across).far, true, `a pond across the line (side ${side}) is caught`);
+  assert.equal(pondCrossing(h, beside).far, false, `a pond beside the fairway (side ${side}) is not`);
+ }
+});
+
 test('a channel that ends in a hollow ends in a real pond', () => {
  // The owner's choice over filling the sink or fading out. It has to be a real
  // pond object, because that is what makes it inherit the cut bank, the shore

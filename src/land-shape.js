@@ -4,11 +4,13 @@
 // before any hole exists, and the holes are found on it later
 // (src/land-read.js reads it; a hole finder, not built yet, will use that).
 //
-// UNWIRED. Nothing in the game calls this module yet: no generated course and
-// nothing a player sees changes because it exists. When it is wired, course.js
-// calls it instead of keeping its own copies of the lines it mirrors (listed
-// at each mirror below), and each landscape's `relief` record moves from the
-// table here into its biomes.js entry.
+// WIRED since generator 106 (step 6) on the land-first landscapes
+// (biomes.js `landFirst`: Classic Parkland, Seaside Links, Desert Mountain):
+// course.js `layoutCourse` makes this model, the finder finds the holes on
+// it, and `land` takes its `full` as the country (the per-corridor blend is
+// kept until step 7). Each landscape's `relief` record is in its biomes.js
+// entry. course.js still keeps its own copies of the lines mirrored here for
+// every other landscape (listed at each mirror below).
 //
 // `landModel(bio, s)` returns
 //   macro(x, z)   metres: everything with a wavelength of about 60 m or more --
@@ -47,6 +49,7 @@
 import {landformOf, rangeShareOf, massifHeading, saltOf, fbm, carvedValleys, terrace, scatter} from './landforms.js';
 import {rng, planCourse} from './course-plan.js';
 import {DEFAULT_COURSE} from './settings-schema.js';
+import {BIOMES} from './biomes.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // course.js's one-argument smoothstep (course.js:38), and landforms.js's
@@ -57,11 +60,12 @@ const YARD = .9144;
 
 // ---------------------------------------------------------------- relief records
 //
-// EACH LANDSCAPE'S FEATURE LAYER (approach L2, plan 1.7). Kept here, keyed by
-// biome, until the wiring step moves each into its biomes.js entry. EVERY
-// NUMBER IS PLACED, tuned on the hillshades of tools/land-map.mjs (seed
-// FAIRWAY, 18 holes), not taken from a source; the targets are the plan's
-// (1.7) and the real fairway widths of 23-59 m (PIECE-6-RESEARCH.md).
+// EACH LANDSCAPE'S FEATURE LAYER (approach L2, plan 1.7). Each record lives in
+// its landscape's biomes.js entry as `relief` (moved there unchanged by the
+// wiring step, generator 106), beside `landFirst`. EVERY NUMBER IS PLACED,
+// tuned on the hillshades of tools/land-map.mjs (seed FAIRWAY, 18 holes), not
+// taken from a source; the targets are the plan's (1.7) and the real fairway
+// widths of 23-59 m (PIECE-6-RESEARCH.md). The fields:
 //
 //  valley   the connected valleys: `carve` run coarse
 //    depth     metres from a valley floor to the ridge beside it, at elevation 35
@@ -93,48 +97,9 @@ const YARD = .9144;
 //  wash     Desert Mountain: the recipe's washes (landforms.js `knobs`
 //           `washOf`, the same stream), wider and deeper: scale, width, depth
 //  rock     the range share at which ground starts and ends being rock
-export const RELIEF = {
- // Classic Parkland: broad connected valleys 6-12 m deep about 300 m apart,
- // gentle two-step shelves on their sides, the recipe's kettles kept.
- parkland: {
-  valley: {depth: 11, spacing: 300, cell: 20, wander: 6, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .12, blur: 3, stretch: 1, along: null},
-  shelves: {steps: 2, riser: .35, mix: .45},
-  hollows: {cell: 260, chance: .35, radius: [30, 55], size: [1.5, 3]},
-  // At 1 the roll spread 19 m across the box against the valleys' 10 and hid
-  // them (first round 5); at .6, 12 m, beside them (first round 6); at .3 it
-  // sits well under them.
-  hills: .3, roll: .3,
- },
- // Seaside Links: dune ridges along the coast, slacks between them as the
- // valleys, 4-10 m; hollows are more slacks.
- seaside: {
-  valley: {depth: 8, spacing: 220, cell: 20, wander: 4, low: 0, line: .035, trunk: 1.2, h0: 1.3, floor: .15, blur: 3, stretch: 2.6, along: 'z'},
-  hills: .4, roll: .35,
-  // A links lies low: the ground's base -2 m before the roll, hills, dunes
-  // and valleys stand on it (today 12, biomes.js `baseHeight` default), so
-  // most of it is 3-12 m above the sea; falling to the sea over 160 m.
-  baseHeight: -2, shore: 160,
-  shelves: {steps: 2, riser: .4, mix: .25},
-  // Stretched 2.6 along the coast with the valleys, so fewer (chance .2).
-  hollows: {cell: 200, chance: .2, radius: [25, 45], size: [1.5, 3]},
-  turn: Math.PI / 2,
- },
- // Desert Mountain: the ranges kept, broad washes as its valleys, draws
- // running down the bajada (the tilt).
- dmountain: {
-  valley: {depth: 10, spacing: 340, cell: 20, wander: 5, low: 0, line: .035, trunk: 1.3, h0: 1.3, floor: .15, blur: 3, stretch: 2.6, along: 'tilt'},
-  shelves: {steps: 2, riser: .3, mix: .3},
-  hollows: null,
-  // Broad washes (width .25): the fan between two is convex, so it reads as
-  // a rise a tee can stand on. At .12 their sides were too steep for a pad
-  // and only 5% of the land was a good tee site; stronger three-step shelves
-  // did not help (follow-up rounds 1-2).
-  wash: {scale: 260, width: .25, depth: 5},
-  // The roll and hills at half and .6, so the draws read against the tilt.
-  hills: .6, roll: .5,
-  rock: [.04, .2],
- },
-};
+// The records by landscape, read from biomes.js (tools/land-map.mjs tunes
+// against them; tests read them). Not a second copy: the same objects.
+export const RELIEF = Object.fromEntries(Object.entries(BIOMES).filter(([, b]) => b.relief).map(([k, b]) => [k, b.relief]));
 
 // ---------------------------------------------------------------- the search box
 //
@@ -297,13 +262,15 @@ function valleyLayer(V, S, seed, T0) {
 }
 
 // ---------------------------------------------------------------- the model
-// `opts.relief`: a relief record in place of the table's (tools/land-map.mjs
-// tunes with it); otherwise RELIEF[s.biome], none for a landscape not in it.
+// `opts.relief`: a relief record in place of the landscape's (tools/land-map.mjs
+// tunes with it); otherwise `bio.relief`, none for a landscape without one. A
+// land-first landscape (`bio.landFirst`) must have one.
 export function landModel(bio, settings = {}, opts = {}) {
  // course.js:1350, mirrored: the settings normalised.
  const s = {...DEFAULT_COURSE, ...settings, courseYards: settings.courseYards ?? (settings.holes === 18 ? 6480 : 3240)};
  s.holes = s.holes === 18 ? 18 : s.holes === 1 ? 1 : 9;
- const seed = s.seed, rel = opts.relief ?? (Object.hasOwn(RELIEF, s.biome) ? RELIEF[s.biome] : null);
+ const seed = s.seed, rel = opts.relief ?? bio.relief ?? null;
+ if (bio.landFirst && !rel) throw new Error(`land-shape.js: the landscape '${s.biome}' is land-first but its biomes.js entry has no \`relief\` record`);
  const severity = s.elevation / 100, E = s.elevation / 35, L = (s.landform ?? 70) / 70;
  // How the feature layer answers `elevation` past its default: half as fast
  // again past 35, so 100 gives about twice the default's depth. PLACED.

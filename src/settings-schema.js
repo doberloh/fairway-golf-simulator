@@ -573,7 +573,14 @@ export const SCHEMA_VERSION=50;
 //     biomes.js TERRAIN.pacnw `groves`): 3 or more rough trees chained within 18 m, a lone tree or an
 //     isolated pair on plain rough; about 9.5% of the property native (9.4% under 104). Moved the Pacific
 //     Northwest only.
-export const GENERATOR_VERSION=105;
+// 106: Land first (piece 6, part 1, step 6; the owner, 6 December 2026: "I think it should change every
+//     course"): on Classic Parkland, Seaside Links and Desert Mountain (biomes.js `landFirst`) the land is
+//     made before any hole -- valleys, shelves, hollows, washes (land-shape.js, each landscape's `relief`)
+//     -- and the holes are found on it (hole-finder.js; course.js `layoutCourse`), each hole's line with up
+//     to two bends, in place of holes built flat and routed blind (routing.js). The land is still eased
+//     under each hole (course.js `land`'s floor and fade, kept for this step), Seaside's coast is the land
+//     model's, and a tee re-sited keeps within 12 m of its line. Moved those three only.
+export const GENERATOR_VERSION=106;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

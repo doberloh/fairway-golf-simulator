@@ -3,6 +3,33 @@
 // test ran over the worlds, answering in numbers instead of asserting.
 import {ovalRadius, fairwayWidth} from '../../src/course.js';
 
+// How far a pond reaches into its hole's fairway (`reach`, metres past the
+// fairway edge), and whether its water lies across the line (`far`): an
+// outline point on the far side of the centre line, past half that side's
+// fairway width.
+// THE FAR SIDE IS THE POND'S OWN `side` (6 December 2026, piece 6 step 6,
+// generator 106). It was the side of the pond's centre x from the centre line
+// at each outline point's z, and a bending line swings past that x: on the
+// land-first holes three ponds 184 m long beside a 45 degree bend (seed S1,
+// hole 1, on Desert Mountain and both Parkland keys) read as crossing while
+// none of their water was on the far side. Judged by `side`, 0 of 142 ponds
+// cross and none has water on the far half of a fairway. A pond with no
+// `side` (none is made so today) falls back to its centre at its own z.
+// tests/water-keep-out.test.mjs proves this still catches a pond across a line.
+export function pondCrossing(h, p) {
+ let reach = -Infinity, far = false;
+ const own = p.side || Math.sign(p.x - h.center(Math.min(h.length, Math.max(0, p.z)))) || 1;
+ for (let i = 0; i < 96; i++) {
+  const e = ovalRadius(p, i * Math.PI / 48), x = p.x + e.x, z = p.z + e.z;
+  if (z < 0 || z > h.length) continue;
+  const off = x - h.center(z), side = Math.sign(off) || 1, half = fairwayWidth(h, z, 0, side);
+  if (!half) continue;
+  reach = Math.max(reach, half - Math.abs(off));
+  if (Math.sign(off) !== own && Math.abs(off) > half * .5) far = true;
+ }
+ return {reach, far};
+}
+
 export function measure(w) {
  const m = {};
  // No channel runs over a green.
@@ -41,15 +68,7 @@ export function measure(w) {
  for (const h of w.holes) for (const p of h.ponds) {
   if (p.sink) continue;
   m.total++;
-  let reach = -Infinity, far = false;
-  for (let i = 0; i < 96; i++) {
-   const e = ovalRadius(p, i * Math.PI / 48), x = p.x + e.x, z = p.z + e.z;
-   if (z < 0 || z > h.length) continue;
-   const off = x - h.center(z), side = Math.sign(off) || 1, half = fairwayWidth(h, z, 0, side);
-   if (!half) continue;
-   reach = Math.max(reach, half - Math.abs(off));
-   if (Math.sign(off) !== Math.sign(p.x - h.center(z)) && Math.abs(off) > half * .5) far = true;
-  }
+  const {reach, far} = pondCrossing(h, p);
   if (reach > 0) { m.bit++; m.deepest = Math.max(m.deepest, reach); }
   if (far) m.crossed++;
  }

@@ -5,8 +5,11 @@
 // of its chord and its shape (up to two corners, course-plan.js
 // `shapedCenter`), so that the line's ARC is the planned yards exactly.
 //
-// UNWIRED: nothing in the game calls it yet. Its result has the form the
-// wiring step needs to hand generateWorld in place of routing.js's: `placed[i]`
+// WIRED since generator 106 (step 6): course.js `layoutCourse` calls
+// `layoutHoles` on a land-first landscape (biomes.js `landFirst`), on the main
+// thread and again in every ground worker (each re-runs it from the settings,
+// so it must be byte for byte the same; tests/parallel-ground.test.mjs).
+// Its result has the form generateWorld takes in place of routing.js's: `placed[i]`
 // with `origin` (the back tee, world), `rot` (routing.js `placeHole`'s
 // rotation: the chord's bearing, atan2(x, z)), `points` (the corridor's discs)
 // and `green`/`pin` (the green's centre), plus `shift`, `halfX`, `halfZ` and
@@ -84,6 +87,22 @@ export const FIND = {
  W_SHORE: 300, SHORE_NEAR: 150, // a links hole running along the coast within 150 m of it. PLACED
  HUG_SHARE: .85, HUG_WEIGHT: 900, HUG_REACH: 22, // Desert Mountain's ranges (routing.js:45). routing.js
  MOUNT_CLEAR: .02, // a range share that is rock to a hole (routing.js:39). routing.js
+ // A links pair (`routeParallel`), as course.js `shareFairways` would join it:
+ // each hole's shareable stretch at least .75 beside the other (the join asks
+ // .66 of `cover`), within .8 of the join's gap, headings within .93 (the join
+ // asks .9). A full pair earns `routeParallel.weight` (doubled for a back-nine
+ // hole beside its front-nine partner, routing.js:101), a part pair up to .3
+ // of it, so the search is led toward one. PLACED: .75, .8, .93, .3.
+ PAIR_COVER: .75, PAIR_GAP: .7, PAIR_COS: .93, PAIR_SOME: .3,
+ // (PAIR_GAP .5 was under the nearest a beside tee may stand, 93 m between
+ // the lines at the default widths: no pair could count.)
+ SIDE_STEPS: 1, // lateral offsets a beside tee is offered, 6 m apart, from the nearest the discs allow (below). PLACED
+ // The first hole is not sought as a partner: it plays out alone. PLACED.
+ // With it (0) the shared-fairways test also passes, but seed S3 shares only
+ // its holes 1 and 2, exactly the test's floor; and that test's "leaves a lone
+ // hole alone" case shares seed S1's first hole again on its own and throws if
+ // it was shared (course.js `_unshare`), so a first hole paired is a risk there.
+ PAIR_FROM: 1,
  W_AREA: 1 / 1800, // the finished course's bounding box, square metres (routing.js:192). routing.js
 };
 
@@ -174,6 +193,32 @@ export function findHoles(ctx, opts = {}) {
  // Who wants a range's side (routing.js:45, its own stream).
  const hugRng = share ? rng(s.seed + ':find:hug') : null, wantsHug = plan.holes.map(() => share ? hugRng() < FIND.HUG_SHARE : false);
  const pull = bio.routeParallel || null;
+ // HOW MUCH OF A'S FAIRWAY RUNS BESIDE O'S, as course.js `shareFairways`
+ // decides a pair (its `sharedFairways` record: from 10 m past the mown
+ // start to 25 m short of the green on A, 5 m past and 20 m short on O, with
+ // `stretch`; O's fairway within `gap` of A's edge; the two lines' headings
+ // within `cos` there). Read on the finder's own lines with their mean
+ // half-width, a little stricter than the join (PAIR_GAP of the gap, PAIR_COS
+ // for the heading), so a pair it counts is one the join takes. 0..1.
+ const sf = bio.sharedFairways || {};
+ const shareCover = (a, o) => {
+  const La = a.line.L, Lo = o.line.L, za0 = 32, za1 = La - 25, zo0 = 27, zo1 = Lo - 20;
+  if (za1 - za0 < 50) return 0;
+  const ca = Math.cos(a.rot), sa = Math.sin(a.rot), co = Math.cos(o.rot), so = Math.sin(o.rot);
+  const reach = a.line.half + FIND.PAIR_GAP * (sf.gap ?? 55) + o.line.half;
+  let ok = 0, cnt = 0;
+  for (let z = za0; z <= za1; z += 8) {
+   cnt++;
+   const x = a.line.center(z), px = a.origin.x + x * ca + z * sa, pz = a.origin.z - x * sa + z * ca;
+   const ux = px - o.origin.x, uz = pz - o.origin.z, qx = ux * co - uz * so, qz = ux * so + uz * co;
+   if (qz < zo0 || qz > zo1 || Math.abs(qx - o.line.center(qz)) > reach) continue;
+   const da = (a.line.center(z + 3) - a.line.center(z - 3)) / 6, dob = (o.line.center(qz + 3) - o.line.center(qz - 3)) / 6;
+   const ax = da * ca + sa, az = -da * sa + ca, ox = dob * co + so, oz = -dob * so + co;
+   if (Math.abs(ax * ox + az * oz) / (Math.hypot(ax, az) * Math.hypot(ox, oz)) < FIND.PAIR_COS) continue;
+   ok++;
+  }
+  return cnt ? ok / cnt : 0;
+ };
  const blindQuota = Math.floor((s.blindTees ?? 0) / 100 * n);
  const dogShare = (s.doglegs ?? 65) / 100;
  const lines = plan.holes.map(p => shapesFor(p.par, s).map(sh => lineFor(p, sh, s, bio)));
@@ -256,15 +301,25 @@ export function findHoles(ctx, opts = {}) {
    const c0 = st.long, b0 = st.bent, c1 = c0 + 1, b1 = b0 + (line.bent ? 1 : 0);
    cost += FIND.W_DOG * (Math.abs(b1 - dogShare * c1) - Math.abs(b0 - dogShare * c0));
   }
-  // A links: beside an earlier hole (routing.js:157-165), and along the coast.
-  if (pull && st.holes.length) {
-   const dx = end.x - pts[0].x, dz = end.z - pts[0].z, dl = Math.hypot(dx, dz) || 1, mid = pts[Math.floor(pts.length / 2)];
-   const partner = i >= Math.ceil(n / 2) ? n - 1 - i : -1;
+  // A links: beside an earlier hole, close and parallel enough for course.js
+  // `shareFairways` to join their fairways (routing.js:157-165's pull, but
+  // measured as that function measures a pair), and along the coast.
+  let pair = null;
+  if (pull && st.holes.length && planned.par !== 3) {
+   const partner = i >= Math.ceil(n / 2) ? n - 1 - i : -1, me = {origin: T, rot: b, line};
+   let best = 0, bestJ = -1;
    for (let j = 0; j < st.holes.length; j++) {
-    const prev = st.holes[j], px = prev.green.x - prev.origin.x, pz = prev.green.z - prev.origin.z, pl = Math.hypot(px, pz) || 1;
-    if (Math.abs((dx * px + dz * pz) / (dl * pl)) < .8) continue;
-    let near = Infinity; for (const q of prev.points) near = Math.min(near, Math.hypot(q.x - mid.x, q.z - mid.z) - q.r - mid.r);
-    if (near < pull.gap) { cost -= pull.weight * (j === partner ? 2 : 1); break; }
+    const o = st.holes[j];
+    if (plan.holes[j].par === 3 || j < FIND.PAIR_FROM) continue;
+    const c1 = shareCover(me, o);
+    if (c1 <= 0) continue;
+    const v = Math.min(c1, shareCover(o, me));
+    if (v > best) { best = v; bestJ = j; }
+   }
+   if (best > 0) {
+    pair = {with: bestJ, cover: Math.round(best * 100) / 100};
+    const k = bestJ === partner ? 2 : 1;
+    cost -= best >= FIND.PAIR_COVER ? pull.weight * k : FIND.PAIR_SOME * pull.weight * k * best / FIND.PAIR_COVER;
    }
   }
   if (coast) {
@@ -278,7 +333,7 @@ export function findHoles(ctx, opts = {}) {
    for (const p of pts) { const k = Math.round((p.z - z0) / cell) * nx + Math.round((p.x - x0) / cell), m = st.M[k]; open += m === -Infinity ? FIND.SNUG_MAX : Math.min(FIND.SNUG_MAX, Math.max(0, -m - p.r)); }
    cost += FIND.W_SNUG * open / pts.length;
   }
-  return {cost, walk, crest, hT};
+  return {cost, walk, crest, hT, pair};
  };
 
  // Tee sites for a state: the best `K` read cells by tee score within the
@@ -308,14 +363,50 @@ export function findHoles(ctx, opts = {}) {
  // on the line beside each, level with the last green, either way along it.
  const besideTees = (i, st) => {
   if (!pull || !st.last || plan.holes[i].par === 3) return [];
-  const out = [], partner = i >= Math.ceil(n / 2) ? n - 1 - i : -1, rThis = Math.max(...lines[i][0].pts.map(p => p.r));
-  for (let j = 0; j < st.holes.length; j++) {
-   const o = st.holes[j], fx = Math.sin(o.rot), fz = Math.cos(o.rot), t = (st.last.x - o.origin.x) * fx + (st.last.z - o.origin.z) * fz;
-   const L = rThis + Math.max(...o.points.map(p => p.r)) + gap + 2;
-   for (const dir of [1, -1]) for (const side of [-1, 1]) {
-    const T = {x: o.origin.x + fx * t + side * L * fz, z: o.origin.z + fz * t - side * L * fx};
-    if (Math.hypot(T.x - st.last.x, T.z - st.last.z) > pull.walk * (j === partner ? 1.6 : 1) * spread) continue;
-    out.push({T, b: o.rot + (dir > 0 ? 0 : Math.PI)});
+  // Room beside hole j for 80% of the shorter of the two from the point level
+  // with the last green (routing.js:88); a hole running back is also offered
+  // its tee `shifts` metres further back (routing.js:85); the lateral offset
+  // stepped out from the nearest the discs allow by SIDE_STEPS of 6 m, so a
+  // pair need not touch. PLACED: the steps.
+  const out = [], partner = i >= Math.ceil(n / 2) ? n - 1 - i : -1, rThis = Math.max(...lines[i][0].pts.map(p => p.r)), myLen = lines[i][0].L;
+  for (let j = FIND.PAIR_FROM; j < st.holes.length; j++) {
+   if (plan.holes[j].par === 3) continue;
+   const o = st.holes[j], fx = Math.sin(o.rot), fz = Math.cos(o.rot), t0 = (st.last.x - o.origin.x) * fx + (st.last.z - o.origin.z) * fz, len = o.line.L;
+   // The nearest the collision test allows: its half-cell slack twice (the
+   // point's own cell and the field's), or every straight beside tee collided.
+   const L0 = rThis + Math.max(...o.points.map(p => p.r)) + gap + 2 * slack + 2;
+   for (const [dir, shift] of [[1, 0], [-1, 0], ...(pull.shifts ?? []).map(d => [-1, d])]) {
+    const t = t0 - dir * shift;
+    if ((dir > 0 ? len - t : t) < Math.min(myLen, len) * .8) continue;
+    for (const side of [-1, 1]) for (let s6 = 0; s6 < FIND.SIDE_STEPS; s6++) {
+     const L = L0 + 6 * s6, T = {x: o.origin.x + fx * t + side * L * fz, z: o.origin.z + fz * t - side * L * fx};
+     if (Math.hypot(T.x - st.last.x, T.z - st.last.z) > pull.walk * (j === partner ? 1.6 : 1) * spread) continue;
+     out.push({T, b: o.rot + (dir > 0 ? 0 : Math.PI)});
+    }
+   }
+   // A BENT HOLE IS FOLLOWED, NOT ITS CHORD. Beside the chord, a dogleg's
+   // bend runs into the new line (most links holes are bent: the first try
+   // found 0 pairs on seed S1). So two more, running back from level with its
+   // green: the same line turned round (its corners mirrored, `at` to 1 - at
+   // and the turn's sign flipped), its chord set out far enough that the
+   // steepest leg keeps the discs' distance; and a straight line along its
+   // last leg, set out square to that leg.
+   if (o.line.bent && t0 >= Math.min(myLen, len) * .8) {
+    const used = [];
+    let m = 0; for (let z = 0; z <= len; z += 8) m = Math.max(m, Math.abs((o.line.center(z + 1) - o.line.center(z - 1)) / 2));
+    const mirror = lineFor(plan.holes[i], {corners: o.line.shape.corners.map(c => ({at: 1 - c.at, turn: -c.turn}))}, s, bio);
+    for (const side of [-1, 1]) {
+     const L = L0 * Math.sqrt(1 + m * m), T = {x: o.origin.x + fx * t0 + side * L * fz, z: o.origin.z + fz * t0 - side * L * fx};
+     if (Math.hypot(T.x - st.last.x, T.z - st.last.z) <= pull.walk * (j === partner ? 1.6 : 1) * spread) used.push({T, b: o.rot + Math.PI, only: [mirror]});
+    }
+    // The last leg: its heading 30 m short of the green, in the world.
+    const zl = len - 30, d = (o.line.center(zl + 3) - o.line.center(zl - 3)) / 6, hx = d * fz + fx, hz = -d * fx + fz, hl = Math.hypot(hx, hz), ux = hx / hl, uz = hz / hl;
+    const g = o.green;
+    for (const side of [-1, 1]) {
+     const T = {x: g.x + side * L0 * uz, z: g.z - side * L0 * ux};
+     if (Math.hypot(T.x - st.last.x, T.z - st.last.z) <= pull.walk * (j === partner ? 1.6 : 1) * spread) used.push({T, b: Math.atan2(-ux, -uz)});
+    }
+    out.push(...used);
    }
   }
   return out;
@@ -327,16 +418,17 @@ export function findHoles(ctx, opts = {}) {
   const climbCap = FIND.CLIMB * (rung >= 2 ? FIND.CLIMB_RELAX : 1);
   const pairs = [];
   for (const T of teeSites(st, K, walkMax)) for (let b = 0; b < FIND.B; b++) pairs.push({T, b: b * 2 * Math.PI / FIND.B});
+  const nSites = pairs.length;
   for (const p of besideTees(i, st)) pairs.push(p);
   const cands = [];
-  for (const {T, b} of pairs) for (const line of lines[i]) {
-   const pts = world(line, T, b);
-   diag.tried++;
+  for (let pi = 0; pi < pairs.length; pi++) for (const line of pairs[pi].only ?? lines[i]) {
+   const {T, b} = pairs[pi], pts = world(line, T, b), beside = pi >= nSites;
+   diag.tried++; if (beside) diag.beside.tried++;
    const why = misfit(pts, st.M);
-   if (why) { diag.why[why] = (diag.why[why] || 0) + 1; continue; }
+   if (why) { diag.why[why] = (diag.why[why] || 0) + 1; if (beside) diag.beside[why] = (diag.beside[why] || 0) + 1; continue; }
    diag.fit++;
    const sc = scoreLine(i, line, T, b, pts, st, climbCap);
-   if (sc) cands.push({line, T, b, pts, ...sc});
+   if (sc) { cands.push({line, T, b, pts, ...sc}); if (beside) { diag.beside.fit++; if (sc.pair?.cover >= FIND.PAIR_COVER) diag.beside.paired++; } }
   }
   diag.scored += cands.length;
   cands.sort((a, b) => a.cost - b.cost);
@@ -402,14 +494,14 @@ export function findHoles(ctx, opts = {}) {
   const M = Float32Array.from(st.M);
   layDiscs(M, read, c.pts, gap);
   const green = c.pts[c.pts.length - 1];
-  const hole = {origin: c.T, rot: c.b, points: c.pts, green: {x: green.x, z: green.z}, pin: {x: green.x, z: green.z}, walk: c.walk, line: c.line, rungs: [...(opts.forcedAll ?? []), ...rungs], blind: c.blind, crest: c.crest};
+  const hole = {origin: c.T, rot: c.b, points: c.pts, green: {x: green.x, z: green.z}, pin: {x: green.x, z: green.z}, walk: c.walk, line: c.line, rungs: [...(opts.forcedAll ?? []), ...rungs], blind: c.blind, crest: c.crest, pair: c.pair ?? null};
   const long = plan.holes[i].par !== 3;
   return {cost: st.cost + c.cost, M, holes: [...st.holes, hole], last: hole.green, first: st.first ?? c.T,
    bent: st.bent + (long && c.line.bent ? 1 : 0), long: st.long + (long ? 1 : 0), blind: st.blind + (c.blind ? 1 : 0)};
  };
 
  // Diagnostics: candidate lines tried, fitting, scored (under the climb cap).
- const diag = {tried: 0, fit: 0, scored: 0, why: {}};
+ const diag = {tried: 0, fit: 0, scored: 0, why: {}, beside: {tried: 0, fit: 0, paired: 0}};
  const M0 = new Float32Array(N).fill(-Infinity);
  let beam = [{cost: 0, M: M0, holes: [], last: null, first: null, bent: 0, long: 0, blind: 0}], failedAt = -1;
  for (let i = 0; i < n; i++) {
@@ -457,7 +549,7 @@ export function findHoles(ctx, opts = {}) {
    for (const z of zs) { const x = h.line.center(z), w = at(x, z); patches.push({x, z, world: w}); }
   }
   return {shape: h.line.shape, teeBase: macro(h.origin.x, h.origin.z), greenBase: gv[4], patches, forced: h.rungs,
-   tee: h.origin, bearing: h.rot, chord: h.line.L, arc: h.line.arc, yards: plan.holes[i].yards, par: plan.holes[i].par, blind: h.blind, crest: h.crest};
+   tee: h.origin, bearing: h.rot, chord: h.line.L, arc: h.line.arc, yards: plan.holes[i].yards, par: plan.holes[i].par, blind: h.blind, crest: h.crest, pair: h.pair};
  });
  return {failedAt: -1, diag, cost: best.cost, bounds: best.bounds, placed: placed.map(h => ({origin: h.origin, rot: h.rot, points: h.points, green: h.green, pin: h.pin, walk: h.walk})), found, lines: placed.map(h => h.line)};
 }
@@ -498,6 +590,9 @@ export function layoutHoles(bio, settings, {cell = READ_CELL, model: given = nul
   read = readLand(model, grow(box0, BOX_GROW), cell);
   out = findHoles({plan, model, read, s, bio}, {forcedAll: [4], pushAside: true});
  }
+ // With `pushAside` every hole is laid (rung 5 always gives one), so the
+ // second search cannot fail; said, not assumed.
+ if (out.failedAt >= 0 || !out.bounds) throw new Error(`hole-finder: no layout for ${s.biome} ${s.seed} even with the box grown and holes pushed aside (hole ${out.failedAt + 1})`);
  const {minX, maxX, minZ, maxZ} = out.bounds;
  let x0 = minX - 125, x1 = maxX + 125, z0 = minZ - 125, z1 = maxZ + 125; // routing.js:197
  if (model.coast) x1 = Math.max(x1, model.coast.line + COAST_BAND);

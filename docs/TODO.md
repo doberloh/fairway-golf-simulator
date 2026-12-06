@@ -1534,20 +1534,44 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     landing area, the highest back tee 19.5 m above it, the middle one
     1.5 m. The "before" figures, pictures and a copy of the build are
     local (`docs/studies/fairway-1-0/bench/`, `bench/shots/overhaul/p6-before/`,
-    `bench/ab/6-before/`). **Steps 2 to 5 are built and nothing in the
-    game calls them yet** (6 December 2026): the land model
-    (src/land-shape.js) and the reading of it (src/land-read.js), a
-    hole's line with up to two bends (`holeLine`'s shape,
-    src/course-plan.js), and the hole finder (src/hole-finder.js). Seen
-    only as height maps with the holes drawn on (`node tools/land-map.mjs
-    <biome> <seed> --find`). No course has changed; `GENERATOR_VERSION`
-    is still 105. Known and left for tuning after the first game
-    pictures: the valley floors are very flat; Seaside's dunes are blobs
-    more than ridges; about one hole in nine is placed by a fallback, and
-    half of those can start 570 to 980 m from the green before; the
-    ninth green can end about 360 m from the first tee. Being built now:
-    step 6, the switch-on for the three landscapes, with a check that
-    three browser engines lay the same holes. The owner's
+    `bench/ab/6-before/`). **Steps 2 to 6 are built: on Classic Parkland,
+    Seaside Links and Desert Mountain the land is made first and the
+    holes are found on it (generator 106, 6 December 2026)**: the land
+    model (src/land-shape.js), the reading of it (src/land-read.js), a
+    hole's line with up to two bends (`holeLine`'s shape), the hole
+    finder (src/hole-finder.js) and course.js `layoutCourse`. The land is
+    still eased under each hole; step 7 removes that. The other twelve
+    landscapes have not moved. **Not seen in the game by anyone:** the
+    whole smoke run passed (55 journeys) and the whole suite ran, but no
+    picture of a switched course has been looked at yet; the first are
+    taken after step 7. Figures: RESEARCH.md, *Land first, switched on
+    for three landscapes*.
+    - **Three tests are red on purpose until step 7 and its tuning:**
+      `terrain-true` (Classic Parkland's spread between low and high
+      ground fell from 16.5 m to 9.7 m; the land's relief is to be
+      raised, not the test loosened), `tee-corridor` (the same trees on a
+      smaller property doubled the course's density, so tee surrounds
+      read half as dense as the course; to be judged on pictures) and
+      `corridor-seam`'s Seaside ST-1 (step 7 rewrites it).
+    - **Known and left for tuning after the first game pictures:** the
+      valley floors are very flat; Seaside's dunes are blobs more than
+      ridges; about one hole in nine is placed by a fallback, and half of
+      those can start 570 to 980 m from the green before; the ninth green
+      can end about 360 m from the first tee.
+    - **On the three switched landscapes the Course footprint choice is
+      not read** (PLAYING.md says so). Drawing the layout replaces the
+      ready-made shapes in a later part; until then the control does
+      nothing there. To be told to the owner with the first pictures.
+    - **Safari on a real iPhone or Mac has not laid a course** (the
+      cross-engine check used Playwright's WebKit on Windows; Chromium
+      and WebKit match Node in 18 of 18 cases, Firefox would not start on
+      this PC). One run on the owner's iPhone through the test copy
+      (`tools/phone-probe.mjs`) settles it; to be asked once, with the
+      pictures.
+    - `tests/surround-sides.test.mjs` borrows a Pacific Northwest world
+      as land now; when that landscape switches (step 10) it needs a
+      land of its own.
+    Being built now: step 7, the smoothed strip removed. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.
