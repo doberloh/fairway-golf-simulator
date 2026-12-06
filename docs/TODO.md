@@ -47,14 +47,17 @@ wrong, unfinished, or owed a check.
 ### Fairway 1.0
 
 **The 1.0 work** (the owner, 29 November 2026; branch `fairway-1-0`;
-AGENTS.md, *The 1.0 work is on `fairway-1-0`*). Five pieces, chosen from an
-idea hunt. **Piece 1, the ground, was merged into `main` and released as
+AGENTS.md, *The 1.0 work is on `fairway-1-0`*). Six pieces: four chosen
+from an idea hunt, a fifth and a sixth set by the owner on 5 December.
+**Piece 1, the ground, was merged into `main` and released as
 0.9.25 on 2 December 2026** (DONE.md, *Release 0.9.25*; the owner: "merge,
 create patch release, release to github, push demo to the live site, then
 go back onto the fairway 1.0 branch and start planning out piece 2");
 what it left open is in the lists below. **Piece 2, sky and light by the
-hour with the weather, is being built** (planned at the same message; the
-owner's "Go", 3 December 2026). Pieces 3 to 5 are not to be raised
+hour with the weather, was merged into `main` and released as 0.9.26 on 6
+December 2026** (DONE.md, *Fairway 1.0*). **Piece 6, bolder land, is
+next: an outline for the owner to review, and nothing built until they say
+to start** (its entry below). Pieces 3 to 5 are not to be raised
 until the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
@@ -1321,31 +1324,33 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   call.
 - [ ] **5. The owner's five, set on 5 December 2026** (on the work page, at
   2:25 am: "Replace piece 5 with these things as well as the retained other
-  parts from the previous question iteration"). Nothing is planned or built;
-  each waits for the owner's word like the rest of pieces 3 to 5.
-  - **The wind's look on trees and everything that is not grass.** The
-    owner: "I would like to see the 'wind effect' on the trees and things
-    other than grass change. It kinda looks like you are on an acid trip.
-    Not that the wind is moving the trees. Something needs to change
-    there." The grass is not part of the complaint. Drawing only, so no
-    version number moves; under the frame-rate rule it has to draw less
-    than today's sway or bring a saving. Piece 2 makes the scene follow a
-    round's wind (up to Strong, 16 mph), which drives the same sway harder;
-    whether the look is fixed there first was asked on the page
-    (`q-p2-sway-when`).
-  - **Much more varied bunker and pond shapes.** The owner: "Not just the
-    pretty standard ovals we have today." It moves generated ground, so
-    `GENERATOR_VERSION` goes up: saved rounds, course codes and the course
-    of the week rebuild differently; built courses are untouched.
-  - **Drawing a generated course's layout.** The owner: "allow the user to
-    'draw the course layout' instead of choosing a shape for the
-    procedurral courses. The game would then try its best to make that
-    layout." A new setting, so `SCHEMA_VERSION` and a migration; whether
-    the ready-made shapes stay beside the drawing is to be settled when its
-    turn comes. Not graphical; it is the owner's.
+  parts from the previous question iteration"). **Two parts are left in it
+  since 6 December 2026: the shot's moments, and hole introductions.** The
+  wind's look was finished inside piece 2, and the owner moved the shapes
+  and the layout drawing into piece 6. Nothing of what is left is planned
+  or built; it waits for the owner's word like pieces 3 and 4.
+  - **The wind's look on trees and everything that is not grass: DONE in
+    piece 2, released in 0.9.26.** The owner had said "It kinda looks like
+    you are on an acid trip. Not that the wind is moving the trees", chose
+    to have it fixed with the weather work (`q-p2-sway-when`: "Now, with
+    the weather work") and passed it on 5 December ("New tree sway is
+    good, keep that and mark as complete."). DONE.md, *Fairway 1.0*.
+  - **Much more varied bunker and pond shapes: MOVED to piece 6 by the
+    owner on 6 December 2026** ("we should pull in piece 5 bunker and pond
+    shapes. Also add green shapes to that"). The owner's first words on it,
+    5 December: "Not just the pretty standard ovals we have today."
+  - **Drawing a generated course's layout: MOVED to piece 6 by the owner
+    on 6 December 2026** ("we should pull in piece 5 course layout drawing
+    too. That should replace our pre built shapes"). The owner's first
+    words on it, 5 December: "allow the user to 'draw the course layout'
+    instead of choosing a shape for the procedurral courses. The game
+    would then try its best to make that layout." Whether the ready-made
+    shapes stay beside the drawing is settled: they are replaced.
   - **The shot's moments** and **hole introductions and flyovers as a
     show**, kept by the owner from the second set (below).
-  - **Bolder land is not part of piece 5.** The owner, of the Classic
+  - **Bolder land was not part of piece 5 as set on 5 December; it is
+    piece 6, which has since taken two of piece 5's parts (above).** The
+    owner, of the Classic
     Parkland picture: "I think the parkland course you shared is flat
     because the default settings are agreeable on purpose. The same would
     go for other courses. that shouldnt change." An hour later the owner
@@ -1430,8 +1435,39 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   should do this for our procedural courses. I want a procedural course to
   come out looking much closer to what a well built course builder course
   looks like. Put it in the doc for now with basic ideas, and then when we
-  get to it we can flesh it out even more." Basic ideas only; not planned,
-  nothing built, to be fleshed out when its turn comes.
+  get to it we can flesh it out even more." **Its turn came on 6 December
+  2026, after 0.9.26, and the owner widened it the same day (next
+  bullet). Nothing is built, and nothing is to be built until the owner
+  has read an outline of what will change and said to start.** The outline
+  and the maps behind it are local (`docs/studies/fairway-1-0/`,
+  `PIECE-6-*.md`) and on the work page.
+  - **The owner's direction, 6 December 2026, in their words.** "I think
+    it should change every course. Users should be able to tweak whatever
+    options we land on to make their courses easier or harder. All
+    previous decisions in have made in any document are up for review and
+    overturning related to generation and landscapes. Builder will also
+    need updates as we go if needed. I want to review an outline of what
+    you are going to change first so please don't start till I say so."
+    And four things of their own:
+    - **Hole corridors go.** "you can still see 'hole corridors' on our
+      courses. Rough outlines of where a holes boundary is. Whether it's
+      where trees are planted. Or even the transitions to different
+      ground. That needs to go away entirely."
+    - **Tees are reworked whole.** "we did a lot of work on tee boxes but
+      real courses have things like combined tees tiered tees. Etc. our
+      tees can also sometimes end up on massive hills. I think they need a
+      complete re work. We still should strive for non blind tee shots
+      though where we can. Understanding that some tee shots are blind"
+    - **Piece 5's bunker and pond shapes come in, and green shapes with
+      them.** "we should pull in piece 5 bunker and pond shapes. Also add
+      green shapes to that"
+    - **Piece 5's layout drawing comes in and replaces the ready-made
+      shapes.** "That should replace our pre built shapes. I'm thinking
+      let the user draw each hole on a canvas or only draw a rough shape
+      of the whole course. This would allow them to use our procedural
+      engine to build 'lite versions' of courses they want. In individual
+      hole mode each hole would just be a line that would determine the
+      hole shape. Or a continuous line mode would determine rough layout."
   - **The aim is the builder's look, not a steeper slider.** A built course
     takes its land from real ground and a designer's routing; a generated
     one lays holes on a gentle rolling sheet. So: tees set on rises,
@@ -1446,19 +1482,23 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     has a measure. The capture script for the relief setting alone exists
     and was never run (`docs/studies/fairway-1-0/p5-land/make-land.mjs`,
     local).
-  - **To settle then, with the owner:** the owner also said, of the
-    Classic Parkland picture, "the default settings are agreeable on
-    purpose ... that shouldnt change". How the two fit (the defaults stay
-    gentle and the new land is a choice; or the shapes get bolder while a
-    default course stays easy to play) is the first question of its plan,
-    and is not assumed here.
+  - **Settled by the owner on 6 December 2026: every course changes.** On
+    5 December the owner had said, of the Classic Parkland picture, "the
+    default settings are agreeable on purpose ... that shouldnt change";
+    asked how that fits, they answered "I think it should change every
+    course", with options a player can turn to make a course easier or
+    harder. How far a default course stays easy to play is for the
+    outline to propose and the owner to rule on.
   - **What it costs, known now:** it moves generated ground, so
     `GENERATOR_VERSION` goes up: rounds saved part way, course codes and
-    the course of the week rebuild differently; built courses are
-    untouched. It draws nothing new, so its frame rate can be level at
-    best and it needs the owner's word under the frame-rate rule. Piece
-    5's bunker and pond shapes move the same ground; doing the two
-    together would spend one version change, not two.
+    the course of the week rebuild differently. Built courses keep their
+    ground, but the Builder and `BUILT_VERSION` may move where tees or
+    shapes change what a built file can hold. New options and a drawn
+    layout change the settings' shape, so `SCHEMA_VERSION`, a migration
+    and its test. Where it draws nothing new its frame rate can be level
+    at best, which needs the owner's word under the frame-rate rule; more
+    trees between holes would have to be paid for. The shapes and the
+    layout drawing now move the same ground in the same piece.
   - Today's only relief controls: the `elevation` setting ("Elevation
     severity", default 35 of 100; Surprise me rolls 10 to 75) and each
     landscape's landform.

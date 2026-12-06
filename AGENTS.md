@@ -37,10 +37,20 @@ more varied bunker and pond shapes, drawing a generated course's layout,
 the shot's moments, and hole introductions (TODO.md, *Fairway 1.0*); and a
 sixth added the same night, bolder land ("I want a procedural course to
 come out looking much closer to what a well built course builder course
-looks like. Put it in the doc for now with basic ideas"), which is basic
-ideas only until its turn. The owner also said a default course is
-"agreeable on purpose ... that shouldnt change"; how that fits piece 6 is
-its plan's first question. **The order is the owner's**, one piece at a time, and **the
+looks like. Put it in the doc for now with basic ideas"). **On 6 December
+2026 the owner widened piece 6 and moved two of piece 5's parts into it**
+(TODO.md, *Fairway 1.0*, piece 6, has every quote): it changes every
+generated course ("I think it should change every course", which overturns
+their "agreeable on purpose ... that shouldnt change" of the night
+before); players get options that make a course easier or harder; **"All
+previous decisions in have made in any document are up for review and
+overturning related to generation and landscapes"**; the Builder is
+updated where the work needs it; the visible hole corridors go
+"entirely"; tees get "a complete re work"; piece 5's bunker and pond
+shapes come in, with green shapes added; and piece 5's layout drawing
+comes in and replaces the ready-made shapes. Piece 5 keeps the shot's
+moments and hole introductions (the wind's look was finished inside
+piece 2). **The order is the owner's**, one piece at a time, and **the
 branch is merged a piece at a time and kept**: piece 1, the ground, was
 merged into `main` and released as 0.9.25 on 2 December 2026, and the owner
 sent the work back here ("merge, create patch release ... then go back onto
@@ -53,8 +63,12 @@ about measuring framerate for this final merge. It has been tested by me
 and runs well"; what was built: DONE.md, *Fairway 1.0*). **Piece 6, bolder
 land, is next, and it starts as a conversation** ("Then next i want to
 build piece 6. So lets go back and forth on that once piece 2 work is out
-merged, released, and pushed"): nothing of it is built until the owner has
-agreed a plan. Pieces 3 to 5 wait for the owner's word and are not raised. A
+merged, released, and pushed"): **nothing of it is built until the owner
+has read an outline of what will change and said to start** (6 December
+2026: "I want to review an outline of what you are going to change first
+so please don't start till I say so"). Mapping the code, research and
+writing the outline are not building; a change under `src/` is. Pieces 3
+to 5 wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
 are the branch's and hold while it carries the remaining pieces.
 RULES_HISTORY.md, *The 1.0 work*.
