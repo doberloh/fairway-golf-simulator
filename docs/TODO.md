@@ -1534,15 +1534,20 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     landing area, the highest back tee 19.5 m above it, the middle one
     1.5 m. The "before" figures, pictures and a copy of the build are
     local (`docs/studies/fairway-1-0/bench/`, `bench/shots/overhaul/p6-before/`,
-    `bench/ab/6-before/`). **Steps 2, 3 and 4 are built and nothing in
-    the game calls them yet** (6 December 2026): the land model
-    (src/land-shape.js) and the reading of it (src/land-read.js), seen
-    only as height maps (`node tools/land-map.mjs`), and a hole's line
-    with up to two bends (`holeLine`'s shape, src/course-plan.js). No
-    course has changed; `GENERATOR_VERSION` is still 105. Known and left
-    for the first pictures with holes on the land: the valley floors are
-    very flat, and Seaside's dunes are blobs more than ridges. Being
-    built now: step 5, the hole finder, also unwired. The owner's
+    `bench/ab/6-before/`). **Steps 2 to 5 are built and nothing in the
+    game calls them yet** (6 December 2026): the land model
+    (src/land-shape.js) and the reading of it (src/land-read.js), a
+    hole's line with up to two bends (`holeLine`'s shape,
+    src/course-plan.js), and the hole finder (src/hole-finder.js). Seen
+    only as height maps with the holes drawn on (`node tools/land-map.mjs
+    <biome> <seed> --find`). No course has changed; `GENERATOR_VERSION`
+    is still 105. Known and left for tuning after the first game
+    pictures: the valley floors are very flat; Seaside's dunes are blobs
+    more than ridges; about one hole in nine is placed by a fallback, and
+    half of those can start 570 to 980 m from the green before; the
+    ninth green can end about 360 m from the first tee. Being built now:
+    step 6, the switch-on for the three landscapes, with a check that
+    three browser engines lay the same holes. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.
