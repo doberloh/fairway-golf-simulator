@@ -60,6 +60,39 @@ function writePng(file, W, H, rgb) {
 const lerp = (a, b, t) => a + (b - a) * t;
 const mix = (c1, c2, t) => [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c1[2], c2[2], t)];
 
+// ---------------------------------------------------------------- the finder's survey
+// `node tools/land-map.mjs survey [--holes 18]`: the hole finder (src/hole-finder.js)
+// on the three landscapes and seeds S1-S5 and FAIRWAY: its time at 8 m and 12 m
+// read cells (seed FAIRWAY, best of two), the holes that needed a fallback
+// rung, and from landing-view.js on the model's `macro` the blind tee shots
+// and the tees more than 10 m above their landing area. Prints only.
+if (biome === 'survey') {
+ const {layoutHoles, pseudoHole} = await import('../src/hole-finder.js');
+ const {landingView} = await import('../src/landing-view.js');
+ const seeds = ['S1', 'S2', 'S3', 'S4', 'S5', 'FAIRWAY'];
+ for (const b of ['parkland', 'seaside', 'dmountain']) {
+  const bb = biomeOf(b), times = [];
+  for (const c of [8, 12]) {
+   let best = Infinity;
+   for (let r = 0; r < 2; r++) { const m = landModel(bb, {seed: 'FAIRWAY', biome: b, holes, ...extra}); const t = performance.now(); layoutHoles(bb, null, {cell: c, model: m}); best = Math.min(best, performance.now() - t); }
+   times.push(`${c} m ${best.toFixed(0)} ms`);
+  }
+  let forced = 0, rungs = {}, blind = 0, above = 0, shots = 0, walkMax = 0;
+  for (const sd of seeds) {
+   const r = layoutHoles(bb, {seed: sd, biome: b, holes, ...extra});
+   r.found.forEach((f, i) => {
+    if (f.forced.length) { forced++; for (const g of f.forced) rungs[g] = (rungs[g] || 0) + 1; }
+    if (i) walkMax = Math.max(walkMax, r.placed[i].walk);
+    if (f.par === 3) return;
+    const line = r.lines[i], v = landingView(pseudoHole({L: line.L, center: line.center, rot: f.bearing, origin: f.tee, par: f.par, half: line.half}, r.model.settings, bb), 'blue', undefined, r.model.macro);
+    shots++; if (v.share === 0) blind++; if (v.teeY - v.landY > 10) above++;
+   });
+  }
+  console.log(`${b}: finder (land model not counted) ${times.join(', ')}; over ${seeds.length} seeds of ${holes}: ${forced} holes forced ${JSON.stringify(rungs)}; tee shots (par 4 and 5) ${shots}: ${blind} blind, ${above} tees over 10 m above the landing; longest walk ${Math.round(walkMax)} m`);
+ }
+ process.exit(0);
+}
+
 // ---------------------------------------------------------------- the model
 const bio = biomeOf(biome);
 const settings = {seed, biome, holes, ...extra};
@@ -169,6 +202,35 @@ let shadeRgb;
  }
  marks(rgb);
  writePng(join(out, `${tag}-${shadeName}.png`), W, H, rgb);
+}
+// `--find`: the holes the finder (src/hole-finder.js) lays on this land, over
+// the hillshade: each centre line from course-plan.js `shapedCenter`, a white
+// tee, a red green, the hole's number by its tee; a hole that needed a
+// fallback rung drawn magenta, not yellow. Writes ...-holes.png.
+if (args.includes('--find')) {
+ const {layoutHoles} = await import('../src/hole-finder.js');
+ const t = performance.now(), r = layoutHoles(bio, null, {cell, model});
+ console.log(`  first try: ${r.first.failedAt < 0 ? 'every hole laid' : 'failed at hole ' + (r.first.failedAt + 1)} ${JSON.stringify(r.first.diag)}`);
+ console.log(`  holes found in ${(performance.now() - t).toFixed(0)} ms; forced: ${r.found.map((f, i) => f.forced.length ? `${i + 1}:${f.forced.join('+')}` : null).filter(Boolean).join(' ') || 'none'}`);
+ const rgb = Buffer.from(shadeRgb);
+ const put = (x, z, c, rad = 1) => { const ci = Math.floor((x - X0) / PX), cj = Math.floor((z - Z0) / PX); for (let a = -rad; a <= rad; a++) for (let b = -rad; b <= rad; b++) { const i = ci + a, j = cj + b; if (i >= 0 && j >= 0 && i < W && j < H && a * a + b * b <= rad * rad + 1) rgb.set(c, (j * W + i) * 3); } };
+ const DIGIT = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];
+ const S = Math.max(2, Math.round(W / 300));
+ const number = (k, x, z) => {
+  const str = String(k), ci = Math.floor((x - X0) / PX), cj = Math.floor((z - Z0) / PX);
+  for (let q = 0; q < str.length; q++) { const g = DIGIT[+str[q]]; for (let row = 0; row < 5; row++) for (let col = 0; col < 3; col++) if (g[row * 3 + col] === '1') for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) { const i = ci + (q * 4 + col) * S + a, j = cj + row * S + b; if (i >= 0 && j >= 0 && i < W && j < H) rgb.set([20, 20, 20], (j * W + i) * 3); } }
+ };
+ r.found.forEach((f, i) => {
+  const line = r.lines[i], c = Math.cos(f.bearing), sn = Math.sin(f.bearing), at = (x, z) => ({x: f.tee.x + x * c + z * sn, z: f.tee.z - x * sn + z * c});
+  const col = f.forced.length ? [230, 40, 220] : [250, 230, 60];
+  for (let z = 0; z <= line.L; z += PX * .7) { const p = at(line.center(z), z); put(p.x, p.z, col, Math.max(1, Math.round(1.2 / PX * 2))); }
+  for (const pt of f.patches) put(pt.world.x, pt.world.z, [60, 200, 255], 3);
+  const g = at(0, line.L); put(g.x, g.z, [230, 30, 30], Math.round(12 / PX));
+  put(f.tee.x, f.tee.z, [255, 255, 255], Math.round(6 / PX));
+  number(i + 1, f.tee.x + 10, f.tee.z + 10);
+ });
+ marks(rgb);
+ writePng(join(out, `${tag}-holes.png`), W, H, rgb);
 }
 {
  const rgb = Buffer.alloc(W * H * 3), fl = pct(fv, .02), fh = pct(fv, .98);

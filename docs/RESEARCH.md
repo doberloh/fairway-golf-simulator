@@ -27154,6 +27154,80 @@ digests in `tests/hole-shape.test.mjs`, and the fingerprint check).
   gives the card the shape: this entry is the later word). Range and built
   holes carry no `turns`.
 
+### The hole finder (step 5)
+
+Built 6 December 2026, unwired (src/hole-finder.js). No course uses it yet.
+Seen only as lines drawn on the height maps (`node tools/land-map.mjs
+<biome> FAIRWAY --find`), by the session; not in the game.
+
+**What it does.** Hole by hole, a beam search: for each kept state, the
+best tee sites within a walk of the last green (the first hole's near the
+box's middle), 24 bearings, 8 shapes of zero to two bends; each line built
+to the planned yards, refused where it meets a laid hole, the sea or rock,
+scored from the read grids, and the best few checked for a blind tee shot
+with landing-view.js. All draws come from the one seeded generator on
+streams of its own (`seed + ':find:...'`); ties break by order made.
+
+**The fallback ladder, recorded on the hole (`found[i].forced`):** 1 the
+walk widened to 200 m and the tee sites to 12; 2 the climb cap 1.5 times;
+3 the plan's own one-bend line placed at random, first near the last
+green then anywhere in the box (routing.js's placement); 4 the whole
+search box grown by a quarter and the search run again; 5 the hole pushed
+to the side of everything laid.
+
+**Measured, seed FAIRWAY, 18 holes, on this desktop** (the finder alone,
+8 m read cell / 12 m): Classic Parkland 593 / 480 ms, Seaside Links 591 /
+527 ms, Desert Mountain 434 / 350 ms. With the land model and the reading:
+0.56 to 0.78 s an 18 (the test prints it). **Holes that needed a rung,
+over seeds S1-S5 and FAIRWAY (108 holes a landscape):** Parkland 12 (rung
+1: 6, rung 3: 6), Seaside 5 (2 and 3), Desert Mountain 19 (10 and 9); no
+rung 4 or 5. A rung 3 hole can start 570 to 980 m from the green before
+it, and the 9th green can end about 360 m from the 1st tee: both known
+and left for tuning after the first pictures.
+
+**Its own counts are not comparable with step 1's.** On the model's
+`macro` land, blue tees on par 4s and 5s only, 83 shots a landscape: blind
+3, 3 and 8; tees over 10 m above the landing area 3, 3 and 12. Step 1's
+"4 and 14 of 810" are on finished ground, three tees, every hole. The
+count that judges the finder is the bench's, once the smoothed strip is
+gone (step 7).
+
+**Where it left the plan's numbers, after runs, and why:**
+- Beam 8 with 2 children a state (the plan: 3 to 4). At 4 the beam fell to
+  one line of choices and later holes ran out of room.
+- Corridor half-width `width`/2 times 1 (tried 1.25: the 17th of 18 found
+  no room).
+- A "snug" term, 1.5 a metre of open ground beside laid holes up to 60 m,
+  and a "room" term, 250 times the share of three rings round a green with
+  no room for the next tee.
+- The search box is grown before the search until 85% of it is open
+  ground (off rock, short of the sea, on a 20 m lattice). Not a rung.
+  Without it Desert Mountain fell to rung 4 on four seeds in six.
+- Rung 3 tries 150 tees near the last green, then 150 anywhere.
+- Landing-view runs on 8 candidates a state (the plan: 30).
+
+**PLACED, every one** (`FIND` in the module): 6 tee sites a state (12 for
+the first hole), the first tee within 0.35 R of the box's middle, tee
+sites 20 m apart, walk 25 to 120 m, climb cap 10 m (15 on rung 2), green
+disc 13.5 x 1.2 x 1.2 m plus fringe and semi-rough, 25 m off the sea, the
+coast band 150 m. Cost weights: tee site 260, landing 320, green 300,
+climbing 18 a metre and descending 3, a crest 60 a metre, a blind line
+400, cross-slope 2000 a unit past 3%, running along a main flow line 150
+(the top 0.5% of flow, only with rivers or creeks on), the dogleg share
+120, the shore 300 within 150 m. The hug, gap, walk and area weights are
+routing.js's own numbers.
+
+**The heights it hands on** (`teeBase`, `greenBase`: the median of nine
+points on the green) are read from the model's `macro` land; landing
+patches carry both the hole's own coordinates and the land's.
+
+**Not checked in this step:** the finder plans on `shapedCenter`'s line
+and its own corridor discs; a built hole adds small wiggles and its own
+rounding. The built hole against the found line is tested when it is
+wired (step 6). The same holes in another browser engine: the search
+makes yes-or-no choices from decimal sums, so it is to be compared across
+engines at the wiring step.
+
 ### Tee complexes
 
 **Types on real courses.**
