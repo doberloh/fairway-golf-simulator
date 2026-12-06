@@ -72,7 +72,7 @@ export function saltOf(seed, what) {
 // A stepped profile: flat treads and steep risers, `steps` of them across
 // 0..1. The riser is the last `riser` share of each step. Returns the height
 // share and where in its step the point is (0 tread start, 1 riser top).
-function terrace(t, steps, riser = .26) {
+export function terrace(t, steps, riser = .26) {
  const s = Math.max(0, Math.min(1, t)) * steps, k = Math.min(steps - 1, Math.floor(s)), f = s - k;
  return {h: (k + smooth(1 - riser, 1, f)) / steps, f};
 }
@@ -87,7 +87,7 @@ function terrace(t, steps, riser = .26) {
 // 0.65 to 1.35 times `stretch` times it, turned to a seeded heading within 50 degrees either side
 // of the landscape's own, so the ridges roughly run together as a range does;
 // `o.tip` below 2 points the ends (2 is an ellipse). None by default.
-function scatter(o, seed, what) {
+export function scatter(o, seed, what) {
  const s = saltOf(seed, what), cell = o.cell, k = o.stretch || 1, tip = o.tip ?? 2;
  const span = k > 1 ? Math.max(1, Math.ceil(o.radius[1] * k * 1.35 * 1.15 / cell)) : 1, trend = hash(7, 11, s + 6) * Math.PI;
  const at = (ci, cj) => {
@@ -224,6 +224,15 @@ export function carvedField(o, seed, what) {
  if (CARVED.size >= 6) CARVED.clear();
  CARVED.set(key, field);
  return field;
+}
+// THE SAME DRAINAGE CARVING FOR THE LAND MODEL'S VALLEYS (piece 6, part 1;
+// land-shape.js): `carve` itself, unchanged and uncached, so the land model
+// can run it coarse with outlets and uplift of its own. `outlet(x, z) <= 0`
+// marks an outlet cell, as `cluster` does above. The caller passes a seed
+// string of its own (the carving's streams are salted from it), so nothing
+// here draws from any stream the Badlands use.
+export function carvedValleys(o, seed, outlet, uplift) {
+ return carve(o, seed, outlet, uplift);
 }
 
 // ---------------------------------------------------------------- recipes

@@ -1,0 +1,163 @@
+// The land model (piece 6, part 1; src/land-shape.js): seeded and repeatable,
+// flat when both reliefs are 0, valleys on each of the first three landscapes,
+// no NaN over the search box, macro + micro the whole land, and `moved`
+// moving everything together.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {biomeOf} from '../src/biomes.js';
+import {landModel, moved, RELIEF} from '../src/land-shape.js';
+import {readLand} from '../src/land-read.js';
+
+const THREE = ['parkland', 'seaside', 'dmountain'];
+const model = (biome, extra = {}) => landModel(biomeOf(biome), {seed: 'FAIRWAY', biome, holes: 18, ...extra});
+// Points over a box every `step` metres.
+function* over(box, step) { for (let z = box.z0; z <= box.z1; z += step) for (let x = box.x0; x <= box.x1; x += step) yield [x, z]; }
+
+test('the same seed gives the same land, another seed other land', () => {
+ for (const b of THREE) {
+  const a = model(b), c = model(b), d = model(b, {seed: 'OTHER'});
+  let differs = 0;
+  for (const [x, z] of over(a.searchBox, 97)) {
+   assert.equal(a.macro(x, z), c.macro(x, z), `${b} macro at ${x},${z}`);
+   assert.equal(a.micro(x, z), c.micro(x, z), `${b} micro at ${x},${z}`);
+   if (Math.abs(a.macro(x, z) - d.macro(x, z)) > .5) differs++;
+  }
+  assert.ok(differs > 20, `${b}: another seed should move the land (${differs} points differ)`);
+ }
+});
+
+test('elevation 0 with landform 0 is flat land', () => {
+ for (const b of THREE) {
+  const m = model(b, {elevation: 0, landform: 0});
+  let lo = Infinity, hi = -Infinity;
+  for (const [x, z] of over(m.searchBox, 23)) {
+   const y = m.macro(x, z);
+   lo = Math.min(lo, y); hi = Math.max(hi, y);
+   assert.equal(m.micro(x, z), 0, `${b} micro`);
+  }
+  assert.ok(hi - lo < 1e-9, `${b}: ${lo}..${hi}`);
+ }
+});
+
+test('macro + micro is the whole land, inside the bake and far past it', () => {
+ for (const b of THREE) {
+  const m = model(b), B = m.searchBox;
+  const pts = [...over(B, 61), [B.x1 + 520, B.z0 - 30], [B.x0 - 2000, B.z1 + 900], [B.x1 + 400, B.z1 + 400]];
+  for (const [x, z] of pts) assert.ok(Math.abs(m.macro(x, z) + m.micro(x, z) - m.full(x, z)) < 1e-6, `${b} at ${x},${z}`);
+ }
+});
+
+test('no NaN over the search box', () => {
+ for (const b of THREE) {
+  const m = model(b);
+  for (const [x, z] of over(m.searchBox, 19)) {
+   for (const f of [m.macro, m.micro, m.height, m.rock, m.tilt]) assert.ok(Number.isFinite(f(x, z)), `${b} at ${x},${z}`);
+  }
+ }
+});
+
+// Steepest descent on a field from (x, z), 10 m a step, until nothing lower,
+// rock or the sea; the drop it found. Where nothing within 10 m is lower (a
+// shelf's flat tread, a plateau) it looks 20 and 40 m out, so it crosses a flat.
+function walk(f, m, x, z) {
+ const y0 = f(x, z);
+ let y = y0;
+ for (let s = 0; s < 400; s++) {
+  let best = null, by = y;
+  for (const d of [10, 20, 40]) {
+   for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4, nx = x + d * Math.sin(a), nz = z + d * Math.cos(a), ny = f(nx, nz);
+    if (ny < by - 1e-9) { by = ny; best = [nx, nz]; }
+   }
+   if (best) break;
+  }
+  if (!best || m.rock(best[0], best[1]) > .5 || (m.coast && m.coast.share(best[0], best[1]) > .1)) break;
+  [x, z] = best; y = by;
+ }
+ return y0 - y;
+}
+// The ridges of a field: points every 40 m that stand above everything within 80 m.
+function ridges(f, m) {
+ const out = [], B = m.searchBox;
+ for (const [x, z] of over(B, 40)) {
+  if (m.rock(x, z) > .2 || (m.coast && m.coast.share(x, z) > .05)) continue;
+  const y = f(x, z);
+  let top = true;
+  for (let k = 0; k < 8 && top; k++) for (const d of [40, 80]) { const a = k * Math.PI / 4; if (f(x + d * Math.sin(a), z + d * Math.cos(a)) > y) { top = false; break; } }
+  if (top) out.push([x, z]);
+ }
+ return out;
+}
+
+test('each of the three has valleys: a walk down from a ridge falls 5 m or more', () => {
+ for (const b of THREE) {
+  const m = model(b);
+  // The land less its tilt (Desert Mountain's bajada leans every point the
+  // same way, so a tilted plane has few ridges to start from), and the
+  // feature layer alone, so the test fails if the valleys themselves go.
+  const land = (x, z) => m.macro(x, z) - m.tilt(x, z);
+  for (const [name, f] of [['the land less its tilt', land], ['the feature layer alone', m.parts.features]]) {
+   const tops = ridges(f, m);
+   assert.ok(tops.length >= 5, `${b}, ${name}: ${tops.length} ridges`);
+   const deep = tops.filter(([x, z]) => walk(f, m, x, z) >= 5).length;
+   assert.ok(deep / tops.length >= .6, `${b}, ${name}: ${deep} of ${tops.length} ridges reach 5 m lower`);
+  }
+ }
+});
+
+test('the valley layer answers elevation, and only elevation', () => {
+ for (const b of THREE) {
+  const span = m => { const v = []; for (const [x, z] of over(m.searchBox, 29)) v.push(m.parts.valleys(x, z)); v.sort((p, q) => p - q); return v[Math.round(.95 * (v.length - 1))] - v[Math.round(.05 * (v.length - 1))]; };
+  const at35 = span(model(b)), at70 = span(model(b, {elevation: 70})), at0 = span(model(b, {elevation: 0})), lf0 = span(model(b, {landform: 0}));
+  assert.ok(at35 >= 5, `${b}: valleys ${at35.toFixed(1)} m deep at the default`);
+  assert.ok(at70 > at35 * 1.2, `${b}: deeper at 70 (${at70.toFixed(1)} against ${at35.toFixed(1)})`);
+  assert.equal(at0, 0, `${b}: none at elevation 0`);
+  assert.ok(Math.abs(lf0 - at35) < 1e-9, `${b}: landform does not move the valleys`);
+  assert.ok(RELIEF[b].valley.depth > 0);
+ }
+});
+
+test('the land drains: closed hollows are a small share of the box', () => {
+ // Classic Parkland was 19% closed hollow and Seaside 23% before the drain pass.
+ for (const b of THREE) {
+  const m = model(b), r = readLand(m, m.searchBox, 12);
+  let closed = 0, all = 0;
+  for (let j = 0; j < r.nz; j++) for (let i = 0; i < r.nx; i++) {
+   const x = r.x0 + i * r.cell, z = r.z0 + j * r.cell, B = m.searchBox;
+   if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) continue;
+   all++; if (r.pond[j * r.nx + i] > .3) closed++;
+  }
+  assert.ok(closed / all < .08, `${b}: ${(100 * closed / all).toFixed(1)}% closed`);
+ }
+});
+
+test('moved moves every function, the box and the coast together', () => {
+ for (const b of THREE) {
+  const m = model(b), sh = {x: 137, z: -59}, n = moved(m, sh);
+  for (const [x, z] of over(n.searchBox, 113)) {
+   const ox = x + sh.x, oz = z + sh.z;
+   assert.equal(n.macro(x, z), m.macro(ox, oz));
+   assert.equal(n.micro(x, z), m.micro(ox, oz));
+   assert.equal(n.height(x, z), m.height(ox, oz));
+   assert.equal(n.rock(x, z), m.rock(ox, oz));
+   assert.equal(n.tilt(x, z), m.tilt(ox, oz));
+   assert.equal(n.parts.valleys(x, z), m.parts.valleys(ox, oz));
+   assert.equal(n.parts.recipe.lift(x, z), m.parts.recipe.lift(ox, oz));
+   if (m.coast) {
+    assert.equal(n.coast.share(x, z), m.coast.share(ox, oz));
+    assert.ok(Math.abs(n.coast.at(z) - (m.coast.at(oz) - sh.x)) < 1e-9);
+   }
+  }
+  assert.equal(n.searchBox.x0, m.searchBox.x0 - sh.x);
+  assert.equal(n.searchBox.z1, m.searchBox.z1 - sh.z);
+  assert.equal(moved(m, {x: 0, z: 0}), m);
+ }
+});
+
+test('the search box holds the course and the coast is on its +x side', () => {
+ const s9 = model('parkland', {holes: 9}).searchBox, s18 = model('parkland').searchBox;
+ assert.ok((s18.x1 - s18.x0) * (s18.z1 - s18.z0) > 1.5 * (s9.x1 - s9.x0) * (s9.z1 - s9.z0));
+ const sea = model('seaside');
+ assert.ok(sea.coast && sea.coast.share(sea.searchBox.x1 + 100, 0) > .9 && sea.coast.share(sea.searchBox.x0, 0) === 0);
+ assert.equal(model('parkland').coast, null);
+});

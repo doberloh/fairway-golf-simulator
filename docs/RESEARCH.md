@@ -27003,6 +27003,116 @@ away: piece 6's land is to answer it.
 Also PLACED: `teeAbove10m`'s 10 m, `slopeAt`'s 1.5 m step and the green
 site's rim at one green size (`greenSize`) from its centre.
 
+### The land model and the reading of it (steps 2 and 3)
+
+**What they do.** `src/land-shape.js` builds the land before any hole exists
+(`landModel(bio, s)`): the base height and its roll, the hills, the tilt, the
+landscape's own recipe (landforms.js), and a new shared feature layer --
+connected valleys carved by landforms.js's `carve`, shelves on their sides
+(`terrace`), and round hollows (`scatter`). It splits the land into `macro`
+(everything about 60 m across or more) and `micro` (the small rumple), fixes the
+search box the holes will be found in, says where the rock is (Desert
+Mountain's ranges) and where the sea is (Seaside Links), and `moved` shifts all
+of it by a course's centring. `src/land-read.js` reads that land on a grid
+(`readLand(model, box, cell)`, 8 m by default): height, slope, how high a point
+stands against the ground 40 m and 150 m round it (TPI), where water would flow
+and where it would stand, and three site scores, 0 to 1: `teeSite`,
+`landingSite`, `greenSite`. Neither is wired into the game: no course changes.
+`node tools/land-map.mjs <biome> <seed>` draws them (bench/land-map/, local).
+
+**The land drains.** After the features are laid, the land before its
+hollows is filled by a priority flood (Barnes, Lehman and Mulla 2014) from the
+bake grid's edge and the sea, with a fall of 0.2% toward each spill point,
+softened one cell and never below the fill: a valley floor the roll or the
+recipe dammed becomes a broad floor that drains along itself and out, not a
+pond. Before it Classic Parkland was 19% closed hollow, Seaside Links 23% and
+Desert Mountain 13%; after it, 0.8%, 0.7% and 0.6% (seed FAIRWAY, 18 holes).
+The hollows layer (kettles) is added after the fill, so it keeps its water.
+
+**Where it departs from course.js today** (for the wiring step and the owner):
+- `elevation` scales every large relief (base roll, hills, tilt, the feature
+  layer) and `landform` only the recipe's lift; both at 0 is flat land. Today
+  the hills ride on `landform` (course.js:1561-1563); here they do not.
+- Below elevation 35 the hills' fixed part and the tilt fade to nothing
+  (today the hills' fixed part stays and the tilt keeps 40% at 0). At the
+  defaults (35 and 70) base, hills and tilt are today's formulas, times a
+  record's `roll` and `hills`.
+- Classic Parkland's roll and hills are 0.3 of today's, Seaside Links' 0.35
+  and 0.4, Desert Mountain's 0.5 and 0.6: at today's they buried the valleys
+  (Parkland's roll spread 19 m across the box against valleys 10 m deep).
+- Seaside Links' base height is -2 m (today 12), so most of it stands 3 to
+  12 m above the sea, and the land falls to the sea over 160 m (today 90).
+- Seaside Links' dune recipe is turned 90 degrees, so its crests run along
+  the coast (in landforms.js they run along x, toward the sea).
+- `macro` takes the recipe's lift through a low-pass bake; `macro + micro` is
+  the whole land everywhere, to rounding.
+- The search box is fixed before any hole: its size from the plan's yards
+  (today the routing sums each built hole's centre line).
+- Not mirrored: `foreshore` (the beach's lift), `coastSeek`, `cliffCoast`.
+
+**PLACED numbers, every one** (no source; tuned on the hillshades, seed
+FAIRWAY, 18 holes):
+- *The search box:* half-size sqrt(route x 32) x spread x 1.3, the route the
+  plan's yards in metres; aspect a seeded draw from 1 to 1.4, area kept;
+  Seaside's long side along the coast; Desert Mountain's centre moved 0.25 of
+  the half-size away from the big mountain (23% of its box is rock).
+- *The bake:* 10 m cells over the box and 450 m round it; the recipe's lift
+  low-passed by three one-cell box blurs (about 14 m, so wavelengths under
+  about 60 to 75 m go to `micro`); every baked term eased out over the grid's
+  last 100 m. The drain's fall 0.2%.
+- *The settings:* the feature layer at elevation/35, half as fast again past
+  35 (about twice the default's depth at 100); the tilt and the hills' fixed
+  part times min(1, elevation/35).
+- *The valleys* (`carve` on 20 m cells, outlets the tile's edge and sinuous
+  trunk lines, heights eased to a plateau at `h0` times their median, scaled
+  between their 5th and 95th percentiles, the lowest `floor` share flattened):
+  Classic Parkland depth 11 m, spacing 300, wander 6, trunk line .03 at 1.4
+  spacings, h0 1.3, floor .12, blur 3; Seaside Links depth 8, spacing 220,
+  wander 4, line .035 at 1.2, h0 1.3, floor .15, stretched 2.6 along the
+  coast; Desert Mountain depth 10, spacing 340, wander 5, line .035 at 1.3,
+  h0 1.3, floor .15, stretched 2.6 down the tilt. Tried and dropped: a
+  high-pass of the carving and lowland patches as outlets (basins between
+  knife ridges), and outlets on the edge alone (one plateau).
+- *Shelves:* Parkland 2 steps, riser .35, mix .45; Seaside 2, .4, .25;
+  Desert Mountain 2, .3, .3 (3 steps at .65 tried; no better for tees).
+- *Hollows:* Parkland one in 260 m cells at chance .35, radius 30-55 m, 1.5-3
+  m deep; Seaside 200 m cells, chance .2, radius 25-45, 1.5-3 m (stretched
+  with the valleys); Desert Mountain none.
+- *Desert Mountain's washes:* the recipe's own (`washOf`, same stream), scale
+  260 m, width .25, 5 m deep (width .12 left sides too steep for a tee pad).
+  Rock from a range share of .04, all rock by .2.
+- *Site scores* (the plan's step 3, with the research's figures where it had
+  them): landing slope over 20 m, 1 at 5% or less, .1 at 10% or more (Q4);
+  a flow line from 0.5 ha draining, fully 4 ha (to .2); a closed hollow from
+  0.3 m of water, fully 1.5 m, half as much against a landing; .6 to 1 on how
+  far the 40 m TPI is from 0 (4 m). Tee: a rise, the 40 m TPI fully by 0.75
+  m or the 150 m TPI fully by 3 m at .8, .15 on the flat (at the 40 m TPI
+  alone, fully by 1.5 m, only 5% of Desert Mountain's land scored as a good
+  tee site; now 16%); the pad's worst cell within 12 m 8% or less, none by
+  12%; a summit (150 m TPI over 6 m and every point 40 m away lower by over
+  6 m) .15; its height over the best landing 220 m away preferred 0 to 8 m,
+  .7 at 12 m, falling past it (Q1, Q8). Green: the disc's worst cell within
+  14 m 4% or less, none by 8%; a shelf (higher by 1.5 to 4 m within 30 to 60
+  m on one side, lower by 1 to 3 m on the far side), a hollow (150 m TPI from
+  -0.5 to -3 m, ringed higher by 1.5 m) or a bank (rising 1.5 to 5 m behind
+  within 30 to 45 m, the approach 60 m back no higher), the bank at .8, .15 on
+  open flat ground; off a channel of 3 to 20 ha (to .3). A slope is the
+  larger of the net tilt over the window and the worst (or, for a landing,
+  the mean) cell in it, so a hummock's top or a V's bottom does not read
+  level. The read grid reaches 150 m past the box. Flow on a filled floor
+  goes to the lowest neighbour among those falling alike (within 1 mm a
+  metre), so it follows the old floor, not the flood's straight wavefront.
+
+**What it reads, seed FAIRWAY, 18 holes** (box 1086 x 1180 m): Classic
+Parkland's valleys 11 m from floor to ridge against a roll of 5.8 m, floors
+92 m across at the median, 53% of the land at 5% or gentler, closed hollow
+0.8%, good tee sites (over .5) on 22% of it; Seaside Links 72% of its land 3
+to 12 m above the sea (median 10 m), dune relief 8 m, closed hollow 0.7%,
+tee sites 23%; Desert Mountain draws 14 m deep against a roll of 9.6 m,
+closed hollow 0.6%, tee sites on 16% of the land that is not rock.
+`landModel` takes 60 to 85 ms; `readLand` 50 to 66 ms at 8 m (175 x 187
+cells) and 20 to 28 ms at 12 m, best of three, on this desktop.
+
 ### Tee complexes
 
 **Types on real courses.**
