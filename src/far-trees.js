@@ -6,8 +6,7 @@
 // trunk to face the camera, wearing a picture of its own species' model. The
 // pictures are taken here when the course is built: each model the course
 // drew (vegetation.js records one `specimen` a model, with the colours that
-// tree was given -- the round's season, a bare tree in winter, the snow on
-// its top) is drawn from the side into one atlas. So a palm is a palm and a
+// tree was given -- the round's season) is drawn from the side into one atlas. So a palm is a palm and a
 // saguaro a saguaro, in this round's colours, where the far woods drew a
 // dome (the owner: "the 'tree domes' we added look way out of place").
 //
@@ -42,23 +41,22 @@ import {toonRamp} from './textures.js';
 const GUTTER = 2, ATLAS_WIDTH = 2048;
 
 // One tree part drawn flat for the atlas, twice. Its COLOUR: its tint times
-// its paint and nothing else, snow on what faces up in a snowy winter
-// (vegetation.js snowTopped, the same numbers). And its NORMALS, as the bake's
+// its paint and nothing else. And its NORMALS, as the bake's
 // camera sees them: red across, green up, blue toward the eye, the back of a
 // thin leaf turned to face it.
 // (The first round's pictures were flat tint and stood out vivid beside the
 // real trees; the second baked a sun of its own in through the scene's ramp,
 // which round 11 took out again -- the head of this file says why. What makes
 // a picture sit beside the real trees is being lit as they are.)
-function bakeMaterial(tint, painted, snow, side, normals) {
+function bakeMaterial(tint, painted, side, normals) {
  return new T.ShaderMaterial({
-  uniforms: {tint: {value: tint}, snow: {value: snow ? 1 : 0}}, side,
+  uniforms: {tint: {value: tint}}, side,
   vertexShader: (painted ? 'attribute vec3 color;\n' : '') + `uniform vec3 tint;varying vec3 vTint;varying vec3 vUp;
 void main(){vTint=tint${painted ? '*color' : ''};vUp=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader: normals ? `varying vec3 vUp;
 void main(){vec3 n=normalize(vUp);if(!gl_FrontFacing)n=-n;gl_FragColor=vec4(n*.5+.5,1.);}`
-   : `uniform float snow;varying vec3 vTint;varying vec3 vUp;
-void main(){vec3 n=normalize(vUp);gl_FragColor=vec4(mix(vTint,vec3(.93,.95,.97),snow*smoothstep(.45,.8,n.y)*.85),1.);}`,
+   : `varying vec3 vTint;
+void main(){gl_FragColor=vec4(vTint,1.);}`,
  });
 }
 
@@ -66,7 +64,7 @@ void main(){vec3 n=normalize(vUp);gl_FragColor=vec4(mix(vTint,vec3(.93,.95,.97),
 // each model one unit high with its foot at the origin. Returns the texture
 // and a cell a specimen: where it is in the atlas, and the model's half-width
 // and its foot and top in units of its height.
-export function bakeTreeAtlas(renderer, specimens, {cell = 192, snow = false} = {}) {
+export function bakeTreeAtlas(renderer, specimens, {cell = 192} = {}) {
  const cells = [];
  let x = GUTTER, y = GUTTER;
  for (const s of specimens) {
@@ -94,7 +92,7 @@ export function bakeTreeAtlas(renderer, specimens, {cell = 192, snow = false} = 
   const scene = new T.Scene(), shapes = new T.Scene(), s = c.specimen;
   for (const p of s.parts) {
    const tint = s.color[p.role] || s.color.accent || s.color.leaf, side = s.thin && p.role === 'leaf' ? T.DoubleSide : T.FrontSide;
-   const m = bakeMaterial(tint, !!p.painted && !!p.geometry.attributes.color, snow, side, false), n = bakeMaterial(tint, false, false, side, true);
+   const m = bakeMaterial(tint, !!p.painted && !!p.geometry.attributes.color, side, false), n = bakeMaterial(tint, false, side, true);
    made.push(m, n); scene.add(new T.Mesh(p.geometry, m)); shapes.add(new T.Mesh(p.geometry, n));
   }
   camera.left = -c.halfW; camera.right = c.halfW; camera.bottom = c.y0; camera.top = c.y1; camera.updateProjectionMatrix();
@@ -223,7 +221,7 @@ export function addFarTrees(view, sites) {
  if (!sites?.length || !specimens.length || !view.renderer) return;
  const wanted = new Set(sites.map(s => s.kind)), used = specimens.filter(s => wanted.has(s.kind));
  if (!used.length) return;
- const atlas = bakeTreeAtlas(view.renderer, used, {cell: view.quality?.surround?.cell ?? 192, snow: !!view.snowTops});
+ const atlas = bakeTreeAtlas(view.renderer, used, {cell: view.quality?.surround?.cell ?? 192});
  const material = farTreeMaterial(view, atlas.texture, atlas.normals.texture);
  const meshes = farTreeMeshes(sites, atlas.cells, material);
  for (const m of meshes) { view.group.add(m); view.resources?.push(m.geometry); }

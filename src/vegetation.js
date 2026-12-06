@@ -7,7 +7,7 @@ import {FAR_SHAPES} from './far-woods.js';
 import {surroundTrees} from './surround.js';
 import {addFarTrees} from './far-trees.js';
 import {random} from './course.js';
-import {FAMILY_OF,familyModels,modelRadius,modelExtents,instanceModels,modelParts,bareParts} from './mesh-assets.js';
+import {FAMILY_OF,familyModels,modelRadius,modelExtents,instanceModels,modelParts} from './mesh-assets.js';
 import {onShoreBank} from './streams.js';
 import {EVERGREEN,GROUND_PLANTS,SPREAD_SIZED} from './species.js';
 import {plantPose} from './tree-seat.js';
@@ -18,8 +18,7 @@ import {windMaterial,toonRamp,rimLit,turfGrade} from './textures.js';
 import {biomeOf} from './biomes.js';
 import {regionOf} from './regions.js';
 import {SEASON_TINTS} from './season-tints.js';
-import {bareInWinter,bloomIn,UNDER_SNOW,dullInWinter,curedInWinter,SNOW_GRASS_HEIGHT,RICH,roughGreen} from './seasons.js';
-import {PALMS} from './built-world.js';
+import {bloomIn,RICH,roughGreen} from './seasons.js';
 import {KINDS,COLONY,CLUMP_VALUE,colonyHeight,tipRatio,carpetOf,floorOf,floorTier,ringTiles,tileCandidates,tileRandom,carpetCell,carpetBlades,bladeHeight,patchScale,roughPaint,thinGlsl,heathShare,focusTarget,focusStep,CLEAR,CLEAR_GLSL,decorFade,decorRange,wildSoft,blendedPatch,tipGroups,paintMoved,patchShader,colonyKind,colonyFoot,kindTriangles,familyColour,PACK,packColony,COLONY_COLOUR_GLSL,STRAW,strawShare,strawKeep,nativePlan,nativeHash,farKind,FAR_NATIVE,bladeRampOf,colonyKindFor,RAMP_VERTEX_DECL,rampVertex,RAMP_FRAGMENT_DECL,RAMP_FRAGMENT,headShowGlsl,driftAt,NATIVE_LOOK,standSeen,nativeUnder,underRatio,THIN,shareGrows,nativeFarShare,bladeSpread,patchColour,groundTone,easeRange,easeValues,EASE_GLSL,EASE_GLSL_DECL,THIN_HASH_GLSL,THIN_SORT,CARPET_ONE_TAP,oneTapShadow,thinHash,thinHashAt,tileNear,tileShown} from './floor.js';
 import {localReliefField,groundTints} from './ground.js';
 import {CARPET_HAZE_AT_VERTEX} from './world-point.js';
@@ -121,19 +120,6 @@ function groundShaded(geometry,shade){
 }
 // DoubleSide flips the normal of a back face, which would turn half of every
 // clump's blades to face the ground. These keep the normal they were given.
-// SNOW ON THE TOPS (the seasons, winter where the region's winter is snow:
-// view.snowTops, renderer.js): every face turned up -- a crown's top, a
-// limb's upper side -- fades toward snow white, by how far it faces the sky
-// (world normal y from .45 to .8, 85% at most; PLACED). Looks only. `flat`
-// is where a wall's rounded stones and thin rails take it: from .15 to .5
-// (PLACED; seen 4 November 2026: at the trees' numbers a fieldstone wall in
-// the snow stayed bare, its stones too round to hold any).
-export function snowTopped(material,flat=false){
- const compile=material.onBeforeCompile,key=material.customProgramCacheKey,range=flat?'.15,.5':'.45,.8';
- material.customProgramCacheKey=()=>key.call(material)+(flat?'-snowtop-flat':'-snowtop');
- material.onBeforeCompile=shader=>{compile(shader);shader.fragmentShader=shader.fragmentShader.replace('#include <lights_toon_fragment>','{vec3 snowN=normalize((vec4(normal,0.)*viewMatrix).xyz);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,.97),smoothstep('+range+',snowN.y)*.85);}\n#include <lights_toon_fragment>');};
- return material;
-}
 function groundLit(material){
  const compile=material.onBeforeCompile,key=material.customProgramCacheKey;
  material.customProgramCacheKey=()=>key.call(material)+'-groundlit';
@@ -153,22 +139,13 @@ const FALL_HUE={maple:0,aspen:.11,paperbirch:.12,americanbeech:.09};
 // THE SEASONS (the US landscapes goal, step 9; seasons.js). The round's
 // season is the view's (renderer.js sets it). Leaves turn in autumn
 // everywhere and only then: New England wore its autumn as its summer too,
-// until the owner asked for a real one (4 November 2026). Kept in leaf through winter
-// beside the evergreens: the cacti and the desert's green-barked trees, and
-// the Pacific's evergreen broadleaves.
-const WINTER_LEAFY=new Set([...EVERGREEN,...STILL,'madrone','tanoak','baylaurel','ocotillo','ironwood','palo']);
-// An aspen's "eyes" and a birch's bands are the accent role but on the trunk,
-// so they stay on a bare tree (a flower or a berry does not).
-const TRUNK_ACCENT=new Set(['aspen','paperbirch']);
+// until the owner asked for a real one (4 November 2026).
 const seasonOfView=view=>view.season||'summer';
 const autumnLeaves=view=>seasonOfView(view)==='autumn';
-const bare=(view,kind)=>seasonOfView(view)==='winter'&&bareInWinter(kind,{evergreen:WINTER_LEAFY,palms:PALMS,ground:GROUND_PLANTS});
 function addModelSpecies(view,kind,trees){
  const {world,group}=view,rng=random(world.seed+':models:'+kind);
  const models=familyModels(FAMILY_OF[kind]);
  if(!models.length)return false;
- // Under the snow in a snowy winter (seasons.js UNDER_SNOW).
- if(view.snowTops&&UNDER_SNOW.has(kind))return true;
  const shades={norpine:'#4a6e38',nobirch:'#6e9a44',bdash:'#557e38',bdjuniper:'#5a7068',prcotton:'#6a9440',prhack:'#5e8a3e',prcedar:'#3e5a36',mtponderosa:'#4f6e3a',mtlodge:'#4e6b3a',mtspruce:'#3f5e52',mtaspen:'#7aa04a',slshore:'#5e8458',cccypress:'#2f4a36',ccmpine:'#3a5a3c',cctorrey:'#4a6248',ccliveoak:'#5e8250',cceuc:'#5a7462',nwfir:'#2f5040',nwcedar:'#46603c',nwhemlock:'#34503e',nwmaple:'#4f7238',nwalder:'#4a6a3a',drafghan:'#3f6438',draleppo:'#4c7044',drwillow:'#6a8a48',drolive:'#7a8a6a',drdate:'#5c7a50',drfan:'#4f7a44',dtsaguaro:'#6e8c60',dtpaloverde:'#7f9a50',dtmesquite:'#5a7440',hicookpine:'#3c6440',hiironwood:'#54704a',himonkeypod:'#4a7a3c',flcoconut:'#4c7a3e',flroyal:'#4f7d42',lowliveoak:'#3f5c34',lowcypress:'#5c7a44',lowsabal:'#4f7042',southloblolly:'#3f6a38',southlongleaf:'#4f7a3e',southwhitepine:'#41694a',southdogwood:'#5f8a48',whiteoak:'#487039',pinoak:'#466f3a',parkmaple:'#527a3c',parkpoplar:'#5c8240',parkelm:'#557a3a',norwayspruce:'#30573c',afghanpine:'#3f6438',africansumac:'#6e9050',pampasgrass:'#6a8a50',rmjuniper:'#56706a',greenash:'#4f7a3a',chokecherry:'#4a7038',leadplant:'#8f9c80',redpine:'#557a3a',jackpine:'#647a3e',tamarack:'#6e9a4a',blackspruce:'#3c583a',sitkaspruce:'#587656',shorepine:'#4a6a36',fireweed:'#557a3c',devilsclub:'#4f7e36',cottongrass:'#6e8a4a',monkeypod:'#5a843c',casuarina:'#5a7650',cookpine:'#3d663e',ohia:'#56764a',plumeria:'#5a853a',tiplant:'#8a2e4a',heliconia:'#4f8a3e',rosebay:'#3e6234',mountainlaurelshrub:'#3e6234',flameazalea:'#557e38',chestnutoak:'#4f7436',shortleafpine:'#5c7638',sassafras:'#5a8a3c',copperbeech:'#5a3036',pitchpine:'#647e40',scruboak:'#4f7036',bayberry:'#5a7a3e',beachrose:'#4e7a36',hydrangea:'#4a7a3a',westernjuniper:'#64805a',utahjuniper:'#6c8256',pinyonpine:'#58763f',rabbitbrush:'#8a9a6a',blackbrush:'#6a6e62',cliffrose:'#7a8a5a',russianolive:'#9fb09a',balsamroot:'#a8b498',globemallow:'#9aa88a',cheatgrass:'#c8b07a',soapweedyucca:'#7a8a5a',easternredcedar:'#436a36',buffalograss:'#8a9a6a',wildsunflower:'#5a7a3a',montereycypress:'#3a5a32',montereypine:'#3a5e34',coastliveoak:'#40613a',eucalyptus:'#7a9480',sycamore:'#5f8a3e',torreypine:'#66864f',iceplant:'#6a9a4a',coastalsage:'#a09a80',chaparral:'#5a6e4a',valleyoak:'#5c7e3c',blueoak:'#8a9e86',buckeye:'#a8925a',grapevine:'#5a7e34',californiapoppy:'#8a9a7a',olivetree:'#84967a',jacaranda:'#8a7ac8',peppertree:'#749448',ponderosa:'#5b7e38',sugarpine:'#4f744d',incensecedar:'#4d7a3a',redfir:'#557564',noblefir:'#4d7a72',westernlarch:'#6a9a48',manzanita:'#6f826a',gambeloak:'#4f7a34',mountainmahogany:'#4a5e3e',bitterbrush:'#7a8a5a',mulesear:'#8a9662',beargrass:'#6a8a4e',ashejuniper:'#4b6a40',postoak:'#4c6e34',pecan:'#4f7a36',cedarelm:'#4f7436',osageorange:'#4f7a36',mountainlaurel:'#3f6a34',redbud:'#557e38',bluebonnet:'#5a7a40',joshuatree:'#77884a',mojaveyucca:'#6a8040',fanpalm:'#5a843a',datepalm:'#738f62',aleppopine:'#6f8f4c',oleander:'#4f7436',tamarisk:'#8fa070',smoketree:'#a8acaa',soaptreeyucca:'#8a9a5a',sotol:'#8a9a7a',lechuguilla:'#8a9a5a',desertwillow:'#7a9a52',emoryoak:'#4f6a38',alligatorjuniper:'#678572',beavertail:'#8a8aa0',longleafpine:'#6a8a42',loblollypine:'#5a7e38',slashpine:'#5f823a',cabbagepalm:'#527a3a',sawpalmetto:'#66864a',longleafgrass:'#647e40',wiregrass:'#7a8a52',liveoak:'#3e6034',liveoakmoss:'#3e6034',turkeyoak:'#5c7e3a',blackjackoak:'#466a32',baldcypress:'#5e8a42',cypressknees:'#5e8a42',watertupelo:'#4f7a36',floweringdogwood:'#557e3a',azalea:'#4f7436',magnolia:'#355a30',tulippoplar:'#4f7e36',crapemyrtle:'#4f7a38',kudzu:'#4f8a36',sweetgum:'#4f7e36',yaupon:'#4c7036',spartina:'#5a8a3e',sawgrass:'#6e7e4c',muhlygrass:'#6a8a4a',waxmyrtle:'#56763c',citrustree:'#3a6430',royalpalm:'#5a873c',travelerspalm:'#58873c',seagrape:'#58873c',mangrove:'#3d6632',gumbolimbo:'#4f7a36',banyan:'#47763a',bougainvillea:'#4f7a36',hibiscus:'#3f6a34',ironwood:'#7d9070',americanelm:'#4f7a36',shagbark:'#4f7a36',buroak:'#4f7436',prairieforbs:'#6a8a42',paperbirch:'#5f8a3e',whitepine:'#58825a',balsamfir:'#3e6438',americanbeech:'#557e38',jojoba:'#768668',sandcherry:'#5a7a3e',lodgepole:'#4e7234',bluespruce:'#6f8f96',willowthicket:'#6a8a52',columbine:'#7a9a5a',lupine:'#7a9a5a',madrone:'#3a6a36',garryoak:'#4f7436',bigleafmaple:'#4f7e36',pacificdogwood:'#557e3a',baylaurel:'#4f7036',vinemaple:'#5a8a3c',oregongrape:'#3f6234',scotchbroom:'#4f7436',pacificrhododendron:'#3f6234',douglasiris:'#5a7a42',cedar:'#35694a',pine:'#4a7041',spruce:'#2c5349',aspen:'#91ac58',maple:'#658d36',alder:'#64833d',oak:'#487039',palm:'#5f8f4a',cactus:'#6f8f5e',shrub:'#5d7a43',gorse:'#7f8d3f',heather:'#8a7596',naupaka:'#428546',fern:'#4a7b4a',bramble:'#4f4636',cottonwood:'#5f8f38',blackoak:'#3e6a2f',sugarmaple:'#557f33',dunegrass:'#6f9a45',juniper:'#3d6550',commonjuniper:'#3f6a55',palo:'#9aa64e',mesquite:'#6c804b',cholla:'#6f8f5e',ocotillo:'#6f7a45',agave:'#7caa9b',creosote:'#6e8c3a',brittlebush:'#8a9c72',sagebrush:'#86987a',bracken:'#5d8a3a',huckleberry:'#6a9058',hala:'#678f3d',redwood:'#2f4f32',youngredwood:'#35583a',fir:'#355a3a',hemlock:'#4a6b3e',redcedar:'#3f6a40',tanoak:'#4f6b38',seedling:'#4a7041',swordfern:'#3f6e33',salal:'#3e5f30',sorrel:'#5f8a3e'};
  // Bark is one brown unless a species says otherwise.
  const barks={norpine:'#b0603a',nobirch:'#ece8e0',bdash:'#8a8478',bdjuniper:'#7a5040',prcotton:'#8a8070',prhack:'#8a8478',prcedar:'#7a4a34',mtponderosa:'#b0683c',mtlodge:'#8a6c4e',mtspruce:'#6e5a4e',mtaspen:'#e8e4d8',slshore:'#4e463e',cccypress:'#6a6058',ccmpine:'#4e443c',cctorrey:'#5e544a',ccliveoak:'#4a4642',cceuc:'#b0a690',nwfir:'#5e5048',nwcedar:'#6e5040',nwhemlock:'#5e4c42',nwmaple:'#6a645a',nwalder:'#8a8a80',drafghan:'#6a5c50',draleppo:'#7a6a5c',drwillow:'#6a6054',drolive:'#7a7268',drdate:'#8a7860',drfan:'#84786a',dtsaguaro:'#6e8c60',dtpaloverde:'#8aa060',dtmesquite:'#5e5046',hicookpine:'#7a6a5c',hiironwood:'#75695e',himonkeypod:'#6e6256',flcoconut:'#8a7c68',flroyal:'#9a948a',lowliveoak:'#7d7468',lowcypress:'#84766a',lowsabal:'#837a6c',southloblolly:'#8a7566',southlongleaf:'#88725f',southwhitepine:'#6f665e',southdogwood:'#6f655c',whiteoak:'#84807a',pinoak:'#7d756c',parkmaple:'#7e766d',parkpoplar:'#7f7b72',parkelm:'#756d64',norwayspruce:'#6f5a4e',afghanpine:'#6a5c50',africansumac:'#4a3c34',pampasgrass:'#8a8a60',rmjuniper:'#7a5040',greenash:'#8a8478',chokecherry:'#6a5650',leadplant:'#7a7a62',redpine:'#b0603a',jackpine:'#4e4640',tamarack:'#7a5a4e',blackspruce:'#5a5248',sitkaspruce:'#7a7468',shorepine:'#3e3a34',fireweed:'#557a3c',devilsclub:'#8a7a4a',cottongrass:'#6e8a4a',monkeypod:'#4a4038',casuarina:'#6a5a4e',cookpine:'#7a6e66',ohia:'#7a7670',plumeria:'#8a8680',tiplant:'#6e6050',heliconia:'#e8c440',rosebay:'#5a4a3e',mountainlaurelshrub:'#5e5048',flameazalea:'#6a5a4c',chestnutoak:'#4a423a',shortleafpine:'#7a4e36',sassafras:'#7a5a44',copperbeech:'#8a8a86',pitchpine:'#3e3530',scruboak:'#5a4e44',bayberry:'#6a5e52',beachrose:'#6a4a3a',hydrangea:'#6a5a48',westernjuniper:'#7a4e3a',utahjuniper:'#8a8378',pinyonpine:'#6a5e52',rabbitbrush:'#8a8a6a',blackbrush:'#6a6660',cliffrose:'#8a8072',russianolive:'#4e3e32',balsamroot:'#a07830',globemallow:'#8a8a70',cheatgrass:'#a09070',soapweedyucca:'#9a8a62',easternredcedar:'#7a4a34',wildsunflower:'#5a3a1e',montereycypress:'#8a7e70',montereypine:'#4e443c',coastliveoak:'#6a6660',eucalyptus:'#d8d2c2',sycamore:'#e2dccc',torreypine:'#7a5040',iceplant:'#b04a3a',coastalsage:'#9a8a6a',chaparral:'#7a3a2a',valleyoak:'#6e6a62',blueoak:'#a09a8e',buckeye:'#aaa69c',grapevine:'#6a5a4a',californiapoppy:'#7a9a8a',olivetree:'#7a766c',jacaranda:'#6a645c',peppertree:'#8a7058',ponderosa:'#b8683a',sugarpine:'#6e4c44',incensecedar:'#9a5636',redfir:'#6e3a2c',noblefir:'#6e6a66',westernlarch:'#8e5234',manzanita:'#8e2e22',gambeloak:'#6a6660',mountainmahogany:'#6e6862',bitterbrush:'#6a5e50',mulesear:'#9a6a1e',beargrass:'#6a8a4e',ashejuniper:'#7a5e4a',postoak:'#5e564c',pecan:'#6e665c',cedarelm:'#6a6460',osageorange:'#7a5a3a',mountainlaurel:'#5a5650',redbud:'#3e3a36',bluebonnet:'#f2f0ea',joshuatree:'#8a7a62',mojaveyucca:'#8a7a60',fanpalm:'#8a8478',datepalm:'#7a6450',aleppopine:'#7a7068',oleander:'#6a5a48',tamarisk:'#7a4a38',smoketree:'#9a9c98',soaptreeyucca:'#8a7c62',sotol:'#a89a70',lechuguilla:'#8a7a50',desertwillow:'#6a5644',emoryoak:'#2e2a28',alligatorjuniper:'#8a8580',beavertail:'#8a8aa0',longleafpine:'#8a5a3c',loblollypine:'#6e5a4a',slashpine:'#7e5038',cabbagepalm:'#8e8a80',sawpalmetto:'#7a6248',liveoak:'#4a4038',liveoakmoss:'#4a4038',turkeyoak:'#4e463e',blackjackoak:'#2e2a26',baldcypress:'#8a6248',cypressknees:'#8a6a52',watertupelo:'#7a746a',floweringdogwood:'#5a524c',azalea:'#5a4a3a',magnolia:'#7a756c',tulippoplar:'#6e6a62',crapemyrtle:'#b39a7e',kudzu:'#5a4a36',sweetgum:'#5a5048',yaupon:'#8a8780',waxmyrtle:'#8a8a80',citrustree:'#6a6a5a',royalpalm:'#b8b4aa',travelerspalm:'#8a8478',seagrape:'#7a6a58',mangrove:'#7a5a48',gumbolimbo:'#b0644a',banyan:'#8a847a',bougainvillea:'#6a5a40',hibiscus:'#6a5a40',ironwood:'#7a746a',americanelm:'#6a665e',shagbark:'#7a746a',buroak:'#5e5850',prairieforbs:'#3a2a20',paperbirch:'#ece8e0',whitepine:'#4a4440',balsamfir:'#6a6660',americanbeech:'#a8a8a0',sandcherry:'#5a4038',lodgepole:'#8a6a4a',bluespruce:'#6a625a',willowthicket:'#8a5a3a',columbine:'#f4f2ea',madrone:'#a8452a',garryoak:'#6f6a60',bigleafmaple:'#6a6656',pacificdogwood:'#8a8478',baylaurel:'#6c6a58',vinemaple:'#7a7448',scotchbroom:'#4f7436',pacificrhododendron:'#6a5040',aspen:'#d5d2b5',cottonwood:'#8b847a',blackoak:'#4e4640',sugarmaple:'#6e655b',palo:'#8fa553',mesquite:'#4d3d31',cholla:'#5a5040',ocotillo:'#7a6e5c',creosote:'#5a4a3a',bracken:'#6b5a3a',sagebrush:'#6a5d4e',huckleberry:'#5a4636',palm:'#93876a',hala:'#8a7b66',redwood:'#6d4e42',youngredwood:'#6a4b3f',fir:'#5d4636',hemlock:'#5a4a3e',redcedar:'#735040',tanoak:'#6e6256',sorrel:'#6f8a4e'};
@@ -188,17 +165,7 @@ function addModelSpecies(view,kind,trees){
  // summer is the tables above, exactly as before.
  const season=seasonOfView(view),own=season!=='summer'?SEASON_TINTS[kind]?.[season]:null;
  if(own?.accent)accents[kind]=own.accent;
- // A ground plant with no winter of its own in a snowy one (seasons.js).
- const dull=view.snowTops&&!own&&GROUND_PLANTS.has(kind)&&!EVERGREEN.has(kind);
- if(dull)delete accents[kind];
- const leafBase=new T.Color(dull?dullInWinter(shades[kind]||'#5b7f44'):own?.leaf||shades[kind]||'#5b7f44'),barkBase=new T.Color(own?.bark||barks[kind]||'#6b5942');
- // THE BRANCHES OF A BARE TREE (twigs.js; mesh-assets.js bareParts), one set a
- // model. A shrub's twig is thicker for its height than a tree's (PLACED: as
- // thick as an 18 m tree's up to four times). Fine wood is darker than a trunk
- // and no paler than a dark grey-brown, whatever the bark: a white birch's
- // twigs are nearly black against the sky.
- const leafless=bare(view,kind),meanHeight=trees.reduce((s,t)=>s+t.h,0)/Math.max(1,trees.length),barkLight=barkBase.getHSL({}).l;
- const twig=leafless?{width:Math.round(Math.min(4,Math.max(1,18/meanHeight))*2)/2,shade:Math.round(Math.min(.85,.3/barkLight)*20)/20,tip:Math.round(Math.min(.65,.2/barkLight)*20)/20,keep:TRUNK_ACCENT.has(kind)?['accent']:[]}:null;
+ const leafBase=new T.Color(own?.leaf||shades[kind]||'#5b7f44'),barkBase=new T.Color(own?.bark||barks[kind]||'#6b5942');
  const turns=autumnLeaves(view)&&!EVERGREEN.has(kind)&&!own;
  // A species whose stone role is a flower (the prairie forbs' gold), not rock.
  const stones={prairieforbs:'#e0b030',grapevine:'#9a9a96',beachrose:'#c8402a'};
@@ -246,7 +213,7 @@ function addModelSpecies(view,kind,trees){
   // each in its own hue: maple red, birch and aspen yellow, beech bronze.
   if(turns)leaf.setHSL((FALL_HUE[kind]??.055)+t.shade*.035,.62+t.shade*.18,.35+t.shade*.12);
   else varyColour(leaf,(rng()-.5)*.045,(rng()-.5)*.12,(rng()-.5)*.10);
-  entries.push({model,owner:t,matrix:dummy.matrix.clone(),parts:twig?bareParts(model,twig):null,
+  entries.push({model,owner:t,matrix:dummy.matrix.clone(),
    color:{leaf,bark:varyColour(barkBase.clone(),0,(rng()-.5)*.10,(rng()-.5)*.10),stone,dirt,accent:accents[kind]?new T.Color(accents[kind]).offsetHSL(0,(rng()-.5)*.08,(rng()-.5)*.08):leaf}});
  }
  // White materials: the instance colour carries the whole tint, so one material
@@ -284,16 +251,16 @@ function addModelSpecies(view,kind,trees){
    // A painted crown catches a rim of sky at its edges (textures.js rimLit).
    // (`view` carries the crown glow's uniform: on in the game at a low sun.)
    const lit=painted&&role==='leaf'?rimLit(swayed,.35,view):swayed;
-   materials.set(key,view.snowTops?snowTopped(lit):lit);
+   materials.set(key,lit);
   }
   return materials.get(key);
  };
  // ONE OF EACH MODEL, FOR ITS PICTURE (far-trees.js; the surroundings rework):
  // the first tree drawn from each model, with the parts and colours it was
- // given -- this round's season, bare in winter -- is what the far trees of
- // its species are pictures of.
+ // given -- this round's season -- is what the far trees of its species are
+ // pictures of.
  if(view.specimens){const seen=new Set();for(const e of entries){if(seen.has(e.model))continue;seen.add(e.model);
-  view.specimens.push({kind,model:e.model,parts:e.parts??modelParts(e.model),color:e.color,thin,spread:SPREAD_SIZED.has(FAMILY_OF[kind])?modelRadius(e.model):0});}}
+  view.specimens.push({kind,model:e.model,parts:modelParts(e.model),color:e.color,thin,spread:SPREAD_SIZED.has(FAMILY_OF[kind])?modelRadius(e.model):0});}}
  instanceModels(group,entries,materialFor,({mesh,matrices,owners})=>{
   // A BUSH'S SHADOW IS NEAR WORK (the frame-rate pass): knee- to head-high
   // plants by the thousand went into every shadow map, where a texel is half
@@ -760,7 +727,7 @@ export function farWoodGeometry(kind){
   const p=geo.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)<-.295)p.setY(i,-.295);}
  else if(kind==='cone')geo=new T.ConeGeometry(1,1,6,1);
  // A `dead` far forest's trunks (round 3 of the far landscape, for Haunted
- // Hollow, since removed; kept for bare winter woods): three bare
+ // Hollow, since removed; no far forest names it now): three bare
  // spikes leaning a little apart, each with two broken limbs, on one floor.
  else if(kind==='snags'){const parts=[];for(const [x,z,h,lean] of [[0,0,1,.04],[.42,.2,.78,-.08],[-.3,-.36,.66,.07]]){
    const t=new T.ConeGeometry(.07,h,5,1).translate(0,h/2,0).rotateZ(lean).translate(x,0,z);parts.push(t);
@@ -790,8 +757,7 @@ export const grassLook=(rec,family,season,green=0)=>{const own=SEASON_TINTS[fami
  const accent=own?.accent&&!rec.bloomHeads?mix(own.accent,rec.accent):new T.Color(rec.accent);
  return {leaf:leaf.lerp(rich,green*.5),accent:rec.bloomHeads?accent:accent.lerp(rich,green*.5)};};
 // EACH LONG-GRASS FAMILY'S LOOK ON THIS VIEW: grassLook in the season, with
-// the spring native's extra green, cured in a snowy winter where the family
-// has no winter of its own -- what the clump models were painted (addLongGrass)
+// the spring native's extra green -- what the clump models were painted (addLongGrass)
 // and, since stage C, the carpet's family stands and colonies (floor.js
 // FAMILIES). A Map of family to {leaf, accent} (THREE colours).
 function familyLooks(view){
@@ -802,8 +768,7 @@ function familyLooks(view){
  // landscape's colours as grassLook gives any family.
  const named=Object.values(carpetOf(biomeOf(w.settings.biome))?.kinds??{}).map(k=>KINDS[k.key]?.family).filter(f=>f&&!rec.families.some(([g])=>g===f));
  for(const [family] of [...rec.families,...[...new Set(named)].map(f=>[f])]){
-  const cured=view.snowTops&&!SEASON_TINTS[family]?.winter,look=grassLook(rec,family,season,Math.min(1,roughGreen(w.settings.biome,season)+(season==='spring'?w.bio.springNative??0:0)));
-  if(cured){look.leaf=new T.Color(curedInWinter(`#${look.leaf.getHexString(T.SRGBColorSpace)}`));look.accent=new T.Color(curedInWinter(`#${look.accent.getHexString(T.SRGBColorSpace)}`));}
+  const look=grassLook(rec,family,season,Math.min(1,roughGreen(w.settings.biome,season)+(season==='spring'?w.bio.springNative??0:0)));
   out.set(family,look);
  }
  return out;
@@ -1120,10 +1085,10 @@ function addLongGrass(view){
  const byTee=teeFade(world),carry=carryFade(world);
  const group=new T.Group();group.name='Long grass';view.group.add(group);
  const rng=random(world.seed+':longgrass'),dummy=new T.Object3D();dummy.rotation.order='YXZ';
- // Each family's look (familyLooks: the season, spring's extra green, the
- // winter's curing), as the models were painted.
+ // Each family's look (familyLooks: the season, spring's extra green), as
+ // the models were painted.
  const looks=familyLooks(view);
- const kinds=rec.families.map(([family,weight,height])=>({family,models:familyModels(family),weight,height:height*(view.snowTops?SNOW_GRASS_HEIGHT:1),look:looks.get(family)})).filter(k=>k.models.length);
+ const kinds=rec.families.map(([family,weight,height])=>({family,models:familyModels(family),weight,height,look:looks.get(family)})).filter(k=>k.models.length);
  if(!kinds.length)return;
  const total=kinds.reduce((n,k)=>n+k.weight,0),pickKind=()=>{let r=rng()*total;for(const k of kinds){r-=k.weight;if(r<=0)return k;}return kinds[kinds.length-1];};
  const entries=[];
@@ -1388,7 +1353,7 @@ function addGroundCover(view){
  // grows and its colour, so the grass after it is where it was; which of the
  // three, and its size, come from where it stands. The gem is the fallback.
  const flowerModels=familyModels('wildflower'),flowerEntries=[],stemTint=new T.Color('#5f8a45'),flowerEye=new T.Color('#f2c84b');
- // WHICH FLOWERS (the seasons): none in winter, none in a spring before the
+ // WHICH FLOWERS (the seasons): none in a spring before the
  // landscape's bloom; in its bloom its own colours, at its own strength, in
  // every landscape. The year's flowers keep their draws in every season, so
  // the grass after them stands where it did.
@@ -1396,7 +1361,7 @@ function addGroundCover(view){
  const bloomSize=bloom?1.7:1;// Bigger in bloom: PLACED, they were specks from a tee.
  const wildflower=(x,z)=>{
   let fc=null;
-  if(yearRound&&rng()<.16){const c=biomeOf(world.settings.biome).scatter.flowers[rng()>.5?0:1];if(season!=='winter'&&season!=='spring')fc=new T.Color(blue?'#93d4de':c);}
+  if(yearRound&&rng()<.16){const c=biomeOf(world.settings.biome).scatter.flowers[rng()>.5?0:1];if(season!=='spring')fc=new T.Color(blue?'#93d4de':c);}
   if(bloom&&spotHash(z,x)<BLOOM_FLOWERS*bloom.amount)fc=new T.Color(bloom.colours[Math.floor(spotHash(x+z,z)*bloom.colours.length)]);
   return fc;
  };
@@ -1672,8 +1637,7 @@ function addNearbyGrass(view){
  // through it never looks wrong. Denser where the canopy is (the occlusion
  // bake, occlusion.js), so it gathers under the trees and thins to nothing on
  // open rough.
- // Not in a snowy winter: fronds lie under it (seasons.js UNDER_SNOW).
- const floorOn=(view.quality?.forestFloor??0)>0&&!view.snowTops&&!biomeOf(view.world.settings.biome).scatter.noFloor;
+ const floorOn=(view.quality?.forestFloor??0)>0&&!biomeOf(view.world.settings.biome).scatter.noFloor;
  const canopy=(x,z)=>{const o=view.groundOcclusion;if(!o)return 0;const i=Math.floor((x/o.ex+1)*.5*o.Sx),j=Math.floor((z/o.ez+1)*.5*o.Sz);return i<0||j<0||i>=o.Sx||j>=o.Sz?0:o.occ[j*o.Sx+i];};
  let frondGeo=null,stickGeo=null,frondMat=null,stickMat=null;
  if(floorOn){

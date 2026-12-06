@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {SEASONS, DRAWN, DEFAULT_SEASON, roundSeason, validSeasonChoice, seasonLook, seasonPalette, UNDER_SNOW, dullInWinter} from '../src/seasons.js';
+import {SEASONS, DRAWN, DEFAULT_SEASON, roundSeason, validSeasonChoice, seasonLook, seasonPalette} from '../src/seasons.js';
 import {roundSeasonChoice} from '../src/settings-schema.js';
 import {BIOMES} from '../src/biomes.js';
 import {grassLook} from '../src/vegetation.js';
@@ -37,39 +37,14 @@ test('a choice is one of the three seasons; a season\'s look is the record\'s ow
  assert.deepEqual(seasonLook({}, 'autumn'), {});
 });
 
-// The winter cases below test winter's drawing code, which is KEPT though no
-// round can reach it since schema 50 (roundSeason never returns winter), so
-// it still works if winter is ever brought back.
-test('every region has its winter; a season moves the turf, never the greens, and summer nothing', async () => {
- const {WINTER, seasonPalette, bareInWinter} = await import('../src/seasons.js');
- const {REGIONS} = await import('../src/regions.js');
- for (const r of Object.keys(REGIONS)) assert.ok(['snow', 'frost', 'dormant', 'green'].includes(WINTER[r]), `${r} has no winter`);
+test('a season moves the turf, never the greens on its own, and summer nothing', () => {
  const bio = {rough: '#6e7a3c', semi: '#4f8a3e', fairway: '#549a44', green: '#a0be6a', bank: '#697348'};
  assert.deepEqual(seasonPalette(bio, 'summer', 'midwest'), {});
- const snow = seasonPalette(bio, 'winter', 'midwest');
- assert.ok(!('green' in snow), 'a green is kept clear');
- const lum = h => [1, 3, 5].reduce((a, i) => a + parseInt(h.slice(i, i + 2), 16), 0);
- assert.ok(lum(snow.rough) > lum(bio.rough) + 300, 'snow whitens the rough');
- assert.deepEqual(seasonPalette(bio, 'winter', 'hawaii'), {}, 'a green winter changes nothing');
- for (const s of ['spring', 'autumn']) assert.ok(seasonPalette(bio, s, 'south').rough !== bio.rough, `${s} moves the rough`);
- const sets = {evergreen: new Set(['pine']), palms: new Set(['palm']), ground: new Set(['shrub'])};
- assert.ok(bareInWinter('oak', sets) && !bareInWinter('pine', sets) && !bareInWinter('palm', sets) && !bareInWinter('shrub', sets));
-});
-
-test('snow covers the natural grounds and greys the far broadleaf woods', async () => {
- // New England's winter showed orange leaf litter and autumn far woods
- // through the snow (3 November 2026).
- const {seasonPalette} = await import('../src/seasons.js');
- const bright = h => [1, 3, 5].reduce((s, i) => s + parseInt(h.slice(i, i + 2), 16), 0) / 3;
- const bio = {rough: '#4a7a3a', groundTints: {native: '#b3a35a'}, farForest: {colors: ['#b8482c', '#d67c34', '#cfa443']}};
- const snow = seasonPalette(bio, 'winter', 'northeast');
- assert.ok(bright(snow.groundTints.litter) > 200, `litter under snow is ${snow.groundTints.litter}`);
- assert.ok(bright(snow.groundTints.native) > 200, `native grass under snow is ${snow.groundTints.native}`);
- // New England's own autumn woods: at least four fifths of the orange gone.
- const warmth = h => parseInt(h.slice(1, 3), 16) - parseInt(h.slice(5, 7), 16);
- bio.farForest.colors.forEach((c, i) => assert.ok(warmth(snow.farForest.colors[i]) <= warmth(c) * .2 + 24,
-  `the far woods in winter are still orange: ${c} became ${snow.farForest.colors[i]}`));
- assert.equal(seasonPalette(bio, 'winter', 'south').groundTints, undefined, 'a dormant winter keeps its grounds');
+ for (const s of ['spring', 'autumn']) {
+  const p = seasonPalette(bio, s, 'south');
+  assert.ok(p.rough !== bio.rough, `${s} moves the rough`);
+  assert.ok(!('green' in p), `${s} leaves a green alone`);
+ }
 });
 
 test('every landscape\'s rough has its green for three seasons, and spring is its own', async () => {
@@ -85,7 +60,6 @@ test('every landscape\'s rough has its green for three seasons, and spring is it
   assert.ok(GREEN[key], `${key} has no green`);
   const bio = biomeOf(key), region = regionOf(key), [sp, su, au] = GREEN[key];
   assert.ok(sp >= au && su >= au, `${key}: autumn is never the greenest`);
-  assert.equal(roughGreen(key, 'winter'), 0);
   if (bio.tropical) continue;
   const spring = seasonPalette(bio, 'spring', region), summer = {...bio, ...seasonPalette(bio, 'summer', region)};
   assert.ok(far(spring.rough, summer.rough) >= 14, `${key}: spring's rough ${spring.rough} too near summer's ${summer.rough}`);
@@ -121,7 +95,7 @@ test('a bloom falls in the spring it falls in, and only there', async () => {
  assert.equal(bloomIn('mountains', 'spring'), null, 'the Rockies bloom in summer');
  assert.equal(bloomIn('mountains', 'spring'), null);
  assert.equal(bloomIn('keys', 'spring'), null, 'the tropics have no spring');
- for (const s of ['summer', 'autumn', 'winter']) assert.equal(bloomIn('dmountain', s), null);
+ for (const s of ['summer', 'autumn']) assert.equal(bloomIn('dmountain', s), null);
  assert.equal(bloomIn('nowhere', 'spring'), null);
 });
 
@@ -141,16 +115,6 @@ test('the wild ground takes the bloom in spring, and no other season, and not th
  assert.equal(seasonPalette(bio, 'autumn', 'texas').groundTints, undefined);
  const summer = seasonPalette(bio, 'summer', 'texas');
  assert.equal(summer.bloom, undefined); assert.equal(summer.groundTints, undefined);
-});
-
-test('a snowy winter leaves no bracken or flowers on the snow, and a leaf-fall record no cream', () => {
- assert.ok(UNDER_SNOW.has('bracken') && UNDER_SNOW.has('fern'));
- const orange = '#c8702a', dull = dullInWinter(orange);
- const chroma = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v); };
- assert.ok(chroma(dull) < chroma(orange) / 2, dull);
- const bio = {rough: '#b08a3a', semi: '#8a7a3a', bank: '#8a7a3a', fairway: '#4a7a3a'};
- const plain = seasonPalette(bio, 'winter', 'northeast'), fall = seasonPalette({...bio, leafFall: true}, 'winter', 'northeast');
- assert.ok(chroma(fall.rough) < chroma(plain.rough) / 2, fall.rough);
 });
 
 test('a prairie grass wears its own colours through the year, and a field in bloom keeps its own', () => {
@@ -180,18 +144,4 @@ test('no evergreen turns in autumn: every conifer and palm is on the list or has
   assert.ok(EVERGREEN.has(k) || SEASON_TINTS[k]?.autumn, `${k} would turn orange in autumn`);
  }
  for (const k of ['cedar', 'tanoak', 'seedling', 'swordfern']) assert.ok(EVERGREEN.has(k), k);
-});
-
-// The owner, 30 November 2026: "Stay Green. Winter in the desert doesn't
-// change on golf courses." WINTER_OF had named Desert Resort by a key it no
-// longer has, so the landscape wintered as its region's dormant straw.
-test('the two desert landscapes stay green in winter, by the key their records carry', async () => {
- const {regionOf} = await import('../src/regions.js');
- for (const k of ['dresort', 'dmountain']) {
-  assert.equal(BIOMES[k].key, k, `${k}'s record carries its own key`);
-  assert.deepEqual(seasonPalette(BIOMES[k], 'winter', regionOf(k)), {}, `${k} changes in winter`);
- }
- // Another desert-region landscape still goes dormant: the rule is theirs alone.
- const other = Object.keys(BIOMES).find(k => !['dresort', 'dmountain'].includes(k) && regionOf(k) === 'desert' && BIOMES[k].studio !== false && !BIOMES[k].hidden);
- if (other) assert.notDeepEqual(seasonPalette(BIOMES[other], 'winter', 'desert'), {}, `${other} should still winter as the desert does`);
 });

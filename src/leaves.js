@@ -18,7 +18,7 @@
 // between two machines can change one crossing, never every draw after it.
 //
 // NOT MODELLED, on purpose: a ball staying up in a tree (no published rate,
-// and it would need the lost-ball rules mid-flight); bare trees in winter (the
+// and it would need the lost-ball rules mid-flight); a crown by its season (the
 // Season setting is looks only); wind in the crown.
 //
 // No published measurement of a golf ball's loss through a crown was found

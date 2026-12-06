@@ -43,7 +43,7 @@ try {
     late.delete(program);
     const text = (parts.get(program) || []).map(s => src.get(s) || '').join('\n');
     const defines = [...new Set((text.match(/#define (USE_\w+|\w*INSTANC\w*|DOUBLE_SIDED|FLAT_SHADED|SHADER_TYPE \w+|NUM_\w+ \d+|CSM_\w+( \d+)?)/g) || []).map(d => d.replace('#define ', '')))];
-    const names = ['farNormals', 'vFarAcross', 'vThin', 'thinLvl', 'windTime', 'treeRoot', 'flex', 'snowTop', 'vMistWorld', 'cloudShadowAt', 'groundPoint', 'mirrorMap', 'rimLit', 'aFoot'].filter(n => text.includes(n));
+    const names = ['farNormals', 'vFarAcross', 'vThin', 'thinLvl', 'windTime', 'treeRoot', 'flex', 'vMistWorld', 'cloudShadowAt', 'groundPoint', 'mirrorMap', 'rimLit', 'aFoot'].filter(n => text.includes(n));
     window.__late.push({after: Math.round(performance.now() - window.__since), stage: window.__stage, defines, names});
    }
    return use.call(this, program);

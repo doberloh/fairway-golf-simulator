@@ -112,7 +112,7 @@ export const GROUND_CODE = {rock: 1, coral: 2, scree: 3, hardpan: 4, waste: 5, p
 // The colours each type paints with, before its pattern: from the biome's own
 // palette where it has one (its rock, its sand, its rough), otherwise these.
 // A biome can override any of them (`groundTints` in biomes.js). PLACED.
-// The defaults are grounds.js GROUND_TINT (seasons.js snows them).
+// The defaults are grounds.js GROUND_TINT (seasons.js moves them in spring).
 // Exported for the carpet's painter (vegetation.js carpetPainter: the roots on
 // hardpan and waste, the last five, 30 November 2026).
 export function groundTints(bio) {

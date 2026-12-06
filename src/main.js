@@ -9969,7 +9969,7 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
     const e=groups[key]??={meshes:0,instances:0,triangles:0,held:0,alwaysDrawn:0};
     e.meshes++;e.instances+=n;e.triangles+=per*n;e.held+=held;if(!o.frustumCulled&&o.userData.cullTotal===undefined)e.alwaysDrawn++;
     const r=o.isInstancedMesh?(o.boundingSphere?.radius??null):(g.boundingSphere?.radius??null);
-    meshes.push({group:key,name:o.userData.model?`${o.userData.model} ${o.userData.role}${o.userData.farGeometry?' (has far)':''}`:(o.name||o.material?.type||''),perInstance:Math.round(per),instances:n,held,triangles:per*n,radius:r==null?null:Math.round(r),shadow:!!o.castShadow});
+    meshes.push({group:key,name:o.userData.model?`${o.userData.model} ${o.userData.role}`:(o.name||o.material?.type||''),perInstance:Math.round(per),instances:n,held,triangles:per*n,radius:r==null?null:Math.round(r),shadow:!!o.castShadow});
    });
    meshes.sort((a,b)=>b.triangles-a.triangles);
    // `drawn`: by what is held in view now (instances held x triangles each), the

@@ -19,7 +19,7 @@ import {TEE_COLOURS} from './tees.js';
 import {greenDistance} from './course.js';
 import {worldOf,biomeOf} from './biomes.js';
 import {clubhouseModel} from './clubhouse.js';
-import {roundSeason,seasonPalette,WINTER} from './seasons.js';
+import {roundSeason,seasonPalette} from './seasons.js';
 import {regionOf,LANDSCAPES,currentKey} from './regions.js';
 import {cameraRig,loadCamera} from './camera-prefs.js';
 // The amber every tracer used to be, kept as the fallback for a trail that
@@ -66,7 +66,7 @@ import {fountainDrops,dropAt,ringAt,jetAt} from './fountain.js';
 
 import {solarState,hemiSky,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount} from './daylight.js';
 import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf} from './course.js';
-import {addVegetation,farWoodGeometry,snowTopped} from './vegetation.js';
+import {addVegetation,farWoodGeometry} from './vegetation.js';
 import {makeWaterMirror} from './water-mirror.js';
 import {buildGroundLod, select as selectGround, nodeBox as groundNodeBox, GROUND_LOD} from './ground-lod.js';
 import {BAKE, levelCenter, courseSquare, pickRepaint, bakeFragment, encodeTurf, BAKE_DECODE_ONCE} from './ground-bake.js';
@@ -1238,8 +1238,6 @@ export class GolfView{
   // summer record kept, so a rebuild never lays it twice. Looks only.
   this.season=roundSeason(world.settings.season,{tropical:!!LANDSCAPES[currentKey(world.settings.biome)]?.tropical});
   world.summerBio??=world.bio;
-  // Snow on the trees' tops where the winter is snow (vegetation.js snowTopped).
-  this.snowTops=this.season==='winter'&&WINTER[regionOf(world.settings.biome)]==='snow';
   world.bio={...world.summerBio,...seasonPalette(world.summerBio,this.season,regionOf(world.settings.biome))};
   const bio=world.bio,blue=style==='blueprint',toon=style==='cartoon',flat=style==='lowpoly',add=o=>{this.group.add(o);return o;};
   this.scene.background=new T.Color(blue?'#152e46':bio.sky);this.scene.fog=new T.Fog(blue?'#263e57':bio.sky,this.quality.fog.near,this.quality.fog.far);
@@ -2699,8 +2697,7 @@ export class GolfView{
      for(let i=0;i<n;i++){col[i*3]=c.r*(paint?paint.getX(i):1);col[i*3+1]=c.g*(paint?paint.getY(i):1);col[i*3+2]=c.b*(paint?paint.getZ(i):1);}
      const out=new T.BufferGeometry();out.setAttribute('position',src.attributes.position);out.setAttribute('normal',src.attributes.normal);out.setAttribute('color',new T.BufferAttribute(col,3));return out;});
     const merged=mergeGeometries(geos);for(const x of geos)x.dispose();
-    // Snow on its roof in a snowy winter (vegetation.js snowTopped).
-    const bm=this.surfaceMaterial('#ffffff',{vertexColors:true}),m=new T.Mesh(merged,this.snowTops?snowTopped(bm):bm);m.castShadow=m.receiveShadow=true;g.add(m);
+    const m=new T.Mesh(merged,this.surfaceMaterial('#ffffff',{vertexColors:true}));m.castShadow=m.receiveShadow=true;g.add(m);
     const ink=new T.Mesh(merged,this.inkMaterial(b.height));ink.castShadow=ink.receiveShadow=false;g.add(ink);}
    // The model's front is glTF +z (its Blender -y); the building's front is
    // its local -z, toward the first tee -- hence the half turn.
@@ -2732,9 +2729,7 @@ export class GolfView{
    if(!list.length)return;
    const parts=modelParts(model),info=MESH_MODELS[model];if(!parts||!info)return;
    for(const p of parts){
-    // Snow along the walls' tops and on everything else out here, in a snowy
-    // winter, as on the roofs and the trees (vegetation.js snowTopped).
-    const lit=this.surfaceMaterial(colours[p.role]??'#ffffff',{vertexColors:p.painted}),mat=this.snowTops?snowTopped(lit,true):lit,mesh=new T.InstancedMesh(p.geometry,mat,list.length);
+    const mat=this.surfaceMaterial(colours[p.role]??'#ffffff',{vertexColors:p.painted}),mesh=new T.InstancedMesh(p.geometry,mat,list.length);
     list.forEach((it,i)=>{place(it,info);mesh.setMatrixAt(i,m4.compose(pos,q,sc));});
     mesh.castShadow=mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();this.group.add(mesh);this.resources.push(mat);
     if(inked){const ink=new T.InstancedMesh(p.geometry,this.inkMaterial(1.2),list.length);ink.instanceMatrix.copy(mesh.instanceMatrix);ink.castShadow=ink.receiveShadow=false;ink.computeBoundingSphere();this.group.add(ink);}
