@@ -931,8 +931,19 @@ export const rampAt = (root, tip, s, K) => root.map((r, i) => r + (tip[i] - r) *
 export const RAMP_VERTEX_DECL = 'attribute vec4 bladeRamp;varying vec3 vRampRoot;varying vec2 vRamp;';
 export const rampVertex = root => `vRampRoot=${root}*bladeRamp.w;vRamp=bladeRamp.xy;`;
 export const RAMP_FRAGMENT_DECL = 'varying vec3 vRampRoot;varying vec2 vRamp;';
+// THE CLAMP (5 December 2026; the owner: "There is a lot of "shimmering" in
+// the new grass? I saw specifically on redwood coast. and some on seaside
+// links."). With multisampling a pixel at a blade's edge is shaded from
+// values carried PAST the triangle's edge. Just past the root the ramp's x
+// and y go slightly negative; `min(1., y)` let the negative y through and
+// the 1e-4 floor under x divided it into a factor of hundreds, which threw
+// the pixel far past the tip colour: one-pixel pale or dark specks in new
+// places every frame under a moving camera. y clamped at 0 gives the root's
+// colour there instead; inside a blade y >= 0, so nothing else changes.
+// RESEARCH.md, *The grass's shimmer*. (`centroid` on the two varyings did
+// the same in the measurement and was not added.)
 export const RAMP_FRAGMENT = `#if defined(USE_COLOR)||defined(USE_COLOR_ALPHA)
- diffuseColor.rgb*=vRampRoot+(vColor.rgb-vRampRoot)*(min(1.,vRamp.y)/max(vRamp.x,1e-4));
+ diffuseColor.rgb*=vRampRoot+(vColor.rgb-vRampRoot)*(clamp(vRamp.y,0.,1.)/max(vRamp.x,1e-4));
 #endif`;
 // A stand's heads on a share of its patches, by a hash of where the patch
 // stands (windMaterial's gustHash): 1 where this patch shows them.

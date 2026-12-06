@@ -19305,7 +19305,8 @@ was judged in pictures, `p6-sheets`, local:
   That is within 0.3 s of 0.9.24 everywhere.
 - **New work on the card**, NOT measured:
   - the ramp: a min, a max and a divide per carpet and colony blade
-    fragment (the lawn's included, where it changes nothing);
+    fragment (the lawn's included, where it changes nothing; the min a
+    clamp since 5 December 2026, *The grass's shimmer*);
   - the tint: a distance and two smoothsteps per native-ground fragment.
 
 **Seen and not seen:**
@@ -26161,6 +26162,107 @@ trunks' and crowns' outlines show from 0.3 s on. Medium and Strong were
 pictured and not looked at. **Not seen in motion by anyone**; a person's
 look at No wind, Light, Medium and Strong is the open check (does Strong
 look blown over).
+
+### The grass's shimmer (piece 1's carpet, fixed in piece 2, 5 December 2026)
+
+The owner: "There is a lot of "shimmering" in the new grass? I saw
+specifically on redwood coast. and some on seaside links." Asked where: "On
+the desktop too", "Its looks like its both near and far. and i think its
+across all versions." (seen on the Mac mini, M4, Chrome, Ultra, 1920x870,
+pixel ratio 1, and on this desktop).
+
+**The metric** (`docs/studies/fairway-1-0/p2-fixes/grass-shimmer-measure.mjs`,
+local; the running log beside it, `grass-shimmer-findings.md`). A build is
+served, a course loaded by landscape, the hour frozen at noon, the free
+camera placed, the page's clock stepped 16.7 ms a frame for 30 frames, each
+frame copied to a CSS-pixel grid. Per pixel, on brightness (0-255):
+**hf** = |L(t) - (L(t-1) + L(t+1))/2|, the part of a change that is not
+smooth (near zero for smooth motion, large for sparkle); **spark** the share
+of samples with hf over 30; **flicker** the share of pixels reversing
+direction by more than 8 at least three times in the run. Reported by
+distance band over flat ground (near 0-12 m, carpet 12-30, middle 30-120,
+far 120-400), grass-coloured pixels only. The thresholds (8, 30, 3 flips),
+the bands and the colour test are PLACED. Each run also saves a heat map and
+a 3x six-frame strip of its worst window.
+
+**What it found** (Ultra, pixel ratio 1, 4 mph, behind hole 1's tee in the
+rough, eye 1.7 m; "slow" walks 5 mm a frame, 0.3 m/s; spark near / carpet):
+
+| Run | spark | flicker near |
+|---|---|---|
+| Redwood, camera still | .01% / .02% | .04% |
+| Redwood, slow walk | .91% / .40% | 4.7% |
+| Redwood, walk 3 m/s | 1.8% / 1.9% | 84% (mostly motion) |
+| Parkland, slow walk | .93% / .45% | 4.8% |
+| Seaside (10 mph), slow walk | .07% / .11% | 2.5% |
+| Redwood, dappled tree shade, walk 0.6 m/s | .91% / .29% | 8.8% |
+| Redwood, slow walk, 0.9.25's build | .59% / .13% | 5.6% |
+| Redwood, slow walk, Medium | .48% / .13% | 5.9% |
+| Redwood, slow walk, pixel ratio 2 | .06% / .01% | 5.2% |
+| Redwood, slow walk, shadows off | .91% / .38% | 4.6% |
+| Redwood, slow walk, the clamp | **0 / 0** | 2.4% |
+| Parkland/Seaside/shade, the clamp | ~0 / .01-.03% | |
+
+The strips show what flickers: one-pixel-tall pale yellow-white dashes and
+rows of dark dots along the blades' roots, in new places each frame, far
+brighter than any blade's tip. With the camera still nothing flickers at 4
+or 10 mph on any landscape (the blades' wind is smooth), and the specks
+barely shrink at a tenth of the walking speed (.91% against 1.8%): sparkle,
+not motion.
+
+**The cause.** floor.js `RAMP_FRAGMENT` (piece 1's tip ramp; not in 0.9.24)
+multiplies a blade's colour run by `min(1.,vRamp.y)/max(vRamp.x,1e-4)`.
+Inside a blade y = K x and the factor is the ramp K. Under 4x multisampling
+a pixel at a thin blade's edge is shaded from values carried past the
+triangle's edge; just past the root x and y go slightly negative, and the
+negative y over the 1e-4 floor is a factor of hundreds: the colour is thrown
+far past the tip (the pale dashes) or below the root (the dark dots). The
+same slightly-negative values reach every lawn-rough landscape's carpet
+(Redwood Coast, Classic Parkland: the same figures), much less Seaside's
+fescue. Checked by swapping the text in the served copy only, then in the
+source.
+
+**Ruled out**: the shadows (shadow map off: the same .91%; in dappled shade
+the clamp alone removes the carpet band's spark, .29% to .01%, and the shade
+adds none of its own); the blades' wind (still camera quiet at 4 and 10
+mph); piece 2 (0.9.25's build has it, at .59% against .91%: the difference
+not separated).
+
+**The fix**: `clamp(vRamp.y,0.,1.)` in place of `min(1.,vRamp.y)`. Past the
+root the factor is 0 and the pixel takes the root's colour; inside a blade
+y is never negative, so nothing else changes; the same instructions.
+tests/grass-ramp-clamp.test.mjs. **Passed over**: `centroid` interpolation
+on `vRamp` and `vRampRoot`, which measured the same to the third place;
+not added, since the clamp does not depend on how a driver honours it.
+No other blade fragment divides by a varying (floor.js, vegetation.js and
+the grass path of textures.js searched; the wind's grass text is vertex
+only).
+
+**Confirmed on a plain build of the source** (`bench/ab/2-grass` against
+`bench/ab/2-sway`, Ultra, pixel ratio 1, slow walk; spark near / carpet,
+flicker near): Redwood .91% / .39%, 4.7% before; 0 / 0, 2.4% after.
+Parkland .92% / .43%, 5.1% before; 0 / 0, 2.8% after. The middle and far
+bands read the same on both builds.
+
+**What it leaves**, plainly:
+- **Blade edges still crawl under a moving camera at pixel ratio 1**:
+  Redwood near flicker 2.4% with the fix, hf .77, against 0.02% and hf .33
+  on 0.9.24's painted ground at the same walk. That is the carpet's own
+  geometry moving, and the owner may still call it shimmer.
+- **Seaside's fescue tips and tussocks flicker in the middle distance**
+  (slow walk, flicker 2.2% at 30-120 m; the tee sign and posts too). That
+  is older than piece 1 and less than 0.9.24's (13.3% there).
+- **Not separated or not run**: the owner's "far" (no far spark on these
+  poses; the distant native colonies share the ramp line but were not
+  posed); 0 mph and the wind look off; auto-resolution under 1 (the Mac's
+  can drop); a player's unfrozen shot with the default settings.
+
+**Checked (5 December 2026, 4:11 to 4:30 pm):** the whole suite, 2,246
+tests, none failing; the ground fingerprints, every landscape unchanged;
+all 54 smoke journeys on the build with it. **The frame time is not
+measured**: the carpet's and colonies' program text changed by one call for
+another of the same cost, so level is the expectation, and it is owed a
+measurement all the same (TODO.md). Not seen by a person.
 
 ### The scene follows the round's wind (piece 2, step C6, build step 2, 5 December 2026)
 

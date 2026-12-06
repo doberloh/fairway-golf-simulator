@@ -425,7 +425,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   - On Low the lawn in deep tree shade shows a scatter of light specks
     (the blades' lighter tips, the contrast's stop `stronger`, at three
     quarters of a pixel a point): seen in Parkland's grove stills, in the
-    build before the card's round too. Not shown to the owner.
+    build before the card's round too. Not shown to the owner. Possibly
+    the ramp's specks fixed on 5 December 2026 (RESEARCH, *The grass's
+    shimmer*); not looked at again on Low since that fix.
   - Redwood Low's whole frame: +8 / 0 / +4% in both runs, 13 more draws
     than 0.9.24 at tee 1. Not traced, and an uncapped Low whole frame is
     the wrong measure (above): owed a `--paced` run.
@@ -1261,6 +1263,31 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         (nothing but grass moves), Light, Medium and Strong (does Strong
         look blown over: its peak is 3.7% of the height on the trunk, 4.4%
         at an outer spray).
+    - **The grass's shimmer: FIXED, 5 December 2026, not measured for
+      frame time and not seen by a person** (the owner: "There is a lot of
+      "shimmering" in the new grass? I saw specifically on redwood coast.
+      and some on seaside links."; RESEARCH, *The grass's shimmer*). Piece
+      1's tip ramp (floor.js `RAMP_FRAGMENT`) threw blade-edge pixels far
+      past the tip colour under multisampling: pale and dark one-pixel
+      specks in new places every frame while the camera moves, on every
+      lawn-rough landscape. Now clamped (`clamp(vRamp.y,0.,1.)`, same work);
+      tests/grass-ramp-clamp.test.mjs; the specks measured on a plain
+      build against the one before (RESEARCH). The whole suite passes
+      (2,246 tests, none failing), the ground fingerprints are unchanged
+      and all 54 smoke journeys pass on the build with it (5 December,
+      4:11 to 4:30 pm). Owed:
+      - A frame measurement on the tiers that draw the carpet, against the
+        build before (the carpet's and colonies' program text changed; the
+        same amount of work, so level is the expectation and must still be
+        shown). It is to be run with the trees' sway in one job,
+        `bench/ab/2-glow-dist` against `bench/ab/2-grass-dist`, and each
+        alone only if the two together read slower.
+      - **To check, by a person:** Redwood Coast and Seaside Links while
+        walking and while following a ball: are the specks gone.
+      - Known, not owed: blade edges still crawl under a moving camera at
+        pixel ratio 1 (more than 0.9.24's painted ground did); Seaside's
+        fescue tips and tussocks flicker in the middle distance, older than
+        piece 1 and less than 0.9.24's.
     The plan: `docs/studies/fairway-1-0/p2-controls/PLAN.md`, local. **Two rulings
     from the owner on the work page, 5 December 2026, 1:45 am, that the
     build must follow:**
