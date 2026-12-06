@@ -26054,8 +26054,7 @@ December 2026, 11:14 am: "A: Keep it. Level is fine here"**. It stands as
 level on Medium, High and Ultra, not as faster. Measured at the wind the harness's
 course loads with, on one landscape, in daylight. **These figures are the lean
 alone, before the sway of the next section was added; the program with the
-sway is not measured (SWAY-CHECKS-PENDING: a frame measurement on every tier
-is owed).**
+sway is measured in the next section, with the grass's clamp: level.**
 
 **Seen:** frame sequences 0.15 s of game time apart at 4 and 16 mph on
 Classic Parkland on High, before and after, with a per-pixel difference
@@ -26138,10 +26137,38 @@ that. The figure to watch if Strong looks blown over: lower K or the calm.
 about 10 scalar operations and 5 two-part vector operations (the sines,
 the rock, the limb factor and s1 - s2 are the lean's own, reused), against
 about 230 a vertex on the body path. No square root, power, texture read
-or branch. The frame time is not measured (SWAY-CHECKS-PENDING: a frame
-measurement on every tier against `bench/ab/2-glow-dist`). This is a change
-the owner asked for in words, not a look picked from pictures, so level is
-asked of the owner and slower is not accepted.
+or branch. This is a change the owner asked for in words, not a look picked
+from pictures, so level is asked of the owner and slower is not accepted.
+
+**Measured, with the grass's clamp of the next section, in one job** (5
+December 2026, 6:00 to 7:17 pm; `tools/frame-ab.mjs`, the build of the crown
+glow, `bench/ab/2-glow-dist`, against the build of 916b48ee,
+`bench/ab/2-final-dist`; Classic Parkland at noon, four loads a repeat,
+three repeats; the graphics card's time a frame on the best-load line, the
+mean of three, with each repeat's difference). The two changes were not
+measured apart: neither is over the 2% at which they would be.
+
+| Tier | Tee: before, after | Difference (each repeat) | Toward the sun: before, after | Difference (each repeat) |
+|---|---|---|---|---|
+| Phone | 0.30, 0.31 ms | +0.4% (0.0, +0.3, +1.0) | 0.10, 0.10 ms | -0.4% (-2.1, 0.0, +1.1) |
+| Low | 0.48, 0.46 ms | -3.7% (-2.8, +0.9, -9.1) | 0.24, 0.24 ms | +0.3% (+0.8, 0.0, 0.0) |
+| Medium | 0.92, 0.92 ms | 0.0% (-0.1, +0.7, -0.4) | 0.34, 0.34 ms | -0.2% (-0.6, 0.0, 0.0) |
+| High | 1.53, 1.56 ms | +1.7% (+3.1, +0.6, +1.3) | 0.90, 0.91 ms | +1.2% (+6.0, +0.6, -2.9) |
+| Ultra | 2.06, 2.08 ms | +0.8% (+0.3, +1.1, +1.0) | 1.29, 1.29 ms | +0.2% (+1.0, +0.1, -0.3) |
+
+**Level on every tier**: no mean passes 2% slower, and the same number of
+draws on both builds at every spot. It is not faster. Read plainly: from
+the tee on High and Ultra all three repeats lean the same way, +0.3 to
++3.1%, and the tool's other column, the card's time scaled to its full
+clock, reads +3.2% on High and +4.0% on Ultra from the tee (level or under
+1% at the other spots and tiers, Medium toward the sun +2.6%). So a small
+cost from the tee on the two tiers that draw most trees is likely, and it
+is under what this method can call. Low's -3.7% from the tee is one stray
+repeat (-9.1%). An earlier single repeat of the same job (4:34 to 5:00 pm,
+stopped for other work) read +2.7% on Low and +2.3% on Ultra from the tee,
+which the three repeats did not bear out. Not known: whether the desktop
+was left alone for the whole job (the owner was out; the card's watcher
+records no program names).
 
 Unchanged: the grass (its program text pinned to the character), the flags,
 the far trees' flat pictures (far-trees.js has no wind) and the water
@@ -26259,10 +26286,10 @@ bands read the same on both builds.
 
 **Checked (5 December 2026, 4:11 to 4:30 pm):** the whole suite, 2,246
 tests, none failing; the ground fingerprints, every landscape unchanged;
-all 54 smoke journeys on the build with it. **The frame time is not
-measured**: the carpet's and colonies' program text changed by one call for
-another of the same cost, so level is the expectation, and it is owed a
-measurement all the same (TODO.md). Not seen by a person.
+all 54 smoke journeys on the build with it. **The frame time was measured
+with the trees' sway in one job** (*The trees move more*, above, the
+table): level on every tier, the two not measured apart. Not seen by a
+person.
 
 **Course studio, the same evening** (the owner had opened the fixed build
 in Course studio on the Mac; `p2-fixes/grass-shimmer-studio.mjs`, local,

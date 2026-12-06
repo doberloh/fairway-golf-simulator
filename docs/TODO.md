@@ -1254,11 +1254,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       them). The session looked at frame-by-frame sheets at Light only: the
       trees now show in the difference sheet, where the build before left
       no trace. Owed:
-      - SWAY-CHECKS-PENDING: a frame measurement on every tier against the
-        build before, `bench/ab/2-glow-dist`, is owed. Every body material's
-        program changed. This is not a look picked from pictures, so a
-        level result must be asked of the owner, and slower is not
-        acceptable.
+      - **Measured level, with the grass's clamp, on every tier** (5
+        December, 6:00 to 7:17 pm, three repeats; RESEARCH, *The trees move
+        more*, the table): no mean passes 2%; from the tee on High and
+        Ultra it leans +1.7% and +0.8%. Not faster. This is not a look
+        picked from pictures, so level is asked of the owner: the work
+        page's question `q-p2-sway-grass-level`. Slower is not acceptable.
       - **To check, by a person:** the look in motion, at No wind
         (nothing but grass moves), Light, Medium and Strong (does Strong
         look blown over: its peak is 3.7% of the height on the trunk, 4.4%
@@ -1275,17 +1276,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       build against the one before (RESEARCH). The whole suite passes
       (2,246 tests, none failing), the ground fingerprints are unchanged
       and all 54 smoke journeys pass on the build with it (5 December,
-      4:11 to 4:30 pm). Owed:
-      - A frame measurement on the tiers that draw the carpet, against the
-        build before (the carpet's and colonies' program text changed; the
-        same amount of work, so level is the expectation and must still be
-        shown). It is to be run with the trees' sway in one job,
-        `bench/ab/2-glow-dist` against `bench/ab/2-final-dist`, and each
-        alone only if the two together read slower. One repeat of three was
-        run before the job was stopped for other work (5 December, 4:34 to
-        5:00 pm; tee / toward the sun): High +0.4 / 0.0%, Medium -0.6 /
-        0.0%, Phone +0.7 / -1.0%, Low +2.7 / 0.0%, Ultra +2.3 / +0.5%. One
-        pass is not a result; the three repeats are owed.
+      4:11 to 4:30 pm). Left:
+      - **Measured level with the trees' sway in one job, on every tier**
+        (5 December, 6:00 to 7:17 pm; the trees' entry above and RESEARCH,
+        *The trees move more*, the table). The two were not measured apart,
+        since together they are under 2%. Level is asked of the owner with
+        the sway (`q-p2-sway-grass-level`).
       - **To check, by a person:** Redwood Coast and Seaside Links while
         walking and while following a ball: are the specks gone.
       - Known, not owed: blade edges still crawl under a moving camera at
