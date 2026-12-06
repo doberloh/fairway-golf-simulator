@@ -26918,3 +26918,575 @@ release run was the busy card, on both builds alike. The longest frame of
 each run was not recorded, so whether 0.9.25's stalls beside a game are
 longer than 0.9.24's stays unmeasured; it is not owed, since a timing taken
 beside a game means nothing.
+
+## Piece 6: land first (real courses) (6 December 2026, the fairway-1-0 branch)
+
+What golf architects publish about land that reads as built, gathered to plan
+piece 6 (bolder land). The local study `docs/studies/fairway-1-0/PIECE-6-RESEARCH.md`
+holds the full notes; this section carries every figure and link the build
+uses or may use. Every source is also in REFERENCES.md, *Piece 6: land first*.
+
+**How firmly each fact is known.** [R] read: the source's own text was seen.
+[F] fetched: the page was opened but the figure came through the fetch tool's
+extract; reliable, quote-check before publishing. [S] search summary only: a
+lead, not a fact. [I] our own inference or arithmetic. Metric conversions are
+ours (1 ft = 0.3048 m, 1 yd = 0.9144 m, 1 sq ft = 0.0929 m2, 1 acre = 0.405 ha)
+unless the source gave metric.
+
+**The main rating source is old.** The USGA Course Rating System manual used
+here is the 2012-2015 edition, a PDF on a third-party host
+(https://rusgolf.ru/sites/default/files/images/13923656231.pdf). Since 2020 the
+system belongs to the World Handicap System and its current guide is restricted
+to golf associations; no public copy was found. Its tables are summarised as
+ranges, not copied.
+
+### What step 1 built on it, and its PLACED numbers
+
+Step 1 (`src/landing-view.js`; the bench's `land` group) counts how far each
+tee stands above its landing area and how many tee shots are BLIND. Blind is
+the rating system's own test, turned into a count: a tee shot is blind when
+none of the landing zone can be seen from the tee [R] (*Blind shots*, below).
+Nothing in the generator obeys it yet. Numbers with no source, chosen for the
+count:
+
+- **The landing point** comes from `landingZones` (markings.js): the back tee
+  (blue) plays a good player's drive, the middle (white) an average golfer's.
+  The forward tee (red) plays an average golfer's drive measured from the red
+  tee itself. PLACED (the red rule).
+- **The zone round it:** 5 points along, 10 m apart (40 m end to end), by 3
+  across: the centre line and 0.8 of the fairway's half-width each side.
+  PLACED. On a par 3 the zone is the green: a 5 by 3 lattice at 0.35 of the
+  green's size along and 0.5 of it across, kept where it is on the putting
+  surface. PLACED.
+- **What counts as seen:** the line from the eye (the tee's ground plus
+  `TEE_EYE`, 1.6 m) to a point 0.15 m above the ground at the zone point,
+  walked every 2 m from 2 m out, stopping 4 m short. The 0.15 m and the 4 m
+  keep a ball on a slope that faces the tee from being hidden by the height
+  field's own ripples at a grazing angle. All PLACED. Ground well outside the
+  corridor is ignored, as `sightline` ignores it.
+- **`landingSlope`** is the steepest slope at the zone's points on FAIRWAY
+  (on a par 3, on the green, counted once a hole rather than once a tee), by
+  central differences 1.5 m each way (the bench's own `normalAt` spacing).
+  Points on anything else are counted by surface, not read.
+  **`greenSiteSlope`** is the fall across the green's site, from the ground at
+  its rim (one green size from its centre) along and across the hole, read on
+  `world.land`: the land before the green is blended in. On the current
+  generator that land already carries the corridor's levelling, so it is the
+  land the green was set on, not untouched country.
+- **`teeAbove10m`** counts tees more than 10 m above their landing point.
+  PLACED, a reading only.
+
+First readings, `node tools/bench.mjs land blind --tier quick` (4 courses,
+108 tee shots, generator 105): 3 blind tee shots by this test, against 1 the
+older `blind` metric calls blocked by over 1 m; 11 tees more than 10 m above
+their landing point; the median blue tee 5.4 m above its landing point (from
+4.4 m below to 17.7 m above); green sites median 4.7%, up to 11.8%.
+
+**The landing slope, explained and narrowed (the same day).** On the `land`
+tier (15 courses) every zone point was first read whatever it stood on:
+median 4.15%, 95th percentile 38%, most 55%. Of the 232 points steeper than
+12%, 30 were in sand (fairway bunkers in the landing area), 25 in water, 33 on
+semi-rough at a pond's bank, 3 on a par 3's green and 141 on fairway. Read on
+fairway only (and each par 3's green once), the `land` tier gives median
+4.0%, 95th percentile 20.4%, most 42.1%, with 47 zone points on sand, 64 on
+water and 60 on other ground left out, and no zone without one fairway point.
+**Still above the sources' 10% (*Grade limits*, below), and why:** of the 129
+fairway points over 12%, 11 lie within 1.5 m of a bunker, so the slope's 1.5 m
+step reaches into its bowl (the 42% is one); 72 lie within 3 to 6 m of
+semi-rough, mostly at ponds; 58 have only fairway within 6 m, 47 of them on
+Gorse Bluff. At those 58 the finished ground is 12 to 29% steep where the land
+before shaping (`world.land`) is 2 to 5%, and it stands 0.3 to 6.9 m below that
+land; each is 83 to 129 m from a pond's centre and 75 m or more from any
+green. Something applied after `land` cuts into the fairway, most likely the
+pond shelves blended in by `shapedNoTees`. Not confirmed, and not filtered
+away: piece 6's land is to answer it.
+Also PLACED: `teeAbove10m`'s 10 m, `slopeAt`'s 1.5 m step and the green
+site's rim at one green size (`greenSize`) from its centre.
+
+### Tee complexes
+
+**Types on real courses.**
+- Separate tees, one per set, became common as "multiple tee complexes evolved";
+  tees "became style elements, varying from elevated to sunken surrounding
+  earth forms". [R] Brauer 2006,
+  https://archive.lib.msu.edu/tic/gcnew/article/2006aug17.pdf
+- Runway tees (one long strip) save mowing but "are less attractive to golfers".
+  Separate tees need more area for the unusable ends [R] Brauer 2006, about
+  6 ft (1.8 m) at each end [F] Brauer,
+  https://golfnewsstoriesonline.com/news/all/golf_news/q_how_big_should_our_tees_be.html
+- Combined tee surfaces are a maintenance choice, "large tee surfaces quicker
+  to mow than several small ones" [R] Brauer 2012,
+  https://archive.lib.msu.edu/tic/gcnew/article/2012may70.pdf ; Brauer's own
+  sizing shares the blue front and green back with white markers [R] 2006.
+- Free-form (ribbon) tees "flow from one to the next without defined borders";
+  Hanse dislikes squared tees and quotes Tillinghast against "box like
+  pulpits"; Wagner asks shapers for "a flat landform" [F] Hanse,
+  https://www.linksmagazine.com/gil-hanses-architecture-101-still-on-the-tee/
+  Round tees take about 5% more space, free-form more [R] Brauer 2006.
+- A tee cut into a bank falls with the land and drains away from the bank's toe
+  [R] Tucker 2009, https://archive.lib.msu.edu/tic/bigga/gki/article/2009feb44.pdf
+- Stepped tees, back highest, suit downhill holes but "look artificial on uphill
+  holes"; each tee's eye level above the next is enough: 1 to 2 ft (0.3 to
+  0.6 m) with about 6 ft (1.8 m) of eye height [F] Hanse.
+- Tees beside the last green: no figure found; Golden Age courses put the next
+  tee "only steps from the previous green" [S]
+  https://golf.com/travel/what-makes-golf-course-routing-difficult-important/
+
+**Sizes. The sources disagree.**
+- USGA Green Section: 100 sq ft per 1,000 rounds a year, doubled for par 3s,
+  the 1st and 10th and iron holes [S]
+  https://www.usga.org/content/dam/usga/pdf/imported/course-care/050520.pdf
+  (403 to the fetch tool).
+- National Golf Foundation: 100 to 200 sq ft per 1,000 rounds, 4,000 to 8,000
+  sq ft (372 to 743 m2) at 40,000 rounds [R] USGA *On Course* 2001,
+  https://archive.lib.msu.edu/tic/bulls/article/2001jan12.pdf
+- Brauer: 150 to 200 sq ft per 1,000 rounds, 250 on starting holes, par 3s,
+  short par 4s and forced carries; 4,000 sq ft (372 m2) at a private club,
+  6,000 to 8,000 (557 to 743 m2) at a busy public one [R] 2006.
+- Hurdzan 1978: 150 sq ft per 1,000 rounds on a wood hole, 200 on an iron hole
+  [S] https://archive.lib.msu.edu/tic/wetrt/article/1978jun58.pdf
+- UK: about 400 m2 at par 4s and 5s, 500 to 600 m2 at par 3s [R] Tucker 2009.
+- Fream 1982: at least 5,000 sq ft (470 m2) a hole, 7,500 for short par 3s [S]
+  https://archive.lib.msu.edu/tic/wetrt/article/1982oct24.pdf
+- Survey: 3.1 acres of tees on an average 18-hole course [R] GCSAA 2015,
+  https://www.gcsaa.org/docs/default-source/Environment/phase-2-land-use-survey-full-report.pdf ;
+  about 7,500 sq ft (700 m2) a hole [I].
+- Market: a Scottsdale resort 8,500 sq ft a hole, a Midwest daily-fee course
+  5,500 [S], a 1997 Redstone item whose file was not identified (likely
+  https://archive.lib.msu.edu/tic/gcnew/article/1997may15a.pdf, not opened).
+- Per set at 20,000 rounds, rectangles [R] Brauer 2006: black 15 x 15-20 ft
+  (4.6 x 4.6-6.1 m); blue 30 x 30 ft (9 x 9 m); white, the busiest, about
+  30 x 85 ft (9 x 26 m); green 30 x 30-40 ft (9 x 9-12 m); red 20 x 20 ft
+  (6 x 6 m). A later version: black 18 x 18, blue 33 x 42, white 18 x 102 or
+  33 x 57 or 48 x 42, red 20 x 20 ft [F].
+- Markers at least 15 ft (4.6 m) apart; "extra length is more beneficial than
+  extra width" [R] Brauer 2006. Corners rounded at 8 ft (2.4 m) at least [R]
+  Brauer 2012.
+
+**How level.** 1%, falling away from traffic toward the rough [S] USGA,
+https://usga.org/course-care/specialty-articles/three-simple-methods-for-leveling-tees.html ;
+½ to 1½% [S] ASGCA, https://asgca.org/?p=1428 ; "1% to either the back or left
+side" [R] Rasmussen 1985,
+https://archive.lib.msu.edu/DMC/extension_publications/e1811/e1811-1985.pdf ;
+1:70 to 1:80 (1.25 to 1.4%), never under 1:100, front to back on level ground
+[R] Tucker 2009; tees pitched with the ground, since laser-level ones look
+artificial [F] Hanse. They agree on about 1 to 1.5%, falling the way the land
+falls [I].
+
+**Banks and height.** Banks 4:1 or gentler, 3:1 at most (25%, 33%) [R] Brauer
+2012; 1:3 at most, preferably 1:4 to 1:6 [R] Tucker 2009. No typical height of
+a tee above its surrounds was found. Tucker: tees may be "well elevated ...
+where it is desirable to improve visibility of landing areas", but "high
+vertigo-inducing tees ... are literally a waste of space" [R]. The only height
+figure is 0.3 to 0.6 m between sets [F] Hanse. With 1:4 to 1:6 banks, a pad
+raised 0.5 m needs 2 to 3 m of bank round it, and one raised 2 m needs 8 to
+12 m [I].
+
+**How far apart the sets sit.** Course lengths per set of about 7,400, 6,700,
+6,100, 5,500 and 4,500 yd [R] Brauer 2006: about 30 to 50 m a hole on average
+[I], less on par 3s. Who plays which (Frank Thomas, via Brauer): 7,100+ yd
+3.5%, 6,600 16%, 6,100 57.5%, 5,600 19%, 4,900 4% [R]. Forward-tee maxima: par
+3 140 yd, par 4 260, par 5 380 [S] Jan Bel Jan,
+https://resources.pga.org/Document-Library/setting-up-course.pdf . Longleaf
+recommends 3,800 yd for slow swingers; the median forward tee in use is 4,952
+yd [S] https://www.ngcoa.org/golf-business-weekly/2023/june-2023/week-2/forward-tees .
+Carries to the start of the fairway: forward 70 to 90 yd, middle 100 to 120,
+back about 180 to 200 [R] Brauer 2009,
+https://archive.lib.msu.edu/tic/gcnew/article/2009apr12.pdf
+
+**Where tees go.** On steep sites, where "contouring is more widely spaced":
+natural ledges for tees and greens [F] EIGCA,
+https://eigca.org/the-fundamentals-of-golf-course-routing/ . "Interesting
+grade breaks or slight high points of ground" make tee, landing and green sites
+[R] Schaupeter, ASGCA *By Design*,
+https://asgca.org/wp-content/uploads/2017/01/Solving-the-puzzle2.pdf . Hanse
+presses features down into the ground rather than building them up [F]
+https://linksmagazine.com/gil-hanses-architecture-101-building-the-natural/ .
+No trees on a tee's east side [R] Brauer 2012. **Not found:** a typical drop
+from an elevated tee. The only scale is the rating system's tee-to-green steps
+on par 3s of ±10, 20, 30 and 40+ ft (3, 6, 9, 12+ m) [R].
+
+### Blind shots
+
+- **The rating system's definitions are the only measurable ones found** [R]
+  (Section 12). Fairway: +1 or +2 when "none of the tee shot landing zone is
+  visible from the tee and it is difficult to determine the line of play".
+  Green target: +1 "if less than half of the green surface is visible", +2 "if
+  the shot to the green is blind (i.e., the top of the flagstick is not
+  visible)". Step 1's `blindTeeShots` is the first test; the second (half the
+  green and the flag from the landing zone) is not built [I].
+- MacKenzie (1920): "a minimum of blindness for the approach shots"; an
+  approach "should never be blind" [F] *Golf Architecture*,
+  https://gutenberg.org/files/65319/65319-h/65319-h.htm
+- Behr: blindness can be "a legitimate and delightful hazard", above all where
+  a placement shot earns a view [S], relayed at
+  https://golfclubatlas.com/forum/index.php/topic,50166.0.html
+- Doak: blind shots are "fun to play occasionally", but few in the United
+  States tolerate them, and there is a safety problem [S]; the outlet was not
+  named. Candidates:
+  https://www.nbcsports.com/golf/news/round-golf-course-architect-tom-doak-crystal-downs-country-club-michigan
+  and https://golf.com/travel/embrace-blind-golf-shots/
+- A private club can afford more blindness than a public course (a forum
+  poster) [S] https://golfclubatlas.com/forum/index.php/topic,65077.0.html
+- Over a summit, a long tee hides the green and a shorter one clears the rise;
+  the long tee is "always the wrong thing to do if the choice to do B exists".
+  The fix is in the routing, not in earthworks [F] EIGCA.
+- A bunker must be visible from where it is played to: "a simple front edge,
+  no little mounds in front that block views, a 3- to 5-percent base slope"
+  [R] Brauer, https://archive.lib.msu.edu/tic/gcnew/article/2008sep14.pdf
+- Raising a tee to see is accepted, within limits [R] Tucker 2009. "Blind shots
+  unmarked" costs points on an evaluation form [R] MSU 1985.
+- Template holes pair blindness with a feature (the Alps, the Punchbowl) [F]
+  https://thefriedegg.com/punchbowl-green/
+- **Not found:** how many blind shots good courses have. Open rota links are
+  "peppered with blind shots" (a GOLF.com panellist) [S]
+  https://golf.com/travel/blind-shots-fair-gimmicky-what-makes-good-one/
+- **For the generator [I]:** approaches never blind; at most one or two blind
+  tee shots in 18, on links-like land, each with an aiming cue.
+
+### Hiding the corridor
+
+**Fairway width.** "25 to 65 yards, with medium widths of 35 to 45 yards" (23 to
+59 m; 32 to 41 m); "25 to 55 yards at the prime landing zone"; "scratch players
+need 32 yards and 20 handicappers need 40" (29 and 37 m); narrowing "gradually
+from 200 to 300 yards off the tee"; wider on longer par 4s, with hazards both
+sides, strong winds, cross or down slopes and opening holes; narrower where
+holes are close [R] Brauer 2009. To open a green angled 5° behind a front-left
+bunker, the landing zone must reach 9 to 21 yd right of centre for a 100 yd
+approach and 14 to 43 yd for 150 yd; U.S. Open fairways are 27 to 32 yd [R]
+Brauer 2010, https://archive.lib.msu.edu/tic/gcnew/article/2010apr6.pdf
+
+**Corridor and spacing.** "Hard and fast guidelines are virtually non-existent"
+[R] R&A R35,
+https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/da0446cc-ed97-4c8a-91fa-cda4c6d9f3e6/R35%20-%20Impact%20of%20Safety%20Margins%20and%20Routing%20Style%20on%20Footprint.pdf ;
+asked whether standards exist, Brauer answered "No." [S]
+https://golfclubatlas.com/forum/index.php/topic,42390.msg906565.html
+- Centre line to boundary: Mulligan 1975 about 200 ft; Cupp 175 ft (1990) then
+  200 (2010); Muirhead and Rando (ULI) 210 ft (1994); Richardson 180 to 200 ft;
+  Hurdzan 2018 200 ft: 53 to 64 m [R] R35 (its Table 1 text is row-shifted; the
+  pairings are from its prose).
+- 92% of recreational shots end within ±15° of the target line [R] Hurdzan via
+  R35. Corridors may be narrower between holes than beside property [R] R35.
+- Parallel fairways: "200 ft. from center line to center line" (61 m) [R] MSU
+  1985.
+- A hole alone through housing: 275 ft in the 1950s, 300 late 1960s, 325 to 350
+  late 1980s, up to 375 to 400 now, most 300 to 350 ft (91 to 107 m); most shots
+  within 150 ft (46 m) of the centre line; 150 ft to the hook side, 175 to the
+  slice side [F] Brauer,
+  https://golfnewsstoriesonline.com/news/all/golf_news/hedin_d_rooftops_asks_what_is_a_safe_golf_course_corridor_width_within_housing.html
+- Land cost (one loop of straight holes, 50 yd green to next tee): at 7,200 yd,
+  350 ft corridors take 195 acres, 400 ft 223, 420 ft 234; at 6,500 yd, 400 ft
+  takes 204 [R] R35.
+- **They disagree** [I]: 200 ft centre to centre inside a course against 300 to
+  350 ft for a hole in housing. They measure different neighbours: a hole's own
+  golfers against a house.
+- Clearing woods: 40 ft each side first, 60 ft after seeding, then "feathering
+  the hole"; "It is easier to take a full grown tree out than to put one back"
+  [R] MSU 1985: 120 ft (37 m) at least before feathering.
+
+**Trees in drifts, not walls.** Clusters, since "straight lines often planted on
+golf courses look artificial" [R] Brauer 2012,
+https://archive.lib.msu.edu/tic/gcnew/article/2012aug34.pdf . Randomise the
+spacing (hit balls into the rough from 200 yd, flag them, thin the flags);
+never fill the rough between fairways; group trees near the tee and leave
+openings near the landing area; no large tree within 75 ft (23 m) of a green or
+tee (roots 1 to 1.5 times the height); no canopy in the line from tee to
+fairway; few species ("tree zoos" condemned); keep vistas open [R] Vermeulen
+1990, https://archive.lib.msu.edu/tic/bulls/article/1990jan3.pdf . Clear
+critical areas by "at least height of tree", none east of tees and greens [R]
+Brauer 2012. Plant "in clumps or natural groupings" [S] 1971,
+https://archive.lib.msu.edu/tic/bigga/bggk/article/1971sep12.pdf . A lone tree
+or a small cluster works as a hazard; lined fairways everywhere do not [F]
+https://thefriedegg.com/golf-course-architecture-101-hazards/ . The rating
+system counts trees 10 to 60 yd (9 to 55 m) off the landing-zone centre [R].
+
+**Edges that fray.** A course is like a worn tapestry whose edges "fray and
+fade" [F] Hanse (building the natural, above). MacKenzie: features a stranger
+cannot tell from nature; "Hummocks and hollows ... of all sorts of different
+shapes and sizes"; "the exact opposite to the artificial ridge and furrow";
+against "Square, flat greens and geometrical bunkers" [F]. Mounds beside a
+fairway that throw balls back take 1 off Fairway; mounds and hollows near
+landing zones or greens add 1 to Recoverability [R] rating. Fairways graded 4
+to 6% rather than 2 to 3% give variety and drainage [S]
+https://www.golfcourseindustry.com/article/fairway-contours-as-strategic-hazards
+(did not load). Vary each hole's direction on the land, uphill, downhill and
+sidehill [F] https://thefriedegg.com/school-of-golf-architecture-part-5-routing/ .
+Find "powerful places": a bluff, an edge, where environments meet [R] Smyers,
+ASGCA *By Design*. On an average facility 26 acres (17% of 150) is natural or
+unmown ground, beside 48 of rough and 28 of fairway; 46% of facilities have
+grown their natural areas since 2005 [R] GCSAA 2015. So a real course carries
+about as much unmown ground as fairway [I]. No spacing figure was found for
+shared fairways and double greens.
+
+### How holes sit on land
+
+- Green sites first: "The first thing we do as designers is start to look at
+  where to put the greens" [F] Mingay, Fried Egg routing; Doak's routing "is all
+  about routings and green sites" [S]
+  https://www.golfcoursearchitecture.net/topics/renovation2/a-new-approach-an-interview-with-tom-doak
+- "Work with the topography, rather than fight against it"; balance cut and
+  fill; keep fairways off rock and bog [F] EIGCA. Ledges for tees and greens
+  where contours spread on steep ground, where they bunch on flat ground [F]
+  EIGCA.
+- On steep sites a routing "climbs up softer slopes gradually, while descending
+  over the steeper terrain" [R] Carrick, ASGCA *By Design*.
+- Punchbowls were natural hollows, "easy and interesting natural green sites",
+  needing an outlet inland [F] Fried Egg punchbowl.
+- Water goes "in lowlands and flat areas where drainage might become a
+  problem"; ponds are dug partly for fill [R] Lohmann and Rodgers 1987,
+  https://archive.lib.msu.edu/tic/bulls/article/1987nov14.pdf ; McCune 1998,
+  https://archive.lib.msu.edu/tic/gcnew/article/1998nov30a.pdf
+- "There should be no hill climbing" [F] MacKenzie.
+
+**Earth moved.** A cap of 250,000 cu yd (191,000 m3) for 18 holes and a range on
+95 turfed acres [S] (the 1997 Redstone item), about 14,000 cu yd (10,700 m3) a
+hole [I]; projects run from under 100,000 to over 1,000,000 cu yd [S]
+https://ryangolf.com/golf-course-renovation/earthwork/ ; PGA West Stadium about
+2 million [S] https://archive.lib.msu.edu/tic/gcnew/article/1989feb20.pdf .
+**Not found:** a split between minimalist and modern courses.
+
+**Grade limits.**
+- Fairway cross slope: about 7% at most on bent or Bermuda in level landing
+  zones; 4 to 5% if the zone also falls downhill; about 10% on old firm
+  bluegrass or zoysia if it slopes uphill; level landing plateaus at 220 to 300
+  yd [F] Brauer,
+  https://golfnewsstoriesonline.com/news/all/golf_news/using_fairway_slopes_for_strategy.html
+- Above about 10% balls on the high side roll to the bottom; 5 to 6% may be the
+  limit [S] Golf Course Industry. (Step 1 reports `landingSlope` against these;
+  the later `landingTooSteep` rule is planned at 15%, PLACED.)
+- Pin areas: never steeper than 3% at Stimp about 10 [S] Brauer,
+  https://www.golfcourseindustry.com/article/green-slopes-golf (did not load);
+  3% the maximum [S] https://www.golfcoursearchitecture.net/digital/magazine/issue73/40/ ;
+  2.5% or less at one club [S]
+  https://highlandsccgolfmaintenance.blogspot.com/2016/10/what-makes-fair-pin-location.html ;
+  above about 2% risky past 10 ft of speed [S] Lemons via GCI. At least 1.5% to
+  drain [S] Brauer. Green slopes fell from about 4% in the 1960s to 2% or less
+  now [S] Brauer.
+- Banks round greens at most 17.5% [R] Brauer 2012. Sand faces 25 to 30% (15%
+  for low maintenance) [R] Brauer 2008b; turf banks up to 1:1 [F]; mown bunker
+  noses about 33% on a 9 ft radius [R] Brauer 2012. (The study's "Brauer
+  2008a" is the bunker-depth column, 2008aug12; "2008b" is the design-changes
+  column, 2008sep14, by elimination: the study does not pair them itself.)
+- Walking routes at least 30 ft (9 m) wide, 5% slope and 2% cross slope at most
+  [R] Brauer 2012.
+- **Not found:** an approach grade, beyond the rating system's stance table.
+
+### Green shapes
+
+- Average size: US about 5,500 to 5,700 sq ft (511 to 530 m2) [S] (an undated
+  USGA study cited by
+  https://www.golfmonthly.com/features/which-golf-course-has-the-worlds-biggest-green
+  and https://www.usga.org/content/usga/home-page/articles/2022/06/brookline-small-greens-maintain-play.html );
+  PGA Tour about 6,600 (613 m2) [S]
+  https://tglgolf.com/articles/2025/03/greenzone/tgl-green-size--how-it-compares?webview=1 ;
+  pre-war about 5,000, "current greens are 6-7,000 sq. ft. with 5-7 pin
+  placements" [R] MSU 1985; resort 6,800, Midwest daily-fee 5,500 [S] Redstone;
+  over 6,500 too costly to keep [S] Brauer. Survey: 3.2 acres of greens per
+  facility, practice greens included, about 7,740 sq ft (720 m2) each [R]
+  GCSAA 2015 / [I].
+- Width from shot length: "pros need width about 10 percent of the total shot
+  length ... and amateurs need 15 percent" [R] Brauer 2010,
+  https://archive.lib.msu.edu/tic/gcnew/article/2010jul52.pdf . Brauer's chart:
+  the width and depth two thirds of players hit, "a slight jump over 180
+  yards", bogey players about 20% more depth than width, a 24 yd Sunday pin
+  target [S] https://www.golfcourseindustry.com/article/determining-green-size
+  (did not load). At 150 yd: about 67 x 101 ft (20 x 31 m) for a 20 handicap, a
+  56 ft (17 m) circle for scratch [F]
+  https://golfnewsstoriesonline.com/news/all/golf_news/examples_of_green_shapes.html .
+  About 1 to 3° of turn per club [S]
+  https://golfcourseindustry.com/article/golf-design-shot-relationship (did
+  not load).
+- Rating system: effective diameter under 13 yd to over 36 yd (12 to 33 m);
+  ovals averaged, odd or tiered greens as two or more circles [R]: a ready
+  description of a lobed green as overlapping circles [I].
+- At least 6 pin positions (14 or more when busy); edges on a 25 ft (7.6 m)
+  radius at least [R] Brauer 2012. Shapes "exaggerated more on short approach
+  shots" [F] Brauer. "A bunker eating into a green is by far the most equitable
+  way" to reward accuracy [F] MacKenzie.
+- **Catalogue.** Oval or round (the rating tables' assumption) [R]/[F]; kidney,
+  two- to four-lobe, L, peanut and ribbon greens drawn by Brauer, no figures
+  [F]; boomerang and hourglass not found as terms [I]; squared-off classic tied
+  to Macdonald and Raynor by us, unsourced [I]; tiered (+1 Green Target, banks
+  at most 17.5%) [R]; Redan, about 45° right to left, falling to a deep left
+  bunker, 180 to 230 yd holes [F] Fried Egg Redan (North Berwick's "48 yd deep"
+  unverified [S]); Biarritz, 40 to 50+ yd long with a 3 to 5 ft (1 to 1.5 m)
+  swale, 210 to 240 yd holes, Yale's 9th 86 yd deep [S]
+  https://www.top100golfcourses.com/news-item/b-is-for-biarritz-template-holes ,
+  https://golfmonthly.com/features/the-game/what-is-a-biarritz-green ,
+  https://www.linksmagazine.com/template-holes/ ; punchbowl, no sizes [F];
+  thumbprint [S] https://thefriedegg.com/the-template-biarritz/ ; double
+  green, the Old Course's 5th/13th about 37,000 to 37,846 sq ft (about 3,500 m2)
+  [S]
+  https://inkl.com/news/british-open-2022-how-big-are-the-double-greens-at-the-old-course-giant-doesn-t-do-them-justice ,
+  https://linksmagazine.com/8-great-courses-with-gigantic-greens/ ,
+  https://golfmonthly.com/tour/open-championship/how-many-shared-greens-are-there-at-st-andrews .
+  One calls it "over an acre", against its own 0.87 acre [I]; another gives
+  22,267 sq ft as the Old Course's average green [S].
+
+### Bunker shapes
+
+- **Catalogue.** Pot, small, round, very deep [S]
+  https://golfmonthly.com/features/the-game/what-is-a-bunker-in-golf ; revetted
+  (stacked sod) [S]
+  https://www.golfmonthly.com/news/what-is-revetted-bunker-all-need-know ; cape
+  and bay, sand on built mounds with grass capes between [F]
+  https://www.top100golfcourses.com/news-item/architecture-glossary-cape-and-bay-bunker
+  (Royal North Devon's Cape about 80 yd wide [S], likely
+  https://www.golfmonthly.com/features/the-game/golfs-famous-bunkers-138982 );
+  flashed faces (unsourced [I]); grass-faced and grass bunkers, kinder and
+  cheaper [F] Fried Egg hazards; cross bunkers (general definition [I]); church
+  pews, Oakmont's 12 or 13 ridges [S]
+  https://golf.com/news/oakmont-church-pew-bunker-explained/ .
+- By position [R] Brown 2008,
+  https://archive.lib.msu.edu/tic/bigga/gki/article/2008jun14.pdf : fairway,
+  large and shallow, seen from the tee; approach, smaller and deeper; greenside,
+  smallest, two to four round a green.
+- **Totals disagree.** 2.36 acres of sand per facility, about 530 m2 a hole [R]
+  GCSAA 2015 / [I]; "used to be 100,000 square feet; now it's half that" [R]
+  Brauer 2008b; 49 bunkers and about 2,905 m2 of sand on 32 UK courses [S]
+  https://www.nationalclubgolfer.com/club/features/golf-bunkers-study-costs/ ;
+  four to five a hole in 1999 [S], likely
+  https://archive.lib.msu.edu/tic/bigga/gki/article/1999nov15.pdf . Single
+  bunkers: fairway 65 to 75 m2, approach 40 to 55, greenside 25 to 40 [S] (an
+  unnamed UK guideline; small beside the totals [I]); Augusta's 8th, 6,107 sq
+  ft [S]
+  https://golfmonthly.com/features/how-many-bunkers-are-there-at-augusta-national-and-can-you-guess-the-largest-and-smallest .
+- Lobes 16 to 20 ft (5 to 6 m) in the mechanical-rake era [R] Brauer 2008b.
+  "6 feet deep for 6-iron shots"; fairway bunkers shallower toward the fairway
+  [R] Brauer 2008a, https://archive.lib.msu.edu/tic/gcnew/article/2008aug12.pdf ;
+  greenside 3 to 5 ft (0.9 to 1.5 m) [R]. Rating: 3 ft or less is average
+  greenside; 6 ft or more fairway is extreme [R]. Steepest playable face, about
+  20% for a 1-iron to 100% for a gap wedge (its 20% for wedges looks like a
+  typo) [F]
+  https://golfnewsstoriesonline.com/news/all/golf_news/part_2_how_deep_should_fairway_bunkers_be.html .
+  Floors 3 to 5%, faces 25 to 30% or less [R] Brauer 2008b. A slightly
+  overhanging top, as in nature [F] MacKenzie.
+- **Placement** [R] rating: tee shots 250 yd (230 carry) scratch, 200 (180) bogey;
+  women 210 and 150; after two shots 470 and 370. "Near" a landing zone within
+  20 yd; squeeze within 15 yd (+1) or 10 yd (+2); on the hole within 60 yd of
+  the line. Greenside 6 to 10 ft from the green [R] MSU 1985, against Brauer
+  2012's "6 inches", perhaps a misprint; unresolved. Avoid the band from 40 yd
+  to a full wedge [S]
+  https://www.usga.org/content/dam/championships/usndp/pdfs/USNDP-Course-Management.pdf ;
+  fairway bunkers past 180 to 200 yd from the green seldom needed [S]
+  https://golfclubatlas.com/forum/index.php/topic,72241.msg1736075.html ; carries
+  about 270 yd long and 90 yd forward at most, always a safe option [R] Brauer
+  2010.
+
+### Ponds and water
+
+- "It is best not to position water right in front of a tee"; ponds "laterally
+  to the golf hole, near the ideal position to approach the green"; also the
+  cut-off hole, the double-dogleg par 5, a par 3 along the water, a pond at a
+  dogleg's corner; an average golfer sees a pond as three times its size [R]
+  Lohmann and Rodgers 1987.
+- Carry by about 10 yd; lateral water counts from under 15 to 60 yd off the
+  landing-zone centre; squeeze within 20 yd (+1) or 15 (+2); ground sloping to
+  water is worse [R] rating.
+- Water is a poor hazard since it seldom allows recovery [S] Richardson,
+  https://www.golfcoursearchitecture.net/content/investigating-hazards ; use it
+  in moderation [F] Fried Egg. Ponds are dug "to create a water hazard and use
+  the dirt to elevate the course and/or greens" [R] McCune 1998.
+- Banks planted rather than turfed [S]
+  https://archive.lib.msu.edu/tic/gcnew/article/1998nov30b.pdf ; a planted shelf
+  "from three to over twenty feet" (1 to 6 m) wide [S] https://npsnj.org/?p=5358 ;
+  a lake in the lowest ground to look natural [S] (page not identified). A
+  dry bench about 500 mm wide, no step over 450 mm [S]
+  https://www.randa.org/sustainable-golf/water/solutions/15 .
+- 6.36 acres (2.6 ha) of water on an average facility, 4.2%: 3.0% in the
+  Southwest to 7.9% in the Southeast [R] GCSAA 2015.
+- **Not found:** shoreline geometry. Inferred [I]: a pond in a low area takes
+  the valley's shape; an edge that is a flooded contour reads as found, one
+  that ignores the contours reads as drawn.
+
+### Difficulty levers
+
+The 2012-2015 rating manual [R] rates ten obstacles 0 to 10 for scratch and
+bogey: topography, fairway, green target, recoverability and rough, bunkers,
+out of bounds / extreme rough, water, trees, green surface, psychological. A
+USGA handicap page names "crossing" and "lateral" obstacles instead [S]
+https://www.usga.org/etc/designs/usga/content/rule-book/handicap-manual/rule-14395.html
+
+- Ranges [R]: topography in steps of ±10 ft up to 40+ (3 to 12 m), landing zone
+  to green, with the stance; fairway width bands from over 50 yd to under 20
+  (46 to 18 m), rated 1 to 9 by length; a dogleg, overhanging trees, tilt,
+  trouble one side or a blind landing zone +1 or +2; green target from over 36
+  to under 13 yd against approaches of under 60 to over 240 yd, rated 2 to 10;
+  rough under 2 in to over 6 in (5 to 15+ cm), warm-season about 1 in lower;
+  bunkers by the share of green bordered; lateral water 15 to 60 yd off; trees
+  10 to 60 yd off, reduced 1 to 4 for light trees; green speed (Stimp under 7
+  to 12+) against contour, 3 to 10; psychology when several obstacles reach 5.
+- How much each moves the rating (the manual's worked examples, Section 15)
+  [R]: 9 obstacle points equal 22 yd of length; fairways from 30 to 20 yd on
+  every par 4 and 5 add over 0.3 strokes and about 1.5 Slope; rough 1 in longer
+  (2½ to 3½ in) adds nearly 0.7 and about 5 Slope, the largest maintenance
+  lever; 13 well-placed bunkers add about 0.1 and just over 1 Slope; greens 1
+  to 1½ ft faster add just over 0.2.
+- Easy and hard values for a game's controls [I], from the above: landing-zone
+  width 45 to 55 yd (41 to 50 m) easy, 25 to 30 (23 to 27 m) hard; greens about
+  7,000 sq ft (650 m2) easy, 4,000 (370 m2) hard; bunkers 30 to 40 shallow
+  lateral ones easy, 80 to 100 hard; no forced carry easy, up to 180 to 200 yd
+  hard (never past about 270, forward 70 to 90); rough under 2 in easy, 4 to 6
+  in hard; trees 40 yd back easy, 15 to 20 yd hard; Stimp 8 to 9 gentle easy,
+  11 to 12 contoured hard. Length weighs most, then rough, then width; bunker
+  count changes the picture more than the score [I].
+
+### Drawing a routing
+
+- Hanse sketches by hand on tracing paper over the topographic map, good holes
+  first, with an 18-hole yardage chart beside it [F]
+  https://linksmagazine.com/architecture-101-routing/ ; EIGCA the same [F]; "The
+  topo map becomes the worksheet to capture constraints" [R] Richardson, ASGCA.
+  Fixed pieces first (clubhouse, range "ideally playing north", the 1st and
+  10th tees, the 9th and 18th greens): "75 percent of the way there" [R] Steve
+  Forrest, ASGCA. **Not found:** a published one-line-per-hole routing with
+  turning points; the hand line on a topo map is the same idea [I].
+  Richardson's *Routing the Golf Course* (Wiley, 2002) found, not read:
+  https://catalogimages.wiley.com/images/db/pdf/0471434809.frontmatter.pdf
+- **Par lengths disagree.** Par 3 up to 240 to 260 yd, par 4 240 to 490 [S]
+  Golf Monthly,
+  https://www.golfmonthly.com/features/do-par-4s-have-to-be-a-minimum-or-maximum-length ,
+  https://golfmonthly.com/features/what-is-the-maximum-length-a-par-3-can-be-in-golf ;
+  men par 3 0-250, par 4 251-470, par 5 471-690; women 0-210, 211-400, 401-575
+  [S]
+  https://thegolfnewsnet.com/ryan_ballengee/2024/02/06/minimum-maximum-yardage-distance-how-long-to-be-a-par-3-par-4-par-5-golf-hole-109927/ ;
+  par set by effective playing length, "not applied arbitrarily" [S]
+  https://www.usga.org/handicapping/roh/Content/rules/Appendix%20F%20Establishing%20Par.htm ,
+  https://www.usga.org/content/dam/usga/pdf/USGA-Position-Paper-on-Par.pdf ;
+  par 5 470-600, par 4 330-440, par 3 120-250, avoid 440-470 and 260-300 [R]
+  MSU 1985. Scratch reaches 470 yd in two, bogey 370 [R] rating.
+- Median 18-hole length 6,800 yd; median facility 150 acres (61 ha); nine-hole
+  facilities about 58.6 acres [R] GCSAA 2015. Older: 18 holes on 150 to 200
+  acres, 6,500 yd; 9 holes on 70 to 90 acres, 3,500 yd [R] MSU 1985.
+- Two loops of nine [F] MacKenzie; a returning single-fairway course needs
+  about 175 acres, double-fairway or core about 150 [R] MSU 1985; footprint
+  varies 17 to 25% by routing style, 140 to 175 acres [R] R35.
+- Green to next tee: "little walking" [F] MacKenzie; keep it short [R] Carrick;
+  Doak hates "a 100-yard cart ride" [S] (golf.com routing page, above); long
+  transfers slow play [F] https://www.randa.org/pace-of-play/manual/3-the-golf-course ;
+  R35 assumes 50 yd (46 m) [R]. No standard; 20 to 50 yd implied [I].
+- Mix: box the compass, par 3s facing different ways, a short par 4, no par 3
+  as the 2nd, a strong finish, no fixed par target [F] Hanse, Fried Egg; "a
+  large proportion of good two-shot holes, two or three drive-and-pitch holes"
+  [F] MacKenzie; a bottleneck early rather than late [F] R&A; a congregation
+  point several holes return to [F] Mingay.
+- Checks on drawn lines [I]: par from length; parallel centre lines about 60 m
+  apart; about 55 m from the property edge; next tee within about 50 m; 9th
+  and 18th greens near the start; no line across another hole's landing zone;
+  par 3s not all one way.
+
+### Sources read and rejected, and not fetched
+
+- **Rejected:** gravitee.io's "bunker style identification" (marketing, maybe
+  generated); letsgolfonline.pages.dev on the Redan (a promotional game site);
+  Golf Monthly forum threads on bunker counts; sciencebuddies and tee-peg pages
+  (ball height, not pad height). Brauer's practice-range column (2013may93)
+  was read and nothing used.
+- **Not fetched:** USGA pages and PDFs (403): 050520.pdf, the architectural
+  speed limit for greens
+  (https://www.usga.org/course-care/forethegolfer/2017/the-architectural-speed-limit-for-putting-greens.html),
+  Appendix F; scga.org's obstacles page (403) and its "Course Rating
+  System.pdf" (only a one-page summary); golfcourseindustry.com pages (empty;
+  print versions found on msu.edu where possible); ASGCA's *Forward Tee* PDF
+  (over the 10 MB limit). The rating manual and R35 were re-extracted as UTF-8
+  and every fraction and ± figure checked against that text.

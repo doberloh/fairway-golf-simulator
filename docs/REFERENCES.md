@@ -1041,3 +1041,41 @@ RESEARCH, *Weather (piece 2): step C4*, has the figures.
 - STRI pilot study of UK greens, via the MSU archive -- https://archive.lib.msu.edu/tic/bigga/gki/article/2003dec41.pdf -- search summary only: greens under 76 g (Clegg) judged too soft; direction only.
 - SkyTrak, *Understanding golf ball data* -- https://www.skytrakgolf.com/blogs/articles/understanding-golf-ball-data-what-every-metric-actually-means-for-your-game -- search summary only; anecdote (20 yd of roll dry, under 5 soft), not followed.
 - Golf Digest, wet-ball robot test -- https://www.golfdigest.com/story/moisture-on-the-golf-ball-wet-vs-dry-golf-ball-robot-test-mythbusters -- search summary only; rejected (a wet ball, not wet ground).
+
+## Piece 6: land first (6 December 2026, fairway-1-0)
+
+Read for RESEARCH.md, *Piece 6: land first (real courses)*, which has every
+figure. "Read" means the source's own text was seen; "fetched" that its
+figures came through the fetch tool's extract; "search summary only" that it
+was not opened and is a lead.
+
+**Read**
+- USGA, *Course Rating System* manual, 2012-2015 edition, on a third-party host -- https://rusgolf.ru/sites/default/files/images/13923656231.pdf -- read. Taken: the blind landing-zone and green-target tests (step 1's `blindTeeShots`), shot lengths, every obstacle table, the Section 15 lever examples. The current guide is restricted to golf associations.
+- R&A, *R35: Impact of safety margins and routing style on footprint* -- https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/da0446cc-ed97-4c8a-91fa-cda4c6d9f3e6/R35%20-%20Impact%20of%20Safety%20Margins%20and%20Routing%20Style%20on%20Footprint.pdf -- read (its Table 1 extract is row-shifted; the prose was used). Taken: centre line to boundary 175 to 210 ft by author, the ±15° cone, land per corridor width and routing style.
+- GCSAA, land use survey, phase 2 full report, 2015 -- https://www.gcsaa.org/docs/default-source/Environment/phase-2-land-use-survey-full-report.pdf -- read. Taken: acres of tees, greens, fairway, rough, sand, water and natural ground; median length and acreage.
+- Rasmussen, MSU Extension E-1811, 1985 -- https://archive.lib.msu.edu/DMC/extension_publications/e1811/e1811-1985.pdf -- read (a damaged scan; garbled numbers not used). Taken: clearing widths, 200 ft between parallel centre lines, tee drainage, green sizes, bunker distance from greens, par lengths.
+- Brauer, J., columns in *Golf Course News* / *Golf Course Industry*, archive.lib.msu.edu -- read: tees https://archive.lib.msu.edu/tic/gcnew/article/2006aug17.pdf ; fairway width https://archive.lib.msu.edu/tic/gcnew/article/2009apr12.pdf ; width and angle https://archive.lib.msu.edu/tic/gcnew/article/2010apr6.pdf ; shot values https://archive.lib.msu.edu/tic/gcnew/article/2010jul52.pdf ; maintenance rules https://archive.lib.msu.edu/tic/gcnew/article/2012may70.pdf ; trees https://archive.lib.msu.edu/tic/gcnew/article/2012aug34.pdf ; bunker depth https://archive.lib.msu.edu/tic/gcnew/article/2008aug12.pdf ; bunker design https://archive.lib.msu.edu/tic/gcnew/article/2008sep14.pdf ; practice ranges (2013may93, nothing used).
+- USGA *On Course*, 2001 -- https://archive.lib.msu.edu/tic/bulls/article/2001jan12.pdf -- read. Taken: tee area per 1,000 rounds.
+- Tucker, *Greenkeeper International*, 2009 -- https://archive.lib.msu.edu/tic/bigga/gki/article/2009feb44.pdf -- read. Taken: metric tee sizes, tee falls, banks, elevated tees.
+- Vermeulen, *Thoughtful tree planting*, USGA 1990 -- https://archive.lib.msu.edu/tic/bulls/article/1990jan3.pdf -- read. Taken: setbacks, random spacing, gaps between holes.
+- Brown, *Management of golf course bunkers*, 2008 -- https://archive.lib.msu.edu/tic/bigga/gki/article/2008jun14.pdf -- read. Taken: bunker types by position.
+- Lohmann and Rodgers, *Water: strategy, function and beauty*, 1987 -- https://archive.lib.msu.edu/tic/bulls/article/1987nov14.pdf -- read. Taken: where water goes.
+- McCune, *Golf Course News*, 1998 -- https://archive.lib.msu.edu/tic/gcnew/article/1998nov30a.pdf -- read. Taken: ponds dug for fill.
+- Ingleton, "Solving the puzzle", ASGCA *By Design*, 2016 -- https://asgca.org/wp-content/uploads/2017/01/Solving-the-puzzle2.pdf -- read. Taken: Schaupeter's grade breaks and high points as sites. The study also quotes Smyers, Carrick, Richardson and Steve Forrest from ASGCA *By Design* (powerful places; climbing gently; the topo map as worksheet; fixed pieces first) without naming the article; presumably the same one, unconfirmed.
+
+**Fetched**
+- MacKenzie, A., *Golf Architecture* (1920), Project Gutenberg -- https://gutenberg.org/files/65319/65319-h/65319-h.htm -- fetched (the last 4% not read). Taken: the essential features, blindness, natural ground.
+- Hanse, G., *Links* magazine: "Still on the tee" https://www.linksmagazine.com/gil-hanses-architecture-101-still-on-the-tee/ , "Building the natural" https://linksmagazine.com/gil-hanses-architecture-101-building-the-natural/ , "Routing" https://linksmagazine.com/architecture-101-routing/ -- fetched.
+- EIGCA, *The fundamentals of golf course routing* -- https://eigca.org/the-fundamentals-of-golf-course-routing/ -- fetched.
+- The Fried Egg: routing https://thefriedegg.com/school-of-golf-architecture-part-5-routing/ ; hazards https://thefriedegg.com/golf-course-architecture-101-hazards/ ; punchbowl https://thefriedegg.com/punchbowl-green/ ; the Redan -- fetched.
+- Brauer on golfnewsstoriesonline.com: tee size https://golfnewsstoriesonline.com/news/all/golf_news/q_how_big_should_our_tees_be.html ; corridors https://golfnewsstoriesonline.com/news/all/golf_news/hedin_d_rooftops_asks_what_is_a_safe_golf_course_corridor_width_within_housing.html ; fairway slopes https://golfnewsstoriesonline.com/news/all/golf_news/using_fairway_slopes_for_strategy.html ; bunker depth https://golfnewsstoriesonline.com/news/all/golf_news/part_2_how_deep_should_fairway_bunkers_be.html ; green shapes https://golfnewsstoriesonline.com/news/all/golf_news/examples_of_green_shapes.html -- fetched.
+- Top 100 Golf Courses, cape and bay glossary -- https://www.top100golfcourses.com/news-item/architecture-glossary-cape-and-bay-bunker -- fetched.
+- R&A, pace-of-play manual, section 3 -- https://www.randa.org/pace-of-play/manual/3-the-golf-course -- fetched.
+
+**Search summary only** (each link is in RESEARCH beside its figure)
+- USGA: tee size 050520.pdf (403); levelling tees; average green size (Brookline article); USNDP course management; par position paper and Appendix F; handicap-manual obstacle list. ASGCA tee slope (https://asgca.org/?p=1428). Hurdzan 1978 and Fream 1982 tee sizes; the 1997 Redstone item (likely 1997may15a.pdf); the 1971 clumps item; the 1989 PGA West and Ryan Golf earthwork figures; the 1999 bunker count; the 1998 planted pond banks.
+- Golf Course Industry (pages empty): fairway contours, green slopes, green size, shot relationship. Golf Course Architecture: issue 73, the Doak interview, "Investigating hazards". Highlands CC blog (2.5% pins).
+- Golf Monthly (green size, bunkers, revetted, famous bunkers, Augusta's bunkers, Biarritz, double greens, par lengths); golf.com (routing, blind shots, Oakmont); NBC Sports (Doak); golfclubatlas threads (Behr; private clubs; no standard; bunker distances); TGL green size; Links magazine (templates, gigantic greens); inkl (double greens); The Fried Egg's Biarritz; Top 100's Biarritz; GolfNewsNet par table; PGA forward tees; NGCOA Longleaf; National Club Golfer bunker audit; npsnj littoral shelf; R&A water solution 15; Wiley's front matter for Richardson, *Routing the Golf Course* (2002).
+
+**Rejected or not fetched**
+- gravitee.io bunker styles (marketing, maybe generated); letsgolfonline.pages.dev (a promotional game site); Golf Monthly forum threads; sciencebuddies and tee-peg pages (off topic). USGA's architectural speed limit for greens (403); scga.org (403, and a one-page summary); ASGCA *Forward Tee* PDF (over 10 MB).

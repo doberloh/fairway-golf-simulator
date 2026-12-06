@@ -31,6 +31,7 @@ import {drawnGround} from '../src/landscape-edge.js';
 import {ovalRadius, fairwayWidth, sightline, localSurface, teePad, teeBox,
  launchCorridors, blocksLaunch, teeFans, inTeeFan, blocksView,
  TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE} from '../src/course.js';
+import {landingView, landingZone, zoneSlope, greenSiteSlope} from '../src/landing-view.js';
 
 const DEG = 180 / Math.PI;
 
@@ -371,6 +372,91 @@ export const METRICS = {
        else counts.blockedBeyond80m++;
       }
      }
+    }
+   }
+   return {series, counts, invariants: {}};
+  },
+ },
+
+ // HOW A TEE SITS ON ITS LAND (piece 6, part 1, step 1). Two counts the owner
+ // asked for -- how far each tee stands above where its drive comes down, and
+ // how many tee shots are BLIND (none of the landing zone seen from the tee)
+ // -- and the slopes the hole finder will be judged by. Readings only: no
+ // invariant yet. Every bit of geometry is src/landing-view.js's, the same
+ // functions the finder will call.
+ land: {
+  describe: 'tee height above its landing area, blind tee shots, landing and green-site slopes, how much each hole climbs',
+  run(w) {
+   const series = {'teeAboveLanding.blue': [], 'teeAboveLanding.white': [], 'teeAboveLanding.red': [],
+    landingVisible: [], landingSlope: [], greenSiteSlope: [], holeClimb: []};
+   const counts = {shots: 0, blindTeeShots: 0, teeAbove10m: 0,
+    landingPointsOnSand: 0, landingPointsOnWater: 0, landingPointsOther: 0, landingZonesNoneMown: 0};
+   const height = (x, z) => w.height(x, z);
+   // THE LAND BEFORE THE GREEN WAS SHAPED: `world.land` (course.js `land`), the
+   // field `shapedNoTees` starts from before its ponds and greens are blended
+   // in. On the current generator it already carries the corridor's levelling
+   // (`floorAt`), so it is the land the green was SET on rather than untouched
+   // country; the finished ground stands in only if a world lacks it.
+   const site = typeof w.land === 'function' ? (x, z) => w.land(x, z) : height;
+   for (const h of w.holes) {
+    for (const name of Object.keys(h.tees)) {
+     const v = landingView(h, name, undefined, height);
+     if (!v) continue;
+     counts.shots++;
+     const above = v.teeY - v.landY;
+     series[`teeAboveLanding.${name}`]?.push(above);
+     // PLACED: 10 m, a reading only (no source gives a typical drop from an
+     // elevated tee; RESEARCH, *Piece 6: land first*).
+     if (above > 10) counts.teeAbove10m++;
+     series.landingVisible.push(v.share);
+     if (v.visible === 0) counts.blindTeeShots++;
+     // THE LANDING SLOPE IS READ ON MOWN GROUND ONLY (6 December 2026). The
+     // first readings put 38% at the 95th percentile on the `land` tier; of
+     // the zone points steeper than 12%, 30 were in sand, 25 in water, 33 on
+     // semi-rough at a pond's bank and 3 on a par 3's green, the rest
+     // fairway. A drive is meant to land on fairway (on a par 3 the green),
+     // so only those points count; every point left out is counted by its
+     // surface, never dropped silently. A par 3's zone is its green whichever
+     // tee plays it, so it is counted once a hole, below.
+     //
+     // WHAT IS LEFT ABOVE 12% ON FAIRWAY (the same day, `land` tier, 129
+     // points): 11 within 1.5 m of a bunker (the slope's 1.5 m step reaches
+     // into its bowl), 72 within 3 to 6 m of semi-rough, mostly at ponds, and
+     // 58 with nothing but fairway within 6 m -- 47 of those on Gorse Bluff.
+     // At those 58 the finished ground is 12 to 29% steep where `world.land`
+     // is 2 to 5%, and 0.3 to 6.9 m below it; each is 83 to 129 m from a pond's
+     // centre, 75 m or more from any green. So something after `land` -- most
+     // likely the pond shelves (`shapedNoTees`) -- cuts into the fairway.
+     // Reported, not filtered away (RESEARCH, *Piece 6: land first*).
+     if (h.par !== 3) {
+      const s = zoneSlope(h, v.zone, height, q => {
+       const sf = w.surface(q.x, q.z);
+       if (sf === 'fairway') return true;
+       const k = sf === 'sand' ? 'landingPointsOnSand' : sf === 'water' ? 'landingPointsOnWater' : 'landingPointsOther';
+       counts[k]++;
+       return false;
+      });
+      if (s >= 0) series.landingSlope.push(s * 100); else counts.landingZonesNoneMown++;
+     }
+    }
+    if (h.par === 3) {
+     const zone = landingZone(h, Object.keys(h.tees)[0]);
+     if (zone) {
+      const s = zoneSlope(h, zone, height, q => {
+       const sf = w.surface(q.x, q.z);
+       if (sf === 'green') return true;
+       counts.landingPointsOther++;
+       return false;
+      });
+      if (s >= 0) series.landingSlope.push(s * 100); else counts.landingZonesNoneMown++;
+     }
+    }
+    series.greenSiteSlope.push(greenSiteSlope(h, site) * 100);
+    // The rise from the back tee to the green's centre, finished ground.
+    const back = Object.values(h.tees)[0];
+    if (back) {
+     const t = h.toWorld(back), g = h.toWorld(h.green ?? h.pin);
+     series.holeClimb.push(w.height(g.x, g.z) - w.height(t.x, t.z));
     }
    }
    return {series, counts, invariants: {}};

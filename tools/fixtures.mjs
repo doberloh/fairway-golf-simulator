@@ -1,6 +1,6 @@
 // The courses a measurement is taken over.
 //
-// THREE TIERS, BECAUSE THE COST OF ASKING IS WHAT DECIDES HOW OFTEN YOU ASK.
+// THREE TIERS (and `land`, piece 6's own), BECAUSE THE COST OF ASKING IS WHAT DECIDES HOW OFTEN YOU ASK.
 // A 9-hole world with water takes about 5 seconds to build, so a 30-course
 // sweep is two and a half minutes of pure generation if nothing shares it. That
 // is affordable once and ruinous as an inner loop: a session spent tuning one
@@ -22,6 +22,10 @@ const TIERS = {
  quick:    {biomes: ['pacnw', 'mountains'], seeds: ['S1', 'S2']},
  standard: {biomes: ['pacnw', 'mountains', 'seaside'], seeds: ['S1', 'S2', 'S3', 'S4']},
  full:     {biomes: BIOMES, seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
+ // Piece 6, part 1 (land first): the three landscapes the new land is built
+ // on before the other twelve -- rolling parkland, links by the sea, and
+ // granite mountains -- each on the full tier's five seeds.
+ land:     {biomes: ['parkland', 'seaside', 'dmountain'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
 };
 
 // A settings object per course. `extra` overrides anything -- a sweep of one

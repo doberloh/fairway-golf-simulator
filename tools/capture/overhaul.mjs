@@ -531,6 +531,19 @@ export const VIEWS = [
  {name: 'line-across', hole: 0, when: 'afternoon', caption: '75 m up just inside the property line, looking out across it', cam: `w => ({x: w.halfX - 90, z: -w.halfZ * .2, yaw: 90, height: 75, pitch: -14})`},
  {name: 'overview', hole: 0, when: 'noon', caption: 'The whole course, noon', cam: `w => ({x: -w.halfX * .2, z: -w.halfZ * 1.05, yaw: 15, height: 240, pitch: -26})`},
  {name: 'overview-golden', hole: 0, when: 'golden', caption: 'The whole course, golden hour', cam: `w => ({x: -w.halfX * .2, z: -w.halfZ * 1.05, yaw: 15, height: 240, pitch: -26})`},
+ // PIECE 6, PART 1 (land first): the land's before and after. Opt-in, so a
+ // full run is no longer. `tee-N` stands on hole N's back tee at eye height,
+ // looking at the pin -- from the tee itself, not the hole's origin as
+ // `h1-tee` does, since tees are sited off the centre line. Holes past the
+ // course's own count are skipped (the seeded course is nine holes; pass
+ // `--course '{"holes":18}'` for the back nine). `land-air` is the whole
+ // property from 400 m above the ground, from the -z side looking along +z
+ // and down at 60 degrees, aimed at about the middle of the property (not
+ // yet seen: it may not hold a large property whole).
+ ...Array.from({length: 18}, (_, i) => ({name: `tee-${i + 1}`, optIn: true, hole: i, when: 'noon', caption: `Hole ${i + 1} from its back tee, eye height`,
+  cam: `w => { const h = w.holes[${i}], t = Object.values(h.tees)[0], p = h.toWorld(t), g = h.worldPin;
+   return {x: p.x, z: p.z, yaw: Math.atan2(g.x - p.x, g.z - p.z) * 180 / Math.PI, height: 1.8, pitch: -2.5}; }`})),
+ {name: 'land-air', optIn: true, hole: 0, when: 'noon', caption: 'The whole property from 400 m, looking down at 60 degrees', cam: `w => ({x: 0, z: -400 / Math.tan(Math.PI / 3), yaw: 0, height: 400, pitch: -60})`},
 ];
 const views = homes ? HOUSE_VIEWS : only ? VIEWS.filter(v => only.includes(v.name)) : VIEWS.filter(v => !v.optIn);
 
@@ -563,7 +576,10 @@ try {
   const built = Date.now() - t0;
   await p.addStyleTag({content: HIDE_HUD});
   let hole = 0;
+  const holeCount = await p.evaluate(() => window.__view.world?.holes?.length ?? Infinity);
   for (const v of views) {
+   // A `tee-N` view of a hole this course does not have.
+   if (v.hole >= holeCount) { console.log(`${biome}: ${v.name} skipped, the course has ${holeCount} holes`); continue; }
    if (v.hole !== hole) { await p.evaluate(h => window.lab.hole(h), v.hole); hole = v.hole; await p.waitForTimeout(4000); await p.addStyleTag({content: HIDE_HUD}); }
    // The hour first, then two frames (the renderer turns view.sunDir to the
    // new hour in its frame, updateDaylight), then the camera: a `look: 'sun'`

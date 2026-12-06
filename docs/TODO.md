@@ -1526,9 +1526,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     build plan is a local note
     (`docs/studies/fairway-1-0/PIECE-6-PART-1-PLAN.md`): twelve steps,
     Classic Parkland, Seaside Links and Desert Mountain first, pictures
-    for the owner and a stop before the other twelve. Being built now:
-    step 1 (two bench counts, tee height above the landing area and blind
-    tee shots, with "before" figures) and steps 2 and 3 (the land model
+    for the owner and a stop before the other twelve. **Step 1 is built
+    (6 December 2026):** the bench's `land` metric group and tier
+    (src/landing-view.js; `node tools/bench.mjs land --tier land`). On
+    the three landscapes as generator 105 makes them, 15 courses of 18
+    holes: 4 blind tee shots of 810, 14 tees more than 10 m above their
+    landing area, the highest back tee 19.5 m above it, the middle one
+    1.5 m. The "before" figures, pictures and a copy of the build are
+    local (`docs/studies/fairway-1-0/bench/`, `bench/shots/overhaul/p6-before/`,
+    `bench/ab/6-before/`). Being built now: steps 2 and 3 (the land model
     and the reading of it, as new modules nothing calls yet). The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
@@ -1572,6 +1578,17 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
 
+- [ ] **Steep fairway where a drive lands, mostly on Seaside Links** (found
+  6 December 2026 by the bench's new `land` group; not explained, not
+  fixed). On the `land` tier, nine holes, 58 landing-zone points stand on
+  fairway with nothing but fairway within 6 m and are 12 to 29% steep, 47
+  of them on Seaside, where the land before shaping (`world.land`) is 2 to
+  5% and the finished ground sits 0.3 to 6.9 m below it, 83 to 129 m from
+  a pond's centre and at least 75 m from any green. Something after `land`
+  cuts into the fairway there; the pond shelves in `shapedNoTees` are the
+  first suspect and are not confirmed. Piece 6's land work replaces this
+  shaping (landing areas eased to a gentle slope), so it is to be read
+  again on the new land rather than fixed on the old.
 - [ ] **A course's rating by the computer golfers is kept without the
   generator's version** (found 6 December 2026 by reading the code while
   piece 6 was mapped; not reproduced, not fixed). `ratingKey` in
