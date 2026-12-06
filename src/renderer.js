@@ -100,7 +100,7 @@ import {mistUniforms,applyMistTo,profileFor,mistDensities,bakeWaterField,setWate
 import {makeBloom} from './bloom.js';
 import {hideForProbe,restoreAfterProbe} from './water-bodies.js';
 import {reliefShade,reliefOverlay} from './map-relief.js';
-import {MAP_GROUND,wantsFineGround,fineGroundSize,fineGroundJob,gridAt} from './map-ground.js';
+import {MAP_GROUND,wantsFineGround,fineGroundSize,fineGroundJob,slicedJob,gridAt,mapMayAsk,groundJobPace,holeTileSharp,tileAffine,framingPastWorld} from './map-ground.js';
 import {makeTreeWay,AIM_PAST_OPACITY} from './tree-way.js';
 // The interface font, for text painted onto a canvas: the same one the page
 // uses (style.css --font-ui), so a sign on the course matches the HUD over it.
@@ -4646,40 +4646,85 @@ function mapLayers(canvas,key,w,h){
  if(c.fresh){c.key=key;for(const l of [c.base,c.over]){l.width=w;l.height=h;}}
  return c;
 }
-// THE BIG MAP'S FINE GROUND, BUILT BETWEEN FRAMES (map-ground.js
-// `fineGroundJob`; 5 December 2026). About half a million samples of the lie
-// on a 9-hole world, two seconds of work in one go: so one slice of
-// MAP_GROUND.slice ms a task, a task at a time, the frames drawn between them.
-// It runs only while a big map of THIS world keeps asking for it (a draw
-// within the last second): a world changed or left, or the map closed, and the
-// next slice finds that and stops, the half-built job kept on its world to
-// carry on if that map opens again. Whole, it becomes `world.mapGroundFine`,
-// the layer key changes and the map's next draw paints it. Nothing per frame
-// after that. `world.mapGroundStats` keeps what it cost (the capture reads it).
-let fineWorld=null,fineAsked=0;
-function fineGroundWanted(world){
- fineWorld=world;fineAsked=performance.now();
+// THE MAPS' GROUND, BUILT BETWEEN FRAMES (map-ground.js; 5 December 2026).
+// Every map of a world paints its ground from the same tiles: the coarse one
+// (150 by 150, `world.mapBackground`, its light `world.mapLight`) and the fine
+// one (the lie every 2 m: `world.mapGroundFine` lit for the big map,
+// `world.mapGroundFlat` unlit for the hole map, under its own relief film).
+// About half a million samples of the lie on a 9-hole world, two seconds of
+// work in one go: so they are built a slice a task, the frames drawn between
+// them, while a map of THIS world that a player can see keeps asking (a draw
+// within the last second; map-ground.js `groundJobPace`): at the big map's pace
+// while a big map asks, gently while only a corner map does. A world changed or
+// left, or every map hidden, and the next slice finds that and stops, the
+// half-built job kept on its world to carry on later. Whole, the layer key
+// changes and each map's next draw paints it. Nothing per frame after that.
+// `world.mapGroundStats` keeps what it cost (tools/capture/map-shots.mjs reads it).
+//
+// THE MAPS' COLOURS, written once for every map's ground (5 December 2026): each
+// ground's map colour taken as linear, lit, and written back as sRGB, so at
+// light 1 it is the hex it was written as. The hole map wrote the linear values
+// as bytes until then, a darker rust than the big map's tan for the same ground.
+function groundPalette(world){
+ if(world.mapPalette)return world.mapPalette;
+ const hexes=new Map(),flats=new Map(),col=new T.Color();
+ const base=hex=>{let v=hexes.get(hex);if(!v){const k=new T.Color(hex);v=[k.r,k.g,k.b];hexes.set(hex,v);}return v;};
+ const finish=(rgb,lit)=>{col.setRGB(rgb[0]*lit,rgb[1]*lit,rgb[2]*lit,T.LinearSRGBColorSpace).convertLinearToSRGB();return [col.r*255,col.g*255,col.b*255];};
+ const unlit=rgb=>{let v=flats.get(rgb);if(!v){v=finish(rgb,1);flats.set(rgb,v);}return v;};
+ const colourAt=(x,z,y)=>base(world.bio.shoreSand&&y<2?'#e9dec0':GROUNDS[world.surface(x,z)]?.map??world.bio.rough);
+ return world.mapPalette={base,finish,unlit,colourAt,water:finish(base('#6eb8c0'),.9)};
+}
+// THE COARSE TILE, a slice at a time or in one go (a big map drawn before it is
+// whole finishes it at once, as it always built it). Each texel is the code the
+// big map ran inline until 5 December, so its picture is the same bytes.
+function coarseGroundJob(world){
+ if(world.mapCoarseJob)return world.mapCoarseJob;
+ const n=MAP_GROUND.coarse,img=new ImageData(n,n),s=Math.max(world.halfX,world.halfZ)/75,light=new Float32Array(n*n);
+ const job=slicedJob(n*n,t=>{const i=t%n,j=(t-i)/n,x=(i/149*2-1)*world.halfX,z=(j/149*2-1)*world.halfZ,y=world.land(x,z),relief=y<0?1:reliefShade(y,world.land(x-s,z),world.land(x,z-s),s),lit=(.9+Math.min(Math.max(y,0),80)/500)*relief,color=new T.Color(y<0?'#6eb8c0':world.bio.shoreSand&&y<2?'#e9dec0':GROUNDS[world.surface(x,z)]?.map??world.bio.rough).multiplyScalar(lit).convertLinearToSRGB();light[t]=lit;img.data.set([color.r*255,color.g*255,color.b*255,255],t*4);});
+ job.finish=()=>{const tile=document.createElement('canvas');tile.width=tile.height=n;tile.getContext('2d').putImageData(img,0,0);world.mapBackground=tile;world.mapLight=light;world.mapCoarseJob=null;};
+ return world.mapCoarseJob=job;
+}
+function coarseGround(world){if(!world.mapBackground){const job=coarseGroundJob(world);job.run();job.finish();}return world.mapBackground;}
+const tileCanvas=(w,h,px)=>{const tile=document.createElement('canvas');tile.width=w;tile.height=h;tile.getContext('2d').putImageData(new ImageData(px,w,h),0,0);return tile;};
+let groundWorld=null,groundAsked=0,groundBigAsked=0;
+function groundWanted(world,big){
+ const now=performance.now();
+ if(groundWorld!==world){groundWorld=world;groundBigAsked=0;}
+ groundAsked=now;if(big)groundBigAsked=now;
  if(world.mapGroundFine||world.mapGroundSlicing)return;
- world.mapGroundSlicing=true;
- const step=()=>{
-  world.mapGroundSlicing=false;
-  if(world.mapGroundFine||fineWorld!==world||performance.now()-fineAsked>1000)return;
-  if(!world.mapLight){world.mapGroundSlicing=true;setTimeout(step,16);return;}
-  const t0=performance.now();
+ world.mapGroundSlicing=true;setTimeout(()=>groundSlice(world),0);
+}
+// One slice: the coarse tile first if no map has built it, then the fine one;
+// whole, its two canvases are made in two tasks (the unlit one first, the lit
+// one last, since the key and the stats hang on `mapGroundFine`).
+function groundSlice(world){
+ world.mapGroundSlicing=false;
+ const t0=performance.now(),pace=!world.mapGroundFine&&groundWorld===world?groundJobPace({now:t0,askedAt:groundAsked,bigAskedAt:groundBigAsked}):null;
+ if(!pace)return;
+ const clock=()=>performance.now();
+ let st=world.mapGroundStats;
+ if(!st){const {w:fw,h:fh}=fineGroundSize(world.halfX,world.halfZ);st=world.mapGroundStats={w:fw,h:fh,started:t0,slices:0,corner:0,work:0,longest:0};}
+ if(!world.mapLight){const job=coarseGroundJob(world);if(job.run(t0+pace.slice,clock)){job.finish();st.coarse=performance.now()-st.started;}}
+ else{
   let job=world.mapGroundJob;
-  if(!job){const {w:fw,h:fh}=fineGroundSize(world.halfX,world.halfZ),hexes=new Map(),col=new T.Color();
-   const base=hex=>{let v=hexes.get(hex);if(!v){const k=new T.Color(hex);v=[k.r,k.g,k.b];hexes.set(hex,v);}return v;};
-   const finish=(rgb,lit)=>{col.setRGB(rgb[0]*lit,rgb[1]*lit,rgb[2]*lit,T.LinearSRGBColorSpace).convertLinearToSRGB();return [col.r*255,col.g*255,col.b*255];};
-   job=world.mapGroundJob=fineGroundJob({w:fw,h:fh,halfX:world.halfX,halfZ:world.halfZ,land:(x,z)=>world.land(x,z),water:finish(base('#6eb8c0'),.9),finish,
-    colourAt:(x,z,y)=>base(world.bio.shoreSand&&y<2?'#e9dec0':GROUNDS[world.surface(x,z)]?.map??world.bio.rough),
-    lightAt:(u,v)=>gridAt(world.mapLight,MAP_GROUND.coarse,u,v)});
-   world.mapGroundStats={w:fw,h:fh,started:t0,slices:0,work:0,longest:0};}
-  const done=job.run(t0+MAP_GROUND.slice,()=>performance.now()),st=world.mapGroundStats;
-  if(done){const tile=document.createElement('canvas');tile.width=job.w;tile.height=job.h;const c=tile.getContext('2d'),img=c.createImageData(job.w,job.h);img.data.set(job.px);c.putImageData(img,0,0);world.mapGroundFine=tile;world.mapGroundJob=null;}
-  const t1=performance.now();st.slices++;st.work+=t1-t0;st.longest=Math.max(st.longest,t1-t0);
-  if(done)st.finished=t1;else{world.mapGroundSlicing=true;setTimeout(step,0);}
- };
- setTimeout(step,0);
+  if(!job){const p=groundPalette(world);
+   job=world.mapGroundJob=fineGroundJob({w:st.w,h:st.h,halfX:world.halfX,halfZ:world.halfZ,land:(x,z)=>world.land(x,z),water:p.water,finish:p.finish,unlit:p.unlit,colourAt:p.colourAt,
+    lightAt:(u,v)=>gridAt(world.mapLight,MAP_GROUND.coarse,u,v)});}
+  if(!job.done)job.run(t0+pace.slice,clock);
+  else if(!world.mapGroundFlat)world.mapGroundFlat=tileCanvas(job.w,job.h,job.flat);
+  else{world.mapGroundFine=tileCanvas(job.w,job.h,job.px);world.mapGroundJob=null;}
+ }
+ const t1=performance.now();st.slices++;if(pace.gap)st.corner++;st.work+=t1-t0;st.longest=Math.max(st.longest,t1-t0);
+ if(world.mapGroundFine)st.finished=t1;else{world.mapGroundSlicing=true;setTimeout(()=>groundSlice(world),pace.gap);}
+}
+// WHETHER THE PLAYER CAN SEE THE MAP, without a layout read per frame: an
+// IntersectionObserver per canvas says so when it changes (map-ground.js
+// `mapMayAsk`). A page without one counts every map as seen.
+const mapsWatched=new WeakSet();
+function mapOnScreen(canvas){
+ if(typeof IntersectionObserver!=='function')return true;
+ if(!mapsWatched.has(canvas)){mapsWatched.add(canvas);new IntersectionObserver(es=>{for(const e of es)canvas.mapOnScreen=e.isIntersecting;}).observe(canvas);}
+ return canvas.mapOnScreen;
 }
 export function drawMap(canvas,course,position,candidates=[],full=false,camera=null,aimPoint=null,time=0){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,world=course.world;
@@ -4717,9 +4762,15 @@ export function drawMap(canvas,course,position,candidates=[],full=false,camera=n
  // 60 ms a time on the owner's PC, twice a tee shot, three times as often
  // with three computer golfers (18 November 2026; RESEARCH *Frame rate with
  // computer golfers*).
+ // THE GROUND TILES (above): asked for by any map of this world a player can
+ // see; the big map (`fine`) builds them at its own pace and draws the lit fine
+ // tile, the hole map the unlit one, turned, wherever it is no coarser than its
+ // own sampling (`holeTile`). The corner course map keeps the coarse tile.
  const fine=full&&wantsFineGround(scale,world.halfX,world.halfZ);
- if(fine){fineGroundWanted(world);canvas.mapGroundStats=world.mapGroundStats;}
- const layers=mapLayers(canvas,`${worldKey(world)}|${course.hole}|${full?1:0}${fine&&world.mapGroundFine?'f':''}|${canvas.mapHeat!==false?1:0}|${w}x${h}|${transform.cx.toFixed(2)},${transform.cz.toFixed(2)},${transform.scale.toFixed(4)},${transform.focus??''}|${course.active??''}|${g.x},${g.z}|${course.pin?.x},${course.pin?.z}`,w,h);
+ if(mapMayAsk({connected:canvas.isConnected,onScreen:mapOnScreen(canvas),w,h,halfX:world.halfX,halfZ:world.halfZ}))groundWanted(world,fine);
+ canvas.mapGroundStats=world.mapGroundStats;
+ const holeTile=!full&&!!world.mapGroundFlat&&holeTileSharp(scale,w,h);
+ const layers=mapLayers(canvas,`${worldKey(world)}|${course.hole}|${full?1:0}${(full?fine&&world.mapGroundFine:holeTile)?'f':''}|${canvas.mapHeat!==false?1:0}|${w}x${h}|${transform.cx.toFixed(2)},${transform.cz.toFixed(2)},${transform.scale.toFixed(4)},${transform.focus??''}|${course.active??''}|${g.x},${g.z}|${course.pin?.x},${course.pin?.z}`,w,h);
  if(layers.fresh){const ctx=layers.base.getContext('2d');
  // Where a hole map is centred, in the world (the map capture lines the big map up with it).
  canvas.mapCentre=full?null:course.toWorld({x:transform.cx,z:transform.cz});
@@ -4729,10 +4780,25 @@ export function drawMap(canvas,course,position,candidates=[],full=false,camera=n
  // the rest in their map colours (grounds.js `map`), from the lie itself --
  // `surface` asked over a grid across the canvas -- so the map shows where a
  // ball would play from rock. Only the still layer, so only when it changes.
- if(!full&&(world.wild||world.fallenField||world.built)){
-  const N=96,tile=document.createElement('canvas');tile.width=tile.height=N;const tc=tile.getContext('2d'),img=tc.createImageData(N,N),col=new T.Color();
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=mapPosition(transform,(i+.5)/N*w,(j+.5)/N*h),p=course.toWorld(q),g=GROUNDS[world.surface(p.x,p.z)];if(!g)continue;col.set(g.map);img.data.set([col.r*255,col.g*255,col.b*255,255],(j*N+i)*4);}
-  tc.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(tile,0,0,w,h);
+ // In the big map's colours (`groundPalette`: the same ground, the same
+ // colour, sea and shore sand included). A coast draws it too, for its sea and
+ // sand. Past the world's edge it asks the lie as anywhere: the lie carries on
+ // out there (under the water on a coast's sea side, ground on its land sides),
+ // so the hole map never shows the course map's dark frame.
+ // Once the fine tile is whole and no coarser than this sampling, the hole map
+ // draws THAT instead, turned with the hole (`tileAffine`, from the same
+ // `mapPoint` the outlines use): the big map's own ground, the zoomed-in view
+ // of it, on every world. Where the framing reaches past the world (map-ground.js
+ // `framingPastWorld`) the tile has nothing, so this sampling goes under it.
+ if(!full){
+  const past=holeTile&&framingPastWorld([[0,0],[w,0],[0,h],[w,h]].map(([x,y])=>course.toWorld(mapPosition(transform,x,y))),world.halfX,world.halfZ);
+  if(holeTile?past:(world.wild||world.fallenField||world.built||world.bio.sea||world.bio.shoreSand)){
+   const N=MAP_GROUND.grid,tile=document.createElement('canvas');tile.width=tile.height=N;const tc=tile.getContext('2d'),img=tc.createImageData(N,N),pal=groundPalette(world);
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=mapPosition(transform,(i+.5)/N*w,(j+.5)/N*h),p=course.toWorld(q),y=world.land(p.x,p.z);if(!Number.isFinite(y))continue;const c=y<0?pal.water:pal.unlit(pal.colourAt(p.x,p.z,y));img.data.set([c[0],c[1],c[2],255],(j*N+i)*4);}
+   tc.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(tile,0,0,w,h);
+  }
+  if(holeTile){const t=world.mapGroundFlat,a=tileAffine((x,z)=>mapPoint(transform,course.toLocal({x,z})),world.halfX,world.halfZ,t.width,t.height);
+   ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.transform(...a);ctx.drawImage(t,0,0);ctx.restore();}
  }
  // RELIEF ON THE HOLE MAP (map-relief.js; the owner, 8 November 2026): the same light from the top
  // left of the screen, as a dark and light film over the ground (the holes are drawn over it). The
@@ -4752,12 +4818,14 @@ export function drawMap(canvas,course,position,candidates=[],full=false,camera=n
  // RELIEF (map-relief.js; the owner, 8 November 2026): lit from the top left of the SCREEN, and
  // the map turns the world through 180 degrees (`mapPoint` negates both axes), so the pixel to the
  // right on screen is the ground at -x and the one below it the ground at -z.
- if(full){if(!world.mapBackground){const tile=document.createElement('canvas');tile.width=tile.height=150;const c=tile.getContext('2d'),img=c.createImageData(150,150),s=Math.max(world.halfX,world.halfZ)/75,light=new Float32Array(150*150);for(let j=0;j<150;j++)for(let i=0;i<150;i++){const x=(i/149*2-1)*world.halfX,z=(j/149*2-1)*world.halfZ,y=world.land(x,z),relief=y<0?1:reliefShade(y,world.land(x-s,z),world.land(x,z-s),s),lit=(.9+Math.min(Math.max(y,0),80)/500)*relief,color=new T.Color(y<0?'#6eb8c0':world.bio.shoreSand&&y<2?'#e9dec0':GROUNDS[world.surface(x,z)]?.map??world.bio.rough).multiplyScalar(lit).convertLinearToSRGB(),k=(j*150+i)*4;light[j*150+i]=lit;img.data.set([color.r*255,color.g*255,color.b*255,255],k);}c.putImageData(img,0,0);world.mapBackground=tile;world.mapLight=light;}
+ // The coarse tile (`coarseGroundJob`, above): finished here in one go if no
+ // corner map's slices have finished it already.
+ if(full){coarseGround(world);
   // THE BIG MAP'S FINE GROUND (map-ground.js): the 150-texel tile above puts a
   // sample every 10 m, a speckle of squares once the map is drawn large. A map
   // that draws those texels 4.5 canvas pixels or more gets the fine tile (the lie
   // every 2 m, unsoftened, like the hole map's own ground) once it is whole;
-  // until then the small one. `fineGroundWanted` builds it a slice at a time.
+  // until then the small one. `groundWanted` builds it a slice at a time.
   const ground=fine&&world.mapGroundFine||world.mapBackground;
   // PLACED THROUGH `tilePlacement`, LIKE EVERY OTHER TILE ON THIS MAP.
   //
