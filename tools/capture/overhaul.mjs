@@ -543,7 +543,11 @@ export const VIEWS = [
  ...Array.from({length: 18}, (_, i) => ({name: `tee-${i + 1}`, optIn: true, hole: i, when: 'noon', caption: `Hole ${i + 1} from its back tee, eye height`,
   cam: `w => { const h = w.holes[${i}], t = Object.values(h.tees)[0], p = h.toWorld(t), g = h.worldPin;
    return {x: p.x, z: p.z, yaw: Math.atan2(g.x - p.x, g.z - p.z) * 180 / Math.PI, height: 1.8, pitch: -2.5}; }`})),
- {name: 'land-air', optIn: true, hole: 0, when: 'noon', caption: 'The whole property from 400 m, looking down at 60 degrees', cam: `w => ({x: 0, z: -400 / Math.tan(Math.PI / 3), yaw: 0, height: 400, pitch: -60})`},
+ {name: 'land-air', optIn: true, hole: 0, when: 'noon', caption: 'The middle of the property from 400 m, looking down at 60 degrees', cam: `w => ({x: 0, z: -400 / Math.tan(Math.PI / 3), yaw: 0, height: 400, pitch: -60})`},
+ // `land-air` holds only the middle of a nine-hole property (seen 6 December
+ // 2026). `land-top` is the whole of it from straight above, as high as the
+ // property is wide (PLACED: 2.2 times its larger half-size).
+ {name: 'land-top', optIn: true, hole: 0, when: 'noon', caption: 'The whole property from straight above', cam: `w => ({x: 0, z: 0, yaw: 0, height: 2.2 * Math.max(w.halfX, w.halfZ), pitch: -89})`},
 ];
 const views = homes ? HOUSE_VIEWS : only ? VIEWS.filter(v => only.includes(v.name)) : VIEWS.filter(v => !v.optIn);
 
