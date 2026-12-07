@@ -1567,10 +1567,23 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     bench's tilted collar); not seen in the game (RESEARCH.md, *The
     turf's rumple eased (generator 109)*). **The whole suite was run on
     generator 109 (6 December 2026, 297 files, 2,324 tests, 3 failing,
-    the three named below). Next: the build and the whole smoke run,
-    pictures for the owner and a stop.** No timing was taken at 108 or
-    109 (the owner was gaming): the wait when a course is made and the
-    frame rate are owed with the card free.
+    the three named below). The whole smoke run was made on its build
+    beside a running game (6 December 2026): 54 of 55, `floodlit-night`
+    failing twice on "switching the floodlights on froze the picture for
+    1100 ms", a timed check that failed the same way beside a game on
+    0.9.24's build; it is owed again with the card free. The three
+    landscapes are pictured for the owner (the looks page), with four
+    questions on the work page, and the work is stopped at step 8 until
+    they answer.** No timing was taken at 108 or 109 (the owner was
+    gaming): the wait when a course is made and the frame rate are owed
+    with the card free, **and the other twelve landscapes do not start
+    before the wait is timed** (the picture tool's own note of how long
+    a 9-hole course took to appear, beside the game and no measurement,
+    read about half as long again on Classic Parkland and Seaside
+    Links). `tools/layout-engines.mjs` at 109: Chromium and WebKit lay
+    the same holes as Node on its 18 cases, Firefox would not launch; it
+    reads the hole finder only, so whether a pond is sited the same in
+    every engine since generator 108 is not checked.
     - **Blind tee shots are still above the old game: 9 of 810 against 4**
       (15 courses, 18 holes; 25 at generator 108; 16 of 405 at 9 holes
       against 6); tees more than 10 m above their landing 13 against 14.
