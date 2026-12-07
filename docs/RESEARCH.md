@@ -28421,6 +28421,98 @@ tipping to water 0, ponds 85, a tree or bush in a tee shot or its view 0;
 at 9 holes 16, 12, 6, 10 and 0; rules all clear. The fingerprint moved
 Classic Parkland, Desert Mountain and Seaside Links only.
 
+### Step 9 against the game before piece 6: the wait and the frames
+
+7 December 2026, with no game on the card (the gate read 0.1 to 2.5% before
+every case). A is the build before piece 6 (main 35d75c6e, kept as
+`bench/ab/6-before/`), B the build at generator 113 (commit 89f9a6d6,
+`bench/ab/6-step9/`). Nothing was optimised: the owner's terms for piece 6
+are to note the total and review it. **Land first lays out different holes
+for one seed, so a tee in A and the same tee in B are two different views;
+only a mean over many views compares the courses.**
+
+**The wait outside the game** (`tools/gen-time.mjs`, 18 holes, the median of
+three courses, each side timed twice, at generator 112): Classic Parkland
+5.28 and 5.88 s before, 6.24 and 6.88 s now; Seaside Links 6.77 and 7.34 s
+before, 6.96 and 6.95 s now; Desert Mountain 7.93 and 8.97 s before, 6.25
+and 6.43 s now.
+
+**The wait in the game** (`tools/frame-ab.mjs`'s course load, 9 holes, seed
+PROFILE, the median of four loads a build, one line a job):
+
+| landscape | tier | before | now |
+|---|---|---|---|
+| Desert Mountain | Ultra | 17.42 s | 15.43 s (loads of 10 to 19 s on both) |
+| Desert Mountain | High | 13.45 s | 10.45 s |
+| Desert Mountain | Medium | 12.76 s | 10.11 s |
+| Desert Mountain | Low | 12.80 s | 9.83 s |
+| Desert Mountain | Phone | 12.93 s | 10.21 s |
+| Classic Parkland | Ultra | 11.28 s, 12.08 s | 11.75 s, 13.50 s |
+| Classic Parkland | Medium | 10.67 s, 12.21 s | 11.26 s, 14.04 s |
+| Classic Parkland | Low | 10.49 s | 11.37 s |
+| Seaside Links | Ultra | 16.72 s, 20.57 s | 17.43 s, 24.66 s (the second job's loads ran 17 to 25 s on both) |
+| Seaside Links | Medium | 14.13 s, 13.89 s | 15.28 s, 15.22 s |
+
+Classic Parkland 4 to 15% longer, Seaside Links 4 to 10% longer (20% in the
+scattered job), Desert Mountain 11 to 23% shorter. The owner's line for a
+massive slowdown of the wait is PLACED at half as long again on an 18; none
+of this is near it. An 18 was not timed in the game.
+
+**Frames, three tees** (`--rounds 4 --frames 400 --settle 600 --spots
+tee1,tee5,tee9`, 1600 x 900 at 2, the best-load line, B against A):
+
+| landscape | tier | tee 1 | tee 5 | tee 9 |
+|---|---|---|---|---|
+| Desert Mountain | Ultra | 2.28 to 1.51 ms, -33.9% | 1.85 to 1.37, -26.0% | 2.33 to 1.42, -39.2% |
+| Desert Mountain | High | -38.0% | -30.3% | -41.8% |
+| Desert Mountain | Medium | -34.2% | -32.3% | -39.3% |
+| Desert Mountain | Low | -30.9% | -39.0% | -45.5% |
+| Desert Mountain | Phone | -25.1% | -47.6% | -29.1% |
+| Classic Parkland | Ultra | -2.8% | 1.53 to 1.90 ms, +24.3% | -4.3% |
+| Classic Parkland | Medium | +7.9% | +15.1% | +2.7% |
+| Classic Parkland | Low | +9.4% | +9.7% | +4.2% |
+| Seaside Links | Ultra | +11.9% | +4.9% | +10.3% |
+| Seaside Links | Medium | +15.8% | +3.3% | -7.8% |
+
+Desert Mountain draws far less: 17.4 million triangles from tee 1 on Ultra
+before, 6.6 million now (the land-first property is smaller and holds fewer
+trees). On Low and Phone the card was never the limit (0.2 to 0.6 ms a
+frame, 31 to 66% busy), so those percentages are the card's work, not a
+frame rate a player would see change.
+
+**Frames, all nine tees and the overview** (the same settings; spots `tee2`
+to `tee8` were added to the tool for this), run because single tees on
+Classic Parkland and Seaside Links read past the 10% PLACED as massive:
+
+| landscape | tier | tees 1 to 9, B against A | overview | mean of the ten spots |
+|---|---|---|---|---|
+| Classic Parkland | Ultra | -2.8, -3.4, -8.9, -16.6, +24.2, -23.4, -23.3, +1.0, -5.2% | 3.64 to 3.16 ms, -13.2% | 2.12 to 1.94 ms, -8.5% |
+| Classic Parkland | Medium | +8.0, +6.6, -0.8, -10.3, +14.7, -14.8, -10.9, -0.7, +2.6% | 2.12 to 2.34 ms, +10.5% | 1.11 to 1.09 ms, -2.1% |
+| Seaside Links | Ultra | +13.6, +61.1, -24.9, -8.8, +2.4, +25.5, +23.5, -1.2, +7.8% | 4.01 to 3.51 ms, -12.4% | 2.95 to 2.83 ms, -4.1% |
+| Seaside Links | Medium | +15.1, +44.2, -13.9, -5.3, +3.2, -14.2, +5.6, +5.7, -7.6% | 2.45 to 2.17 ms, -11.1% | 1.14 to 1.14 ms, +0.2% |
+
+Read as: the courses as wholes are level or faster; what differs is which
+hole is heavy. Tee 5 on Classic Parkland was the old course's lightest view
+(1.53 ms) and is an ordinary one on the new (1.91 ms). **The one view that
+stands out is tee 2 of the new Seaside course:** 2.95 ms on Ultra and
+1.27 ms on Medium, against 1.63 to 2.28 and 0.82 to 1.17 ms for the new
+course's other tees and 2.17 and 1.17 ms for the old course's heaviest; not
+traced. Classic Parkland's overview on Medium is 10.5% slower (on Ultra
+13.2% faster); not traced. Many Seaside and Medium spots never had the card
+as their limit (the tool's own warning), and Seaside's loads on Ultra ran
+in two modes on both builds, so its figures scatter more than the usual 2%.
+Seaside has occasional long frames in both builds (worst 79 and 94 ms
+before, 58 and 69 ms now; p99 from 9.4 to 31.9 ms on Ultra and 49.8 to
+35.8 ms on Medium in the nine-tee job, 5.8 to 5.5 and 3.6 to 2.1 ms in the
+three-tee job); not traced.
+
+**What this does not separate:** the cost of step 9's own looks (native
+ground between tee and fairway, trees closer round the tees) from the cost
+of the new layouts. A build at generator 109 against 113 lays out the same
+holes and would; it was not made. **Not measured:** High, Low and Phone on
+Seaside Links; High and Phone on Classic Parkland; an 18-hole course in the
+game; any device but this desktop.
+
 ### Tee complexes
 
 **Types on real courses.**

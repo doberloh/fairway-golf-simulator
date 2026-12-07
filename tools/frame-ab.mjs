@@ -89,6 +89,16 @@ const SPOTS = {
  tee1: {camera: {hole: 0, along: -4, height: 1.8, look: 'pin'}},
  tee5: {camera: {hole: 4, along: -4, height: 1.8, look: 'pin'}},
  tee9: {camera: {hole: 8, along: -4, height: 1.8, look: 'pin'}},
+ // EVERY TEE OF THE FRONT NINE (Fairway 1.0, piece 6, 7 December 2026): when
+ // the two builds lay out different holes for one seed (land first does), one
+ // tee is a different view on each side and three tees say little. All nine,
+ // and their mean, compare the courses.
+ tee2: {camera: {hole: 1, along: -4, height: 1.8, look: 'pin'}},
+ tee3: {camera: {hole: 2, along: -4, height: 1.8, look: 'pin'}},
+ tee4: {camera: {hole: 3, along: -4, height: 1.8, look: 'pin'}},
+ tee6: {camera: {hole: 5, along: -4, height: 1.8, look: 'pin'}},
+ tee7: {camera: {hole: 6, along: -4, height: 1.8, look: 'pin'}},
+ tee8: {camera: {hole: 7, along: -4, height: 1.8, look: 'pin'}},
  sun: {camera: {hole: 0, along: 60, height: 3, look: 'sun', pitch: 'sun'}},
  overview: {view: 'overview'},
  // FREE FLIGHT (the owner, 9 November 2026: "when in fly cam we need to have a

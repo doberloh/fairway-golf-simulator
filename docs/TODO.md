@@ -1575,14 +1575,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     beside a running game (6 December 2026): 54 of 55, `floodlit-night`
     failing twice on "switching the floodlights on froze the picture for
     1100 ms", a timed check that failed the same way beside a game on
-    0.9.24's build; it is owed again with the card free. The three
+    0.9.24's build; with the card free at generator 113 (7 December
+    2026) it passed, in a whole run of 55 of 55. The three
     landscapes are pictured for the owner (the looks page), with four
     questions on the work page.** **The owner looked on 6 December 2026
     and asked for three changes, step 9:** (1) **par 3s of varied
     fairway length, and no fairway at all with a bigger green**
     (generator 110): BUILT, counted and tested, not seen in the game
-    (RESEARCH.md, *Par 3 fairways of varied length*); its pictures and
-    the whole suite and smoke are owed; (2) **desert, or a landscape's
+    (RESEARCH.md, *Par 3 fairways of varied length*); pictured for the
+    owner at generator 113; (2) **desert, or a landscape's
     own carry ground, from the tees to the fairway** (generator 111):
     BUILT, counted and tested, not seen in the game (RESEARCH.md, *The
     ground between the tees and the fairway*): Desert Mountain's floor
@@ -1601,7 +1602,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     at most; Classic Parkland's "open only" record changes nothing on
     the seeds counted (its native field lies away from the strips); the
     other twelve landscapes' records are written for when they are
-    switched. Its pictures, the whole suite and smoke are owed; (3) **trees closer round the tees** (generator 112):
+    switched. Pictured for the owner at generator 113; (3) **trees closer round the tees** (generator 112):
     BUILT, counted and tested, not seen in the game (RESEARCH.md, *The
     tee frame (generator 112)*): on a land-first course two more trees
     are offered 6.8 to 20 m from a tee beside each candidate of the open
@@ -1612,14 +1613,30 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     91-158%; **Seaside Links barely moved** (37-105% to 37-111%: its
     `woods` rule turns trees away from the holes, so the frame finds
     almost none to plant) -- whether Seaside's tees should be planted
-    closer too is for the owner. Its pictures, the whole suite and
-    smoke are owed. No timing was taken at 108 or 109 (the owner was
-    gaming): the wait when a course is made and the frame rate are owed
-    with the card free, **and the other twelve landscapes do not start
-    before the wait is timed** (the picture tool's own note of how long
-    a 9-hole course took to appear, beside the game and no measurement,
-    read about half as long again on Classic Parkland and Seaside
-    Links). `tools/layout-engines.mjs` at 109: Chromium and WebKit lay
+    closer too is for the owner. Pictured for the owner at generator 113.
+    **The gate was passed at generator 113 with the card free (7
+    December 2026):** the whole suite (299 files, 2,343 tests; red, the
+    two `paths` tests named below and nothing else, after
+    `waterways-tours` was corrected for a par 3 with no fairway, a
+    failure the per-step runs had missed since generator 110), the
+    build, and the whole smoke run, 55 of 55 with `floodlit-night`. **The
+    wait and the frame rate were measured the same night against the
+    build before piece 6** (RESEARCH.md, *Step 9 against the game before
+    piece 6: the wait and the frames*): outside the game an 18 takes
+    about what it did (Classic Parkland about a second longer, Desert
+    Mountain about a quarter shorter); in the game a 9-hole course takes
+    4 to 15% longer to appear on Classic Parkland and 4 to 10% on
+    Seaside Links, 11 to 23% less on Desert Mountain; frames over all
+    nine tees and the overview read 9% faster to level on Classic
+    Parkland and Seaside Links (Ultra, Medium) and 25 to 47% faster on
+    Desert Mountain (all five tiers), with single tees from 25% faster
+    to 61% slower because the two builds lay out different holes.
+    Nothing was optimised (the owner's terms). **Not measured:** High,
+    Low and Phone on Seaside Links, High and Phone on Classic Parkland;
+    Seaside's occasional long frames (up to 94 ms, in both builds) were
+    not traced. The picture tool's earlier note of a course taking half
+    as long again to appear was the owner's game on the card, not the
+    course. `tools/layout-engines.mjs` at 109: Chromium and WebKit lay
     the same holes as Node on its 18 cases, Firefox would not launch; it
     reads the hole finder only, so whether a pond is sited the same in
     every engine since generator 108, and a par 3's kind and its bigger
@@ -1650,9 +1667,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       to 2.9 m) and 10 of 108 by fallback (Parkland 5 and 3, Seaside 4
       and 2); rung 4 still on Seaside S2 at 9 holes. The search box's
       open share (.95) is a knife edge: 1.0 sent a seed to rung 4.
-    - **Not measured:** the wait in the game (each ground worker re-runs
-      the layout; outside the game an 18 takes 4.1 to 4.7 s, against 3.7
-      to 5.6 s before piece 6) and frames.
+    - **The wait in the game and the frames were measured at generator
+      113** (each ground worker re-runs the layout; the figures are in
+      the step 9 paragraph above and in RESEARCH.md, *Step 9 against the
+      game before piece 6: the wait and the frames*).
     - **A pond is kept clear of the landing; what it cost is to be judged
       on pictures (generator 108, 6 December 2026; not seen in the
       game).** A fairway sat on a pond's bank and tipped a good drive
