@@ -1084,7 +1084,8 @@ export function inTeeFan(fans,x,z,pad=0){
 //
 // What keeps it safe is that two other rules already do the real work: nothing
 // may stand on mown turf, and nothing may stand in the launch corridor. Trees
-// grow right up to the apron behind and beside the pad, and not in front of it.
+// grow right up to the apron behind and beside the pad, and not in front of it
+// (on a land-first course, a crown's width short of it: `crowdsTee`, below).
 // THE TEE RAMP IS A SHARE OF THE HOLE'S OWN WIDTH, NOT A NUMBER OF METRES.
 //
 // `teeFloor` was -20 m flat, and the quantity it is compared against scales with
@@ -1100,6 +1101,23 @@ export function inTeeFan(fans,x,z,pad=0){
 // keeps a sensible floor on the narrowest holes, where half of very little is
 // not enough room for anything.
 export const EDGE={floor:5,soft:18,teeSpan:-3,teeFloorMin:-20,teeSoft:5,teeZone:45};
+// THE TEE FRAME (piece 6, step 9; land first only): beside every candidate of
+// the open scatter, `share` more drawn between the apron's clearance and
+// `reach` m of a tee (trees only), so a tee's surround is offered about
+// (1 + share) times the scatter's candidates there. `reach` 20 m is the ring
+// tests/tee-corridor.test.mjs measures; `share` 2 brought Parkland's tee
+// surround from 43-61% of course density to 70-105% (0.8 left two seeds under
+// 60%, 1.5 a mean of 78%). Both PLACED (RESEARCH, *The tee frame*).
+export const TEE_FRAME={share:2,reach:20};
+// A crown keeps off a tee's pad and apron: no trunk nearer a tee's centre than
+// the apron's half-diagonal plus the crown's radius -- a circle round the
+// apron, so the rule is a little wider than the apron in front and behind.
+// Land first only (course.js's scatter and redwood rings).
+export const TEE_CROWN_CLEAR=Math.hypot(TEE_APRON.x,TEE_APRON.z);
+export function crowdsTee(corridors,x,z,crown=0){
+ for(const c of corridors)if(Math.hypot(c.x-x,c.z-z)<TEE_CROWN_CLEAR+crown)return true;
+ return false;
+}
 export const FEATURE={gap:13,greenKeep:75,minHalf:15,standoff:130};
 export const LAUNCH={near:8,angle:9*Math.PI/180,reach:210,apexShare:30/210};
 // Every tee of every hole, as a world-space ray. Built once and reused: the
@@ -3134,7 +3152,7 @@ export function* generateWorldSteps(settings={},options={}){
   for(const c of launch){const d=Math.hypot(c.x-x,c.z-z);if(d<best)best=d;}
   return best;
  };
- const rng=random(s.seed+':ecology'),pick=()=>{let r=rng();for(const[k,f]of bio.plants){r-=f;if(r<=0)return k;}return bio.plants[0][0];};
+ const rng=random(s.seed+':ecology'),pick=(R=rng)=>{let r=R();for(const[k,f]of bio.plants){r-=f;if(r<=0)return k;}return bio.plants[0][0];};
  // A species may be understorey: a third number scales its height, so a biome
  // can have a mid-storey under its giants instead of everything reaching the
  // same canopy. Without it the redwood grove's cedars were also 380 feet tall,
@@ -3179,6 +3197,7 @@ export function* generateWorldSteps(settings={},options={}){
    if(keep>0&&Math.min(...guards.map(g=>Math.hypot(x-g.x,z-g.z)))<keep+GREEN.ramp)continue;
    const h=t.h*(.72+.26*u(17+k)),stem={x,z,y:height(x,z),h,r:t.r*.8,shade:u(24+k),kind:t.kind,hole:t.hole??n?.h?.hole,stand:true};
    if(blocksLaunch(launch,x,z,stem.y,stem.y+h,trunkGirth(stem)+1.2)||inTeeFan(fans,x,z,trunkGirth(stem))||onLip(stem))continue;
+   if(landFirst&&crowdsTee(launch,x,z,crownRadius(stem)))continue;
    // The crowns close over a ring; only the trunks keep apart.
    if(!roomFor(stem,0))continue;
    const key=cellKey(x,z);if(!placed.has(key))placed.set(key,[]);placed.get(key).push(stem);
@@ -3256,13 +3275,16 @@ export function* generateWorldSteps(settings={},options={}){
  // a pond's or lake's water -- never the sea -- within 8 m of its shore
  // (PLACED). Only a landscape that names one tests it, so no other moves.
  const inShallows=(kind,x,z)=>!!bio.inWater?.includes(kind)&&surface(x,z)==='water'&&!isSea(x,z)&&[[8,0],[-8,0],[0,8],[0,-8]].some(([dx,dz])=>surface(x+dx,z+dz)!=='water');
- for(let i=0;i<count*6&&trees.length-ringStems<count;i++){const x=(rng()-.5)*halfX*2,z=(rng()-.5)*halfZ*2,n=nearest(x,z),kind=pick();if(builtOn(x,z)||!(allows(surface(x,z),'trees')||inShallows(kind,x,z))||n.d>135+30*Math.sin(x/95+phase)*Math.cos(z/140)||height(x,z)<.8)continue;if(rng()>(.64+.3*Math.sin(x/55+phase)*Math.cos(z/67)))continue;if(bio.landform&&rng()>landform.treeKeep(x,z))continue;
+ // ONE CANDIDATE OF THE OPEN SCATTER, judged by every rule below and planted
+ // if it passes; `R` is the stream it draws from (the ecology stream, or the
+ // tee frame's own below). A refusal is a `return`.
+ const plantOne=(R,x,z,n,kind)=>{if(builtOn(x,z)||!(allows(surface(x,z),'trees')||inShallows(kind,x,z))||n.d>135+30*Math.sin(x/95+phase)*Math.cos(z/140)||height(x,z)<.8)return;if(R()>(.64+.3*Math.sin(x/55+phase)*Math.cos(z/67)))return;if(bio.landform&&R()>landform.treeKeep(x,z))return;
   // WOODS BEHIND THE DUNES (biomes.js `woods`): a tree near the holes is
   // mostly turned away, so the ground beside play stays open dune and the
   // trees mass up farther back. Ground plants are exempt. The draw is taken
   // only when a biome sets `woods`, so no other biome's planting moves.
-  if(bio.woods&&!GROUND_PLANTS.has(kind)&&rng()>bio.woods.floor+(1-bio.woods.floor)*smooth((n.d-bio.woods.from)/(bio.woods.to-bio.woods.from)))continue;
-  const small=GROUND_PLANTS.has(kind),{h,r}=treeSize(kind,rng(),rng());
+  if(bio.woods&&!GROUND_PLANTS.has(kind)&&R()>bio.woods.floor+(1-bio.woods.floor)*smooth((n.d-bio.woods.from)/(bio.woods.to-bio.woods.from)))return;
+  const small=GROUND_PLANTS.has(kind),{h,r}=treeSize(kind,R(),R());
   // The soft edge. Drawn before anything else is decided about this candidate,
   // so a rejection here costs one number and not a whole tree's worth of them.
   {
@@ -3286,20 +3308,24 @@ export function* generateWorldSteps(settings={},options={}){
     const keep=greenKeepOut(guards,x,z,closeness);
     if(keep>0){
      const dg=Math.min(...guards.map(g=>Math.hypot(x-g.x,z-g.z)));
-     if(dg<keep)continue;
-     if(dg<keep+GREEN.ramp&&rng()>smooth((dg-keep)/GREEN.ramp))continue;
+     if(dg<keep)return;
+     if(dg<keep+GREEN.ramp&&R()>smooth((dg-keep)/GREEN.ramp))return;
     }else{
      const tee=teeNear(x,z)<EDGE.teeZone;
      // The hole's own half-width where this ground sits, so the ramp tracks a
      // corridor that widens instead of being a fixed number of metres beside it.
      const floor=tee?Math.min(EDGE.teeFloorMin,EDGE.teeSpan*(n.h?.width?.(Math.max(0,n.p?.z??0))??EDGE.soft)):EDGE.floor;
      const soft=tee?EDGE.teeSoft:EDGE.soft;
-     if(n.d<floor)continue;
-     if(n.d<soft&&rng()>smooth((n.d-floor)/(soft-floor)))continue;
+     if(n.d<floor)return;
+     if(n.d<soft&&R()>smooth((n.d-floor)/(soft-floor)))return;
     }
    }
   }
-  const tree={x,z,y:height(x,z),h,r,shade:rng(),kind,hole:n.h.hole};
+  const tree={x,z,y:height(x,z),h,r,shade:R(),kind,hole:n.h.hole};
+  // NO CROWN OVER A TEE (piece 6, step 9; land first only): a tree's crown
+  // keeps off the pad and its apron (`crowdsTee`). Asked after every draw is
+  // taken, so a refusal moves no stream.
+  if(landFirst&&!small&&crowdsTee(launch,x,z,crownRadius(tree)))return;
   // Ground cover threads between the trunks and needs no room of its own.
   // A ground plant is ankle height with no trunk, so nothing can hit it and it
   // is exactly what should still grow in front of a tee.
@@ -3308,17 +3334,47 @@ export function* generateWorldSteps(settings={},options={}){
   // trunk up to 3.6 m across could stand half inside the view from the back
   // tees with its centre just outside it. Measured across 35 planted courses,
   // 154 trunks were over that line.
-  if(!small&&(blocksLaunch(launch,x,z,tree.y,tree.y+h,trunkGirth(tree)+1.2)||inTeeFan(fans,x,z,trunkGirth(tree))))continue;
+  if(!small&&(blocksLaunch(launch,x,z,tree.y,tree.y+h,trunkGirth(tree)+1.2)||inTeeFan(fans,x,z,trunkGirth(tree))))return;
   // A bush is under the ball but can still stand in the golfer's eye line. It
   // was exempt from both tests above, and 232 of them stood in a tee's view on
   // 12 planted courses (12 October 2026). Low cover still grows in front of a
   // tee; only cover whose top rises above the sightline is refused.
-  if(small&&(blocksView(launch,x,z,tree.y+h,r)||coverTooSteep(x,z,r,kind,h)))continue;
-  if(!small&&CROWN_SHARE&&!roomFor(tree))continue;
-  if(onLip(tree))continue;
+  if(small&&(blocksView(launch,x,z,tree.y+h,r)||coverTooSteep(x,z,r,kind,h)))return;
+  if(!small&&CROWN_SHARE&&!roomFor(tree))return;
+  if(onLip(tree))return;
   if(!small){const key=cellKey(x,z);if(!placed.has(key))placed.set(key,[]);placed.get(key).push(tree);}
   trees.push(tree);
   clumpRound(tree,n);
+ };
+ // THE TEE FRAME (piece 6, step 9; the owner, 6 December 2026, of the tee
+ // surrounds against the woods: "B: Too bare. Plant closer around the tees").
+ // On a land-first course the property is cut to what the holes need, so the
+ // far, empty rough that used to dilute the course average is gone, and the
+ // surround of a tee -- two thirds of it the tee shot and its view, which stay
+ // empty -- read bare against the rest. So, beside each candidate of the
+ // scatter, the tee frame offers `TEE_FRAME.share` more, from the apron's
+ // clearance (`TEE_CROWN_CLEAR`) out to `TEE_FRAME.reach` m of a tee, the
+ // distance drawn evenly (not by area), so more fall close in. Each is judged
+ // by exactly the rules any tree is: the shot, the fan, the view, a green's
+ // approach, the pad and apron. They count toward the scatter's target, so
+ // trees move to the tees rather than multiply. Its own stream, so the
+ // ecology stream's candidates are the same ones in the same order; no other
+ // landscape draws it. TREES ONLY: ground cover is free of the shot rules and
+ // already stands thick by a tee on the sandy landscapes; offering it put
+ // Seaside's and Desert Mountain's surrounds at 140-216% of their courses'.
+ const frameRng=landFirst&&launch.length?random(s.seed+':teeframe'):null;
+ const frameRate=frameRng?TEE_FRAME.share*launch.length*Math.PI*TEE_FRAME.reach**2/(4*halfX*halfZ):0;
+ let frameDue=0;
+ for(let i=0;i<count*6&&trees.length-ringStems<count;i++){
+  const x=(rng()-.5)*halfX*2,z=(rng()-.5)*halfZ*2,n=nearest(x,z),kind=pick();
+  plantOne(rng,x,z,n,kind);
+  if(!frameRng)continue;
+  for(frameDue+=frameRate;frameDue>=1&&trees.length-ringStems<count;frameDue--){
+   const c=launch[Math.floor(frameRng()*launch.length)],a=frameRng()*Math.PI*2,d=TEE_CROWN_CLEAR+frameRng()*(TEE_FRAME.reach-TEE_CROWN_CLEAR);
+   const fx=c.x+Math.cos(a)*d,fz=c.z+Math.sin(a)*d,fk=pick(frameRng);
+   if(GROUND_PLANTS.has(fk)||Math.abs(fx)>halfX||Math.abs(fz)>halfZ)continue;
+   plantOne(frameRng,fx,fz,nearest(fx,fz),fk);
+  }
  }
  // UNCLEARED STANDS (stands.js; the cartoon overhaul): the woods round the
  // property and between the holes that were never cut, planted densely from

@@ -27322,11 +27322,14 @@ each was** (none a fault a player meets):
   between low and high ground fell from 16.5 m to 9.7 m, under twice
   Florida Palms' 5.5 m; the land's relief is to be raised, not the test
   loosened), tee-corridor (trees near a tee are unchanged in number, but
-  the same trees on a smaller property doubled the course's density, 7.0
-  to 14.3 a hectare, so the ratio fell from 84% to 50%; to be judged on
-  pictures), and corridor-seam's Seaside ST-1 (too few places left where
+  the same trees on a smaller property doubled the course's density per
+  hectare of rough, 7.0 to 14.3, so the ratio fell from 84% to 50% --
+  measured again at generator 111, most of that doubling is the far,
+  unplanted rough leaving the property, not trees standing closer: *The
+  tee frame (generator 112)*, below), and corridor-seam's Seaside ST-1 (too few places left where
   two holes' blends meet; rewritten in step 7, below). terrain-true passes
-  again since step 7 (Parkland's relief raised); tee-corridor is still red.
+  again since step 7 (Parkland's relief raised); tee-corridor passes again
+  since generator 112.
 
 ### The smoothed strip removed (step 7, generator 107)
 
@@ -27550,8 +27553,9 @@ at generator 109 (the pond rule took 108): *The turf's rumple eased
 (generator 109)*, below. Also wrong: steep landing areas; Desert Mountain's
 unclean and fallback holes; tests/tee-corridor's "trees encroach on a
 tee" (heartland, which loads as Parkland: tee surrounds 56% against a
-floor of 60%, 55% before the fixes; trees stand about twice as thick on a
-smaller property; to be judged on pictures, the threshold not loosened).
+floor of 60%, 55% before the fixes; the threshold not loosened; green
+again since generator 112, and the cause, the far rough gone from a
+smaller property, in *The tee frame (generator 112)*, below).
 
 **A pond that seemed to cross a fairway did not; the bench's measure was
 wrong.** The whole `land` tier (`node tools/bench.mjs --tier land --set
@@ -28223,6 +28227,96 @@ Desert Mountain and Seaside Links only (every record moved, owing
 nothing). A Desert Mountain carry crossing a wash takes its waste sand (S1's eighth
 at 9 holes carries about 44 m of it); a pond or creek keeps its 12 m of
 rough (`WILD_WATER`).
+
+### The tee frame (generator 112)
+
+6 December 2026. The owner, on the work page, of the tee surrounds
+against the woods: "B: Too bare. Plant closer around the tees"; kept from
+the outline: "nothing stands in a tee shot's path or blocks the way into
+a green". **Not seen in the game by a person.**
+
+**Why the surrounds read bare: measured before anything was built** (a
+local probe; counters in a scratch copy of generator 111's scatter, and
+generator 105's code for the old figures; tee-corridor's own figure and
+seeds a-d, 9 holes, heartland, which loads as Classic Parkland):
+
+- **The guess that was tested and is wrong.** A land-first pad stands
+  within 12 m of the hole's line (`LAND_TEE_REACH`), so the tee ramp's
+  signed `n.d` runs deeper there, and the guess was that the ramp refused
+  most of the surround. It does not: its floor is three half-widths below
+  the envelope (`EDGE.teeSpan`), and of the candidates within 20 m of a
+  tee it refused 7-12%. The launch corridor and the tee fan refused
+  25-38%, the scatter's patch draw about a third, as everywhere; at
+  generator 105 a sample of the same rules gave the same shares (ring
+  acceptance 29-32% against 26-32% now). Rejection was not the cause, so
+  no rule was loosened.
+- **About as many trees stood by the tees as before.** Open-scatter trees
+  within 20 m of a tee: 15, 27, 19, 25 at generator 105; 26, 27, 19, 23
+  at 111.
+- **The course average rose under them.** Same tree count (1,287), the
+  property cut from 135-200 ha to 103-106 ha, rough from 122-185 ha to
+  90-93 ha: 7.0-10.6 trees a hectare of rough became 13.8-14.3. But the
+  scatter never plants rough more than 135 m (give or take 30) from a
+  hole, and on the old properties that was about half of it: a hectare
+  of rough the scatter can reach held 13.0-16.2 trees at 105 and
+  16.7-18.8 at 111, about a fifth more. So the ratio fell (69-108% to
+  43-61%) mostly because the far, empty rough the average used to count
+  left the property, and only a little because trees stand thicker
+  between holes; the line given to the owner earlier ("the same trees
+  stand thicker between holes") is true of the figure's denominator, not
+  of the ground. Stands never reached within 20 m of a tee, before or
+  after.
+
+**What was built** (course.js, the open scatter): its body became
+`plantOne(R, x, z, n, kind)`, the same rules in the same order, drawing
+from the stream it is handed. On a land-first course, beside each of the
+ecology stream's candidates, the tee frame offers `TEE_FRAME.share` (2,
+PLACED) more on average: a tee drawn at random, a bearing, and a
+distance drawn evenly from `TEE_CROWN_CLEAR` (6.8 m) to `TEE_FRAME.reach`
+(20 m, PLACED: the ring the test measures), so more fall close in; trees
+only (ground cover is free of the shot rules and already thick by a tee
+on the sandy landscapes). The offers are paced by `share` times the
+tees' rings' share of the property, so the surround is offered about
+three times the scatter's candidates. They come from their own stream
+(`seed + ':teeframe'`) and count toward the scatter's one target, so
+the ecology stream's candidates are the same ones in the same order and
+the scatter ends sooner: trees move to the tees, none are added. And
+`crowdsTee` (PLACED: a circle round the apron, its half-diagonal plus
+the crown's radius, a little wider than the apron fore and aft) keeps
+every crown of the scatter and of a redwood's ring off a pad and its
+apron on a land-first course; at generator 111 2-4 Parkland trees a
+course and one Desert Mountain tree overlapped an apron.
+
+**Tried and set aside:** `share` 0.8 with the distance drawn from the
+tee's centre: Parkland 75, 70, 47, 60%, a third of the offers falling
+inside the apron's clearance; 0.8 from the clearance out: 89, 82, 52,
+58%, two seeds under 60%; 1.5 offering cover too:
+Parkland 70-107%, but Seaside 140-216% and Desert Mountain 158-211% of
+their averages (cover close round every tee, a thicket); 1.5 trees only:
+Parkland a mean of 78%, one seed 65%.
+
+**Counted** (tee-corridor's figure, seeds a-d, 9 holes; generator 111,
+then 112): Classic Parkland 59, 61, 43, 53% to 105, 86, 85, 70% (mean
+86%); Desert Mountain 47, 92, 68, 83% to 91, 158, 100, 117%; Seaside
+Links 105, 37, 65, 72% to 111, 37, 65, 93% -- its `woods` rule turns trees
+away from the holes on purpose, so the frame finds almost no tree to
+plant there and its surrounds stay open dune; whether Seaside's tees
+should be planted closer too (the frame free of `woods`, or offering
+cover at a lower share) is left to the owner. The open scatter still
+meets its target exactly (tee-corridor's own check). On S1-S5, 9 and 18
+holes, the holes found and placed, the heights (`height` and `land`) and
+the tee sites are identical on all 30 courses; trees moved (gone/added,
+all trees, five courses): Parkland 121/131 of 26,575 at 9 holes and
+271/290 of 45,060 at 18; Seaside 8/8 and 17/17; Desert Mountain 43/45
+and 133/140 (the few more added are a stand's trees finding room the
+scatter left). Trunked trees within 20 m of a tee, 9 holes, FAIRWAY, PINE
+and BIRDIE: Parkland 14, 17, 17 to 25, 34, 32; Desert Mountain 7, 5, 4 to
+18, 12, 14; Seaside 0, 0, 1 to 1, 1, 2. The bench is unchanged from
+generator 111: at 18 holes blind 9 (a sightline over the ground, which
+reads no trees), tees over 10 m 11, steep landings 14, at a hazard 21,
+tipping to water 0, ponds 85, a tree or bush in a tee shot or its view 0;
+at 9 holes 16, 12, 6, 10 and 0; rules all clear. The fingerprint moved
+Classic Parkland, Desert Mountain and Seaside Links only.
 
 ### Tee complexes
 

@@ -1592,7 +1592,18 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     the seeds counted (its native field lies away from the strips); the
     other twelve landscapes' records are written for when they are
     switched. Its pictures, the whole suite and smoke are owed; (3) **trees closer round the tees** (generator 112):
-    not started, measured last on the final ground. No timing was taken at 108 or 109 (the owner was
+    BUILT, counted and tested, not seen in the game (RESEARCH.md, *The
+    tee frame (generator 112)*): on a land-first course two more trees
+    are offered 6.8 to 20 m from a tee beside each candidate of the open
+    scatter, by every rule a tree obeys, counted toward the same target;
+    no crown over a pad or its apron. Classic Parkland's tee surrounds
+    went from 43-61% of its course's tree density to 70-105% (the
+    tee-corridor test, green again), Desert Mountain's from 47-92% to
+    91-158%; **Seaside Links barely moved** (37-105% to 37-111%: its
+    `woods` rule turns trees away from the holes, so the frame finds
+    almost none to plant) -- whether Seaside's tees should be planted
+    closer too is for the owner. Its pictures, the whole suite and
+    smoke are owed. No timing was taken at 108 or 109 (the owner was
     gaming): the wait when a course is made and the frame rate are owed
     with the card free, **and the other twelve landscapes do not start
     before the wait is timed** (the picture tool's own note of how long
@@ -1678,12 +1689,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       S4's 14th at 18 holes, S2's 8th and 9th at 9 holes. They tip
       nothing (no landing point falls toward water); left in the code,
       counted and left out by tests/water-keep-out.
-    - **Three tests are red, one on purpose:** `tee-corridor` (heartland, which
-      loads as Classic Parkland: tee surrounds 56% of the course's tree
-      density against a floor of 60%, by seed 64, 64, 43 and 56% at
-      generator 109, 66, 70, 45 and 44% at 108; the same trees stand about twice
-      as thick on a smaller property; to be judged on pictures, the floor
-      not loosened); `paths`, "no end stops just past a junction or a
+    - **Two tests are red:** (`tee-corridor`, red on purpose from
+      generator 106 to 111 -- heartland, which loads as Classic Parkland,
+      read tee surrounds at 43 to 61% of the course's tree density against
+      a floor of 60% -- is green again since generator 112's tee frame, at
+      105, 86, 85 and 70% by seed; the cause: RESEARCH.md, *The tee frame
+      (generator 112)*); `paths`, "no end stops just past a junction or a
       crossing" (an end 2.8 m past a path it crosses at generator 109,
       2.5 m on PA-2 at 108; the entry *Cart paths, the clubhouse, the road
       and the lot are off*, below: paths are off in the game); and `paths`

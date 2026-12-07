@@ -638,7 +638,13 @@ export const SCHEMA_VERSION=50;
 //     grass only where its field already puts it, the same reach and cap. Surfaces and planting
 //     move; the land, the holes found and the tee sites do not. The fingerprint moved Desert
 //     Mountain and Seaside Links only (Classic Parkland's native field lies off its strips).
-export const GENERATOR_VERSION=111;
+// 112: Land first, trees closer round the tees (piece 6, part 1, step 9; the owner, 6 December
+//     2026: "B: Too bare. Plant closer around the tees"). The tee frame (course.js `TEE_FRAME`):
+//     beside each candidate of the open scatter, two more trees offered 6.8-20 m from a tee, from
+//     their own stream, by every rule a tree obeys, counted toward the same target, so trees move
+//     to the tees rather than multiply; and no crown over a tee's pad or apron (`crowdsTee`).
+//     Planting moves only; the land, the holes found and the tee sites do not.
+export const GENERATOR_VERSION=112;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
