@@ -2075,7 +2075,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       its tee, and bolder records cost more fallback holes or more blind
       and high tees. The fingerprint moved Hawaiian Resort only (saved at
       118); bench rules all clear; the wait for an 18 level (4.00-4.02 s
-      against 4.04-4.09). **Not seen by anyone; frames not measured.** The
+      against 4.04-4.09). **Nobody has played it; frames not measured.** The
       test files that meet it pass (land-shape, turf-ease, land-first,
       carry-ground, terrain-true but its known Badlands road to-do,
       corridor-seam, play, carpet-wiring, the last with its native-grass
@@ -2135,9 +2135,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         117); a green's own semi collar on the marsh is not cut.
       - Trees stand on the high marsh (the trees read the marsh alone).
         For the pictures.
-    - **The Lowcountry's creeks cleaned up: built and measured, not yet
-      through the gate (generator 120, 7 December 2026)**, at the
-      owner's note above. Only `tide.creeks` changed (biomes.js; new
+    - **The Lowcountry's creeks cleaned up: on the branch, pictured, and
+      put to the owner (generator 120, 5c773637, 7 December 2026)**, at
+      the owner's note above. Through its gate: the whole suite (2,369
+      tests, the seven known reds), the whole smoke run 55 of 55, 11
+      pictures on the looks page; the question is `q-p6-lowgulf-creeks`
+      on the work page (nothing said, it stays). Only `tide.creeks` changed (biomes.js; new
       optional fields in landforms.js `lowland`, which do nothing when
       absent: the 119 record through the new code is identical at every
       point compared): no side branches; each run ends blunt at its own
@@ -2151,12 +2154,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       under 0.9 m; the bench's quick rules clear; the fingerprint moved
       Lowcountry and Gulf only (saved at 120); the wait for an 18 about 4%
       shorter. Pictured by the builder (`p6-lg-s1`). Figures: RESEARCH.md,
-      *The Lowcountry's creeks cleaned up (generator 120)*. **Not seen by
-      the owner; frames not measured.**
+      *The Lowcountry's creeks cleaned up (generator 120)*. **Nobody has
+      played it; frames not measured.**
       **Open from it:**
       - **A second fairway cut under 18 m**: W36 at 18 holes, hole 7,
         17.4 m (22.0 m before the cut), on every creek setting tried; W20's
-        1st, 17.1 m, as at 119. For the session.
+        1st, 17.1 m, as at 119. Accepted by the session at the gate (the
+        18 m line was its own target) and told to the owner; open only if
+        the owner wants no fairway that narrow.
       - **Another reading of "sharp edges on the shore"**: the cordgrass
         meets the rough beside a hole in a crisp curved line (its gate, 0 +
         4 m from the corridor's envelope; seen from tee 6). The cordgrass is
@@ -2166,8 +2171,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     to miss the ground workers (RESEARCH.md, *The swap that missed the
     ground workers*); a swapped generation file is what the fault mixed
     up, so those are thought sound, not proved.
-    **Next:** the Lowcountry's creeks at 120 through the gate and to the
-    owner; the
+    **Next:** the owner's answer on the creeks at 120; the
     frame rate on the Lowcountry and Hawaiian Resort, one job; then the
     softened ground between tee and fairway (121; the owner's answer: "A: Soften
     it: uneven edges and rounded ends, like natural sandy waste"), then

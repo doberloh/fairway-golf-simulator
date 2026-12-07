@@ -30204,7 +30204,32 @@ reading of the owner's "sharp edges on the shore"**, which this step
 did not change (the cordgrass is accepted and its gate is not to move);
 put to the session.
 
-Not measured: frames, the game's own wait, the whole suite, smoke.
+Not measured by the builder: frames, the game's own wait, the whole
+suite, smoke.
+
+**The gate at 120 (7 December 2026, ended 2:02 pm).** The change was
+read by the session. **The second fairway under 18 m is accepted** (the
+session's ruling: the 18 m line was the session's own target, not the
+owner's; two holes in 720 at 17.1 and 17.4 m, and the owner is told). The
+whole suite before the commit (5c773637, 1:47 pm): 2,369 tests, the seven
+known reds; the fingerprint clean. **The whole smoke run** on the build at
+120 (no game on the card, 662 s): 55 of 55. **Pictures** (seed FAIRWAY, 9
+holes, the card free, the capture build at 120 with no swap): 11,
+`bench/shots/overhaul/p6-120/lowgulf`. On this seed the course is the
+same as at 119 (no hole moved). The session looked at four: from above and
+from the air the creeks are single runs with rounded ends, no side threads
+and no dashes; from tees 6 and 8 no creek water shows, and the tan
+cordgrass meets the rough in a crisp line (from tee 8 with a dark band
+along it). That edge is the marsh's and was not changed: the owner chose
+"Marsh right", and "the shore" may still have meant it. **Put to the
+owner** (work page, `q-p6-lowgulf-creeks`): right as pictured (the
+session's recommendation if the creeks were all that was meant), creeks
+right and the cordgrass's crisp edge softened too, creeks still need work,
+or something else; nothing said, it stays. **Frames**: the measurement for
+the Lowcountry and Hawaiian Resort (the build before piece 6 against the
+build at 120, five tiers) was started at 2:02 pm; its figures follow in
+this entry when it ends. Nobody has played it; the game's own wait for an
+18-hole course was not timed.
 
 ### Tee complexes
 
