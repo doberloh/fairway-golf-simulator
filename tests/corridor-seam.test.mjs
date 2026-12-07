@@ -45,7 +45,7 @@ function sharpestOnSeams(w) {
 // itself since generator 115 (piece 6, step 10, batch (a)). California Coast, still routed and the
 // last landscape to be switched, takes its place on the same seed: an old-path course is routed
 // from its seed alone, so HZ-2 at 18 holes has 14 seam points on every routed landscape tried
-// (California Coast, Desert Resort, High Resort, Low Gulf, Mountains: worst bend 0.001-0.007), and
+// (California Coast, Desert Resort, Hawaiian Resort, Lowcountry and Gulf, Mountain: worst bend 0.001-0.007), and
 // HZ-1, HZ-3, ST-1 and S1 have 0-2 on each. The old path goes at step 11, and this case with it.
 for (const [settings, before] of [
  [{seed: 'HZ-2', holes: 18, biome: 'calcoast'}, .94],

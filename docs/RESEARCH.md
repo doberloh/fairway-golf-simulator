@@ -7457,7 +7457,7 @@ blue tees, 5,876 from the white, 5,253 from the red.
 
 **Since generator 115 no seed hosts *Over the water*** (7 December 2026):
 the Pacific Northwest is land first and its ponds are kept clear of the
-landing areas, and `CHALLENGE-1` to `-80` all lack the water carry and
+landing areas, and `CHALLENGE-1` to `-240` all lack the water carry and
 nothing else; the seed stays `CHALLENGE-13` and the question is the
 owner's. *The Pacific Northwest made land first (generator 115)*, below.
 
@@ -28807,14 +28807,14 @@ are 444344435445344444, as the brief measured.
 **Tests that met the Pacific Northwest** and were changed because their
 assumption was old, not the game:
 - `play`: the elevation contract, above; the old-path half of the
-  tee-order check takes High Resort for the Pacific Northwest, which
+  tee-order check takes Hawaiian Resort for the Pacific Northwest, which
   joins the land-first half.
-- `country`: High Resort for the Pacific Northwest (it still read level,
+- `country`: Hawaiian Resort for the Pacific Northwest (it still read level,
   but the claim is made of routed landscapes only).
 - `corridor-seam`: the old-path seam case moves to California Coast on
   the same seed, HZ-2 at 18 holes: an old-path course is routed from its
   seed alone, and HZ-2 has 14 seam points on every routed landscape tried
-  (California Coast, Desert Resort, High Resort, Low Gulf, Mountains;
+  (California Coast, Desert Resort, Hawaiian Resort, Lowcountry and Gulf, Mountains;
   worst bend 0.001-0.007), HZ-1, HZ-3, ST-1 and S1 0-2. The land-first
   fold case covers batch (a)'s five.
 - `water-keep-out`: California Coast added to the fixture (eight more

@@ -157,9 +157,9 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // since generator 106; Northwoods took its place (6 December 2026, piece 6, part 1, step 7), and
  // is land first itself since generator 114 (step 10, batch (a)): California Coast, the last
  // landscape to be switched, takes its place, and Northwoods joins the land-first half below. The
- // Pacific Northwest is land first since generator 115 and joins it too; High Resort, still
- // routed, takes its place here (a mountain resort: holes that climb off the tee, which is what
- // inverted tees).
+ // Pacific Northwest is land first since generator 115 and joins it too; Hawaiian Resort, still
+ // routed, takes its place here (its land spreads about 30 m on these seeds: holes that climb
+ // off the tee, which is what inverted tees).
  let backwards=0,tees=0,lifted=0;
  for(const biome of ['hiresort','mountains','calcoast']) for(const seed of ['T1','T2','T3']){
   const w=generateWorld({seed,biome,holes:9,trees:0});

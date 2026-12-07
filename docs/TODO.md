@@ -1860,15 +1860,20 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     **The gate at 115 passed** (7 December 2026, card free, 3212e14b):
     the whole suite with the six reds named above and nothing else, the
     whole smoke run 55 of 55, the browser layout check. Against the build
-    before piece 6 the Pacific Northwest draws 6 to 18% less a frame as a
-    course mean on all five tiers (single tees from 41% less to 28%
-    more) and a 9-hole course appears 3 to 12% later; an 18-hole course
+    before piece 6 the Pacific Northwest draws 14 to 18% less a frame as
+    a course mean on Ultra, High and Medium, and reads level on Low and
+    Phone, where the card is never the limit (single tees from 41% less
+    to 28% more; on Phone six of nine tees read a little heavier), and a
+    9-hole course appears 3 to 12% later; an 18-hole course
     is made in about 5.4 s against 4.0 s outside the game. Not measured:
     frames and the in-game wait on batch (a)'s four; an 18 in the game.
     **Not seen by a person in the game; pictures on the looks page.**
-    **Next:** batches (b) and (c), Florida Palms, Low Gulf, Desert Resort
-    and High Resort (a planner's brief,
-    docs/studies/fairway-1-0/PIECE-6-BATCH-BC-BRIEF.md, local). The owner's
+    **Next:** batches (b) and (c), prepared in a planner's brief
+    (docs/studies/fairway-1-0/PIECE-6-BATCH-BC-BRIEF.md, local; tried in
+    memory only, read by the session only in its report): Florida Palms,
+    Desert Resort and Hawaiian Resort together (records only, generator
+    116), then Lowcountry and Gulf alone (117: its marsh has to be placed
+    before the holes, which is new code and a question for the owner). The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.

@@ -23,7 +23,7 @@ test('no hole lies in a trough: the ground beside a corridor is level with it on
  // takes its place (California Coast was tried and reads -10.2 m: its corridors on the terraces stand
  // above ground that falls to the sea, which is the coast, not a trough). The Pacific Northwest is
  // land first since generator 115 (it still reads level here, but the claim is not made of it);
- // High Resort, still routed, takes its place.
+ // Hawaiian Resort, still routed, takes its place.
  for (const biome of ['mountains', 'hiresort', 'dresort']) {
   const w = generateWorld(validateSettings({biome, holes: 9, seed: 'COUNTRY'}));
   let on = 0, onN = 0, off = 0, offN = 0;

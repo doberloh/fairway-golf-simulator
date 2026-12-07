@@ -189,7 +189,7 @@ generator 115, in the owner's meaning: Elevation severity and Landscape
 character both at 0 flat, every mown line under 0.1 m; elevation 0 alone the
 land still rolling, over 4 m p5-p95; at 100 the land spread over 1.5 times
 its spread at 35 and a mown line climbing over 15 m -- until 114 elevation 0
-alone was level and 100 climbed over 25 m; and the tees' order: on High Resort, Mountains and California
+alone was level and 100 climbed over 25 m; and the tees' order: on Hawaiian Resort, Mountains and California
 Coast (Northwoods until it went land first at generator 114, the Pacific
 Northwest until 115) no tee below the one in front of it; on the land-first
 Classic Parkland, Seaside Links, Desert Mountain, Northwoods and (since
@@ -224,7 +224,7 @@ challenge and every spot is on ground its challenge allows (the course is the
 starting course at full length on seed `CHALLENGE-13` since 12 November 2026;
 red since generator 115 for *Over the water* (with it left out, all else
 passes on scratch copies), which no seed of
-`CHALLENGE-1` to `-80` hosts on the land-first Pacific Northwest -- a
+`CHALLENGE-1` to `-240` hosts on the land-first Pacific Northwest -- a
 question for the owner, TODO.md;
 `challenges` pins that, and the Bogey-free nine as the same course asked for
 as nine holes).
@@ -658,7 +658,7 @@ the courses several suites share, and builds many at once on worker threads
   `landscapes-complete` (the US landscapes goal: the keys a player can pick are exactly the built ones; every one has its record, interface, world, course names of its own, hole names, crest motif, picture and every season's look; every species it plants, in the open, in its stands and their understorey, has a model family with models in the game; no two share course names; every landscape in the USA has a map shape (all of them since Scottish Links left, 8 November 2026); every old key leads to a built landscape and the settings migration agrees; every planting list sums to one, since the open pick is cumulative and a species past 1 is never planted),
   `graphics` (a software renderer -- SwiftShader, llvmpipe, softpipe, Basic Render -- known by its name, a real card not; a machine with one starts on Low),
   `worker-imports` (course.js asks no module that reads the models, and the built page has them once), and the bench's `pathInParts` (a course's cart paths are one network);
-  `country` (generator 85: a soft field keeps a plane and takes the point off a crease; no hole lies in a trough on three routed landscapes, Mountain, High Resort and Desert Resort: since generator 114 Prairie and since 115 the Pacific Northwest, land first, are not held to it, the finder laying holes along swales on purpose), and the bench's `teeCollarTilted`;
+  `country` (generator 85: a soft field keeps a plane and takes the point off a crease; no hole lies in a trough on three routed landscapes, Mountain, Hawaiian Resort and Desert Resort: since generator 114 Prairie and since 115 the Pacific Northwest, land first, are not held to it, the finder laying holes along swales on purpose), and the bench's `teeCollarTilted`;
   `seasons` (three seasons, summer the default, the date no longer picking one; a round's season one of the three picked, and anything else -- an old 'today' or 'winter', nothing, nonsense -- summer, the schema's `roundSeasonChoice` agreeing with it (schema 50, 5 December 2026), a tropical landscape always summer; a choice one of the three, a season's look the record's own table; the season's palette moving the turf and never the greens on its own, and summer nothing (since 26 November 2026 a landscape's greens follow its fairway's season in one hue, tests/turf-ladder.test.mjs; a spring green in the fairway's hue, never the bloom's); every landscape's rough green for three seasons; every landscape's spring bloom, its months and colours, falling in spring only and none where the months miss it, the wild ground taking it and never a green; a prairie grass in its own colours through the year, a field in bloom keeping its own; no evergreen turning in autumn. Winter's tests went with its drawing code on 5 December 2026 (eb91f3c4), `twigs` with them. tests/settings-schema checks schema 50's migration to the round's season; tests/round-wind-wiring checks main.js passes the player's pick to every round, keys the cached world on it and keeps the studio and the menu's hole in summer),
   `landscape-map` (the projection puts every landscape on the picture, Alaska and Hawaii in their insets, west left and north up; fifteen reference courses find their own landscape, Key West by the nearest shape, and 37 of 39 landscapes find themselves at their own place; the sea and Scotland are nowhere; an overlay wins over the shape under it; the globe an SVG with its dot, land cut at the horizon, and Hawaii's globe mostly sea),
   `far-heath` (the heath past the near tiles: domes only on heather, at the ground, in the cushions' colours, no shadow; every patch found, one a 2.6 m square within 10% of a full scan; a moor spaced out to the cap; thinner on Low, none without heather or without a reach; the grow-in and sink really in the compiled toon shader),
