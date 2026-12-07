@@ -1583,8 +1583,38 @@ const TERRAIN = {
  // not a bluff. The marsh platform stands 1.9 m up -- above the beach band
  // (course.js BEACH_RISE and its fade), or every marsh would read as sand --
  // where the real one floods at every high tide. PLACED.
+ // THE MARSH, LAND FIRST (generator 117; piece 6, part 1, step 10): `tide.from`/`tide.to` are the
+ // marsh's own thresholds on the swamp's noise (landforms.js `tideMarshOf`), one field for the level,
+ // the paint, the creeks and the trees, and the hole finder's ground no hole may take
+ // (`rangeShareOf`): the holes keep out of the marsh and many run along its edge (the default of the
+ // owner's open question; no hole plays over marsh). `tide.core`: the share of the marsh from which
+ // a creek may be cut, so creek water stands back from the marsh's edge. PLACED, tuned on this field
+ // (seeds FAIRWAY, S1-S5 and LC-a at 9 and 18 holes, 7 December 2026) toward the brief's targets:
+ // ground closed to holes a fifth to two fifths of the search box (21.6-38.3%), the marsh at least 8%
+ // of the property (at the tide line, 1.5-2.3 m: 7.6-16.5%; tests/terrain-true's seed LC-a 9.6%), no
+ // hole on fallback rung 4, nothing in play under 0.9 m. Six settings were tried (RESEARCH.md,
+ // generator 117): .6/.7 left LC-a's marsh at 7.9%; .6/.66 and .58/.66, and .6/.7 with core .7, each
+ // sent one course to rung 4 (a knife edge: the finder is that sensitive to the marsh's rim);
+ // .59/.69 left a play point under 0.3 m; .6/.68 with core .5 two under 0.9 m. .6/.68 with core .7
+ // met every target.
  lowgulf: {landform: {type: 'lowland', scale: 300, levee: 1, hollow: 1, swamp: .46, reach: 50, kinds: {a: 'native'}, gates: {a: gate(12, 12)},
-  tide: {marsh: 1.9, bed: -2, scale: 260, width: .028}},
+  tide: {marsh: 1.9, bed: -2, scale: 260, width: .028, from: .6, to: .68, core: .7}},
+  // LAND FIRST (piece 6, part 1, step 10; generator 117; see Classic Parkland above). The hammock
+  // ground between the marsh is nearly flat and must stay shallow: it stands only 4 m up
+  // (`baseHeight`), and on a `sea` landscape anything under 0 is sea and under 0.9 m reads as sand,
+  // which the finder cannot see; with valleys 2 m deep the land's low ground stays the marsh platform
+  // (the brief's proxy). No shelves, no hollows (the marsh is the low ground); hills and roll at 1,
+  // the land's spread already about today's. No rivers or creeks of its own (no `inlandWater`): the
+  // tidal creeks are the recipe's. Every number PLACED, from the brief's in-memory rounds.
+  landFirst: true,
+  // Harbour Town's fairways are mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 2, spacing: 340, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .3, blur: 4, stretch: 1, along: null},
+   shelves: null,
+   hollows: null,
+   hills: 1, roll: 1,
+  },
   // The bed 2 m down, about the coast's tidal range. The sea shader paints
   // shallow sea as a pale sandy shelf (renderer.js WATER_EDGES), and in the
   // first pictures the creeks read as sand: `seaShelf` turns it toward dark

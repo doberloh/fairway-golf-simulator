@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {world} from './worlds.mjs';
+import {biomeOf} from '../src/biomes.js';
+import {tideMarshOf} from '../src/landforms.js';
+import {layoutCourse, generateWorld, fairwayWidth, MARSH_CUT} from '../src/course.js';
+
+// LOWCOUNTRY AND GULF'S HOLES KEEP OUT OF THE MARSH, AND MANY RUN ALONG ITS EDGE (generator 117;
+// the owner, 7 December 2026, on the work page: "A: Holes stay out of the marsh, and many run along
+// its edge"). The marsh is placed before the holes (landforms.js `tideMarshOf`, read by the hole
+// finder through `rangeShareOf`); this holds the built courses to it, on the bench's landB seeds,
+// S1-S5, at 9 and 18 holes. The field is the game's own, imported, never recomputed here; a world
+// point (x, z) reads it at (x + shift.x, z + shift.z), the course's shift (land-shape.js `moved`).
+//
+// ON THE MARSH (PLACED): the marsh's share at 0.5 or more, where the land model has laid the ground
+// more than half way to the marsh platform. The finder keeps a hole's CENTRES under 0.02 on its own
+// read grid; a built hole's line wanders a few metres from the finder's, and a pad or a centre-line
+// point can stand on the marsh's outer rim at a small share. Measured at generator 117 over these
+// ten courses, FAIRWAY and LC-a (7 December 2026): the largest share at any tee pad's centre 0.111,
+// at a fairway centre-line point 0.042, at a green's centre 0.012; none near 0.5.
+// ALONG ITS EDGE: a hole with marsh (share over 0.02, the finder's own MOUNT_CLEAR) within 40 m of
+// its centre line, every 10 m from tee to green. The floor, at least half a course's holes, is
+// PLACED from the same measurement: 6 of 9 to 18 of 18 a course (fewest: S2, 6 of 9 and 14 of 18).
+const SEEDS = ['S1', 'S2', 'S3', 'S4', 'S5'], ON = .5, EDGE = .02, NEAR = 40;
+const bio = biomeOf('lowgulf');
+
+for (const holes of [9, 18]) test(`Lowcountry and Gulf, ${holes} holes: no tee, fairway line or green on the marsh, and many holes along its edge`, () => {
+ const lines = [];
+ for (const seed of SEEDS) {
+  const s = {seed, biome: 'lowgulf', holes}, w = world(s), sh = layoutCourse(s).shift, m = tideMarshOf(bio.landform, seed);
+  const at = (x, z) => m(x + sh.x, z + sh.z);
+  let tee = 0, line = 0, green = 0, beside = 0;
+  for (const h of w.holes) {
+   for (const t of Object.values(h.tees)) { const p = h.toWorld(t); tee = Math.max(tee, at(p.x, p.z)); }
+   const g = h.worldGreen; green = Math.max(green, at(g.x, g.z));
+   let near = false;
+   for (let z = 0; z <= h.length; z += 10) {
+    const p = h.toWorld({x: h.center(z), z});
+    if (z >= (h.mowStart ?? h.fairwayStart ?? 0)) line = Math.max(line, at(p.x, p.z));
+    for (let a = 0; a < 8 && !near; a++) if (at(p.x + NEAR * Math.cos(a * Math.PI / 4), p.z + NEAR * Math.sin(a * Math.PI / 4)) > EDGE) near = true;
+   }
+   if (near) beside++;
+  }
+  lines.push(`${seed}: tee ${tee.toFixed(3)}, line ${line.toFixed(3)}, green ${green.toFixed(3)}, beside ${beside}/${w.holes.length}`);
+  assert.ok(tee < ON, `${seed} ${holes}: a tee pad on the marsh (share ${tee.toFixed(3)})`);
+  assert.ok(line < ON, `${seed} ${holes}: a fairway centre-line point on the marsh (share ${line.toFixed(3)})`);
+  assert.ok(green < ON, `${seed} ${holes}: a green on the marsh (share ${green.toFixed(3)})`);
+  assert.ok(beside >= w.holes.length / 2, `${seed} ${holes}: only ${beside} of ${w.holes.length} holes run along the marsh`);
+ }
+ console.log(`Lowcountry and Gulf, ${holes} holes, the marsh's largest share at play, holes beside it: ${lines.join('; ')}`);
+});
+
+// THE MARSH WINS OVER THE MOWN GROUND (generator 117; course.js `marshCut`, the session's
+// decision, 7 December 2026). Before the cut, on 40 fresh seeds the fairway and semi-rough stood on
+// the marsh platform in places and on 11 of 80 courses reached a creek's bank under 0.3 m (W03 and
+// W21 at 9 holes, W02 at 18 among them, kept here as the cases that showed it). Now: no fairway or
+// semi-rough OF THE CORRIDOR on a 5 m grid where the marsh's share is MARSH_CUT or more, and no
+// mown, tee or green ground under 0.9 m (the beach band, course.js BEACH_RISE and its fade:
+// anything lower reads as sand or sea). The green's own semi collar is not cut (it is the green
+// complex's, drawn by the shader from the green's outline) and is counted and printed, not
+// asserted: on these cases 14 cells at 9 holes and 36 at 18 (measured 7 December 2026), for the
+// session's ruling. tests/terrain-true's "nothing in play is wet" measure (under 0.3 m) is written
+// inline there, not exported, so it is not imported; 0.9 m is the stricter.
+const CUT_CASES = [...SEEDS.flatMap(seed => [9, 18].map(holes => ({seed, holes}))), {seed: 'W03', holes: 9}, {seed: 'W21', holes: 9}, {seed: 'W02', holes: 18}];
+test('Lowcountry and Gulf: no fairway or semi-rough on the marsh, and nothing in play under 0.9 m', () => {
+ const lines = [];
+ for (const {seed, holes} of CUT_CASES) {
+  const s = {seed, biome: 'lowgulf', holes}, w = world(s), sh = layoutCourse(s).shift, m = tideMarshOf(bio.landform, seed);
+  let mownOn = 0, collarOn = 0, low = 0, mown = 0;
+  for (let x = -w.halfX; x < w.halfX; x += 5) for (let z = -w.halfZ; z < w.halfZ; z += 5) {
+   const su = w.surface(x, z);
+   if (su === 'fairway' || su === 'semi') {
+    mown++;
+    if (m(x + sh.x, z + sh.z) >= MARSH_CUT) {
+     // The corridor's own fairway and semi-rough (what `marshCut` caps), or the green's semi
+     // collar (`localSurface`'s ring round the fringe), which the cut does not reach.
+     const {h, p} = w.nearest(x, z), off = p.x - h.center(p.z);
+     if (Math.abs(off) < fairwayWidth(h, p.z, w.settings.semiRough, off)) mownOn++; else collarOn++;
+    }
+   }
+   if (['fairway', 'semi', 'tee', 'green', 'fringe'].includes(su) && w.height(x, z) < .9) low++;
+  }
+  lines.push(`${seed} ${holes}: ${mown} mown cells, ${mownOn} of the corridor on the marsh, ${collarOn} of a green's collar on it, ${low} in play under 0.9 m`);
+  assert.equal(mownOn, 0, `${seed} ${holes}: the corridor's fairway or semi-rough where the marsh's share is ${MARSH_CUT} or more`);
+  assert.equal(low, 0, `${seed} ${holes}: mown, tee or green ground under 0.9 m`);
+ }
+ console.log(`Lowcountry and Gulf, the marsh cut: ${lines.join('; ')}`);
+});
+
+// THE RANGE stays on the old path (`s.range`: no land model, no recipe, `rangeShareOf` not read),
+// so the marsh never reaches it: it builds, carries no ground field, and none of its play is under
+// 0.9 m or water. Measured at generator 117 (seeds L1, R2): play 3.7-6.9 m, no water cell.
+test('the Lowcountry\'s driving range builds, with no marsh, no ground field and nothing in play low or wet', () => {
+ for (const seed of ['L1', 'R2']) {
+  const w = generateWorld({seed, biome: 'lowgulf', range: true});
+  assert.equal(w.wild, null, `${seed}: the range has a ground field`);
+  let play = 0, low = 0, water = 0;
+  for (let x = -w.halfX; x < w.halfX; x += 3) for (let z = -w.halfZ; z < w.halfZ; z += 3) {
+   const s = w.surface(x, z);
+   if (s === 'water') water++;
+   if (!['tee', 'fairway', 'green', 'fringe', 'semi'].includes(s)) continue;
+   play++; if (w.height(x, z) < .9) low++;
+  }
+  assert.ok(play > 1000, `${seed}: only ${play} play cells`);
+  assert.equal(low, 0, `${seed}: play under 0.9 m`);
+  assert.equal(water, 0, `${seed}: water on the range`);
+ }
+});

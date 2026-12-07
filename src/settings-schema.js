@@ -672,7 +672,18 @@ export const SCHEMA_VERSION=50;
 //     course on them changes -- the land, the routing, the holes, and generators 107-113's rules
 //     -- as 114's did on its four. The fingerprint moved those three only; Lowcountry and Gulf,
 //     whose marsh needs new code, is switched alone later.
-export const GENERATOR_VERSION=116;
+// 117: Land first on Lowcountry and Gulf (piece 6, part 1, step 10), its `relief` record and
+//     `turfEase` in biomes.js (every number PLACED). Its tidal marsh is placed before the holes:
+//     one marsh field (landforms.js `tideMarshOf`, new PLACED thresholds `tide.from`/`tide.to`,
+//     and `tide.core` for where creeks may be cut) feeds the marsh's level, its paint, its creeks
+//     and its trees, and the hole finder keeps the holes off it through the field it already
+//     reads (`rangeShareOf`), so they stay out of the marsh and many run along its edge. The
+//     level is laid in the land model (land-shape.js), macro + micro = full kept. Every course on
+//     it changes, as 114's did on its four. And the marsh wins over the mown ground (course.js
+//     `marshCut`): where the marsh's share is .5 or more no fairway or semi-rough of a hole's
+//     corridor is mown, its width capped there after the tees are sited and the ground baked, so
+//     the layout and the heights do not move. The fingerprint moved Lowcountry and Gulf only.
+export const GENERATOR_VERSION=117;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
@@ -877,12 +888,12 @@ export const SETTINGS=[
  {key:'biome',category:'course',kind:'choice',options:BIOME_KEYS,def:'pacnw',label:'Landscape',tip:'Regional planting, ground colours, light, temperature and altitude.'},
  // `season` was here until schema 50: the round's now (PLAY_KEYS, seasons.js).
  {key:'landform',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:70,label:'Landscape character',tip:'How much the country around the holes stands out: its mountains, dunes, mesas or island channels. The land rises and falls on both sides of a hole. With Elevation severity also at 0 the land is flat.'},
- {key:'elevation',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Elevation severity',tip:'Height change along the playing corridors, taken from the land they lie on. Where the land is made first and the holes are found on it (every landscape but Mountain, Badlands, California Coast and Lowcountry and Gulf), 0 keeps the landscape\'s own shape, gentler, and 0 with Landscape character also at 0 is flat land; on the other landscapes 0 makes every hole level. At the top end a hole climbs or falls tens of metres, while tees and greens keep gentle surfaces.'},
+ {key:'elevation',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Elevation severity',tip:'Height change along the playing corridors, taken from the land they lie on. Where the land is made first and the holes are found on it (every landscape but Mountain, Badlands and California Coast), 0 keeps the landscape\'s own shape, gentler, and 0 with Landscape character also at 0 is flat land; on the other landscapes 0 makes every hole level. At the top end a hole climbs or falls tens of metres, while tees and greens keep gentle surfaces.'},
  {key:'blindTees',category:'landscape',kind:'range',min:0,max:100,step:5,unit:'%',def:0,label:'Blind tee shots',tip:'How often a tee shot is left blind. A tee complex is normally raised until the shot clears the ground in front of it; this is the share of holes allowed to keep the hidden landing area instead. Only holes the land makes blind are affected, so the true rate tops out around one in five.'},
 
- {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee. It does nothing for now where the land is made first (every landscape but Mountain, Badlands, California Coast and Lowcountry and Gulf): there the holes are found on the land.'},
+ {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee. It does nothing for now where the land is made first (every landscape but Mountain, Badlands and California Coast): there the holes are found on the land.'},
  {key:'spacing',category:'landscape',kind:'range',min:8,max:65,step:1,unit:' m',def:18,label:'Space between hole corridors',tip:'Clearance kept between neighbouring corridors when packing the routing.'},
- {key:'doglegs',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Dogleg frequency',tip:'Share of par 4s and 5s that bend. Par 3s are always straight. Left and right turns are balanced across the course.'},
+ {key:'doglegs',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Dogleg frequency',tip:'How many par 4s and 5s should bend. Where the land is made first (every landscape but Mountain, Badlands and California Coast) it is a lean, not an exact share: the holes are laid where the land suits them, so at 0 most holes run straight but some still bend. On Mountain, Badlands and California Coast it is the share that bends. Par 3s are always straight. Left and right turns are balanced across the course.'},
  {key:'doglegAngle',category:'landscape',kind:'range',min:0,max:70,step:1,unit:'°',def:45,label:'Maximum dogleg turn',tip:'The largest turn a dogleg may take.'},
  {key:'doglegPosition',category:'landscape',kind:'range',min:30,max:75,step:1,unit:'% along hole',def:55,label:'Dogleg turning point',tip:'Where the bend sits along the hole. Each hole varies up to 22 points either side of this.'},
 

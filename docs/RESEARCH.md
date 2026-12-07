@@ -29220,19 +29220,427 @@ with the land made first*. The session looked at 11 of the 39. Seen:
   two tees seen (1 and 6).
 - Florida Palms: flat, the sea along one side, the holes in the open
   (the routed course had a block of forest through the middle). **Two
-  faults to judge from straight above:** the cleared ground of the
-  course ends in straight edges against the surrounding forest, a
-  rectangle; and thin dark lines run across the rough where the
-  shallow valleys lie.
+  things to judge from straight above:** the property shows as a
+  plain rectangle, its edge straight against the surrounding forest;
+  and thin dark lines run across the rough where the shallow valleys
+  lie. **The rectangle is not new** (checked the same morning against
+  older pictures): Southern Pines at 114 and Hawaiian Resort at 116
+  show it, and so does Classic Parkland before piece 6
+  (`bench/shots/overhaul/p6-before/parkland/land-top.jpg`), as a
+  rectangle of dense planting. The property has always been a
+  rectangle; on the new land its inside is open, so the edge reads
+  more plainly. Seen only from the high overview. Not changed; put to
+  the owner on the work page as theirs to call.
 Nobody has played any of the three.
 
-**Frames at 116** are being measured as this is written (before piece
-6 against the frozen 116 build, `bench/ab/6-116/`, nine tees and the
-overview, four rounds, all five tiers); until its figures are added
-here they are **not measured**.
+**Frames and the wait in the game at 116, against the build before
+piece 6** (`tools/frame-ab.mjs`, bench/ab/6-before against the frozen
+116 build bench/ab/6-116, seed and settings the tool's own, nine holes;
+four rounds, 400 frames, all nine tees and the overview; 7 December
+2026, 8:10 to 9:51 am, no game on the card, nothing else running). The
+two builds lay out different holes, so only the mean over the ten spots
+compares like with like. "Frame" is the tool's headline, the slower of
+the processor and the card at each spot (medians); "by mean" is the
+same from each spot's mean frame; "card" is the mean over the spots of
+the best-load line, the card's own work; single spots are the best-load
+line.
+
+| landscape, tier | frame, before | now | change | by mean | card, before | now | change | single spots | course load, before | now |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Desert Resort, Ultra | 2.55 ms | 2.44 ms | -4.1% | -4.5% | 2.46 ms | 2.25 ms | -8.7% | -23.1% to +20.2% | 10.12 s | 11.26 s |
+| Desert Resort, High | 2.32 | 2.23 | -4.0% | -2.8% | 2.13 | 2.01 | -5.7% | -18.7% to +35.8% | 10.13 | 10.66 |
+| Desert Resort, Medium | 1.41 | 1.36 | -3.7% | -4.6% | 1.35 | 1.19 | -11.9% | -26.8% to +7.4% | 10.17 | 10.97 |
+| Desert Resort, Low | 1.05 | 1.08 | +2.9% | +0.6% | 0.66 | 0.56 | -16.4% | -31.8% to +1.0% | 9.67 | 10.69 |
+| Desert Resort, Phone | 0.96 | 1.01 | +5.2% | +7.0% | 0.47 | 0.45 | -4.7% | -27.0% to +16.6% | 13.01 | 12.89 |
+| Hawaiian Resort, Ultra | 2.40 | 1.80 | -24.7% | -24.5% | 2.20 | 1.76 | -19.9% | -35.9% to +11.8% | 16.17 | 15.35 |
+| Hawaiian Resort, High | 2.32 | 2.22 | -4.0% | -3.0% | 1.79 | 1.44 | -19.2% | -33.7% to +10.7% | 19.17 | 20.16 |
+| Hawaiian Resort, Medium | 1.13 | 0.97 | -14.0% | -15.2% | 1.05 | 0.91 | -13.4% | -26.9% to +13.9% | 11.34 | 16.56 |
+| Hawaiian Resort, Low | 1.31 | 1.19 | -9.2% | -8.7% | 0.53 | 0.43 | -19.3% | -35.2% to +8.5% | 13.67 | 13.91 |
+| Hawaiian Resort, Phone | 0.83 | 0.76 | -8.4% | -2.5% | 0.34 | 0.35 | +2.7% | -28.7% to +22.2% | 11.22 | 10.60 |
+| Florida Palms, Ultra | 2.05 | 1.83 | -10.6% | -11.3% | 1.93 | 1.71 | -11.2% | -32.9% to +6.7% | 11.66 | 11.57 |
+| Florida Palms, High | 2.76 | 2.53 | -8.5% | -8.2% | 1.65 | 1.41 | -14.6% | -43.4% to +5.1% | 16.20 | 16.62 |
+| Florida Palms, Medium | 1.28 | 1.15 | -10.5% | -8.7% | 1.03 | 0.89 | -13.6% | -27.2% to +2.7% | 10.68 | 11.57 |
+| Florida Palms, Low | 0.96 | 0.92 | -4.1% | +4.9% | 0.55 | 0.46 | -17.5% | -31.9% to +6.0% | 11.79 | 12.02 |
+| Florida Palms, Phone | 0.85 | 0.82 | -3.5% | +0.3% | 0.31 | 0.30 | -2.9% | -22.9% to +18.4% | 11.13 | 10.95 |
+
+How it reads:
+- **Nothing is massive** (PLACED at 10% heavier on the frame): the
+  heaviest reading is Desert Resort on Phone, +5.2% (+7.0% by mean) of
+  a frame of one thousandth of a second, with the card 40 to 59% busy
+  at every spot, so it is the processor's time; the card's own work
+  there fell 4.7%. Desert Resort on Low reads +2.9% and +0.6%: level.
+- **Lighter on Ultra, High and Medium on all three**: Hawaiian Resort
+  most (Ultra -25%, Medium -14%), Florida Palms 8 to 11%, Desert Resort
+  about 4%. The card's own work fell on every row but one (Hawaiian
+  Resort on Phone, +2.7% of 0.35 ms: level).
+- **Where the two frame lines disagree it is written as level, not
+  lighter**: Florida Palms on Phone (-3.5% and +0.3%) and on Low (-4.1%
+  and +4.9%), Hawaiian Resort on Phone (-8.4% and -2.5%: lighter by
+  somewhere between the two).
+- **On High the frame is the processor's**, about 2.2 to 2.3 ms at most
+  tees on Desert Resort and Hawaiian Resort, which is why Hawaiian
+  Resort reads -4% on High against -25% on Ultra while its card work
+  fell 19% on both. Not a disturbed run by anything in the log (the
+  clock held 2715 to 2730 MHz, eight clean rounds).
+- **Tee 5 is the one view heavier on all of Desert Resort's and
+  Hawaiian Resort's upper tiers** (+20% Ultra and +36% High on Desert
+  Resort, +11 to +14% on Hawaiian Resort), as on the Pacific Northwest
+  at 115; the two builds stand a different hole there. Not traced.
+- **The wait for the course in the game** (nine holes, the median of
+  four loads a build): Desert Resort about 5 to 11% longer on four
+  tiers (0.5 to 1.1 s) and level on Phone; Florida Palms level but for
+  Medium (+0.9 s, 8%); Hawaiian Resort scattered too widely to read
+  (Medium's four loads of the new build were 16.6, 17.0, 10.1 and 10.0
+  s, the old build's 15.3, 11.3, 10.4 and 10.5; High ran 14 to 20 s on
+  both builds), so no figure is claimed for it. None is near the half
+  as long again PLACED as massive. An 18-hole course was not timed in
+  the game.
+What makes the new courses lighter was not traced (the holes lie in
+open ground, and the triangle counts in view fell 20 to 60% at Hawaiian
+Resort's tees). Nothing was optimised.
 
 **The fingerprint** moved Florida Palms, Desert Resort and Hawaiian
 Resort only (GROUND; their record hashes unchanged) and was saved at 116.
+
+### Lowcountry and Gulf made land first, its marsh placed before the holes (generator 117)
+
+7 December 2026, piece 6, part 1, step 10, batch (b)'s second half,
+switched alone as the batch brief advised (local,
+`docs/studies/fairway-1-0/PIECE-6-BATCH-BC-BRIEF.md`, section 2, *The
+Lowcountry's tide in the land model*). The first landscape whose switch
+needed new code: its recipe sets a `level` (the tidal marsh laid at 1.9 m
+and creeks cut to -2 m, generator 80), which on the old path course.js
+laid last, faded in from play, and which a land-first course refused
+(course.js's guard), because there `land` is the land model's `full` and
+a level would have been silently lost. **Not seen in the game by a
+person; no pictures, no hillshade looked at.** No outside source read:
+the marsh's figures stand on USDA MLRA 153B and SC DNR's ACE Basin as
+cited at generator 80; every new number is PLACED.
+
+**The design** (the brief's, with the session's decisions):
+- **One marsh field.** landforms.js `tideMarshOf(o, seed)`: the swamp's
+  own noise (stream 'swamp', 180 m, three octaves, as the recipe's
+  `swamp`) past new record thresholds `tide.from` to `tide.to`. It is the
+  level's mask, the paint (channel a, the native cordgrass), the creeks'
+  core (from `tide.core` of the marsh's share to all of it) and
+  `treeKeep` (none on the marsh, none on a creek). Until 116 the four
+  read the swamp past `o.swamp` (.46) and the creeks' core past .50-.62 of
+  the same noise: with nothing to fade it from play that makes most of the
+  land marsh, so the marsh needed thresholds of its own.
+- **The holes kept off it with no change to the finder.** hole-finder.js
+  is frozen. Its hard "no hole here" test reads `rangeShareOf` (a disc
+  centre over MOUNT_CLEAR .02 is refused), the box growth counts the same
+  field, and holes that draw `wantsHug` (HUG_SHARE) are pulled to run
+  within HUG_REACH of it. `rangeShareOf` gains one branch: a `lowland`
+  recipe with `tide` returns the marsh field. Its other readers:
+  land-shape.js (`rock`, closed ground to the land reader: wanted) and
+  routing.js (the old path, which the Lowcountry has left). So the holes
+  stay out of the marsh and many run along its edge -- the default of the
+  owner's open question (Q2 of the brief: A, beside the marsh; B, the
+  marsh along one side; C, holes over the marsh, which would change the
+  finder). No hole plays over marsh.
+- **The level in the land model** (land-shape.js `landModel`): laid on
+  the whole land after the drain pass (so creeks below the sea are not
+  flooded up), as `full = level(rest + lift)`, `macro = level(rest +
+  liftMacro)` and `micro = full - macro`. The level blends toward a fixed
+  height, so laid on `macro` and `full` separately the identity macro +
+  micro = full would break wherever the marsh lies; written so, it holds
+  everywhere, and since the level is affine in its height `micro` is the
+  lift's small share scaled down where the marsh flattens it. The recipe
+  handed on (`parts.recipe`, course.js's landform) has no `level`; the
+  guard in course.js `land` still throws for a recipe that sinks, or for
+  a level still there. A record that turns its recipe and sets a level
+  throws (neither the level nor `rangeShareOf` is turned).
+- **Its fade is the Landscape character setting, capped at 1**
+  (`min(1, landform / 70)`): the whole marsh from the default 70 up, none
+  at 0, so Elevation severity and Landscape character both at 0 still
+  give flat land (tests/land-shape asserts it). **PLACED, the builder's
+  choice, a departure from the brief** (which laid it at fade 1),
+  accepted by the session on 7 December 2026. Below 70 the marsh is
+  part-laid while the finder, the paint and the trees still read the
+  whole field. It reaches only a recipe with a `level`: the fingerprint
+  moved Lowcountry and Gulf and no other landscape.
+
+**The record** (biomes.js `TERRAIN.lowgulf`; every number PLACED):
+- `tide.from` **.6**, `tide.to` **.68**, `tide.core` **.7**. The brief's
+  proxy trial ran on `rangeShareOf`'s own noise (900 m warp), not this
+  field, at .6/.7; tuned here on the real field toward the brief's
+  targets (PLACED): ground closed to holes about a fifth to two fifths of
+  the search box, the marsh at least 8% of the property, no hole on rung
+  4, nothing in play wet. Seven settings, each over 14 built courses
+  (seeds FAIRWAY, S1-S5 and LC-a, 9 and 18 holes; 7 December 2026,
+  measured; "band": the property at the tide line, heights 1.5-2.3 m on a
+  5 m grid, tests/terrain-true's measure; "wet": mown or tee ground on a
+  5 m grid under the height given):
+
+  | from / to / core | closed, of the box | rung 4 | band | under 0.3 m | under 0.9 m | creeks |
+  |---|---|---|---|---|---|---|
+  | .6 / .7 / .5 | 21.0-38.0% | none | 5.2-14.9% (LC-a 9 holes 7.9%) | 0 | 0 | 1.0-3.3% |
+  | .6 / .66 / .5 | 21.9-38.6% | S4 9 holes | 9.6-21.1% | 0-1 | 0-2 | 1.6-3.4% |
+  | .59 / .69 / .5 | 23.5-40.1% | none | 6.5-17.1% | 1 on LC-a (9 and 18) | 0-3 | 1.2-3.0% |
+  | .58 / .66 / .5 | 26.6-43.4% | S4 18 holes | 10.3-22.0% | 0-1 | 0-1 | 1.6-4.4% |
+  | .6 / .68 / .5 | 21.6-38.3% | none | 7.2-16.5% | 0 | 0-2 | 1.2-2.9% |
+  | .6 / .7 / .7 | 21.0-38.0% | S4 9 holes | 4.9-14.9% | 0 | 0 | 0.6-3.1% |
+  | **.6 / .68 / .7** | **21.6-38.3%** | **none** | **7.6-16.5%** | **0** | **0** | **1.1-2.7%** |
+
+  The last met every target and was taken. **Rung 4 is a knife edge
+  here**: three of the seven settings sent one course to it, and `core`
+  alone (.5 to .7 at .6/.7, which moves only the creeks' depth inside the
+  marsh, so only the land the reader reads) was enough to send S4 at 9
+  holes there. The finder is that sensitive to the marsh's rim; the
+  settings around the chosen one were not searched further. `tide.core`
+  .7: creek water from seven tenths of the marsh's share inward, which
+  took the last points of mown ground under 0.9 m away (.6/.68 at core .5
+  had two).
+- `turfEase` 1 (Harbour Town's fairways mown smooth; the brief's
+  judgement). Valley depth **2**, spacing 340, cell 20, wander 5, low 0,
+  line .03, trunk 1.4, h0 1.3, floor .3, blur 4, stretch 1, no grain:
+  the hammock ground between the marsh nearly flat, and shallow by need
+  -- the ground stands 4 m up (`baseHeight`), and on a `sea` landscape
+  under 0 is sea and under 0.9 m reads as sand, which the finder cannot
+  see. No shelves, no hollows (the marsh is the low ground). Hills and
+  roll 1 (the brief's proxy: the land model's spread 6.5-7.0 m against
+  the routed 5.9-6.6).
+- Unchanged: no rivers or creeks of its own (no `inlandWater`), `sea`,
+  `beachTint`, `seaShelf`, `baseHeight` 4, the carry record (native,
+  open, rough reaching back: its native is the marsh's cordgrass, which
+  the holes keep off, so the strip is expected to be rough nearly
+  everywhere -- not counted).
+
+**What changes besides the land:** the paint is the marsh alone (until
+116 the swamp's broader noise past .46, faded off play: the hammocks
+carry less native grass now); no tree on the whole marsh (until 116 only
+its core was kept clear); `treeKeep`, the level and the creeks unchanged
+in form.
+
+The brief's proxy had predicted closed ground 17-44% of the box, box
+growth 1.05-1.22, marsh 5.4-10.4% of the property, no rung 4, and 1-4
+points of a hole's disc over creek water on 3 of 12 courses.
+
+**On the chosen record, course by course** (built worlds, default
+settings; measured 7 December 2026; "unclean": holes on a fallback rung,
+and which; "marsh": the field over .5, of the property; "band": as
+above; "beside": holes with marsh, the field over .02, within 40 m of
+their centre line, every 10 m):
+
+| seed, holes | closed / grow | unclean | marsh | band | creeks | beside | spread |
+|---|---|---|---|---|---|---|---|
+| FAIRWAY 9 | 21.6% / 1.10 | 1 r3 | 18.9% | 11.5% | 1.7% | 8/9 | 7.2 m |
+| S1 9 | 30.9% / 1.17 | 0 | 22.2% | 13.2% | 2.0% | 9/9 | 7.1 m |
+| S2 9 | 33.9% / 1.20 | 1 r1 | 17.7% | 10.2% | 1.6% | 6/9 | 7.2 m |
+| S3 9 | 28.2% / 1.15 | 0 | 17.5% | 9.3% | 1.1% | 9/9 | 6.6 m |
+| S4 9 | 26.8% / 1.14 | 1 r3 | 20.9% | 13.4% | 1.3% | 9/9 | 6.8 m |
+| S5 9 | 35.3% / 1.21 | r1, r3 | 28.8% | 16.5% | 2.7% | 8/9 | 6.6 m |
+| LC-a 9 | 32.0% / 1.18 | 0 | 17.9% | 9.6% | 1.9% | 9/9 | 7.1 m |
+| FAIRWAY 18 | 23.7% / 1.12 | r1, r3 | 16.0% | 9.4% | 1.5% | 17/18 | 6.9 m |
+| S1 18 | 28.8% / 1.16 | r1, r3 | 17.3% | 9.6% | 1.5% | 17/18 | 7.1 m |
+| S2 18 | 25.9% / 1.13 | r1, 2 r3 | 16.0% | 9.0% | 1.6% | 14/18 | 6.9 m |
+| S3 18 | 28.7% / 1.15 | 1 r1 | 15.3% | 7.6% | 1.4% | 18/18 | 7.0 m |
+| S4 18 | 28.1% / 1.15 | 4 r1, r3 | 20.9% | 12.2% | 1.6% | 18/18 | 6.7 m |
+| S5 18 | 38.3% / 1.24 | 3 r1, r3 | 23.4% | 13.6% | 2.4% | 18/18 | 6.5 m |
+| LC-a 18 | 24.9% / 1.12 | 3 r1, r3 | 16.2% | 7.8% | 1.7% | 17/18 | 7.3 m |
+
+No rung 2 or 4. One course carries two rung-3 holes (S2 at 18; the plan's
+line is one in 18). More holes go to rung 1 than on the three switched at
+116 (up to four a course, S4 at 18), as the closed marsh takes a fifth to
+two fifths of the box. The spread (property p5-p95 every 12 m, water left
+out) is 6.5-7.3 m against the routed course's 5.9-6.6 m (the brief's
+figures). Mown or tee ground under 0.9 m: none on any of the 14; none
+over creek water.
+
+**Where play meets the marsh** (the same 14 courses; the field read at
+each feature, measured): the largest marsh share at a tee pad's centre
+0.111 (S4 at 18), at a fairway centre-line point 0.042, at a green's
+centre 0.012 -- the outer rim of the marsh, never the marsh. **But the
+finder tests a hole's disc centres only, and the marsh's rim is steep
+(`from` to `to` is .08 of the noise), so the edges of mown ground do
+reach onto the marsh platform:** 5 m cells of fairway with the share over
+.5 number 0 to 64 a course (S5 at 9 holes 64, about 0.16 ha), of
+semi-rough 2 to 75. None is wet (the platform stands at 1.9 m) and none
+is over a creek, but in those places a fairway's edge lies on the marsh
+flat. The brief's other lever, a closed mask widened past the marsh by
+about a disc's radius, was not built (it would split the one field in
+two). Those figures are from before the marsh cut (below), which takes
+the corridor's fairway and semi-rough off the marsh.
+
+**Forty fresh seeds, the wider look** (the session's request before the
+gate; W01-W40, the taken record, built as the game builds them; measured
+7 December 2026; nothing timed):
+
+| | Lowcountry 9 holes | Lowcountry 18 holes | Florida Palms 18 holes (116) |
+|---|---|---|---|
+| courses with a rung-4 hole | 0 of 40 | **1 of 40: W14** (the whole course, 18 holes, the box grown; 4 also on rung 1) | 0 of 40 |
+| courses with two or more rung-3 holes | 1 (W23, 2) | 4 (W11 2, W18 2, W27 2, W36 3) | 2 (W23 2, W29 2) |
+| holes on rung 1 / 2 / 3 / 4 | 40 / 0 / 10 / 0 of 360 | 68 / 0 / 30 / 18 of 720 | 34 / 0 / 17 / 0 of 720 |
+| largest marsh share at a tee / line / green | 0.125 / 0.060 / 0.015 | 0.170 / 0.040 / 0.038 | -- |
+| tee, centre line or green at marsh share .5+ | none | none | -- |
+| courses with mown or tee ground under 0.9 m | 6 (W03, W17, W19, W21, W25, W29) | 8 (W02, W08, W16, W19, W20, W21, W33, W35) | -- |
+
+**So the Lowcountry is not free of rung 4** (W14 at 18 holes; reported,
+not retuned, at the session's word), it falls to the fallback rungs about
+twice as often as Florida Palms at 18 holes, and **on 11 of the 80
+courses mown ground stands in water's reach**: of 33 cells of 5 m under
+0.9 m, 15 are under 0.3 m (as low as 0.02 m; none under 0), on
+semi-rough and on two courses fairway (W03 at 9 holes 0.12 m, W02 at 18
+0.09 m), every one where the marsh's share is 0.84-1.00 -- the edges of
+mown ground reaching over the marsh platform to a creek's bank. Courses
+with a cell under 0.3 m: W03, W17, W19, W21, W25, W29 at 9 holes; W02,
+W08, W16, W21, W33 at 18. tests/terrain-true's "nothing in play is wet"
+measure would fail on those seeds; its own seed, LC-a, and the 14
+tuning courses have none. The disc-edge risk the brief named is real on
+about one course in seven. (Fixed by the marsh cut, next.)
+
+**The marsh wins over the mown ground** (the session's decision, 7
+December 2026, of the owner's "Holes stay out of the marsh"; course.js
+`marshCut`, `MARSH_CUT` .5 PLACED). Built where a hole's mown ground is
+decided once, its width: on each side of each hole, every metre along it
+from 2 m before its semi-rough starts to 2 m past its end, the distance
+out from the centre line to the first point where the marsh's share
+(`tideMarshOf`, in the world's frame) reaches .5 -- searched every 2 m,
+refined to 0.5 m, the last clear point kept -- caps `fairwayWidth` there,
+fairway and semi-rough alike (`h.marshLimit`; between two metres the
+smaller of the two). The lie (`localSurface`), the ground shader's width
+table (ground.js, 512 samples a hole), the map and the carpet all read
+`fairwayWidth`, so they cut alike with nothing recomputed. It runs after
+the tees are sited and the ground is shaped and baked, and the turf mask
+reads the widths from before it (`fairwayWidth`'s `uncut`), so the
+layout and the heights do not move: on FAIRWAY 9, S1 18, W03 9, W21 9 and
+W02 18 every hole origin, tee pad, green and centre-line point (every 10
+m) is identical, and `land` and the finished height on a 20 m grid are
+identical to the bit (5,175-6,308 points a course). No precedent
+fitted: Desert Mountain keeps mown ground off its rock only through the
+finder (no cut), and water demotes fairway to semi beside it in
+`surface` alone, mirrored separately in the shader.
+- **What the cut ground becomes: rough**, not the marsh's cordgrass. It
+  still lies inside the hole's corridor envelope (`nearest().d`, which
+  reads `h.width`, uncut), and the native paint's gate opens only 12 m
+  outside it (gate(12, 12)), as for any unplayed ground beside play.
+  So between the cut fairway and the cordgrass lies a strip of rough on
+  the marsh flat; where the cut bites the fairway also runs straight to
+  that rough, with no semi-rough band between (both are capped at the
+  same line). Making the cut ground cordgrass is a gate change, a look
+  question for the pictures. Not looked at.
+- **Measured** (W01-W40, S1-S5, FAIRWAY and LC-a; 47 courses at 9 holes
+  and 47 at 18; 5 m cells; 7 December 2026, against the same courses just
+  before the cut):
+  - Corridor fairway or semi-rough where the share is .5 or more: **none**
+    (tests/lowcountry-marsh asserts it on S1-S5 at 9 and 18, W03 and W21
+    at 9, W02 at 18).
+  - Mown, tee, green or fringe ground under 0.9 m: **none** on all 94
+    (before: 33 cells on 14 courses, 15 of them under 0.3 m).
+  - Fairway lost: at 9 holes 0.00-0.17 ha a course (median 0.01 ha),
+    0.00-2.58% of its fairway (median 0.23%); at 18 holes 0.00-0.12 ha
+    (median 0.05), 0.00-0.86% (median 0.33%). The cut bites 74 holes at
+    9 and 152 at 18; the narrowest fairway left where it bites is 22.3 m
+    (W25 at 9 holes, hole 3) and 19.9 m (W16 at 18, hole 1); **none
+    pinched under 18 m, none cut in two**. The bench (S1-S5): no landing
+    zone without mown ground (`landingZonesNoneMown` 0), every count as
+    before the cut.
+  - Rungs: unchanged on all 94 (the finder runs before the cut).
+  - **What it does not reach -- the green's own semi collar** (the ring
+    `localSurface` and the shader draw round a green's fringe, from the
+    green's outline, not from the corridor's width): mown cells of it at
+    share .5 or more remain on 20 of 47 courses at 9 holes (1-10 a
+    course) and 29 of 47 at 18 (2-22), 87 and 203 cells in all. Cutting
+    it needs the marsh in the shader's green ring (a ground-shader
+    change, which owes a frame measurement), so it is left for the
+    session; tests/lowcountry-marsh prints it and does not assert it.
+  - **Greens and fringes on the marsh -- a finder matter, not cut**:
+    green or fringe cells at share .5 or more on W06 hole 2, W13 hole 5,
+    W23 hole 8, W30 hole 7 and W35 hole 8 at 9 holes, and on W02 hole 18,
+    W09 hole 7, W12 hole 4, W14 hole 10, W29 hole 3, W33 holes 3 and 10,
+    W34 holes 5 and 14, W36 hole 3 and S3 hole 7 at 18 (1-7 cells a hole,
+    share 0.50-0.99; the green centres all stay under .5, as the finder
+    keeps them). No tee-pad cell is on the marsh on any of the 94.
+  - The colony count tests/carpet-wiring pins did not move (308,286
+    triangles on Low and Phone, seed overhaul): the cut ground is rough,
+    and the colonies stand on native ground.
+  - The fingerprint moved Lowcountry and Gulf only (ec8dc8b32ffb9128 to
+    6808ead5c5fe7156) and was saved again at 117.
+  - The edge's shape: it follows the marsh's line sampled every metre
+    along the hole, so it should not read as a 5 m stair; whether it
+    reads as a jagged line on screen was not looked at.
+
+**tests/lowcountry-marsh** (new) holds this on the bench's landB seeds,
+S1-S5 at 9 and 18 holes: no tee pad's centre, fairway centre-line point
+or green centre at a marsh share of 0.5 or more (PLACED: laid more than
+half way to the platform), and at least half a course's holes along the
+marsh (PLACED from the fewest measured, 6 of 9 and 14 of 18). It
+imports `tideMarshOf`. The Lowcountry's driving range (old path, no
+recipe) builds with no ground field, its play 3.7-6.9 m, no water (seeds
+L1, R2); the same file checks it.
+
+**tests/land-shape "the land drains" met the marsh, and was re-keyed by
+the session's ruling (7 December 2026), not loosened.** As written it
+went red on the Lowcountry: 17.4% closed on its seed FAIRWAY at 18 holes
+against the test's ceiling of 8% of the box. Split by the marsh (seeds FAIRWAY, S1-S5 at 18 holes, the
+test's own reading at 12 m): 15.6-24.8% closed, of which 13.7-19.8 points
+on the marsh (share over .5), 2.0-5.8 on its rim (.02-.5) and **0.0% off
+it** on every seed. The marsh platform at 1.9 m among hammocks about 4 m
+up, with creeks at -2 m, is a closed hollow to the land reader, which
+sees no sea on a landscape without `edgeCoast`; everywhere else the land
+drains. The marsh is laid level on purpose, so the claim was written for
+land without one. **The ruling:** on a landscape whose recipe sets a
+level (today only the Lowcountry) the closed share is counted off the
+marsh -- closed cells whose marsh share (`tideMarshOf`, imported) is under
+0.5, as a share of the whole box, under the same 8% (2.3% on the test's
+seed) -- and the closed share where the marsh share is under .02 must be
+under 1% (PLACED; 0.0%), so a real un-drained hollow off the marsh still
+fails. The eleven other landscapes' check is unchanged to the
+character. The test file passes, 9 of 9.
+
+**Other tests**: tests/terrain-true's Lowcountry test passes (seed LC-a
+at 9 holes: marsh at the tide line 9.6%, creeks 1.9%, nothing wet);
+tests/carpet-wiring's colony pin passes, the count on seed overhaul now
+308,286 triangles on Low and Phone alike against the pin 374,004
+(counted on the routed course; not re-pinned, for the session). land-first,
+turf-ease (the identity through the level), corridor-seam's fold case
+and land-shape's other checks pass on the Lowcountry. No test used
+Lowcountry and Gulf as an old-path stand-in (searched), so none moved.
+
+**The fingerprint** moved Lowcountry and Gulf only (GROUND; 7781c1af41bc76b9
+to ec8dc8b32ffb9128) and was saved at 117. Every other landscape's land
+is unchanged to the bit.
+
+**The bench** (`node tools/bench.mjs land ponds tees teeclear --tier
+landB`, now the four, S1-S5, water on; every rule clear at 9 and 18
+holes; the Lowcountry alone from a run with `--set biome=lowgulf`, which
+builds each of its five courses four times, divided by four; measured):
+
+| Lowcountry and Gulf, 5 courses | 18 holes | 9 holes |
+|---|---|---|
+| blind tee shots | 2 of 270 | 0 of 135 |
+| tees over 10 m above their landing | 0 | 0 |
+| landing points on sand | 25 | 6 |
+| landing zones over 15% away from a hazard | 6 | 5 |
+| landing zones over 15% at a hazard | 10 | 3 |
+| landing points tipping to water | 0 | 0 |
+| ponds | 38 (2 biting in) | 21 (0) |
+| tees needing work | 0 | 1 |
+| tees stepped up the hill | 5 | 1 |
+
+The four together at 18 holes: blind 11 of 1,080, landing points on sand
+103, tipping to water 4 (Hawaiian Resort's river hole, as at 116), ponds
+136 (4 biting in). Landing points on sand were not in the 116 table, so
+whether 25 is more or fewer than the routed Lowcountry's was not read.
+
+**The wait when a course is made** (`tools/gen-time.mjs lowgulf`, three
+courses each, median, nothing beside it, the card free; before: the
+committed 116 tree, `git archive e7c70c8a` unpacked under
+`bench/ab/6-116-src/`, timed with its own copy of the tool): 18 holes
+3.99 s and 3.91 s before (two runs), 5.33 s and 5.28 s after: **about 35%
+longer**. 9 holes 1.93 s before, 2.37 s after: about 23% longer. Under
+the half as long again PLACED as massive. The marsh field is read on every
+height of the land (one three-octave noise; the creeks' two channels
+inside the marsh) and the finder's box grows 10-24% for it.
+
+**Other browsers** (`node tools/layout-engines.mjs`, the twelve, 72
+cases): Chromium 153 and WebKit 26.6 lay out the same course as Node on
+all 72; the exact last bits differ on 21 of the 18-hole cases, as
+before; Firefox cannot start on this PC.
+
+Not measured: frames, the game's own wait, the whole suite, smoke,
+pictures (the session's). Nobody has seen the Lowcountry in the game.
 
 ### Tee complexes
 

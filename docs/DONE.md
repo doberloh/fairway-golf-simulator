@@ -25,6 +25,24 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Fairway 1.0, piece 6: Dogleg frequency 0 does not make straight holes on a land-first landscape (branch `fairway-1-0`, answered 7 December 2026)
+
+Was in TODO's *Fairway 1.0*, piece 6, step 10's open items: on a
+land-first landscape the hole finder takes Dogleg frequency as a share it
+is drawn toward (hole-finder.js `W_DOG`, a cost on the bent holes so far
+against `doglegs` of the long ones), not an exact share, so at 0 two to
+four of nine holes still bent (up to 79 m off the line) on the Pacific
+Northwest and Classic Parkland, while the help text said "Share of par 4s
+and 5s that bend". **The owner, 7 December 2026, on the work page: "B:
+Leave it a lean everywhere, and reword the help text to say so."** Done in
+the generator 117 step: the help (settings-schema.js `doglegs` `tip`) now
+says that where the land is made first it is a lean, not an exact share,
+and at 0 most holes run straight but some still bend; on Mountain,
+Badlands and California Coast (course-plan.js: `round(eligible *
+doglegs)` holes bend) it is the share. PLAYING.md says the same. No
+course changes; help text only, so no `SCHEMA_VERSION` bump.
+hole-finder.js untouched.
+
 ## Release 0.9.26 (5 December 2026)
 
 The owner, 5 December 2026, about 10:35 pm: "get the final tests moving (do

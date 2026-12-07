@@ -7,11 +7,13 @@ import assert from 'node:assert/strict';
 import {biomeOf} from '../src/biomes.js';
 import {landModel, moved, RELIEF} from '../src/land-shape.js';
 import {readLand} from '../src/land-read.js';
+import {tideMarshOf} from '../src/landforms.js';
 
 // Every land-first landscape: the first three, batch (a)'s four since generator 114, the
-// Pacific Northwest since 115, and Florida Palms, Desert Resort and Hawaiian Resort since 116.
+// Pacific Northwest since 115, Florida Palms, Desert Resort and Hawaiian Resort since 116, and
+// Lowcountry and Gulf since 117.
 const LANDS = Object.keys(RELIEF);
-assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
+assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
 const model = (biome, extra = {}) => landModel(biomeOf(biome), {seed: 'FAIRWAY', biome, holes: 18, ...extra});
 // Points over a box every `step` metres.
 function* over(box, step) { for (let z = box.z0; z <= box.z1; z += step) for (let x = box.x0; x <= box.x1; x += step) yield [x, z]; }
@@ -146,17 +148,35 @@ test('the valley layer answers elevation, and only elevation', () => {
  assert.deepEqual(bad, []);
 });
 
+// A LANDSCAPE WHOSE RECIPE SETS A LEVEL IS COUNTED OFF ITS MARSH (generator 117; the session's
+// ruling, 7 December 2026). The Lowcountry's marsh is laid level at the tide line on purpose
+// (landforms.js `lowland` with `tide`, land-shape.js), a platform at 1.9 m among higher hammocks,
+// and the land reader, which sees no sea on a landscape without `edgeCoast`, reads it as closed
+// hollow: 17.4% of the box on this seed, all of it the marsh (share over .5) or its rim (.02-.5),
+// 0.0% off it (seeds FAIRWAY and S1-S5 at 18 holes, measured 7 December 2026). So there the
+// closed share is counted on ground off the marsh -- cells whose marsh share (`tideMarshOf`,
+// imported) is under 0.5 -- as a share of the whole box, under the same 8%; and, so a real
+// un-drained hollow off the marsh still goes red, the closed share where the marsh share is
+// under .02 must be under 1% (PLACED; measured 0.0%). Every other landscape's check is unchanged.
 test('the land drains: closed hollows are a small share of the box', () => {
  // Classic Parkland was 19% closed hollow and Seaside 23% before the drain pass.
  for (const b of LANDS) {
   const m = model(b), r = readLand(m, m.searchBox, 12);
-  let closed = 0, all = 0;
+  const marsh = tideMarshOf(biomeOf(b).landform, 'FAIRWAY');
+  let closed = 0, all = 0, offMarsh = 0, clear = 0;
   for (let j = 0; j < r.nz; j++) for (let i = 0; i < r.nx; i++) {
    const x = r.x0 + i * r.cell, z = r.z0 + j * r.cell, B = m.searchBox;
    if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) continue;
-   all++; if (r.pond[j * r.nx + i] > .3) closed++;
+   all++;
+   if (r.pond[j * r.nx + i] > .3) {
+    closed++;
+    if (marsh) { const v = marsh(x, z); if (v < .5) offMarsh++; if (v < .02) clear++; }
+   }
   }
-  assert.ok(closed / all < .08, `${b}: ${(100 * closed / all).toFixed(1)}% closed`);
+  if (!marsh) { assert.ok(closed / all < .08, `${b}: ${(100 * closed / all).toFixed(1)}% closed`); continue; }
+  console.log(`${b}: ${(100 * closed / all).toFixed(1)}% closed in all, ${(100 * offMarsh / all).toFixed(1)}% off the marsh (share under .5), ${(100 * clear / all).toFixed(1)}% clear of it (under .02)`);
+  assert.ok(offMarsh / all < .08, `${b}: ${(100 * offMarsh / all).toFixed(1)}% closed off the marsh`);
+  assert.ok(clear / all < .01, `${b}: ${(100 * clear / all).toFixed(1)}% closed clear of the marsh`);
  }
 });
 

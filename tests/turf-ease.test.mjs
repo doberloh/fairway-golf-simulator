@@ -56,8 +56,10 @@ test('the mask is the same whatever order the holes come in', () => {
 // 32 m outside every landing core and 70 m from every pond and green), so the identity is held on
 // `land`. Rock-tee perches and the coast are laid on after the easing and are kept out.
 // Batch (a)'s four since generator 114 (piece 6, step 10), the Pacific Northwest since 115, and
-// Florida Palms, Desert Resort and Hawaiian Resort since 116.
-for (const biome of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort']) test(`the rumple eased under the fairway, kept off it: ${biome}`, () => {
+// Florida Palms, Desert Resort and Hawaiian Resort since 116, and Lowcountry and Gulf since 117
+// (its marsh is levelled in the land model with macro + micro = full kept, so the identity below
+// holds there too).
+for (const biome of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf']) test(`the rumple eased under the fairway, kept off it: ${biome}`, () => {
  const settings = {seed: 'FAIRWAY', holes: 9, biome}, w = world(settings), laid = layoutCourse(settings), M = laid.model, K = biomeOf(biome).turfEase;
  assert.ok(K > 0, `${biome} has no turfEase`);
  const plain = (x, z) => !(M.coast && M.coast.share(x, z) > 0) && !(w.perches || []).some(q => Math.sqrt((q.cx - x) ** 2 + (q.cz - z) ** 2) < q.L + q.r + 20);

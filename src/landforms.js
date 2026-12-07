@@ -751,12 +751,25 @@ const RECIPES = {
   // platform at about mean high water, cut by meandering creeks that hold
   // water at every tide and join one another (USDA MLRA 153B, the Atlantic
   // coast flatwoods' tidal marshes; SC DNR's ACE Basin). The marsh drifts are
-  // laid down to `tide.marsh` metres above the sea (course.js `level`, after
-  // every other relief), and the creeks cut through them to `tide.bed`, below
-  // the sea, so the sea plane fills them. Only in the marsh's core, so no
-  // creek reaches upland or play. Heights, widths and spacing PLACED.
+  // laid down to `tide.marsh` metres above the sea (`level`), and the creeks
+  // cut through them to `tide.bed`, below the sea, so the sea plane fills
+  // them. Only in the marsh's core, so no creek reaches upland or play.
+  // Heights, widths and spacing PLACED.
+  // ONE MARSH FIELD (generator 117; piece 6, part 1, step 10): since the
+  // Lowcountry is land first its marsh is placed before the holes and the
+  // holes are found round it (land-shape.js applies `level`; the hole finder
+  // reads the same field through `rangeShareOf`, below, as ground no hole may
+  // take). The level's mask, the paint (channel a), the creeks' core and
+  // `treeKeep` all read `tideMarshOf` -- the swamp's own noise with its own
+  // thresholds `tide.from`/`tide.to` -- so the four cannot disagree. Until
+  // 116 they read the swamp at `o.swamp` (.46), faded from play by course.js;
+  // with nothing to fade it that made most of the land marsh.
   const t = o.tide, s3 = saltOf(seed, 'tidecreek'), s4 = saltOf(seed, 'tidebranch');
-  const core = (x, z) => smooth(o.swamp + .04, o.swamp + .16, fbm(x / 180, z / 180, s2, 3));
+  const marsh = tideMarshOf(o, seed);
+  // The creeks' core: from `tide.core` of the marsh's share to all of it, so
+  // a creek lies only inside the marsh, never at its edge. PLACED.
+  const core0 = t.core ?? .5;
+  const coreOf = m => smooth(core0, 1, m);
   const channel = (x, z, scale, half, salt) => {
    const wx = fbm(x / (scale * 2.2), z / (scale * 2.2), salt + 2, 2) - .5;
    const d = Math.abs(fbm(x / scale + wx * 2, z / scale, salt, 2) - .5);
@@ -764,16 +777,23 @@ const RECIPES = {
    return 1 - smooth(w * .45, w, d);
   };
   const creek = (x, z) => Math.max(channel(x, z, t.scale, t.width, s3), .85 * channel(x, z, t.scale * .42, t.width * .6, s4));
+  // Affine in `y` (y times a factor plus a constant), so land-shape.js can
+  // level `macro` and `full` alike and keep macro + micro = full.
   out.level = (x, z, y, fade) => {
-   const m = swamp(x, z) * fade;
+   const mk = marsh(x, z), m = mk * fade;
    if (m <= 0) return y;
    const flat = y + (t.marsh + .3 * (fbm(x / 60, z / 60, s3 + 7, 2) - .5) - y) * m;
-   const c = creek(x, z) * core(x, z) * fade;
+   const k = coreOf(mk);
+   const c = k > 0 ? creek(x, z) * k * fade : 0;
    return c > 0 ? flat + (t.bed - flat) * c : flat;
   };
+  // The marsh's cordgrass is the native paint (channel a).
+  out.raw = (x, z) => [marsh(x, z), 0];
   // No trees on the marsh: cordgrass to the creeks, the live oaks on the
-  // hammocks above it (the first pictures stood the creeks in woods).
-  out.treeKeep = (x, z) => 1 - Math.max(creek(x, z), .9) * core(x, z);
+  // hammocks above it (the first pictures stood the creeks in woods). Until
+  // 116 only the marsh's core was kept clear; now the whole marsh, as the
+  // holes keep off all of it.
+  out.treeKeep = (x, z) => { const mk = marsh(x, z); return mk <= 0 ? 1 : 1 - Math.max(creek(x, z), .9) * mk; };
   return out;
  },
  // PLAYAS: the Llano Estacado -- a tableland so flat the roll is a few
@@ -905,7 +925,27 @@ export function formationShareOf(o, seed) {
  return (x, z) => smooth(2, 12, height(x, z));
 }
 
+// THE LOWCOUNTRY'S MARSH (generator 117; `lowland` with `tide`): 0..1, the
+// swamp's own noise (stream 'swamp', 180 m, as the recipe's `swamp`) from
+// `tide.from` to `tide.to` (PLACED; a record without them falls back to the
+// swamp's own thresholds). Null for any other recipe. Read by the recipe
+// (level, paint, creeks, trees) and, through `rangeShareOf`, by the hole
+// finder and the land reader.
+export function tideMarshOf(o, seed) {
+ const t = o?.tide;
+ if (o?.type !== 'lowland' || !t) return null;
+ const s2 = saltOf(seed, 'swamp'), from = t.from ?? o.swamp, to = t.to ?? o.swamp + .1;
+ return (x, z) => smooth(from, to, fbm(x / 180, z / 180, s2, 3));
+}
+
+// WHERE NO HOLE MAY GO is this field: Desert Mountain's ranges and, since
+// generator 117, the Lowcountry's marsh (`tideMarshOf`: the finder keeps hole
+// centres where it is under its MOUNT_CLEAR, pulls most holes along its edge,
+// and grows the box for it; land-shape.js reads it as `rock`, ground the land
+// reader counts as closed). The finder itself is unchanged (hole-finder.js is
+// frozen): the marsh reaches it only through this function.
 export function rangeShareOf(o, seed) {
+ if (o?.type === 'lowland' && o.tide) return tideMarshOf(o, seed);
  const R = o?.range;
  if (!R) return null;
  const sr = saltOf(seed, 'range'), ra = hash(3, 5, sr) * Math.PI, rc = Math.cos(ra), rs = Math.sin(ra);

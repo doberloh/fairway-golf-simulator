@@ -32,8 +32,8 @@ const TIERS = {
  // `--set biome=...` on `land`: `extra` is laid over every course.
  landA:    {biomes: ['northwoods', 'redwood', 'southpines', 'prairie', 'pacnw'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
  // Batches (b) and (c): Florida Palms, Desert Resort and Hawaiian Resort
- // (generator 116); Lowcountry and Gulf joins when it is switched.
- landB:    {biomes: ['flpalms', 'dresort', 'hiresort'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
+ // (generator 116), and Lowcountry and Gulf (generator 117).
+ landB:    {biomes: ['flpalms', 'dresort', 'hiresort', 'lowgulf'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
 };
 
 // A settings object per course. `extra` overrides anything -- a sweep of one

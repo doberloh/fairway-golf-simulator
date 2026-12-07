@@ -20,7 +20,8 @@
 //                 (macro + micro is the whole land, to rounding: `full`)
 //   full(x, z)    macro + micro, computed directly (cheaper)
 //   height(x, z)  macro with the coast laid on: what the land reader reads
-//   rock(x, z)    0..1, where no hole may go (Desert Mountain's ranges)
+//   rock(x, z)    0..1, where no hole may go (Desert Mountain's ranges; the
+//                 Lowcountry's marsh since generator 117)
 //   coast         null, or {at(z), share(x, z), apply(y, x, z)}: the sea on the
 //                 search box's +x side (an `edgeCoast` landscape)
 //   tilt(x, z)    metres: the bajada toward the big mountain (in macro too)
@@ -377,7 +378,9 @@ export function landModel(bio, settings = {}, opts = {}) {
  }
 
  // WHERE NO HOLE MAY GO: Desert Mountain's ranges (landforms.js `rangeShareOf`),
- // rock from `rel.rock[0]` of a range's share to all of it by `rel.rock[1]`.
+ // rock from `rel.rock[0]` of a range's share to all of it by `rel.rock[1]`;
+ // on the Lowcountry (generator 117) the same field is its marsh, so `rock`
+ // is closed ground to the land reader there, not rock.
  const share = rangeShareOf(bio.landform, seed);
  const rock = share ? (x, z) => smooth(rel?.rock?.[0] ?? .04, rel?.rock?.[1] ?? .2, share(x, z)) : () => 0;
 
@@ -429,13 +432,34 @@ export function landModel(bio, settings = {}, opts = {}) {
  }
 
  const rest = (x, z) => base(x, z) + hills(x, z) + layer(x, z) + drain(x, z) + hollows(x, z);
- const macro = (x, z) => rest(x, z) + liftMacro(x, z);
- const micro = (x, z) => lift(x, z) - liftMacro(x, z);
- const full = (x, z) => rest(x, z) + lift(x, z);
+ // A RECIPE THAT SETS GROUND TO A HEIGHT (`level`: the Lowcountry's marsh at
+ // the tide line and its creeks below the sea, landforms.js `lowland` with
+ // `tide`; generator 117). On the old path course.js laid it last, faded from
+ // play; here it is laid on the whole land before any hole, its mask the marsh
+ // field itself (the finder keeps the holes off that field: landforms.js
+ // `rangeShareOf`), after the drain pass, so the creeks below the sea are not
+ // flooded up. THE IDENTITY KEPT: the level blends toward a fixed height, so
+ // laid on `macro` and `full` separately the difference would not be the
+ // lift's small share; so `full = level(rest + lift)`, `macro = level(rest +
+ // liftMacro)` and `micro = full - macro`, and macro + micro = full holds
+ // everywhere, marsh included (the level is affine in its height: `micro` is
+ // the rumple scaled down where the marsh flattens it). Its fade is the
+ // landform setting's, capped at 1 (`Landscape character` 70 and up: all of
+ // it; 0: none, so elevation 0 with landform 0 stays flat land). PLACED. The
+ // recipe handed on (`parts.recipe`, course.js `land`'s landform) has no
+ // `level`: the model took it, and course.js throws on a land-first recipe
+ // that still has one. Only a recipe with a `level`: every other landscape's
+ // land is unchanged to the bit.
+ const level = recipe.level || null, fadeL = Math.min(1, L);
+ if (level && rel?.turn) throw new Error(`land-shape.js: the landscape '${s.biome}' turns its recipe and sets a level; the level (and rangeShareOf) is not turned`);
+ const macro = level ? (x, z) => level(x, z, rest(x, z) + liftMacro(x, z), fadeL) : (x, z) => rest(x, z) + liftMacro(x, z);
+ const micro = level ? (x, z) => { const r = rest(x, z); return level(x, z, r + lift(x, z), fadeL) - level(x, z, r + liftMacro(x, z), fadeL); } : (x, z) => lift(x, z) - liftMacro(x, z);
+ const full = level ? (x, z) => level(x, z, rest(x, z) + lift(x, z), fadeL) : (x, z) => rest(x, z) + lift(x, z);
  const height = coast ? (x, z) => coast.apply(macro(x, z), x, z) : macro;
+ const handed = level ? (({level: _taken, ...kept}) => kept)(recipe) : recipe;
 
  return {macro, micro, full, height, rock, coast, tilt, searchBox: box, relief: rel, settings: s, featureScale,
-  parts: {base, hills, valleys, hollows, washes, features, drain, lift, liftMacro, recipe}};
+  parts: {base, hills, valleys, hollows, washes, features, drain, lift, liftMacro, recipe: handed}};
 }
 
 // ---------------------------------------------------------------- moved

@@ -1746,11 +1746,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     - **Settled, not open:** on a land-first hole the tees may step up
       the hill (the owner, 6 December 2026, 5:27 pm, on the work page: "A:
       Yes. The tees step up the hill, as on real climbing holes"); the
-      landscapes not yet switched (four since generator 116) keep the old
+      landscapes not yet switched (three since generator 117) keep the old
       rule until they are.
-    - **On the eleven switched landscapes the Course footprint choice is
+    - **On the twelve switched landscapes the Course footprint choice is
       not read** (PLAYING.md says so, and since generator 115 its help
-      text too, naming since 116 the four it still shapes: the owner, 6 December 2026, "A: Leave it, with a line in
+      text too, naming since 117 the three it still shapes: the owner, 6 December 2026, "A: Leave it, with a line in
       its help text saying where it does nothing"). Drawing the layout
       replaces the ready-made shapes in a later part.
     - **Safari on a real iPhone or Mac has not laid a course** (the
@@ -1831,17 +1831,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         course "has no hole" for it (main.js, read, not seen). **A
         question for the owner** (the brief's Q3: let that one challenge
         play on a course of its own, or wait for the pond part).
-      - **Dogleg frequency 0 does not make straight holes on a land-first
-        landscape**: the finder takes it as a share it is drawn toward,
-        and 2 to 4 of 9 holes still bend (up to 79 m off the line) on the
-        Pacific Northwest and Classic Parkland at 0. Found when
-        tests/landscape's straight-hole check met the default landscape;
-        that check now runs on California Coast, so nothing guards it once
-        that landscape switches. **Not new at 115:** it has been so on
-        every land-first landscape since generator 106, and the control's
-        help text still says "Share of par 4s and 5s that bend". Not
-        changed (hole-finder.js is frozen); for the owner with the
-        pictures.
+      - tests/landscape's straight-hole check (Dogleg frequency 0 makes
+        every hole straight) runs on California Coast, the old path; when
+        that landscape switches nothing on the old path is left for it,
+        and on land first a lean is the rule (the owner, 7 December 2026:
+        "B: Leave it a lean everywhere"; help reworded, DONE.md, *Dogleg
+        frequency 0 does not make straight holes on a land-first
+        landscape*). The check goes with the old path at step 11.
       - **Other browsers lay out the same holes on all eight**
         (`node tools/layout-engines.mjs`, 7 December 2026, generator 115):
         Chromium and WebKit match Node on all 48 cases to 0.001 (15
@@ -1873,16 +1869,22 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       tees hold on FAIRWAY, PINE and BIRDIE (tests/carry-ground runs the
       Desert Mountain nose tests on it too). The wait for an 18, timed
       twice: Florida Palms about level, Hawaiian Resort about 5% longer,
-      Desert Resort about a quarter longer (3.55 to 4.4-4.5 s); frames
-      being measured, until then not measured.
+      Desert Resort about a quarter longer (3.55 to 4.4-4.5 s). Frames
+      measured on all five tiers against the build before piece 6
+      (RESEARCH, the same entry, *Frames and the wait in the game at
+      116*): lighter on Ultra, High and Medium on all three (4 to 25%),
+      level on Low and Phone but for Desert Resort on Phone, 5 to 7%
+      heavier of a frame the card never limits; nothing massive.
       **Open from it:**
-      - **Florida Palms from straight above: the cleared ground ends in
-        straight edges against the forest, a rectangle, and thin dark
-        lines cross the rough where the shallow valleys lie** (seed
-        FAIRWAY, 9 holes, `bench/shots/overhaul/p6-116/flpalms/land-top.jpg`;
-        seen by the session). Not traced: whether the other land-first
-        landscapes show the same edge from above is to be looked at on
-        their own pictures.
+      - **From straight above the property shows as a plain rectangle
+        against the forest, and on Florida Palms thin dark lines cross
+        the rough where the shallow valleys lie** (seed FAIRWAY, 9
+        holes, `bench/shots/overhaul/p6-116/flpalms/land-top.jpg`; seen
+        by the session). The rectangle is not new: Southern Pines and
+        Hawaiian Resort show it, and Classic Parkland did before piece 6
+        (RESEARCH, the 116 entry, *Pictures*); the open inside of a
+        land-first course makes it plainer. On the work page for the
+        owner to call; nothing is changed unless they ask.
       - **The smoke journey `online-group` failed twice in the shared run
         at 116 and passed in the whole run one journey after another**
         (two different steps, both waiting on another screen over the
@@ -1946,9 +1948,102 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     after another, after 54 of 55 in the shared run (`online-group`,
     above); pictures on the looks page. Not measured yet: frames on
     these three (running) and on batch (a)'s four; the in-game wait.
-    **Next:** Lowcountry and Gulf alone (117: its marsh has to be placed before the
-    holes, which is new code and a question for the owner; the planner's
-    brief, docs/studies/fairway-1-0/PIECE-6-BATCH-BC-BRIEF.md, local). The owner's
+    - **Step 10, batch (b)'s second sub-step is built and measured, not
+      yet through the gate: Lowcountry and Gulf is land first
+      (generator 117, 7 December 2026)**, alone, as
+      the brief advised: the first landscape that needed new code. Its
+      tidal marsh is placed before the holes: one marsh field
+      (landforms.js `tideMarshOf`, new PLACED `tide.from`/`tide.to` and
+      `tide.core` on its record) is the marsh's level, its paint, its
+      creeks' core and where no tree stands; the hole finder, unchanged,
+      keeps the holes off it through the field it already reads
+      (`rangeShareOf`), so the holes stay out of the marsh and many run
+      along its edge (the owner, 7 December 2026, on the work page: "A:
+      Holes stay out of the marsh, and many run along its edge"). The
+      level is laid in the land model
+      (land-shape.js) with macro + micro = full kept; course.js's guard
+      still throws for a recipe that sinks, or for a level the model did
+      not take. Its `relief` record and `turfEase` are the brief's
+      (valleys 2 m, no shelves or hollows, hills and roll 1). Figures:
+      RESEARCH.md, *Lowcountry and Gulf made land first, its marsh placed
+      before the holes (generator 117)*. Tuned over seven settings on 14
+      built courses (FAIRWAY, S1-S5, LC-a; 9 and 18 holes): `tide.from`
+      .6, `to` .68, `core` .7 (PLACED). On them: ground closed to holes
+      21.6-38.3% of the search box, box grown 1.10-1.24; the marsh 15-29%
+      of the property (7.6-16.5% at the tide line, 1.5-2.3 m); no rung 2
+      or 4, at most one rung-3 hole a course but S2 at 18 (two); no mown
+      or tee ground under 0.9 m; 6 of 9 to 18 of 18 holes with marsh
+      within 40 m; land spread 6.5-7.3 m (routed 5.9-6.6). The
+      fingerprint moved Lowcountry and Gulf only (saved at 117); the
+      bench's rules all clear on `landB` (now the four); Chromium and
+      WebKit lay out the same as Node on 72 of 72. The wait for an 18
+      about 35% longer (3.9-4.0 s to 5.3 s; a 9 about 23%), under the
+      half as long again PLACED as massive. **Not played by anyone, not
+      pictured, no hillshade looked at; frames, the whole suite and
+      smoke not run (the session's).**
+      tests/land-shape *the land drains* (closed hollows under 8% of the
+      box) met the marsh, 17.4% on its seed, all of it the marsh or its
+      rim, 0.0% off it, and was **re-keyed by the session's ruling** (7
+      December 2026): a landscape whose recipe sets a level is counted off
+      its marsh (share under .5, under 8%: 2.3%; under .02, under 1%,
+      PLACED: 0.0%), because the marsh is laid level on purpose; the other
+      eleven unchanged. It passes.
+      **The marsh wins over the mown ground** (the session's decision, 7
+      December 2026; course.js `marshCut`): the finder keeps disc
+      centres off the marsh, but the edges of mown ground reached onto
+      the marsh platform (up to 64 cells of 5 m of fairway a course) and
+      on 11 of 80 fresh courses a creek's bank, under 0.3 m. Now where
+      the marsh's share is .5 or more (PLACED) the corridor's fairway and
+      semi-rough are not mown: their width is capped there, after the
+      tees are sited and the ground baked, so the layout and the heights
+      are identical to the bit. On 94 courses (W01-W40, S1-S5, FAIRWAY,
+      LC-a; 9 and 18 holes): no corridor mown on the marsh, nothing in
+      play under 0.9 m, fairway lost 0-0.17 ha a course (medians
+      0.01-0.05 ha, 0.2-0.3%), the narrowest fairway left 19.9 m, none
+      pinched under 18 m or cut in two, no landing zone without mown
+      ground, rungs unchanged. Not looked at in the game.
+      **Open from it:**
+      - **The green's own semi collar is not cut**: cells of it on the
+        marsh remain on 20 of 47 courses at 9 holes and 29 of 47 at 18
+        (1-22 a course). It is drawn by the ground shader from the
+        green's outline, so cutting it needs the marsh in the shader (a
+        frame measurement owed). For the session.
+      - **Greens and fringes reach the marsh on 16 holes of the 94
+        courses** (a finder matter, not cut; their centres stay off it):
+        W06 2, W13 5, W23 8, W30 7, W35 8 at 9 holes; W02 18, W09 7, W12
+        4, W14 10, W29 3, W33 3 and 10, W34 5 and 14, W36 3, S3 7 at 18
+        (1-7 cells of 5 m a hole). No tee pad does.
+      - **The cut ground is rough, not cordgrass**: it still lies inside
+        the corridor envelope the native paint's 12 m gate is measured
+        from, so a strip of rough lies on the marsh flat between the cut
+        fairway and the cordgrass, and the fairway meets it with no
+        semi-rough band. A look question for the pictures.
+      - **Rung 4 is a knife edge on the Lowcountry**: three of the seven
+        settings tried sent one course there (S4 at 9 or 18 holes), one
+        by the creeks' `core` alone. The chosen one sends none of the 14,
+        **but on 40 fresh seeds (W01-W40) one 18-hole course, W14, falls
+        to rung 4** (all 18 holes, the box grown); none at 9 holes;
+        Florida Palms on the same 40 at 18 holes none. Fallback holes run
+        about twice Florida Palms' (rung 1 / 3 / 4: 68 / 30 / 18 of 720
+        against 34 / 17 / 0); four courses carry two or three rung-3
+        holes. Reported, not retuned.
+      - The marsh's fade is the Landscape character setting, capped at
+        1 (all of it from the default 70 up, none at 0; PLACED, accepted
+        by the session); below 70 the marsh is part-laid while the
+        finder, the paint and the trees still read the whole field.
+      - The marsh's paint is the marsh field alone (until 116 the native
+        grass covered the swamp's broader noise past .46, faded off play),
+        so the hammocks carry less tan native grass; and no tree stands
+        on the whole marsh (until 116 only its core). Accepted by the
+        session; the owner judges from the pictures. Not looked at.
+      - tests/carpet-wiring's Lowcountry colony pin (374,004 triangles,
+        counted on the routed course) still passes: seed overhaul now
+        counts 308,286 on Low and Phone. Not re-pinned (the session's).
+      - More holes go to rung 1 than on the three switched at 116 (up
+        to four a course, S4 at 18), the marsh closing a fifth to two
+        fifths of the box.
+    **Next:** Mountain, Badlands and California Coast (batch (d)), then
+    step 11, the old path's removal. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.

@@ -34,7 +34,7 @@ import {teeOn} from './tees.js';
 export {BIOMES, biomeOf} from './biomes.js';
 import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
-import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading} from './landforms.js';
+import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading,tideMarshOf} from './landforms.js';
 import {groveMask} from './groves.js';
 import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus} from './carry-ground.js';
 import {standsOf,standSites,choose} from './stands.js';
@@ -192,7 +192,7 @@ export function choosePin(h, index = 0, rng = () => .5) {
  return {x: pick.x, z: pick.z};
 }
 
-export function fairwayWidth(h,z,margin=0,side=0){
+export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
  // A land-first par 3 with no fairway (`par3Mow` 'none', generator 110): no fairway and no
  // semi-rough corridor anywhere; the green keeps its own collar (`localSurface`'s ring).
  if(h.par3Mow==='none')return 0;
@@ -218,7 +218,54 @@ export function fairwayWidth(h,z,margin=0,side=0){
  // lips rounded over 6 m; the semi-rough's margin stays, so the shader's
  // curves and this agree. A Classic hole has none.
  let g=1;if(h.gaps)for(const [g0,g1] of h.gaps)g=Math.min(g,z<g0?smooth((g0-z)/6):z>g1?smooth((z-g1)/6):0);
- return ((width*(1-blend)+neck*blend)*g+margin)*capFactor;
+ const w=((width*(1-blend)+neck*blend)*g+margin)*capFactor;
+ // THE MARSH WINS (generator 117; `marshCut`, below): on Lowcountry and Gulf the fairway and its
+ // semi-rough stop where the marsh begins, on each side. Only a hole that met the marsh has
+ // `marshLimit`; every other hole returns `w` as before. `uncut` (the turf mask only, built
+ // before the cut) reads the widths the land was shaped on, so `land` does not move.
+ if(!h.marshLimit||uncut)return w;
+ return Math.min(w,side?h.marshLimit(side<0?-1:1,z):Math.min(h.marshLimit(-1,z),h.marshLimit(1,z)));
+}
+// THE MARSH WINS OVER THE MOWN GROUND (generator 117; the session's decision, 7 December 2026, of
+// the owner's answer on the work page: "A: Holes stay out of the marsh, and many run along its
+// edge"). The hole finder keeps a hole's disc CENTRES off the Lowcountry's marsh, but a disc's edge
+// may reach over the marsh's steep rim: on 40 fresh seeds the fairway and semi-rough stood on the
+// marsh platform in places, and on about one course in seven reached a creek's bank under 0.3 m.
+// So where the marsh's share (`share`, landforms.js `tideMarshOf`, in the world's frame) is
+// MARSH_CUT or more, no fairway or semi-rough is mown: on each side of each hole, every metre
+// along it, the distance out from the centre line to the first point at that share caps the
+// fairway's and the semi-rough's width there (`h.marshLimit`, read by `fairwayWidth`, which the
+// lie, the ground shader's width table, the map and the carpet all read, so they cut alike).
+// What is cut becomes rough, as unplayed ground beside play is (the native paint's gate, 12 m
+// from the corridor, is unchanged). Made after the tees are sited and the ground is shaped, so the
+// layout and the heights do not move; the turf mask keeps the widths it was built on, where the
+// marsh has already flattened the rumple. Tees, greens, fringes and the green's own semi collar
+// are not cut: no tee pad was found on the marsh, but on 16 holes of 94 courses a green's or a
+// fringe's edge stands on the marsh flat (1 to 7 cells of 5 m, none under 0.9 m), and the green's
+// semi collar does on about half the courses (RESEARCH, generator 117). PLACED: MARSH_CUT .5; the
+// 1 m step along the hole, the 2 m search refined to 0.5 m across it.
+export const MARSH_CUT=.5;
+function marshCut(holes,share,semi){
+ for(const h of holes){
+  const z0=Math.floor((h.mowStart??h.fairwayStart??22)-semi-2),z1=Math.ceil(h.length+semi+2),n=z1-z0,lim={};
+  let any=false;
+  for(const side of [-1,1]){
+   const a=new Float32Array(n+1).fill(Infinity);
+   for(let k=0;k<=n;k++){
+    const z=z0+k,reach=fairwayWidth(h,z,semi,side)+1;
+    if(!(reach>1))continue;
+    const c=h.center(z),hit=x=>{const p=h.toWorld({x:c+side*x,z});return share(p.x,p.z)>=MARSH_CUT;};
+    for(let x=0;x<=reach+2;x+=2){
+     if(!hit(x))continue;
+     let y=Math.max(0,x-2);while(y<x&&!hit(y+.5))y+=.5;
+     a[k]=y;any=true;break;
+    }
+   }
+   lim[side]=a;
+  }
+  if(!any)continue;
+  h.marshLimit=(side,z)=>{const a=lim[side],f=z-z0;if(!(f>=0&&f<=n))return Infinity;const k=Math.floor(f);return Math.min(a[k],a[Math.min(n,k+1)]);};
+ }
 }
 // SHARED FAIRWAYS (the cartoon overhaul, 25 October 2026; the owner's
 // addendum). On the Old Course the 1st and 18th share one fairway about 129
@@ -596,7 +643,9 @@ export function turfMask(holes,{strip=TURF_STRIP,fall=TURF_FALL,slide=TEE_SLIDE}
   const h=r.h,l=h.toLocal({x,z});
   if(l.z<=r.t0-fall||l.z>=r.L+fall)return 0;
   const zz=l.z<r.t0?r.t0:l.z>r.L?r.L:l.z,off=l.x-h.center(clamp(zz,0,r.L));
-  const half=Math.max(fairwayWidth(h,zz,0,off<0?-1:1),strip*(1-smooth((zz-r.start)/TURF_CAP)));
+  // `uncut`: the widths before the Lowcountry's marsh cut (generator 117), so `land` stays the
+  // land the ground was shaped and baked on, before and after the cut.
+  const half=Math.max(fairwayWidth(h,zz,0,off<0?-1:1,true),strip*(1-smooth((zz-r.start)/TURF_CAP)));
   const a=Math.max(0,Math.abs(off)-half),b=Math.max(0,r.t0-l.z,l.z-r.L);
   if(a>=fall||b>=fall)return 0;
   const e=Math.sqrt(a*a+b*b);
@@ -1722,7 +1771,8 @@ export function* generateWorldSteps(settings={},options={}){
  // surface question see the widened holes.
  if(bio.sharedFairways&&!s.range)shareFairways(holes,bio.sharedFairways);
  // THE TURF MASK (generator 109; `turfMask`, above): built here, once, after the fairways are shared
- // (nothing widens or narrows a fairway after this line) and before the tees are sited, so `land`
+ // (nothing widens or narrows a fairway after this line but the Lowcountry's marsh cut, `marshCut`,
+ // which the mask does not read: `fairwayWidth`'s `uncut`) and before the tees are sited, so `land`
  // reads the fairways as drawn and the plan's tees, never a sited pad. Land-first courses only.
  const turfEase=landM?(bio.turfEase??0):0,turfAt=turfEase>0?turfMask(holes):null;
  const holeBoxes = holes.map(h => {
@@ -1959,7 +2009,10 @@ export function* generateWorldSteps(settings={},options={}){
   // hole's mown ground) and continuous, so it adds no seam; nothing here reads `nearest()` or a
   // corridor distance still. Off the mask the ground is `full` exactly, as at generator 108.
   if(landM){
-   if(landform.sinks||landform.level)throw new Error(`course.js land: '${s.biome}' is land-first but its recipe ${landform.sinks?'sinks':'sets a level'}; convert it first (piece 6, step 10)`);
+   // A recipe that sinks cannot be land first yet. A `level` (the Lowcountry's marsh, generator 117)
+   // is the land model's: land-shape.js lays it on `full` and `macro` and hands on the recipe
+   // without it, so one still here is a level the model did not take, and would be lost.
+   if(landform.sinks||landform.level)throw new Error(`course.js land: '${s.biome}' is land-first but its recipe ${landform.sinks?'sinks; convert it first (piece 6, step 10)':'still sets a level the land model did not take (land-shape.js landModel)'}`);
    let y=landM.full(x,z);
    if(turfAt){const m=turfAt(x,z);if(m>0)y-=turfEase*m*turfEased(landM.micro(x,z));}
    if(perches.length){const q=perchAt(x,z);if(q)y+=q.lift;}
@@ -1987,7 +2040,9 @@ export function* generateWorldSteps(settings={},options={}){
   if(landform.sinks)y+=liftScale*landform.lift(x,z,fade);
   // A recipe that sets ground to a height, not by a height (the Lowcountry's
   // marsh at the tide line and its creeks below it), does so last, faded in
-  // from play as the lift is.
+  // from play as the lift is. (Old path only: the Lowcountry, the one recipe
+  // with a level, is land first since generator 117 and its level is the land
+  // model's, land-shape.js.)
   if(landform.level)y=landform.level(x,z,y,fade);
   if(perches.length){const q=perchAt(x,z);if(q)y+=q.lift;}
   // A coast that seeks play never ramps down within 5 m of a corridor's
@@ -2968,6 +3023,11 @@ export function* generateWorldSteps(settings={},options={}){
  // (2 November 2026) no generated hole has more than twelve, so this is null
  // until one does.
  const sandField=surfaceField(holes,groundGrid.halfX,groundGrid.halfZ);
+ // THE MARSH WINS OVER THE MOWN GROUND (generator 117; `marshCut`, at the top of the file): on a
+ // land-first landscape with a tidal marsh, here -- after the tees are sited and the ground is
+ // shaped and baked, before anything asks a surface -- so the layout and the heights stay as found.
+ const marshShare=landFirst&&laid?tideMarshOf(bio.landform,s.seed):null;
+ if(marshShare)marshCut(holes,(x,z)=>marshShare(x+laid.shift.x,z+laid.shift.z),s.semiRough);
  // Fallen needles and leaves (biomes.js `fallen`) are planted with the trees,
  // so their field is baked after planting below; until then nothing is litter.
  let fallenField=null;
