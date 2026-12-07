@@ -29138,9 +29138,20 @@ was old, not the game:
   70) now lays a street (51 points) whose end is 0.00 m from another
   street's start (201 points) with the second heading back along the
   first (dot -383), at about (-106, -49). Found in the whole run, not
-  predicted by the brief. Roads and facilities are off on generated
-  courses in the game for now (PLAYING.md), so a player meets it only
-  with facilities switched on; roads.js was not touched.
+  predicted by the brief. roads.js was not touched. **It cannot show in
+  the game today, checked by the session** (7 December 2026, a scratch
+  count on the built worlds, seeds RD-1 to RD-3, FAIRWAY, S1, S2 at 9
+  holes, houses on, everything else the default): `facilities` is not a
+  player setting (course.js, off since 8 November 2026), and with it
+  off no street is laid at all, on any of eight landscapes, houses on
+  or not (0 streets on 48 courses; the test's own fixture with
+  facilities off: 0 streets). With facilities on, the same blunt join
+  shows once more in that count: Southern Pines, land first since 114,
+  1 join on 38 streets over six courses; none on Florida Palms, Desert
+  Resort, Hawaiian Resort, Classic Parkland, the Pacific Northwest,
+  California Coast or Lowcountry and Gulf (25 to 41 streets each). So
+  it is a weakness of roads.js that the new land meets now and then,
+  not of Florida Palms alone.
 
 **The whole test run at 116** (every one of the 299 files once, ten
 at a time, card free; the latest run of each file counted): 2,363
@@ -29163,7 +29174,62 @@ over all eleven land-first landscapes (66 cases: seeds FAIRWAY, S1, S2
 at 18 holes and 1): Chromium 153 and WebKit 26.6 lay out the same
 course as Node on all 66 to the rounded figures; the exact last bits
 differ on some 18-hole cases, as before; Firefox cannot start on this
-PC, as before. Smoke and pictures: see the next entry when made.
+PC, as before. The run's own total leaves one test neither passed nor
+failed (2,353 and 7 of 2,361); the run at 115 had the same gap of one
+(2,346 and 6 of 2,353), so it is not new; which test it is was not
+traced.
+
+**Smoke at 116** (the build of commit 0d54a7f0, card free, no game).
+`node tools/smoke-shards.mjs`, three shares at once: **54 of 55, the
+journey `online-group` failing twice at two different steps** -- beside
+the others at *a hidden host lands a guest's ball at once* ("no guest
+came up to swing"), and again alone at *the hole is holed out; at the
+next tee Bea has her own golfer back* ("waited 5s for the putt to
+start"). Both rounds were on Surprise me courses (a random landscape
+and seed each time). Then the whole run one journey after another
+(`node tools/smoke.mjs`, 27 minutes): **55 of 55, `online-group`
+passing every step**. So the journey fails some of the time, at steps
+that wait on another screen over the relay; whether that is the
+journey's waits or the game was **not traced**. It passed in the
+shared runs at 113 and 115. The change at 116 is three landscape records
+and help text, none of it online code; that is an argument, not a
+finding.
+
+**The wait when a course is made, the session's timing** (`node
+tools/gen-time.mjs flpalms dresort hiresort`, 18 holes, median of
+three, nothing beside it, 8:08 am): Florida Palms 4.47 s (4.04-5.09),
+Desert Resort 4.51 s (4.26-4.53), Hawaiian Resort 4.04 s (4.02-4.24).
+Against the builder's 115 column above: -2%, +27%, +5%. Desert
+Resort's is the largest and is the same on both timings of 116 (4.40
+and 4.51 s), so it is not noise on the new side; its old side spread
+2.99-4.09 s. All three are under the half as long again PLACED as
+massive.
+
+**Pictures** (seed FAIRWAY, 9 holes, the capture build of commit
+0d54a7f0; before: the same build with 587127e9's biomes.js swapped
+in): 33 after (`bench/shots/overhaul/p6-116/`, from the air, from
+straight above, every tee) and 6 before (`p6-116-before/`), all on the
+looks page, step *Florida Palms, Desert Resort and Hawaiian Resort
+with the land made first*. The session looked at 11 of the 39. Seen:
+- Desert Resort: bare desert from every tee seen (holes 1 and 5) to a
+  rounded start of the rough short of the fairway, no rough round the
+  pads, as the owner's rule asks; broad flat ground, ponds beside the
+  holes.
+- Hawaiian Resort: open rolling ground with ponds and the sea along
+  one side; the same seed routed was mostly forest. Gentle from the
+  two tees seen (1 and 6).
+- Florida Palms: flat, the sea along one side, the holes in the open
+  (the routed course had a block of forest through the middle). **Two
+  faults to judge from straight above:** the cleared ground of the
+  course ends in straight edges against the surrounding forest, a
+  rectangle; and thin dark lines run across the rough where the
+  shallow valleys lie.
+Nobody has played any of the three.
+
+**Frames at 116** are being measured as this is written (before piece
+6 against the frozen 116 build, `bench/ab/6-116/`, nine tees and the
+overview, four rounds, all five tiers); until its figures are added
+here they are **not measured**.
 
 **The fingerprint** moved Florida Palms, Desert Resort and Hawaiian
 Resort only (GROUND; their record hashes unchanged) and was saved at 116.

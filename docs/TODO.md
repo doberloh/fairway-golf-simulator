@@ -1866,24 +1866,43 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       `edgeCoast`, Desert Resort's desert nose round the tees from its
       carry record. The fingerprint moved those three only. Figures:
       RESEARCH.md, *Batch (b) and (c): Florida Palms, Desert Resort and
-      Hawaiian Resort made land first (generator 116)*. **Not seen in the
-      game by anyone; no pictures** (hillshades local,
-      `bench/land-map/batch-bc/`, looked at by the builder only):
-      pictures owed. No rung 4 on the 36 built courses (FAIRWAY and
+      Hawaiian Resort made land first (generator 116)*. **Not played by
+      anyone; pictured** (39 pictures on the looks page, seed FAIRWAY, 9
+      holes; the session looked at 11). No rung 4 on the 36 built courses (FAIRWAY and
       S1-S5, 9 and 18 holes); Desert Resort's nose and no rough round its
       tees hold on FAIRWAY, PINE and BIRDIE (tests/carry-ground runs the
-      Desert Mountain nose tests on it too). The wait for an 18: -3% to
-      +24% (Desert Resort's +24% partly noise); frames not measured.
+      Desert Mountain nose tests on it too). The wait for an 18, timed
+      twice: Florida Palms about level, Hawaiian Resort about 5% longer,
+      Desert Resort about a quarter longer (3.55 to 4.4-4.5 s); frames
+      being measured, until then not measured.
       **Open from it:**
+      - **Florida Palms from straight above: the cleared ground ends in
+        straight edges against the forest, a rectangle, and thin dark
+        lines cross the rough where the shallow valleys lie** (seed
+        FAIRWAY, 9 holes, `bench/shots/overhaul/p6-116/flpalms/land-top.jpg`;
+        seen by the session). Not traced: whether the other land-first
+        landscapes show the same edge from above is to be looked at on
+        their own pictures.
+      - **The smoke journey `online-group` failed twice in the shared run
+        at 116 and passed in the whole run one journey after another**
+        (two different steps, both waiting on another screen over the
+        relay; RESEARCH, *Smoke at 116*). Not traced: the journey's
+        waits or the game. Run it alone a few times
+        (`node tools/smoke.mjs --only online-group`) before the next
+        gate, and read `bench/shots/smoke/online-group.png` when it
+        fails.
       - **A known red: tests/roads' *a street does not hang off
         another's tip and head back beside it*** (since generator 116).
         On the fixture's `keys` estate (seed RD-1, 9 holes, facilities
         and homes on; `keys` loads as Florida Palms, now land first) two
         streets meet tip to start, the second heading back beside the
         first, near (-106, -49). A fault of roads.js on the new land; it
-        cannot show in the game today (roads and facilities are off on
-        generated courses), and is to be fixed in roads.js when
-        facilities come back. The whole run at 116: 2,361 tests; red
+        cannot show in the game today (checked: `facilities` is not a
+        player setting, and with it off no street is laid on any course,
+        houses on or not), and is to be fixed in roads.js when
+        facilities come back. With facilities on it also shows on
+        Southern Pines (1 join on 38 streets over six courses), so it is
+        not Florida Palms' alone. The whole run at 116: 2,361 tests; red
         only this and the six known (`paths` 2, `challenge-spots` 2,
         `challenge-virtual` 2): seven known reds.
       - Two checks that met the new land were rewritten at the session's
@@ -1906,7 +1925,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         two holes a course.
       - The brief's questions for the owner on these three (Q1: Florida
         Palms stays flat; Q3: Hawaiian Resort's hills about 0.6 of the
-        routed ones, 13-24 m against 27-32 m) wait for the pictures.
+        routed ones, 13-24 m against 27-32 m) are on the work page with
+        the pictures, open.
       - The tour's events and the course of the week on these three
         change course (nothing to edit).
     **The gate at 115 passed** (7 December 2026, card free, 3212e14b):
@@ -1920,9 +1940,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     is made in about 5.4 s against 4.0 s outside the game. Not measured:
     frames and the in-game wait on batch (a)'s four; an 18 in the game.
     **Not seen by a person in the game; pictures on the looks page.**
-    **Next:** the gate at 116 (the whole suite, smoke and pictures of
-    Florida Palms, Desert Resort and Hawaiian Resort, built above), then
-    Lowcountry and Gulf alone (117: its marsh has to be placed before the
+    **The gate at 116** (7 December 2026, card free, 0d54a7f0): the
+    whole suite with the seven known reds and nothing else; the browser
+    layout check, 66 of 66; the whole smoke run 55 of 55 one journey
+    after another, after 54 of 55 in the shared run (`online-group`,
+    above); pictures on the looks page. Not measured yet: frames on
+    these three (running) and on batch (a)'s four; the in-game wait.
+    **Next:** Lowcountry and Gulf alone (117: its marsh has to be placed before the
     holes, which is new code and a question for the owner; the planner's
     brief, docs/studies/fairway-1-0/PIECE-6-BATCH-BC-BRIEF.md, local). The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test

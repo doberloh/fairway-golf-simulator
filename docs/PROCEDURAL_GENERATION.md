@@ -36,7 +36,7 @@ range, still route as in steps 7 and 8. On a land-first landscape
 Elevation severity 0 keeps the landscape's own shape (gentler) with the
 holes found on it, and only Elevation severity and Landscape character
 both at 0 give flat land (the owner's answer, 6 December 2026); on the
-other seven Elevation severity 0 is still a level hole. In order (course.js `layoutCourse`, then
+other four Elevation severity 0 is still a level hole. In order (course.js `layoutCourse`, then
 `generateWorldSteps`):
 
 1. **The land.** The land model (src/land-shape.js) makes the whole
