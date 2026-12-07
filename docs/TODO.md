@@ -2075,7 +2075,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       its tee, and bolder records cost more fallback holes or more blind
       and high tees. The fingerprint moved Hawaiian Resort only (saved at
       118); bench rules all clear; the wait for an 18 level (4.00-4.02 s
-      against 4.04-4.09). **Nobody has played it; frames not measured.** The
+      against 4.04-4.09). **Nobody has played it. Frames measured at 120:
+      3.5 to 14.5% faster than before piece 6 on every tier** (RESEARCH.md,
+      *Frames at 120*). The
       test files that meet it pass (land-shape, turf-ease, land-first,
       carry-ground, terrain-true but its known Badlands road to-do,
       corridor-seam, play, carpet-wiring, the last with its native-grass
@@ -2119,8 +2121,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       RESEARCH.md, *The Lowcountry's high marsh and tidal creeks
       (generator 119)*. The wait for an 18 about 7% shorter (5.0 s
       against 5.4 s). Pictured by the builder (`p6-lg-r5`, seed FAIRWAY,
-      9 holes). **Frames not measured** (owed at 120, in one job with
-      Hawaiian Resort); nobody has played it.
+      9 holes). Frames were measured at 120 (below); nobody has played
+      it.
       **Open from it:**
       - **One fairway is cut under 18 m**: W20 at 18 holes, hole 1, 17.1 m
         where it was 31.7 m (the session's target missed by 0.9 m).
@@ -2155,7 +2157,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       Lowcountry and Gulf only (saved at 120); the wait for an 18 about 4%
       shorter. Pictured by the builder (`p6-lg-s1`). Figures: RESEARCH.md,
       *The Lowcountry's creeks cleaned up (generator 120)*. **Nobody has
-      played it; frames not measured.**
+      played it. Frames, the build before piece 6 against 120 (7 December
+      2026, 3:07 pm): 11 to 15% faster on Ultra, High, Medium and Low;
+      7.1% slower on Phone** (a third of a millisecond a frame; under the
+      10% placed as massive, so noted for the owner's review at the end of
+      the piece, not chased). The wait for a 9-hole course in the game:
+      from 4% shorter to about a fifth longer. RESEARCH.md, *Frames at
+      120*.
       **Open from it:**
       - **A second fairway cut under 18 m**: W36 at 18 holes, hole 7,
         17.4 m (22.0 m before the cut), on every creek setting tried; W20's
@@ -2210,11 +2218,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       text unchanged) is written and NOT RUN: no test, no fingerprint,
       nothing seen.** Its builder's drafts for RESEARCH and this file are
       in the session's scratch folder (`strip-121`), not in the docs yet.
-    **Next:** the
-    frame rate on the Lowcountry and Hawaiian Resort, one job; then the
-    softened ground between tee and fairway (121; the owner's answer: "A: Soften
-    it: uneven edges and rounded ends, like natural sandy waste"), then
-    Mountain, Badlands and California Coast (batch (d)), then step 11, the
+    **Next:** 121 tested, pictured and put to the owner (the ground round
+    the tees, and the softened ground between tee and fairway; the
+    owner's answer on the latter: "A: Soften it: uneven edges and rounded
+    ends, like natural sandy waste"); then the Lowcountry's water among
+    the holes; then Mountain, Badlands and California Coast (batch (d)), then step 11, the
     old path's removal. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of

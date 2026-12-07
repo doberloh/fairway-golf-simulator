@@ -29841,7 +29841,9 @@ before the commit (6347cf81): 2,367 tests, the seven known reds; the
 fingerprint clean, Hawaiian Resort alone moved. **No smoke run of its own**:
 the change is numbers in one landscape's record, and the whole smoke run was
 made at the next step's gate (generator 119), on a build that holds both.
-**No frame measurement yet**: owed, in one job with the reworked Lowcountry.
+**Frames** were measured later, on the build at 120, in one job with the
+Lowcountry: 3.5 to 14.5% faster than before piece 6 on every tier (*Frames
+at 120*, in the entry on generator 120).
 **Pictures** (seed FAIRWAY, 9 holes, the card free): 3 of the land as it was
 (the capture build kept at generator 117, no swap), 11 at 118
 (`bench/shots/overhaul/p6-118/hiresort`), and 11 of the bolder trial (roll
@@ -30231,9 +30233,41 @@ would like that water to be brought in amongst the holes instead of being
 out of play. we can also add more of them."** The shapes stay; water among
 the holes is a new step (TODO.md), not started. **Frames**: the measurement for
 the Lowcountry and Hawaiian Resort (the build before piece 6 against the
-build at 120, five tiers) was started at 2:02 pm; its figures follow in
-this entry when it ends. Nobody has played it; the game's own wait for an
-18-hole course was not timed.
+build at 120, five tiers) ran from 2:02 to 3:07 pm; its figures are in the
+next paragraph. Nobody has played it; the game's own wait for an 18-hole
+course was not timed.
+
+**Frames at 120: the Lowcountry and Hawaiian Resort (7 December 2026, 2:02
+to 3:07 pm).** `tools/frame-ab.mjs`, `bench/ab/6-before` (A) against
+`bench/ab/6-120` (B), seed and course the tool's own, four rounds, 400
+frames after 600 of settling, all nine tees and the overview, the card
+free and nothing beside it, one job (scratch `frames-120.mjs`; all ten
+runs exit 0). The two builds lay out different holes, so only the mean of
+the ten spots compares like with like; single spots swing by 20 to 35%
+either way. **The best-load line, mean of spots, B against A:**
+
+| | Ultra | High | Medium | Low | Phone |
+|---|---|---|---|---|---|
+| Lowcountry and Gulf | 2.43 to 2.14 ms, -11.9% | 2.02 to 1.77, -12.2% | 1.23 to 1.09, -11.2% | 0.65 to 0.55, -14.8% | 0.32 to 0.35, **+7.1%** |
+| Hawaiian Resort | 2.21 to 1.89, -14.3% | 1.75 to 1.57, -10.3% | 1.05 to 1.00, -5.5% | 0.57 to 0.48, -14.5% | 0.35 to 0.33, -3.5% |
+
+Nine of ten faster than before piece 6, by 3.5 to 14.8%. **One slower:
+the Lowcountry on Phone, 7.1%** on a frame of a third of a millisecond
+with the card a third busy (its single spots ran from -19.7% to +35.9%);
+under the 10% the session placed as massive, so it is noted for the
+owner's end-of-piece review and not chased, and it was not repeated. The
+raw frame mean on the Lowcountry on Low read 35% slower (0.90 to 1.21 ms)
+while its best-load line read 14.8% faster: that run's loads scattered
+(11.8 to 17.5 s) and the best-load line is the one the rule names. **The
+wait for the tool's 9-hole course inside the game** (median of four
+loads, B against A): the Lowcountry 12.39 to 12.55 s on Ultra, 14.68 to
+14.08 on High, 10.84 to 12.79 on Medium, 10.53 to 15.45 on Low (11.8 to
+17.5), 12.78 to 13.88 on Phone; Hawaiian Resort 11.68 to 12.17, 11.46 to
+12.42, 12.56 to 14.64, 9.62 to 11.71, 17.06 to 18.82: from 4% shorter to
+about a fifth longer, the scattered Low run apart; under half as long
+again. Not measured: what part of either is 117's land first, 119's high
+marsh or 120's creeks (one job for the change as committed), and an
+18-hole course in the game.
 
 ### Tee complexes
 
