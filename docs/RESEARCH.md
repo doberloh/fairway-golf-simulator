@@ -30225,7 +30225,11 @@ along it). That edge is the marsh's and was not changed: the owner chose
 owner** (work page, `q-p6-lowgulf-creeks`): right as pictured (the
 session's recommendation if the creeks were all that was meant), creeks
 right and the cordgrass's crisp edge softened too, creeks still need work,
-or something else; nothing said, it stays. **Frames**: the measurement for
+or something else; nothing said, it stays. **The owner answered at 2:42
+pm: "D: Something else", "The shapes of the water look good now. But I
+would like that water to be brought in amongst the holes instead of being
+out of play. we can also add more of them."** The shapes stay; water among
+the holes is a new step (TODO.md), not started. **Frames**: the measurement for
 the Lowcountry and Hawaiian Resort (the build before piece 6 against the
 build at 120, five tiers) was started at 2:02 pm; its figures follow in
 this entry when it ends. Nobody has played it; the game's own wait for an

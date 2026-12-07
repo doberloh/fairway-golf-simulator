@@ -2171,7 +2171,46 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     to miss the ground workers (RESEARCH.md, *The swap that missed the
     ground workers*); a swapped generation file is what the fault mixed
     up, so those are thought sound, not proved.
-    **Next:** the owner's answer on the creeks at 120; the
+    - **The Lowcountry's water in among the holes, and more of it: asked
+      for, not started** (the owner on the 120 pictures, work page, 7
+      December 2026, 2:42 pm: "D: Something else"; "The shapes of the
+      water look good now. But I would like that water to be brought in
+      amongst the holes instead of being out of play. we can also add
+      more of them."). The creek SHAPES at 120 are accepted and stay.
+      Today every creek lies in the marsh's core, which the finder keeps
+      holes out of (the owner's answer of the morning: "Holes stay out of
+      the marsh, and many run along its edge"), so the water is seen from
+      the holes and never met. What it needs, not designed yet: creek
+      runs that leave the core and thread the ground between the holes
+      (or are laid after the holes are found), more runs, the finder
+      keeping only the water itself and a margin clear; what it costs in
+      courses that need a larger property (the finer marsh fingers tried
+      at 119 sent up to five 9-hole courses in forty there) is to be
+      measured and shown to the owner with the pictures. Forced carries
+      over water wait for the pond part (the owner's earlier answer).
+      After 121; the Lowcountry builder agent knows the code.
+    - **Nothing bites the wild ground round the tees, on every landscape:
+      asked for, being built with the softened strip as generator 121**
+      (the owner, in chat, 7 December 2026, 2:47 pm, with a picture of
+      the Lowcountry at 120: "It still looks like hole boundaries around
+      the tees are biting into certain land types on all biomes?. Can we
+      just make it so that we don't have those bites taken out of things
+      like native grass/etc? ... We should just let whatever land type
+      that is trying to grow there to grow around the tee boxes."). The
+      session's reading of the cause, to be confirmed in the code: a wild
+      kind is closed inside the hole's corridor and opens outside it only
+      past its gate, and the carry ground opens it only in front of the
+      pad; behind and beside the tees the corridor's rounded end cuts the
+      kind's own field. Wanted: round the tees each kind grows wherever
+      its own field puts it; only the pads and their mown collars (and
+      water) are cut out; the close toward the fairway rounded and
+      uneven, never the corridor's line. **121 as it stands in the
+      working tree (the softened strip on Southern Pines, Seaside Links
+      and Prairie: an outline baked into the field bytes, the shader's
+      text unchanged) is written and NOT RUN: no test, no fingerprint,
+      nothing seen.** Its builder's drafts for RESEARCH and this file are
+      in the session's scratch folder (`strip-121`), not in the docs yet.
+    **Next:** the
     frame rate on the Lowcountry and Hawaiian Resort, one job; then the
     softened ground between tee and fairway (121; the owner's answer: "A: Soften
     it: uneven edges and rounded ends, like natural sandy waste"), then
