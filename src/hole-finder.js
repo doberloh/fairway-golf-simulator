@@ -24,30 +24,53 @@
 // first hole's near the box's centre), B bearings, S shapes; each line built
 // to the planned arc, tested against the holes already laid (routing.js's
 // disc test, through a penetration field), the sea and the rock, scored from
-// the read grids, the best few checked for a blind tee shot with
-// landing-view.js; the beam keeps the best states by running cost. The
-// fallback ladder, one rung a hole, recorded in `found[i].forced`:
+// the read grids, then checked cheapest first (THE TEE CHECKS, below) until a
+// few clean ones are found; the beam keeps the best states by running cost.
+// The fallback ladder, one rung a hole, recorded in `found[i].forced`:
 //   1 the walk widened to 200 m and the tee sites to 12;
 //   2 the climb cap relaxed 1.5 times;
 //   3 random placements of the plan's own template line (routing.js:134-149),
-//     only the collision, sea, rock and box tests;
+//     only the collision, sea, rock and box tests, then the tee checks;
 //   4 (the whole course) the search box grown by 25% and the search rerun once;
 //   5 a hole pushed to the side (routing.js:187).
 //
 // Deterministic and bounded: fixed loop counts, typed arrays, every draw from
 // course-plan.js `rng` on streams of its own (`seed + ':find:...'`), ties
 // broken by order of generation. The same settings give the same holes to the
-// byte, in any worker. EVERY WEIGHT AND LIMIT HERE IS PLACED unless it names
-// routing.js, where it is that file's own number.
+// byte, in any worker, and in any browser engine (SAME HOLES IN EVERY ENGINE,
+// below). EVERY WEIGHT AND LIMIT HERE IS PLACED unless it names routing.js,
+// where it is that file's own number.
 import {rng, planCourse, shapedCenter, SHAPE_TURN_MAX} from './course-plan.js';
 import {sampleGrid, crossSlopeAt, readLand, READ_CELL} from './land-read.js';
 import {landModel} from './land-shape.js';
 import {rangeShareOf} from './landforms.js';
-import {landingView} from './landing-view.js';
+import {landingView, landingZone} from './landing-view.js';
 import {landingZones} from './markings.js';
+// course.js imports this module too; TEE_EYE is read only inside functions,
+// after both modules have loaded (as landing-view.js reads it).
+import {TEE_EYE} from './course.js';
 
 const YARD = .9144;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// SAME HOLES IN EVERY ENGINE (tools/layout-engines.mjs). +, -, *, / and
+// Math.sqrt are correctly rounded in every engine; Math.sin, cos, atan2, exp,
+// pow and HYPOT are not, and may differ in the last bit between V8 and
+// JavaScriptCore (6 December 2026: Math.hypot(-219.97..., -127.00...) is 254
+// in V8 and 254.00000000000003 in WebKit, so the crest loop's `d < span - 4`
+// read one more point in WebKit and Seaside's FAIRWAY and S1 were laid
+// differently from holes 9 and 8). So: no Math.hypot here (`len`, a square
+// root); every position, length and angle that came through a transcendental
+// function is quantised where it is made (`qL`, `qA`), so what follows is
+// the same arithmetic on the same numbers in every engine; and every choice
+// on a cost is made on the cost rounded to Q, ties kept in their order of
+// generation (Array.prototype.sort is stable). A last-bit difference can then
+// change a choice only if it straddles a rounding step: about one value in
+// ten million. PLACED: Q (1e-4 for costs), QL (1e-6 m for lengths and
+// heights), QA (1e-9 rad for angles).
+const Q = 1e4, q = v => Math.round(v * Q) / Q;
+const QL = 1e6, qL = v => Math.round(v * QL) / QL;
+const QA = 1e9, qA = v => Math.round(v * QA) / QA;
+const len = (x, z) => Math.sqrt(x * x + z * z);
 
 // ---------------------------------------------------------------- the numbers
 export const FIND = {
@@ -59,7 +82,37 @@ export const FIND = {
  BEAM: 8, // states kept (plan 1.6 said 3-4; at 4, 14 holes in 108 on Classic Parkland needed a fallback). PLACED
  KEEP: 2, // children a state may hand on (at 4 the beam fell to one lineage and walked into corners). PLACED
  W_ROOM: 250, ROOM_R: 30, // the share of the ground round a green with no room for a 30 m corridor: the next tee's. PLACED
- VIEW: 8, // candidates a state checks with landing-view (plan: 30; 8 for time). PLACED
+ // THE TEE CHECKS (6 December 2026, after the attribution on built ground and
+ // the ablation of the first bundle). Candidates are checked cheapest first,
+ // on EVERY tee set (the back tee at 0, the middle and forward tees at
+ // holeLine's mean places) and the read grid (`macro`), until CLEAN_WANT
+ // clean ones are found or VIEW_MAX were checked. Refused, cheapest test
+ // first: a tee more than DROP_CAP above its landing (a par 3's: above its
+ // green base); a par 3's green base more than P3_CLIMB above a tee (its
+ // putting surface cannot be seen from below); then, the sight line: a tee
+ // set that sees none of its landing zone, past the `blindTees` quota. The
+ // sight line must clear `macro` by SIGHT_CLEAR, the rumple `macro` leaves
+ // out, without reading `full` (on `full`, 98% of Seaside's lines were
+ // refused for the rumple alone). If no candidate checked is clean, the
+ // unclean ones are kept, priced W_BLIND plus W_EXCESS a metre over their
+ // rule, so the least excess wins, before any fallback rung (a hole found
+ // properly beats a template hole), and the hole records why
+ // (`found[i].unclean`: 'drop', 'climb' or 'blind'; `found[i].excess`, metres).
+ // Tried and not kept (the ablation, 6 December 2026): judging on `full`
+ // baked at 4 m, refusing a landing over 12% on `macro`, rung 1 widened to
+ // 320 m and 20 sites, and the weights W_TEE 120 / W_DOWN 10 / W_HIGH 25;
+ // each raised the holes laid by fallback or sent Desert Mountain's seeds to
+ // rung 4.
+ VIEW_MAX: 150, CLEAN_WANT: 4, // PLACED
+ DROP_CAP: 7, // metres, on the read grid; the built ground stands 1.2 m (median) to 4.8 m (p75) higher (the attribution), so 10 m built is about 7 here. PLACED
+ P3_CLIMB: 1, // metres a par 3's green base may stand above its tee. PLACED
+ // Metres the sight line must clear `macro` by: no landscape's relief record
+ // carries one figure for its rumple (`micro` is the rest of its lift), so
+ // PLACED. landingView raises the ground by it and the eye is passed in, so
+ // the clearance is SIGHT_CLEAR at the tee falling to none at the ball (the
+ // landing end is planed by its patch).
+ SIGHT_CLEAR: .75,
+ TEMPLATE_VIEW: 300, // rung 3: fitting placements checked, cheapest first, for a clean one. PLACED
  WALK: [25, 120], // metres from the last green to the next tee, times `spread` (plan 1.6). PLACED
  WALK_WIDE: 200, // rung 1 (plan 1.6). PLACED
  K_WIDE: 12, // rung 1 (plan 1.6). PLACED
@@ -77,8 +130,13 @@ export const FIND = {
  W_WALK: .9, // routing.js:152. routing.js
  W_TEE: 260, W_LAND: 320, W_GREEN: 300, // the site scores, each 0..1. PLACED
  W_UP: 18, W_DOWN: 3, // a metre climbed, a metre fallen along the line: climb gently, descend steeply (research Q4). PLACED
+ W_BLIND: 400, // a blind tee shot past the `blindTees` quota; the flat price of an unclean hole kept when nothing clean was found. PLACED
+ // A metre an unclean hole kept breaks its rule by (over DROP_CAP, the worst
+ // tee set deciding, or over P3_CLIMB): at a flat price only, the search took
+ // the cheapest walk whether its tee stood 8 m or 22 m over its landing (6
+ // December 2026). PLACED
+ W_EXCESS: 60,
  W_CREST: 60, // a metre of ground above the tee's sightline to its landing. PLACED
- W_BLIND: 400, // a blind tee shot past the `blindTees` quota. PLACED
  W_CROSS: 2000, CROSS_OK: .03, // the landing's cross-slope past 3%, per unit. PLACED
  W_DRAIN: 150, // a run of three or more discs along a main flow line, with rivers or creeks. PLACED
  DRAIN_Q: .995, // a main flow line: the top half-percent of the box's flow. PLACED
@@ -99,9 +157,9 @@ export const FIND = {
  SIDE_STEPS: 1, // lateral offsets a beside tee is offered, 6 m apart, from the nearest the discs allow (below). PLACED
  // The first hole is not sought as a partner: it plays out alone. PLACED.
  // With it (0) the shared-fairways test also passes, but seed S3 shares only
- // its holes 1 and 2, exactly the test's floor; and that test's "leaves a lone
- // hole alone" case shares seed S1's first hole again on its own and throws if
- // it was shared (course.js `_unshare`), so a first hole paired is a risk there.
+ // its holes 1 and 2, exactly the test's floor. (That test's "leaves a lone
+ // hole alone" case took seed S1's first hole and threw if it was shared;
+ // since 6 December 2026 it takes a hole the world left unshared.)
  PAIR_FROM: 1,
  W_AREA: 1 / 1800, // the finished course's bounding box, square metres (routing.js:192). routing.js
 };
@@ -127,8 +185,10 @@ function shapesFor(par, s) {
 // 10 m, the green's disc and fringe and semi-rough near the end, the fairway's
 // half-width and semi-rough between, a disc on the green's centre).
 function lineFor(planned, shape, s, bio) {
- const A = planned.yards * YARD, unit = shapedCenter(1, shape.corners), L = A / unit.unitArc;
- const line = shapedCenter(L, shape.corners);
+ // shapedCenter walks the line with sin and cos: its chord and centre line
+ // are quantised (`qL`) so every engine builds the same line.
+ const A = planned.yards * YARD, unit = shapedCenter(1, shape.corners), L = qL(A / unit.unitArc);
+ const raw = shapedCenter(L, shape.corners), line = {...raw, arc: qL(raw.arc), center: z => qL(raw.center(z))};
  const gs = (s.greenScale ?? 100) / 100, greenR = FIND.GREEN_SIZE * gs * FIND.GREEN_ASPECT * 1.2 + (s.fringe ?? 2) + (s.semiRough ?? 6);
  const half = (s.width ?? 38) / 2 * (bio.fairwayScale ?? 1) * FIND.WIDTH_K, rw = half + (s.semiRough ?? 6);
  const pts = [];
@@ -145,7 +205,7 @@ export function pseudoHole(entry, s, bio) {
  return {par, length: L, center, tees: {blue: {x: 0, z: 0}}, settings: s, mowStart: 22,
   leftWidth: () => half, rightWidth: () => half, width: () => half,
   green: {x: 0, z: L}, greenSize: FIND.GREEN_SIZE, greenAspect: FIND.GREEN_ASPECT, phase: 0,
-  toWorld: p => ({x: origin.x + p.x * c + p.z * sn, z: origin.z - p.x * sn + p.z * c})};
+  toWorld: p => ({x: qL(origin.x + p.x * c + p.z * sn), z: qL(origin.z - p.x * sn + p.z * c)})}; // quantised: cos and sin
 }
 
 // ---------------------------------------------------------------- the field of laid holes
@@ -160,7 +220,7 @@ function layDiscs(M, read, pts, gap) {
   const R = q.r + gap + REACH_MAX, i0 = Math.max(0, Math.floor((q.x - R - x0) / cell)), i1 = Math.min(nx - 1, Math.ceil((q.x + R - x0) / cell));
   const j0 = Math.max(0, Math.floor((q.z - R - z0) / cell)), j1 = Math.min(nz - 1, Math.ceil((q.z + R - z0) / cell));
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-   const v = q.r + gap - Math.hypot(x0 + i * cell - q.x, z0 + j * cell - q.z), k = j * nx + i;
+   const v = q.r + gap - len(x0 + i * cell - q.x, z0 + j * cell - q.z), k = j * nx + i;
    if (v > M[k]) M[k] = v;
   }
  }
@@ -179,10 +239,10 @@ export function findHoles(ctx, opts = {}) {
  // Rock: the ranges' own share (routing.js:39), baked on the read grid.
  const share = rangeShareOf(bio.landform, s.seed);
  const shareGrid = share ? new Float32Array(N) : null;
- if (share) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) shareGrid[j * nx + i] = share(x0 + i * cell, z0 + j * cell);
+ if (share) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) shareGrid[j * nx + i] = qL(share(x0 + i * cell, z0 + j * cell)); // quantised: the ranges' noise
  const shareAt = (x, z) => sampleGrid(read, shareGrid, x, z);
  // The sea: the coast's line, the sea from half its fall, kept SHORE metres off.
- const coast = model.coast, seaLimit = coast ? z => coast.at(z) + coast.shore * .5 - FIND.SHORE : null;
+ const coast = model.coast, seaLimit = coast ? z => qL(coast.at(z) + coast.shore * .5 - FIND.SHORE) : null; // quantised: the coast's wander
  // Main flow lines, with rivers or creeks.
  let flowTop = Infinity;
  if ((s.rivers ?? 0) + (s.creeks ?? 0) > 0) {
@@ -209,12 +269,14 @@ export function findHoles(ctx, opts = {}) {
   let ok = 0, cnt = 0;
   for (let z = za0; z <= za1; z += 8) {
    cnt++;
+   // Quantised (cos and sin of both bearings): the point in O's frame and the
+   // headings' cosine.
    const x = a.line.center(z), px = a.origin.x + x * ca + z * sa, pz = a.origin.z - x * sa + z * ca;
-   const ux = px - o.origin.x, uz = pz - o.origin.z, qx = ux * co - uz * so, qz = ux * so + uz * co;
+   const ux = px - o.origin.x, uz = pz - o.origin.z, qx = qL(ux * co - uz * so), qz = qL(ux * so + uz * co);
    if (qz < zo0 || qz > zo1 || Math.abs(qx - o.line.center(qz)) > reach) continue;
    const da = (a.line.center(z + 3) - a.line.center(z - 3)) / 6, dob = (o.line.center(qz + 3) - o.line.center(qz - 3)) / 6;
    const ax = da * ca + sa, az = -da * sa + ca, ox = dob * co + so, oz = -dob * so + co;
-   if (Math.abs(ax * ox + az * oz) / (Math.hypot(ax, az) * Math.hypot(ox, oz)) < FIND.PAIR_COS) continue;
+   if (qL(Math.abs(ax * ox + az * oz) / (len(ax, az) * len(ox, oz))) < FIND.PAIR_COS) continue;
    ok++;
   }
   return cnt ? ok / cnt : 0;
@@ -223,11 +285,58 @@ export function findHoles(ctx, opts = {}) {
  const dogShare = (s.doglegs ?? 65) / 100;
  const lines = plan.holes.map(p => shapesFor(p.par, s).map(sh => lineFor(p, sh, s, bio)));
  const H = read.height, hAt = (x, z) => sampleGrid(read, H, x, z);
+ // THE TEE CHECK of one candidate, cheapest first (above, FIND): every tee
+ // set's height against its landing (a par 3's against its green base, as
+ // `found` measures it), two reads a set; and only then, if those pass, each
+ // set's sight line to its landing zone. `why`: '' clean, else the first
+ // reason ('drop', 'climb', 'blind').
+ const TEE_NAMES = ['blue', 'white', 'red'];
+ const hClear = (x, z) => hAt(x, z) + FIND.SIGHT_CLEAR;
+ const viewCheck = (i, c) => {
+  const par = plan.holes[i].par, L = c.line.L, cl = c.line.center, sp = par === 3 ? [0, 22, 44] : [0, .09 * L, .18 * L];
+  const ph = pseudoHole({L, center: cl, rot: c.b, origin: c.T, par, half: c.line.half}, s, bio);
+  ph.tees = {blue: {x: 0, z: 0}, white: {x: cl(sp[1]), z: sp[1]}, red: {x: cl(sp[2]), z: sp[2]}};
+  const gb = par === 3 ? qL(basesOf(c.T, c.b, c.line).greenBase) : 0;
+  let drop = -Infinity, climb = -Infinity;
+  for (const name of TEE_NAMES) {
+   const tw = ph.toWorld(ph.tees[name]);
+   if (par === 3) { const ty = qL(model.macro(tw.x, tw.z)); drop = Math.max(drop, ty - gb); climb = Math.max(climb, gb - ty); }
+   else { const aw = ph.toWorld(landingZone(ph, name).at); drop = Math.max(drop, qL(hAt(tw.x, tw.z) - hAt(aw.x, aw.z))); }
+  }
+  if (drop > FIND.DROP_CAP) return {blind: 0, drop, climb, why: 'drop'};
+  if (climb > FIND.P3_CLIMB) return {blind: 0, drop, climb, why: 'climb'};
+  let blind = 0;
+  for (const name of TEE_NAMES) {
+   const tw = ph.toWorld(ph.tees[name]), v = landingView(ph, name, hAt(tw.x, tw.z) + TEE_EYE, hClear);
+   if (v && v.visible === 0) blind++;
+  }
+  return {blind, drop, climb, why: blind ? 'blind' : ''};
+ };
+ // Clean: no reason, or only a blind shot while the `blindTees` quota has room.
+ const clean = (v, st) => !v.why || (v.why === 'blind' && st.blind < blindQuota);
+ // How far an unclean candidate breaks its rule, in metres: over DROP_CAP
+ // (the worst tee set decides), or over P3_CLIMB; a blind line 0.
+ const excessOf = v => v.why === 'drop' ? v.drop - FIND.DROP_CAP : v.why === 'climb' ? v.climb - FIND.P3_CLIMB : 0;
+ // An unclean candidate's price when nothing clean was found: W_BLIND flat,
+ // and W_EXCESS a metre over its rule (a blind line: the flat part only;
+ // landing-view gives no depth of hiding without more sampling).
+ const uncleanPrice = c => FIND.W_BLIND + FIND.W_EXCESS * c.excess;
+ // The tee's and the green's base on the land model (plan 1.2): the tee's
+ // ground, and the median of 8 points 12 m out round the green's centre and
+ // the centre itself. PLACED: the 9 points.
+ const basesOf = (T, rot, line) => {
+  const c = Math.cos(rot), sn = Math.sin(rot), at = (x, z) => ({x: qL(T.x + x * c + z * sn), z: qL(T.z - x * sn + z * c)});
+  const gv = [];
+  for (let k = 0; k < 9; k++) { const a = k * Math.PI / 4, r = k ? 12 : 0, p = at(qL(r * Math.sin(a)), qL(line.L + r * Math.cos(a))); gv.push(model.macro(p.x, p.z)); }
+  gv.sort((p, o) => p - o);
+  return {teeBase: model.macro(T.x, T.z), greenBase: gv[4]};
+ };
  const nineEnd = i => n >= 18 ? (i < 9 ? 8 : 17) : n - 1;
 
+ // A line placed at tee T on bearing b, in the world: quantised (cos, sin).
  const world = (line, T, b) => {
   const c = Math.cos(b), sn = Math.sin(b);
-  return line.pts.map(p => ({x: T.x + p.x * c + p.z * sn, z: T.z - p.x * sn + p.z * c, r: p.r}));
+  return line.pts.map(p => ({x: qL(T.x + p.x * c + p.z * sn), z: qL(T.z - p.x * sn + p.z * c), r: p.r}));
  };
  // Hard tests: inside the box, off the laid holes, off the sea, off the rock.
  // Why a line does not fit (a short word), or '' when it does.
@@ -248,16 +357,16 @@ export function findHoles(ctx, opts = {}) {
  const hugOf = pts => {
   let k = 0, m = 0;
   for (let q = 1; q < pts.length - 2; q++) {
-   const a = pts[q - 1], c = pts[q + 1], dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz) || 1, ux = dz / l, uz = -dx / l, p = pts[q], o = p.r + FIND.HUG_REACH;
+   const a = pts[q - 1], c = pts[q + 1], dx = c.x - a.x, dz = c.z - a.z, l = len(dx, dz) || 1, ux = dz / l, uz = -dx / l, p = pts[q], o = p.r + FIND.HUG_REACH;
    m++; if (shareAt(p.x + ux * o, p.z + uz * o) > .35 || shareAt(p.x - ux * o, p.z - uz * o) > .35) k++;
   }
   return m ? k / m : 0;
  };
 
- // The cheap score of one placed line: its cost before the blind check.
+ // The cheap score of one placed line: its cost before the tee check.
  const scoreLine = (i, line, T, b, pts, st, climbCap) => {
   const planned = plan.holes[i], c = Math.cos(b), sn = Math.sin(b);
-  const at = (x, z) => ({x: T.x + x * c + z * sn, z: T.z - x * sn + z * c});
+  const at = (x, z) => ({x: qL(T.x + x * c + z * sn), z: qL(T.z - x * sn + z * c)}); // quantised: cos, sin
   const hT = hAt(T.x, T.z);
   // Along the line: the climb (hard cap), up and down, drainage runs.
   let top = -Infinity, up = 0, down = 0, prev = hT, run = 0, runs = 0;
@@ -284,19 +393,22 @@ export function findHoles(ctx, opts = {}) {
    cost -= FIND.W_LAND * land / zs.length;
    const zg = zones.good, lp = at(line.center(zg), zg), dx = (line.center(zg + 2) - line.center(zg - 2)) / 4;
    const wx = dx * c + sn, wz = -dx * sn + c;
-   cost += FIND.W_CROSS * Math.max(0, crossSlopeAt(read, lp.x, lp.z, Math.atan2(wx, wz)) - FIND.CROSS_OK);
+   cost += FIND.W_CROSS * Math.max(0, crossSlopeAt(read, lp.x, lp.z, qA(Math.atan2(wx, wz))) - FIND.CROSS_OK);
    // The crest: ground above the straight sightline from the eye to the ball.
-   const eye = hT + 1.6, yL = hAt(lp.x, lp.z) + .15, span = Math.hypot(lp.x - T.x, lp.z - T.z);
+   // The loop's bound is on a quantised span: on a straight line the span is
+   // the good drive's whole metres exactly, and Math.hypot's last bit decided
+   // whether a point 4 m short of the landing was read (the WebKit split).
+   const eye = hT + 1.6, yL = hAt(lp.x, lp.z) + .15, span = qL(len(lp.x - T.x, lp.z - T.z));
    for (let d = 10; d < span - 4; d += 10) { const u = d / span, y = hAt(T.x + (lp.x - T.x) * u, T.z + (lp.z - T.z) * u), over = y - (eye + (yL - eye) * u); if (over > crest) crest = over; }
    cost += FIND.W_CREST * crest;
   } else {
    cost -= FIND.W_LAND * .5; // a par 3 has no landing area: the middle of the range. PLACED
   }
   // Course terms: the walk, the pull home or to the middle, the dogleg share.
-  const walk = st.last ? Math.hypot(T.x - st.last.x, T.z - st.last.z) : 0;
+  const walk = st.last ? len(T.x - st.last.x, T.z - st.last.z) : 0;
   cost += FIND.W_WALK * walk;
   const end = pts[pts.length - 1];
-  cost += i >= nineEnd(i) - 2 && st.first ? FIND.W_HOME * Math.hypot(end.x - st.first.x, end.z - st.first.z) : FIND.W_NEAR * Math.hypot(end.x - cx, end.z - cz);
+  cost += i >= nineEnd(i) - 2 && st.first ? FIND.W_HOME * len(end.x - st.first.x, end.z - st.first.z) : FIND.W_NEAR * len(end.x - cx, end.z - cz);
   if (planned.par !== 3) {
    const c0 = st.long, b0 = st.bent, c1 = c0 + 1, b1 = b0 + (line.bent ? 1 : 0);
    cost += FIND.W_DOG * (Math.abs(b1 - dogShare * c1) - Math.abs(b0 - dogShare * c0));
@@ -344,7 +456,7 @@ export function findHoles(ctx, opts = {}) {
   const j0 = Math.max(0, Math.floor((c0.z - rMax - z0) / cell)), j1 = Math.min(nz - 1, Math.ceil((c0.z + rMax - z0) / cell));
   const cand = [];
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-   const x = x0 + i * cell, z = z0 + j * cell, d = Math.hypot(x - c0.x, z - c0.z), k = j * nx + i;
+   const x = x0 + i * cell, z = z0 + j * cell, d = len(x - c0.x, z - c0.z), k = j * nx + i;
    if (d > rMax || d < rMin || x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1) continue;
    if (st.M[k] + slack > -FIND.TEE_R) continue;
    cand.push(k);
@@ -353,7 +465,7 @@ export function findHoles(ctx, opts = {}) {
   const out = [];
   for (const k of cand) {
    const x = x0 + (k % nx) * cell, z = z0 + Math.floor(k / nx) * cell;
-   if (out.some(p => Math.hypot(p.x - x, p.z - z) < FIND.SITE_GAP)) continue;
+   if (out.some(p => len(p.x - x, p.z - z) < FIND.SITE_GAP)) continue;
    out.push({x, z});
    if (out.length >= K) break;
   }
@@ -371,16 +483,18 @@ export function findHoles(ctx, opts = {}) {
   const out = [], partner = i >= Math.ceil(n / 2) ? n - 1 - i : -1, rThis = Math.max(...lines[i][0].pts.map(p => p.r)), myLen = lines[i][0].L;
   for (let j = FIND.PAIR_FROM; j < st.holes.length; j++) {
    if (plan.holes[j].par === 3) continue;
-   const o = st.holes[j], fx = Math.sin(o.rot), fz = Math.cos(o.rot), t0 = (st.last.x - o.origin.x) * fx + (st.last.z - o.origin.z) * fz, len = o.line.L;
+   // Quantised (sin and cos of its bearing): how far along hole j the last
+   // green stands, and every tee set out from it.
+   const o = st.holes[j], fx = Math.sin(o.rot), fz = Math.cos(o.rot), t0 = qL((st.last.x - o.origin.x) * fx + (st.last.z - o.origin.z) * fz), oL = o.line.L;
    // The nearest the collision test allows: its half-cell slack twice (the
    // point's own cell and the field's), or every straight beside tee collided.
    const L0 = rThis + Math.max(...o.points.map(p => p.r)) + gap + 2 * slack + 2;
    for (const [dir, shift] of [[1, 0], [-1, 0], ...(pull.shifts ?? []).map(d => [-1, d])]) {
     const t = t0 - dir * shift;
-    if ((dir > 0 ? len - t : t) < Math.min(myLen, len) * .8) continue;
+    if ((dir > 0 ? oL - t : t) < Math.min(myLen, oL) * .8) continue;
     for (const side of [-1, 1]) for (let s6 = 0; s6 < FIND.SIDE_STEPS; s6++) {
-     const L = L0 + 6 * s6, T = {x: o.origin.x + fx * t + side * L * fz, z: o.origin.z + fz * t - side * L * fx};
-     if (Math.hypot(T.x - st.last.x, T.z - st.last.z) > pull.walk * (j === partner ? 1.6 : 1) * spread) continue;
+     const L = L0 + 6 * s6, T = {x: qL(o.origin.x + fx * t + side * L * fz), z: qL(o.origin.z + fz * t - side * L * fx)};
+     if (len(T.x - st.last.x, T.z - st.last.z) > pull.walk * (j === partner ? 1.6 : 1) * spread) continue;
      out.push({T, b: o.rot + (dir > 0 ? 0 : Math.PI)});
     }
    }
@@ -391,20 +505,21 @@ export function findHoles(ctx, opts = {}) {
    // and the turn's sign flipped), its chord set out far enough that the
    // steepest leg keeps the discs' distance; and a straight line along its
    // last leg, set out square to that leg.
-   if (o.line.bent && t0 >= Math.min(myLen, len) * .8) {
+   if (o.line.bent && t0 >= Math.min(myLen, oL) * .8) {
     const used = [];
-    let m = 0; for (let z = 0; z <= len; z += 8) m = Math.max(m, Math.abs((o.line.center(z + 1) - o.line.center(z - 1)) / 2));
+    let m = 0; for (let z = 0; z <= oL; z += 8) m = Math.max(m, Math.abs((o.line.center(z + 1) - o.line.center(z - 1)) / 2));
     const mirror = lineFor(plan.holes[i], {corners: o.line.shape.corners.map(c => ({at: 1 - c.at, turn: -c.turn}))}, s, bio);
     for (const side of [-1, 1]) {
-     const L = L0 * Math.sqrt(1 + m * m), T = {x: o.origin.x + fx * t0 + side * L * fz, z: o.origin.z + fz * t0 - side * L * fx};
-     if (Math.hypot(T.x - st.last.x, T.z - st.last.z) <= pull.walk * (j === partner ? 1.6 : 1) * spread) used.push({T, b: o.rot + Math.PI, only: [mirror]});
+     const L = L0 * Math.sqrt(1 + m * m), T = {x: qL(o.origin.x + fx * t0 + side * L * fz), z: qL(o.origin.z + fz * t0 - side * L * fx)};
+     if (len(T.x - st.last.x, T.z - st.last.z) <= pull.walk * (j === partner ? 1.6 : 1) * spread) used.push({T, b: o.rot + Math.PI, only: [mirror]});
     }
-    // The last leg: its heading 30 m short of the green, in the world.
-    const zl = len - 30, d = (o.line.center(zl + 3) - o.line.center(zl - 3)) / 6, hx = d * fz + fx, hz = -d * fx + fz, hl = Math.hypot(hx, hz), ux = hx / hl, uz = hz / hl;
+    // The last leg: its heading 30 m short of the green, in the world. Its
+    // bearing comes from atan2: quantised (`qA`).
+    const zl = oL - 30, d = (o.line.center(zl + 3) - o.line.center(zl - 3)) / 6, hx = d * fz + fx, hz = -d * fx + fz, hl = len(hx, hz), ux = hx / hl, uz = hz / hl;
     const g = o.green;
     for (const side of [-1, 1]) {
-     const T = {x: g.x + side * L0 * uz, z: g.z - side * L0 * ux};
-     if (Math.hypot(T.x - st.last.x, T.z - st.last.z) <= pull.walk * (j === partner ? 1.6 : 1) * spread) used.push({T, b: Math.atan2(-ux, -uz)});
+     const T = {x: qL(g.x + side * L0 * uz), z: qL(g.z - side * L0 * ux)};
+     if (len(T.x - st.last.x, T.z - st.last.z) <= pull.walk * (j === partner ? 1.6 : 1) * spread) used.push({T, b: qA(Math.atan2(-ux, -uz))});
     }
     out.push(...used);
    }
@@ -412,7 +527,7 @@ export function findHoles(ctx, opts = {}) {
   return out;
  };
 
- // Children of one state for hole i at a rung: the best KEEP, blind-checked.
+ // Children of one state for hole i at a rung: the best KEEP, tee-checked.
  const expand = (i, st, rung) => {
   const K = rung >= 1 ? FIND.K_WIDE : st.last ? FIND.K : FIND.K_FIRST, walkMax = rung >= 1 ? FIND.WALK_WIDE : FIND.WALK[1];
   const climbCap = FIND.CLIMB * (rung >= 2 ? FIND.CLIMB_RELAX : 1);
@@ -431,8 +546,33 @@ export function findHoles(ctx, opts = {}) {
    if (sc) { cands.push({line, T, b, pts, ...sc}); if (beside) { diag.beside.fit++; if (sc.pair?.cover >= FIND.PAIR_COVER) diag.beside.paired++; } }
   }
   diag.scored += cands.length;
-  cands.sort((a, b) => a.cost - b.cost);
-  const top = cands.slice(0, FIND.VIEW);
+  cands.sort((a, b) => q(a.cost) - q(b.cost));
+  // Checked cheapest first until CLEAN_WANT clean ones, or VIEW_MAX checked.
+  const top = [], unclean = [];
+  let checked = 0;
+  for (const c of cands) {
+   if (top.length >= FIND.CLEAN_WANT || checked >= FIND.VIEW_MAX) break;
+   checked++;
+   const v = viewCheck(i, c);
+   c.blind = v.blind > 0;
+   if (!clean(v, st)) {
+    diag.refused++; diag.refusedBy[v.why]++;
+    c.unclean = v.why; c.excess = excessOf(v); unclean.push(c);
+    continue;
+   }
+   c.unclean = null;
+   top.push(c);
+  }
+  diag.checked += checked;
+  // None clean: the unclean ones that break their rule least, before any
+  // fallback rung (uncleanPrice: so the smallest excess wins, not the
+  // cheapest walk).
+  if (!top.length && unclean.length) {
+   diag.uncleanKept++;
+   for (const c of unclean) c.cost += uncleanPrice(c);
+   unclean.sort((a, b) => q(a.cost) - q(b.cost));
+   top.push(...unclean.slice(0, FIND.CLEAN_WANT));
+  }
   for (const c of top) {
    // Room for the next tee round this green: open ground on rings 60, 120 and
    // 180 m out, off the laid holes, this one, the sea and the box's edge.
@@ -440,22 +580,18 @@ export function findHoles(ctx, opts = {}) {
     const g = c.pts[c.pts.length - 1];
     let free = 0;
     for (const rr of [60, 120, 180]) for (let a = 0; a < 16; a++) {
-     const x = g.x + rr * Math.sin(a * Math.PI / 8), z = g.z + rr * Math.cos(a * Math.PI / 8);
+     const x = qL(g.x + rr * Math.sin(a * Math.PI / 8)), z = qL(g.z + rr * Math.cos(a * Math.PI / 8)); // quantised: sin, cos
      if (x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1 || (seaLimit && x > seaLimit(z))) continue;
      if (shareGrid && shareAt(x, z) > FIND.MOUNT_CLEAR) continue;
      const k = Math.round((z - z0) / cell) * nx + Math.round((x - x0) / cell);
      if (st.M[k] + slack > -FIND.ROOM_R) continue;
-     let mine = false; for (const p of c.pts) if (Math.hypot(p.x - x, p.z - z) < p.r + gap + FIND.ROOM_R) { mine = true; break; }
+     let mine = false; for (const p of c.pts) if (len(p.x - x, p.z - z) < p.r + gap + FIND.ROOM_R) { mine = true; break; }
      if (!mine) free++;
     }
     c.cost += FIND.W_ROOM * (1 - free / 48);
    }
-   if (plan.holes[i].par === 3) { c.blind = false; continue; }
-   const v = landingView(pseudoHole({L: c.line.L, center: c.line.center, rot: c.b, origin: c.T, par: plan.holes[i].par, half: c.line.half}, s, bio), 'blue', undefined, hAt);
-   c.blind = v.share === 0;
-   if (c.blind && st.blind >= blindQuota) c.cost += FIND.W_BLIND;
   }
-  top.sort((a, b) => a.cost - b.cost);
+  top.sort((a, b) => q(a.cost) - q(b.cost));
   return top.slice(0, FIND.KEEP);
  };
  // Rung 3: random tries of the plan's template line (routing.js:134-149).
@@ -463,7 +599,7 @@ export function findHoles(ctx, opts = {}) {
   const planned = plan.holes[i], T0 = Math.min(SHAPE_TURN_MAX, (s.doglegAngle ?? 45) * Math.PI / 180);
   const line = lineFor(planned, {corners: planned.turnSign && planned.par !== 3 ? [{at: clamp((s.doglegPosition ?? 55) / 100, .2, .86), turn: planned.turnSign * T0 * .86}] : []}, s, bio);
   const r = rng(s.seed + ':find:template:' + i + ':' + k);
-  let best = null;
+  const fitsAll = [];
   // As many tries again with the tee anywhere in the box, the walk scored as
   // any walk. PLACED.
   for (let t = 0; t < 2 * FIND.TEMPLATE_TRIES; t++) {
@@ -471,37 +607,55 @@ export function findHoles(ctx, opts = {}) {
    let T, walk;
    if (t < FIND.TEMPLATE_TRIES) {
     walk = st.last ? (58 + d * 55 + t * 2) * spread : d * FIND.FIRST_REACH * R; // routing.js:139 (58 + 55), widening as it tries. PLACED: the 2 m a try
-    const c0 = st.last ?? {x: cx, z: cz}; T = {x: c0.x + Math.sin(a) * walk, z: c0.z + Math.cos(a) * walk};
+    const c0 = st.last ?? {x: cx, z: cz}; T = {x: qL(c0.x + Math.sin(a) * walk), z: qL(c0.z + Math.cos(a) * walk)}; // quantised: sin, cos
    } else {
     T = {x: box.x0 + (box.x1 - box.x0) * d, z: box.z0 + (box.z1 - box.z0) * (a / (Math.PI * 2))};
-    walk = st.last ? Math.hypot(T.x - st.last.x, T.z - st.last.z) : 0;
+    walk = st.last ? len(T.x - st.last.x, T.z - st.last.z) : 0;
    }
    const pts = world(line, T, rot);
    if (!fits(pts, st.M)) continue;
-   const end = pts[pts.length - 1], cost = FIND.W_WALK * (st.last ? walk : 0) + FIND.W_NEAR * Math.hypot(end.x - cx, end.z - cz);
-   if (!best || cost < best.cost) best = {line, T, b: rot, pts, cost, walk: st.last ? walk : 0, crest: 0, hT: hAt(T.x, T.z), blind: false};
+   const end = pts[pts.length - 1], cost = FIND.W_WALK * (st.last ? walk : 0) + FIND.W_NEAR * len(end.x - cx, end.z - cz);
+   fitsAll.push({line, T, b: rot, pts, cost, walk: st.last ? walk : 0, crest: 0, hT: hAt(T.x, T.z), blind: false, order: fitsAll.length});
   }
-  return best ? [best] : [];
+  if (!fitsAll.length) return [];
+  // The fits checked as the search checks a line, cheapest first: the first
+  // clean one, else the one cheapest with its unclean price (the least
+  // excess), flagged with what its check found.
+  fitsAll.sort((a, b) => q(a.cost) - q(b.cost) || a.order - b.order);
+  let pick = null;
+  for (let k2 = 0; k2 < Math.min(FIND.TEMPLATE_VIEW, fitsAll.length); k2++) {
+   const c = fitsAll[k2], v = viewCheck(i, c);
+   c.blind = v.blind > 0;
+   if (clean(v, st)) { c.unclean = null; return [c]; }
+   c.unclean = v.why; c.excess = excessOf(v);
+   if (!pick || q(c.cost + uncleanPrice(c)) < q(pick.cost + uncleanPrice(pick))) pick = c; // ties: the first
+  }
+  return [pick];
  };
  // Rung 5: pushed to the side of everything laid (routing.js:187).
  const aside = (i, st) => {
   const line = lineFor(plan.holes[i], {corners: []}, s, bio), all = st.holes.flatMap(h => h.points);
   const maxX = all.length ? Math.max(...all.map(p => p.x + p.r)) : cx, rMax = Math.max(...line.pts.map(p => p.r));
   const T = {x: maxX + rMax + gap + 25, z: (st.last ?? {z: cz}).z - line.L / 2};
-  return {line, T, b: 0, pts: world(line, T, 0), cost: 1e6, walk: 350, crest: 0, hT: hAt(T.x, T.z), blind: false};
+  const c = {line, T, b: 0, pts: world(line, T, 0), cost: 1e6, walk: 350, crest: 0, hT: hAt(T.x, T.z), blind: false};
+  // One placement, no choice: checked so its flags say what it is.
+  const v = viewCheck(i, c);
+  c.blind = v.blind > 0; c.unclean = clean(v, st) ? null : v.why; c.excess = c.unclean ? excessOf(v) : 0;
+  return c;
  };
  const child = (st, i, c, rungs) => {
   const M = Float32Array.from(st.M);
   layDiscs(M, read, c.pts, gap);
   const green = c.pts[c.pts.length - 1];
-  const hole = {origin: c.T, rot: c.b, points: c.pts, green: {x: green.x, z: green.z}, pin: {x: green.x, z: green.z}, walk: c.walk, line: c.line, rungs: [...(opts.forcedAll ?? []), ...rungs], blind: c.blind, crest: c.crest, pair: c.pair ?? null};
+  const hole = {origin: c.T, rot: c.b, points: c.pts, green: {x: green.x, z: green.z}, pin: {x: green.x, z: green.z}, walk: c.walk, line: c.line, rungs: [...(opts.forcedAll ?? []), ...rungs], blind: c.blind, unclean: c.unclean ?? null, excess: c.unclean ? c.excess : 0, crest: c.crest, pair: c.pair ?? null};
   const long = plan.holes[i].par !== 3;
   return {cost: st.cost + c.cost, M, holes: [...st.holes, hole], last: hole.green, first: st.first ?? c.T,
    bent: st.bent + (long && c.line.bent ? 1 : 0), long: st.long + (long ? 1 : 0), blind: st.blind + (c.blind ? 1 : 0)};
  };
 
- // Diagnostics: candidate lines tried, fitting, scored (under the climb cap).
- const diag = {tried: 0, fit: 0, scored: 0, why: {}, beside: {tried: 0, fit: 0, paired: 0}};
+ // Diagnostics: candidate lines tried, fitting, scored (under the climb cap),
+ // checked and refused by the tee checks.
+ const diag = {tried: 0, fit: 0, scored: 0, checked: 0, refused: 0, refusedBy: {drop: 0, climb: 0, blind: 0}, uncleanKept: 0, why: {}, beside: {tried: 0, fit: 0, paired: 0}};
  const M0 = new Float32Array(N).fill(-Infinity);
  let beam = [{cost: 0, M: M0, holes: [], last: null, first: null, bent: 0, long: 0, blind: 0}], failedAt = -1;
  for (let i = 0; i < n; i++) {
@@ -519,7 +673,7 @@ export function findHoles(ctx, opts = {}) {
    const st = beam[0];
    kids.push({st, c: aside(i, st), rungs: [5], order: 0});
   }
-  kids.sort((a, b) => (a.st.cost + a.c.cost) - (b.st.cost + b.c.cost) || a.order - b.order);
+  kids.sort((a, b) => q(a.st.cost + a.c.cost) - q(b.st.cost + b.c.cost) || a.order - b.order);
   beam = kids.slice(0, FIND.BEAM).map(k => child(k.st, i, k.c, k.rungs));
  }
  if (failedAt >= 0) return {failedAt, placed: null, found: null, diag};
@@ -530,26 +684,33 @@ export function findHoles(ctx, opts = {}) {
   return {cost: st.cost + (b - a) * (d - c) * FIND.W_AREA, bounds: {minX: a, maxX: b, minZ: c, maxZ: d}};
  };
  let best = null;
- for (const st of beam) { const f = finish(st); if (!best || f.cost < best.cost) best = {st, ...f}; }
+ for (const st of beam) { const f = finish(st); if (!best || q(f.cost) < q(best.cost)) best = {st, ...f}; } // ties: the first
  const placed = best.st.holes;
  const found = placed.map((h, i) => {
-  const c = Math.cos(h.rot), sn = Math.sin(h.rot), at = (x, z) => ({x: h.origin.x + x * c + z * sn, z: h.origin.z - x * sn + z * c});
-  const macro = model.macro;
-  // The green's base: the median of macro over the green's disc (plan 1.2).
-  const gv = [];
-  for (let q = 0; q < 9; q++) { const a = q * Math.PI / 4, r = q ? 12 : 0, p = at(r * Math.sin(a), h.line.L + r * Math.cos(a)); gv.push(macro(p.x, p.z)); } // 8 points 12 m out and the centre. PLACED
-  gv.sort((p, q) => p - q);
-  // Landing patches at the good and the average drive, and a par 5's second
-  // (plan 1.2; the patch's own size is the wiring's).
+  const c = Math.cos(h.rot), sn = Math.sin(h.rot), at = (x, z) => ({x: qL(h.origin.x + x * c + z * sn), z: qL(h.origin.z - x * sn + z * c)});
+  const {teeBase, greenBase} = basesOf(h.origin, h.rot, h.line);
+  // Landing patches where each tee set's drive comes down, as the bench and
+  // landing-view.js read them, each carrying its tee set (`tee`): the back
+  // tee's good drive (blue), the middle tee's average drive from where it
+  // stands (white), the forward tee's average drive from its own place
+  // (red); and a par 5's second (tee null). The middle and forward tees at
+  // holeLine's mean places (course-plan.js: a long hole's at .09 and .18 of
+  // its length, give or take 1.6%); course.js sites each pad within a few
+  // metres of there and reads `tee` to face each patch to its tee. Plan 1.2;
+  // the patch's own size is course.js's, which joins patches that overlap.
+  // Until 6 December 2026 both were measured from the back tee, so the
+  // forward tees' zones lay 30-70 m past their patches.
   const patches = [];
   if (plan.holes[i].par !== 3) {
-   const zones = landingZones({center: h.line.center, length: h.line.L, tees: {blue: {x: 0, z: 0}, white: {x: 0, z: 0}}});
-   const zs = [zones.good, zones.average];
-   if (plan.holes[i].par === 5) zs.push(Math.min(h.line.L - 110, zones.good + 200));
-   for (const z of zs) { const x = h.line.center(z), w = at(x, z); patches.push({x, z, world: w}); }
+   const L = h.line.L, cl = h.line.center, s1 = .09 * L, s2 = .18 * L;
+   const zones = landingZones({center: cl, length: L, tees: {blue: {x: 0, z: 0}, white: {x: cl(s1), z: s1}}});
+   const red = landingZones({center: cl, length: L, tees: {red: {x: cl(s2), z: s2}}});
+   const zs = [[zones.good, 'blue'], [zones.average, 'white'], [red.average, 'red']];
+   if (plan.holes[i].par === 5) zs.push([Math.min(L - 110, zones.good + 200), null]);
+   for (const [z, tee] of zs) { const x = cl(z), w = at(x, z); patches.push({x, z, world: w, tee}); }
   }
-  return {shape: h.line.shape, teeBase: macro(h.origin.x, h.origin.z), greenBase: gv[4], patches, forced: h.rungs,
-   tee: h.origin, bearing: h.rot, chord: h.line.L, arc: h.line.arc, yards: plan.holes[i].yards, par: plan.holes[i].par, blind: h.blind, crest: h.crest, pair: h.pair};
+  return {shape: h.line.shape, teeBase, greenBase, patches, forced: h.rungs,
+   tee: h.origin, bearing: h.rot, chord: h.line.L, arc: h.line.arc, yards: plan.holes[i].yards, par: plan.holes[i].par, blind: h.blind, unclean: h.unclean, excess: h.excess, crest: h.crest, pair: h.pair};
  });
  return {failedAt: -1, diag, cost: best.cost, bounds: best.bounds, placed: placed.map(h => ({origin: h.origin, rot: h.rot, points: h.points, green: h.green, pin: h.pin, walk: h.walk})), found, lines: placed.map(h => h.line)};
 }
@@ -563,7 +724,19 @@ export function findHoles(ctx, opts = {}) {
 // (routing.js:197) and, on a coast, the coast band plus 150 m (plan 1.3).
 export const BOX_GROW = 1.25; // rung 4 (plan 1.6). PLACED
 export const COAST_BAND = 150; // metres of coast kept inside the property (plan 1.3). PLACED
-export const OPEN_SHARE = .85; // the search box's share that must be open ground (below). PLACED
+// The search box's share that must be open ground (below). PLACED. .85 until
+// 6 December 2026; then Desert Mountain's S5 and FAIRWAY (18 holes) ran out of
+// room at their 17th and 18th holes (the last of a nine, pulled home, boxed
+// in by the edge and the laid holes: misfits mostly `hole` and `box`) and
+// fell to rung 4, the whole search run again in a box 25% wider. Swept over
+// S1-S5 and FAIRWAY on Desert Mountain and Seaside at 9 and 18 holes: .9 and
+// .95 gave no rung 4 (.95 the fewest holes placed by fallback, 6 and 6 on
+// Desert Mountain in that sweep; 10 of 108 at 18 holes with the finder as it
+// was frozen later that day), 1.0 sent Desert Mountain S1 at 9 holes to rung 4. A rule,
+// not a landscape's number: it grows only a box with rock or sea in it.
+// Desert Mountain's property averaged 221 ha at 18 holes before, 204 after.
+// Still a knife edge (1.0 failed where .95 did not): rung 4 stays.
+export const OPEN_SHARE = .95;
 export function layoutHoles(bio, settings, {cell = READ_CELL, model: given = null} = {}) {
  const model = given ?? landModel(bio, settings), s = model.settings, plan = planCourse(s);
  // THE BOX SIZED FOR ITS LAND: the search box is sized for the course's
@@ -571,13 +744,13 @@ export function layoutHoles(bio, settings, {cell = READ_CELL, model: given = nul
  // it is rock, and four seeds in six ran out of room. Where under OPEN_SHARE
  // of it is open (off the rock, short of the sea, on a 20 m lattice), it is
  // grown about its middle until that much open ground would fit. Still fixed
- // before any hole; not a fallback rung. PLACED: .85, the 20 m lattice.
+ // before any hole; not a fallback rung. PLACED: OPEN_SHARE, the 20 m lattice.
  const sb = model.searchBox, share = rangeShareOf(bio.landform, s.seed);
  let open = 0, all = 0;
  for (let z = sb.z0; z <= sb.z1; z += 20) for (let x = sb.x0; x <= sb.x1; x += 20) {
   all++;
-  if (share && share(x, z) > FIND.MOUNT_CLEAR) continue;
-  if (model.coast && x > model.coast.at(z) + model.coast.shore * .5 - FIND.SHORE) continue;
+  if (share && qL(share(x, z)) > FIND.MOUNT_CLEAR) continue; // quantised: noise
+  if (model.coast && x > qL(model.coast.at(z) + model.coast.shore * .5 - FIND.SHORE)) continue;
   open++;
  }
  const g0 = open / all < OPEN_SHARE ? Math.sqrt(OPEN_SHARE * all / Math.max(1, open)) : 1;

@@ -100,10 +100,14 @@ test('free relief from a path: off it, stance and all, no nearer the hole, no pe
 });
 
 test('a creek the path crosses gets a bridge', () => {
- // PATHS-T crosses no creek. BR-1 on Classic Parkland with three creeks has four bridges (spans
- // 10-12 m). (6 December 2026, piece 6 step 6, generator 106: was BR-5, whose land-first layout
- // took the path off every creek -- 0 path points over a channel, 126 before.)
- const bridged = world({seed: 'BR-1', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
+ // PATHS-T crosses no creek. BR-4 on Classic Parkland with three creeks has two bridges (spans
+ // 10-11 m). (6 December 2026, piece 6 step 6, generator 106: was BR-5, whose land-first layout
+ // took the path off every creek -- 0 path points over a channel, 126 before. Step 7, generator
+ // 107: was BR-1, whose four creeks the new layout's path never enters (0 path points inside a
+ // channel, `streams.at` edge <= 0; none on unbridged water, paths.js `unbridgedWater`), so no
+ // bridge is owed there, not one missing. Of BR-1 to BR-7, BR-1 and BR-5 have
+ // none, the rest one to five; BR-4 has two, and its first deck holds the ball dropped below.)
+ const bridged = world({seed: 'BR-4', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
  assert.ok(bridged.bridges.length >= 1, 'no bridge where the path crosses a creek');
  for (const b of [...arch.bridges, ...bridged.bridges]) {
   assert.ok(b.span > 3 && b.span < 60, `bridge span ${b.span}`);
@@ -129,9 +133,9 @@ test('every clubhouse keeps its model\'s own proportions (clubhouse.js CLUBHOUSE
 // edge runs straight up).
 import {simulateShot} from '../src/physics.js';
 test('a ball dropped on a bridge stops on its deck, in the penalty area', () => {
- // BR-1 (6 December 2026, piece 6 step 6, generator 106; was BR-5, which no longer has a bridge):
- // its first deck stands 1.23 m over the creek bed.
- const w = world({seed: 'BR-1', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
+ // BR-4 (6 December 2026, piece 6 step 7, generator 107; was BR-1, and before it BR-5, each left
+ // with no bridge by a new land-first layout): its first deck stands 1.36 m over the creek bed.
+ const w = world({seed: 'BR-4', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
  assert.ok(w.bridges.length, 'this course has a bridge');
  const b = w.bridges[0], h = w.nearest(b.x, b.z).h, at = h.toLocal({x: b.x, z: b.z});
  assert.ok(b.deck > w.height(b.x, b.z) + .3, 'the deck stands over the water');

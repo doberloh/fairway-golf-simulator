@@ -580,7 +580,19 @@ export const SCHEMA_VERSION=50;
 //     to two bends, in place of holes built flat and routed blind (routing.js). The land is still eased
 //     under each hole (course.js `land`'s floor and fade, kept for this step), Seaside's coast is the land
 //     model's, and a tee re-sited keeps within 12 m of its line. Moved those three only.
-export const GENERATOR_VERSION=106;
+// 107: Land first, the smoothed strip goes (piece 6, part 1, step 7): on Classic Parkland, Seaside Links
+//     and Desert Mountain the ground is the land model's own (course.js `land`), with no per-corridor
+//     easing, no long shape under the holes and no Desert Mountain `wideFade`; each hole's landing areas
+//     are blended toward a plane no steeper than 5% (`shapedNoTees`, landing patches), greens stand on the
+//     finder's site height (`greenBase`) and a tee keeps to the finder's rise (`teeBase`); Classic
+//     Parkland's broad roll and hills raised from .3 to .5 of the generic (biomes.js `relief`), as it
+//     measured flatter than before land first. With the easing gone the tees came out high and blind,
+//     so in the same step: a landing patch is tilted to face its tee, the tee order rule raises a tee at
+//     most 1 m (the tees step up a climbing hole; the owner, 6 December 2026), a pond shelf lowers a
+//     landing patch at most 1.5 m, and the hole finder refuses a tee more than 7 m above its landing or
+//     green, checks every tee set, and lays the same holes in every browser engine (no Math.hypot,
+//     decisions on rounded values; hole-finder.js). Moved those three only.
+export const GENERATOR_VERSION=107;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

@@ -7,8 +7,8 @@
 // WIRED since generator 106 (step 6) on the land-first landscapes
 // (biomes.js `landFirst`: Classic Parkland, Seaside Links, Desert Mountain):
 // course.js `layoutCourse` makes this model, the finder finds the holes on
-// it, and `land` takes its `full` as the country (the per-corridor blend is
-// kept until step 7). Each landscape's `relief` record is in its biomes.js
+// it, and `land` is its `full` with no easing under the holes (step 7,
+// generator 107). Each landscape's `relief` record is in its biomes.js
 // entry. course.js still keeps its own copies of the lines mirrored here for
 // every other landscape (listed at each mirror below).
 //
@@ -314,7 +314,7 @@ export function landModel(bio, settings = {}, opts = {}) {
  if (rel?.valley?.along === 'tilt' && bio.tilt) { const m = massifHeading(seed); ax = Math.cos(m); az = Math.sin(m); }
  const k = rel?.valley?.stretch || 1;
  const toFeature = (x, z) => [(x * ax + z * az) / k, x * az - z * ax];
- const reach = Math.hypot(Math.abs(box.cx) + box.Rx, Math.abs(box.cz) + box.Rz) + 500;
+ const rx = Math.abs(box.cx) + box.Rx, rz = Math.abs(box.cz) + box.Rz, reach = Math.sqrt(rx * rx + rz * rz) + 500; // sqrt, not hypot: the same in every engine (hole-finder.js)
 
  // The valleys (with their shelves).
  let valleys = () => 0;

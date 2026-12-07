@@ -1539,39 +1539,106 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     holes are found on it (generator 106, 6 December 2026)**: the land
     model (src/land-shape.js), the reading of it (src/land-read.js), a
     hole's line with up to two bends (`holeLine`'s shape), the hole
-    finder (src/hole-finder.js) and course.js `layoutCourse`. The land is
-    still eased under each hole; step 7 removes that. The other twelve
-    landscapes have not moved. **Not seen in the game by anyone:** the
-    whole smoke run passed (55 journeys) and the whole suite ran, but no
-    picture of a switched course has been looked at yet; the first are
-    taken after step 7. Figures: RESEARCH.md, *Land first, switched on
-    for three landscapes*.
-    - **Three tests are red on purpose until step 7 and its tuning:**
-      `terrain-true` (Classic Parkland's spread between low and high
-      ground fell from 16.5 m to 9.7 m; the land's relief is to be
-      raised, not the test loosened), `tee-corridor` (the same trees on a
-      smaller property doubled the course's density, so tee surrounds
-      read half as dense as the course; to be judged on pictures) and
-      `corridor-seam`'s Seaside ST-1 (step 7 rewrites it).
+    finder (src/hole-finder.js) and course.js `layoutCourse`. The other
+    twelve landscapes have not moved. Figures: RESEARCH.md, *Land first,
+    switched on for three landscapes*. **Step 7 is built: the smoothed
+    strip removed (generator 107, 6 December 2026)**: on the three
+    landscapes the land is the land model's own, nothing eased under a
+    hole; landing patches (facing their tees), pond shelves held inside a
+    patch, and greens on the finder's height shape it; the finder refuses
+    high and blind tee shots and keeps the least-bad line before a
+    fallback; Classic Parkland's relief raised; no `Math.hypot` on the
+    layout path, and 36 of 36 cases the same in Chromium and WebKit.
+    Figures, the wrong turn and what was tried: RESEARCH.md, *The
+    smoothed strip removed (step 7, generator 107)*. **Not seen in the
+    game by a person:** the session's own look (seed FAIRWAY, from the
+    air and nine tees on each landscape) was BEFORE the three shaping
+    fixes; nothing since. The whole suite and whole smoke run were not
+    made at step 7 (they come at the gate). **Next: the turf mask (step
+    7's fallback, generator 108), then the gate (whole suite, whole
+    smoke), pictures for the owner and a stop.**
+    - **Blind tee shots are up on the old game: 22 of 810 against 4**
+      (15 courses, 18 holes); tees more than 10 m above their landing 16
+      against 14. A paired measurement puts it on the land's rumple
+      (`micro`): scaled out on mown ground only, blind reads 6 and over
+      10 m 13, with no fold added. That turf mask is the next step; it is
+      not built.
+    - **`landingTooSteep` is a count, not yet an invariant** (22 at 18
+      holes, 9 at 9; 44 more at hazards, `landingSteepAtHazard`). It goes
+      back among the bench's invariants when it reaches zero; the
+      hazards' share waits for the part that reworks ponds and bunkers.
+    - **Desert Mountain's unclean and fallback holes:** over S1-S5 and
+      FAIRWAY at 18 holes, 12 holes kept unclean (breaking a rule by up
+      to 2.9 m) and 10 of 108 by fallback (Parkland 5 and 3, Seaside 4
+      and 2); rung 4 still on Seaside S2 at 9 holes. The search box's
+      open share (.95) is a knife edge: 1.0 sent a seed to rung 4.
+    - **Not measured:** the wait in the game (each ground worker re-runs
+      the layout; outside the game an 18 takes 4.1 to 4.7 s, against 3.7
+      to 5.6 s before piece 6) and frames.
+    - **A fairway can sit on a pond's bank and tip a good drive into the
+      water (found 6 December 2026 by `challenge-virtual`'s Sudden death,
+      which is red and left red).** Endless run SUDDEN, hole 2 (Desert
+      Mountain, seed SUDDEN-2, par 4, 412 yards): the drive lands on the
+      fairway's centre near (-49, 218), where it was aimed, and rolls
+      about 16 m sideways into a pond; the fairway there is 12 to 16 m
+      wide and falls 25 to 30% across (over 2 m; 13% over 20 m). The
+      same on SURVEY~parkland's 9th hole (21% over 2 m, 6% over 20 m): 2
+      of 31 land-first endless holes played, 0 of 10 on Mountains. It is
+      the play side of `landingSteepAtHazard` (44). **Traced, not
+      fixed:** the landing patch does ease the spot (held at 17.25,
+      nearly flat, by POND_IN_PATCH), but the pond's edge lies INSIDE the
+      landing patches' cores, the hold stops at the water with a 3.8 m
+      step (4.6 m on the Parkland hole), and the basin's own shore shelf
+      (course.js `analyticHeight`, the outer stage of the pond shore,
+      which does not know patches exist) then spreads that step back
+      over 14 to 18 m of fairway and semi-rough. Over 15 courses of 18
+      holes (S1-S5): fairway points in a patch core falling more than
+      15% over 2 m toward water within 20 m, Parkland 194 of 28,693 (5
+      holes), Seaside 305 of 43,308 (7), Desert Mountain 29 of 28,834
+      (3): 15 of 270 holes; Mountains 0. The fix belongs where ponds are
+      sited against a hole (course.js `generateCourse`, the pond
+      placement, which already receives the found holes with their
+      patches): keep a pond's edge and its shore clear of the patch
+      cores. Shortening the shore shelf inside a patch instead would
+      leave a 40 to 100% bank beside the fairway; lowering the patch to
+      the rim brings back the tees high over their landing. The hole
+      finder stays frozen. In the game a
+      computer golfer picks up (ai/play.js `shouldPickUp`), so no round
+      hangs; a player aiming at the fairway meets it.
+    - **Three tests are red, one on purpose:** `tee-corridor` (heartland, which
+      loads as Classic Parkland: tee surrounds 52% of the course's tree
+      density against a floor of 60%, by hole 58, 68, 45 and 37%; the same trees stand about twice
+      as thick on a smaller property; to be judged on pictures, the floor
+      not loosened); `challenge-virtual`'s Sudden death (the entry
+      above); and `paths`, "no end stops just past a junction or a
+      crossing" (PA-2: an end 2.5 m past a path it crosses; the entry
+      *Cart paths, the clubhouse, the road and the lot are off*, below:
+      paths are off in the game). `terrain-true` passes again since step 7 (Parkland's
+      relief raised, 12.5 m from low to high ground); `corridor-seam` was
+      rewritten for land first and passes.
     - **Known and left for tuning after the first game pictures:** the
       valley floors are very flat; Seaside's dunes are blobs more than
-      ridges; about one hole in nine is placed by a fallback, and half of
-      those can start 570 to 980 m from the green before; the ninth green
-      can end about 360 m from the first tee.
+      ridges; a fallback hole can start 570 to 980 m from the green
+      before; the ninth green can end about 360 m from the first tee.
+    - **Settled, not open:** on a land-first hole the tees may step up
+      the hill (the owner, 6 December 2026, 5:27 pm, on the work page: "A:
+      Yes. The tees step up the hill, as on real climbing holes"); the
+      other twelve landscapes keep the old rule until they are switched.
     - **On the three switched landscapes the Course footprint choice is
       not read** (PLAYING.md says so). Drawing the layout replaces the
       ready-made shapes in a later part; until then the control does
       nothing there. To be told to the owner with the first pictures.
     - **Safari on a real iPhone or Mac has not laid a course** (the
       cross-engine check used Playwright's WebKit on Windows; Chromium
-      and WebKit match Node in 18 of 18 cases, Firefox would not start on
+      and WebKit match Node in 36 of 36 cases, Firefox would not start on
       this PC). One run on the owner's iPhone through the test copy
       (`tools/phone-probe.mjs`) settles it; to be asked once, with the
-      pictures.
+      pictures. At step 7 Playwright's WebKit did lay two Seaside courses
+      differently (through `Math.hypot`), fixed; 36 of 36 now match.
     - `tests/surround-sides.test.mjs` borrows a Pacific Northwest world
       as land now; when that landscape switches (step 10) it needs a
       land of its own.
-    Being built now: step 7, the smoothed strip removed. The owner's
+    Being built next: the turf mask. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.
@@ -1624,7 +1691,15 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   cuts into the fairway there; the pond shelves in `shapedNoTees` are the
   first suspect and are not confirmed. Piece 6's land work replaces this
   shaping (landing areas eased to a gentle slope), so it is to be read
-  again on the new land rather than fixed on the old.
+  again on the new land rather than fixed on the old. **On the land-first
+  landscapes (Seaside included) the suspect is confirmed and capped, and
+  landings are still steep** (generator 107): pond shelves lowered 48
+  landings by more than 2 m, one by 7 m from a band 90 m wide; inside a
+  landing patch a shelf now lowers the ground at most 1.5 m below the
+  patch, but steep landings at hazards rose (27 to 46 in the paired
+  measurement); see the `landingTooSteep` entry under *Fairway 1.0*,
+  piece 6, and RESEARCH, *The smoothed strip removed (step 7, generator
+  107)*.
 - [ ] **A computer golfer's turn card says "Shot 1" for every scramble
   shot** (found 4 December 2026 by reading the code while the scramble key
   was fixed; not seen in play, not fixed). `cpuCard` in src/main.js numbers
@@ -1932,7 +2007,12 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   ranges (a to-do test in terrain-true), and the paths still have their old
   blemishes: 9 dead ends and 86 sharp corners over the bench's courses on
   ground too steep for a walkable turn, and stubs past junctions on Classic
-  Parkland. Until this is settled every "not played" note about paths,
+  Parkland. **Commoner on land-first layouts (6 December 2026, generator
+  107):** 8 of 11 Classic Parkland eighteens have an end running on past a
+  path it crosses or a stub past a junction (PA-2 2.5 m, PA-4 7.5 m; PA-6
+  and PA-11 clean), 2 of 8 on Mountains; `tests/paths.test.mjs`, "no end
+  stops just past a junction or a crossing", is red on PA-2 and left red
+  rather than moved to a clean seed. Until this is settled every "not played" note about paths,
   bridges, the clubhouse, streets and their houses is closed. (was: *No cart
   paths, clubhouse, road or lot on a generated course*, *Cart paths with no
   right angles and no dead ends*, *Small cart path blemishes on Classic

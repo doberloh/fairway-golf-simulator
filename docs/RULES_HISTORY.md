@@ -932,3 +932,25 @@ undone; those are read back in chat first. The page's store is data the
 session reads, and a page can be shared; an irreversible step taken on a
 row in a store, with nobody having said it in the conversation, is the
 kind of mistake that cannot be taken back.
+
+## A looks page beside the work page (6 December 2026)
+
+The 1.0 work had a looks page from 30 November ("i dont have a report
+showing me current looks"): stills of all fifteen landscapes for the grass
+work of piece 1. It was rebuilt through that piece and last built on 1
+December. Piece 2 (sky, light, weather) then sent its pictures as sheets in
+the chat and as questions on the work page, and piece 6 began the same
+way: by 6 December the looks page still showed the grass of five days
+before, and the pictures of everything since were scattered through the
+conversation. The owner, that evening, in the middle of piece 6: "can we
+please keep the looks page updated as well with all of the pictures? amend
+the agents rule about the work doc to also make sure we have a 'looks' or
+'screenshot' doc if there are actual looks changes. Old pictures would
+move into collapsed sections as work proceeds."
+
+So the looks page is part of the permanent page rule: any journey that
+changes a look has one, every picture made for the owner goes onto it,
+the current look is on top and what it replaced is folded under the step
+it came from. The same fault as the work page's log (above) is ruled out
+from the start: it is not a pile that grows downward, and nothing is
+deleted from it.

@@ -90,7 +90,9 @@ export function landingZone(h, tee) {
 // corner, and the woods beyond the corridor are not what hides the ball).
 function seen(h, tee, eyeY, p, height) {
  const pw = h.toWorld(p), target = height(pw.x, pw.z) + BALL_SEEN;
- const span = Math.hypot(p.x - tee.x, p.z - tee.z) || 1;
+ // A square root, not Math.hypot: hypot's last bit differs between engines
+ // and this span bounds the walk (hole-finder.js, SAME HOLES IN EVERY ENGINE).
+ const dx = p.x - tee.x, dz = p.z - tee.z, span = Math.sqrt(dx * dx + dz * dz) || 1;
  const wide = (h.settings?.semiRough ?? 6) + 45;
  for (let d = STEP; d < span - SHORT; d += STEP) {
   const u = d / span, lx = tee.x + (p.x - tee.x) * u, lz = tee.z + (p.z - tee.z) * u;
@@ -123,7 +125,7 @@ export function landingView(h, tee, eyeY, height) {
 export function slopeAt(height, x, z, e = 1.5) {
  const gx = (height(x + e, z) - height(x - e, z)) / (2 * e);
  const gz = (height(x, z + e) - height(x, z - e)) / (2 * e);
- return Math.hypot(gx, gz);
+ return Math.sqrt(gx * gx + gz * gz);
 }
 // `keep(q, p)` (optional) chooses which points count, given each point in the
 // world (`q`) and in the hole's frame (`p`): the bench keeps only the mown
@@ -147,5 +149,6 @@ export function zoneSlope(h, zone, height, keep = null) {
 export function greenSiteSlope(h, height) {
  const c = h.green ?? h.pin, r = h.greenSize ?? 17;
  const at = (dx, dz) => {const q = h.toWorld({x: c.x + dx, z: c.z + dz}); return height(q.x, q.z);};
- return Math.hypot((at(r, 0) - at(-r, 0)) / (2 * r), (at(0, r) - at(0, -r)) / (2 * r));
+ const gx = (at(r, 0) - at(-r, 0)) / (2 * r), gz = (at(0, r) - at(0, -r)) / (2 * r);
+ return Math.sqrt(gx * gx + gz * gz);
 }

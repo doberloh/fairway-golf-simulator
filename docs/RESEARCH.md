@@ -27189,8 +27189,8 @@ and left for tuning after the first pictures.
 `macro` land, blue tees on par 4s and 5s only, 83 shots a landscape: blind
 3, 3 and 8; tees over 10 m above the landing area 3, 3 and 12. Step 1's
 "4 and 14 of 810" are on finished ground, three tees, every hole. The
-count that judges the finder is the bench's, once the smoothed strip is
-gone (step 7).
+count that judges the finder is the bench's, on the ground without the
+smoothed strip (step 7, below).
 
 **Where it left the plan's numbers, after runs, and why:**
 - Beam 8 with 2 children a state (the plan: 3 to 4). At 4 the beam fell to
@@ -27202,9 +27202,11 @@ gone (step 7).
   no room for the next tee.
 - The search box is grown before the search until 85% of it is open
   ground (off rock, short of the sea, on a 20 m lattice). Not a rung.
-  Without it Desert Mountain fell to rung 4 on four seeds in six.
+  Without it Desert Mountain fell to rung 4 on four seeds in six. (95%
+  since step 7, below.)
 - Rung 3 tries 150 tees near the last green, then 150 anywhere.
-- Landing-view runs on 8 candidates a state (the plan: 30).
+- Landing-view runs on 8 candidates a state (the plan: 30). (Since step
+  7: up to 150, cheapest first, until 4 are clean; below.)
 
 **PLACED, every one** (`FIND` in the module): 6 tee sites a state (12 for
 the first hole), the first tee within 0.35 R of the box's middle, tee
@@ -27243,14 +27245,16 @@ will not start on this PC: Windows reports a side-by-side configuration
 error for `mozglue`; nothing was installed or changed), and Safari on an
 iPhone or a Mac, whose `Math` is not Playwright's WebKit on Windows. A
 "same" here is evidence for Apple devices, not proof. The whole list
-takes about 18 s.
+takes about 18 s. **This "same" was luck:** at step 7 WebKit laid two
+Seaside courses differently, through `Math.hypot`'s last bit; the rule
+that followed is in *The smoothed strip removed (step 7)*, below.
 
 ### Land first, switched on for three landscapes (step 6, generator 106)
 
 6 December 2026. On Classic Parkland, Seaside Links and Desert Mountain
 `generateWorld` now takes its holes from `layoutCourse` (land model, read,
-finder, `generateCourse(s, i, found[i])`, `placeHole`). The land is still
-eased under each hole in this step: `country` is the model's whole land,
+finder, `generateCourse(s, i, found[i])`, `placeHole`). The land was still
+eased under each hole in this step (step 7 removed it): `country` is the model's whole land,
 `floor` and `fade` are as before (on Desert Mountain the long shape is the
 land less the ranges' part of the lift). The other twelve landscapes'
 fingerprints did not move.
@@ -27263,7 +27267,7 @@ slope on fairway, median 3.66 to 1.73%, 95th 17.13 to 11.79, steepest
 34.86 to 31.23; the ground a green sits on, median 2.63 to 1.57%; a hole's
 climb from tee to green, -17.2..8.4 m to -17.5..6.7 m. The steep fairway
 at Seaside recorded in TODO is still there in part (the 95th and the
-steepest), under the blend that step 7 removes.
+steepest), under the blend that step 7 removed (next section).
 
 **The wait when a course is made** (`tools/gen-time.mjs`, one process,
 medians of three seeds, both taken the same hour on a quiet machine, the
@@ -27321,7 +27325,259 @@ each was** (none a fault a player meets):
   the same trees on a smaller property doubled the course's density, 7.0
   to 14.3 a hectare, so the ratio fell from 84% to 50%; to be judged on
   pictures), and corridor-seam's Seaside ST-1 (too few places left where
-  two holes' blends meet; step 7 rewrites the test).
+  two holes' blends meet; rewritten in step 7, below). terrain-true passes
+  again since step 7 (Parkland's relief raised); tee-corridor is still red.
+
+### The smoothed strip removed (step 7, generator 107)
+
+6 December 2026. **Not seen in the game by a person.** The session looked
+at seed FAIRWAY from the air and from nine tees on each landscape BEFORE
+the three shaping fixes below; nothing since. The whole suite and the
+whole smoke run were not made at this step (the owner's piece 6 terms:
+they come at the gate).
+
+**What changed.** On Classic Parkland, Seaside Links and Desert Mountain
+course.js `land` is now the land model's own height (`landM.full`) with
+the rock-tee perches and the coast laid on: no floor, no fade, no
+`wideFade`, nothing read from a corridor distance. `countryAt`, `longAt`,
+`longShape`, `floorAt` and `clearOf` are null there; a land-first recipe
+that `sinks` or sets a `level` throws (none does yet). The other twelve
+landscapes did not move (fingerprint check: only the three). What a hole
+asks of the ground is a compact term in `shapedNoTees`, in this order:
+**landing patches, then pond shelves, then greens.** Greens stand on the
+finder's `greenBase` (the median of `macro` over the green's disc), not
+on the long shape. A tee pad's site score adds 1.5 a metre of its height
+away from the finder's rise (`TEE_BASE_W`, PLACED): the back tee's goal is
+`teeBase`, a forward pad's the land's `macro` at its home.
+
+**The order: patches before shelves.** The plan had the shelves first.
+Both were tried on the `land` tier at 18 holes: a patch laid over a shelf
+cut the pond's bench into a tilted plane, 78 landing zones over 15% and 23
+blind tee shots; the shelf laid over the patch keeps the bench level, 51
+and 14.
+
+**Landing patches** (plan 1.2). One where each tee set's drive comes
+down (the finder now writes one a tee set and names it, `patch.tee`:
+blue the back tee's good drive, white the middle tee's average drive,
+red the forward tee's average; the middle and forward tees taken at .09
+and .18 of the hole's length, holeLine's mean places) and a par 5's
+second. Until this step every patch was measured from the back tee, so
+the forward tees' zones lay 30 to 70 m past their patches. A patch is an
+ellipse `LANDING_ALONG` 35 m each way along the line and the fairway's
+half width plus `LANDING_WIDE` 5 m across, with a `LANDING_SHOULDER` of
+30 m back to the land; the ground is blended toward a plane, its slope
+held to `LANDING_MAX` 5%, fitted by least squares over a 5 by 5 lattice
+(`LANDING_FIT`) inside the ellipse. The plane passes through the
+samples' mean, so cut equals fill (the plan said the height at the
+centre). Patches whose ellipses could touch share one plane, else the
+weight switched planes just outside an ellipse, a crease of 15 to 26%;
+two patches of one hole join `LANDING_SHOULDER` further apart (below).
+All PLACED.
+
+**Classic Parkland's relief raised.** Its broad roll and hills went from
+.3 to .5 (biomes.js). Its spread between low and high ground was 16.5 m
+before land first, 9.7 m at step 6, 11.3 m once the strip went, and is
+12.5 m at .5; the valleys still read connected in the hillshade and 0.8%
+of the box is closed. tests/terrain-true passes again.
+
+**The tees went wrong, and why.** The bench (`node tools/bench.mjs land
+--tier land --set holes=18`: 15 courses, 810 tee shots) read, for blind
+tee shots and tees more than 10 m above their landing: before piece 6
+(generator 105) 4 and 14 (6 of the 14 Desert Mountain blue tees on rock
+perches; the back tee's height over its landing, median 1.46 m); step 6,
+1 and 8; this step's first build, 23 and 56; with the patches laid
+before the shelves (above), 14 and 61.
+
+- *The wrong turn: tightening the finder.* Two rounds made the finder
+  stricter (judging lines on `full`, checking every tee set, refusing a
+  blind line, a drop over 7 m or a landing over 12%, new weights). They
+  read 20 blind and 15 high, but holes laid by fallback rose (Desert
+  Mountain from 19 to about 60 to 71 of 108, mostly whole seeds falling
+  to rung 4), the finder's time on Desert Mountain went from 435 ms to
+  about 4 s, and WebKit laid two Seaside courses differently (*The same
+  holes in every engine*, below). An ablation, one switch a bench run,
+  showed no single part bought the blind count, and that **the blind
+  count cannot rank finder variants at all**: every finder change re-lays
+  every course, and on the same shaping four variants read 14, 19, 16 and
+  22 with no pattern. Only a change to course.js alone, on the same
+  layouts, is a paired comparison.
+- *The real causes*, found by following each bad shot through the
+  shaping stages on an instrumented copy: (c) the tee ORDER RULE,
+  `level = max(best.level, aheadLevel + step)`, which on a hole climbing
+  to its forward tees jacked the back tee up over them (74 tees raised
+  more than 2 m, one by 20.4 m); (f) POND SHELVES lowering 48 landings by
+  more than 2 m, one by 7 m, from a shelf band 90 m wide; (a, b) PATCH
+  PLANES lying flat or falling where the hole climbs, so the eye stood
+  1.6 to 9.5 m below the plane carried back to the tee and saw only its
+  lip; (d) rock perches, the old game's own. The first suspect, grouped
+  planes cutting deep benches, was not it: the largest cut and fill a
+  group is about 1.2 m, and 43 of 270 planes reach the 5% clamp.
+- *The three fixes*, each measured alone on the same layouts (18
+  courses, 972 shots; base 21 blind, 16 over 10 m):
+  - **A landing patch faces its tee.** The plane's slope along the line
+    from each member's tee is raised until the plane at the tee passes
+    `LANDING_FACE` 0.5 m below the eye, up to `LANDING_ALONG_MAX` 7%
+    along that line; the cross slope stays the fit's. A group keeps one
+    plane answering each member's tee, rearmost first, three passes.
+    Blind 21 to 12. Tried and dropped: no grouping within a hole, each
+    patch its own facing plane (15 blind against 12, 52 zones over 15%
+    against 30). PLACED: 0.5 m, 7%.
+  - **The order rule capped.** On a land-first course the rule raises a
+    tee at most `TEE_ORDER_RAISE` 1.0 m above its own site (PLACED);
+    beyond that the tees step up the hill. During siting the sight check
+    now reads the banks of the pads already placed, not only their tops:
+    without that the cap took blind from 21 to 42; with it, alone, 33
+    blind and 14 high. **The owner's decision**, 6 December 2026, 5:27
+    pm, on the work page, asked "On a hole that climbs, may the back tee
+    stand lower than the forward tees?": "A: Yes. The tees step up the
+    hill, as on real climbing holes". The other twelve landscapes keep
+    the old rule until they are switched.
+  - **A pond shelf inside a patch is held.** Inside a patch's core
+    ellipse a shelf lowers the ground at most `POND_IN_PATCH` 1.5 m below
+    the patch's plane (PLACED); the rest is taken up between the core's
+    edge and the pond. High 16 to 12; zones over 15% away from hazards 35
+    to 17, at hazards 27 to 46.
+  - All three together: 16 blind, 11 high; the built-minus-land drop at
+    a landing, median 0.25 to 0.19 m, 95th 5.08 to 3.10 m; tees
+    more than 2 m over their ground 109 to 48; landings lowered more than
+    2 m 79 to 45.
+- *A fold the pond cap left* (tests/corridor-seam, Seaside FAIRWAY 9
+  holes, hole 7, bend 0.39 against 0.3): the cap took the nearest patch
+  core's plane only, a 2.2 m step where two groups met; and a par 5's
+  second patch sat just outside its neighbours' group, a 4 m step in
+  3 m. Now the cap blends every patch in reach, and two patches of one
+  hole group `LANDING_SHOULDER` further apart. Over 36 courses the fold
+  measure passes 0.3 on 28 (was 23); 6 of the 8 left bend as much on the
+  unshaped land (Parkland's eskers and hummocks, up to 0.59), 1 is not
+  traced (Seaside S4, 18 holes, 0.31), 1 is at a pond edge inside a core
+  (Seaside S5, 18 holes, 0.312). A release of the cap within 25 m of the
+  pond was tried and dropped: 9 more steep landings at hazards.
+
+**The finder as it now is** (src/hole-finder.js `FIND`; every number
+PLACED). Candidates are checked cheapest first, up to `VIEW_MAX` 150,
+until `CLEAN_WANT` 4 are clean (step 5 checked 8 a state with
+landing-view only). Refused: a tee more than `DROP_CAP` 7 m above its
+landing (a par 3's above its green; 7 m on `macro` is about 10 m on the
+built ground, which stands 1.2 m median and 4.8 m at the 75th percentile
+higher); a par 3's green more than `P3_CLIMB` 1 m above a tee; a tee set
+that sees none of its zone past the `blindTees` quota, every tee set
+checked on `macro` with a sight line clearing it by `SIGHT_CLEAR` 0.75 m
+at the tee falling to none at the ball (on `full`, 98% of Seaside's
+lines were refused for the rumple alone). When no candidate is clean the
+best UNCLEAN one is taken before any fallback rung (`found[i].unclean`:
+'drop', 'climb' or 'blind'; `found[i].excess` in metres), priced
+`W_BLIND` 400 plus `W_EXCESS` 60 a metre over the rule so the smallest
+excess wins. Rung 3 checks up to `TEMPLATE_VIEW` 300 placements, cheapest
+first. `OPEN_SHARE` went from .85 to .95: Desert Mountain's S5 and
+FAIRWAY at 18 holes ran out of room at the 17th and 18th (the end of a
+nine is boxed in by the edge and the holes laid) and fell to rung 4; .9
+and .95 gave no rung 4, 1.0 sent S1 at 9 holes there, so it is still a
+knife edge. Only a box with rock or sea in it grows; Desert Mountain's
+property averaged 221 ha at 18 holes before and 204 after. Tried and not
+kept: judging on `full` baked at 4 m, refusing landings over 12% on
+`macro`, rung 1 at 320 m and 20 sites, and the weights W_TEE 120,
+W_DOWN 10, W_HIGH 25; each raised the holes laid by fallback or sent
+Desert Mountain to rung 4.
+
+**The same holes in every engine.** `Math.hypot` is not the same in V8
+and JavaScriptCore: with bit-identical inputs dx -219.97045256124738, dz
+-127.00000000000011, V8 returns 254 and JavaScriptCore
+254.00000000000003. The finder's crest loop (`d < span - 4`) then read
+one more sample in WebKit, 4 m short of the landing, which changed a cost
+and re-ordered the search: Seaside FAIRWAY and S1 were laid differently
+from hole 9 and hole 8. Step 6's 18 of 18 was luck. The rule now: on the
+layout path (hole-finder.js, land-read.js, land-shape.js,
+landing-view.js, and course.js's patch grouping and patch-to-tee vector)
+a square root of the squares, never `Math.hypot`; and every discrete
+decision (a loop bound, a refusal, a count, a sort) is made on a value
+quantised first (lengths and heights 1e-6 m, angles 1e-9 rad, costs
+1e-4; PLACED), ties broken by order. `node tools/layout-engines.mjs
+--engines chromium,webkit --cases wide`: 36 of 36 the same (S1-S5 and
+FAIRWAY, three landscapes, 9 and 18 holes). Firefox will not start on
+this PC; real Safari on an iPhone or a Mac has not been run.
+
+**The bench's measures** (tools/metrics.mjs). `land.landingTooSteep`: a
+landing zone over 15% (PLACED) with no pond of the hole within 40 m and
+no bunker within 3 m (PLACED), land-first holes only; a COUNT for now,
+to go back among the invariants when it reaches zero.
+`land.landingSteepAtHazard`: the rest (ponds and bunkers are a later
+part of piece 6). `land.holesOverlap`, an invariant: a point of a hole's
+centre line, every 8 m from its turf to its green, on another hole's
+fairway, green, fringe or tee (a shared-fairway pair excepted); 0
+everywhere. `tees.teeBelowTheOneInFront` stays an invariant on the other
+twelve landscapes; on land-first holes the same thing is the count
+`tees.teeSteppedUpTheHill` (44 of 540 pairs), by the owner's decision
+above.
+
+**Figures at this step** (15 courses, 18 holes, 810 tee shots; before
+piece 6 in brackets). These are not one series with the 18-course figures
+above: another sample, and every finder change re-lays the courses.
+- Blind tee shots 22 (4). Tees over 10 m above their landing 16, 7 of
+  them rock perches (14, 6). The back tee above its landing: median 3.59
+  m, 95th 9.89, highest 18.14 (median 1.46, highest 19.5).
+- `landingTooSteep` 22 and `landingSteepAtHazard` 44, 66 in all (the old
+  game reads 46 in all on the same courses by the unscoped measure).
+  Landing slope on fairway, median 2.88%, 95th 20.76% (before 3.66%
+  median; step 6 1.73%). `holesOverlap` 0.
+- At 9 holes (405 shots): blind 17 (6), over 10 m 13 (10),
+  `landingTooSteep` 9, at a hazard 13.
+- **`greenSiteSlope` now reads UNSHAPED land on land-first holes** (4.50%
+  median) and does not compare with the old 2.63% or step 6's 1.57%.
+- Holes laid by fallback (rung 3) over S1-S5 and FAIRWAY at 18 holes:
+  Parkland 3, Seaside 2, Desert Mountain 10 of 108; unclean holes 5, 4
+  and 12, their excess over the rule median 1.4 m and at most 2.9 m;
+  rung 4 only on Seaside S2 at 9 holes. So about one hole in 36 by a
+  fallback on Parkland, one in 54 on Seaside and one in 11 on Desert
+  Mountain (step 6's "about one in nine" no longer holds).
+- **The wait when a course is made** (`tools/gen-time.mjs`, one process,
+  quiet machine, three seeds): 18 holes, Parkland 4.65 s, Seaside 4.72 s,
+  Desert Mountain 4.09 s (before piece 6 3.72, 4.78, 5.56; step 6 3.96,
+  3.91, 4.59); 9 holes 2.27, 1.86, 2.00 s (before 1.89, 2.07, 2.78). The
+  finder is about 1.1 s of an 18. **Not measured:** the wait in the game
+  (each ground worker re-runs the layout), and frames.
+
+**Still wrong, plainly.** Blind tee shots are up on the old game, 22
+against 4. A paired measurement on the same layouts says why: with the
+land's `micro` (the rumple) zeroed everywhere, blind reads 6 (Parkland 2,
+Seaside 0, Desert Mountain 4) and over 10 m 12; with `micro` scaled out
+only on mown ground (the fairway by `fairwayWidth`, an 8 m strip from
+the tees to the turf, fading over 15 m) blind 6 (3, 0, 3), over 10 m 13,
+`landingTooSteep` 19, at hazards 39, and no fold added (the worst bends
+on the three landscapes' FAIRWAY 9-hole courses 0.104, 0.119, 0.107);
+at 60% strength, blind 10. That turf
+mask is the plan's named fallback and the next step (generator 108); it
+is not in step 7. Also wrong: steep landing areas; Desert Mountain's
+unclean and fallback holes; tests/tee-corridor's "trees encroach on a
+tee" (heartland, which loads as Parkland: tee surrounds 56% against a
+floor of 60%, 55% before the fixes; trees stand about twice as thick on a
+smaller property; to be judged on pictures, the threshold not loosened).
+
+**A pond that seemed to cross a fairway did not; the bench's measure was
+wrong.** The whole `land` tier (`node tools/bench.mjs --tier land --set
+holes=18`) read `ponds.pondCrossesAFairway 1` on parkland/S2, clear at
+step 6. The pond (hole index 2, a par 4 of 328 m that bends 45 degrees
+left at 0.55 of its length; the pond 98 m by 19 m, `side: 1`) lies 22 to
+59 m right of the bent centre line and 5.9 m clear of the fairway's edge
+at its closest; its nearest other hole is 156 m off. tools/metrics.mjs
+judged a pond's far side against the pond's centre at each rim point's z:
+near z 285, where the line bends back, the centre line stood at -19.4 and
+the pond's centre at -19.5, and that tenth of a metre read three of the
+pond's own right-side points as the far side. tests/measure/water-keep-out.mjs
+(`pondCrossing`) had been corrected for exactly this at step 6, by the
+pond's own `side`, and the bench's copy of the loop had not. The bench now
+IMPORTS `pondCrossing` and repeats nothing. Over 36 courses (the three
+landscapes, S1-S5 and FAIRWAY, 9 and 18 holes, 194 ponds): the old loop
+flagged this one course, the test's rule none, and no pond's water lies
+in another hole's fairway. No pond was moved, dropped or shrunk.
+
+**Tests changed.** tests/corridor-seam: the old corridor case moved to
+the Pacific Northwest HZ-2 at 18 holes (14 seam points; of nine seeds
+tried only it has more than 8), and three land-first cases measure every
+fairway point on a 3 m lattice, the worst bend under 0.3.
+tests/shared-fairways' "leaves a lone hole alone" takes a hole the world
+left unshared (the game calls `shareFairways` once, on fresh holes; the
+finder may pair the first hole). tests/rock-tees passes without
+`wideFade`.
 
 ### Tee complexes
 
@@ -27573,7 +27829,8 @@ https://ryangolf.com/golf-course-renovation/earthwork/ ; PGA West Stadium about
   https://golfnewsstoriesonline.com/news/all/golf_news/using_fairway_slopes_for_strategy.html
 - Above about 10% balls on the high side roll to the bottom; 5 to 6% may be the
   limit [S] Golf Course Industry. (Step 1 reports `landingSlope` against these;
-  the later `landingTooSteep` rule is planned at 15%, PLACED.)
+  the later `landingTooSteep` rule is planned at 15%, PLACED; counted at
+  15% since step 7, not yet an invariant.)
 - Pin areas: never steeper than 3% at Stimp about 10 [S] Brauer,
   https://www.golfcourseindustry.com/article/green-slopes-golf (did not load);
   3% the maximum [S] https://www.golfcoursearchitecture.net/digital/magazine/issue73/40/ ;

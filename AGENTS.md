@@ -80,7 +80,12 @@ generation", changed in the chat the same day: "Make the par three tees a
 toggle when setting up a round. They should not render of not turned
 on"). The difficulty control's five steps are named Beginner, Casual,
 Standard, Tough and Championship (the owner's pick), Standard the
-default.** Pieces 3
+default.** **On a land-first course the tees step up a hole that climbs**
+(the owner, on the work page, 6 December 2026, asked "On a hole that
+climbs, may the back tee stand lower than the forward tees?": "A: Yes. The
+tees step up the hill, as on real climbing holes"): the old rule that no
+tee sits below the tee in front of it holds only on landscapes not yet
+switched. Pieces 3
 to 5 wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
 are the branch's and hold while it carries the remaining pieces.
@@ -364,6 +369,31 @@ merges. RULES_HISTORY.md, *A work page for every branch*.
 - **An answer from the owner is written onto it at once**, and a question
   that has been answered is marked answered or folded away, so the page
   never shows a settled question as open.
+- **A journey that changes how the game looks also has a looks page, kept
+  current with its pictures** (the owner, 6 December 2026: "can we please
+  keep the looks page updated as well with all of the pictures? amend the
+  agents rule about the work doc to also make sure we have a 'looks' or
+  'screenshot' doc if there are actual looks changes. Old pictures would
+  move into collapsed sections as work proceeds."). RULES_HISTORY.md, *A
+  looks page beside the work page*.
+  - **Made the first time a step changes a look**, beside the work page:
+    its source under `docs/studies/<branch>/` (local, never committed),
+    published as an Artifact, the link on the work page and in the
+    journey's memory note. A journey that changes no look has none.
+  - **Every picture made for the owner goes onto it**: each step's
+    captures, the before beside the after where there is a before, and the
+    sheets a question is asked from. A picture sent in chat is also put on
+    the page, in the same pass.
+  - **It shows the current look; older pictures are folded away.** When a
+    step replaces a look, its new pictures take the top and the ones they
+    replace move into a collapsed section under the step they came from.
+    Nothing is deleted from it.
+  - **Each picture says what it is**: the landscape, the seed, the view,
+    the build it came from and the time (from `date`); and whether the
+    owner has seen it, picked it or not yet looked.
+  - **Published again whenever pictures are added**, before the reply that
+    reports them. The work page's own rules hold for it (private to the
+    owner; an answer on it permits nothing that cannot be undone).
 - Every time on the page comes from `date`, never typed.
 - **When a journey merges, its page stays as the record of it**: a last
   update saying what merged and when, then no more. The next journey gets

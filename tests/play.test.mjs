@@ -123,8 +123,10 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // and the three sit at 0%, 9% and 18% down the hole -- so any hole that climbs
  // off the tee inverted them. Measured over 270 holes: 34% had at least one tee
  // stacked backwards, worst single step 2.9 m.
+ // On the landscapes not yet made land first (piece 6). Seaside, which this used, is land first
+ // since generator 106; Northwoods takes its place (6 December 2026, piece 6, part 1, step 7).
  let backwards=0,tees=0,lifted=0;
- for(const biome of ['pacnw','mountains','seaside']) for(const seed of ['T1','T2','T3']){
+ for(const biome of ['pacnw','mountains','northwoods']) for(const seed of ['T1','T2','T3']){
   const w=generateWorld({seed,biome,holes:9,trees:0});
   for(const h of w.holes){
    // Object key order is back tee first.
@@ -138,6 +140,43 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  assert.equal(backwards,0,`${backwards} tees sit below the one in front of them`);
  // And the rule must not hold by flattening every complex to one level.
  assert(lifted>=tees/6,`only ${lifted} complexes have any stagger left`);
+
+ // ON A LAND-FIRST COURSE THE TEES MAY STEP UP THE HILL (the owner, 6 December 2026, asked "On a
+ // hole that climbs, may the back tee stand lower than the forward tees?": "A: Yes. The tees step
+ // up the hill, as on real climbing holes"). The order rule there raises a tee at most 1 m above
+ // the level its own site gave it (course.js TEE_ORDER_RAISE), so a back tee below the one in
+ // front is allowed only where (a) it was raised that full metre -- the rule ran out, it did not
+ // give up -- and (b) it is below by no more than the land climbs between the two sites, plus the
+ // front tee's own sight lift (the most course.js can put there: the front pad stands at most
+ // 1 m over its site, and the back one, being below, exactly 1 m over its own). Read from the
+ // generator's own record of each pad (`teeSites`: `site` before the order rule, `level` after,
+ // `lift`). Anything else below the tee in front is a fault, as it always was.
+ let stepped=0,landTees=0,unexplained=0;
+ for(const biome of ['parkland','seaside','dmountain']) for(const seed of ['T1','T2']){
+  const w=generateWorld({seed,biome,holes:9,trees:0});
+  for(const h of w.holes){
+   assert.notEqual(h.teeBase,undefined,`${biome} is land first`);
+   // Back to front along the hole.
+   const pads=w.teeSites.filter(p=>p.hole===h.hole).map(p=>({...p,along:h.toLocal({x:p.x,z:p.z}).z})).sort((a,b)=>a.along-b.along);
+   landTees+=pads.length;
+   for(const p of pads){
+    assert(p.level-p.lift>=p.site-1e-6,`${biome} ${seed} hole ${h.hole+1}: a tee below its own site`);
+    // The record is the built ground: the pad's middle stands where the generator says.
+    assert(Math.abs(w.height(p.x,p.z)-p.level)<.05,`${biome} ${seed} hole ${h.hole+1}: a pad built ${(w.height(p.x,p.z)-p.level).toFixed(2)} m off its level`);
+   }
+   for(let i=0;i<pads.length-1;i++){
+    const back=pads[i],front=pads[i+1];
+    if(back.level>=front.level-1e-6)continue;
+    stepped++;
+    const raised=back.level-back.lift-back.site,below=front.level-back.level,climb=front.site-back.site;
+    if(raised<1-1e-6||below>climb+front.lift+1e-6){unexplained++;console.log(`${biome} ${seed} hole ${h.hole+1}: back tee ${below.toFixed(2)} m below, raised ${raised.toFixed(2)} m, land climbs ${climb.toFixed(2)} m`);}
+   }
+  }
+ }
+ assert(landTees>=54,`only ${landTees} land-first tee pads in the fixture`);
+ // And the fixture must reach the case at all, or the check above proves nothing.
+ assert(stepped>0,'no land-first tee in the fixture steps up the hill');
+ assert.equal(unexplained,0,`${unexplained} land-first tees below the one in front by more than the rule allows`);
 
  // THE STEP CORRECTS AN INVERSION, IT DOES NOT MANUFACTURE A STAIRCASE.
  //

@@ -5,6 +5,7 @@ import {simulateShot} from '../src/physics.js';
 import {scoreSting,STRIKES,IMPACTS,SCORES,FINAL,WATERS,WATER_FOR} from '../src/sound.js';
 import {strikeFor,headSpeedMph,canopyContacts,nearestWater,waterKindAt,loadSound,DEFAULT_SOUND} from '../src/audio.js';
 import {holeScoreName} from '../src/scoring.js';
+import {GROUNDS} from '../src/grounds.js';
 
 // The sounds themselves are judged by ear (tools/sound-lab); what a test can
 // hold is the wiring: every contact the physics reports has a sound, the
@@ -79,7 +80,12 @@ test('every contact the physics reports maps to a sound, in the order it happene
   }
  }
  assert(kinds.size>=2,`only ${[...kinds]} reported`);
- const known=new Set([...Object.keys(IMPACTS),'pole']);
+ // The ground types (grounds.js) borrow a signed-off sound each (`sound`), which audio.js's
+ // CONTACT table maps them to: native grass sounds as rough. HOMES-QA's shots reach native grass on
+ // the land-first layout (6 December 2026, piece 6, part 1, step 7), and the list here had only
+ // ever named the sounds themselves.
+ for(const [k,g] of Object.entries(GROUNDS))assert(IMPACTS[g.sound],`ground "${k}" borrows "${g.sound}", which is no sound`);
+ const known=new Set([...Object.keys(IMPACTS),'pole',...Object.keys(GROUNDS)]);
  for(const k of kinds)assert(known.has(k),`no sound for contact "${k}"`);
 });
 

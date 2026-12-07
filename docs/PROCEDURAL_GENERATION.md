@@ -22,6 +22,46 @@ every generated course: *The world round the holes*, at the end of this file.
 7. **Route the whole course.** The chosen footprint provides a seed-varied guiding curve: an organic sweep, elongated loop, crescent, winding ribbon, original square, figure eight, butterfly, clover, spiral, horseshoe, rounded triangle, diamond, coastal sweep or island chain. The dropdown includes small selectable SVG previews. These guide overall land use rather than prescribing individual hole shapes. Seeded candidate positions and bearings place holes near the preceding green. Corridor clearance checks reject overlaps; distance from the guiding curve, progression, compactness and walking distance guide the choice. A fallback expands the footprint if a tight placement fails. This remains a heuristic, not a certified golf-course safety or architecture model.
 8. **Build one landscape.** Regional landform rules create ridges, dunes, channels and biome vegetation around the routed holes. One connected mesh carries all playing surfaces. Extra detail around greens, bunkers, pond beds/shorelines and flowing channels joins the wider terrain without cracks. The distant landscape shares the detailed ground’s perimeter vertices, eliminating exposed rectangular tile edges (what stands out there is in *Past the property line*, at the end). Trees grow around the routed corridors, giving the course an irregular outer woodland boundary. Ball contact, shading, hazard boundaries and maps consume the same course data.
 
+## Land first (generator 106; the smoothed strip removed, generator 107)
+
+On Classic Parkland, Seaside Links and Desert Mountain (biomes.js
+`landFirst`) the steps above run in another order: the land first, then
+the holes found on it. Every other landscape, and the range, still routes
+as in steps 7 and 8. In order (course.js `layoutCourse`, then
+`generateWorldSteps`):
+
+1. **The land.** The land model (src/land-shape.js) makes the whole
+   ground from the landscape's recipe and `relief` record: `macro` (base,
+   hills, valleys, shelves, hollows, the recipe's lift) and `micro` (the
+   rumple); `full` is both. src/land-read.js reads it into grids (height,
+   slope, rises and hollows, flow, ponds, sea, rock).
+2. **The holes found on it** (src/hole-finder.js): hole by hole a seeded
+   beam search over tee sites, bearings and shapes of up to two bends.
+   Candidates are checked cheapest first until four are clean. Refused: a
+   tee more than 7 m above its landing (a par 3's above its green), a par
+   3's green more than 1 m above a tee, and a tee set that sees none of
+   its landing area (past the course's quota of blind shots), every tee
+   set checked. With nothing clean, the one that breaks its rule least is
+   kept (`unclean`), before any fallback rung. The finder hands on each
+   hole's tee and green heights (`teeBase`, `greenBase`) and a landing
+   patch for each tee set's drive and a par 5's second, each naming its
+   tee.
+3. **The land as it is** (course.js `land`): the model's `full`, with the
+   rock-tee perches and the coast laid on. Nothing is eased under a hole.
+4. **Landing patches**: where the drives land the ground is blended
+   toward a plane no steeper than 5% across, raised along the line (up to
+   7%) until the tee sees over it; overlapping patches share one plane.
+5. **Pond shelves**, laid over the patches; inside a patch a shelf
+   lowers the ground at most 1.5 m below its plane.
+6. **Greens**, standing on the finder's `greenBase`.
+7. **Tees**, sited as in step 6 above, kept to the finder's rise; the
+   rule that keeps a back tee above the one in front raises it at most
+   1 m above its own site, so on a hole that climbs the tees step up the
+   hill (the owner's decision, 6 December 2026).
+
+Numbers, what was tried and the figures: RESEARCH.md, *The smoothed strip
+removed (step 7, generator 107)*.
+
 ## Why keep rules?
 
 Unconstrained randomness readily creates impassable fairways, overlapping holes, flooded tees and unplayable greens. Rules constrain those outcomes while the seed continuously varies the geometry. The remaining mathematical choices—smooth curves, bounded widths, basin excavation and terrain functions—are reusable building blocks, not a finite list of complete holes.
@@ -217,7 +257,8 @@ from what lies between the holes on real courses of its kind
   ponds: `pondShare` .37 of holes try for one at the default Pond frequency, about 1.5 in 18): the
   routing (routing.js) refuses a hole on them, lays the course along the front (`frontTurn`) and
   pulls most holes up against them; the land tilted up toward the big mountain (`tilt`) and rejoining the holes over
-  130 m (`wideFade`), about 1.5 holes in 18 teeing off a rocky outcrop (`rockTees`,
+  130 m (`wideFade`; routing, `longLift` and `wideFade` no longer apply since Desert Mountain is
+  land first, generators 106 and 107: *Land first*, above), about 1.5 holes in 18 teeing off a rocky outcrop (`rockTees`,
   course.js, laid after the corridor fade so it stands in play), and past the course one big
   mountain (`ringMassif`, landscape-edge.js) in place of a ring of peaks; a rare low knob and no washes on Desert Resort's built floor; the High
   Sierra's domes), **channels** (Sagebrush coulees, Blue Ridge hollows,

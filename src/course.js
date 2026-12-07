@@ -26,6 +26,7 @@ import {softField,fieldMean} from './country.js';
 import {placeRoads,placeStreets,onRoad,streetFurniture,placeCartBarn,holesBox,ROAD_MARGIN} from './roads.js';
 import {GROUND_PLANTS,TREE_SIZE,tallHeight,crownFraction,crownRadius,COVER_STEEPEST} from './species.js';
 import {gapAt,coverRadius,FLOAT_TOLERANCE} from './seat-core.js';
+import {teeOn} from './tees.js';
 // The biome table lives in its own module now: it had grown into the answer to
 // every "what does this biome do" question, and half those answers were
 // conditionals in other files. Re-exported because everything imports it from
@@ -1335,6 +1336,9 @@ const READING_LAND=.05;
 // How far sideways of the centre line a tee may be re-sited on a land-first
 // course (plan section 2, a bridge until part 3's tees). Metres. PLACED.
 const LAND_TEE_REACH=12;
+// How much a metre of a tee's height away from the finder's rise costs in the tee site's score, on
+// a land-first course (step 7; a metre of the collar's spread costs 3). PLACED.
+const TEE_BASE_W=1.5;
 const readingLand=()=>({label:'Reading the land',done:0});
 const PHASE=[
  ['Routing the holes',.03],
@@ -1407,8 +1411,8 @@ export function* generateWorldSteps(settings={},options={}){
  // LAND FIRST (`bio.landFirst`, piece 6): the land is made and the holes are
  // found on it (`layoutCourse`), in place of building them flat and routing
  // them blind. Never the range. Every other landscape keeps the line below
- // as it was. `land` (the per-corridor blend) is kept for this step; what it
- // reads on this path is said there.
+ // as it was. On this path `land` is the land model's own, with no easing
+ // under the holes (step 7, generator 107; said there).
  const bio=biomeOf(s.biome),landFirst=!!bio.landFirst&&!s.range;
  if(landFirst)yield readingLand();
  const laid=landFirst?layoutCourse(s):null,landM=laid?.model??null;
@@ -1632,22 +1636,20 @@ export function* generateWorldSteps(settings={},options={}){
  const relief=s.landform/100;
  const rollingAt=(x,z)=>.45+.28*Math.sin(x/96+phase)*Math.cos(z/113)+.2*Math.sin(x/49-z/71);
  const hillsAt=(x,z)=>relief*(bio.hills.base+severity*bio.hills.severity)*rollingAt(x,z);
- // LAND FIRST (step 6): the country is the land model's whole land, `full` (macro + micro: base,
- // hills, valleys, shelves, hollows, washes, drain and the recipe's lift), moved into the course's
- // frame, so the holes lie on the land they were found on. The blend below (`floor`, `fade`) is kept
- // for this step; step 7 replaces it. No recipe that `sinks` is land-first yet.
- const countryAt=landM?landM.full:(x,z)=>base(x,z)+hillsAt(x,z)+(landform.sinks?0:liftScale*landform.lift(x,z));
+ // LAND FIRST: none of the country, the long shape, the floor or the corridor distance below is
+ // built on a land-first course (`landM`): `land` is the land model's own (step 7), so each is
+ // null there and nothing reads it (greens stand on the finder's `greenBase`).
+ const countryAt=landM?null:(x,z)=>base(x,z)+hillsAt(x,z)+(landform.sinks?0:liftScale*landform.lift(x,z));
  // A recipe may keep part of its lift out of the long shape (`longLift`, Desert Mountain's ranges):
  // a hole crossing a range then keeps the valley floor -- a draw -- instead of climbing onto it,
- // which hid a landing area 13 m deep (round 5). On a land-first course: the whole land less the
- // ranges' part of the lift (`lift - longLift`), the same split.
- const longAt=landform.longLift&&!landform.sinks?(landM?(x,z)=>landM.full(x,z)-liftScale*(landform.lift(x,z)-landform.longLift(x,z)):(x,z)=>base(x,z)+hillsAt(x,z)+liftScale*landform.longLift(x,z)):countryAt;
+ // which hid a landing area 13 m deep (round 5).
+ const longAt=landM?null:landform.longLift&&!landform.sinks?(x,z)=>base(x,z)+hillsAt(x,z)+liftScale*landform.longLift(x,z):countryAt;
  const fieldBox=[-halfX-COUNTRY_MARGIN,-halfZ-COUNTRY_MARGIN,halfX+COUNTRY_MARGIN,halfZ+COUNTRY_MARGIN];
- const longShape=s.range||coastal?null:softField(...fieldBox,24,longAt,COUNTRY_SOFT);
+ const longShape=s.range||coastal||landM?null:softField(...fieldBox,24,longAt,COUNTRY_SOFT);
  const longMean=longShape?fieldMean(...fieldBox,60,longShape):0,longSpread=longShape?Math.sqrt(fieldMean(...fieldBox,60,(x,z)=>(longShape(x,z)-longMean)**2)):0;
  const longKeep=Math.min(1,severity*COUNTRY_KEEP,severity*COUNTRY_SPREAD/(longSpread||1));
- const floorAt=longShape?(x,z)=>longMean+longKeep*(longShape(x,z)-longMean):base;
- const clearOf=s.range||coastal?(x,z)=>nearest(x,z).d:softField(...fieldBox,12,(x,z)=>nearest(x,z).d,CLEAR_SOFT);
+ const floorAt=landM?null:longShape?(x,z)=>longMean+longKeep*(longShape(x,z)-longMean):base;
+ const clearOf=landM?null:s.range||coastal?(x,z)=>nearest(x,z).d:softField(...fieldBox,12,(x,z)=>nearest(x,z).d,CLEAR_SOFT);
  // TEES UP ON THE ROCK (`rockTees`, Desert Mountain; the owner, 7 November
  // 2026: "is there any way we can have some of our tee shots hit off of these
  // mountain structures? Maybe like 1.5 holes per 18"). On that share of holes
@@ -1727,6 +1729,22 @@ export function* generateWorldSteps(settings={},options={}){
  // holes in the draws between them, replaced them: landforms.js `knobs`, `range`.)
  function land(x,z,n){
   if(coastal){n??=nearest(x,z);const reach=28+(1-relief)*50+12*Math.sin(x/66+Math.sin(z/91)),coast=Math.max(smooth((n.d-reach)/30),(1-smooth((n.other-n.d)/(18+relief*20)))*smooth(n.d/6));const depth=s.waterMin+(s.waterMax-s.waterMin)*(.5+.25*Math.sin(x/130+phase)+.25*Math.cos(z/170));return foreshore(base(x,z)*(1-coast)-depth*coast,coast);}
+  // LAND FIRST, THE SMOOTHED STRIP GONE (piece 6, part 1, step 7; generator 107). The land is the
+  // land model's whole land (macro + micro), with the rock-tee perches and the coast laid on: no
+  // floor, no fade, no `wideFade`, and nothing read from `nearest()` or a corridor distance, so no
+  // line can stand where two holes' easing met (PROJECT_HANDOFF *Land first*). Everything a hole
+  // asks of the ground is a compact term of `shapedNoTees`, in this order: landing patches, pond
+  // shelves (held to POND_IN_PATCH inside a patch), greens. The turf's rumple is not eased here
+  // (no turf mask at generator 107).
+  if(landM){
+   if(landform.sinks||landform.level)throw new Error(`course.js land: '${s.biome}' is land-first but its recipe ${landform.sinks?'sinks':'sets a level'}; convert it first (piece 6, step 10)`);
+   let y=landM.full(x,z);
+   if(perches.length){const q=perchAt(x,z);if(q)y+=q.lift;}
+   // The coast is the land model's (its own line and wave, the fall over its `shore`), with the
+   // beach (`foreshore`) laid on as before.
+   if(landM.coast){const coast=landM.coast.share(x,z);y=foreshore(y*(1-coast)-s.waterMax*coast,coast);}
+   return y;
+  }
   const near=smooth((clearOf(x,z)-CLEAR_EDGE)/(landform.reach??bio.hills.reach));
   const fade=roadLines?Math.min(near,roadValley(x,z)):near,floor=floorAt(x,z);
   let y=floor+(countryAt(x,z)-floor)*fade;
@@ -1773,9 +1791,6 @@ export function* generateWorldSteps(settings={},options={}){
     // read as a pale sand flat against the rock).
     y=y*(1-k)+(-Math.max(9,s.waterMax*2)+rib)*k;}
    return y;}
-  // A land-first coast is the land model's (its own line and wave, the fall over its `shore`), with the
-  // beach (`foreshore`) laid on here as before.
-  if(landM?.coast){const coast=landM.coast.share(x,z);y=foreshore(y*(1-coast)-s.waterMax*coast,coast);return y;}
   if(bio.edgeCoast){n??=nearest(x,z);const coast=smooth((x-(coastAt(z)+Math.sin(z/150)*30*(bio.coastSeek?.3:1)))/90)*(bio.coastSeek?smooth((n.d-5)/20):1);y=foreshore(y*(1-coast)-s.waterMax*coast,coast);}
   return y;
  }
@@ -1851,13 +1866,127 @@ export function* generateWorldSteps(settings={},options={}){
   }
   if(!merged)break;
  }
- function shapedNoTees(x,z){let y=land(x,z);
+ // LANDING PATCHES (land first, piece 6 part 1 step 7, plan 1.2). With no easing under a hole, a
+ // drive could come down on whatever the land does there; so where the drives land -- the finder's
+ // patches, one where each tee set's drive comes down and a par 5's second (`h.patches`) -- the ground is
+ // blended toward a plane fitted to the land over the patch, its slope held to LANDING_MAX. An
+ // ellipse LANDING_ALONG each way along the built line at the patch and the fairway's half width
+ // plus LANDING_WIDE across, with a LANDING_SHOULDER back to the land; the plane is the least-squares
+ // fit over a LANDING_FIT-square lattice inside the ellipse, through the samples' mean (so cut equals
+ // fill over them; the plan said the height at the centre). Weighted as the pond shelves are, and
+ // laid BEFORE them (shapedNoTees says why); greens win over both. Every number PLACED: 35 m (70 m along), 5 m (fairway plus 10 m
+ // across), 30 m, 5% (plan 1.2; research Q4: about 7% cross slope at most in a level landing zone,
+ // 4-5% where it falls), a 5 by 5 lattice.
+ //
+ // ONE PLANE FOR PATCHES THAT OVERLAP. A hole's good and average drives land about 40 m apart, so
+ // their 70 m patches overlap, and a links pairs holes side by side; each with a plane of its own,
+ // the pond-shelf weight (which runs away as a site reaches full strength) switched from one plane
+ // to the other just outside an ellipse's edge, a crease of 15 to 26% across a landing area (the
+ // first build, `land` tier, 18 holes). So patches whose ellipses overlap, on any hole, share one
+ // plane fitted over all their samples; each keeps its own ellipse for the blend.
+ const LANDING_ALONG=35,LANDING_WIDE=5,LANDING_SHOULDER=30,LANDING_MAX=.05,LANDING_FIT=5,POND_IN_PATCH=1.5;
+ const patchSites=[];
+ if(landM){
+  for(const h of holes)for(const p of h.patches||[]){
+   const z0=Math.min(h.length,Math.max(0,p.z)),at=z=>h.toWorld({x:h.center(z),z}),c=at(z0),a0=at(Math.max(0,z0-5)),a1=at(Math.min(h.length,z0+5));
+   const l=Math.hypot(a1.x-a0.x,a1.z-a0.z)||1,ux=(a1.x-a0.x)/l,uz=(a1.z-a0.z)/l,vx=uz,vz=-ux;
+   const A=LANDING_ALONG,B=h.width(z0)+LANDING_WIDE,pts=[];
+   for(let i=0;i<LANDING_FIT;i++)for(let j=0;j<LANDING_FIT;j++){
+    const a=(i/(LANDING_FIT-1)*2-1)*A,b=(j/(LANDING_FIT-1)*2-1)*B;
+    if((a/A)**2+(b/B)**2>1+1e-9)continue;
+    const x=c.x+a*ux+b*vx,z=c.z+a*uz+b*vz;
+    pts.push({x,z,y:land(x,z)});
+   }
+   const R=Math.max(A,B)+LANDING_SHOULDER+2;
+   // The tee this patch's drive comes from, carried on the patch by the finder (`p.tee`: 'blue'
+   // the back tee's good drive, 'white' the middle tee's average, 'red' the forward tee's average;
+   // null for a par 5's second), where the hole put it before siting, and the golfer's eye there
+   // over the land (A LANDING PATCH FACES ITS TEE). A square root, not Math.hypot, for the branch
+   // on L (hole-finder.js, SAME HOLES IN EVERY ENGINE).
+   const tt=p.tee==='blue'?h.tees[Object.keys(h.tees)[0]]:p.tee?teeOn(h.tees,p.tee):null;
+   let tee=null;
+   if(tt){const tw=h.toWorld(tt),ex=c.x-tw.x,ez=c.z-tw.z,L=Math.sqrt(ex*ex+ez*ez);if(L>1)tee={x:tw.x,z:tw.z,eye:land(tw.x,tw.z)+TEE_EYE,ux:ex/L,uz:ez/L};}
+   patchSites.push({h,x:c.x,z:c.z,ux,uz,vx,vz,A,B,pts,tee,minX:c.x-R,maxX:c.x+R,minZ:c.z-R,maxZ:c.z+R});
+  }
+  // Groups: two patches whose ellipses could touch (centres closer than the sum of their longer
+  // half-axes) join, in order, so the grouping is the same in every worker -- and in every engine:
+  // decided on positions and half-axes quantised to a micrometre (they came through sin and cos),
+  // with a square root, not Math.hypot (hole-finder.js, SAME HOLES IN EVERY ENGINE). PLACED: 1e-6.
+  const group=patchSites.map((_,i)=>i),find=i=>group[i]===i?i:(group[i]=find(group[i])),qP=v=>Math.round(v*1e6)/1e6;
+  for(let i=0;i<patchSites.length;i++)for(let j=i+1;j<patchSites.length;j++){
+   const a=patchSites[i],b=patchSites[j],ex=qP(a.x)-qP(b.x),ez=qP(a.z)-qP(b.z);
+   // Two patches of ONE hole join while their shoulders could meet (LANDING_SHOULDER more): a par
+   // 5's second patch 73 m past the third had its core 3 m from the group's and a plane 5 m lower,
+   // a 4 m step across a fairway (6 December 2026, tests/corridor-seam).
+   if(Math.sqrt(ex*ex+ez*ez)<qP(Math.max(a.A,a.B)+Math.max(b.A,b.B)+(a.h===b.h?LANDING_SHOULDER:0))){const ri=find(i),rj=find(j);if(ri!==rj)group[Math.max(ri,rj)]=Math.min(ri,rj);}
+  }
+  // Each group's plane: least squares over all its samples, y = m + gx (x - cx) + gz (z - cz)
+  // about the samples' centroid, so m is their mean and cut equals fill over them (the plan said
+  // the height at the centre); its slope held to LANDING_MAX.
+  const planes=new Map();
+  patchSites.forEach((t,i)=>{const r=find(i);if(!planes.has(r))planes.set(r,[]);planes.get(r).push(...t.pts);});
+  for(const [r,pts] of planes){
+   const n=pts.length,cx=pts.reduce((t,q)=>t+q.x,0)/n,cz=pts.reduce((t,q)=>t+q.z,0)/n,m=pts.reduce((t,q)=>t+q.y,0)/n;
+   let sxx=0,szz=0,sxz=0,sxy=0,szy=0;
+   for(const q of pts){const dx=q.x-cx,dz=q.z-cz,dy=q.y-m;sxx+=dx*dx;szz+=dz*dz;sxz+=dx*dz;sxy+=dx*dy;szy+=dz*dy;}
+   const det=sxx*szz-sxz*sxz;
+   let gx=det>1e-9?(sxy*szz-szy*sxz)/det:0,gz=det>1e-9?(szy*sxx-sxy*sxz)/det:0;
+   const g=Math.hypot(gx,gz);if(g>LANDING_MAX){gx*=LANDING_MAX/g;gz*=LANDING_MAX/g;}
+   planes.set(r,{cx,cz,m,gx,gz});
+  }
+  // A LANDING PATCH FACES ITS TEE (6 December 2026). The fitted plane can lie flat, or fall, where
+  // the hole climbs to it; then the golfer's eye stands below the plane carried back to the tee and
+  // sees only the patch's near lip (12 of 21 blind tee shots on the `land` tier, 18 holes). So the
+  // plane's slope along the line from each member's tee to its patch is raised -- rising away from
+  // the tee, never below the fitted slope -- until the plane at the tee passes LANDING_FACE below the
+  // eye (TEE_EYE over the land at the tee's home), up to LANDING_ALONG_MAX along that line, or that
+  // cap where it cannot reach; the cross slope keeps the fit's (held to LANDING_MAX above). A
+  // group keeps its one plane, which answers every member's tee, the rearmost first, in three
+  // passes. (Tried and not taken: no grouping within a hole, each patch its own facing plane --
+  // 15 blind against 12, and 52 landing zones over 15% against 30.) PLACED: 0.5 m, 7%.
+  const LANDING_FACE=.5,LANDING_ALONG_MAX=.07;
+  const cons=new Map();
+  patchSites.forEach((t,i)=>{if(!t.tee)return;const r=find(i);if(!cons.has(r))cons.set(r,[]);cons.get(r).push(t.tee);});
+  for(const [r,list] of cons){
+   const P=planes.get(r);
+   for(let pass=0;pass<3;pass++)for(const c of list){
+    const over=P.m+P.gx*(c.x-P.cx)+P.gz*(c.z-P.cz)-(c.eye-LANDING_FACE),L=(P.cx-c.x)*c.ux+(P.cz-c.z)*c.uz;
+    if(over<=0||L<=1)continue;
+    const ga=P.gx*c.ux+P.gz*c.uz,want=Math.min(LANDING_ALONG_MAX,ga+over/L);
+    if(want>ga){P.gx+=(want-ga)*c.ux;P.gz+=(want-ga)*c.uz;}
+   }
+  }
+  patchSites.forEach((t,i)=>{t.plane=planes.get(find(i));delete t.pts;});
+ }
+ const capOut=[],capPlane=[];
+ function shapedNoTees(x,z){let y=land(x,z),capN=0;
+ // The landing patches (above) come FIRST on a land-first course, then the pond shelves, then the
+ // greens. The plan had the shelves first; the builder tried both on the `land` tier at 18 holes
+ // (6 December 2026): with the patch laid over a shelf, a pond biting into a landing area met a
+ // tilted plane and was cut into it (78 landing zones over 15%, 23 blind tee shots); with the shelf
+ // laid over the patch the pond keeps its level bench (51 and 14). RESEARCH, *Piece 6: land first*.
+ if(patchSites.length){
+  let patchBlend=0,pw=0,pt=0;
+  for(const t of patchSites){
+   if(x<t.minX||x>t.maxX||z<t.minZ||z>t.maxZ)continue;
+   const dx=x-t.x,dz=z-t.z,a=dx*t.ux+dz*t.uz,b=dx*t.vx+dz*t.vz,r=Math.hypot(a/t.A,b/t.B);
+   const out=r<=1?0:(r-1)*Math.hypot(a,b)/r,w=1-smooth(out/LANDING_SHOULDER);
+   if(w<=0)continue;
+   const weight=w/(1.001-w);
+   const P=t.plane;
+   const py=P.m+P.gx*(x-P.cx)+P.gz*(z-P.cz);
+   capOut[capN]=out;capPlane[capN++]=py;
+   patchBlend=Math.max(patchBlend,w);pw+=weight;pt+=weight*py;
+  }
+  if(patchBlend>0)y=y*(1-patchBlend)+pt/pw*patchBlend;
+ }
+ const yPatched=y;
  // Overlapping pond shelves are averaged with a weight that runs away as a site
  // reaches full strength, so the pond you are standing beside decides the level
  // while the field stays continuous. Applying each site in turn let a pond in a
  // valley drag the shelf under a pond on a hill down to its own level; picking
  // only the nearest instead put a cliff wherever the winner changed.
- let pondBlend=0,weightSum=0,targetSum=0;
+ let pondBlend=0,weightSum=0,targetSum=0,topShore=0;
  for(const s of pondSites){
   if(x<s.minX||x>s.maxX||z<s.minZ||z>s.maxZ)continue;
   const q=s.h.toLocal({x,z}),metric=hazardMetric(q.x,q.z,s.p);
@@ -1865,9 +1994,31 @@ export function* generateWorldSteps(settings={},options={}){
   const b=1-smooth((shore-s.innerM)/(s.outerM-s.innerM));
   if(b<=0)continue;
   const weight=b/(1.001-b);
+  if(b>pondBlend)topShore=shore;
   pondBlend=Math.max(pondBlend,b);weightSum+=weight;targetSum+=weight*s.target;
  }
  if(pondBlend>0)y=y*(1-pondBlend)+targetSum/weightSum*pondBlend;
+ // A POND SHELF INSIDE A LANDING PATCH (6 December 2026: a shelf whose band reached 90 m dropped a
+ // landing 7 m below its patch, half the tees over 10 m above their landing on Parkland and
+ // Seaside). Inside a patch's core ellipse the shelf lowers the ground at most POND_IN_PATCH below
+ // the patch's plane; the rest of its lowering is taken up between the core's edge and the pond (a
+ // share out / (out + shore) of it, so all of it at the pond's edge, none at the core's), faded out
+ // over the patch's own shoulder; on the pond itself, nothing is held. Only where a patch is, so
+ // only on a land-first course. PLACED: 1.5 m. (Measured, 18 courses: tees over 10 m 16 to 12 alone;
+ // landing zones over 15% away from hazards 35 to 17, at hazards 27 to 46 -- the total level.)
+ // EVERY PATCH IN REACH, BLENDED (6 December 2026, tests/corridor-seam): taking the nearest core's
+ // plane alone switched planes where two patches' reaches met, a 2 m step (Seaside FAIRWAY's 7th,
+ // bend 0.39). Each patch's hold is weighted as the patches themselves are.
+ if(pondBlend>0&&capN){
+  let most=0,ws=0,ls=0;
+  for(let i=0;i<capN;i++){
+   const o=capOut[i],floor=Math.min(yPatched,capPlane[i]-POND_IN_PATCH),f=1-smooth(o/LANDING_SHOULDER);
+   if(f<=0)continue;
+   const share=topShore>0?o/(o+topShore):1,lift=Math.max(0,(floor-y)*(1-share)),wt=f/(1.001-f);
+   most=Math.max(most,f);ws+=wt;ls+=wt*lift;
+  }
+  if(ws>0)y+=most*ls/ws;
+ }
  // Greens shaped one after another (PROJECT_HANDOFF *greens shaped in turn drag
  // each other*: Architect blended them together, since its routing put greens
  // close; the generator keeps its order exactly, and went on doing so when
@@ -1881,7 +2032,9 @@ export function* generateWorldSteps(settings={},options={}){
  // Raised and sunken greens (greenPedestal in course-plan.js): the green and its
  // collar lifted or dropped as one, with banks beyond the collar. Inside the
  // blend, so the shoulder still carries the terrain back to the land around it.
- const greenY=floorAt(h.worldGreen.x,h.worldGreen.z)+greenContour(h,p.x,p.z)+greenPedestal(h,d),shoulder=40+Math.min(60,Math.abs(y-greenY)*4),blend=1-smooth((d-s.fringe-1)/shoulder);
+ // On a land-first course the green stands on the finder's site height (`greenBase`, the median of
+ // the land's macro over the green's disc), not on the long shape (step 7).
+ const greenY=(landM&&h.greenBase!=null?h.greenBase:floorAt(h.worldGreen.x,h.worldGreen.z))+greenContour(h,p.x,p.z)+greenPedestal(h,d),shoulder=40+Math.min(60,Math.abs(y-greenY)*4),blend=1-smooth((d-s.fringe-1)/shoulder);
  if(blend>0)y=y*(1-blend)+greenY*blend;}
  return y;}
  // A tee is a terrace cut into whatever the rest of the shaping already
@@ -1948,7 +2101,7 @@ export function* generateWorldSteps(settings={},options={}){
  //
  // Two things happen here, and they are the same lever: deciding the complex's
  // level deliberately instead of reading it off the ground.
- const TEE_STEP=.35,TEE_LIFT_CAP=3.5,TEE_TRIES=44,TEE_SLIDE=20;
+ const TEE_STEP=.35,TEE_LIFT_CAP=3.5,TEE_TRIES=44,TEE_SLIDE=20,TEE_ORDER_RAISE=1;
  // A TEE IS SITED ON GROUND THAT SUITS IT, RATHER THAN CUT INTO GROUND THAT
  // DOES NOT.
  //
@@ -2006,6 +2159,9 @@ export function* generateWorldSteps(settings={},options={}){
    const backLimit=home.z-TEE_SLIDE;
    const homeW=h.rockTee?h.toWorld(home):null,homeQ=homeW?perchAt(homeW.x,homeW.z):null,onPerch=!!homeQ&&homeQ.d<.55;
    const frontLimit=Math.min(home.z+TEE_SLIDE,(h.mowStart??h.fairwayStart)-pad.rz-10,aheadZ-pad.rz-14);
+   // The height this pad should keep to on a land-first course (the score's last term, below):
+   // the back tee (sited last) the finder's `teeBase`, a forward pad the land's macro at its home.
+   const teeGoal=!landM||h.teeBase==null?null:pad===order[order.length-1]?h.teeBase:(q=>landM.macro(q.x,q.z))(h.toWorld(home));
  // GROUND AS IT WILL BE ONCE THE TEES ALREADY BUILT ON THIS HOLE ARE THERE.
    //
    // The blindness check read the shaped land WITHOUT any tee pads in it, so
@@ -2021,6 +2177,22 @@ export function* generateWorldSteps(settings={},options={}){
     for(const p of placed){
      const f=teeFrame(q.x-p.x,q.z-p.z,p.ux,p.uz);
      if(teeBox(f.across,f.along,TEE_APRON.x,p.rz*TEE_APRON_SCALE,TEE_ROUND*TEE_APRON_SCALE)<0)return p.y;
+    }
+    // AND THEIR BANKS, on a land-first course (6 December 2026): with the order capped
+    // (TEE_ORDER_RAISE, below) a back tee can stand below the pad in front of it, and that pad's
+    // bank, not its flat top, is what hides the drive; read without it the sight lift saw nothing
+    // to clear: blind tee shots read 42 without the banks and 33 with them (15 courses of 18
+    // holes, as the shaping stood that hour). The bank as shapedLand makes it, pad by pad, the
+    // highest winning (shapedLand averages them; this check only needs what stands in the way).
+    if(landM&&placed.length){
+     const y0=shapedNoTees(x,z);let y=y0;
+     for(const p of placed){
+      const f=teeFrame(q.x-p.x,q.z-p.z,p.ux,p.uz),out=Math.max(0,teeBox(f.across,f.along,TEE_APRON.x,p.rz*TEE_APRON_SCALE,TEE_ROUND*TEE_APRON_SCALE));
+      const ahead=f.along>0?f.along/Math.max(1e-6,Math.hypot(f.across,f.along)):0,ramp=(9+Math.min(24,Math.abs(y0-p.y)*4))*(1-TEE_FRONT_FALL*ahead);
+      const b=ramp>1e-6?1-smooth(out/ramp):0;
+      if(b>0)y=Math.max(y,y0*(1-b)+p.y*b);
+     }
+     return y;
     }
     return shapedNoTees(x,z);
    };
@@ -2102,7 +2274,11 @@ export function* generateWorldSteps(settings={},options={}){
      // 110 of 945 pairs had collars overlapping sideways while this looked only
      // at consecutive ones. The worst offender decides the penalty, so moving
      // clear of one tee cannot be paid for by sliding into another.
-     +placed.reduce((worst,p)=>Math.max(worst,Math.max(0,TEE_STAGGER-Math.abs(cx-p.x))),0)*TEE_STAGGER_W;
+     +placed.reduce((worst,p)=>Math.max(worst,Math.max(0,TEE_STAGGER-Math.abs(cx-p.x))),0)*TEE_STAGGER_W
+     // ON THE FINDER'S RISE (land first, step 7): a pad keeps to the height the finder chose it for
+     // rather than climbing a shoulder. The back tee's goal is the finder's own `teeBase`; a forward
+     // pad's, the land's broad height (`macro`) at its home site.
+     +(teeGoal==null?0:Math.abs(level-teeGoal)*TEE_BASE_W);
     if(!best||score<best.score)best={score,cx,cz,level,g};
    }
    if(!best){
@@ -2135,7 +2311,14 @@ export function* generateWorldSteps(settings={},options={}){
    // whose three mats sit side by side and must stay identical. Where the site
    // is level there is no inversion to correct, so there is nothing to add.
    const step=Math.min(TEE_STEP,best.g.spread*.5);
-   let level=Math.max(best.level,aheadLevel>-Infinity?aheadLevel+step:-Infinity);
+   // ON A LAND-FIRST COURSE THE ORDER RAISES A TEE AT MOST TEE_ORDER_RAISE above its own site's
+   // level (6 December 2026: where the land climbs to the forward tees this rule jacked a back tee
+   // up to 20 m above its ground to stand over them, the commonest reason a tee stood over 10 m above
+   // its landing). Beyond that the tees step UP the hill toward the green, as they do on real
+   // climbing holes; the sight lift below (its own cap, TEE_LIFT_CAP) still sees a tee over the pads
+   // in front of it, their banks included (`built`). PLACED: 1.0 m.
+   const raiseCap=landM?TEE_ORDER_RAISE:Infinity;
+   let level=Math.max(best.level,aheadLevel>-Infinity?Math.min(aheadLevel+step,best.level+raiseCap):-Infinity);
    // And only now, if the best site available is still blind, is the tee
    // raised to see over what is in front of it.
    let lift=0;
@@ -2143,8 +2326,9 @@ export function* generateWorldSteps(settings={},options={}){
    lift=keepBlind?0:Math.min(lift,TEE_LIFT_CAP);
    pad.y=level+lift;
    // What the site was like before anything was done to it, and how far it
-   // had to move to be found. Reported by the measurement harness.
-   pad.spread=best.g.spread;pad.slid=Math.hypot(dx,dz);pad.lift=lift;
+   // had to move to be found, and the level its site gave it before the order rule (`site`; the
+   // tee order test reads it on a land-first course). Reported by the measurement harness.
+   pad.spread=best.g.spread;pad.slid=Math.hypot(dx,dz);pad.lift=lift;pad.site=best.level;
    placed.push({x:pad.t.x,z:pad.localZ,rz:pad.rz,y:pad.y,ux:pad.ux,uz:pad.uz});
    aheadZ=pad.localZ;aheadLevel=pad.y;
   }
@@ -2510,7 +2694,7 @@ export function* generateWorldSteps(settings={},options={}){
  // The sited pads, so a measurement can report what the generator decided
  // rather than trying to infer it back out of the terrain.
  const teeSites=teePads.map(p=>({hole:p.h.hole,x:p.x,z:p.z,rz:p.rz,level:p.y,
-  spread:p.spread??0,slid:p.slid??0,lift:p.lift??0}));
+  spread:p.spread??0,slid:p.slid??0,lift:p.lift??0,site:p.site??p.y}));
  // THE LIE HALF OF THE MOWN BAND AROUND WATER. The painted half is in
  // ground.js and both use `semiRough`, because a first attempt at this changed
  // only this file -- the ground shader classifies from corridor geometry and

@@ -1267,8 +1267,11 @@ const TERRAIN = {
    hollows: {cell: 260, chance: .35, radius: [30, 55], size: [1.5, 3]},
    // At 1 the roll spread 19 m across the box against the valleys' 10 and hid
    // them (first round 5); at .6, 12 m, beside them (first round 6); at .3 it
-   // sits well under them.
-   hills: .3, roll: .3,
+   // sat well under them, and the course measured flatter than before land
+   // first (9.7 m between its low and high ground, tests/terrain-true, against
+   // 16.5 m; 11.3 m once the strip went, step 7). At .5 (generator 107): 12.5 m,
+   // the valleys still connected in the hillshade, 0.8% of the box closed.
+   hills: .5, roll: .5,
   }},
  southpines: {landform: {type: 'sandridges', scale: 240, height: 9, bare: .84, reach: 60, kinds: {a: 'waste'}, gates: {a: gate(12, 12)}}},
  // Desert Mountain: long, wide, joined granite ranges (`range`) with boulder-piled upper slopes,

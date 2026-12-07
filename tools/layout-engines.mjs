@@ -20,6 +20,7 @@
 //
 //   node tools/layout-engines.mjs                 the whole list (3 landscapes x 3 seeds x 18 and 1 hole)
 //   node tools/layout-engines.mjs --cases quick   parkland FAIRWAY 18 only
+//   node tools/layout-engines.mjs --cases wide    3 landscapes x S1-S5 and FAIRWAY x 18 and 9 (36)
 //   node tools/layout-engines.mjs --engines chromium,firefox   a subset of browsers
 //
 // Exits 1 if any engine's rounded digest differs from Node's (or an engine
@@ -36,6 +37,7 @@ const arg = name => { const i = process.argv.indexOf(`--${name}`); return i > 0 
 
 const BIOMES = ['parkland', 'seaside', 'dmountain'], SEEDS = ['FAIRWAY', 'S1', 'S2'], HOLES = [18, 1];
 const CASES = arg('cases') === 'quick' ? [{biome: 'parkland', seed: 'FAIRWAY', holes: 18}]
+ : arg('cases') === 'wide' ? BIOMES.flatMap(biome => ['FAIRWAY', 'S1', 'S2', 'S3', 'S4', 'S5'].flatMap(seed => [18, 9].map(holes => ({biome, seed, holes}))))
  : BIOMES.flatMap(biome => SEEDS.flatMap(seed => HOLES.map(holes => ({biome, seed, holes}))));
 const ENGINES = (arg('engines') || 'chromium,firefox,webkit').split(',');
 

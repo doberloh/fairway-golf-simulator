@@ -74,7 +74,7 @@ function surfaceSlope(read, i, j, r, worst) {
  for (let b = Math.max(0, j - w); b <= Math.min(nz - 1, j + w); b++) for (let a = Math.max(0, i - w); a <= Math.min(nx - 1, i + w); a++) {
   const v = slope[b * nx + a]; if (v > m) m = v; t += v; c++;
  }
- return Math.max(Math.hypot(gx, gz), worst ? m : t / c);
+ return Math.max(Math.sqrt(gx * gx + gz * gz), worst ? m : t / c); // sqrt, not hypot: the same in every engine (hole-finder.js)
 }
 
 // ---------------------------------------------------------------- bearing terms
@@ -211,7 +211,8 @@ export function readLand(model, box, cell = READ_CELL) {
  const slope = new Float32Array(n);
  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
   const l = Math.max(0, i - 1), r = Math.min(nx - 1, i + 1), u = Math.max(0, j - 1), d = Math.min(nz - 1, j + 1);
-  slope[j * nx + i] = Math.hypot((height[j * nx + r] - height[j * nx + l]) / ((r - l) * cell), (height[d * nx + i] - height[u * nx + i]) / ((d - u) * cell));
+  const gx = (height[j * nx + r] - height[j * nx + l]) / ((r - l) * cell), gz = (height[d * nx + i] - height[u * nx + i]) / ((d - u) * cell);
+  slope[j * nx + i] = Math.sqrt(gx * gx + gz * gz); // sqrt, not hypot: the same in every engine (hole-finder.js)
  }
  // TPI over square windows, from a summed-area table.
  const sat = new Float64Array((nx + 1) * (nz + 1)), SW = nx + 1;

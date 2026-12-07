@@ -7,6 +7,7 @@ import {seatGap, FLOAT_TOLERANCE} from '../src/tree-seat.js';
 import {allows} from '../src/grounds.js';
 import {surroundTrees} from '../src/surround.js';
 import {drawnGround} from '../src/landscape-edge.js';
+import {pondCrossing} from '../tests/measure/water-keep-out.mjs';
 // What a generated course is measured on.
 //
 // EVERY METRIC IMPORTS ITS GEOMETRY FROM `src`. It never reimplements it.
@@ -30,8 +31,8 @@ import {drawnGround} from '../src/landscape-edge.js';
 // under test, and a metric's job is only to sample and count.
 import {ovalRadius, fairwayWidth, sightline, localSurface, teePad, teeBox,
  launchCorridors, blocksLaunch, teeFans, inTeeFan, blocksView,
- TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE} from '../src/course.js';
-import {landingView, landingZone, zoneSlope, greenSiteSlope} from '../src/landing-view.js';
+ TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, insideOval} from '../src/course.js';
+import {landingView, landingZone, zoneSlope, greenSiteSlope, slopeAt} from '../src/landing-view.js';
 
 const DEG = 180 / Math.PI;
 
@@ -156,7 +157,7 @@ export const METRICS = {
   run(w) {
    const series = {step: [], padSpread: [], collarRelief: [], normalJump: [], groundSlope: [],
     siteSpread: [], slid: [], lift: [], lateral: [], pairAcross: []};
-   const counts = {holes: 0, tees: 0, sited: 0, needsWork: 0, raised: 0, pairs: 0, pairsInLine: 0};
+   const counts = {holes: 0, tees: 0, sited: 0, needsWork: 0, raised: 0, pairs: 0, pairsInLine: 0, teeSteppedUpTheHill: 0};
    // What the generator decided, read back rather than inferred: how uneven
    // each chosen site was before anything was built, how far it had to move to
    // be found, and how much it was then raised.
@@ -187,9 +188,16 @@ export const METRICS = {
     }
     // Object key order is back tee first.
     const ys = Object.values(h.tees).map(t => {const q = h.toWorld(t); return w.height(q.x, q.z);});
+    // ON A LAND-FIRST HOLE (`h.teeBase`, set by the hole finder) a tee below the one in front is
+    // COUNTED, not broken (piece 6, part 1, step 7; 6 December 2026): there the order rule raises a
+    // tee at most 1 m above its own site (course.js TEE_ORDER_RAISE), because holding a back tee
+    // above forward tees that stand up a climb lifted it as much as 20 m over its ground. The
+    // tees step up the hill instead. The owner's decision (the work page, 6 December 2026, asked
+    // "On a hole that climbs, may the back tee stand lower than the forward tees?": "A: Yes. The
+    // tees step up the hill, as on real climbing holes").
     for (let i = 0; i < ys.length - 1; i++) {
      series.step.push(ys[i] - ys[i + 1]);
-     if (ys[i] < ys[i + 1] - 1e-6) invariants.teeBelowTheOneInFront++;
+     if (ys[i] < ys[i + 1] - 1e-6) { if (h.teeBase === undefined) invariants.teeBelowTheOneInFront++; else counts.teeSteppedUpTheHill++; }
     }
     // Free to move, but not on to a green, into water, into sand, or on to
     // another hole. Checked round the collar, because half a pad on a green is
@@ -390,8 +398,45 @@ export const METRICS = {
    const series = {'teeAboveLanding.blue': [], 'teeAboveLanding.white': [], 'teeAboveLanding.red': [],
     landingVisible: [], landingSlope: [], greenSiteSlope: [], holeClimb: []};
    const counts = {shots: 0, blindTeeShots: 0, teeAbove10m: 0,
-    landingPointsOnSand: 0, landingPointsOnWater: 0, landingPointsOther: 0, landingZonesNoneMown: 0};
+    landingPointsOnSand: 0, landingPointsOnWater: 0, landingPointsOther: 0, landingZonesNoneMown: 0, landingSteepAtHazard: 0, landingTooSteep: 0};
    const height = (x, z) => w.height(x, z);
+   // ONE INVARIANT AND ONE COUNT THAT IS MEANT TO BECOME ONE (piece 6, part 1, step 7; plan
+   // section 6). `landingTooSteep` was planned as an invariant and is a COUNT for now (6 December
+   // 2026): with the smoothed strip gone it reads 22 on the `land` tier at 18 holes, and a bench
+   // that exits on it cannot be used for anything else. It goes back among the invariants when it
+   // reaches zero (TODO.md, *Fairway 1.0*, piece 6).
+   // `landingTooSteep`: a landing zone (`zoneSlope`, below: its steepest finished slope over the
+   // mown points) steeper than 15% (PLACED; research Q4 puts 10% where a ball rolls off). COUNTED
+   // ONLY ON LAND-FIRST HOLES (`h.teeBase`, set by the hole finder) until step 10: the old path's
+   // courses already read 12 to 29% on fairway at pond shelves (below), on ground part 1 does not
+   // touch, and would make it non-zero from the start.
+   // `holesOverlap`: a point of a hole's centre line, every 8 m from where its turf starts to its
+   // green, that is another hole's fairway, green, fringe or tee by that hole's own `localSurface`.
+   // Two holes a links pairs on one shared fairway (`sharedFairway` on both) may meet fairway on
+   // fairway (tests/land-first.test.mjs does the same). Every landscape.
+   const invariants = {holesOverlap: 0};
+   const PLAY = new Set(['fairway', 'green', 'fringe', 'tee']);
+   for (const h of w.holes) for (let z = h.mowStart ?? h.fairwayStart ?? 0; z <= h.length; z += 8) {
+    const q = h.toWorld({x: h.center(z), z});
+    for (const o of w.holes) {
+     if (o === h) continue;
+     const l = o.toLocal(q), k = localSurface(o, l.x, l.z);
+     if (k === 'fairway' && h.sharedFairway && o.sharedFairway) continue;
+     if (PLAY.has(k)) invariants.holesOverlap++;
+    }
+   }
+   // RESCOPED (6 December 2026): a zone over 15% at a hazard -- the steepest
+   // kept point with one of the hole's ponds within 40 m or a bunker within 3 m
+   // (course.js `insideOval`, the hole's own frame) -- is counted as
+   // `landingSteepAtHazard`: ponds and bunkers are a later part of piece 6.
+   // `landingTooSteep` is the rest. PLACED: 40 m, 3 m.
+   const steep = (h, s, zone, keep) => {
+    if (h.teeBase === undefined || !(s > .15)) return;
+    let worst = null, ws = -1;
+    for (const p of zone.points) { const q = h.toWorld(p); if (!keep(q)) continue; const v = slopeAt(height, q.x, q.z); if (v > ws) { ws = v; worst = p; } }
+    const hazard = worst && ((h.ponds || []).some(o => insideOval(worst.x, worst.z, o, 40)) || (h.bunkers || []).some(b => insideOval(worst.x, worst.z, b, 3)));
+    if (hazard) counts.landingSteepAtHazard++; else counts.landingTooSteep++;
+   };
    // THE LAND BEFORE THE GREEN WAS SHAPED: `world.land` (course.js `land`), the
    // field `shapedNoTees` starts from before its ponds and greens are blended
    // in. On the current generator it already carries the corridor's levelling
@@ -436,7 +481,7 @@ export const METRICS = {
        counts[k]++;
        return false;
       });
-      if (s >= 0) series.landingSlope.push(s * 100); else counts.landingZonesNoneMown++;
+      if (s >= 0) { series.landingSlope.push(s * 100); steep(h, s, v.zone, q => w.surface(q.x, q.z) === 'fairway'); } else counts.landingZonesNoneMown++;
      }
     }
     if (h.par === 3) {
@@ -448,7 +493,7 @@ export const METRICS = {
        counts.landingPointsOther++;
        return false;
       });
-      if (s >= 0) series.landingSlope.push(s * 100); else counts.landingZonesNoneMown++;
+      if (s >= 0) { series.landingSlope.push(s * 100); steep(h, s, zone, q => w.surface(q.x, q.z) === 'green'); } else counts.landingZonesNoneMown++;
      }
     }
     series.greenSiteSlope.push(greenSiteSlope(h, site) * 100);
@@ -459,7 +504,7 @@ export const METRICS = {
      series.holeClimb.push(w.height(g.x, g.z) - w.height(t.x, t.z));
     }
    }
-   return {series, counts, invariants: {}};
+   return {series, counts, invariants};
   },
  },
 
@@ -532,15 +577,12 @@ export const METRICS = {
     counts.bodies++;
     if (p.sink) counts.terminal++;
     all.push({h, p});
-    let reach = -Infinity, far = false;
-    for (let i = 0; i < 96; i++) {
-     const e = ovalRadius(p, i * Math.PI / 48), x = p.x + e.x, z = p.z + e.z;
-     if (z < 0 || z > h.length) continue;
-     const off = x - h.center(z), half = fairwayWidth(h, z, 0, Math.sign(off) || 1);
-     if (!half) continue;
-     reach = Math.max(reach, half - Math.abs(off));
-     if (Math.sign(off) !== Math.sign(p.x - h.center(z)) && Math.abs(off) > half * .5) far = true;
-    }
+    // The test's own measure (tests/measure/water-keep-out.mjs `pondCrossing`), imported, not
+    // repeated: this loop used to judge a pond's far side against its centre at each rim point's
+    // z, which on a bent line reads a pond's own side as the far one (parkland/S2 at 18 holes, 6
+    // December 2026: a pond 5.9 m clear of its fairway counted as crossing it, by 0.1 m of centre
+    // line). The test was corrected for exactly that at step 6 and this copy was not.
+    const {reach, far} = pondCrossing(h, p);
     if (reach > 0) {counts.bitingIn++; series.bite.push(reach);}
     if (far) invariants.pondCrossesAFairway++;
    }

@@ -92,8 +92,11 @@ test('sharing is reproducible and leaves a lone hole alone', () => {
  // below, so it is never the cache's.
  const w = generateWorld({seed: 'S1', biome: 'seaside', holes: 18, trees: 60, homes: true});
  assert.deepEqual(w.holes.map(h => !!h.sharedFairway), links('S1').holes.map(h => !!h.sharedFairway));
- // A single hole has nobody to share with.
- const h = w.holes[0], before = h.leftWidth(h.length / 2);
+ // A single hole has nobody to share with. The hole is one the world left
+ // unshared: the game calls shareFairways once, on fresh holes, and a hole
+ // already shared has lost its `_unshare` (the land-first finder may pair the
+ // first hole; 6 December 2026, seed S1's was).
+ const h = w.holes.find(o => !o.sharedFairway), before = h.leftWidth(h.length / 2);
  shareFairways([h], BIOMES.seaside.sharedFairways);
  assert.equal(h.leftWidth(h.length / 2), before);
 });
