@@ -60,7 +60,9 @@ test('tee markers square up to the fairway, not to the pin',()=>{
  for(const h of w.holes){
   const target=teeAim(h);
   // Markers are squared to real mown ground, never to a point in the rough.
-  assert(['fairway','semi'].includes(h.surface(target.x,target.z)),
+  // A par 3 with no fairway at all (generator 110, `par3Mow: 'none'`) has only
+  // its green and collar to square up to.
+  assert((h.par3Mow==='none'?['green','fringe','semi']:['fairway','semi']).includes(h.surface(target.x,target.z)),
    `hole ${h.hole+1} squares its tees at ${h.surface(target.x,target.z)}`);
   assert(target.z>Math.max(...Object.values(h.tees).map(t=>t.z)),'the target must lie ahead of every tee');
   for(const t of Object.values(h.tees)){
