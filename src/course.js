@@ -545,6 +545,65 @@ export function outsideLandingCore(t,x,z){const dx=x-t.x,dz=z-t.z,a=dx*t.ux+dz*t
 // A POND STAYS CLEAR OF A LANDING PATCH'S CORE (6 December 2026, generator 108): its water at least
 // POND_CLEAR m outside every core of its own hole. See the siting in `generateCourse`.
 export const POND_CLEAR=20;
+// THE TURF'S RUMPLE EASED ON MOWN GROUND (piece 6, part 1; generator 109). On a land-first course
+// `land` is `full - K * m * turfEased(micro)` (land-shape.js: `full` = `macro + micro`, the broad
+// shape and the small rumple), K the landscape's `turfEase` (biomes.js) and m this mask. THE EASING
+// TAKES OUT RIPPLE, IT DOES NOT FILL A WASH: what is removed is the rumple saturated smoothly at
+// TURF_DEPTH (`turfEased`, u / sqrt(1 + (u / TURF_DEPTH)^2): all of a small bump, at most TURF_DEPTH
+// of anything deeper), because on Desert Mountain `micro` also holds cut washes up to 11 m deep and
+// the uncapped easing filled one under a fairway (RESEARCH). m: 1 on the hole's mown ground, 0 more than
+// TURF_FALL m from it, the largest over all holes. A greenkeeper's fairway keeps the land's broad
+// shape and loses the ripple; the ripple on the fairway was what hid the landing from the tee
+// (RESEARCH, *The turf's rumple eased*). Mown ground, per hole, in its own frame: within the
+// fairway's half width of the centre line as the fairway is drawn (`fairwayWidth` by side, the rule
+// `localSurface` calls fairway by), from where the turf starts to the green; and a TURF_STRIP m
+// half-width strip from the tees to the turf, tapering into the fairway over the fairway's own
+// 12 m rounding at its start (`fairwayWidth`'s cap), so the two never meet in a step. Outside it m
+// falls as a smoothstep of the straight distance (a square root, not Math.hypot) over TURF_FALL m.
+// THE TEE END IS THE PLAN'S, NOT THE SITED PADS': pads are sited later on the finished ground, so
+// the strip runs from the hole's plan tees (`teePad(t).z`, else the marker) less TEE_SLIDE, the
+// farthest a pad may slide back, and the mask never reads a sited pad (no circle). Built once from
+// the holes as they stand when called (course.js calls it after `shareFairways`, the fairways'
+// final widths), so it is the same function for every caller of `land` at every stage and in
+// every ground worker. A box per hole (its centre line from tee end to green, padded by its widest
+// half width plus twice TURF_FALL plus 12 m of sampling slack) rules a hole out before any
+// local-frame work. PLACED: TURF_STRIP 8 m, TURF_FALL 15 m.
+export const TURF_STRIP=8,TURF_FALL=15,TEE_SLIDE=20,TURF_DEPTH=3;
+export const turfEased=u=>u/Math.sqrt(1+(u/TURF_DEPTH)**2);
+const TURF_CAP=12;
+export function turfMask(holes,{strip=TURF_STRIP,fall=TURF_FALL,slide=TEE_SLIDE}={}){
+ const recs=holes.map(h=>{
+  const zs=Object.values(h.tees||{}).map(t=>teePad(t)?.z??t.z),L=h.length;
+  const t0=(zs.length?Math.min(...zs):0)-slide,start=h.mowStart??h.fairwayStart??22;
+  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity,wide=strip;
+  for(let i=0;i<=64;i++){
+   const z=t0+(L-t0)*i/64,zc=clamp(z,0,L),p=h.toWorld({x:h.center(zc),z});
+   if(p.x<minX)minX=p.x;if(p.x>maxX)maxX=p.x;if(p.z<minZ)minZ=p.z;if(p.z>maxZ)maxZ=p.z;
+   wide=Math.max(wide,h.leftWidth(zc),h.rightWidth(zc));
+  }
+  const pad=wide+2*fall+12;
+  return {h,t0,L,start,minX:minX-pad,maxX:maxX+pad,minZ:minZ-pad,maxZ:maxZ+pad};
+ });
+ const one=(r,x,z)=>{
+  const h=r.h,l=h.toLocal({x,z});
+  if(l.z<=r.t0-fall||l.z>=r.L+fall)return 0;
+  const zz=l.z<r.t0?r.t0:l.z>r.L?r.L:l.z,off=l.x-h.center(clamp(zz,0,r.L));
+  const half=Math.max(fairwayWidth(h,zz,0,off<0?-1:1),strip*(1-smooth((zz-r.start)/TURF_CAP)));
+  const a=Math.max(0,Math.abs(off)-half),b=Math.max(0,r.t0-l.z,l.z-r.L);
+  if(a>=fall||b>=fall)return 0;
+  const e=Math.sqrt(a*a+b*b);
+  return e>=fall?0:1-smooth(e/fall);
+ };
+ return (x,z)=>{
+  let m=0;
+  for(const r of recs){
+   if(x<r.minX||x>r.maxX||z<r.minZ||z>r.maxZ)continue;
+   const v=one(r,x,z);
+   if(v>m){m=v;if(m>=1)return 1;}
+  }
+  return m;
+ };
+}
 // `found` (optional, from the hole finder, piece 6): `{shape, teeBase,
 // greenBase, patches, forced}`. `shape` goes to `holeLine` (course-plan.js,
 // its units there); the others are carried on the hole untouched (`forced`:
@@ -1441,7 +1500,8 @@ export function* generateWorldSteps(settings={},options={}){
  // found on it (`layoutCourse`), in place of building them flat and routing
  // them blind. Never the range. Every other landscape keeps the line below
  // as it was. On this path `land` is the land model's own, with no easing
- // under the holes (step 7, generator 107; said there).
+ // under the holes (step 7, generator 107; said there) but the rumple eased
+ // on mown ground (`turfMask`, generator 109).
  const bio=biomeOf(s.biome),landFirst=!!bio.landFirst&&!s.range;
  if(landFirst)yield readingLand();
  const laid=landFirst?layoutCourse(s):null,landM=laid?.model??null;
@@ -1537,6 +1597,10 @@ export function* generateWorldSteps(settings={},options={}){
  // Before anything measures a corridor, so ownership, the ground and every
  // surface question see the widened holes.
  if(bio.sharedFairways&&!s.range)shareFairways(holes,bio.sharedFairways);
+ // THE TURF MASK (generator 109; `turfMask`, above): built here, once, after the fairways are shared
+ // (nothing widens or narrows a fairway after this line) and before the tees are sited, so `land`
+ // reads the fairways as drawn and the plan's tees, never a sited pad. Land-first courses only.
+ const turfEase=landM?(bio.turfEase??0):0,turfAt=turfEase>0?turfMask(holes):null;
  const holeBoxes = holes.map(h => {
   const greenEnd = 25 + s.fringe + s.semiRough;
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, reach = greenEnd;
@@ -1763,11 +1827,17 @@ export function* generateWorldSteps(settings={},options={}){
   // floor, no fade, no `wideFade`, and nothing read from `nearest()` or a corridor distance, so no
   // line can stand where two holes' easing met (PROJECT_HANDOFF *Land first*). Everything a hole
   // asks of the ground is a compact term of `shapedNoTees`, in this order: landing patches, pond
-  // shelves (held to POND_IN_PATCH inside a patch), greens. The turf's rumple is not eased here
-  // (no turf mask at generator 107).
+  // shelves (held to POND_IN_PATCH inside a patch), greens.
+  // THE ONE HOLE TERM HERE (generator 109): on mown ground the land's small rumple is eased,
+  // `full - turfEase * m * turfEased(micro)` (the rumple saturated at TURF_DEPTH, so a wash stays a
+  // wash), m the turf mask (`turfMask`, at the top of the file): built
+  // once from the fairways as drawn and the plan's tees, compact (0 more than TURF_FALL m from any
+  // hole's mown ground) and continuous, so it adds no seam; nothing here reads `nearest()` or a
+  // corridor distance still. Off the mask the ground is `full` exactly, as at generator 108.
   if(landM){
    if(landform.sinks||landform.level)throw new Error(`course.js land: '${s.biome}' is land-first but its recipe ${landform.sinks?'sinks':'sets a level'}; convert it first (piece 6, step 10)`);
    let y=landM.full(x,z);
+   if(turfAt){const m=turfAt(x,z);if(m>0)y-=turfEase*m*turfEased(landM.micro(x,z));}
    if(perches.length){const q=perchAt(x,z);if(q)y+=q.lift;}
    // The coast is the land model's (its own line and wave, the fall over its `shore`), with the
    // beach (`foreshore`) laid on as before.
@@ -2134,7 +2204,8 @@ export function* generateWorldSteps(settings={},options={}){
  //
  // Two things happen here, and they are the same lever: deciding the complex's
  // level deliberately instead of reading it off the ground.
- const TEE_STEP=.35,TEE_LIFT_CAP=3.5,TEE_TRIES=44,TEE_SLIDE=20,TEE_ORDER_RAISE=1;
+ // (TEE_SLIDE, 20 m, is at the top of the file since generator 109: the turf mask reads it.)
+ const TEE_STEP=.35,TEE_LIFT_CAP=3.5,TEE_TRIES=44,TEE_ORDER_RAISE=1;
  // A TEE IS SITED ON GROUND THAT SUITS IT, RATHER THAN CUT INTO GROUND THAT
  // DOES NOT.
  //
@@ -2317,8 +2388,18 @@ export function* generateWorldSteps(settings={},options={}){
    if(!best){
     // No candidate cleared the hard rules, so leave the tee where the hole put
     // it and settle it to the ground there.
-    const g=survey(home.x,home.z);
-    best={cx:home.x,cz:home.z,level:g.mid,g};
+    // BUT NEVER AHEAD OF THE PAD IN FRONT'S LIMIT (generator 109, 6 December 2026): the pad in front,
+    // sited first, may slide back behind this pad's home (Seaside S3's 16th at 18 holes: red from
+    // z 38.3 to 19.1, behind white's home at 22.6), leaving this pad a front limit behind its back
+    // limit, so no candidate is tried and the home stood beside the pad in front, collars
+    // overlapping and 0.63 m apart in height (the bench's `teeCollarTilted`). The fallback keeps to
+    // the same front limit every candidate keeps to. No draw is added. LAND-FIRST COURSES ONLY: the
+    // driving range's mats stand side by side by design, so a mat's front limit can lie behind its
+    // home and it falls back here (ungated, tests/range went red: a golfer no longer played off the
+    // centre mat); the
+    // other twelve landscapes keep the old fallback until they are switched.
+    const fz=landM?Math.min(home.z,frontLimit):home.z,g=survey(home.x,fz);
+    best={cx:home.x,cz:fz,level:g.mid,g};
    }
    // Move the pad and everything standing on it.
    const dx=best.cx-home.x,dz=best.cz-home.z;

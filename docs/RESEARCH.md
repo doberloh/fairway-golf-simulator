@@ -27545,8 +27545,9 @@ the tees to the turf, fading over 15 m) blind 6 (3, 0, 3), over 10 m 13,
 `landingTooSteep` 19, at hazards 39, and no fold added (the worst bends
 on the three landscapes' FAIRWAY 9-hole courses 0.104, 0.119, 0.107);
 at 60% strength, blind 10. That turf
-mask is the plan's named fallback and the next step (generator 108); it
-is not in step 7. Also wrong: steep landing areas; Desert Mountain's
+mask is the plan's named fallback; it is not in step 7, and was built
+at generator 109 (the pond rule took 108): *The turf's rumple eased
+(generator 109)*, below. Also wrong: steep landing areas; Desert Mountain's
 unclean and fallback holes; tests/tee-corridor's "trees encroach on a
 tee" (heartland, which loads as Parkland: tee surrounds 56% against a
 floor of 60%, 55% before the fixes; trees stand about twice as thick on a
@@ -27791,6 +27792,256 @@ tried, ruled out before building: shortening the shore shelf inside a
 patch (leaves a 40 to 100% bank beside the fairway) and lowering the
 patch to the rim (brings back tees high over their landing).
 tests/pond-clear.test.mjs holds both endless holes.
+
+### The turf's rumple eased (generator 109)
+
+6 December 2026. **Not seen in the game by a person**; measured and
+tested only. Classic Parkland, Seaside Links and Desert Mountain moved
+(fingerprint check: those three only); the holes found are the same to
+the digit (`layoutCourse(s).found` and `.placed` hashed over S1-S5 at 18
+and 9 holes and FAIRWAY at 9, identical before and after).
+
+**Why.** With the smoothed strip gone (generator 107) the land's small
+bumps (land-shape.js `micro`, everything shorter than about 60 m) stood
+under every fairway at full size, and a knee-high ripple 150 m out is
+enough to hide a landing from a tee: 25 blind tee shots of 810 at 18
+holes (15 courses, the `land` tier) and 22 of 405 at 9, against the
+released game's 4 and 6. A paired measurement at generator 107 (a
+scratch copy of course.js, the same holes) took `micro` off mown ground
+only: blind 22 to 6 (Parkland 3, Seaside 0, Desert Mountain 3), tees
+more than 10 m above their landing 16 to 13, no fold added; at 0.6 of
+it, blind 10.
+
+**What.** On a land-first course `land` is now
+`full - K x m x s(micro)` (course.js `land`, `turfMask`, `turfEased`; off
+the mask it is `full` to the bit, as before), where s saturates the
+rumple smoothly at TURF_DEPTH = 3 m, `s(u) = u / sqrt(1 + (u / 3)^2)`: a
+small bump goes whole (20 cm loses 0.2%), a 2 m bump loses 1.66 m, and
+nothing loses more than 3 m, so a wash stays a wash (*The depth*,
+below). A square root, no tanh, so no engine's last bit can differ.
+m, the mown-ground mask, is per
+hole in its own frame: 1 within the fairway's half width of the centre
+line, by side, as the fairway is drawn (`fairwayWidth`, the rule
+`localSurface` calls fairway by) from where the turf starts to the
+green; 1 on a strip TURF_STRIP = 8 m either side of the line from the
+tees to the turf, tapered into the fairway over the fairway's own 12 m
+rounding at its start so the two never meet in a step; falling as a
+smoothstep of the straight distance outside that (a square root, not
+Math.hypot) to 0 at TURF_FALL = 15 m; the largest over all holes. K is
+the landscape's `turfEase` (biomes.js): 1 on Classic Parkland and Desert
+Mountain (the broad shape kept, the ripple gone, as a greenkeeper's
+fairway), 0.6 on Seaside Links (a links fairway keeps some ripple).
+PLACED: 8 m, 15 m, K 1 / 1 / 0.6, the depth 3 m, and the strip's start
+below.
+
+**No circle.** Tee pads are sited after `land` exists, on the finished
+ground, so the mask never reads a sited pad: the strip runs back from
+the plan's tees (`teePad(t).z`, else the marker's z) by TEE_SLIDE (20
+m, the farthest a pad may slide back; moved to the top of course.js so
+both read the one number). A pad may also move up to LAND_TEE_REACH (12
+m) off the line, inside the strip and its fall. The mask is built once,
+from the holes as they stand right after `shareFairways` (nothing
+widens or narrows a fairway after that line, and no tee has moved), so
+every caller of `land` at every stage, and every ground worker re-running
+the layout, reads the same function; the max over holes is the same in
+any order (tests/turf-ease).
+
+**Shared fairways.** `shareFairways` widens Seaside's holes after their
+ponds are sited, and before the mask is built: the mask reads the
+widened, final widths, the ones the ground shader paints and
+`localSurface` classifies by. Checked on the finished world: at 200,000
+random points on each of nine courses (the three landscapes, S1, S3 and
+FAIRWAY, 18 holes) every point the world calls fairway (11,459 to
+22,789 a course) has m = 1; nothing mown is left rippled. The strip
+from the tees and the 15 m fall do ease rough: that is the point of the
+strip (the line of sight from the tee to the turf), and the fall is the
+price of no step at the fairway's edge. On a par 3 the turf starts near
+the green (`mowStart`), so the strip, 16 m wide, eases the rough along
+the whole carry from tee to green.
+
+**Cost.** Each hole has a box (its centre line from the strip's back
+end to the green, sampled 65 times, padded by its widest half width
+plus twice the fall plus 12 m of slack); a point outside it costs four
+comparisons. Over the 15 courses, a call of the mask looked inside 1.30
+holes' boxes on average at 18 holes and 1.18 at 9 (a scratch counter in
+a copy of course.js); on S1 at 18 holes about three quarters of those
+looks returned 0 (71 to 75%), and 31 to 35% of calls had m > 0, where
+`land` pays for `micro` on top of `full`. The boxed mask equals the
+unboxed one at 100,000 random points on each of nine courses, every
+point. Not timed (the card was in use).
+
+**The holes' own planes.** Landing patches, greens and tee pads are
+fitted to `land`, so on these three they now fit the eased land. The
+patches moved little (measured with the first, uncapped easing, which
+moves more ground than the capped one): over the 333 landing cores at 9 holes (S1-S5),
+the finished ground at a core's centre moved by a median 0.06 m (p95
+0.25, at most 0.41 m) against the same course built with `turfEase` 0
+(generator 108's ground), and its fall across the core (read over 40 m
+along and 20 m across) went from a median 2.8% to 2.6% (p95 6.1% both;
+at most 2.1 points on one core). A tee is sited on smoother ground,
+which moves tees and with them the landing zones they play to. The
+tees' work fell most: `tees.needsWork` (a site uneven by more than 1.5
+m) 62 to 22 at 18 holes, `tees.raised` 102 to 70.
+
+**The depth: the easing takes out ripple, it does not fill a wash.**
+`micro` is everything shorter than about 60 m in the land's recipe, and
+on Desert Mountain that includes cut washes. Where the mask is 1,
+|micro| over S1-S5 at 18 holes: Parkland median 0.27 m, p99 2.0, at most
+3.4 m; Seaside 0.63, 2.5, 4.3 m; Desert Mountain 0.01, 1.1, and at most
+11.2 m. The first build of this step took all of it: on Desert Mountain
+S3's 17th the fairway crosses a wash 11 m deep (local (24, 196), world
+(260, -141)) and the mask filled it, a causeway fading out over 15 m,
+with a 70% bank where it met the landing patch (below). So what is taken
+is saturated (`turfEased`). Depths tried, `land` tier S1-S5, with the
+tee fallback fix below in all of them (uncapped = the first build plus
+that fix; Parkland, Seaside, Desert Mountain):
+
+| | uncapped | 1.5 m | 2 m | 3 m (kept) | 4 m |
+|---|---|---|---|---|---|
+| blind, 18 holes | 9 (2, 2, 5) | 16 (7, 3, 6) | 13 (5, 3, 5) | 9 (2, 2, 5) | 9 (2, 2, 5) |
+| blind, 9 holes | 15 (5, 4, 6) | 17 (7, 4, 6) | 17 (6, 4, 7) | 16 (6, 4, 6) | 17 (6, 5, 6) |
+| over 10 m, 18 / 9 | 11 / 12 | 13 / 12 | 13 / 12 | 13 / 12 | 13 / 13 |
+| `landingTooSteep`, 18 / 9 | 16 / 7 | 15 / 7 | 14 / 7 | 15 / 6 | 15 / 6 |
+| `landingSteepAtHazard`, 18 / 9 | 20 / 10 | 22 / 7 | 21 / 8 | 20 / 10 | 21 / 11 |
+| landing slope max %, 18 (P, S, D) | 33, 39, 70 | 34, 43, 36 | 34, 43, 36 | 32, 39, 36 | 32, 39, 32 |
+| landing slope max %, 9 (P, S, D) | 31, 22, 39 | 33, 18, 35 | 32, 22, 35 | 31, 22, 59 | 31, 22, 59 |
+| worst fairway bend, 18 (P, S, D) | .173, .157, .194 | .284, .256, .334 | .234, .239, .333 | .174, .206, .327 | .174, .181, .317 |
+| worst fairway bend, 9 (P, S, D) | .258, .123, .395 | .225, .210, .396 | .199, .200, .396 | .166, .178, .395 | .154, .158, .395 |
+| the depth bites, 18 holes (P, S, D) | -- | 11.3, 43.5, 4.0% | 5.8, 29.8, 2.2% | 2.6, 12.3, 0.8% | not read |
+| D. Mountain S3's 17th at (263.9, -148.7) | 70% | 13.8% | 15.7% | 20.1% | 24.7% |
+
+"Bites": the share of eased points where less than 90% of the rumple
+is taken. That point read 9.6% at generator 108. The rule asked for
+was the smallest depth that keeps Parkland's and Seaside's blind counts
+where the uncapped mask put them (2 and 2 at 18 holes, 5 and 4 at 9)
+and takes that point back to 108 or near it. No depth does both: only
+3 and 4 m hold the 18-hole counts, none of the four holds Parkland's 5
+at 9 holes (all read 6 or 7; at 3 m the extra one is S2's 4th, white
+tee), and the point reads 20% at 3 m against 13.8% at 1.5 m. 3 m was
+kept (PLACED): the smallest that holds the 18-hole blind counts; the
+wash stays a wash, 3 m shallower at most. The 59% at 9 holes on Desert
+Mountain at 3 and 4 m is S4's 9th, white tee, at a bunker (counted at a
+hazard; the slope's 1.5 m step reaching into the bowl).
+
+**Numbers, `land` tier, S1-S5: generator 108 / the first, uncapped
+build / 109 as built (the 3 m depth and the tee fallback fix).**
+
+| 18 holes | 108 | uncapped | 109 |
+|---|---|---|---|
+| `blindTeeShots` (Parkland, Seaside, Desert Mountain) | 25 (13, 7, 5) | 9 (2, 2, 5) | 9 (2, 2, 5) |
+| `teeAbove10m` | 15 (1, 4, 10) | 11 (0, 1, 10) | 13 (1, 2, 10) |
+| `landingTooSteep` | 12 | 16 | 15 |
+| `landingSteepAtHazard` | 16 | 19 | 20 |
+| `landingTipsToWater`, `holesTippingToWater` | 0, 0 | 0, 0 | 0, 0 |
+| `teeSteppedUpTheHill` | 46 | 38 | 33 |
+| `tees.needsWork` / `tees.raised` | 62 / 102 | 17 / 59 | 22 / 70 |
+| `tees.teeCollarTilted` | 0 | 1 | 0 |
+| back tee above its landing, median / p95 / max (m) | 3.55 / 9.90 / 18.14 | 3.05 / 8.68 / 17.97 | 3.18 / 8.68 / 17.97 |
+| landing slope, median / p95 / max (%) | 2.72 / 13.7 / 41.5 | 2.43 / 15.1 / 70.1 | 2.42 / 15.4 / 38.6 |
+| `holesOverlap` | 0 | 0 | 0 |
+| `ponds.bodies` / biting in / terminal | 84 / 4 / 1 | 84 / 4 / 1 | 84 / 4 / 1 |
+| the bench's rules | all clear | one broken | all clear |
+
+| 9 holes | 108 | uncapped | 109 |
+|---|---|---|---|
+| `blindTeeShots` | 22 (12, 4, 6) | 15 (5, 4, 6) | 16 (6, 4, 6) |
+| `teeAbove10m` | 12 (1, 0, 11) | 12 (0, 1, 11) | 12 (0, 1, 11) |
+| `landingTooSteep` | 10 | 7 | 6 |
+| `landingSteepAtHazard` | 9 | 10 | 10 |
+| `teeSteppedUpTheHill` | 21 | 18 | 19 |
+| `tees.needsWork` / `tees.raised` | 27 / 80 | 8 / 55 | 12 / 55 |
+| back tee above its landing, median / p95 / max (m) | 3.66 / 9.89 / 24.74 | 2.89 / 9.65 / 24.69 | 3.07 / 9.65 / 24.69 |
+| landing slope max (%) | 36.9 | 39.4 | 59.2 (at a bunker, above) |
+| `ponds.bodies` / biting in | 49 / 0 | 49 / 0 | 49 / 0 |
+| the bench's rules | all clear | all clear | all clear |
+
+Every blind shot left on Desert Mountain (5 at 18 holes, 6 at 9) is the
+same shot as before, and each one traced is hidden by the broad land,
+not the ripple: S5's 13th at 18 holes (all three tees) and S3's 14th by
+a crest 1 to 4 m above the sightline across the fairway at z 175 to 183
+where `micro` is under 0.4 m; S5's 7th at 9 holes by ground the shaping
+stands 4 to 17 m above the land on the fairway at z 190 to 200 (which
+term of `shapedNoTees`, not traced; blind before too). Two of Desert
+Mountain's S5 shots went blind at generator 108 (its 13th, when its pond
+was dropped), after the paired measurement's 3 was read at 107; that
+they are the whole difference is inferred, not checked. Classic Parkland's FAIRWAY 9th (three tees) is the same kind:
+a crest of the broad land 2 to 4 m above the line at z 150 to 163.
+**The new `landingTooSteep` zones at 18 holes** (three, at the 3 m
+depth, that generator 108 did not count; each read again at `turfEase`
+0, the same holes): Desert Mountain S3's 17th, white tee, 20.1% at local
+(20.9, 203.9), world (263.9, -148.7), 7 m before its landing core, where
+the eased wash meets the patch (the point 9.6% at 108; the zone was
+already 24.3% at 108, counted then at a hazard): **the mask's edge**,
+smaller than the uncapped build's 70%. Classic Parkland S4's 18th, white
+tee, 17.7%: the tee was re-sited 6.7 m back (local z 29.3 to 22.6) and
+the zone with it onto a point that read 22.6% at 108: **a tee moved and
+the zone with it**. Seaside S4's 18th, white tee, 24.4%: the tee 7.7 m
+back (z 27.5 to 19.8), the zone 8.7 m back onto a point that read 25.7%
+at 108: **a tee moved and the zone with it**. At 9 holes the count fell
+from 10 to 6.
+
+**The tilted collar, and the tee fallback fixed (same step).** The first
+build broke one rule at 18 holes: `tees.teeCollarTilted` 1, Seaside S3's
+16th, white and red pads side by side 8.1 m apart at levels 0.63 m
+apart, collars overlapping. Proved with a log in a scratch copy of the
+siting: red (forward, sited first) went from its home at local z 38.3
+to 19.1, a 19.2 m slide back; white's front limit (red's z less its pad
+and 14 m) was then 1.5 m against a back limit (its home 22.6 less the
+20 m slide) of 2.6, so every candidate was skipped, and the fallback put
+white at its home, (0, 22.6), beside red, the clash never scored. It was
+the only fallback on that course. The fallback now keeps to the same
+front limit every candidate keeps to (`Math.min(home.z, frontLimit)`; no
+draw added, so nothing else moves): white stands at z 1.5. Gated to
+land-first courses: ungated, the fingerprint check showed the other
+twelve unmoved, but tests/range went red ("every golfer plays the range
+off the centre mat"), because the driving range's mats stand side by
+side and a mat falls back there; the range and the twelve keep the old
+fallback until they are switched. Tees, `land` tier, before / after the fix
+(uncapped easing both): 18 holes collar 1 / 0, `teeSteppedUpTheHill`
+38 / 37, `needsWork` 17 / 17, `raised` 59 / 59; 9 holes unchanged (0, 18,
+8, 55).
+
+**Seaside at K = 0.6 (built) against K = 1.0** (S1-S5, the 3 m depth
+and the tee fix in): 18 holes, blind 2 / 0, over 10 m 2 / 1,
+`landingTooSteep` 6 / 5, at hazards 5 / 3, landing slope max 38.6 /
+39.0%, worst fairway bend 0.206 / 0.195; 9 holes, blind 4 / 0, over 10
+m 1 / 1, too steep 0 / 0, at hazards 2 / 0, landing slope max 21.8 /
+14.9%, worst fairway bend 0.178 / 0.150. Seaside at 108: 18 holes blind
+7, over 10 m 4. K = 1 is better or level on every count; 0.6 keeps a
+links' ripple on its fairways, a look the owner chooses.
+
+**No fold, no seam.** tests/corridor-seam's fairway fold (FAIRWAY, 9
+holes, the test's own settings), 108 / uncapped / 3 m depth: Parkland
+0.111 / 0.110 / 0.110, Seaside 0.191 / 0.106 / 0.129, Desert Mountain
+0.173 / 0.104 / 0.104 (limit 0.3; its seam test on the Pacific
+Northwest untouched). The same measure over the `land` tier's courses,
+worst per landscape: 18 holes 0.567 / 0.173 / 0.174, 0.281 / 0.157 /
+0.206, 0.335 / 0.194 / 0.327; 9 holes 0.331 / 0.258 / 0.166, 0.220 /
+0.123 / 0.178, 0.397 / 0.395 / 0.395 (Desert Mountain over 0.3 on the
+tier at 108 already; the test's course reads 0.104). The figures below
+were read on the uncapped build. The max over holes has a crease where two masks cross,
+always in rough (on a fairway one mask is 1); measured on the land
+alone, at points where two holes' masks are both between 0 and 1 (18
+holes, S1-S5), the worst bend 108 / max / a smooth union
+`1 - (1 - m1)(1 - m2)...`: Parkland 0.078 / 0.081 / 0.084, Seaside 0.162
+/ 0.165 / 0.129, Desert Mountain 0.121 / 0.128 / 0.128. No fold, so the
+max was kept. Over the whole fall band the worst bend went 1.177 to
+0.880 (Parkland), 0.703 to 0.640 (Desert Mountain) and 0.372 to 0.395
+(Seaside, the fall's own slope over a links rumple); on the finished
+world's semi-rough and rough within 30 m of a fairway it held or fell
+(18 holes: 0.768 to 0.762, 0.351 to 0.279, 0.984 to 0.731).
+
+**Rejected.** Easing by distance from the nearest corridor (`nearest()`):
+that is the seam step 7 removed. The prototype's lazy mask (built at
+first use, reading the tees as they then stood): correct only because
+the first use came before siting; built eagerly now. Its tee strip
+switched from 8 m to the fairway width 12 m past the turf's start, a
+step wherever a fairway is narrower than 8 m there (a par 3's apron);
+tapered now. A smooth union in place of the max: no fold to cure (above).
+Taking all of the rumple (the first build): it filled an 11 m wash
+(*The depth*). A hard clamp of the rumple at the depth: a kink in the
+ground wherever `micro` crosses it; the square-root saturation has
+none (tests/turf-ease).
 
 ### Tee complexes
 

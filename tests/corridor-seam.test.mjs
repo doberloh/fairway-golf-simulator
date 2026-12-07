@@ -53,15 +53,17 @@ for (const [settings, before] of [
 
 // LAND FIRST (piece 6, part 1, step 7; generator 107): on Classic Parkland, Seaside Links and
 // Desert Mountain the land is the land model's with no easing under the holes, so there is no seam
-// where two holes' easing meets -- nothing in `land` reads a hole. What a player can meet on a
+// where two holes' easing meets -- `land` reads nothing of a hole but the compact turf mask
+// (generator 109, below), never a nearest hole or a corridor distance. What a player can meet on a
 // fairway instead is a fold where one of the holes' own compact terms meets the land: a landing
 // patch's shoulder, a green's shoulder, a pond's shelf. So every fairway point is measured, with the
 // same exclusions and the same 2 m second difference, and must bend under 0.3 like a seam had to.
-// The links rumple is left under the fairway (plan section 7, Q3: no turf mask); measured
-// 6 December 2026 the worst fairway bend was 0.11 on Parkland, 0.15 on Seaside and 0.27 on Desert
-// Mountain (its rumple alone bends 0.30 at that point, 0.18 without it), so no turf mask was built
-// for the fold's sake at generator 107. (A mask on mown ground is planned as its own step, for
-// blind tee shots, not for this.)
+// Measured 6 December 2026 at generator 107 the worst fairway bend was 0.11 on Parkland, 0.15 on
+// Seaside and 0.27 on Desert Mountain (its rumple alone bends 0.30 at that point, 0.18 without it).
+// Since generator 109 the rumple is eased on mown ground (course.js `turfMask`, built for blind tee
+// shots, not for this; at most TURF_DEPTH of it): 0.110 on Parkland, 0.129 on Seaside and 0.104 on
+// Desert Mountain (0.111, 0.191 and 0.173 at 108). The mask is the one term `land` reads of a hole; it is compact and
+// continuous, and its crease where two holes' masks cross lies in rough (tests/turf-ease).
 function sharpestOnFairway(w) {
  let worst = 0, points = 0;
  const bend = (x, z) => {

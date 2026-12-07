@@ -1261,6 +1261,10 @@ const TERRAIN = {
   // gentle two-step shelves on their sides, the recipe's kettles kept. Every
   // number PLACED, tuned on tools/land-map.mjs's hillshades.
   landFirst: true,
+  // How much of the land's small rumple (land-shape.js `micro`) is taken off
+  // where the grass is mown (course.js `turfMask`, generator 109): 1 is all of
+  // it, the broad shape kept, as a greenkeeper's fairway. PLACED.
+  turfEase: 1,
   relief: {
    valley: {depth: 11, spacing: 300, cell: 20, wander: 6, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .12, blur: 3, stretch: 1, along: null},
    shelves: {steps: 2, riser: .35, mix: .45},
@@ -1310,6 +1314,8 @@ const TERRAIN = {
   // broad washes as its valleys, draws running down the bajada (the tilt).
   // Every number PLACED.
   landFirst: true,
+  // The rumple off mown ground, all of it (see Classic Parkland). PLACED.
+  turfEase: 1,
   relief: {
    valley: {depth: 10, spacing: 340, cell: 20, wander: 5, low: 0, line: .035, trunk: 1.3, h0: 1.3, floor: .15, blur: 3, stretch: 2.6, along: 'tilt'},
    shelves: {steps: 2, riser: .3, mix: .3},
@@ -1381,6 +1387,9 @@ const TERRAIN = {
   // the coast, slacks between them as the valleys, 4-10 m; hollows are more
   // slacks. Every number PLACED.
   landFirst: true,
+  // The rumple off mown ground at 0.6, not all of it (see Classic Parkland):
+  // a links fairway keeps some of its ripple. PLACED.
+  turfEase: .6,
   relief: {
    valley: {depth: 8, spacing: 220, cell: 20, wander: 4, low: 0, line: .035, trunk: 1.2, h0: 1.3, floor: .15, blur: 3, stretch: 2.6, along: 'z'},
    hills: .4, roll: .35,

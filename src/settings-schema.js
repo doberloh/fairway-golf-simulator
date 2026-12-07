@@ -604,7 +604,20 @@ export const SCHEMA_VERSION=50;
 //     ways: a pushed pond up a valley side lifted a landing to 31%), and a channel whose hollow lies at
 //     its head (graded the other way) gets no terminal pond (streams.js; one on Seaside S3, 9 holes,
 //     had its basin filled by the channel's bed). Moved those three only.
-export const GENERATOR_VERSION=108;
+// 109: Land first, the turf's rumple eased on mown ground (piece 6, part 1): on Classic Parkland, Seaside
+//     Links and Desert Mountain the land's small bumps (land-shape.js `micro`) stood under the fairways
+//     at full size once the smoothed strip went (107), and hid the landing from the tee: 25 blind tee
+//     shots of 810 at 18 holes against the released game's 4. Where the grass is mown the rumple is
+//     now taken off (course.js `land`, `turfMask`, `turfEased`): K x mask of it, saturated smoothly at
+//     3 m so a small bump goes whole and a Desert Mountain wash stays a wash; the mask 1 on a hole's
+//     fairway as drawn and on an 8 m strip from the plan's tees to the turf, falling to 0 over 15 m;
+//     K (biomes.js `turfEase`) 1 on Classic Parkland and Desert Mountain, 0.6 on Seaside Links. The
+//     holes found are unchanged; tees are sited, landing patches fitted and ponds kept on the eased
+//     ground. In the same step a tee pad whose sites were all refused falls back no further forward
+//     than the pad in front allows (it stood at its home beside a pad that had slid back past it,
+//     collars overlapping: the bench's `teeCollarTilted`), on land-first courses only (not the range,
+//     whose mats stand side by side). Moved those three only.
+export const GENERATOR_VERSION=109;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

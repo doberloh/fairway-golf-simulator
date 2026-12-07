@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {world} from './worlds.mjs';
+import {layoutCourse, shareFairways, turfMask, turfEased, TURF_STRIP, TURF_FALL, TEE_SLIDE, TURF_DEPTH} from '../src/course.js';
+import {BIOMES, biomeOf} from '../src/biomes.js';
+
+// THE TURF'S RUMPLE EASED ON MOWN GROUND (piece 6, part 1; generator 109; course.js `turfMask`,
+// `turfEased`, `land`). On a land-first course the land is `full - K * m * s(micro)`: K the
+// landscape's `turfEase`, m the mask, 1 on a hole's mown ground and 0 past TURF_FALL m from it, and
+// s the rumple saturated at TURF_DEPTH, u / sqrt(1 + (u / TURF_DEPTH)^2): a small bump goes whole,
+// a wash deeper than TURF_DEPTH loses at most TURF_DEPTH (the easing takes out ripple, it does not
+// fill a wash).
+const saturated = u => u / Math.sqrt(1 + (u / TURF_DEPTH) ** 2);
+
+test('the rumple taken out is saturated: all of a small bump, never more than TURF_DEPTH', () => {
+ for (const u of [-11, -3, -.4, -.05, 0, .05, .4, 3, 11]) assert.equal(turfEased(u), saturated(u), `at ${u}`);
+ assert.ok(Math.abs(turfEased(.2) - .2) < .002, 'a 20 cm bump is taken out nearly whole');
+ assert.ok(Math.abs(turfEased(-11)) < TURF_DEPTH && Math.abs(turfEased(-11)) > TURF_DEPTH * .95, 'an 11 m wash loses just under TURF_DEPTH');
+ let bend = 0;
+ for (let u = -12; u < 12; u += .01) bend = Math.max(bend, Math.abs(turfEased(u + .01) - 2 * turfEased(u) + turfEased(u - .01)));
+ assert.ok(bend < 1e-4, 'no kink');
+});
+
+// A straight hole in its own frame: fairway 15 m each side from 60 m to the green at 400 m, the
+// plan's back tee at 0.
+const straight = (dx = 0) => ({length: 400, par: 4, greenSize: 17, greenAspect: 1.17, mowStart: 60,
+ center: () => dx, leftWidth: () => 15, rightWidth: () => 15, width: () => 15,
+ tees: {blue: {x: dx, z: 0}, red: {x: dx, z: 40}},
+ toWorld: p => ({...p}), toLocal: p => ({...p})});
+
+test('the mask: 1 on the fairway and the tee strip, 0 past the fall, continuous', () => {
+ const m = turfMask([straight()]);
+ assert.equal(m(0, 200), 1);
+ assert.equal(m(14.9, 200), 1, 'inside the fairway');
+ assert.equal(m(TURF_STRIP - .1, 30), 1, 'on the strip from the tees to the turf');
+ assert.equal(m(0, -TEE_SLIDE + 1), 1, 'behind the back tee, within the farthest a pad slides');
+ assert.ok(m(15 + TURF_FALL / 2, 200) > 0 && m(15 + TURF_FALL / 2, 200) < 1, 'part way down the fall');
+ assert.equal(m(15 + TURF_FALL + .01, 200), 0, 'past the fall');
+ assert.equal(m(0, -TEE_SLIDE - TURF_FALL - .01), 0, 'behind the strip');
+ assert.equal(m(0, 400 + TURF_FALL + .01), 0, 'past the green');
+ assert.equal(m(TURF_STRIP + TURF_FALL + .01, 20), 0, 'beside the strip');
+ // No step anywhere: a sweep across the hole at every 5 m, 5 cm apart.
+ let jump = 0;
+ for (let z = -40; z <= 420; z += 5) for (let x = -40; x < 40; x += .05) jump = Math.max(jump, Math.abs(m(x + .05, z) - m(x, z)));
+ assert.ok(jump < .01, `the mask steps ${jump.toFixed(4)} in 5 cm`);
+});
+
+test('the mask is the same whatever order the holes come in', () => {
+ const a = straight(0), b = straight(30), ab = turfMask([a, b]), ba = turfMask([b, a]);
+ for (let x = -40; x <= 70; x += 1.7) for (let z = -40; z <= 420; z += 7.3) assert.equal(ab(x, z), ba(x, z));
+});
+
+// On the course: the ground `land` hands every later stage (`world.land`) at fairway centre-line
+// points. The finished height adds the landing patches, greens, tees and pond shelves over nearly
+// all of a fairway (of some 300 centre-line points per course here, none lies 120 m from every tee,
+// 32 m outside every landing core and 70 m from every pond and green), so the identity is held on
+// `land`. Rock-tee perches and the coast are laid on after the easing and are kept out.
+for (const biome of ['parkland', 'seaside', 'dmountain']) test(`the rumple eased under the fairway, kept off it: ${biome}`, () => {
+ const settings = {seed: 'FAIRWAY', holes: 9, biome}, w = world(settings), laid = layoutCourse(settings), M = laid.model, K = biomeOf(biome).turfEase;
+ assert.ok(K > 0, `${biome} has no turfEase`);
+ const plain = (x, z) => !(M.coast && M.coast.share(x, z) > 0) && !(w.perches || []).some(q => Math.sqrt((q.cx - x) ** 2 + (q.cz - z) ** 2) < q.L + q.r + 20);
+ let on = 0, rippled = 0;
+ for (const h of w.holes) for (let z = (h.mowStart ?? h.fairwayStart) + 15; z < h.length - 40; z += 5) {
+  const p = h.toWorld({x: h.center(z), z});
+  if (w.surface(p.x, p.z) !== 'fairway' || !plain(p.x, p.z)) continue;
+  on++;
+  if (Math.abs(M.micro(p.x, p.z)) > .05) rippled++;
+  const want = M.full(p.x, p.z) - K * saturated(M.micro(p.x, p.z));
+  assert.ok(Math.abs(w.land(p.x, p.z) - want) < 1e-6, `${biome} hole ${h.hole + 1} at ${z.toFixed(0)} m: land ${w.land(p.x, p.z).toFixed(3)}, eased ${want.toFixed(3)}`);
+ }
+ assert.ok(on > 200, `only ${on} fairway centre-line points`);
+ assert.ok(rippled > 50, `only ${rippled} points where the rumple is over 5 cm: the check cannot tell eased from not`);
+ // Off the mown ground (the mask on the plan's holes as `land` built it: fairways shared, tees
+ // unsited) the land is the land model's whole land, to the last bit.
+ if (biomeOf(biome).sharedFairways) shareFairways(laid.holes, biomeOf(biome).sharedFairways);
+ const mask = turfMask(laid.holes);
+ let off = 0, far = 0;
+ for (let x = -w.halfX; x <= w.halfX; x += 23) for (let z = -w.halfZ; z <= w.halfZ; z += 23) {
+  if (!plain(x, z) || mask(x, z) > 0) continue;
+  off++;
+  assert.equal(w.land(x, z), M.full(x, z), `${biome} at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+  if (['fairway', 'tee'].includes(w.surface(x, z))) far++;
+ }
+ assert.ok(off > 500, `only ${off} points off the mown ground`);
+ assert.equal(far, 0, 'a point off the mask is fairway or tee');
+});
+
+test('a landscape that is not land first has no turf ease', () => {
+ for (const [key, b] of Object.entries(BIOMES)) if (!b.landFirst) assert.equal(b.turfEase, undefined, key);
+});

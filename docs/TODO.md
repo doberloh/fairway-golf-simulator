@@ -1559,20 +1559,36 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     land-first hole is moved out until its water is 20 m outside every
     landing core, so no landing fairway tips into water (RESEARCH.md, *A
     pond kept clear of the landing (generator 108)*); not seen in the
-    game. **Next: easing the land's small bumps on mown ground (the turf
-    mask, step 7's fallback, generator 109), then the gate (whole suite,
-    whole smoke), pictures for the owner and a stop.**
-    - **Blind tee shots are up on the old game: 25 of 810 against 4**
-      (15 courses, 18 holes; 22 at generator 107, three more since the
-      pond rule dropped some ponds); tees more than 10 m above their
-      landing 15 against 14. A paired measurement puts it on the land's rumple
-      (`micro`): scaled out on mown ground only, blind reads 6 and over
-      10 m 13, with no fold added. That turf mask is the next step; it is
-      not built.
-    - **`landingTooSteep` is a count, not yet an invariant** (12 at 18
-      holes, 22 before the pond rule; 16 more at hazards,
-      `landingSteepAtHazard`, 44 before; 9-hole figures in RESEARCH.md,
-      *A pond kept clear of the landing*). It goes
+    game. **Then the land's small bumps eased on mown ground (the turf
+    mask, generator 109, 6 December 2026)**: on the fairways and a strip
+    from the tees the ripple is taken off, at most 3 m of it so a wash
+    stays a wash (Seaside keeps 0.4 of it); and a tee pad whose sites
+    were all refused no longer falls back beside the pad in front (the
+    bench's tilted collar); not seen in the game (RESEARCH.md, *The
+    turf's rumple eased (generator 109)*). **The whole suite was run on
+    generator 109 (6 December 2026, 297 files, 2,324 tests, 3 failing,
+    the three named below). Next: the build and the whole smoke run,
+    pictures for the owner and a stop.** No timing was taken at 108 or
+    109 (the owner was gaming): the wait when a course is made and the
+    frame rate are owed with the card free.
+    - **Blind tee shots are still above the old game: 9 of 810 against 4**
+      (15 courses, 18 holes; 25 at generator 108; 16 of 405 at 9 holes
+      against 6); tees more than 10 m above their landing 13 against 14.
+      With the rumple eased the ones left are crests of the land's broad
+      shape over the fairway (Desert Mountain's five unchanged; RESEARCH.md,
+      *The turf's rumple eased*). Seaside at full easing (K 1) would read
+      0 blind at both sizes: the owner's choice of look.
+    - **The easing's 3 m depth is a compromise** (generator 109): no depth
+      tried (1.5, 2, 3, 4 m) both kept Parkland's blind shots at 9 holes
+      where the uncapped easing put them (6 against 5) and took Desert
+      Mountain S3's 17th's eased wash edge back to 108's slope (20% at 3 m,
+      9.6% at 108); RESEARCH.md, *The depth*. For the owner with the
+      pictures.
+    - **`landingTooSteep` is a count, not yet an invariant** (15 at 18
+      holes and 6 at 9 at generator 109; 12 and 10 at 108, 22 before the
+      pond rule; at hazards, `landingSteepAtHazard`, 20 and 10, 44 at 18
+      holes before the pond rule; RESEARCH.md, *The turf's rumple eased*
+      and *A pond kept clear of the landing*). It goes
       back among the bench's invariants when it reaches zero; the
       hazards' share waits for the part that reworks ponds and bunkers.
     - **Desert Mountain's unclean and fallback holes:** over S1-S5 and
@@ -1631,21 +1647,22 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       counted and left out by tests/water-keep-out.
     - **Three tests are red, one on purpose:** `tee-corridor` (heartland, which
       loads as Classic Parkland: tee surrounds 56% of the course's tree
-      density against a floor of 60%, by hole 66, 70, 45 and 44% at
-      generator 108; the same trees stand about twice
+      density against a floor of 60%, by seed 64, 64, 43 and 56% at
+      generator 109, 66, 70, 45 and 44% at 108; the same trees stand about twice
       as thick on a smaller property; to be judged on pictures, the floor
-      not loosened); `paths` "the path is its own lie, never over a
-      green, a tee, sand or water" (red since generator 108's symmetric
-      pond-shelf hold moved the ground of its course, PATHS-T Classic
-      Parkland at 9 holes with facilities on: two points of one path, 158
-      and 159 of 177, at world (-131.8, -113.0), lie in the 2nd hole's
-      greenside bunker at local (29, 310), 7.9 m across; the path router
-      blocks sand by 6 m cells with a one-cell margin and its line still
-      clipped this bunker; a path router fault, in code that is off in
-      the game, not traced further); and `paths`, "no end stops just past a junction or a
-      crossing" (PA-2: an end 2.5 m past a path it crosses; the entry
-      *Cart paths, the clubhouse, the road and the lot are off*, below:
-      paths are off in the game). `terrain-true` passes again since step 7 (Parkland's
+      not loosened); `paths`, "no end stops just past a junction or a
+      crossing" (an end 2.8 m past a path it crosses at generator 109,
+      2.5 m on PA-2 at 108; the entry *Cart paths, the clubhouse, the road
+      and the lot are off*, below: paths are off in the game); and `paths`
+      "the path is its own lie, never over a green, a tee, sand or water"
+      (red since generator 108: points of a PATHS-T path in a greenside
+      bunker; a path router fault in code that is off in the game, not
+      traced further). `roads` "a street does not hang off another's tip
+      and head back beside it" went red with the first, uncapped build of
+      generator 109's easing (heartland RD-1, homes and facilities forced
+      on: a street starting 0.91 m from another's end and heading back;
+      streets are off in the game with the facilities) and is green again
+      with the easing capped at 3 m; the router blemish is not fixed. `terrain-true` passes again since step 7 (Parkland's
       relief raised, 12.5 m from low to high ground); `corridor-seam` was
       rewritten for land first and passes.
     - **Known and left for tuning after the first game pictures:** the
@@ -1670,7 +1687,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     - `tests/surround-sides.test.mjs` borrows a Pacific Northwest world
       as land now; when that landscape switches (step 10) it needs a
       land of its own.
-    Being built next: the turf mask. The owner's
+    Next: the gate (whole suite, whole smoke) and pictures. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.
