@@ -62,7 +62,7 @@ const mix = (c1, c2, t) => [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c
 
 // ---------------------------------------------------------------- the finder's survey
 // `node tools/land-map.mjs survey [--holes 18]`: the hole finder (src/hole-finder.js)
-// on the three landscapes and seeds S1-S5 and FAIRWAY: its time at 8 m and 12 m
+// on the land-first landscapes (the first three, then batch (a)'s four) and seeds S1-S5 and FAIRWAY: its time at 8 m and 12 m
 // read cells (seed FAIRWAY, best of two), the holes that needed a fallback
 // rung, and from landing-view.js on the model's `macro` the blind tee shots
 // and the tees more than 10 m above their landing area. Prints only.
@@ -70,7 +70,7 @@ if (biome === 'survey') {
  const {layoutHoles, pseudoHole} = await import('../src/hole-finder.js');
  const {landingView} = await import('../src/landing-view.js');
  const seeds = ['S1', 'S2', 'S3', 'S4', 'S5', 'FAIRWAY'];
- for (const b of ['parkland', 'seaside', 'dmountain']) {
+ for (const b of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie']) {
   const bb = biomeOf(b), times = [];
   for (const c of [8, 12]) {
    let best = Infinity;

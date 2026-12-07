@@ -28513,6 +28513,158 @@ holes and would; it was not made. **Not measured:** High, Low and Phone on
 Seaside Links; High and Phone on Classic Parkland; an 18-hole course in the
 game; any device but this desktop.
 
+### Batch (a): Northwoods, Redwood Coast, Southern Pines and Prairie made land first (generator 114)
+
+7 December 2026, piece 6, part 1, step 10, the first of batch (a)'s two
+sub-steps (the four first, the Pacific Northwest alone later: it moves
+the default course, the Challenge Course and the elevation contract).
+**Not seen in the game by a person**; hillshades looked at by the
+builder, counted and tested only. No outside source was read: every
+record number is PLACED, the first round taken from the batch brief
+(local, `docs/studies/fairway-1-0/PIECE-6-BATCH-A-BRIEF.md`), which
+leaned on each recipe's own comment in biomes.js, then judged on
+`tools/land-map.mjs`'s hillshades (seed FAIRWAY, 18 holes; local,
+`bench/land-map/batch-a/` and the trial rounds beside it).
+
+**The records** (biomes.js, each at the top level of its `TERRAIN` entry
+beside `landform` and `hills`, as Classic Parkland's; every number
+PLACED). Valleys keep the three's `cell` 20, `low` 0 and `h0` 1.3.
+- **Northern Woods** (hummocky moraine): `turfEase` 1; valley depth 10,
+  spacing 260, wander 7 (the most of the four: meltwater channels wind),
+  line .03, trunk 1.4, floor .12, blur 3, no stretch; shelves 2 steps,
+  riser .35, mix .2; hollows cell 200, chance .3, radius 30-55 m, depth
+  1.5-3 m; hills .5, roll .5. **Changed by eye:** the brief's hollows
+  (cell 180, chance .45, radius 25-50, depth 2-4) on top of the recipe's
+  own kettles (chance .5 on a 160 m cell) pocked the hillshade with
+  small round pits, 2.5% of the box closed (water would stand); fewer,
+  broader, shallower: 1.4%.
+- **Redwood Coast** (a river's terraces): `turfEase` 1; valley depth 11,
+  spacing 400 (one broad valley, not a network), wander 4, line .03,
+  trunk 1.4, floor .25 and blur 4 (broad floors, soft sides, never a
+  gorge), stretch 1.6 along z; shelves 2 steps, riser .3, mix .6 (the
+  strongest of the four); no hollows; hills .5, roll .5. As the brief
+  had it. Mix .35 was drawn and gave no better sites (tee 22.3%, green
+  3.4% of the box, against 21.7% and 5.0%); its blind shots at .35 were
+  not counted.
+- **Southern Pines** (the Sandhills): `turfEase` 1; valley depth 9,
+  spacing 280, wander 5, line .03, trunk 1.4, floor .08, blur 4, no
+  stretch; shelves 2 steps, riser .35, mix .15; no hollows; hills .6,
+  roll .75. **Changed by eye:** the brief's floor .18, blur 3 and roll .5
+  drew round knobs on wide flat floors (63% of the box at 5% slope or
+  less, 1.9% of it a good green site by land-read.js); narrower, softer
+  floors and more of the base roll: 60% and 2.6%. A third round changing
+  several numbers together (spacing 260, floor .1, valleys stretched 1.8
+  along z, hills .5, roll .6) was flatter still (77%, 0.9%); which of
+  them did it was not separated. The knobs are
+  the base hills' round shape, which every landscape on the seed shares
+  (Classic Parkland's hillshade on FAIRWAY has the same knob in the
+  middle); they read less as blobs here than in the first round, not
+  gone.
+- **Prairie & Sand Hills** (dunes): `turfEase` .6 (Seaside Links' value,
+  which the owner kept there: a Sand Hills fairway keeps some ripple);
+  valley depth 12, spacing 240, wander 4, line .035, trunk 1.2, floor
+  .15, blur 3, stretch 2 along z; the recipe turned a quarter (`turn`
+  pi/2), so the interdune swales run with the dune crests (the recipe
+  draws its crests along x); no shelves; hollows cell 220, chance .25,
+  radius 25-45, depth 1.5-3; hills .5, roll .4. As the brief had it: the
+  hillshade shows long dune ridges along z with broad swales between.
+
+**The land, seed FAIRWAY, 18 holes** (land-map, against Classic
+Parkland's 11.0 m feature span, 52% gentle, 0.8% closed, tee sites 21.4%
+and green sites 4.8% of the box): Northern Woods feature span 10.0 m,
+48% gentle, 1.4% closed, tee 13.8%, green 3.1%; Redwood Coast 11.0 m,
+50%, 0%, 21.7%, 5.0%; Southern Pines 9.0 m, 60%, 0%, 21.3%, 2.6%;
+Prairie 12.0 m, 50%, 0.7%, 13.8%, 4.0%.
+
+**The fallback rungs** (hole-finder.js `layoutHoles`, seeds FAIRWAY and
+S1-S5): no course needed rung 4 (its box grown). At 18 holes Northern
+Woods 12 forced holes of 108 (6 on rung 3, one on rung 2), Redwood 8 (5
+on rung 3), Southern Pines 11 (3), Prairie 8 (4), against Classic
+Parkland 7, Seaside Links 11 and Desert Mountain 15 on the same seeds;
+at 9 holes 4, 4, 7 and 6 of 54 (2, 3, 3 and 3 on rung 3). **Four
+18-hole courses have two holes on rung 3: Northern Woods FAIRWAY and
+S1, the Redwood Coast S4 and Southern Pines S2** -- over the plan's line
+of one in 18, as the brief's probe found for Northern Woods FAIRWAY;
+not tuned further. The finder's own count on the land model (`land-map
+survey`, par 4s and 5s, the same six seeds): blind tee shots Northern
+Woods 2, Redwood 7, Southern Pines 1, Prairie 3 of 83 each (the three:
+1, 0, 3); tees over 10 m above the landing 2, 1, 0, 1 (the three: 0).
+Redwood's 7 was not traced.
+
+**The bench** (`node tools/bench.mjs land ponds tees teeclear --tier
+landA`, the four on S1-S5 with water on, 20 courses; beside the three on
+`--tier land`, 15 courses; rules all clear on both at both sizes):
+
+| | the four, 18 holes | the three, 18 holes | the four, 9 holes | the three, 9 holes |
+|---|---|---|---|---|
+| blind tee shots | 17 of 1,080 | 9 of 810 | 9 of 540 | 16 of 405 |
+| tees over 10 m above their landing | 11 | 11 | 4 | 12 |
+| landing zones over 15%, away from a hazard (`landingTooSteep`) | 24 | 14 | 16 | 6 |
+| landing zones over 15% at a hazard (`landingSteepAtHazard`, counted apart) | 28 | 21 | 16 | 10 |
+| landing points tipping to water | 0 | 0 | 4 (one hole) | 0 |
+| ponds | 134 (6 biting in) | 85 (4) | 84 (0) | 49 (0) |
+| tees needing work | 11 | 22 | 11 | 10 |
+
+Before the switch, the same 20 courses on the old path (generator 113):
+blind 13 and 13, tees over 10 m 28 and 23 at 18 and 9 holes. By
+landscape at 9 holes (5 courses each): blind 3, 2, 0, 4; tees over 10 m
+1, 3, 0, 0; landing zones over 15% away from a hazard 3, 0, 6, 7
+(Northern Woods, Redwood, Southern Pines, Prairie). **The one hole
+tipping to water** is Southern Pines S5's 9th at 9 holes: the bench
+counts 4 fairway points in a landing core falling 19-27% toward the
+fixture's RIVER (streams.js, about 12 m wide; not a pond), whose water
+lies 16-20 m down that fall. Generator 108 keeps ponds clear of the
+landing cores, not rivers or creeks; not fixed here (the water's own
+part of piece 6).
+
+**The ground between the tees and the fairway** (generators 111 and 113,
+which act on any land-first landscape; biomes.js `carry`, written for
+all fifteen at 111 and now read on the four). S1-S5, trees off, centre
+line from the forward-most pad to the turf at 1 m, ground that is the
+record's own kind (not rough, semi, tee, turf, sand or water): Southern
+Pines (waste, filled) 28 holes of 45 and 454 m at 9 holes, 41 of 90 and
+525 m at 18; Prairie (native, filled) 24 of 45 and 414 m, 41 of 90 and
+607 m; Northern Woods (native, open only) none at 9 holes and 5 holes,
+47 m at 18, the same "almost nothing" as Classic
+Parkland's, its native field lying off the strips; the Redwood Coast
+(no kinds) none, rough as before. A hole holds a carry record on 23-28
+of 45 and 41-47 of 90 (the seeded reach: none, part, or rough all the
+way); its strip median 19-26 m, at most 40 m (the forward tee's cap).
+`surface()` reads 'waste' and 'native' there, the kinds the records name.
+
+**The tee frame** (generator 112; tests/tee-corridor's own figure, seeds
+a-d, 9 holes): Northern Woods 88, 72, 66, 76% (mean 76%) on the old path
+to 89, 76, 83, 96% (86%); Redwood Coast 62, 54, 46, 87% (62%) to 76-79%
+(77%; the test asks for a mean over 60% on its three landscapes, of
+which this is one: 62% before the switch, just over it); Southern Pines 103, 68, 59, 88% (79%) to 103,
+75, 99, 81% (90%); Prairie 130, 147, 85, 147% (127%) to 88, 50, 134,
+208% (120%: 176 trees on a course, 3-13 within 20 m of a tee, so one tree
+moves the figure a lot). Trunked trees within 20 m of a tee, seeds a-d:
+Northern Woods 31, 39, 26, 29 to 61, 50, 59, 76; Redwood 24, 33, 20, 37
+to 63, 57, 60, 54; Southern Pines 25, 25, 16, 23 to 51, 33, 48, 36. The
+open scatter still meets its target exactly on all four.
+
+**The wait when a course is made** (`tools/gen-time.mjs`, 18 holes, the
+median of three courses, each side run twice with nothing beside it):
+Northern Woods 4.45 and 4.37 s before, 5.49 and 5.54 s now (+25%);
+Redwood Coast 4.15 and 4.09 s, 4.99 and 4.93 s (+21%); Southern Pines
+3.22 and 3.25 s, 4.22 and 4.24 s (+31%); Prairie 3.22 and 3.21 s, 4.24
+and 4.22 s (+31%). About a second more an 18 on each, under the half as
+long again PLACED as massive. Not measured in the game.
+
+**The fingerprint** moved exactly these four (GROUND; their records'
+hashes unchanged) and was saved at 114. **Tests that met the four**
+and were changed because their assumption was old, not the game: `play`
+(the old-path half of the tee-order check took California Coast for
+Northern Woods; Northern Woods joined the land-first half), `country`
+(no-trough is claimed of routed landscapes only; Desert Resort for
+Prairie -- California Coast was tried and reads -10.2 m, its terraces
+falling to the sea), `carpet-wiring` (Southern Pines' colony triangle
+pin re-counted on its new course, 88,354 to 88,416 on Low: the course
+it was counted on no longer exists); the four were added to
+`turf-ease`, `land-first` and `land-shape` (which now reads every
+landscape with a `relief` record).
+
 ### Tee complexes
 
 **Types on real courses.**

@@ -12,7 +12,7 @@ every generated course: *The world round the holes*, at the end of this file.
 ## What is generated
 
 1. **Plan the round.** Requested yardage determines total par within 68–72 for eighteen holes or 34–36 for nine. A seeded choice selects a valid mix of par 3s, 4s and 5s, then shuffles their order. Independently varied hole distances are scaled to the requested total. Beyond the par bounds, lengths continue scaling. Very short or long requests can therefore fall outside conventional par-specific yardage ranges, as requested.
-2. **Build playing lines.** Each hole gets a continuous centerline, with seeded curvature, turn size, direction and pivot location. Par 3s are always straight; dogleg frequency still allows deliberately straight par 4/5 holes. Selected doglegs balance left and right across a course; the selected turning point is a guideline with earlier and later variation. The centre line is a sum of up to two soft corners; a hole the generator draws has one at most. Two (a double dogleg or an S) come only from a shape handed in by the hole finder (RESEARCH.md, *A hole's line with up to two bends*). **On Classic Parkland, Seaside Links and Desert Mountain the order is different since generator 106 (land first):** the land is made before any hole (valleys that join and drain out of the property, shelves, hollows, washes), read on a grid, and each planned hole's tee, direction and bends are found on it by a seeded search, so that its walked length is the planned yards exactly; the holes are then built from what was found and placed there. On the other twelve landscapes holes are still built flat and routed without sight of the land. On the twelve the land is still eased under each hole; on the three land-first ones it is not since generator 107, only the turf's small rumple since 109 (*Land first*, below).
+2. **Build playing lines.** Each hole gets a continuous centerline, with seeded curvature, turn size, direction and pivot location. Par 3s are always straight; dogleg frequency still allows deliberately straight par 4/5 holes. Selected doglegs balance left and right across a course; the selected turning point is a guideline with earlier and later variation. The centre line is a sum of up to two soft corners; a hole the generator draws has one at most. Two (a double dogleg or an S) come only from a shape handed in by the hole finder (RESEARCH.md, *A hole's line with up to two bends*). **On Classic Parkland, Seaside Links and Desert Mountain the order is different since generator 106 (land first), and on Northern Woods, the Redwood Coast, Southern Pines and Prairie & Sand Hills since generator 114:** the land is made before any hole (valleys that join and drain out of the property, shelves, hollows, washes), read on a grid, and each planned hole's tee, direction and bends are found on it by a seeded search, so that its walked length is the planned yards exactly; the holes are then built from what was found and placed there. On the other eight landscapes holes are still built flat and routed without sight of the land. On the eight the land is still eased under each hole; on the seven land-first ones it is not (since generator 107 on the first three), only the turf's small rumple since 109 (*Land first*, below).
 3. **Generate fairway edges.** Each side receives its own 4–8 control points, random locations and widths, with smooth interpolation. A shared broad taper and independent local changes produce expanding, contracting and multiple landing areas without selecting named outline templates. Width limits keep the fairway playable. Par 3s can connect the tee area to the fairway.
 4. **Shape the putting surface, then cut the hole.** Greens are real size since generator 36: a radius of 10-15 m, a median putting surface of about 6,150 sq ft (the US average is 5,600-5,700), with every bump on it scaled to the green so its slopes are the same as on the old, twice-as-large greens. The **Green size** setting (`greenScale`, 60-160%) multiplies each green's radius after it is drawn, so nothing else on the course moves, and the bumps follow it the same way. Every green draws a character from its seed: **rolling** (three or four broad mounds and hollows), **tiered** (one real step), **ridged** (a spine or swale across it), **crowned** (a turtleback) or **bowl** (a dish that gathers) — about a third, a fifth, a fifth, a seventh and an eighth of greens respectively — plus a drainage tilt, mostly falling toward the approach, and a couple of small rolls. Only tiered greens have a step; until GENERATOR_VERSION 33 every green was the same recipe of square-wave ridges and a tier, so nearly all of them had one. The slope slider is superlinear: at the default of 35 a green averages 1.1% with about 1.1 ft of relief; at 70, 3.5% and 3.7 ft; at 100, 7.2%, 7.2 ft and faces up to about 27%, with 7% of the surface still level enough for a cup. At the top the rolls grow broader as well as taller and a tier's face widens with its step, so a severe green is steep but never a wall, and the tilt stops growing past about 70 so the difficulty is in the contours. **False fronts** (a share of greens, default 20%) drop the front of the green toward the fairway by about 1-1.6 ft at the default; they are part of the putting surface, beyond where front hole locations are cut. **Raised greens** (25%) and **punchbowl greens** (10%) lift or sink the green and its collar as one piece, 3-5 ft up or 2-3.5 ft down, with banks beyond the collar; the putting surface is unchanged by either. The contour is anchored at the green's **centre**, not at the cup, because the cup moves and the ground does not.
 
@@ -22,12 +22,14 @@ every generated course: *The world round the holes*, at the end of this file.
 7. **Route the whole course.** The chosen footprint provides a seed-varied guiding curve: an organic sweep, elongated loop, crescent, winding ribbon, original square, figure eight, butterfly, clover, spiral, horseshoe, rounded triangle, diamond, coastal sweep or island chain. The dropdown includes small selectable SVG previews. These guide overall land use rather than prescribing individual hole shapes. Seeded candidate positions and bearings place holes near the preceding green. Corridor clearance checks reject overlaps; distance from the guiding curve, progression, compactness and walking distance guide the choice. A fallback expands the footprint if a tight placement fails. This remains a heuristic, not a certified golf-course safety or architecture model.
 8. **Build one landscape.** Regional landform rules create ridges, dunes, channels and biome vegetation around the routed holes. One connected mesh carries all playing surfaces. Extra detail around greens, bunkers, pond beds/shorelines and flowing channels joins the wider terrain without cracks. The distant landscape shares the detailed ground’s perimeter vertices, eliminating exposed rectangular tile edges (what stands out there is in *Past the property line*, at the end). Trees grow around the routed corridors, giving the course an irregular outer woodland boundary. Ball contact, shading, hazard boundaries and maps consume the same course data.
 
-## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110; the ground between the tees and the fairway, generator 111)
+## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110; the ground between the tees and the fairway, generator 111; four more landscapes, generator 114)
 
 On Classic Parkland, Seaside Links and Desert Mountain (biomes.js
-`landFirst`) the steps above run in another order: the land first, then
-the holes found on it. Every other landscape, and the range, still routes
-as in steps 7 and 8. In order (course.js `layoutCourse`, then
+`landFirst`, since generator 106), and Northern Woods, the Redwood Coast,
+Southern Pines and Prairie & Sand Hills (since generator 114), the steps
+above run in another order: the land first, then the holes found on it.
+The other eight landscapes, and the range, still route as in steps 7 and
+8. In order (course.js `layoutCourse`, then
 `generateWorldSteps`):
 
 1. **The land.** The land model (src/land-shape.js) makes the whole
@@ -72,8 +74,9 @@ as in steps 7 and 8. In order (course.js `layoutCourse`, then
    rock-tee perches and the coast laid on. Nothing is eased under a hole
    but its turf (generator 109): where the grass is mown -- the fairway as
    drawn, and an 8 m strip either side of the line from the tees to it --
-   the small rumple is taken off (all of it on Classic Parkland and
-   Desert Mountain, 0.6 of it on Seaside Links, which keeps 0.4, biomes.js
+   the small rumple is taken off (all of it on Classic Parkland, Desert
+   Mountain, Northern Woods, the Redwood Coast and Southern Pines, 0.6 of
+   it on Seaside Links and Prairie & Sand Hills, which keep 0.4, biomes.js
    `turfEase`),
    fading back in over 15 m outside (`turfMask`). The broad shape stays,
    so a fairway still rolls with its land; the small ripple that hid
@@ -110,16 +113,21 @@ as in steps 7 and 8. In order (course.js `layoutCourse`, then
    collar. Seaside Links:
    native grass laid over the strip; on a seeded share of holes rough
    reaches back from the fairway part of the way (40%) or all of the way
-   (40%), and the forward tee faces at most 40 m of native. Classic
-   Parkland: its native grass only where its field already puts it, rough
-   between (on the seeds counted, nowhere). Nothing of the land, the holes
-   found or the tee sites moves with it.
+   (40%), and the forward tee faces at most 40 m of native. Prairie &
+   Sand Hills the same with its native grass, Southern Pines with its
+   waste sand (since generator 114). Classic Parkland and Northern Woods:
+   their native grass only where its field already puts it, rough
+   between (on the seeds counted, nowhere on Parkland, on 5 holes of 90
+   on Northern Woods). The Redwood Coast: rough, as before (its only
+   ground of its own is rock). Nothing of the land, the holes found or
+   the tee sites moves with it.
 
 Numbers, what was tried and the figures: RESEARCH.md, *The smoothed strip
 removed (step 7, generator 107)*, *A pond kept clear of the landing
 (generator 108)*, *The ground between the tees and the fairway
-(generator 111)* and *The desert's nose: no rough round the tees
-(generator 113)*.
+(generator 111)*, *The desert's nose: no rough round the tees
+(generator 113)* and *Batch (a): Northwoods, Redwood Coast, Southern
+Pines and Prairie made land first (generator 114)*.
 
 ## Why keep rules?
 
@@ -193,7 +201,7 @@ Nothing stands on mown turf, ever. Nothing stands where a tee shot would pass th
 
 The fourth rule is an edge rather than a wall. Planting used to stop dead at a fixed distance outside a hole's corridor, and a cliff produces two artefacts at once: a bare moat, and a pile-up just outside it where every refused candidate was pushed. Acceptance now climbs from nothing at a floor to certainty a little further out, so candidates near the edge are sometimes kept. **Near a tee the floor is a multiple of that hole's own corridor half-width, not a number of metres** -- the distance it is compared against grows with the fairway, so a fixed floor held at the default width and collapsed at the top of the range.
 
-**On a land-first course the tees are framed closer (the tee frame, generator 112).** Beside each candidate of the open scatter, two more trees (`TEE_FRAME.share`, PLACED) are offered between the apron's clearance and 20 m of a tee, their distance drawn evenly so more fall close in, from their own stream (`':teeframe'`). Each is judged by every rule above; they count toward the scatter's own target, so trees move to the tees rather than multiply. Ground cover is not offered (it is free of the shot rules and already thick by a tee on the sandy landscapes). On those courses no tree's crown may reach over a tee's pad or apron either (`crowdsTee`: no trunk nearer a tee's centre than the apron's half-diagonal, 6.8 m, plus the crown's radius). The other twelve landscapes are untouched until they are switched to land first.
+**On a land-first course the tees are framed closer (the tee frame, generator 112).** Beside each candidate of the open scatter, two more trees (`TEE_FRAME.share`, PLACED) are offered between the apron's clearance and 20 m of a tee, their distance drawn evenly so more fall close in, from their own stream (`':teeframe'`). Each is judged by every rule above; they count toward the scatter's own target, so trees move to the tees rather than multiply. Ground cover is not offered (it is free of the shot rules and already thick by a tee on the sandy landscapes). On those courses no tree's crown may reach over a tee's pad or apron either (`crowdsTee`: no trunk nearer a tee's centre than the apron's half-diagonal, 6.8 m, plus the crown's radius). The other eight landscapes are untouched until they are switched to land first (seven are land first since generator 114).
 
 Two more refusals keep plants off ground they could not stand on (generator 44, the polish goal): no ground cover where the ground over its spread is steeper than 40 degrees (measured at two spans, the steeper counting), and no trunk on a cliff's lip -- where the ground falls by more than 15% of the tree's height within a tenth of its height. Both are drawing problems at root (tree-seat.js seats every plant into its slope, and these are the cases no seat can hold), so they are generation rules rather than hidden plants.
 

@@ -353,7 +353,11 @@ test('Florida\'s and Hawaii\'s stands are fine and continuous again, and the aim
 test('the colonies on Low and Phone send no more triangles than before the native look', () => {
  // Southern Pines and Mountain pinned at bebdb686's (p7, counted the same way):
  // their colonies on Low were made broader, not more.
- const HEAD_LOW = {flpalms: 227936, hiresort: 424590, lowgulf: 374004, parkland: 107966, southpines: 88354, mountains: 203711};
+ // Southern Pines re-pinned at generator 114 (piece 6, step 10, batch (a)): it is land first now,
+ // so seed overhaul is another course on other land, and the course the 88,354 was counted on no
+ // longer exists; the colony code is unchanged by that step. Counted on the new course: 88,416 on
+ // Low (62 more, 0.07%). (Classic Parkland's land-first course still counts under its old pin.)
+ const HEAD_LOW = {flpalms: 227936, hiresort: 424590, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 203711};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

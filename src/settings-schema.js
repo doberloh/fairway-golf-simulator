@@ -652,7 +652,14 @@ export const SCHEMA_VERSION=50;
 //     10 m short of the turf's start (at least 15 m past the forward pad) as a rounded nose that
 //     widens to the lawn's full width. Surfaces and planting move on Desert Mountain only; the land,
 //     the holes found and the tee sites do not; Seaside Links and Classic Parkland keep 111's form.
-export const GENERATOR_VERSION=113;
+// 114: Land first on four more landscapes (piece 6, part 1, step 10, batch (a)): Northern Woods,
+//     the Redwood Coast, Southern Pines and Prairie & Sand Hills, each with a `relief` record and
+//     `turfEase` in biomes.js (every number PLACED, tuned on tools/land-map.mjs's hillshades). Their
+//     land is made before any hole and the holes are found on it, so every course on them changes:
+//     the land, the routing, the holes, and with them generators 107-113's rules (landing patches,
+//     ponds clear of the landing, the eased rumple, par 3s of four kinds, the carry ground, the tee
+//     frame). The fingerprint moved those four only; the Pacific Northwest is switched alone later.
+export const GENERATOR_VERSION=114;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

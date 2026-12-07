@@ -73,7 +73,7 @@ const YARD = .9144;
 //              valleys of about this spacing
 //    cell      metres a carving cell
 //    wander    how far a channel strays (carve's heavy-tailed step cost)
-//    low       share of the ground that is outlet lowland (0 on all three)
+//    low       share of the ground that is outlet lowland (0 on every record)
 //    line      half-width, in noise units, of the trunk lines that are the
 //              outlets: valleys are carved up from them and join into networks
 //              (border-only outlets left one plateau; lowland patches drained

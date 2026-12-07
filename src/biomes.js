@@ -1247,10 +1247,42 @@ const TERRAIN = {
  // stand behind them as the ring; the gorges and rock this had before put a
  // canyon under every hole.
  redwood: {landform: {type: 'steps', scale: 420, height: 7, steps: 2, riser: .16, from: .3, to: .85, ledge: 0, reach: 70,
-  kinds: {a: 'rock'}, gates: {a: gate(12, 12)}}, hills: {base: 22, severity: 26, reach: 75}},
+  kinds: {a: 'rock'}, gates: {a: gate(12, 12)}}, hills: {base: 22, severity: 26, reach: 75},
+  // LAND FIRST (piece 6, part 1, step 10, batch (a); generator 114; see
+  // Classic Parkland below). One broad river valley, not a network of draws:
+  // the widest spacing of the four and the broadest, softest floors (floor .25,
+  // blur 4), never a gorge; the strongest shelves (mix .6), the river's
+  // terraces being the landscape; no kettles on a floodplain. Every number
+  // PLACED, from the brief's first round and tools/land-map.mjs's hillshades
+  // (seed FAIRWAY, 18 holes), kept as drawn.
+  landFirst: true,
+  // The rumple off mown ground, all of it (Classic Parkland's). PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 11, spacing: 400, cell: 20, wander: 4, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .25, blur: 4, stretch: 1.6, along: 'z'},
+   shelves: {steps: 2, riser: .3, mix: .6},
+   hollows: null,
+   hills: .5, roll: .5,
+  }},
  // Hummocky moraine, kettles holding bog, an esker, granite breaking through.
  northwoods: {landform: {type: 'glacial', hummock: 7, cell: 160, chance: .5, radius: [25, 55], size: [4, 9], esker: 220, eskerHeight: 6, reach: 70,
-  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(10, 10), b: gate(10, 12)}}, groundTints: {native: '#8a8a50'}},
+  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(10, 10), b: gate(10, 12)}}, groundTints: {native: '#8a8a50'},
+  // LAND FIRST (generator 114; see Classic Parkland below). Moraine is chaotic
+  // more than valleyed: valleys shallower than Parkland's (10 m) and tighter
+  // (260 m), meltwater channels winding most of the four (wander 7), light
+  // shelves. Kettles are its character, but the recipe already scatters its
+  // own (chance .5 on a 160 m cell): the brief's hollows (chance .45, 2-4 m)
+  // pocked the hillshade with small round pits and 2.5% of the box held water,
+  // so they are fewer, broader and shallower (chance .3, 30-55 m, 1.5-3 m:
+  // 1.4% closed). Every number PLACED.
+  landFirst: true,
+  turfEase: 1,
+  relief: {
+   valley: {depth: 10, spacing: 260, cell: 20, wander: 7, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .12, blur: 3, stretch: 1, along: null},
+   shelves: {steps: 2, riser: .35, mix: .2},
+   hollows: {cell: 200, chance: .3, radius: [30, 55], size: [1.5, 3]},
+   hills: .5, roll: .5,
+  }},
  parkland: {landform: {type: 'glacial', hummock: 4, cell: 200, chance: .3, radius: [25, 50], size: [3, 6], esker: 260, eskerHeight: 3, reach: 70,
   kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 10), b: gate(12, 12)}},
   // LAND FIRST (piece 6, part 1, step 6; generator 106): the land is made
@@ -1278,7 +1310,25 @@ const TERRAIN = {
    // the valleys still connected in the hillshade, 0.8% of the box closed.
    hills: .5, roll: .5,
   }},
- southpines: {landform: {type: 'sandridges', scale: 240, height: 9, bare: .84, reach: 60, kinds: {a: 'waste'}, gates: {a: gate(12, 12)}}},
+ southpines: {landform: {type: 'sandridges', scale: 240, height: 9, bare: .84, reach: 60, kinds: {a: 'waste'}, gates: {a: gate(12, 12)}},
+  // LAND FIRST (generator 114; see Classic Parkland above). The Sandhills roll
+  // more than they valley: the shallowest valleys of the four (9 m), barely a
+  // shelf (sand does not hold a terrace), no kettles. The brief's first round
+  // (floor .18, blur 3, roll .5) drew round knobs on wide flat floors, 63% of
+  // the box under 5% slope and 1.9% a good green site; with narrower, softer
+  // floors (.08, blur 4) and more of the base roll (.75) the floors roll, 60%
+  // and 2.6%. A round changing several together (spacing 260, floor .1,
+  // stretch 1.8 along z, hills .5, roll .6) was flatter still (77%, 0.9%).
+  // Every number PLACED.
+  landFirst: true,
+  // Pinehurst's fairways are mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 9, spacing: 280, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .08, blur: 4, stretch: 1, along: null},
+   shelves: {steps: 2, riser: .35, mix: .15},
+   hollows: null,
+   hills: .6, roll: .75,
+  }},
  // Desert Mountain: long, wide, joined granite ranges (`range`) with boulder-piled upper slopes,
  // the holes in the draws between them, rising close beside the play (reach 26 m); one big
  // mountain shaped on Superstition Mountain past the course (`ringMassif`); a rocky outcrop
@@ -1422,7 +1472,26 @@ const TERRAIN = {
  // Prairie and Sand Hills: the Sand Hills' dunes, a touch broader and lower (PLACED, and apart from
  // the Sand Hills' own while both stand).
  prairie: {landform: {type: 'dunes', scale: 260, hummock: 50, height: 13, marram: .5, heather: 0,
-  kinds: {a: 'native'}, gates: {a: gate(9, 14)}}, hills: {base: 24, severity: 18, reach: 70}},
+  kinds: {a: 'native'}, gates: {a: gate(9, 14)}}, hills: {base: 24, severity: 18, reach: 70},
+  // LAND FIRST (generator 114; see Classic Parkland above). Seaside Links'
+  // network, deeper (the Sand Hills stand taller than a links), the interdune
+  // swales running WITH the dune crests: the recipe draws its crests along x
+  // (landforms.js `dunes`), so the recipe is turned a quarter (`turn`) and the
+  // valleys stretched along z with it. No shelves (dunes have none); a few
+  // blowout and wet-meadow hollows, Seaside's slacks a little more. The roll
+  // between Parkland's and Seaside's: the dunes carry the relief, but this is
+  // inland ground at the usual base height. Every number PLACED.
+  landFirst: true,
+  // A Sand Hills fairway keeps some of its ripple, as Seaside Links' does
+  // (Seaside's value, the owner's pick kept there). PLACED.
+  turfEase: .6,
+  relief: {
+   valley: {depth: 12, spacing: 240, cell: 20, wander: 4, low: 0, line: .035, trunk: 1.2, h0: 1.3, floor: .15, blur: 3, stretch: 2, along: 'z'},
+   shelves: null,
+   hollows: {cell: 220, chance: .25, radius: [25, 45], size: [1.5, 3]},
+   hills: .5, roll: .4,
+   turn: Math.PI / 2,
+  }},
  flpalms: {landform: {type: 'lowland', scale: 380, levee: 1, hollow: 1.2, swamp: .5, reach: 50, kinds: {a: 'native'}, gates: {a: gate(12, 12)}},
   hills: {base: 5, severity: 6, reach: 60}, baseRoll: .25},
  // Napa's valley floor between the Mayacamas and the Vaca ranges: alluvial

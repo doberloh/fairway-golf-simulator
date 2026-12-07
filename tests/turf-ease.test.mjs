@@ -55,7 +55,8 @@ test('the mask is the same whatever order the holes come in', () => {
 // all of a fairway (of some 300 centre-line points per course here, none lies 120 m from every tee,
 // 32 m outside every landing core and 70 m from every pond and green), so the identity is held on
 // `land`. Rock-tee perches and the coast are laid on after the easing and are kept out.
-for (const biome of ['parkland', 'seaside', 'dmountain']) test(`the rumple eased under the fairway, kept off it: ${biome}`, () => {
+// Batch (a)'s four since generator 114 (piece 6, step 10).
+for (const biome of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie']) test(`the rumple eased under the fairway, kept off it: ${biome}`, () => {
  const settings = {seed: 'FAIRWAY', holes: 9, biome}, w = world(settings), laid = layoutCourse(settings), M = laid.model, K = biomeOf(biome).turfEase;
  assert.ok(K > 0, `${biome} has no turfEase`);
  const plain = (x, z) => !(M.coast && M.coast.share(x, z) > 0) && !(w.perches || []).some(q => Math.sqrt((q.cx - x) ** 2 + (q.cz - z) ** 2) < q.L + q.r + 20);

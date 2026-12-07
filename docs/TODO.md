@@ -1544,7 +1544,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     model (src/land-shape.js), the reading of it (src/land-read.js), a
     hole's line with up to two bends (`holeLine`'s shape), the hole
     finder (src/hole-finder.js) and course.js `layoutCourse`. The other
-    twelve landscapes have not moved. Figures: RESEARCH.md, *Land first,
+    twelve landscapes did not move at that step (four more were switched
+    at generator 114, below). Figures: RESEARCH.md, *Land first,
     switched on for three landscapes*. **Step 7 is built: the smoothed
     strip removed (generator 107, 6 December 2026)**: on the three
     landscapes the land is the land model's own, nothing eased under a
@@ -1601,8 +1602,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     rough reaching back on the rest, the forward tee facing 40 m of it
     at most; Classic Parkland's "open only" record changes nothing on
     the seeds counted (its native field lies away from the strips); the
-    other twelve landscapes' records are written for when they are
-    switched. Pictured for the owner at generator 113; (3) **trees closer round the tees** (generator 112):
+    other landscapes' records were written for when they are switched
+    (read on batch (a)'s four since generator 114, below). Pictured for the owner at generator 113; (3) **trees closer round the tees** (generator 112):
     BUILT, counted and tested, not seen in the game (RESEARCH.md, *The
     tee frame (generator 112)*): on a land-first course two more trees
     are offered 6.8 to 20 m from a tee beside each candidate of the open
@@ -1744,8 +1745,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     - **Settled, not open:** on a land-first hole the tees may step up
       the hill (the owner, 6 December 2026, 5:27 pm, on the work page: "A:
       Yes. The tees step up the hill, as on real climbing holes"); the
-      other twelve landscapes keep the old rule until they are switched.
-    - **On the three switched landscapes the Course footprint choice is
+      landscapes not yet switched (eight since generator 114) keep the old
+      rule until they are.
+    - **On the seven switched landscapes the Course footprint choice is
       not read** (PLAYING.md says so). Drawing the layout replaces the
       ready-made shapes in a later part; until then the control does
       nothing there. To be told to the owner with the first pictures.
@@ -1759,6 +1761,33 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     - `tests/surround-sides.test.mjs` borrows a Pacific Northwest world
       as land now; when that landscape switches (step 10) it needs a
       land of its own.
+    - **Step 10, batch (a), the first sub-step is built: Northern Woods,
+      the Redwood Coast, Southern Pines and Prairie & Sand Hills are land
+      first (generator 114, 7 December 2026)**, each with a `relief`
+      record and `turfEase` in biomes.js (every number PLACED; Northern
+      Woods' hollows and Southern Pines' floors and roll changed from the
+      brief's first round on the hillshades); generators 107-113's rules
+      (landing patches, ponds clear of the landing, the eased rumple, par
+      3s of four kinds, the carry ground, the tee frame) now act on them.
+      The fingerprint moved those four only. Figures: RESEARCH.md, *Batch
+      (a): Northwoods, Redwood Coast, Southern Pines and Prairie made land
+      first (generator 114)*. **Not seen in the game by anyone; no
+      pictures made for the owner yet** (the hillshades are local,
+      `bench/land-map/batch-a/`): pictures owed. The test files that meet
+      the four pass (three changed for an old assumption, named in
+      RESEARCH), the two `paths` tests named above still red; the whole
+      suite and smoke not run (at the gate). The wait for an 18 grew about
+      a second on each (21 to 31%), under the PLACED massive line.
+      **Open from it:** Northern Woods FAIRWAY and S1, the Redwood Coast
+      S4 and Southern Pines S2 at 18 holes each have two holes on fallback
+      rung 3 (the plan's line is one in 18); Southern Pines S5's 9th at 9
+      holes with water on tips 4 landing points toward a RIVER 16-20 m
+      down a 19-27% fall (generator 108 keeps ponds clear, not rivers or
+      creeks; for the water's part); blind tee shots on the four 17 of
+      1,080 at 18 holes (the three 9 of 810), and landing zones over 15%
+      away from a hazard 24 (the three 14). **Next: the Pacific Northwest
+      alone** (generator 115; the default and Challenge Course, the
+      elevation question, the old-path tests that use it).
     Next: the gate (whole suite, whole smoke) and pictures. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of

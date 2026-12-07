@@ -11,7 +11,8 @@ import {YARD} from '../src/physics.js';
 // what is built is what was found, that the world, the course picture and the
 // layout agree, and that the holes keep off each other and the sea.
 
-const LAND_FIRST = ['parkland', 'seaside', 'dmountain'];
+// Batch (a)'s four since generator 114 (piece 6, step 10).
+const LAND_FIRST = ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie'];
 // PLACED from the figures this test prints (seed FAIRWAY, 9 and 18 holes, 6
 // December 2026): how far a built hole's green and line may stand from the
 // finder's. The built line carries the hole's own small wiggles and its drawn
@@ -145,7 +146,7 @@ test('the card before the course: forward tees on the plan against the built cou
   });
  }
  const worst = Math.max(...gaps), mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
- console.log(`land-first: forward tees, the plan's card against the built course over three 18s: worst ${worst.toFixed(1)} yd, mean ${mean.toFixed(2)} yd (${gaps.length} tees)`);
+ console.log(`land-first: forward tees, the plan's card against the built course over ${LAND_FIRST.length} 18s: worst ${worst.toFixed(1)} yd, mean ${mean.toFixed(2)} yd (${gaps.length} tees)`);
  assert.ok(Number.isFinite(worst));
  // And the back tee's yards are the plan's within the measure's own rounding.
  for (const biome of LAND_FIRST) {

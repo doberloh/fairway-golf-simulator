@@ -124,9 +124,11 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // off the tee inverted them. Measured over 270 holes: 34% had at least one tee
  // stacked backwards, worst single step 2.9 m.
  // On the landscapes not yet made land first (piece 6). Seaside, which this used, is land first
- // since generator 106; Northwoods takes its place (6 December 2026, piece 6, part 1, step 7).
+ // since generator 106; Northwoods took its place (6 December 2026, piece 6, part 1, step 7), and
+ // is land first itself since generator 114 (step 10, batch (a)): California Coast, the last
+ // landscape to be switched, takes its place, and Northwoods joins the land-first half below.
  let backwards=0,tees=0,lifted=0;
- for(const biome of ['pacnw','mountains','northwoods']) for(const seed of ['T1','T2','T3']){
+ for(const biome of ['pacnw','mountains','calcoast']) for(const seed of ['T1','T2','T3']){
   const w=generateWorld({seed,biome,holes:9,trees:0});
   for(const h of w.holes){
    // Object key order is back tee first.
@@ -152,7 +154,7 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // generator's own record of each pad (`teeSites`: `site` before the order rule, `level` after,
  // `lift`). Anything else below the tee in front is a fault, as it always was.
  let stepped=0,landTees=0,unexplained=0;
- for(const biome of ['parkland','seaside','dmountain']) for(const seed of ['T1','T2']){
+ for(const biome of ['parkland','seaside','dmountain','northwoods']) for(const seed of ['T1','T2']){
   const w=generateWorld({seed,biome,holes:9,trees:0});
   for(const h of w.holes){
    assert.notEqual(h.teeBase,undefined,`${biome} is land first`);

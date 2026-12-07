@@ -2521,7 +2521,7 @@ export function* generateWorldSteps(settings={},options={}){
     // driving range's mats stand side by side by design, so a mat's front limit can lie behind its
     // home and it falls back here (ungated, tests/range went red: a golfer no longer played off the
     // centre mat); the
-    // other twelve landscapes keep the old fallback until they are switched.
+    // landscapes not yet switched keep the old fallback until they are.
     const fz=landM?Math.min(home.z,frontLimit):home.z,g=survey(home.x,fz);
     best={cx:home.x,cz:fz,level:g.mid,g};
    }
