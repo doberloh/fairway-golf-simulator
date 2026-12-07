@@ -1775,9 +1775,22 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       pictures made for the owner yet** (the hillshades are local,
       `bench/land-map/batch-a/`): pictures owed. The test files that meet
       the four pass (three changed for an old assumption, named in
-      RESEARCH), the two `paths` tests named above still red; the whole
-      suite and smoke not run (at the gate). The wait for an 18 grew about
+      RESEARCH), the two `paths` tests named above still red. **The whole
+      suite and the whole smoke run were made on it with the card free (7
+      December 2026):** 2,347 tests in 299 files, red the two `paths`
+      tests and nothing else; smoke 55 of 55, `online-again` failing
+      beside the others ("waited 5s for the putt to start", on a Surprise
+      me course) and passing alone. The wait for an 18 grew about
       a second on each (21 to 31%), under the PLACED massive line.
+      **Pictured for the owner (7 December 2026, seed FAIRWAY, 9 holes,
+      the looks page); seen by the session in six of the 48 pictures, not
+      played by anyone.** **Seen in them, a fault of the look:** on
+      Southern Pines the waste sand between the forward tee and the
+      fairway (the carry ground's strip, generator 111's form) is a
+      straight-edged white band across the hole; the same shape lies
+      under Seaside Links' and Prairie's native grass, where it shows
+      little. Put to the owner on the work page (soften it, leave it, or
+      no sand there); not changed.
       **Open from it:** Northern Woods FAIRWAY and S1, the Redwood Coast
       S4 and Southern Pines S2 at 18 holes each have two holes on fallback
       rung 3 (the plan's line is one in 18); Southern Pines S5's 9th at 9
