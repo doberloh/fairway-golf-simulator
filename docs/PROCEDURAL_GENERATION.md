@@ -22,7 +22,7 @@ every generated course: *The world round the holes*, at the end of this file.
 7. **Route the whole course.** The chosen footprint provides a seed-varied guiding curve: an organic sweep, elongated loop, crescent, winding ribbon, original square, figure eight, butterfly, clover, spiral, horseshoe, rounded triangle, diamond, coastal sweep or island chain. The dropdown includes small selectable SVG previews. These guide overall land use rather than prescribing individual hole shapes. Seeded candidate positions and bearings place holes near the preceding green. Corridor clearance checks reject overlaps; distance from the guiding curve, progression, compactness and walking distance guide the choice. A fallback expands the footprint if a tight placement fails. This remains a heuristic, not a certified golf-course safety or architecture model.
 8. **Build one landscape.** Regional landform rules create ridges, dunes, channels and biome vegetation around the routed holes. One connected mesh carries all playing surfaces. Extra detail around greens, bunkers, pond beds/shorelines and flowing channels joins the wider terrain without cracks. The distant landscape shares the detailed ground’s perimeter vertices, eliminating exposed rectangular tile edges (what stands out there is in *Past the property line*, at the end). Trees grow around the routed corridors, giving the course an irregular outer woodland boundary. Ball contact, shading, hazard boundaries and maps consume the same course data.
 
-## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110; the ground between the tees and the fairway, generator 111; four more landscapes, generator 114; the Pacific Northwest, the default, generator 115; Florida Palms, Desert Resort and Hawaiian Resort, generator 116; Lowcountry and Gulf and its marsh, generator 117; Hawaiian Resort bolder, generator 118)
+## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110; the ground between the tees and the fairway, generator 111; four more landscapes, generator 114; the Pacific Northwest, the default, generator 115; Florida Palms, Desert Resort and Hawaiian Resort, generator 116; Lowcountry and Gulf and its marsh, generator 117; Hawaiian Resort bolder, generator 118; the Lowcountry's high marsh and creeks, generator 119)
 
 On Classic Parkland, Seaside Links and Desert Mountain (biomes.js
 `landFirst`, since generator 106), Northern Woods, the Redwood Coast,
@@ -68,7 +68,16 @@ hole's fairway and semi-rough is capped where the marsh's share reaches
 m, while the layout and the heights stay as found. A green's own semi
 collar is not cut, and a few greens' edges reach the marsh (RESEARCH.md,
 generator 117). Thresholds PLACED and tuned: `from` .6, `to` .68, `core` .7
-(RESEARCH.md, generator 117). In order (course.js `layoutCourse`, then
+(RESEARCH.md, generator 117). **Since generator 119** (the owner: "More
+marsh among the holes, closer to play"; the creeks "need to have rougher
+edges and be less circular"): the cordgrass's gate opens at the
+corridor's edge (0 + 4 m, was 12 + 12), a high marsh of cordgrass lies on
+the ground just above the marsh (`tide.paint`: the same noise from .5,
+painted only -- not levelled, not closed to the holes, so no hole moves
+for it), and the tidal creeks (`tide.creeks`) wander, break into open
+runs that narrow to their heads, carry rough banks and hang branches off
+their trunks, in place of the contour lines of a smooth noise that drew
+rings and even arcs (RESEARCH.md, generator 119). In order (course.js `layoutCourse`, then
 `generateWorldSteps`):
 
 1. **The land.** The land model (src/land-shape.js) makes the whole
@@ -180,8 +189,9 @@ Pines and Prairie made land first (generator 114)*, *The Pacific
 Northwest made land first (generator 115)* and *Batch (b) and (c):
 Florida Palms, Desert Resort and Hawaiian Resort made land first
 (generator 116)* and *Lowcountry and Gulf made land first, its marsh
-placed before the holes (generator 117)* and *Hawaiian Resort bolder
-(generator 118)*.
+placed before the holes (generator 117)*, *Hawaiian Resort bolder
+(generator 118)* and *The Lowcountry's high marsh and tidal creeks
+(generator 119)*.
 
 ## Why keep rules?
 
@@ -396,7 +406,9 @@ from what lies between the holes on real courses of its kind
   creeks cut through it below the sea, which `sea` fills -- generator 80;
   since generator 117 the marsh is its own field, `tideMarshOf`, laid by
   the land model before any hole, the whole marsh bare of trees and the
-  holes kept off it).
+  holes kept off it; since generator 119 its creeks are `tide.creeks`'
+  wandering, branching runs and a high marsh of cordgrass, `tide.paint`,
+  lies just above it).
   A recipe's `level` SETS the ground to a height, where `lift` adds to it:
   on the old path faded in from play as the lift is; on a land-first
   landscape laid on the whole land by the land model, which keeps macro +

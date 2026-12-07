@@ -776,7 +776,47 @@ const RECIPES = {
    const w = half * (.7 + .6 * fbm(x / 500, z / 500, salt + 5, 2));
    return 1 - smooth(w * .45, w, d);
   };
-  const creek = (x, z) => Math.max(channel(x, z, t.scale, t.width, s3), .85 * channel(x, z, t.scale * .42, t.width * .6, s4));
+  let creek = (x, z) => Math.max(channel(x, z, t.scale, t.width, s3), .85 * channel(x, z, t.scale * .42, t.width * .6, s4));
+  // TIDAL CREEKS THAT READ AS CREEKS FROM ABOVE (`tide.creeks`, optional; the owner, 7 December
+  // 2026: the "swoopy/swirly" water "need to have rougher edges and be less circular"). The 117
+  // creeks are contour lines of a smooth noise, so they close into rings and run at an even
+  // width. With `creeks` set:
+  //  - the trunk is its own line (`scale` m, `width` in noise units, as `tide.scale`/`width`),
+  //    warped again at a finer scale (`warp`, in noise units, over `warpScale` m), so it
+  //    wanders instead of sweeping;
+  //  - it runs only where a third noise passes `breakAt` (over `breakScale` m), widening over
+  //    `taper` of that noise, so a ring is broken into open runs, each narrowing to its head;
+  //  - its width follows how deep into the marsh it lies (`coreOf`: narrow toward the marsh's
+  //    edge, widest in its middle), and its banks are rough (`bank`, a share of the width, over
+  //    `bankScale` m);
+  //  - branches (`branchScale` and `branchWidth`, shares of the trunk's) run only within `reach`
+  //    (noise units) of a trunk, so they hang off it as tributaries rather than lying loose.
+  // One function, read by the level (heights, so water, paint and the lie) and the trees, as
+  // before. Absent: the creeks are exactly 117's. Every number PLACED where set.
+  const K = t.creeks;
+  if (K) {
+   const sw = saltOf(seed, 'tidewarp'), sb = saltOf(seed, 'tidebank'), sk = saltOf(seed, 'tidebreak');
+   const line = (x, z, scale, salt) => {
+    const wx = (fbm(x / (scale * 2.2), z / (scale * 2.2), salt + 2, 2) - .5) * 2 + K.warp * (fbm(x / K.warpScale, z / K.warpScale, sw + salt, 2) - .5);
+    const wz = K.warp * (fbm(x / K.warpScale + 7.3, z / K.warpScale - 3.1, sw + salt + 1, 2) - .5);
+    return Math.abs(fbm(x / scale + wx, z / scale + wz, salt, 2) - .5);
+   };
+   creek = (x, z, mk = marsh(x, z)) => {
+    const k = coreOf(mk);
+    if (k <= 0) return 0;
+    const run = smooth(K.breakAt, K.breakAt + K.taper, fbm(x / K.breakScale, z / K.breakScale, sk, 2));
+    if (run <= 0) return 0;
+    const rough = 1 + K.bank * 2 * (fbm(x / K.bankScale, z / K.bankScale, sb, 2) - .5);
+    const w = K.width * (.7 + .6 * fbm(x / 500, z / 500, s3 + 5, 2)) * rough * run * (.35 + .65 * k);
+    const dT = line(x, z, K.scale, s3);
+    const trunk = 1 - smooth(w * .45, w, dT);
+    if (!(K.reach > 0)) return trunk;
+    const near = 1 - smooth(K.reach * .5, K.reach, dT);
+    if (near <= 0) return trunk;
+    const wb = w * K.branchWidth * near, dB = line(x, z, K.scale * K.branchScale, s4);
+    return Math.max(trunk, .85 * (1 - smooth(wb * .45, wb, dB)));
+   };
+  }
   // Affine in `y` (y times a factor plus a constant), so land-shape.js can
   // level `macro` and `full` alike and keep macro + micro = full.
   out.level = (x, z, y, fade) => {
@@ -784,16 +824,22 @@ const RECIPES = {
    if (m <= 0) return y;
    const flat = y + (t.marsh + .3 * (fbm(x / 60, z / 60, s3 + 7, 2) - .5) - y) * m;
    const k = coreOf(mk);
-   const c = k > 0 ? creek(x, z) * k * fade : 0;
+   const c = k > 0 ? creek(x, z, mk) * k * fade : 0;
    return c > 0 ? flat + (t.bed - flat) * c : flat;
   };
-  // The marsh's cordgrass is the native paint (channel a).
-  out.raw = (x, z) => [marsh(x, z), 0];
+  // The marsh's cordgrass is the native paint (channel a). THE HIGH MARSH (`tide.paint`, optional;
+  // the owner, 7 December 2026: "More marsh among the holes, closer to play"): the cordgrass also
+  // on the ground just above the marsh, from the lower threshold `paint` of the same noise -- not
+  // laid level, not closed to the holes (the finder reads `rangeShareOf`, the marsh alone), so it
+  // reaches in among the holes without moving one. Absent: the paint is the marsh, as at 117.
+  // PLACED where set.
+  const high = t.paint != null ? tideMarshOf(o, seed, t.paint) : null;
+  out.raw = high ? (x, z) => [high(x, z), 0] : (x, z) => [marsh(x, z), 0];
   // No trees on the marsh: cordgrass to the creeks, the live oaks on the
   // hammocks above it (the first pictures stood the creeks in woods). Until
   // 116 only the marsh's core was kept clear; now the whole marsh, as the
   // holes keep off all of it.
-  out.treeKeep = (x, z) => { const mk = marsh(x, z); return mk <= 0 ? 1 : 1 - Math.max(creek(x, z), .9) * mk; };
+  out.treeKeep = (x, z) => { const mk = marsh(x, z); return mk <= 0 ? 1 : 1 - Math.max(creek(x, z, mk), .9) * mk; };
   return out;
  },
  // PLAYAS: the Llano Estacado -- a tableland so flat the roll is a few
@@ -931,10 +977,14 @@ export function formationShareOf(o, seed) {
 // swamp's own thresholds). Null for any other recipe. Read by the recipe
 // (level, paint, creeks, trees) and, through `rangeShareOf`, by the hole
 // finder and the land reader.
-export function tideMarshOf(o, seed) {
+export function tideMarshOf(o, seed, lower) {
  const t = o?.tide;
  if (o?.type !== 'lowland' || !t) return null;
- const s2 = saltOf(seed, 'swamp'), from = t.from ?? o.swamp, to = t.to ?? o.swamp + .1;
+ // `lower` (the recipe's high marsh, `tide.paint`, generator 119): the same noise from a lower
+ // threshold. (A finer noise added for fingers and pockets of marsh among the holes was tried for
+ // 119 and not kept: it sent more courses to the finder's rung 4 and put no more marsh inside the
+ // holes' hull; RESEARCH.md, generator 119.)
+ const s2 = saltOf(seed, 'swamp'), from = lower ?? t.from ?? o.swamp, to = t.to ?? o.swamp + .1;
  return (x, z) => smooth(from, to, fbm(x / 180, z / 180, s2, 3));
 }
 

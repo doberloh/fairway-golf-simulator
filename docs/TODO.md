@@ -2092,8 +2092,47 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         beside it.
       - tests/carpet-wiring's Hawaiian Resort colony pin (380,674, counted
         at 116) still passes; not re-counted on the 118 course.
-    **Next:** this step (118) through its pictures, then the softened
-    ground between tee and fairway (119; the owner's answer: "A: Soften
+    - **The Lowcountry's high marsh and tidal creeks are built and
+      measured, not yet through the gate (generator 119, 7 December
+      2026)**, at the owner's answer on the 117 pictures ("C: More marsh
+      among the holes, closer to play, and show me again"; the creeks
+      "need to have rougher edges and be less circular"). Record only in
+      biomes.js plus new optional fields read by landforms.js (absent,
+      a record builds as at 118: the fingerprint, with the code in and
+      the record untouched, was clean): the cordgrass's gate 12 + 12 m to
+      0 + 4 m; a high marsh of cordgrass just above the marsh
+      (`tide.paint` .5, paint only, no hole moves for it); and creeks
+      that wander, break into open runs narrowing to their heads, with
+      rough banks and branches (`tide.creeks`). The marsh field is
+      117's: fingers and lower thresholds sent more courses to rung 4.
+      On W01-W40: the cordgrass on the ground 0-30 m outside the
+      corridors about 20% against 5% (medians); rung 4 on 0 of 40 at 9
+      holes and 2 of 40 at 18 (W27, W32); nothing in play under 0.9 m;
+      the fingerprint moved Lowcountry and Gulf only (saved at 119); the
+      bench's rules all clear; the test files that meet it pass. Figures:
+      RESEARCH.md, *The Lowcountry's high marsh and tidal creeks
+      (generator 119)*. The wait for an 18 about 7% shorter (5.0 s
+      against 5.4 s). Pictured by the builder (`p6-lg-r5`, seed FAIRWAY,
+      9 holes). **Not seen by the owner; frames not measured.**
+      **Open from it:**
+      - **One fairway is cut under 18 m**: W20 at 18 holes, hole 1, 17.1 m
+        where it was 31.7 m (the session's target missed by 0.9 m).
+      - **Rung 4 is still a lottery that each creek or marsh change
+        re-draws**: two 18-hole courses of 40 now (W27, W32; 117 had
+        W14). Decoupling the finder's reading from the creeks (the land
+        model's `macro` without them) would free the creeks' look from
+        it, but moves the turf easing near the cut edges; not built, for
+        the session.
+      - Greens and fringes reach the marsh on 6 holes of the 40 9-hole
+        courses and 12 of the 40 18-hole ones (a finder matter, as at
+        117); a green's own semi collar on the marsh is not cut.
+      - Thin creek heads still draw as dark dashes on the ground's grid in
+        places; a minimum width that closed them sent a third course to
+        rung 4 and was dropped.
+      - Trees stand on the high marsh (the trees read the marsh alone).
+        For the pictures.
+    **Next:** 118 and 119 through their pictures, then the softened
+    ground between tee and fairway (120; the owner's answer: "A: Soften
     it: uneven edges and rounded ends, like natural sandy waste"), then
     Mountain, Badlands and California Coast (batch (d)), then step 11, the
     old path's removal. The owner's

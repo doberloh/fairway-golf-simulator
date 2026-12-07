@@ -1613,8 +1613,22 @@ const TERRAIN = {
  // sent one course to rung 4 (a knife edge: the finder is that sensitive to the marsh's rim);
  // .59/.69 left a play point under 0.3 m; .6/.68 with core .5 two under 0.9 m. .6/.68 with core .7
  // met every target.
- lowgulf: {landform: {type: 'lowland', scale: 300, levee: 1, hollow: 1, swamp: .46, reach: 50, kinds: {a: 'native'}, gates: {a: gate(12, 12)},
-  tide: {marsh: 1.9, bed: -2, scale: 260, width: .028, from: .6, to: .68, core: .7}},
+ // GENERATOR 119 (the owner on the pictures, 7 December 2026: "More marsh among the holes, closer to
+ // play", and of the creeks: "rougher edges and be less circular"). Three record changes, every
+ // number PLACED (RESEARCH.md, generator 119, has the trials):
+ //  - `gates.a` 12 + 12 -> 0 + 4: the cordgrass now comes up to the hole's corridor (from its edge,
+ //    full 4 m out) instead of 12-24 m short of it, where the marsh is;
+ //  - `tide.paint` .5: the high marsh, the cordgrass on the ground just above the marsh (the same
+ //    noise from .5 where the marsh starts at .6), not laid level and not closed to the holes, so
+ //    it reaches in among them and no hole moves for it;
+ //  - `tide.creeks`: tidal creeks that wander, break into open runs narrowing to their heads, carry
+ //    rough banks and hang branches off their trunks (landforms.js `lowland`), in place of the 117
+ //    contour lines.
+ // The marsh itself (from, to, core) is 117's: a finer noise for fingers of marsh, and lower
+ // thresholds, sent more courses to the finder's rung 4.
+ lowgulf: {landform: {type: 'lowland', scale: 300, levee: 1, hollow: 1, swamp: .46, reach: 50, kinds: {a: 'native'}, gates: {a: gate(0, 4)},
+  tide: {marsh: 1.9, bed: -2, scale: 260, width: .028, from: .6, to: .68, core: .7, paint: .5,
+   creeks: {scale: 150, width: .03, warp: .18, warpScale: 40, breakScale: 240, breakAt: .33, taper: .25, bank: .35, bankScale: 8, branchScale: .38, branchWidth: .5, reach: .16}}},
   // LAND FIRST (piece 6, part 1, step 10; generator 117; see Classic Parkland above). The hammock
   // ground between the marsh is nearly flat and must stay shallow: it stands only 4 m up
   // (`baseHeight`), and on a `sea` landscape anything under 0 is sea and under 0.9 m reads as sand,

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {world} from './worlds.mjs';
 import {biomeOf} from '../src/biomes.js';
-import {tideMarshOf} from '../src/landforms.js';
+import {tideMarshOf, landformOf} from '../src/landforms.js';
 import {layoutCourse, generateWorld, fairwayWidth, MARSH_CUT} from '../src/course.js';
 
 // LOWCOUNTRY AND GULF'S HOLES KEEP OUT OF THE MARSH, AND MANY RUN ALONG ITS EDGE (generator 117;
@@ -104,5 +104,37 @@ test('the Lowcountry\'s driving range builds, with no marsh, no ground field and
   assert.ok(play > 1000, `${seed}: only ${play} play cells`);
   assert.equal(low, 0, `${seed}: play under 0.9 m`);
   assert.equal(water, 0, `${seed}: water on the range`);
+ }
+});
+
+// THE HIGH MARSH AND THE CREEKS (generator 119; biomes.js `tide.paint`, `tide.creeks`). The record's
+// new fields reach only what they are for, read from the recipe as the game builds it
+// (landforms.js `landformOf`), on a 600 m square every 7 m, seeds FAIRWAY and S1:
+//  - `paint` changes the cordgrass's paint and nothing else: the level (the heights, so water) and
+//    the finder's field (`rangeShareOf`, here `tideMarshOf`) are the same with it and without it,
+//    and the paint is never less than the marsh's own share (the high marsh only adds to it);
+//  - `creeks` changes the land only inside the marsh's core (`tide.core`): wherever the marsh's
+//    share is under the core the level is the same with and without them, and no creek water (under
+//    0 on ground 4 m up) lies there.
+// Without either field a record builds as at 118: the fingerprint, run with the code in and the
+// record untouched (7 December 2026), was clean.
+test('Lowcountry and Gulf: the high marsh paints and moves nothing; the creeks stay in the marsh\'s core', () => {
+ const lf = biomeOf('lowgulf').landform, {paint, creeks, ...plain} = lf.tide;
+ assert.ok(paint != null && creeks, 'the record carries `paint` and `creeks`');
+ const core = lf.tide.core ?? .5;
+ for (const seed of ['FAIRWAY', 'S1']) {
+  const full = landformOf({landform: lf}, seed), noPaint = landformOf({landform: {...lf, tide: {...plain, creeks}}}, seed);
+  const noCreeks = landformOf({landform: {...lf, tide: {...plain, paint}}}, seed);
+  const m = tideMarshOf(lf, seed), m0 = tideMarshOf({...lf, tide: plain}, seed);
+  let checked = 0, outsideCore = 0, wetOutside = 0;
+  for (let x = -300; x <= 300; x += 7) for (let z = -300; z <= 300; z += 7) {
+   checked++;
+   assert.equal(full.level(x, z, 4, 1), noPaint.level(x, z, 4, 1), `${seed} ${x},${z}: paint moved the level`);
+   assert.equal(m(x, z), m0(x, z), `${seed} ${x},${z}: the marsh field moved`);
+   assert.ok(full.raw(x, z)[0] >= m(x, z) - 1e-12, `${seed} ${x},${z}: paint under the marsh`);
+   if (m(x, z) < core) { outsideCore++; assert.equal(full.level(x, z, 4, 1), noCreeks.level(x, z, 4, 1), `${seed} ${x},${z}: a creek outside the core`); if (full.level(x, z, 4, 1) < 0) wetOutside++; }
+  }
+  assert.ok(outsideCore > checked / 4, `${seed}: only ${outsideCore} points outside the core`);
+  assert.equal(wetOutside, 0, `${seed}: creek water outside the marsh's core`);
  }
 });

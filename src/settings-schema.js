@@ -691,7 +691,18 @@ export const SCHEMA_VERSION=50;
 //     Resort bolder (generator 118)*). The routed 27-32 m is not reached: the hole finder's 10 m
 //     climb cap. Every Hawaiian Resort course changes: the land, the holes found on it and
 //     everything built on them. The fingerprint moved Hawaiian Resort only.
-export const GENERATOR_VERSION=118;
+// 119: Lowcountry and Gulf, more marsh among the holes and creeks that read as creeks (the owner,
+//     7 December 2026, on the pictures: "More marsh among the holes, closer to play"; the creeks
+//     "need to have rougher edges and be less circular"). Its record (biomes.js, every number
+//     PLACED): the cordgrass's gate from 12 + 12 m to 0 + 4 m, so it comes up to the corridors;
+//     a high marsh of cordgrass just above the marsh (`tide.paint`), not levelled and not closed to
+//     the holes; and tidal creeks that wander, break into open runs narrowing to their heads, with
+//     rough banks and branches off the trunks (`tide.creeks`, landforms.js `lowland`), in place of
+//     contour lines. The marsh's thresholds are 117's. The creeks move the land the holes are found
+//     on, so every Lowcountry course changes. New record fields only: a record without them builds
+//     as at 118 (the fingerprint, with the code in and the record untouched, was clean). The
+//     fingerprint moved Lowcountry and Gulf only.
+export const GENERATOR_VERSION=119;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

@@ -29833,8 +29833,229 @@ was taking pictures on the card at the time, a light load on the processor;
 roll .75 had read 4.14-4.22 s an hour earlier). tests/carpet-wiring's *Florida's and
 Hawaii's stands* check met native ground in a hole's carry on its seed (the
 grass kept short there by design, 0.18 m) and now holds such points to the
-faded height (TESTING.md). Not measured: frames, the
+faded height (TESTING.md). Not measured by the builder: frames, the
 game's own wait, the whole suite, smoke, pictures.
+
+**The gate at 118 (7 December 2026, 12:21 to 12:45 pm).** The whole suite
+before the commit (6347cf81): 2,367 tests, the seven known reds; the
+fingerprint clean, Hawaiian Resort alone moved. **No smoke run of its own**:
+the change is numbers in one landscape's record, and the whole smoke run was
+made at the next step's gate (generator 119), on a build that holds both.
+**No frame measurement yet**: owed, in one job with the reworked Lowcountry.
+**Pictures** (seed FAIRWAY, 9 holes, the card free): 3 of the land as it was
+(the capture build kept at generator 117, no swap), 11 at 118
+(`bench/shots/overhaul/p6-118/hiresort`), and 11 of the bolder trial (roll
+1.2, shelves mix .45; a swapped build, retaken at 12:31 pm after the fault
+in the next entry). The session looked at ten: open rolling ground, fairways
+that climb and drop across broader swells, a pond beside two holes; nothing
+broken. On this one seed the trial does not look much bolder than 118 from
+the tees. **Put to the owner** (work page, `q-p6-hiresort-bolder`): as it is
+now (the session's recommendation), the bolder trial, or lifting the 10 m
+climb cap on this landscape; nothing said, it stays. Nobody has played it.
+
+### The swap that missed the ground workers (7 December 2026)
+
+**What was wrong.** `tools/capture/build-hooked.mjs` builds the game with
+another version of a source file swapped in (`SWAP`), for a before/after or
+a trial. It gave the swap to vite's page plugins only. The ground workers
+(`gen-pool.js` imports `./gen-worker.js?worker&inline`) are bundled apart,
+with their own plugin list (`worker.plugins`), and never saw it. The game
+builds a course twice: the page lays out the holes, plants the trees and
+stands the tees; the workers build the ground's grid and the ownership atlas
+(which surface owns each square). With a swapped generation file the two
+halves built DIFFERENT courses, and the picture was a mix: the workers' land
+and almost no mown ground under the page's trees and tee pads.
+
+**What it looked like.** The unswapped land with one stray strip of fairway
+cut off on a diagonal, pale rings where greens and bunkers were shaped, tee
+pads standing in rough; no fairways, greens or sand. No error and no console
+line: the capture reported "0 error(s)". Node measurements of the same
+record were right (the bench, the trial scripts), which is what gave it
+away: the trial course measured as an ordinary course and pictured as a
+wreck.
+
+**How long, and what it spoiled.** Since the workers were introduced; for
+piece 6 it bit every "before" made by swapping an older `src/biomes.js` over
+the working tree, because the older records route a course and the working
+tree's make the land first. **Fourteen pictures shown to the owner were
+wrong**: `p6-batch-a-113` (Northern Woods, Redwood Coast, Southern Pines,
+Prairie; 4), `p6-pacnw-114` and `p6-pacnw-114-start` (the Pacific Northwest;
+4), `p6-116-before` (Florida Palms, Desert Resort, Hawaiian Resort; 6). The
+session had looked at them and described them as the old course ("the block
+of forest that filled the middle before is gone"): that forest was the old
+course's trees standing on the new land. **Right all along**: every "now"
+picture (the working tree, no swap), the befores of 117 and 118 (capture
+builds kept from the step before, no swap), the Seaside ripple pair (a build
+of an edited tree), part 1's first befores (`p6-before`, a plain build).
+
+**The fix.** Two plugins: the swap (`load`) goes to the page and to
+`worker.plugins`; the hooks (`transform`) stay the page's. The tool's
+closing line names the bundles that took each file ("biomes-bolder.js: page
+and workers"). **The retakes** (`p6-batch-a-113r`, `p6-pacnw-114r`,
+`p6-pacnw-114r-start`, `p6-116-before-r`; 12:36 to 12:42 pm): HEAD's code
+(6347cf81; the files the working tree had modified swapped back to HEAD's)
+with the older records, the same seeds and views. The session looked at
+four: each shows the routed course with its fairways, ponds and woods. On
+the looks page each item points at its retake, marked not yet seen, and the
+wrong picture is kept, labelled, in its step's fold. The owner was told on
+the work page and in chat; their answers were each asked of a "now" picture
+and are left standing unless they say otherwise.
+
+**Not rechecked.** Swapped builds made for pieces 1 and 2 (grass, light,
+clouds, the frame attributions): they swapped drawing files (`daylight.js`,
+`weather-look.js`, `renderer.js`, `mist.js`, `world-point.js`,
+`instance-cull.js`, `textures.js`, `vegetation.js`, `physics.js`, `turf.js`)
+and, on 29 November, `biomes.js` for the lawn. Whether any of those reaches
+the workers' ground or atlas was not traced; pictures and frame figures from
+them stand as written, with this doubt.
+
+**The lesson.** A "before" is looked at as hard as an "after": it has to
+show a course. After a swapped build, read the tool's line. A capture that
+reports no error has not been checked.
+
+### The Lowcountry's high marsh and tidal creeks (generator 119)
+
+7 December 2026. The owner on the 117 pictures (work page, 11:43 am), to
+"The Lowcountry on the new land is mostly green, with the marsh at the
+edges. Is that right?": "C: More marsh among the holes, closer to play,
+and show me again", and of the creeks: they are "swoopy/swirly" and
+"need to have rougher edges and be less circular". The session's targets
+(PLACED, the session's): marsh within 40 m of nearly every hole and
+within about 25 m of the mown edge on at least half the holes; marsh in
+the ground between neighbouring holes on most courses; nothing in play
+under 0.9 m; no fairway cut under 18 m by `marshCut`; on 40 fresh
+courses (W01-W40) rung 4 on at most 2 at 18 holes and none at 9. No
+outside source; every number PLACED.
+
+**Why the 117 course read green.** On the land model the marsh (share .5
+or more) already lay within 25 m of the mown edge on 59% of holes at 9
+holes and 63% at 18, and within 40 m of the centre line on 88-89%
+(W01-W40; measured). But the cordgrass is painted only past its gate,
+12 m outside the corridor's envelope rising to full by 24 m (`gates.a`),
+so the marsh beside the holes drew as rough, and the cordgrass was 5.1%
+of the ground 0-30 m outside the corridors (median of 40 courses, 9 and
+18 holes alike). The land was nearer the owner's wish than the paint.
+
+**What was tried for more marsh among the holes, and not kept** (each on
+W01-W40 at 9 and 18 holes, the holes found on the land model, with the
+new creeks; "edge 25": holes with marsh within 25 m of the mown edge;
+"hull": the marsh's share of the ground inside the convex hull of the
+holes' centre lines, median):
+
+| trial | rung 4, 9 / 18 holes | edge 25, 9 / 18 | hull, 9 / 18 |
+|---|---|---|---|
+| 117 as committed (old creeks) | 0 / 1 | 59% / 63% | 13.1% / 14.0% |
+| new creeks only | 0 / 2 | 64% / 62% | 12.8% / 14.7% |
+| a finer noise for fingers (60 m, amp .2) | 2 / 1 | 67% / 61% | 10.6% / 13.8% |
+| fingers 60 m, amp .3 | 1 / 3 | 70% / 67% | 13.2% / 14.4% |
+| fingers 90 m, amp .25 | 1 / 2 | 66% / 65% | 12.7% / 15.0% |
+| fingers 90 m, amp .25, from .58 to .66 | 5 / 2 | 69% / 68% | 15.1% / 17.5% |
+
+**The targets fight each other here.** Any change to the marsh field
+moves the holes the frozen finder lays round it, and rung 4 is a lottery
+on this landscape: fingers put the marsh a few points nearer the holes
+but sent 1-5 courses to rung 4 at 9 holes, and the hull's marsh barely
+moved, since the finder keeps the holes out of whatever marsh there is.
+So the marsh field (`from` .6, `to` .68, `core` .7) is 117's, and the
+look is changed where it does not move a hole:
+- **`gates.a` 12 + 12 m to 0 + 4 m** (biomes.js): the cordgrass from the
+  corridor envelope's edge, full 4 m out.
+- **`tide.paint` .5 -- the high marsh**: the cordgrass also on the ground
+  just above the marsh, the same noise from .5 (the marsh from .6), in
+  the paint and the lie only (`raw` channel a; landforms.js `lowland`).
+  Not laid level, not read by `rangeShareOf`, so not closed to the holes
+  and no hole moves for it (tests/lowcountry-marsh: the level and the
+  marsh field are the same with it and without it). Trees still stand
+  on it (`treeKeep` reads the marsh alone): hammock edge.
+
+**The creeks** (`tide.creeks`, landforms.js `lowland`; absent, the 117
+creeks): a trunk line of its own (`scale` 150 m, `width` .03 noise
+units), warped a second time at 40 m (`warp` .18, `warpScale` 40), so it
+wanders; it runs only where a third noise (`breakScale` 240 m) passes
+`breakAt` .33, widening over `taper` .25 of it, so the rings of the old
+contour lines break into open runs that narrow to their heads; its width
+grows with the depth into the marsh's core and its banks are rough
+(`bank` .35 of the width, over `bankScale` 8 m); branches (`branchScale`
+.38 of the trunk's, `branchWidth` .5) run only within `reach` .16 noise
+units of a trunk, so they hang off it. Still inside `tide.core`, still to
+`tide.bed` below the sea, so water, paint and the lie follow the heights
+as before. Rounds looked at on a creek-only map (the recipe's level on
+flat ground, 1.5 km square; scratch tool): warp .6 at 60 m with break .45
+made blobs and scraps (2.0% water); scale 170, warp .15, break .38 made
+rough open runs, too few; scale 150, warp .18, break .33, reach .16 made
+branching runs that narrow (2.5% water), taken. A minimum width (thin
+heads closing rather than drawing as broken dashes on the ground's grid)
+was tried in the game and dropped: on the 40 fresh 18-hole courses it
+sent 3 to rung 4 (W05, W27, W32) and pinched two fairways under 18 m.
+
+**The proof an untouched record is unchanged**: `node
+tools/biome-fingerprint.mjs --check` with the code in and every record
+untouched (GENERATOR_VERSION 118): every landscape unchanged. With the
+record: Lowcountry and Gulf alone moved (6808ead5c5fe7156 to
+7fc54b41b21ded0a), saved at 119.
+
+**On the record as built** (W01-W40, 9 and 18 holes, built as the game
+builds them; measured 7 December 2026; 117 beside it):
+
+| | 9 holes, 119 (117) | 18 holes, 119 (117) |
+|---|---|---|
+| courses with a rung-4 hole | 0 (0) | 2: W27, W32 (1: W14) |
+| courses with 2+ rung-3 holes | 2: W26, W35 (1) | 1: W20 (4) |
+| holes on rung 1 / 2 / 3 / 4 | 35 / 0 / 12 / 0 (40 / 0 / 10 / 0) | 83 / 0 / 29 / 36 (68 / 0 / 30 / 18) |
+| holes with marsh within 25 m of the mown edge | 64% (59%) | 62% (63%) |
+| courses with half or more of them | 34 of 40 (31) | 34 (36) |
+| holes with marsh within 40 m of the centre line | 89% (88%) | 91% (89%) |
+| the marsh in the holes' hull, median | 12.8% (13.1%) | 14.7% (14.0%) |
+| cordgrass, of the property, median | 21.5% (11.4%) | 22.5% (12.5%) |
+| cordgrass, of the ground 0-30 m outside the corridors, median | 19.4% (5.1%) | 21.5% (5.1%) |
+| corridor mown on the marsh / play under 0.9 m | 0 / 0 | 0 / 0 |
+| narrowest fairway where `marshCut` bites | 19.6 m | **17.1 m: W20 hole 1** (was 31.7 m) |
+| fairway lost to the cut, per course | 0.00-0.18 ha (median 0.02) | 0.00-0.13 ha (median 0.05) |
+| green or fringe cells on the marsh (not cut) | 21 on 6 holes | 41 on 12 holes |
+
+Against the targets: marsh within 40 m of 89-91% of holes (met as
+"nearly every"); within 25 m of the mown edge on half or more of the
+holes on 34 of 40 courses (met on most, not all); the cordgrass between
+the corridors about four times 117's (the paint; the levelled marsh's
+share of the hull is unchanged); nothing in play under 0.9 m (met); rung
+4 on 0 of 40 at 9 holes and 2 of 40 at 18 (met, at the limit); **one
+fairway cut under 18 m, W20's 1st at 18 holes, 17.1 m (missed)**.
+Greens and fringes reaching the marsh: W01 7, W02 3, W07 5, W13 5, W23 8,
+W39 6 at 9 holes; W02 7, W06 7, W08 6, W09 12, W11 2, W23 17, W25 16 and
+17, W30 4, W32 11, W35 8, W36 13 at 18 (a finder matter, as at 117).
+
+**The bench** (`node tools/bench.mjs land ponds tees teeclear --tier
+landB --set biome=lowgulf`, each of S1-S5 built four times, divided by
+four; every rule clear): at 18 holes blind tee shots 0 (117: 2), landing
+zones over 15% away from a hazard 0 (6), at a hazard 10 (10), landing
+points on sand 27 (25), tipping to water 0, ponds 34 with 3 biting in
+(38, 2), tees needing work 0, stepped up the hill 3 (5); at 9 holes
+blind 0, over 15% away 0 (5), at a hazard 4 (3), on sand 8 (6), ponds 20
+(21), needing work 0 (1), stepped 2 (1). tests/carpet-wiring's colony
+count on seed overhaul: 324,586 triangles on Low and Phone (308,286 at
+117; the pin, 374,004, passes).
+
+**Pictures** (seed FAIRWAY, 9 holes; `bench/shots/overhaul/`, local):
+`p6-lg-r1` was taken from a SWAP build whose ground workers kept the
+committed record (the capture tool's fault, since fixed) and is not to
+be judged by; `p6-lg-r2` (creeks and the open gate) and `p6-lg-r3` (with
+the high marsh) and `p6-lg-r4` (with the minimum width, dropped) came
+from a scratch build that gave the swap to the workers too; `p6-lg-r5`
+is the working tree at 119. Looked at by the builder, not by the owner:
+the creeks now branch and narrow, with rough banks, and no rings are
+left in the four views; tan cordgrass lies among the holes and up to
+the rough, as on the routed course before 117; a few creek heads still
+draw as thin dark dashes on the ground's grid; trees stand on the high
+marsh; a band of rough still lies between the semi-rough and the
+cordgrass where the corridor's envelope (its wider side) reaches past
+the mown edge.
+
+**The wait when a course is made** (`tools/gen-time.mjs lowgulf`, 18
+holes, three courses, median, card free, nothing beside it; before: the
+committed 118 tree, `git archive 6347cf81` under `bench/ab/6-118-src/`):
+5.43 and 5.39 s at 118, 5.02 and 5.05 s at 119, about 7% shorter.
+
+Not measured: frames, the game's own wait, the whole suite, smoke.
 
 ### Tee complexes
 
