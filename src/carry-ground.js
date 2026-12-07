@@ -19,6 +19,18 @@
 // Since generator 113 a desert record (`side: 'gates'`) reads a nose instead
 // of a share (`carryBonus`, below; the owner's correction of 6 December 2026),
 // through the same four readers and the same two numbers a hole.
+// Since generator 121 a FILL record's strip is a seeded OUTLINE, not a straight-sided strip with
+// square ends (the owner, 7 December 2026, of Southern Pines: "A: Soften it: uneven edges and
+// rounded ends, like natural sandy waste"): `carryOutline` and `outlineValue`, below. The shape
+// lives in the BYTES the fill bake writes (course.js: the outline's value, kept where the field's
+// own is higher), which all four readers already read.
+// And since generator 121 every land-first record but the deserts' reads a NOSE too (`side:
+// 'tees'`; the owner, the same day: "We should just let whatever land type that is trying to grow
+// there to grow around the tee boxes"): behind its tip every one of the landscape's own kinds
+// grows where its field puts it, as if no corridor were there, so the corridor no longer bites the
+// rough's native grass, cordgrass, sand or rock round the tees; toward the fairway the open ground
+// closes on the nose's quarter ellipse. The same four readers, the same two numbers a hole, the
+// same `carryNose` uniform: no shader text changed.
 //
 // Every number here is PLACED, for the owner to judge on pictures (RESEARCH,
 // *Piece 6: the ground between the tees and the fairway*).
@@ -46,6 +58,32 @@ export const CARRY_SIDE = 6;
 // (the carry keeps CARRY_PART of the strip), or all the way (no carry). PLACED.
 export const CARRY_REACH = {none: .2, part: .4, full: .4};
 export const CARRY_PART = [.3, .7];
+
+// THE FILL RECORD'S OUTLINE (generator 121). Every number PLACED.
+// How far across the bake fades the outline, metres either side of its edge (the field is 1 at
+// e - RAMP, 0 at e + RAMP, 0.5 on the edge): about a texel of the ground atlas each way, so the
+// bilinear read draws a smooth contour, not a stair.
+export const OUTLINE_RAMP = 2;
+// The most a side may reach from the centre line: the corridor's half-width less the bake's ramp
+// and a metre, so the outline's value is 0 a metre inside the corridor's edge, where the bake stops
+// (`room` in course.js); the strip about as wide as the straight one was, whose lie turned 3 m
+// inside the edge (the session's ruling, 7 December 2026: "softer, not narrower").
+export const CARRY_FILL_ROOM = OUTLINE_RAMP + 1;
+// The shortest outline, metres from its back tip to its front tip: under it, no strip.
+export const OUTLINE_MIN = 12;
+// The least median room for a strip at all: a narrower one would be a ribbon.
+export const OUTLINE_MIN_ROOM = 6;
+// The strip's width as a share of its median room, drawn per hole.
+export const OUTLINE_WIDTH = [.75, .95];
+// Each end's rounding radius as a share of min(width, half the length), drawn per side and end.
+export const OUTLINE_ROUND = [.7, 1];
+// The edges' wander: two waves per side, their wavelengths in metres, their weights, and the
+// amplitude (a share of the width, capped in metres).
+export const OUTLINE_WAVES = {long: [28, 48], short: [14, 22], weights: [.6, .4], share: .2, max: 3.5};
+// The narrowest a side may pinch, as a share of the width (times the end's rounding).
+export const OUTLINE_FLOOR = .35;
+// How softly the wander meets the room's limit, metres (a smooth minimum).
+export const OUTLINE_SOFT = 2;
 
 // THE DESERT'S NOSE (generator 113). The owner, 6 December 2026, 11:44 pm, of generator 111's
 // desert strip (desert from 4 m past the forward pad, the rough cut straight across at the turf,
@@ -100,6 +138,22 @@ export function carryRule(rec, recipe) {
   if (f && kinds.has(f) && gf) lawn = gf.near + gf.ramp / 2;
   nose = {lawn: Number.isFinite(lawn) ? lawn : 0};
  }
+ // THE TEES OPEN (`side: 'tees'`, generator 121; the owner, 7 December 2026: "We should just let
+ // whatever land type that is trying to grow there to grow around the tee boxes"). A nose like the
+ // deserts', but over EVERY kind of the landscape's own ground (its landform's channels and floor,
+ // the record's kinds among them), and its `lawn` the widest of their gates' full openings (near +
+ // ramp): so behind the tip every gate is fully open from the corridor's centre line out -- each
+ // kind grows wherever its own field puts it, as if no corridor were there -- and the open ground
+ // closes toward the fairway on the nose's quarter ellipse, each kind at its own gate.
+ if (rec.side === 'tees') {
+  let lawn = 0;
+  for (const [ch, k] of Object.entries(recipe?.kinds || {})) {
+   kinds.add(k);
+   const g = recipe.gates?.[ch];
+   if (g) lawn = Math.max(lawn, g.near + g.ramp);
+  }
+  return {kinds, fill: rec.fill || null, side: [0, CARRY_SIDE], nose: {lawn}};
+ }
  return {kinds, fill: rec.fill || null, side: [from, from + CARRY_SIDE], nose};
 }
 
@@ -119,6 +173,32 @@ export function holeCarry(rec, front, mow, draw, lawnHalf = 0) {
   const len = Math.min(CARRY_NOSE_LEN[1], Math.max(CARRY_NOSE_LEN[0], lawnHalf));
   return {tip, base: tip + len, nose: true};
  }
+ const len = Math.min(CARRY_NOSE_LEN[1], Math.max(CARRY_NOSE_LEN[0], lawnHalf));
+ // A 'tees' record (generator 121): a nose on EVERY hole, the tee zone open behind its tip. The
+ // tip is where the old strip ended (its reach drawn from `draw` as before, the same draws in the
+ // same order, and its cap), never closer than CARRY_TEE_CLEAR past the forward pad and never
+ // within CARRY_NOSE_LEAD of the turf; with rough all the way back ('full'), or no room between
+ // the tees and the turf, the tip is CARRY_TEE_CLEAR past the pad: the tees' own ground only. A
+ // FILL record's outline runs from `zA` (where the straight strip's lie turned) to the tip, when
+ // that is at least OUTLINE_MIN long.
+ if (rec.side === 'tees') {
+  const start = front + CARRY_LEAD + CARRY_RAMP / 2;
+  let end = start, reach = 'none';
+  if (mow > front) {
+   end = mow;
+   if (rec.reach) {
+    const k = draw(), r = rec.reach;
+    reach = k < r.none ? 'none' : k < r.none + r.part ? 'part' : 'full';
+    if (reach === 'full') end = start;
+    if (reach === 'part') { const u = draw(); end = start + (CARRY_PART[0] + (CARRY_PART[1] - CARRY_PART[0]) * u) * (mow - start); }
+   }
+   if (rec.cap != null) end = Math.min(end, front + rec.cap);
+  }
+  const tip = Math.max(front + CARRY_TEE_CLEAR, Math.min(end, mow - CARRY_NOSE_LEAD));
+  const out = {tip, base: tip + len, nose: true, front, reach};
+  if (rec.fill && tip - start >= OUTLINE_MIN) Object.assign(out, {zA: start, zB: tip, shaped: true});
+  return out;
+ }
  if (!(mow > front)) return null;
  const z0 = front + CARRY_LEAD, start = z0 + CARRY_RAMP / 2;
  let end = mow, reach = 'none';
@@ -130,7 +210,58 @@ export function holeCarry(rec, front, mow, draw, lawnHalf = 0) {
  }
  if (rec.cap != null) end = Math.min(end, front + rec.cap);
  if (end - start < CARRY_RAMP / 2) return null;
- return {z0, z1: end + CARRY_RAMP / 2, reach};
+ return {z0, z1: end + CARRY_RAMP / 2, reach, front};
+}
+
+// THE OUTLINE (generator 121), drawn per hole from its own stream (course.js:
+// random(seed+':carry-shape:'+hole)), so no other draw moves. `c` a shaped carry (holeCarry);
+// `room(z)` the most a side may reach at local z (course.js: the corridor's half-width less
+// CARRY_FILL_ROOM). Null when the strip has too little room. Data only: the room is passed again
+// when the outline is read.
+export function carryOutline(c, draw, room) {
+ if (!c?.shaped) return null;
+ const {zA, zB} = c, len = zB - zA;
+ const rooms = [];
+ for (let z = zA; z <= zB; z += 2) rooms.push(room(z));
+ rooms.sort((a, b) => a - b);
+ const med = rooms[Math.floor(rooms.length / 2)];
+ if (!(med >= OUTLINE_MIN_ROOM)) return null;
+ const span = (r, u) => r[0] + (r[1] - r[0]) * u;
+ const W = span(OUTLINE_WIDTH, draw()) * med, R = Math.min(W, len / 2), A = Math.min(OUTLINE_WAVES.max, OUTLINE_WAVES.share * W);
+ const side = () => ({rb: R * span(OUTLINE_ROUND, draw()), rf: R * span(OUTLINE_ROUND, draw()),
+  l1: span(OUTLINE_WAVES.long, draw()), l2: span(OUTLINE_WAVES.short, draw()), p1: draw() * 2 * Math.PI, p2: draw() * 2 * Math.PI});
+ const left = side(), right = side();
+ return {zA, zB, W, A, sides: [left, right]};
+}
+
+const quarter = t => t >= 1 ? 1 : t <= 0 ? 0 : Math.sqrt(1 - (1 - t) * (1 - t));
+// The rounding at z for one side: a quarter ellipse at each end, 1 between.
+export function outlineCap(o, s, z) {
+ if (z <= o.zA || z >= o.zB) return 0;
+ return Math.min(quarter((z - o.zA) / s.rb), quarter((o.zB - z) / s.rf));
+}
+// A smooth minimum of a and b over k metres (the polynomial one).
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k / 4; };
+// One side's edge at local z, metres from the centre line (side 0 left, 1 right): the width times
+// the rounding, plus the two waves times the rounding (so a tip stays round), held between
+// OUTLINE_FLOOR of the rounded width and the room (softly). Past either tip it goes negative, the
+// distance beyond the tip, so the field falls away past a tip as it does past a side.
+export function outlineEdge(o, side, z, room) {
+ if (z <= o.zA) return z - o.zA;
+ if (z >= o.zB) return o.zB - z;
+ const s = o.sides[side], cap = outlineCap(o, s, z), [w1, w2] = OUTLINE_WAVES.weights;
+ const raw = cap * (o.W + o.A * (w1 * Math.sin(2 * Math.PI * z / s.l1 + s.p1) + w2 * Math.sin(2 * Math.PI * z / s.l2 + s.p2)));
+ const hi = Math.max(0, room(z)), lo = Math.min(OUTLINE_FLOOR * o.W * cap, hi);
+ return Math.max(lo, smin(raw, hi, OUTLINE_SOFT));
+}
+// The field's value 0..1 at local (x', z), x' the offset from the centre line (negative left): 1
+// inside the outline, 0.5 on its edge, 0 by OUTLINE_RAMP outside. The two sides' edges are blended
+// across the centre line over OUTLINE_RAMP each way, so nothing steps there.
+export function outlineValue(o, z, x, room) {
+ if (!o) return 0;
+ const eL = outlineEdge(o, 0, z, room), eR = outlineEdge(o, 1, z, room);
+ const e = eL + (eR - eL) * smooth((x + OUTLINE_RAMP) / (2 * OUTLINE_RAMP));
+ return 1 - smooth((Math.abs(x) - e + OUTLINE_RAMP) / (2 * OUTLINE_RAMP));
 }
 
 // THE ONE SHARE: how far the carry opens the wild gates at local z `z`, `d`

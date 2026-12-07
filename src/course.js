@@ -36,7 +36,7 @@ import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
 import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading,tideMarshOf} from './landforms.js';
 import {groveMask} from './groves.js';
-import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus} from './carry-ground.js';
+import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus,carryOutline,outlineValue,CARRY_FILL_ROOM,OUTLINE_RAMP} from './carry-ground.js';
 import {standsOf,standSites,choose} from './stands.js';
 import {allows,isNatural} from './grounds.js';
 // FNV-1a-style string seed hash, then Mulberry32: Tommy Ettinger (CC0),
@@ -2997,25 +2997,39 @@ export function* generateWorldSteps(settings={},options={}){
  // `curve.w + info.w + carryNose.y`.
  const carry=landFirst&&!s.carryOff&&wild?carryRule(bio.carry,landform):null;
  const lawnW=(h,z)=>h.width(clamp(z,0,h.length))+s.semiRough+(carry?.nose?.lawn??0);
+ // A fill record's outline may reach this far from the centre line: the corridor's half-width (as
+ // `d` measures it) less the bake's ramp and a metre (carry-ground.js CARRY_FILL_ROOM).
+ const fillRoom=(h,z)=>h.width(clamp(z,0,h.length))+s.semiRough-CARRY_FILL_ROOM;
  if(carry)for(const h of holes){
   let front=-Infinity;
   for(const t of Object.values(h.tees)){const p=teePad(t);if(p)front=Math.max(front,p.z+p.rz);}
   const mow=h.mowStart??h.fairwayStart;
   const c=Number.isFinite(front)?holeCarry(bio.carry,front,mow,random(s.seed+':carry:'+h.hole),carry.nose?lawnW(h,mow):0):null;
+  // A FILL record's strip is a seeded outline (generator 121; carry-ground.js carryOutline), from
+  // its own stream so no other draw moves; a strip with too little room has none, its nose kept.
+  if(c?.shaped){c.outline=carryOutline(c,random(s.seed+':carry-shape:'+h.hole),z=>fillRoom(h,z));if(!c.outline){delete c.shaped;delete c.outline;}}
   if(c)h.carry=c;
  }
  const carryAt=n=>n.h.carry?carryShareAt(n.h.carry,carry.side,n.p.z,n.d):0;
  const carryBonusAt=n=>n.h.carry?.nose?carryBonus(n.h.carry,n.p.z,lawnW(n.h,n.p.z)):0;
  const fillCh=carry?.fill?['a','b','c'].find(k=>landform.kinds?.[k]===carry.fill&&wild[k]):null;
+ // A carry on a fill record is a nose since generator 121 (`side: 'tees'`), its strip the outline:
+ // only an outlined carry is baked, over the outline's own box, and the outline's value is KEPT
+ // WHERE THE FIELD'S OWN IS HIGHER (max), so the kind's own field round the tees, which the nose
+ // now opens, is never cut. A carry that is a share (no record today) bakes 255 as before.
  if(fillCh)for(const h of holes){
-  const c=h.carry;if(!c)continue;
+  const c=h.carry;if(!c||(c.nose&&!c.outline))continue;
+  const za=c.outline?c.outline.zA-OUTLINE_RAMP:c.z0,zb=c.outline?c.outline.zB+OUTLINE_RAMP:c.z1;
   let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
-  for(let z=c.z0;z<=c.z1+2;z+=2)for(const sd of [-1,1]){const zz=Math.min(z,c.z1),q=h.toWorld({x:h.center(zz)+sd*(h.width(zz)+s.semiRough+2),z:zz});x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
+  for(let z=za;z<=zb+2;z+=2)for(const sd of [-1,1]){const zz=Math.min(z,zb),q=h.toWorld({x:h.center(zz)+sd*(h.width(zz)+s.semiRough+2),z:zz});x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
   const {Sx,Sz,ex,ez}=wild,data=wild[fillCh];
   const i0=Math.max(0,Math.floor(((x0/ex)+1)*.5*Sx)),i1=Math.min(Sx-1,Math.ceil(((x1/ex)+1)*.5*Sx)),j0=Math.max(0,Math.floor(((z0/ez)+1)*.5*Sz)),j1=Math.min(Sz-1,Math.ceil(((z1/ez)+1)*.5*Sz));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
    const x=((i+.5)/Sx*2-1)*ex,z=((j+.5)/Sz*2-1)*ez,n=nearest(x,z);
-   if(n.h===h&&carryAt(n)>0)data[j*Sx+i]=255;
+   // The outline's value (generator 121): 1 inside, 0.5 on its edge, 0 outside, inside the
+   // corridor on the hole's own ground, the field's own kept where higher.
+   if(c.outline){if(n.h===h&&n.d<0){const zz=n.p.z,k=j*Sx+i,v=Math.round(255*outlineValue(c.outline,zz,n.p.x-h.center(clamp(zz,0,h.length)),q=>fillRoom(h,q)));if(v>data[k])data[k]=v;}}
+   else if(n.h===h&&carryAt(n)>0)data[j*Sx+i]=255;
   }
  }
  // THE SURFACE FIELD (surface-field.js): a hole's bunkers past the table's

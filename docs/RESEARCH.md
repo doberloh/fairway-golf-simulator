@@ -30269,6 +30269,136 @@ again. Not measured: what part of either is 117's land first, 119's high
 marsh or 120's creeks (one job for the change as committed), and an
 18-hole course in the game.
 
+### The ground round the tees opened and the strip softened (generator 121)
+
+7 December 2026, piece 6, part 1. Two asks from the owner, built as one step:
+of Southern Pines' waste sand between the forward tee and the fairway (a
+straight-edged band, generator 111's form): "A: Soften it: uneven edges and
+rounded ends, like natural sandy waste"; and the same day (chat, 2:47 pm, a
+picture of the Lowcountry from above at 120: tan cordgrass with a rounded lobe
+of plain rough cut into it round a set of tee pads): "It still looks like hole
+boundaries around the tees are biting into certain land types on all biomes?
+... We should just let whatever land type that is trying to grow there to grow
+around the tee boxes." **Seen by the session in pictures only; not played.** No
+outside source was read; every number is PLACED. The plan (local):
+`docs/studies/fairway-1-0/PIECE-6-118-119-PLAN.md`, Task B.
+
+**The session's rulings** (PLACED, to go to the owner with the pictures): the
+outline on the three FILL records only (Southern Pines' waste, Seaside Links'
+and Prairie's native); the strip about as wide as before ("softer, not
+narrower"); its rounded front end short of the fairway, rough at its corners;
+vegetation.js's short-grass band left; no islands in the waste; the tees opened
+on every land-first landscape with ground of its own; the deserts not moved;
+the shader's text unchanged.
+
+**What made the bite** (confirmed in the code): every kind of a landscape's
+own ground reads a gate on `d`, the distance outside the hole's corridor
+(landforms.js `wildGate`): shut inside it, opening from `near` to `near +
+ramp` outside (the Lowcountry's cordgrass 0 + 4 m, Classic Parkland's native
+12 + 12, Hawaiian Resort's 24 + 22). Generator 111's carry share opened the
+record's kinds only AHEAD of the forward pad and only across the corridor, so
+behind and beside the tees the corridor's rounded end stayed shut, and a ring
+out to each gate stayed rough.
+
+**What it does.**
+- **The tees open** (`side: 'tees'`, biomes.js `CARRY`; every land-first record
+  but the two deserts): the carry is a nose, as the deserts' (generator 113),
+  on every hole (carry-ground.js `holeCarry`). Its tip is where the strip used
+  to end (the reach drawn as before, the same draws in the same order; the 40 m
+  cap), never under 15 m past the forward pad nor within 10 m of the turf; with
+  rough all the way back, 15 m past the pad. `carryRule` opens EVERY kind of the
+  landscape's own ground (its landform's channels and floor, not only the
+  record's `kinds`) and sets the nose's `lawn` to the widest gate's full opening
+  (near + ramp), so behind the tip every gate is fully open from the centre
+  line out: each kind grows where its own field puts it, as if no corridor were
+  there; the pads, their mown collars, mown turf, sand and water keep theirs.
+  Toward the fairway the open ground closes on the nose's quarter ellipse
+  (15-40 m), each kind at its own gate.
+- **The fill's outline** (Seaside Links, Prairie, Southern Pines): from 8 m past
+  the forward pad (where the straight strip's lie turned) to the tip, when at
+  least 12 m long. `carryOutline`, per hole from its own stream
+  (`':carry-shape:'`), so no other draw moves: width 75-95% of the median room
+  (the corridor's half-width less 3 m); none under 6 m of room (the nose stays);
+  each side's ends rounded on a quarter ellipse, radius 70-100% of min(width,
+  half the length), drawn per side and end; each side two waves of its own
+  (28-48 m and 14-22 m long, weights .6 and .4), amplitude 20% of the width and
+  at most 3.5 m, times the rounding; held between 35% of the rounded width and
+  the room (a 2 m smooth minimum). `outlineValue`: 1 inside, 0.5 on the edge, 0
+  by 2 m outside (about a texel of the ground atlas), the sides blended across
+  the centre line over 2 m.
+- **The bake** (course.js): the outline's value is written into the fill's
+  channel inside the corridor on the hole's own ground only where it is HIGHER
+  than the field's own: nothing round the tees is cut.
+
+**Why this way: one rule, data only.** The lie (`wildGround`), the ground
+shader and the carpet (`shareAt`, `groundShareAt`) already read the deserts'
+nose from the table's two numbers a hole (tip, base), the `carryNose` uniform
+and `carryKinds`; a 'tees' landscape hands them the same. The shader's text is
+unchanged to the character (the regex tests in tests/carry-ground and
+tests/landforms), the textures keep their sizes: no frame measurement owed.
+Ruled out: opening the share behind the pads (its along and across terms are
+separable, so its close toward the fairway could only be a straight line
+across), and a mask in the field's bytes outside a fill (they are the kind's own
+field). The plan's first route for the fill (a share widened round the outline,
+its fade tightened to 3 m, zeros written round it) went: `carryNose` is one per
+landscape, so a fill landscape is a nose round its tees and its strip with it.
+
+**Tests** (tests/carry-ground; run, all pass with the known terrain-true to-do
+beside them in ten files, 109 of 110): on Classic Parkland, the Pacific
+Northwest, the Lowcountry and Southern Pines (FAIRWAY, PINE, BIRDIE, 9 holes),
+within 25 m of every pad and behind the back tee, short of the tip, the lie is
+the course's own field with every gate fully open at every one of 67,716-68,663
+points a landscape (of its own ground: 551, 24,332, 10,673 and 4,052); the close
+toward the fairway moves on with every step out from the centre line, 5 m or
+more by half the widest gate past the corridor's edge, on Parkland, the
+Lowcountry and Seaside; the fill bake is max(the field's own, the outline) to
+one step in 255 against the same course with the carry off. Three of the
+first run's guesses were wrong, not the code: the lie-inside-the-outline check
+assumed the edge moves slowly along the strip, but a short strip's rounding
+rises its whole width in a few metres (Seaside BIRDIE #4, 12.6 m long and 36 m
+wide), so the check now asks for the outline over .9 a texel every way;
+Seaside's share-of-strip upper bound (.8, "rough all the way back on some
+holes") read .81, the tees' own ground now meeting the centre line on more
+holes, and is re-set to .9 from that measurement (Classic Parkland 0 of 16,
+its bound of .3 kept); "the two sides 1 m apart on average" read 0.59 m on an
+outline whose room narrows under its width, where both sides are held to the
+room, so it is asked on the even room only.
+
+**The fingerprint** moved nine landscapes: the Redwood Coast, Southern Pines,
+Lowcountry and Gulf, Hawaiian Resort, the Pacific Northwest, Seaside Links,
+Prairie & Sand Hills, Florida Palms, Northern Woods. Not the deserts, Mountain,
+Badlands, California Coast. **Classic Parkland did not move in it**, although
+its ground does (counted on the built worlds: 491, 1,795 and 266 points a metre
+apart at 9 holes on FAIRWAY, PINE and S1, and 1,987, 1,470 and 3 at 18, of its
+own ground round the tees inside the gate the 120 rule kept shut): the
+fingerprint's samples miss it. Saved at 121.
+
+**The bench** (`land tees teeclear` on `landA`, `land`, `landB`, 120 from a
+`git archive` of 9e245e00 beside the working tree): identical, every count and
+rule (blind tee shots 14, 16 and 4; tees over 10 m 8, 12, 6; steep landings 22,
+6, 14 and at a hazard 19, 10, 18; tees needing work 14, 10, 7; no rock or tree in
+a tee shot): the land, the holes and the tees do not move, as tested. **The
+wait** (`tools/gen-time.mjs`, 18 holes, three courses, two runs each, 120 and
+121 alternated): Southern Pines 4.26 and 4.21 s against 4.29 and 4.19; Seaside
+5.17 and 5.07 against 5.17 and 5.10; Prairie 4.28 and 4.26 against 4.29 and
+4.27; the Lowcountry 4.67 and 4.63 against 4.73 and 4.68; Classic Parkland 5.00
+and 4.89 against 4.93 and 4.91: level.
+
+**Pictures** (`p6-121-r1`: Southern Pines, the Lowcountry, Classic Parkland;
+`p6-121-r2`: Seaside Links, Prairie, the Pacific Northwest; seed FAIRWAY, 9
+holes, views land-top, land-air, tee-1 to tee-3; seen by the session): from
+above, Prairie's and Seaside's native grass runs up round the tee pads with no
+lobe of rough cut round them; Southern Pines' waste lies in rounded, uneven
+patches; on the Lowcountry the cordgrass reaches the first tee's side. Still
+seen: along the fairways and round the greens the corridor keeps a band of
+plain rough between the turf and the landscape's own ground (Prairie,
+Seaside, the Lowcountry): the owner's ask was the tees. The short-grass band
+(`carryFade`) was not clearly seen as a band in these views (from the tee and
+from above).
+
+Not measured: frames (no program changed), the game's own wait, the whole
+suite, smoke; not played.
+
 ### Tee complexes
 
 **Types on real courses.**

@@ -2197,28 +2197,44 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       measured and shown to the owner with the pictures. Forced carries
       over water wait for the pond part (the owner's earlier answer).
       After 121; the Lowcountry builder agent knows the code.
-    - **Nothing bites the wild ground round the tees, on every landscape:
-      asked for, being built with the softened strip as generator 121**
-      (the owner, in chat, 7 December 2026, 2:47 pm, with a picture of
-      the Lowcountry at 120: "It still looks like hole boundaries around
-      the tees are biting into certain land types on all biomes?. Can we
-      just make it so that we don't have those bites taken out of things
-      like native grass/etc? ... We should just let whatever land type
-      that is trying to grow there to grow around the tee boxes."). The
-      session's reading of the cause, to be confirmed in the code: a wild
-      kind is closed inside the hole's corridor and opens outside it only
-      past its gate, and the carry ground opens it only in front of the
-      pad; behind and beside the tees the corridor's rounded end cuts the
-      kind's own field. Wanted: round the tees each kind grows wherever
-      its own field puts it; only the pads and their mown collars (and
-      water) are cut out; the close toward the fairway rounded and
-      uneven, never the corridor's line. **121 as it stands in the
-      working tree (the softened strip on Southern Pines, Seaside Links
-      and Prairie: an outline baked into the field bytes, the shader's
-      text unchanged) is written and NOT RUN: no test, no fingerprint,
-      nothing seen.** Its builder's drafts for RESEARCH and this file are
-      in the session's scratch folder (`strip-121`), not in the docs yet.
-    **Next:** 121 tested, pictured and put to the owner (the ground round
+    - **The ground round the tees opened and the strip softened are built,
+      tested and pictured, not yet through the gate (generator 121, 7
+      December 2026)**, at the owner's two asks of that day (Southern Pines:
+      "A: Soften it: uneven edges and rounded ends, like natural sandy
+      waste"; in chat, 2:47 pm, with a picture of the Lowcountry at 120:
+      "We should just let whatever land type that is trying to grow there
+      to grow around the tee boxes"). The cause was as read: a kind's gate
+      is shut inside the corridor and the carry opened it only ahead of the
+      pad. On every land-first landscape but the deserts the carry is now a
+      nose (biomes.js `side: 'tees'`): behind its tip (where the strip
+      ended, at least 15 m past the forward pad) every kind of the
+      landscape's own ground grows where its field puts it, as if no
+      corridor were there; toward the fairway it closes on the nose's
+      quarter ellipse. On Southern Pines, Seaside Links and Prairie the
+      filled strip is a seeded outline per hole (carry-ground.js
+      `carryOutline`), kept over the field's own. Data only: the ground
+      shader's text unchanged, so no frame measurement owed. Every number
+      PLACED. Figures: RESEARCH.md, *The ground round the tees opened and
+      the strip softened (generator 121)*. The fingerprint moved nine
+      landscapes (not Classic Parkland, whose change its sample misses;
+      measured separately); bench and the wait level with 120; the test
+      files that meet it pass. **Pictured (p6-121-r1, -r2, seed FAIRWAY,
+      9 holes), seen by the session only; not played.**
+      **Open from it:**
+      - **The corridor still bites along the fairways and round the
+        greens**: on the Lowcountry, Prairie and Seaside the landscape's
+        own ground stops at the fairway's corridor in a band of plain
+        rough the corridor's shape (seen in the land-air pictures). The
+        owner's ask was the tees; whether the same is wanted along the
+        holes is a question for them.
+      - **The short-grass band (vegetation.js `carryFade`)**: native grass
+        is kept short inside the corridor from 30 m behind the tee to the
+        turf; not clearly seen as a band in the pictures taken (they are
+        from the tee and from above), to look for in the owner's views.
+        Proposed if it shows: no `carryFade` on a land-first hole (a frame
+        measurement owed). Left at the session's ruling.
+      - Pictures for the owner, owed (the session's).
+    **Next:** 121 put to the owner (the ground round
     the tees, and the softened ground between tee and fairway; the
     owner's answer on the latter: "A: Soften it: uneven edges and rounded
     ends, like natural sandy waste"); then the Lowcountry's water among

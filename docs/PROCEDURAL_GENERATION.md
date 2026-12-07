@@ -165,25 +165,45 @@ drawn, and the banks are a little smoother and gentler (`bank`,
    past the forward pad) as a rounded nose that widens to the lawn's
    full width over about its own half-width (15 to 40 m), on every hole;
    on a no-fairway par 3 the nose rounds the front of the green's
-   collar. Seaside Links:
-   native grass laid over the strip; on a seeded share of holes rough
-   reaches back from the fairway part of the way (40%) or all of the way
-   (40%), and the forward tee faces at most 40 m of native. Prairie &
-   Sand Hills the same with its native grass, Southern Pines with its
-   waste sand (since generator 114). Classic Parkland, Northern Woods and
-   the Pacific Northwest (since generator 115): their native grass only
-   where its field already puts it, rough between (on the seeds counted,
-   nowhere on Parkland, on 5 holes of 90 on Northern Woods; not counted
-   on the Pacific Northwest, whose native grass lies under the rough's
-   groves of trees), and Florida Palms and Hawaiian Resort the same
-   (since generator 116; native on 2 of 12 and 1 of 15 long strips on
-   the seeds counted), and Lowcountry and Gulf the same (since generator
-   117; its native grass is its marsh's cordgrass, which the holes keep
-   off, so the strip is expected to be rough nearly everywhere -- not
-   counted).
-   The Redwood Coast: rough, as
-   before (its only ground of its own is rock). Nothing of the land, the holes found or
-   the tee sites moves with it.
+   collar. **Every other land-first landscape, since generator 121**
+   (`side: 'tees'`; the owner, 7 December 2026: "We should just let
+   whatever land type that is trying to grow there to grow around the
+   tee boxes"): the same nose, but over every kind of the landscape's own
+   ground (native grass, heather, cordgrass, waste sand, rock), and with
+   it fully open behind the tip -- so round the tees, behind the back tee
+   and on to the tip, each kind grows wherever its own field puts it, as
+   if no corridor were there; only the pads and their mown collars, mown
+   turf, sand and water keep theirs. The corridor used to bite a rounded
+   lobe of plain rough out of it there (a kind opened only past its gate
+   outside the corridor). The tip is where the strip below ended (the
+   reach and the cap), never under 15 m past the forward pad nor within
+   10 m of the turf; toward the fairway the open ground closes on the
+   nose's quarter ellipse, each kind at its own gate. Seaside Links:
+   native grass laid in the strip ahead of the tees; on a seeded share of
+   holes rough reaches back from the fairway part of the way (40%) or all
+   of the way (40%: the open ground then ends 15 m past the forward pad),
+   and the forward tee faces at most 40 m of it. Prairie & Sand Hills the
+   same with its native grass, Southern Pines with its waste sand (since
+   generator 114). **Since generator 121 that laid ground is a seeded
+   outline, not a straight-sided strip with square ends** (the owner, of
+   Southern Pines: "A: Soften it: uneven edges and rounded ends, like
+   natural sandy waste"; carry-ground.js `carryOutline`): from 8 m past
+   the forward pad to the tip, each end rounded on a quarter ellipse (its
+   own radius each side and end), each side wandering on two waves of its
+   own (14-48 m long, up to 3.5 m), 75-95% as wide as the room the
+   corridor leaves (its half-width less 3 m), never narrower than 35% of
+   that width; rough at the rounded front end's corners where it meets
+   the fairway, unless the landscape's own field puts its kind there.
+   Drawn from its own stream per hole, so no other draw moves; a strip
+   under 12 m long or with under 6 m of room has none (the nose stays).
+   The outline is baked into the fill's channel of the ground field where
+   it is higher than the field's own, which the lie, the paint and the
+   carpet all read, so the three show one shape; the ground shader's code
+   is unchanged. Classic Parkland, Northern Woods, the Pacific Northwest,
+   Florida Palms, Hawaiian Resort, Lowcountry and Gulf and the Redwood
+   Coast (its rock) lay nothing: their own ground lies in the strip only
+   where its field already puts it. Nothing of the land, the holes found
+   or the tee sites moves with it.
 
 Numbers, what was tried and the figures: RESEARCH.md, *The smoothed strip
 removed (step 7, generator 107)*, *A pond kept clear of the landing

@@ -711,7 +711,20 @@ export const SCHEMA_VERSION=50;
 //     cordgrass are 119's. The creeks move the land the holes are found on, so every Lowcountry
 //     course changes. The new fields do nothing when absent (the 119 record read through the new
 //     code: identical at every point compared). The fingerprint moved Lowcountry and Gulf only.
-export const GENERATOR_VERSION=120;
+// 121: The ground round the tees and between them and the fairway (the owner, 7 December 2026, of
+//     Southern Pines: "A: Soften it: uneven edges and rounded ends, like natural sandy waste"; and
+//     the same day, of every landscape: "We should just let whatever land type that is trying to
+//     grow there to grow around the tee boxes"). On every land-first landscape but the two deserts
+//     the carry is a nose (biomes.js `side: 'tees'`, carry-ground.js): behind its tip -- where the
+//     strip ended, at least 15 m past the forward pad -- every kind of the landscape's own ground
+//     grows where its field puts it, as if no corridor were there, so the corridor no longer bites
+//     it round the tees; toward the fairway it closes on the nose's quarter ellipse. On Southern
+//     Pines, Seaside Links and Prairie the filled strip is a seeded outline per hole
+//     (`carryOutline`, its own stream ':carry-shape:'), baked into the fill's channel where it is
+//     higher than the field's own. All PLACED. Ground types move; the land, the holes and the tees
+//     do not; the deserts do not move. The fingerprint is to move the ten land-first landscapes
+//     with ground of their own round the tees and no other.
+export const GENERATOR_VERSION=121;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

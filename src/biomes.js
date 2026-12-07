@@ -1670,15 +1670,25 @@ const TERRAIN = {
 // always want rough to fill up the whole area between tee and fairway."
 // Read only on a land-first landscape (`landFirst`); the rest carry theirs from
 // the day they are switched. `kinds`: which of the landscape's own ground kinds
-// (its landform's channels) may lie in the strip; `fill`: one of them laid over
-// the whole strip, baked into its channel (none: they come in patches where
+// (its landform's channels) may lie in the strip; `fill`: one of them laid in
+// the strip, baked into its channel -- since generator 121 as a seeded outline
+// with uneven edges and rounded ends (carry-ground.js carryOutline), not the
+// strip's straight sides and square ends (none: they come in patches where
 // their fields put them, rough between); `side: 'gates'`: a floor that is
 // everywhere off the turf, read as a nose since generator 113 (carry-ground.js
 // carryBonus: the whole tee block desert, the rough a rounded nose short of the
 // turf, every gate of its kinds read further out); `reach`: how often rough reaches back from the
 // fairway (carry-ground.js CARRY_REACH); `cap`: the most of it the forward tee
-// faces, metres (CARRY_FWD_MAX). Every choice PLACED.
+// faces, metres (CARRY_FWD_MAX). `side: 'tees'` (generator 121; the owner, 7
+// December 2026: "We should just let whatever land type that is trying to grow
+// there to grow around the tee boxes"): a nose as the deserts' over every kind
+// of the landscape's own ground, so round the tees, from behind the back tee to
+// the nose's tip (where the strip ended, at least 15 m past the forward pad),
+// each kind grows where its own field puts it and the corridor bites nothing;
+// the reach and the cap still set the tip (carry-ground.js holeCarry). On every
+// land-first landscape but the deserts. Every choice PLACED.
 const OPEN = {reach: CARRY_REACH, cap: CARRY_FWD_MAX};
+const TEES = {...OPEN, side: 'tees'};
 const CARRY = {
  // The desert floor (hardpan, with the rock and waste its fields put there) on
  // every hole, to the fairway or a no-fairway par 3's green: hardpan plays
@@ -1687,23 +1697,27 @@ const CARRY = {
  // tees at all, the rough a rounded nose from 10 m short of the turf.
  dmountain: {kinds: ['hardpan', 'waste', 'rock'], side: 'gates'},
  dresort: {kinds: ['hardpan', 'waste', 'rock'], side: 'gates'},
- // Native grass laid over the strip, rough reaching back on some holes.
- seaside: {kinds: ['native'], fill: 'native', ...OPEN},
- prairie: {kinds: ['native'], fill: 'native', ...OPEN},
- // Pinehurst's sandy waste laid over it.
- southpines: {kinds: ['waste'], fill: 'waste', ...OPEN},
+ // Native grass laid in the strip (an outline since generator 121), rough reaching back on some holes.
+ seaside: {kinds: ['native'], fill: 'native', ...TEES},
+ prairie: {kinds: ['native'], fill: 'native', ...TEES},
+ // Pinehurst's sandy waste laid in it (an outline since generator 121: "like natural sandy waste").
+ southpines: {kinds: ['waste'], fill: 'waste', ...TEES},
  // The landscape's own native grass (or the Badlands' hardpan) where its
- // field puts it, rough between: open only.
- parkland: {kinds: ['native'], ...OPEN},
- pacnw: {kinds: ['native'], ...OPEN},
- // The Redwood Coast's only ground of its own is rock: rough between, as today.
- redwood: {kinds: [], ...OPEN},
- northwoods: {kinds: ['native'], ...OPEN},
+ // field puts it, rough between: open only. Since generator 121 ('tees') every
+ // kind of its own ground, round the tees and to the nose.
+ parkland: {kinds: ['native'], ...TEES},
+ pacnw: {kinds: ['native'], ...TEES},
+ // The Redwood Coast's only ground of its own is rock: since generator 121 its
+ // rock where its field puts it round the tees, as every kind elsewhere.
+ redwood: {kinds: [], ...TEES},
+ northwoods: {kinds: ['native'], ...TEES},
+ hiresort: {kinds: ['native'], ...TEES},
+ lowgulf: {kinds: ['native'], ...TEES},
+ flpalms: {kinds: ['native'], ...TEES},
+ // Not land first yet (routed; no carry is built): their records as at 111, to be
+ // decided when each is switched.
  mountains: {kinds: ['native'], ...OPEN},
  calcoast: {kinds: ['native'], ...OPEN},
- hiresort: {kinds: ['native'], ...OPEN},
- lowgulf: {kinds: ['native'], ...OPEN},
- flpalms: {kinds: ['native'], ...OPEN},
  badlands: {kinds: ['hardpan'], ...OPEN},
 };
 export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) => {
