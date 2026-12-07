@@ -28136,6 +28136,94 @@ times). The
 holes found are the same to the digit (`found` and `placed` hashed, 33
 courses).
 
+### The ground between the tees and the fairway (generator 111)
+
+6 December 2026, piece 6, part 1, step 9 (the second of the owner's
+three changes). **Not seen in the game by a person**; counted and
+tested only. The owner: "on desert biomes, in between the tee boxes and
+fairway, we dont need rough to be there. it should be desert. Make sure
+other biomes are consistent, we might not always want rough to fill up
+the whole area between tee and fairway." No outside source was read;
+every number is PLACED, to be judged on pictures.
+
+**What was there.** Every gate of a landscape's own ground (landforms.js
+`wildGate`) opens on the distance OUTSIDE the corridor envelope, which
+runs from the tee (z = 0); between the tees and the fairway that
+distance is negative, so the strip was always rough -- on the deserts a
+green lawn (`carpet.rough: 'lawn'`), the owner's exception of 1 December
+for the roughs.
+
+**What it does** (src/carry-ground.js; biomes.js `carry`; course.js's
+carry block after the wild field is baked). Each land-first hole gets
+`h.carry = {z0, z1, reach}` once its tees are sited:
+- `z0` = the front of the forward-most sited pad + `CARRY_LEAD` 4 m
+  (PLACED); the share rises over `CARRY_RAMP` 8 m (PLACED), so the lie
+  turns 8 m past the pad's front, and the lawn among and just ahead of
+  the pads, and the pads' 'semi' collars, stay as they were.
+- `z1`: the share falls over 8 m to `z1`, and `z1 - 4` is the end: the
+  turf's start (`mowStart`; on a no-fairway par 3 the green's fringe
+  edge), so the fairway's own semi-rough, decided before rough, meets the
+  carry with no rough between at any `semiRough` of 0 or more.
+- Reach (seaside, prairie, southpines and the open-only records,
+  `CARRY_REACH`, PLACED): from the hole's own stream (`':carry:'`), 20%
+  no rough reaching back, 40% part of the way (the carry keeps 30 to 70%
+  of the strip, `CARRY_PART`), 40% rough all the way (no carry). Deserts
+  draw nothing.
+- Cap (`CARRY_FWD_MAX` 40 m, PLACED): the end is never more than 40 m
+  past the front of the forward pad. Deserts have none: hardpan plays
+  like a fairway (grounds.js, lie .93).
+- Across: a filled or patchy kind fades over `CARRY_SIDE` 6 m (PLACED)
+  inside the corridor's edge; a desert's (`side: 'gates'`) holds full out
+  to where its own gates are fully open (Desert Mountain: the waste's 8 + 8 m,
+  the widest, so to 16 m outside the corridor, fading to 22 m; the floor's
+  own gate is open from 6 m), so no lawn
+  stripe runs down either side of the desert strip.
+- Kinds per landscape (PLACED): Desert Mountain and Desert Resort the
+  floor with its rock and waste (`hardpan`, `waste`, `rock`; Desert
+  Resort is not land first, so it has nothing until it is switched);
+  Seaside Links and Prairie native grass, FILLED (baked into its channel
+  of the wild field inside the corridor on the hole's own ground, so the
+  lie and the paint read the same bytes); Southern Pines waste sand,
+  filled; Classic Parkland, the Pacific Northwest, Northern Woods,
+  Mountain, California Coast, Hawaiian Resort, Lowcountry and Gulf and
+  Florida Palms their native grass where their fields put it ("open
+  only"); the Badlands its hardpan, open only; the Redwood Coast none
+  (its only ground of its own is rock).
+
+**Read in four places from one share** (`carryOpen`): course.js
+`surface()` (through `wildGround`), the ground shader (z0 and z1 in the
+route table's semi-rough half, channels z and w, constant along the row,
+so the linear filter returns them exactly and the shader computes the
+same closed form, `CARRY_GLSL`; no new fetch: `outerAt` was already
+fetched for every pixel), and vegetation.js's `shareAt` and
+`groundShareAt` (from the 4 m corner grid the gate's distance uses;
+bilinear between corners, so the carpet's edge of the strip may sit up
+to about a metre off the paint's -- not measured). The carpet also reads
+a rock tee's `perchOpen` now, which it had missed. The maps follow
+`surface()` (the renderer's overview tile; course-map.js draws no
+ground), and the Phone tier's ground bake is the same program.
+
+**Counted** (S1-S5, the three landscapes, against generator 110; the
+probe is local): the holes found and placed, the heights (`height` and
+`land` on a 100 by 100 grid) and the tee sites are identical on all 30
+courses; no boulder moved; trees: Desert Mountain 16 of 28,287 moved at
+9 holes and 42 of 34,782 (44 placed) at 18, Seaside and Parkland none.
+Centre line from the forward tee to the turf, 1 m samples: Desert
+Mountain 9 holes, 41 of 45 holes gained desert, 1,005 m of non-rough
+(26 m before); 18 holes, 81 of 90 and 2,442 m; Seaside 9 holes, 24 of 45
+holes gained native, 403 m; 18 holes, 45 of 90, 836 m; **Classic
+Parkland: none at 9 holes and one hole of 90 (35 m) at 18 -- "open only"
+changes almost nothing there**, because its native channel is gated 12 m
+outside the corridor and its field rarely lies in the strip.
+The bench (`--tier land`, 15 courses) is unchanged from generator 110:
+at 18 holes blind 9, tees over 10 m 11, steep landings 14, at a hazard
+21, tipping to water 0, tees needing work 22, ponds 85; at 9 holes 16,
+12, 6, 10, 0, 10 and 49; rules all clear at both. The fingerprint moved
+Desert Mountain and Seaside Links only (every record moved, owing
+nothing). A Desert Mountain carry crossing a wash takes its waste sand (S1's eighth
+at 9 holes carries about 44 m of it); a pond or creek keeps its 12 m of
+rough (`WILD_WATER`).
+
 ### Tee complexes
 
 **Types on real courses.**

@@ -36,6 +36,7 @@ import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
 import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading} from './landforms.js';
 import {groveMask} from './groves.js';
+import {carryRule,holeCarry,carryOpen as carryShareAt} from './carry-ground.js';
 import {standsOf,standSites,choose} from './stands.js';
 import {allows,isNatural} from './grounds.js';
 // FNV-1a-style string seed hash, then Mulberry32: Tommy Ettinger (CC0),
@@ -2902,6 +2903,37 @@ export function* generateWorldSteps(settings={},options={}){
  // The recipe's ground types (rock, scree, waste sand...), baked on the same
  // grid for the same reason (landforms.js). Null where the biome has none.
  const wild=wildField(landform,groundGrid.halfX,groundGrid.halfZ,height);
+ // THE GROUND BETWEEN THE TEES AND THE FAIRWAY (piece 6, part 1, step 9; generator 111;
+ // carry-ground.js; the owner, 6 December 2026: "on desert biomes, in between the tee boxes and
+ // fairway, we dont need rough to be there. it should be desert. Make sure other biomes are
+ // consistent"). On a land-first landscape, once every tee is sited and the ground grid is built --
+ // nothing `land`, `turfMask` or the siting reads comes after this -- each hole gets `h.carry`
+ // from its forward-most pad, its turf's start and its own stream (':carry:'), and the landscape's
+ // record (biomes.js `carry`). A kind that FILLS the strip is baked into its channel of the wild
+ // field here, before anything is planted, inside the corridor and on the hole's own ground (as
+ // `underBake` lays the groves), so the lie, the paint and the carpet read the same bytes.
+ // `carryOff` is a caller's switch, never a player's (tests/carry-ground.test.mjs: the land
+ // does not move with it).
+ const carry=landFirst&&!s.carryOff&&wild?carryRule(bio.carry,landform):null;
+ if(carry)for(const h of holes){
+  let front=-Infinity;
+  for(const t of Object.values(h.tees)){const p=teePad(t);if(p)front=Math.max(front,p.z+p.rz);}
+  const c=Number.isFinite(front)?holeCarry(bio.carry,front,h.mowStart??h.fairwayStart,random(s.seed+':carry:'+h.hole)):null;
+  if(c)h.carry=c;
+ }
+ const carryAt=n=>n.h.carry?carryShareAt(n.h.carry,carry.side,n.p.z,n.d):0;
+ const fillCh=carry?.fill?['a','b','c'].find(k=>landform.kinds?.[k]===carry.fill&&wild[k]):null;
+ if(fillCh)for(const h of holes){
+  const c=h.carry;if(!c)continue;
+  let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+  for(let z=c.z0;z<=c.z1+2;z+=2)for(const sd of [-1,1]){const zz=Math.min(z,c.z1),q=h.toWorld({x:h.center(zz)+sd*(h.width(zz)+s.semiRough+2),z:zz});x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
+  const {Sx,Sz,ex,ez}=wild,data=wild[fillCh];
+  const i0=Math.max(0,Math.floor(((x0/ex)+1)*.5*Sx)),i1=Math.min(Sx-1,Math.ceil(((x1/ex)+1)*.5*Sx)),j0=Math.max(0,Math.floor(((z0/ez)+1)*.5*Sz)),j1=Math.min(Sz-1,Math.ceil(((z1/ez)+1)*.5*Sz));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+   const x=((i+.5)/Sx*2-1)*ex,z=((j+.5)/Sz*2-1)*ez,n=nearest(x,z);
+   if(n.h===h&&carryAt(n)>0)data[j*Sx+i]=255;
+  }
+ }
  // THE SURFACE FIELD (surface-field.js): a hole's bunkers past the table's
  // slots, baked on the same grid. Architect's hand made them; since it went
  // (2 November 2026) no generated hole has more than twelve, so this is null
@@ -3007,7 +3039,9 @@ export function* generateWorldSteps(settings={},options={}){
   // ground.js asks in the same order.
   if(found==='rough'&&(wild||fallenField)&&!(st&&st.edge<Math.min(WILD_WATER,st.bank))
    &&!n.h.ponds.some(p=>ovalDistance(n.p.x,n.p.z,p)<WILD_WATER)){
-   const g=wildGround(wild,landform,x,z,n.d,perches.length?perchOpen(x,z):0);
+   // The gates open on a rock tee's outcrop (all kinds) and in a land-first hole's carry (the
+   // record's kinds): `carryOpen` on the world below, the shader's carryOpen, the carpet's.
+   const g=wildGround(wild,landform,x,z,n.d,perches.length?perchOpen(x,z):0,carry?carryAt(n):0,carry?.kinds);
    if(g)return g;
    if(fallenField&&fallenAt(fallenField,x,z))return bio.fallen.kind;
   }
@@ -3570,7 +3604,11 @@ export function* generateWorldSteps(settings={},options={}){
  const life=!s.range?placeLife({holes,s,surface,nearest,halfX,halfZ,paths,trees}):[];
  // Rip-rap, tie walls and fountains (waterworks.js; phase 5).
  const waterworks=!s.range?placeWaterworks({holes,s,surface}):[];
- const world={perches:perches.map(({cx,cz,ux,uz,L,r})=>({cx,cz,ux,uz,L,r})),coastAt,coastMin,coastMax,teeSites,lakeOwner,largeLakes,homes,buildings,life,walls,wallBoxes:wallBoxes(walls,height),storyProps,roads,lot:roadLot,boundary,streetProps:streetFurniture({lot:roadLot,roads,club:buildings.find(b=>b.kind==='clubhouse')}),waterworks,rocks,paths,bridges,markers,wear,streams,footprint,groundGrid,groundCover,straw,blowouts,wild,fallenField,surfaceField:sandField,landform,settings:s,bio,holes,halfX,halfZ,waterLevel,height,surface,trees,treeSize,nearby,nearest,land,seed:s.seed,ecology:bio.plants.map(([kind])=>kind)};
+ // How far the wild gates are open at (x, z) besides their own distance: a rock tee's outcrop
+ // (every kind) and the carry (`carryKinds` only; null on every landscape without one). The
+ // carpet reads both (vegetation.js); `surface` reads them above.
+ const world={perches:perches.map(({cx,cz,ux,uz,L,r})=>({cx,cz,ux,uz,L,r})),
+  perchOpen:perches.length?perchOpen:null,carryOpen:carry?((x,z,n=nearest(x,z))=>carryAt(n)):null,carryKinds:carry?.kinds??null,carrySide:carry?.side??null,coastAt,coastMin,coastMax,teeSites,lakeOwner,largeLakes,homes,buildings,life,walls,wallBoxes:wallBoxes(walls,height),storyProps,roads,lot:roadLot,boundary,streetProps:streetFurniture({lot:roadLot,roads,club:buildings.find(b=>b.kind==='clubhouse')}),waterworks,rocks,paths,bridges,markers,wear,streams,footprint,groundGrid,groundCover,straw,blowouts,wild,fallenField,surfaceField:sandField,landform,settings:s,bio,holes,halfX,halfZ,waterLevel,height,surface,trees,treeSize,nearby,nearest,land,seed:s.seed,ecology:bio.plants.map(([kind])=>kind)};
  for(const h of holes){h.world=world;h.residentialOB=!!s.residentialOB;h.height=(x,z)=>{const p=h.toWorld({x,z});return height(p.x,p.z);};h.surface=(x,z)=>{const p=h.toWorld({x,z});return surface(p.x,p.z);};h.trees=trees.filter(t=>t.hole===h.hole).map(t=>({...t,...h.toLocal(t)}));}
  return world;
 }

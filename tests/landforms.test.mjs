@@ -92,7 +92,10 @@ test('each landscape has the ground its recipe asks for, and only where the lie 
    const n = w.nearest(x, z);
    // Clear of the corridor envelope by the gate, and of water.
    const gate = Object.entries(w.landform.kinds).find(([, k]) => k === s)?.[0];
-   if (gate) assert.ok(n.d >= w.landform.gates[gate].near, `${biome}: ${s} ${n.d.toFixed(1)} m outside the corridor at ${x},${z}`);
+   // Or inside it where a rock tee's outcrop or a land-first hole's carry opens the gate (generator
+   // 111, carry-ground.js): the kind in the record, the gate open past one half.
+   const opened = Math.max(w.perchOpen?.(x, z) ?? 0, w.carryKinds?.has(s) ? w.carryOpen(x, z, n) : 0) >= .5;
+   if (gate) assert.ok(n.d >= w.landform.gates[gate].near || opened, `${biome}: ${s} ${n.d.toFixed(1)} m outside the corridor at ${x},${z}`);
    const st = w.streams.at(x, z);
    assert.ok(!(st && st.edge < Math.min(WILD_WATER, st.bank)), `${biome}: ${s} beside a creek at ${x},${z}`);
   }
@@ -126,11 +129,12 @@ test('the ground shader asks the lie\'s questions in the lie\'s order', () => {
  assert.ok(order.every(i => i > 0), 'every channel is painted');
  assert.deepEqual([...order].sort((a, b) => a - b), order, 'painted fallen, floor, b, then a');
  // The fields: a in alpha, b in blue, fallen in green, each gated as wildGate is.
- // Each gate opened as far as a rock tee's outcrop says (`po`, wildGround's `open`).
- assert.match(block, /cv\.a\*max\(smoothstep\(wildGateA\.x,wildGateA\.x\+wildGateA\.y,hd\),po\)/);
- assert.match(block, /cv\.b\*max\(smoothstep\(wildGateB\.x,wildGateB\.x\+wildGateB\.y,hd\),po\)/);
- assert.match(block, /max\(smoothstep\(wildGateF\.x,wildGateF\.x\+wildGateF\.y,hd\),po\)/);
- assert.match(block, /float hd=holeDistance\(owner\.r,wp\),po=perchOpen\(wp\);/);
+ // Each gate opened as far as a rock tee's outcrop says (`po`, wildGround's `open`), and as far as
+ // a land-first hole's carry says for the record's kinds (`co`, wildGround's `carry`; generator 111).
+ assert.match(block, /cv\.a\*max\(smoothstep\(wildGateA\.x,wildGateA\.x\+wildGateA\.y,hd\),max\(po,co\*carryKinds\.x\)\)/);
+ assert.match(block, /cv\.b\*max\(smoothstep\(wildGateB\.x,wildGateB\.x\+wildGateB\.y,hd\),max\(po,co\*carryKinds\.y\)\)/);
+ assert.match(block, /max\(smoothstep\(wildGateF\.x,wildGateF\.x\+wildGateF\.y,hd\),max\(po,co\*carryKinds\.z\)\)/);
+ assert.match(block, /float hd=holeDistance\(owner\.r,wp\),po=perchOpen\(wp\),co=carryOpen\(p\.y,hd,carryZ,carrySide\);/);
  // And perchOpen is course.js's: the same shape, the same edges.
  assert.match(src, /dd=sqrt\(pow\(u,1\.4\)\+v\*v\);return 1\.-smoothstep\(\.9,1\.05,dd\);/);
  const course = readFileSync(new URL('../src/course.js', import.meta.url), 'utf8');

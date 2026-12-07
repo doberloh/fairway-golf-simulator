@@ -22,7 +22,7 @@ every generated course: *The world round the holes*, at the end of this file.
 7. **Route the whole course.** The chosen footprint provides a seed-varied guiding curve: an organic sweep, elongated loop, crescent, winding ribbon, original square, figure eight, butterfly, clover, spiral, horseshoe, rounded triangle, diamond, coastal sweep or island chain. The dropdown includes small selectable SVG previews. These guide overall land use rather than prescribing individual hole shapes. Seeded candidate positions and bearings place holes near the preceding green. Corridor clearance checks reject overlaps; distance from the guiding curve, progression, compactness and walking distance guide the choice. A fallback expands the footprint if a tight placement fails. This remains a heuristic, not a certified golf-course safety or architecture model.
 8. **Build one landscape.** Regional landform rules create ridges, dunes, channels and biome vegetation around the routed holes. One connected mesh carries all playing surfaces. Extra detail around greens, bunkers, pond beds/shorelines and flowing channels joins the wider terrain without cracks. The distant landscape shares the detailed ground’s perimeter vertices, eliminating exposed rectangular tile edges (what stands out there is in *Past the property line*, at the end). Trees grow around the routed corridors, giving the course an irregular outer woodland boundary. Ball contact, shading, hazard boundaries and maps consume the same course data.
 
-## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110)
+## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110; the ground between the tees and the fairway, generator 111)
 
 On Classic Parkland, Seaside Links and Desert Mountain (biomes.js
 `landFirst`) the steps above run in another order: the land first, then
@@ -91,10 +91,27 @@ as in steps 7 and 8. In order (course.js `layoutCourse`, then
    rule that keeps a back tee above the one in front raises it at most
    1 m above its own site, so on a hole that climbs the tees step up the
    hill (the owner's decision, 6 December 2026).
+8. **The ground between the tees and the fairway** (generator 111;
+   src/carry-ground.js, biomes.js `carry`): once the tees are sited, each
+   hole's strip from 4 m past the front of its forward-most pad to where
+   its turf starts takes the landscape's own ground, rising over 8 m and
+   falling over 8 m, the lie turning at the middle of each ramp; the lawn
+   among the pads, the tee collars and the fairway's semi-rough keep
+   theirs. Desert Mountain: the desert floor (hardpan, with the rock and
+   the washes' waste sand its fields put there) right to the fairway, or
+   to a no-fairway par 3's green, on every hole long enough to show it,
+   and out sideways to where the floor starts anyway. Seaside Links:
+   native grass laid over the strip; on a seeded share of holes rough
+   reaches back from the fairway part of the way (40%) or all of the way
+   (40%), and the forward tee faces at most 40 m of native. Classic
+   Parkland: its native grass only where its field already puts it, rough
+   between (on the seeds counted, nowhere). Nothing of the land, the holes
+   found or the tee sites moves with it.
 
 Numbers, what was tried and the figures: RESEARCH.md, *The smoothed strip
-removed (step 7, generator 107)* and *A pond kept clear of the landing
-(generator 108)*.
+removed (step 7, generator 107)*, *A pond kept clear of the landing
+(generator 108)* and *The ground between the tees and the fairway
+(generator 111)*.
 
 ## Why keep rules?
 

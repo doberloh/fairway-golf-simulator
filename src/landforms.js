@@ -940,15 +940,17 @@ export function wildGate(d, gate) {
 // Inside the field's own extent only, as the shader asks. `open` (0 to 1) opens
 // every gate that far whatever `d` says: a rock tee's outcrop (course.js,
 // *Tees up on the rock*) is wild ground though it stands in the corridor.
-export function wildGround(field, recipe, x, z, d, open = 0) {
+// `carry` (0 to 1) opens the gates of the kinds in `carryKinds` (a Set) that far:
+// the ground between a land-first hole's tees and its fairway (carry-ground.js).
+export function wildGround(field, recipe, x, z, d, open = 0, carry = 0, carryKinds = null) {
  const {kinds, gates} = recipe;
  if (!field || Math.abs(x) >= field.ex || Math.abs(z) >= field.ez) return null;
- const g = q => Math.max(wildGate(d, q), q ? open : 0);
- if (kinds.a && wildAt(field, 'a', x, z) * g(gates.a) >= .5) return kinds.a;
- if (kinds.b && wildAt(field, 'b', x, z) * g(gates.b) >= .5) return kinds.b;
+ const g = (q, k) => Math.max(wildGate(d, q), q ? open : 0, q && carry > 0 && carryKinds?.has(k) ? carry : 0);
+ if (kinds.a && wildAt(field, 'a', x, z) * g(gates.a, kinds.a) >= .5) return kinds.a;
+ if (kinds.b && wildAt(field, 'b', x, z) * g(gates.b, kinds.b) >= .5) return kinds.b;
  // The third slot after b, so a and b keep every point they hold (Mountain's
  // rock and scree) and c takes only what would have been rough or straw.
- if (kinds.c && field.c && wildAt(field, 'c', x, z) * g(gates.c) >= .5) return kinds.c;
- if (kinds.floor && g(gates.floor) >= .5) return kinds.floor;
+ if (kinds.c && field.c && wildAt(field, 'c', x, z) * g(gates.c, kinds.c) >= .5) return kinds.c;
+ if (kinds.floor && g(gates.floor, kinds.floor) >= .5) return kinds.floor;
  return null;
 }

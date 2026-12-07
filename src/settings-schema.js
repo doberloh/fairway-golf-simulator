@@ -627,7 +627,18 @@ export const SCHEMA_VERSION=50;
 //     a half or full start that gains under 10 m on the apron, are built as an apron. The holes
 //     found are unchanged; the ground moves under the new turf (the mask) and with it the trees, tee
 //     sites and rock tees. Moved those three only.
-export const GENERATOR_VERSION=110;
+// 111: Land first, the ground between the tees and the fairway (piece 6, part 1, step 9; the owner,
+//     6 December 2026: "on desert biomes, in between the tee boxes and fairway, we dont need rough
+//     to be there. it should be desert. Make sure other biomes are consistent"): each hole's carry
+//     (carry-ground.js, biomes.js `carry`) opens its landscape's own ground kinds from 4 m past the
+//     forward-most pad toward the fairway. Desert Mountain: the desert floor (hardpan, with its
+//     rock and waste) to the fairway on every hole. Seaside Links: native grass laid over the strip
+//     (baked into its channel), rough reaching back part or all of the way on a seeded share of
+//     holes (':carry:'), the forward tee facing at most 40 m of it. Classic Parkland: its native
+//     grass only where its field already puts it, the same reach and cap. Surfaces and planting
+//     move; the land, the holes found and the tee sites do not. The fingerprint moved Desert
+//     Mountain and Seaside Links only (Classic Parkland's native field lies off its strips).
+export const GENERATOR_VERSION=111;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

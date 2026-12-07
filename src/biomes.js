@@ -1,5 +1,6 @@
 import {LANDSCAPES, REGIONS, currentKey} from './regions.js';
 import {turfLadder, FAIRWAY_LIGHT} from './turf-ladder.js';
+import {CARRY_REACH, CARRY_FWD_MAX} from './carry-ground.js';
 
 // EVERY BIOME IS ONE RECORD.
 //
@@ -1446,6 +1447,46 @@ const TERRAIN = {
   // ground shader's beach band). PLACED.
   hills: {base: 3, severity: 4, reach: 60}, baseRoll: .2, baseHeight: 4, sea: true, lakeWaves: true, seaShelf: [.2, .26, .2, .55], beachTint: '#4f4838'},
 };
+// THE GROUND BETWEEN THE TEES AND THE FAIRWAY (piece 6, part 1, step 9;
+// generator 111; carry-ground.js). The owner, 6 December 2026: "on desert
+// biomes, in between the tee boxes and fairway, we dont need rough to be there.
+// it should be desert. Make sure other biomes are consistent, we might not
+// always want rough to fill up the whole area between tee and fairway."
+// Read only on a land-first landscape (`landFirst`); the rest carry theirs from
+// the day they are switched. `kinds`: which of the landscape's own ground kinds
+// (its landform's channels) may lie in the strip; `fill`: one of them laid over
+// the whole strip, baked into its channel (none: they come in patches where
+// their fields put them, rough between); `side: 'gates'`: the strip runs out
+// sideways to where the landscape's own gates are open (a floor that is
+// everywhere off the turf); `reach`: how often rough reaches back from the
+// fairway (carry-ground.js CARRY_REACH); `cap`: the most of it the forward tee
+// faces, metres (CARRY_FWD_MAX). Every choice PLACED.
+const OPEN = {reach: CARRY_REACH, cap: CARRY_FWD_MAX};
+const CARRY = {
+ // The desert floor (hardpan, with the rock and waste its fields put there) on
+ // every hole, to the fairway or a no-fairway par 3's green: hardpan plays
+ // like a fairway, so no cap and no rough reaching back.
+ dmountain: {kinds: ['hardpan', 'waste', 'rock'], side: 'gates'},
+ dresort: {kinds: ['hardpan', 'waste', 'rock'], side: 'gates'},
+ // Native grass laid over the strip, rough reaching back on some holes.
+ seaside: {kinds: ['native'], fill: 'native', ...OPEN},
+ prairie: {kinds: ['native'], fill: 'native', ...OPEN},
+ // Pinehurst's sandy waste laid over it.
+ southpines: {kinds: ['waste'], fill: 'waste', ...OPEN},
+ // The landscape's own native grass (or the Badlands' hardpan) where its
+ // field puts it, rough between: open only.
+ parkland: {kinds: ['native'], ...OPEN},
+ pacnw: {kinds: ['native'], ...OPEN},
+ // The Redwood Coast's only ground of its own is rock: rough between, as today.
+ redwood: {kinds: [], ...OPEN},
+ northwoods: {kinds: ['native'], ...OPEN},
+ mountains: {kinds: ['native'], ...OPEN},
+ calcoast: {kinds: ['native'], ...OPEN},
+ hiresort: {kinds: ['native'], ...OPEN},
+ lowgulf: {kinds: ['native'], ...OPEN},
+ flpalms: {kinds: ['native'], ...OPEN},
+ badlands: {kinds: ['hardpan'], ...OPEN},
+};
 export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) => {
  const place = LANDSCAPES[key], region = place.region;
  const {ui, world, ...rest} = own;
@@ -1456,6 +1497,7 @@ export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) =
   Object.assign(rest, t);
   if (groundTints) rest.groundTints = {...(merged.groundTints || {}), ...groundTints};
  }
+ rest.carry = CARRY[key] ?? null;
  const rec = {...DEFAULTS, ...PALETTES[region], ...(TRAITS[region] || {}), ...rest};
  return [key, {...rec,
   // ONE HUE FOR THE PLAYING TURF (turf-ladder.js; 26 November 2026): the

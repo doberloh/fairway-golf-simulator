@@ -824,21 +824,36 @@ function carpetPainter(view){
  // five's third grounds read it too, groundShareAt. Filled lazily, so a
  // landscape that asks nothing pays nothing.)
  const DGRID=4,gx=wild?Math.ceil(2*wild.ex/DGRID)+2:0,gz=wild?Math.ceil(2*wild.ez/DGRID)+2:0,dgrid=wild?new Float32Array(gx*gz).fill(NaN):null;
- const dCorner=(i,j)=>{const k=j*gx+i;let d=dgrid[k];if(d!==d){d=dgrid[k]=w.nearest(i*DGRID-wild.ex,j*DGRID-wild.ez).d;}return d;};
+ // THE GATES' OTHER OPENINGS, ON THE SAME CORNERS (piece 6, part 1, step 9): a rock tee's outcrop
+ // (`perchOpen`, every kind; the carpet missed it until generator 111, so the outcrop's paint and
+ // lie were rock and its blades rough's) and a land-first hole's carry (`carryOpen`, the record's
+ // kinds; carry-ground.js), asked with the corner's distance from one `nearest` and read between
+ // corners as the distance is. Null where a course has neither, and then nothing is asked.
+ const opens=wild&&(w.perchOpen||w.carryOpen),pgrid=opens?new Float32Array(gx*gz):null,cgrid=opens?new Float32Array(gx*gz):null;
+ const dCorner=(i,j)=>{const k=j*gx+i;let d=dgrid[k];if(d!==d){const x=i*DGRID-wild.ex,z=j*DGRID-wild.ez,n=w.nearest(x,z);d=dgrid[k]=n.d;
+  if(opens){pgrid[k]=w.perchOpen?w.perchOpen(x,z):0;cgrid[k]=w.carryOpen?w.carryOpen(x,z,n):0;}}return d;};
+ const lerp4=(g,i,j,tx,tz)=>(g[j*gx+i]*(1-tx)+g[j*gx+i+1]*tx)*(1-tz)+(g[(j+1)*gx+i]*(1-tx)+g[(j+1)*gx+i+1]*tx)*tz;
+ let openP=0,openC=0;
  const dAt=(x,z)=>{const fx=(x+wild.ex)/DGRID,fz=(z+wild.ez)/DGRID,i=Math.max(0,Math.min(gx-2,Math.floor(fx))),j=Math.max(0,Math.min(gz-2,Math.floor(fz))),tx=fx-i,tz=fz-j;
-  return (dCorner(i,j)*(1-tx)+dCorner(i+1,j)*tx)*(1-tz)+(dCorner(i,j+1)*(1-tx)+dCorner(i+1,j+1)*tx)*tz;};
+  const d=(dCorner(i,j)*(1-tx)+dCorner(i+1,j)*tx)*(1-tz)+(dCorner(i,j+1)*(1-tx)+dCorner(i+1,j+1)*tx)*tz;
+  if(opens){openP=lerp4(pgrid,i,j,tx,tz);openC=lerp4(cgrid,i,j,tx,tz);}
+  return d;};
+ // The gate on `kind`'s channel at a distance `d`, opened as course.js surface opens it: by the
+ // values dAt (or `exactOpen`) last left in openP and openC.
+ const exactOpen=(x,z)=>{if(!opens)return;const n=w.nearest(x,z);openP=w.perchOpen?w.perchOpen(x,z):0;openC=w.carryOpen?w.carryOpen(x,z,n):0;return n.d;};
+ const gateOf=(d,g,kind)=>opens&&g?Math.max(wildGate(d,g),openP,w.carryKinds?.has(kind)?openC:0):wildGate(d,g);
  const shareAt=(x,z,surface,exact=false)=>{
   if(surface!=='rough'&&surface!=='native')return 0;
   const lie=surface==='native'?1:0;
   if(!ch||Math.abs(x)>=wild.ex||Math.abs(z)>=wild.ez)return lie;
   const v=wildAt(wild,ch,x,z);
   if(v<=.34)return lie;
-  const raw=v*wildGate(exact?w.nearest(x,z).d:dAt(x,z),gate);
+  const raw=v*gateOf(exact?(opens?exactOpen(x,z):w.nearest(x,z).d):dAt(x,z),gate,'native');
   // Rough although its field says native: held rough by water, as the
   // ground's paint is (WILD_WATER), so painted rough -- asked exactly, as the
   // grid's distance can carry a spot just inside the line over it. Native
   // ground is at least half native, whatever the grid says.
-  if(!lie&&raw>=.5){if(exact)return 0;const e=v*wildGate(w.nearest(x,z).d,gate);return e>=.5?0:wildSoft(e);}
+  if(!lie&&raw>=.5){if(exact)return 0;const e=v*gateOf(opens?exactOpen(x,z):w.nearest(x,z).d,gate,'native');return e>=.5?0:wildSoft(e);}
   return lie?Math.max(.5,wildSoft(raw)):wildSoft(raw);
  };
  // A third ground's share of the paint at a spot (the last five), as the
@@ -853,7 +868,7 @@ function carpetPainter(view){
   if(!c||!wild||Math.abs(x)>=wild.ex||Math.abs(z)>=wild.ez||(surface!=='rough'&&surface!==ground))return lie;
   const gate3=lf.gates?.[c],v=c==='floor'?1:wildAt(wild,c,x,z);
   if(v<=.34&&c!=='floor')return lie;
-  const s=wildSoft(v*wildGate(dAt(x,z),gate3));
+  const s=wildSoft(v*gateOf(dAt(x,z),gate3,ground));
   return lie?Math.max(.5,s):Math.min(.49,s);
  };
  const field=(x,z)=>{

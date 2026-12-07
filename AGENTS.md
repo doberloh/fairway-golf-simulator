@@ -150,8 +150,13 @@ RULES_HISTORY.md, *The 1.0 work*.
   slower is still asked. The desert lawns (1 December 2026: "option a. there
   was no grass before, it makes sense. please do carry over any
   optimizations from other landscapes though"): Desert Resort and Desert
-  Mountain keep their full green lawns although 0.9.24 drew almost no
-  grass there, and get every saving the other landscapes get. The camera
+  Mountain keep their green lawns although 0.9.24 drew almost no grass
+  there, and get every saving the other landscapes get, **except the
+  ground between the tees and the fairway, which is desert since 6
+  December 2026** ("on desert biomes, in between the tee boxes and
+  fairway, we dont need rough to be there. it should be desert";
+  generator 111, on Desert Mountain now and on Desert Resort the day it
+  is switched to land first). The camera
   pointed straight up at the sky (3 December 2026, of that view reading
   0.01 to 0.07 ms slower once the sky was drawn after the course: "for
   the staring straight up at the sky, just leave that. Its ok."): that

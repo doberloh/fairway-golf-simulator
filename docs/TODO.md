@@ -394,8 +394,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   **Owed:**
   - **The desert lawns: the owner's exception** (1 December 2026:
     "option a. there was no grass before, it makes sense. please do carry
-    over any optimizations from other landscapes though"). The full lawn
-    stays on Desert Resort and Desert Mountain though it reads slower
+    over any optimizations from other landscapes though"). The lawn
+    stays on Desert Resort and Desert Mountain (all but the ground
+    between the tees and the fairway, desert since generator 111 on
+    Desert Mountain, and on Desert Resort when it is switched to land
+    first; the owner, 6 December 2026) though it reads slower
     than 0.9.24 on the card (Low +5 to +10%, High +1 to +2%; about 0.05
     ms a frame on this card). Every saving is shared code and already
     applies there (checked in the code, 1 December 2026: no switch of the
@@ -1580,7 +1583,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     (RESEARCH.md, *Par 3 fairways of varied length*); its pictures and
     the whole suite and smoke are owed; (2) **desert, or a landscape's
     own carry ground, from the tees to the fairway** (generator 111):
-    not started; (3) **trees closer round the tees** (generator 112):
+    BUILT, counted and tested, not seen in the game (RESEARCH.md, *The
+    ground between the tees and the fairway*): Desert Mountain's floor
+    from 8 m past the forward pad to the fairway on every hole; Seaside
+    Links' native grass laid over the strip on about half its holes,
+    rough reaching back on the rest, the forward tee facing 40 m of it
+    at most; Classic Parkland's "open only" record changes nothing on
+    the seeds counted (its native field lies away from the strips); the
+    other twelve landscapes' records are written for when they are
+    switched. Its pictures, the whole suite and smoke are owed; (3) **trees closer round the tees** (generator 112):
     not started, measured last on the final ground. No timing was taken at 108 or 109 (the owner was
     gaming): the wait when a course is made and the frame rate are owed
     with the card free, **and the other twelve landscapes do not start
