@@ -29851,7 +29851,13 @@ that climb and drop across broader swells, a pond beside two holes; nothing
 broken. On this one seed the trial does not look much bolder than 118 from
 the tees. **Put to the owner** (work page, `q-p6-hiresort-bolder`): as it is
 now (the session's recommendation), the bolder trial, or lifting the 10 m
-climb cap on this landscape; nothing said, it stays. Nobody has played it.
+climb cap on this landscape; nothing said, it stays. **The owner answered
+on the page at 1:09 pm: "A: Right as it is now."** 118's record stays; the
+bolder trial is dropped and the 10 m cap is untouched. The old 27 to 32 m
+would have needed more than the record (an inland rise, the land climbing
+away from the sea, new code in land-shape.js, paired with the roll, was the
+cheapest for the finder); it is not wanted now and was not built. Nobody
+has played it.
 
 ### The swap that missed the ground workers (7 December 2026)
 
@@ -30055,7 +30061,36 @@ holes, three courses, median, card free, nothing beside it; before: the
 committed 118 tree, `git archive 6347cf81` under `bench/ab/6-118-src/`):
 5.43 and 5.39 s at 118, 5.02 and 5.05 s at 119, about 7% shorter.
 
-Not measured: frames, the game's own wait, the whole suite, smoke.
+Not measured by the builder: frames, the game's own wait, the whole
+suite, smoke.
+
+**The gate at 119 (7 December 2026, 12:47 to 1:10 pm).** The change was
+read by the session. The whole suite before the commit (2cf27395, 12:54
+pm): 2,368 tests, the seven known reds; the fingerprint clean, Lowcountry
+and Gulf alone moved. **The whole smoke run** (`tools/smoke-shards.mjs`,
+no game on the card, 702 s) on the build at 119, which also holds 118: 55
+of 55. **Pictures** (seed FAIRWAY, 9 holes, the card free, the capture
+build at 119 with no swap): 11, `bench/shots/overhaul/p6-119/lowgulf`. The
+session looked at five (from above, from the air, tees 1, 3 and 8): tan
+cordgrass along and between the fairways and in view from the tees; dark
+branching creeks in the larger marshes; paired thin lines along some
+valleys still there; from straight above the cordgrass ends in straight
+lines at the property's edge. **Put to the owner** (work page,
+`q-p6-lowgulf-rework`): right as pictured (the session's recommendation),
+creeks right and still more marsh, marsh right and the creeks need work,
+or something else. **The owner answered at 1:13 pm: "C: Marsh right; the
+creeks still need work", with the note "The "main sections" of the creeks
+look good without all of the whispy off shoots. There are still some sharp
+edges on the shore in some of the pictures. Smooth those out slightly and
+we should be good."** So the marsh and the cordgrass stay as 119 has them,
+and the creeks go to the builder again (generator 120): the main runs
+kept, the thin side branches and thread-thin heads gone, the banks'
+corners eased a little. **No frame measurement**: one started at 1:11 pm
+(the build before piece 6 against the build at 119, the Lowcountry and
+Hawaiian Resort) and was stopped at 1:15 pm when the answer came, because
+the Lowcountry's ground changes again at 120; both landscapes are measured
+on the build at 120 in one job. Nobody has played it; the game's own wait
+for an 18-hole course was not timed.
 
 ### Tee complexes
 

@@ -2081,20 +2081,27 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       corridor-seam, play, carpet-wiring, the last with its native-grass
       check now holding points in a tee's or carry's fade to the faded
       height).
+      **Pictured and accepted** (7 December 2026): 25 pictures on the
+      looks page (the land before, 118, and a bolder trial of about 27 m);
+      the owner, on the work page at 1:09 pm: "A: Right as it is now". The
+      trial is dropped and the old height is not pursued (RESEARCH.md,
+      *The gate at 118*, has how it would be reached).
       **Open from it:**
-      - **The old height needs more than the record**: an inland rise (the
-        land climbing away from the sea; new code in land-shape.js) paired
-        with the roll would cost the finder least. For a later ruling; not
-        built.
-      - Pictures for the owner (the same seeds and views as 116's), owed;
-        the session also pictures the bolder trial (roll 1.2, shelves .45,
-        median 27.0 m at 9 holes and 24.3 at 18, two rung-3 on 21 of 80)
-        beside it.
       - tests/carpet-wiring's Hawaiian Resort colony pin (380,674, counted
         at 116) still passes; not re-counted on the 118 course.
-    - **The Lowcountry's high marsh and tidal creeks are built and
-      measured, not yet through the gate (generator 119, 7 December
-      2026)**, at the owner's answer on the 117 pictures ("C: More marsh
+    - **The Lowcountry's high marsh and tidal creeks are on the branch
+      and pictured; the owner wants the creeks cleaned up (generator 119,
+      2cf27395, 7 December 2026)**. Through its gate: the whole suite
+      (2,368 tests, the seven known reds), the whole smoke run 55 of 55,
+      11 pictures on the looks page. **The owner, on the work page at 1:13
+      pm: "C: Marsh right; the creeks still need work"; "The "main
+      sections" of the creeks look good without all of the whispy off
+      shoots. There are still some sharp edges on the shore in some of the
+      pictures. Smooth those out slightly and we should be good."** That
+      is generator 120, being built: the main runs kept, the thin side
+      branches and thread-thin heads gone, the banks' corners eased a
+      little; the marsh and the cordgrass untouched. 119 was built at the
+      owner's answer on the 117 pictures ("C: More marsh
       among the holes, closer to play, and show me again"; the creeks
       "need to have rougher edges and be less circular"). Record only in
       biomes.js plus new optional fields read by landforms.js (absent,
@@ -2113,7 +2120,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       RESEARCH.md, *The Lowcountry's high marsh and tidal creeks
       (generator 119)*. The wait for an 18 about 7% shorter (5.0 s
       against 5.4 s). Pictured by the builder (`p6-lg-r5`, seed FAIRWAY,
-      9 holes). **Not seen by the owner; frames not measured.**
+      9 holes). **Frames not measured** (owed at 120, in one job with
+      Hawaiian Resort); nobody has played it.
       **Open from it:**
       - **One fairway is cut under 18 m**: W20 at 18 holes, hole 1, 17.1 m
         where it was 31.7 m (the session's target missed by 0.9 m).
@@ -2131,8 +2139,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         rung 4 and was dropped.
       - Trees stand on the high marsh (the trees read the marsh alone).
         For the pictures.
-    **Next:** 118 and 119 through their pictures, then the softened
-    ground between tee and fairway (120; the owner's answer: "A: Soften
+    **Not rechecked:** pictures made from swapped builds for pieces 1 and
+    2 (drawing and light files), after the capture tool's swap was found
+    to miss the ground workers (RESEARCH.md, *The swap that missed the
+    ground workers*); a swapped generation file is what the fault mixed
+    up, so those are thought sound, not proved.
+    **Next:** the Lowcountry's creeks cleaned up (120) and pictured; the
+    frame rate on the Lowcountry and Hawaiian Resort, one job; then the
+    softened ground between tee and fairway (121; the owner's answer: "A: Soften
     it: uneven edges and rounded ends, like natural sandy waste"), then
     Mountain, Badlands and California Coast (batch (d)), then step 11, the
     old path's removal. The owner's
