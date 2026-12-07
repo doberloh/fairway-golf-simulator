@@ -8,10 +8,10 @@ import {biomeOf} from '../src/biomes.js';
 import {landModel, moved, RELIEF} from '../src/land-shape.js';
 import {readLand} from '../src/land-read.js';
 
-// Every land-first landscape: the first three, batch (a)'s four since generator 114 and the
-// Pacific Northwest since 115.
+// Every land-first landscape: the first three, batch (a)'s four since generator 114, the
+// Pacific Northwest since 115, and Florida Palms, Desert Resort and Hawaiian Resort since 116.
 const LANDS = Object.keys(RELIEF);
-assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
+assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
 const model = (biome, extra = {}) => landModel(biomeOf(biome), {seed: 'FAIRWAY', biome, holes: 18, ...extra});
 // Points over a box every `step` metres.
 function* over(box, step) { for (let z = box.z0; z <= box.z1; z += step) for (let x = box.x0; x <= box.x1; x += step) yield [x, z]; }
@@ -92,7 +92,22 @@ function ridges(f, m) {
  return out;
 }
 
-test('each land-first landscape has valleys: a walk down from a ridge falls 5 m or more', () => {
+// A DECLARED-FLAT LANDSCAPE IS HELD TO ITS OWN RECORD (generator 116). The two checks below were
+// written for valleys 5 m deep or more, and they stay exactly so for every land-first landscape
+// whose `relief.valley.depth` is 5 m or more. A record that declares shallower valleys -- today
+// only Florida Palms, 1.5 m: a lowland under its recipe's own ceiling of about 5 m of local relief
+// (USDA MLRA 131A, landforms.js `lowland`) -- is held to its declared depth instead: its valley span
+// at the default within 0.8-1.2 times the record's depth, still answering elevation, and a walk
+// down from a ridge finding SOME drop (median over 1 m). Measured 7 December 2026 on Florida
+// Palms, seed FAIRWAY, 18 holes: span 1.50 m at 35 (the record's 1.5), 2.25 at 70, 0 at 0;
+// median drop 2.4 m on the land, 1.5 m on the feature layer. The tolerance and the 1 m are PLACED
+// from those figures. Whether Florida Palms stays this flat is the owner's open question; if they
+// ask for mounds its record goes over 5 m and the full checks apply by themselves. Every landscape
+// is checked before the test fails, so one red cannot hide another.
+const DEEP = 5;
+const deep = b => RELIEF[b].valley.depth >= DEEP;
+test('each land-first landscape has valleys: a walk down from a ridge falls 5 m or more (or, declared flat, some)', () => {
+ const bad = [];
  for (const b of LANDS) {
   const m = model(b);
   // The land less its tilt (Desert Mountain's bajada leans every point the
@@ -101,23 +116,34 @@ test('each land-first landscape has valleys: a walk down from a ridge falls 5 m 
   const land = (x, z) => m.macro(x, z) - m.tilt(x, z);
   for (const [name, f] of [['the land less its tilt', land], ['the feature layer alone', m.parts.features]]) {
    const tops = ridges(f, m);
-   assert.ok(tops.length >= 5, `${b}, ${name}: ${tops.length} ridges`);
-   const deep = tops.filter(([x, z]) => walk(f, m, x, z) >= 5).length;
-   assert.ok(deep / tops.length >= .6, `${b}, ${name}: ${deep} of ${tops.length} ridges reach 5 m lower`);
+   if (tops.length < 5) { bad.push(`${b}, ${name}: ${tops.length} ridges`); continue; }
+   const drops = tops.map(([x, z]) => walk(f, m, x, z)).sort((p, q) => p - q);
+   if (deep(b)) {
+    const n = drops.filter(d => d >= DEEP).length;
+    if (n / tops.length < .6) bad.push(`${b}, ${name}: ${n} of ${tops.length} ridges reach 5 m lower`);
+   } else {
+    const median = drops[drops.length >> 1];
+    if (!(median > 1)) bad.push(`${b}, ${name} (declared ${RELIEF[b].valley.depth} m): median drop ${median.toFixed(2)} m`);
+   }
   }
  }
+ assert.deepEqual(bad, []);
 });
 
 test('the valley layer answers elevation, and only elevation', () => {
+ const bad = [];
  for (const b of LANDS) {
   const span = m => { const v = []; for (const [x, z] of over(m.searchBox, 29)) v.push(m.parts.valleys(x, z)); v.sort((p, q) => p - q); return v[Math.round(.95 * (v.length - 1))] - v[Math.round(.05 * (v.length - 1))]; };
   const at35 = span(model(b)), at70 = span(model(b, {elevation: 70})), at0 = span(model(b, {elevation: 0})), lf0 = span(model(b, {landform: 0}));
-  assert.ok(at35 >= 5, `${b}: valleys ${at35.toFixed(1)} m deep at the default`);
-  assert.ok(at70 > at35 * 1.2, `${b}: deeper at 70 (${at70.toFixed(1)} against ${at35.toFixed(1)})`);
-  assert.equal(at0, 0, `${b}: none at elevation 0`);
-  assert.ok(Math.abs(lf0 - at35) < 1e-9, `${b}: landform does not move the valleys`);
-  assert.ok(RELIEF[b].valley.depth > 0);
+  const depth = RELIEF[b].valley.depth;
+  if (deep(b)) { if (!(at35 >= DEEP)) bad.push(`${b}: valleys ${at35.toFixed(1)} m deep at the default`); }
+  else if (!(at35 >= .8 * depth && at35 <= 1.2 * depth)) bad.push(`${b}: valleys ${at35.toFixed(2)} m deep at the default against its declared ${depth} m`);
+  if (!(at70 > at35 * 1.2)) bad.push(`${b}: deeper at 70 (${at70.toFixed(1)} against ${at35.toFixed(1)})`);
+  if (at0 !== 0) bad.push(`${b}: ${at0} m at elevation 0`);
+  if (!(Math.abs(lf0 - at35) < 1e-9)) bad.push(`${b}: landform moves the valleys`);
+  if (!(depth > 0)) bad.push(`${b}: no valley depth`);
  }
+ assert.deepEqual(bad, []);
 });
 
 test('the land drains: closed hollows are a small share of the box', () => {

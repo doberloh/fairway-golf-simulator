@@ -90,8 +90,9 @@ function sharpestOnFairway(w) {
  }
  return {worst, points};
 }
-// Batch (a)'s five since generators 114 and 115 (piece 6, step 10).
-for (const biome of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw']) test(`no fold in a land-first fairway: ${biome}`, () => {
+// Batch (a)'s five since generators 114 and 115 (piece 6, step 10), and Florida Palms, Desert
+// Resort and Hawaiian Resort since 116.
+for (const biome of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort']) test(`no fold in a land-first fairway: ${biome}`, () => {
  const {worst, points} = sharpestOnFairway(world({seed: 'FAIRWAY', holes: 9, biome}));
  assert.ok(points > 500, `only ${points} fairway points measured`);
  assert.ok(worst < .3, `the fairway bends ${worst.toFixed(2)}`);

@@ -1,20 +1,20 @@
 {
- "generator": 115,
+ "generator": 116,
  "biomes": {
   "redwood": "d96e4feba46f8209",
   "badlands": "7804c049a04b2f47",
   "parkland": "b3f1d68fbc6d3d5e",
   "southpines": "3caa8858e5e5bef5",
   "lowgulf": "7781c1af41bc76b9",
-  "hiresort": "31d2d92363166616",
+  "hiresort": "2a9c7784490c27d6",
   "dmountain": "4b5c4e30ea77dce6",
-  "dresort": "a70d2709ee485c0c",
+  "dresort": "03a1047f4320ac47",
   "pacnw": "65b201e12e373407",
   "calcoast": "4532c86cfa00d991",
   "seaside": "3d62edfd992a4f3c",
   "mountains": "9a885f7c75af8981",
   "prairie": "4693d29ae33e12ec",
-  "flpalms": "a8e9b85e326e635c",
+  "flpalms": "b7e089803a0c2755",
   "northwoods": "84d60230bb641883"
  },
  "records": {

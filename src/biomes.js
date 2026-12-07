@@ -1395,7 +1395,24 @@ const TERRAIN = {
   // And the range bare from 320 m over the course, as Desert Mountain's is
   // from 250 (round 11). PLACED.
   farLine: 320,
-  farPlants: [['creosote', .5], ['brittlebush', .2], ['dtmesquite', .3]]},
+  farPlants: [['creosote', .5], ['brittlebush', .2], ['dtmesquite', .3]],
+  // LAND FIRST (piece 6, part 1, step 10, batch (c); generator 116; see Classic Parkland above).
+  // Shallow broad draws standing for TPC Summerlin's barrancas, Desert Mountain's network numbers
+  // made shallower; no wash record (the recipe has no washes), no shelves or kettles on built
+  // ground. Its desert rules come with the switch by themselves: `CARRY.dresort` below (the nose:
+  // no lawn round the tees, the rough a rounded nose short of the fairway). Every number PLACED,
+  // from the brief's in-memory rounds: the first (hills .6, roll .5) read 6.1-10.3 m between the
+  // property's low and high ground against today's 14-17, so hills and roll went to 1 (12.3-16.8
+  // m, no worse in routing).
+  landFirst: true,
+  // A watered parkland on the desert floor, mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 7, spacing: 340, cell: 20, wander: 5, low: 0, line: .035, trunk: 1.3, h0: 1.3, floor: .2, blur: 3, stretch: 1, along: null},
+   shelves: null,
+   hollows: null,
+   hills: 1, roll: 1,
+  }},
  // Florida Palms: low and flat behind the beach, wet hollows for its lakes. The Florida
  // Flatwoods' lowland recipe, a little broader (PLACED); the Flatwoods left at the sign-off.
  // Pacific Northwest: Puget Sound's glacial ground, its hummocks a metre taller (PLACED, so the two
@@ -1516,7 +1533,45 @@ const TERRAIN = {
    turn: Math.PI / 2,
   }},
  flpalms: {landform: {type: 'lowland', scale: 380, levee: 1, hollow: 1.2, swamp: .5, reach: 50, kinds: {a: 'native'}, gates: {a: gate(12, 12)}},
-  hills: {base: 5, severity: 6, reach: 60}, baseRoll: .25},
+  hills: {base: 5, severity: 6, reach: 60}, baseRoll: .25,
+  // LAND FIRST (piece 6, part 1, step 10, batch (b); generator 116; see Classic Parkland above).
+  // Dead flat behind the beach (the recipe's USDA MLRA 131A, about 5 m of local relief at the
+  // most, is the ceiling): shallow broad sloughs for valleys, no shelves, broad wet hollows under a
+  // metre and a half for its lakes. The sea on one side comes from the record (`edgeCoast`, not
+  // `coastal`: land-shape.js lays the coast, the hole finder keeps holes off its fall). Every
+  // number PLACED, from the brief's in-memory rounds: valley depths 3 and 2.5 routed no better and
+  // spread more; hills and roll HALVED from batch (a)'s 1 (inland of the coast's fall the land
+  // model read 3.5-5.8 m at 1, 2.2-3.7 m at .5, against Classic Parkland's 6.1-13.9 m). Near play
+  // the coast's fall and the holes' own shaping count for more than the roll.
+  landFirst: true,
+  // Sawgrass and Seminole are mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 1.5, spacing: 360, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .3, blur: 4, stretch: 1, along: null},
+   shelves: null,
+   hollows: {cell: 240, chance: .35, radius: [30, 70], size: [.5, 1.2]},
+   hills: .5, roll: .5,
+  }},
+ // Hawaiian Resort: no recipe of its own (TRAITS.midwest's prairie under TRAITS.hawaii's hills);
+ // this entry carries only its land-first record. LAND FIRST (piece 6, part 1, step 10, batch (c);
+ // generator 116; see Classic Parkland above): Kapalua's green slopes cut by gulches -- deep valleys
+ // with narrow floors and soft benches on their sides (Classic Parkland's steps at the Pacific
+ // Northwest's mix). No grain: the gulches run toward the sea in life, along x, which the land
+ // model cannot stretch valleys along (land-shape.js `along`: 'z' or 'tilt' only). Every number
+ // PLACED, from the brief's in-memory rounds: valley depth 12 left two or three holes of three
+ // 18-hole courses on the finder's rung 3, depth 10 one; hills .4 routed worse and .65 sent S5's 18
+ // holes to three rung-3 holes, so batch (a)'s .5 stands. The land so comes out at about 0.6 of
+ // the routed course's spread (13-24 m against 27-32 m).
+ hiresort: {
+  landFirst: true,
+  // A resort fairway, mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 10, spacing: 320, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .15, blur: 3, stretch: 1, along: null},
+   shelves: {steps: 2, riser: .35, mix: .3},
+   hollows: null,
+   hills: .5, roll: .5,
+  }},
  // Napa's valley floor between the Mayacamas and the Vaca ranges: alluvial
  // and gentle, the ranges standing 600-800 m over it at the horizon (the
  // Napa Valley Vintners' guide: 30 mi by up to 5 mi, Atlas Peak 2,663 ft).

@@ -11,6 +11,7 @@ import {landformOf} from '../src/landforms.js';
 import {BIOMES} from '../src/biomes.js';
 import {ringRelief} from '../src/landscape-edge.js';
 import {world} from './worlds.mjs';
+import {layoutCourse} from '../src/course.js';
 
 const sample = (f, n = 120, span = 1400) => {
  const out = [];
@@ -87,9 +88,17 @@ test('the recipes make their shapes: sinkholes, steps, cones, hollows, flats', (
 test('a lowland course is flat where a parkland one rolls', () => {
  // USDA MLRA 131A: the Mississippi's alluvial plain has about 5 m of local
  // relief at the most. Ponds, bunkers and greens' own shaping add a little.
+ // INLAND OF THE COAST'S FALL (generator 116). Florida Palms is land first since then (piece 6,
+ // step 10, batch (b)): its land is made before the holes with the sea laid along one side
+ // (land-shape.js `coast`), and the hole finder keeps holes clear of the coast's fall, so a 9-hole
+ // property now holds that fall from the land down to the beach, and the old measure counted it:
+ // 7.6 m on this seed (7.0-11.4 m on FAIRWAY and S1-S5 at 9 holes; 2.8-6.2 m at 18). The claim --
+ // the ground the course plays on is dead flat -- is unchanged; the measure now leaves out the
+ // coast's band as well as the water. Measured 7 December 2026: 2.5 m here (2.3-3.6 m on FAIRWAY
+ // and S1-S5 at 9 and 18 holes) against Classic Parkland's 13.0 (7.3-14.6), which has no coast.
  const spread = biome => {
-  const w = world({holes: 9, biome, seed: 'FLAT-' + biome}), ys = [];
-  for (let x = -w.halfX; x < w.halfX; x += 12) for (let z = -w.halfZ; z < w.halfZ; z += 12) if (w.surface(x, z) !== 'water') ys.push(w.height(x, z)); // land only: Florida Palms has the sea along one side
+  const s = {holes: 9, biome, seed: 'FLAT-' + biome}, w = world(s), M = layoutCourse(s).model, ys = [];
+  for (let x = -w.halfX; x < w.halfX; x += 12) for (let z = -w.halfZ; z < w.halfZ; z += 12) if (w.surface(x, z) !== 'water' && !(M.coast && M.coast.share(x, z) > 0)) ys.push(w.height(x, z)); // land only, and off the coast's fall: Florida Palms has the sea along one side
   ys.sort((a, b) => a - b);
   return ys[Math.floor(ys.length * .95)] - ys[Math.floor(ys.length * .05)];
  };

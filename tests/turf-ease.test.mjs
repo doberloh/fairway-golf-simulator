@@ -55,22 +55,34 @@ test('the mask is the same whatever order the holes come in', () => {
 // all of a fairway (of some 300 centre-line points per course here, none lies 120 m from every tee,
 // 32 m outside every landing core and 70 m from every pond and green), so the identity is held on
 // `land`. Rock-tee perches and the coast are laid on after the easing and are kept out.
-// Batch (a)'s four since generator 114 (piece 6, step 10), the Pacific Northwest since 115.
-for (const biome of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw']) test(`the rumple eased under the fairway, kept off it: ${biome}`, () => {
+// Batch (a)'s four since generator 114 (piece 6, step 10), the Pacific Northwest since 115, and
+// Florida Palms, Desert Resort and Hawaiian Resort since 116.
+for (const biome of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort']) test(`the rumple eased under the fairway, kept off it: ${biome}`, () => {
  const settings = {seed: 'FAIRWAY', holes: 9, biome}, w = world(settings), laid = layoutCourse(settings), M = laid.model, K = biomeOf(biome).turfEase;
  assert.ok(K > 0, `${biome} has no turfEase`);
  const plain = (x, z) => !(M.coast && M.coast.share(x, z) > 0) && !(w.perches || []).some(q => Math.sqrt((q.cx - x) ** 2 + (q.cz - z) ** 2) < q.L + q.r + 20);
- let on = 0, rippled = 0;
+ let on = 0, rippled = 0, biggest = 0;
  for (const h of w.holes) for (let z = (h.mowStart ?? h.fairwayStart) + 15; z < h.length - 40; z += 5) {
   const p = h.toWorld({x: h.center(z), z});
   if (w.surface(p.x, p.z) !== 'fairway' || !plain(p.x, p.z)) continue;
   on++;
-  if (Math.abs(M.micro(p.x, p.z)) > .05) rippled++;
+  const u = Math.abs(M.micro(p.x, p.z));
+  if (u > .05) rippled++;
+  biggest = Math.max(biggest, u);
   const want = M.full(p.x, p.z) - K * saturated(M.micro(p.x, p.z));
   assert.ok(Math.abs(w.land(p.x, p.z) - want) < 1e-6, `${biome} hole ${h.hole + 1} at ${z.toFixed(0)} m: land ${w.land(p.x, p.z).toFixed(3)}, eased ${want.toFixed(3)}`);
  }
  assert.ok(on > 200, `only ${on} fairway centre-line points`);
- assert.ok(rippled > 50, `only ${rippled} points where the rumple is over 5 cm: the check cannot tell eased from not`);
+ // A LAND WITH NO RUMPLE ON ITS FAIRWAYS (generator 116). The guard below holds where the land has
+ // small-scale bumps to ease: over 50 points with one over 5 cm, or the identity above cannot tell
+ // eased from not. Desert Resort, land first since 116, is built ground with almost none: on its
+ // fairways the rumple is at most 1.5-1.9 cm (seeds FAIRWAY, S1, S2, measured 7 December 2026), so
+ // the guard would find nothing. There the fact itself is asserted instead -- no fairway point
+ // carries a rumple of 5 cm -- and the identity above and the off-mask half below still run. The
+ // branch is chosen by what this course measures, not by the landscape's name; a course with a
+ // few points over 5 cm but not over 50 fits neither and fails.
+ if (biggest >= .05) assert.ok(rippled > 50, `only ${rippled} points where the rumple is over 5 cm (largest ${(biggest * 100).toFixed(1)} cm): the check cannot tell eased from not, and the land is not free of rumple either`);
+ else assert.equal(rippled, 0, `${biome}: no rumple of 5 cm on the fairways (largest ${(biggest * 100).toFixed(1)} cm)`);
  // Off the mown ground (the mask on the plan's holes as `land` built it: fairways shared, tees
  // unsited) the land is the land model's whole land, to the last bit.
  if (biomeOf(biome).sharedFairways) shareFairways(laid.holes, biomeOf(biome).sharedFairways);

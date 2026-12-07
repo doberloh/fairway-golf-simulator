@@ -1,6 +1,6 @@
 // The courses a measurement is taken over.
 //
-// THREE TIERS (and `land` and `landA`, piece 6's own), BECAUSE THE COST OF ASKING IS WHAT DECIDES HOW OFTEN YOU ASK.
+// THREE TIERS (and `land`, `landA` and `landB`, piece 6's own), BECAUSE THE COST OF ASKING IS WHAT DECIDES HOW OFTEN YOU ASK.
 // A 9-hole world with water takes about 5 seconds to build, so a 30-course
 // sweep is two and a half minutes of pure generation if nothing shares it. That
 // is affordable once and ruinous as an inner loop: a session spent tuning one
@@ -31,6 +31,9 @@ const TIERS = {
  // (generator 114), and the Pacific Northwest, the default (generator 115). Not
  // `--set biome=...` on `land`: `extra` is laid over every course.
  landA:    {biomes: ['northwoods', 'redwood', 'southpines', 'prairie', 'pacnw'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
+ // Batches (b) and (c): Florida Palms, Desert Resort and Hawaiian Resort
+ // (generator 116); Lowcountry and Gulf joins when it is switched.
+ landB:    {biomes: ['flpalms', 'dresort', 'hiresort'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
 };
 
 // A settings object per course. `extra` overrides anything -- a sweep of one

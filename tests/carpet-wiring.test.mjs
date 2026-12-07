@@ -357,7 +357,12 @@ test('the colonies on Low and Phone send no more triangles than before the nativ
  // so seed overhaul is another course on other land, and the course the 88,354 was counted on no
  // longer exists; the colony code is unchanged by that step. Counted on the new course: 88,416 on
  // Low (62 more, 0.07%). (Classic Parkland's land-first course still counts under its old pin.)
- const HEAD_LOW = {flpalms: 227936, hiresort: 424590, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 203711};
+ // Florida Palms and Hawaiian Resort re-pinned at generator 116 (piece 6, step 10, batches (b)
+ // and (c)) the same way: land first, seed overhaul is another course, and the colony code is
+ // unchanged by that step. Counted on the new courses, Low and Phone alike: Florida Palms 183,766
+ // (was 227,936), Hawaiian Resort 380,674 (was 424,590) -- both fewer, so the old pins still
+ // passed, but they had been counted on courses that no longer exist.
+ const HEAD_LOW = {flpalms: 183766, hiresort: 380674, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 203711};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

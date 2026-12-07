@@ -398,8 +398,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     stays on Desert Resort and Desert Mountain (all but the ground
     round the tees and between them and the fairway, desert since
     generator 111 and with no lawn round the tees since 113 on Desert
-    Mountain, and on Desert Resort when it is switched to land first;
-    the owner, 6 December 2026) though it reads slower
+    Mountain, and on Desert Resort since it was switched to land first
+    at generator 116; the owner, 6 December 2026) though it reads slower
     than 0.9.24 on the card (Low +5 to +10%, High +1 to +2%; about 0.05
     ms a frame on this card). Every saving is shared code and already
     applies there (checked in the code, 1 December 2026: no switch of the
@@ -1746,11 +1746,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     - **Settled, not open:** on a land-first hole the tees may step up
       the hill (the owner, 6 December 2026, 5:27 pm, on the work page: "A:
       Yes. The tees step up the hill, as on real climbing holes"); the
-      landscapes not yet switched (seven since generator 115) keep the old
+      landscapes not yet switched (four since generator 116) keep the old
       rule until they are.
-    - **On the eight switched landscapes the Course footprint choice is
+    - **On the eleven switched landscapes the Course footprint choice is
       not read** (PLAYING.md says so, and since generator 115 its help
-      text too: the owner, 6 December 2026, "A: Leave it, with a line in
+      text too, naming since 116 the four it still shapes: the owner, 6 December 2026, "A: Leave it, with a line in
       its help text saying where it does nothing"). Drawing the layout
       replaces the ready-made shapes in a later part.
     - **Safari on a real iPhone or Mac has not laid a course** (the
@@ -1857,6 +1857,58 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         against 54 m (RESEARCH.md, *Elevation, plainly*). Its shape is
         what changed. Told to the owner with the pictures; raising the
         record is theirs to ask.
+    - **Step 10, batches (b) and (c), the first sub-step is built:
+      Florida Palms, Desert Resort and Hawaiian Resort are land first
+      (generator 116, 7 December 2026)**, each with a `relief` record and
+      `turfEase` in biomes.js (Hawaiian Resort in a TERRAIN entry of its
+      own; every number PLACED, the brief's, none tuned). Records only:
+      Florida Palms' and Hawaiian Resort's sea comes from their
+      `edgeCoast`, Desert Resort's desert nose round the tees from its
+      carry record. The fingerprint moved those three only. Figures:
+      RESEARCH.md, *Batch (b) and (c): Florida Palms, Desert Resort and
+      Hawaiian Resort made land first (generator 116)*. **Not seen in the
+      game by anyone; no pictures** (hillshades local,
+      `bench/land-map/batch-bc/`, looked at by the builder only):
+      pictures owed. No rung 4 on the 36 built courses (FAIRWAY and
+      S1-S5, 9 and 18 holes); Desert Resort's nose and no rough round its
+      tees hold on FAIRWAY, PINE and BIRDIE (tests/carry-ground runs the
+      Desert Mountain nose tests on it too). The wait for an 18: -3% to
+      +24% (Desert Resort's +24% partly noise); frames not measured.
+      **Open from it:**
+      - **A known red: tests/roads' *a street does not hang off
+        another's tip and head back beside it*** (since generator 116).
+        On the fixture's `keys` estate (seed RD-1, 9 holes, facilities
+        and homes on; `keys` loads as Florida Palms, now land first) two
+        streets meet tip to start, the second heading back beside the
+        first, near (-106, -49). A fault of roads.js on the new land; it
+        cannot show in the game today (roads and facilities are off on
+        generated courses), and is to be fixed in roads.js when
+        facilities come back. The whole run at 116: 2,361 tests; red
+        only this and the six known (`paths` 2, `challenge-spots` 2,
+        `challenge-virtual` 2): seven known reds.
+      - Two checks that met the new land were rewritten at the session's
+        word, not loosened (RESEARCH): tests/land-shape's two valley
+        checks hold a landscape whose record declares valleys under 5 m
+        (today Florida Palms, 1.5 m) to its declared depth; tests/turf-ease
+        asserts that a course's fairways carry no rumple of 5 cm where its
+        guard would find nothing (Desert Resort: at most about 2 cm, so
+        `turfEase` does almost nothing there). Both pass.
+      - Two courses carry two rung-3 holes: Hawaiian Resort S4 at 9
+        holes and Desert Resort S1 at 18 (the plan's line is one in 18).
+      - Hawaiian Resort S3 at 18 holes with the bench's water on (rivers
+        on): its 8th's second landing edge falls 19-32% to a RIVER 16-20
+        m away, 4 landing points (as Southern Pines S5 at 114; ponds are
+        kept clear of landings, rivers are not). None at default
+        settings.
+      - Florida Palms' land reading finds no good green site (0.0% of
+        the box over .5 on FAIRWAY 18 and S1 9: no backdrop on dead flat
+        land); the finder places its greens anyway, on rung 1 at most
+        two holes a course.
+      - The brief's questions for the owner on these three (Q1: Florida
+        Palms stays flat; Q3: Hawaiian Resort's hills about 0.6 of the
+        routed ones, 13-24 m against 27-32 m) wait for the pictures.
+      - The tour's events and the course of the week on these three
+        change course (nothing to edit).
     **The gate at 115 passed** (7 December 2026, card free, 3212e14b):
     the whole suite with the six reds named above and nothing else, the
     whole smoke run 55 of 55, the browser layout check. Against the build
@@ -1868,12 +1920,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     is made in about 5.4 s against 4.0 s outside the game. Not measured:
     frames and the in-game wait on batch (a)'s four; an 18 in the game.
     **Not seen by a person in the game; pictures on the looks page.**
-    **Next:** batches (b) and (c), prepared in a planner's brief
-    (docs/studies/fairway-1-0/PIECE-6-BATCH-BC-BRIEF.md, local; tried in
-    memory only, read by the session only in its report): Florida Palms,
-    Desert Resort and Hawaiian Resort together (records only, generator
-    116), then Lowcountry and Gulf alone (117: its marsh has to be placed
-    before the holes, which is new code and a question for the owner). The owner's
+    **Next:** the gate at 116 (the whole suite, smoke and pictures of
+    Florida Palms, Desert Resort and Hawaiian Resort, built above), then
+    Lowcountry and Gulf alone (117: its marsh has to be placed before the
+    holes, which is new code and a question for the owner; the planner's
+    brief, docs/studies/fairway-1-0/PIECE-6-BATCH-BC-BRIEF.md, local). The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.

@@ -22,14 +22,16 @@ every generated course: *The world round the holes*, at the end of this file.
 7. **Route the whole course.** The chosen footprint provides a seed-varied guiding curve: an organic sweep, elongated loop, crescent, winding ribbon, original square, figure eight, butterfly, clover, spiral, horseshoe, rounded triangle, diamond, coastal sweep or island chain. The dropdown includes small selectable SVG previews. These guide overall land use rather than prescribing individual hole shapes. Seeded candidate positions and bearings place holes near the preceding green. Corridor clearance checks reject overlaps; distance from the guiding curve, progression, compactness and walking distance guide the choice. A fallback expands the footprint if a tight placement fails. This remains a heuristic, not a certified golf-course safety or architecture model.
 8. **Build one landscape.** Regional landform rules create ridges, dunes, channels and biome vegetation around the routed holes. One connected mesh carries all playing surfaces. Extra detail around greens, bunkers, pond beds/shorelines and flowing channels joins the wider terrain without cracks. The distant landscape shares the detailed ground’s perimeter vertices, eliminating exposed rectangular tile edges (what stands out there is in *Past the property line*, at the end). Trees grow around the routed corridors, giving the course an irregular outer woodland boundary. Ball contact, shading, hazard boundaries and maps consume the same course data.
 
-## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110; the ground between the tees and the fairway, generator 111; four more landscapes, generator 114; the Pacific Northwest, the default, generator 115)
+## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110; the ground between the tees and the fairway, generator 111; four more landscapes, generator 114; the Pacific Northwest, the default, generator 115; Florida Palms, Desert Resort and Hawaiian Resort, generator 116)
 
 On Classic Parkland, Seaside Links and Desert Mountain (biomes.js
 `landFirst`, since generator 106), Northern Woods, the Redwood Coast,
-Southern Pines and Prairie & Sand Hills (since generator 114), and the
+Southern Pines and Prairie & Sand Hills (since generator 114), the
 Pacific Northwest, the default landscape and the Challenge Course's
-(since generator 115), the steps above run in another order: the land
-first, then the holes found on it. The other seven landscapes, and the
+(since generator 115), and Florida Palms, Desert Resort and Hawaiian
+Resort (since generator 116), the steps above run in another order: the
+land first, then the holes found on it. The other four landscapes
+(Mountain, Badlands, California Coast, Lowcountry and Gulf), and the
 range, still route as in steps 7 and 8. On a land-first landscape
 Elevation severity 0 keeps the landscape's own shape (gentler) with the
 holes found on it, and only Elevation severity and Landscape character
@@ -110,7 +112,9 @@ other seven Elevation severity 0 is still a level hole. In order (course.js `lay
    around the start of the fairway"): no lawn round the tees at all --
    the whole tee block, behind, beside, among and ahead of the pads, is
    the desert floor (hardpan, with the rock and the washes' waste sand
-   its fields put there), the pads keeping only their mown collars --
+   its fields put there; Desert Resort the same since generator 116, its
+   lawn's edge 15.5 m out where Desert Mountain's is 4), the pads keeping
+   only their mown collars --
    and the rough begins 10 m short of the turf's start (at least 15 m
    past the forward pad) as a rounded nose that widens to the lawn's
    full width over about its own half-width (15 to 40 m), on every hole;
@@ -125,8 +129,10 @@ other seven Elevation severity 0 is still a level hole. In order (course.js `lay
    where its field already puts it, rough between (on the seeds counted,
    nowhere on Parkland, on 5 holes of 90 on Northern Woods; not counted
    on the Pacific Northwest, whose native grass lies under the rough's
-   groves of trees). The Redwood Coast: rough, as before (its only
-   ground of its own is rock). Nothing of the land, the holes found or
+   groves of trees), and Florida Palms and Hawaiian Resort the same
+   (since generator 116; native on 2 of 12 and 1 of 15 long strips on
+   the seeds counted). The Redwood Coast: rough, as
+   before (its only ground of its own is rock). Nothing of the land, the holes found or
    the tee sites moves with it.
 
 Numbers, what was tried and the figures: RESEARCH.md, *The smoothed strip
@@ -134,8 +140,10 @@ removed (step 7, generator 107)*, *A pond kept clear of the landing
 (generator 108)*, *The ground between the tees and the fairway
 (generator 111)*, *The desert's nose: no rough round the tees
 (generator 113)* and *Batch (a): Northwoods, Redwood Coast, Southern
-Pines and Prairie made land first (generator 114)* and *The Pacific
-Northwest made land first (generator 115)*.
+Pines and Prairie made land first (generator 114)*, *The Pacific
+Northwest made land first (generator 115)* and *Batch (b) and (c):
+Florida Palms, Desert Resort and Hawaiian Resort made land first
+(generator 116)*.
 
 ## Why keep rules?
 

@@ -159,9 +159,11 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // landscape to be switched, takes its place, and Northwoods joins the land-first half below. The
  // Pacific Northwest is land first since generator 115 and joins it too; Hawaiian Resort, still
  // routed, takes its place here (its land spreads about 30 m on these seeds: holes that climb
- // off the tee, which is what inverted tees).
+ // off the tee, which is what inverted tees). Hawaiian Resort is land first since generator 116
+ // and joins the land-first half below; Badlands, still routed, takes its place (on this
+ // fixture's measure, 7 December 2026: no tee backwards, 27 of 81 complexes with a stagger).
  let backwards=0,tees=0,lifted=0;
- for(const biome of ['hiresort','mountains','calcoast']) for(const seed of ['T1','T2','T3']){
+ for(const biome of ['badlands','mountains','calcoast']) for(const seed of ['T1','T2','T3']){
   const w=generateWorld({seed,biome,holes:9,trees:0});
   for(const h of w.holes){
    // Object key order is back tee first.
@@ -187,7 +189,8 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // generator's own record of each pad (`teeSites`: `site` before the order rule, `level` after,
  // `lift`). Anything else below the tee in front is a fault, as it always was.
  let stepped=0,landTees=0,unexplained=0;
- for(const biome of ['parkland','seaside','dmountain','northwoods','pacnw']) for(const seed of ['T1','T2']){
+ // Hawaiian Resort, a climbing landscape, since generator 116.
+ for(const biome of ['parkland','seaside','dmountain','northwoods','pacnw','hiresort']) for(const seed of ['T1','T2']){
   const w=generateWorld({seed,biome,holes:9,trees:0});
   for(const h of w.holes){
    assert.notEqual(h.teeBase,undefined,`${biome} is land first`);

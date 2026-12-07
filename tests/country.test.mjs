@@ -23,8 +23,12 @@ test('no hole lies in a trough: the ground beside a corridor is level with it on
  // takes its place (California Coast was tried and reads -10.2 m: its corridors on the terraces stand
  // above ground that falls to the sea, which is the coast, not a trough). The Pacific Northwest is
  // land first since generator 115 (it still reads level here, but the claim is not made of it);
- // Hawaiian Resort, still routed, takes its place.
- for (const biome of ['mountains', 'hiresort', 'dresort']) {
+ // Hawaiian Resort, still routed, takes its place. Hawaiian Resort and Desert Resort are land first
+ // themselves since generator 116 (piece 6, step 10, batches (b) and (c)), and no routed landscape
+ // left can stand in: on this test's own measure (seed COUNTRY, 9 holes, 7 December 2026) Badlands
+ // reads +10.9 m and California Coast -10.2 m, its coast's fall, not a trough. So Mountain alone
+ // (-2.9 m) carries the claim, and the claim goes with the old path at step 11.
+ for (const biome of ['mountains']) {
   const w = generateWorld(validateSettings({biome, holes: 9, seed: 'COUNTRY'}));
   let on = 0, onN = 0, off = 0, offN = 0;
   for (let x = -w.halfX; x < w.halfX; x += 16) for (let z = -w.halfZ; z < w.halfZ; z += 16) {

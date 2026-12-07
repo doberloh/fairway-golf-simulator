@@ -36,8 +36,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = name => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : null; };
 
 // Every land-first landscape: the first three, batch (a)'s four (generator 114) and the Pacific
-// Northwest, the default (generator 115).
-const BIOMES = ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw'], SEEDS = ['FAIRWAY', 'S1', 'S2'], HOLES = [18, 1];
+// Northwest, the default (generator 115), and Florida Palms, Desert Resort and Hawaiian Resort
+// (generator 116).
+const BIOMES = ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort'], SEEDS = ['FAIRWAY', 'S1', 'S2'], HOLES = [18, 1];
 const CASES = arg('cases') === 'quick' ? [{biome: 'parkland', seed: 'FAIRWAY', holes: 18}]
  : arg('cases') === 'wide' ? BIOMES.flatMap(biome => ['FAIRWAY', 'S1', 'S2', 'S3', 'S4', 'S5'].flatMap(seed => [18, 9].map(holes => ({biome, seed, holes}))))
  : BIOMES.flatMap(biome => SEEDS.flatMap(seed => HOLES.map(holes => ({biome, seed, holes}))));

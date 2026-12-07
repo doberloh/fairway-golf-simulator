@@ -89,11 +89,15 @@ test('a desert\'s nose: the tip, the base, and a bonus that opens behind and rou
  assert.equal(carryBonus(null, 10, W), 0);
 });
 
-test('Desert Mountain: no rough round the tees, desert to the nose, and the nose ends on the centre line', () => {
+// Desert Resort since generator 116 (piece 6, step 10, batch (c)): land first, it carries the same
+// nose by its own carry record (biomes.js `CARRY.dresort`), with its wider floor gate (hardpan,
+// gate 14 + 3/2: the lawn's edge 15.5 m out).
+for (const [biome, name, gateMid, gateWords] of [['dmountain', 'Desert Mountain', 4, 'gate 2 + 4/2'], ['dresort', 'Desert Resort', 15.5, 'gate 14 + 3/2']]) {
+test(`${name}: no rough round the tees, desert to the nose, and the nose ends on the centre line`, () => {
  let holes = 0, metres = 0, near = 0;
  for (const seed of SEEDS) {
-  const w = course('dmountain', seed), lawn = w.carryLawn;
-  assert.equal(lawn, 4, 'the floor gate\'s middle (hardpan, gate 2 + 4/2)');
+  const w = course(biome, seed), lawn = w.carryLawn;
+  assert.equal(lawn, gateMid, `the floor gate's middle (hardpan, ${gateWords})`);
   for (const h of w.holes) {
    const c = h.carry, tag = `${seed} #${h.hole + 1}`;
    assert.ok(c?.nose, `${tag}: no nose`);
@@ -130,10 +134,10 @@ test('Desert Mountain: no rough round the tees, desert to the nose, and the nose
  assert.ok(holes >= 27 && metres > 400, `${holes} holes, ${metres} m of desert`);
 });
 
-test('Desert Mountain: the nose is rounded, narrowing to the tip and meeting the lawn\'s sides with no step', () => {
+test(`${name}: the nose is rounded, narrowing to the tip and meeting the lawn's sides with no step`, () => {
  let checked = 0;
  for (const seed of SEEDS) {
-  const w = course('dmountain', seed), lawn = w.carryLawn;
+  const w = course(biome, seed), lawn = w.carryLawn;
   for (const h of w.holes) {
    const c = h.carry;
    // The edge as the gates see it: the first point out from the centre line where the floor's
@@ -172,6 +176,7 @@ test('Desert Mountain: the nose is rounded, narrowing to the tip and meeting the
  }
  assert.ok(checked >= 20, `${checked} sides checked`);
 });
+}
 
 test('the forward tee never faces more than the cap of a carry kind (Seaside Links, Classic Parkland)', () => {
  for (const biome of ['seaside', 'parkland']) for (const seed of SEEDS) {
@@ -233,7 +238,10 @@ test('the lie agrees with the baked field: Seaside\'s native is laid in its chan
 });
 
 test('no carry where the land is not land first, nor on the range', () => {
- for (const s of [{seed: 'FAIRWAY', biome: 'dresort', holes: 9}, {...RANGE_SETTINGS, biome: 'dmountain'}]) {
+ // Desert Resort, which this used, is land first since generator 116 (piece 6, step 10) and carries
+ // its desert nose; Mountain, still routed, takes its place (seed FAIRWAY, 9 holes: no carry share,
+ // no nose, no hole with a carry, measured 7 December 2026).
+ for (const s of [{seed: 'FAIRWAY', biome: 'mountains', holes: 9}, {...RANGE_SETTINGS, biome: 'dmountain'}]) {
   const w = world(s);
   assert.equal(w.carryOpen, null, JSON.stringify(s));
   assert.equal(w.carryBonus, null, JSON.stringify(s));

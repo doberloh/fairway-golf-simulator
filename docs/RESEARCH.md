@@ -28194,7 +28194,8 @@ carry block after the wild field is baked). Each land-first hole gets
   still computed for it but read by nothing.)
 - Kinds per landscape (PLACED): Desert Mountain and Desert Resort the
   floor with its rock and waste (`hardpan`, `waste`, `rock`; Desert
-  Resort is not land first, so it has nothing until it is switched);
+  Resort was not land first then, so it had nothing until it was
+  switched, at generator 116);
   Seaside Links and Prairie native grass, FILLED (baked into its channel
   of the wild field inside the corridor on the hole's own ground, so the
   lie and the paint read the same bytes); Southern Pines waste sand,
@@ -28899,6 +28900,273 @@ record's numbers are PLACED and the owner judges from the pictures.
 
 **The fingerprint** moved the Pacific Northwest only (GROUND; its record
 hash unchanged) and was saved at 115.
+
+### Batch (b) and (c): Florida Palms, Desert Resort and Hawaiian Resort made land first (generator 116)
+
+7 December 2026, piece 6, part 1, step 10: the three landscapes the
+batch brief found to be a records-only switch (local,
+`docs/studies/fairway-1-0/PIECE-6-BATCH-BC-BRIEF.md`, written from
+in-memory trials). Lowcountry and Gulf, batch (b)'s other half, is left
+for its own step: its recipe sets a `level` (the tidal marsh), which a
+land-first course refuses (course.js's guard), so it needs new code.
+**Not seen in the game by a person; no pictures**; hillshades looked at
+by the builder, counted and tested only. No outside source was read:
+every record number is PLACED, the brief's, and none was tuned away from
+it here.
+
+**The records** (biomes.js, at the top level beside `landform` and
+`hills`; every number PLACED, with the brief's reasons):
+- **Florida Palms** (`TERRAIN.flpalms`): `turfEase` 1 (Sawgrass and
+  Seminole mown smooth); valley depth **1.5**, spacing 360, cell 20,
+  wander 5, low 0, line .03, trunk 1.4, h0 1.3, floor .3, blur 4,
+  stretch 1, no grain: shallow broad sloughs, the recipe's MLRA 131A
+  "about 5 m of local relief at the most" the ceiling (depths 3 and 2.5
+  routed no better in the brief's rounds and spread more); no shelves;
+  hollows cell 240, chance .35, radius 30-70 m, depth 0.5-1.2 m (the wet
+  hollows for its lakes); hills and roll **.5, halved from batch (a)'s 1**
+  (inland of the coast's fall the land model read 3.5-5.8 m at 1 and
+  2.2-3.7 m at .5, the brief's measure). The sea comes from the record
+  (`edgeCoast`, not `coastal`).
+- **Desert Resort** (`TERRAIN.dresort`): `turfEase` 1; valley depth 7,
+  spacing 340, line .035, trunk 1.3, floor .2, blur 3, stretch 1, the
+  rest as Florida Palms' -- shallow broad draws for TPC Summerlin's
+  barrancas, Desert Mountain's network made shallower; no wash record,
+  no shelves, no hollows (built ground); hills and roll 1 (the brief's
+  first round at .6 and .5 read 6.1-10.3 m against the routed 14-17).
+  Its desert nose comes from its carry record (`CARRY.dresort`, written
+  at generator 111 and read only on a land-first landscape).
+- **Hawaiian Resort**: a **new `TERRAIN.hiresort` entry** carrying only
+  `landFirst`, `turfEase` and `relief`; with no `landform` in it the
+  landscape keeps its region's recipe (TRAITS.midwest's prairie under
+  TRAITS.hawaii's hills). `turfEase` 1; valley depth 10 (12 left two or
+  three holes on rung 3 on three 18-hole courses in the brief's rounds),
+  spacing 320, floor .15, blur 3, stretch 1, no grain (the gulches would
+  run toward the sea, along x, which `along` cannot draw); shelves 2
+  steps, riser .35, mix .3; no hollows; hills and roll .5 (.4 routed
+  worse, .65 sent S5's 18 holes to three rung-3 holes).
+
+**The fallback rungs, on the built worlds** (`generateWorld`, default
+settings, FAIRWAY and S1-S5; holes not clean, and their rungs; measured):
+
+| seed, holes | Florida Palms | Desert Resort | Hawaiian Resort |
+|---|---|---|---|
+| FAIRWAY 9 | 2 r1 | 1 r1 | 1 r3 |
+| S1 9 | 0 | 0 | 1 r1 |
+| S2 9 | 0 | 0 | 1 r3 |
+| S3 9 | 1 r1 | 0 | 0 |
+| S4 9 | 1 r1 | 1 r3 | 2 r3 |
+| S5 9 | 1 r1 | 0 | 2 r1 |
+| FAIRWAY 18 | 2 r1 | 1 r3 | r1, r3 |
+| S1 18 | 0 | 2 r3 | 1 r1 |
+| S2 18 | 1 r1 | 0 | 1 r1 |
+| S3 18 | r1, r3 | 0 | r1, r3 |
+| S4 18 | r1, r3 | r1, r3 | 2 r1, r3 |
+| S5 18 | 2 r1 | 2 r1, r3 | 1 r3 |
+
+No rung 2 and **no rung 4** on any of the 36. At 9 holes every figure is
+the brief's; at 18 holes they differ course by course from the brief's
+table while the land's spread matches it to the decimal. The finder
+alone (`layoutHoles`) at 116 gives exactly the built worlds' rungs,
+with or without an 18-hole course's yards (6,480) set, so why the
+brief's 18-hole rungs differ was not traced. Two courses carry
+two rung-3 holes, Hawaiian Resort S4 at 9 holes (as the brief) and
+Desert Resort S1 at 18 (the brief had one). Not tuned: no course needs
+the search box grown.
+
+**The land** (the property's p5-p95 of height every 12 m, water left
+out, built worlds, the same 36; routed generator 115 beside it, the
+brief's figures, read): Florida Palms 7.0-11.4 m at 9 holes (5.5-11.7),
+2.9-6.2 m at 18 (5.2-5.9) -- the 9-hole property holds the coast's fall,
+and inland of it the land is 2.3-3.6 m (below); Desert Resort 12.3-16.9
+m (13.9-16.5); Hawaiian Resort 12.6-23.6 m (26.6-31.6), about 0.6 of the
+routed land, as the brief found (its question Q3). No mown or tee point
+on a 4 m lattice lies under 0.9 m on any of the 36. From
+`tools/land-map.mjs` (seed FAIRWAY 18 holes and S1 9; local,
+`bench/land-map/batch-bc/`): feature span 1.5 / 1.3 m, 7.0 / 6.4 m, 10.0
+/ 9.3 m; the box at 5% slope or less 96% / 93%, 58% / 61%, 40% / 37%;
+closed hollows 1.6% / 0.9%, 0 / 0, 0 / 0; tee sites (over .5) 8.8% /
+14.0%, 19.0% / 15.9%, 16.9% / 12.9%; **green sites 0.0% / 0.0% on
+Florida Palms** (the reading's green score finds no backdrop on dead
+flat land; the finder places greens anyway, the rungs above), 2.3% /
+2.0% and 2.9% / 4.5%. **Seen in the hillshades (the builder's look, not
+the owner's; all six, the `shade` picture of each):** Florida Palms flat,
+a broad faint rise inland, the sea along +x; Desert Resort broad flat
+floors with a line of low knobs across the box, and on S1 at 9 holes one
+broad flat floor over about half the box (a quarter of the land on the
+feature layer's floor, -3.5 m; seen and left, as the Pacific Northwest's
+floors were); Hawaiian Resort rounded hills with broad floors between,
+the sea along +x, on S1 one long valley opening to the sea. A few thin
+streaks in the contours near the box's lower edge on Desert Resort and
+Hawaiian Resort (not traced).
+
+**Desert Resort's desert rule** (the owner, 6 December 2026: "There
+should just be no rough at all around the tees and then the rough
+should be smooth around the start of the fairway"), seeds FAIRWAY, PINE
+and BIRDIE at 9 holes, measured: a nose on 9 of 9 holes on each;
+`carryLawn` 15.5 m (the floor gate's middle, gate 14 + 3/2, against
+Desert Mountain's 4); within 15 m of every pad on the hole's own ground
+no rough at all (hardpan 12,380-12,522 points a course, the rest the
+pads' semi-rough collars, fairway and tee); and tests/carry-ground's two
+Desert Mountain nose tests run on Desert Resort as well and pass (the
+nose ends on the centre line, desert from the back tee to the tip,
+rounded and narrowing with no step at its base). Its lawns stay lawn:
+the carpet's rough is still `lawn`, the rough colour unchanged, and the
+rough is 9.4-10.2% of the property, hardpan 76.5-78.7%, fairway 7.0-7.4%
+(the routed shares were not measured).
+
+**The bench** (`node tools/bench.mjs land ponds tees teeclear --tier
+landB`, the new tier of the three, S1-S5, water on; every rule clear at
+9 and 18 holes; measured):
+
+| the three, 15 courses | 18 holes | 9 holes |
+|---|---|---|
+| blind tee shots | 9 of 810 | 9 of 405 |
+| tees over 10 m above their landing | 14 | 8 |
+| landing zones over 15% away from a hazard | 17 | 10 |
+| landing zones over 15% at a hazard | 19 | 12 |
+| landing points tipping to water | 4 (1 hole) | 0 |
+| ponds | 98 (2 biting in) | 62 (0) |
+| tees needing work | 6 | 2 |
+| tees stepped up the hill | 36 | 20 |
+
+**The four landing points tipping to water** are on one hole, Hawaiian
+Resort S3 at 18 holes, hole 8 (a par 5, 309-318 m along its 488), with
+the bench's water on (rivers 1, creeks 2, lakes 1): its second landing's
+edge falls 19-32% to **a river** 16-20 m away, not a pond (ponds are
+kept clear of the landing cores; rivers are laid by streams.js and are
+not). At default settings no landing tips to water on any of the 36
+built worlds. Not tuned: the river is the bench's water setting, not the
+record.
+
+**The wait when a course is made** (`tools/gen-time.mjs flpalms dresort
+hiresort`, median of three, nothing beside it; 115 timed first, on the
+untouched tree, then 116):
+
+| | 18 holes, 115 | 116 | change | 9 holes, 115 | 116 | change |
+|---|---|---|---|---|---|---|
+| Florida Palms | 4.57 s | 4.42 s | -3% | 1.91 s | 2.03 s | +6% |
+| Desert Resort | 3.55 s | 4.40 s | +24% | 1.78 s | 1.92 s | +8% |
+| Hawaiian Resort | 3.86 s | 4.09 s | +6% | 1.94 s | 1.87 s | -4% |
+
+Desert Resort's 115 runs spread 2.99-4.09 s, so its +24% is partly
+noise; every change is under the half as long again PLACED as massive.
+Frames were not measured.
+
+**Tests that met the three** and were changed because their assumption
+was old, not the game:
+- `terrain-true` (a lowland course is flat): measured inland of the
+  coast's fall. Land first, a 9-hole Florida Palms property holds the
+  fall from the land to the beach, which the old measure counted (7.6 m
+  on FLAT-flpalms; 7.0-11.4 m on FAIRWAY and S1-S5). Off the coast's band
+  (`layoutCourse(s).model.coast.share` 0): 2.5 m against Classic
+  Parkland's 13.0 on the test's seeds; 2.3-3.6 m against 7.3-14.6 over
+  FAIRWAY and S1-S5 at 9 and 18 holes. The claim and both bounds
+  (under 6 m, under half Parkland's) are unchanged.
+- `country`: Mountain alone. Hawaiian Resort and Desert Resort are land
+  first, and no routed landscape left can stand in (Badlands +10.9 m,
+  California Coast -10.2 m on the test's measure, the brief's figures).
+- `play`: the old-path tee-order check takes Badlands for Hawaiian
+  Resort (no tee backwards, 27 of 81 with a stagger, the brief's
+  figures; the test passes), which joins the land-first half.
+- `carry-ground`: "no carry where the land is not land first" on
+  Mountain, FAIRWAY 9 holes; the two Desert Mountain nose tests run on
+  Desert Resort too.
+- `land-first`, `land-shape`, `turf-ease`, `corridor-seam`'s fold case:
+  the three added.
+- `carpet-wiring`'s colony pins re-counted on the new courses (seed
+  overhaul, Low and Phone alike): Florida Palms 183,766 triangles (was
+  227,936), Hawaiian Resort 380,674 (was 424,590). Both fewer, so the old
+  pins still passed; re-pinned, as Southern Pines' was at 114, because
+  they were counted on courses that no longer exist. The colony code is
+  unchanged.
+- **The ground between the tees and the fairway on Florida Palms and
+  Hawaiian Resort** (their carry records, native where the field puts
+  it, rough between), counted as tests/carry-ground counts it (FAIRWAY,
+  PINE, BIRDIE at 9 holes, holes whose turf starts 30 m or more past the
+  forward pad): native on 2 of 12 such holes on Florida Palms (34 m of
+  centre line), 1 of 15 on Hawaiian Resort (20 m); rough on the rest.
+
+**Three checks that met the new land**, first left red by the builder
+(not loosened) and put to the session, whose decisions follow each:
+- `land-shape`, *each land-first landscape has valleys: a walk down
+  from a ridge falls 5 m or more* and *the valley layer answers
+  elevation* (over 5 m of valley span at the default): **Florida
+  Palms**, whose valleys are 1.5 m deep by the record. Measured, seed
+  FAIRWAY 18 holes: 0 of 13 ridges on the land (tilt out) reach 5 m
+  lower (drops median 2.4 m, at most 4.3), 0 of 59 on the feature layer
+  (median 1.5, at most 2.5); valley span 1.50 m at 35, 2.25 at 70, 0 at
+  0 (so it does answer elevation, deeper by 1.5 times, and is 0 at 0:
+  only the 5 m floor fails). The record and the claim disagree: dead flat
+  land has no 5 m valleys. Desert Resort (7 of 7 and 52 of 57 ridges;
+  span 7.0 m) and Hawaiian Resort (11 of 11, 46 of 55; 10.0 m) pass, and
+  so does every other land-first landscape, Northern Woods included,
+  which the red stops before (the two tests' checks run in a scratch
+  script over all eleven). **The session's decision:** the two checks
+  are keyed on the landscape's own record, not its name. A record whose
+  `relief.valley.depth` is 5 m or more keeps the checks exactly; one
+  that declares less (today Florida Palms, 1.5 m, under its recipe's own
+  ceiling of about 5 m of local relief) is held to its declared depth:
+  its valley span at the default within 0.8-1.2 times the record's
+  depth, 0 at elevation 0 and over 1.2 times deeper at 70, and a walk
+  down from a ridge with a median drop over 1 m (tolerance and the 1 m
+  PLACED from the figures above). If the owner asks for mounds its record
+  goes over 5 m and the full checks apply by themselves. Both tests now
+  collect every landscape's failure before failing, so one cannot hide
+  another. They pass.
+- `turf-ease`, *the rumple eased under the fairway: dresort*: the
+  identity holds at every one of 294 fairway points, and the test's
+  second half, which the red stops before, holds when run on its own in
+  a scratch copy (1,483 points off the mask, `land` equal to `full` at
+  every one, none fairway or tee); but the guard that
+  over 50 of them carry a rumple over 5 cm (or the check cannot tell
+  eased from not) finds 0. Desert Resort's land has almost no rumple:
+  `micro` on its fairways at most 1.5-1.9 cm (seeds FAIRWAY, S1, S2),
+  over the property p50 0.4 cm, p95 1.3-1.7 cm, its rare knobs to 2.3
+  m. Florida Palms has 143-178 such points, Hawaiian Resort 32-93 (56 on
+  the test's seed), Desert Mountain 80-141. So `turfEase` takes almost
+  nothing on Desert Resort's fairways. **The session's decision:** the
+  guard holds wherever a course's fairways carry a rumple of 5 cm; where
+  none does, the test asserts that fact instead and still runs the
+  identity and the off-mask half; a course with a few such points but
+  not over 50 fails. The branch is chosen by the course's own
+  measurement, not by name. It passes, Desert Resort on the second
+  branch.
+- `roads` (left red by the session's decision: a fault of roads.js on
+  the new land, to be fixed there when facilities come back), *a street does not hang off another's tip and head back
+  beside it*: the fixture's `keys` estate (the old key, which loads as
+  Florida Palms; seed RD-1, 9 holes, facilities and homes on, density
+  70) now lays a street (51 points) whose end is 0.00 m from another
+  street's start (201 points) with the second heading back along the
+  first (dot -383), at about (-106, -49). Found in the whole run, not
+  predicted by the brief. Roads and facilities are off on generated
+  courses in the game for now (PLAYING.md), so a player meets it only
+  with facilities switched on; roads.js was not touched.
+
+**The whole test run at 116** (every one of the 299 files once, ten
+at a time, card free; the latest run of each file counted): 2,363
+tests, 10 red at first -- the six known (`paths` 2, `challenge-spots`
+2, `challenge-virtual` 2) and the four above in three files
+(`land-shape` 2, `turf-ease` 1, `roads` 1). After the session's
+decisions, `land-shape` and `turf-ease` pass (24 of 24, run again), so
+**seven known reds**: `paths` 2, `challenge-spots` 2,
+`challenge-virtual` 2, `roads` 1. Nothing else.
+
+**The gate at 116, the session's own runs** (7 December 2026, 7:09 to
+7:18 am, card free, no game): the whole suite in one run, 2,361 tests
+(the 2,363 above is the builder's count over its batches; why the two
+differ by two was not traced), 2,353 pass, 7 red, exactly the seven known ones named
+above, in `roads`, `challenge-virtual`, `challenge-spots` and `paths`.
+`node tools/biome-fingerprint.mjs --check`: every existing landscape
+unchanged against the saved file, which moved from 115 only at Florida
+Palms, Desert Resort and Hawaiian Resort. `node tools/layout-engines.mjs`
+over all eleven land-first landscapes (66 cases: seeds FAIRWAY, S1, S2
+at 18 holes and 1): Chromium 153 and WebKit 26.6 lay out the same
+course as Node on all 66 to the rounded figures; the exact last bits
+differ on some 18-hole cases, as before; Firefox cannot start on this
+PC, as before. Smoke and pictures: see the next entry when made.
+
+**The fingerprint** moved Florida Palms, Desert Resort and Hawaiian
+Resort only (GROUND; their record hashes unchanged) and was saved at 116.
 
 ### Tee complexes
 
