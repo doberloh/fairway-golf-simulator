@@ -1978,9 +1978,17 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       bench's rules all clear on `landB` (now the four); Chromium and
       WebKit lay out the same as Node on 72 of 72. The wait for an 18
       about 35% longer (3.9-4.0 s to 5.3 s; a 9 about 23%), under the
-      half as long again PLACED as massive. **Not played by anyone, not
-      pictured, no hillshade looked at; frames, the whole suite and
-      smoke not run (the session's).**
+      half as long again PLACED as massive. **The gate at 117** (7
+      December 2026, commit f24e2418): the whole suite 2,367 tests with
+      the seven known reds only; smoke 55 of 55 in the fast run;
+      **pictured** (14 pictures on the looks page, seed FAIRWAY, 9 holes;
+      the session looked at 5). **Not played by anyone; frames not
+      measured yet (owed with the next step's).** Seen in the pictures:
+      flat green ground with scattered pines, the marsh as tan patches
+      with dark creeks at the property's edges and in a few pockets,
+      **much less tan than the routed course had**, and no marsh in view
+      from tees 1 and 9; put to the owner on the work page
+      (`q-p6-lowgulf-look`).
       tests/land-shape *the land drains* (closed hollows under 8% of the
       box) met the marsh, 17.4% on its seed, all of it the marsh or its
       rim, 0.0% off it, and was **re-keyed by the session's ruling** (7
@@ -2007,12 +2015,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         marsh remain on 20 of 47 courses at 9 holes and 29 of 47 at 18
         (1-22 a course). It is drawn by the ground shader from the
         green's outline, so cutting it needs the marsh in the shader (a
-        frame measurement owed). For the session.
+        frame measurement owed). Accepted as known by the session (7
+        December 2026), not built against; dry ground at 1.9 m.
       - **Greens and fringes reach the marsh on 16 holes of the 94
         courses** (a finder matter, not cut; their centres stay off it):
         W06 2, W13 5, W23 8, W30 7, W35 8 at 9 holes; W02 18, W09 7, W12
         4, W14 10, W29 3, W33 3 and 10, W34 5 and 14, W36 3, S3 7 at 18
-        (1-7 cells of 5 m a hole). No tee pad does.
+        (1-7 cells of 5 m a hole). No tee pad does. Accepted as known
+        by the session: a green hard against the marsh, dry.
       - **The cut ground is rough, not cordgrass**: it still lies inside
         the corridor envelope the native paint's 12 m gate is measured
         from, so a strip of rough lies on the marsh flat between the cut

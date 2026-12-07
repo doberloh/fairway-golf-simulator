@@ -29598,6 +29598,49 @@ turf-ease (the identity through the level), corridor-seam's fold case
 and land-shape's other checks pass on the Lowcountry. No test used
 Lowcountry and Gulf as an old-path stand-in (searched), so none moved.
 
+**The session's gate at 117** (7 December 2026, commit f24e2418, no game
+on the card). The whole suite (`node tools/test.mjs --jobs 10`): 2,367
+tests, 2,359 pass, the seven known reds only (paths 2, challenge-spots 2,
+challenge-virtual 2, roads 1); one test is counted neither way, as at
+115 and 116, not traced. The fingerprint clean after the save. Smoke
+(`node tools/smoke-shards.mjs` on the build of that commit): 55 of 55 in
+the fast run, `online-group` included this time (it failed twice in the
+fast run at 116; still not traced). The frozen build for frames is
+`bench/ab/6-117/`. **Frames at 117 are not measured yet**; they are owed
+with the next step's.
+
+**The session's rulings on what the cut left** (7 December 2026): a
+green's or fringe's edge on the marsh flat (16 holes of 94 courses, 1 to
+7 cells, dry) and the green's semi collar there are **accepted as known
+and not built against**: the finder is frozen, a green hard against the
+marsh is what the owner's answer allows ("many run along its edge"),
+and cutting the collar would put the marsh into the ground shader. The
+W14 rung-4 course is accepted as known and rare.
+
+**Pictures** (seed FAIRWAY, 9 holes; before: the capture build made at
+116, kept as `bench/shots/dist-116/`; after: the capture build of
+f24e2418): 11 after (`bench/shots/overhaul/p6-117/lowgulf/`, from the
+air, from straight above, every tee) and 3 before (`p6-117-before/`), on
+the looks page. The session looked at 5 (after: from the air, from
+above, tees 1 and 9; before: from the air). Seen:
+- The new course lies on flat green ground with scattered pines; the
+  marsh shows as tan patches with dark winding creeks at the edges of
+  the property and in two or three small pockets among the holes. No
+  fairway is on a tan patch in the two views from above.
+- **Much less tan than before.** On the routed course tan native grass
+  filled most of the ground between the holes; now that ground is green
+  rough, because the marsh's paint reads the marsh field alone (the
+  session accepted that in phase 1, to be judged here). From tees 1 and
+  9 no marsh is in view: the picture is a flat pine park. Whether that
+  is the Lowcountry the owner wants is put to them on the work page
+  (`q-p6-lowgulf-look`).
+- Thin paired lines, like faint tracks, curve across the rough between
+  the holes where the shallow valleys run, as on Florida Palms at 116.
+  Not traced.
+- The strip of rough between a cut fairway and the cordgrass could not
+  be told apart from ordinary rough at these distances.
+Nobody has played it.
+
 **The fingerprint** moved Lowcountry and Gulf only (GROUND; 7781c1af41bc76b9
 to ec8dc8b32ffb9128) and was saved at 117. Every other landscape's land
 is unchanged to the bit.
