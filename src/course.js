@@ -192,12 +192,19 @@ export function choosePin(h, index = 0, rng = () => .5) {
 }
 
 export function fairwayWidth(h,z,margin=0,side=0){
+ // A land-first par 3 with no fairway (`par3Mow` 'none', generator 110): no fairway and no
+ // semi-rough corridor anywhere; the green keeps its own collar (`localSurface`'s ring).
+ if(h.par3Mow==='none')return 0;
  const start=(h.mowStart??h.fairwayStart??22)-margin,end=h.length+margin;if(z<start||z>end)return 0;
  const cap=12+margin,capFactor=Math.sqrt(Math.max(0,1-(1-clamp(Math.min(z-start,end-z)/cap,0,1))**2));
  const green=(h.greenSize??17)*(h.greenAspect??1.17);
- // An approach reads as an apron the green wears, so it never runs wider than
- // the green itself; a full fairway width there would just look like a fairway.
- const full=side<0?h.leftWidth(z):side>0?h.rightWidth(z):h.width(z),width=h.par===3?Math.min(full,green*.95):full;
+ // A par three's apron reads as an apron the green wears, so it never runs wider
+ // than the green itself. A land-first par three mown as a fairway (`par3Mow`
+ // 'half' or 'full', generator 110) is a fairway and is not held to it; any
+ // other hole object with par 3 (no `par3Mow`: the old path, stubs, the finder's
+ // pseudo-holes) keeps the cap.
+ const p3Fairway=h.par3Mow==='half'||h.par3Mow==='full';
+ const full=side<0?h.leftWidth(z):side>0?h.rightWidth(z):h.width(z),width=h.par===3&&!p3Fairway?Math.min(full,green*.95):full;
  // A hole necks down into an approach at the green, because an approach is a
  // different shot played to a different target. A driving range does not: its
  // whole value is that the turf is the same everywhere, and necking the back of
@@ -620,7 +627,7 @@ export function generateCourse(settings={},hole=0,found){
  // the same function over the same seeded stream. It consumes a contiguous
  // prefix of `rng`, and everything below carries on from where it left off.
  const line=holeLine(s,planned,rng,found?.shape);
- const {greenSize,greenAspect,greenWave2,greenWave3,greenWave5,phase,angle,isDogleg,
+ const {greenSize:drawnGreen,greenAspect,greenWave2,greenWave3,greenWave5,phase,angle,isDogleg,
   turnFraction,soft,slope,unitCenter,arc,length,pivot,center,tees,turns}=line;
  // Each edge is an independent, smooth random field. No outline/profile catalogue.
  const widthTrend=(rng()-.5)*1.8;
@@ -638,7 +645,34 @@ export function generateCourse(settings={},hole=0,found){
  // the width dropped 1.3 m in half a metre -- a step every distance from the
  // hole carried, and the ground creased along it.
  const lean=z=>{const a=Math.max(0,z-.5),b=Math.min(length,z+.5);return b>a?(center(b)-center(a))/(b-a):0;};
- const sideWidth=(edge,z)=>s.width/2*(s.range?1:bio.fairwayScale??1)*sample(edge,clamp(z/length,0,1))*Math.sqrt(1+lean(z)**2);
+ // A PAR 3'S FAIRWAY, OF FOUR KINDS (piece 6, part 1, step 9; generator 110; `P3_MOW`). The
+ // apron is the old short approach (below, `mowStart`); on a land-first hole (`found`) a par 3 may
+ // instead be mown from just ahead of its forward tee ('full') or from midway ('half'), as real
+ // short holes often are, or have no fairway at all and a bigger green ('none'). Its own stream,
+ // so no other draw moves. A half or full one is a fairway, so it is cut a fairway's width
+ // (`P3_MOW.width` of the setting's) and is not held to the green's width (`fairwayWidth`). The
+ // kind kept on the hole is the one BUILT: a hole too short for its half or full start to gain
+ // `P3_MOW.minGain` m on the apron's is an apron, and so is a 'none' whose bigger green would not
+ // fit among the placed holes (`layoutCourse`, `bigGreenFits`).
+ const frontTee=Math.max(...Object.values(tees).map(t=>t.z));
+ let par3Mow=null,greenGrow=1,u=0;
+ if(found&&par===3&&!s.range){
+  const pr=random(s.seed+':par3:'+hole),k=pr();u=pr();
+  par3Mow=k<P3_MOW.none?'none':k<P3_MOW.none+P3_MOW.apron?'apron':k<P3_MOW.none+P3_MOW.apron+P3_MOW.half?'half':'full';
+  // `found.noBigGreen`: set by `layoutCourse` when the bigger green did not fit among the placed
+  // holes (`bigGreenFits`); the hole is built again as an apron, with every draw as before.
+  if(par3Mow==='none'){if(found.noBigGreen)par3Mow='apron';else greenGrow=P3_MOW.green;}
+ }
+ const greenSize=drawnGreen*greenGrow;
+ const apronStart=Math.max(frontTee+22,length*.55,length-(greenSize+38));
+ let par3Start=apronStart;
+ if(par3Mow==='half'||par3Mow==='full'){
+  const fullStart=Math.min(apronStart,frontTee+P3_MOW.ahead+P3_MOW.spread*u);
+  const start=par3Mow==='full'?fullStart:(fullStart+apronStart)/2;
+  if(apronStart-start<P3_MOW.minGain)par3Mow='apron';else par3Start=start;
+ }
+ const par3Wide=par3Mow==='half'||par3Mow==='full'?P3_MOW.width:1;
+ const sideWidth=(edge,z)=>s.width/2*(s.range?1:bio.fairwayScale??1)*par3Wide*sample(edge,clamp(z/length,0,1))*Math.sqrt(1+lean(z)**2);
  const leftWidth=z=>sideWidth(leftEdge,z),rightWidth=z=>sideWidth(rightEdge,z),width=z=>Math.max(leftWidth(z),rightWidth(z));
  // ONE LONG TEE ON A SHORT HOLE. The markers are spread down it rather than
  // sitting on three pads of their own, which on a par three is both what a
@@ -653,14 +687,14 @@ export function generateCourse(settings={},hole=0,found){
  // one oval had to span every marker.
 
  const fairwayStart=Math.min(length*.54,Math.max(...Object.values(tees).map(t=>t.z))+14+rng()*45);
- // Where mown turf begins, which is not where the hole's hazard zone begins. A
- // par three is played through the air to the green, so a full corridor down it
- // is turf nobody uses and it swallows the tees; it gets a short approach in
- // front of the green instead. fairwayStart still anchors bunker and pond
- // placement, so par threes keep their hazards.
- // Never more than the last 45% of the hole, or a short par three would wear an
- // approach down most of its length and read as a narrow fairway again.
- const mowStart=par===3?Math.max(Math.max(...Object.values(tees).map(t=>t.z))+22,length*.55,length-(greenSize+38)):fairwayStart;
+ // Where mown turf begins, which is not where the hole's hazard zone begins.
+ // fairwayStart still anchors bunker and pond placement, so par threes keep
+ // their hazards. A par three's start is `par3Start` (above): on the old path,
+ // and on a land-first hole drawn 'apron', a short approach in front of the
+ // green -- never more than the last 45% of the hole, never within 22 m of the
+ // forward tee (`apronStart`); a land-first hole drawn 'half' or 'full' is
+ // mown further back, toward the tees (`P3_MOW`).
+ const mowStart=par===3?par3Start:fairwayStart;
  const tee={x:0,z:0},green={x:center(length),z:length},bounds={x:Math.max(220,s.doglegAngle*3+100),minZ:-180,maxZ:length+150},ponds=[],bunkers=[];
  // A found shape can bulge further sideways than the setting's dogleg (two
  // bends add up), and a lone hole's out-of-bounds (physics.js) reads
@@ -746,7 +780,20 @@ export function generateCourse(settings={},hole=0,found){
  let routeLength=0;for(let z=0;z<length;z+=1){const next=Math.min(length,z+1);routeLength+=Math.hypot(center(next)-center(z),next-z);}
 
  const h={greenSize,greenAspect,greenWave2,greenWave3,greenWave5,leftEdge,rightEdge,fairwayStart,mowStart,tees,turnFraction,routeLength,settings:s,bio,par,length,tee,green,bounds,center,width:z=>Math.max(leftWidth(z),rightWidth(z)),leftWidth,rightWidth,ponds,bunkers,seed:s.seed,hole,phase,doglegAngle:angle,turns};
- if(found){h.teeBase=found.teeBase;h.greenBase=found.greenBase;h.patches=found.patches;h.forced=found.forced;}
+ if(found){h.teeBase=found.teeBase;h.greenBase=found.greenBase;h.patches=found.patches;h.forced=found.forced;if(par3Mow)h.par3Mow=par3Mow;}
+ // A PAR 3 WITH NO FAIRWAY ('none'): its turf starts at the front of the green's collar on the
+ // centre line (the fringe's outer edge), so everything that reads `mowStart` as "where the turf
+ // starts" -- the tee strip in `turfMask`, the tee siting's room, `teeAim`, the carry's fade, the
+ // maps -- runs from the tees to the green itself; `fairwayWidth` is 0 along all of it. Found by
+ // halving between the forward tee (outside) and the green's centre (inside), to a millimetre,
+ // with `greenGap` (no Math.hypot: the start is read by yes/no rules downstream).
+ // `greenGrow`: how much bigger the green was made (1 on every other hole).
+ if(par3Mow==='none'){
+  h.greenGrow=greenGrow;
+  let lo=frontTee,hi=length;
+  for(let i=0;i<40;i++){const m=(lo+hi)/2;if(greenGap(h,center(m),m)>s.fringe)lo=m;else hi=m;}
+  h.mowStart=Math.round(lo*1e3)/1e3;
+ }
  h.toWorld=p=>({...p});h.toLocal=p=>({...p});h.rotation=0;
  // The cup, cut from the green's own contours. It needs the shape and the phase,
  // both of which are on h by now, and nothing from the wider world.
@@ -798,6 +845,21 @@ function pondAt({guide,center,z,side,rx,rz,reach,phase,variation,gapRand,depthRa
 // RESEARCH -- but it is half of what took the ground within 40 m of a tee out
 // of the sight line on 6 of the 8 shots where it was in it, and a 9 m pad on a
 // 6 m width reads long.
+// A LAND-FIRST PAR 3'S FAIRWAY (piece 6, part 1, step 9; generator 110; generateCourse). The owner,
+// 6 December 2026: par 3s "just look like little nubs ... many times they have full length
+// fairways", and "we can also have no fairway at all with a bigger green right?". Drawn per hole
+// from ':par3:': no fairway and a bigger green `none` of the time, an apron (the old approach)
+// `apron`, a fairway from midway `half`, one from just ahead of the forward tee `full`. A full
+// start is `ahead` plus up to `spread` m past the forward tee (it leaves the forward pad its room:
+// the tee siting's `frontLimit` keeps a pad TEE_PAD.z + 10 m short of mown turf, so it may still
+// slide 6.4 m or more forward); half is midway between full and the apron; a hole where its start
+// gains under `minGain` m on the apron's is built (and recorded) as an apron. A half or full
+// fairway is cut at `width` of the setting's fairway width. A none hole's green is `green` times
+// its drawn size on each axis (1.69 times the area); `layoutCourse` builds it as an apron instead
+// when that green, with its fringe, semi-rough and `room` m more, would reach another hole's
+// maintained ground or water or leave the property (`bigGreenFits`). Every number PLACED
+// (RESEARCH, *Par 3 fairways of varied length*).
+export const P3_MOW={none:.20,apron:.25,half:.25,full:.30,ahead:20,spread:10,minGain:10,width:.8,green:1.3,room:6};
 export const TEE_PAD={x:3,z:3.6},TEE_ROUND=1.1,TEE_APRON_SCALE=1.45;
 // Six inches, which is where a marker stands relative to the mown edge. They
 // were set at 4 m either side of a pad 3 m wide, so both markers stood a metre
@@ -912,7 +974,10 @@ export function greenApproaches(holes){
   const backZ=Math.max(0,h.length-70);
   const back=h.toWorld({x:h.center(backZ),z:backZ});
   const dx=back.x-g.x,dz=back.z-g.z,len=Math.hypot(dx,dz)||1;
-  out.push({x:g.x,z:g.z,dx:dx/len,dz:dz/len});
+  // `grow`: how much further a bigger green (a no-fairway par 3, generator 110) reaches than the
+  // drawn one at its widest, added to every keep-out round it; 0 on every other green.
+  const grow=h.greenGrow>1?(h.greenGrow-1)/h.greenGrow*h.greenSize*Math.max(1,h.greenAspect??1):0;
+  out.push({x:g.x,z:g.z,dx:dx/len,dz:dz/len,grow});
  }
  return out;
 }
@@ -925,7 +990,7 @@ export function greenKeepOut(guards,x,z,closeness){
   // Angle off the approach direction: 0 means straight back down the fairway.
   const cos=(lx*g.dx+lz*g.dz)/d;
   const open=cos>=Math.cos(GREEN.arc);
-  const keep=open?GREEN.open:GREEN.far+(GREEN.near-GREEN.far)*clamp(closeness,0,1);
+  const keep=(open?GREEN.open:GREEN.far+(GREEN.near-GREEN.far)*clamp(closeness,0,1))+(g.grow||0);
   if(keep>worst)worst=keep;
  }
  return worst;
@@ -1462,6 +1527,39 @@ function rangeGreensShape(h,p,y,base,fringe){
  }
  return y;
 }
+// DOES A NO-FAIRWAY PAR 3'S BIGGER GREEN FIT (generator 110)? hole-finder.js (frozen) kept a
+// green's room with a disc of FIND.GREEN_SIZE (13.5 m) x greenScale x FIND.GREEN_ASPECT (1.2) x 1.2
+// plus the fringe and semi-rough round its green end, sized for a drawn green (10 to 15 m); a green
+// 1.3 times as big can pass it. So 48 points round the grown green, each at its edge plus the
+// fringe, the semi-rough and P3_MOW.room m, must all be inside the property (`halfX`, `halfZ`) and
+// off every other hole's maintained ground: its green and collar (fringe plus semi-rough), its
+// fairway and semi-rough corridor, a circle round each tee's collar, and a box round each pond and
+// bunker (boxes and circles, so a little more is refused than a surface reading would). A yes/no
+// on the layout, so no Math.hypot anywhere in it (PROJECT_HANDOFF, *NO Math.hypot ON THE LAYOUT
+// PATH*): `greenGap` is greenDistance with a square root.
+export function greenGap(hole,x,z){
+ const c=hole.green,dx=(x-c.x)/(hole.greenAspect??1.17),dz=z-c.z;
+ return Math.sqrt(dx*dx+dz*dz)-greenRadius(hole,Math.atan2(dz,dx));
+}
+export function bigGreenFits(holes,i,halfX,halfZ){
+ const h=holes[i],s=h.settings,c=h.green,out=s.fringe+s.semiRough+P3_MOW.room,a=h.greenAspect??1.17;
+ const teeR=Math.sqrt(TEE_APRON.x*TEE_APRON.x+TEE_APRON.z*TEE_APRON.z)+1;
+ for(let k=0;k<48;k++){
+  const ang=k*Math.PI/24,r=greenRadius(h,ang)+out;
+  const q=h.toWorld({x:c.x+Math.cos(ang)*r*a,z:c.z+Math.sin(ang)*r});
+  if(Math.abs(q.x)>halfX||Math.abs(q.z)>halfZ)return false;
+  for(const [j,o] of holes.entries()){
+   if(j===i)continue;
+   const l=o.toLocal(q),os=o.settings,off=l.x-o.center(clamp(l.z,0,o.length));
+   if(greenGap(o,l.x,l.z)<os.fringe+os.semiRough)return false;
+   if(Math.abs(off)<fairwayWidth(o,l.z,os.semiRough,off))return false;
+   for(const t of Object.values(o.tees)){const dx=l.x-t.x,dz=l.z-t.z;if(Math.sqrt(dx*dx+dz*dz)<teeR)return false;}
+   for(const p of o.ponds)if(Math.abs(l.x-p.x)<(p.reachX??p.rx*1.6)&&Math.abs(l.z-p.z)<p.rz*1.2)return false;
+   for(const b of o.bunkers)if(Math.abs(l.x-b.x)<b.rx*1.3+1&&Math.abs(l.z-b.z)<b.rz*1.3+1)return false;
+  }
+ }
+ return true;
+}
 // A LAND-FIRST COURSE'S HOLES (piece 6, part 1, step 6; the plan's stages 2-6).
 // The land is made (land-shape.js), read (land-read.js) and the holes found on
 // it (hole-finder.js `layoutHoles`); each hole is then built by
@@ -1480,7 +1578,14 @@ export function layoutCourse(settings={}){
  if(!out.placed)throw new Error(`layoutCourse: no layout was found for ${s.biome} '${s.seed}' (${s.holes} holes), even past the finder's last rung`);
  const {shift}=out;
  const holes=out.found.map((f,i)=>generateCourse(s,i,f));
- holes.forEach((h,i)=>{const p=out.placed[i];placeHole(h,{x:p.origin.x-shift.x,z:p.origin.z-shift.z},p.rot);});
+ const place=(h,i)=>{const p=out.placed[i];placeHole(h,{x:p.origin.x-shift.x,z:p.origin.z-shift.z},p.rot);};
+ holes.forEach(place);
+ // A NO-FAIRWAY PAR 3'S BIGGER GREEN (generator 110) is checked among the placed holes, in hole
+ // order; one that does not fit is built again as an apron (`noBigGreen`), so the hole finder's
+ // spacing (sized for a drawn green) is never overrun.
+ for(let i=0;i<holes.length;i++)if(holes[i].par3Mow==='none'&&!bigGreenFits(holes,i,out.halfX,out.halfZ)){
+  holes[i]=generateCourse(s,i,{...out.found[i],noBigGreen:true});place(holes[i],i);
+ }
  return {holes,halfX:out.halfX,halfZ:out.halfZ,footprint:null,shift,model:moved(out.model,shift),found:out.found,placed:out.placed};
 }
 export function generateWorld(settings={}){

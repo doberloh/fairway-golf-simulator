@@ -28043,6 +28043,99 @@ Taking all of the rumple (the first build): it filled an 11 m wash
 ground wherever `micro` crosses it; the square-root saturation has
 none (tests/turf-ease).
 
+### Par 3 fairways of varied length (step 9, generator 110)
+
+6 December 2026. **Not seen in the game by a person**; counted and
+tested only. The owner looked at step 8's pictures and asked: par 3s
+"just look like little nubs but that's not always how they look IRL.
+many times they have full length fairways", and then "for par 3. we can
+also have no fairway at all with a bigger green right?". No outside
+source was read for this step; every number below is PLACED from the
+owner's words and the pictures, to be looked at.
+
+**What was there.** A par 3 was mown only from
+`max(forward tee + 22, 0.55 L, L - (green radius + 38))`, about the last
+50 m: the forward tee stands 38 to 50 m ahead of the back (course-plan.js,
+three tees `19 + 6a` m apart), so a 150 m hole was mown from about 100 m.
+Its width was capped at 0.95 of the green's (`fairwayWidth`).
+
+**What it does now** (course.js `P3_MOW`, `generateCourse`,
+`bigGreenFits`, `greenGap`), only on a land-first hole (`found`), never
+on the old path or the range. Each par 3 draws from its own stream
+(`seed:par3:hole`, two numbers: the kind, and where a full fairway
+starts):
+
+| kind | share drawn (PLACED) | the turf starts | width |
+| --- | --- | --- | --- |
+| none | 0.20 | the front of the green's collar on the centre line (where `greenGap` = fringe) | no fairway, no semi-rough corridor; the green 1.3 times its drawn radius (1.69 times the area) |
+| apron | 0.25 | as before | as before (0.95 of the green's) |
+| half | 0.25 | midway between full and the apron | 0.8 of the setting's fairway width (PLACED), uncapped |
+| full | 0.30 | forward tee + 20 + 10u m (PLACED) | 0.8, uncapped |
+
+- **The forward pad's room.** The tee siting keeps a pad `TEE_PAD.z`
+  (3.6 m) + 10 m short of mown turf (`frontLimit`), so a full start at
+  forward tee + 20 m still lets the forward pad slide 6.4 m or more
+  forward; the collar (5.2 m half length) never reaches the turf
+  (tests/par3-fairway).
+- **Built, not drawn.** A half or full start that gains under 10 m
+  (`minGain`, PLACED) on the apron's is built and recorded as an apron:
+  on the probe's courses a full never fell (it gained 13 to 16 m even on
+  holes of 129 to 140 m), a half on holes under about 140 m did (it gains
+  half as much). A none whose bigger green, with its
+  fringe, semi-rough and 6 m more (`room`, PLACED), would reach another
+  placed hole's green collar, fairway or semi corridor, a tee's collar
+  circle, a box round a pond or bunker, or leave the property, is built
+  as an apron (`layoutCourse` rebuilds that hole with `noBigGreen`; every
+  draw as before). Why it is checked there: hole-finder.js (frozen) keeps
+  a green's room with a disc of 13.5 m x greenScale x 1.2 x 1.2 (19.4 m at
+  100%) plus fringe and semi-rough, sized for a drawn green of 10 to 15 m;
+  a drawn green's widest reach (radius x aspect x one plus its waves) is
+  about 17 m at the median (an estimate from the draw's ranges, not
+  measured), so 1.3 times it is past the disc on most holes. A first
+  build that held the grown green inside the disc built 12 nones of 105
+  par 3s on the probe's 33 courses; checking the placed holes refuses 7
+  of the 24 nones drawn on the 30 bench courses (BIRDIE's third on
+  Seaside Links is the test's fixture).
+  The coast is not checked: the finder keeps lines 25 m off the sea, and
+  the green grows by 3 to 6 m.
+- **No Math.hypot** in `bigGreenFits` or in finding a none hole's turf
+  start (`greenGap` is greenDistance with a square root).
+- **What follows the start.** Everything reads `h.mowStart`: the tee
+  strip in `turfMask` (so the eased strip runs from the tees to the
+  green on a none hole), tee siting's `frontLimit`, `teeAim`, the
+  rock-tee `fit` (a longer fairway refuses more perches on Desert
+  Mountain's par 3s, and the shuffle gives the perch to another hole),
+  vegetation's `carryFade`, fairway features, `besideWater`, the maps
+  (course-map.js, renderer.js's overview, course-picture.js) and the
+  GPU's hole texel; the GPU's width curves are filled from
+  `fairwayWidth` itself (ground.js), so drawn and played agree. On a none
+  hole the shader's own along-the-line band (from the start to length +
+  8 m) lies inside the green and its fringe, which paint over it.
+- **Trees round a bigger green** keep their approach and flank distances
+  plus the green's growth at its widest (`greenApproaches` `grow`, 0 on
+  every other green). Greenside bunkers, pins, ponds near the green, the
+  green's ground shaping and its GPU data all read the grown `greenSize`.
+- **Sharing.** `shareFairways` has no par 3 rule of its own; a full par
+  3's fairway is now long enough to be tried. None shared on Seaside
+  Links at 18 holes, S1-S5 (21 par 3s), and tests/shared-fairways still
+  holds that no par 3 is widened on its seeds. A pond on a half or full
+  par 3 is sited against the 0.8 width, so it moves with that edge.
+
+**Counted** (`tools/bench.mjs`, `land` tier, 15 courses, S1-S5, 109 to
+110): at 18 holes blind tee shots 9 to 9, tees over 10 m above their
+landing 13 to 11, `landingTooSteep` 15 to 14, `landingSteepAtHazard` 20
+to 21, tipping to water 0 to 0, `tees.needsWork` 22 to 22, pond bodies
+84 to 85; at 9 holes blind 16 to 16, over 10 m 12 to 12, too steep 6 to
+6, at a hazard 10 to 10, ponds 49 to 49, `tees.needsWork` 10 (no 109
+figure kept). Every rule clear at 18 and 9. Par 3s built on those
+courses: 18 holes none 14, apron 25, half 9, full 15; 9 holes none 3,
+apron 15, half 3, full 15 (off the drawn shares because short holes and
+refused greens fall to the apron, and because a seed's plan and draws
+are the same on all three landscapes, so each draw counts three
+times). The
+holes found are the same to the digit (`found` and `placed` hashed, 33
+courses).
+
 ### Tee complexes
 
 **Types on real courses.**

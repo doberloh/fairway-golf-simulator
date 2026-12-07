@@ -617,7 +617,17 @@ export const SCHEMA_VERSION=50;
 //     than the pad in front allows (it stood at its home beside a pad that had slid back past it,
 //     collars overlapping: the bench's `teeCollarTilted`), on land-first courses only (not the range,
 //     whose mats stand side by side). Moved those three only.
-export const GENERATOR_VERSION=109;
+// 110: Land first, par 3s of four kinds (piece 6, part 1, step 9; the owner, 6 December 2026: par 3s
+//     "just look like little nubs ... many times they have full length fairways", and "we can also
+//     have no fairway at all with a bigger green"): on Classic Parkland, Seaside Links and Desert
+//     Mountain each par 3 draws, from its own stream (':par3:'), no fairway and a green 1.3 times
+//     as big each way (20%), the old apron (25%), a fairway from midway (25%) or one from just
+//     ahead of the forward tee (30%) (course.js `P3_MOW`, `bigGreenFits`); a half or full fairway is
+//     cut at 0.8 of the fairway width. A bigger green that would not fit among the placed holes, and
+//     a half or full start that gains under 10 m on the apron, are built as an apron. The holes
+//     found are unchanged; the ground moves under the new turf (the mask) and with it the trees, tee
+//     sites and rock tees. Moved those three only.
+export const GENERATOR_VERSION=110;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

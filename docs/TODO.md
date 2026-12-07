@@ -1573,8 +1573,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     1100 ms", a timed check that failed the same way beside a game on
     0.9.24's build; it is owed again with the card free. The three
     landscapes are pictured for the owner (the looks page), with four
-    questions on the work page, and the work is stopped at step 8 until
-    they answer.** No timing was taken at 108 or 109 (the owner was
+    questions on the work page.** **The owner looked on 6 December 2026
+    and asked for three changes, step 9:** (1) **par 3s of varied
+    fairway length, and no fairway at all with a bigger green**
+    (generator 110): BUILT, counted and tested, not seen in the game
+    (RESEARCH.md, *Par 3 fairways of varied length*); its pictures and
+    the whole suite and smoke are owed; (2) **desert, or a landscape's
+    own carry ground, from the tees to the fairway** (generator 111):
+    not started; (3) **trees closer round the tees** (generator 112):
+    not started, measured last on the final ground. No timing was taken at 108 or 109 (the owner was
     gaming): the wait when a course is made and the frame rate are owed
     with the card free, **and the other twelve landscapes do not start
     before the wait is timed** (the picture tool's own note of how long
@@ -1583,7 +1590,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     Links). `tools/layout-engines.mjs` at 109: Chromium and WebKit lay
     the same holes as Node on its 18 cases, Firefox would not launch; it
     reads the hole finder only, so whether a pond is sited the same in
-    every engine since generator 108 is not checked.
+    every engine since generator 108, and a par 3's kind and its bigger
+    green's fit since generator 110 (`bigGreenFits`, no Math.hypot in
+    it), are not checked.
     - **Blind tee shots are still above the old game: 9 of 810 against 4**
       (15 courses, 18 holes; 25 at generator 108; 16 of 405 at 9 holes
       against 6); tees more than 10 m above their landing 13 against 14.

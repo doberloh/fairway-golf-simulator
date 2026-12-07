@@ -22,7 +22,7 @@ every generated course: *The world round the holes*, at the end of this file.
 7. **Route the whole course.** The chosen footprint provides a seed-varied guiding curve: an organic sweep, elongated loop, crescent, winding ribbon, original square, figure eight, butterfly, clover, spiral, horseshoe, rounded triangle, diamond, coastal sweep or island chain. The dropdown includes small selectable SVG previews. These guide overall land use rather than prescribing individual hole shapes. Seeded candidate positions and bearings place holes near the preceding green. Corridor clearance checks reject overlaps; distance from the guiding curve, progression, compactness and walking distance guide the choice. A fallback expands the footprint if a tight placement fails. This remains a heuristic, not a certified golf-course safety or architecture model.
 8. **Build one landscape.** Regional landform rules create ridges, dunes, channels and biome vegetation around the routed holes. One connected mesh carries all playing surfaces. Extra detail around greens, bunkers, pond beds/shorelines and flowing channels joins the wider terrain without cracks. The distant landscape shares the detailed ground’s perimeter vertices, eliminating exposed rectangular tile edges (what stands out there is in *Past the property line*, at the end). Trees grow around the routed corridors, giving the course an irregular outer woodland boundary. Ball contact, shading, hazard boundaries and maps consume the same course data.
 
-## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109)
+## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110)
 
 On Classic Parkland, Seaside Links and Desert Mountain (biomes.js
 `landFirst`) the steps above run in another order: the land first, then
@@ -55,6 +55,19 @@ as in steps 7 and 8. In order (course.js `layoutCourse`, then
    station down the hole, so it still lies beside the landing, in play
    and in sight, but no longer bites into the fairway there; one pushed
    onto a neighbouring hole's ground is dropped later, as any pond is.
+   **A par 3 is one of four kinds** (generator 110; course.js `P3_MOW`,
+   drawn from the hole's own stream): no fairway at all and a green 1.3
+   times as big each way (20%), the old short apron in front of the green
+   (25%), a fairway mown from midway (25%) or from 20 to 30 m past the
+   forward tee (30%). A half or full fairway is a fairway: 0.8 of the
+   setting's width, not held to the green's width, necking into the green
+   like any other. A start that gains under 10 m on the apron's is built
+   as an apron; so is a bigger green that would reach another hole's
+   maintained ground or leave the property (`bigGreenFits`, checked once
+   the holes are placed). On a no-fairway par 3 the turf starts at the
+   front of the green's collar, so everything that runs "from the tees to
+   the turf" runs to the green. The hole keeps the kind built
+   (`h.par3Mow`).
 3. **The land as it is** (course.js `land`): the model's `full`, with the
    rock-tee perches and the coast laid on. Nothing is eased under a hole
    but its turf (generator 109): where the grass is mown -- the fairway as
