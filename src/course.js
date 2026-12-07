@@ -528,6 +528,23 @@ export function fitPondBasin(h,p,shapedLand){
 }
 
 export function insideOval(x,z,o,margin=0){return hazardMetric(x,z,o,margin)<1;}
+// A LANDING PATCH'S CORE (piece 6, land first): the ellipse round a found landing (`h.patches`, the
+// hole finder's), LANDING_ALONG m either way along the centre line's heading there and the fairway's
+// wider half plus LANDING_WIDE across, in the hole's current frame (`h.toWorld`). `shapedNoTees`
+// lays a patch's plane over it, and a pond is sited clear of it (`POND_CLEAR`, `generateCourse`).
+// A square root, not Math.hypot: the pond's siting decides on it (PROJECT_HANDOFF *NO Math.hypot ON
+// THE LAYOUT PATH*). `outsideLandingCore`: metres outside the core along the ray from its centre
+// (0 inside), the measure `shapedNoTees` blends the patch over.
+export const LANDING_ALONG=35,LANDING_WIDE=5;
+export function landingCore(h,p){
+ const z0=Math.min(h.length,Math.max(0,p.z)),at=z=>h.toWorld({x:h.center(z),z}),c=at(z0),a0=at(Math.max(0,z0-5)),a1=at(Math.min(h.length,z0+5));
+ const ex=a1.x-a0.x,ez=a1.z-a0.z,l=Math.sqrt(ex*ex+ez*ez)||1,ux=ex/l,uz=ez/l;
+ return {x:c.x,z:c.z,ux,uz,vx:uz,vz:-ux,A:LANDING_ALONG,B:h.width(z0)+LANDING_WIDE};
+}
+export function outsideLandingCore(t,x,z){const dx=x-t.x,dz=z-t.z,a=dx*t.ux+dz*t.uz,b=dx*t.vx+dz*t.vz,r=Math.sqrt((a/t.A)**2+(b/t.B)**2);return r<=1?0:(r-1)*Math.sqrt(a*a+b*b)/r;}
+// A POND STAYS CLEAR OF A LANDING PATCH'S CORE (6 December 2026, generator 108): its water at least
+// POND_CLEAR m outside every core of its own hole. See the siting in `generateCourse`.
+export const POND_CLEAR=20;
 // `found` (optional, from the hole finder, piece 6): `{shape, teeBase,
 // greenBase, patches, forced}`. `shape` goes to `holeLine` (course-plan.js,
 // its units there); the others are carried on the hole untouched (`forced`:
@@ -595,6 +612,7 @@ export function generateCourse(settings={},hole=0,found){
  // A LANDSCAPE'S SHARE OF HOLES WITH A POND (`pondShare`; Desert Mountain, the owner, 8 November
  // 2026: "1.5 ponds per 18 holes"): at the default Pond frequency only that share of holes try for
  // one, scaled with the setting; drawn from its own stream, so the hole's own draws do not move.
+ const cores=(found?.patches||[]).map(p=>landingCore({length,center,width,toWorld:q=>q},p));
  const pondTries=NO_INLAND_WATER.has(s.biome)?0:bio.pondShare==null?Math.round(s.water/27):random(s.seed+':pond:'+hole)()<bio.pondShare*s.water/35?Math.max(1,Math.round(s.water/27)):0;
  for(let i=0;i<pondTries;i++){
   // Banks are anchored a fixed gap outside the fairway edge, so a larger pond
@@ -632,7 +650,18 @@ export function generateCourse(settings={},hole=0,found){
   for(let j=0;j<=256;j++){const u=j/256,zz=z+(u*2-1)*rz,k=Math.min(2,Math.floor(u*3)),t=smooth(u*3-k),size=rx*(.65+.65*(variation[k]*(1-t)+variation[k+1]*t)),edge=center(zz)+side*fairwayWidth(fairwayGuide,zz,s.semiRough,side);banks.push({x:edge+side*(gap+.75+size),rx:size});}
   const p={x:banks[128].x,z,rx,rz,phase,banks,side,gap,depth:s.waterMin+rng()*(s.waterMax-s.waterMin)};
   p.reachX=Math.max(...banks.map(b=>Math.abs(b.x-p.x)+b.rx))+8;
-  const boundary=Array.from({length:64},(_,j)=>{const q=ovalRadius(p,j*Math.PI/32);return{x:p.x+q.x,z:p.z+q.z};});
+  let boundary=Array.from({length:64},(_,j)=>{const q=ovalRadius(p,j*Math.PI/32);return{x:p.x+q.x,z:p.z+q.z};});
+  if(cores.length){
+   const clear=POND_CLEAR;let ok=false;
+   for(let k=0;k<8;k++){
+    let near=Infinity;for(const v of boundary)for(const t of cores)near=Math.min(near,outsideLandingCore(t,v.x,v.z));
+    near=Math.round(near*1e3)/1e3;
+    if(near>=clear){ok=true;break;}
+    const push=clear-near+1;p.gap+=push;p.x+=side*push;for(const b of p.banks)b.x+=side*push;
+    boundary=boundary.map(v=>({x:v.x+side*push,z:v.z}));
+   }
+   if(!ok)continue;
+  }
   const greenGuide={green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5};
   if(boundary.some(q=>greenDistance(greenGuide,q.x,q.z)<s.fringe+5||Object.values(tees).some(t=>Math.hypot(q.x-t.x,q.z-t.z)<12)))continue;
   if(!ponds.some(q=>boundary.some(v=>insideOval(v.x,v.z,q,5))||insideOval(q.x,q.z,p,5)))ponds.push(p);
@@ -1884,13 +1913,12 @@ export function* generateWorldSteps(settings={},options={}){
  // to the other just outside an ellipse's edge, a crease of 15 to 26% across a landing area (the
  // first build, `land` tier, 18 holes). So patches whose ellipses overlap, on any hole, share one
  // plane fitted over all their samples; each keeps its own ellipse for the blend.
- const LANDING_ALONG=35,LANDING_WIDE=5,LANDING_SHOULDER=30,LANDING_MAX=.05,LANDING_FIT=5,POND_IN_PATCH=1.5;
+ const LANDING_SHOULDER=30,LANDING_MAX=.05,LANDING_FIT=5,POND_IN_PATCH=1.5;
  const patchSites=[];
  if(landM){
   for(const h of holes)for(const p of h.patches||[]){
-   const z0=Math.min(h.length,Math.max(0,p.z)),at=z=>h.toWorld({x:h.center(z),z}),c=at(z0),a0=at(Math.max(0,z0-5)),a1=at(Math.min(h.length,z0+5));
-   const l=Math.hypot(a1.x-a0.x,a1.z-a0.z)||1,ux=(a1.x-a0.x)/l,uz=(a1.z-a0.z)/l,vx=uz,vz=-ux;
-   const A=LANDING_ALONG,B=h.width(z0)+LANDING_WIDE,pts=[];
+   // The core: `landingCore` (above), the same ellipse a pond was sited clear of.
+   const c=landingCore(h,p),{ux,uz,vx,vz,A,B}=c,pts=[];
    for(let i=0;i<LANDING_FIT;i++)for(let j=0;j<LANDING_FIT;j++){
     const a=(i/(LANDING_FIT-1)*2-1)*A,b=(j/(LANDING_FIT-1)*2-1)*B;
     if((a/A)**2+(b/B)**2>1+1e-9)continue;
@@ -2009,12 +2037,17 @@ export function* generateWorldSteps(settings={},options={}){
  // EVERY PATCH IN REACH, BLENDED (6 December 2026, tests/corridor-seam): taking the nearest core's
  // plane alone switched planes where two patches' reaches met, a 2 m step (Seaside FAIRWAY's 7th,
  // bend 0.39). Each patch's hold is weighted as the patches themselves are.
+ // AND NOT ABOVE IT EITHER (generator 108, 6 December 2026): a pond moved out from the hole (POND_CLEAR,
+ // `generateCourse`) can stand up a valley side, and its shelf, whose target is the level round its
+ // rim, then RAISED a landing toward it (Parkland S4's 9th at 9 holes: 31% across the landing). The
+ // hold is symmetric: a shelf lifts the ground at most POND_IN_PATCH above the patch's plane, taken
+ // up toward the pond with the same share and faded over the same shoulder.
  if(pondBlend>0&&capN){
   let most=0,ws=0,ls=0;
   for(let i=0;i<capN;i++){
-   const o=capOut[i],floor=Math.min(yPatched,capPlane[i]-POND_IN_PATCH),f=1-smooth(o/LANDING_SHOULDER);
+   const o=capOut[i],floor=Math.min(yPatched,capPlane[i]-POND_IN_PATCH),ceil=Math.max(yPatched,capPlane[i]+POND_IN_PATCH),f=1-smooth(o/LANDING_SHOULDER);
    if(f<=0)continue;
-   const share=topShore>0?o/(o+topShore):1,lift=Math.max(0,(floor-y)*(1-share)),wt=f/(1.001-f);
+   const share=topShore>0?o/(o+topShore):1,lift=(y<floor?floor-y:y>ceil?ceil-y:0)*(1-share),wt=f/(1.001-f);
    most=Math.max(most,f);ws+=wt;ls+=wt*lift;
   }
   if(ws>0)y+=most*ls/ws;

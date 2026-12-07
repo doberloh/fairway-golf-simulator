@@ -673,8 +673,15 @@ export function generateStreams(s,holes,halfX,halfZ,height,random,isSea=()=>fals
   // station, and both the existing levels and the ramp fraction fall toward the
   // mouth, so the profile stays monotone -- which is the one property the whole
   // routing rewrite rests on.
+  // ONLY A CHANNEL THAT RUNS DOWN INTO ITS HOLLOW ENDS IN A POND THERE (6 December 2026, generator
+  // 108). `downhillProfile` grades a route whichever way costs less, so a route classified as ending
+  // in a sink can come back with the sink at its HEAD and its water falling away from it (Seaside S3,
+  // 9 holes: 4.36 m at the hollow, 3.43 m 304 m off). A pond put there sat under the channel's first
+  // stations, which the trim below (from the mouth) never reached, so `carve` filled its basin. Such a
+  // channel gets no terminal pond. A square root, not Math.hypot: a decision.
+  const toSink=q=>Math.sqrt((q.x-(sink?.x??0))**2+(q.z-(sink?.z??0))**2);
   let basin=null;
-  if(end==='sink'&&sink&&onSink&&(basin=onSink({sink,kind,width,points:path}))){
+  if(end==='sink'&&sink&&onSink&&toSink(path[path.length-1])<=toSink(path[0])&&(basin=onSink({sink,kind,width,points:path}))){
    if(basin.protect)protect.push(basin.protect);
    let cut=path.length;
    while(cut>1&&basin.inside(path[cut-1].x,path[cut-1].z))cut--;

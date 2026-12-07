@@ -1554,17 +1554,25 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     game by a person:** the session's own look (seed FAIRWAY, from the
     air and nine tees on each landscape) was BEFORE the three shaping
     fixes; nothing since. The whole suite and whole smoke run were not
-    made at step 7 (they come at the gate). **Next: the turf mask (step
-    7's fallback, generator 108), then the gate (whole suite, whole
-    smoke), pictures for the owner and a stop.**
-    - **Blind tee shots are up on the old game: 22 of 810 against 4**
-      (15 courses, 18 holes); tees more than 10 m above their landing 16
-      against 14. A paired measurement puts it on the land's rumple
+    made at step 7 (they come at the gate). **Then a pond kept clear of
+    the landing (generator 108, 6 December 2026)**: a pond on a
+    land-first hole is moved out until its water is 20 m outside every
+    landing core, so no landing fairway tips into water (RESEARCH.md, *A
+    pond kept clear of the landing (generator 108)*); not seen in the
+    game. **Next: easing the land's small bumps on mown ground (the turf
+    mask, step 7's fallback, generator 109), then the gate (whole suite,
+    whole smoke), pictures for the owner and a stop.**
+    - **Blind tee shots are up on the old game: 25 of 810 against 4**
+      (15 courses, 18 holes; 22 at generator 107, three more since the
+      pond rule dropped some ponds); tees more than 10 m above their
+      landing 15 against 14. A paired measurement puts it on the land's rumple
       (`micro`): scaled out on mown ground only, blind reads 6 and over
       10 m 13, with no fold added. That turf mask is the next step; it is
       not built.
-    - **`landingTooSteep` is a count, not yet an invariant** (22 at 18
-      holes, 9 at 9; 44 more at hazards, `landingSteepAtHazard`). It goes
+    - **`landingTooSteep` is a count, not yet an invariant** (12 at 18
+      holes, 22 before the pond rule; 16 more at hazards,
+      `landingSteepAtHazard`, 44 before; 9-hole figures in RESEARCH.md,
+      *A pond kept clear of the landing*). It goes
       back among the bench's invariants when it reaches zero; the
       hazards' share waits for the part that reworks ponds and bunkers.
     - **Desert Mountain's unclean and fallback holes:** over S1-S5 and
@@ -1575,42 +1583,66 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     - **Not measured:** the wait in the game (each ground worker re-runs
       the layout; outside the game an 18 takes 4.1 to 4.7 s, against 3.7
       to 5.6 s before piece 6) and frames.
-    - **A fairway can sit on a pond's bank and tip a good drive into the
-      water (found 6 December 2026 by `challenge-virtual`'s Sudden death,
-      which is red and left red).** Endless run SUDDEN, hole 2 (Desert
-      Mountain, seed SUDDEN-2, par 4, 412 yards): the drive lands on the
-      fairway's centre near (-49, 218), where it was aimed, and rolls
-      about 16 m sideways into a pond; the fairway there is 12 to 16 m
-      wide and falls 25 to 30% across (over 2 m; 13% over 20 m). The
-      same on SURVEY~parkland's 9th hole (21% over 2 m, 6% over 20 m): 2
-      of 31 land-first endless holes played, 0 of 10 on Mountains. It is
-      the play side of `landingSteepAtHazard` (44). **Traced, not
-      fixed:** the landing patch does ease the spot (held at 17.25,
-      nearly flat, by POND_IN_PATCH), but the pond's edge lies INSIDE the
-      landing patches' cores, the hold stops at the water with a 3.8 m
-      step (4.6 m on the Parkland hole), and the basin's own shore shelf
-      (course.js `analyticHeight`, the outer stage of the pond shore,
-      which does not know patches exist) then spreads that step back
-      over 14 to 18 m of fairway and semi-rough. Over 15 courses of 18
-      holes (S1-S5): fairway points in a patch core falling more than
-      15% over 2 m toward water within 20 m, Parkland 194 of 28,693 (5
-      holes), Seaside 305 of 43,308 (7), Desert Mountain 29 of 28,834
-      (3): 15 of 270 holes; Mountains 0. The fix belongs where ponds are
-      sited against a hole (course.js `generateCourse`, the pond
-      placement, which already receives the found holes with their
-      patches): keep a pond's edge and its shore clear of the patch
-      cores. Shortening the shore shelf inside a patch instead would
-      leave a 40 to 100% bank beside the fairway; lowering the patch to
-      the rim brings back the tees high over their landing. The hole
-      finder stays frozen. In the game a
-      computer golfer picks up (ai/play.js `shouldPickUp`), so no round
-      hangs; a player aiming at the fairway meets it.
+    - **A pond is kept clear of the landing; what it cost is to be judged
+      on pictures (generator 108, 6 December 2026; not seen in the
+      game).** A fairway sat on a pond's bank and tipped a good drive
+      into the water (`challenge-virtual`'s Sudden death, endless run
+      SUDDEN's 2nd on Desert Mountain and SURVEY~parkland's 9th): the
+      pond was sited with its water inside the landing patches' cores
+      and its shore shelf spread the patch's step back over the
+      fairway. A pond on a land-first hole is now moved out until its
+      water is 20 m outside every landing core (course.js
+      `generateCourse`, `POND_CLEAR`). Over 15 courses of 18 holes no
+      landing fairway point falls more than 15% toward water (528 points
+      on 15 holes before; tools/metrics.mjs `landingTipsToWater`), and
+      Sudden death passes again. **What is open:** the ponds paid for it
+      -- 22 of 90 ordinary ponds are gone (pushed onto a neighbour's
+      ground and dropped there), bites into a fairway fell from 27 to 4,
+      ordinary ponds within 40 m of a landing from 88 to 66, and three
+      more tee shots are blind (on holes that lost their pond); whether
+      the courses still have enough water in play is for the pictures.
+      **The bite at a landing area is gone on the three landscapes on
+      purpose and waits for the owner's look:** no pond bites into a
+      fairway there now (on the `land` tier, 4 of 84 bodies still bite at
+      18 holes, away from the landings; 0 at 9); bringing bites back with
+      the ground made right belongs to the later pond part.
+      tests/water-keep-out holds its 7% bite floor over the landscapes
+      that are not land first only until then. In the same step a pond
+      shelf may no longer RAISE a landing more than 1.5 m above its patch
+      either (POND_IN_PATCH both ways; `landingTooSteep` at 9 holes 9,
+      17 with the push alone, 10 with the hold), and a channel whose
+      hollow lies at its head gets no terminal pond (src/streams.js).
+      Blind tee shots at 9 holes rose 17 to 22, not traced. Ponds whose
+      rim is more than 3 m below the nearest landing patch's plane within
+      40 m: 13 of 67 at 18 holes, for the later part that sites ponds on
+      level, low land. **Two ponds stand above their landing at 9 holes,
+      one of them absurdly:** Classic Parkland S4's 9th (+3.5 m, a pool
+      perched behind a 4 m ridge in the rough) and Desert Mountain S5's
+      7th (+44.7 m: its rim at 71.4 m, 39 m from the core, beside a
+      landing plane at 26.7 m; a pond up a range, not traced, to be found
+      and refused before these landscapes are released). Figures: RESEARCH.md, *A pond kept clear of the
+      landing (generator 108)*.
+    - **A pond's water can still lie inside a landing core where a
+      shared fairway widened the hole after the ponds were sited**
+      (Seaside; `shareFairways` widens a hole 34 to 60 m at the patch,
+      and a core takes the wider half on both sides): seed S3's 12th and
+      S4's 14th at 18 holes, S2's 8th and 9th at 9 holes. They tip
+      nothing (no landing point falls toward water); left in the code,
+      counted and left out by tests/water-keep-out.
     - **Three tests are red, one on purpose:** `tee-corridor` (heartland, which
-      loads as Classic Parkland: tee surrounds 52% of the course's tree
-      density against a floor of 60%, by hole 58, 68, 45 and 37%; the same trees stand about twice
+      loads as Classic Parkland: tee surrounds 56% of the course's tree
+      density against a floor of 60%, by hole 66, 70, 45 and 44% at
+      generator 108; the same trees stand about twice
       as thick on a smaller property; to be judged on pictures, the floor
-      not loosened); `challenge-virtual`'s Sudden death (the entry
-      above); and `paths`, "no end stops just past a junction or a
+      not loosened); `paths` "the path is its own lie, never over a
+      green, a tee, sand or water" (red since generator 108's symmetric
+      pond-shelf hold moved the ground of its course, PATHS-T Classic
+      Parkland at 9 holes with facilities on: two points of one path, 158
+      and 159 of 177, at world (-131.8, -113.0), lie in the 2nd hole's
+      greenside bunker at local (29, 310), 7.9 m across; the path router
+      blocks sand by 6 m cells with a one-cell margin and its line still
+      clipped this bunker; a path router fault, in code that is off in
+      the game, not traced further); and `paths`, "no end stops just past a junction or a
       crossing" (PA-2: an end 2.5 m past a path it crosses; the entry
       *Cart paths, the clubhouse, the road and the lot are off*, below:
       paths are off in the game). `terrain-true` passes again since step 7 (Parkland's

@@ -27579,6 +27579,219 @@ left unshared (the game calls `shareFairways` once, on fresh holes; the
 finder may pair the first hole). tests/rock-tees passes without
 `wideFade`.
 
+### A pond kept clear of the landing (generator 108)
+
+6 December 2026. **Not seen in the game by a person**; measured and
+tested only. Classic Parkland, Seaside Links and Desert Mountain moved
+(fingerprint check: those three only); the holes found are the same to
+the digit (`layoutCourse(s).found` and `.placed` hashed over S1-S5 at 18
+holes, identical with and without the rule).
+
+**The fault.** `challenge-virtual`'s Sudden death went red at step 7:
+endless run SUDDEN, hole 2 (Desert Mountain, seed SUDDEN-2), the drive
+lands on the fairway near (-49, 218) and rolls 16 m sideways into a pond;
+the same on SURVEY~parkland's 9th. The trace: a pond is sited against
+the fairway edge with a bite of up to 0.7 of the half width
+(`generateCourse`), and on a land-first hole the landing patches lie
+exactly where the ponds are drawn (both near the drive). The patch held
+its ground 1.5 m under its plane (POND_IN_PATCH) right up to the water,
+3.8 to 4.6 m above the pond's rim; the basin's own shore shelf
+(`analyticHeight`, outer stage, 14 m plus twice the rim's relief, which
+knows nothing of patches) then spread that step back over 14 to 18 m of
+fairway: 20 to 32% across the fairway centre. Over the `land` tier at 18
+holes 42 of 90 ordinary ponds had water inside a landing core and 22
+more lay within 20 m of one. The two endless holes' ponds are ordinary
+ponds, not lakes (pondSize 100 and 140, lakes 0; rz 89 and 102 m is
+0.30 of a 341 m hole, the ordinary cap); the `land` tier's 15 lakes
+(lakes.js) lie 70 to 330 m from any core and were left alone.
+
+**The rule.** On a land-first hole (`found.patches`), a pond drawn as
+before is moved straight out from the hole (its gap grows, its banks
+shift by the same amount) until its water, read at 64 outline points,
+lies at least POND_CLEAR = 20 m outside every landing core of its hole
+(course.js `landingCore`, the ellipse `shapedNoTees` lays a patch's
+plane over; distance outside it along the ray from its centre,
+`outsideLandingCore`), in up to eight steps, else it is refused. No
+random draw is added, so nothing after it moves. PLACED: 20 m, the shore
+shelf's 14 m base plus room for 3 m of rim relief (the shelf is
+14 + 2 x relief) -- the steep part of the shelf then stays off the
+core. The distance is quantised to a millimetre and taken with square
+roots, not Math.hypot (PROJECT_HANDOFF *NO Math.hypot ON THE LAYOUT
+PATH*); the pond siting already decided on Math.hypot and the green's
+outline before this, and tools/layout-engines.mjs compares the finder
+only, so the ponds' agreement across engines is not measured.
+
+**The measure.** tools/metrics.mjs `land`: `landingTipsToWater`,
+fairway points on a 3 m lattice in a landing core (`landingCore`) that
+fall more than 15% over 2 m with water within 20 m down the fall, and
+`holesTippingToWater`. PLACED: 3 m, 15%, 2 m, 20 m. A count, not an
+invariant. It reads 47 points on 2 holes on parkland S2 and 85 on 1 on
+seaside S4 with the rule switched off, as the trace's own count did.
+
+**Numbers, `land` tier, S1-S5, before / after.**
+
+| 18 holes | before | after |
+|---|---|---|
+| tipping to water, points (holes): Parkland | 194 (5) | 0 (0) |
+| Seaside | 305 (7) | 0 (0) |
+| Desert Mountain | 29 (3) | 0 (0) |
+| core fairway steeper than 15% with a pond within 40 m, points (holes) | 605 (26) | 5 (4) |
+| `landingSteepAtHazard` | 44 | 16 |
+| `landingTooSteep` | 22 | 12 |
+| `landingPointsOnWater` | 90 | 0 |
+| `blindTeeShots` | 22 | 25 |
+| `teeAbove10m` | 16 | 15 |
+| `teeSteppedUpTheHill` | 44 | 46 |
+| ponds (`ponds.bodies`, lakes included) | 105 | 84 |
+| ponds biting into a fairway | 27 | 4 |
+| ordinary ponds within 40 m of a landing core | 88 | 66 |
+
+The 18-hole figures are the same with the symmetric hold and the
+terminal-pond change below (`ponds.terminal` 0 to 1 there).
+
+| 9 holes | before (107) | push alone | push, hold, terminal pond (108) |
+|---|---|---|---|
+| tipping to water, points (holes) | 63 (4) | 0 | 0 |
+| `blindTeeShots` | 17 | 19 | 22 |
+| `teeAbove10m` | 13 | 12 | 12 |
+| `landingTooSteep` | 9 | 17 | 10 |
+| `landingSteepAtHazard` | 13 | 9 | 9 |
+| `teeSteppedUpTheHill` | 23 | 20 | 21 |
+| `ponds.bodies` | 56 | 50 | 49 |
+| `bitingIn` | 6 | 0 | 0 |
+| `ponds.terminal` | 2 | 2 | 1 |
+
+Ponds within 40 m of a core at 9 holes 38 to 33. Blind tee shots at 9
+holes rose with each change; the five new ones are not traced. `holesOverlap` and
+`pondCrossesAFairway` stay 0, and "rules: all clear" at both sizes.
+
+**What it cost.** Of the ponds sited on these holes at 18 holes, 214 of
+247 were moved (median 20 to 23 m, at most 51 m), none refused by the
+rule itself. 22 fewer ordinary ponds survive into the world (90 to 68; a
+channel's terminal pond appears, so 105 bodies to 84), every one lost at
+the existing check that a pond stays on its own hole's ground (course.js,
+the hazards' filter after the holes are placed): pushed out, they fell
+nearer a neighbouring hole (Parkland 36 to 30 ordinary ponds kept,
+Seaside 35 to 25, Desert Mountain 19 to 13). The deepest bite fell from
+14 m to 5.5 m. Three more tee shots are blind: six newly blind, five of
+them on holes whose pond was dropped (Desert Mountain S5's 13th, two
+tees; Seaside S1's 1st; S4's 8th, two tees) and one on a hole that had
+no pond either way (Seaside S5's 10th), and three no longer blind; not
+traced further.
+
+**A pond shelf may not raise a landing either (same step).** With the
+push alone, `landingTooSteep` at 9 holes went from 9 to 17. On Parkland
+S4's 9th (three tees, 31%) the hole's surviving pond, pushed 11 m out
+and up the valley side, had a shelf target of 26.3 m over land at
+18.75 m (the landing 59 m from its water, inside the shelf's 34 to 79 m
+band), and it RAISED the landing once the hole's other pond, whose lower
+shelf had held it flat, was pushed onto a neighbour and dropped.
+POND_IN_PATCH held only how far a shelf lowers a patch. Now the hold is
+symmetric (course.js `shapedNoTees`): inside a core a shelf moves the
+ground at most 1.5 m above or below the patch's plane, the rest taken up
+toward the pond with the same share, faded over the same 30 m shoulder,
+blended over every patch in reach. That hole now reads 19 to 21%: the
+worst point is at the core's far end (local 0, 257.5) where the shelf's
+own blend fades (0.19 to 0.02 over 8 m) and the lift allowed there (up
+to 1.5 m) still makes a slope. Along the line from the blue patch to
+that pond the landing is now flat (3 to 4%) for 30 m; then, 1 to 13 m
+outside the core, a bank in the rough climbs 4 m at 25 to 37% to a crest
+at 24.6 m, and falls to the pond's water at 22.2 m (rim 23.3 m) 21 m
+outside the core: the pond sits about 2 m above the landing (about 20 m
+there), behind a ridge in the rough. A perched pool, not a wall onto the
+fairway. At 18 holes the hold changed no count.
+
+**Ponds whose rim is far from the landing's plane** (a count, no rule;
+siting ponds on level, low land is a later part of piece 6): of the
+ponds within 40 m of a landing core, the rim (`level` plus the
+freeboard) against the nearest core's plane at the pond's nearest point,
+`land` tier: 18 holes, 67 ponds within 40 m, 0 more than 3 m above and
+13 more than 3 m below (as far as 11.9 m below: Parkland S2's 6th;
+Seaside S2's 3rd 8.4 and 9.7 m, S5's 4th 8.2 m, S5's 18th 8.9 m); 9
+holes, 33 within 40 m, 2 above (Parkland S4's 9th, 3.5 m; Desert
+Mountain S5's 7th, 44.7 m, a pond 39 m from the core with its rim at
+71.4 m, not traced) and 2 below. The tool for this count was a scratch
+script and is not kept.
+
+**The three other new steep zones at 9 holes**, each traced to where the
+worst point stands, with the rule off and on:
+- Parkland S5's 5th (middle tee, 37%): the hole's pond at (-19, 261) was
+  pushed onto a neighbour and dropped and its other pond pushed from
+  x -104 to -130; the lower shelf that had held the landing level (blend
+  1.0) now barely reaches it (0.18), and the middle tee was re-sited 9 m
+  back, so the zone (centre z 219 to 209) reaches raw land 9 m short of
+  the core (a 2.4 m drop over 4 m). A pond moved and a pond dropped.
+- Desert Mountain S1's 6th (middle tee, 27%): no pond on the hole either
+  way. The middle tee was re-sited 21 m back (local z 30.0 to 9.4), so the
+  zone moved back 21 m (z 235 to 214) and its worst point, 8 m before the
+  core, is raw land. The landing zone itself moved. Holes are identical
+  (the finder's lines, patches and `teeBase` are the same), but the tee
+  pad is sited afterwards on the finished ground (course.js tee siting:
+  forty-odd nearby positions, up to 20 m along the line), and a pad's
+  landing zone is its carry from where the pad stands; the ground at the
+  tee changed because ponds of other holes moved or were dropped
+  (which one, not traced).
+- Seaside S4's 8th (middle tee, 19%): the hole's pond at (-13, 267) was
+  dropped (pushed onto a neighbour); the middle tee was re-sited 28 m
+  back, the zone 29 m back (z 247 to 218), its worst point 7 m before the
+  core on raw land. A pond dropped, and the zone moved with its tee.
+Of the rest newly counted, four read exactly 15% and one only changed
+class; with the hold, `landingTooSteep` at 9 holes reads 10.
+
+**A channel's terminal pond under its own head (same step, src/streams.js).**
+tests/water-keep-out's "a channel that ends in a hollow ends in a real
+pond" went red on Seaside S3, 9 holes: the terminal pond read 3.69 m at
+its centre over water at 3.72. The pond had not shrunk to fit: the push
+moved two ponds of that course (the 2nd's from world (110, -346) to
+(120, -364), the 7th's from (-340, 122) to (-358, 127)), the channels
+were routed round them differently, and a creek 2.4 m wide reached the
+hollow where the river (9.9 m) had, so the pond sized from it was
+smaller (rx 18 m against 33). The fault under it was older: this route,
+classified as ending in a sink, came back from `downhillProfile` graded
+the other way (it fits a route in whichever direction costs less), so
+the hollow is at the channel's HEAD and its water falls away from it,
+4.36 m at the hollow to 3.43 m 304 m off. The trim that drops the
+stations inside a terminal pond works from the mouth, so it dropped
+none, and `carve` (the last thing `analyticHeight` applies) laid the
+channel's bed over the basin. With the push off the same thing happened
+(ten stations in the pond) and the test passed only because the river's
+bed lay lower (2.82 m under water at 4.11). So a channel whose hollow is
+at its head now gets no terminal pond (streams.js, before `onSink`: its
+last station must be no farther from the hollow than its first; square
+roots, a decision). Over the other landscapes no sink channel has its
+hollow at its head (18 sink channels: the twelve other landscapes at S1-S5
+and 9 holes, Mountains and the Pacific Northwest also S6-S8, and four of
+them at 18 holes; trees off),
+and the fingerprint check moves only the three land-first landscapes, so
+none of them moves; `ponds.terminal` on the `land` tier at 9 holes 2 to 1.
+
+**Left over.** On Seaside a pond can still have water inside a world
+landing core where its hole shares a fairway with a neighbour
+(`shareFairways` widens the hole after the ponds are sited, 34 m to 60 m
+at the patch, and a core's width is the hole's wider half on both
+sides): S3's 12th and S4's 14th at 18 holes, S2's 8th and 9th at 9 holes
+(water-keep-out's fixture). They tip nothing. tests/water-keep-out now
+holds the bite floor (7%, unlowered) over the fixture's landscapes that
+are not land first (Pacific Northwest and Mountains, 12 of 120), keeps
+"never crosses" over all, and states for the land-first ones that no
+pond's water lies within POND_CLEAR of a landing core, holes with a
+shared fairway counted and left out. The symmetric hold moved the ground
+of tests/paths' course (PATHS-T, Classic Parkland, 9 holes, facilities
+on) and its "the path is its own lie, never over ... sand" went red: two
+points of one path lie in the 2nd hole's greenside bunker (the router
+blocks sand on 6 m cells with a one-cell margin); a router fault, in
+code that is off in the game, not traced further (TODO.md).
+
+**Tried and not taken.** A clearance of 10 m: 3 points still tipping (1
+hole), 18 steep core points near a pond, 92 bodies (lakes included). 15
+m: 0 tipping, `landingTooSteep` 17, `landingSteepAtHazard` 17, blind 23,
+88 bodies. 30 m: 1 steep point, 72 bodies. 20 m was taken for the
+lower `landingTooSteep` (12) at a cost of four ponds against 15 m. Not
+tried, ruled out before building: shortening the shore shelf inside a
+patch (leaves a 40 to 100% bank beside the fairway) and lowering the
+patch to the rim (brings back tees high over their landing).
+tests/pond-clear.test.mjs holds both endless holes.
+
 ### Tee complexes
 
 **Types on real courses.**

@@ -10,6 +10,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {measured} from './worlds.mjs';
+import {biomeOf} from '../src/biomes.js';
+import {POND_CLEAR} from '../src/course.js';
 // ---------------------------------------------------------------------------
 // WHAT WATER IS NOT ALLOWED TO TOUCH.
 //
@@ -80,10 +82,33 @@ test('a pond bites into a fairway but never crosses one', () => {
  // PLACED floor. Greens at real size (generator 36, 15 October 2026) took it
  // from 32 of 348 (9.2%) to 26 of 331 (7.9%): a par three's fairway now starts
  // later, leaving a pond less of it to bite. The floor moved from 8% to 7%.
- const crossed = sum('crossed'), bit = sum('bit'), total = sum('total'), deepest = Math.max(...KEEP_OUT.map(m => m.deepest));
+ // THE BITE IS COUNTED ON THE LANDSCAPES THAT ARE NOT LAND FIRST (6 December 2026, generator 108).
+ // On a land-first landscape (biomes.js `landFirst`: here Desert Mountain, Seaside Links, and
+ // heartland and newengland, which load as Classic Parkland) a pond is now moved out until its water
+ // is POND_CLEAR m outside every landing core (course.js `generateCourse`), because a pond biting
+ // into a landing area tipped the fairway into the water; there no pond bites any more (0 of 116
+ // over this fixture, 8 of 136 before). That is deliberate for now and waits for the owner's look
+ // at pictures (TODO.md, *Fairway 1.0*, piece 6); bringing bites back with the ground made right
+ // belongs to the later pond part. So the floor is held over the other landscapes alone, unlowered;
+ // "never crosses" holds over all of them; and on the land-first ones the statement now true is
+ // checked instead (below, and tests/pond-clear.test.mjs on the two holes that found it).
+ const crossed = sum('crossed');
  assert.equal(crossed, 0, `${crossed} ponds cross a fairway`);
- assert.ok(bit / total > .07, `only ${bit} of ${total} ponds reach into a fairway`);
+ const other = KEEP_OUT.filter((m, i) => !biomeOf(SETTINGS[i].biome).landFirst);
+ const bit = other.reduce((n, m) => n + m.bit, 0), total = other.reduce((n, m) => n + m.total, 0), deepest = Math.max(...other.map(m => m.deepest));
+ assert.ok(bit / total > .07, `only ${bit} of ${total} ponds reach into a fairway on the landscapes that are not land first`);
  assert.ok(deepest > 6, `the deepest bite is only ${deepest.toFixed(1)} m`);
+});
+
+test('on a land-first landscape a pond\'s water stands POND_CLEAR m clear of every landing core', () => {
+ // Not on a hole whose fairway a neighbour shares (Seaside): sharing widens it after the ponds are
+ // sited, and on S2's 8th and 9th a widened core reaches a pond's water. Known and left (TODO.md,
+ // *Fairway 1.0*, piece 6); the measure counts those ponds (`coreShared`) and leaves them out.
+ const first = KEEP_OUT.filter((m, i) => biomeOf(SETTINGS[i].biome).landFirst);
+ const checked = first.reduce((n, m) => n + m.coreChecked, 0), gap = Math.min(...first.map(m => m.coreGap));
+ assert.ok(checked > 50, `only ${checked} ponds on land-first holes in the fixture`);
+ // 0.5 m: the siting reads 64 outline points, the measure 48.
+ assert.ok(gap >= POND_CLEAR - .5, `a pond's water ${gap.toFixed(1)} m outside a landing core (wants ${POND_CLEAR})`);
 });
 
 // THE MEASURE STILL SEES A CROSSING (6 December 2026, piece 6 step 6, generator

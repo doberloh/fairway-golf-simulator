@@ -592,7 +592,19 @@ export const SCHEMA_VERSION=50;
 //     landing patch at most 1.5 m, and the hole finder refuses a tee more than 7 m above its landing or
 //     green, checks every tee set, and lays the same holes in every browser engine (no Math.hypot,
 //     decisions on rounded values; hole-finder.js). Moved those three only.
-export const GENERATOR_VERSION=107;
+// 108: Land first, a pond kept clear of the landing (piece 6, part 1): on Classic Parkland, Seaside Links
+//     and Desert Mountain a pond was sited with its water inside a hole's landing patches, and the pond's
+//     shore shelf tipped the landing fairway 20 to 32% toward the water (a good drive rolled in;
+//     tests/challenge-virtual's Sudden death). A pond on a land-first hole is now moved out from the hole
+//     until its water is at least 20 m outside every landing patch's core (course.js `generateCourse`,
+//     `POND_CLEAR`, `landingCore`); the holes found are unchanged. Most ponds beside a landing moved out
+//     about 20 m and lost their bite into the fairway; some then fell on a neighbour's ground and were
+//     dropped (18 holes, S1-S5: 90 ordinary ponds to 68). In the same step a pond shelf may no longer
+//     RAISE a landing patch more than 1.5 m above its plane either (`shapedNoTees`, POND_IN_PATCH both
+//     ways: a pushed pond up a valley side lifted a landing to 31%), and a channel whose hollow lies at
+//     its head (graded the other way) gets no terminal pond (streams.js; one on Seaside S3, 9 holes,
+//     had its basin filled by the channel's bed). Moved those three only.
+export const GENERATOR_VERSION=108;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

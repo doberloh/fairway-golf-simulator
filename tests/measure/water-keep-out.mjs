@@ -1,7 +1,7 @@
 // What tests/water-keep-out.test.mjs reads from each course, measured on the
 // thread that built it (worlds.mjs `measured`). Each block is the loop its
 // test ran over the worlds, answering in numbers instead of asserting.
-import {ovalRadius, fairwayWidth} from '../../src/course.js';
+import {ovalRadius, fairwayWidth, landingCore, outsideLandingCore} from '../../src/course.js';
 
 // How far a pond reaches into its hole's fairway (`reach`, metres past the
 // fairway edge), and whether its water lies across the line (`far`): an
@@ -71,6 +71,26 @@ export function measure(w) {
   const {reach, far} = pondCrossing(h, p);
   if (reach > 0) { m.bit++; m.deepest = Math.max(m.deepest, reach); }
   if (far) m.crossed++;
+ }
+ // On a land-first hole (one with landing patches): the least distance of any ordinary pond's
+ // water outside its own hole's landing cores (course.js `landingCore`, `outsideLandingCore`), and
+ // how many ponds that is over. Infinity where the course has none (generator 108). A hole whose
+ // fairway is shared with a neighbour (`sharedFairway`, Seaside) is left out and counted: sharing
+ // widens it after its ponds were sited, and a core's width is the hole's wider half on both sides,
+ // so a core can reach a pond there (TODO.md, *Fairway 1.0*, piece 6).
+ m.coreGap = Infinity; m.coreChecked = 0; m.coreShared = 0;
+ for (const h of w.holes) {
+  if (!h.patches?.length) continue;
+  if (h.sharedFairway) { m.coreShared += h.ponds.filter(p => !p.sink && !p.large).length; continue; }
+  const cores = h.patches.map(p => landingCore(h, p));
+  for (const p of h.ponds) {
+   if (p.sink || p.large) continue;
+   m.coreChecked++;
+   for (let i = 0; i < 48; i++) {
+    const e = ovalRadius(p, i * Math.PI / 24), q = h.toWorld({x: p.x + e.x, z: p.z + e.z});
+    for (const t of cores) m.coreGap = Math.min(m.coreGap, outsideLandingCore(t, q.x, q.z));
+   }
+  }
  }
  // A channel that ends in a hollow ends in a real pond: what each terminal
  // pond fails of an ordinary pond's checks, by name.

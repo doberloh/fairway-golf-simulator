@@ -31,7 +31,7 @@ import {pondCrossing} from '../tests/measure/water-keep-out.mjs';
 // under test, and a metric's job is only to sample and count.
 import {ovalRadius, fairwayWidth, sightline, localSurface, teePad, teeBox,
  launchCorridors, blocksLaunch, teeFans, inTeeFan, blocksView,
- TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, insideOval} from '../src/course.js';
+ TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, insideOval, landingCore} from '../src/course.js';
 import {landingView, landingZone, zoneSlope, greenSiteSlope, slopeAt} from '../src/landing-view.js';
 
 const DEG = 180 / Math.PI;
@@ -503,6 +503,32 @@ export const METRICS = {
      const t = h.toWorld(back), g = h.toWorld(h.green ?? h.pin);
      series.holeClimb.push(w.height(g.x, g.z) - w.height(t.x, t.z));
     }
+   }
+   // A LANDING THAT TIPS INTO WATER (6 December 2026, generator 108). `landingTipsToWater`: fairway
+   // points on a 3 m lattice inside a landing patch's core (course.js `landingCore`, the ellipse
+   // `shapedNoTees` lays its plane over; each point counted once per course) whose ground falls more
+   // than 15% over 2 m (`slopeAt`, 1 m each way) with water within 20 m straight down that fall;
+   // `holesTippingToWater`: the holes with any. Land-first holes only (`h.patches`). A COUNT, not an
+   // invariant yet. PLACED: 3 m, 15%, 2 m, 20 m (the trace that found it: TODO.md, RESEARCH.md
+   // *A pond kept clear of the landing*).
+   {
+    const seen = new Set(), tipped = new Set();
+    counts.landingTipsToWater = 0;
+    for (const h of w.holes) for (const p of h.patches || []) {
+     const t = landingCore(h, p), R = Math.max(t.A, t.B);
+     for (let a = -R; a <= R; a += 3) for (let b = -R; b <= R; b += 3) {
+      if ((a / t.A) ** 2 + (b / t.B) ** 2 > 1) continue;
+      const x = t.x + a * t.ux + b * t.vx, z = t.z + a * t.uz + b * t.vz, key = `${Math.round(x / 3)},${Math.round(z / 3)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (w.surface(x, z) !== 'fairway') continue;
+      const g = slopeAt(height, x, z, 1);
+      if (!(g > .15)) continue;
+      const gx = (height(x + 1, z) - height(x - 1, z)) / 2, gz = (height(x, z + 1) - height(x, z - 1)) / 2;
+      for (let d = 2; d <= 20; d += 2) if (w.surface(x - gx / g * d, z - gz / g * d) === 'water') { counts.landingTipsToWater++; tipped.add(h); break; }
+     }
+    }
+    counts.holesTippingToWater = tipped.size;
    }
    return {series, counts, invariants};
   },
