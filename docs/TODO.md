@@ -2197,9 +2197,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       measured and shown to the owner with the pictures. Forced carries
       over water wait for the pond part (the owner's earlier answer).
       After 121; the Lowcountry builder agent knows the code.
-    - **The ground round the tees opened and the strip softened are built,
-      tested and pictured, not yet through the gate (generator 121, 7
-      December 2026)**, at the owner's two asks of that day (Southern Pines:
+    - **The ground round the tees opened and the strip softened are on the
+      branch, pictured, and put to the owner (generator 121, be16b6a4, 7
+      December 2026)**. Through the gate: the whole suite (2,374 tests,
+      the seven known reds), the whole smoke run 55 of 55 (`weather-wind`
+      failed beside the others and passed alone; not traced), 31 pictures
+      on the looks page; the question is `q-p6-tees-open` on the work
+      page, which also asks about the band of plain rough the hole keeps
+      along its fairway and round its green. Not judged: `carryFade`'s
+      short-grass band round the tees. Nobody has played it. Built at the
+      owner's two asks of that day (Southern Pines:
       "A: Soften it: uneven edges and rounded ends, like natural sandy
       waste"; in chat, 2:47 pm, with a picture of the Lowcountry at 120:
       "We should just let whatever land type that is trying to grow there

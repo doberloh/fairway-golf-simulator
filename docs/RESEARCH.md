@@ -30396,8 +30396,31 @@ Seaside, the Lowcountry): the owner's ask was the tees. The short-grass band
 (`carryFade`) was not clearly seen as a band in these views (from the tee and
 from above).
 
-Not measured: frames (no program changed), the game's own wait, the whole
-suite, smoke; not played.
+Not measured by the builder: frames (no program changed), the game's own
+wait, the whole suite, smoke; not played.
+
+**The gate at 121 (7 December 2026, ended 3:54 pm).** The change was read
+by the session. The whole suite before the commit (be16b6a4, 3:41 pm):
+2,374 tests, the seven known reds; the fingerprint clean. **The whole smoke
+run** on the build at 121 (no game on the card, 698 s): 55 of 55, with
+`weather-wind` failing in the shared run and passing alone (weather is not
+touched by this change; not traced). **Pictures**: the builder's two rounds
+(`p6-121-r1`: Lowcountry, Parkland, Southern Pines; `p6-121-r2`: Seaside,
+Prairie, Pacific Northwest; seed FAIRWAY, 9 holes; land-top, land-air,
+tees 1 to 3), the code as committed; 31 on the looks page with the
+Lowcountry at 120 beside them. The session looked at three from above (the
+Lowcountry, Southern Pines, Prairie): the cordgrass and the native grass
+stand round the tee pads; on Prairie the band of plain rough along the
+fairways and round the greens follows each hole's shape and is plain to
+see; Southern Pines' strip cannot be told from above. **No frame
+measurement**: the ground shader's text is unchanged (its regex tests
+untouched and passing), and the fields are the same size. **Put to the
+owner** (work page, `q-p6-tees-open`): right as pictured; or the band of
+rough along the fairways given an uneven outer edge (the session's
+recommendation, to be pictured first); or the band taken away; or the tees
+still not right; nothing said, it stays. Not judged: `carryFade`'s
+short-grass band round the tees (needs a low view across a tee). Nobody
+has played it.
 
 ### Tee complexes
 
