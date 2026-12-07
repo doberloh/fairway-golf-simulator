@@ -1545,7 +1545,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     hole's line with up to two bends (`holeLine`'s shape), the hole
     finder (src/hole-finder.js) and course.js `layoutCourse`. The other
     twelve landscapes did not move at that step (four more were switched
-    at generator 114, below). Figures: RESEARCH.md, *Land first,
+    at generator 114 and the Pacific Northwest at 115, below). Figures: RESEARCH.md, *Land first,
     switched on for three landscapes*. **Step 7 is built: the smoothed
     strip removed (generator 107, 6 December 2026)**: on the three
     landscapes the land is the land model's own, nothing eased under a
@@ -1603,7 +1603,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     at most; Classic Parkland's "open only" record changes nothing on
     the seeds counted (its native field lies away from the strips); the
     other landscapes' records were written for when they are switched
-    (read on batch (a)'s four since generator 114, below). Pictured for the owner at generator 113; (3) **trees closer round the tees** (generator 112):
+    (read on batch (a)'s four since generator 114 and the Pacific
+    Northwest since 115, below). Pictured for the owner at generator 113; (3) **trees closer round the tees** (generator 112):
     BUILT, counted and tested, not seen in the game (RESEARCH.md, *The
     tee frame (generator 112)*): on a land-first course two more trees
     are offered 6.8 to 20 m from a tee beside each candidate of the open
@@ -1745,12 +1746,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     - **Settled, not open:** on a land-first hole the tees may step up
       the hill (the owner, 6 December 2026, 5:27 pm, on the work page: "A:
       Yes. The tees step up the hill, as on real climbing holes"); the
-      landscapes not yet switched (eight since generator 114) keep the old
+      landscapes not yet switched (seven since generator 115) keep the old
       rule until they are.
-    - **On the seven switched landscapes the Course footprint choice is
-      not read** (PLAYING.md says so). Drawing the layout replaces the
-      ready-made shapes in a later part; until then the control does
-      nothing there. To be told to the owner with the first pictures.
+    - **On the eight switched landscapes the Course footprint choice is
+      not read** (PLAYING.md says so, and since generator 115 its help
+      text too: the owner, 6 December 2026, "A: Leave it, with a line in
+      its help text saying where it does nothing"). Drawing the layout
+      replaces the ready-made shapes in a later part.
     - **Safari on a real iPhone or Mac has not laid a course** (the
       cross-engine check used Playwright's WebKit on Windows; Chromium
       and WebKit match Node in 36 of 36 cases, Firefox would not start on
@@ -1758,9 +1760,6 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       (`tools/phone-probe.mjs`) settles it; to be asked once, with the
       pictures. At step 7 Playwright's WebKit did lay two Seaside courses
       differently (through `Math.hypot`), fixed; 36 of 36 now match.
-    - `tests/surround-sides.test.mjs` borrows a Pacific Northwest world
-      as land now; when that landscape switches (step 10) it needs a
-      land of its own.
     - **Step 10, batch (a), the first sub-step is built: Northern Woods,
       the Redwood Coast, Southern Pines and Prairie & Sand Hills are land
       first (generator 114, 7 December 2026)**, each with a `relief`
@@ -1798,10 +1797,62 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       down a 19-27% fall (generator 108 keeps ponds clear, not rivers or
       creeks; for the water's part); blind tee shots on the four 17 of
       1,080 at 18 holes (the three 9 of 810), and landing zones over 15%
-      away from a hazard 24 (the three 14). **Next: the Pacific Northwest
-      alone** (generator 115; the default and Challenge Course, the
-      elevation question, the old-path tests that use it).
-    Next: the gate (whole suite, whole smoke) and pictures. The owner's
+      away from a hazard 24 (the three 14).
+    - **Step 10, batch (a), the second sub-step is built: the Pacific
+      Northwest, the default landscape and the Challenge Course's, is land
+      first (generator 115, 7 December 2026)**, its `relief` record and
+      `turfEase` in biomes.js (every number PLACED; the brief's valley
+      stretch 2 cut to 1.6 on the hillshades and the finder: at 2 S1's 9
+      needed its search box grown). The fingerprint moved the Pacific
+      Northwest only. Figures: RESEARCH.md, *The Pacific Northwest made
+      land first (generator 115)*. **Not seen in the game by anyone; no
+      pictures made for the owner** (hillshades local,
+      `bench/land-map/pacnw/`): pictures owed, of the starting course
+      above all. The elevation and landform help, the Course footprint
+      help and PLAYING.md follow the owner's answers (Q1 A, Q2 A);
+      tests/play's elevation contract rewritten to that meaning (bounds
+      PLACED from five seeds, the old 25 m climb at 100 now 15 m).
+      **Open from it:**
+      - **The Challenge Course has no hole for *Over the water*.** No seed
+        of `CHALLENGE-1` to `-80` hosts it on the switched land (each lacks
+        the water carry and nothing else; 1 to 8 ponds a course against
+        CHALLENGE-13's 10 before): ponds are kept clear of the landing
+        areas (generator 108). The seed is left at `CHALLENGE-13`; four
+        tests are red for it (challenge-spots: hosting and every spot;
+        challenge-virtual: Over the water played through, and the steady
+        golfer, which stops at the same missing hole). With that one
+        challenge left out (scratch copies of the two files) all else
+        passes, the steady golfer medalling in 26 of 30 (run again by the
+        session, 42 of 42). **It is the rule, not luck:** the session
+        searched `CHALLENGE-81` to `-240` as well, and all 240 seeds
+        (4,320 holes) lack the water carry and nothing else. So waiting
+        for the pond part helps only if that part makes a pond a golfer
+        carries to a green. In the game the challenge says the
+        course "has no hole" for it (main.js, read, not seen). **A
+        question for the owner** (the brief's Q3: let that one challenge
+        play on a course of its own, or wait for the pond part).
+      - **Dogleg frequency 0 does not make straight holes on a land-first
+        landscape**: the finder takes it as a share it is drawn toward,
+        and 2 to 4 of 9 holes still bend (up to 79 m off the line) on the
+        Pacific Northwest and Classic Parkland at 0. Found when
+        tests/landscape's straight-hole check met the default landscape;
+        that check now runs on California Coast, so nothing guards it once
+        that landscape switches. **Not new at 115:** it has been so on
+        every land-first landscape since generator 106, and the control's
+        help text still says "Share of par 4s and 5s that bend". Not
+        changed (hole-finder.js is frozen); for the owner with the
+        pictures.
+      - **Other browsers lay out the same holes on all eight**
+        (`node tools/layout-engines.mjs`, 7 December 2026, generator 115):
+        Chromium and WebKit match Node on all 48 cases to 0.001 (15
+        differ in the last bits of a height and change no choice).
+        Firefox will not start on this PC, as before; Safari on a real
+        device is not checked.
+      - `tests/surround-sides.test.mjs` borrows a Pacific Northwest world
+        as land; it passed unchanged at generator 115, so no land of its
+        own is needed for now (its comment says so).
+    **Next: the gate** (whole smoke with the card free, pictures of the
+    five), then the next batch of landscapes. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.

@@ -659,7 +659,12 @@ export const SCHEMA_VERSION=50;
 //     the land, the routing, the holes, and with them generators 107-113's rules (landing patches,
 //     ponds clear of the landing, the eased rumple, par 3s of four kinds, the carry ground, the tee
 //     frame). The fingerprint moved those four only; the Pacific Northwest is switched alone later.
-export const GENERATOR_VERSION=114;
+// 115: Land first on the Pacific Northwest (piece 6, part 1, step 10, batch (a)'s second
+//     sub-step), the default landscape and the Challenge Course's: a `relief` record and
+//     `turfEase` in biomes.js (every number PLACED). Every course on it changes -- the starting
+//     course, the Challenge Course, Surprise me's base -- as 114's did on its four. The fingerprint
+//     moved the Pacific Northwest only.
+export const GENERATOR_VERSION=115;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
@@ -863,11 +868,11 @@ export const SETTINGS=[
 
  {key:'biome',category:'course',kind:'choice',options:BIOME_KEYS,def:'pacnw',label:'Landscape',tip:'Regional planting, ground colours, light, temperature and altitude.'},
  // `season` was here until schema 50: the round's now (PLAY_KEYS, seasons.js).
- {key:'landform',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:70,label:'Landscape character',tip:'How much the country around the holes stands out: its mountains, dunes, mesas or island channels. The land rises and falls on both sides of a hole.'},
- {key:'elevation',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Elevation severity',tip:'Height change along the playing corridors, taken from the land they lie on. At 0 every hole is level; at the top end a hole climbs or falls tens of metres, while tees and greens keep gentle surfaces.'},
+ {key:'landform',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:70,label:'Landscape character',tip:'How much the country around the holes stands out: its mountains, dunes, mesas or island channels. The land rises and falls on both sides of a hole. With Elevation severity also at 0 the land is flat.'},
+ {key:'elevation',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Elevation severity',tip:'Height change along the playing corridors, taken from the land they lie on. Where the land is made first and the holes are found on it (Classic Parkland, Seaside Links, Desert Mountain, Northern Woods, the Redwood Coast, Southern Pines, Prairie & Sand Hills and the Pacific Northwest), 0 keeps the landscape\'s own shape, gentler, and 0 with Landscape character also at 0 is flat land; on the other landscapes 0 makes every hole level. At the top end a hole climbs or falls tens of metres, while tees and greens keep gentle surfaces.'},
  {key:'blindTees',category:'landscape',kind:'range',min:0,max:100,step:5,unit:'%',def:0,label:'Blind tee shots',tip:'How often a tee shot is left blind. A tee complex is normally raised until the shot clears the ground in front of it; this is the share of holes allowed to keep the hidden landing area instead. Only holes the land makes blind are affected, so the true rate tops out around one in five.'},
 
- {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee.'},
+ {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee. It does nothing for now where the land is made first (Classic Parkland, Seaside Links, Desert Mountain, Northern Woods, the Redwood Coast, Southern Pines, Prairie & Sand Hills and the Pacific Northwest): there the holes are found on the land.'},
  {key:'spacing',category:'landscape',kind:'range',min:8,max:65,step:1,unit:' m',def:18,label:'Space between hole corridors',tip:'Clearance kept between neighbouring corridors when packing the routing.'},
  {key:'doglegs',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Dogleg frequency',tip:'Share of par 4s and 5s that bend. Par 3s are always straight. Left and right turns are balanced across the course.'},
  {key:'doglegAngle',category:'landscape',kind:'range',min:0,max:70,step:1,unit:'°',def:45,label:'Maximum dogleg turn',tip:'The largest turn a dogleg may take.'},

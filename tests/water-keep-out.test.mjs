@@ -23,7 +23,10 @@ import {POND_CLEAR} from '../src/course.js';
 // testing audit, 31 October 2026): one thread, these were three minutes and
 // the whole suite's wall. Each test's loop is in tests/measure/water-keep-out.mjs.
 const SETTINGS = [];
-for (const biome of ['pacnw', 'dmountain', 'mountains', 'seaside', 'heartland', 'newengland'])
+// California Coast added 7 December 2026 (generator 115): with the Pacific Northwest land first,
+// Mountains alone was left of the six on the old path, eight courses for the bite rate below.
+// California Coast is the last landscape to be switched.
+for (const biome of ['pacnw', 'dmountain', 'mountains', 'seaside', 'heartland', 'newengland', 'calcoast'])
  // EIGHT SEEDS, NOT FOUR. Several assertions here are rates across the whole
  // fixture -- what fraction of ponds bite into a fairway, whether a channel
  // terminating in a hollow turns up at all -- and four seeds was too small a
@@ -83,8 +86,9 @@ test('a pond bites into a fairway but never crosses one', () => {
  // from 32 of 348 (9.2%) to 26 of 331 (7.9%): a par three's fairway now starts
  // later, leaving a pond less of it to bite. The floor moved from 8% to 7%.
  // THE BITE IS COUNTED ON THE LANDSCAPES THAT ARE NOT LAND FIRST (6 December 2026, generator 108).
- // On a land-first landscape (biomes.js `landFirst`: here Desert Mountain, Seaside Links, and
- // heartland and newengland, which load as Classic Parkland) a pond is now moved out until its water
+ // On a land-first landscape (biomes.js `landFirst`: here Desert Mountain, Seaside Links,
+ // heartland and newengland, which load as Classic Parkland, and the Pacific Northwest since
+ // generator 115; the bite is counted on Mountains and California Coast) a pond is now moved out until its water
  // is POND_CLEAR m outside every landing core (course.js `generateCourse`), because a pond biting
  // into a landing area tipped the fairway into the water; there no pond bites any more (0 of 116
  // over this fixture, 8 of 136 before). That is deliberate for now and waits for the owner's look

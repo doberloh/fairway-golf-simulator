@@ -7455,6 +7455,12 @@ hit the fairway on is the worse one, over 22's more ordinary pars). Over all
 it, against 23 on the old course. Its card: par 71, 6,480 yards from the
 blue tees, 5,876 from the white, 5,253 from the red.
 
+**Since generator 115 no seed hosts *Over the water*** (7 December 2026):
+the Pacific Northwest is land first and its ponds are kept clear of the
+landing areas, and `CHALLENGE-1` to `-80` all lack the water carry and
+nothing else; the seed stays `CHALLENGE-13` and the question is the
+owner's. *The Pacific Northwest made land first (generator 115)*, below.
+
 **What did not change with length.** A dogleg is an angle, so a fairway
 still swings 12 to 16% of its hole's length to the side of the line from tee
 to green: 35 to 47 yards on the 300-yard holes of week 46, 47 to 62 on the
@@ -28664,6 +28670,190 @@ pin re-counted on its new course, 88,354 to 88,416 on Low: the course
 it was counted on no longer exists); the four were added to
 `turf-ease`, `land-first` and `land-shape` (which now reads every
 landscape with a `relief` record).
+
+### The Pacific Northwest made land first (generator 115)
+
+7 December 2026, piece 6, part 1, step 10, batch (a)'s second sub-step:
+the default landscape, the starting course and the Challenge Course's.
+**Not seen in the game by a person**; hillshades looked at by the
+builder, counted and tested only. No outside source was read: every
+record number is PLACED, from the batch brief's first round (local,
+`docs/studies/fairway-1-0/PIECE-6-BATCH-A-BRIEF.md`) and
+`tools/land-map.mjs`'s hillshades (seed FAIRWAY at 18 holes and S1 at 9;
+local, `bench/land-map/pacnw/`).
+
+**The record** (biomes.js `TERRAIN.pacnw`, at the top level beside
+`landform` and `hills`; every number PLACED): `turfEase` 1 (Classic
+Parkland's: a parkland fairway mown smooth); valley depth 14 (the
+deepest of batch (a), toward this recipe's taller hills, base 26 and
+severity 40 against Parkland's 18 and 0), spacing 300, cell 20, wander 5,
+low 0, line .03, trunk 1.4, h0 1.3, floor .15, blur 3, **stretch 1.6**
+along z (the drumlins' grain: the recipe's hummocks are 800 m long in z
+and 170 m in x); shelves 2 steps, riser .35, mix .3 (soft outwash
+terraces); hollows cell 260, chance .3, radius 30-60 m, depth 2-4 m (the
+recipe's kettles, a little deeper than Parkland's); hills .5, roll .5.
+**Changed by eye and by the finder:** the brief's stretch 2 drew the
+troughs well, but S1's 9 lay in one broad trough about 150 m across with
+drumlin ridges either side, and the whole course needed its search box
+grown 25% (fallback rung 4, all nine holes); 1.1% of FAIRWAY's box was
+closed. Eight variants of the brief's record were run through the
+finder on FAIRWAY and S1-S5 at 9 and 18 holes (most changing one
+number, three changing two): stretch 1.6 and spacing 340 each cleared
+rung 4 with at most one rung-3 hole a course; depth 12, wander 6, depth
+12 with floor .1 (up to two), floor .1 alone and floor .1 with roll .65
+(up to three) cleared it with more; hills and roll .6 did not clear it
+(S1 at 9 holes still on rung 4). Stretch 1.6 was taken over spacing 340
+for having fewer forced holes over the twelve courses (13 against 19 at
+rungs 1-3, all seeds and sizes). With stretch 1.6, floor .1, floor .12
+and stretch 1.8 were also run through the finder (up to two rung-3
+holes a course); spacing 260, h0 1.5, line .02 and a softer floor (.08,
+blur 4) were only drawn: the flat valley floors hardly moved (about a
+quarter of the land sits on the feature layer's floor, at -7 m, on S1 in
+every variant), so none was taken. At 1.6 the long drumlins still read
+in the hillshade, and 0.3% of the box is closed. **Seen and left:** broad flat floors between the drumlins
+(FAIRWAY's north-west, S1's long trough), as on Classic Parkland.
+
+**The land** (land-map, FAIRWAY, 18 holes, against Classic Parkland's
+11.0 m feature span, 52% gentle, 0.8% closed, tee sites 21.4%, green
+4.8%): feature span 14.0 m, 45% of the box at 5% slope or less, 0.3%
+closed, tee sites 17.5%, green sites 4.0%; height p5-p95 17.3-32.9 m.
+S1, 9 holes: 12.6 m, 48%, 0.2%, 12.3%, 5.8%.
+
+**The fallback rungs** (FAIRWAY and S1-S5): no course needs rung 4. At 9
+holes 4 forced holes of 54 (3 on rung 3, never two on one course); at
+18, 9 of 108 (2 on rung 3, one on rung 2). The finder's own survey
+(`land-map survey`): blind tee shots 3 of 40 par 4 and 5 tee shots at
+9 holes and 2 of 83 at 18; tees over 10 m above the landing 1 and 2.
+(Seaside Links shows rung 4 on one 9-hole seed in the same survey; not
+this step's and not traced.)
+
+**The bench** (`node tools/bench.mjs land ponds tees teeclear --tier
+landA`, which now holds the Pacific Northwest beside the four, S1-S5,
+water on; every rule clear at 9 and 18 holes). The Pacific Northwest's
+own figures are the tier's totals less the four's (the four's ground did
+not move: the fingerprint moved the Pacific Northwest only):
+
+| the Pacific Northwest, 5 courses | 18 holes | 9 holes |
+|---|---|---|
+| blind tee shots | 7 of 270 | 5 of 135 |
+| tees over 10 m above their landing | 4 | 4 |
+| landing zones over 15% away from a hazard | 11 | 6 |
+| landing zones over 15% at a hazard | 8 | 3 |
+| landing points tipping to water | 0 | 0 |
+| ponds | 44 (1 biting in) | 22 (0) |
+| tees needing work | 4 | 3 |
+
+Its figures on the old path were not measured on these seeds.
+
+**What Elevation severity means now** (the owner, 6 December 2026, on the
+work page: "A: Both sliders at 0 give flat land. Elevation 0 alone keeps
+the landscape's shape"). Measured on the default landscape, 9 holes,
+seeds HEIGHT and E2-E5, trees, water, bunkers and green shaping off
+(tests/play.test.mjs's measure: the mown line's rise per hole; and the
+land's spread, p5-p95 of the height every 12 m over the property):
+
+| | generator 114 (old path) | generator 115 |
+|---|---|---|
+| elevation 0, landform 0: steepest mown line, land spread | 0.00 m, 0.0 m | 0.00 m, 0.0 m |
+| elevation 0: steepest mown line | 0.00 m on all five | 3.2-9.8 m (9.75 on HEIGHT) |
+| elevation 0: land spread | 13.3-17.0 m | 6.0-10.2 m |
+| elevation 35 (default): steepest, spread | 7.2-12.9 m, 24.0-26.4 m | 5.9-24.6 m, 18.3-23.4 m |
+| elevation 100: steepest, mean, spread | 21.7-36.9 m, mean 10.1-18.5, 53.7-54.8 m | 19.2-33.3 m, mean 5.2-7.1, 31.6-41.5 m |
+
+So the land at 100 is 1.73 to 2.08 times as spread as at 35 on every
+seed, but the steepest hole is not monotone in elevation (E2: 24.6 m at
+35, 19.2 at 100): the finder chooses which ground a hole is laid on and
+refuses climbs a golfer should not face, and the mean rise at 100 is
+about half the old path's. tests/play.test.mjs now holds: both at 0 flat
+(under 0.1 m, the land too); elevation 0 alone over 4 m of land spread;
+at 100 a spread over 1.5 times that at 35 and a mown line climbing over
+15 m. **All three bounds PLACED** from the five seeds (the least seen
+6.0 m, 1.73 times and 19.2 m), with margin; the old promise of over
+25 m at 100 (HEIGHT reads 33.3 m and would pass it, E2 and E5 would
+not) is not kept. The `elevation`, `landform` and `footprint` help in
+settings-schema.js say which landscapes this holds on (help text only:
+no schema bump).
+
+**The Challenge Course: no seed hosts *Over the water*.** CHALLENGE-13 at
+18 holes (`challengeCourseSettings`) hosted every challenge at generator
+114 (10 ponds); switched, it has 3 ponds and no fairway spot with water
+on the way to the green. The seeds `CHALLENGE-1` to `CHALLENGE-80` were
+each grown on the final record and asked, by tests/challenge-spots'
+own picks imported (a scratch script, not a re-implementation), for a
+hole for every course challenge: **all 80 lack *Over the water* and
+nothing else**, with 1 to 8 ponds a course (median 5). Ponds are kept
+POND_CLEAR m clear of every landing core on a land-first hole
+(generator 108), so a carry over water from the fairway is rarer still
+than at 15% water before (2 hosts in 40 then). The seed is not moved
+and no remedy was built: four tests are red for it (challenge-spots'
+hosting and every-spot; challenge-virtual's Over the water and its
+steady golfer, both of which stop at the missing hole). Run on scratch
+copies of the two files with *Over the water* alone left out (not
+committed), everything else passes: every other challenge has its hole,
+every spot is on ground its challenge allows, and the steady golfer
+medals in 26 of 30 medal challenges (range ones included) and scores in
+29 (nothing in Sand save); the session ran the same two copies again
+(42 tests of 42). **The session then searched `CHALLENGE-81` to `-240`
+the same way: all 240 seeds, 4,320 holes, lack *Over the water* and
+nothing else** (1 to 9 ponds a course, most often 4). The challenge
+wants water on the straight line from a fairway spot 100 to 170 yards
+out to the pin (challenge-spots.js, `water`), and a land-first pond is
+moved clear of the landing area that spot stands in: the lack comes from
+the rule, not from the seeds tried. The question is the owner's (TODO.md,
+piece 6). In the game the challenge's start says the course "has no
+hole" for it (main.js; read, not seen). The 18-hole pars on CHALLENGE-13
+are 444344435445344444, as the brief measured.
+
+**Tests that met the Pacific Northwest** and were changed because their
+assumption was old, not the game:
+- `play`: the elevation contract, above; the old-path half of the
+  tee-order check takes High Resort for the Pacific Northwest, which
+  joins the land-first half.
+- `country`: High Resort for the Pacific Northwest (it still read level,
+  but the claim is made of routed landscapes only).
+- `corridor-seam`: the old-path seam case moves to California Coast on
+  the same seed, HZ-2 at 18 holes: an old-path course is routed from its
+  seed alone, and HZ-2 has 14 seam points on every routed landscape tried
+  (California Coast, Desert Resort, High Resort, Low Gulf, Mountains;
+  worst bend 0.001-0.007), HZ-1, HZ-3, ST-1 and S1 0-2. The land-first
+  fold case covers batch (a)'s five.
+- `water-keep-out`: California Coast added to the fixture (eight more
+  9-hole courses), so the bite rate is held over sixteen routed courses,
+  not eight.
+- `water-shore`: the semi-rough band where a fairway meets water is
+  measured over the Pacific Northwest and California Coast together: on
+  the Pacific Northwest's six courses (rivers and creeks on) no fairway or
+  semi point lies within 6 m of water (nearest 6, 12, 13.5, 18, 19.5 and
+  21 m by course), so the band could not be found there; which rules keep
+  them apart was not traced (ponds clear of the landing cores is one). "No
+  fairway touches water" still holds over both.
+- `course-variety`: a flat course for the green-slope check is elevation
+  0 and landform 0 (the owner's meaning).
+- `landscape`: Dogleg frequency 0 and 100 checked on California Coast. On
+  a land-first landscape the finder takes `doglegs` as a share it is
+  drawn toward (hole-finder.js `W_DOG`), not a rule: at 0, 2 to 4 of 9
+  holes still bend, up to 79 m off the line, on the Pacific Northwest and
+  on Classic Parkland (seeds default, D1, D2); at 100 on DOGLEG, 11 and 6
+  of 13 long holes swing over 30 m at their middle. A finding for the
+  owner (TODO.md), not changed: hole-finder.js is frozen.
+- `par3-fairway`: the old par 3 apron checked on California Coast.
+- `world`: the green's fringe and semi bands are read on the side of
+  hole 1's green it owns: hole 2's back tee stands about 75 m from hole
+  1's green and its line runs back past the green's +x side, so at
+  fringe 6 and semi 15 the ground 12 m out from the fringe there lies 2-5
+  m from hole 2's line and reads hole 2's rough (the nearest hole owns
+  the ground, as everywhere), hole 1's own surface there being semi.
+- `land-first`, `land-shape`, `turf-ease`: the Pacific Northwest added.
+`tests/surround-sides.test.mjs`, which borrows a Pacific Northwest world
+as land, passed unchanged.
+
+**The wait when a course is made** (`tools/gen-time.mjs pacnw`, 18 holes,
+median of three, each side run twice with nothing beside it): 4.05 and
+3.98 s before, 5.31 and 5.41 s now: about 1.3 s more (+34%), under the
+half as long again PLACED as massive. Not measured in the game.
+
+**The fingerprint** moved the Pacific Northwest only (GROUND; its record
+hash unchanged) and was saved at 115.
 
 ### Tee complexes
 

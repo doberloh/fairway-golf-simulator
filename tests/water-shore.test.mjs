@@ -42,8 +42,15 @@ test('a fairway stops behind semi-rough where it meets water', () => {
  let fairwayTouching = 0, semiTouching = 0;
  // Enough seeds that the band being measured actually turns up. The invariant
  // under test is `fairwayTouching === 0`, which more courses only strengthen.
- for (const seed of ['A', 'B', 'C', 'D', 'E', 'F']) {
-  const w = buildWorld({seed, biome: 'pacnw', holes: 9, water: 100, rivers: 1, creeks: 2});
+ // AND A ROUTED LANDSCAPE BESIDE IT (generator 115). The Pacific Northwest is land first since then,
+ // and on these six courses (rivers and creeks on) no fairway or semi point of this lattice lies
+ // within 6 m of water: measured 7 December 2026, the nearest water 6, 12, 13.5, 18, 19.5 and 21 m
+ // by course, so 0 band points and the invariant held trivially. Which rules keep them apart was not
+ // traced (ponds sited POND_CLEAR m clear of every landing core, generator 108, is one). California
+ // Coast, still routed, has water that reaches play, so the band is measured there; the invariant is
+ // held over both.
+ for (const biome of ['pacnw', 'calcoast']) for (const seed of ['A', 'B', 'C', 'D', 'E', 'F']) {
+  const w = buildWorld({seed, biome, holes: 9, water: 100, rivers: 1, creeks: 2});
   for (const h of w.holes) for (let z = 10; z < h.length - 10; z += 3) {
    const half = h.width(z);
    for (let x = -half; x <= half; x += 2) {

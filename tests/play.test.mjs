@@ -71,11 +71,41 @@ test('elevation changes playing surfaces substantially and widths vary procedura
  // Raised and punchbowl greens lift or drop the end of the corridor on their own,
  // whatever the elevation; this is about the elevation setting, so they are off.
  const flatGreens={raisedGreens:0,sunkenGreens:0,falseFronts:0};
- const low=generateWorld({seed:'HEIGHT',greenDifficulty:0,elevation:0,trees:0,water:0,bunkerCount:0,...flatGreens}),high=generateWorld({seed:'HEIGHT',greenDifficulty:0,elevation:100,trees:0,water:0,bunkerCount:0,...flatGreens});// MEASURED OVER THE MOWN CORRIDOR, which is what 'playing surfaces' means.
+ // WHAT ELEVATION 0 MEANS ON A LAND-FIRST LANDSCAPE (the owner, 6 December 2026, on the work page:
+ // "A: Both sliders at 0 give flat land. Elevation 0 alone keeps the landscape's shape"). The
+ // default landscape, the Pacific Northwest, is land first since generator 115: its land is made
+ // before any hole and the holes are found on it, so nothing eases a corridor level any more.
+ // Before, elevation 0 alone levelled every mown line (under 0.1 m) and elevation 100 put a hole
+ // climbing over 25 m on this seed.
+ const opts={seed:'HEIGHT',greenDifficulty:0,trees:0,water:0,bunkerCount:0,...flatGreens};
+ const flat=generateWorld({...opts,elevation:0,landform:0}),low=generateWorld({...opts,elevation:0}),mid=generateWorld({...opts,elevation:35}),high=generateWorld({...opts,elevation:100});
+ // MEASURED OVER THE MOWN CORRIDOR, which is what 'playing surfaces' means.
  // The ground behind the tee is deliberately not flat any more -- it carries
  // its own relief so a tee has somewhere to be cut into -- and sampling from
- // the hole's origin swept that in and called it an elevation change.
- const rises=w=>w.holes.map(h=>{const from=h.mowStart??h.fairwayStart,ys=Array.from({length:30},(_,i)=>{const z=from+(h.length-from)*i/29;return h.height(h.center(z),z);});return Math.max(...ys)-Math.min(...ys);});assert(Math.max(...rises(high))>25);assert(Math.max(...rises(low))<.1);const h=generateCourse({seed:'SHELF',width:40,doglegs:0});assert.notDeepEqual(h.leftEdge,h.rightEdge);const widths=Array.from({length:20},(_,i)=>h.width(35+i*14));assert(Math.max(...widths)/Math.min(...widths)>1.2);});
+ // the hole's origin swept that in and called it an elevation change. (A par 3
+ // with no fairway, `par3Mow` 'none', starts its `mowStart` at the green's
+ // fringe, so it adds only its green's own rise.)
+ const rises=w=>w.holes.map(h=>{const from=h.mowStart??h.fairwayStart,ys=Array.from({length:30},(_,i)=>{const z=from+(h.length-from)*i/29;return h.height(h.center(z),z);});return Math.max(...ys)-Math.min(...ys);});
+ // The land's own spread over the property, p5 to p95 every 12 m.
+ const spread=w=>{const v=[];for(let x=-w.halfX;x<w.halfX;x+=12)for(let z=-w.halfZ;z<w.halfZ;z+=12)v.push(w.height(x,z));v.sort((a,b)=>a-b);return v[Math.round(.95*(v.length-1))]-v[Math.round(.05*(v.length-1))];};
+ // Both at 0: flat land, every mown line level (measured 0.00 m on five seeds).
+ assert(Math.max(...rises(flat))<.1,'elevation 0 and landform 0 are not flat');
+ assert(spread(flat)<.1,`elevation 0 and landform 0 leave ${spread(flat).toFixed(2)} m of land`);
+ // Elevation 0 alone keeps the landscape's shape, the holes found on it: the land still rolls.
+ // Measured 7 December 2026, generator 115, seeds HEIGHT and E2-E5: the land's spread 6.0-10.2 m
+ // (10.0 here), the steepest mown line 3.2-9.8 m (9.75 here). PLACED: over 4 m of spread.
+ assert(spread(low)>4,`elevation 0 alone flattened the land to ${spread(low).toFixed(1)} m`);
+ assert.equal(low.holes.length,9);
+ // And at the top end the land is far bolder than at the default and a hole climbs well. The same
+ // five seeds: spread at 100 against 35, 31.6-41.5 m against 18.3-23.4 m (1.73-2.08 times; 32.9
+ // against 18.7 here); the steepest mown line at 100, 19.2-33.3 m (33.3 here). The finder chooses
+ // which ground a hole is laid on, so the steepest climb is not monotone in elevation on every
+ // seed (E2: 24.6 m at 35, 19.2 at 100), and it refuses climbs a golfer should not face, so the
+ // old 25 m is not promised. PLACED: spread at 100 over 1.5 times its spread at 35; the steepest
+ // mown line at 100 over 15 m.
+ assert(spread(high)>1.5*spread(mid),`elevation 100 spreads the land ${spread(high).toFixed(1)} m against ${spread(mid).toFixed(1)} m at 35`);
+ assert(Math.max(...rises(high))>15,`the steepest hole at elevation 100 climbs only ${Math.max(...rises(high)).toFixed(1)} m`);
+ const h=generateCourse({seed:'SHELF',width:40,doglegs:0});assert.notDeepEqual(h.leftEdge,h.rightEdge);const widths=Array.from({length:20},(_,i)=>h.width(35+i*14));assert(Math.max(...widths)/Math.min(...widths)>1.2);});
 
 test('tees are sited on ground that suits them, and never on ground they may not use',()=>{
  // Tees used to go down the middle at a fixed fraction of the hole's length
@@ -126,9 +156,12 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // On the landscapes not yet made land first (piece 6). Seaside, which this used, is land first
  // since generator 106; Northwoods took its place (6 December 2026, piece 6, part 1, step 7), and
  // is land first itself since generator 114 (step 10, batch (a)): California Coast, the last
- // landscape to be switched, takes its place, and Northwoods joins the land-first half below.
+ // landscape to be switched, takes its place, and Northwoods joins the land-first half below. The
+ // Pacific Northwest is land first since generator 115 and joins it too; High Resort, still
+ // routed, takes its place here (a mountain resort: holes that climb off the tee, which is what
+ // inverted tees).
  let backwards=0,tees=0,lifted=0;
- for(const biome of ['pacnw','mountains','calcoast']) for(const seed of ['T1','T2','T3']){
+ for(const biome of ['hiresort','mountains','calcoast']) for(const seed of ['T1','T2','T3']){
   const w=generateWorld({seed,biome,holes:9,trees:0});
   for(const h of w.holes){
    // Object key order is back tee first.
@@ -154,7 +187,7 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // generator's own record of each pad (`teeSites`: `site` before the order rule, `level` after,
  // `lift`). Anything else below the tee in front is a fault, as it always was.
  let stepped=0,landTees=0,unexplained=0;
- for(const biome of ['parkland','seaside','dmountain','northwoods']) for(const seed of ['T1','T2']){
+ for(const biome of ['parkland','seaside','dmountain','northwoods','pacnw']) for(const seed of ['T1','T2']){
   const w=generateWorld({seed,biome,holes:9,trees:0});
   for(const h of w.holes){
    assert.notEqual(h.teeBase,undefined,`${biome} is land first`);

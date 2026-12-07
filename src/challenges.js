@@ -68,6 +68,13 @@ export function seeded(seed) {
 // streak and the shape, and medalled in 17 of the 25 course challenges
 // against 20 on 13). Less water makes a hosting seed rare, so expect to
 // search again after any change to the starting course or the generator.
+//
+// SINCE GENERATOR 115 NO SEED HOSTS *OVER THE WATER* (7 December 2026): the
+// Pacific Northwest is land first and its ponds are kept clear of the landing
+// areas; CHALLENGE-1 to -240 all lack the water carry and nothing else. The
+// seed is left here, tests/challenge-spots is red for that one challenge, and
+// what to do is the owner's question (RESEARCH, *The Pacific Northwest made
+// land first (generator 115)*).
 export const CHALLENGE_SEED = 'CHALLENGE-13';
 export const CHALLENGE_BIOME = 'pacnw';
 export const challengeCourseSettings = (holes = 18) => validateSettings({...DEFAULT_COURSE, ...STARTING_CHOICES, seed: CHALLENGE_SEED, biome: CHALLENGE_BIOME, holes, courseYards: DEFAULT_COURSE.courseYards * holes / 9});

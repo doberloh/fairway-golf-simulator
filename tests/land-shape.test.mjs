@@ -8,9 +8,10 @@ import {biomeOf} from '../src/biomes.js';
 import {landModel, moved, RELIEF} from '../src/land-shape.js';
 import {readLand} from '../src/land-read.js';
 
-// Every land-first landscape: the first three, and batch (a)'s four since generator 114.
+// Every land-first landscape: the first three, batch (a)'s four since generator 114 and the
+// Pacific Northwest since 115.
 const LANDS = Object.keys(RELIEF);
-assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
+assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
 const model = (biome, extra = {}) => landModel(biomeOf(biome), {seed: 'FAIRWAY', biome, holes: 18, ...extra});
 // Points over a box every `step` metres.
 function* over(box, step) { for (let z = box.z0; z <= box.z1; z += step) for (let x = box.x0; x <= box.x1; x += step) yield [x, z]; }

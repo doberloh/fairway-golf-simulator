@@ -27,7 +27,8 @@ export function courseLayout(settings = {}) {
  // A land-first landscape's holes are found on its land (course.js `layoutCourse`), as the world
  // finds them; every other one is built flat and routed, as generateWorld does.
  let holes;
- if (biomeOf(s.biome)?.landFirst) holes = layoutCourse(s).holes;
+ // Never the range, which course.js never lays land first either (`!s.range`).
+ if (biomeOf(s.biome)?.landFirst && !s.range) holes = layoutCourse(s).holes;
  else { holes = Array.from({length: s.holes}, (_, i) => generateCourse(s, i)); routeHoles(holes, s, random); }
  // The box every tee, fairway and green falls in.
  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;

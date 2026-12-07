@@ -28,9 +28,9 @@ const TIERS = {
  land:     {biomes: ['parkland', 'seaside', 'dmountain'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
  // Step 10, batch (a): the rolling inland landscapes switched next --
  // Northern Woods, the Redwood Coast, Southern Pines and Prairie & Sand Hills
- // (generator 114); the Pacific Northwest joins when it is switched. Not
+ // (generator 114), and the Pacific Northwest, the default (generator 115). Not
  // `--set biome=...` on `land`: `extra` is laid over every course.
- landA:    {biomes: ['northwoods', 'redwood', 'southpines', 'prairie'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
+ landA:    {biomes: ['northwoods', 'redwood', 'southpines', 'prairie', 'pacnw'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
 };
 
 // A settings object per course. `extra` overrides anything -- a sweep of one

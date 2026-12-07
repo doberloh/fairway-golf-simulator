@@ -1426,7 +1426,30 @@ const TERRAIN = {
   // circles 9.4%). NOT CHOSEN, A: {link: 14, min: 4, reach: 13, level: .3, wobble: .5}, 5.4% -- one
   // patch a grove too, but the tree lines along the holes lost nearly all their native grass.
   groves: {link: 18, min: 3, reach: 14, level: .45, wobble: .4, scale: 18, fill: 900},
-  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 12), b: gate(2, 6)}}, hills: {base: 26, severity: 40, reach: 70}},
+  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 12), b: gate(2, 6)}}, hills: {base: 26, severity: 40, reach: 70},
+  // LAND FIRST (piece 6, part 1, step 10, batch (a)'s second sub-step; generator 115; see Classic
+  // Parkland above). The default landscape and the Challenge Course's. Drumlin fields drain in long
+  // parallel troughs, so the valleys are the deepest of batch (a) (14 m, toward this recipe's taller
+  // hills) and drawn long along z with the drumlins' grain (`hummockZ` 800 against `hummockX` 170),
+  // so cross valleys survive; outwash terraces as soft shelves; kettles a little deeper than
+  // Parkland's. Every number PLACED, from the brief's first round and tools/land-map.mjs's
+  // hillshades (seed FAIRWAY, 18 holes, and S1, 9 holes). Changed by eye and by the finder: the
+  // brief's stretch of 2 drew the troughs well, but S1's 9 lay in one broad trough 150 m across
+  // with drumlin ridges either side, no clean place for its holes, and the whole course needed its
+  // search box grown (rung 4); 1.1% of FAIRWAY's box closed. At 1.6 the grain still reads, no
+  // course on FAIRWAY or S1-S5 at 9 or 18 holes needs rung 4, at most one hole of a course rung 3,
+  // and 0.3% is closed. (Floor .1 and .12 with it, and stretch 1.8, ran through the finder with up
+  // to two rung-3 holes a course; spacing 260, h0 1.5, line .02 and a softer floor were only drawn:
+  // the flat valley floors barely moved.)
+  landFirst: true,
+  // A parkland fairway, mown smooth (Classic Parkland's). PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 14, spacing: 300, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .15, blur: 3, stretch: 1.6, along: 'z'},
+   shelves: {steps: 2, riser: .35, mix: .3},
+   hollows: {cell: 260, chance: .3, radius: [30, 60], size: [2, 4]},
+   hills: .5, roll: .5,
+  }},
  // California Coast: Monterey's marine terraces, a metre taller (PLACED, so the two differ while
  // both stand).
  // Seaside Links: the links region's dunes, a little broader (PLACED, so it differs from Scottish

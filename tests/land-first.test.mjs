@@ -11,8 +11,9 @@ import {YARD} from '../src/physics.js';
 // what is built is what was found, that the world, the course picture and the
 // layout agree, and that the holes keep off each other and the sea.
 
-// Batch (a)'s four since generator 114 (piece 6, step 10).
-const LAND_FIRST = ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie'];
+// Batch (a)'s four since generator 114 (piece 6, step 10), and the Pacific Northwest, the default,
+// since generator 115.
+const LAND_FIRST = ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw'];
 // PLACED from the figures this test prints (seed FAIRWAY, 9 and 18 holes, 6
 // December 2026): how far a built hole's green and line may stand from the
 // finder's. The built line carries the hole's own small wiggles and its drawn

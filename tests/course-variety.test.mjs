@@ -55,8 +55,11 @@ test('enabled tee pads have distinct playable positions and route yardages; roun
 });
 test('green difficulty changes real contact slopes and affects putt break',()=>{
  // Raised and punchbowl greens and false fronts shape the ground round a green on
- // their own; this is about the slope setting, so they are off.
- const settings={seed:'CONTOURS',holes:9,trees:0,water:0,bunkerCount:0,elevation:0,raisedGreens:0,sunkenGreens:0,falseFronts:0},flat=generateWorld({...settings,greenDifficulty:0}),hard=generateWorld({...settings,greenDifficulty:100});
+ // their own; this is about the slope setting, so they are off. Flat land is elevation 0 AND
+ // landform 0 since the default landscape went land first (generator 115; the owner, 6 December
+ // 2026: "Both sliders at 0 give flat land. Elevation 0 alone keeps the landscape's shape"); with
+ // elevation 0 alone a green there lies on the land's own shape, and a 0-difficulty green tilts with it.
+ const settings={seed:'CONTOURS',holes:9,trees:0,water:0,bunkerCount:0,elevation:0,landform:0,raisedGreens:0,sunkenGreens:0,falseFronts:0},flat=generateWorld({...settings,greenDifficulty:0}),hard=generateWorld({...settings,greenDifficulty:100});
  for(let i=0;i<9;i++){const a=flat.holes[i],h=hard.holes[i];let largest=0,spread=[];for(let x=-12;x<=12;x+=4)for(let z=-12;z<=12;z+=4){assert(Math.abs(a.height(x,a.pin.z+z)-a.height(0,a.pin.z))<.001);const g=greenGradient(h,x,h.pin.z+z);largest=Math.max(largest,Math.hypot(g.x,g.z));spread.push(h.height(x,h.pin.z+z));}assert(largest>.015);assert(Math.max(...spread)-Math.min(...spread)>.25);}
  // A straight putt from in front of the cup. Most greens now fall from back to
  // front (as real ones are built), and a putt straight up that fall hardly

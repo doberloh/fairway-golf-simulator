@@ -40,11 +40,15 @@ function sharpestOnSeams(w) {
 }
 
 // ON THE OLD PATH (6 December 2026, piece 6 step 7, generator 107). The seams this was written for
-// were Seaside Links', which is land first now (below). The Pacific Northwest still eases the land
-// under each hole, so it still has seams to test; its holes lie far apart, though, and of nine
-// seeds tried only HZ-2 at 18 holes has more than 8 seam points (14; ST-1 at 9 holes has 1).
+// were Seaside Links', which is land first now (below). The Pacific Northwest took their place
+// (of nine seeds tried only HZ-2 at 18 holes had more than 8 seam points: 14) and is land first
+// itself since generator 115 (piece 6, step 10, batch (a)). California Coast, still routed and the
+// last landscape to be switched, takes its place on the same seed: an old-path course is routed
+// from its seed alone, so HZ-2 at 18 holes has 14 seam points on every routed landscape tried
+// (California Coast, Desert Resort, High Resort, Low Gulf, Mountains: worst bend 0.001-0.007), and
+// HZ-1, HZ-3, ST-1 and S1 have 0-2 on each. The old path goes at step 11, and this case with it.
 for (const [settings, before] of [
- [{seed: 'HZ-2', holes: 18, biome: 'pacnw'}, .94],
+ [{seed: 'HZ-2', holes: 18, biome: 'calcoast'}, .94],
 ]) test(`no bank where two corridors meet: ${settings.biome} ${settings.seed} (was ${before} on Seaside Links)`, () => {
  const {worst, seams} = sharpestOnSeams(world(settings));
  assert.ok(seams > 8, `only ${seams} points where the nearest hole changes -- the course no longer tests a seam`);
@@ -86,7 +90,8 @@ function sharpestOnFairway(w) {
  }
  return {worst, points};
 }
-for (const biome of ['parkland', 'seaside', 'dmountain']) test(`no fold in a land-first fairway: ${biome}`, () => {
+// Batch (a)'s five since generators 114 and 115 (piece 6, step 10).
+for (const biome of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw']) test(`no fold in a land-first fairway: ${biome}`, () => {
  const {worst, points} = sharpestOnFairway(world({seed: 'FAIRWAY', holes: 9, biome}));
  assert.ok(points > 500, `only ${points} fairway points measured`);
  assert.ok(worst < .3, `the fairway bends ${worst.toFixed(2)}`);
