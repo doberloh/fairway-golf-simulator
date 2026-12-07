@@ -138,3 +138,30 @@ test('Lowcountry and Gulf: the high marsh paints and moves nothing; the creeks s
   assert.equal(wetOutside, 0, `${seed}: creek water outside the marsh's core`);
  }
 });
+
+// NO THREAD-THIN WATER (generator 120; the owner on the 119 pictures: "The "main sections" of the
+// creeks look good without all of the whispy off shoots"). The recipe's level on flat ground 4 m up,
+// a 1 m grid over an 800 m square: for each water cell its narrowest span (the contiguous water
+// through it along x, z and the two diagonals), and the share of the water narrower than 2.5 m, a
+// thread the ground's grid draws as a broken dark line. Measured 7 December 2026 on seeds FAIRWAY,
+// S1, S2: 17.2%, 7.7% and 8.0% with 119's creeks (branches, heads tapering to a line), 1.1%, 0.4% and
+// 0.5% with 120's. Held under 3% (PLACED), with some water on each seed so the check cannot pass
+// empty (0.66-2.42% of the square at 120).
+test('Lowcountry and Gulf: the creeks are water that draws, not threads', () => {
+ const bio = biomeOf('lowgulf'), N = 800, THIN = 2.5, lines = [];
+ for (const seed of ['FAIRWAY', 'S1', 'S2']) {
+  const r = landformOf(bio, seed), wet = new Uint8Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) wet[j * N + i] = r.level(i - N / 2 + .5, j - N / 2 + .5, 4, 1) < 0 ? 1 : 0;
+  const span = (i, j, di, dj) => { let n = 1; for (let a = i + di, b = j + dj; a >= 0 && b >= 0 && a < N && b < N && wet[b * N + a]; a += di, b += dj) n++; for (let a = i - di, b = j - dj; a >= 0 && b >= 0 && a < N && b < N && wet[b * N + a]; a -= di, b -= dj) n++; return n; };
+  let water = 0, thin = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+   if (!wet[j * N + i]) continue;
+   water++;
+   if (Math.min(span(i, j, 1, 0), span(i, j, 0, 1), span(i, j, 1, 1) * Math.SQRT2, span(i, j, 1, -1) * Math.SQRT2) < THIN) thin++;
+  }
+  lines.push(`${seed}: water ${(100 * water / N / N).toFixed(2)}%, thread-thin ${(100 * thin / Math.max(1, water)).toFixed(1)}%`);
+  assert.ok(water > N * N * .002, `${seed}: only ${water} water cells`);
+  assert.ok(thin / water < .03, `${seed}: ${(100 * thin / water).toFixed(1)}% of the creek water is under ${THIN} m across`);
+ }
+ console.log(`Lowcountry and Gulf, the creeks' water: ${lines.join('; ')}`);
+});

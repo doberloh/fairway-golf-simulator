@@ -1626,9 +1626,18 @@ const TERRAIN = {
  //    contour lines.
  // The marsh itself (from, to, core) is 117's: a finer noise for fingers of marsh, and lower
  // thresholds, sent more courses to the finder's rung 4.
+ // GENERATOR 120 (the owner on the 119 pictures, 7 December 2026: "The "main sections" of the creeks
+ // look good without all of the whispy off shoots. There are still some sharp edges on the shore in
+ // some of the pictures. Smooth those out slightly"). The trunks (scale, width, warp, breaks) are
+ // 119's; PLACED (RESEARCH.md, generator 120):
+ //  - no branches (`reach` 0; `branchScale`/`branchWidth` gone);
+ //  - a run ends blunt at its own width (`endCut` .03) instead of tapering to a thread, and water
+ //    narrower than `minWidth` .014 is not drawn: thin water removed, never widened;
+ //  - the banks a little smoother: `bank` .35 -> .3 over 12 m (was 8), and a longer, gentler bank
+ //    (`profile` .3, was .45), so the waterline the ground's grid draws lies on a slope.
  lowgulf: {landform: {type: 'lowland', scale: 300, levee: 1, hollow: 1, swamp: .46, reach: 50, kinds: {a: 'native'}, gates: {a: gate(0, 4)},
   tide: {marsh: 1.9, bed: -2, scale: 260, width: .028, from: .6, to: .68, core: .7, paint: .5,
-   creeks: {scale: 150, width: .03, warp: .18, warpScale: 40, breakScale: 240, breakAt: .33, taper: .25, bank: .35, bankScale: 8, branchScale: .38, branchWidth: .5, reach: .16}}},
+   creeks: {scale: 150, width: .03, warp: .18, warpScale: 40, breakScale: 240, breakAt: .33, taper: .25, bank: .3, bankScale: 12, reach: 0, endCut: .03, minWidth: .014, profile: .3}}},
   // LAND FIRST (piece 6, part 1, step 10; generator 117; see Classic Parkland above). The hammock
   // ground between the marsh is nearly flat and must stay shallow: it stands only 4 m up
   // (`baseHeight`), and on a `sea` landscape anything under 0 is sea and under 0.9 m reads as sand,

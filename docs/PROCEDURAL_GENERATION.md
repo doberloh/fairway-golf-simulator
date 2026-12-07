@@ -74,10 +74,15 @@ edges and be less circular"): the cordgrass's gate opens at the
 corridor's edge (0 + 4 m, was 12 + 12), a high marsh of cordgrass lies on
 the ground just above the marsh (`tide.paint`: the same noise from .5,
 painted only -- not levelled, not closed to the holes, so no hole moves
-for it), and the tidal creeks (`tide.creeks`) wander, break into open
-runs that narrow to their heads, carry rough banks and hang branches off
-their trunks, in place of the contour lines of a smooth noise that drew
-rings and even arcs (RESEARCH.md, generator 119). In order (course.js `layoutCourse`, then
+for it), and the tidal creeks (`tide.creeks`) wander and break into open
+runs, in place of the contour lines of a smooth noise that drew rings
+and even arcs (RESEARCH.md, generator 119). **Since generator 120** (the
+owner: the main runs "look good without all of the whispy off shoots";
+"some sharp edges on the shore ... Smooth those out slightly") the runs
+have no side branches, each ends blunt at its own width rather than
+thinning to a thread (`endCut`), water narrower than `minWidth` is not
+drawn, and the banks are a little smoother and gentler (`bank`,
+`bankScale`, `profile`; RESEARCH.md, generator 120). In order (course.js `layoutCourse`, then
 `generateWorldSteps`):
 
 1. **The land.** The land model (src/land-shape.js) makes the whole
@@ -407,7 +412,8 @@ from what lies between the holes on real courses of its kind
   since generator 117 the marsh is its own field, `tideMarshOf`, laid by
   the land model before any hole, the whole marsh bare of trees and the
   holes kept off it; since generator 119 its creeks are `tide.creeks`'
-  wandering, branching runs and a high marsh of cordgrass, `tide.paint`,
+  wandering open runs (no side branches since 120, ends blunt, banks
+  softened) and a high marsh of cordgrass, `tide.paint`,
   lies just above it).
   A recipe's `level` SETS the ground to a height, where `lift` adds to it:
   on the old path faded in from play as the lift is; on a land-first

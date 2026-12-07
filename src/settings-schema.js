@@ -702,7 +702,16 @@ export const SCHEMA_VERSION=50;
 //     on, so every Lowcountry course changes. New record fields only: a record without them builds
 //     as at 118 (the fingerprint, with the code in and the record untouched, was clean). The
 //     fingerprint moved Lowcountry and Gulf only.
-export const GENERATOR_VERSION=119;
+// 120: Lowcountry and Gulf, the creeks cleaned up (the owner, 7 December 2026, on the 119 pictures:
+//     "The "main sections" of the creeks look good without all of the whispy off shoots. There
+//     are still some sharp edges on the shore ... Smooth those out slightly"). Its `tide.creeks`
+//     (biomes.js, PLACED): no branches; a run ends blunt at its own width instead of tapering to a
+//     thread (`endCut`), and water narrower than `minWidth` is not drawn; the banks a little
+//     smoother (`bank` .3 over 12 m, a gentler bank `profile` .3). The trunks, the marsh and the
+//     cordgrass are 119's. The creeks move the land the holes are found on, so every Lowcountry
+//     course changes. The new fields do nothing when absent (the 119 record read through the new
+//     code: identical at every point compared). The fingerprint moved Lowcountry and Gulf only.
+export const GENERATOR_VERSION=120;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

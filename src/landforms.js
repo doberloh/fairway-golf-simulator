@@ -804,12 +804,28 @@ const RECIPES = {
    creek = (x, z, mk = marsh(x, z)) => {
     const k = coreOf(mk);
     if (k <= 0) return 0;
-    const run = smooth(K.breakAt, K.breakAt + K.taper, fbm(x / K.breakScale, z / K.breakScale, sk, 2));
+    const nb = fbm(x / K.breakScale, z / K.breakScale, sk, 2);
+    const run = smooth(K.breakAt, K.breakAt + K.taper, nb);
     if (run <= 0) return 0;
     const rough = 1 + K.bank * 2 * (fbm(x / K.bankScale, z / K.bankScale, sb, 2) - .5);
-    const w = K.width * (.7 + .6 * fbm(x / 500, z / 500, s3 + 5, 2)) * rough * run * (.35 + .65 * k);
+    // GENERATOR 120 (the owner: "The "main sections" of the creeks look good without all of the
+    // whispy off shoots ... some sharp edges on the shore ... Smooth those out slightly"). Three
+    // optional fields; absent, the creek is 119's:
+    //  - `endCut` (noise units of the break noise): a run ends where the break noise crosses
+    //    `breakAt` + `endCut` / 2, at its own width, instead of tapering its width to a thread over
+    //    `taper` -- a closed, blunt end of water, not a line;
+    //  - `minWidth` (noise units): where the trunk is narrower than this it is not drawn at all
+    //    (closed over the next 15% of it), so a narrowing toward the marsh's edge ends in water
+    //    that still draws, not a thread; thin water is removed, never widened;
+    //  - `profile`: the share of the half-width that is the creek's flat bed (119: .45). Lower, the
+    //    bank is longer and gentler, so the waterline the ground's grid draws lies on a slope it
+    //    can follow and its corners soften.
+    const cut = K.endCut ? smooth(K.breakAt, K.breakAt + K.endCut, nb) : 1;
+    const w = K.width * (.7 + .6 * fbm(x / 500, z / 500, s3 + 5, 2)) * rough * (K.endCut ? 1 : run) * (.35 + .65 * k);
+    const keep = K.minWidth ? smooth(K.minWidth, K.minWidth * 1.15, w) : 1;
+    if (cut * keep <= 0) return 0;
     const dT = line(x, z, K.scale, s3);
-    const trunk = 1 - smooth(w * .45, w, dT);
+    const trunk = (1 - smooth(w * (K.profile ?? .45), w, dT)) * cut * keep;
     if (!(K.reach > 0)) return trunk;
     const near = 1 - smooth(K.reach * .5, K.reach, dT);
     if (near <= 0) return trunk;

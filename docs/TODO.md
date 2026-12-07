@@ -2098,9 +2098,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       sections" of the creeks look good without all of the whispy off
       shoots. There are still some sharp edges on the shore in some of the
       pictures. Smooth those out slightly and we should be good."** That
-      is generator 120, being built: the main runs kept, the thin side
-      branches and thread-thin heads gone, the banks' corners eased a
-      little; the marsh and the cordgrass untouched. 119 was built at the
+      is generator 120, below. 119 was built at the
       owner's answer on the 117 pictures ("C: More marsh
       among the holes, closer to play, and show me again"; the creeks
       "need to have rougher edges and be less circular"). Record only in
@@ -2110,7 +2108,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       0 + 4 m; a high marsh of cordgrass just above the marsh
       (`tide.paint` .5, paint only, no hole moves for it); and creeks
       that wander, break into open runs narrowing to their heads, with
-      rough banks and branches (`tide.creeks`). The marsh field is
+      rough banks and branches (`tide.creeks`; the branches and thin heads
+      went at 120). The marsh field is
       117's: fingers and lower thresholds sent more courses to rung 4.
       On W01-W40: the cordgrass on the ground 0-30 m outside the
       corridors about 20% against 5% (medians); rung 4 on 0 of 40 at 9
@@ -2134,17 +2133,41 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - Greens and fringes reach the marsh on 6 holes of the 40 9-hole
         courses and 12 of the 40 18-hole ones (a finder matter, as at
         117); a green's own semi collar on the marsh is not cut.
-      - Thin creek heads still draw as dark dashes on the ground's grid in
-        places; a minimum width that closed them sent a third course to
-        rung 4 and was dropped.
       - Trees stand on the high marsh (the trees read the marsh alone).
         For the pictures.
+    - **The Lowcountry's creeks cleaned up: built and measured, not yet
+      through the gate (generator 120, 7 December 2026)**, at the
+      owner's note above. Only `tide.creeks` changed (biomes.js; new
+      optional fields in landforms.js `lowland`, which do nothing when
+      absent: the 119 record through the new code is identical at every
+      point compared): no side branches; each run ends blunt at its own
+      width (`endCut`) and water narrower than `minWidth` is not drawn;
+      the banks a little smoother and gentler (`bank` .3 over 12 m,
+      `profile` .3). The sharp shore edges found in the 119 pictures were
+      the creeks' own banks (kinked by the bank noise, steep, so the
+      grid's waterline turned sharply). Thread-thin water (under 2.5 m)
+      from 8-17% of the creek water to 0.4-1.1%. On W01-W40: rung 4 on 0
+      of 40 at 9 holes and 1 at 18 (W05; 119 had 2); nothing in play
+      under 0.9 m; the bench's quick rules clear; the fingerprint moved
+      Lowcountry and Gulf only (saved at 120); the wait for an 18 about 4%
+      shorter. Pictured by the builder (`p6-lg-s1`). Figures: RESEARCH.md,
+      *The Lowcountry's creeks cleaned up (generator 120)*. **Not seen by
+      the owner; frames not measured.**
+      **Open from it:**
+      - **A second fairway cut under 18 m**: W36 at 18 holes, hole 7,
+        17.4 m (22.0 m before the cut), on every creek setting tried; W20's
+        1st, 17.1 m, as at 119. For the session.
+      - **Another reading of "sharp edges on the shore"**: the cordgrass
+        meets the rough beside a hole in a crisp curved line (its gate, 0 +
+        4 m from the corridor's envelope; seen from tee 6). The cordgrass is
+        accepted and was not changed; for the owner with the pictures.
     **Not rechecked:** pictures made from swapped builds for pieces 1 and
     2 (drawing and light files), after the capture tool's swap was found
     to miss the ground workers (RESEARCH.md, *The swap that missed the
     ground workers*); a swapped generation file is what the fault mixed
     up, so those are thought sound, not proved.
-    **Next:** the Lowcountry's creeks cleaned up (120) and pictured; the
+    **Next:** the Lowcountry's creeks at 120 through the gate and to the
+    owner; the
     frame rate on the Lowcountry and Hawaiian Resort, one job; then the
     softened ground between tee and fairway (121; the owner's answer: "A: Soften
     it: uneven edges and rounded ends, like natural sandy waste"), then

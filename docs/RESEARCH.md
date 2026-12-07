@@ -30092,6 +30092,120 @@ the Lowcountry's ground changes again at 120; both landscapes are measured
 on the build at 120 in one job. Nobody has played it; the game's own wait
 for an 18-hole course was not timed.
 
+### The Lowcountry's creeks cleaned up (generator 120)
+
+7 December 2026, the owner on the 119 pictures (work page, 1:13 pm): "C:
+Marsh right; the creeks still need work", with the note "The "main
+sections" of the creeks look good without all of the whispy off shoots.
+There are still some sharp edges on the shore in some of the pictures.
+Smooth those out slightly and we should be good." The marsh and the
+cordgrass (`tide.marsh` to `core`, `tide.paint`, `gates`) are 119's; only
+`tide.creeks` changed. No outside source; every number PLACED.
+
+**What was wrong, found in the 11 pictures** (`p6-119`, seed FAIRWAY, 9
+holes): the three tee views the builder looked at (tees 7, 8, 9) show no
+creek water close enough to judge; the creeks are seen from above and
+from the air. The wispy offshoots are
+two things in the 119 creek: the side branches (`branchScale` .38,
+`branchWidth` .5 of the trunk, within `reach` .16 of it), threads 1-2 m
+across, and the heads, where a run's width was tapered to nothing over
+`taper` of the break noise, so every run ended in a line. On the
+ground's grid (cells of a few metres in the marsh, where the ground is
+not refined) both draw as thin dark lines and broken dashes. Measured on
+the recipe's level over flat ground (a 1 m grid, 800 m square): 17.2%,
+7.7% and 8.0% of the creek water on seeds FAIRWAY, S1 and S2 was under
+2.5 m across. **The sharp edges on the shore are the creeks' own banks**:
+the bank noise (`bank` .35 of the width over 8 m) puts kinks in the line
+every few metres, and the bank was short and steep (the bed flat out to
+.45 of the half-width, then up to the marsh over the rest), so the
+waterline the ground's grid draws -- where its triangles cross the sea
+plane -- turns sharply from one cell to the next; from the air the one
+open pool south of the holes showed it most (`land-air`, lower left). No
+pond, sea shore or grid code of other landscapes was involved; nothing
+shared was changed.
+
+**What changed** (`tide.creeks`, biomes.js; three new optional fields read
+by landforms.js `lowland`, which do nothing when absent):
+- **No branches**: `reach` 0 (and `branchScale`, `branchWidth` dropped).
+- **Runs end blunt at their own width**: `endCut` .03 -- a run ends where
+  the break noise crosses `breakAt` + `endCut` / 2, its width kept to the
+  end, instead of tapering over `taper`; the end is a closed, rounded-off
+  end of water across the run.
+- **Thin water removed, never widened**: `minWidth` .014 (noise units) --
+  where the trunk is narrower (toward the marsh's edge, or a narrow
+  stretch of bank noise) it is not drawn, closing over the next 15%.
+  (119's dropped minimum width scaled the width down near the floor; this
+  one removes the thin stretch outright and works with `endCut`.)
+- **Smoother, gentler banks**: `bank` .3 over `bankScale` 12 m (was .35
+  over 8), and `profile` .3 (the share of the half-width that is the flat
+  bed, was .45), so the bank is longer and the waterline lies on a slope
+  the grid can follow.
+The trunks -- `scale` 150, `width` .03, `warp`, `breakScale`, `breakAt` --
+are 119's.
+
+**The proof an untouched record is unchanged**: the 119 record (from the
+committed tree, `git archive 109f369e` under `bench/ab/6-119-src/`) read
+through 119's landforms.js and through 120's: level, paint, trees and
+the marsh field identical at all 643,204 points compared (4 m grid over
+1.6 km, seeds FAIRWAY, S1, S2, LC-a). The fingerprint moved Lowcountry
+and Gulf alone (7fc54b41b21ded0a to d73bcee30523abcf), saved at 120.
+
+**Tried, on the creek-only map and the 40 fresh seeds** (W01-W40, layout
+measures; "c" = `endCut` .03, `minWidth` .014, no branches):
+- c with `bank` .25 over 14 m, `profile` .25: banks smoothest, a little
+  too even; rung 4 on 0 of 40 at 9 holes, 2 at 18 (W05, W27).
+- **c with `bank` .3 over 12 m, `profile` .3: taken**; rung 4 on 0 at 9
+  holes, 1 at 18 (W05).
+- c with `bank` .3 over 12 m, `profile` .35: rung 4 on 1 at 18 (W05), the
+  same pinch as below.
+Thread-thin water (under 2.5 m across, share of the creek water, the
+measure above): 1.1%, 0.4% and 0.5% on FAIRWAY, S1, S2 at 120 (17.2%,
+7.7%, 8.0% at 119); creek water 0.66-2.42% of the square.
+
+**On the record as built** (W01-W40, built as the game builds them;
+measured 7 December 2026; 119 in brackets):
+
+| | 9 holes | 18 holes |
+|---|---|---|
+| courses with a rung-4 hole | 0 (0) | 1: W05 (2: W27, W32) |
+| courses with 2+ rung-3 holes | 1: W35 (2) | 3: W13, W20, W27 (1) |
+| holes on rung 1 / 2 / 3 / 4 | 37 / 0 / 12 / 0 (35 / 0 / 12 / 0) | 66 / 0 / 35 / 18 (83 / 0 / 29 / 36) |
+| corridor mown on the marsh / play under 0.9 m | 0 / 0 | 0 / 0 |
+| narrowest fairway where `marshCut` bites | 19.6 m (19.6) | 17.1 m (17.1) |
+| fairways cut under 18 m | none | **W20 hole 1, 17.1 m (as at 119); W36 hole 7, 17.4 m (was 22.0 uncut; new)** |
+| fairway lost to the cut, per course | 0.00-0.10 ha (median 0.01) | 0.00-0.15 ha (median 0.05) |
+| green or fringe cells on the marsh | 10 on 4 holes (21 on 6) | 28 on 7 holes (41 on 12) |
+| cordgrass 0-30 m outside the corridors, median | 19.2% (19.4%) | 20.3% (21.5%) |
+
+**One guard missed: W36's 7th at 18 holes is cut to 17.4 m** (22.0 m
+before the cut). It appears on all three settings tried, so it comes with
+removing the thin water, not with the banks; the creek changes move the
+land the holes are found on, and W36's 7th now runs beside the marsh. Not
+chased (the session's ruling owed). W20's 1st, 17.1 m, is as at 119.
+
+**The bench** (`node tools/bench.mjs --tier quick`): every rule clear.
+**The wait** (`tools/gen-time.mjs lowgulf`, 18 holes, three courses,
+median, card free, nothing beside it, 119 from the committed tree under
+`bench/ab/6-119-src/`): 4.91 and 4.85 s at 119, 4.64 and 4.65 s at 120,
+about 4% shorter.
+
+**Pictures** (seed FAIRWAY, 9 holes, `bench/shots/overhaul/p6-lg-s1`, the
+capture build with the record swapped into the page and the ground
+workers, at `bank` .3, `bankScale` 12, `profile` .3, the record taken):
+looked at by the builder, not the owner. From above and from the air the
+creeks are single runs with rounded ends and no side threads; the thin
+dark dashes at the right of the air view are gone; the pool south of the
+holes has a smooth, slightly irregular shore instead of a jagged one; the
+banks still wander. Of the nine tee views two were looked at (3 and 6):
+no creek water in view; from tee 6 the cordgrass beside the hole meets
+the rough in a crisp, smoothly curved line (the corridor envelope where
+the cordgrass's gate opens, 0 + 4 m since 119) -- **another possible
+reading of the owner's "sharp edges on the shore"**, which this step
+did not change (the cordgrass is accepted and its gate is not to move);
+put to the session.
+
+Not measured: frames, the game's own wait, the whole suite, smoke.
+
 ### Tee complexes
 
 **Types on real courses.**
