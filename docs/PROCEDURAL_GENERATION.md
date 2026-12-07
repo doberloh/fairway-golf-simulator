@@ -22,7 +22,7 @@ every generated course: *The world round the holes*, at the end of this file.
 7. **Route the whole course.** The chosen footprint provides a seed-varied guiding curve: an organic sweep, elongated loop, crescent, winding ribbon, original square, figure eight, butterfly, clover, spiral, horseshoe, rounded triangle, diamond, coastal sweep or island chain. The dropdown includes small selectable SVG previews. These guide overall land use rather than prescribing individual hole shapes. Seeded candidate positions and bearings place holes near the preceding green. Corridor clearance checks reject overlaps; distance from the guiding curve, progression, compactness and walking distance guide the choice. A fallback expands the footprint if a tight placement fails. This remains a heuristic, not a certified golf-course safety or architecture model.
 8. **Build one landscape.** Regional landform rules create ridges, dunes, channels and biome vegetation around the routed holes. One connected mesh carries all playing surfaces. Extra detail around greens, bunkers, pond beds/shorelines and flowing channels joins the wider terrain without cracks. The distant landscape shares the detailed ground’s perimeter vertices, eliminating exposed rectangular tile edges (what stands out there is in *Past the property line*, at the end). Trees grow around the routed corridors, giving the course an irregular outer woodland boundary. Ball contact, shading, hazard boundaries and maps consume the same course data.
 
-## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110; the ground between the tees and the fairway, generator 111; four more landscapes, generator 114; the Pacific Northwest, the default, generator 115; Florida Palms, Desert Resort and Hawaiian Resort, generator 116; Lowcountry and Gulf and its marsh, generator 117)
+## Land first (generator 106; the smoothed strip removed, generator 107; the turf's rumple eased, generator 109; par 3s of four kinds, generator 110; the ground between the tees and the fairway, generator 111; four more landscapes, generator 114; the Pacific Northwest, the default, generator 115; Florida Palms, Desert Resort and Hawaiian Resort, generator 116; Lowcountry and Gulf and its marsh, generator 117; Hawaiian Resort bolder, generator 118)
 
 On Classic Parkland, Seaside Links and Desert Mountain (biomes.js
 `landFirst`, since generator 106), Northern Woods, the Redwood Coast,
@@ -38,6 +38,15 @@ shape (gentler) with the holes found on it, and only Elevation severity
 and Landscape character both at 0 give flat land (the owner's answer, 6
 December 2026); on the other three Elevation severity 0 is still a
 level hole.
+
+**Hawaiian Resort is bolder since generator 118**: its base roll 1 (was
+.5) and its valleys 12 m deep and 420 m apart (were 10 m, 320 m). At 116
+the land came out at 13-24 m between its low and high ground against the
+routed course's 27-32 m, and the owner asked for it bolder; it now reads
+20-28 m on the seeds measured (medians about 25 m at 9 holes, 23 at 18).
+The old height is not reached: a hole may climb at most 10 m above its tee,
+and bolder records cost more holes to the finder's fallbacks and more blind
+and high tees (RESEARCH.md, *Hawaiian Resort bolder (generator 118)*).
 
 **Lowcountry and Gulf's marsh is placed before the holes** (generator
 117). One marsh field (landforms.js `tideMarshOf`: the swamp's noise
@@ -171,7 +180,8 @@ Pines and Prairie made land first (generator 114)*, *The Pacific
 Northwest made land first (generator 115)* and *Batch (b) and (c):
 Florida Palms, Desert Resort and Hawaiian Resort made land first
 (generator 116)* and *Lowcountry and Gulf made land first, its marsh
-placed before the holes (generator 117)*.
+placed before the holes (generator 117)* and *Hawaiian Resort bolder
+(generator 118)*.
 
 ## Why keep rules?
 

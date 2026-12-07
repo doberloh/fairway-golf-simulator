@@ -29685,6 +29685,157 @@ before; Firefox cannot start on this PC.
 Not measured: frames, the game's own wait, the whole suite, smoke,
 pictures (the session's). Nobody has seen the Lowcountry in the game.
 
+### Hawaiian Resort bolder (generator 118)
+
+7 December 2026, piece 6, part 1. The owner, on the work page, of Hawaiian
+Resort at generator 116 (12.6-23.6 m between the property's low and high
+ground, against 26.6-31.6 m when it was routed): "B: Bolder: raise it toward
+the old height, and show me again". **Not seen in the game by anyone; no
+pictures yet.** No outside source was read; every number is PLACED.
+
+**Where the old height went.** The routed course (course.js:1814, :1854-1855)
+took the base roll and the hills at full strength; land first
+(land-shape.js:288, :293, :297-301) scales them by the record's `roll` and
+`hills`, both .5 at 116, with 10 m valleys in their place. At the default
+settings the hills are 40.6 m x `hills` x a wave whose fastest part (`sin(x/49
+- z/71)`, about 253 m long) rises 16.2 m x `hills` in 127 m; the base roll's
+fastest part (`sin(z/94 + x/180)`, about 523 m) rises 8.4 m x `roll` in 262 m.
+**What costs holes is the hole finder's climb cap**: a hole falls to a
+fallback rung only when no line both fits (box, laid holes, sea) and stays
+under 10 m above its tee (hole-finder.js:380, FIND.CLIMB; 15 m on rung 2); the
+tee checks only mark a hole unclean. So height added at a hole's own length
+spends the cap. Hills .65 (10.5 m in 127 m) and valley depth 12 (12 m within
+half a 320 m spacing) were the two trials of 116 that cost holes. The local
+plan with the lever table: `docs/studies/fairway-1-0/PIECE-6-118-119-PLAN.md`.
+
+**The trials** (in memory, the record mutated in a scratch script, one
+candidate a process; built worlds at default settings, seeds FAIRWAY and
+S1-S5; spread = the property's p5-p95 of height every 12 m, water left out, the
+116 measure copied verbatim from its scratch script, there being no shared
+function; rungs = holes on each fallback rung; blind tee shots and tees over 10
+m above their landing from tools/metrics.mjs `land`; measured). The control
+(the 116 record) reproduced the 116 table on all 12 courses.
+
+| record (laid over 116's) | 9 holes: spread (median) | rungs | most r3 a course | blind / tee >10 m | 18 holes: spread (median) | rungs | most r3 a course | blind / tee >10 m |
+|---|---|---|---|---|---|---|---|---|
+| control (roll .5) | 17.2-23.6 (20.8) | r1 3, r3 4 | 2 | 3 / 5 | 12.6-18.8 (17.7) | r1 6, r3 4 | 1 | 11 / 12 |
+| hills .65 | 18.9-24.6 (24.0) | r1 4, r3 4 | 1 | 9 / 8 | 17.4-22.0 (19.7) | r1 7, r3 8 | 2 | 11 / 10 |
+| valley depth 12 | 17.1-23.5 (22.0) | r1 4, r2 1, r3 1 | 1 | 6 / 2 | 14.4-19.7 (19.0) | r1 8, r2 1, r3 8 | 2 | 14 / 6 |
+| roll 1 | 20.3-25.7 (24.9) | r1 6, r2 1, r3 5 | 2 | 9 / 5 | 16.4-22.1 (21.5) | r1 16, r2 1, r3 5 | 2 | 5 / 16 |
+| roll 1, hills .55 | 19.4-26.5 (25.1) | r1 8, r3 5 | 2 | 18 / 2 | 15.8-22.9 (22.1) | r1 8, r3 6, **r4 18 (one course)** | 2 | 13 / 5 |
+| roll 1, valley 12 m, 420 m apart | 22.6-27.8 (24.7) | r1 3, r2 3, r3 2 | 1 | 6 / 8 | 20.3-24.3 (22.7) | r1 15, r3 7 | 2 | 7 / 5 |
+| roll 1, valley 12 m, 480 m apart | 23.2-26.7 (24.9) | r1 5, r2 2, r3 2 | 1 | 5 / 5 | 20.0-24.3 (22.7) | r1 10, r3 13 | 4 | 13 / 9 |
+| roll 1, valley 13 m, 460 m apart | 23.8-28.1 (25.8) | r1 5, r2 2, r3 5 | 2 | 16 / 6 | 20.5-24.6 (23.0) | r1 11, r2 1, r3 11 | 3 | 13 / 13 |
+| roll 1.1, valley 12 m, 420 m | 24.4-34.2 (25.8) | r1 4, r2 1, r3 6 | 2 | 11 / 4 | 20.9-25.0 (23.7) | r1 13, r3 7 | 2 | 22 / 5 |
+| roll 1.2, valley 12 m, 420 m | 24.3-30.3 (27.7) | r1 7, r2 1, r3 5 | 2 | 7 / 10 | 21.1-26.6 (23.6) | r1 12, r2 4, r3 9 | 3 | 11 / 15 |
+| the same, shelves mix .45 | 24.2-29.1 (27.0) | r1 8, r3 5 | 2 | 7 / 5 | 21.1-26.9 (24.3) | r1 9, r3 7 | 3 | 19 / 17 |
+| roll 1.3 | 20.3-29.2 (27.5) | r1 2, r2 1, r3 3 | 1 | 13 / 4 | 17.6-25.0 (22.9) | r1 12, r3 9 | 3 | 12 / 4 |
+| valley 13 m, 440 m, shelves .45 (roll .5) | 20.2-23.9 (22.0) | r1 4, r2 1, r3 4 | 1 | 7 / 8 | 17.8-21.3 (20.2) | r1 9, r3 9 | 3 | 18 / 8 |
+| roll 1, valleys 380 m apart | 20.1-26.8 (24.4) | r1 7, r3 5 | 1 | 8 / 12 | 17.2-23.3 (21.8) | r1 9, r3 12, **r4 18 (one course)** | 3 | 12 / 6 |
+| roll .8, valley 12 m, 420 m | 20.3-25.7 (22.9) | r1 7, r3 6 | 2 | 8 / 1 | 19.0-23.0 (20.8) | r1 6, r2 1, r3 10 | 3 | 13 / 4 |
+| roll .75 (first choice, not taken) | 18.6-23.7 (22.1) | r1 6, r3 5 | 1 | 5 / 0 | 15.2-20.8 (19.8) | r1 8, r3 7 | 2 | 2 / 9 |
+
+(Blind out of 162 tee shots at 9 holes, 324 at 18.) Wider valleys and a
+stronger roll reach 23-28 m at the median; the land-shape estimate in the
+plan (a sum of each wave's variance) was close for the roll and short for
+the wider valleys, which add more than it allowed.
+
+**The wide check** (the coordinator's, after the Lowcountry's: 40 fresh
+seeds W01-W40, laid out as the game lays them, `layoutCourse`; a hole's
+distinct rungs counted; measured). Courses with a rung-4 hole (the whole
+course searched again in a grown box) / courses with two or more rung-3
+holes; holes by rung:
+
+| record | 18 holes | holes by rung (of 720) | 9 holes | holes by rung (of 360) |
+|---|---|---|---|---|
+| 116's (roll .5) | 1 / 9 | r1 40, r2 6, r3 42, r4 18 | 2 / 2 | r1 24, r2 2, r3 14, r4 18 |
+| **roll 1, valley 12 m, 420 m (chosen)** | **2 / 12** | 62, 4, 46, 36 | **1 / 5** | 34, 2, 25, 9 |
+| roll 1.2, valley 12 m, 420 m, shelves .45 | 1 / 17 | 60, 10, 59, 18 | 1 / 4 | 30, 8, 30, 9 |
+| roll 1 | 3 / 13 | 46, 5, 50, 54 | 2 / 0 | 27, 6, 22, 18 |
+| roll 1, valley 11 m, 380 m | 1 / 10 | 76, 7, 38, 18 | 2 / 7 | 32, 2, 31, 18 |
+| roll .85 | 3 / 13 | 60, 2, 46, 54 | 1 / 3 | 22, 2, 22, 9 |
+| roll .8, valley 12 m, 420 m | 0 / 14 | 62, 2, 51, 0 | 0 / 5 | 31, 6, 25, 0 |
+| roll .8, valley 11 m, 380 m | 2 / 11 | 47, 4, 43, 36 | 1 / 4 | 35, 6, 25, 9 |
+| roll 1, valleys 380 m apart | 0 / 14 | 54, 6, 54, 0 | 0 / 5 | 32, 3, 27, 0 |
+| roll .75 | 2 / 10 | 57, 6, 44, 36 | 1 / 2 | 28, 5, 22, 9 |
+
+**The first rule, and roll .75.** The first rule for the choice (the
+coordinator's, PLACED): no rung 4 on the 12 tuning courses; on the 40 wide
+seeds, courses with rung 4 and courses with two rung-3 holes no worse than
+116's by more than one course; blind and high tees not materially worse.
+Every bolder record broke it on two rung-3 holes (12-17 courses against 9 at
+18 holes, or 4-7 against 2 at 9), roll 1 and .85 also on rung 4 (3 against
+1); roll 1 with hills .55 put a tuning course on rung 4. Only roll .75 held
+it, and it bought about 2 m (medians 22.1 m and 19.8 m). The two-rung-3 counts
+swing by several courses between records a step apart (roll .75 10, roll .8
+with 11 m valleys 11, roll .85 13), so the one-course margin sat inside the
+seeds' own noise.
+
+**The session's ruling of 7 December 2026** (PLACED): roll .75 is not taken,
+because two metres will not read as "raise it toward the old height" in a
+picture, and the one-course margin was within the seeds' noise. The rule it
+set instead: a median spread at the default settings of at least about 24.5 m
+at 9 holes and 22 m at 18 (FAIRWAY, S1-S5); no rung 4 on those 12; on the 80
+wide courses (W01-W40 at 9 and 18 holes) rung-4 courses no more than 116's 3;
+courses with two or more rung-3 holes may rise to about 20 of the 80 (116:
+11); among records that pass, the fewest blind plus high tee shots on the 12
+wins, then the larger spread.
+
+**The choice: roll 1, valleys 12 m deep and 420 m apart**, hills .5 and
+shelves as 116's. Against the ruling: medians 24.7 m at 9 holes and 22.7 at 18
+(22.6-27.8 and 20.3-24.3; 116: 20.8 and 17.7), about 4-5 m bolder; no rung 4
+on the 12; on the 80 wide courses rung 4 on 3 (2 at 18 holes, 1 at 9; 116: 1
+and 2) and two or more rung-3 holes on 17 (12 and 5; 116: 9 and 2). Blind
+plus high tee shots on the 12: 26 (blind 6 and 7, high 8 and 5 at 9 and 18
+holes), against 116's 31. Of the others that reach the spread, every one
+carries more blind and high tees (roll 1 with 12 m valleys 480 m apart 32,
+with roll 1.1 42, roll 1.2 43-48, 13 m valleys 460 m apart 48) and none of them
+was taken to the 80 courses but roll 1.2 with shelves .45 (two rung-3 on 21);
+of the two with no rung 4 on the 80, roll .8 with the same valleys falls short
+of the spread (22.9 and 20.8 m) and roll 1 with valleys 380 m apart puts a
+tuning course on rung 4. Its rung distribution in full: on the 12 tuning
+courses, at 9 holes rung 1 3, rung 2 3, rung 3 2 (most on a course 1); at 18
+holes rung 1 15, rung 3 7 (most 2); on the 40 wide seeds at 18 holes rung 1
+62, rung 2 4, rung 3 46, rung 4 36 (two whole courses, W11 and W34), at 9 holes
+34, 2, 25, 9 (W32) -- against 116's 40, 6, 42, 18 and 24, 2, 14, 18. It spends
+more fallback holes than 116 did: rung 1 about half as many again, rung 3 a
+little more at 18 holes and nearly twice at 9.
+
+**THE OLD HEIGHT IS NOT REACHED**: the routed course read 26.6-31.6 m; this
+reads 20.3-27.8. The hole finder lets a hole climb at most 10 m above its tee
+(15 m on rung 2), and bolder land spent that cap: every record with a median
+past about 25 m at 18 holes cost more fallback holes or more blind and high
+tees than the ruling allows.
+
+**What would reach the old height** (not built; left for a later ruling):
+the height a hole's own length can carry is capped by the finder's 10 m climb,
+so only height that holes can run beside, not up, comes free. A rise inland
+(the land climbing away from the sea, as Kapalua's does toward the West Maui
+mountains: a `relief` field read in land-shape.js's tilt, its heading fixed
+away from the coast) leaves holes along the coast level; alone, a 12 m rise
+over the property adds only an estimated 1-2 m at the median, so it would be
+paired with the roll. A per-landscape climb cap would let the bolder records
+above keep their holes, but hole-finder.js is frozen.
+
+**Measured on the chosen record**: the fingerprint moved Hawaiian Resort only
+(saved at 118). The bench (`land ponds tees teeclear --tier landB --set
+biome=hiresort`, S1-S5 each built four times by the override, counts divided
+by four; water on, trees 0): every rule clear; at 18 holes blind 7 of 270 tee
+shots, tees over 10 m above their landing 8, landing zones over 15% 8 away
+from a hazard and 9 at one, none tipping to water, ponds 31 (1 biting in),
+tees needing work 7, tees stepped up the hill 23; at 9 holes 2 of 135, 3, 9
+and 6, 0, 26 (0), 7, 16. (Roll .75 read 3, 6, 11 and 9, 0, 32, 4 at 18 holes
+on the same bench.) No 116 figures at these exact settings to set beside them
+(116's `landB` table counted its three landscapes together). The wait
+(`tools/gen-time.mjs hiresort`, 18 holes, three courses, three runs): medians
+4.01, 4.00 and 4.02 s against 116's 4.04-4.09 s, level (a headless browser
+was taking pictures on the card at the time, a light load on the processor;
+roll .75 had read 4.14-4.22 s an hour earlier). tests/carpet-wiring's *Florida's and
+Hawaii's stands* check met native ground in a hole's carry on its seed (the
+grass kept short there by design, 0.18 m) and now holds such points to the
+faded height (TESTING.md). Not measured: frames, the
+game's own wait, the whole suite, smoke, pictures.
+
 ### Tee complexes
 
 **Types on real courses.**

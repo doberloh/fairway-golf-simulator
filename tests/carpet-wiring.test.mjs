@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {world} from './worlds.mjs';
-import {addVegetation, farBladeReach, FAR_BLADE_REACH} from '../src/vegetation.js';
+import {addVegetation, farBladeReach, FAR_BLADE_REACH, teeFade, carryFade} from '../src/vegetation.js';
 import {TIERS} from '../src/graphics.js';
 import {floorTier, decorFade, decorRange, KINDS, tipRatio, FAMILIES, PACK, carpetOf, colonyKind, colonyBudget, familyColour, unpackColony} from '../src/floor.js';
 import {standKind, colonyKindFor, nativeUnder, underRatio, floorOf, THIN} from '../src/floor.js';
@@ -332,10 +332,20 @@ test('Florida\'s and Hawaii\'s stands are fine and continuous again, and the aim
   const keys = new Set(); named(view, 'Living rough').traverse(o => { if (o.isInstancedMesh && o.material?.customProgramCacheKey) keys.add(o.material.customProgramCacheKey()); });
   assert.ok([...keys].every(s => !s.includes('tussock')), `${biome}: a second carpet material`);
   // On native ground the top is the stand's tallest there; on a fairway nothing.
+  // SHORT AT A TEE AND IN ITS CARRY, as grassTopAt says (vegetation.js teeFade, carryFade): a
+  // native point inside either fade is held to the faded height, not to the clear stand's. Since
+  // generator 118 this seed's Hawaiian Resort puts native ground in hole 7's carry (the carry fade
+  // 0 there, its top 0.18 m by design; the first two points the scan meets), which the clear-stand
+  // check had never met.
+  const nearTee = teeFade(w), inCarry = carryFade(w);
   let natives = 0, fairway = null;
   for (let z = -w.halfZ * .6; z < w.halfZ * .6 && (natives < 20 || !fairway); z += 5) for (let x = -w.halfX * .6; x < w.halfX * .6; x += 5) {
    const s = w.surface(x, z);
-   if (s === 'native' && natives < 20 && view.carpetPainter.shareAt(x, z, s) > .99) { const top = view.grassTopAt(x, z); assert.ok(top > .3 && top <= bladeHeight(fn, 1, 1) + 1e-9, `${biome}: the grass top ${top} on native ground`); natives++; }
+   if (s === 'native' && natives < 20 && view.carpetPainter.shareAt(x, z, s) > .99) {
+    const top = view.grassTopAt(x, z), t = nearTee(x, z), fade = t > 0 ? Math.min(t, inCarry(x, z)) : t;
+    if (fade < 1) { assert.ok(top <= bladeHeight(fn, fade, 1) + 1e-9, `${biome}: the grass top ${top} in a tee's or carry's fade (${fade})`); continue; }
+    assert.ok(top > .3 && top <= bladeHeight(fn, 1, 1) + 1e-9, `${biome}: the grass top ${top} on native ground`); natives++;
+   }
    if (s === 'fairway' && !fairway) { fairway = {x, z}; assert.equal(view.grassTopAt(x, z), 0, `${biome}: grass on a fairway`); }
   }
   assert.ok(natives > 0 && fairway, `${biome}: no ground checked`);

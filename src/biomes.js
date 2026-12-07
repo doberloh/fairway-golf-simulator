@@ -1560,17 +1560,33 @@ const TERRAIN = {
  // model cannot stretch valleys along (land-shape.js `along`: 'z' or 'tilt' only). Every number
  // PLACED, from the brief's in-memory rounds: valley depth 12 left two or three holes of three
  // 18-hole courses on the finder's rung 3, depth 10 one; hills .4 routed worse and .65 sent S5's 18
- // holes to three rung-3 holes, so batch (a)'s .5 stands. The land so comes out at about 0.6 of
- // the routed course's spread (13-24 m against 27-32 m).
+ // holes to three rung-3 holes, so batch (a)'s .5 stands. At generator 116 (roll .5 too) the land
+ // came out at about 0.6 of the routed course's spread (13-24 m against 27-32 m).
+ // BOLDER (generator 118; the owner, 7 December 2026, on the work page: "B: Bolder: raise it toward
+ // the old height, and show me again"). The routed course's height came from the base roll and the
+ // hills at full strength; land first had halved both. The roll adds height with the least climb
+ // inside one hole (its fastest wave rises 8.4 m in 262 m at 1, against the hills' 16 m in 127 m
+ // that sent .65 to rung 3), and deeper valleys hold their holes when they lie further apart. So
+ // `roll` 1 (the routed course's), the valleys 12 m deep and 420 m apart (were 10 and 320); hills
+ // and shelves kept. Fourteen records were tried in memory (RESEARCH, *Hawaiian Resort bolder
+ // (generator 118)*: roll .75 to 1.3, hills .55 and .65, valleys 10-13 m deep 320-480 m apart,
+ // shelves .3 and .45) against the session's rule of 7 December 2026 (PLACED): a median at least
+ // about 24.5 m at 9 holes and 22 at 18 on FAIRWAY and S1-S5; no rung 4 on those 12; on 80 fresh
+ // courses (W01-W40 at 9 and 18 holes) rung 4 on no more than 116's 3, two rung-3 holes on about 20
+ // at most; then the fewest blind and high tees. This one: 20.3-27.8 m (medians 24.7 at 9 holes,
+ // 22.7 at 18, against 116's 20.8 and 17.7); rung 4 on 3 of the 80, two rung-3 on 17 (116: 3 and
+ // 11); 26 blind or high tee shots on the 12 (116: 31). THE OLD HEIGHT IS NOT REACHED (the routed
+ // 27-32 m): the hole finder lets a hole climb at most 10 m above its tee, and bolder land spent
+ // that cap in more fallback holes and more blind and high tees. PLACED.
  hiresort: {
   landFirst: true,
   // A resort fairway, mown smooth. PLACED.
   turfEase: 1,
   relief: {
-   valley: {depth: 10, spacing: 320, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .15, blur: 3, stretch: 1, along: null},
+   valley: {depth: 12, spacing: 420, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .15, blur: 3, stretch: 1, along: null},
    shelves: {steps: 2, riser: .35, mix: .3},
    hollows: null,
-   hills: .5, roll: .5,
+   hills: .5, roll: 1,
   }},
  // Napa's valley floor between the Mayacamas and the Vaca ranges: alluvial
  // and gentle, the ranges standing 600-800 m over it at the horizon (the

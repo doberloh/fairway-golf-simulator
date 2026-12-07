@@ -683,7 +683,15 @@ export const SCHEMA_VERSION=50;
 //     `marshCut`): where the marsh's share is .5 or more no fairway or semi-rough of a hole's
 //     corridor is mown, its width capped there after the tees are sited and the ground baked, so
 //     the layout and the heights do not move. The fingerprint moved Lowcountry and Gulf only.
-export const GENERATOR_VERSION=117;
+// 118: Hawaiian Resort bolder (piece 6, part 1; the owner, 7 December 2026: "B: Bolder: raise it
+//     toward the old height, and show me again"): its `relief` record's base roll from .5 to 1 and
+//     its valleys from 10 m deep, 320 m apart to 12 m, 420 m (biomes.js, PLACED), the land between
+//     its low and high ground about 4-5 m more (medians 24.7 m at 9 holes and 22.7 at 18, against
+//     20.8 and 17.7), chosen from fourteen records by the session's rule (RESEARCH, *Hawaiian
+//     Resort bolder (generator 118)*). The routed 27-32 m is not reached: the hole finder's 10 m
+//     climb cap. Every Hawaiian Resort course changes: the land, the holes found on it and
+//     everything built on them. The fingerprint moved Hawaiian Resort only.
+export const GENERATOR_VERSION=118;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

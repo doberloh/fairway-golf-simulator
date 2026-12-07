@@ -1925,10 +1925,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         the box over .5 on FAIRWAY 18 and S1 9: no backdrop on dead flat
         land); the finder places its greens anyway, on rung 1 at most
         two holes a course.
-      - The brief's questions for the owner on these three (Q1: Florida
-        Palms stays flat; Q3: Hawaiian Resort's hills about 0.6 of the
-        routed ones, 13-24 m against 27-32 m) are on the work page with
-        the pictures, open.
+      - The brief's questions for the owner on these three: Q1 (Florida
+        Palms stays flat) on the work page with the pictures, open. Q3
+        (Hawaiian Resort gentler than before, 13-24 m against the routed
+        27-32 m) **answered** on the work page, 7 December 2026: "B:
+        Bolder: raise it toward the old height, and show me again"; built
+        as generator 118, below.
       - The tour's events and the course of the week on these three
         change course (nothing to edit).
     **The gate at 115 passed** (7 December 2026, card free, 3212e14b):
@@ -2052,8 +2054,49 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - More holes go to rung 1 than on the three switched at 116 (up
         to four a course, S4 at 18), the marsh closing a fifth to two
         fifths of the box.
-    **Next:** Mountain, Badlands and California Coast (batch (d)), then
-    step 11, the old path's removal. The owner's
+    - **Hawaiian Resort bolder is built and measured, not yet through the
+      gate (generator 118, 7 December 2026)**, at the owner's answer to
+      Q3 ("B: Bolder: raise it toward the old height, and show me
+      again"): its `relief` record's base roll from .5 to 1 (the routed
+      course's) and its valleys from 10 m deep, 320 m apart to 12 m, 420 m
+      (PLACED); hills and shelves as 116's. Chosen from fourteen records by
+      the session's ruling of 7 December 2026 (a median of about 24.5 m at
+      9 holes and 22 at 18; no rung 4 on the 12 tuning courses; on 80
+      fresh courses, W01-W40 at 9 and 18 holes, rung 4 on no more than
+      116's 3 and two rung-3 holes on about 20 at most; then the fewest
+      blind and high tees). Figures: RESEARCH.md, *Hawaiian Resort bolder
+      (generator 118)*. **About 4-5 m bolder**: 20.3-27.8 m between low and
+      high ground on FAIRWAY and S1-S5 (medians 24.7 m at 9 holes, 22.7 at
+      18, against 20.8 and 17.7). On the 80: rung 4 on 3, two rung-3 on 17
+      (116: 3 and 11); blind plus high tee shots on the 12, 26 against 31.
+      It spends more fallback holes than 116 (on the 40 at 18 holes rung 1
+      62 against 40, rung 3 46 against 42). **The old height, 27-32 m, is
+      not reached**: the hole finder lets a hole climb at most 10 m above
+      its tee, and bolder records cost more fallback holes or more blind
+      and high tees. The fingerprint moved Hawaiian Resort only (saved at
+      118); bench rules all clear; the wait for an 18 level (4.00-4.02 s
+      against 4.04-4.09). **Not seen by anyone; frames not measured.** The
+      test files that meet it pass (land-shape, turf-ease, land-first,
+      carry-ground, terrain-true but its known Badlands road to-do,
+      corridor-seam, play, carpet-wiring, the last with its native-grass
+      check now holding points in a tee's or carry's fade to the faded
+      height).
+      **Open from it:**
+      - **The old height needs more than the record**: an inland rise (the
+        land climbing away from the sea; new code in land-shape.js) paired
+        with the roll would cost the finder least. For a later ruling; not
+        built.
+      - Pictures for the owner (the same seeds and views as 116's), owed;
+        the session also pictures the bolder trial (roll 1.2, shelves .45,
+        median 27.0 m at 9 holes and 24.3 at 18, two rung-3 on 21 of 80)
+        beside it.
+      - tests/carpet-wiring's Hawaiian Resort colony pin (380,674, counted
+        at 116) still passes; not re-counted on the 118 course.
+    **Next:** this step (118) through its pictures, then the softened
+    ground between tee and fairway (119; the owner's answer: "A: Soften
+    it: uneven edges and rounded ends, like natural sandy waste"), then
+    Mountain, Badlands and California Coast (batch (d)), then step 11, the
+    old path's removal. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.
