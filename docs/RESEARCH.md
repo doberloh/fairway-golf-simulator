@@ -28850,7 +28850,52 @@ as land, passed unchanged.
 **The wait when a course is made** (`tools/gen-time.mjs pacnw`, 18 holes,
 median of three, each side run twice with nothing beside it): 4.05 and
 3.98 s before, 5.31 and 5.41 s now: about 1.3 s more (+34%), under the
-half as long again PLACED as massive. Not measured in the game.
+half as long again PLACED as massive. The session's own run of the "now"
+side, with a capture on the card beside it: 5.66 s (5.57-6.36).
+
+**The gate at 115** (the session, 7 December 2026, card free, commit
+3212e14b). The whole suite: 2,353 tests, 6 red (the four *Over the water*
+tests above and the two known `paths` tests). The whole smoke run on the
+build: 55 of 55, none needing a second go. `tools/layout-engines.mjs`
+over all eight land-first landscapes (48 cases: seeds FAIRWAY, S1, S2 at
+18 holes and 1): Chromium 153 and WebKit 26.6 lay the same holes as Node
+to 0.001 on every case; 15 cases differ in the last bits of a height and
+change no choice (the Math probe differs from Node on 150 and 302 of
+3,600 values, so the match is a real one). Firefox will not start on
+this PC.
+
+**Frames and the wait in the game, against the build before piece 6**
+(`tools/frame-ab.mjs`, bench/ab/6-before against bench/ab/6-115, the
+Pacific Northwest, seed and settings the tool's own, nine holes; four
+rounds, 400 frames, all nine tees and the overview, the best-load line;
+the two builds lay out different holes, so only the mean over the ten
+spots compares like with like):
+
+| tier | mean of ten spots, before | now | change | single spots | course load, before | now |
+|---|---|---|---|---|---|---|
+| Ultra | 3.89 ms | 3.18 ms | -18.2% | -39.8% to +23.3% | 11.96 s | 12.28 s (+2.7%) |
+| High | 3.00 ms | 2.45 ms | -18.5% | -41.0% to +17.7% | 11.66 s | 12.40 s (+6.3%) |
+| Medium | 1.51 ms | 1.30 ms | -14.1% | -37.0% to +7.2% | 10.81 s | 12.13 s (+12.2%) |
+| Low | 0.95 ms | 0.89 ms | -6.6% | -35.4% to +4.0% | 10.77 s | 11.08 s (+2.9%) |
+| Phone | 0.87 ms | 0.82 ms | -5.7% | -49.1% to +27.5% | 12.03 s | 13.10 s (+8.9%) |
+
+On Low and Phone the card was never the limit at any spot (40 to 84%
+busy), so those two rows are the frame's cost with room to spare, and
+"frame by mean" reads level on both (0.3% and 0.6%). Tee 5 is the one
+view heavier on Ultra and High (+23% and +18%); on Phone tees 3 and 5
+read +24% and +28% of a 0.3 ms frame. What makes the new course lighter
+was not traced (fewer trees in view from the tees is the likely part:
+the new holes lie in open valley). Nothing was optimised. An 18-hole
+course was not timed in the game.
+
+**Elevation, plainly.** At the default Elevation (35) the switched
+Pacific Northwest has LESS spread of height than the routed one had: 18.3
+to 23.4 m against 24.0 to 26.4 m (five seeds, 9 holes, 5th to 95th
+percentile), and an average mown line rises 2.3 to 7.1 m against 4.1 to
+4.9 m. At 100: 31.6 to 41.5 m against 53.7 to 54.8 m. The land is not
+bolder by that measure; what changed is its shape (joined valleys between
+ridges, the holes found along them, nothing levelled under a hole). The
+record's numbers are PLACED and the owner judges from the pictures.
 
 **The fingerprint** moved the Pacific Northwest only (GROUND; its record
 hash unchanged) and was saved at 115.

@@ -1851,8 +1851,24 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - `tests/surround-sides.test.mjs` borrows a Pacific Northwest world
         as land; it passed unchanged at generator 115, so no land of its
         own is needed for now (its comment says so).
-    **Next: the gate** (whole smoke with the card free, pictures of the
-    five), then the next batch of landscapes. The owner's
+      - **The Pacific Northwest's land is lower, not higher, in total
+        relief** than the routed course's: at the default Elevation its
+        height spreads 18 to 23 m against 24 to 26 m, at 100 32 to 42 m
+        against 54 m (RESEARCH.md, *Elevation, plainly*). Its shape is
+        what changed. Told to the owner with the pictures; raising the
+        record is theirs to ask.
+    **The gate at 115 passed** (7 December 2026, card free, 3212e14b):
+    the whole suite with the six reds named above and nothing else, the
+    whole smoke run 55 of 55, the browser layout check. Against the build
+    before piece 6 the Pacific Northwest draws 6 to 18% less a frame as a
+    course mean on all five tiers (single tees from 41% less to 28%
+    more) and a 9-hole course appears 3 to 12% later; an 18-hole course
+    is made in about 5.4 s against 4.0 s outside the game. Not measured:
+    frames and the in-game wait on batch (a)'s four; an 18 in the game.
+    **Not seen by a person in the game; pictures on the looks page.**
+    **Next:** batches (b) and (c), Florida Palms, Low Gulf, Desert Resort
+    and High Resort (a planner's brief,
+    docs/studies/fairway-1-0/PIECE-6-BATCH-BC-BRIEF.md, local). The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.

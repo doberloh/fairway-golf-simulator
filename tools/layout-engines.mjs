@@ -18,9 +18,9 @@
 // Math may not be Safari's on an iPhone or a Mac: a WebKit "same" here is not
 // proof for Apple devices.
 //
-//   node tools/layout-engines.mjs                 the whole list (3 landscapes x 3 seeds x 18 and 1 hole)
+//   node tools/layout-engines.mjs                 the whole list (every land-first landscape x 3 seeds x 18 and 1 hole)
 //   node tools/layout-engines.mjs --cases quick   parkland FAIRWAY 18 only
-//   node tools/layout-engines.mjs --cases wide    3 landscapes x S1-S5 and FAIRWAY x 18 and 9 (36)
+//   node tools/layout-engines.mjs --cases wide    every land-first landscape x S1-S5 and FAIRWAY x 18 and 9
 //   node tools/layout-engines.mjs --engines chromium,firefox   a subset of browsers
 //
 // Exits 1 if any engine's rounded digest differs from Node's (or an engine
