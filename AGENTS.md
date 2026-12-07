@@ -156,7 +156,12 @@ RULES_HISTORY.md, *The 1.0 work*.
   December 2026** ("on desert biomes, in between the tee boxes and
   fairway, we dont need rough to be there. it should be desert";
   generator 111, on Desert Mountain now and on Desert Resort the day it
-  is switched to land first). The camera
+  is switched to land first), **and the tees have no lawn round them at
+  all on a desert landscape** (the same night: "There should just be no
+  rough at all around the tees and then the rough should be smooth
+  around the start of the fairway"; generator 113: the pads keep their
+  mown collars, and the rough starts as a rounded nose short of the
+  fairway). The camera
   pointed straight up at the sky (3 December 2026, of that view reading
   0.01 to 0.07 ms slower once the sky was drawn after the course: "for
   the staring straight up at the sky, just leave that. Its ok."): that

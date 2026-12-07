@@ -829,19 +829,21 @@ function carpetPainter(view){
  // lie were rock and its blades rough's) and a land-first hole's carry (`carryOpen`, the record's
  // kinds; carry-ground.js), asked with the corner's distance from one `nearest` and read between
  // corners as the distance is. Null where a course has neither, and then nothing is asked.
- const opens=wild&&(w.perchOpen||w.carryOpen),pgrid=opens?new Float32Array(gx*gz):null,cgrid=opens?new Float32Array(gx*gz):null;
+ // A desert's nose (generator 113, `carryBonus`): metres added to the distance for the record's
+ // kinds, kept on the same corners and read between them as the distance is (`bgrid`, `openB`).
+ const opens=wild&&(w.perchOpen||w.carryOpen||w.carryBonus),pgrid=opens?new Float32Array(gx*gz):null,cgrid=opens?new Float32Array(gx*gz):null,bgrid=opens?new Float32Array(gx*gz):null;
  const dCorner=(i,j)=>{const k=j*gx+i;let d=dgrid[k];if(d!==d){const x=i*DGRID-wild.ex,z=j*DGRID-wild.ez,n=w.nearest(x,z);d=dgrid[k]=n.d;
-  if(opens){pgrid[k]=w.perchOpen?w.perchOpen(x,z):0;cgrid[k]=w.carryOpen?w.carryOpen(x,z,n):0;}}return d;};
+  if(opens){pgrid[k]=w.perchOpen?w.perchOpen(x,z):0;cgrid[k]=w.carryOpen?w.carryOpen(x,z,n):0;bgrid[k]=w.carryBonus?w.carryBonus(x,z,n):0;}}return d;};
  const lerp4=(g,i,j,tx,tz)=>(g[j*gx+i]*(1-tx)+g[j*gx+i+1]*tx)*(1-tz)+(g[(j+1)*gx+i]*(1-tx)+g[(j+1)*gx+i+1]*tx)*tz;
- let openP=0,openC=0;
+ let openP=0,openC=0,openB=0;
  const dAt=(x,z)=>{const fx=(x+wild.ex)/DGRID,fz=(z+wild.ez)/DGRID,i=Math.max(0,Math.min(gx-2,Math.floor(fx))),j=Math.max(0,Math.min(gz-2,Math.floor(fz))),tx=fx-i,tz=fz-j;
   const d=(dCorner(i,j)*(1-tx)+dCorner(i+1,j)*tx)*(1-tz)+(dCorner(i,j+1)*(1-tx)+dCorner(i+1,j+1)*tx)*tz;
-  if(opens){openP=lerp4(pgrid,i,j,tx,tz);openC=lerp4(cgrid,i,j,tx,tz);}
+  if(opens){openP=lerp4(pgrid,i,j,tx,tz);openC=lerp4(cgrid,i,j,tx,tz);openB=lerp4(bgrid,i,j,tx,tz);}
   return d;};
  // The gate on `kind`'s channel at a distance `d`, opened as course.js surface opens it: by the
- // values dAt (or `exactOpen`) last left in openP and openC.
- const exactOpen=(x,z)=>{if(!opens)return;const n=w.nearest(x,z);openP=w.perchOpen?w.perchOpen(x,z):0;openC=w.carryOpen?w.carryOpen(x,z,n):0;return n.d;};
- const gateOf=(d,g,kind)=>opens&&g?Math.max(wildGate(d,g),openP,w.carryKinds?.has(kind)?openC:0):wildGate(d,g);
+ // values dAt (or `exactOpen`) last left in openP, openC and openB.
+ const exactOpen=(x,z)=>{if(!opens)return;const n=w.nearest(x,z);openP=w.perchOpen?w.perchOpen(x,z):0;openC=w.carryOpen?w.carryOpen(x,z,n):0;openB=w.carryBonus?w.carryBonus(x,z,n):0;return n.d;};
+ const gateOf=(d,g,kind)=>{if(!opens||!g)return wildGate(d,g);const mine=w.carryKinds?.has(kind);return Math.max(wildGate(mine&&openB>0?d+openB:d,g),openP,mine?openC:0);};
  const shareAt=(x,z,surface,exact=false)=>{
   if(surface!=='rough'&&surface!=='native')return 0;
   const lie=surface==='native'?1:0;

@@ -1456,16 +1456,19 @@ const TERRAIN = {
 // the day they are switched. `kinds`: which of the landscape's own ground kinds
 // (its landform's channels) may lie in the strip; `fill`: one of them laid over
 // the whole strip, baked into its channel (none: they come in patches where
-// their fields put them, rough between); `side: 'gates'`: the strip runs out
-// sideways to where the landscape's own gates are open (a floor that is
-// everywhere off the turf); `reach`: how often rough reaches back from the
+// their fields put them, rough between); `side: 'gates'`: a floor that is
+// everywhere off the turf, read as a nose since generator 113 (carry-ground.js
+// carryBonus: the whole tee block desert, the rough a rounded nose short of the
+// turf, every gate of its kinds read further out); `reach`: how often rough reaches back from the
 // fairway (carry-ground.js CARRY_REACH); `cap`: the most of it the forward tee
 // faces, metres (CARRY_FWD_MAX). Every choice PLACED.
 const OPEN = {reach: CARRY_REACH, cap: CARRY_FWD_MAX};
 const CARRY = {
  // The desert floor (hardpan, with the rock and waste its fields put there) on
  // every hole, to the fairway or a no-fairway par 3's green: hardpan plays
- // like a fairway, so no cap and no rough reaching back.
+ // like a fairway, so no cap and no rough reaching back. Since generator 113 a
+ // 'gates' record reads a nose (carry-ground.js carryBonus): no lawn round the
+ // tees at all, the rough a rounded nose from 10 m short of the turf.
  dmountain: {kinds: ['hardpan', 'waste', 'rock'], side: 'gates'},
  dresort: {kinds: ['hardpan', 'waste', 'rock'], side: 'gates'},
  // Native grass laid over the strip, rough reaching back on some holes.

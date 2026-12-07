@@ -36,7 +36,7 @@ import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
 import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading} from './landforms.js';
 import {groveMask} from './groves.js';
-import {carryRule,holeCarry,carryOpen as carryShareAt} from './carry-ground.js';
+import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus} from './carry-ground.js';
 import {standsOf,standSites,choose} from './stands.js';
 import {allows,isNatural} from './grounds.js';
 // FNV-1a-style string seed hash, then Mulberry32: Tommy Ettinger (CC0),
@@ -2932,14 +2932,25 @@ export function* generateWorldSteps(settings={},options={}){
  // `underBake` lays the groves), so the lie, the paint and the carpet read the same bytes.
  // `carryOff` is a caller's switch, never a player's (tests/carry-ground.test.mjs: the land
  // does not move with it).
+ // A DESERT'S NOSE (generator 113; the owner, 6 December 2026, 11:44 pm: "There should just be no
+ // rough at all around the tees and then the rough should be smooth around the start of the
+ // fairway"): on a record whose floor fills the strip (`side: 'gates'`) `h.carry` is
+ // `{tip, base, nose}` on every hole, and `carryBonusAt` is the metres added to `d` before each
+ // of the record's kinds reads its gate -- open behind the tip (the whole tee block), a rounded
+ // nose to the lawn's full width at the base. `lawnW` is the lawn's half-width as `d` measures it
+ // (the corridor's `h.width + semiRough`, plus the middle of the floor's gate), the shader's
+ // `curve.w + info.w + carryNose.y`.
  const carry=landFirst&&!s.carryOff&&wild?carryRule(bio.carry,landform):null;
+ const lawnW=(h,z)=>h.width(clamp(z,0,h.length))+s.semiRough+(carry?.nose?.lawn??0);
  if(carry)for(const h of holes){
   let front=-Infinity;
   for(const t of Object.values(h.tees)){const p=teePad(t);if(p)front=Math.max(front,p.z+p.rz);}
-  const c=Number.isFinite(front)?holeCarry(bio.carry,front,h.mowStart??h.fairwayStart,random(s.seed+':carry:'+h.hole)):null;
+  const mow=h.mowStart??h.fairwayStart;
+  const c=Number.isFinite(front)?holeCarry(bio.carry,front,mow,random(s.seed+':carry:'+h.hole),carry.nose?lawnW(h,mow):0):null;
   if(c)h.carry=c;
  }
  const carryAt=n=>n.h.carry?carryShareAt(n.h.carry,carry.side,n.p.z,n.d):0;
+ const carryBonusAt=n=>n.h.carry?.nose?carryBonus(n.h.carry,n.p.z,lawnW(n.h,n.p.z)):0;
  const fillCh=carry?.fill?['a','b','c'].find(k=>landform.kinds?.[k]===carry.fill&&wild[k]):null;
  if(fillCh)for(const h of holes){
   const c=h.carry;if(!c)continue;
@@ -3059,7 +3070,7 @@ export function* generateWorldSteps(settings={},options={}){
    &&!n.h.ponds.some(p=>ovalDistance(n.p.x,n.p.z,p)<WILD_WATER)){
    // The gates open on a rock tee's outcrop (all kinds) and in a land-first hole's carry (the
    // record's kinds): `carryOpen` on the world below, the shader's carryOpen, the carpet's.
-   const g=wildGround(wild,landform,x,z,n.d,perches.length?perchOpen(x,z):0,carry?carryAt(n):0,carry?.kinds);
+   const g=wildGround(wild,landform,x,z,n.d,perches.length?perchOpen(x,z):0,carry?carryAt(n):0,carry?.kinds,carry?.nose?carryBonusAt(n):0);
    if(g)return g;
    if(fallenField&&fallenAt(fallenField,x,z))return bio.fallen.kind;
   }
@@ -3664,7 +3675,11 @@ export function* generateWorldSteps(settings={},options={}){
  // (every kind) and the carry (`carryKinds` only; null on every landscape without one). The
  // carpet reads both (vegetation.js); `surface` reads them above.
  const world={perches:perches.map(({cx,cz,ux,uz,L,r})=>({cx,cz,ux,uz,L,r})),
-  perchOpen:perches.length?perchOpen:null,carryOpen:carry?((x,z,n=nearest(x,z))=>carryAt(n)):null,carryKinds:carry?.kinds??null,carrySide:carry?.side??null,coastAt,coastMin,coastMax,teeSites,lakeOwner,largeLakes,homes,buildings,life,walls,wallBoxes:wallBoxes(walls,height),storyProps,roads,lot:roadLot,boundary,streetProps:streetFurniture({lot:roadLot,roads,club:buildings.find(b=>b.kind==='clubhouse')}),waterworks,rocks,paths,bridges,markers,wear,streams,footprint,groundGrid,groundCover,straw,blowouts,wild,fallenField,surfaceField:sandField,landform,settings:s,bio,holes,halfX,halfZ,waterLevel,height,surface,trees,treeSize,nearby,nearest,land,seed:s.seed,ecology:bio.plants.map(([kind])=>kind)};
+  perchOpen:perches.length?perchOpen:null,carryOpen:carry?((x,z,n=nearest(x,z))=>carryAt(n)):null,carryKinds:carry?.kinds??null,carrySide:carry?.side??null,
+  // A desert's nose (generator 113): the metres added to `d` for `carryKinds`, null where the
+  // landscape's carry is a share or there is none; `carryLawn` the floor gate's middle the shader
+  // is handed. `holeDistance(i, x, z)`: hole i's own `d` (corridorDistance), for the checks.
+  carryBonus:carry?.nose?((x,z,n=nearest(x,z))=>carryBonusAt(n)):null,carryLawn:carry?.nose?.lawn??null,holeDistance:(i,x,z)=>corridorDistance(i,x,z).d,coastAt,coastMin,coastMax,teeSites,lakeOwner,largeLakes,homes,buildings,life,walls,wallBoxes:wallBoxes(walls,height),storyProps,roads,lot:roadLot,boundary,streetProps:streetFurniture({lot:roadLot,roads,club:buildings.find(b=>b.kind==='clubhouse')}),waterworks,rocks,paths,bridges,markers,wear,streams,footprint,groundGrid,groundCover,straw,blowouts,wild,fallenField,surfaceField:sandField,landform,settings:s,bio,holes,halfX,halfZ,waterLevel,height,surface,trees,treeSize,nearby,nearest,land,seed:s.seed,ecology:bio.plants.map(([kind])=>kind)};
  for(const h of holes){h.world=world;h.residentialOB=!!s.residentialOB;h.height=(x,z)=>{const p=h.toWorld({x,z});return height(p.x,p.z);};h.surface=(x,z)=>{const p=h.toWorld({x,z});return surface(p.x,p.z);};h.trees=trees.filter(t=>t.hole===h.hole).map(t=>({...t,...h.toLocal(t)}));}
  return world;
 }

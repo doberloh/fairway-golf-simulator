@@ -28163,7 +28163,9 @@ carry block after the wild field is baked). Each land-first hole gets
 - `z0` = the front of the forward-most sited pad + `CARRY_LEAD` 4 m
   (PLACED); the share rises over `CARRY_RAMP` 8 m (PLACED), so the lie
   turns 8 m past the pad's front, and the lawn among and just ahead of
-  the pads, and the pads' 'semi' collars, stay as they were.
+  the pads, and the pads' 'semi' collars, stay as they were. **On the
+  deserts this was wrong and is replaced by the nose (generator 113,
+  next section)**; the share form holds for every other record.
 - `z1`: the share falls over 8 m to `z1`, and `z1 - 4` is the end: the
   turf's start (`mowStart`; on a no-fairway par 3 the green's fringe
   edge), so the fairway's own semi-rough, decided before rough, meets the
@@ -28181,7 +28183,9 @@ carry block after the wild field is baked). Each land-first hole gets
   to where its own gates are fully open (Desert Mountain: the waste's 8 + 8 m,
   the widest, so to 16 m outside the corridor, fading to 22 m; the floor's
   own gate is open from 6 m), so no lawn
-  stripe runs down either side of the desert strip.
+  stripe runs down either side of the desert strip. (Since generator
+  113 a desert reads the nose instead, next section; this fade is
+  still computed for it but read by nothing.)
 - Kinds per landscape (PLACED): Desert Mountain and Desert Resort the
   floor with its rock and waste (`hardpan`, `waste`, `rock`; Desert
   Resort is not land first, so it has nothing until it is switched);
@@ -28227,6 +28231,105 @@ Desert Mountain and Seaside Links only (every record moved, owing
 nothing). A Desert Mountain carry crossing a wash takes its waste sand (S1's eighth
 at 9 holes carries about 44 m of it); a pond or creek keeps its 12 m of
 rough (`WILD_WATER`).
+
+### The desert's nose: no rough round the tees (generator 113)
+
+7 December 2026 (the owner's words came at 11:44 pm on 6 December), piece
+6, part 1, step 9. **Not seen in the game by a person**; counted and
+tested only. The owner, of generator 111's desert strip: "The desert
+ground change is not right. There should just be no rough at all around
+the tees and then the rough should be smooth around the start of the
+fairway." No outside source was read; every number is PLACED.
+
+**What 111 did, and why it was wrong.** It opened the desert as a share
+from `CARRY_LEAD` 4 m past the forward pad to the turf and cut the rough
+straight across there, so every tee box stood on one shared lawn (the
+corridor envelope round the tees is about 20-30 m wide either side, all
+of it rough) and the lawn met the desert in a straight line across the
+hole.
+
+**What it does now** (src/carry-ground.js `carryBonus`; desert records
+only, `side: 'gates'`: Desert Mountain, and Desert Resort the day it is
+switched). The carry is a DISTANCE BONUS in metres added to `d` before
+each of the record's kinds (hardpan, waste, rock) reads its own gate,
+not a share. Each hole gets `h.carry = {tip, base, nose: true}`:
+- `tip` = the turf's start (`mowStart`; a no-fairway par 3's green
+  collar) - `CARRY_NOSE_LEAD` 10 m, but never nearer the front of the
+  forward pad than `CARRY_TEE_CLEAR` 15 m (both PLACED). On 12 of 45
+  holes at 9 holes and 27 of 90 at 18 (S1-S5; turf starting under 25 m
+  past the forward pad's front) the clear moves
+  the tip forward, so the fairway's start stands in the desert with only
+  its own semi-rough cut round it and the rough begins a few metres
+  later. Every desert hole has a nose, however short its strip (111 gave
+  none to a strip too short to show).
+- `base` = `tip` + the lawn's half-width at the turf's start, held to
+  `CARRY_NOSE_LEN` 15 to 40 m (PLACED), so the nose is close to a half
+  circle.
+- The lawn's half-width `W` is where today's lawn edge sits from the
+  centre line: the corridor's `h.width + semiRough` (what `d` is measured
+  from) plus the middle of the floor's gate (Desert Mountain's hardpan,
+  gate 2 + 4/2 = 4 m). The brief's first form left out `semiRough`,
+  which would have ended the nose in a blunt stub twice the semi-rough
+  wide; the tests hold the edge on the centre line at the tip.
+- Between tip and base the bonus is `W (1 - sqrt(1 - t^2))`, `t` = (base
+  - z)/(base - tip): the lawn's edge sits on a quarter ellipse, `W
+  sqrt(1 - t^2)` from the centre line on each side. It rises from 0 with
+  no slope at the base, so every gate (and with it the waste and rock
+  patches) is exactly today's there, with no corner for any kind.
+- Behind the tip the bonus is `W + min(2 (tip - z), 40)` (`CARRY_NOSE_BACK`,
+  `CARRY_NOSE_OPEN`, PLACED): the whole tee block, behind, beside, among
+  and ahead of the pads, is the desert, and the waste's gate (full at
+  16 m) opens over the 6 m behind the tip rather than at a line.
+- The tee pads' collars (`TEE_APRON`, the pad's size 1.45 times, about
+  1.35 m beyond the pad across) are 'semi' in `localSurface`, painted
+  in the tee's own mown turf and grown with no carpet blades (the desert
+  carpet has none for 'semi'). They are a mown tee cut, not rough, never
+  reach the wild gates, and stay.
+
+**Read in the same four places, through the same two numbers a hole**
+(the route table's spare channels now carry `carryPair`: z0 and z1 for a
+share, tip and base for a nose; a uniform `carryNose` = (on, the floor
+gate's middle) picks the form; the shader's `W` is `curve.w + info.w +
+carryNose.y`, no new fetch). course.js `surface` passes the bonus to
+`wildGround` (`bonus`); vegetation.js keeps it on the carpet's 4 m
+corners and reads it between them as it reads the distance, so the
+carpet's edge may sit up to about a metre off the paint's where the nose
+is steep near its tip (not measured). Behind the corridor's start (local
+z below 0) the CPU's `W` uses the width at 0 and the shader's the table's
+own; the bonus there is past every gate's full opening either way.
+
+**Counted** (S1-S5, against generator 112; the probes are local): the
+holes found and placed, the heights and the tee sites are identical on
+all 30 courses; Seaside Links and Classic Parkland unchanged to the tree
+and rock, and the fingerprint moved Desert Mountain alone. Desert
+Mountain: trees 61 gone, 63 placed of 28,289 at 9 holes, 157 gone, 154
+placed of 34,791 at 18; boulders none at 9 holes, 53 gone and 46 placed
+of 1,757 at 18. Centre line from the forward tee to the turf that is not
+rough: 1,005 m to 1,211 m at 9 holes (45 holes), 2,442 m to 2,881 m at 18
+(90). Centre line from the back tee to the turf that is desert: 3,824 m
+at 9 holes, 7,533 m at 18. Lawn within 15 m of a pad: on 1 hole of 45 at
+9 holes and 4 of 90 at 18, every time another hole's lawn, never the
+hole's own. The bench (`--tier land`) counts are identical to 112's at 18
+and 9 holes, and its rules all clear, the whole tier at 18 too.
+
+**Not solved: the seam at a neighbour's lawn.** The carry is keyed to the
+hole that owns the ground, so where a tee block lies beside another
+hole's corridor (most often the previous green), the other hole's lawn
+stops at the ownership line, which is straight or a gentle curve, where
+before the two lawns met with nothing to see. Counted on a 1.75 m grid,
+the ten Desert Mountain courses: 1,045 ground cells where the carry opened
+the desert and the other hole's own lawn (its distance with its own
+nose, inside 4 m) would cover the point, at 22 places (a pair of holes
+on a course); the edge there measured 2 to 58 m. Worst: S4 18 holes, hole 8's tee block against hole
+9 (about 58 m); S5 18 holes, 18 against 17 (51 m); S1 18 holes, 17
+against 16 (49 m). On FAIRWAY, PINE and BIRDIE at 9 holes: none, 19 m
+(4 against 3) and 30 m (9 against 8). Letting the neighbour's lawn win
+needs the neighbour's distance in the ground shader; the owner atlas
+holds one hole a cell with all four channels in use (hole, straw,
+stream, lake), and the cover texture the block already reads uses its
+four (occlusion, fallen, blowouts or b, a); no other texture was
+searched for room. As checked it needs a new fetch, and was not built:
+put to the session.
 
 ### The tee frame (generator 112)
 

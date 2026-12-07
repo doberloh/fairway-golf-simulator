@@ -9,7 +9,7 @@ import {nativeStreak} from './floor.js';
 import {occlusionAtlas} from './occlusion.js';
 import {BLOWOUT_NEAR,BLOWOUT_RAMP,BLOWOUT_WATER} from './blowouts.js';
 import {WILD_WATER} from './landforms.js';
-import {CARRY_GLSL} from './carry-ground.js';
+import {CARRY_GLSL,carryPair} from './carry-ground.js';
 import {TURF_DETAIL} from './turf-detail.js';
 import {FIELD_RANGE} from './surface-field.js';
 import {BUILT_FIELD,BUILT_CHANNELS,builtFieldAt,builtGroundAt} from './built-world.js';
@@ -153,6 +153,9 @@ function wildUniforms(w, hasWild, hasFallen) {
   // across fade (`carrySide`); all 0 where there is no carry, as the table's z0 and z1 are.
   carryKinds: {value: new T.Vector3(...[kinds.a, kinds.b, kinds.c ?? kinds.floor].map(k => k && w.carryKinds?.has(k) ? 1 : 0))},
   carrySide: {value: new T.Vector2(...(w.carrySide ?? [0, 1]))},
+  // A desert's nose (generator 113; course.js `carryBonus`, `carryLawn`): x 1 where the table's two
+  // numbers are a nose's tip and base, y the floor gate's middle the lawn's half-width adds.
+  carryNose: {value: new T.Vector2(w.carryBonus ? 1 : 0, w.carryLawn ?? 0)},
   // Up to two rock-tee outcrops (course.js, *Tees up on the rock*): centre and long axis, then
   // half-length, half-width and whether it is there.
   ...Object.fromEntries([0, 1].flatMap(i => { const p = w.perches?.[i]; return [['perch' + i + 'A', {value: p ? new T.Vector4(p.cx, p.cz, p.ux, p.uz) : new T.Vector4()}], ['perch' + i + 'B', {value: new T.Vector4(p?.L ?? 1, p?.r ?? 1, p ? 1 : 0, 0)}]]; })),
@@ -377,11 +380,12 @@ export function groundMaterial(view,palette){
   // slot of the first was already the pad's half-length; the direction needed
   // somewhere of its own.
   Object.values(h.tees).forEach((t,i)=>{const p=teePad(t);
-   holeData.set(p?[t.x,p.z,1,p.rz,p.ux,p.uz,0,0]:[0,0,0,0,0,0,0,0],(h.hole*HW+HOLE_ATLAS.tees)*4+i*8);});for(let j=0;j<512;j++){const z=j/511*span-32;curves.set([h.center(z),fairwayWidth(h,z,0,-1),fairwayWidth(h,z,0,1),h.width(z)],(h.hole*1024+j)*4);curves.set([fairwayWidth(h,z,w.settings.semiRough,-1),fairwayWidth(h,z,w.settings.semiRough,1),h.carry?.z0??0,h.carry?.z1??0],(h.hole*1024+512+j)*4);}}
+   holeData.set(p?[t.x,p.z,1,p.rz,p.ux,p.uz,0,0]:[0,0,0,0,0,0,0,0],(h.hole*HW+HOLE_ATLAS.tees)*4+i*8);});for(let j=0;j<512;j++){const z=j/511*span-32;curves.set([h.center(z),fairwayWidth(h,z,0,-1),fairwayWidth(h,z,0,1),h.width(z)],(h.hole*1024+j)*4);curves.set([fairwayWidth(h,z,w.settings.semiRough,-1),fairwayWidth(h,z,w.settings.semiRough,1),...carryPair(h.carry)],(h.hole*1024+512+j)*4);}}
  // THE CARRY'S TWO NUMBERS (carry-ground.js; generator 111) ride in the semi-rough half's spare
  // z and w, the same in every texel of the row, so the linear filter returns them exactly and the
  // shader's carryOpen is the closed form course.js reads (outerAt is fetched for every pixel
- // anyway). 0 and 0 on a hole with none: carryOpen returns 0.
+ // anyway). 0 and 0 on a hole with none: carryOpen returns 0. On a desert (generator 113) they
+ // are the nose's tip and base (`carryPair`), read by carryBonus, the uniform `carryNose` saying which.
  const streamCount=Math.max(1,w.streams.segments.length),streamData=new Float32Array(streamCount*8);for(const q of w.streams.segments)streamData.set([q.a.x,q.a.z,q.b.x,q.b.z,q.a.width,q.b.width,q.stream+1,q.bank],q.id*8);
  const tables=packTables({curves,holes:holeData,banks:view.bankAtlas.image.data,streams:streamData,rows:N,streamCount});
  const tableTex=new T.DataTexture(tables.data,TABLE_WIDTH,tables.rows,T.RGBAFormat,T.FloatType);tableTex.minFilter=tableTex.magFilter=T.LinearFilter;tableTex.needsUpdate=true;view.resources.push(tableTex);tables.texture=tableTex;
@@ -597,7 +601,7 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  uniform vec3 bankTint;
  uniform vec3 tint_rough,tint_semi,tint_fairway,tint_fringe,tint_green,tint_sand,rock;
  // The overhaul's ground types (GROUND_CODE above; landforms.js).
- uniform float wildOn,fallenOn,ringFloor,ringFace,ringFaceFrom;uniform vec4 wildKinds;uniform vec2 wildGateA,wildGateB,wildGateF,carrySide;uniform vec3 carryKinds;uniform vec4 perch0A,perch0B,perch1A,perch1B;
+ uniform float wildOn,fallenOn,ringFloor,ringFace,ringFaceFrom;uniform vec4 wildKinds;uniform vec2 wildGateA,wildGateB,wildGateF,carrySide,carryNose;uniform vec3 carryKinds;uniform vec4 perch0A,perch0B,perch1A,perch1B;
  uniform float heightBase;uniform float litterVary;uniform float nativeStreak;uniform vec3 nativeUnder,nativeFarTint;uniform vec4 nativeFarFade;uniform vec2 nativeFarFocus;uniform vec3 gt_rock,gt_coral,gt_scree,gt_hardpan,gt_waste,gt_pinestraw,gt_litter,gt_heather,gt_native;
  uniform float bloomOn;uniform vec3 bloomA,bloomB;
  uniform float strataOn,strataSpacing;uniform vec4 strataShares;uniform vec3 st_a,st_b,st_c,st_d;
@@ -1295,11 +1299,14 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  vec4 paintCode=vec4(0.),paintShare=vec4(0.);float ringGrain=-1.;
  if((wildOn>.5||fallenOn>.5)&&kind<.5&&waterNear>=${WILD_WATER.toFixed(1)}&&streamNear>=${WILD_WATER.toFixed(1)}&&abs(wp.x)<extent.x&&abs(wp.y)<extent.y){
   vec4 cv=texture2D(cover,(wp/extent+1.)*.5);
-  float hd=holeDistance(owner.r,wp),po=perchOpen(wp),co=carryOpen(p.y,hd,carryZ,carrySide);
+  // A desert's nose (generator 113): the carry is metres added to hd for the record's kinds
+  // (carryBonus, course.js carryBonusAt), the lawn's half-width the corridor's plus the floor
+  // gate's middle; elsewhere the share as before, cb 0.
+  float hd=holeDistance(owner.r,wp),po=perchOpen(wp),co=carryNose.x>.5?0.:carryOpen(p.y,hd,carryZ,carrySide),cb=carryNose.x>.5?carryBonus(p.y,carryZ,curve.w+info.w+carryNose.y):0.;
   float ff=fallenOn>.5&&wildKinds.w>.5?cv.g:0.;
-  float fz=wildOn>.5&&wildKinds.z>.5?(wildFieldC>.5?texture2D(field,(wp/extent+1.)*.5).g:1.)*max(smoothstep(wildGateF.x,wildGateF.x+wildGateF.y,hd),max(po,co*carryKinds.z)):0.;
-  float fy=wildOn>.5&&wildKinds.y>.5?cv.b*max(smoothstep(wildGateB.x,wildGateB.x+wildGateB.y,hd),max(po,co*carryKinds.y)):0.;
-  float fx=wildOn>.5&&wildKinds.x>.5?cv.a*max(smoothstep(wildGateA.x,wildGateA.x+wildGateA.y,hd),max(po,co*carryKinds.x)):0.;
+  float fz=wildOn>.5&&wildKinds.z>.5?(wildFieldC>.5?texture2D(field,(wp/extent+1.)*.5).g:1.)*max(smoothstep(wildGateF.x,wildGateF.x+wildGateF.y,hd+cb*carryKinds.z),max(po,co*carryKinds.z)):0.;
+  float fy=wildOn>.5&&wildKinds.y>.5?cv.b*max(smoothstep(wildGateB.x,wildGateB.x+wildGateB.y,hd+cb*carryKinds.y),max(po,co*carryKinds.y)):0.;
+  float fx=wildOn>.5&&wildKinds.x>.5?cv.a*max(smoothstep(wildGateA.x,wildGateA.x+wildGateA.y,hd+cb*carryKinds.x),max(po,co*carryKinds.x)):0.;
   paintCode=vec4(wildKinds.w,wildKinds.z,wildKinds.y,wildKinds.x);
   // The field's cells are metres wide, so at .5 a patch's outline showed them as corners. The
   // paint reads an average of five samples broken by noise; the lie below keeps ff itself.

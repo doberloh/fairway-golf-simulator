@@ -97,10 +97,17 @@ as in steps 7 and 8. In order (course.js `layoutCourse`, then
    its turf starts takes the landscape's own ground, rising over 8 m and
    falling over 8 m, the lie turning at the middle of each ramp; the lawn
    among the pads, the tee collars and the fairway's semi-rough keep
-   theirs. Desert Mountain: the desert floor (hardpan, with the rock and
-   the washes' waste sand its fields put there) right to the fairway, or
-   to a no-fairway par 3's green, on every hole long enough to show it,
-   and out sideways to where the floor starts anyway. Seaside Links:
+   theirs. Desert Mountain (generator 113, the owner's correction: "no
+   rough at all around the tees and then the rough should be smooth
+   around the start of the fairway"): no lawn round the tees at all --
+   the whole tee block, behind, beside, among and ahead of the pads, is
+   the desert floor (hardpan, with the rock and the washes' waste sand
+   its fields put there), the pads keeping only their mown collars --
+   and the rough begins 10 m short of the turf's start (at least 15 m
+   past the forward pad) as a rounded nose that widens to the lawn's
+   full width over about its own half-width (15 to 40 m), on every hole;
+   on a no-fairway par 3 the nose rounds the front of the green's
+   collar. Seaside Links:
    native grass laid over the strip; on a seeded share of holes rough
    reaches back from the fairway part of the way (40%) or all of the way
    (40%), and the forward tee faces at most 40 m of native. Classic
@@ -110,8 +117,9 @@ as in steps 7 and 8. In order (course.js `layoutCourse`, then
 
 Numbers, what was tried and the figures: RESEARCH.md, *The smoothed strip
 removed (step 7, generator 107)*, *A pond kept clear of the landing
-(generator 108)* and *The ground between the tees and the fairway
-(generator 111)*.
+(generator 108)*, *The ground between the tees and the fairway
+(generator 111)* and *The desert's nose: no rough round the tees
+(generator 113)*.
 
 ## Why keep rules?
 

@@ -942,10 +942,13 @@ export function wildGate(d, gate) {
 // *Tees up on the rock*) is wild ground though it stands in the corridor.
 // `carry` (0 to 1) opens the gates of the kinds in `carryKinds` (a Set) that far:
 // the ground between a land-first hole's tees and its fairway (carry-ground.js).
-export function wildGround(field, recipe, x, z, d, open = 0, carry = 0, carryKinds = null) {
+// `bonus` (metres, generator 113) is a desert's nose instead: added to `d` before
+// each of `carryKinds` reads its own gate (carry-ground.js carryBonus). 0 leaves
+// every gate exactly as it was.
+export function wildGround(field, recipe, x, z, d, open = 0, carry = 0, carryKinds = null, bonus = 0) {
  const {kinds, gates} = recipe;
  if (!field || Math.abs(x) >= field.ex || Math.abs(z) >= field.ez) return null;
- const g = (q, k) => Math.max(wildGate(d, q), q ? open : 0, q && carry > 0 && carryKinds?.has(k) ? carry : 0);
+ const g = (q, k) => Math.max(wildGate(bonus > 0 && carryKinds?.has(k) ? d + bonus : d, q), q ? open : 0, q && carry > 0 && carryKinds?.has(k) ? carry : 0);
  if (kinds.a && wildAt(field, 'a', x, z) * g(gates.a, kinds.a) >= .5) return kinds.a;
  if (kinds.b && wildAt(field, 'b', x, z) * g(gates.b, kinds.b) >= .5) return kinds.b;
  // The third slot after b, so a and b keep every point they hold (Mountain's

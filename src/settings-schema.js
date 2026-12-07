@@ -644,7 +644,15 @@ export const SCHEMA_VERSION=50;
 //     their own stream, by every rule a tree obeys, counted toward the same target, so trees move
 //     to the tees rather than multiply; and no crown over a tee's pad or apron (`crowdsTee`).
 //     Planting moves only; the land, the holes found and the tee sites do not.
-export const GENERATOR_VERSION=112;
+// 113: Land first, the desert's carry corrected (piece 6, part 1, step 9; the owner, 6 December
+//     2026, 11:44 pm: "There should just be no rough at all around the tees and then the rough
+//     should be smooth around the start of the fairway"). On a desert record (`side: 'gates'`:
+//     Desert Mountain now) the carry is a nose (carry-ground.js `carryBonus`): no lawn round the
+//     tees -- the whole tee block is the desert floor, its rock and waste -- and the rough begins
+//     10 m short of the turf's start (at least 15 m past the forward pad) as a rounded nose that
+//     widens to the lawn's full width. Surfaces and planting move on Desert Mountain only; the land,
+//     the holes found and the tee sites do not; Seaside Links and Classic Parkland keep 111's form.
+export const GENERATOR_VERSION=113;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

@@ -396,9 +396,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     "option a. there was no grass before, it makes sense. please do carry
     over any optimizations from other landscapes though"). The lawn
     stays on Desert Resort and Desert Mountain (all but the ground
-    between the tees and the fairway, desert since generator 111 on
-    Desert Mountain, and on Desert Resort when it is switched to land
-    first; the owner, 6 December 2026) though it reads slower
+    round the tees and between them and the fairway, desert since
+    generator 111 and with no lawn round the tees since 113 on Desert
+    Mountain, and on Desert Resort when it is switched to land first;
+    the owner, 6 December 2026) though it reads slower
     than 0.9.24 on the card (Low +5 to +10%, High +1 to +2%; about 0.05
     ms a frame on this card). Every saving is shared code and already
     applies there (checked in the code, 1 December 2026: no switch of the
@@ -1585,7 +1586,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     own carry ground, from the tees to the fairway** (generator 111):
     BUILT, counted and tested, not seen in the game (RESEARCH.md, *The
     ground between the tees and the fairway*): Desert Mountain's floor
-    from 8 m past the forward pad to the fairway on every hole; Seaside
+    round the tees and to the fairway on every hole, corrected at the
+    owner's word the same night (generator 113: "There should just be
+    no rough at all around the tees and then the rough should be smooth
+    around the start of the fairway"; RESEARCH.md, *The desert's nose*):
+    no lawn round the tees, the rough a rounded nose from 10 m short of
+    the turf. BUILT, counted and tested, not seen in the game; **open: a
+    neighbour's lawn stops in a straight edge at the ownership line
+    beside a tee block** (22 places on ten courses, up to 58 m; a fix
+    needs a new texture fetch in the ground shader, not built, for the
+    session to put to the owner); Seaside
     Links' native grass laid over the strip on about half its holes,
     rough reaching back on the rest, the forward tee facing 40 m of it
     at most; Classic Parkland's "open only" record changes nothing on
