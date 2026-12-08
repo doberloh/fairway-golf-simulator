@@ -2180,15 +2180,17 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     ground workers*); a swapped generation file is what the fault mixed
     up, so those are thought sound, not proved.
     - **The Lowcountry's water in among the holes, and more of it: on
-      the branch, through the gate, and its wait put to the owner
-      (generator 122, ab02711b, 7 December 2026)**. Through the gate: the
+      the branch, through the gate, and kept by the owner with its
+      longer wait (generator 122, ab02711b, 7 December 2026)**: "A: Keep
+      it as pictured; the longer wait is fine" (work page,
+      `q-p6-lowgulf-water`, 5:09 pm). **Owed: its frame measurement**
+      (more water is drawn). Through the gate: the
       whole suite (2,375 tests, the seven known reds), the whole smoke
       run 55 of 55, 12 pictures on the looks page (one looked at by the
       session). The question is `q-p6-lowgulf-water` on the work page
       (keep it; keep it and cut the wait now; keep it and note the wait
-      for the end of the piece, recommended; not right yet). **Until it
-      is answered nothing more is built on the Lowcountry's water, and
-      its frame measurement, owed, waits.** (The owner on the 120 pictures, work page, 2:42 pm: "The
+      for the end of the piece, recommended; not right yet), answered A.
+      (The owner on the 120 pictures, work page, 2:42 pm: "The
       shapes of the water look good now. But I would like that water to
       be brought in amongst the holes instead of being out of play. we
       can also add more of them."). Inland creeks, the 120 trunks with
@@ -2215,8 +2217,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         against 4.73-4.80 at 121 (+26%) and 3.83-3.90 before piece 6
         (+55%), after the plain savings (output unchanged). Mostly
         `nearest()`, the corridor gate, asked once per land sample in a
-        creek's strip; a coarser gate would change the design. Put to
-        the owner (`q-p6-lowgulf-water`).
+        creek's strip; a coarser gate would change the design. The
+        owner: the longer wait is fine (`q-p6-lowgulf-water`); carried
+        in the work page's running total for the end of the piece.
       - tests/turf-ease re-keyed at the session's ruling: off the mown
         ground the Lowcountry's `land` is `full` with the inland creeks
         laid by the same `tideInlandOf` and `inlandGate`.
@@ -2282,8 +2285,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - Pictures for the owner, owed (the session's).
     **Next:** generator 123, the band of plain rough along the fairways
     and round the greens taken away (the owner's answer on 121, above);
-    the owner's answer on the Lowcountry's wait (`q-p6-lowgulf-water`),
-    then its frame measurement; then Mountain, Badlands and California Coast (batch (d)), then step 11, the
+    the Lowcountry's frame measurement at 122 (owed; the owner kept the
+    water and its wait); then Mountain, Badlands and California Coast (batch (d)), then step 11, the
     old path's removal. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of

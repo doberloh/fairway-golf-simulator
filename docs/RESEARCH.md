@@ -30587,7 +30587,13 @@ the wait now; keep it and note the wait for the optimisation pass at the end
 of the piece (the session's recommendation: it is the owner's own rule for
 piece 6, and the session stopped only because its own placed line was
 passed); or not right yet. Nothing said: it stays, and no more is built on
-the Lowcountry's water. Nobody has played it.
+the Lowcountry's water. Nobody has played it. **The owner's answer (work
+page, 7 December 2026, 5:09 pm): "A: Keep it as pictured; the longer wait
+is fine".** So 122 stands as built; the wait (5.98 s for an 18-hole
+Lowcountry course against 3.87 s before piece 6, +55%) is carried in the
+running total and not worked on unless the owner asks for the optimisation
+pass at the end of the piece; the frame measurement is owed and is run when
+the card is free.
 
 **The owner's answer on the tees (work page, `q-p6-tees-open`, 7 December
 2026, 4:50 pm):** "C: Tees right; take that band away, wild ground right up
