@@ -2193,10 +2193,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       seven known reds; tests/tee-corridor re-keyed to the border on, its
       reason written), the whole smoke run 55 of 55 (`online-group` failed
       beside the others and passed alone; not traced), 35 pictures on the
-      looks page (five looked at by the session). Four questions on the
-      work page: the look (`q-p6-band-look`), the forward tee's carry
-      (`q-p6-band-carry`), the deserts (`q-p6-band-deserts`), the full
-      looks page (`q-p6-looks-full`). The owner's
+      looks page (five looked at by the session). **Its four questions
+      were answered on the work page on 8 December 2026, 12:57 to 12:58
+      pm:** the look, "B: Right, and bare rock should stay back from the
+      fairways (a ball on rock bounces hard)" (the look stands; the rock
+      change is its own generator bump, under *Next* below); the forward
+      tee's carry, "A: Leave it: the natural ground is not interrupted,
+      as I asked" (left, and not raised again at the tee rework); the
+      deserts, "A: Yes, the deserts keep their lawns"; the full looks
+      page, "A: Start a second looks page for new pictures; leave this
+      one whole". The owner's
       answer on 121 ("C: Tees right; take that band away, wild ground right
       up to the mown grass (harder to play)"), widened that night: "for all
       BIOMES we let the natural land come up against the semi rough and
@@ -2383,13 +2389,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         Proposed if it shows: no `carryFade` on a land-first hole (a frame
         measurement owed). Left at the session's ruling.
       - Pictures for the owner, owed (the session's).
-    **Next:** the owner's answers on 123's four questions (the frame
-    measurement at 123 is done: above); then Mountain, Badlands and
+    **Next:** bare rock back from the fairways, at the owner's answer of
+    8 December 2026 (not built yet; its own generator bump: along a hole
+    and round its green the kinds a ball bounces as hard on as rock keep
+    their gates as at generator 122, every other kind stays open as at
+    123, round the tees stays as at 121; which kinds, PLACED from the
+    ball's surface table; pictures go onto a second looks page); then
+    Mountain, Badlands and
     California Coast (batch (d); a draft plan read from the code, not
     checked, is local at `docs/studies/fairway-1-0/batch-d-plan.md`: it
-    proposes Badlands, California Coast, Mountain, and says an answer
-    that keeps bare rock back from the fairways is built before the
-    batch), then step 11, the
+    proposes Badlands, California Coast, Mountain), then step 11, the
     old path's removal. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of

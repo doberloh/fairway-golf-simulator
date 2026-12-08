@@ -128,13 +128,23 @@ RULES_HISTORY.md, *The 1.0 work*.
   mowed grass around the green also, not right up against the green
   surface"; "i don't want natural land replacing ALL rough, but we should
   not interrupt it at default settings"). Each landscape's own ground
-  (native grass, heather, sand, rock, marsh) grows wherever its own
+  (native grass, heather, sand, marsh) grows wherever its own
   pattern puts it, up to the first cut beside a fairway and the mown
   collar round a green; plain rough fills where it does not grow; a
-  generator setting brings the band of rough back. The session's
-  readings, the owner's to overrule: the two deserts keep their lawns
-  (there the desert floor would replace all the rough), and trees are not
-  moved closer.
+  generator setting brings the band of rough back. **Bare rock stays
+  back from the fairways** (the owner, 8 December 2026, on the work page,
+  asked whether the look was right: "B: Right, and bare rock should stay
+  back from the fairways (a ball on rock bounces hard)"): it keeps the
+  distance it had before the band went. **The two deserts keep their
+  lawns** (the same day, on the page: "A: Yes, the deserts keep their
+  lawns"; there the desert floor would replace all the rough). **The
+  forward tee's longer carry over natural ground is left** (the same
+  day: "A: Leave it: the natural ground is not interrupted, as I
+  asked"), and is not raised again. The session's readings, the owner's
+  to overrule: trees are not moved closer; "bare rock" is every ground a
+  ball bounces as hard on as rock; rock stays back from the green as
+  from the fairway, and round the tees stays as the owner accepted on 7
+  December.
 - **Spend the session's own tokens sparingly, and delegate as much as can
   be** (the owner, 29 November 2026: "I'm very concerned about not finishing
   this work with the tokens i have while using fable ... delegate as much as
