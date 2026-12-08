@@ -30868,10 +30868,71 @@ owner** (work page): the look (`q-p6-band-look`); the forward tee's carry over
 natural ground, uncapped at the default (`q-p6-band-carry`; the session
 recommends moving the forward tee up at the tee rework); the deserts keeping
 their lawns (`q-p6-band-deserts`); and the full looks page
-(`q-p6-looks-full`). **Frames**: owed (more long grass is drawn beside the
-holes), measured in one job started after the gate, with the Lowcountry's owed
-since 122; figures in their own paragraph when it ends. Nobody has played it;
-no person has tried the setting in the menu (smoke opens the menus).
+(`q-p6-looks-full`). **Frames**: measured in one job after the gate, with the
+Lowcountry's owed since 122; the next paragraph. Nobody has played it; no
+person has tried the setting in the menu (smoke opens the menus).
+
+**Frames at 123 (8 December 2026, 3:15 to 6:11 am).** `tools/frame-ab.mjs`,
+four rounds, 400 frames after 600 of settling, all nine tees and the overview,
+the card free and nothing beside it, one job of 26 runs (scratch
+`frames-123.mjs`; all exit 0). **The total, `bench/ab/6-before` (A) against
+`bench/ab/6-123` (B)**, the best-load line, mean of the ten spots; the two
+builds lay out different holes, so single spots swing (from -34% to +54%) and
+only the mean compares like with like:
+
+| | Ultra | High | Medium | Low | Phone |
+|---|---|---|---|---|---|
+| Lowcountry and Gulf | 2.43 to 2.27 ms, -6.7% | 1.98 to 1.90, -3.7% | 1.23 to 1.19, -3.3% | 0.67 to 0.64, -4.6% | 0.35 to 0.34, -1.7% |
+| Seaside Links | 2.06 to 2.22, **+7.5%** | 1.96 to 2.03, **+3.7%** | 1.13 to 1.18, **+4.6%** | 0.56 to 0.57, +1.6% | 0.32 to 0.33, **+4.1%** |
+| Florida Palms | 1.92 to 1.72, -10.2% | 1.58 to 1.43, -9.9% | 1.04 to 0.93, -9.9% | 0.53 to 0.46, -14.5% | 0.32 to 0.32, -0.9% |
+| Hawaiian Resort | 2.23 to 1.93, -13.4% | 1.78 to 1.62, -9.1% | 1.06 to 1.02, -3.7% | 0.53 to 0.49, -7.7% | 0.34 to 0.34, 0.0% |
+
+Thirteen of twenty faster than before piece 6 (3.3 to 14.5%), three level
+(under 2%), **four slower, all Seaside Links: 3.7 to 7.5%**, under the 10% the
+session placed as massive, so noted for the owner's end-of-piece review and
+not chased. Seaside read 4.1% faster on Ultra and level on Medium at 113
+(*Step 9 against the game before piece 6*); since then 121 opened the ground
+round its tees and 123 the ground beside its holes. Its old build's mean read
+2.95 ms on Ultra in that job and 2.06 ms in this one, so Seaside's totals
+scatter between jobs more than the others' (its loads run in two modes; many
+of its spots never have the card as their limit: 80 to 100% busy on Ultra).
+Its tee 2 is again the one view that stands out (+43% Ultra, +24% High, +51%
+Medium, +54% Low, +35% Phone; at 113 +61% and +44%); not traced. **The
+Lowcountry with 122's water among the holes** is faster than before piece 6
+on four tiers and level on Phone (it read +7.1% there at 120; -1.7% now, on a
+frame of a third of a millisecond with the card a third busy), but has given
+back about half of what it showed at 120 (-11.9, -12.2, -11.2, -14.8% then);
+one job for 121, 122 and 123 together, so the share of each is not known.
+**This step alone, `bench/ab/6-122` (A) against `6-123` (B)**, the same holes
+on both sides (single spots within a few percent), the best-load line, mean of
+spots:
+
+| | Ultra | Medium | Phone |
+|---|---|---|---|
+| Seaside Links | 2.13 to 2.18 ms, **+2.2%** (spots -2.1 to +8.2%) | 1.16 to 1.19, **+2.8%** (+0.4 to +4.7%) | 0.33 to 0.34, +1.5% |
+| Florida Palms | 1.73 to 1.73, -0.1% | 0.93 to 0.95, +1.5% | 0.30 to 0.31, +1.7% |
+
+So taking the band away costs Seaside about 2 to 3% (more dune grass is drawn
+beside its holes) and is level on Florida Palms. It is a look the owner asked
+for; under piece 6's terms it is noted and not chased, and it was not
+repeated. **The slowest frames** (the 95th percentile of the frame, not the
+rule's line) read 10 to 26% longer against before piece 6 on Low and Phone on
+the Lowcountry, Florida Palms and Hawaiian Resort (for example Hawaiian Resort
+on Low 1.40 to 1.76 ms), while the same runs' best-load lines read level or
+faster; in the step runs it moved both ways (-7 to +19%), so it is not this
+step's; not traced. **The wait for the tool's 9-hole course inside the game**
+(median of four loads, B against A, Ultra, High, Medium, Low, Phone): the
+Lowcountry 13.02 to 13.76 s, 13.72 to 15.33, 12.92 to 15.56, 14.75 to 16.42,
+17.02 to 20.21; Seaside 16.45 to 17.83, 17.17 to 18.90, 13.16 to 15.85, 12.83
+to 15.08, 11.88 to 14.29; Florida Palms 11.22 to 12.27, 11.41 to 13.54, 15.09
+to 17.82, 10.69 to 13.73, 14.81 to 16.83; Hawaiian Resort 15.27 to 13.72,
+15.05 to 15.04, 15.29 to 17.64, 12.92 to 13.17, 15.33 to 17.90: from 10%
+shorter to 28% longer, mostly one to three seconds longer, under half as long
+again; in the step runs level (Seaside 18.37 to 18.32, 16.23 to 16.56, 15.45
+to 15.23). Not measured: Hawaiian Resort and the Lowcountry for this step
+alone; High and Low for this step alone; the other six landscapes the step
+opened (Prairie, Southern Pines, Classic Parkland, the Pacific Northwest, the
+Redwood Coast, Northern Woods) at 123; an 18-hole course in the game.
 
 ### Tee complexes
 

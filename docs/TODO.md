@@ -2236,13 +2236,24 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       Figures: RESEARCH.md, *The band of rough along the fairways taken
       away (generator 123)*, with *The gate at 123*. **Not seen by the
       owner, not played, the setting not tried in the menu by a person;
-      frames being measured (one job, with the Lowcountry's owed since
-      122).**
+      frames measured (below).**
       **Open from it:**
-      - **Frames owed**: the long grass +2 to 14% and the carpet round the
-        ball up to +36% where native grass meets the holes (Node counts,
-        RESEARCH); a frame measurement on Low, High and Phone. The colony
-        budget in tests/carpet-wiring was re-pinned from the measurement
+      - **Frames, measured 8 December 2026 (3:15 to 6:11 am, the card
+        free; RESEARCH.md, *Frames at 123*)**, for the owner's
+        end-of-piece review, not chased. Against the build before piece 6
+        (the best-load line, mean of ten spots, five tiers): the
+        Lowcountry 1.7 to 6.7% faster (122's water included; it read 11 to
+        15% faster at 120), Florida Palms 0.9 to 14.5% faster, Hawaiian
+        Resort level to 13.4% faster, **Seaside Links 1.6 to 7.5% slower
+        on every tier** (Ultra +7.5%; it read 4.1% faster at 113; its tee
+        2 again +24 to +54%, not traced). This step by itself (122
+        against 123, the same holes): Seaside +2.2% Ultra, +2.8% Medium,
+        +1.5% Phone; Florida Palms level. Nothing past the 10% placed as
+        massive. The slowest frames (95th percentile) on Low and Phone
+        read 10 to 26% longer than before piece 6 on three landscapes;
+        not this step's, not traced. Not measured: the other six opened
+        landscapes at 123, an 18-hole course in the game. The colony
+        budget in tests/carpet-wiring was re-pinned from the Node counts
         (Florida Palms 197,868, Hawaiian Resort 383,396).
       - **Deadfall keeps 8 m off the holes** (vegetation.js), as before.
       - **The setting in the menu not seen**: schema tests pass; the
@@ -2369,9 +2380,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         Proposed if it shows: no `carryFade` on a land-first hole (a frame
         measurement owed). Left at the session's ruling.
       - Pictures for the owner, owed (the session's).
-    **Next:** the frame measurement at 123 (the Lowcountry, Seaside
-    Links, Florida Palms, Hawaiian Resort; in hand); the owner's answers
-    on 123's four questions; then Mountain, Badlands and California Coast (batch (d)), then step 11, the
+    **Next:** the owner's answers on 123's four questions (the frame
+    measurement at 123 is done: above); then Mountain, Badlands and
+    California Coast (batch (d); a draft plan read from the code, not
+    checked, is local at `docs/studies/fairway-1-0/batch-d-plan.md`: it
+    proposes Badlands, California Coast, Mountain, and says an answer
+    that keeps bare rock back from the fairways is built before the
+    batch), then step 11, the
     old path's removal. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
