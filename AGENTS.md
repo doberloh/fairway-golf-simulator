@@ -140,11 +140,14 @@ RULES_HISTORY.md, *The 1.0 work*.
   lawns"; there the desert floor would replace all the rough). **The
   forward tee's longer carry over natural ground is left** (the same
   day: "A: Leave it: the natural ground is not interrupted, as I
-  asked"), and is not raised again. The session's readings, the owner's
-  to overrule: trees are not moved closer; "bare rock" is every ground a
-  ball bounces as hard on as rock; rock stays back from the green as
-  from the fairway, and round the tees stays as the owner accepted on 7
-  December.
+  asked"), and is not raised again. **Only rock is held back** (the same
+  day, on the page, asked whether loose scree and baked hardpan should
+  stay back too on Mountain and Badlands: "A: Only rock stays back;
+  scree and hardpan come up to the grass like other natural ground");
+  in the code that is rock and coral rock, the grounds the ball's table
+  marks hard. The session's readings, the owner's to overrule: trees are
+  not moved closer; rock stays back from the green as from the fairway,
+  and round the tees stays as the owner accepted on 7 December.
 - **Spend the session's own tokens sparingly, and delegate as much as can
   be** (the owner, 29 November 2026: "I'm very concerned about not finishing
   this work with the tokens i have while using fable ... delegate as much as

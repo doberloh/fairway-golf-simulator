@@ -30984,8 +30984,11 @@ round the tees every kind, rock included, still opens on the 121 nose (the owner
 accepted the tees on 7 December). With the border on, the world is 122's as
 before.
 
-**Which kinds are hard** (carry-ground.js `HARD_GROUND`; PLACED, the reading of
-"bare rock"): not by name, but every natural ground the ball's surface table
+**Which kinds are hard** (carry-ground.js `HARD_GROUND`; PLACED as the reading of
+"bare rock", then confirmed by the owner on the work page, 8 December 2026, 3:00
+pm, asked whether scree and hardpan should stay back too on Mountain and
+Badlands: "A: Only rock stays back; scree and hardpan come up to the grass like
+other natural ground"): not by name, but every natural ground the ball's surface table
 (grounds.js GROUNDS, read by bounce.js and turf.js) marks `turf.hard` -- a bounce
 with no tilt and its full restitution at every speed. That is **rock** (restitution
 e0 .62 at a slow landing, eHi .55 at a fast one) and **coral rock** (.55, .50).

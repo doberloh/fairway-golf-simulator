@@ -2410,11 +2410,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       (generator 124)*.
       - To check: the owner's look at the pictures; a frame measurement
         on the Redwood Coast and Northern Woods (owed, the session's).
-      - **Scree and hardpan are not hard by the table** (scree .30/.15,
-        hardpan .55/.22 against rock's .62/.55), so on Mountain and
-        Badlands they would come up to the mown grass when those switch
-        to land first. The session's reading; to be put to the owner
-        with batch (d)'s pictures.
+      - **Scree and hardpan are not held back, at the owner's word** (8
+        December 2026, 3:00 pm, on the work page: "A: Only rock stays
+        back; scree and hardpan come up to the grass like other natural
+        ground"): by the table they are not hard (scree .30/.15, hardpan
+        .55/.22 against rock's .62/.55), so on Mountain and Badlands
+        they come up to the mown grass when those switch to land first.
+        Nothing to build.
     **Next:** Mountain, Badlands and
     California Coast (batch (d); a draft plan read from the code, not
     checked, is local at `docs/studies/fairway-1-0/batch-d-plan.md`: it
