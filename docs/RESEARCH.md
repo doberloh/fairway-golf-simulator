@@ -30833,8 +30833,45 @@ Resort, Florida Palms, Northern Woods, the Lowcountry, the Pacific Northwest,
 Classic Parkland and Desert Resort, and the tee-1 views of Florida Palms, Northern
 Woods, the Pacific Northwest, the Redwood Coast, Classic Parkland and Desert Resort.
 
-Not measured: frames, the game's own wait, the whole suite, smoke; the Rough
-border switch not seen in the menu; not played.
+Not measured by the builder: frames, the game's own wait, the whole suite,
+smoke; the Rough border switch not seen in the menu; not played.
+
+**The gate at 123 (8 December 2026, ended 3:14 am).** The change was read by
+the session. **The whole suite** twice: at the first build (the band open past
+the nose, some kinds closed) 2,381 tests, the seven known reds and
+tests/landscape-biomes (a tree on ground that refuses trees: the reason plants
+are now decided on the 122 surface and then dropped where the real ground
+refuses them; that test was not touched and passes); at the final code 2,383
+tests, the seven known reds and tests/tee-corridor ("the corridor rejects
+candidates without thinning the forest": the Redwood Coast 2,212 of 2,223, the
+eleven trees the bare rock by the holes now refuses). That test is about the
+launch corridor, so it was re-keyed by the session, not loosened, to read the
+course with the rough border on, where no tree is dropped and the count is the
+target (reason in the test; tests/band-open holds the default's plants). The
+fingerprint clean after the save. Committed as b10b0a0d (2:55 am). **The whole
+smoke run** on the build at 123 (no game on the card, 857 s): 55 of 55, with
+`online-group` failing in the shared run and passing alone (it has done so
+before; online play is not touched by this change; not traced). **Pictures**:
+35 of the builder's 61 on the looks page (`p6-123-f1` to `-f4` and
+`p6-123-border`; the page holds 512 files a version and is full, the other 26
+are local). The session looked at five: Seaside Links from above (the dune
+grass reaches the fairways where it grows), low along its 3rd (straw against
+the first cut) and from its 1st tee (dune grass from the tee to the fairway,
+short across the line of play, where `carryFade` keeps it low: it reads as
+flat straw, not as a band); Southern Pines low along its 3rd (no waste beside
+that fairway: its field is not there); a green on the Lowcountry (the collar,
+rough, cordgrass at the wood's edge). The session's diff tool
+(`bench/shots/diff-two.mjs`, scratch) counts a pixel that moves by more than
+24 in a channel, which hid Seaside's change (straw against pale rough); at 8
+the change hugs every fairway (the builder's figures above). **Put to the
+owner** (work page): the look (`q-p6-band-look`); the forward tee's carry over
+natural ground, uncapped at the default (`q-p6-band-carry`; the session
+recommends moving the forward tee up at the tee rework); the deserts keeping
+their lawns (`q-p6-band-deserts`); and the full looks page
+(`q-p6-looks-full`). **Frames**: owed (more long grass is drawn beside the
+holes), measured in one job started after the gate, with the Lowcountry's owed
+since 122; figures in their own paragraph when it ends. Nobody has played it;
+no person has tried the setting in the menu (smoke opens the menus).
 
 ### Tee complexes
 

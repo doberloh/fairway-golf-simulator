@@ -2187,8 +2187,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     up, so those are thought sound, not proved.
     - **The band of plain rough taken away, the whole hole open, on every
       land-first landscape but the deserts, with a Rough border setting to
-      keep it (generator 123, schema 51, the night of 7 to 8 December
-      2026): built, not committed, not through the gate.** The owner's
+      keep it (generator 123, schema 51, b10b0a0d, the night of 7 to 8
+      December 2026): on the branch, through the gate, pictured, and put
+      to the owner.** Through the gate: the whole suite (2,383 tests, the
+      seven known reds; tests/tee-corridor re-keyed to the border on, its
+      reason written), the whole smoke run 55 of 55 (`online-group` failed
+      beside the others and passed alone; not traced), 35 pictures on the
+      looks page (five looked at by the session). Four questions on the
+      work page: the look (`q-p6-band-look`), the forward tee's carry
+      (`q-p6-band-carry`), the deserts (`q-p6-band-deserts`), the full
+      looks page (`q-p6-looks-full`). The owner's
       answer on 121 ("C: Tees right; take that band away, wild ground right
       up to the mown grass (harder to play)"), widened that night: "for all
       BIOMES we let the natural land come up against the semi rough and
@@ -2226,9 +2234,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       untouched. Fingerprint moved exactly the ten (saved at 123); bench
       level; the wait level to 3% longer. Tests: 333 in 33 files pass.
       Figures: RESEARCH.md, *The band of rough along the fairways taken
-      away (generator 123)*. **Pictured by the builder (p6-123-f1 to -f4,
-      p6-123-border), not seen by the owner, not played; frames not
-      measured; the whole suite and smoke not run.**
+      away (generator 123)*, with *The gate at 123*. **Not seen by the
+      owner, not played, the setting not tried in the menu by a person;
+      frames being measured (one job, with the Lowcountry's owed since
+      122).**
       **Open from it:**
       - **Frames owed**: the long grass +2 to 14% and the carpet round the
         ball up to +36% where native grass meets the holes (Node counts,
@@ -2360,9 +2369,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         Proposed if it shows: no `carryFade` on a land-first hole (a frame
         measurement owed). Left at the session's ruling.
       - Pictures for the owner, owed (the session's).
-    **Next:** generator 123 through the gate (built, above);
-    the Lowcountry's frame measurement at 122 (owed; the owner kept the
-    water and its wait); then Mountain, Badlands and California Coast (batch (d)), then step 11, the
+    **Next:** the frame measurement at 123 (the Lowcountry, Seaside
+    Links, Florida Palms, Hawaiian Resort; in hand); the owner's answers
+    on 123's four questions; then Mountain, Badlands and California Coast (batch (d)), then step 11, the
     old path's removal. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
