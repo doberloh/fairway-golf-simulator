@@ -2179,9 +2179,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     to miss the ground workers (RESEARCH.md, *The swap that missed the
     ground workers*); a swapped generation file is what the fault mixed
     up, so those are thought sound, not proved.
-    - **The Lowcountry's water in among the holes, and more of it: built
-      and measured, not yet through the gate (generator 122, 7 December
-      2026)** (the owner on the 120 pictures, work page, 2:42 pm: "The
+    - **The Lowcountry's water in among the holes, and more of it: on
+      the branch, through the gate, and its wait put to the owner
+      (generator 122, ab02711b, 7 December 2026)**. Through the gate: the
+      whole suite (2,375 tests, the seven known reds), the whole smoke
+      run 55 of 55, 12 pictures on the looks page (one looked at by the
+      session). The question is `q-p6-lowgulf-water` on the work page
+      (keep it; keep it and cut the wait now; keep it and note the wait
+      for the end of the piece, recommended; not right yet). **Until it
+      is answered nothing more is built on the Lowcountry's water, and
+      its frame measurement, owed, waits.** (The owner on the 120 pictures, work page, 2:42 pm: "The
       shapes of the water look good now. But I would like that water to
       be brought in amongst the holes instead of being out of play. we
       can also add more of them."). Inland creeks, the 120 trunks with
@@ -2208,8 +2215,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         against 4.73-4.80 at 121 (+26%) and 3.83-3.90 before piece 6
         (+55%), after the plain savings (output unchanged). Mostly
         `nearest()`, the corridor gate, asked once per land sample in a
-        creek's strip; a coarser gate would change the design. For the
-        session.
+        creek's strip; a coarser gate would change the design. Put to
+        the owner (`q-p6-lowgulf-water`).
       - tests/turf-ease re-keyed at the session's ruling: off the mown
         ground the Lowcountry's `land` is `full` with the inland creeks
         laid by the same `tideInlandOf` and `inlandGate`.
@@ -2224,8 +2231,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - From the tees no open water shows on any of the nine views
         (`p6-lg-w1`); the water lies low under the rough's line.
     - **The ground round the tees opened and the strip softened are on the
-      branch, pictured, and put to the owner (generator 121, be16b6a4, 7
-      December 2026)**. Through the gate: the whole suite (2,374 tests,
+      branch, and the owner called the tees right (generator 121,
+      be16b6a4, 7 December 2026)**: "C: Tees right; take that band away,
+      wild ground right up to the mown grass (harder to play)" (work
+      page, `q-p6-tees-open`, 4:50 pm). The band's removal is generator
+      123, in work. Through the gate: the whole suite (2,374 tests,
       the seven known reds), the whole smoke run 55 of 55 (`weather-wind`
       failed beside the others and passed alone; not traced), 31 pictures
       on the looks page; the question is `q-p6-tees-open` on the work
@@ -2258,8 +2268,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         greens**: on the Lowcountry, Prairie and Seaside the landscape's
         own ground stops at the fairway's corridor in a band of plain
         rough the corridor's shape (seen in the land-air pictures). The
-        owner's ask was the tees; whether the same is wanted along the
-        holes is a question for them.
+        owner's ask was the tees; asked, they chose the band taken away
+        (above): generator 123, in work, with the session's readings
+        (deserts keep their lawns, trees not moved closer, rock and scree
+        stay back, the Lowcountry left as it is; RESEARCH.md, *The gate
+        at 122*).
       - **The short-grass band (vegetation.js `carryFade`)**: native grass
         is kept short inside the corridor from 30 m behind the tee to the
         turf; not clearly seen as a band in the pictures taken (they are
@@ -2267,11 +2280,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         Proposed if it shows: no `carryFade` on a land-first hole (a frame
         measurement owed). Left at the session's ruling.
       - Pictures for the owner, owed (the session's).
-    **Next:** 121 put to the owner (the ground round
-    the tees, and the softened ground between tee and fairway; the
-    owner's answer on the latter: "A: Soften it: uneven edges and rounded
-    ends, like natural sandy waste"); then the Lowcountry's water among
-    the holes; then Mountain, Badlands and California Coast (batch (d)), then step 11, the
+    **Next:** generator 123, the band of plain rough along the fairways
+    and round the greens taken away (the owner's answer on 121, above);
+    the owner's answer on the Lowcountry's wait (`q-p6-lowgulf-water`),
+    then its frame measurement; then Mountain, Badlands and California Coast (batch (d)), then step 11, the
     old path's removal. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of

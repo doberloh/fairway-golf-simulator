@@ -30567,7 +30567,40 @@ in a creek's strip; cutting it needs a coarser gate (a distance grid or
 cached corridor distances), which would change the design, so it was not
 done; for the session.
 
-Not measured: frames, the game's own wait, the whole suite, smoke.
+Not measured by the builder: frames, the game's own wait, the whole suite,
+smoke.
+
+**The gate at 122 (7 December 2026, ended 5:00 pm).** The change was read
+by the session. The whole suite before the commit (ab02711b, 4:46 pm):
+2,375 tests, the seven known reds; the fingerprint clean. **The whole smoke
+run** on the build at 122 (no game on the card, 702 s): 55 of 55, none
+failing in the shared run this time. **Pictures**: the builder's round
+`p6-lg-w1` (seed FAIRWAY, 9 holes: land-top, land-air, the nine tees), the
+ground as committed; 12 on the looks page with the course at 121 from above
+beside them. The session looked at one, from above: creeks wind between the
+fairways and past the greens. **No frame measurement yet, and one is owed**
+(more water is drawn): it waits for the owner's answer on the wait, since
+the ground may change again. **Put to the owner** (work page,
+`q-p6-lowgulf-water`), because the wait for an 18-hole course passes the
+line PLACED as massive: keep it and the longer wait is fine; keep it and cut
+the wait now; keep it and note the wait for the optimisation pass at the end
+of the piece (the session's recommendation: it is the owner's own rule for
+piece 6, and the session stopped only because its own placed line was
+passed); or not right yet. Nothing said: it stays, and no more is built on
+the Lowcountry's water. Nobody has played it.
+
+**The owner's answer on the tees (work page, `q-p6-tees-open`, 7 December
+2026, 4:50 pm):** "C: Tees right; take that band away, wild ground right up
+to the mown grass (harder to play)". The tees of 121 stand. The band of
+plain rough along the fairways and round the greens is taken away as
+generator 123 (its own section, below, once built). The session's readings,
+told to the owner on the work page as its own and theirs to overrule: the
+two deserts keep their lawns (the owner's ruling of 1 December 2026); trees
+are not moved closer to the fairways; bare rock and scree stay on their
+present gates along the fairways (a hard bounce beside every fairway is
+more than the answer pictured); the Lowcountry is left as it is (its
+cordgrass gate already opens about 2 m from the corridor, and its kind is
+the tidal marsh's own field).
 
 ### Tee complexes
 
