@@ -30422,6 +30422,153 @@ still not right; nothing said, it stays. Not judged: `carryFade`'s
 short-grass band round the tees (needs a low view across a tee). Nobody
 has played it.
 
+### The Lowcountry's water in among the holes (generator 122)
+
+7 December 2026, the owner on the 120 pictures (work page, 2:42 pm): "The
+shapes of the water look good now. But I would like that water to be
+brought in amongst the holes instead of being out of play. we can also
+add more of them." The session's limits (PLACED, the session's): the
+120 creek shapes kept; no forced carry (no water on a hole's line from
+tee to green); nothing mown, no pad or green on water or under 0.9 m;
+no fairway cut under 17 m; on W01-W40 rung 4 on at most 2 of 40 at 9
+holes and 4 at 18; the marsh and the cordgrass unchanged; the finder
+frozen. No outside source; every number PLACED.
+
+**Why the water was out of play**: every creek lay in the marsh's core,
+which the finder keeps the holes out of, so creek water came within 30 m
+of a fairway's edge or a green on 12% of holes at 9 holes and 11% at 18
+(W01-W40, built; 43 of 360 and 80 of 720).
+
+**Route (a), tried first and dropped: creeks the finder sees.** The same
+trunks allowed out of the core onto the hammock where a 300 m noise passes
+.5, the water and a margin round it closed to the finder (`rangeShareOf`,
+as the marsh). The finder then lays holes round the water, but narrow
+closed ribbons everywhere cost it dearly (W01-W40, the holes found on the
+land model; in play measured on the model's water against the holes'
+uncut widths, 18% and 17% at 121 on that measure):
+
+| margin (noise units) | rung 4, 9 / 18 holes | in play, 9 / 18 |
+|---|---|---|
+| none (121) | 0 / 1 | 18% / 17% |
+| .17 (about 25 m) | 15 / 27 | 30% / 33% |
+| .12 | 12 / 18 | 36% / 36% |
+
+Far over the limits, for a third of holes in play: the finder refuses a
+disc centre on closed ground, and a property crossed by ribbons leaves
+it too little room. (As the marsh fingers at 119 did.)
+
+**Route (b), taken: creeks laid after the holes.** The inland creeks are
+not in the land model; course.js `land` lays them (landforms.js
+`tideInlandOf`) on the land-first ground after the holes are found, open
+from `clear[0]` m outside a corridor's envelope (`nearest().d`: the
+hole's widest side plus the semi-rough, round the green, past the tees)
+over `clear[1]` m. So the finder, the holes, the tees and greens and the
+ground they were found on are exactly 121's (rungs identical on all 80),
+and no creek lies on or across a hole's corridor; between a green and
+the next tee it may. They are the 120 trunks with the 120 shape (same
+`scale`, `width`, `warp`, breaks, `endCut`, `minWidth`, `profile`,
+`bank`), run where a noise of `inland.scale` 300 m passes `inland.at`
+.3 (over .05). Out of the marsh a creek would cut a 6 m trench from the
+hammock to `tide.bed`, so the ground beside it is first laid down to the
+marsh's platform (1.9 m) over `inland.valley` [1.5, 4] times its
+half-width -- a strip of low marsh -- and the creek cut from that, as in
+the marsh. A run that reaches a hole's clearance ends there (its water
+closes as the gate shuts, over 4 m). The marsh, its creeks, the
+cordgrass and the hole finder are unchanged; `rangeShareOf` reads the
+marsh alone, as before.
+
+Density, on ten seeds first (W01-W10, 9 holes, built): `inland.at` .5
+put water near 32% of holes, .3 near 58%, 0 (everywhere) near 62%;
+`clear` 5 + 3 m instead of 8 + 4 changed nothing at .3. .3 with 8 + 4
+was taken.
+
+**On the record as built** (W01-W40; 121 in brackets):
+
+| | 9 holes | 18 holes |
+|---|---|---|
+| holes with creek water within 30 m of the fairway's edge or the green | **185 of 360, 51% (43, 12%)** | **387 of 720, 54% (80, 11%)** |
+| water on a hole's line (a carry) | none | none |
+| rung 4 / 2+ rung-3 courses | 0 / 1 (the same) | 1: W05 / 3 (the same) |
+| play under 0.9 m; corridor mown on the marsh | 0; 0 | 0; 0 |
+| fairways cut under 18 m | none | W20 hole 1, 17.1 m, and W36 hole 7, 17.4 m (as at 120 and 121) |
+
+On the creek-only measure (the level on flat ground 4 m up, the inland
+creeks fully open, an 800 m square): the water 5.45%, 8.14% and 8.59% of
+the square on FAIRWAY, S1, S2 (0.66-2.42% at 120), thread-thin water
+(under 2.5 m across) 0.2-0.3% of it. On the test's seeds (S1-S5): water
+near 49% of holes at 9 holes and 46% at 18.
+
+**The bench** (`--tier quick`: every rule clear; landB, the Lowcountry
+alone, each of S1-S5 built four times, divided by four; every rule
+clear; in brackets the same count at 119, the last time it was taken
+for the Lowcountry alone): at 18 holes landing points tipping to water 0,
+ponds 23 with 2 biting in (34 and 3), landing zones over 15% at a hazard 9
+(10); at 9 holes **landing points tipping to water 16 (0)**, blind tee
+shots 1 (0), landing zones over 15% away from a hazard 6 (0), ponds 10
+(20). The ponds are fewer where creeks take their ground; landings now
+fall toward a creek on some 9-hole holes -- the low-marsh strip's slope
+beside a landing, not water in it (landing points on water 0). Not
+traced seed by seed.
+
+**The wait for an 18-hole course** (`tools/gen-time.mjs lowgulf`, three
+courses, median, card free, nothing beside it; 121 from the committed
+tree under `bench/ab/6-121-src/`): 4.70 and 4.80 s at 121, 6.12 and 6.14 s
+at 122, about 29% longer, before the savings below (`land` asks the
+corridors wherever an inland creek may lie).
+
+**The proof an untouched record is unchanged**: the 121 record read
+through 121's landforms.js and 122's (level, paint, trees, the marsh, the
+finder's field): identical at all 643,204 points compared; `tideInlandOf`
+is null for it. The fingerprint moved Lowcountry and Gulf alone
+(e0dfcd96b975e863 to 5d1e52b2e8dfc636), saved at 122.
+
+**Pictures** (`bench/shots/overhaul/p6-lg-w1`, seed FAIRWAY, 9 holes, the
+working tree; the builder's look, not the owner's): from above and from
+the air, winding creeks now run between the fairways and past the
+greens, with blunt ends where they meet a hole's clearance, beside the
+marsh's own; a few runs cut short by the clearance read as small rounded
+pools beside a hole. From the tees (2 and 3 looked at) the water lies
+low and does not show over the rough. Tees 1 and 4-9 looked at later:
+no open water in view from any of them (tee 8 shows a dark line along
+the cordgrass to the right, possibly a creek's bank, not judged).
+
+**Tests**: tests/lowcountry-marsh passes (7 of 7, its new in-play test
+with a floor of 40%, PLACED from S1-S5's 49% and 46%). Ten related files
+together: 108 tests, 106 pass, 1 todo (the Badlands road, known), **1
+red: tests/turf-ease, the Lowcountry's "kept off it" half**, which holds
+`land` to the land model's `full` to the bit off the mown ground; the
+inland creeks are laid by `land` outside the land model on purpose, so it
+differs where one lies (first at -490, -495, seed FAIRWAY, 9 holes). **Re-keyed
+at the session's ruling** (the inland creeks are a deliberate, named
+exception): where a record has `tide.creeks.inland`, off the mown ground
+`land` must equal, to the bit, the land model's `full` with the inland
+creeks laid on it by the same functions `land` uses (`tideInlandOf`,
+course.js `inlandGate` on `nearest().d`, imported); without them the test
+is as it was. It passes.
+
+**The wait, looked into** (the session asked for it under 15% over 121).
+A processor profile of one 18-hole course (seed gen-time-1): `land`'s own
+time rose from 0.85 s to 1.63 s, of which the inland creeks' test and
+creek about 0.34 s and `nearest()` (the corridor gate) 0.59 s against
+0.16 s; the ground grid's vertices about 0.1 s more where the water adds
+detail. Plain savings taken, the output unchanged (the fingerprint still
+5d1e52b2e8dfc636): the strip test reads the trunk's distance first and
+stops when it is beyond the widest strip can be (exact: fbm lies in [0,
+1)), and one evaluation serves both the test and the creek (`at` then
+`apply`; was `reach` then `level`, the noises twice). **The three waits
+in one sitting** (`tools/gen-time.mjs lowgulf`, 18 holes, three courses,
+median, twice, card free, nothing beside it): before piece 6 (the
+committed tree at generator 105, `git archive 66ab4f98` under
+`bench/ab/6-105-src/`; no source copy of it was there before) 3.83 and
+3.90 s; 121 4.80 and 4.73 s; 122 5.98 and 5.99 s -- **about 26% over
+121 and 55% over before piece 6**, past the half as long again PLACED as
+massive. What remains is mostly `nearest()`, asked once per land sample
+in a creek's strip; cutting it needs a coarser gate (a distance grid or
+cached corridor distances), which would change the design, so it was not
+done; for the session.
+
+Not measured: frames, the game's own wait, the whole suite, smoke.
+
 ### Tee complexes
 
 **Types on real courses.**

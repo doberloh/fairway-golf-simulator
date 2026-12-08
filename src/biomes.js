@@ -1637,7 +1637,8 @@ const TERRAIN = {
  //    (`profile` .3, was .45), so the waterline the ground's grid draws lies on a slope.
  lowgulf: {landform: {type: 'lowland', scale: 300, levee: 1, hollow: 1, swamp: .46, reach: 50, kinds: {a: 'native'}, gates: {a: gate(0, 4)},
   tide: {marsh: 1.9, bed: -2, scale: 260, width: .028, from: .6, to: .68, core: .7, paint: .5,
-   creeks: {scale: 150, width: .03, warp: .18, warpScale: 40, breakScale: 240, breakAt: .33, taper: .25, bank: .3, bankScale: 12, reach: 0, endCut: .03, minWidth: .014, profile: .3}}},
+   creeks: {scale: 150, width: .03, warp: .18, warpScale: 40, breakScale: 240, breakAt: .33, taper: .25, bank: .3, bankScale: 12, reach: 0, endCut: .03, minWidth: .014, profile: .3,
+    inland: {scale: 300, at: .3, valley: [1.5, 4], clear: [8, 4]}}}},
   // LAND FIRST (piece 6, part 1, step 10; generator 117; see Classic Parkland above). The hammock
   // ground between the marsh is nearly flat and must stay shallow: it stands only 4 m up
   // (`baseHeight`), and on a `sea` landscape anything under 0 is sea and under 0.9 m reads as sand,

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {world} from './worlds.mjs';
 import {biomeOf} from '../src/biomes.js';
-import {tideMarshOf, landformOf} from '../src/landforms.js';
+import {tideMarshOf, landformOf, tideInlandOf} from '../src/landforms.js';
 import {layoutCourse, generateWorld, fairwayWidth, MARSH_CUT} from '../src/course.js';
 
 // LOWCOUNTRY AND GULF'S HOLES KEEP OUT OF THE MARSH, AND MANY RUN ALONG ITS EDGE (generator 117;
@@ -139,6 +139,42 @@ test('Lowcountry and Gulf: the high marsh paints and moves nothing; the creeks s
  }
 });
 
+// WATER IN AMONG THE HOLES (generator 122; the owner, 7 December 2026: "I would like that water to be
+// brought in amongst the holes instead of being out of play. we can also add more of them"). The
+// inland creeks (landforms.js `tideInlandOf`, laid by course.js `land` after the holes) on the
+// built courses, S1-S5 at 9 and 18 holes: the share of holes with creek water (the surface 'water'
+// under the sea plane, not a pond or lake) within 30 m of the fairway's edge, every 10 m along both
+// sides and every 3 m out, or within 30 m of the green (a ring every 3 m from 15 m out to 45 m
+// from its centre), against a floor; and no creek water on any hole's centre line from tee to green
+// (no forced carry: the owner leaves those for the pond part). The floor is PLACED from the
+// measurement; the figures are in the comment below the test's name when it was set.
+const IN_PLAY_FLOOR = .4;
+test('Lowcountry and Gulf: creek water lies in among the holes, and across none of them', () => {
+ const lines = [];
+ for (const holes of [9, 18]) {
+  let n = 0, wet = 0;
+  for (const seed of SEEDS) {
+   const w = world({seed, biome: 'lowgulf', holes});
+   const water = (x, z) => w.surface(x, z) === 'water' && w.height(x, z) < 0 && !w.lakeOwner?.(x, z);
+   for (const h of w.holes) {
+    n++;
+    for (let z = 0; z <= h.length; z += 2) { const p = h.toWorld({x: h.center(z), z}); assert.ok(!water(p.x, p.z), `${seed} ${holes} hole ${h.hole + 1}: creek water on its line at ${z} m`); }
+    let near = false;
+    for (let z = (h.mowStart ?? 22); z <= h.length && !near; z += 10) for (const side of [-1, 1]) {
+     const e = fairwayWidth(h, z, 0, side); if (!(e > 0)) continue;
+     for (let d = 0; d <= 30 && !near; d += 3) { const q = h.toWorld({x: h.center(z) + side * (e + d), z}); if (water(q.x, q.z)) near = true; }
+    }
+    const g = h.worldGreen;
+    for (let r = 15; r <= 45 && !near; r += 3) for (let a = 0; a < 24 && !near; a++) if (water(g.x + r * Math.cos(a * Math.PI / 12), g.z + r * Math.sin(a * Math.PI / 12))) near = true;
+    if (near) wet++;
+   }
+  }
+  lines.push(`${holes} holes: ${wet} of ${n} (${(100 * wet / n).toFixed(0)}%)`);
+  assert.ok(wet / n >= IN_PLAY_FLOOR, `${holes} holes: creek water near only ${wet} of ${n} holes`);
+ }
+ console.log(`Lowcountry and Gulf, holes with creek water within 30 m of the fairway or the green: ${lines.join('; ')}`);
+});
+
 // NO THREAD-THIN WATER (generator 120; the owner on the 119 pictures: "The "main sections" of the
 // creeks look good without all of the whispy off shoots"). The recipe's level on flat ground 4 m up,
 // a 1 m grid over an 800 m square: for each water cell its narrowest span (the contiguous water
@@ -150,8 +186,9 @@ test('Lowcountry and Gulf: the high marsh paints and moves nothing; the creeks s
 test('Lowcountry and Gulf: the creeks are water that draws, not threads', () => {
  const bio = biomeOf('lowgulf'), N = 800, THIN = 2.5, lines = [];
  for (const seed of ['FAIRWAY', 'S1', 'S2']) {
-  const r = landformOf(bio, seed), wet = new Uint8Array(N * N);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) wet[j * N + i] = r.level(i - N / 2 + .5, j - N / 2 + .5, 4, 1) < 0 ? 1 : 0;
+  // Since generator 122 the inland creeks too, fully open (no holes): the same shape.
+  const r = landformOf(bio, seed), inl = tideInlandOf(bio.landform, seed), wet = new Uint8Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i - N / 2 + .5, z = j - N / 2 + .5, y = r.level(x, z, 4, 1); wet[j * N + i] = (inl ? inl.level(x, z, y, 1) : y) < 0 ? 1 : 0; }
   const span = (i, j, di, dj) => { let n = 1; for (let a = i + di, b = j + dj; a >= 0 && b >= 0 && a < N && b < N && wet[b * N + a]; a += di, b += dj) n++; for (let a = i - di, b = j - dj; a >= 0 && b >= 0 && a < N && b < N && wet[b * N + a]; a -= di, b -= dj) n++; return n; };
   let water = 0, thin = 0;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {

@@ -34,7 +34,7 @@ import {teeOn} from './tees.js';
 export {BIOMES, biomeOf} from './biomes.js';
 import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
-import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading,tideMarshOf} from './landforms.js';
+import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading,tideMarshOf,tideInlandOf} from './landforms.js';
 import {groveMask} from './groves.js';
 import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus,carryOutline,outlineValue,CARRY_FILL_ROOM,OUTLINE_RAMP} from './carry-ground.js';
 import {standsOf,standSites,choose} from './stands.js';
@@ -245,6 +245,12 @@ export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
 // semi collar does on about half the courses (RESEARCH, generator 117). PLACED: MARSH_CUT .5; the
 // 1 m step along the hole, the 2 m search refined to 0.5 m across it.
 export const MARSH_CUT=.5;
+// THE LOWCOUNTRY'S INLAND CREEKS' GATE FROM PLAY (generator 122): 0 within `clear[0]` m outside a
+// hole's corridor envelope (`nearest().d`), opening over `clear[1]` m. course.js `land` lays the
+// creeks (landforms.js `tideInlandOf`) through it; tests/turf-ease reads the same function.
+export const inlandGate=(d,clear)=>smooth((d-clear[0])/clear[1]);
+// The gate's [clear, ramp] metres for a landscape: its record's `tide.creeks.inland.clear`. PLACED.
+export const inlandClearOf=bio=>bio.landform?.tide?.creeks?.inland?.clear??[8,4];
 function marshCut(holes,share,semi){
  for(const h of holes){
   const z0=Math.floor((h.mowStart??h.fairwayStart??22)-semi-2),z1=Math.ceil(h.length+semi+2),n=z1-z0,lim={};
@@ -1726,6 +1732,8 @@ export function* generateWorldSteps(settings={},options={}){
  // `moved`): the {lift, raw, treeKeep, kinds, gates, ...} shape, the land's
  // own pattern.
  let landform=landM?landM.parts.recipe:landformOf(s.range?{}:bio,s.seed);
+ // The Lowcountry's inland creeks (generator 122), laid by `land` after the holes; null elsewhere.
+ const inlandCreeks=landM?tideInlandOf(bio.landform,s.seed):null,inlandClear=inlandClearOf(bio);
  // A course routed round its ranges (routing.js) was moved to the middle after routing; the ranges
  // move with it, or the holes would land back on them.
  if(!landM&&(landform.longLift||landform.routed)&&routeShift&&(routeShift.x||routeShift.z)){const o=routeShift,F=f=>f&&((x,z,...r)=>f(x+o.x,z+o.z,...r));
@@ -2016,6 +2024,14 @@ export function* generateWorldSteps(settings={},options={}){
    let y=landM.full(x,z);
    if(turfAt){const m=turfAt(x,z);if(m>0)y-=turfEase*m*turfEased(landM.micro(x,z));}
    if(perches.length){const q=perchAt(x,z);if(q)y+=q.lift;}
+   // INLAND CREEKS AMONG THE HOLES (generator 122; landforms.js `tideInlandOf`; the owner: "I would
+   // like that water to be brought in amongst the holes"): the one term here that reads a corridor
+   // distance. Laid after the holes are found, never in the land model, so the finder and the holes
+   // do not move; open from `inland.clear[0]` m outside a corridor's envelope (`nearest().d`, its
+   // widest side plus the semi-rough, round the green and past the tees) over `inland.clear[1]` m,
+   // so no creek water lies on or across a hole's corridor and a run near one ends there. Only where
+   // a creek may lie (`reach`) is the corridor asked. Lowcountry and Gulf only.
+   if(inlandCreeks){const wx=x+laid.shift.x,wz=z+laid.shift.z,a=inlandCreeks.at(wx,wz);if(a){n??=nearest(x,z);y=inlandCreeks.apply(a,wx,wz,y,inlandGate(n.d,inlandClear));}}
    // The coast is the land model's (its own line and wave, the fall over its `shore`), with the
    // beach (`foreshore`) laid on as before.
    if(landM.coast){const coast=landM.coast.share(x,z);y=foreshore(y*(1-coast)-s.waterMax*coast,coast);}

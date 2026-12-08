@@ -794,42 +794,22 @@ const RECIPES = {
   // One function, read by the level (heights, so water, paint and the lie) and the trees, as
   // before. Absent: the creeks are exactly 117's. Every number PLACED where set.
   const K = t.creeks;
+  // The creeks' shape, shared with the inland creeks course.js lays after the holes (generator 122,
+  // `tideInlandOf`, below the recipes).
+  const kit = K ? tideCreeksOf(o, seed) : null;
   if (K) {
-   const sw = saltOf(seed, 'tidewarp'), sb = saltOf(seed, 'tidebank'), sk = saltOf(seed, 'tidebreak');
-   const line = (x, z, scale, salt) => {
-    const wx = (fbm(x / (scale * 2.2), z / (scale * 2.2), salt + 2, 2) - .5) * 2 + K.warp * (fbm(x / K.warpScale, z / K.warpScale, sw + salt, 2) - .5);
-    const wz = K.warp * (fbm(x / K.warpScale + 7.3, z / K.warpScale - 3.1, sw + salt + 1, 2) - .5);
-    return Math.abs(fbm(x / scale + wx, z / scale + wz, salt, 2) - .5);
-   };
-   creek = (x, z, mk = marsh(x, z)) => {
-    const k = coreOf(mk);
-    if (k <= 0) return 0;
-    const nb = fbm(x / K.breakScale, z / K.breakScale, sk, 2);
-    const run = smooth(K.breakAt, K.breakAt + K.taper, nb);
-    if (run <= 0) return 0;
-    const rough = 1 + K.bank * 2 * (fbm(x / K.bankScale, z / K.bankScale, sb, 2) - .5);
+   const {line} = kit;
+   creek = (x, z, mk = marsh(x, z), k = coreOf(mk)) => {
     // GENERATOR 120 (the owner: "The "main sections" of the creeks look good without all of the
-    // whispy off shoots ... some sharp edges on the shore ... Smooth those out slightly"). Three
-    // optional fields; absent, the creek is 119's:
-    //  - `endCut` (noise units of the break noise): a run ends where the break noise crosses
-    //    `breakAt` + `endCut` / 2, at its own width, instead of tapering its width to a thread over
-    //    `taper` -- a closed, blunt end of water, not a line;
-    //  - `minWidth` (noise units): where the trunk is narrower than this it is not drawn at all
-    //    (closed over the next 15% of it), so a narrowing toward the marsh's edge ends in water
-    //    that still draws, not a thread; thin water is removed, never widened;
-    //  - `profile`: the share of the half-width that is the creek's flat bed (119: .45). Lower, the
-    //    bank is longer and gentler, so the waterline the ground's grid draws lies on a slope it
-    //    can follow and its corners soften.
-    const cut = K.endCut ? smooth(K.breakAt, K.breakAt + K.endCut, nb) : 1;
-    const w = K.width * (.7 + .6 * fbm(x / 500, z / 500, s3 + 5, 2)) * rough * (K.endCut ? 1 : run) * (.35 + .65 * k);
-    const keep = K.minWidth ? smooth(K.minWidth, K.minWidth * 1.15, w) : 1;
-    if (cut * keep <= 0) return 0;
-    const dT = line(x, z, K.scale, s3);
-    const trunk = (1 - smooth(w * (K.profile ?? .45), w, dT)) * cut * keep;
+    // whispy off shoots ... some sharp edges on the shore ... Smooth those out slightly"): the
+    // trunk's `endCut`, `minWidth` and `profile`, in `tideCreeksOf` (below the recipes).
+    const p = kit.parts(x, z, k);
+    if (!p) return 0;
+    const trunk = (1 - smooth(p.w * (K.profile ?? .45), p.w, p.dT)) * p.cut * p.keep;
     if (!(K.reach > 0)) return trunk;
-    const near = 1 - smooth(K.reach * .5, K.reach, dT);
+    const near = 1 - smooth(K.reach * .5, K.reach, p.dT);
     if (near <= 0) return trunk;
-    const wb = w * K.branchWidth * near, dB = line(x, z, K.scale * K.branchScale, s4);
+    const wb = p.w * K.branchWidth * near, dB = line(x, z, K.scale * K.branchScale, s4);
     return Math.max(trunk, .85 * (1 - smooth(wb * .45, wb, dB)));
    };
   }
@@ -840,7 +820,7 @@ const RECIPES = {
    if (m <= 0) return y;
    const flat = y + (t.marsh + .3 * (fbm(x / 60, z / 60, s3 + 7, 2) - .5) - y) * m;
    const k = coreOf(mk);
-   const c = k > 0 ? creek(x, z, mk) * k * fade : 0;
+   const c = k > 0 ? creek(x, z, mk, k) * k * fade : 0;
    return c > 0 ? flat + (t.bed - flat) * c : flat;
   };
   // The marsh's cordgrass is the native paint (channel a). THE HIGH MARSH (`tide.paint`, optional;
@@ -1002,6 +982,89 @@ export function tideMarshOf(o, seed, lower) {
  // holes' hull; RESEARCH.md, generator 119.)
  const s2 = saltOf(seed, 'swamp'), from = lower ?? t.from ?? o.swamp, to = t.to ?? o.swamp + .1;
  return (x, z) => smooth(from, to, fbm(x / 180, z / 180, s2, 3));
+}
+
+// THE CREEKS' SHAPE (generator 120's `tide.creeks`), one function for the recipe, the hole finder
+// and course.js's cut, so the three cannot disagree. `parts(x, z, k)`: the trunk at (x, z) for a
+// region share k (0..1: the marsh's core, or the inland region) -- its half-width `w` and distance
+// `dT` from its line (noise units), its blunt end `cut` and thin-water `keep` -- or null where no
+// creek can be. The computation is 120's, unchanged.
+export function tideCreeksOf(o, seed) {
+ const t = o?.tide, K = t?.creeks;
+ if (o?.type !== 'lowland' || !K) return null;
+ const s3 = saltOf(seed, 'tidecreek'), sw = saltOf(seed, 'tidewarp'), sb = saltOf(seed, 'tidebank'), sk = saltOf(seed, 'tidebreak');
+ const line = (x, z, scale, salt) => {
+  const wx = (fbm(x / (scale * 2.2), z / (scale * 2.2), salt + 2, 2) - .5) * 2 + K.warp * (fbm(x / K.warpScale, z / K.warpScale, sw + salt, 2) - .5);
+  const wz = K.warp * (fbm(x / K.warpScale + 7.3, z / K.warpScale - 3.1, sw + salt + 1, 2) - .5);
+  return Math.abs(fbm(x / scale + wx, z / scale + wz, salt, 2) - .5);
+ };
+ // `dT0`: the line's distance when a caller has it already (the inland creeks', below); the same
+ // number `line` gives.
+ const parts = (x, z, k, dT0) => {
+  if (k <= 0) return null;
+  const nb = fbm(x / K.breakScale, z / K.breakScale, sk, 2);
+  const run = smooth(K.breakAt, K.breakAt + K.taper, nb);
+  if (run <= 0) return null;
+  const rough = 1 + K.bank * 2 * (fbm(x / K.bankScale, z / K.bankScale, sb, 2) - .5);
+  const cut = K.endCut ? smooth(K.breakAt, K.breakAt + K.endCut, nb) : 1;
+  const w = K.width * (.7 + .6 * fbm(x / 500, z / 500, s3 + 5, 2)) * rough * (K.endCut ? 1 : run) * (.35 + .65 * k);
+  const keep = K.minWidth ? smooth(K.minWidth, K.minWidth * 1.15, w) : 1;
+  if (cut * keep <= 0) return null;
+  return {w, dT: dT0 ?? line(x, z, K.scale, s3), cut, keep};
+ };
+ return {line, parts, s3};
+}
+
+// INLAND CREEKS, LAID AFTER THE HOLES (generator 122, `creeks.inland`, optional; the owner, 7
+// December 2026: "I would like that water to be brought in amongst the holes instead of being out
+// of play. we can also add more of them"). The marsh's creeks lie in its core, which the hole
+// finder keeps the holes out of, so they are only ever seen from a distance. These are the same
+// trunks (`tideCreeksOf`, 120's shape: endCut, minWidth, profile, bank), run on the hammock ground
+// wherever a noise of `inland.scale` m passes `inland.at` (over `inland.ramp`), and laid by
+// course.js `land` AFTER the holes are found, `open` (0..1) the gate from play course.js reads off
+// the corridors: they are not in the land model, so the finder, the holes and the heights the holes
+// were found on do not move. Out of the marsh a creek would cut from the hammock, 4 m and more up,
+// straight down to `tide.bed`; so the ground beside it is first laid down to the marsh's platform
+// over `inland.valley` [inner, outer] times the creek's half-width, a strip of low marsh, and the
+// creek cut from that as in the marsh. `level(x, z, y, open)` returns the height; `reach(x, z)` is
+// true where an inland creek or its strip may lie, so course.js asks the corridors only there.
+// Null without `creeks.inland`. Every number PLACED.
+export function tideInlandOf(o, seed) {
+ const t = o?.tide, I = t?.creeks?.inland;
+ if (o?.type !== 'lowland' || !I) return null;
+ const kit = tideCreeksOf(o, seed), K = t.creeks, si = saltOf(seed, 'tideinland'), s3 = saltOf(seed, 'tidecreek');
+ const inland = (x, z) => smooth(I.at, I.at + (I.ramp ?? .05), fbm(x / I.scale, z / I.scale, si, 2));
+ const [v0, v1] = I.valley;
+ // THE CHEAP TEST FIRST (the wait, 7 December 2026): a point is in a creek's strip only if its
+ // distance from the trunk's line is under the widest the strip can be -- `width` at its widest
+ // noise (1.3), roughest bank (1 + `bank`) and the region's full share -- times `valley[1]`; fbm
+ // lies in [0, 1), so the bound is exact. Only then are the break, bank and width noises read.
+ // The result is the same as reading them all (the fingerprint unchanged).
+ const wTop = K.width * 1.3 * (1 + K.bank);
+ // `at(x, z)`: null where no creek or strip may lie, else what `apply` needs -- one evaluation of
+ // the noises for both questions.
+ const at = (x, z) => {
+  const inl = inland(x, z);
+  if (inl <= 0) return null;
+  const dT = kit.line(x, z, K.scale, kit.s3);
+  if (dT >= wTop * (.35 + .65 * inl) * v1) return null;
+  const p = kit.parts(x, z, inl, dT);
+  return p && p.dT < p.w * v1 ? {inl, p} : null;
+ };
+ const apply = (a, x, z, y, open) => {
+  if (!(open > 0)) return y;
+  const {inl, p} = a, g = inl * open;
+  const v = (1 - smooth(p.w * v0, p.w * v1, p.dT)) * smooth(0, .5, p.cut * p.keep) * g;
+  if (v <= 0) return y;
+  const flat = y + (t.marsh + .3 * (fbm(x / 60, z / 60, s3 + 7, 2) - .5) - y) * v;
+  const c = (1 - smooth(p.w * (K.profile ?? .45), p.w, p.dT)) * p.cut * p.keep * g;
+  return c > 0 ? flat + (t.bed - flat) * c : flat;
+ };
+ return {
+  at, apply,
+  reach: (x, z) => !!at(x, z),
+  level: (x, z, y, open) => { if (!(open > 0)) return y; const a = at(x, z); return a ? apply(a, x, z, y, open) : y; },
+ };
 }
 
 // WHERE NO HOLE MAY GO is this field: Desert Mountain's ranges and, since

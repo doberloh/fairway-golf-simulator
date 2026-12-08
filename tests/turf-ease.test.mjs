@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {world} from './worlds.mjs';
-import {layoutCourse, shareFairways, turfMask, turfEased, TURF_STRIP, TURF_FALL, TEE_SLIDE, TURF_DEPTH} from '../src/course.js';
+import {layoutCourse, shareFairways, turfMask, turfEased, TURF_STRIP, TURF_FALL, TEE_SLIDE, TURF_DEPTH, inlandGate, inlandClearOf} from '../src/course.js';
+import {tideInlandOf} from '../src/landforms.js';
 import {BIOMES, biomeOf} from '../src/biomes.js';
 
 // THE TURF'S RUMPLE EASED ON MOWN GROUND (piece 6, part 1; generator 109; course.js `turfMask`,
@@ -87,13 +88,22 @@ for (const biome of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood'
  else assert.equal(rippled, 0, `${biome}: no rumple of 5 cm on the fairways (largest ${(biggest * 100).toFixed(1)} cm)`);
  // Off the mown ground (the mask on the plan's holes as `land` built it: fairways shared, tees
  // unsited) the land is the land model's whole land, to the last bit.
+ // ONE NAMED EXCEPTION (generator 122; the session's ruling, 7 December 2026): the Lowcountry's
+ // inland creeks (`tide.creeks.inland`) are laid by `land` after the holes are found, on purpose
+ // outside the land model, so the finder and the holes do not move for them. Where a record has
+ // them, off the mown ground `land` is the land model's `full` with the inland creeks laid on it by
+ // the very functions `land` uses -- landforms.js `tideInlandOf` and course.js's corridor gate
+ // `inlandGate` on `nearest().d`, imported, not recomputed -- still to the last bit. A landscape
+ // without them is held to `full` exactly, as before.
  if (biomeOf(biome).sharedFairways) shareFairways(laid.holes, biomeOf(biome).sharedFairways);
  const mask = turfMask(laid.holes);
+ const inland = tideInlandOf(biomeOf(biome).landform, settings.seed), clear = inlandClearOf(biomeOf(biome)), sh = laid.shift;
+ const expect = inland ? (x, z) => inland.level(x + sh.x, z + sh.z, M.full(x, z), inlandGate(w.nearest(x, z).d, clear)) : (x, z) => M.full(x, z);
  let off = 0, far = 0;
  for (let x = -w.halfX; x <= w.halfX; x += 23) for (let z = -w.halfZ; z <= w.halfZ; z += 23) {
   if (!plain(x, z) || mask(x, z) > 0) continue;
   off++;
-  assert.equal(w.land(x, z), M.full(x, z), `${biome} at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+  assert.equal(w.land(x, z), expect(x, z), `${biome} at ${x.toFixed(0)}, ${z.toFixed(0)}`);
   if (['fairway', 'tee'].includes(w.surface(x, z))) far++;
  }
  assert.ok(off > 500, `only ${off} points off the mown ground`);

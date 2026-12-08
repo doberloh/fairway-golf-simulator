@@ -2179,24 +2179,50 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     to miss the ground workers (RESEARCH.md, *The swap that missed the
     ground workers*); a swapped generation file is what the fault mixed
     up, so those are thought sound, not proved.
-    - **The Lowcountry's water in among the holes, and more of it: asked
-      for, not started** (the owner on the 120 pictures, work page, 7
-      December 2026, 2:42 pm: "D: Something else"; "The shapes of the
-      water look good now. But I would like that water to be brought in
-      amongst the holes instead of being out of play. we can also add
-      more of them."). The creek SHAPES at 120 are accepted and stay.
-      Today every creek lies in the marsh's core, which the finder keeps
-      holes out of (the owner's answer of the morning: "Holes stay out of
-      the marsh, and many run along its edge"), so the water is seen from
-      the holes and never met. What it needs, not designed yet: creek
-      runs that leave the core and thread the ground between the holes
-      (or are laid after the holes are found), more runs, the finder
-      keeping only the water itself and a margin clear; what it costs in
-      courses that need a larger property (the finer marsh fingers tried
-      at 119 sent up to five 9-hole courses in forty there) is to be
-      measured and shown to the owner with the pictures. Forced carries
-      over water wait for the pond part (the owner's earlier answer).
-      After 121; the Lowcountry builder agent knows the code.
+    - **The Lowcountry's water in among the holes, and more of it: built
+      and measured, not yet through the gate (generator 122, 7 December
+      2026)** (the owner on the 120 pictures, work page, 2:42 pm: "The
+      shapes of the water look good now. But I would like that water to
+      be brought in amongst the holes instead of being out of play. we
+      can also add more of them."). Inland creeks, the 120 trunks with
+      the 120 shape, run on the hammock ground (`tide.creeks.inland`,
+      PLACED) and laid by course.js `land` after the holes are found,
+      opening 8 m outside a corridor's envelope over 4 m, each with a
+      strip of low marsh beside it; the finder, the holes and the ground
+      they were found on are 121's (route (b); the finder seeing the
+      water, route (a), put 12-27 courses of 40 on rung 4 for a third of
+      holes in play, and was dropped). On W01-W40: creek water within
+      30 m of the fairway's edge or the green on 51% of holes at 9 holes
+      and 54% at 18 (12% and 11% at 121); no water on any hole's line;
+      rungs as 121 (rung 4 on 0 and 1 of 40); nothing in play under 0.9
+      m; the fairways under 18 m as at 120 (17.1 and 17.4 m). The
+      fingerprint moved Lowcountry and Gulf only (saved at 122); the
+      bench's rules clear. The wait for an 18 about 26% longer than at
+      121 (6.0 s against 4.8 s; below). Pictured by the builder
+      (`p6-lg-w1`). Figures:
+      RESEARCH.md, *The Lowcountry's water in among the holes
+      (generator 122)*. **Not seen by the owner; frames not measured.**
+      Forced carries over water still wait for the pond part.
+      **Open from it:**
+      - **The wait is past the line**: an 18-hole course 5.98-5.99 s
+        against 4.73-4.80 at 121 (+26%) and 3.83-3.90 before piece 6
+        (+55%), after the plain savings (output unchanged). Mostly
+        `nearest()`, the corridor gate, asked once per land sample in a
+        creek's strip; a coarser gate would change the design. For the
+        session.
+      - tests/turf-ease re-keyed at the session's ruling: off the mown
+        ground the Lowcountry's `land` is `full` with the inland creeks
+        laid by the same `tideInlandOf` and `inlandGate`.
+      - **Landing areas tip toward a creek on some 9-hole holes**: the
+        bench's landing points tipping to water 16 on its five 9-hole
+        courses (0 at 119), none at 18 holes; the low-marsh strip's slope
+        beside a landing. Not traced seed by seed.
+      - The golf ponds are fewer where creeks take their ground (the
+        bench: 10 against 20 at 9 holes, 23 against 34 at 18).
+      - A creek run cut short by a hole's clearance reads as a small
+        rounded pool beside it. For the pictures.
+      - From the tees no open water shows on any of the nine views
+        (`p6-lg-w1`); the water lies low under the rough's line.
     - **The ground round the tees opened and the strip softened are on the
       branch, pictured, and put to the owner (generator 121, be16b6a4, 7
       December 2026)**. Through the gate: the whole suite (2,374 tests,

@@ -82,7 +82,16 @@ owner: the main runs "look good without all of the whispy off shoots";
 have no side branches, each ends blunt at its own width rather than
 thinning to a thread (`endCut`), water narrower than `minWidth` is not
 drawn, and the banks are a little smoother and gentler (`bank`,
-`bankScale`, `profile`; RESEARCH.md, generator 120). In order (course.js `layoutCourse`, then
+`bankScale`, `profile`; RESEARCH.md, generator 120). **Since generator
+122** (the owner: "I would like that water to be brought in amongst the
+holes ... we can also add more of them") the same creeks also run on the
+hammock ground among the holes (`tide.creeks.inland`: where a 300 m
+noise passes .3), each with a strip of low marsh at the platform's
+height beside it; they are not in the land model but laid by course.js
+`land` after the holes are found (landforms.js `tideInlandOf`), opening
+8 m outside a corridor's envelope over 4 m, so no hole moves for them and
+none crosses one. About half the holes now have creek water within 30 m
+of the fairway or the green (RESEARCH.md, generator 122). In order (course.js `layoutCourse`, then
 `generateWorldSteps`):
 
 1. **The land.** The land model (src/land-shape.js) makes the whole

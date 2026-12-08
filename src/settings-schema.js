@@ -724,7 +724,17 @@ export const SCHEMA_VERSION=50;
 //     higher than the field's own. All PLACED. Ground types move; the land, the holes and the tees
 //     do not; the deserts do not move. The fingerprint is to move the ten land-first landscapes
 //     with ground of their own round the tees and no other.
-export const GENERATOR_VERSION=121;
+// 122: Lowcountry and Gulf, creek water in among the holes and more of it (the owner, 7 December
+//     2026: "I would like that water to be brought in amongst the holes instead of being out of
+//     play. we can also add more of them"). Inland creeks (biomes.js `tide.creeks.inland`, PLACED;
+//     landforms.js `tideInlandOf`): the 120 creeks' own trunks and shape, run on the hammock ground
+//     where a 300 m noise passes .3, each with a strip of low marsh at the marsh's platform beside
+//     it, laid by course.js `land` AFTER the holes are found and opening from 8 m outside a
+//     corridor's envelope over 4 m -- so the finder, the holes and their heights do not move, and
+//     no creek lies on or across a hole. The land beside play changes on every Lowcountry course;
+//     the layout does not. The new field does nothing when absent (the 121 record through the new
+//     code: identical at every point compared). The fingerprint moved Lowcountry and Gulf only.
+export const GENERATOR_VERSION=122;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
