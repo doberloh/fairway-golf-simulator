@@ -1690,6 +1690,18 @@ const TERRAIN = {
 // land-first landscape but the deserts. Every choice PLACED.
 const OPEN = {reach: CARRY_REACH, cap: CARRY_FWD_MAX};
 const TEES = {...OPEN, side: 'tees'};
+// `side: 'open'` (generator 123; the owner, the work page, 7 December 2026, 4:50 pm: "C: Tees
+// right; take that band away, wild ground right up to the mown grass (harder to play)"; and the
+// night of 7 to 8 December 2026: "for all BIOMES we let the natural land come up against the semi
+// rough and green if it wants to"; "we should not interrupt it at default settings"): every gate
+// open the whole hole long (carry-ground.js openCarry), so every kind of the landscape's own ground
+// -- native grass, heather, waste sand, rock, the Lowcountry's cordgrass -- grows right up to the
+// mown surfaces (tee collars, the semi-rough, the green's collar) wherever its field puts it. The
+// generation setting `roughBorder` (off by default) keeps the band as at generator 122. On every
+// landscape but the two deserts (the session's reading of the owner's "i don't want natural land
+// replacing ALL rough": a desert's floor grows everywhere, and their lawns are the owner's ruling of
+// 1 December 2026). PLACED.
+const ALONG = {...TEES, side: 'open'};
 const CARRY = {
  // The desert floor (hardpan, with the rock and waste its fields put there) on
  // every hole, to the fairway or a no-fairway par 3's green: hardpan plays
@@ -1699,27 +1711,29 @@ const CARRY = {
  dmountain: {kinds: ['hardpan', 'waste', 'rock'], side: 'gates'},
  dresort: {kinds: ['hardpan', 'waste', 'rock'], side: 'gates'},
  // Native grass laid in the strip (an outline since generator 121), rough reaching back on some holes.
- seaside: {kinds: ['native'], fill: 'native', ...TEES},
- prairie: {kinds: ['native'], fill: 'native', ...TEES},
+ seaside: {kinds: ['native'], fill: 'native', ...ALONG},
+ prairie: {kinds: ['native'], fill: 'native', ...ALONG},
  // Pinehurst's sandy waste laid in it (an outline since generator 121: "like natural sandy waste").
- southpines: {kinds: ['waste'], fill: 'waste', ...TEES},
+ southpines: {kinds: ['waste'], fill: 'waste', ...ALONG},
  // The landscape's own native grass (or the Badlands' hardpan) where its
  // field puts it, rough between: open only. Since generator 121 ('tees') every
- // kind of its own ground, round the tees and to the nose.
- parkland: {kinds: ['native'], ...TEES},
- pacnw: {kinds: ['native'], ...TEES},
+ // kind of its own ground, round the tees and to the nose; since 123 ('open') along the hole too.
+ parkland: {kinds: ['native'], ...ALONG},
+ pacnw: {kinds: ['native'], ...ALONG},
  // The Redwood Coast's only ground of its own is rock: since generator 121 its
- // rock where its field puts it round the tees, as every kind elsewhere.
- redwood: {kinds: [], ...TEES},
- northwoods: {kinds: ['native'], ...TEES},
- hiresort: {kinds: ['native'], ...TEES},
- lowgulf: {kinds: ['native'], ...TEES},
- flpalms: {kinds: ['native'], ...TEES},
- // Not land first yet (routed; no carry is built): their records as at 111, to be
- // decided when each is switched.
- mountains: {kinds: ['native'], ...OPEN},
- calcoast: {kinds: ['native'], ...OPEN},
- badlands: {kinds: ['hardpan'], ...OPEN},
+ // rock where its field puts it round the tees, and since 123 along the hole.
+ redwood: {kinds: [], ...ALONG},
+ northwoods: {kinds: ['native'], ...ALONG},
+ hiresort: {kinds: ['native'], ...ALONG},
+ // The Lowcountry's native ground is the tidal marsh's cordgrass: since 123 it too comes up to the
+ // mown grass (the owner, the night of 7 to 8 December 2026: "for all BIOMES").
+ lowgulf: {kinds: ['native'], ...ALONG},
+ flpalms: {kinds: ['native'], ...ALONG},
+ // Not land first yet (routed; no carry is built, so nothing here is read today): 'open' so each
+ // gets the natural ground along its holes the day it is switched.
+ mountains: {kinds: ['native'], ...ALONG},
+ calcoast: {kinds: ['native'], ...ALONG},
+ badlands: {kinds: ['hardpan'], ...ALONG},
 };
 export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) => {
  const place = LANDSCAPES[key], region = place.region;

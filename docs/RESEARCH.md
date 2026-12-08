@@ -30599,7 +30599,9 @@ the card is free.
 2026, 4:50 pm):** "C: Tees right; take that band away, wild ground right up
 to the mown grass (harder to play)". The tees of 121 stand. The band of
 plain rough along the fairways and round the greens is taken away as
-generator 123 (its own section, below, once built). The session's readings,
+generator 123 (its own section, below; the readings that follow on rock,
+scree and the Lowcountry were overturned the night of 7 to 8 December by the
+owner's "for all BIOMES", and every kind now opens). The session's readings,
 told to the owner on the work page as its own and theirs to overrule: the
 two deserts keep their lawns (the owner's ruling of 1 December 2026); trees
 are not moved closer to the fairways; bare rock and scree stay on their
@@ -30607,6 +30609,232 @@ present gates along the fairways (a hard bounce beside every fairway is
 more than the answer pictured); the Lowcountry is left as it is (its
 cordgrass gate already opens about 2 m from the corridor, and its kind is
 the tidal marsh's own field).
+
+### The band of rough along the fairways taken away (generator 123)
+
+7-8 December 2026, piece 6, part 1. The owner (the work page, 7 December 2026,
+4:50 pm): **"C: Tees right; take that band away, wild ground right up to the
+mown grass (harder to play)"**; and in chat, the night of 7 to 8 December 2026:
+**"Going to bed after restarting you. I think you were already working on it,
+but I want to make sure that for all BIOMES we let the natural land come up
+against the semi rough and green if it wants to. Maybe it would be best if we
+also gave it a setting in the generator. Talk in the morning."**; **"by "green"
+i mean the mowed grass around the green also, not right up against the green
+surface."**; **"i don't want natural land replacing ALL rough, but we should not
+interrupt it at default settings."** **Seen by the session in pictures only;
+not played.** No outside source was read; every number is PLACED.
+
+**Where the band came from.** A kind of the landscape's own ground shows only
+where its field times its gate reaches .5, on ground already rough (course.js
+`surface`, landforms.js `wildGround`, the ground shader's wild block). The gate
+reads `d`, the distance outside the hole's corridor envelope, `h.width(z) +
+semiRough` (course.js `corridorDistance`), shut until the gate's `near` and fully
+open by `near + ramp` metres out. So between the semi-rough and each kind lay a
+band of plain rough: about half the gate (Seaside Links' native 9 + 14 m and
+heather 8 + 12, Prairie 9 + 14, Southern Pines' waste 12 + 12, Classic Parkland's
+rock 12 + 10 and native 12 + 12, the Pacific Northwest's rock 12 + 12 and grove
+native 2 + 6, Northern Woods' rock 10 + 10 and native 10 + 12, Hawaiian Resort's
+native 24 + 22, Florida Palms' 12 + 12), widened on a fairway's narrow side (the
+envelope takes the wider side's width) and round the green (the envelope's end
+swells to 25 m + fringe + semi). 121's nose opened every kind round the tees only.
+
+**What it does** (the session's rulings, 7-8 December 2026, flagged to the owner
+on the work page as the session's readings):
+- **`side: 'open'`** (biomes.js `CARRY`, `ALONG`) on every land-first landscape
+  with ground of its own but the two deserts: Seaside Links, Prairie & Sand Hills,
+  Southern Pines, Classic Parkland, the Pacific Northwest, the Redwood Coast,
+  Northern Woods, Hawaiian Resort, Lowcountry and Gulf and Florida Palms. EVERY
+  kind of each landscape's own ground opens -- native grass, heather, waste sand,
+  rock and scree, the Lowcountry's cordgrass -- and it opens THE WHOLE HOLE LONG:
+  in front of the tees, beside the fairway's start, along it, round the green and
+  behind it. The natural ground is stopped only by the mown surfaces (the tee pads
+  and their collars as at 121, the fairway and its semi-rough, the green with its
+  fringe and semi collar -- the owner's "the mowed grass around the green also"),
+  by sand, by water (within WILD_WATER, 12 m, of a stream or the hole's pond, and
+  the lakes) and by its own field. The rough in front of each fairway that 121's
+  nose kept is gone too: the owner's last word, "we should not interrupt it at
+  default settings", outranks the session's earlier reading of "Tees right".
+- **How** (carry-ground.js `openCarry`, `carryPair`): an open carry keeps its 121
+  tip and base (the fill outline and the planting read them) but hands the shader,
+  and plays, a pair 100 km past any hole (`OPEN_FAR`), so the nose's closed form
+  gives the lawn's width plus `CARRY_NOSE_OPEN` (40 m) on every row: every gate
+  fully open from the corridor's centre line out. ground.js writes `carryPair` as
+  before; the shader's text is unchanged. The filled outline between tee and
+  fairway on Southern Pines, Seaside Links and Prairie stays (it adds ground and
+  cuts none). `carryFade` (vegetation.js: native grass kept short inside the
+  corridor from 30 m behind the tee to the turf) stays.
+- **Built and withdrawn the same night: rows that reopened.** The first build kept
+  the 121 nose up to its base or the turf's start and reopened over the nose's own
+  length on a mirrored quarter ellipse, each route-table row carrying its own pair
+  (`openRows`, `carryPairAt`). It kept the band beside the first 40 to 80 m of every
+  fairway and round a par 3's green whose turf starts late (Prairie's 8th: turf
+  from 143 m, open from 183 m, green at 159 m), and its rows never showed in the
+  render: from straight above, Seaside with the rough border on and off differed
+  only by cloud shadow, though its Node emulation of the shader's rows passed (not
+  traced further). A first-of-all build had also kept rock and scree on their
+  gates by scaling rock's bytes; the owner's "for all BIOMES" withdrew that.
+- **The two deserts are unchanged** (the session's reading of "i don't want natural
+  land replacing ALL rough", for the owner to overrule: a desert's floor grows
+  everywhere off the turf, so opening it would replace all the rough; and their
+  lawns are the owner's ruling of 1 December 2026). **The three routed landscapes**
+  (Mountain, the Badlands, California Coast) build no carry on the old path, so
+  nothing changes there now; their records are 'open' already, so each gets the
+  natural ground along its holes the day it is switched to land first.
+- **The setting `roughBorder`** ("Rough border along holes", schema 51, off by
+  default; in the studio's main list): on, an 'open' record reads as 'tees'
+  (`carryRule`'s `kept`): the world as at generator 122. Proved once against the
+  122 tree (a probe, FAIRWAY 9 holes): Seaside Links, Southern Pines and Lowcountry
+  and Gulf with it on, the surface on a 4 m grid of the whole property 0 of 68,696,
+  68,886 and 66,150 points different, and every tree, shrub, boulder and home
+  identical (none dropped).
+- **No plant moves or is added; those the real ground refuses are dropped.** Every
+  planting decision reads `plantSurface`, the surface as at 122 (the 121 pair, not
+  the open one), so every planting stream draws as at 122, and the groves and the
+  fallen needles laid from the trees are 122's; then (course.js, after the fallen
+  bake) each tree, shrub or boulder that the 122 surface took and the real surface
+  now refuses (waste sand, rock, scree: grounds.js ALLOWS) is dropped. The deadfall
+  (vegetation.js) is dropped the same way after its draws, and keeps its 8 m from
+  the holes; the trees past the line (surround.js) draw by a hash of the site, not
+  a stream, so they read the real surface directly. Homes keep the 122 surface's
+  say (a house is laid with its streets; no house was found on refused ground in
+  the courses checked). Generated courses have no clubhouse buildings now. Feature
+  trees on a fairway and trees in their shallows are untouched.
+- **The tall grass follows the ground** (vegetation.js `addLongGrass`). The long
+  grass's colonies were kept `near` metres outside every corridor whatever the
+  ground (14 m on Seaside Links, 20 on Florida Palms, 22 on Prairie). On an 'open'
+  landscape a colony centre within `near` that stands on the landscape's own ground
+  is now kept, and each of its clumps must stand on that ground; those centres are
+  noted without a draw from the shared stream and planted afterwards from a stream
+  of their own (':longgrass-near'), so every colony of 122 stands where it stood.
+  With the rough border on, as at 122. Checked in vegetation.js for other distance
+  rules: the deadfall's 8 m (plants, kept), the far heath and the far native stand
+  (by the ground and the field), the carpet (by the ground through the world's own
+  bonus); none other.
+
+**What drew the halo from above** (the coordinator's ruling 2, traced in the
+hooked build by hiding the scene's layers one at a time, Seaside, seed FAIRWAY):
+the ground itself, not a far layer. With the long grass, the far heath, the far
+trees, the carpet and the life hidden, and then the far ground too, the halo of
+pale rough round every fairway stayed, and stayed the same with the rough border on
+and off at the withdrawn rows; at the whole-hole build the same layer-free picture
+shows the native straw up to the semi-rough with the border off and the pale band
+with it on (crops side by side). **The diff tool's threshold hides it**:
+`bench/shots/diff-two.mjs` counts a pixel when a channel moves by more than 24, and
+Seaside's native straw and its rough differ by less from that height, so border off
+against on reads 0.13% at 24, 1.69% at 12 and 3.10% at 8 (a copy of the tool with
+the threshold as an argument), the changed pixels hugging every fairway.
+
+**The other rule** (ruling 3: the 10 to 20% of side points on Seaside's 5th, 7th
+and 9th and Prairie's 3rd, 4th and 7th that stayed rough where the field said
+native): the water's. With the whole hole open, every point of a hole's
+surroundings on Seaside that is rough where the field says native, 420, lies within
+WILD_WATER of the hole's pond by the world's own oval (`hazardMetric`); on Prairie
+361 the same. Water, so it stays; tests/band-open names it ("by the water").
+
+**Tests** (run): tests/band-open, new: the records (open with the border off,
+'tees' with it on, the deserts 'gates'); on the ten, against the same course with
+the rough border on, the heights and `land` identical bit for bit on a 23 m grid,
+`plantSurface` equal to the rough border's surface, the holes and tee sites
+identical, the plants those of the border less the ones the real ground refuses
+(dropped: Southern Pines 1 of 5,739, the Redwood Coast 10 of 15,591, Northern Woods
+1 of 9,472, the rest 0; no boulder; none added or moved; homes identical); the
+deserts the same with the border on or off; **the whole hole** -- from 40 m behind
+the back tee to 40 m behind the green, 70 m each side, every point on the hole's own
+ground that is rough or the landscape's own ground -- the lie is the field with
+every gate fully open, 0 points off on all ten (points by the water counted apart:
+Seaside 1,188 of 78,814, Florida Palms 0), plain rough fewer than with the border
+(Seaside 42,407 to 25,838, Prairie 56,503 to 47,101, Southern Pines 70,329 to
+69,799, Classic Parkland 84,401 to 84,272, the Pacific Northwest 54,270 to 53,454,
+the Redwood Coast 61,708 to 60,675, Northern Woods 78,335 to 77,733, Hawaiian Resort
+77,025 to 72,218, the Lowcountry 59,652 to 57,862, Florida Palms 63,784 to
+52,832); Seaside's long grass inside its `near` on its own ground (none inside
+`near` - 6 m with the border on); the pair the table hands the shader, stored as
+float32, gives the world's bonus to 1 mm and the full bonus on every row of
+Prairie, Classic Parkland and the Lowcountry; `openCarry` by the numbers.
+tests/carry-ground: its two tests of the 121 nose on Seaside, Classic Parkland and
+the Lowcountry (the forward tee's cap; the rounded close) now read the course with
+the rough border on, where that nose still shapes the ground (the reason written).
+tests/settings-schema: a schema 50 save loads with the border off, the switch
+round-trips in a course code. tests/round-wind: its five pinned rolls gain
+`roughBorder: false` (rolled as its default, no draw taken). tests/carpet-wiring:
+the colony budget re-pinned from the measurement, the near colonies being the
+owner's ask: Florida Palms 183,766 to 197,868 triangles on Low and Phone (+7.7%),
+Hawaiian Resort 380,674 to 383,396 (+0.7%); the Lowcountry, Classic Parkland,
+Southern Pines and Mountain under their pins. All passing, 333 tests in 33 files:
+band-open, carry-ground, settings-schema, round-wind, carpet-wiring,
+landscape-biomes, lowcountry-marsh, turf-ease, land-first, far-heath,
+vegetation-variety, floor, course-library, course-file, round-library, rival,
+endless, ui-settings, ui-studio, landscapes-complete, generation-steps,
+course-picture, weekly, lab, surround, low-trees, course-living, daylight,
+challenge-week, round-matrix, clubhouse, homes, story.
+
+**The fingerprint** moved exactly the ten against generator 122: Seaside Links,
+Prairie & Sand Hills, Southern Pines, Classic Parkland, the Pacific Northwest, the
+Redwood Coast, Northern Woods, Hawaiian Resort, Lowcountry and Gulf, Florida Palms.
+Not the deserts, Mountain, Badlands, California Coast. Saved at 123. **`node
+tools/bench.mjs --tier quick --since`**: identical to the run before the step but
+for its timing, every rule clear.
+
+**Drawn** (Node, the vegetation built as tests/carpet-wiring builds it, seed
+FAIRWAY 9 holes, the ball 5 m outside the first hole's semi-rough halfway down, the
+ring grown 80 frames; 122 from a copy of the 122 tree; Low / High / Phone), the
+whole vegetation's triangles: Seaside Links +1.2 / +2.6 / +0.9%, Prairie +0.2 / +1.0
+/ +0.2%, Florida Palms +0.3 / +1.2 / +0.2%, Hawaiian Resort +0.1 / +0.4 / 0.0%,
+Lowcountry and Gulf +0.1 / +0.7 / +0.1%, Northern Woods 0.0 / 0.0 / 0.0%. The long
+grass's own: Seaside +14% (Low 1.47 to 1.68 M; High 8.52 to 9.68 M), Florida Palms
++10 to 13%, the Lowcountry +9%, Prairie +6%, Hawaiian Resort +2 to 3%, Northern
+Woods +0.7%; the carpet round the ball ("Living rough") +24 to 25% on Seaside, +33
+to 36% on Florida Palms, +14% on Hawaiian Resort (Phone +3%); the far heath +7% on
+Seaside. A frame measurement is the session's.
+
+**The wait** (`tools/gen-time.mjs`, 18 holes, three courses, 122 from the copy,
+two passes alternated): Lowcountry and Gulf 6.04 and 5.98 s at 122 against 6.03 and
+6.04 at 123; Seaside Links 5.19 and 5.15 against 5.24 and 5.30: level to 3% longer
+(the plant check after the planting).
+
+**Pictures** (the final build; seed FAIRWAY, 9 holes; views land-top, land-air,
+tee-1, h3-edge, h2-green; `p6-123-f1`: Seaside Links, Prairie, Southern Pines;
+`-f2`: Hawaiian Resort, Florida Palms, Northern Woods; `-f3`: the Lowcountry, the
+Pacific Northwest, the Redwood Coast; `-f4`: Classic Parkland, Desert Resort;
+`p6-123-border`: Seaside and Florida Palms with the rough border on, land-top,
+land-air, h3-edge; the withdrawn rows' `-r1` to `-r6` superseded; seen by the
+builder only). Against 121 from straight above (`diff-two.mjs` at its 24, and at
+8): Seaside 0.16 / 3.55%, Prairie 1.36 / 2.18%, Southern Pines 0.14 / 1.19%, the
+Pacific Northwest 0.11 / 1.03%, Classic Parkland 0.03 / 0.27%, the Lowcountry
+16.45 / 45.86% (with 122's creeks). Border off against on: Seaside land-top 6.72 /
+17.90%, land-air 11.21 / 27.94%, h3-edge 4.40 / 28.35%; Florida Palms 6.59 / 20.75,
+18.99 / 34.41, 37.53 / 51.84% -- these two were taken in separate runs, so a cloud's
+shadow differs too; the pair taken in one run with every layer drawn (Seaside,
+land-top) reads 0.13% at 24 and 3.10% at 8, and the changed pixels hug every
+fairway. Seen: from above, Seaside's straw and Florida Palms' pale native now meet
+the semi-rough wherever their fields lie, and the pale band round the holes is
+gone where the field has native; low along Seaside's 3rd the straw stands against
+the semi-rough. From the tees (tee-1): on Seaside the straw runs from the tee to
+the fairway; Prairie's native stands just in front of the tee, then its rough
+patch; on Hawaiian Resort and the Lowcountry rough with patches. The carry over the
+landscape's own ground from the front of the forward pad, by the surface on the
+centre line (FAIRWAY, 9 holes; with the border on in brackets): Seaside 16, 46, 24,
+42, 20 and 96 m on six holes (15, 28, 15, 15, 15, 39), Prairie 20, 26 and 98 m (20,
+26, 40), Southern Pines 23, 8, 33, 35 (as with the border), Hawaiian Resort 5, 3,
+44 (5, 3, 15), Florida Palms 35, 6, 28, 32 (23, 6, 15, 15), the Lowcountry 27 (15),
+the Redwood Coast 12 (12); Northern Woods, the Pacific Northwest and Classic
+Parkland none. So the 40 m cap of 121 is gone at the default: the longest are
+Prairie's 8th and Seaside's 8th, 98 and 96 m, both holes whose turf starts about
+100 m out. `carryFade`'s short native between tee and fairway did not read as a
+band in the tee views (the ground is the same straw; the blades are only lower).
+Desert Resort unchanged. **Looks wrong:** on Prairie a rounded patch of pale ground
+round one green still shows from the air (land-air), but every point there is what
+the field gives with every gate open (the whole-hole test; the 8th's surroundings
+probed native), so it is not the band; whether that pale ground is Prairie's own
+native colour or rough was not settled. The Lowcountry's first tee has a brown
+patch of fallen needles beside it with an even edge (not this step's rule; not
+traced). Not looked at: the h3-edge and h2-green views of Southern Pines, Hawaiian
+Resort, Florida Palms, Northern Woods, the Lowcountry, the Pacific Northwest,
+Classic Parkland and Desert Resort, and the tee-1 views of Florida Palms, Northern
+Woods, the Pacific Northwest, the Redwood Coast, Classic Parkland and Desert Resort.
+
+Not measured: frames, the game's own wait, the whole suite, smoke; the Rough
+border switch not seen in the menu; not played.
 
 ### Tee complexes
 

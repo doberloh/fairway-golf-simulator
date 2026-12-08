@@ -386,6 +386,9 @@ export function groundMaterial(view,palette){
  // shader's carryOpen is the closed form course.js reads (outerAt is fetched for every pixel
  // anyway). 0 and 0 on a hole with none: carryOpen returns 0. On a desert (generator 113) they
  // are the nose's tip and base (`carryPair`), read by carryBonus, the uniform `carryNose` saying which.
+ // Since generator 123 an 'open' carry hands the shader a pair far past any hole (`carryPair`,
+ // carry-ground.js OPEN_FAR), so the nose's closed form gives the full bonus on every row: every gate
+ // open the whole hole long.
  const streamCount=Math.max(1,w.streams.segments.length),streamData=new Float32Array(streamCount*8);for(const q of w.streams.segments)streamData.set([q.a.x,q.a.z,q.b.x,q.b.z,q.a.width,q.b.width,q.stream+1,q.bank],q.id*8);
  const tables=packTables({curves,holes:holeData,banks:view.bankAtlas.image.data,streams:streamData,rows:N,streamCount});
  const tableTex=new T.DataTexture(tables.data,TABLE_WIDTH,tables.rows,T.RGBAFormat,T.FloatType);tableTex.minFilter=tableTex.magFilter=T.LinearFilter;tableTex.needsUpdate=true;view.resources.push(tableTex);tables.texture=tableTex;

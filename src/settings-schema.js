@@ -12,7 +12,12 @@
 //                     rather than applied behind their back.
 //   (ARCHITECT_VERSION, the Architect designer's own number, went with the
 //   designer on 2 November 2026: the owner. Its history is kept below.)
-export const SCHEMA_VERSION=50;
+export const SCHEMA_VERSION=51;
+// 51: `roughBorder`, a generation switch, off by default (piece 6; the owner, the night of 7 to 8
+//     December 2026: "Maybe it would be best if we also gave it a setting in the generator"; "we
+//     should not interrupt it at default settings"): on keeps a band of plain rough along every
+//     hole, as at generator 122. A save from before takes the default, off (MIGRATIONS[50];
+//     tests/settings-schema.test.mjs loads one).
 // 50: `season` leaves the course and becomes the ROUND'S, and winter and
 //     'today' (the date's season) go (piece 2; the owner, 5 December 2026:
 //     "please make the default season summer for everything. Not 'current
@@ -734,7 +739,20 @@ export const SCHEMA_VERSION=50;
 //     no creek lies on or across a hole. The land beside play changes on every Lowcountry course;
 //     the layout does not. The new field does nothing when absent (the 121 record through the new
 //     code: identical at every point compared). The fingerprint moved Lowcountry and Gulf only.
-export const GENERATOR_VERSION=122;
+// 123: The band of plain rough along the fairways and round the greens taken away (the owner, the
+//     work page, 7 December 2026, 4:50 pm: "C: Tees right; take that band away, wild ground right
+//     up to the mown grass (harder to play)"; and the night of 7 to 8 December 2026: "for all BIOMES
+//     we let the natural land come up against the semi rough and green if it wants to"). On the ten
+//     land-first landscapes but the deserts (biomes.js `side: 'open'`) each hole's carry opens
+//     every gate the whole hole long (carry-ground.js openCarry; "we should not interrupt it at
+//     default settings"), so every kind of the landscape's own ground -- native grass, heather,
+//     waste sand, rock, the Lowcountry's cordgrass -- grows right up to the mown surfaces (the tee
+//     collars, the semi-rough, the green's collar), in front of the tees and round the greens
+//     too. Plants are decided on the 122 surface (course.js plantSurface) and those the real
+//     ground then refuses are dropped; none moves or is added. The long grass's colonies follow the
+//     ground (vegetation.js; drawing only). A new setting, `roughBorder` (schema 51), keeps the band
+//     as at 122. The land, holes and tees do not move; the deserts do not move. All PLACED.
+export const GENERATOR_VERSION=123;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
@@ -941,6 +959,11 @@ export const SETTINGS=[
  {key:'landform',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:70,label:'Landscape character',tip:'How much the country around the holes stands out: its mountains, dunes, mesas or island channels. The land rises and falls on both sides of a hole. With Elevation severity also at 0 the land is flat.'},
  {key:'elevation',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Elevation severity',tip:'Height change along the playing corridors, taken from the land they lie on. Where the land is made first and the holes are found on it (every landscape but Mountain, Badlands and California Coast), 0 keeps the landscape\'s own shape, gentler, and 0 with Landscape character also at 0 is flat land; on the other landscapes 0 makes every hole level. At the top end a hole climbs or falls tens of metres, while tees and greens keep gentle surfaces.'},
  {key:'blindTees',category:'landscape',kind:'range',min:0,max:100,step:5,unit:'%',def:0,label:'Blind tee shots',tip:'How often a tee shot is left blind. A tee complex is normally raised until the shot clears the ground in front of it; this is the share of holes allowed to keep the hidden landing area instead. Only holes the land makes blind are affected, so the true rate tops out around one in five.'},
+ // THE ROUGH BORDER (schema 51, generator 123; the owner, the night of 7 to 8 December 2026: "Maybe
+ // it would be best if we also gave it a setting in the generator"; "we should not interrupt it at
+ // default settings"). Off: the band along the holes taken away (carry-ground.js openCarry); on: the
+ // band of plain rough kept, each landscape along its holes as at generator 122.
+ {key:'roughBorder',category:'landscape',kind:'toggle',def:false,label:'Rough border along holes',short:'Rough border',tip:'Off: each landscape\'s natural ground (native grass, heather, sand, rock, marsh) comes right up to the mown grass -- round the tees, in front of and beside the fairways, round the greens -- wherever it grows. On: a band of plain rough is kept along every hole, which is easier to play. The desert landscapes keep their lawns either way.'},
 
  {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee. It does nothing for now where the land is made first (every landscape but Mountain, Badlands and California Coast): there the holes are found on the land.'},
  {key:'spacing',category:'landscape',kind:'range',min:8,max:65,step:1,unit:' m',def:18,label:'Space between hole corridors',tip:'Clearance kept between neighbouring corridors when packing the routing.'},
@@ -1295,6 +1318,9 @@ const MIGRATIONS={
  // code from before loads. A course or a code drops it (course-library.js
  // `courseSettings`) (tests/settings-schema.test.mjs).
  49:s=>({...s,season:roundSeasonChoice(s.season)}),
+ // 50 -> 51: `roughBorder` is new; an old save takes the default, off (the natural ground right up
+ // to the mown grass, generator 123's default) (tests/settings-schema.test.mjs).
+ 50:s=>({...s,roughBorder:s.roughBorder??false}),
 };
 
 // Play-scope keys (turf, club yardages, art style) ride along in

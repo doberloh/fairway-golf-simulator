@@ -2174,11 +2174,82 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         meets the rough beside a hole in a crisp curved line (its gate, 0 +
         4 m from the corridor's envelope; seen from tee 6). The cordgrass is
         accepted and was not changed; for the owner with the pictures.
+        **Overtaken by generator 123** (the owner, the night of 7 to 8
+        December 2026: "for all BIOMES we let the natural land come up
+        against the semi rough and green if it wants to"): the gate no
+        longer holds along a hole, so the cordgrass meets the semi-rough
+        itself; where it now stops short it is its own field's edge or the
+        water's 12 m. The line seen from tee 6 not looked at again.
     **Not rechecked:** pictures made from swapped builds for pieces 1 and
     2 (drawing and light files), after the capture tool's swap was found
     to miss the ground workers (RESEARCH.md, *The swap that missed the
     ground workers*); a swapped generation file is what the fault mixed
     up, so those are thought sound, not proved.
+    - **The band of plain rough taken away, the whole hole open, on every
+      land-first landscape but the deserts, with a Rough border setting to
+      keep it (generator 123, schema 51, the night of 7 to 8 December
+      2026): built, not committed, not through the gate.** The owner's
+      answer on 121 ("C: Tees right; take that band away, wild ground right
+      up to the mown grass (harder to play)"), widened that night: "for all
+      BIOMES we let the natural land come up against the semi rough and
+      green if it wants to. Maybe it would be best if we also gave it a
+      setting in the generator"; "by "green" i mean the mowed grass around
+      the green also, not right up against the green surface"; "i don't
+      want natural land replacing ALL rough, but we should not interrupt it
+      at default settings". Every kind (native, heather, waste, rock,
+      scree, the Lowcountry's cordgrass) on the ten land-first landscapes
+      with a field grows wherever its field puts it the whole hole long --
+      in front of the tees, beside the fairway, round and behind the green
+      -- stopped only by the mown surfaces, sand and water (biomes.js
+      `side: 'open'`; carry-ground.js `openCarry`: the shader handed a pair
+      far past any hole, its text unchanged). The nose's close in front of
+      the fairway went with it (the session's ruling: "not interrupt it"
+      outranks its reading of "Tees right"); the filled outline between
+      tee and fairway stays. Rows reopening past the nose over 40 m were
+      built first and withdrawn: they kept the band beside each fairway's
+      first 40 to 80 m and round late par 3 greens, and never showed in the
+      render. The deserts unchanged (the session's reading of "not ALL
+      rough"; the owner may overrule); Mountain, Badlands and California
+      Coast when switched. **Rough border along holes** (`roughBorder`,
+      off by default, in the studio's main list) gives 122's world, proved
+      against the 122 tree on three landscapes (surface on a 4 m grid and
+      every plant identical). Plants decided on the 122 surface, then
+      dropped where the real ground refuses them (FAIRWAY: Southern Pines
+      1, the Redwood Coast 10, Northern Woods 1 tree; no boulder); homes
+      keep the 122 surface's say; the tall grass's colonies stand inside
+      their distance from the holes on the landscape's own ground. The
+      halo seen from above was the ground's paint at the withdrawn rows,
+      not a far layer (layers hidden one by one); the diff tool's
+      threshold of 24 hides straw against rough (Seaside border off
+      against on: 0.13% at 24, 3.10% at 8). The rough left where the field
+      says native is the water's 12 m. `land` identical to 122, holes
+      untouched. Fingerprint moved exactly the ten (saved at 123); bench
+      level; the wait level to 3% longer. Tests: 333 in 33 files pass.
+      Figures: RESEARCH.md, *The band of rough along the fairways taken
+      away (generator 123)*. **Pictured by the builder (p6-123-f1 to -f4,
+      p6-123-border), not seen by the owner, not played; frames not
+      measured; the whole suite and smoke not run.**
+      **Open from it:**
+      - **Frames owed**: the long grass +2 to 14% and the carpet round the
+        ball up to +36% where native grass meets the holes (Node counts,
+        RESEARCH); a frame measurement on Low, High and Phone. The colony
+        budget in tests/carpet-wiring was re-pinned from the measurement
+        (Florida Palms 197,868, Hawaiian Resort 383,396).
+      - **Deadfall keeps 8 m off the holes** (vegetation.js), as before.
+      - **The setting in the menu not seen**: schema tests pass; the
+        toggle not looked at in the game.
+      - **The carry from the forward tee is no longer capped**: at the
+        default the landscape's own ground lies between tee and fairway
+        wherever its field puts it -- up to 98 m on Prairie's 8th and 96 m
+        on Seaside's 8th (turf from about 100 m), most holes under 50 m;
+        with the border on the 121 cap of 40 m holds. For the owner with
+        the pictures (a consequence of "we should not interrupt it").
+      - **Prairie: a rounded pale patch round one green from the air**
+        (`p6-123-f1`, land-air): the lie there is the field's with every
+        gate open, so not the band; whether it is Prairie's native colour
+        or rough not settled.
+      - Pictures not looked at: most h3-edge and h2-green views beyond
+        Seaside and Prairie, and six tee-1 views (RESEARCH lists them).
     - **The Lowcountry's water in among the holes, and more of it: on
       the branch, through the gate, and kept by the owner with its
       longer wait (generator 122, ab02711b, 7 December 2026)**: "A: Keep
@@ -2272,10 +2343,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         own ground stops at the fairway's corridor in a band of plain
         rough the corridor's shape (seen in the land-air pictures). The
         owner's ask was the tees; asked, they chose the band taken away
-        (above): generator 123, in work, with the session's readings
+        (above): generator 123, in work. The session's first readings
         (deserts keep their lawns, trees not moved closer, rock and scree
         stay back, the Lowcountry left as it is; RESEARCH.md, *The gate
-        at 122*).
+        at 122*) were overturned the night of 7 to 8 December 2026 by the
+        owner ("for all BIOMES we let the natural land come up against the
+        semi rough and green if it wants to"; "we should not interrupt it
+        at default settings"): rock, scree and the Lowcountry's cordgrass
+        open too, and the whole hole is open; the deserts still keep their
+        lawns and trees still stand where they did (a dozen dropped from
+        refused ground). See the 123 entry above.
       - **The short-grass band (vegetation.js `carryFade`)**: native grass
         is kept short inside the corridor from 30 m behind the tee to the
         turf; not clearly seen as a band in the pictures taken (they are
@@ -2283,8 +2360,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         Proposed if it shows: no `carryFade` on a land-first hole (a frame
         measurement owed). Left at the session's ruling.
       - Pictures for the owner, owed (the session's).
-    **Next:** generator 123, the band of plain rough along the fairways
-    and round the greens taken away (the owner's answer on 121, above);
+    **Next:** generator 123 through the gate (built, above);
     the Lowcountry's frame measurement at 122 (owed; the owner kept the
     water and its wait); then Mountain, Badlands and California Coast (batch (d)), then step 11, the
     old path's removal. The owner's

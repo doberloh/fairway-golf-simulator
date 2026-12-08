@@ -223,6 +223,15 @@ open list before the 11 November 2026 prune*.
 
 ## Under the hood
 
+- **The rough border switched on by an easier difficulty step.** Generator 123
+  took away the band of plain rough between the semi-rough and the landscape's
+  own ground along fairways and round greens (the owner: "harder to play"),
+  and the Rough border setting (`roughBorder`, schema 51, off by default)
+  brings it back. An easier step of the coming difficulty control (Beginner,
+  Casual) could switch it on by itself, so the native grass, heather and waste
+  start off the short grass again there. Small: the difficulty step sets the
+  one setting; no GENERATOR bump (the setting already moves the ground).
+  (piece 6, 7 December 2026, amended the night of 7 to 8 December; not built)
 - **Near shadows cast by a tree's middle version.** In the nearest shadow
   map a tree drawn whole is cast whole; its middle version would cast for a
   third of the triangles (7.5 of 34 million at a large-screen tee). The

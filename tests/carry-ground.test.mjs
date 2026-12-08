@@ -20,6 +20,7 @@ import {carryOpen, carryRule, holeCarry, carryBonus, carryPair, CARRY_RAMP, CARR
 // around the tees and then the rough should be smooth around the start of the fairway."
 const SEEDS = ['FAIRWAY', 'PINE', 'BIRDIE'];
 const course = (biome, seed) => world({seed, biome, holes: 9});
+const bordered = (biome, seed) => world({seed, biome, holes: 9, roughBorder: true});
 const DESERT = new Set(['hardpan', 'waste', 'rock']);
 const front = h => Math.max(...Object.values(h.tees).map(t => t.z));
 const padFront = h => Math.max(...Object.values(h.tees).map(teePad).filter(Boolean).map(p => p.z + p.rz));
@@ -185,8 +186,11 @@ test('the forward tee never faces more than the cap of a carry kind (Seaside Lin
  // ended (the cap and the reach), at least CARRY_TEE_CLEAR past the pad. Past the cap (and past the
  // tip's own 2 m) no kind of the landscape's own lies on the centre line of the hole's own ground:
  // the nose has closed there (a fill record's outline ends at the tip too).
+ // Since generator 123 both are 'open' records: at the default every gate is open the whole hole
+ // long (tests/band-open) and the nose shapes the ground only with the Rough border on, so this
+ // reads that world (`roughBorder`), the tees as at 121. Re-keyed from `course(biome, seed)`.
  for (const biome of ['seaside', 'parkland']) for (const seed of SEEDS) {
-  const w = course(biome, seed);
+  const w = bordered(biome, seed);
   assert.ok(w.carryBonus, `${biome}: a nose`);
   for (const h of w.holes) {
    const c = h.carry;
@@ -335,9 +339,11 @@ test('the corridor bites nothing round the tees: every kind grows where its own 
 // further on the further out. So on every hole the close moves on with every step out -- at 0, a
 // half and all of the corridor's half-width, and half the widest gate past its edge -- and lies at
 // least 5 m further on at the last than on the centre line (PLACED), not across one line.
+// Since generator 123 the three are 'open' records, whose nose closes only with the Rough border on
+// (at the default nothing closes: tests/band-open); read with it on. Re-keyed from `course(...)`.
 test('where the tees\' open ground closes toward the fairway it is rounded, not a straight line', () => {
  for (const biome of ['parkland', 'lowgulf', 'seaside']) for (const seed of SEEDS) {
-  const w = course(biome, seed), lawn = w.carryLawn;
+  const w = bordered(biome, seed), lawn = w.carryLawn;
   assert.ok(lawn > 0, biome);
   for (const h of w.holes) {
    const c = h.carry, cw = z => h.width(Math.min(h.length, Math.max(0, z))) + w.settings.semiRough;

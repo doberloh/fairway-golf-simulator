@@ -123,7 +123,7 @@ const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 -
 // gate of the kinds it opens is fully open. A 'gates' record also has a `nose`:
 // `lawn`, where today's lawn edge sits in `d` (the middle of the floor kind's
 // gate, or of the narrowest of its kinds' gates when the floor is not one).
-export function carryRule(rec, recipe) {
+export function carryRule(rec, recipe, kept = false) {
  if (!rec) return null;
  const kinds = new Set(rec.kinds || []);
  let from = -CARRY_SIDE, nose = null;
@@ -145,14 +145,21 @@ export function carryRule(rec, recipe) {
  // ramp): so behind the tip every gate is fully open from the corridor's centre line out -- each
  // kind grows wherever its own field puts it, as if no corridor were there -- and the open ground
  // closes toward the fairway on the nose's quarter ellipse, each kind at its own gate.
- if (rec.side === 'tees') {
+ // ALONG THE HOLE TOO (`side: 'open'`, generator 123; the owner, the work page, 7 December 2026,
+ // 4:50 pm: "C: Tees right; take that band away, wild ground right up to the mown grass (harder to
+ // play)"; and the night of 7 to 8 December: "for all BIOMES we let the natural land come up
+ // against the semi rough and green if it wants to"; "we should not interrupt it at default
+ // settings"): a 'tees' nose opened the whole hole long (`openCarry`, below), so every kind of the
+ // landscape's own ground grows right up to the mown grass wherever its field puts it. `kept` (the generation setting `roughBorder`, course.js) reads an 'open'
+ // record as 'tees': along the holes, the world as at generator 122.
+ if (rec.side === 'tees' || rec.side === 'open') {
   let lawn = 0;
   for (const [ch, k] of Object.entries(recipe?.kinds || {})) {
    kinds.add(k);
    const g = recipe.gates?.[ch];
    if (g) lawn = Math.max(lawn, g.near + g.ramp);
   }
-  return {kinds, fill: rec.fill || null, side: [0, CARRY_SIDE], nose: {lawn}};
+  return {kinds, fill: rec.fill || null, side: [0, CARRY_SIDE], nose: {lawn}, open: rec.side === 'open' && !kept && kinds.size > 0};
  }
  return {kinds, fill: rec.fill || null, side: [from, from + CARRY_SIDE], nose};
 }
@@ -181,7 +188,7 @@ export function holeCarry(rec, front, mow, draw, lawnHalf = 0) {
  // the tees and the turf, the tip is CARRY_TEE_CLEAR past the pad: the tees' own ground only. A
  // FILL record's outline runs from `zA` (where the straight strip's lie turned) to the tip, when
  // that is at least OUTLINE_MIN long.
- if (rec.side === 'tees') {
+ if (rec.side === 'tees' || rec.side === 'open') {
   const start = front + CARRY_LEAD + CARRY_RAMP / 2;
   let end = start, reach = 'none';
   if (mow > front) {
@@ -290,12 +297,28 @@ export const CARRY_GLSL = `float carryOpen(float y,float d,vec2 zz,vec2 side){
 // local z `z`, for a nose carry `c` and the lawn's half-width `w` there (the corridor's
 // `h.width(z) + semiRough` plus `rule.nose.lawn`; the shader's `curve.w + info.w + carryNose.y`).
 // 0 for no carry, a share carry, or past the base. Written as CARRY_GLSL's carryBonus writes it.
-export function carryBonus(c, z, w) {
- if (!c?.nose || !(c.base > c.tip) || z >= c.base) return 0;
- const t = (c.base - z) / (c.base - c.tip);
- return t <= 1 ? w * (1 - Math.sqrt(Math.max(0, 1 - t * t))) : w + Math.min(CARRY_NOSE_BACK * (c.tip - z), CARRY_NOSE_OPEN);
+// THE BONUS FROM ONE (tip, base): the closed form both the nose and the shader use.
+const noseBonus = (tip, base, z, w) => {
+ if (!(base > tip) || z >= base) return 0;
+ const t = (base - z) / (base - tip);
+ return t <= 1 ? w * (1 - Math.sqrt(Math.max(0, 1 - t * t))) : w + Math.min(CARRY_NOSE_BACK * (tip - z), CARRY_NOSE_OPEN);
+};
+// THE WHOLE HOLE OPEN (`c.open`, generator 123; the owner, the night of 7 to 8 December 2026: "we
+// should not interrupt it at default settings"). An 'open' carry keeps its 121 tip and base (the
+// fill outline and the planting read them) but hands the shader, and plays, a pair far past any hole
+// (OPEN_FAR), so the closed form above gives `w + CARRY_NOSE_OPEN` on every row: every gate fully
+// open from the corridor's centre line out, the whole hole long -- in front of the tees, beside the
+// fairway, round and behind the green. The natural ground then stops only at the mown surfaces,
+// water and its own field. `kept` reads the carry as at generator 121/122 (course.js plantSurface).
+// (Built first as rows reopening past the nose's base over 40 m; withdrawn the same night: it kept
+// the band beside every fairway's first 40 to 80 m and round late par 3 greens.)
+export const OPEN_FAR = 1e5;
+export const openCarry = c => c?.nose ? {...c, open: true} : c;
+export function carryBonus(c, z, w, kept = false) {
+ if (!c?.nose) return 0;
+ const [tip, base] = kept ? [c.tip, c.base] : carryPair(c);
+ return noseBonus(tip, base, z, w);
 }
-
 // The two numbers a hole's row of the route table carries (ground.js): z0 and z1 for a share,
-// the tip and the base for a nose, 0 and 0 for none.
-export const carryPair = c => !c ? [0, 0] : c.nose ? [c.tip, c.base] : [c.z0, c.z1];
+// the tip and the base for a nose (an open nose's far past any hole), 0 and 0 for none.
+export const carryPair = c => !c ? [0, 0] : c.nose ? (c.open ? [OPEN_FAR, OPEN_FAR + (c.base - c.tip)] : [c.tip, c.base]) : [c.z0, c.z1];

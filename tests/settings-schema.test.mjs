@@ -151,11 +151,32 @@ test('a schema 48 save keeps its wind as the round\'s; a 48 course or course cod
  assert.ok(!SETTINGS.some(f=>f.key==='wind'||f.key==='windDirection'));
 });
 
+// 50 -> 51 (8 December 2026): `roughBorder`, a generation switch, off by default (the owner: "we
+// should not interrupt it at default settings"). A save from schema 50 loads and takes the default;
+// a course code from before imports with it off; one with it on round-trips.
+test('a schema 50 save loads with the rough border off; the switch round-trips in a course code',async()=>{
+ const {exportCourse,importCourse}=await import('../src/course-library.js');
+ assert.equal(SCHEMA_VERSION,51);
+ assert.equal(FIELD.roughBorder.kind,'toggle');
+ assert.equal(DEFAULT_COURSE.roughBorder,false);
+ assert.ok(generationKeys().includes('roughBorder'),'it changes the ground, so it is a generation key');
+ const old={...DEFAULT_COURSE,seed:'OLDBORDER'};delete old.roughBorder;
+ const s=validateSettings(migrateSettings(old,50));
+ assert.equal(s.roughBorder,false);
+ for(const on of [false,true]){
+  const code=exportCourse({name:'Border',settings:{...DEFAULT_COURSE,seed:'BORDER',roughBorder:on}});
+  assert.equal(importCourse(code).settings.roughBorder??false,on,`roughBorder ${on}`);
+ }
+ assert.throws(()=>validateSettings({...DEFAULT_COURSE,roughBorder:'yes'}));
+});
+
 // 49 -> 50 (5 December 2026): the season is the round's, and only spring,
 // summer and autumn remain, summer the default (the owner).
 test('a schema 49 save keeps spring or autumn, and winter or today read as summer; a course carries no season',async()=>{
  const {courseSettings,exportCourse,importCourse,checksum}=await import('../src/course-library.js');
- assert.equal(SCHEMA_VERSION,50);
+ // (Pinned at 50 until schema 51 added `roughBorder`, below: the season's step is 49 -> 50 whatever
+ // comes after it.)
+ assert.ok(SCHEMA_VERSION>=50);
  assert.ok(PLAY_KEYS.includes('season'));
  assert.ok(!SETTINGS.some(f=>f.key==='season'),'not a course control');
  assert.ok(!('season' in DEFAULT_COURSE)&&!generationKeys().includes('season'));

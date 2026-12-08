@@ -180,6 +180,8 @@ export function surroundTrees(w, options = {}) {
   const inside = Math.abs(x) < gx && Math.abs(z) < gz, y = inside ? w.height(x, z) : at(x, z);
   if (y < level + (sea ? .8 : .5)) return;
   if (y - base > line - 60 && u(8) > (line + 20 - (y - base)) / 80) return;   // thinning up to the treeline
+  // Every draw here is a hash of the site (`u`), not a stream, so a site the real ground refuses
+  // (generator 123: rock or sand now right up to the holes) is simply skipped and none other moves.
   if (inside) { const lie = w.surface(x, z); if (lie === 'water' || !allows(lie, 'trees')) return; }
   // A steep face (FAR_STEEP says what changed and why): the first way
   // that is too steep ends it, so most steep sites cost one or two asks.

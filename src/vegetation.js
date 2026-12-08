@@ -537,7 +537,9 @@ function addDeadfall(view) {
   } else {
    x = (rng() - .5) * world.halfX * 2; z = (rng() - .5) * world.halfZ * 2;
   }
-  if (!allows(world.surface(x, z), 'trees') || world.nearest(x, z).d < 8) continue;
+  // Decided on the surface as at generator 122 (course.js plantSurface), so the stream draws as at
+  // 122 when the band along the holes is taken away (generator 123); refused by the real ground below.
+  if (!allows((world.plantSurface ?? world.surface)(x, z), 'trees') || world.nearest(x, z).d < 8) continue;
   // Deadfall is knee height, so this only ever bites close to a tee -- which
   // is the one place a log in the shot path is worth removing.
   if (blocksLaunch(launch, x, z, world.height(x, z), world.height(x, z) + 1.6)) continue;
@@ -568,6 +570,9 @@ function addDeadfall(view) {
   const accent = family === 'mossrock' ? green : cut.clone().offsetHSL(0, 0, (rng() - .5) * .12);
   // As the view clears it: a log lies about three times as long as it is thick.
   const owner = viewBlocker(x, world.height(x, z), z, size * (family === 'log' ? 3 : 1.2), size);
+  // Generator 123: a piece the REAL ground now refuses (rock or sand right up to the holes) is
+  // dropped here, after all of its draws, so no other piece moves.
+  if (world.plantSurface && !allows(world.surface(x, z), 'trees')) continue;
   entries.push({model, owner, matrix: dummy.matrix.clone(),
    color: {bark: wood, leaf: green, stone: stone.clone().multiplyScalar(.8 + rng() * .35), dirt, accent}});
  }
@@ -1107,20 +1112,17 @@ function addLongGrass(view){
  const looks=familyLooks(view);
  const kinds=rec.families.map(([family,weight,height])=>({family,models:familyModels(family),weight,height,look:looks.get(family)})).filter(k=>k.models.length);
  if(!kinds.length)return;
- const total=kinds.reduce((n,k)=>n+k.weight,0),pickKind=()=>{let r=rng()*total;for(const k of kinds){r-=k.weight;if(r<=0)return k;}return kinds[kinds.length-1];};
+ const total=kinds.reduce((n,k)=>n+k.weight,0),pickKind=(R=rng)=>{let r=R()*total;for(const k of kinds){r-=k.weight;if(r<=0)return k;}return kinds[kinds.length-1];};
  const entries=[];
  // The landscape's bloom in the heads, colony by colony, so it lies in drifts
  // and reads from far off (no new mesh: the same tufts, painted).
  const bloom=bloomIn(biomeOf(world.settings.biome).key,seasonOfView(view));
  const colonies=Math.round(rec.count*(view.quality?.grass??1)),spots=view.longGrassSpots;
- for(let tries=0,made=0;made<colonies&&tries<colonies*6;tries++){
-  const cx=(rng()-.5)*world.halfX*2,cz=(rng()-.5)*world.halfZ*2;
-  // Drifts: a broad wave the colonies gather in, so the long grass lies in
-  // swathes with open ground between, as it does in life.
-  const drift=.5+.5*Math.sin(cx/53+Math.sin(cz/71)*1.7)*Math.cos(cz/47-Math.sin(cx/89));
-  if(rng()>drift*drift)continue;
-  if(world.nearest(cx,cz).d<rec.near)continue;
-  const kind=pickKind(),n=8+Math.floor(rng()*7);
+ // ONE COLONY at (cx, cz), its draws from `R`; `own` (a Set of ground kinds, or null): each clump
+ // must stand on one of them (generator 123, below).
+ const colonyAt=(cx,cz,R,own)=>{
+  const rng=R;
+  const kind=pickKind(R),n=8+Math.floor(rng()*7);
   const head=bloom&&spotHash(cx,cz)<bloom.amount*BLOOM_HEADS?new T.Color(bloom.colours[Math.floor(spotHash(cz,cx)*bloom.colours.length)]):kind.look.accent;
   // The same choice for a carpet colony's heads, as a number its shader reads
   // (floor.js PACK): 0 the family's accent, else 1 + the bloom colour's index.
@@ -1130,6 +1132,7 @@ function addLongGrass(view){
   const planted=entries.length+(colony?colonyCount():0);
   for(let k=0;k<n;k++){
    const a=rng()*6.28,r=Math.sqrt(rng())*COLONY.spread,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r,at=world.surface(x,z);
+   if(own&&!own.has(at))continue;
    if(!allows(at,'grass')||offDrive(x,z)||onShoreBank(world,x,z,false))continue;
    // By a tee: thinner and shorter toward its mown edge, none at it.
    // And out of a tee's carry (carryFade).
@@ -1194,8 +1197,27 @@ function addLongGrass(view){
    entries.push({model,owner:null,matrix:dummy.matrix.clone(),color:{leaf:tint,accent}});
   }
   if(entries.length+(colony?colonyCount():0)-planted>=4)spots.push({x:cx,z:cz});
+ };
+ // THE TALL GRASS FOLLOWS THE GROUND (generator 123; the owner, the night of 7 to 8 December 2026:
+ // "for all BIOMES we let the natural land come up against the semi rough and green if it wants
+ // to"). Colonies are kept `rec.near` metres outside every corridor; where the band along the holes
+ // is taken away (an 'open' carry, the setting `roughBorder` off) a centre inside that distance
+ // standing on the landscape's own ground is kept instead, and each of its clumps must stand on that
+ // ground too. Those centres are drawn exactly as before (the main stream's draws are unchanged, so
+ // every colony of generator 122 stands where it stood) and planted afterwards from a stream of
+ // their own (':longgrass-near').
+ const nearOwn=world.holes.some(h=>h.carry?.open)?new Set(Object.values(world.landform?.kinds||{})):null,nearSpots=[];
+ for(let tries=0,made=0;made<colonies&&tries<colonies*6;tries++){
+  const cx=(rng()-.5)*world.halfX*2,cz=(rng()-.5)*world.halfZ*2;
+  // Drifts: a broad wave the colonies gather in, so the long grass lies in
+  // swathes with open ground between, as it does in life.
+  const drift=.5+.5*Math.sin(cx/53+Math.sin(cz/71)*1.7)*Math.cos(cz/47-Math.sin(cx/89));
+  if(rng()>drift*drift)continue;
+  if(world.nearest(cx,cz).d<rec.near){if(nearOwn&&nearOwn.has(world.surface(cx,cz)))nearSpots.push([cx,cz]);continue;}
+  colonyAt(cx,cz,rng,null);
   made++;
  }
+ if(nearSpots.length){const nearRng=random(world.seed+':longgrass-near');for(const [cx,cz] of nearSpots)colonyAt(cx,cz,nearRng,nearOwn);}
  const reach=view.quality?.longGrassReach??0;
  if(colony){
   // A mesh a shape, culled and sunk at the tier's reach as the models were

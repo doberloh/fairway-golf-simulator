@@ -372,7 +372,14 @@ test('the colonies on Low and Phone send no more triangles than before the nativ
  // unchanged by that step. Counted on the new courses, Low and Phone alike: Florida Palms 183,766
  // (was 227,936), Hawaiian Resort 380,674 (was 424,590) -- both fewer, so the old pins still
  // passed, but they had been counted on courses that no longer exist.
- const HEAD_LOW = {flpalms: 183766, hiresort: 380674, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 203711};
+ // Florida Palms re-pinned at generator 123 (piece 6, step 10): the owner's ask of the night of 7
+ // to 8 December 2026 ("for all BIOMES we let the natural land come up against the semi rough and
+ // green if it wants to"; "we should not interrupt it at default settings") lays the tall grass on
+ // the native ground right up to the holes, so more colonies stand there: 197,868 on Low and Phone
+ // alike (was 183,766, +7.7%), and Hawaiian Resort the same way, 383,396 (was 380,674, +0.7%). The
+ // colony code per colony is unchanged; what the extra costs a frame is measured by the session's
+ // frame job.
+ const HEAD_LOW = {flpalms: 197868, hiresort: 383396, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 203711};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

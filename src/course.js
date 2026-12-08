@@ -36,7 +36,7 @@ import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
 import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading,tideMarshOf,tideInlandOf} from './landforms.js';
 import {groveMask} from './groves.js';
-import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus,carryOutline,outlineValue,CARRY_FILL_ROOM,OUTLINE_RAMP} from './carry-ground.js';
+import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus,carryOutline,outlineValue,openCarry,CARRY_FILL_ROOM,OUTLINE_RAMP} from './carry-ground.js';
 import {standsOf,standSites,choose} from './stands.js';
 import {allows,isNatural} from './grounds.js';
 // FNV-1a-style string seed hash, then Mulberry32: Tommy Ettinger (CC0),
@@ -3011,7 +3011,7 @@ export function* generateWorldSteps(settings={},options={}){
  // nose to the lawn's full width at the base. `lawnW` is the lawn's half-width as `d` measures it
  // (the corridor's `h.width + semiRough`, plus the middle of the floor's gate), the shader's
  // `curve.w + info.w + carryNose.y`.
- const carry=landFirst&&!s.carryOff&&wild?carryRule(bio.carry,landform):null;
+ const carry=landFirst&&!s.carryOff&&wild?carryRule(bio.carry,landform,!!s.roughBorder):null;
  const lawnW=(h,z)=>h.width(clamp(z,0,h.length))+s.semiRough+(carry?.nose?.lawn??0);
  // A fill record's outline may reach this far from the centre line: the corridor's half-width (as
  // `d` measures it) less the bake's ramp and a metre (carry-ground.js CARRY_FILL_ROOM).
@@ -3027,7 +3027,7 @@ export function* generateWorldSteps(settings={},options={}){
   if(c)h.carry=c;
  }
  const carryAt=n=>n.h.carry?carryShareAt(n.h.carry,carry.side,n.p.z,n.d):0;
- const carryBonusAt=n=>n.h.carry?.nose?carryBonus(n.h.carry,n.p.z,lawnW(n.h,n.p.z)):0;
+ const carryBonusAt=(n,kept=false)=>n.h.carry?.nose?carryBonus(n.h.carry,n.p.z,lawnW(n.h,n.p.z),kept):0;
  const fillCh=carry?.fill?['a','b','c'].find(k=>landform.kinds?.[k]===carry.fill&&wild[k]):null;
  // A carry on a fill record is a nose since generator 121 (`side: 'tees'`), its strip the outline:
  // only an outlined carry is baked, over the outline's own box, and the outline's value is KEPT
@@ -3048,6 +3048,15 @@ export function* generateWorldSteps(settings={},options={}){
    else if(n.h===h&&carryAt(n)>0)data[j*Sx+i]=255;
   }
  }
+ // THE BAND ALONG THE HOLE TAKEN AWAY (generator 123; carry-ground.js `openCarry`; the owner, 7
+ // December 2026, 4:50 pm: "C: Tees right; take that band away, wild ground right up to the mown
+ // grass (harder to play)"; the night of 7 to 8 December 2026: "for all BIOMES we let the natural
+ // land come up against the semi rough and green if it wants to", "we should not interrupt it at
+ // default settings"). On an 'open' record every hole's carry opens every gate the whole hole long,
+ // so every kind of the landscape's own ground grows right up to the mown surfaces wherever its
+ // field puts it. The setting `roughBorder` (on) keeps the band, the world along the holes as at
+ // generator 122. After the fill bake: the outline reads the 121 tip, kept on the carry.
+ if(carry?.open)for(const h of holes)if(h.carry)h.carry=openCarry(h.carry);
  // THE SURFACE FIELD (surface-field.js): a hole's bunkers past the table's
  // slots, baked on the same grid. Architect's hand made them; since it went
  // (2 November 2026) no generated hole has more than twelve, so this is null
@@ -3111,7 +3120,10 @@ export function* generateWorldSteps(settings={},options={}){
  let pathIdx=null,paths=[],bridges=[],pathConnect=null,pathBlock=null,pathShapeOf=null;
  // The roads and the lot (roads.js), known once the clubhouse is sited.
  let roadIdx=null,roadLot=null;
- function surface(x,z){
+ // `plants` (generator 123): the surface as generator 122 had it -- the carry's bonus without its
+ // open rows -- which every planting decision reads (`plantSurface`), so the planting streams draw
+ // as at 122; a plant the REAL surface then refuses is dropped afterwards (`groundRefuses`, below).
+ function surface(x,z,plants=false){
   if(lakeOwner(x,z))return 'water';
   const st=streams.at(x,z);
   if(st?.edge<=0)return 'water';
@@ -3160,12 +3172,14 @@ export function* generateWorldSteps(settings={},options={}){
    &&!n.h.ponds.some(p=>ovalDistance(n.p.x,n.p.z,p)<WILD_WATER)){
    // The gates open on a rock tee's outcrop (all kinds) and in a land-first hole's carry (the
    // record's kinds): `carryOpen` on the world below, the shader's carryOpen, the carpet's.
-   const g=wildGround(wild,landform,x,z,n.d,perches.length?perchOpen(x,z):0,carry?carryAt(n):0,carry?.kinds,carry?.nose?carryBonusAt(n):0);
+   const g=wildGround(wild,landform,x,z,n.d,perches.length?perchOpen(x,z):0,carry?carryAt(n):0,carry?.kinds,carry?.nose?carryBonusAt(n,plants):0);
    if(g)return g;
    if(fallenField&&fallenAt(fallenField,x,z))return bio.fallen.kind;
   }
   return found==='fairway'&&besideWater(x,z,n,st)?'semi':found;
  }
+ // What every planting refusal reads (generator 123): the surface as at 122 (`surface`'s `plants`).
+ const plantSurface=(x,z)=>surface(x,z,true);
  yield phaseAt(4);
  // NO FACILITIES FOR NOW (the owner, 8 November 2026: "Just get rid of the road. Clubhouse area. Parking
  // lot. And cart paths from generated courses ... We can maybe add them back later"): the cart paths,
@@ -3222,12 +3236,12 @@ export function* generateWorldSteps(settings={},options={}){
  let walls=[],storyProps=[],clearings=[];
  if(!s.range){
   const fans1=teeFans(holes);
-  const story=placeStory({holes,s,surface,nearest,height,halfX,halfZ,buildings,paths,onRoad:nearRoad,blocked:(x,z,pad)=>blocksView(launch,x,z,height(x,z)+12,pad)||inTeeFan(fans1,x,z,pad)||pathClearance(paths,x,z)<pad+3||nearRoad(x,z,pad+2)});
+  const story=placeStory({holes,s,surface:plantSurface,nearest,height,halfX,halfZ,buildings,paths,onRoad:nearRoad,blocked:(x,z,pad)=>blocksView(launch,x,z,height(x,z)+12,pad)||inTeeFan(fans1,x,z,pad)||pathClearance(paths,x,z)<pad+3||nearRoad(x,z,pad+2)});
   buildings.push(...story.buildings);walls=story.walls;storyProps=story.props;clearings=story.clearings;
  }
  // A house keeps off the paths too (the range has none, and `pathClearance` of
  // no paths is Infinity).
- const homes=generateHomes(s,holes,height,surface,random,(x,z,top,pad)=>blocksView(launch,x,z,top,pad)||buildings.some(b=>inBuilding(b,x,z,(pad||0)+14))||walls.some(w=>segDist(w,x,z)<(pad||0)+8)||paths.length>0&&pathClearance(paths,x,z)<(pad||0)+4||nearRoad(x,z,(pad||0)+4));
+ const homes=generateHomes(s,holes,height,plantSurface,random,(x,z,top,pad)=>blocksView(launch,x,z,top,pad)||buildings.some(b=>inBuilding(b,x,z,(pad||0)+14))||walls.some(w=>segDist(w,x,z)<(pad||0)+8)||paths.length>0&&pathClearance(paths,x,z)<(pad||0)+4||nearRoad(x,z,(pad||0)+4));
  // THE STREETS (roads.js placeStreets; generator 84): the houses are known now,
  // so their streets are laid, joined to the road, before the trees keep off them.
  if(homes.length){const {streets,lanes}=placeStreets({homes,roads,lot:roadLot,holes,s,surface,height,halfX,halfZ,buildings,walls});roads.push(...streets,...lanes);roadIdx=pathIndex(roads);}
@@ -3292,7 +3306,7 @@ export function* generateWorldSteps(settings={},options={}){
   const stems=c.stems[0]+Math.floor(u(1)*(c.stems[1]-c.stems[0]+1)),a0=u(2)*Math.PI*2;
   for(let k=0;k<stems;k++){
    const a=a0+k/stems*Math.PI*2+(u(3+k)-.5)*.7,d=c.ring[0]+u(10+k)*(c.ring[1]-c.ring[0]),x=t.x+Math.cos(a)*d,z=t.z+Math.sin(a)*d;
-   if(Math.abs(x)>halfX||Math.abs(z)>halfZ||height(x,z)<.8||!allows(surface(x,z),'trees')||builtOn(x,z))continue;
+   if(Math.abs(x)>halfX||Math.abs(z)>halfZ||height(x,z)<.8||!allows(plantSurface(x,z),'trees')||builtOn(x,z))continue;
    // A green's approach stays open, whatever stands beside it.
    const keep=greenKeepOut(guards,x,z,closeness);
    if(keep>0&&Math.min(...guards.map(g=>Math.hypot(x-g.x,z-g.z)))<keep+GREEN.ramp)continue;
@@ -3375,11 +3389,11 @@ export function* generateWorldSteps(settings={},options={}){
  // its knees, the US landscapes goal): a kind the landscape names may stand in
  // a pond's or lake's water -- never the sea -- within 8 m of its shore
  // (PLACED). Only a landscape that names one tests it, so no other moves.
- const inShallows=(kind,x,z)=>!!bio.inWater?.includes(kind)&&surface(x,z)==='water'&&!isSea(x,z)&&[[8,0],[-8,0],[0,8],[0,-8]].some(([dx,dz])=>surface(x+dx,z+dz)!=='water');
+ const inShallows=(kind,x,z)=>!!bio.inWater?.includes(kind)&&plantSurface(x,z)==='water'&&!isSea(x,z)&&[[8,0],[-8,0],[0,8],[0,-8]].some(([dx,dz])=>plantSurface(x+dx,z+dz)!=='water');
  // ONE CANDIDATE OF THE OPEN SCATTER, judged by every rule below and planted
  // if it passes; `R` is the stream it draws from (the ecology stream, or the
  // tee frame's own below). A refusal is a `return`.
- const plantOne=(R,x,z,n,kind)=>{if(builtOn(x,z)||!(allows(surface(x,z),'trees')||inShallows(kind,x,z))||n.d>135+30*Math.sin(x/95+phase)*Math.cos(z/140)||height(x,z)<.8)return;if(R()>(.64+.3*Math.sin(x/55+phase)*Math.cos(z/67)))return;if(bio.landform&&R()>landform.treeKeep(x,z))return;
+ const plantOne=(R,x,z,n,kind)=>{if(builtOn(x,z)||!(allows(plantSurface(x,z),'trees')||inShallows(kind,x,z))||n.d>135+30*Math.sin(x/95+phase)*Math.cos(z/140)||height(x,z)<.8)return;if(R()>(.64+.3*Math.sin(x/55+phase)*Math.cos(z/67)))return;if(bio.landform&&R()>landform.treeKeep(x,z))return;
   // WOODS BEHIND THE DUNES (biomes.js `woods`): a tree near the holes is
   // mostly turned away, so the ground beside play stays open dune and the
   // trees mass up farther back. Ground plants are exempt. The draw is taken
@@ -3496,7 +3510,7 @@ export function* generateWorldSteps(settings={},options={}){
   for(const p of sites){
    if(++visited%300===0)yield phaseAt(4,.25+.5*visited/sites.length);
    const {x,z}=p,n=nearest(x,z);
-   if(stands.at(x,z,n.d)<.5||height(x,z)<.8||!allows(surface(x,z),'trees'))continue;
+   if(stands.at(x,z,n.d)<.5||height(x,z)<.8||!allows(plantSurface(x,z),'trees'))continue;
    if(builtOn(x,z))continue;
    if(bio.landform&&p.shade>landform.treeKeep(x,z))continue;
    // Trees in a closed wood grow taller than in the open, reaching for light
@@ -3523,7 +3537,7 @@ export function* generateWorldSteps(settings={},options={}){
    const {x,z}=p;
    if(p.shade>.55)continue;
    const n=nearest(x,z);
-   if(stands.at(x,z,n.d)<.5||height(x,z)<.8||!allows(surface(x,z),'shrubs'))continue;
+   if(stands.at(x,z,n.d)<.5||height(x,z)<.8||!allows(plantSurface(x,z),'shrubs'))continue;
    if(builtOn(x,z))continue;
    const kind=choose(stands.under.plants,p.pick),{h,r}=treeSize(kind,p.a,p.b),tree={x,z,y:height(x,z),h,r,shade:p.shade,kind,hole:n.h.hole,stand:true,under:true};
    if(blocksView(launch,x,z,tree.y+h,r)||coverTooSteep(x,z,r,kind,h))continue;
@@ -3545,7 +3559,7 @@ export function* generateWorldSteps(settings={},options={}){
    // Only where a tree may stand, and off the clubhouse and its lawn (the tests:
    // a Sonoran island on the drive's ground, a Keys palm on the lawn).
    const club=buildings[0]?.kind==='clubhouse'?buildings[0]:null;
-   if(!allows(surface(p.x,p.z),'trees')||(club&&(inBuilding(club,p.x,p.z,2)||inForecourt(club,p.x,p.z))))continue;
+   if(!allows(plantSurface(p.x,p.z),'trees')||(club&&(inBuilding(club,p.x,p.z,2)||inForecourt(club,p.x,p.z))))continue;
    if(blocksView(launch,p.x,p.z,y+Math.min(h,5.5),Math.min(r,2.2))||inTeeFan(teeFans(holes),p.x,p.z,Math.min(h*.027,3.6)))continue;
    trees.push({x:p.x,z:p.z,y:height(p.x,p.z),h:Math.min(h,5.5),r:Math.min(r,2.2),shade:.3,kind,hole:n.h.hole,island:true});
   }
@@ -3561,7 +3575,7 @@ export function* generateWorldSteps(settings={},options={}){
    const cx=(vr()-.5)*halfX*1.6,cz=(vr()-.5)*halfZ*1.6,a=vr()*Math.PI,ca=Math.cos(a),sa=Math.sin(a);
    const at=(u,v)=>({x:cx+u*ca+v*sa,z:cz-u*sa+v*ca});
    let ok=true,lo=Infinity,hi=-Infinity;
-   for(let u=-W/2;u<=W/2&&ok;u+=10)for(let v=-D/2;v<=D/2;v+=9){const p=at(u,v),n=nearest(p.x,p.z);if(!allows(surface(p.x,p.z),'trees')||n.d<30||builtOn(p.x,p.z)||nearRoad(p.x,p.z,4)||blocks.some(b=>Math.hypot(b.cx-p.x,b.cz-p.z)<80)){ok=false;break;}const y=height(p.x,p.z);lo=Math.min(lo,y);hi=Math.max(hi,y);}
+   for(let u=-W/2;u<=W/2&&ok;u+=10)for(let v=-D/2;v<=D/2;v+=9){const p=at(u,v),n=nearest(p.x,p.z);if(!allows(plantSurface(p.x,p.z),'trees')||n.d<30||builtOn(p.x,p.z)||nearRoad(p.x,p.z,4)||blocks.some(b=>Math.hypot(b.cx-p.x,b.cz-p.z)<80)){ok=false;break;}const y=height(p.x,p.z);lo=Math.min(lo,y);hi=Math.max(hi,y);}
    if(!ok||hi-lo>4)continue;
    blocks.push({cx,cz,a,at});
   }
@@ -3588,7 +3602,7 @@ export function* generateWorldSteps(settings={},options={}){
   const n=scatter.rocks||0,base=scatter.rockScale||1,STONES=4;
   for(let i=0;i<n;i++){
    const x=(rockRng()-.5)*halfX*2,z=(rockRng()-.5)*halfZ*2;
-   if(!allows(surface(x,z),'boulders')||nearest(x,z).d<5)continue;
+   if(!allows(plantSurface(x,z),'boulders')||nearest(x,z).d<5)continue;
    const scale=base*(.6+rockRng()*3),shape=Math.floor(rockRng()*STONES);
    const y=height(x,z);
    const rot=[rockRng(),rockRng()*6.28,rockRng()];
@@ -3656,7 +3670,7 @@ export function* generateWorldSteps(settings={},options={}){
     if(room<0)continue;
     const x=centre+(fRng()*2-1)*room;
     const w0=h.toWorld({x,z});
-    const lie=surface(w0.x,w0.z);
+    const lie=plantSurface(w0.x,w0.z);
     if(lie==='green'||lie==='sand')continue;
     if(lakeOwner(w0.x,w0.z,6))continue;
     const ground=height(w0.x,w0.z);
@@ -3753,6 +3767,20 @@ export function* generateWorldSteps(settings={},options={}){
  const coverCells=new Map();for(const patch of straw){for(let x=Math.floor((patch.x-patch.rx*1.1)/24);x<=Math.floor((patch.x+patch.rx*1.1)/24);x++)for(let z=Math.floor((patch.z-patch.rz*1.1)/24);z<=Math.floor((patch.z+patch.rz*1.1)/24);z++){const key=x+','+z;if(!coverCells.has(key))coverCells.set(key,[]);coverCells.get(key).push(patch);}}
  if(straw.length)fallenField=fallenBake((x,z)=>(coverCells.get(Math.floor(x/24)+','+Math.floor(z/24))||[]).some(p=>insideOval(x,z,p)),groundGrid.halfX,groundGrid.halfZ);
  const groundCover=(x,z)=>fallenField&&fallenAt(fallenField,x,z)?'straw':bio.cover;
+ // A PLANT MUST NOT STAND ON GROUND THAT REFUSES IT (generator 123). Every plant above was decided
+ // on the 122 surface (`plantSurface`), so every stream drew as at 122, and the groves and the
+ // fallen needles laid from them are 122's; where the band's ground now opens a kind that refuses it
+ // (waste sand, rock, scree: grounds.js ALLOWS), the plant is dropped here, after all of that, so
+ // nothing else moves: the plants are 122's less those the real ground refuses. Only a plant the 122
+ // surface took and the real one refuses: a feature tree on its fairway or a tree in its shallows is
+ // untouched. The deadfall and the trees past the line do the same (vegetation.js, surround.js).
+ // Homes keep the 122 surface's say (a house is laid with its streets; none was found standing on
+ // ground the real surface refuses in the courses checked: RESEARCH, generator 123).
+ const refusedNow=(x,z,what)=>allows(plantSurface(x,z),what)&&!allows(surface(x,z),what);
+ if(carry?.open){
+  for(let i=trees.length-1;i>=0;i--)if(refusedNow(trees[i].x,trees[i].z,'trees'))trees.splice(i,1);
+  for(let i=rocks.length-1;i>=0;i--)if(!rocks[i].feature&&refusedNow(rocks[i].x,rocks[i].z,'boulders'))rocks.splice(i,1);
+ }
  // THE COURSE'S MARKINGS (markings.js): stakes, yardage posts and rakes,
  // decoration placed on the finished ground. None on the range.
  const markers=!s.range?placeMarkings({holes,surface,nearest,halfX,halfZ,streams}):[];
@@ -3769,7 +3797,7 @@ export function* generateWorldSteps(settings={},options={}){
   // A desert's nose (generator 113): the metres added to `d` for `carryKinds`, null where the
   // landscape's carry is a share or there is none; `carryLawn` the floor gate's middle the shader
   // is handed. `holeDistance(i, x, z)`: hole i's own `d` (corridorDistance), for the checks.
-  carryBonus:carry?.nose?((x,z,n=nearest(x,z))=>carryBonusAt(n)):null,carryLawn:carry?.nose?.lawn??null,holeDistance:(i,x,z)=>corridorDistance(i,x,z).d,coastAt,coastMin,coastMax,teeSites,lakeOwner,largeLakes,homes,buildings,life,walls,wallBoxes:wallBoxes(walls,height),storyProps,roads,lot:roadLot,boundary,streetProps:streetFurniture({lot:roadLot,roads,club:buildings.find(b=>b.kind==='clubhouse')}),waterworks,rocks,paths,bridges,markers,wear,streams,footprint,groundGrid,groundCover,straw,blowouts,wild,fallenField,surfaceField:sandField,landform,settings:s,bio,holes,halfX,halfZ,waterLevel,height,surface,trees,treeSize,nearby,nearest,land,seed:s.seed,ecology:bio.plants.map(([kind])=>kind)};
+  carryBonus:carry?.nose?((x,z,n=nearest(x,z))=>carryBonusAt(n)):null,plantSurface,carryLawn:carry?.nose?.lawn??null,holeDistance:(i,x,z)=>corridorDistance(i,x,z).d,coastAt,coastMin,coastMax,teeSites,lakeOwner,largeLakes,homes,buildings,life,walls,wallBoxes:wallBoxes(walls,height),storyProps,roads,lot:roadLot,boundary,streetProps:streetFurniture({lot:roadLot,roads,club:buildings.find(b=>b.kind==='clubhouse')}),waterworks,rocks,paths,bridges,markers,wear,streams,footprint,groundGrid,groundCover,straw,blowouts,wild,fallenField,surfaceField:sandField,landform,settings:s,bio,holes,halfX,halfZ,waterLevel,height,surface,trees,treeSize,nearby,nearest,land,seed:s.seed,ecology:bio.plants.map(([kind])=>kind)};
  for(const h of holes){h.world=world;h.residentialOB=!!s.residentialOB;h.height=(x,z)=>{const p=h.toWorld({x,z});return height(p.x,p.z);};h.surface=(x,z)=>{const p=h.toWorld({x,z});return surface(p.x,p.z);};h.trees=trees.filter(t=>t.hole===h.hole).map(t=>({...t,...h.toLocal(t)}));}
  return world;
 }

@@ -101,8 +101,14 @@ test('the corridor rejects candidates without thinning the forest', () => {
  // corridor for the ocean.
  // (The Keys, the island, left for Florida Palms on 7 November 2026; Florida Palms is mainland.)
  const SEA_LIMITED = {};
+ // RE-KEYED AT GENERATOR 123 (8 December 2026), not loosened: with the rough border off (the
+ // default since 123) a tree the open scatter placed is dropped afterwards where the natural ground
+ // now comes up to the hole and refuses trees (bare rock on the Redwood Coast: 2,212 of 2,223
+ // here). That is the ground's doing, not the corridor's, and tests/band-open holds it (the plants
+ // at 123 are 122's less those the real ground refuses). This test is about the corridor, so it
+ // reads the course with the border on, where no tree is dropped and the count is the target.
  for (const biome of CASES) {
-  const w = world({holes: 9, biome, seed: 'corridor-' + biome, fairwayFeature: 0});
+  const w = world({holes: 9, biome, seed: 'corridor-' + biome, fairwayFeature: 0, roughBorder: true});
   const {trees: perHole, holes} = w.settings;
   const target = Math.round(perHole * holes * w.bio.treeDensity);
   const floor = SEA_LIMITED[biome];

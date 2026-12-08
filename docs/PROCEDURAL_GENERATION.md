@@ -187,7 +187,42 @@ of the fairway or the green (RESEARCH.md, generator 122). In order (course.js `l
    outside the corridor). The tip is where the strip below ended (the
    reach and the cap), never under 15 m past the forward pad nor within
    10 m of the turf; toward the fairway the open ground closes on the
-   nose's quarter ellipse, each kind at its own gate. Seaside Links:
+   nose's quarter ellipse, each kind at its own gate. **Since generator
+   123 the whole hole is open** (`side: 'open'`; the owner: "C: Tees
+   right; take that band away, wild ground right up to the mown grass
+   (harder to play)"; widened the night of 7 to 8 December 2026: "for all
+   BIOMES we let the natural land come up against the semi rough and green
+   if it wants to", the green meaning "the mowed grass around the green
+   also", and "we should not interrupt it at default settings"): on every
+   land-first landscape but the two deserts -- Seaside Links, Prairie &
+   Sand Hills, Southern Pines, Classic Parkland, the Pacific Northwest,
+   the Redwood Coast, Northern Woods, Hawaiian Resort, Lowcountry and
+   Gulf, Florida Palms -- every gate is fully open the whole hole long
+   (carry-ground.js `openCarry`), so every kind of the landscape's own
+   ground (native grass, heather, waste sand, rock, scree, marsh
+   cordgrass) grows wherever its field puts it, in front of the tees,
+   beside the fairway, round and behind the green, stopped only by the
+   tee pads and their collars, the fairway and its semi-rough, the green
+   with its fringe and semi collar, sand and water (12 m from a stream or
+   the hole's pond). The nose's close in front of the fairway is gone; the
+   filled outline between tee and fairway stays. (Rows that reopened past
+   the nose over 40 m were built first and withdrawn the same night: they
+   kept the band beside each fairway's start and round late par 3 greens.)
+   The deserts keep their lawns (the session's reading of "i don't want
+   natural land replacing ALL rough"); Mountain, Badlands and California
+   Coast, still routed, get it when they are switched to land first. **The
+   Rough border setting** (`roughBorder`, off by default) keeps the band:
+   on, each landscape along its holes is as at generator 122. Trees,
+   shrubs, boulders, deadfall and homes are decided on the 122 surface
+   (`plantSurface`), so the seeded draws do not shift, and then a tree,
+   shrub, deadfall or boulder whose real ground refuses it is dropped (on
+   FAIRWAY's nine holes, 12 trees on three of the ten -- 1 of 5,739 on
+   Southern Pines, 10 of 15,591 on the Redwood Coast, 1 of 9,472 on
+   Northern Woods -- and none elsewhere; none moved or added); homes keep the
+   122 surface's say. The tall grass's colonies also stand inside their
+   distance from the holes where the landscape's own ground lies there
+   (their own seeded stream, so the colonies further out do not move).
+   Seaside Links:
    native grass laid in the strip ahead of the tees; on a seeded share of
    holes rough reaches back from the fairway part of the way (40%) or all
    of the way (40%: the open ground then ends 15 m past the forward pad),

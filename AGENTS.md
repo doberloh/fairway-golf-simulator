@@ -119,6 +119,22 @@ RULES_HISTORY.md, *The 1.0 work*.
     "Massive" is not defined by the owner; PLACED at 10% on the best-load
     line for frames, and half as long again for the wait on an 18-hole
     course, until they say.
+- **A hole does not cut the natural ground back, at default settings**
+  (the owner, 7 December 2026, on the work page: "C: Tees right; take that
+  band away, wild ground right up to the mown grass (harder to play)"; the
+  same night in chat: "for all BIOMES we let the natural land come up
+  against the semi rough and green if it wants to. Maybe it would be best
+  if we also gave it a setting in the generator"; "by "green" i mean the
+  mowed grass around the green also, not right up against the green
+  surface"; "i don't want natural land replacing ALL rough, but we should
+  not interrupt it at default settings"). Each landscape's own ground
+  (native grass, heather, sand, rock, marsh) grows wherever its own
+  pattern puts it, up to the first cut beside a fairway and the mown
+  collar round a green; plain rough fills where it does not grow; a
+  generator setting brings the band of rough back. The session's
+  readings, the owner's to overrule: the two deserts keep their lawns
+  (there the desert floor would replace all the rough), and trees are not
+  moved closer.
 - **Spend the session's own tokens sparingly, and delegate as much as can
   be** (the owner, 29 November 2026: "I'm very concerned about not finishing
   this work with the tokens i have while using fable ... delegate as much as
