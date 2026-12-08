@@ -28498,8 +28498,21 @@ Classic Parkland and Seaside Links read past the 10% PLACED as massive:
 | Seaside Links | Ultra | +13.6, +61.1, -24.9, -8.8, +2.4, +25.5, +23.5, -1.2, +7.8% | 4.01 to 3.51 ms, -12.4% | 2.95 to 2.83 ms, -4.1% |
 | Seaside Links | Medium | +15.1, +44.2, -13.9, -5.3, +3.2, -14.2, +5.6, +5.7, -7.6% | 2.45 to 2.17 ms, -11.1% | 1.14 to 1.14 ms, +0.2% |
 
-Read as: the courses as wholes are level or faster; what differs is which
-hole is heavy. Tee 5 on Classic Parkland was the old course's lightest view
+**Corrected 8 December 2026: the last column is not the best-load line.**
+The per-tee and overview columns are; the mean was taken from another line
+of the tool's report (Classic Parkland's from the card's median, Seaside's
+from the whole frame's mean). **The best-load line, mean of the ten spots,
+from the saved files** (`bench/ab/p6-step9-nine-*.json`, `summary.<spot>.A/B
+.best`): Classic Parkland Ultra 2.10 to 1.91 ms, -8.9%; Medium 1.01 to 1.02,
++1.2% (level); **Seaside Links Ultra 2.11 to 2.23, +5.7%**; Medium 1.13 to
+1.13, -0.2%. So Seaside as a whole was 5.7% slower on Ultra at 113, under the
+10% placed as massive, and not "level or faster" as the next sentence said
+until this correction; the owner was told 4% faster on the work page (its
+line is corrected there, with the date). *Frames at 123* compares against
+these figures.
+
+Read as (as written at the time; Seaside on Ultra excepted, above): the
+courses as wholes are level or faster; what differs is which hole is heavy. Tee 5 on Classic Parkland was the old course's lightest view
 (1.53 ms) and is an ordinary one on the new (1.91 ms). **The one view that
 stands out is tee 2 of the new Seaside course:** 2.95 ms on Ultra and
 1.27 ms on Medium, against 1.63 to 2.28 and 0.82 to 1.17 ms for the new
@@ -30887,21 +30900,27 @@ only the mean compares like with like:
 | Florida Palms | 1.92 to 1.72, -10.2% | 1.58 to 1.43, -9.9% | 1.04 to 0.93, -9.9% | 0.53 to 0.46, -14.5% | 0.32 to 0.32, -0.9% |
 | Hawaiian Resort | 2.23 to 1.93, -13.4% | 1.78 to 1.62, -9.1% | 1.06 to 1.02, -3.7% | 0.53 to 0.49, -7.7% | 0.34 to 0.34, 0.0% |
 
-Thirteen of twenty faster than before piece 6 (3.3 to 14.5%), three level
-(under 2%), **four slower, all Seaside Links: 3.7 to 7.5%**, under the 10% the
+Twelve of twenty faster than before piece 6 (3.3 to 14.5%), four level
+(under 2%: Phone on the Lowcountry, Florida Palms and Hawaiian Resort, Low on
+Seaside), **four slower, all Seaside Links: 3.7 to 7.5%**, under the 10% the
 session placed as massive, so noted for the owner's end-of-piece review and
-not chased. Seaside read 4.1% faster on Ultra and level on Medium at 113
-(*Step 9 against the game before piece 6*); since then 121 opened the ground
-round its tees and 123 the ground beside its holes. Its old build's mean read
-2.95 ms on Ultra in that job and 2.06 ms in this one, so Seaside's totals
-scatter between jobs more than the others' (its loads run in two modes; many
-of its spots never have the card as their limit: 80 to 100% busy on Ultra).
-Its tee 2 is again the one view that stands out (+43% Ultra, +24% High, +51%
+not chased. **Seaside against its own step 9 reading, on the same line**
+(*Step 9 against the game before piece 6*, the correction of 8 December; the
+saved files): Ultra +5.7% at 113 (2.11 to 2.23 ms) and +7.5% now (2.06 to
+2.22); Medium -0.2% at 113 (1.13 to 1.13) and +4.6% now (1.13 to 1.18). The
+old build's mean repeats between the two jobs (2.11 and 2.06, 1.13 and 1.13),
+so the comparison holds. Seaside has been about 6% slower on Ultra since its
+land-first layout; this step's +2.2% (below) is the rest. On Medium this
+step's +2.8% is most of the move from level; the remainder (121's ground
+round the tees, or scatter) is not separated. This paragraph first said
+Seaside read 4.1% faster at 113 and that its totals scatter between jobs:
+both came from the mislabelled column and are withdrawn. Its tee 2 is again the one view that stands out (+43% Ultra, +24% High, +51%
 Medium, +54% Low, +35% Phone; at 113 +61% and +44%); not traced. **The
 Lowcountry with 122's water among the holes** is faster than before piece 6
 on four tiers and level on Phone (it read +7.1% there at 120; -1.7% now, on a
 frame of a third of a millisecond with the card a third busy), but has given
-back about half of what it showed at 120 (-11.9, -12.2, -11.2, -14.8% then);
+back about half of what it showed at 120 on Ultra and about two-thirds on
+High, Medium and Low (-11.9, -12.2, -11.2, -14.8% then);
 one job for 121, 122 and 123 together, so the share of each is not known.
 **This step alone, `bench/ab/6-122` (A) against `6-123` (B)**, the same holes
 on both sides (single spots within a few percent), the best-load line, mean of
