@@ -98,7 +98,9 @@ test('each landscape has the ground its recipe asks for, and only where the lie 
    // A desert's nose (generator 113) adds its metres to the distance for the record's kinds, so the
    // gate is read at d + bonus, as wildGround reads it.
    const dd = n.d + (w.carryBonus && w.carryKinds?.has(s) ? w.carryBonus(x, z, n) : 0);
-   if (gate) assert.ok(dd >= w.landform.gates[gate].near || opened, `${biome}: ${s} ${dd.toFixed(1)} m outside the corridor at ${x},${z}`);
+   // The world's gates (generator 124, course.js `wildGates`): an open record's soft kinds open at
+   // any distance, its hard kinds and every other landscape's the landform's own.
+   if (gate) assert.ok(dd >= (w.wildGates ?? w.landform.gates)[gate].near || opened, `${biome}: ${s} ${dd.toFixed(1)} m outside the corridor at ${x},${z}`);
    const st = w.streams.at(x, z);
    assert.ok(!(st && st.edge < Math.min(WILD_WATER, st.bank)), `${biome}: ${s} beside a creek at ${x},${z}`);
   }

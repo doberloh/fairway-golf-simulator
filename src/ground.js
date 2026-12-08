@@ -128,7 +128,9 @@ export function groundTints(bio) {
 // starts and how far it ramps (landforms.js wildGate), and the colours.
 const c3 = c => new T.Color(c ?? '#ffffff');
 function wildUniforms(w, hasWild, hasFallen) {
- const r = w.landform || {kinds: {}, gates: {}}, kinds = r.kinds || {}, gates = r.gates || {};
+ // The gates the world's wild ground reads (course.js `wildGates`, carry-ground.js carryGates; since
+ // generator 124 an open record's soft kinds open at any distance), else the landform's own.
+ const r = w.landform || {kinds: {}, gates: {}}, kinds = r.kinds || {}, gates = w.wildGates || r.gates || {};
  const code = k => GROUND_CODE[k] || 0, gate = g => new T.Vector2(g?.near ?? 0, g?.ramp ?? 1);
  const tints = groundTints({...biomeOf(w.settings.biome), ...(w.bio || {})}); // w.bio: the round's season (seasons.js)
  return {
@@ -386,9 +388,10 @@ export function groundMaterial(view,palette){
  // shader's carryOpen is the closed form course.js reads (outerAt is fetched for every pixel
  // anyway). 0 and 0 on a hole with none: carryOpen returns 0. On a desert (generator 113) they
  // are the nose's tip and base (`carryPair`), read by carryBonus, the uniform `carryNose` saying which.
- // Since generator 123 an 'open' carry hands the shader a pair far past any hole (`carryPair`,
- // carry-ground.js OPEN_FAR), so the nose's closed form gives the full bonus on every row: every gate
- // open the whole hole long.
+ // At generator 123 an 'open' carry handed the shader a pair far past any hole, so the nose's closed
+ // form gave the full bonus on every row: every gate open the whole hole long. Since generator 124
+ // (the hard ground kept back) every nose hands its own tip and base, which the hard kinds read as at
+ // 122, and the soft kinds' gate uniforms are open at any distance (`wildGates`, wildUniforms above).
  const streamCount=Math.max(1,w.streams.segments.length),streamData=new Float32Array(streamCount*8);for(const q of w.streams.segments)streamData.set([q.a.x,q.a.z,q.b.x,q.b.z,q.a.width,q.b.width,q.stream+1,q.bank],q.id*8);
  const tables=packTables({curves,holes:holeData,banks:view.bankAtlas.image.data,streams:streamData,rows:N,streamCount});
  const tableTex=new T.DataTexture(tables.data,TABLE_WIDTH,tables.rows,T.RGBAFormat,T.FloatType);tableTex.minFilter=tableTex.magFilter=T.LinearFilter;tableTex.needsUpdate=true;view.resources.push(tableTex);tables.texture=tableTex;

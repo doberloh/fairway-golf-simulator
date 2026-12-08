@@ -752,7 +752,18 @@ export const SCHEMA_VERSION=51;
 //     ground then refuses are dropped; none moves or is added. The long grass's colonies follow the
 //     ground (vegetation.js; drawing only). A new setting, `roughBorder` (schema 51), keeps the band
 //     as at 122. The land, holes and tees do not move; the deserts do not move. All PLACED.
-export const GENERATOR_VERSION=123;
+// 124: Bare rock kept back from the fairways (the owner, the work page, 8 December 2026: "B: Right,
+//     and bare rock should stay back from the fairways (a ball on rock bounces hard)"). On an open
+//     record the HARD kinds (carry-ground.js HARD_GROUND: the natural grounds the ball's table plays
+//     as hard, rock and coral rock) keep their gates along the holes and round the greens as at
+//     122; round the tees they still open (the nose, 121). Every other kind stays open as at 123,
+//     now through its gate (carry-ground.js carryGates) rather than a bonus; the shader's program
+//     is unchanged. Redwood Coast, whose only kind is rock, is not opened at all. Plants the 123
+//     rock refused stand again. The fingerprint moved Redwood Coast and Northern Woods only; Classic
+//     Parkland and Cedar Hollow have rock too, but rarely beside a hole past the tees, and none of
+//     the fingerprint's samples (surface on a 29 m grid, every plant) moved there; their lie can
+//     still move where rock lies by a hole. The land, holes and tees do not move. PLACED.
+export const GENERATOR_VERSION=124;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
@@ -963,7 +974,7 @@ export const SETTINGS=[
  // it would be best if we also gave it a setting in the generator"; "we should not interrupt it at
  // default settings"). Off: the band along the holes taken away (carry-ground.js openCarry); on: the
  // band of plain rough kept, each landscape along its holes as at generator 122.
- {key:'roughBorder',category:'landscape',kind:'toggle',def:false,label:'Rough border along holes',short:'Rough border',tip:'Off: each landscape\'s natural ground (native grass, heather, sand, rock, marsh) comes right up to the mown grass -- round the tees, in front of and beside the fairways, round the greens -- wherever it grows. On: a band of plain rough is kept along every hole, which is easier to play. The desert landscapes keep their lawns either way.'},
+ {key:'roughBorder',category:'landscape',kind:'toggle',def:false,label:'Rough border along holes',short:'Rough border',tip:'Off: each landscape\'s natural ground (native grass, heather, sand, marsh) comes right up to the mown grass -- round the tees, in front of and beside the fairways, round the greens -- wherever it grows; bare rock grows up to the tees but stays back from the fairways and greens, as a ball on rock bounces hard. On: a band of plain rough is kept along every hole, which is easier to play. The desert landscapes keep their lawns either way.'},
 
  {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee. It does nothing for now where the land is made first (every landscape but Mountain, Badlands and California Coast): there the holes are found on the land.'},
  {key:'spacing',category:'landscape',kind:'range',min:8,max:65,step:1,unit:' m',def:18,label:'Space between hole corridors',tip:'Clearance kept between neighbouring corridors when packing the routing.'},

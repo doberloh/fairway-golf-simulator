@@ -30614,12 +30614,16 @@ to the mown grass (harder to play)". The tees of 121 stand. The band of
 plain rough along the fairways and round the greens is taken away as
 generator 123 (its own section, below; the readings that follow on rock,
 scree and the Lowcountry were overturned the night of 7 to 8 December by the
-owner's "for all BIOMES", and every kind now opens). The session's readings,
+owner's "for all BIOMES", and every kind now opens; on 8 December the owner
+brought bare rock back, generator 124, below). The session's readings,
 told to the owner on the work page as its own and theirs to overrule: the
-two deserts keep their lawns (the owner's ruling of 1 December 2026); trees
-are not moved closer to the fairways; bare rock and scree stay on their
-present gates along the fairways (a hard bounce beside every fairway is
-more than the answer pictured); the Lowcountry is left as it is (its
+two deserts keep their lawns (the owner's ruling of 1 December 2026; since
+8 December 2026 the owner's word on the work page: "A: Yes, the deserts keep
+their lawns"); trees are not moved closer to the fairways (still the
+session's reading); bare rock and scree stay on their present gates along
+the fairways (a hard bounce beside every fairway is more than the answer
+pictured; overturned by "for all BIOMES", then for bare rock restored by the
+owner, 8 December 2026: generator 124); the Lowcountry is left as it is (its
 cordgrass gate already opens about 2 m from the corridor, and its kind is
 the tidal marsh's own field).
 
@@ -30658,7 +30662,9 @@ on the work page as the session's readings):
   Southern Pines, Classic Parkland, the Pacific Northwest, the Redwood Coast,
   Northern Woods, Hawaiian Resort, Lowcountry and Gulf and Florida Palms. EVERY
   kind of each landscape's own ground opens -- native grass, heather, waste sand,
-  rock and scree, the Lowcountry's cordgrass -- and it opens THE WHOLE HOLE LONG:
+  rock and scree, the Lowcountry's cordgrass (since generator 124, 8 December
+  2026, bare rock no longer: it keeps its 122 gates along the hole and opens
+  round the tees only; below) -- and it opens THE WHOLE HOLE LONG:
   in front of the tees, beside the fairway's start, along it, round the green and
   behind it. The natural ground is stopped only by the mown surfaces (the tee pads
   and their collars as at 121, the fairway and its semi-rough, the green with its
@@ -30672,7 +30678,9 @@ on the work page as the session's readings):
   and plays, a pair 100 km past any hole (`OPEN_FAR`), so the nose's closed form
   gives the lawn's width plus `CARRY_NOSE_OPEN` (40 m) on every row: every gate
   fully open from the corridor's centre line out. ground.js writes `carryPair` as
-  before; the shader's text is unchanged. The filled outline between tee and
+  before; the shader's text is unchanged. (Replaced at generator 124 by open
+  gates for every kind but the hard ones, `carryGates`, with every hole's own
+  121 pair handed on: below.) The filled outline between tee and
   fairway on Southern Pines, Seaside Links and Prairie stays (it adds ground and
   cuts none). `carryFade` (vegetation.js: native grass kept short inside the
   corridor from 30 m behind the tee to the turf) stays.
@@ -30685,11 +30693,14 @@ on the work page as the session's readings):
   render: from straight above, Seaside with the rough border on and off differed
   only by cloud shadow, though its Node emulation of the shader's rows passed (not
   traced further). A first-of-all build had also kept rock and scree on their
-  gates by scaling rock's bytes; the owner's "for all BIOMES" withdrew that.
-- **The two deserts are unchanged** (the session's reading of "i don't want natural
-  land replacing ALL rough", for the owner to overrule: a desert's floor grows
-  everywhere off the turf, so opening it would replace all the rough; and their
-  lawns are the owner's ruling of 1 December 2026). **The three routed landscapes**
+  gates by scaling rock's bytes; the owner's "for all BIOMES" withdrew that (and
+  on 8 December the owner kept bare rock back after all, by its gates: generator
+  124, below).
+- **The two deserts are unchanged** (first the session's reading of "i don't want
+  natural land replacing ALL rough": a desert's floor grows everywhere off the
+  turf, so opening it would replace all the rough; and their lawns are the owner's
+  ruling of 1 December 2026; since 8 December 2026 the owner's word, on the work
+  page, `q-p6-band-deserts`: "A: Yes, the deserts keep their lawns"). **The three routed landscapes**
   (Mountain, the Badlands, California Coast) build no carry on the old path, so
   nothing changes there now; their records are 'open' already, so each gets the
   natural ground along its holes the day it is switched to land first.
@@ -30705,7 +30716,8 @@ on the work page as the session's readings):
   the open one), so every planting stream draws as at 122, and the groves and the
   fallen needles laid from the trees are 122's; then (course.js, after the fallen
   bake) each tree, shrub or boulder that the 122 surface took and the real surface
-  now refuses (waste sand, rock, scree: grounds.js ALLOWS) is dropped. The deadfall
+  now refuses (waste sand, rock, scree: grounds.js ALLOWS; since generator 124 rock
+  keeps its 122 gates along the hole, so none is dropped for rock) is dropped. The deadfall
   (vegetation.js) is dropped the same way after its draws, and keeps its 8 m from
   the holes; the trees past the line (surround.js) draw by a hash of the site, not
   a stream, so they read the real surface directly. Homes keep the 122 surface's
@@ -30879,8 +30891,12 @@ rough, cordgrass at the wood's edge). The session's diff tool
 the change hugs every fairway (the builder's figures above). **Put to the
 owner** (work page): the look (`q-p6-band-look`); the forward tee's carry over
 natural ground, uncapped at the default (`q-p6-band-carry`; the session
-recommends moving the forward tee up at the tee rework); the deserts keeping
-their lawns (`q-p6-band-deserts`); and the full looks page
+recommended moving the forward tee up at the tee rework; the owner answered on
+8 December 2026, "A: Leave it: the natural ground is not interrupted, as I
+asked", so it is left); the deserts keeping their lawns (`q-p6-band-deserts`;
+answered "A: Yes, the deserts keep their lawns"); the look (answered "B: Right,
+and bare rock should stay back from the fairways": generator 124, below); and
+the full looks page
 (`q-p6-looks-full`). **Frames**: measured in one job after the gate, with the
 Lowcountry's owed since 122; the next paragraph. Nobody has played it; no
 person has tried the setting in the menu (smoke opens the menus).
@@ -30952,6 +30968,114 @@ to 15.23). Not measured: Hawaiian Resort and the Lowcountry for this step
 alone; High and Low for this step alone; the other six landscapes the step
 opened (Prairie, Southern Pines, Classic Parkland, the Pacific Northwest, the
 Redwood Coast, Northern Woods) at 123; an 18-hole course in the game.
+
+#### Bare rock kept back from the fairways (generator 124)
+
+8 December 2026, piece 6, part 1. The owner, on the work page (`q-p6-band-look`,
+12:57 pm), asked whether the natural ground right up to the mown grass looks
+right: **"B: Right, and bare rock should stay back from the fairways (a ball on
+rock bounces hard)"**. Built by an agent from the session's brief; no outside
+source; every choice below PLACED.
+
+**What it does.** On an 'open' record, at the default (Rough border off): along
+the hole and round its green the HARD kinds keep their gates exactly as at
+generator 122 (as with the border on); every other kind stays open as at 123;
+round the tees every kind, rock included, still opens on the 121 nose (the owner
+accepted the tees on 7 December). With the border on, the world is 122's as
+before.
+
+**Which kinds are hard** (carry-ground.js `HARD_GROUND`; PLACED, the reading of
+"bare rock"): not by name, but every natural ground the ball's surface table
+(grounds.js GROUNDS, read by bounce.js and turf.js) marks `turf.hard` -- a bounce
+with no tilt and its full restitution at every speed. That is **rock** (restitution
+e0 .62 at a slow landing, eHi .55 at a fast one) and **coral rock** (.55, .50).
+Not hard: **scree** (.30, .15: loose stones that move and grab), **hardpan** (.55,
+.22: coral's at a slow landing, two-fifths of rock's at a fast one, and not
+flagged hard),
+**waste sand** (.14, .04). The cart path and the road are hard but laid by people,
+never a landscape's own ground. At a fast landing (20 m/s) the least of the hard
+kinds keeps more than twice the restitution of the most of the others (tests).
+Of the ten opened landscapes, the live recipes (biomes.js's second set, `TERRAIN`,
+lines about 1250-1640, the one `landformOf` reads; the first set's `kinds` are
+replaced there) put rock on four -- Classic Parkland (rock, native), the Pacific
+Northwest (rock, native), the Redwood Coast (rock only), Northern Woods (rock,
+native) -- and coral on none (Hawaiian Resort's live recipe is native only). The
+other six (Seaside Links: native, heather; Prairie: native; Southern Pines: waste;
+Hawaiian Resort, Lowcountry and Gulf, Florida Palms: native) hold nothing back.
+
+**How** (carry-ground.js `carryRule`, `carryGates`; course.js `wildRecipe`,
+`world.wildGates`; ground.js `wildUniforms`; vegetation.js `carpetPainter`). One
+hole now needs two different readings -- the nose for rock, fully open for the
+rest -- and the shader has one bonus a hole and one on/off a channel. 123's
+opening was a bonus (a pair 100 km past every hole); 124 moves it into the
+GATES: `carryRule` returns the record's hard kinds (`hard`), and `carryGates`
+gives every channel whose kind is not hard a gate open at any distance
+(`OPEN_GATE`, near -1 km: `d` never goes below minus the corridor's half-width,
+and 1 km rather than 100 so a half-precision float on a phone still holds it);
+the hard channels keep the landform's gate, and
+every hole hands its own 121 tip and base (`carryPair`), which the hard kinds read
+as at 122. The same gates go to the lie (course.js `surface`, through
+`wildGround`), the shader's gate uniforms (`wildGateA/B/F`) and the carpet
+(vegetation.js `shareAt`, `groundShareAt`); `plantSurface` reads the landform's
+own, as before. **The shader's program text is unchanged**; its gate uniforms and
+the route table's two carry numbers hold different values. An open gate equals
+123's full bonus wherever the wild ground is asked because every hole of an open
+landscape has a carry (asserted), and the fingerprint bore it out: no landscape
+without rock moved. A record whose every kind is hard (the Redwood Coast) is not
+opened at all (`open` false): along its holes, 122's world, and the Rough border
+switch changes nothing there.
+
+**Planting.** Nothing changed in it: plants are decided on the 122 surface and
+those the real surface refuses are dropped, so with rock back at its 122 gates the
+trees that 123's rock refused stand again (FAIRWAY, 9 holes: the Redwood Coast's
+10 and Northern Woods' 1 dropped at 123 are back; Southern Pines' 1, on waste
+sand, is still dropped). Trees are not moved closer (still the session's
+reading). The long grass's near colonies are kept on an open landscape (not on
+the Redwood Coast now); a centre on rock may still be kept beside the holes, its
+clumps standing only on ground that takes grass -- not changed.
+
+**Tests** (tests/band-open, run): the hard set is the table's; on Classic Parkland,
+the Pacific Northwest, the Redwood Coast and Northern Woods, seeds FAIRWAY, ROCK-2
+and ROCK-3, from 40 m behind the back tee to 40 m behind the green, 70 m each side,
+every point that is a hard kind at the default is that kind with the border on, and
+every point that is a hard kind with the border on is that kind at the default (so
+no rock came up to the fairway and none was lost round the tees): hard points
+0 / 1 / 0 on Classic Parkland, 4 / 0 / 0 on the Pacific Northwest (rock rarely
+lies by a hole there), 2,415 / 526 / 2,497 on the Redwood Coast (1,499 / 225 /
+1,709 of them round the tees), 157 / 196 / 115 on Northern Woods (86 / 157 / 80);
+soft ground still opened on every course but the Redwood Coast's; the whole-hole
+test, now with the hard gates kept, 0 points off on all ten; the bonus the world
+plays is the hole's own nose to 1 mm, the world's gates `OPEN_GATE` for the soft
+kinds and the landform's for the hard. With the border on, the world's gates are
+the landform's and no carry is open: the same inputs as 122 (not compared
+against a 122 build this time). **The fingerprint** (seeds FINGER-1 and
+FINGER-2; the surface on a 29 m grid and every plant) moved the Redwood Coast and
+Northern Woods only, and no landscape without rock: Classic Parkland and the
+Pacific Northwest have rock, but rarely beside a hole past the tees (the counts
+above), so none of its samples moved there; their lie can still move where rock
+does lie by a hole. **`tools/bench.mjs --tier quick
+--since`**: every rule clear (its baseline is the full tier, so the counts do not
+compare).
+
+**The gate at 124** (the session, 8 December 2026, 1:34 to 2:05 pm, the card
+free). The whole suite: 2,386 tests, 2,378 pass, 7 fail, the seven known reds
+(paths 2, challenge-spots 2, challenge-virtual 2, roads 1). The fingerprint:
+the Redwood Coast and Northern Woods moved GROUND, nothing else; stored at 124.
+The whole smoke run (`tools/smoke-shards.mjs`): 55 of 55 journeys. Pictures
+(seed FAIRWAY, 9 holes; `bench/shots/overhaul/p6-124-r1`, `-r2`, `-same`,
+local), against generator 123's of the same courses and views: Northern Woods
+and the Redwood Coast in five views, Classic Parkland and the Pacific Northwest
+in two, Seaside Links and Florida Palms in two as landscapes that should not
+have changed. Looked at by the session: the Redwood Coast from the air (the
+grey rock a little further from the fairways, trees back) and low along its
+3rd (trees back, no rock in view either way), and Seaside low along its 3rd
+(the same picture as at 123 but for the clouds, so the gates draw the soft
+kinds as the bonus did). The other pictures were taken and not looked at.
+
+**Not seen:** nobody has played it; the frames are not measured (the program
+text is unchanged; the gate uniforms and the route table's carry numbers hold
+different values); the wait is not measured (the same work is done with
+different gate values).
 
 ### Tee complexes
 

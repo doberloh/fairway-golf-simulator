@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
+import {readFileSync} from 'node:fs';
 import {world} from './worlds.mjs';
 import {wildGround, WILD_WATER} from '../src/landforms.js';
 import {biomeOf} from '../src/biomes.js';
 import {hazardMetric} from '../src/course.js';
 import {allows} from '../src/grounds.js';
-import {carryPair, carryBonus, carryRule, openCarry, OPEN_FAR, CARRY_NOSE_BACK, CARRY_NOSE_OPEN} from '../src/carry-ground.js';
+import {carryPair, carryBonus, carryRule, carryGates, openCarry, OPEN_GATE, HARD_GROUND, CARRY_NOSE_BACK, CARRY_NOSE_OPEN} from '../src/carry-ground.js';
+import {GROUNDS, GROUND_KINDS, isNatural} from '../src/grounds.js';
+import {turfOf, restitution, E_FAST} from '../src/turf.js';
 import {addVegetation} from '../src/vegetation.js';
 import {TIERS} from '../src/graphics.js';
 
@@ -18,9 +21,15 @@ import {TIERS} from '../src/graphics.js';
 // natural land replacing ALL rough, but we should not interrupt it at default settings"). The
 // generation setting `roughBorder` (on) keeps the band: along the holes the world as at generator
 // 122. Seed FAIRWAY, 9 holes; every number PLACED.
+// SINCE GENERATOR 124 the hard ground stays back (carry-ground.js HARD_GROUND; the owner, the work
+// page, 8 December 2026: "B: Right, and bare rock should stay back from the fairways (a ball on rock
+// bounces hard)"): along the holes rock keeps its 122 gates, round the tees it still opens. Redwood
+// Coast, rock only, is not opened at all (`HARD_ONLY`).
 const OPENED = ['seaside', 'prairie', 'southpines', 'parkland', 'pacnw', 'redwood', 'northwoods', 'hiresort', 'lowgulf', 'flpalms'];
-const now = biome => world({seed: 'FAIRWAY', biome, holes: 9});
-const border = biome => world({seed: 'FAIRWAY', biome, holes: 9, roughBorder: true});
+const HARD_ONLY = ['redwood'];
+const ROCKY = ['parkland', 'pacnw', 'redwood', 'northwoods'];
+const now = (biome, seed = 'FAIRWAY') => world({seed, biome, holes: 9});
+const border = (biome, seed = 'FAIRWAY') => world({seed, biome, holes: 9, roughBorder: true});
 const grid = (w, step, f) => { for (let x = -w.halfX + step / 2; x < w.halfX; x += step) for (let z = -w.halfZ + step / 2; z < w.halfZ; z += step) f(x, z); };
 // course.js ovalDistance, from its exported metric (the world's own pond outline).
 const pondDistance = (x, z, p) => { const m = hazardMetric(x, z, p), r = Math.hypot(x - p.x, z - p.z); return (m - 1) * r / Math.max(m, 1e-4); };
@@ -28,12 +37,18 @@ const pos = t => `${t.kind ?? t.shape ?? ''}:${t.x.toFixed(3)},${t.z.toFixed(3)}
 
 test('the records: every land-first landscape but the deserts is open along the hole; the setting keeps the band', () => {
  for (const b of OPENED) {
-  const bio = biomeOf(b), w = now(b);
+  const bio = biomeOf(b), w = now(b), hardOnly = HARD_ONLY.includes(b);
   assert.equal(bio.carry.side, 'open', b);
-  assert.equal(carryRule(bio.carry, w.landform).open, true, b);
+  assert.equal(carryRule(bio.carry, w.landform).open, !hardOnly, b);
   assert.equal(carryRule(bio.carry, w.landform, true).open, false, `${b}: the rough border keeps the band`);
-  assert.ok(w.holes.every(h => h.carry?.open), b);
+  // Every hole has a carry (the soft kinds' gate is open at any distance, which equals 123's bonus
+  // only where every hole has one).
+  assert.ok(w.holes.every(h => h.carry?.nose && (h.carry.open || hardOnly)), b);
   assert.ok(border(b).holes.every(h => !h.carry?.open), `${b}: nothing opened with the rough border on`);
+  // With the rough border on the wild ground reads the landform's own gates (as at 122), and every
+  // hole hands its own nose; generator 124 changes nothing there.
+  assert.equal(border(b).wildGates, border(b).landform.gates, `${b}: the rough border's gates`);
+  assert.ok(border(b).holes.every(h => !h.carry || h.carry.nose && !h.carry.open), b);
  }
  for (const b of ['dresort', 'dmountain']) assert.equal(biomeOf(b).carry.side, 'gates');
 });
@@ -82,10 +97,14 @@ test('the deserts are the same with the rough border on or off', () => {
 // pond's distance is course.js's own, `hazardMetric` as its `ovalDistance` reads it: a circle round
 // the pond missed a long pond's wavy ends on Seaside's and Prairie's 7th). With the rough
 // border on there is more plain rough.
+// Since generator 124 the hard kinds keep their own gates, read at the distance plus the nose's
+// metres (the world's `carryBonus`, the 121 nose) and a rock tee's outcrop, as at 122; the test's
+// recipe is built here from HARD_GROUND, not taken from the world's `wildGates`. Redwood Coast (rock
+// only) has as much plain rough either way.
 test('the natural ground right up to the mown grass the whole hole long', t => {
  for (const b of OPENED) {
   const w = now(b), k = border(b);
-  const recipe = {...w.landform, gates: Object.fromEntries(Object.keys(w.landform.gates).map(ch => [ch, {near: -1e6, ramp: 1}]))};
+  const recipe = {...w.landform, gates: Object.fromEntries(Object.entries(w.landform.gates).map(([ch, g]) => [ch, HARD_GROUND.has(w.landform.kinds[ch]) ? g : {near: -1e6, ramp: 1}]))};
   const fallen = w.bio.fallen?.kind, own = new Set(Object.values(w.landform.kinds));
   let checked = 0, bad = 0, rough = 0, roughKept = 0, water = 0;
   const off = [];
@@ -97,7 +116,7 @@ test('the natural ground right up to the mown grass the whole hole long', t => {
     if (s !== 'rough' && !own.has(s) && s !== fallen) continue;
     const st = w.streams.at(q.x, q.z);
     if ((st && st.edge < WILD_WATER + 1) || h.ponds.some(p => pondDistance(n.p.x, n.p.z, p) < WILD_WATER + .5)) { water++; continue; }
-    const want = wildGround(w.wild, recipe, q.x, q.z, 1e6);
+    const want = wildGround(w.wild, recipe, q.x, q.z, n.d, w.perchOpen?.(q.x, q.z) ?? 0, 0, w.carryKinds, w.carryBonus(q.x, q.z, n));
     checked++;
     if (s === 'rough') rough++;
     if (sk === 'rough') roughKept++;
@@ -107,8 +126,56 @@ test('the natural ground right up to the mown grass the whole hole long', t => {
   t.diagnostic(`${b}: ${checked} points, ${bad} off, ${water} by the water; plain rough ${roughKept} with the rough border -> ${rough}`);
   assert.ok(checked > 4000, `${b}: ${checked} checked`);
   assert.equal(bad, 0, `${b}: ${bad} points not the open field's (${off.join('; ')})`);
-  assert.ok(rough < roughKept, `${b}: plain rough ${roughKept} -> ${rough}`);
+  if (HARD_ONLY.includes(b)) assert.equal(rough, roughKept, `${b}: plain rough ${roughKept} -> ${rough}`);
+  else assert.ok(rough < roughKept, `${b}: plain rough ${roughKept} -> ${rough}`);
  }
+});
+
+// THE HARD GROUND IS THE TABLE'S (generator 124). HARD_GROUND is every natural ground the ball's
+// surface table plays as hard (no tilt, its full restitution at any speed); and that is the same as
+// keeping, at a fast landing (E_FAST), more than twice the restitution of any ground that is not.
+test('the hard ground is what the ball\'s table plays as hard: rock and coral rock', () => {
+ const natural = GROUND_KINDS.filter(isNatural);
+ assert.deepEqual([...HARD_GROUND].sort(), natural.filter(k => GROUNDS[k].turf.hard).sort());
+ assert.deepEqual([...HARD_GROUND].sort(), ['coral', 'rock']);
+ const fast = k => restitution(turfOf(k, {}), E_FAST);
+ const hardLeast = Math.min(...[...HARD_GROUND].map(fast)), softMost = Math.max(...natural.filter(k => !HARD_GROUND.has(k)).map(fast));
+ assert.ok(hardLeast > 2 * softMost, `hard ${hardLeast} against ${softMost}`);
+ for (const k of ['scree', 'hardpan', 'waste']) assert.ok(!HARD_GROUND.has(k), k);
+});
+
+// BARE ROCK STAYS BACK, BOTH WAYS (generator 124; the owner, 8 December 2026). On the four rock
+// landscapes, three seeds each, at every point of a hole's surroundings (as above) on its own ground:
+// where the lie is a hard kind at default settings it is that kind with the rough border on, and
+// where it is a hard kind with the rough border on it is that kind at default settings -- so no rock
+// came up to the fairway, and none was lost round the tees (counted: rock there, behind the nose's
+// tip, on every landscape). And the soft kinds still open: points that are plain rough with the
+// rough border on and the landscape's own soft ground at default settings, on every landscape but
+// Redwood Coast (rock only, so nothing opens).
+test('bare rock as at 122 along the holes and round the tees, the soft ground still open', t => {
+ let allHard = 0, allTees = 0;
+ for (const b of ROCKY) for (const seed of ['FAIRWAY', 'ROCK-2', 'ROCK-3']) {
+  const w = now(b, seed), k = border(b, seed), own = new Set(Object.values(w.landform.kinds));
+  let hard = 0, tees = 0, opened = 0, bad = 0;
+  const off = [];
+  for (const h of w.holes) for (let z = -40; z <= h.length + 40; z += 2) for (let dx = -70; dx <= 70; dx += 2) {
+   const q = h.toWorld({x: h.center(Math.min(Math.max(z, 0), h.length)) + dx, z}), n = w.nearest(q.x, q.z);
+   if (n.h !== h || Math.abs(q.x) > w.halfX || Math.abs(q.z) > w.halfZ) continue;
+   const s = w.surface(q.x, q.z), sk = k.surface(q.x, q.z);
+   if (HARD_GROUND.has(s) || HARD_GROUND.has(sk)) {
+    hard++;
+    if (s !== sk) { bad++; if (off.length < 3) off.push(`#${h.hole + 1} z ${z} dx ${dx}: ${s}, with the border ${sk}`); }
+    if (HARD_GROUND.has(sk) && n.p.z < h.carry.tip) tees++;
+   } else if (sk === 'rough' && own.has(s)) opened++;
+  }
+  t.diagnostic(`${b} ${seed}: ${hard} points of hard ground, ${tees} of them round the tees; ${opened} points of soft ground opened`);
+  assert.equal(bad, 0, `${b} ${seed}: ${bad} points (${off.join('; ')})`);
+  allHard += hard; allTees += tees;
+  if (HARD_ONLY.includes(b)) assert.equal(opened, 0, `${b} ${seed}`);
+  else assert.ok(opened > 0, `${b} ${seed}: nothing soft opened`);
+ }
+ // Some courses have no rock near a hole at all (Classic Parkland's FAIRWAY): counted over them all.
+ assert.ok(allHard > 1000 && allTees > 100, `${allHard} points of hard ground, ${allTees} round the tees`);
 });
 
 // THE TALL GRASS FOLLOWS THE GROUND (vegetation.js addLongGrass): the long grass's colonies were kept
@@ -138,34 +205,65 @@ test('the long grass stands on the natural ground right up to the holes, and kee
  assert.equal(kept.length, 0, 'with the rough border on, none inside the near distance');
 });
 
-// THE SHADER IS HANDED THE SAME PAIR. The route table's carry channels hold `carryPair(h.carry)` in
-// every row of a hole (ground.js), stored as float32; the shader's closed form on that pair gives the
-// world's bonus (carry-ground.js carryBonus) to 1 mm on every row of an open hole: the full bonus,
-// the lawn's width plus CARRY_NOSE_OPEN, from behind the tees to behind the green.
-test('the bonus the world plays is the bonus the table hands the shader: full the whole hole long', () => {
+// THE SHADER IS HANDED THE SAME PAIR AND THE SAME GATES (generator 124). The route table's carry
+// channels hold `carryPair(h.carry)` in every row of a hole (ground.js), stored as float32: on every
+// hole, open or not, its own 121 tip and base, and the shader's closed form on that pair gives the
+// world's bonus (carry-ground.js carryBonus) to 1 mm on every row. The gate uniforms are the world's
+// `wildGates` (ground.js wildUniforms): on an open landscape every soft channel's gate is OPEN_GATE
+// (open at any distance, the whole hole long), every hard channel's the landform's own; on Redwood
+// Coast (rock only) the landform's own throughout.
+test('the bonus and the gates the world plays are what the table and the uniforms hand the shader', () => {
  const noseBonus = (tip, base, z, w) => { if (!(base > tip) || z >= base) return 0; const t = (base - z) / (base - tip); return t <= 1 ? w * (1 - Math.sqrt(Math.max(0, 1 - t * t))) : w + Math.min(CARRY_NOSE_BACK * (tip - z), CARRY_NOSE_OPEN); };
- for (const b of ['prairie', 'parkland', 'lowgulf']) {
+ for (const b of ['prairie', 'parkland', 'lowgulf', 'redwood']) {
   const w = now(b);
+  for (const [ch, g] of Object.entries(w.landform.gates)) {
+   const hard = HARD_GROUND.has(w.landform.kinds[ch]) || HARD_ONLY.includes(b);
+   assert.deepEqual(w.wildGates[ch], hard ? g : OPEN_GATE, `${b} ${ch}`);
+  }
   for (const h of w.holes) {
    const [tip, base] = Float32Array.from(carryPair(h.carry));
-   assert.ok(tip >= OPEN_FAR - 1, `${b} #${h.hole + 1}: the pair far past the hole`);
+   assert.ok(Math.abs(tip - h.carry.tip) < 1e-3 && Math.abs(base - h.carry.base) < 1e-3, `${b} #${h.hole + 1}: the hole's own nose`);
    for (let z = -40; z <= h.length + 60; z += 3.7) {
     const p = h.toWorld({x: h.center(Math.max(0, Math.min(z, h.length))), z}), n = w.nearest(p.x, p.z);
     if (n.h !== h) continue;
     const lawn = w.carryLawn + h.width(Math.max(0, Math.min(n.p.z, h.length))) + w.settings.semiRough, bonus = w.carryBonus(p.x, p.z, n);
     assert.ok(Math.abs(bonus - noseBonus(tip, base, n.p.z, lawn)) < 1e-3, `${b} #${h.hole + 1} at ${z.toFixed(1)}`);
-    assert.ok(Math.abs(bonus - (lawn + CARRY_NOSE_OPEN)) < 1e-3, `${b} #${h.hole + 1} at ${z.toFixed(1)}: not the full bonus`);
    }
   }
  }
 });
 
-test('an open carry: its 121 tip and base kept, the shader handed a pair far past any hole', () => {
+// THE SHADER AND THE CARPET READ THE WORLD'S GATES (generator 124). Nothing above draws, so the
+// wiring is held by the source: the ground shader's gate uniforms (ground.js wildUniforms) and the
+// carpet's gates (vegetation.js carpetPainter) read `world.wildGates`, which course.js builds from the
+// same `wildRecipe` the lie reads; the planting alone reads the landform's own.
+test('the shader\'s gate uniforms and the carpet read the world\'s gates, as the lie does', () => {
+ const src = f => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+ assert.match(src('ground.js'), /gates = w\.wildGates \|\| r\.gates \|\| \{\};/);
+ assert.match(src('ground.js'), /wildGateA: \{value: gate\(gates\.a\)\}, wildGateB: \{value: gate\(gates\.b\)\}, wildGateF: \{value: gate\(gates\.c \?\? gates\.floor\)\}/);
+ const veg = src('vegetation.js');
+ assert.match(veg, /lfGates=w\.wildGates\?\?lf\?\.gates,/);
+ assert.match(veg, /gate=ch\?lfGates\?\.\[ch\]:null;/);
+ assert.match(veg, /const gate3=lfGates\?\.\[c\],/);
+ assert.ok(!/lf\.gates/.test(veg), 'no reader of the landform\'s own gates left in vegetation.js');
+ const course = src('course.js');
+ assert.match(course, /const wildRecipe=carry\?\.open\?\{\.\.\.landform,gates:carryGates\(landform,carry\)\}:landform;/);
+ assert.match(course, /wildGround\(wild,plants\?landform:wildRecipe,/);
+ assert.match(course, /wildGates:wildRecipe\?\.gates\?\?null,/);
+});
+
+test('an open carry: its 121 tip and base kept and handed on; the soft gates open, the hard kept', () => {
  const c = openCarry({tip: 60, base: 90, nose: true});
  assert.deepEqual([c.tip, c.base, c.open], [60, 90, true]);
- assert.deepEqual(carryPair(c), [OPEN_FAR, OPEN_FAR + 30]);
- assert.deepEqual(carryPair({tip: 60, base: 90, nose: true}), [60, 90], 'a carry that is not open: its own pair');
- assert.equal(carryBonus(c, 300, 20), 20 + CARRY_NOSE_OPEN);
- assert.equal(carryBonus(c, 300, 20, true), 0, 'kept: as at 121, nothing past the base');
+ assert.deepEqual(carryPair(c), [60, 90]);
+ assert.equal(carryBonus(c, 300, 20), 0, 'past the base, as at 121');
+ assert.equal(carryBonus(c, 75, 20), carryBonus({tip: 60, base: 90, nose: true}, 75, 20));
  assert.equal(openCarry({z0: 1, z1: 2}).open, undefined, 'a share carry is left alone');
+ const recipe = {kinds: {a: 'rock', b: 'native'}, gates: {a: {near: 12, ramp: 10}, b: {near: 12, ramp: 12}}};
+ const rule = carryRule({kinds: ['native'], side: 'open'}, recipe);
+ assert.deepEqual([rule.open, [...rule.hard]], [true, ['rock']]);
+ assert.deepEqual(carryGates(recipe, rule), {a: recipe.gates.a, b: OPEN_GATE});
+ assert.equal(carryGates(recipe, carryRule({kinds: ['native'], side: 'open'}, recipe, true)), recipe.gates, 'the rough border: the landform\'s own');
+ const rockOnly = carryRule({kinds: [], side: 'open'}, {kinds: {a: 'rock'}, gates: {a: {near: 12, ramp: 12}}});
+ assert.deepEqual([rockOnly.open, rockOnly.hard.size], [false, 0], 'rock only: not opened');
 });

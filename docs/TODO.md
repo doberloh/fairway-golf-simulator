@@ -2211,7 +2211,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       the green also, not right up against the green surface"; "i don't
       want natural land replacing ALL rough, but we should not interrupt it
       at default settings". Every kind (native, heather, waste, rock,
-      scree, the Lowcountry's cordgrass) on the ten land-first landscapes
+      scree, the Lowcountry's cordgrass; since generator 124 not bare rock
+      along the hole, below) on the ten land-first landscapes
       with a field grows wherever its field puts it the whole hole long --
       in front of the tees, beside the fairway, round and behind the green
       -- stopped only by the mown surfaces, sand and water (biomes.js
@@ -2222,8 +2223,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       tee and fairway stays. Rows reopening past the nose over 40 m were
       built first and withdrawn: they kept the band beside each fairway's
       first 40 to 80 m and round late par 3 greens, and never showed in the
-      render. The deserts unchanged (the session's reading of "not ALL
-      rough"; the owner may overrule); Mountain, Badlands and California
+      render. The deserts unchanged (first the session's reading of "not
+      ALL rough"; the owner's word since 8 December 2026: "A: Yes, the
+      deserts keep their lawns"); Mountain, Badlands and California
       Coast when switched. **Rough border along holes** (`roughBorder`,
       off by default, in the studio's main list) gives 122's world, proved
       against the 122 tree on three landscapes (surface on a 4 m grid and
@@ -2380,8 +2382,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         semi rough and green if it wants to"; "we should not interrupt it
         at default settings"): rock, scree and the Lowcountry's cordgrass
         open too, and the whole hole is open; the deserts still keep their
-        lawns and trees still stand where they did (a dozen dropped from
-        refused ground). See the 123 entry above.
+        lawns (the owner's word since 8 December 2026) and trees still
+        stand where they did (a dozen dropped from refused ground). On 8
+        December 2026 the owner kept bare rock back from the fairways after
+        all (generator 124). See the 123 entry above.
       - **The short-grass band (vegetation.js `carryFade`)**: native grass
         is kept short inside the corridor from 30 m behind the tee to the
         turf; not clearly seen as a band in the pictures taken (they are
@@ -2389,13 +2393,29 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         Proposed if it shows: no `carryFade` on a land-first hole (a frame
         measurement owed). Left at the session's ruling.
       - Pictures for the owner, owed (the session's).
-    **Next:** bare rock back from the fairways, at the owner's answer of
-    8 December 2026 (not built yet; its own generator bump: along a hole
-    and round its green the kinds a ball bounces as hard on as rock keep
-    their gates as at generator 122, every other kind stays open as at
-    123, round the tees stays as at 121; which kinds, PLACED from the
-    ball's surface table; pictures go onto a second looks page); then
-    Mountain, Badlands and
+    - **Bare rock kept back from the fairways (generator 124, schema
+      still 51, 8 December 2026), at the owner's answer of that day: on
+      the branch, through the gate, pictured; not seen by the owner, not
+      played, frames not measured.** Along a hole and round its green
+      the hard kinds (rock and coral rock: every natural ground the
+      ball's surface table marks hard; PLACED) keep their gates as at
+      generator 122; every other kind stays open as at 123; round the
+      tees as at 121. The Redwood Coast, whose only kind is rock, is not
+      opened at all, and the Rough border setting changes nothing there.
+      The shader's program is unchanged. Gate (1:34 to 2:05 pm): the
+      whole suite 2,386 tests with the seven known reds, the fingerprint
+      moved the Redwood Coast and Northern Woods only, smoke 55 of 55,
+      36 pictures on a second looks page (three pairs looked at by the
+      session). RESEARCH, *Bare rock kept back from the fairways
+      (generator 124)*.
+      - To check: the owner's look at the pictures; a frame measurement
+        on the Redwood Coast and Northern Woods (owed, the session's).
+      - **Scree and hardpan are not hard by the table** (scree .30/.15,
+        hardpan .55/.22 against rock's .62/.55), so on Mountain and
+        Badlands they would come up to the mown grass when those switch
+        to land first. The session's reading; to be put to the owner
+        with batch (d)'s pictures.
+    **Next:** Mountain, Badlands and
     California Coast (batch (d); a draft plan read from the code, not
     checked, is local at `docs/studies/fairway-1-0/batch-d-plan.md`: it
     proposes Badlands, California Coast, Mountain), then step 11, the

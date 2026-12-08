@@ -813,7 +813,9 @@ function carpetPainter(view){
  const native=new T.Color(gt.native).multiplyScalar(.946);
  const relief=w.groundGrid?localReliefField(w.groundGrid):null,occBake=view.groundOcclusion,occ=occBake&&{...occBake,occ:occBake.all??occBake.occ};
  // The native ground's channel of the wild field (landforms.js), and its gate.
- const lf=w.landform,wild=w.wild,ch=lf&&wild?['a','b','c'].find(k=>lf.kinds?.[k]==='native'&&wild[k]):null,gate=ch?lf.gates?.[ch]:null;
+ // The gates are the world's (course.js `wildGates`: since generator 124 an open record's soft kinds
+ // open at any distance), else the landform's own.
+ const lf=w.landform,wild=w.wild,lfGates=w.wildGates??lf?.gates,ch=lf&&wild?['a','b','c'].find(k=>lf.kinds?.[k]==='native'&&wild[k]):null,gate=ch?lfGates?.[ch]:null;
  // THE GATE'S DISTANCE, FROM A COARSE GRID (G, 30 November 2026): the
  // distance to the nearest hole's corridor, asked per blade, was 2
  // microseconds a call -- 1.4 s of Seaside's load on High, whose native
@@ -873,7 +875,7 @@ function carpetPainter(view){
  const groundShareAt=(x,z,ground,surface)=>{
   const lie=surface===ground?1:0,c=chOf(ground);
   if(!c||!wild||Math.abs(x)>=wild.ex||Math.abs(z)>=wild.ez||(surface!=='rough'&&surface!==ground))return lie;
-  const gate3=lf.gates?.[c],v=c==='floor'?1:wildAt(wild,c,x,z);
+  const gate3=lfGates?.[c],v=c==='floor'?1:wildAt(wild,c,x,z);
   if(v<=.34&&c!=='floor')return lie;
   const s=wildSoft(v*gateOf(dAt(x,z),gate3,ground));
   return lie?Math.max(.5,s):Math.min(.49,s);

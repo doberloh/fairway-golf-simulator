@@ -31,9 +31,15 @@
 // rough's native grass, cordgrass, sand or rock round the tees; toward the fairway the open ground
 // closes on the nose's quarter ellipse. The same four readers, the same two numbers a hole, the
 // same `carryNose` uniform: no shader text changed.
+// Generator 123 opened every gate the whole hole long on an 'open' record; generator 124 keeps the
+// hard ground (rock, coral rock) back from the fairways and greens and opens the rest by their gates
+// (`HARD_GROUND`, `carryGates`, below): the gate uniforms and the route table's pair change, the
+// shader's text does not.
 //
 // Every number here is PLACED, for the owner to judge on pictures (RESEARCH,
 // *Piece 6: the ground between the tees and the fairway*).
+
+import {GROUNDS, GROUND_KINDS, isNatural} from './grounds.js';
 
 // How far past the front of the forward-most pad a SHARE carry starts (`z0`;
 // every record but a desert's, whose nose is below); the lawn among and just
@@ -115,6 +121,17 @@ export const CARRY_NOSE_LEN = [15, 40];
 export const CARRY_NOSE_BACK = 2;
 export const CARRY_NOSE_OPEN = 40;
 
+// THE HARD GROUND (generator 124). The owner, the work page, 8 December 2026, of the natural ground
+// right up to the mown grass: "B: Right, and bare rock should stay back from the fairways (a ball on
+// rock bounces hard)". Which kinds are "bare rock" is not decided by name: it is every NATURAL ground
+// the ball's own surface table (grounds.js GROUNDS, read by bounce.js and turf.js) plays as HARD --
+// `turf.hard`, a bounce with no tilt and its full restitution at any speed: rock (e0 .62, eHi .55)
+// and coral rock (.55, .50). Scree (.30, .15), hardpan (.55, .22: coral's at a crawl, two-fifths of
+// rock's at speed, and not flagged hard) and waste sand (.14, .04) are not; the cart path and the road are hard but laid by people,
+// never a landscape's own ground. PLACED (the reading of "bare rock"; tests/band-open.test.mjs ties
+// it to the table).
+export const HARD_GROUND = new Set(GROUND_KINDS.filter(k => GROUNDS[k].turf?.hard && isNatural(k)));
+
 const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
 
 // The record's kinds as a set, and the across fade's start and end in metres
@@ -159,7 +176,15 @@ export function carryRule(rec, recipe, kept = false) {
    const g = recipe.gates?.[ch];
    if (g) lawn = Math.max(lawn, g.near + g.ramp);
   }
-  return {kinds, fill: rec.fill || null, side: [0, CARRY_SIDE], nose: {lawn}, open: rec.side === 'open' && !kept && kinds.size > 0};
+  // BARE ROCK STAYS BACK (generator 124; the owner, the work page, 8 December 2026: "B: Right, and
+  // bare rock should stay back from the fairways (a ball on rock bounces hard)"): along the hole the
+  // HARD kinds (HARD_GROUND, below) keep their gates and read the nose, as at generator 122; the
+  // rest open. Round the tees every kind still opens (the nose). A landscape whose every kind is
+  // hard (Redwood Coast: rock only) is not opened at all: along its holes, the world as at 122.
+  const whole = rec.side === 'open' && !kept && kinds.size > 0;
+  const hard = new Set(whole ? [...kinds].filter(k => HARD_GROUND.has(k)) : []);
+  const open = whole && hard.size < kinds.size;
+  return {kinds, fill: rec.fill || null, side: [0, CARRY_SIDE], nose: {lawn}, open, hard: open ? hard : new Set()};
  }
  return {kinds, fill: rec.fill || null, side: [from, from + CARRY_SIDE], nose};
 }
@@ -304,21 +329,38 @@ const noseBonus = (tip, base, z, w) => {
  return t <= 1 ? w * (1 - Math.sqrt(Math.max(0, 1 - t * t))) : w + Math.min(CARRY_NOSE_BACK * (tip - z), CARRY_NOSE_OPEN);
 };
 // THE WHOLE HOLE OPEN (`c.open`, generator 123; the owner, the night of 7 to 8 December 2026: "we
-// should not interrupt it at default settings"). An 'open' carry keeps its 121 tip and base (the
-// fill outline and the planting read them) but hands the shader, and plays, a pair far past any hole
-// (OPEN_FAR), so the closed form above gives `w + CARRY_NOSE_OPEN` on every row: every gate fully
-// open from the corridor's centre line out, the whole hole long -- in front of the tees, beside the
-// fairway, round and behind the green. The natural ground then stops only at the mown surfaces,
-// water and its own field. `kept` reads the carry as at generator 121/122 (course.js plantSurface).
-// (Built first as rows reopening past the nose's base over 40 m; withdrawn the same night: it kept
-// the band beside every fairway's first 40 to 80 m and round late par 3 greens.)
+// should not interrupt it at default settings"): every gate fully open from the corridor's centre
+// line out, the whole hole long -- in front of the tees, beside the fairway, round and behind the
+// green. The natural ground then stops only at the mown surfaces, water and its own field.
+// At generator 123 this was a bonus: the carry handed the shader, and played, a pair far past any
+// hole, so the closed form above gave `w + CARRY_NOSE_OPEN` on every row and every gate opened.
+// SINCE GENERATOR 124 (the hard ground kept back, HARD_GROUND above) two kinds on one hole read two
+// different things, so the opening is carried by the GATES instead (`carryGates`): every kind but the
+// hard ones gets a gate open at any distance (OPEN_GATE), and every hole keeps its 121 nose, its tip
+// and base, which the hard kinds read as at 122 (and every kind round the tees, as before). A gate
+// open everywhere is what 123's bonus gave wherever the wild ground is asked (no point of the ten
+// landscapes' ground moved: the fingerprint); the shader's program is unchanged -- its gate uniforms
+// and the route table's pair hold other numbers. `c.open` stays on the hole: the long grass reads it
+// (vegetation.js). (Built first as rows reopening past the nose's base over 40 m; withdrawn the same
+// night as 123: it kept the band beside every fairway's first 40 to 80 m and round late par 3 greens.)
 export const OPEN_FAR = 1e5;
+// A gate open at any distance: `d` is never below minus the corridor's half-width (tens of metres),
+// so 1 km inside it is always past the ramp; kept to 1 km, not OPEN_FAR, so a mediump float holds it.
+export const OPEN_GATE = {near: -1000, ramp: 1};
 export const openCarry = c => c?.nose ? {...c, open: true} : c;
-export function carryBonus(c, z, w, kept = false) {
+// The gates the wild ground reads on a landscape (course.js `surface`, the ground shader's
+// wildGate uniforms, the carpet: world.wildGates): the landform's own, but on an open record every
+// channel whose kind is not hard opens at any distance. `rule` from carryRule; null or a closed
+// record: the landform's gates themselves.
+export function carryGates(recipe, rule) {
+ const gates = recipe?.gates || {};
+ if (!rule?.open) return gates;
+ return Object.fromEntries(Object.entries(gates).map(([ch, g]) => [ch, rule.hard.has(recipe.kinds?.[ch]) ? g : OPEN_GATE]));
+}
+export function carryBonus(c, z, w) {
  if (!c?.nose) return 0;
- const [tip, base] = kept ? [c.tip, c.base] : carryPair(c);
- return noseBonus(tip, base, z, w);
+ return noseBonus(c.tip, c.base, z, w);
 }
 // The two numbers a hole's row of the route table carries (ground.js): z0 and z1 for a share,
-// the tip and the base for a nose (an open nose's far past any hole), 0 and 0 for none.
-export const carryPair = c => !c ? [0, 0] : c.nose ? (c.open ? [OPEN_FAR, OPEN_FAR + (c.base - c.tip)] : [c.tip, c.base]) : [c.z0, c.z1];
+// the tip and the base for a nose (an open one's too, since generator 124), 0 and 0 for none.
+export const carryPair = c => !c ? [0, 0] : c.nose ? [c.tip, c.base] : [c.z0, c.z1];

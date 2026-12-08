@@ -1695,12 +1695,15 @@ const TEES = {...OPEN, side: 'tees'};
 // night of 7 to 8 December 2026: "for all BIOMES we let the natural land come up against the semi
 // rough and green if it wants to"; "we should not interrupt it at default settings"): every gate
 // open the whole hole long (carry-ground.js openCarry), so every kind of the landscape's own ground
-// -- native grass, heather, waste sand, rock, the Lowcountry's cordgrass -- grows right up to the
-// mown surfaces (tee collars, the semi-rough, the green's collar) wherever its field puts it. The
-// generation setting `roughBorder` (off by default) keeps the band as at generator 122. On every
-// landscape but the two deserts (the session's reading of the owner's "i don't want natural land
-// replacing ALL rough": a desert's floor grows everywhere, and their lawns are the owner's ruling of
-// 1 December 2026). PLACED.
+// -- native grass, heather, waste sand, the Lowcountry's cordgrass -- grows right up to the
+// mown surfaces (tee collars, the semi-rough, the green's collar) wherever its field puts it. Since
+// generator 124 bare rock stays back from the fairways and greens (the owner, the work page, 8
+// December 2026: "B: Right, and bare rock should stay back from the fairways (a ball on rock bounces
+// hard)"; carry-ground.js HARD_GROUND, carryGates): rock and coral keep their 122 gates along the
+// hole and open round the tees only. The generation setting `roughBorder` (off by default) keeps the
+// band as at generator 122. On every landscape but the two deserts (the owner, the work page, 8
+// December 2026: "A: Yes, the deserts keep their lawns"; a desert's floor would replace all the
+// rough, and their lawns are the owner's ruling of 1 December 2026). PLACED.
 const ALONG = {...TEES, side: 'open'};
 const CARRY = {
  // The desert floor (hardpan, with the rock and waste its fields put there) on
