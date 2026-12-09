@@ -31337,6 +31337,88 @@ lines in patches, up to 26% darker) over the vertical joints (20% darker every
 5.5 m), both scaled by steepness; toning them down is a shader change (a frame
 job), put to the owner.
 
+#### California Coast, the land made first (generator 126)
+
+8 December 2026; piece 6, part 1, step 10, batch (d), the second of three. The
+fourteenth of fifteen landscapes made land first; Mountain alone still routes.
+The owner: "A: Yes: a fixed cliff line, holes drawn to it; show me pictures",
+built on the defaults (the same evening: "Yes, build first").
+
+**What the model does.** On the old path (generators 79-125) the coast followed
+the eastern holes (course.js `coastSeek`: a running maximum of their corridor
+edges plus `offset` 46 m, averaged over 160 m) and the sandstone cliff was laid
+on that line. Land first, the cliff is the land model's coast (land-shape.js,
+a branch only for `cliffCoast`; the generic coast of Seaside Links, Florida
+Palms and Hawaiian Resort is untouched): a fixed line `coastIn` metres inside
+the search box's +x edge with the generic 30 m wave over 150 m, and on it the
+routed cliff unchanged -- its foot wandering in coves of 24 m (at 150 m) and
+9.6 m (at 55 m) and fluted 3.5 m (at 13 m), the same salt ('cliff'); the
+ground dropping across 11 m either side of the foot to `-max(9, 2 * waterMax)`
+m, no beach (course.js lays it with the model's own `apply`, not `foreshore`,
+which would flatten the face's lower 16 m into sand). The frozen hole finder
+reads `at` and `shore` only: `at` is the cliff's top less `setback`, `shore`
+the drop's 22 m, so its keep-off line (`at + shore / 2 - 25`) holds every
+corridor disc 24 m short of the top. Its W_SHORE (300) rewards a hole running
+along the coast anywhere within 150 m of that line, as on Seaside Links; the
+range's hug is not used (the sea would be the model's rock and pull 85% of the
+holes to it). The face is rock where steep (course.js, both paths), and rock
+keeps its gates along the holes (124's rule); the bunchgrass opens.
+
+**The record** (biomes.js `TERRAIN.calcoast`; every number PLACED): valleys 9
+m deep 340 m apart, floor .2, no grain (the gulches run to the sea, along x,
+which the model cannot stretch); shelves 2 steps, riser .3, mix .4 (wave-cut
+benches); no hollows; hills and roll .5; `turfEase` 1; `setback` 10 m;
+`coastIn` 200 m.
+
+**Tuning** (a California Coast copy of the Badlands survey, in memory: rungs,
+holes whose corridor comes within 60 m of the cliff's top, the nearest
+corridor edge to it; FAIRWAY and S1-S5):
+
+| `coastIn` | 18 holes: rung-3 holes, rung 4, holes within 60 m of the top (min / median / max), nearest edge | 9 holes |
+|---|---|---|
+| 90 (the brief's) | 3, none, 0 / 1 / 2, 40.9 m | 4, none, 0 / 2 / 3, 28.4 m |
+| **200** | 8, none, 1 / 2 / 4, 25.3 m | -- |
+| 300 | 7, none, 1 / 2 / 3, 25.2 m | 2, none, 0 / 2 / 4, 24.2 m |
+
+And on the 80 fresh courses (W01-W40 at 18 and 9 holes; the other land-first
+landscapes search twice, rung 4, on 0 to 3 of 80):
+
+| `coastIn` | 18 holes: rung-3 holes, rung-4 courses, holes within 60 m (median / max) | 9 holes | rung 4 of 80 |
+|---|---|---|---|
+| 90 | 55, 1, 1 / 3 | 22, 0, 2 / 4 | 1 |
+| **200** | 39, 2, 2 / 5 | 24, 1, 1 / 4 | 3 |
+| 300 | 50, 2, 2 / 5 | 21, 2, 2 / 3 | 4 |
+
+200 is kept (PLACED): it brings the median 18 from one hole near the cliff to
+two, with rung 4 still within the other landscapes' range and the fewest
+rung-3 holes; no rung 5 anywhere, no failure. The corridor discs never come
+nearer the top than 24.0 m (the keep-off line, as designed). The line further
+in puts more of the property's play nearer the sea; it does not bring a hole
+right to the edge, because W_SHORE pays the same anywhere in its 150 m window.
+On a built 18 at 200 (seeds MT-b, FAIRWAY, A, B: terrain-true's), the holes
+with the sea within 80, 120 and 150 m east of a fairway or green: 0-2, 2-3
+and 3-4 of 18 (routed: 2-4 within 80 m). The nearest mown ground to the
+cliff's top 32.6-75.5 m; none within the 10 m setback; nothing in play under
+0.3 m. (At 300 the same four read 1-2, 3 and 4, nearest mown 15.9-30.5 m: a
+tee's or green's collar outside the corridor discs.)
+
+**Checks run** (one at a time, beside a game, memory tight): `biome-fingerprint
+--check`: the California Coast alone moved. `bench land ponds tees teeclear
+--tier landD`: every rule clear. Test files one at a time, all green: land-shape
+(12, a new cliff test), terrain-true (9, the known road `todo`; MT-b 4 holes
+within 150 m, 1 within 80 m), hole-finder (17), land-first (6), turf-ease (18),
+corridor-seam (15), band-open (10: 83,921 points, 0 off), play (15), water-shore
+(5), native-slots (7), water-keep-out (7), par3-fairway (7), landscape (3),
+landforms (8). terrain-true's California Coast check now counts the sea within
+150 m east of a fairway or green, at least 3 of 18 (the finder's window), the 80
+m count printed; the old-path stand-ins re-keyed to Mountain (corridor-seam's
+HZ-2, par3-fairway's apron, landscape's dogleg share, play's tee order on six
+seeds); water-keep-out's bite rate now rests on Mountain's eight courses and
+held; water-shore's band still turns up with the California Coast land first.
+
+**Not seen, not measured:** no picture of it yet; the wait for a course; any
+frame figure; layout-engines; a person playing it. Mountain is the last.
+
 ### Tee complexes
 
 **Types on real courses.**

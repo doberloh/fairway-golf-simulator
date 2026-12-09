@@ -71,7 +71,7 @@ if (biome === 'survey') {
  const {layoutHoles, pseudoHole} = await import('../src/hole-finder.js');
  const {landingView} = await import('../src/landing-view.js');
  const seeds = ['S1', 'S2', 'S3', 'S4', 'S5', 'FAIRWAY'];
- for (const b of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf', 'badlands']) {
+ for (const b of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf', 'badlands', 'calcoast']) {
   const bb = biomeOf(b), times = [];
   for (const c of [8, 12]) {
    let best = Infinity;

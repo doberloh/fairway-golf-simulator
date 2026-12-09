@@ -13,7 +13,7 @@ import {tideMarshOf, rangeShareOf, formationShareOf, landformOf} from '../src/la
 // Pacific Northwest since 115, Florida Palms, Desert Resort and Hawaiian Resort since 116, and
 // Lowcountry and Gulf since 117, and the Badlands since 125.
 const LANDS = Object.keys(RELIEF);
-assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf', 'badlands'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
+assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf', 'badlands', 'calcoast'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
 const model = (biome, extra = {}) => landModel(biomeOf(biome), {seed: 'FAIRWAY', biome, holes: 18, ...extra});
 // Points over a box every `step` metres.
 function* over(box, step) { for (let z = box.z0; z <= box.z1; z += step) for (let x = box.x0; x <= box.x1; x += step) yield [x, z]; }
@@ -213,6 +213,32 @@ test('moved moves every function, the box and the coast together', () => {
   assert.equal(n.searchBox.z1, m.searchBox.z1 - sh.z);
   assert.equal(moved(m, {x: 0, z: 0}), m);
  }
+});
+
+// THE CALIFORNIA COAST'S CLIFF, THE MODEL'S OWN COAST (generator 126). Short of the cliff's top the
+// coast does nothing (`share` 0, `apply` the height itself: turf-ease and terrain-true mask on
+// exactly that); past its foot the sea is at least 9 m deep; the finder's keep-off line (its own
+// formula, hole-finder.js) stands `25 - width + setback` m inside the top; the generic coast
+// (Seaside Links) has no cliff.
+test('the California Coast\'s cliff: nothing short of its top, deep water past its foot, the holes kept back', () => {
+ const m = model('calcoast'), c = m.coast, o = biomeOf('calcoast').cliffCoast, setback = RELIEF.calcoast.setback;
+ assert.ok(c && c.cliff && typeof c.top === 'function');
+ assert.equal(c.shore, 2 * o.width);
+ for (let z = m.searchBox.z0; z <= m.searchBox.z1; z += 7) {
+  const top = c.top(z);
+  for (const x of [top - 300, top - 40, top - .01]) {
+   assert.equal(c.share(x, z), 0, `share short of the top at ${z}`);
+   assert.equal(c.apply(17.25, x, z), 17.25, `apply short of the top at ${z}`);
+  }
+  assert.ok(c.share(top + 2 * o.width + 1, z) === 1 && c.apply(30, top + 2 * o.width + 1, z) <= -9, `deep water past the foot at ${z}`);
+  const keepOff = c.at(z) + c.shore * .5 - 25;
+  assert.ok(Math.abs(top - keepOff - (25 - o.width + setback)) < 1e-9, `keep-off line at ${z}`);
+ }
+ assert.ok(!model('seaside').coast.cliff);
+ // Moved with a course's shift, it keeps its flag and its top.
+ const n = moved(m, {x: 137, z: -59});
+ assert.ok(n.coast.cliff);
+ assert.ok(Math.abs(n.coast.top(10) - (c.top(10 - 59) - 137)) < 1e-9);
 });
 
 // THE BADLANDS, LAND FIRST (generator 125). Their formations are the field no hole may take: the

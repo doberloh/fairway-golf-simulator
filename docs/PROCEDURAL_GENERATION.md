@@ -30,10 +30,11 @@ Southern Pines and Prairie & Sand Hills (since generator 114), the
 Pacific Northwest, the default landscape and the Challenge Course's
 (since generator 115), Florida Palms, Desert Resort and Hawaiian
 Resort (since generator 116), and Lowcountry and Gulf (since generator
-117), and the Badlands (since generator 125), the steps above run in
-another order: the land first, then the holes found on it. The other two
-landscapes (Mountain, California Coast), and the range, still route as in
-steps 7 and 8. On a
+117), the Badlands (since generator 125) and the California Coast (since
+generator 126: its sea and sandstone cliff a fixed line on the property's
++x side, the holes drawn to run along it), the steps above run in another
+order: the land first, then the holes found on it. Mountain, the one
+landscape left, and the range still route as in steps 7 and 8. On a
 land-first landscape Elevation severity 0 keeps the landscape's own
 shape (gentler) with the holes found on it, and only Elevation severity
 and Landscape character both at 0 give flat land (the owner's answer, 6
@@ -221,8 +222,9 @@ of the fairway or the green (RESEARCH.md, generator 122). In order (course.js `l
    The deserts keep their lawns (the owner, the work page, 8 December 2026:
    "A: Yes, the deserts keep their lawns"; first the session's reading of
    "i don't want natural land replacing ALL rough"); the Badlands have it since generator
-   125 (their hardpan up to the grass, their clay faces' rock kept back); Mountain and
-   California Coast, still routed, get it when they are switched to land first. **The
+   125 (their hardpan up to the grass, their clay faces' rock kept back), the California
+   Coast since 126 (its bunchgrass; its rock, the cliff face among it, kept back); Mountain,
+   still routed, gets it when it is switched to land first. **The
    Rough border setting** (`roughBorder`, off by default) keeps the band:
    on, each landscape along its holes is as at generator 122. Trees,
    shrubs, boulders, deadfall and homes are decided on the 122 surface

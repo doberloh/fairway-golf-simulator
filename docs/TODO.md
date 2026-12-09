@@ -2517,10 +2517,38 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         124's build. Read as the check's timing under
         a loaded card, not the land; not traced further. If it fails
         with no game on the card, it is a fault to find.
-    **Next:** California Coast, then Mountain (batch (d); California
-    Coast's plan, mapped from the code by a read-only agent, is local at
-    `docs/studies/fairway-1-0/calcoast-brief.md`; the earlier draft for
-    all three is `docs/studies/fairway-1-0/batch-d-plan.md`). **The owner's answers for the other two** (8 December
+    - **California Coast land first (generator 126, schema still 51, 8
+      December 2026): built, its own test files run one at a time beside
+      a game; not seen, not pictured, not played, not through the gate**
+      (the whole suite, smoke, pictures and frames are the session's and
+      the part's end). The fourteenth of fifteen landscapes made land
+      first. The owner's answer, "A: Yes: a fixed cliff line, holes drawn
+      to it", built on the defaults ("Yes, build first"): the routed
+      cliff (width 11 m, coves 24 m, flutes 3.5 m, deep water, no beach)
+      on a fixed line on the property's +x side, 200 m inside the search
+      box's edge (`coastIn`, PLACED: at the brief's 90 m one hole of 18
+      came near it at the median, at 200 two; 300 searched twice more
+      often), holes kept 24 m short of its top (`setback` 10, PLACED)
+      and drawn to run along it by the finder's W_SHORE. A new `relief`
+      (valleys 9 m, 340 m apart, shelves .4, hills and roll .5,
+      `turfEase` 1; PLACED). RESEARCH, *California Coast, the land made
+      first (generator 126)*. To check:
+      - **Fewer holes right at the cliff than routed**: the finder rewards
+        a hole anywhere within 150 m of its keep-off line, not at the
+        edge (hole-finder.js is frozen), so 0-2 holes of 18 have the sea
+        within 80 m of a fairway or green (routed: 2-4) and 3-4 within
+        150 m. Rung 4 (searched twice) on 3 of 80 fresh courses, at the
+        top of the other landscapes' 0-3; no rung 5. terrain-true's check now counts 150 m (at least 3). The
+        owner's look decides whether that reads as "drawn to it".
+      - The pictures: the cliff from a tee beside it, and from above.
+      - Old-path tests re-keyed from California Coast to Mountain:
+        corridor-seam's HZ-2, par3-fairway's apron, landscape's dogleg
+        share, play's tee order (six seeds); water-keep-out's bite rate,
+        water-shore's band and native-slots' drift as reported with the
+        step.
+    **Next:** Mountain (batch (d); the earlier draft for all three is
+    `docs/studies/fairway-1-0/batch-d-plan.md`; California Coast's brief
+    is `docs/studies/fairway-1-0/calcoast-brief.md`). **The owner's answers for the other two** (8 December
     2026, 4:12 pm, on the work page, each asked because the outline did
     not cover it): Mountain, "A: Yes: full cliffs, holes on the valley
     floors along their feet; show me pictures"; California Coast, "A:

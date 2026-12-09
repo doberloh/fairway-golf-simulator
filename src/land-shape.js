@@ -5,7 +5,8 @@
 // (src/land-read.js reads it; a hole finder, not built yet, will use that).
 //
 // WIRED since generator 106 (step 6) on the land-first landscapes
-// (biomes.js `landFirst`: Classic Parkland, Seaside Links, Desert Mountain):
+// (biomes.js `landFirst`: Classic Parkland, Seaside Links, Desert Mountain
+// at first; every landscape but Mountain since generator 126):
 // course.js `layoutCourse` makes this model, the finder finds the holes on
 // it, and `land` is its `full` with no easing under the holes (step 7,
 // generator 107). Each landscape's `relief` record is in its biomes.js
@@ -391,10 +392,38 @@ export function landModel(bio, settings = {}, opts = {}) {
  // `rel.shore` metres (course.js: 90; Seaside 160, a gentle fall from the
  // last dune line, PLACED). `apply` lays it on a height as course.js:1700
  // does, less `foreshore` (the beach's lift, course.js:1272), which the
- // wiring keeps where it is. `coastSeek` and `cliffCoast` are not among the
- // first three landscapes and are not mirrored.
+ // wiring keeps where it is. `coastSeek` (the routed coast following the
+ // holes) is not mirrored: the line is fixed and the holes are drawn to it;
+ // `cliffCoast` is, in its own branch first (generator 126).
  let coast = null;
- if (bio.edgeCoast && !coastal) {
+ // A CLIFF COAST (`cliffCoast`, the California Coast; generator 126, the owner, 8 December 2026: "A:
+ // Yes: a fixed cliff line, holes drawn to it"). The same fixed line and wave as below, with the old
+ // path's cliff laid on it (course.js `land`, *Sandstone cliffs*, mirrored): its foot wandering in
+ // coves at two scales and fluted (`cove`, `flute`, the same salt 'cliff'), the ground dropping across
+ // `width` either side of the foot line to deep water (`-max(9, 2 * waterMax)`) with the ribs below,
+ // and no beach. `top(z)`, the cliff's top edge, is the foot line less `width`; the hole finder
+ // reads `at` and `shore` only (its keep-off line `at + shore / 2 - 25`, hole-finder.js), so `at` is
+ // the top less the record's `setback` and `shore` the drop's 2 * `width`: every corridor disc
+ // stays `25 - width + setback` metres short of the top (24 m at setback 10). `share` is exactly 0
+ // short of the top, so `apply` is the height itself there. The finder's own W_SHORE pulls holes
+ // to run along it, as on Seaside Links. `coastIn`: metres the line stands inside the box's +x
+ // edge (90, the generic coast's, unless the record sets it; the California Coast's 200 puts more
+ // of the holes within the finder's reach of it). Every number the routed cliff's, but `setback`
+ // and `coastIn` (PLACED).
+ if (bio.edgeCoast && !coastal && bio.cliffCoast) {
+  const o = bio.cliffCoast, line = box.x1 - (rel?.coastIn ?? 90), depth = s.waterMax, setback = rel?.setback ?? 10, cs = saltOf(seed, 'cliff');
+  const foot = z => line + Math.sin(z / 150) * 30 + o.cove * (fbm(z / 150, 3.3, cs, 3) - .5) * 2 + o.cove * .4 * (fbm(z / 55, 5.9, cs + 3, 2) - .5) * 2 + o.flute * (fbm(z / 13, 7.1, cs + 1, 2) - .5) * 2;
+  const top = z => foot(z) - o.width;
+  const shareAt = (x, z) => { const c = clamp((x - top(z)) / (2 * o.width), 0, 1); return c * c * (3 - 2 * c); };
+  const floor = -Math.max(9, 2 * depth);
+  const apply = (y, x, z) => {
+   const k = shareAt(x, z);
+   if (k <= 0) return y;
+   const rib = o.ribs ? o.ribs * Math.pow(fbm(z / 22, x / 50, cs + 2, 2), 2.5) * Math.exp(-Math.max(0, x - foot(z) - o.width) / 40) : 0;
+   return y * (1 - k) + (floor + rib) * k;
+  };
+  coast = {line, depth, shore: 2 * o.width, at: z => top(z) - setback, top, share: shareAt, apply, cliff: true};
+ } else if (bio.edgeCoast && !coastal) {
   const line = box.x1 - 90, depth = s.waterMax, shore = rel?.shore ?? 90;
   const at = z => line + Math.sin(z / 150) * 30;
   const shareAt = (x, z) => smooth1((x - at(z)) / shore);
@@ -495,6 +524,8 @@ export function moved(model, shift) {
  if (model.coast) {
   const c = model.coast;
   coast = {line: c.line - ox, depth: c.depth, shore: c.shore, at: z => c.at(z + oz) - ox, share: F(c.share), apply: (y, x, z) => c.apply(y, x + ox, z + oz)};
+  // A cliff coast (generator 126) carries its top edge and its flag (course.js lays it with no beach).
+  if (c.cliff) { coast.cliff = true; coast.top = z => c.top(z + oz) - ox; }
  }
  return {...model, macro: F(model.macro), micro: F(model.micro), full: F(model.full), height: F(model.height), rock: F(model.rock), tilt: F(model.tilt), coast,
   searchBox: {...b, x0: b.x0 - ox, x1: b.x1 - ox, z0: b.z0 - oz, z1: b.z1 - oz, cx: b.cx - ox, cz: b.cz - oz}, parts};

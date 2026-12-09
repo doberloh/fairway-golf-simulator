@@ -1051,7 +1051,9 @@ const LAND = {
  // (the owner's photographs). Monterey's ground, sea and stacks. Planted from Meshy, the low
  // plants hand-built. Density and colours PLACED.
  calcoast: {cloudBanks: {cover: .18, size: .9, streaks: .2}, sea: true, edgeCoast: true, coastSeek: true, shoreSand: false, hills: {base: 16, severity: 45, reach: 50}, treeDensity: 1.6,
-  // Sandstone cliffs at the sea, the coast line just outside the eastern holes (course.js `cliffCoast`).
+  // Sandstone cliffs at the sea (course.js `cliffCoast`). Routed (old path; a range world), the coast
+  // line just outside the eastern holes (`coastSeek`, `offset`); land first since generator 126, a
+  // fixed line on the property's +x side with the same width, coves and flutes (land-shape.js).
   cliffCoast: {offset: 46, width: 11, cove: 24, flute: 3.5, ribs: 0},
   // Native: a dry gold between its rough and its long grass's accent, for the terraces'
   // bunchgrass (30 November 2026). PLACED.
@@ -1507,7 +1509,28 @@ const TERRAIN = {
   // and California Coast: "add to all three"): the recipe's channel b drift, a 110 m noise, its scattered
   // trees thinned in it (landforms.js `steps`); 4.0% of the property (NATIVE-ON-THREE.md section 2).
   // PLACED: .65, the gate (Parkland's channel b gate).
-  drift: .65, kinds: {a: 'rock', b: 'native'}, gates: {a: gate(10, 10), b: gate(12, 12)}}},
+  drift: .65, kinds: {a: 'rock', b: 'native'}, gates: {a: gate(10, 10), b: gate(12, 12)}},
+  // LAND FIRST (piece 6, part 1, step 10, batch (d); generator 126; see Classic Parkland above; the
+  // owner, 8 December 2026: "A: Yes: a fixed cliff line, holes drawn to it"). The sea and its cliff
+  // are the land model's coast on the box's +x side (land-shape.js, the cliff branch: the routed
+  // cliff's width, coves and flutes on a fixed line), not a line following the eastern holes
+  // (`coastSeek`, old path only); the finder's W_SHORE draws holes to run along it. Marine terraces:
+  // the recipe's own three 13 m steps carry the relief, so the valleys are moderate (9 m) with broad
+  // treads (floor .2) and soft wave-cut benches (shelves mix .4); no grain (the gulches run to the
+  // sea, along x, which the model cannot stretch, as Hawaiian Resort); no hollows; hills and roll at
+  // batch (a)'s half. `setback`: metres the hole finder's keep-off line stands inside the cliff's top,
+  // so every corridor disc ends 24 m short of it and the face, painted rock, keeps rock's gate from
+  // play. Every number PLACED (RESEARCH.md, generator 126).
+  landFirst: true,
+  // A links-like cliff-top course mown smooth (Pebble Beach's). PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 9, spacing: 340, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .2, blur: 3, stretch: 1, along: null},
+   shelves: {steps: 2, riser: .3, mix: .4},
+   hollows: null,
+   hills: .5, roll: .5,
+   setback: 10, coastIn: 200,
+  }},
  // Mountain: the Rockies' crags, a little lower and gentler round the holes (PLACED, and apart from the
  // Rockies' own while both stand).
  mountains: {landform: {type: 'crags', scale: 320, height: 62, steps: 4, from: .45, cluster: .42, scree: true, reach: 120, jag: .55,
@@ -1772,9 +1795,11 @@ const CARRY = {
  // mown grass (the owner, the night of 7 to 8 December 2026: "for all BIOMES").
  lowgulf: {kinds: ['native'], ...ALONG},
  flpalms: {kinds: ['native'], ...ALONG},
- // Not land first yet (routed; no carry is built, so nothing here is read today): 'open' so each
+ // Not land first yet (routed; no carry is built, so nothing here is read today): 'open' so it
  // gets the natural ground along its holes the day it is switched.
  mountains: {kinds: ['native'], ...ALONG},
+ // Land first since generator 126: its bunchgrass up to the mown grass, its rock (the cliff face
+ // and the terraces' risers) kept back along the holes (124's rule).
  calcoast: {kinds: ['native'], ...ALONG},
  // Land first since generator 125: its hardpan (the wash at the formations' feet) comes up to the
  // mown grass; its bare clay faces are rock (HARD_GROUND) and keep their gates along the holes (the

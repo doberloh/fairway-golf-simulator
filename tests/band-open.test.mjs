@@ -28,10 +28,11 @@ import {TIERS} from '../src/graphics.js';
 // The Badlands since generator 125 (land first; its carry record was written 'open' at 123): its
 // hardpan comes up to the mown grass, its clay faces (rock) stay back along the holes (the owner, 8
 // December 2026: "A: Only rock stays back; scree and hardpan come up to the grass like other natural
-// ground"), so it is one of the rock landscapes too.
-const OPENED = ['seaside', 'prairie', 'southpines', 'parkland', 'pacnw', 'redwood', 'northwoods', 'hiresort', 'lowgulf', 'flpalms', 'badlands'];
+// ground"), so it is one of the rock landscapes too. The California Coast since generator 126: its
+// bunchgrass opens, its rock (the terraces' risers, the cliff face) stays back.
+const OPENED = ['seaside', 'prairie', 'southpines', 'parkland', 'pacnw', 'redwood', 'northwoods', 'hiresort', 'lowgulf', 'flpalms', 'badlands', 'calcoast'];
 const HARD_ONLY = ['redwood'];
-const ROCKY = ['parkland', 'pacnw', 'redwood', 'northwoods', 'badlands'];
+const ROCKY = ['parkland', 'pacnw', 'redwood', 'northwoods', 'badlands', 'calcoast'];
 const now = (biome, seed = 'FAIRWAY') => world({seed, biome, holes: 9});
 const border = (biome, seed = 'FAIRWAY') => world({seed, biome, holes: 9, roughBorder: true});
 const grid = (w, step, f) => { for (let x = -w.halfX + step / 2; x < w.halfX; x += step) for (let z = -w.halfZ + step / 2; z < w.halfZ; z += step) f(x, z); };

@@ -13,10 +13,10 @@ test('dogleg controls produce straight, left, right, and late-turning holes',()=
  // frequency 0, 2-4 of 9 holes still bend (up to 79 m off the line) on the Pacific Northwest and on
  // Classic Parkland (land first since 106), seeds default, D1, D2; at 100, 6 and 11 of 13 long holes
  // on DOGLEG swing over 30 m at their middle. Put to the session as a finding (TODO.md, piece 6), not
- // changed here (hole-finder.js is frozen). California Coast, still routed and the last landscape to be
- // switched, keeps this test of the routed holes.
- const straight=buildWorld({biome:'calcoast',doglegs:0,trees:0});for(const h of straight.holes)for(let z=0;z<h.length;z+=20)assert(Math.abs(h.center(z))<1e-9);
- const w=buildWorld({biome:'calcoast',seed:'DOGLEG',doglegs:100,doglegAngle:65,trees:0,holes:18});const long=w.holes.filter(h=>h.par!==3);assert(long.some(h=>h.doglegAngle>0));assert(long.some(h=>h.doglegAngle<0));for(const h of long){assert(Math.abs(h.center(h.length*.5))>30);assert(Math.abs(h.center(h.length))<1e-7);}
+ // changed here (hole-finder.js is frozen). California Coast kept this test of the routed holes until
+ // it was made land first (generator 126); Mountain, the last routed landscape, keeps it now.
+ const straight=buildWorld({biome:'mountains',doglegs:0,trees:0});for(const h of straight.holes)for(let z=0;z<h.length;z+=20)assert(Math.abs(h.center(z))<1e-9);
+ const w=buildWorld({biome:'mountains',seed:'DOGLEG',doglegs:100,doglegAngle:65,trees:0,holes:18});const long=w.holes.filter(h=>h.par!==3);assert(long.some(h=>h.doglegAngle>0));assert(long.some(h=>h.doglegAngle<0));for(const h of long){assert(Math.abs(h.center(h.length*.5))>30);assert(Math.abs(h.center(h.length))<1e-7);}
  const index=Array.from({length:9},(_,i)=>generateCourse({seed:'DOGLEG'},i)).find(h=>h.par!==3).hole;
  const early=generateCourse({seed:'DOGLEG',doglegs:100,doglegAngle:60,doglegPosition:30},index),late=generateCourse({seed:'DOGLEG',doglegs:100,doglegAngle:60,doglegPosition:75},index);const peak=h=>Array.from({length:100},(_,i)=>({z:i*h.length/100,v:Math.abs(h.center(i*h.length/100))})).sort((a,b)=>b.v-a.v)[0].z;assert(peak(late)/late.length>peak(early)/early.length+.22);
 });

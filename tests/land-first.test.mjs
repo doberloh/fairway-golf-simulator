@@ -14,7 +14,7 @@ import {YARD} from '../src/physics.js';
 // Batch (a)'s four since generator 114 (piece 6, step 10), the Pacific Northwest, the default,
 // since generator 115, Florida Palms, Desert Resort and Hawaiian Resort since 116, and Lowcountry
 // and Gulf since 117, and the Badlands since 125.
-const LAND_FIRST = ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf', 'badlands'];
+const LAND_FIRST = ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf', 'badlands', 'calcoast'];
 // PLACED from the figures this test prints (seed FAIRWAY, 9 and 18 holes, 6
 // December 2026): how far a built hole's green and line may stand from the
 // finder's. The built line carries the hole's own small wiggles and its drawn

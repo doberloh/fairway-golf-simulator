@@ -25,7 +25,8 @@ import {POND_CLEAR} from '../src/course.js';
 const SETTINGS = [];
 // California Coast added 7 December 2026 (generator 115): with the Pacific Northwest land first,
 // Mountains alone was left of the six on the old path, eight courses for the bite rate below.
-// California Coast is the last landscape to be switched.
+// California Coast is land first itself since generator 126: the bite rate below rests on Mountains'
+// eight courses alone (it held at 126); the old path goes at step 11, and the rate with it.
 for (const biome of ['pacnw', 'dmountain', 'mountains', 'seaside', 'heartland', 'newengland', 'calcoast'])
  // EIGHT SEEDS, NOT FOUR. Several assertions here are rates across the whole
  // fixture -- what fraction of ponds bite into a fairway, whether a channel
@@ -88,7 +89,7 @@ test('a pond bites into a fairway but never crosses one', () => {
  // THE BITE IS COUNTED ON THE LANDSCAPES THAT ARE NOT LAND FIRST (6 December 2026, generator 108).
  // On a land-first landscape (biomes.js `landFirst`: here Desert Mountain, Seaside Links,
  // heartland and newengland, which load as Classic Parkland, and the Pacific Northwest since
- // generator 115; the bite is counted on Mountains and California Coast) a pond is now moved out until its water
+ // generator 115, and California Coast since 126; the bite is counted on Mountains) a pond is now moved out until its water
  // is POND_CLEAR m outside every landing core (course.js `generateCourse`), because a pond biting
  // into a landing area tipped the fairway into the water; there no pond bites any more (0 of 116
  // over this fixture, 8 of 136 before). That is deliberate for now and waits for the owner's look

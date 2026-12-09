@@ -2034,8 +2034,11 @@ export function* generateWorldSteps(settings={},options={}){
    // a creek may lie (`reach`) is the corridor asked. Lowcountry and Gulf only.
    if(inlandCreeks){const wx=x+laid.shift.x,wz=z+laid.shift.z,a=inlandCreeks.at(wx,wz);if(a){n??=nearest(x,z);y=inlandCreeks.apply(a,wx,wz,y,inlandGate(n.d,inlandClear));}}
    // The coast is the land model's (its own line and wave, the fall over its `shore`), with the
-   // beach (`foreshore`) laid on as before.
-   if(landM.coast){const coast=landM.coast.share(x,z);y=foreshore(y*(1-coast)-s.waterMax*coast,coast);}
+   // beach (`foreshore`) laid on as before. A cliff coast (the California Coast, generator 126) is
+   // laid by the model's own `apply`, the function the finder read through `height`, with no beach:
+   // `foreshore` would flatten the face's lower 16 m into sand.
+   if(landM.coast?.cliff)y=landM.coast.apply(y,x,z);
+   else if(landM.coast){const coast=landM.coast.share(x,z);y=foreshore(y*(1-coast)-s.waterMax*coast,coast);}
    return y;
   }
   const near=smooth((clearOf(x,z)-CLEAR_EDGE)/(landform.reach??bio.hills.reach));

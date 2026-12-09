@@ -27,7 +27,9 @@ const run = (biome, holes, seed = 'FAIRWAY') => {
 // And the Badlands since generator 125: their formations are the field no hole may take
 // (landforms.js `rangeShareOf`, the formations' share), so "no centre point on a range" below holds
 // the holes off them.
-for (const biome of [...THREE, 'badlands']) for (const holes of [1, 9, 18]) {
+// The California Coast since generator 126: its cliff is the model's coast, so "no disc past the
+// sea's edge" below holds the holes back from the cliff's top.
+for (const biome of [...THREE, 'badlands', 'calcoast']) for (const holes of [1, 9, 18]) {
  test(`${biome}, ${holes} hole${holes > 1 ? 's' : ''}: laid, apart, on land, the planned yards`, () => {
   const r = run(biome, holes), bio = biomeOf(biome), s = r.model.settings;
   if (holes === 18) console.log(`  ${biome}: 18 holes found in ${r.ms.toFixed(0)} ms (land model, reading and search); forced: ${r.found.map((f, i) => f.forced.length ? `${i + 1}:${f.forced.join('+')}` : null).filter(Boolean).join(' ') || 'none'}`);
