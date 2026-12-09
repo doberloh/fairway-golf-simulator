@@ -72,7 +72,7 @@ import {buildGroundLod, select as selectGround, nodeBox as groundNodeBox, GROUND
 import {BAKE, levelCenter, courseSquare, pickRepaint, bakeFragment, encodeTurf, BAKE_DECODE_ONCE} from './ground-bake.js';
 import {holePath} from './low-trees.js';
 import {cullInstances} from './instance-cull.js';
-import {playerCameraPose,flightCameraPose,followPose,framedForBall,puttAimPose,stepOrbit,orbitEye,chasePose,puttChasePose} from './camera.js';
+import {playerCameraPose,flightCameraPose,followPose,framedForBall,puttAimPose,stepOrbit,orbitEye,chasePose,puttChasePose,summaryOrbitPose,holeOffset,GREEN_VIEW_OFFSET} from './camera.js';
 import {R,CUP_RADIUS,YARD,clamp,FLAGSTICK_HEIGHT,FLAGSTICK_TOP_R,FLAGSTICK_BASE_R} from './physics.js';
 import {puttingRings,litRing,RING_INSIDE,RING_WIDTH} from './putting.js';
 // The aim line and its landing circle (see where the aim line is made).
@@ -3738,11 +3738,11 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
  }
  summaryOrbit(seconds){
   const h=this.course;if(!h)return;
-  const mid={x:h.center(h.length*.5),z:h.length*.5};
-  const c=h.toWorld(mid),ground=h.height(mid.x,mid.z);
-  const angle=Math.PI+seconds*.055,radius=Math.max(115,h.length*.62);
-  this.targetPos.set(c.x+Math.sin(angle)*radius,ground+Math.max(62,h.length*.34),c.z+Math.cos(angle)*radius);
-  this.targetLook.set(c.x,ground+4,c.z);
+  // Behind the tee down the hole's own bearing (camera.js `summaryOrbitPose`):
+  // it started from world -z, which only a hole along world +z is behind.
+  const q=summaryOrbitPose(h,seconds);
+  this.targetPos.set(q.eye.x,q.eye.y,q.eye.z);
+  this.targetLook.set(q.look.x,q.look.y,q.look.z);
   this.trackingBall=false;
  }
  hitEffects(p,aim,lie,speed){this.effects.hit(p,aim,lie,speed);}
@@ -3751,7 +3751,10 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   if(c.mode==='free'){if(!this.wasFree){this.targetPos.copy(this.camera.position);this.freeYaw=Math.atan2(this.look.x-this.camera.position.x,this.look.z-this.camera.position.z);this.freePitch=Math.asin(T.MathUtils.clamp((this.look.y-this.camera.position.y)/Math.max(.001,this.look.distanceTo(this.camera.position)),-1,1));this.wasFree=true;}this.updateFreeLook();return;}
   this.wasFree=false;
   if(c.mode==='overview'){this.targetPos.set(-this.world.halfX*.4,Math.max(this.world.halfX/Math.min(1,this.camera.aspect),this.world.halfZ)*2.8,-this.world.halfZ*1.1);this.targetLook.set(0,0,40);}
-  else if(c.mode==='green'){const q=h.worldPin;this.aimOrbit({x:q.x,y:h.height(h.pin.x,h.pin.z),z:q.z},{x:28,y:21,z:34});}
+  // Beyond the green and to its right, in the HOLE's frame (camera.js
+  // `holeOffset`): written as a world offset, it stood there only on a hole
+  // along world +z, and on a land-first hole looked from any side.
+  else if(c.mode==='green'){const q=h.worldPin;this.aimOrbit({x:q.x,y:h.height(h.pin.x,h.pin.z),z:q.z},holeOffset(h,GREEN_VIEW_OFFSET));}
   // THE AIM POINT VIEW (G, 10 October 2026): the landing area, looked down on
   // from short of it along the line from the ball, the way GSPro's F3 shows
   // where a shot is going. Placed numbers: 34 m back, 22 m up. With no aim ring

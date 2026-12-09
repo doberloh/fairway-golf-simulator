@@ -68,6 +68,45 @@ export function orbitEye(look,offset,orbit){
  return {x:look.x+Math.sin(bearing)*Math.cos(el)*r,y:look.y+Math.sin(el)*r,z:look.z+Math.cos(bearing)*Math.cos(el)*r};
 }
 
+// A HOLE'S OWN BEARING IN THE WORLD (9 December 2026). Every hole is drawn in
+// its own frame, z from the tee at 0 to the green at `length`, and `toWorld`
+// turns that frame into the world's. Before piece 6 every generated hole lay
+// along world +z (routing's rotation 0), so cameras written as a fixed compass
+// direction -- the hole-out overview from world -z, the green view from world
+// +x+z -- happened to stand behind the tee or beyond the green. A land-first
+// hole lies at whatever bearing the land gave it, and the overview put the cup
+// near or off the screen's edge on a third of Endless holes (4% before; smoke's
+// `look`, "the flourish drew 0 pixels", TODO.md). So a camera that means "down
+// the hole" asks the hole. The bearing is of the frame's z axis, not tee to
+// green, so a hole along world +z reads exactly 0 and frames as it always did.
+// Radians, measured like the rest of this file: atan2(x, z).
+export function holeBearing(h){
+ const a=h.toWorld({x:0,z:0}),b=h.toWorld({x:0,z:100});
+ return Math.atan2(b.x-a.x,b.z-a.z);
+}
+// An offset written in the hole's frame (x across, z down the hole), turned
+// into the world's: a hole along world +z leaves it exactly as written.
+// The green view's offset from the pin, in the hole's frame: 28 m to the
+// right, 21 up and 34 beyond the green, looking back at it (renderer.js
+// setCamera, mode 'green').
+export const GREEN_VIEW_OFFSET=Object.freeze({x:28,y:21,z:34});
+export function holeOffset(h,o){
+ const r=holeBearing(h),c=Math.cos(r),s=Math.sin(r);
+ return r===0?{...o}:{...o,x:o.x*c+o.z*s,z:-o.x*s+o.z*c};
+}
+// THE HOLE, SEEN WHOLE, after the hole-out (main.js `startHoleSummary`): a
+// slow high orbit round the middle of the hole that starts behind the tee,
+// looking down the hole, and turns SUMMARY_TURN radians a second. PLACED (the
+// numbers it always had): 115 m out or 62% of the hole, 62 m up or 34%.
+export const SUMMARY_TURN=.055;
+export function summaryOrbitStart(h){return holeBearing(h)+Math.PI;}
+export function summaryOrbitPose(h,seconds){
+ const mid={x:h.center(h.length*.5),z:h.length*.5};
+ const c=h.toWorld(mid),ground=h.height(mid.x,mid.z);
+ const angle=summaryOrbitStart(h)+seconds*SUMMARY_TURN,radius=Math.max(115,h.length*.62);
+ return {eye:{x:c.x+Math.sin(angle)*radius,y:ground+Math.max(62,h.length*.34),z:c.z+Math.cos(angle)*radius},look:{x:c.x,y:ground+4,z:c.z},angle};
+}
+
 // Shared camera math; a lateral offset translates both eye and target equally.
 export function playerCameraPose(hole,p,aim,config){
  const a=aim*Math.PI/180,dx=Math.sin(a),dz=Math.cos(a),rx=Math.cos(a),rz=-Math.sin(a),y=hole.height(p.x,p.z);

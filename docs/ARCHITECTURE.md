@@ -156,6 +156,7 @@ Every command is in COMMAND_CHEAT_SHEET.md.
 - `src/map-ground.js` -- the ground every map draws: one 2 m pass over the lie giving a lit picture for the big map and an unlit one the hole map draws turned (`fineGroundJob`, `tileAffine`), its size (`MAP_GROUND`, PLACED), which map may start the job and at what pace (`mapMayAsk`, `groundJobPace`), when the hole map uses it (`holeTileSharp`) (pure; tests/map-ground.test.mjs) [THE MAPS SHARE ONE GROUND]
 - `src/green-reading.js`, `src/green-map.js`, `src/course-map.js` -- reading a green, the maps
 - `src/camera.js`, `src/camera-tours.js`, `src/camera-prefs.js`, `src/projector.js` -- cameras (and the turn a drag gives the green and aim point views, `stepOrbit`), flyovers, the simulator bay
+- A camera that means "down the hole" asks the hole (camera.js `holeBearing`): holes lie at any bearing since land first, and a world direction put the hole-out overview's cup off screen [A CAMERA THAT MEANS "DOWN THE HOLE" ASKS THE HOLE]
 - `src/tv-camera.js` -- the Television shot camera (a tee camera and a landing camera) and the whole-shot view after any shot; the default follow camera is camera.js `chasePose`/`puttChasePose` [FOLLOW THE FLIGHT IS THE DEFAULT AGAIN]
 - `src/gen-pool.js`, `src/gen-worker.js` -- workers that compute ground heights while a course generates
 - `src/shot-visuals.js`, `src/roll-hop.js`, `src/auto-resolution.js` -- tracers and effects, automatic resolution

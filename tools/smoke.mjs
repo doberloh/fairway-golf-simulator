@@ -445,8 +445,11 @@ class Trip {
  // twelve, seconds; with no GPU it can take longer, and the 0.6 and 0.6.1
  // merges failed on GitHub by putting again on a hole already holed ("Space to
  // start a shot (the game refused it)", the screenshot one under par and the
- // next hole growing). undefined from a build whose lab cannot say.
- holed() { return this.page.evaluate(() => window.lab?.state?.().holeComplete); }
+ // next hole growing). undefined from a build whose lab cannot say. The flag
+ // is the round's, under `turn` (lab.state); read at the top level, as it was
+ // until 9 December 2026, it was always undefined, and every caller took
+ // "cannot say" for every putt.
+ holed() { return this.page.evaluate(() => window.lab?.state?.().turn?.holeComplete); }
 
  async shot() {
   await this.until(async () => !(await this.inFlight()), 'the previous shot to finish', 30 * SLOW);
@@ -3826,8 +3829,17 @@ const JOURNEYS = [
     if (!/frame-turn/.test(anim)) throw new Error(`the Flames frame does not move (animation "${anim}")`);
     await t.page.click('[data-look-tab="flourish"]');
     await t.page.click('[data-flourish-preview="fireworks-eagle"]');
-    await t.page.waitForTimeout(700);
-    const drawn = await t.page.evaluate(() => { const c = document.getElementById('flourishPreview'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) n += d[i] > 0; return n; });
+    // The most it draws in its first two seconds, not one reading at 0.7 s:
+    // the preview is 190 px tall with the cup 18 px off its foot, and a
+    // firework bursts 150-260 px above the cup (flourishes.js), so at 0.7 s
+    // whether a burst is inside the canvas is chance -- 28 and 25 pixels
+    // against 30 failed it (docs/TODO.md). The sparks fall back into view.
+    let drawn = 0;
+    for (let k = 0; k < 10; k++) {
+     await t.page.waitForTimeout(200);
+     drawn = Math.max(drawn, await t.page.evaluate(() => { const c = document.getElementById('flourishPreview'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) n += d[i] > 0; return n; }));
+     if (drawn >= 30) break;
+    }
     await t.page.locator('#drawerContent').screenshot({path: 'bench/shots/smoke/look-flourish.png'}).catch(() => {});
     if (drawn < 30) throw new Error(`the flourish preview drew ${drawn} pixels`);
    });
@@ -3847,26 +3859,53 @@ const JOURNEYS = [
    });
    // THE FLOURISH (Phase 6): level 50 has gold confetti on every hole-out, at
    // the least, drawn on the overlay over the cup.
+   // A FLOURISH IS FOR PAR OR BETTER (rewards.js `flourishFor`), and this
+   // step's own strokes -- a tee shot, a sim drop two yards from the pin,
+   // putts -- can finish a hole above par: three putts on a par 3. Until 9
+   // December 2026 the step looked for the flourish for 3 s and only then for
+   // the hole-out banner, which a bogey's quiet banner had left after 1.7 s;
+   // it putted on into the next hole's tee and failed "six putts ... never
+   // dropped" with the ball holed (docs/TODO.md). Now holed is asked of the
+   // game after every putt, a hole holed above par is said and the next is
+   // played, and the step fails "never dropped" only when the ball was not.
+   // The cup must also be ON the screen when the flourish plays: the
+   // hole-out overview once faced a fixed compass direction and put it off
+   // the edge on a third of land-first holes (camera.js `summaryOrbitPose`).
    await t.step('holing out plays a flourish over the cup', async () => {
-    await t.shot();
-    await reliefFirst(t);
-    await t.tool('simDrop');
-    await t.page.click('#dropAtGreen');
-    await t.page.click('#confirmDrop');
-    await t.until(() => t.page.evaluate(() => document.getElementById('dropBar')?.hidden !== false), 'the drop to be confirmed', 5 * SLOW);
-    await t.closeTools();
-    for (let putt = 1; putt <= 6; putt++) {
-     await t.putt();
-     if (await t.page.waitForSelector('#flourish:not([hidden])', {timeout: 3000}).then(() => true, () => false)) {
-      await t.page.waitForTimeout(700);
-      const drawn = await t.page.evaluate(() => { const c = document.getElementById('flourish'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) n += d[i] > 0; return n; });
-      await t.page.screenshot({path: 'bench/shots/smoke/flourish.png'}).catch(() => {});
-      if (drawn < 50) throw new Error(`the flourish drew ${drawn} pixels (${await t.page.evaluate(() => { const c = document.getElementById('flourish'); return `cup at ${c.dataset.at} on ${c.dataset.size}, ${c.dataset.parts} particles alive`; })})`);
-      return;
+    for (let hole = 1; hole <= 3; hole++) {
+     const index = await t.page.evaluate(() => window.lab.state().turn.hole);
+     await t.shot();
+     await reliefFirst(t);
+     await t.tool('simDrop');
+     await t.page.click('#dropAtGreen');
+     await t.page.click('#confirmDrop');
+     await t.until(() => t.page.evaluate(() => document.getElementById('dropBar')?.hidden !== false), 'the drop to be confirmed', 5 * SLOW);
+     await t.closeTools();
+     let holed = false;
+     for (let putt = 1; putt <= 6 && !holed; putt++) {
+      await t.putt();
+      holed = await t.holed();
+      if (holed === undefined) throw new Error('the lab cannot say whether the ball is holed');
      }
-     if (await t.page.evaluate(() => !document.getElementById('holeOut').hidden)) throw new Error('holed out with no flourish');
+     if (!holed) throw new Error('six putts from two yards and the ball never dropped');
+     const card = await t.page.evaluate(i => ({score: window.lab.state().turn.cards[0][i], par: Number(document.getElementById('holePar')?.textContent?.trim())}), index);
+     if (!(card.score <= card.par)) {
+      console.log(`       (hole ${index + 1} holed in ${card.score} on a par ${card.par}: above par plays no flourish, so the next hole)`);
+      await t.until(async () => (await t.page.evaluate(() => window.lab.state().turn.hole)) !== index, 'the next hole', 40 * SLOW);
+      await t.inPlay(120 * SLOW);
+      continue;
+     }
+     if (!(await t.page.waitForSelector('#flourish:not([hidden])', {timeout: 3000 * SLOW}).then(() => true, () => false)))
+      throw new Error(`holed in ${card.score} on a par ${card.par} and no flourish played`);
+     await t.page.waitForTimeout(700);
+     const f = await t.page.evaluate(() => { const c = document.getElementById('flourish'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) n += d[i] > 0; return {drawn: n, at: c.dataset.at || '', size: c.dataset.size || '', parts: c.dataset.parts}; });
+     await t.page.screenshot({path: 'bench/shots/smoke/flourish.png'}).catch(() => {});
+     const [x, y] = f.at.split(',').map(Number), [w, h] = f.size.split('x').map(Number);
+     if (!(x >= 0 && x <= w && y >= 0 && y <= h)) throw new Error(`the cup is off the screen as the flourish plays (cup at ${f.at} on ${f.size})`);
+     if (f.drawn < 50) throw new Error(`the flourish drew ${f.drawn} pixels (cup at ${f.at} on ${f.size}, ${f.parts} particles alive)`);
+     return;
     }
-    throw new Error('six putts from two yards and the ball never dropped');
+    throw new Error('three holes, and none holed at par or better');
    });
   },
  },

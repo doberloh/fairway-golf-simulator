@@ -2561,7 +2561,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         124's) it passed every time, and it passed in a whole run of
         124's build. Read as the check's timing under
         a loaded card, not the land; not traced further. If it fails
-        with no game on the card, it is a fault to find.
+        with no game on the card, it is a fault to find. **That reading
+        was wrong (9 December 2026):** `--endless-seed` never reached
+        `look` (only `endless-round` pins the run), so those replays were
+        on other holes; "drew no pixels" was the hole-out overview facing
+        a fixed compass direction on land-first holes, and "never dropped"
+        a hole holed above par. Found and fixed: *The `look` smoke
+        journey failed once*, under *Known wrong*, below.
     - **California Coast land first (generator 126, schema still 51, 8
       December 2026): built, its own test files run one at a time beside
       a game; not seen, not pictured, not played, not through the gate**
@@ -3070,6 +3076,41 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   runs no ball or putting code; but it now fails often enough to hide a
   real failure, so the step's wait is worth mending. Logs:
   bench/shots/smoke-logs/look-try.log and look-old.log (local).
+  **Found and fixed, 9 December 2026 (not yet moved to DONE.md; the
+  session's to close).** It failed about one run in three with no game on
+  the card, three ways, two of them the check and one the game:
+  - "Six putts ... never dropped" was the check: the hole was holed ABOVE
+    par (DRIFT-8257's hole 1, a par 3, three-putts on every build, before
+    piece 6 too), and a flourish is for par or better (rewards.js
+    `flourishFor`); the step looked for the flourish for 3 s and only then
+    for the bogey's quiet banner, gone after 1.7 s, and putted on into the
+    next hole. And smoke's `holed()` read `lab.state().holeComplete`, which
+    is always undefined (the flag is under `turn`). Fixed in tools/smoke.mjs:
+    `holed()` reads `turn.holeComplete`; the step asks it after every putt,
+    says a hole holed above par and plays the next (up to three), and fails
+    "never dropped" only when the ball was not holed.
+  - "The flourish drew 0 pixels" was the GAME, since land first: the hole-out
+    overview (renderer.js `summaryOrbit`) started its orbit from world -z,
+    behind the tee only on a hole along world +z. On 400 Endless holes the
+    cup stood within 60 px of the screen's edge or off it on 34.0% (26.3%
+    off) at generator 130, against 4.0% before piece 6; Node predicted
+    ASHFORD-5145-1's cup at (-6, 787), the failure read (-7, 789). Fixed:
+    camera.js `holeBearing`/`summaryOrbitPose` start it behind the tee down
+    the hole's own bearing (0 of 400 near an edge on either build; a hole
+    along world +z keeps exactly the old angle), and the green view's
+    offset is turned the same way (`holeOffset`).
+    tests/summary-view.test.mjs; the step now also fails if the cup is off
+    the screen as the flourish plays. RESEARCH.md, *The hole-out overview
+    looked from a fixed compass direction*.
+  - "The flourish preview drew 28 pixels" was the check: the preview is
+    190 px tall and a firework bursts 150-260 px above its cup, so one
+    reading at 0.7 s was chance. The step now takes the most it draws in
+    two seconds. A player does see the fireworks preview cut off at the
+    top; a taller preview is a look for the owner, not changed.
+  After the fix: `--only look` passed 6 of 6 (one run took the above-par
+  path), `endless-round` and `hud-reachable` passed, on a build that also
+  carried another helper's unfinished change (woods, generator 131). The
+  overview itself is not looked at in a picture, nor played.
 - [ ] **Floodlit night logs WebGL warnings** (found 3 December 2026 while
   picturing the cloud banks; not the banks'): about 257 lines of
   "GL_INVALID_OPERATION: glDrawElementsInstanced: Mismatch between texture

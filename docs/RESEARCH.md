@@ -31967,6 +31967,40 @@ Runtime: 40 to 115 ms a course. Not settled: a Redwood ring's extra stems
 carry `stand` even round a scattered redwood, which probably lowers the
 Redwood Coast's `standByD`.
 
+#### The hole-out overview looked from a fixed compass direction (9 December 2026; no generator number)
+
+The camera after a hole-out (renderer.js `summaryOrbit`, main.js
+`startHoleSummary`) orbits the middle of the hole, 115 m out or 62% of its
+length and 62 m up or 34%, turning 0.055 radians a second. It started at
+the angle pi in the WORLD: standing at world -z of the middle. Every hole
+before piece 6 lay along world +z (routing's rotation 0), so that was
+behind the tee. A land-first hole lies at the bearing the land gave it.
+Measured over Endless hole 1 of 400 run seeds (LOOK-0 to LOOK-399, each
+world built in Node, the pin projected through a 53-degree camera on a
+1920x1080 screen at one second into the orbit): the cup within 60 px of an
+edge or off the screen on **4.0%** of holes before piece 6
+(bench/ab/6-before-src; 2.5% off) and **34.0%** at generator 130
+(bench/ab/6-130-src; 26.3% off). Par, pin and slope at the pin were the
+same on both. Smoke's `look` journey failed "the flourish drew 0 pixels"
+over a cup at (-7, 789), and the Node projection put ASHFORD-5145-1's cup at
+(-6, 787). Started instead behind the tee down the hole's own z axis
+(camera.js `holeBearing`, `summaryOrbitPose`): **0 of 400 near an edge on
+either build**. A hole along world +z gets exactly pi, so it frames as before.
+The bearing is the frame's z axis, not the line from tee to green. That
+keeps pi exact for an old hole whose green sits off its axis. The green
+view's offset (28 m right, 21 up, 34 beyond the pin) was a world offset
+in the same way and is turned by the same bearing (`holeOffset`).
+
+Looked at and NOT the same fault: the flyover and the menu's showcase orbit
+(camera-tours.js `makeHoleTour`) start at world +z of the hole's middle.
+They circle the whole hole and keep it in the middle, so only where the lap
+starts moved. The overview camera (renderer.js `setCamera`, mode
+`overview`) frames the whole property, not a hole. The hole's arrival
+(`holeEstablishingPose`), the TV cameras (tv-camera.js), the maps (`toLocal`)
+and the tee and putt views (by the aim) already work in the hole's frame.
+The pin's slope was checked too: the share above its day's cap measured
+at 0.25 m was 31 of 400 on both builds. That is not new, and not this fault.
+
 ### Tee complexes
 
 **Types on real courses.**
