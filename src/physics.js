@@ -12,6 +12,22 @@ import {CUP_RADIUS as CUP_R, CUP_DEPTH, CUP, cupSim} from './cup.js';
 import {NO_TRUNK} from './species.js';
 import {pastBoundary} from './roads.js';
 import {crowns, crownIndex, shotKey, treeKey} from './leaves.js';
+import {rockLow} from './rock-seat.js';
+
+// The boulders of a world as the ball meets them: vertical cylinders of the
+// stone's `reach`, from the drawn stone's lowest edge (rock-seat.js `rockLow`)
+// to its crown. Kept for the world: the ground under each stone is asked four
+// times, and a round of computer golfers plays thousands of shots.
+const ROCK_SOLIDS = new WeakMap();
+export function rockSolidsOf(world) {
+ let solids = ROCK_SOLIDS.get(world);
+ if (!solids || solids.count !== world.rocks.length) {
+  solids = world.rocks.map(r => { const seated = typeof world.height === 'function' && r.sx > 0 ? rockLow(r, world.height) : r.y, low = Number.isFinite(seated) ? seated : r.y; return {x: r.x, z: r.z, y: low, h: Math.max(.2, r.top - low), radius: r.reach, solid: 'rock'}; });
+  solids.count = world.rocks.length;
+  ROCK_SOLIDS.set(world, solids);
+ }
+ return solids;
+}
 export {G, R, MASS, MPH, YARD, AERO, airDensity, coefficients};
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const CUP_RADIUS=.053975;
@@ -201,8 +217,11 @@ export function simulateShot(shot,course,options={}){
  // flagsticks are all vertical cylinders in the same swept-circle test.
  const treeCells=new Map(),cellSize=24;
  const solids=[...(course.world?.trees||course.trees||[])];
- for(const r of course.world?.rocks||[])
-  solids.push({x:r.x,z:r.z,y:r.y,h:Math.max(.2,r.top-r.y),radius:r.reach,solid:'rock'});
+ // A boulder's cylinder stands on the DRAWN stone's lowest edge, not on the
+ // ground at its centre (rock-seat.js): on a hillside the stone is drawn
+ // seated into the slope, and a ball beside its downhill half was below the
+ // old floor and rolled through a stone it could see. Worked out once a world.
+ if(course.world?.rocks?.length)solids.push(...rockSolidsOf(course.world));
  for(const q of options.poles||[])
   solids.push({x:q.x,z:q.z,y:q.y,h:q.height,radius:POLE_RADIUS,solid:'pole'});
  // THE FLAGSTICK IS SOLID WHILE IT STANDS IN THE HOLE. The caller says whether

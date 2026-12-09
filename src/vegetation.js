@@ -11,6 +11,7 @@ import {FAMILY_OF,familyModels,modelRadius,modelExtents,instanceModels,modelPart
 import {onShoreBank} from './streams.js';
 import {EVERGREEN,GROUND_PLANTS,SPREAD_SIZED} from './species.js';
 import {plantPose} from './tree-seat.js';
+import {rockSeat,rockBase} from './rock-seat.js';
 import {allows} from './grounds.js';
 import {wildAt,wildGate} from './landforms.js';
 import {launchCorridors,blocksLaunch,BEACH_RISE,teePad,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND} from './course.js';
@@ -1439,9 +1440,10 @@ function addGroundCover(view){
    // variety) and the downhill edge goes into the ground rather than above it.
    // The collider is the generator's and does not move; on a slope the drawn
    // stone now leans inside it rather than matching its level base.
-   const e=1.5,gx=(world.height(r.x+e,r.z)-world.height(r.x-e,r.z))/(2*e),gz=(world.height(r.x,r.z+e)-world.height(r.x,r.z-e))/(2*e);
-   const slope=Math.min(Math.hypot(gx,gz),Math.tan(22*Math.PI/180)),dir=Math.atan2(gz,gx),across=Math.max(r.sx,r.sz);
-   dummy.position.set(r.x,r.y+r.scale*.25-r.sy-across*slope,r.z);
+   // The seat is rock-seat.js's, the same numbers the ball's collider takes
+   // its floor from (physics.js): the picture and the ball agree.
+   const seatOf=rockSeat(r,world.height),{slope,dir}=seatOf;
+   dummy.position.set(r.x,rockBase(r,seatOf),r.z);
    dummy.rotation.set((r.rot[0]-.5)*.12,r.rot[1],(r.rot[2]-.5)*.12);
    tilt.setFromUnitVectors(UP,seat.set(-Math.cos(dir)*slope,1,-Math.sin(dir)*slope).normalize());
    dummy.quaternion.premultiply(tilt);

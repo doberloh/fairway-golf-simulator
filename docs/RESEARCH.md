@@ -32001,6 +32001,61 @@ and the tee and putt views (by the aim) already work in the hole's frame.
 The pin's slope was checked too: the share above its day's cap measured
 at 0.25 m was 31 of 400 on both builds. That is not new, and not this fault.
 
+#### A boulder's collider stood on its centre's ground (9 December 2026; no generator number)
+
+tests/obstacle-collision, *a ball rolled into a boulder does not pass through
+it*, went red at generator 128, when Mountain's holes were laid among
+full-height crags: 2 of 25 rolls on `world({holes: 9, biome: 'mountains',
+seed: 'rocks'})` ended beyond their stone. Both stones are about 22 m across
+(reach 10.97 and 10.18 m) on cliff faces of 457% and 234%.
+
+What the ball met and what is drawn were two different seats. The drawn
+stone has a flat base and, since the cartoon overhaul, is tilted toward the
+ground's fall (22 degrees at most) and sunk by the rise across its
+half-width. The ball's collider (physics.js) was a vertical cylinder of the
+stone's `reach` standing on `r.y`, the ground at the stone's CENTRE, and a
+ball lower than `r.y` skipped it. On those two stones the drawn stone's low
+edge is 10.6 and 12.1 m below `r.y`. Measured against the drawn footprint
+with its turn: on hole 3 the ball rolled THROUGH the drawn stone (91 path
+points inside the footprint, on a ledge 1.6 to 2.2 m above the drawn base);
+on hole 8 it rolled UNDER it (52 points inside, the drawn base 0.5 to 3.1 m
+overhead; the model's rounded underside was not measured, its base taken as
+flat).
+
+How often it is near play: on seed `rocks`, 53 of 367 stones with reach over
+2.5 m stand on ground steeper than 40%, none within 30 m of play (nearest
+35.4 m). On seed FAIRWAY's nine Mountain holes, 74 of 408, five within 30 m;
+the nearest 6.9 m from play with a reach of 8.8 m on a 76% slope, its drawn
+stone reaching 10.5 m below `r.y`.
+
+Decided, on realism (no earlier ball ruling was consulted): a ball does not
+pass through a stone it can see. The collider's floor is the drawn stone's
+lowest edge, from the same numbers the picture uses: `src/rock-seat.js`
+(`rockSeat`, `rockBase`, `rockLow`), read by vegetation.js for the picture
+and by physics.js `rockSolidsOf` for the ball (worked out once a world and
+kept). The collider's top and radius are unchanged, so a stone on level
+ground is exactly as before. Not chosen: reaching down to the lowest GROUND
+under the footprint (up to 12 m below the drawn stone: an invisible wall);
+keeping big stones off steep ground (moves generated output for what is a
+mismatch between two readings of one stone); having the test skip those
+stones (the same gap stands 7 m from play on FAIRWAY). With it: 25 of 25
+rolls stop at their stone. A built course's painted stones take the same
+seat; `BUILT_VERSION` is not raised, as no ball-model change raises
+`GENERATOR_VERSION`: the course is the same, the ball's meeting with it is
+corrected.
+
+**Found beside it and NOT fixed: a rolling ball gains energy where the ground
+steepens.** On hole 3 the ball rose 17.1 m from a 14 m/s start (the most
+speed alone can buy is 10 m) with no bounce and no contact. `groundStep`
+(physics.js, about lines 64 to 104) pins the ball to the ground and carries
+its LEVEL speed across a change of slope unchanged, so rolling onto steeper
+ground adds speed and cresting loses it. A ramp test, 10 m/s from flat onto
+a straight ramp (frictionless limit 7.14 m of climb): 40% climbed 3.30 m, 70%
+5.03 m, 100% 7.22 m, 170% 14.8 m, 300% 39.0 m. It beats friction somewhere
+between 70% and 100%, steeper than any ground a hole is laid on, and it is
+there in small measure at every change of slope. A ball-behaviour change of
+its own (TODO, *Known wrong*).
+
 ### Tee complexes
 
 **Types on real courses.**

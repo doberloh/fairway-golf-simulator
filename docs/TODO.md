@@ -2782,6 +2782,21 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
 
+- [ ] **A rolling ball gains energy where the ground steepens** (found 9
+  December 2026 tracing the boulder test; measured, not fixed). The roll
+  (physics.js `groundStep`) keeps the ball's level speed across a change of
+  slope, so rolling onto steeper ground adds speed and cresting loses it.
+  From 10 m/s on the flat a ball climbs 7.2 m of a 100% ramp and 14.8 m of
+  a 170% one, where speed alone allows 7.1 m; under 70% friction still
+  wins. It shows on Mountain's and the Badlands' faces, off the holes. The
+  fix is a ball-behaviour change of its own: decide on realism, with its
+  own tests (roll distances on ordinary slopes must be checked not to
+  move). RESEARCH, *A boulder's collider stood on its centre's ground*.
+- [ ] **The boulder fix has not been played** (9 December 2026). A stone's
+  collider now stands on the drawn stone's lowest edge (src/rock-seat.js);
+  checked by tests/obstacle-collision only. To see: a ball rolled or
+  chipped into the downhill side of a big stone on a Mountain slope stops
+  at the stone.
 - [ ] **Steep fairway where a drive lands, mostly on Seaside Links** (found
   6 December 2026 by the bench's new `land` group; not explained, not
   fixed). On the `land` tier, nine holes, 58 landing-zone points stand on
