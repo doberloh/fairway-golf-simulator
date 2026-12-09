@@ -32063,6 +32063,27 @@ generator 124). The new field itself uses no sine, cosine or tanh, but the
 country's cover it reads (surround.js `coverField`) keeps one sine, and it
 now decides where trees that stop a ball stand.
 
+**The setting `woodsSetback`** ("Woods setback from holes", schema 52,
+Trees & scenery; 9 December 2026, no generator number). The owner accepted
+25 m as the nearest and added on the work page: "Allow adjustments by the
+user also in course generation settings". It is the clearance's minimum in
+stands.js `landStandField`: course.js hands in
+`{...STAND_FIELD, clearMin: s.woodsSetback}`. The span above the minimum
+(`clearSpan` 75 m on a 140 m noise, plus the 5 m jitter) is unchanged, so
+the clearance wanders from the setting up to about the setting + 80 m.
+**Default 25 m**, which is `STAND_FIELD.clearMin`, so a course at the
+default is generator 131's to the tree (the fingerprint is silent; no
+`GENERATOR_VERSION` bump). **Bounds 15 to 80 m, step 5 m: PLACED** by the
+session, with no published source. The count planted is still the old
+rim's (`standCut`): a wider setback plants as many stand trees further out
+where free sites remain, and fewer only when they run short. It is not in
+`VARY`, so Endless holes and Surprise me keep 25 m and rolled courses are
+unchanged. **Measured** (tests/stands.test.mjs, Pacific Northwest, seed
+`stand`, 9 holes, trees 60, houses on): the nearest stand tree to play and
+the stand-tree count at 15 / 25 / 50 m: 16.4 / 26.6 / 51.5 m, and 7,840 /
+7,850 / 6,797 stand trees (at 50 m the free sites run short, about 13%
+fewer). Not measured: the wait to make a course at the extremes.
+
 #### A boulder's collider stood on its centre's ground (9 December 2026; no generator number)
 
 tests/obstacle-collision, *a ball rolled into a boulder does not pass through

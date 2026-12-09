@@ -156,7 +156,8 @@ test('a schema 48 save keeps its wind as the round\'s; a 48 course or course cod
 // a course code from before imports with it off; one with it on round-trips.
 test('a schema 50 save loads with the rough border off; the switch round-trips in a course code',async()=>{
  const {exportCourse,importCourse}=await import('../src/course-library.js');
- assert.equal(SCHEMA_VERSION,51);
+ // (Pinned at 51 until schema 52 added `woodsSetback`, below.)
+ assert.ok(SCHEMA_VERSION>=51);
  assert.equal(FIELD.roughBorder.kind,'toggle');
  assert.equal(DEFAULT_COURSE.roughBorder,false);
  assert.ok(generationKeys().includes('roughBorder'),'it changes the ground, so it is a generation key');
@@ -168,6 +169,29 @@ test('a schema 50 save loads with the rough border off; the switch round-trips i
   assert.equal(importCourse(code).settings.roughBorder??false,on,`roughBorder ${on}`);
  }
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,roughBorder:'yes'}));
+});
+
+// 51 -> 52 (9 December 2026): `woodsSetback`, the nearest the woods set by the land may come to a
+// hole, 25 m by default (stands.js STAND_FIELD.clearMin). A save from schema 51 loads and takes it;
+// a course code carries it only when it differs, and round-trips.
+test('a schema 51 save loads with the woods set back 25 m; the setting round-trips in a course code',async()=>{
+ const {exportCourse,importCourse}=await import('../src/course-library.js');
+ const {STAND_FIELD}=await import('../src/stands.js');
+ assert.equal(SCHEMA_VERSION,52);
+ const f=FIELD.woodsSetback;
+ assert.equal(f.kind,'range');assert.equal(f.category,'scenery');
+ assert.equal(f.def,STAND_FIELD.clearMin,'the default is generator 131\'s clearance');
+ assert.deepEqual([f.min,f.max,f.step],[15,80,5]);
+ assert.ok(generationKeys().includes('woodsSetback'),'it moves the woods, so it is a generation key');
+ const old={...DEFAULT_COURSE,seed:'OLDWOODS'};delete old.woodsSetback;
+ const s=validateSettings(migrateSettings(old,51));
+ assert.equal(s.woodsSetback,25);
+ const bare=importCourse(exportCourse({name:'Woods',settings:{...DEFAULT_COURSE,seed:'WOODS'}}));
+ assert.equal(bare.settings.woodsSetback??DEFAULT_COURSE.woodsSetback,25);
+ const code=exportCourse({name:'Woods',settings:{...DEFAULT_COURSE,seed:'WOODS',woodsSetback:60}});
+ assert.equal(importCourse(code).settings.woodsSetback,60);
+ assert.throws(()=>validateSettings({...DEFAULT_COURSE,woodsSetback:10}),/Woods setback/);
+ assert.throws(()=>validateSettings({...DEFAULT_COURSE,woodsSetback:90}),/Woods setback/);
 });
 
 // 49 -> 50 (5 December 2026): the season is the round's, and only spring,

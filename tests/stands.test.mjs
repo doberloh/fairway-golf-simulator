@@ -126,3 +126,22 @@ test('the woods set by the land: a clearance that wanders, never under 25 m, and
  assert.ok(near > 20, `only ${near} stand trees within 40 m of play`);
  assert.ok(w.stands.cut > -Infinity, 'every free site taken: the woods edge is the clearance line');
 });
+
+// THE WOODS' SETBACK (schema 52, the generation setting `woodsSetback`): the clearance's minimum.
+// Its default is STAND_FIELD.clearMin, so a course at it plants generator 131's woods to the tree;
+// set further out no stand tree stands nearer play than the setting (nor nearer than at the
+// default), and set nearer they come in closer than the default lets them.
+test('the woods\' setback: the default is today\'s woods, further keeps them back, nearer lets them in', async t => {
+ const {DEFAULT_COURSE, FIELD} = await import('../src/settings-schema.js');
+ assert.equal(DEFAULT_COURSE.woodsSetback, STAND_FIELD.clearMin);
+ const stand = w => w.trees.filter(t => t.stand).map(t => [t.x, t.z, t.kind]);
+ const nearest = w => Math.min(...w.trees.filter(t => t.stand).map(t => w.nearest(t.x, t.z).d));
+ const today = build('pacnw'), at = v => generateWorld({seed: 'stand', biome: 'pacnw', holes: 9, trees: 60, homes: true, woodsSetback: v});
+ assert.deepEqual(stand(at(DEFAULT_COURSE.woodsSetback)), stand(today), 'the default moved the woods');
+ const far = at(50), near = at(FIELD.woodsSetback.min);
+ const dToday = nearest(today), dFar = nearest(far), dNear = nearest(near);
+ t.diagnostic(`pacnw 'stand': nearest stand tree ${dNear.toFixed(1)} / ${dToday.toFixed(1)} / ${dFar.toFixed(1)} m and ${stand(near).length} / ${stand(today).length} / ${stand(far).length} stand trees at 15 / 25 / 50 m`);
+ assert.ok(stand(far).length > 0 && stand(near).length > 0);
+ assert.ok(dFar >= 50 - 1e-9 && dFar >= dToday, `at 50 m a stand tree stands ${dFar.toFixed(1)} m from play (today ${dToday.toFixed(1)} m)`);
+ assert.ok(dNear >= FIELD.woodsSetback.min - 1e-9 && dNear < dToday, `at ${FIELD.woodsSetback.min} m the nearest stand tree is ${dNear.toFixed(1)} m (today ${dToday.toFixed(1)} m)`);
+});

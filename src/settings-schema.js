@@ -12,7 +12,12 @@
 //                     rather than applied behind their back.
 //   (ARCHITECT_VERSION, the Architect designer's own number, went with the
 //   designer on 2 November 2026: the owner. Its history is kept below.)
-export const SCHEMA_VERSION=51;
+export const SCHEMA_VERSION=52;
+// 52: `woodsSetback`, how near the woods set by the land may come to a hole (piece 6, part 2; the
+//     owner asked for a generation setting for it, 9 December 2026). The nearest an uncut stand
+//     tree may stand to play, 25 m by default, which is stands.js `STAND_FIELD.clearMin`, so a
+//     course at the default is generator 131's to the tree. Bounds 15 to 80 m, step 5: PLACED. A
+//     save from before takes the default (MIGRATIONS[51]; tests/settings-schema.test.mjs loads one).
 // 51: `roughBorder`, a generation switch, off by default (piece 6; the owner, the night of 7 to 8
 //     December 2026: "Maybe it would be best if we also gave it a setting in the generator"; "we
 //     should not interrupt it at default settings"): on keeps a band of plain rough along every
@@ -1100,6 +1105,10 @@ export const SETTINGS=[
 
  {key:'trees',category:'scenery',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Tree density',tip:'Planting density outside the playing corridors. Trunks collide with the ball; foliage does not.'},
  {key:'greenTrees',category:'scenery',kind:'range',min:0,max:100,step:5,unit:'%',def:40,label:'Trees close to greens',short:'Closeness',tip:'How far planting comes in around a green. The APPROACH stays open at every setting — the side your shot comes in from is kept clear so there is always somewhere to land — and this moves the trees behind and to the sides. At 0 they stand well back, as they used to; at 100 they close right in on the collar.'},
+ // THE WOODS' SETBACK (schema 52; stands.js `landStandField`, course.js): the nearest the woods set
+ // by the land may stand to play. The default is `STAND_FIELD.clearMin`, held equal to it by
+ // tests/stands.test.mjs, so a course at the default plants generator 131's woods. 15 to 80 m PLACED.
+ {key:'woodsSetback',category:'scenery',kind:'range',min:15,max:80,step:5,unit:' m',def:25,label:'Woods setback from holes',short:'Setback from holes',tip:'The nearest the uncut woods may come to a hole. The woods stand where the land puts them and wander back from play, close in places and far in others; this sets how close the closest of them may come. Lower brings the trees in tighter, which is harder to play; higher keeps them well back. Single trees in the open and the trees round the greens have their own settings.'},
  {key:'fairwayFeature',category:'scenery',kind:'range',min:0,max:100,step:5,unit:'%',def:20,label:'Feature tree or rocks in a fairway',short:'Occurrence',tip:'How often a hole gets a specimen tree or a cluster of stones standing in its own short grass, the way a famous hole often does. Placed so it is never on your tee shot and never seals the hole off: there is always a playable route past it, on at least one side.'},
  {key:'homes',category:'scenery',kind:'toggle',def:false,label:'Line fairways with houses',short:'Line the fairways',tip:'Houses on dry, gently sloping rough away from greens and tees. They are scenery: balls pass through them.'},
  {key:'homeDensity',category:'scenery',kind:'range',min:0,max:100,step:1,unit:'%',def:45,label:'House occurrence',short:'Occurrence',tip:'How often a suitable site is built on.'},
@@ -1404,6 +1413,9 @@ const MIGRATIONS={
  // 50 -> 51: `roughBorder` is new; an old save takes the default, off (the natural ground right up
  // to the mown grass, generator 123's default) (tests/settings-schema.test.mjs).
  50:s=>({...s,roughBorder:s.roughBorder??false}),
+ // 51 -> 52: `woodsSetback` is new; an old save takes the default, 25 m, the clearance every course
+ // was planted with at generator 131 (tests/settings-schema.test.mjs).
+ 51:s=>({...s,woodsSetback:s.woodsSetback??25}),
 };
 
 // Play-scope keys (turf, club yardages, art style) ride along in

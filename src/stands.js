@@ -62,7 +62,8 @@ export function standsOf(bio, seed) {
 //   `scale`), finer clumps for ragged edges and singles, the land's hollows and valley sides (how far
 //   a place lies below the ground `ring` m round it; crests stay open), and the land's own say where
 //   it already keeps trees off (`treeKeep`: Mountain's massif, the Badlands' formations, a marsh).
-//  CLEARANCE: no stand tree nearer play than `clearMin` m (25, the tested minimum), and that distance
+//  CLEARANCE: no stand tree nearer play than `clearMin` m (25, the tested minimum; course.js hands in
+//   the generation setting `woodsSetback` in its place, schema 52, whose default is this), and that distance
 //   itself wanders by a noise of long wavelength (`clearScale` 140 m, two octaves) up to `clearMin +
 //   clearSpan` m, so the woods come in close in places and stand far back in others.
 //  HOW MANY: the same sites the rim would have planted, counted on this course (`standCut`): the

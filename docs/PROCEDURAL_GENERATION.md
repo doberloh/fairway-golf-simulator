@@ -640,7 +640,13 @@ as the old rim would have planted on the same course (stands.js
 `landStandField`, `standCut`; `STAND_FIELD`). The distance to a hole enters
 only as a clearance: no stand tree nearer play than 25 m, and that clearance
 wanders on a 140 m noise up to about 100 m, so the woods come close in places
-and stand back in others. The understory and the groves follow.
+and stand back in others. The understory and the groves follow. The 25 m is
+the generation setting **Woods setback from holes** (`woodsSetback`, schema
+52, 15 to 80 m in steps of 5, PLACED): course.js hands it to
+`landStandField` as `clearMin`, the wandering span above it unchanged, so at
+the default a course is generator 131's to the tree. The count planted is
+still the old rim's, so a wider setback plants as many woods further out
+where there is room, and fewer only when the free sites run short.
 
 ## The world round the holes (generator 55)
 

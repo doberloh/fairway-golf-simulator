@@ -2728,6 +2728,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         step 6, reshaping the tee fans and approaches, is dropped; what is
         left is the uneven first cut, the ragged rock and lawn edges, and
         the small plants' edges.
+      - [ ] **Woods setback from holes (`woodsSetback`, schema 52): not
+        played by a person.** The owner's note on the work page asked for
+        it ("Allow adjustments by the user also in course generation
+        settings"). To check by hand: the slider in the course studio's
+        *Trees & scenery* menu and in the Course Builder's Generate door
+        (15 to 80 m, 25 m the default); a wooded landscape at 15 m and at
+        80 m from a tee; a course code made at 60 m coming back the same.
+        (The Builder Guide has no picture of the Generate door's sliders,
+        so none is retaken.)
       - [ ] **Step 1, the woods set by the land (generator 131),
         committed (ca8f61a4), not played.** Seen from the air on Mountain,
         Pacific Northwest, Seaside Links, Classic Parkland and Prairie

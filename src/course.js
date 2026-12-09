@@ -3469,7 +3469,7 @@ export function* generateWorldSteps(settings={},options={}){
  // rim that ran parallel to every hole is gone; a site is a wood where the
  // country's cover, the drifts, the land's hollows and the nearness of the
  // property line score it highest, outside a clearance from play that
- // wanders from 25 m to wide open. Two passes over the same sites: the first
+ // wanders from the setting `woodsSetback` (25 m by default) to wide open. Two passes over the same sites: the first
  // asks each site's ground once and counts how many the rim would have
  // planted, and sets the score's cut to plant as many (`standCut`); the
  // second plants, in grid order as before.
@@ -3477,7 +3477,9 @@ export function* generateWorldSteps(settings={},options={}){
  let stands=null;
  if(standRec){
   const mix=standRec.plants??bio.plants.filter(([k])=>!GROUND_PLANTS.has(k));
-  const field=landStandField(standRec,s.seed,{halfX,halfZ,cover:coverField(bio,s.seed),height,keep:bio.landform?landform.treeKeep:null});
+  // The setting `woodsSetback` (schema 52) is the clearance's minimum; the span above it is the
+  // field's own. At its default, 25 m, `STAND_FIELD.clearMin`, the woods are generator 131's.
+  const field=landStandField(standRec,s.seed,{halfX,halfZ,cover:coverField(bio,s.seed),height,keep:bio.landform?landform.treeKeep:null},{...STAND_FIELD,clearMin:s.woodsSetback??STAND_FIELD.clearMin});
   // PROGRESS THROUGH THE STANDS (the cartoon overhaul): they made planting a
   // fifth of a wooded course's wait, and as one step the bar stood still and
   // the page got no frames for a second. Reporting is all a yield does here --
