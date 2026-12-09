@@ -2653,6 +2653,21 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - The nearest mown ground, 10 m, is a tee or green collar (W04's 6th).
       - The wait for an 18: 6.45-6.48 s against 5.64-5.75 at 128 (+14%),
         +36% over before piece 6.
+    - **California Coast, the strip clear the whole length of a coast hole
+      (generator 130, 9 December 2026): built, its own test files run; not
+      pictured, not seen, not played.** 129 cleared only beside the
+      stretches of a hole within 60 m of the cliff's top, so in its
+      pictures (FAIRWAY, 9 holes) a clump stood where a seaward fairway bent
+      inland and another beyond its green. Now a hole any point of which
+      (corridor edge, a ring round its green, a ring round each tee) comes
+      within 60 m of the top is a coast hole, and it is cleared from along
+      its whole length wherever it is within 150 m of the top (PLACED), the
+      rings carrying the 8 m reach past both ends. Trees dropped: FAIRWAY 9
+      holes 55 (was 2), the eight 18s 0-68 (was 0-22), four in five within
+      60 m of the top; one of W01's 65 had fairway, green or tee between it and
+      the top. RESEARCH, *California Coast, the strip the whole length
+      (generator 130)*. To check: the pictures (FAIRWAY 9, the hole that
+      bends inland, from its tee and beyond its green).
     **Next:** the end of part 1 (the whole suite, the whole smoke run,
     frames and the wait over every landscape, pictures), then step 11,
     the old path's removal. Mountain's brief is local at

@@ -31667,7 +31667,9 @@ than 1.2 m (PLACED) standing between that corridor's seaward edge and the top,
 within 8 m either way along the coast, is dropped; ground plants and the
 feature trees on the fairways stay. Dropped after everything is placed, so no
 stream moves (the pine straw laid under a dropped tree stays). On the eight
-built 18s: 0-22 trees and tall shrubs a course (FAIRWAY 13).
+built 18s: 0-22 trees and tall shrubs a course (FAIRWAY 13). **Since generator
+130 the strip is cleared along a coast hole's whole length** (*California
+Coast, the strip the whole length*, below).
 
 **Checks run.** `biome-fingerprint --check`: "CHANGED calcoast" alone.
 terrain-true's California Coast check, over MT-b, FAIRWAY, A and B: at least
@@ -31824,6 +31826,50 @@ distinct arrangements (atmosphere-routing), each footprint's routed nine
 routed corridors (corridor-seam `sharpestOnSeams`), country.test.mjs, and
 turf-ease's check that a landscape that is not land first has no turf ease
 (there is none).
+
+#### California Coast, the strip the whole length (generator 130)
+
+9 December 2026. 129's view to the sea counted a corridor sample only where
+that sample itself was within `seaView` 60 m of the cliff's top, so along one
+coast hole the strip was cleared only beside its nearer stretches. In its
+pictures (FAIRWAY, 9 holes) a clump of tall trees stood between a seaward
+hole's fairway and the edge where the fairway bent a little inland, and another
+beyond its green: short of the owner's "no trees between a coast hole and the
+cliff".
+
+**Built** (course.js, the same block, after all planting, so no stream moves):
+a hole's points are its corridor's seaward edge every 4 m (as 129), a ring of
+48 round its green at the fringe and semi-rough (as `bigGreenFits` walks it),
+and a ring of 16 at `TEE_CROWN_CLEAR` (6.8 m) round each tee. A hole is a coast
+hole when any of its points is within 60 m of the top; then every point of it
+within **150 m** of the top (PLACED: the hole finder's own reach of the coast,
+SHORE_NEAR) is cleared from, east to the top, 8 m either way along the coast as
+before. The rings carry that 8 m past the tee end and the green's back, so a
+clump just beyond the green, between it and the sea, goes; the strip is not
+widened along the coast past the hole. Unchanged: only trees and shrubs 1.2 m
+and taller, feature trees and ground plants kept.
+
+**Trees and tall shrubs dropped a course** (a course built with `seaView` 0
+against as built; 129's rule replayed on the same course, matching 129's own
+figures for FAIRWAY 13 and B 22):
+
+| course | 129 | 130 |
+|---|---|---|
+| FAIRWAY, 9 holes | 2 | 55 |
+| FAIRWAY, 18 | 13 | 48 |
+| MT-b, 18 | 0 | 0 |
+| A, 18 | 13 | 34 |
+| B, 18 | 22 | 68 |
+| W01, 18 | 14 | 65 |
+| W02, 18 | 3 | 27 |
+| W03, 18 | 16 | 31 |
+| W04, 18 | 17 | 54 |
+
+Where they stood (B and W01 18, FAIRWAY 9): of 188, 113 within 30 m of the
+top, 39 at 30-60 m, 26 at 60-100 m, 10 past 100 m; one (W01) had fairway,
+green or tee between it and the top (which hole's was not looked at), so the
+150 m reach can just reach across mown ground, rarely. Out of 5,400-9,700 plants a course. The ground
+pins (old-path-pin) do not hash trees and did not move.
 
 ### Tee complexes
 

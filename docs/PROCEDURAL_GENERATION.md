@@ -34,7 +34,9 @@ Resort (since generator 116), and Lowcountry and Gulf (since generator
 generator 126: its sea and sandstone cliff a fixed line on the property's
 +x side, the holes drawn to run along it; since generator 129 a bench
 along its top the finder likes and a keep-off line 14 m short of the edge,
-with no tree or shrub above 1.2 m between a coast hole and the edge) and
+with no tree or shrub above 1.2 m between a coast hole and the edge;
+since generator 130 along the hole's whole length, its green and tees
+included, wherever it is within 150 m of the top) and
 Mountain (since generator
 128: its crags at full height, the holes on the valley floors between
 them) -- every landscape since 128 -- the steps above run in another

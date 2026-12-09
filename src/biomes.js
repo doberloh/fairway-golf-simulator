@@ -1522,8 +1522,10 @@ const TERRAIN = {
   // play. Every number PLACED (RESEARCH.md, generator 126).
   landFirst: true,
   // THE VIEW TO THE SEA (generator 129; the owner, 8 December 2026: "A: Yes: holes closer to the edge
-  // and no trees between a coast hole and the cliff"): where a hole's corridor comes within `seaView`
-  // m of the cliff's top, nothing above low cover stands between it and the edge (course.js). PLACED.
+  // and no trees between a coast hole and the cliff"): a hole any point of which comes within
+  // `seaView` m of the cliff's top is a coast hole, and nothing above low cover stands between it and
+  // the edge along its whole length, wherever it is within 150 m of the top (generator 130;
+  // course.js). PLACED.
   seaView: 60,
   // A links-like cliff-top course mown smooth (Pebble Beach's). PLACED.
   turfEase: 1,

@@ -11,7 +11,7 @@ import {landformOf} from '../src/landforms.js';
 import {BIOMES} from '../src/biomes.js';
 import {ringRelief} from '../src/landscape-edge.js';
 import {world} from './worlds.mjs';
-import {layoutCourse} from '../src/course.js';
+import {layoutCourse, greenRadius} from '../src/course.js';
 import {GROUND_PLANTS} from '../src/species.js';
 
 const sample = (f, n = 120, span = 1400) => {
@@ -147,7 +147,9 @@ test('the California Coast\'s holes play along the sea, and nothing in play is w
  // the finder lays no hole within its 150 m reach of the coast at all, as on W02); and on every
  // course nothing mown stands past the cliff's top, nothing in play is wet, and no tree or tall
  // shrub stands between a coast hole and the edge (course.js, the view to the sea). PLACED: 3 of 4,
- // 2 holes.
+ // 2 holes. THE WHOLE LENGTH SINCE GENERATOR 130: the strip is held along a coast hole wherever it
+ // is within 150 m of the top, past its tee and green too (`seaStrip`, below), and on the 9-hole
+ // FAIRWAY course as well.
  let withTwo = 0;
  for (const seed of ['MT-b', 'FAIRWAY', 'A', 'B']) {
   const set = {holes: 18, biome: 'calcoast', seed}, w = world(set), top = layoutCourse(set).model.coast.top, wl = w.waterLevel ?? 0, close = new Set();
@@ -158,23 +160,53 @@ test('the California Coast\'s holes play along the sea, and nothing in play is w
    if (s !== 'fairway' && s !== 'green') continue;
    for (let d = 4; d <= 80; d += 4) if (w.height(x + d, z) < wl - .5 && w.surface(x + d, z) === 'water') { close.add(w.nearest(x, z).h.hole); break; }
   }
-  // The strip: east of a coast hole's corridor (its widest side plus the semi-rough, within 60 m of
-  // the top) and short of the top, no plant taller than low cover.
-  const sv = w.bio.seaView, edges = [];
-  for (const h of w.holes) for (let z = 0; z <= h.length; z += 4) {
-   const half = Math.max(h.leftWidth(z), h.rightWidth(z)) + w.settings.semiRough;
-   const a = h.toWorld({x: h.center(z) - half, z}), b = h.toWorld({x: h.center(z) + half, z}), e = a.x > b.x ? a : b;
-   if (top(e.z) - e.x < sv) edges.push(e);
-  }
-  const blocking = w.trees.filter(t => !t.feature && !GROUND_PLANTS.has(t.kind) && t.h >= 1.2 && t.x < top(t.z) && edges.some(e => Math.abs(e.z - t.z) < 6 && t.x > e.x));
-  console.log(`California Coast ${seed}: ${close.size} holes of 18 with the sea within 80 m east of their fairway or green; ${edges.length} corridor points within ${sv} m of the top`);
+  const {edges, blocking} = seaStrip(w, top);
+  console.log(`California Coast ${seed}: ${close.size} holes of 18 with the sea within 80 m east of their fairway or green; ${edges.length} corridor points of coast holes within 150 m of the top`);
   assert.equal(wet, 0, `${seed}: tee, fairway, green or semi under the sea`);
   assert.equal(past, 0, `${seed}: mown ground past the cliff's top`);
   assert.deepEqual(blocking.map(t => `${t.kind} at ${t.x.toFixed(0)},${t.z.toFixed(0)}`), [], `${seed}: a tree between a coast hole and the edge`);
   if (close.size >= 2) withTwo++;
  }
  assert.ok(withTwo >= 3, `only ${withTwo} of 4 courses have 2 holes or more with the sea within 80 m`);
+ // The 9-hole FAIRWAY course, where 129's pictures showed a clump between a seaward hole's bend
+ // and the edge, and another beyond its green.
+ const set9 = {holes: 9, biome: 'calcoast', seed: 'FAIRWAY'}, w9 = world(set9);
+ const {blocking: b9} = seaStrip(w9, layoutCourse(set9).model.coast.top);
+ assert.deepEqual(b9.map(t => `${t.kind} at ${t.x.toFixed(0)},${t.z.toFixed(0)}`), [], 'FAIRWAY 9: a tree between a coast hole and the edge');
 });
+
+// THE STRIP BETWEEN A COAST HOLE AND THE CLIFF, stated in the test's own geometry (generator 130;
+// the owner, 8 December 2026: "no trees between a coast hole and the cliff"). A hole's points: the
+// seaward edge of its corridor (its widest side plus the semi-rough) every 4 m of its line, a ring
+// round its green at the fringe and semi-rough, and a ring of 6.8 m round each tee. A coast hole is
+// one with any of them within 60 m of the cliff's top; then every point of it within 150 m of the
+// top counts, and no tree or shrub of 1.2 m or more (not a ground plant, not a feature tree)
+// stands east of such a point, within 6 m of it along the coast, short of the top. The sea is on
+// +x. 60 and 150 are written here, not read from the record, so the record cannot move the test.
+function seaStrip(w, top) {
+ const edges = [], s = w.settings;
+ for (const h of w.holes) {
+  const pts = [];
+  for (let z = 0; z <= h.length; z += 4) {
+   const half = Math.max(h.leftWidth(z), h.rightWidth(z)) + s.semiRough;
+   const a = h.toWorld({x: h.center(z) - half, z}), b = h.toWorld({x: h.center(z) + half, z});
+   pts.push(a.x > b.x ? a : b);
+  }
+  const g = h.green, asp = h.greenAspect ?? 1.17;
+  for (let k = 0; k < 48; k++) {
+   const ang = k * Math.PI / 24, r = greenRadius(h, ang) + s.fringe + s.semiRough;
+   pts.push(h.toWorld({x: g.x + Math.cos(ang) * r * asp, z: g.z + Math.sin(ang) * r}));
+  }
+  for (const t of Object.values(h.tees || {})) for (let k = 0; k < 16; k++) {
+   const ang = k * Math.PI / 8;
+   pts.push(h.toWorld({x: t.x + Math.cos(ang) * 6.8, z: t.z + Math.sin(ang) * 6.8}));
+  }
+  if (!pts.some(p => top(p.z) - p.x < 60)) continue;
+  for (const p of pts) if (top(p.z) - p.x < 150) edges.push(p);
+ }
+ const blocking = w.trees.filter(t => !t.feature && !GROUND_PLANTS.has(t.kind) && t.h >= 1.2 && t.x < top(t.z) && edges.some(e => Math.abs(e.z - t.z) < 6 && t.x > e.x));
+ return {edges, blocking};
+}
 
 test('the High Plains are a flat table with dry playas; the Sand Hills stand taller than a links', () => {
  // Generator 81: landforms.js `playas` (the Llano Estacado's round pans,

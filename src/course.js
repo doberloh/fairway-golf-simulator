@@ -3749,19 +3749,32 @@ export function* generateWorldSteps(settings={},options={}){
  }
  // THE VIEW TO THE SEA (generator 129; a cliff coast with `seaView` metres, the California Coast;
  // the owner, 8 December 2026: "A: Yes: holes closer to the edge and no trees between a coast hole
- // and the cliff"). Wherever a hole's corridor (its widest side plus the semi-rough, every 4 m of its
- // line and its green) comes within `seaView` m of the cliff's top, nothing taller than low cover
+ // and the cliff"). Along a coast hole (below: the whole length since 130), nothing taller than low cover
  // (a ground plant, or a plant under SEA_VIEW_LOW m) stands between that corridor's seaward edge and
  // the top: the plants are dropped after everything else is placed, so no stream moves. The sea is
  // on +x (land-shape.js's cliff coast). PLACED: the 4 m step, the 8 m reach either way along the
  // coast, SEA_VIEW_LOW 1.2 m.
+ // THE WHOLE LENGTH (generator 130; 129 cleared only beside the stretches within `seaView`, so a
+ // clump stood where a seaward fairway bent inland and another beyond its green): a hole is a coast
+ // hole when any of its points comes within `seaView` of the top, and then every point of it within
+ // SEA_VIEW_REACH m of the top is cleared from. Its points: the corridor's seaward edge every 4 m,
+ // a ring round the green at the fringe and semi-rough (48 points, as bigGreenFits walks it) and a
+ // ring of TEE_CROWN_CLEAR round each tee, so the 8 m reach along the coast carries past the tee
+ // end and the green's back. PLACED: SEA_VIEW_REACH 150 m (the hole finder's own reach of the
+ // coast, SHORE_NEAR), the tee ring.
  if(landM?.coast?.cliff&&bio.seaView&&!s.range){
-  const top=landM.coast.top,SEA_VIEW_LOW=1.2,bins=new Map();
+  const top=landM.coast.top,SEA_VIEW_LOW=1.2,SEA_VIEW_REACH=150,bins=new Map();
   for(const h of holes){
-   const half=z=>Math.max(h.leftWidth(z),h.rightWidth(z))+s.semiRough;
+   const half=z=>Math.max(h.leftWidth(z),h.rightWidth(z))+s.semiRough,pts=[];
    for(let z=0;z<=h.length;z+=4){
-    const w=half(z),a=h.toWorld({x:h.center(z)-w,z}),b=h.toWorld({x:h.center(z)+w,z}),e=a.x>b.x?a:b;
-    if(top(e.z)-e.x>=bio.seaView)continue;
+    const w=half(z),a=h.toWorld({x:h.center(z)-w,z}),b=h.toWorld({x:h.center(z)+w,z});pts.push(a.x>b.x?a:b);
+   }
+   const g=h.green,asp=h.greenAspect??1.17;
+   if(g)for(let k=0;k<48;k++){const ang=k*Math.PI/24,r=greenRadius(h,ang)+s.fringe+s.semiRough;pts.push(h.toWorld({x:g.x+Math.cos(ang)*r*asp,z:g.z+Math.sin(ang)*r}));}
+   for(const t of Object.values(h.tees||{}))for(let k=0;k<16;k++){const ang=k*Math.PI/8;pts.push(h.toWorld({x:t.x+Math.cos(ang)*TEE_CROWN_CLEAR,z:t.z+Math.sin(ang)*TEE_CROWN_CLEAR}));}
+   if(!pts.some(e=>top(e.z)-e.x<bio.seaView))continue;
+   for(const e of pts){
+    if(top(e.z)-e.x>=SEA_VIEW_REACH)continue;
     const k=Math.floor(e.z/4);bins.set(k,Math.min(bins.get(k)??Infinity,e.x));
    }
   }

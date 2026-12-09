@@ -817,7 +817,16 @@ export const SCHEMA_VERSION=51;
 //     of the top, no tree or plant above 1.2 m stands between its seaward edge and the top
 //     (course.js, dropped after planting, so no stream moves). The finder is unchanged. Every
 //     California Coast course changes. The fingerprint is to move the California Coast only.
-export const GENERATOR_VERSION=129;
+// 130: California Coast, the strip clear the whole length of a coast hole (the owner's sentence of
+//     129, "no trees between a coast hole and the cliff", which 129 met only beside the stretches
+//     within 60 m: a clump stood where a seaward fairway bent inland, another beyond its green).
+//     A hole is a coast hole when any point of it (its corridor's seaward edge, a ring round its
+//     green, a ring round each tee) comes within `seaView` 60 m of the cliff's top; then every point
+//     of it within 150 m of the top (PLACED: the hole finder's own reach of the coast) is cleared
+//     from, the green and tee rings carrying the 8 m reach along the coast past both ends (course.js,
+//     after planting, so no stream moves). Trees only: on the eight 18-hole courses of 129, 0-68
+//     dropped a course (was 0-22). The fingerprint is to move the California Coast only.
+export const GENERATOR_VERSION=130;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
