@@ -49,7 +49,7 @@ test('a fairway stops behind semi-rough where it meets water', () => {
  // traced (ponds sited POND_CLEAR m clear of every landing core, generator 108, is one). California
  // Coast, then routed, had water that reaches play, so the band is measured there; the invariant is
  // held over both. California Coast is land first since generator 126 and the band still turns up
- // on these six courses (the check passed at 126); if it goes to 0, Mountain is the routed stand-in.
+ // on these six courses (the check passed at 126). Every landscape is land first since generator 128.
  for (const biome of ['pacnw', 'calcoast']) for (const seed of ['A', 'B', 'C', 'D', 'E', 'F']) {
   const w = buildWorld({seed, biome, holes: 9, water: 100, rivers: 1, creeks: 2});
   for (const h of w.holes) for (let z = 10; z < h.length - 10; z += 3) {

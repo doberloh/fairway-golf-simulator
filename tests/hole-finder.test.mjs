@@ -29,7 +29,8 @@ const run = (biome, holes, seed = 'FAIRWAY') => {
 // the holes off them.
 // The California Coast since generator 126: its cliff is the model's coast, so "no disc past the
 // sea's edge" below holds the holes back from the cliff's top.
-for (const biome of [...THREE, 'badlands', 'calcoast']) for (const holes of [1, 9, 18]) {
+// Mountain since generator 128: its crag walls are the field no hole may take (`cragWallOf`).
+for (const biome of [...THREE, 'badlands', 'calcoast', 'mountains']) for (const holes of [1, 9, 18]) {
  test(`${biome}, ${holes} hole${holes > 1 ? 's' : ''}: laid, apart, on land, the planned yards`, () => {
   const r = run(biome, holes), bio = biomeOf(biome), s = r.model.settings;
   if (holes === 18) console.log(`  ${biome}: 18 holes found in ${r.ms.toFixed(0)} ms (land model, reading and search); forced: ${r.found.map((f, i) => f.forced.length ? `${i + 1}:${f.forced.join('+')}` : null).filter(Boolean).join(' ') || 'none'}`);

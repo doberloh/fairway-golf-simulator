@@ -131,15 +131,6 @@ test('in the built world: no tee collar on mown fairway, and a full fairway read
  }
 });
 
-test('a landscape that is not land first keeps the old par 3 apron', () => {
- // The Pacific Northwest, which this used, is land first since generator 115; California Coast
- // took its place and is land first since generator 126; Mountain, the last routed landscape,
- // takes its place in turn.
- assert.ok(!biomeOf('mountains').landFirst, 'mountains has become land first; pick another');
- const s = {seed: 'PINE', biome: 'mountains', holes: 9};
- for (let i = 0; i < 9; i++) {
-  const h = generateCourse(s, i);
-  assert.equal(h.par3Mow, undefined);
-  if (h.par === 3) assert.equal(h.mowStart, apronStart(h));
- }
-});
+// "A landscape that is not land first keeps the old par 3 apron" (the Pacific Northwest, then
+// California Coast, then Mountain) RETIRED at generator 128: every landscape is land first, so no
+// generated par 3 takes the old apron; step 11 removes the old path.

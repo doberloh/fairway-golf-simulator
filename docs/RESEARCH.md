@@ -31470,6 +31470,145 @@ try at the patches (the banded clay's rills made broad and faint) changed
 nothing in the first-tee picture and was taken back, so the rills are not the
 cause.
 
+#### Mountain, the land made first (generator 128)
+
+9 December 2026 (begun the evening of the 8th); piece 6, part 1, step 10,
+batch (d), the last of three. Every landscape is land first; only the range
+takes the old path. The owner: "A: Yes: full cliffs, holes on the valley floors
+along their feet; show me pictures", built on the defaults ("Yes, build first").
+
+**What the model does.** Routed, the crags (landforms.js `crags`: a ridged
+field at 320 m times an 800 m cluster mask, cut into 4 terraces of 15.5 m, 62
+m tall) were part of the country and faded flat within `reach` 120 m of every
+corridor; nothing routed round them. Land first, the land model stands them at
+full height everywhere and the hole finder keeps the holes off their walls:
+`rangeShareOf` returns `cragWallOf` -- the crags' own lift from `walls[0]` 2 m
+to all of it by `walls[1]` 12 m (the Badlands' numbers), read with room: the
+tallest lift within `wallReach` 24 m of the point (the point and 8 bearings at
+12 and 24 m, literal offsets so every engine agrees). Only a `crags` record
+with `walls` has a field, so the other `crags` landscapes (the Pacific
+Northwest's region, the Redwood Coast, the northeast) do not move. The finder's
+hug (85% of holes pulled to run within 22 m of a wall, its routing.js numbers)
+lays most holes along the walls' feet. The carry is `standing` (127): the crag
+rock is rock from its foot up; meadow grass and scree come up to the grass.
+
+**Why the reach** (PLACED, 24 m). The finder keeps only a hole's centre line
+off the field (share 0.02 or less: about 2.8 m of lift), and a crag's first
+riser climbs 15 m within a few metres, so a 20-25 m corridor reached up it: on
+FAIRWAY's nine at `wallReach` 0, 75 mown sample points (every 4 m) lay on wall
+ground, 26 of them steeper than 35%, and a fairway folded 0.72 (tests/corridor-seam
+holds 0.3). With 24 m: no mown point on wall ground steeper than 35% on
+FAIRWAY, S1, S2 or S4 at 9 holes, and the fold check passes.
+
+**The closed share** (the finder's own count: the share over 0.02 on its 20 m
+lattice over the search box; without the reach first, as the brief asked):
+
+| `cluster` | FAIRWAY 9 / 18 | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|---|
+| .42 | 48% / 36% | 2 / 3 | 55 / 49 | 2 / 13 | 6 / 18 | 0 / 8 |
+| .48 | 30 / 20 | 0 / 1 | 42 / 35 | 0 / 8 | 3 / 15 | 0 / 3 |
+| .54 | 11 / 8 | 0 / 0 | 24 / 21 | 0 / 4 | 0 / 11 | 0 / 0 |
+| **.46 with the 24 m reach** | 54 / 38 | 0 / 2 | 63 / 53 | 2 / 13 | 6 / 20 | 0 / 6 |
+
+The cluster mask is about the size of a nine-hole box, so seeds swing from no
+crag at all to over half the box (S1, S3 and S5 hold almost none).
+
+**Rungs** (the finder's fallbacks; rung 4 is the whole search run again in a
+box 25% wider, rung 5 a hole pushed aside). On FAIRWAY and S1-S5, 9 and 18
+holes, without the reach: `cluster` .42 put S2's nine on rung 4, .44 too; .46
+and .48 none (rung-3 holes 3-8 a set of six). With the reach, .42, .44 and .46
+put none on rung 4 (rung-3 holes 1-10 a set). On the 80 fresh courses
+(W01-W40 at 18 and 9 holes; most land-first landscapes 0-3, the Badlands 8):
+
+| `cluster` | without the reach: courses on rung 4 (18 + 9) | with the 24 m reach |
+|---|---|---|
+| .42 | -- | 11 (6 + 5) |
+| **.46** | 12 (7 + 5) | **9 (3 + 6)** |
+| .50 | 6 (3 + 3) | 5 (2 + 3) |
+| .54 | 4 (3 + 1) | -- |
+
+No rung 5 and no failed course anywhere. The relief made no difference (hills
+.1 and roll .2: 10 at .46, 7 at .50). **Built: `cluster` .46** (PLACED): at .42
+two of the twelve tuning boxes are 64-70% wall; .46 keeps them under 63% and
+sits beside the Badlands' rate. Sparser crags (.50, 5 of 80) are the owner's to
+ask for.
+
+**The record** (biomes.js `TERRAIN.mountains`; every number PLACED): valleys
+11 m deep 260 m apart, floor .25, no grain (the Badlands' valleys); no shelves
+(the crags carry their own terraces), no hollows; hills .14 (the region's hills
+at full strength rise about 79 m against the finder's 10 m climb cap; .14 is
+about 11 m, as the Badlands and California Coast), roll .3; `turfEase` 1;
+`rock` [.04, .2] of the field; `walls` [2, 12]; `wallReach` 24; `cluster` .46.
+
+**The brief's measures** (built worlds, 9 holes, every 4 m; "wall ground"
+there is the field over .5, which with the reach includes ground within 24 m of
+a wall): mown points on wall ground FAIRWAY 266, S2 69, S1 and S4 0, none
+steeper than 35%; greens within the field (over .02) FAIRWAY's 9th, S2's 5th;
+slopes over 60% within 32 m of play 591 / 3 / 356 / 41 on FAIRWAY / S1 / S2 / S4,
+3-5 of them painted rough; scree within 4 m of mown ground 0; trees and shrubs
+on ground steeper than 50%: 33 / 3 / 107 / 6 of 8,000-17,000; rough above 50 m
+(the region's grey-rock tint starts there) 6.0 / 0.1 / 8.6 / 2.1% of the
+rough. Nothing read as broken.
+
+**The wait** (`tools/gen-time.mjs mountains`, three courses, median, one at a
+time beside a game, so a few tenths either way; before piece 6: main
+35d75c6e's `src` and its own copy of the tool, `bench/ab/6-125-gt-before/`):
+18 holes 4.81 s before piece 6. As first built 7.69-7.98 s, about 66% longer,
+past the half as long again PLACED as massive, so it was looked into. A
+processor profile of one 18 (seed gen-time-1) found the field itself small --
+asked about 78,000 times a course at 3.4 microseconds with the reach (0.3
+without), about 0.26 s -- and the crags' own `lift` large (fbm 0.57 s of self
+time; the land model asks it at every height). Two exact changes, every value
+the same (checked bit for bit against the old formula on 255,792 points over
+three seeds; the fingerprint's other landscapes silent): the crags' cluster
+mask is read first and the ridged field skipped where it is 0; the lift reads
+the massif once, not twice, and returns 0 at once where the massif is so low
+that the terrace cannot leave its first tread and the rough's fade is 0
+(two thirds of the points sampled). **After: 18 holes 6.91 and 6.94 s, about
+44% longer; 9 holes 2.41 s against 2.13 s, about 13%.** The rest is the
+land-first course's own build (the ground grid 2.5 s, the finder about 1.2-2.5
+s), as on the other landscapes. `wallReach` 16 and 12 were tried for the wait
+and did not move it (the property's size moves more than the field's cost);
+12 left FAIRWAY's worst fairway bend at 0.30, the test's limit, 16 at 0.11.
+
+**Checks run** (one at a time, a game on the card): `biome-fingerprint --check`:
+"CHANGED mountains", nothing else (and silent on all fifteen after D3a, the
+field written but no record with `walls`). `bench land ponds tees teeclear
+--tier landD`: every rule clear. Test files, one at a time: land-shape 13,
+hole-finder 20, land-first 6, band-open 11 (Mountain standing: 5,851 / 3,913
+/ 1,641 points of formation beside the holes rock, 0 rough; 1,749 / 832 / 514
+rough with the rough border on), play 15, landscape-biomes 1 (its peak over 80
+m holds), terrain-true 9 (+ the known road `todo`), water-keep-out 7, landforms
+8, carry-ground 18, corridor-seam 15, native-slots 7, carpet-wiring 16 (re-pinned),
+landscape 3, par3-fairway 6, country 1 (+1 skipped), water-shore 5, turf-ease.
+**turf-ease's guard** (over 50 fairway points with a rumple over 5 cm, so the
+easing can be told from none) is 30 on Mountain: its holes lie on smooth
+valley floors and the rumple is the crags'. FAIRWAY's nine has 35 (largest
+35.2 cm); of ten nines tried none passes 50 (S2 33, W01 20, W04 8, W03 6,
+ROCK-2 2; S4, T1, T2 and W02 none, largest 0.0-0.2 cm). Every other landscape
+keeps 50.
+
+**The grass colonies on Low** (tests/carpet-wiring's pin, seed overhaul): 214,868
+triangles on Mountain against 203,711 routed, **+5.5%**, a drawing cost (the
+meadow and the grass now right up to the holes, generator 123's rule, on a new
+course); its frames are the part's frame job.
+
+**Rock beside the holes, standing or not** (nines, every 2 m round each hole as
+tests/band-open's standing test; "near" is within 15 m of mown fairway, fringe
+or green; "closed" where the land model's `rock` is above 0):
+
+| seed | `standing` (built): rock / near, closed / near, open / far, open | standing off (124's gates): rock / near / far, open |
+|---|---|---|
+| FAIRWAY | 5,851 / 342 / 0 / 4 | 4,047 / 0 / 4 |
+| S2 | 4,800 / 93 / 0 / 9 | 3,880 / 0 / 0 |
+| ROCK-2 | 3,913 / 73 / 2 / 0 | 3,036 / 0 / 0 |
+| ROCK-3 | 1,641 / 30 / 0 / 0 | 1,127 / 0 / 0 |
+
+Rock within 15 m of mown grass is on the crag walls the finder keeps the holes
+off, all but 2 points of 16,205 (0.01%): an outcrop on open ground does not
+come up to the grass, so `standing` is the owner's rule as it reads, and no
+further rule is needed.
+
 ### Tee complexes
 
 **Types on real courses.**

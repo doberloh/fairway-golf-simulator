@@ -97,12 +97,10 @@ test('a pond bites into a fairway but never crosses one', () => {
  // belongs to the later pond part. So the floor is held over the other landscapes alone, unlowered;
  // "never crosses" holds over all of them; and on the land-first ones the statement now true is
  // checked instead (below, and tests/pond-clear.test.mjs on the two holes that found it).
+ // THE BITE FLOOR IS RETIRED at generator 128: Mountain is land first too, so no landscape in this
+ // fixture is left for it to be counted on (it would read 0 of 0). "Never crosses" stays, over all.
  const crossed = sum('crossed');
  assert.equal(crossed, 0, `${crossed} ponds cross a fairway`);
- const other = KEEP_OUT.filter((m, i) => !biomeOf(SETTINGS[i].biome).landFirst);
- const bit = other.reduce((n, m) => n + m.bit, 0), total = other.reduce((n, m) => n + m.total, 0), deepest = Math.max(...other.map(m => m.deepest));
- assert.ok(bit / total > .07, `only ${bit} of ${total} ponds reach into a fairway on the landscapes that are not land first`);
- assert.ok(deepest > 6, `the deepest bite is only ${deepest.toFixed(1)} m`);
 });
 
 test('on a land-first landscape a pond\'s water stands POND_CLEAR m clear of every landing core', () => {

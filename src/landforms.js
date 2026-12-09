@@ -252,8 +252,12 @@ const RECIPES = {
   // course. A broad mask, two and a half times the crag scale, gathers them
   // into clusters with open country between; `cluster` is where that mask
   // starts, so it sets how much of the course is crag.
-  const massif = (x, z) => smooth(o.from ?? .42, o.to ?? .92, ridged(x / scale, z / scale, s1))
-   * smooth(o.cluster ?? .45, (o.cluster ?? .45) + .16, fbm(x / (scale * 2.5), z / (scale * 2.5), s3, 2));
+  // (The cluster mask first: where it is 0 the product is 0 whatever the ridged field, so that is
+  // not read -- the same value, faster; generator 128's wait.)
+  const massif = (x, z) => {
+   const c = smooth(o.cluster ?? .45, (o.cluster ?? .45) + .16, fbm(x / (scale * 2.5), z / (scale * 2.5), s3, 2));
+   return c > 0 ? smooth(o.from ?? .42, o.to ?? .92, ridged(x / scale, z / scale, s1)) * c : 0;
+  };
   // Round 2: the bands followed the noise's contours too faithfully and the
   // slopes came out banded like agate, so the terrace is read through a
   // little noise of its own and the risers wander.
@@ -287,9 +291,24 @@ const RECIPES = {
   const sm = saltOf(seed, 'meadow');
   const meadowNoise = (x, z) => smooth(o.meadow, o.meadow + .2, fbm(x / 110, z / 110, sm, 2));
   const meadow = (x, z, m, slope) => meadowNoise(x, z) * (1 - smooth(.15, .3, slope)) * (1 - smooth(.25, .6, m));
+  // THE LIFT, THE SAME NUMBERS FASTER (generator 128's wait; every value as before, so no crags
+  // landscape moves): the massif read once, not once by the band and again by the rough; and where
+  // the massif is so low that the terrace cannot leave its first tread -- the band's input at most
+  // m + the spurs' most (jag * .65 * the band's fade) + the noise's .07, under the first riser's
+  // start (terrace's default riser .26: (1 - .26) / steps) -- and the rough's fade is 0 (m <= .1),
+  // the lift is exactly 0 and nothing else is read.
+  const flat = .74 / steps;
+  const liftAt = (x, z) => {
+   const m = massif(x, z);
+   if (m <= .1 && m + .07 + (jag ? jag * .65 * smooth(.05, .5, m) : 0) <= flat) return 0;
+   const bend = jag ? jag * (spur(x, z) - .35) * smooth(.05, .5, m) : 0;
+   const h = terrace(Math.max(0, Math.min(1, m + bend + .07 * (fbm(x / 47, z / 47, s2 + 9, 2) - .5) * 2)), steps).h;
+   const r = jag ? jag * (.2 * (ridged(x / 23, z / 23, s4 + 5, 2) - .4) + .08 * (ridged(x / 9, z / 9, s4 + 6, 2) - .4)) * smooth(.1, .6, m) : 0;
+   return o.height * (h + r);
+  };
   return {
    needsSlope: true,
-   lift: (x, z) => o.height * (band(x, z).h + rough(x, z)),
+   lift: liftAt,
    // ROCK IS WHERE THE GROUND IS ACTUALLY STEEP (round 2). Read off the
    // recipe's own bands alone, rock was painted wherever a cliff WOULD have
    // been -- including where the corridor fade had squashed the crag flat,
@@ -972,6 +991,31 @@ export function formationShareOf(o, seed) {
  return (x, z) => smooth(2, 12, height(x, z));
 }
 
+// MOUNTAIN'S CRAG WALLS FOR THE HOLE FINDER (generator 128; the owner, 8 December 2026: "A: Yes: full
+// cliffs, holes on the valley floors along their feet"): the crags' own lift, from `walls[0]` metres
+// up to all of it by `walls[1]` (PLACED), the same field the land model stands at full height, so
+// the finder keeps the holes on the valley floors and most along the walls' feet, as the Badlands'
+// formations. Only a `crags` record with `walls`: the Redwood Coast, the Pacific Northwest and the
+// northeast region carry crags too and get null, as before.
+// THE WALLS' FOOT, WITH ROOM (`wallReach`, metres; PLACED). The finder keeps only a hole's
+// centre line off the field (hole-finder.js MOUNT_CLEAR), and a crag's first riser rises 15 m
+// inside a few metres, so a corridor disc 20-25 m wide reached up it: on seed FAIRWAY's nine a
+// fairway rode over a crag's foot and folded (0.72 against tests/corridor-seam's 0.3). So the field
+// at a point is the tallest lift within `wallReach` of it (the point and 8 bearings at half and all
+// of the reach), and a centre line stays that far from the foot of every wall.
+export function cragWallOf(o, seed) {
+ if (o?.type !== 'crags' || !o.walls) return null;
+ const r = RECIPES.crags(o, seed), [a, b] = o.walls, R = o.wallReach || 0;
+ // Literal bearings, not Math.cos: the same offsets in every engine (hole-finder.js, SAME HOLES).
+ const D = [[1, 0], [.7071, .7071], [0, 1], [-.7071, .7071], [-1, 0], [-.7071, -.7071], [0, -1], [.7071, -.7071]];
+ const ring = R ? [.5, 1].flatMap(f => D.map(([u, v]) => [u * R * f, v * R * f])) : [];
+ return (x, z) => {
+  let h = r.lift(x, z);
+  for (const [dx, dz] of ring) { if (h >= b) break; const v = r.lift(x + dx, z + dz); if (v > h) h = v; }
+  return smooth(a, b, h);
+ };
+}
+
 // THE LOWCOUNTRY'S MARSH (generator 117; `lowland` with `tide`): 0..1, the
 // swamp's own noise (stream 'swamp', 180 m, as the recipe's `swamp`) from
 // `tide.from` to `tide.to` (PLACED; a record without them falls back to the
@@ -1086,6 +1130,7 @@ export function tideInlandOf(o, seed) {
 export function rangeShareOf(o, seed) {
  if (o?.type === 'lowland' && o.tide) return tideMarshOf(o, seed);
  if (o?.type === 'badlands') return formationShareOf(o, seed);
+ if (o?.type === 'crags') return cragWallOf(o, seed);
  const R = o?.range;
  if (!R) return null;
  const sr = saltOf(seed, 'range'), ra = hash(3, 5, sr) * Math.PI, rc = Math.cos(ra), rs = Math.sin(ra);

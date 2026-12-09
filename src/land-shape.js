@@ -6,7 +6,7 @@
 //
 // WIRED since generator 106 (step 6) on the land-first landscapes
 // (biomes.js `landFirst`: Classic Parkland, Seaside Links, Desert Mountain
-// at first; every landscape but Mountain since generator 126):
+// at first; every landscape since generator 128):
 // course.js `layoutCourse` makes this model, the finder finds the holes on
 // it, and `land` is its `full` with no easing under the holes (step 7,
 // generator 107). Each landscape's `relief` record is in its biomes.js
@@ -382,7 +382,8 @@ export function landModel(bio, settings = {}, opts = {}) {
  // rock from `rel.rock[0]` of a range's share to all of it by `rel.rock[1]`;
  // on the Lowcountry (generator 117) the same field is its marsh, so `rock`
  // is closed ground to the land reader there, not rock; on the Badlands
- // (generator 125) it is their formations (landforms.js `formationShareOf`).
+ // (generator 125) it is their formations (landforms.js `formationShareOf`),
+ // on Mountain (generator 128) its crag walls (`cragWallOf`).
  const share = rangeShareOf(bio.landform, seed);
  const rock = share ? (x, z) => smooth(rel?.rock?.[0] ?? .04, rel?.rock?.[1] ?? .2, share(x, z)) : () => 0;
 

@@ -379,7 +379,11 @@ test('the colonies on Low and Phone send no more triangles than before the nativ
  // alike (was 183,766, +7.7%), and Hawaiian Resort the same way, 383,396 (was 380,674, +0.7%). The
  // colony code per colony is unchanged; what the extra costs a frame is measured by the session's
  // frame job.
- const HEAD_LOW = {flpalms: 197868, hiresort: 383396, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 203711};
+ // Mountain re-pinned at generator 128 (piece 6, step 10): land first, seed overhaul is another
+ // course on other land (crags at full height, the meadow and scree up to the mown grass), and the
+ // colony code is unchanged by that step. Counted on the new course: 214,868 on Low (was 203,711,
+ // +5.5%). What the extra costs a frame is the part's frame job.
+ const HEAD_LOW = {flpalms: 197868, hiresort: 383396, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 214868};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

@@ -13,7 +13,7 @@ import {tideMarshOf, rangeShareOf, formationShareOf, landformOf} from '../src/la
 // Pacific Northwest since 115, Florida Palms, Desert Resort and Hawaiian Resort since 116, and
 // Lowcountry and Gulf since 117, and the Badlands since 125.
 const LANDS = Object.keys(RELIEF);
-assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf', 'badlands', 'calcoast'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
+assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf', 'badlands', 'calcoast', 'mountains'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
 const model = (biome, extra = {}) => landModel(biomeOf(biome), {seed: 'FAIRWAY', biome, holes: 18, ...extra});
 // Points over a box every `step` metres.
 function* over(box, step) { for (let z = box.z0; z <= box.z1; z += step) for (let x = box.x0; x <= box.x1; x += step) yield [x, z]; }
@@ -285,6 +285,40 @@ test('the Badlands\' formations stand at full height in the land model, and the 
   assert.ok(Math.abs(m.rock(x, z) - t * t * (3 - 2 * t)) < 1e-9, `rock at ${x},${z}`);
  }
  assert.ok(tall > 20, `only ${tall} points of the box stand 10 m up on a formation`);
+});
+
+// MOUNTAIN'S CRAG WALLS (generator 128; landforms.js `cragWallOf`): the field no hole may take is the
+// crags' own lift from `walls[0]` m to all of it by `walls[1]`, neither empty nor closed; only a
+// record with `walls` has one (the other `crags` landscapes, the Pacific Northwest's region and the
+// Redwood Coast's, still none); the model stands the crags at full height and reads them as `rock`.
+test('Mountain\'s crag walls are the field no hole may take, and stand at full height in the model', () => {
+ const o = biomeOf('mountains').landform, [w0, w1] = o.walls, whole = landformOf(biomeOf('mountains'), 'FAIRWAY');
+ for (const seed of ['FAIRWAY', 'S2']) {
+  const share = rangeShareOf(o, seed);
+  assert.ok(share, `${seed}: a field`);
+  let on = 0, off = 0;
+  for (let z = -1400; z <= 1400; z += 37) for (let x = -1400; x <= 1400; x += 37) { const v = share(x, z); if (v > .5) on++; else if (v === 0) off++; }
+  assert.ok(on > 50 && off > 100, `${seed}: ${on} points on the walls, ${off} clear of them`);
+ }
+ assert.equal(rangeShareOf({...o, walls: undefined}, 'FAIRWAY'), null, 'no walls, no field');
+ for (const b of ['pacnw', 'redwood']) if (biomeOf(b).landform?.type === 'crags') assert.equal(rangeShareOf(biomeOf(b).landform, 'FAIRWAY'), null, b);
+ // The field read with room (`wallReach`): never less than the point's own wall share, and with no
+ // reach exactly that; `rock` from the record's thresholds on the field.
+ const m = model('mountains'), share = rangeShareOf(o, 'FAIRWAY'), bare = rangeShareOf({...o, wallReach: 0}, 'FAIRWAY'), [r0, r1] = RELIEF.mountains.rock;
+ assert.ok(o.wallReach > 0);
+ let wider = 0;
+ for (const [x, z] of over(m.searchBox, 61)) {
+  const lift = whole.lift(x, z);
+  assert.equal(m.parts.lift(x, z), lift, `lift at ${x},${z}`);
+  const t = Math.min(1, Math.max(0, (lift - w0) / (w1 - w0))), sv = t * t * (3 - 2 * t);
+  assert.ok(Math.abs(bare(x, z) - sv) < 1e-12, `the point's own share at ${x},${z}`);
+  const v = share(x, z);
+  assert.ok(v >= sv - 1e-12, `the field less than the point's own share at ${x},${z}`);
+  if (v > sv + .01) wider++;
+  const u = Math.min(1, Math.max(0, (v - r0) / (r1 - r0)));
+  assert.ok(Math.abs(m.rock(x, z) - u * u * (3 - 2 * u)) < 1e-9, `rock at ${x},${z}`);
+ }
+ assert.ok(wider > 0, 'the reach widens the field somewhere');
 });
 
 test('the search box holds the course and the coast is on its +x side', () => {

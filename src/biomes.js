@@ -1531,16 +1531,45 @@ const TERRAIN = {
    hills: .5, roll: .5,
    setback: 10, coastIn: 200,
   }},
- // Mountain: the Rockies' crags, a little lower and gentler round the holes (PLACED, and apart from the
- // Rockies' own while both stand).
- mountains: {landform: {type: 'crags', scale: 320, height: 62, steps: 4, from: .45, cluster: .42, scree: true, reach: 120, jag: .55,
+ // Mountain: the Rockies' crags, a little lower than the Rockies' own (PLACED, and apart from them
+ // while both stand); routed, they were gentler round the holes, faded within `reach`.
+ mountains: {landform: {type: 'crags', scale: 320, height: 62, steps: 4, from: .45, cluster: .46, scree: true, reach: 120, jag: .55,
   // MEADOWS ON THE THIRD GROUND SLOT, rock and scree kept (the owner, 30 November 2026: "add to all
   // three", then "add the third slot, keep the scree"): native grass where a 110 m noise passes
   // `meadow`, where the slope eases and off the crags (landforms.js `crags`; LANDSCAPE_RESEARCH:
   // "meadow where the slope eases"); 3.3% of the property (NATIVE-ON-THREE.md section 8). PLACED:
   // .6, the gate (Parkland's native gate).
   meadow: .6,
-  kinds: {a: 'rock', b: 'scree', c: 'native'}, gates: {a: gate(14, 18), b: gate(10, 14), c: gate(12, 12)}}, hills: {base: 60, severity: 150, reach: 90}},
+  // THE CRAG WALLS ARE THE HOLE FINDER'S NO-GO FIELD (generator 128, land first; landforms.js
+  // `cragWallOf`): the crags' lift from 2 m, all of it by 12 m (the Badlands' formations' numbers).
+  // PLACED. And the crags a little sparser (`cluster` .46, was .42). With the walls read with room
+  // (`wallReach`, below) every density from .42 searched none of FAIRWAY and S1-S5 twice (the
+  // finder's rung 4), but at .42 two of those boxes were 64-70% wall; .46 keeps them under 63% and
+  // searches 9 of 80 fresh courses twice (.42: 11; .50: 5) (RESEARCH.md, generator 128). PLACED.
+  walls: [2, 12],
+  // The walls' foot read with room: the tallest lift within 24 m (landforms.js `cragWallOf`), so a
+  // hole's corridor (its line kept off the field) stays off the first riser. PLACED.
+  wallReach: 24,
+  kinds: {a: 'rock', b: 'scree', c: 'native'}, gates: {a: gate(14, 18), b: gate(10, 14), c: gate(12, 12)}}, hills: {base: 60, severity: 150, reach: 90},
+  // LAND FIRST (piece 6, part 1, step 10, batch (d), the last; generator 128; see Classic Parkland
+  // above; the owner, 8 December 2026: "A: Yes: full cliffs, holes on the valley floors along their
+  // feet"). On the old path the crags were faded flat within `reach` 120 m of every corridor; here
+  // they stand at full height everywhere and the finder keeps the holes on the valley floors between
+  // them (their wall share, `walls`, through `rangeShareOf`), most along their feet (its hug). The
+  // hills are cut hard (.14: the region's hills at full strength rise 79 m, against the finder's 10
+  // m climb cap), so the relief is the crag walls and the valley network: Badlands' 11 m valleys 260
+  // m apart with broad floors, no shelves (the crags carry their own terraces), no hollows. Every
+  // number PLACED (RESEARCH.md, generator 128).
+  landFirst: true,
+  // A mountain course's fairways mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 11, spacing: 260, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .25, blur: 3, stretch: 1, along: null},
+   shelves: null,
+   hollows: null,
+   hills: .14, roll: .3,
+   rock: [.04, .2],
+  }},
  // Prairie and Sand Hills: the Sand Hills' dunes, a touch broader and lower (PLACED, and apart from
  // the Sand Hills' own while both stand).
  prairie: {landform: {type: 'dunes', scale: 260, hummock: 50, height: 13, marram: .5, heather: 0,
@@ -1795,9 +1824,11 @@ const CARRY = {
  // mown grass (the owner, the night of 7 to 8 December 2026: "for all BIOMES").
  lowgulf: {kinds: ['native'], ...ALONG},
  flpalms: {kinds: ['native'], ...ALONG},
- // Not land first yet (routed; no carry is built, so nothing here is read today): 'open' so it
- // gets the natural ground along its holes the day it is switched.
- mountains: {kinds: ['native'], ...ALONG},
+ // Land first since generator 128: its meadow grass and scree up to the mown grass; and its rock
+ // `standing` as the Badlands' (generator 127; the owner of the Badlands, "Just need to make sure the
+ // rough ends at the base of the formation", read by the session as asked of Mountain's cliffs too):
+ // the crag walls the finder keeps the holes off are rock from their foot up, not rough-painted.
+ mountains: {kinds: ['native'], ...ALONG, standing: true},
  // Land first since generator 126: its bunchgrass up to the mown grass, its rock (the cliff face
  // and the terraces' risers) kept back along the holes (124's rule).
  calcoast: {kinds: ['native'], ...ALONG},

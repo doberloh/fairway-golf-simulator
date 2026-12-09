@@ -469,8 +469,9 @@ test('the outline\'s value: 1 inside, a half on its edge, 0 by the ramp outside,
 test('no carry where the land is not land first, nor on the range', () => {
  // Desert Resort, which this used, is land first since generator 116 (piece 6, step 10) and carries
  // its desert nose; Mountain, still routed, takes its place (seed FAIRWAY, 9 holes: no carry share,
- // no nose, no hole with a carry, measured 7 December 2026).
- for (const s of [{seed: 'FAIRWAY', biome: 'mountains', holes: 9}, {...RANGE_SETTINGS, biome: 'dmountain'}]) {
+ // no nose, no hole with a carry, measured 7 December 2026). Mountain is land first itself since
+ // generator 128, so the range alone is left to carry the claim.
+ for (const s of [{...RANGE_SETTINGS, biome: 'dmountain'}]) {
   const w = world(s);
   assert.equal(w.carryOpen, null, JSON.stringify(s));
   assert.equal(w.carryBonus, null, JSON.stringify(s));

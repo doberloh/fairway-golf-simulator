@@ -2483,11 +2483,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         faint (ground.js, .26 over the last 16% of the wave to .11 over
         the last 40%); the patches in the first-tee picture did not
         change, so the rills are not it, and the edit was taken back.
-        What they are is not known: they sit on the steepest faces and
-        look like fine striping, so the vertical joints, the 1.8 m beds
-        at a distance and the shadows striping on a steep face are the
-        candidates. To find (a capture with each turned off), then fix;
-        drawing code, so measured.
+        **They are the sun's shadows striping on steep faces** (8
+        December 2026, 11:26 pm: the first-tee picture taken again with
+        every light's `castShadow` off has no patch at all; local,
+        `bench/shots/overhaul/p6-hatch-noshadow`). The faces are 200 m
+        and more from the eye, so it is the far shadows; routed, the
+        formations beside a hole were lowered and it did not show. To
+        fix in the shadow code (a bias that grows with the slope, or
+        the like) without softening tree shadows; drawing code, so
+        measured. The straight upright shadow edge beside hole 3 may be
+        the same family (where one shadow map ends); not looked into.
       - **About one Badlands course in ten has its holes searched for
         twice** (the finder's rung 4: the first search fails and the
         whole search is run again in a box 25% wider): 8 of 80 on
@@ -2583,10 +2588,46 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         stay beside the mown grass.
       - Mountain's cliffs get the same mark when it is switched (the
         session's reading of the owner's words; AGENTS.md).
-    **Next:** Mountain (batch (d), generator 128; its brief, mapped
-    from the code by a read-only agent and not checked, is local at
-    `docs/studies/fairway-1-0/mountain-brief.md`; California Coast's is
-    `docs/studies/fairway-1-0/calcoast-brief.md`). **The owner's answers for the other two** (8 December
+    - **Mountain land first (generator 128, schema still 51, 8 December
+      2026): built, its own test files run one at a time beside a game;
+      not seen, not pictured, not played, not through the gate.** The
+      last of the fifteen: every landscape is land first. The owner's
+      answer, "A: Yes: full cliffs, holes on the valley floors along their
+      feet", built on the defaults ("Yes, build first"): the crags at full
+      height, their walls (the lift from 2 m to 12 m, `walls`) the hole
+      finder's no-go field (landforms.js `cragWallOf`, only on a record
+      with `walls`), read with 24 m of room (`wallReach`: without it a
+      fairway rode up a crag's first riser and folded); a little sparser
+      (`cluster` .46, was .42: at .42 two tuning boxes were 64-70% wall);
+      a new `relief` (valleys 11 m, 260 m apart, floor .25; hills
+      .14, roll .3; `turfEase` 1; PLACED); its carry `standing` (127's
+      rule, the session's reading of the owner's Badlands words). Old-path
+      tests on Mountain retired (TESTING.md). RESEARCH, *Mountain, the land
+      made first (generator 128)*. To check:
+      - **About one Mountain course in nine is searched twice** (the
+        finder's rung 4): 9 of 80 on W01-W40 at 9 and 18 holes, against
+        0-3 on most land-first landscapes and the Badlands' 8; sparser
+        crags bring it down (5 at `cluster` .50), denser up (11 at .42);
+        the relief makes no difference. No rung 5. The owner's to choose:
+        denser cliffs or fewer courses searched twice.
+      - **The wait**: an 18-hole Mountain course 6.91-6.94 s against 4.81 s
+        before piece 6 (+44%; first built +66%, brought down by two exact
+        speed-ups of the crags' lift, every value the same). On the running
+        total for the owner.
+      - tests/turf-ease's guard on Mountain is 30 points of rumple, not 50
+        (FAIRWAY's nine has 35; no seed of ten passes 50: the holes lie on
+        smooth valley floors).
+      - On several seeds the property holds almost no crag (S1, S3 and S5
+        under 5% of the box): the crag clusters are 800 m across, so a
+        course can lie between them. Pictures will say whether that reads
+        as Mountain.
+      - The pictures, and the brief's measures (RESEARCH: mown ground on
+        risers, grass-painted faces, trees on faces, scree by the grass,
+        grey rough).
+    **Next:** the end of part 1 (the whole suite, the whole smoke run,
+    frames and the wait over every landscape, pictures), then step 11,
+    the old path's removal. Mountain's brief is local at
+    `docs/studies/fairway-1-0/mountain-brief.md`. **The owner's answers for the last two** (8 December
     2026, 4:12 pm, on the work page, each asked because the outline did
     not cover it): Mountain, "A: Yes: full cliffs, holes on the valley
     floors along their feet; show me pictures"; California Coast, "A:

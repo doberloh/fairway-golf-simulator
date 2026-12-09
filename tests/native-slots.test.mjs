@@ -84,8 +84,10 @@ test('Mountain\'s meadow on the third slot keeps every point of rock and scree a
    if (after[k] === 'native') assert.ok(before[k] === 'rough' || before[k] === 'pinestraw', `${seed}: native over ${before[k]}`);
   }
   assert.ok(share(after, 'native') > 0, `${seed}: no meadow`);
-  for (let x = -w.halfX; x < w.halfX; x += 13) for (let z = -w.halfZ; z < w.halfZ; z += 13)
-   if (w.surface(x, z) === 'native') assert.ok(w.nearest(x, z).d >= 12, `${seed}: native ${w.nearest(x, z).d.toFixed(1)} m out`);
+  // (Until generator 128 the meadow also kept its 12 m gate from every hole: Mountain was routed. It
+  // is land first since then, and on a land-first landscape the natural ground comes up to the mown
+  // grass at default settings, the owner's rule of generator 123 -- tests/band-open holds that
+  // instead -- so the distance is no longer this test's claim.)
   console.log(`mountains ${seed} (9 holes): rock ${pc(share(before, 'rock'))} -> ${pc(share(after, 'rock'))}, scree ${pc(share(before, 'scree'))} -> ${pc(share(after, 'scree'))}, native ${pc(share(after, 'native'))}, pine straw ${pc(share(before, 'pinestraw'))} -> ${pc(share(after, 'pinestraw'))}`);
  }
 });

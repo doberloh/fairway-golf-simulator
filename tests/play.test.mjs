@@ -166,22 +166,9 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // and California Coast stay here (no third routed landscape is left to take its place; the
  // floor of 81 tees still holds at 54 holes). The California Coast is land first since generator
  // 126 and joins the half below too; Mountain, the last routed landscape, stands alone here on six
- // seeds (T1-T6), so the fixture keeps 54 holes.
- let backwards=0,tees=0,lifted=0;
- for(const biome of ['mountains']) for(const seed of ['T1','T2','T3','T4','T5','T6']){
-  const w=generateWorld({seed,biome,holes:9,trees:0});
-  for(const h of w.holes){
-   // Object key order is back tee first.
-   const ys=Object.values(h.tees).map(t=>{const q=h.toWorld(t);return w.height(q.x,q.z);});
-   tees+=ys.length;
-   for(let i=0;i<ys.length-1;i++)if(ys[i]<ys[i+1]-1e-6)backwards++;
-   if(ys[0]>ys[ys.length-1]+.01)lifted++;
-  }
- }
- assert(tees>=81,`only ${tees} tees in the fixture`);
- assert.equal(backwards,0,`${backwards} tees sit below the one in front of them`);
- // And the rule must not hold by flattening every complex to one level.
- assert(lifted>=tees/6,`only ${lifted} complexes have any stagger left`);
+ // seeds (T1-T6), so the fixture keeps 54 holes. RETIRED at generator 128: Mountain is land first
+ // too, so no generated course takes the old path (only the range, one hole with one tee set), and
+ // the land-first half below is the rule every landscape plays by; step 11 removes the old path.
 
  // ON A LAND-FIRST COURSE THE TEES MAY STEP UP THE HILL (the owner, 6 December 2026, asked "On a
  // hole that climbs, may the back tee stand lower than the forward tees?": "A: Yes. The tees step
@@ -195,8 +182,8 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // `lift`). Anything else below the tee in front is a fault, as it always was.
  let stepped=0,landTees=0,unexplained=0;
  // Hawaiian Resort, a climbing landscape, since generator 116; the Badlands since generator 125;
- // the California Coast since 126.
- for(const biome of ['parkland','seaside','dmountain','northwoods','pacnw','hiresort','badlands','calcoast']) for(const seed of ['T1','T2']){
+ // the California Coast since 126; Mountain since 128.
+ for(const biome of ['parkland','seaside','dmountain','northwoods','pacnw','hiresort','badlands','calcoast','mountains']) for(const seed of ['T1','T2']){
   const w=generateWorld({seed,biome,holes:9,trees:0});
   for(const h of w.holes){
    assert.notEqual(h.teeBase,undefined,`${biome} is land first`);

@@ -30,11 +30,13 @@ Southern Pines and Prairie & Sand Hills (since generator 114), the
 Pacific Northwest, the default landscape and the Challenge Course's
 (since generator 115), Florida Palms, Desert Resort and Hawaiian
 Resort (since generator 116), and Lowcountry and Gulf (since generator
-117), the Badlands (since generator 125) and the California Coast (since
+117), the Badlands (since generator 125), the California Coast (since
 generator 126: its sea and sandstone cliff a fixed line on the property's
-+x side, the holes drawn to run along it), the steps above run in another
-order: the land first, then the holes found on it. Mountain, the one
-landscape left, and the range still route as in steps 7 and 8. On a
++x side, the holes drawn to run along it) and Mountain (since generator
+128: its crags at full height, the holes on the valley floors between
+them) -- every landscape since 128 -- the steps above run in another
+order: the land first, then the holes found on it. Only the range still
+routes as in steps 7 and 8. On a
 land-first landscape Elevation severity 0 keeps the landscape's own
 shape (gentler) with the holes found on it, and only Elevation severity
 and Landscape character both at 0 give flat land (the owner's answer, 6
@@ -235,8 +237,9 @@ of the fairway or the green (RESEARCH.md, generator 122). In order (course.js `l
    "A: Yes, the deserts keep their lawns"; first the session's reading of
    "i don't want natural land replacing ALL rough"); the Badlands have it since generator
    125 (their hardpan up to the grass; their clay faces' rock kept back at 125, not since 127), the California
-   Coast since 126 (its bunchgrass; its rock, the cliff face among it, kept back); Mountain,
-   still routed, gets it when it is switched to land first. **The
+   Coast since 126 (its bunchgrass; its rock, the cliff face among it, kept back); Mountain
+   since 128 (its meadow grass and scree up to the grass; its crag rock `standing`, from
+   each wall's foot up, as the Badlands' since 127). **The
    Rough border setting** (`roughBorder`, off by default) keeps the band:
    on, each landscape along its holes is as at generator 122. Trees,
    shrubs, boulders, deadfall and homes are decided on the 122 surface
@@ -459,6 +462,10 @@ from what lies between the holes on real courses of its kind
   Autumn's granite ledges): a ridged field gathered into clusters by a broad
   mask, cut into stepped cliff bands. Rock on the risers and summits where the
   finished ground is really steep, scree on the treads at their feet (Mountain).
+  Since generator 128 Mountain's are land first: at full height everywhere,
+  their walls (the lift from 2 m, all of it by 12 m: `walls`, landforms.js
+  `cragWallOf`) the hole finder's no-go field, a little sparser than before
+  (`cluster` .46, was .42); the other `crags` landscapes have no `walls`.
 - **mesas** (Desert): flat-topped sandstone buttes on a seeded grid of cells,
   cliffs on their sides and a talus apron, and dry washes winding between them.
   Every remaining rough more than a few metres past the corridor is hardpan.
