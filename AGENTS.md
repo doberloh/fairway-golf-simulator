@@ -124,9 +124,14 @@ RULES_HISTORY.md, *The 1.0 work*.
     a question each time. Optimisation passes come at the end of the
     piece, if the owner asks for them after reading the total. A massive
     slowdown, on any tier, stops the step and is put to the owner.
-    "Massive" is not defined by the owner; PLACED at 10% on the best-load
-    line for frames, and half as long again for the wait on an 18-hole
-    course, until they say.
+    "Massive" is not defined by the owner for frames; PLACED at 10% on the
+    best-load line, until they say. **For the wait the owner has said**
+    (9 December 2026, on the work page, of Mountain and the Lowcountry at
+    about 6 seconds, half as long again as before piece 6: "C: Leave it: 6
+    seconds is fine"; "Up to 30 seconds for generation is fine."): a wait
+    of up to 30 seconds for an 18-hole course on this desktop is fine and
+    is not put to them; it is still measured and written in the running
+    total. (Until then the line was PLACED at half as long again.)
 - **The rest of the 1.0 work is done at speed** (the owner, 8 December
   2026: "please alter whatever processes you need to to ensure that you are
   efficient with time in finishing up the rest of these pieces. Make changes

@@ -2702,18 +2702,37 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     below) and generator 130 is the last ground change (5b111832). Step
     12, bringing the documents in line with the code, is being done now.
     **Open:**
-    - [ ] **The end-of-part gate**: the whole test run, the whole smoke
-      run, the frame rates and the wait when a course is made for the
-      Badlands, the California Coast and Mountain against the build before
-      piece 6, and a clean reading of Mountain's 18-hole wait.
+    - **The end-of-part gate is run** (9 December 2026; RESEARCH, *Part
+      1's closing measurements*): the whole test run and the whole smoke
+      run earlier that day (54 of 55 journeys in the whole run; the
+      55th, `look`, passed alone once its camera fault was fixed), then
+      the wait for all fifteen landscapes (3.9
+      to 6.1 s for 18 holes; Mountain +50% and the Lowcountry +55%, which
+      the owner accepted: "6 seconds is fine", "Up to 30 seconds for
+      generation is fine") and the frames for the three newest (Mountain
+      and the California Coast faster on every tier; the Badlands 4 to 5%
+      slower on Ultra, High and Low).
+    - [ ] **The Badlands' whole-course view on the Phone tier costs 2.7
+      times what it did** (0.42 to 1.13 ms on this desktop; level at the
+      tees and on Medium and above), which puts the landscape's Phone mean
+      13% up, past the 10% PLACED as massive for frames. Put to the owner
+      on the work page; RESEARCH has the trace.
     - [ ] **The owner's look at part 1** as a whole (pictures on the looks
       page).
     - [ ] **Then part 2: no visible corridors.** Its plan is local at
       `docs/studies/fairway-1-0/part-2-plan.md`.
-      - [ ] **Step 1, the woods set by the land (generator 131), built, not
-        committed or played.** Seen from the air on Mountain, Pacific
-        Northwest, Seaside Links and Classic Parkland (seed FAIRWAY); not
-        seen on the other eleven, nor on 18 holes. Owed: the frame job (the
+      - **The owner trimmed part 2** (9 December 2026: "I don't think we
+        need a ton more work on the woods thing unless you think we do";
+        the session agreed): step 2 got one check and was dropped
+        (RESEARCH, *Loose trees beside the fairways, tried and dropped*);
+        step 6, reshaping the tee fans and approaches, is dropped; what is
+        left is the uneven first cut, the ragged rock and lawn edges, and
+        the small plants' edges.
+      - [ ] **Step 1, the woods set by the land (generator 131),
+        committed (ca8f61a4), not played.** Seen from the air on Mountain,
+        Pacific Northwest, Seaside Links, Classic Parkland and Prairie
+        (seed FAIRWAY); not seen on the other ten, nor on 18 holes. The
+        owner on the pictures: "These pictures look so good." Owed: the frame job (the
         tree count held within 10% on every landscape, not measured on the
         card), the owner's look, a straight clear strip along the Pacific
         Northwest's west side (present in both rounds, not traced), and the

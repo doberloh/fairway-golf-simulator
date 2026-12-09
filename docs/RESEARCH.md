@@ -32118,6 +32118,154 @@ between 70% and 100%, steeper than any ground a hole is laid on, and it is
 there in small measure at every change of slope. A ball-behaviour change of
 its own (TODO, *Known wrong*).
 
+#### Part 1's closing measurements: the wait and the frames (9 December 2026; no generator number)
+
+One job, on a quiet card with no game, for the end of piece 6's part 1
+(AGENTS.md, *done at speed*): the code before piece 6 (35d75c6e, generator
+105) against the code at generator 130, each from a `git archive` of its
+own tree so nothing written meanwhile could reach it.
+
+**The wait when a course is made** (`tools/gen-time.mjs`, 18 holes, the
+median of 3 seeds, seconds on this desktop; the three newest landscapes
+were timed twice, in opposite orders, and both readings are given):
+
+| landscape (key) | before piece 6 | generator 130 | change |
+|---|---|---|---|
+| redwood | 4.14 | 5.04 | +22% |
+| badlands | 4.59, 4.49 | 4.96, 5.12 | +8%, +14% |
+| parkland | 3.79 | 4.99 | +32% |
+| southpines | 3.24 | 4.31 | +33% |
+| lowgulf | 3.94 | 6.10 | +55% |
+| hiresort | 3.84 | 3.90 | +2% |
+| dmountain | 5.46 | 4.79 | -12% |
+| dresort | 3.54 | 4.44 | +25% |
+| pacnw | 4.03 | 5.43 | +35% |
+| calcoast | 3.85, 3.86 | 5.30, 5.32 | +38% |
+| seaside | 4.74 | 5.17 | +9% |
+| mountains | 3.89, 3.82 | 5.81, 5.74 | +49%, +50% |
+| prairie | 3.15 | 4.36 | +38% |
+| flpalms | 4.53 | 4.54 | level |
+| northwoods | 4.41 | 5.63 | +28% |
+
+Every landscape is between 3.9 and 6.1 seconds; thirteen of fifteen take
+longer than before, by one to two seconds. Two passed the line then PLACED
+as massive (half as long again): Mountain at +50% and the Lowcountry
+(`lowgulf`) at +55%. They were put to the owner, who answered on the work
+page the same morning ("C: Leave it: 6 seconds is fine"; "Up to 30 seconds
+for generation is fine."), so nothing was sped up and the line for the wait
+is now the owner's 30 seconds (AGENTS.md). A helper's reading at generator
+131 (the woods set by the land) against the same generator 130 tree, not
+the session's own: Mountain 5.82 to 5.97 s, Pacific Northwest 5.61 to
+5.89 s, Seaside Links 5.30 to 5.63 s.
+
+**The frames** (`tools/frame-ab.mjs`, the build before piece 6 in
+`bench/ab/6-before` against `bench/ab/6-130`, the three landscapes switched
+since the last frame job, five tiers, nine tees and the whole-course view,
+four rounds, 400 frames, seed FAIRWAY, 9 holes). The two builds lay out
+different holes on the same seed, so a single spot does not compare (one
+tee read 45% faster and another 43% slower on the same run); only the mean
+over the ten spots does. Milliseconds of the card's work a frame on the
+best-load line, mean of the ten spots, before to now:
+
+| landscape | Ultra | High | Medium | Low | Phone |
+|---|---|---|---|---|---|
+| Mountain | 3.32 to 2.73 (-17.6%) | 2.63 to 2.21 (-15.9%) | 1.44 to 1.25 (-13.4%) | 0.74 to 0.63 (-14.8%) | 0.47 to 0.45 (-5.1%) |
+| Badlands | 1.70 to 1.78 (+4.5%) | 1.55 to 1.60 (+3.7%) | 1.11 to 1.11 (+0.2%) | 0.53 to 0.55 (+5.1%) | 0.32 to 0.37 (+13.0%) |
+| California Coast | 2.24 to 1.88 (-16.2%) | 1.84 to 1.53 (-16.6%) | 1.13 to 0.97 (-14.5%) | 0.58 to 0.49 (-16.1%) | 0.33 to 0.33 (-1.2%) |
+
+Mountain and the California Coast draw faster than before piece 6 on every
+tier (their whole-course views carry far fewer triangles: Mountain's on
+Ultra 23.6 M before, 14.6 M now; the California Coast's 17.0 M to
+10.3 M). The Badlands is 4 to 5% slower on Ultra, High and Low, level on
+Medium, and **13% slower on Phone, past the 10% PLACED as massive for
+frames**. On Low and Phone the card was never the limit (30 to 70% busy),
+which the tool marks as wanting more rounds; the four rounds agreed with
+each other.
+
+The Badlands' Phone figure is one view. At its nine tees the new Badlands
+is level or a little faster on Phone (tee 1: 0.33 to 0.28 ms). Its
+whole-course view went from 0.42 ms (198 draws, 0.9 M triangles) to 1.13 ms
+(238 draws, 1.1 M triangles), and on Low from 1.46 to 1.61 ms (3.0 M to
+3.5 M triangles); on Medium and above that view is level (Ultra 3.69 and
+3.69 ms). For scale, the same view on Phone at generator 130 costs 0.75 ms
+on the California Coast (1.1 M triangles) and 0.85 ms on Mountain
+(2.5 M): the old Badlands was by far the cheapest whole-course view of
+the three, and the new one is the dearest by about a third.
+
+**Traced the same day** (`tools/frame-variants.mjs` with
+`tools/variants/p6-badlands-phone.mjs`, the hooked build at generator 131,
+Phone, seed FAIRWAY, each switch measured between two readings of the
+unchanged frame, two or three repeats that agreed to 0.01 ms):
+
+| switched off, Badlands whole-course view | card ms | change |
+|---|---|---|
+| nothing | 0.65 | |
+| the far ground (the land beyond the course) | 0.28 | -56% |
+| the far ground's painting only (`GROUND_NO_LAYERS`) | 0.55 | -15% |
+| all the ground | 0.54 | -17% |
+| the ground's shadow, every shadow map, the pictures' repaints | 0.65 | level |
+| the ground pictures (the full program everywhere) | 1.44 | +118% |
+
+**Over half of that view on Phone is the land beyond the course.** It is
+drawn with the ground's full program on every tier (renderer.js, the
+landscape pieces share `terrain.material`), while the course's own ground
+on Phone comes from the painted pictures and costs little. The same switch
+on the California Coast takes 28% off (0.71 to 0.51 ms), so the Badlands'
+far ground costs nearly twice the Coast's in this view (0.37 against
+0.20 ms); its painting of the ring's floor and faces is about a quarter of
+that. At tee 1 the far ground is 46% of the Badlands' frame (0.30 to
+0.16 ms). Ruled out by the same run: the shadows, the pictures being
+repainted while frames are timed, and the course's own ground. Not traced
+further: why the far ground fills more of the Badlands' view than before
+piece 6 (a larger property and so a higher camera, or flatter land to the
+horizon), and **not reconciled: this tool read the settled view at 0.65 ms
+where `frame-ab` read 1.13 ms in all four of its rounds** (the first two
+readings here, before the page had run long, were 0.94 and 1.10 ms; a
+load's two states are in *A load's two states, looked into*). Nothing was
+changed: the owner's terms for piece 6 keep optimisation for the end, and
+the figure goes to them as a question. The cheapest saving, if it is
+wanted: a plainer program for the far ground on Phone and Low only (a
+define beside `GROUND_HAZARD_REACH`, ground.js about line 526), which
+leaves Medium and above exactly as they are.
+
+#### Loose trees beside the fairways, tried and dropped (piece 6, part 2, step 2; 9 December 2026; no generator number)
+
+**Tried once, measured, and taken out again; the code is at generator 131
+as before.** The idea: a land-first course's loose trees (the ones not in a
+stand) stop at a line 135 m from a hole, and keep one even distance from
+the first cut, both of which draw the corridor. The change let them be
+planted over the whole property, thinned beyond 60 to 100 m from a hole by
+the same cover and drift noise the stands use (kept at 15% in the open,
+whole inside woodland), and made the distance they keep from the first cut
+wander between the floor and 30 m on a 140 m noise.
+
+The owner had said the woods needed little more ("I don't think we need a
+ton more work on the woods thing unless you think we do"), so it was given
+one check and kept only if it plainly helped. It did not:
+
+- **The measure hardly moved** (`corridors`, seed FAIRWAY, the step in the
+  woods' density across a hole's edge, target 1.5 PLACED; generator 131
+  first): better on seven (Desert Mountain 2.42 to 2.06, Desert Resort 1.69
+  to 1.42, Florida 2.59 to 2.32, `southpines` 1.83 to 1.67, `hiresort`
+  2.26 to 2.15, Prairie 3.12 to 2.98, Badlands 2.68 to 2.56), worse on
+  four (Classic Parkland 1.30 to 1.43, California Coast 2.53 to 2.66,
+  Northwoods 1.87 to 1.92, Seaside Links 3.24 to 3.27) and level on the
+  rest. The step in the natural ground got worse on two (Redwood Coast
+  8.83 to 14.78, `southpines` 7.71 to 11.69).
+- **One test of a rule failed**: "the approach to a green stays open at
+  every setting of the slider" (tests/green-surround). The other three
+  failures were the pins on the ground, which fail on any ground change.
+- Tree counts held (every landscape within 3%); the quick bench's rules
+  were all clear.
+
+A dead end for the next person, and the session's reading of the figures
+rather than something measured apart: spreading the same number of loose
+trees over the whole property does not soften the edge, because the edge
+is made by the stands and by the first cut, not by where the scatter
+stops. The
+change is kept as a patch at
+`docs/studies/fairway-1-0/part-2-step-2-dropped.patch` (local).
+
 ### Tee complexes
 
 **Types on real courses.**
