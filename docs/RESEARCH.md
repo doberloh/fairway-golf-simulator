@@ -31686,6 +31686,86 @@ another graphics job, two runs each): 5.75 and 5.64 s at 128, 6.48 and 6.45 s
 now (about 14% longer: the bench reads the cliff's top at every height); 4.75 s
 before piece 6, so about 36% over that.
 
+#### Far shadows off steep ground (9 December 2026; drawing only, no generator number)
+
+**What the owner saw.** With the Badlands' formations standing at full height
+beside the holes (generator 125), their clay faces 200 m and more from the eye
+carried dark hatched patches on High and Ultra. The owner, the work page, 8
+December 2026, 10:14 pm: "B: Tone them down (a change to how the ground is
+drawn, measured for frame rate)".
+
+**What it is, by pictures** (all local, `bench/shots/overhaul/`, Badlands, seed
+FAIRWAY, the first tee, Ultra):
+- Not the banded clay's rills: making them broad and faint (ground.js) changed
+  nothing, and the edit was taken back.
+- The sun's shadow: with every light's `castShadow` off the patches are gone
+  (`p6-hatch-noshadow`).
+- The terrain shadowing itself: with only the ground's own casting off
+  (`setTerrainShadows(false)`) they are gone too (`p6-hatch-terrainoff`). three
+  draws the back faces of a FrontSide ground into the shadow map; on Ultra a
+  texel of the three cascades is 0.05, 0.17 and 1.16 m on the ground, and a
+  face nearly parallel to the light lies inside its own shadow by less than
+  that, in stripes.
+
+**Tried and left** (each pictured, each kept the hatching):
+- A larger constant bias on the middle and far cascades, .4 and 1.6 m
+  (`p6-hatch-bias`); the same with the normal offset at 0 (`p6-hatch-n0`); 1.2
+  and 4 m (`p6-hatch-big`).
+- A fade on the sun's angle alone, the ground's normal against the sun,
+  smoothstep -0.15 to 0 (`p6-shadowfix-v2`): most stripes stayed, because the
+  striped faces are mostly turned TO the sun at a grazing angle.
+
+**What was built** (src/far-shadows.js, `STEEP_FACE_FADE = true`): in the
+middle and far cascades only (past about 100 m), the ground's sun shadow is
+multiplied by `smoothstep(.60, .85, normalize(groundNormal).y)`: whole on
+ground flatter than about 32 degrees, none on ground steeper than about 53
+degrees (`STEEP_EDGES`, PLACED, tuned by pictures on the Badlands). A steep
+far face then reads the toon ramp alone, the look of the capture with the
+terrain's shadow off. No sun in the term and no new uniform or sampler; it
+goes after the ease on the same line. The nearest cascade keeps three's line
+verbatim. Only the ground's program on High and Ultra changes (its key ends
+`-farET1S`, was `-farET1`); Phone, Low and Medium are the same to the
+character (tests/far-shadows.test.mjs).
+
+**Given up:** a formation's shadow thrown onto another steep face past 100 m,
+and trees' shadows on slopes steeper than about 32 degrees past 100 m (they
+weaken, and are gone past 53). **Not cured by this:** the same fine striping on
+a steep bank within 100 m of the eye (the nearest cascade; seen on the near
+clay bank in the Badlands' hole 3 edge view). The same fade on the nearest
+cascade would likely clear it and would also take tree shadows off near steep
+banks; not built, not asked.
+
+**Seen:** Badlands first tee, Ultra and High, before and after
+(`p6-shadowfix-before`, `p6-shadowfix-after`, `p6-shadowfix-after-high`): the
+patches are gone; a flat treed course (Parkland) shows no change in its tree
+shadows; Mountain's first tee with the fix (`p6-129s`) has clean cliffs. Not
+played, not seen in motion.
+
+**Frames** (`tools/frame-ab.mjs`, four rounds, 400 frames a spot after 600
+settled, tees 1, 5 and 9; before = the build at generator 128, after = the
+build at generator 129 with the fade, so the after also carries California
+Coast's change, which touches neither landscape measured; logs local,
+`bench/shots/frames-shadowfix-*.log`). The best-load line, after against
+before:
+
+| Landscape, tier | tee 1 | tee 5 | tee 9 |
+|---|---|---|---|
+| Badlands, Ultra | 1.37 / 1.37 ms, 0.0% | 1.73 / 1.73, +0.2% | 1.78 / 1.79, -0.5% |
+| Badlands, High | 1.17 / 1.17, +0.1% | 1.48 / 1.49, -0.4% | 1.59 / 1.59, -0.1% |
+| Mountain, Ultra (second run) | 2.64 / 2.68, -1.5% | 2.83 / 2.85, -0.8% | 2.31 / 2.33, -1.2% |
+| Mountain, High (second run) | 2.23 / 2.20, +1.1% | 2.31 / 2.31, 0.0% | 1.87 / 1.85, +1.2% |
+
+Level: every spot is inside the 2% a run scatters here. On High every
+Badlands spot carried the tool's flag that one build never had the card as
+its limit, so those are read from the card at full clock too: -0.3%, -0.8%,
+-0.6%. Mountain was run twice. The first runs had a builder's test files
+running on the processor beside them and are not the ones in the table: on
+Ultra they read -2.7%, -2.0%, -0.8% (the full-clock line +4.4%, -3.9%,
++1.3%), on High +0.9%, -0.1%, +4.6%. Mountain's ninth tee on High loads into
+one of two states on both builds (1.85 to 2.09 ms across eight loads), which
+is what the +4.6% was; the second run, with nothing beside it, is the table's. A look the owner picked that measures level stays (AGENTS.md, the
+owner's exception of 4 December 2026); it is not called faster.
+
 ### Tee complexes
 
 **Types on real courses.**

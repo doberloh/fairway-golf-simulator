@@ -3,7 +3,7 @@
 //
 // High and Ultra only: the tiers with cascaded shadow maps (CSM, the
 // material define USE_CSM). The ground's program only: trees, the grass
-// carpet, models and water keep today's shadows. Two parts, each a module
+// carpet, models and water keep today's shadows. Three parts, each a module
 // constant fixed for the build (a GLSL define flipped at run time would
 // recompile the ground, the 2.5 s trap in ground.js):
 //
@@ -26,8 +26,27 @@
 // is the first cascade that takes one tap: 1 (both far cascades, the plan's)
 // or 2 (only past 500 m: the fallback if the 100 m seam shows).
 //
-// With both false (the build before) nothing here reaches any program, and the ground's text is
-// the build before's to the character. With either on, a program without
+// STEEP_FACE_FADE (true since 9 December 2026, piece 6; the Badlands'
+// striped formation faces): on steep ground the middle and far cascades'
+// sun shadow fades out, so such a face
+// reads the toon ramp alone (the look of the capture with the terrain's own
+// shadow off, p6-hatch-terrainoff). The terrain shadows itself there: three
+// draws the BACK faces of a FrontSide material into the map, and in the
+// middle (0.17 m a texel on Ultra) and far (1.16 m) maps no constant bias
+// holds a face nearly parallel to the light (p6-hatch-bias, -n0, -big:
+// raised biases kept the hatching). A fade on the sun's angle alone was
+// tried and left most of it (p6-shadowfix-v2, edges -0.15 to 0): the
+// striped faces are mostly turned TO the sun at a grazing angle. So the
+// gate is the slope, from the ground's own world normal: STEEP_EDGES on its
+// upright part, no cascade shadow at or below the first, whole at and above
+// the second. Ground flatter than the second edge (about 32 degrees), where
+// the tree shadows lie, keeps exactly its shadow at any sun height and from
+// any side (the factor has no sun in it). What is given up:
+// a formation's shadow cast onto another steep face past 100 m. The nearest
+// cascade keeps three's line verbatim.
+//
+// With all three false (the build before) nothing here reaches any program, and the ground's text is
+// the build before's to the character. With any on, a program without
 // USE_CSM (Phone, Low, Medium; and every program after a change from High to
 // Low) is still the build before's: ground.js asks `farShadowsIn(defines)`.
 // The floodlights' spot shadows are never touched: three's getShadow and the
@@ -39,6 +58,11 @@
 export const FAR_SHADOW_EASE = true;
 export const FAR_CASCADE_ONE_TAP = true;
 export const ONE_TAP_FROM = 1;
+export const STEEP_FACE_FADE = true;
+// The fade's edges (PLACED, tuned by pictures on the Badlands, 9 December
+// 2026), on the upright part of the ground's unit normal (1 flat, 0 a
+// wall): .85 is about 32 degrees of slope, .6 about 53.
+export const STEEP_EDGES = Object.freeze([.6, .85]);
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -93,9 +117,9 @@ export const farKeep = (dist, depth, frame) => (1 - (1 - frame[2]) * smoothstep(
 // ---- The GLSL ----
 
 // Is anything of this step in a program with these material defines?
-export const farShadowsIn = (defines, ease = FAR_SHADOW_EASE, tap = FAR_CASCADE_ONE_TAP) => (ease || tap) && !!defines?.USE_CSM;
+export const farShadowsIn = (defines, ease = FAR_SHADOW_EASE, tap = FAR_CASCADE_ONE_TAP, steep = STEEP_FACE_FADE) => (ease || tap || steep) && !!defines?.USE_CSM;
 // The program key's suffix when it is (ground.js customProgramCacheKey).
-export const farShadowKey = (ease = FAR_SHADOW_EASE, tap = FAR_CASCADE_ONE_TAP, from = ONE_TAP_FROM) => `-far${ease ? 'E' : ''}${tap ? 'T' + from : ''}`;
+export const farShadowKey = (ease = FAR_SHADOW_EASE, tap = FAR_CASCADE_ONE_TAP, from = ONE_TAP_FROM, steep = STEEP_FACE_FADE) => `-far${ease ? 'E' : ''}${tap ? 'T' + from : ''}${steep ? 'S' : ''}`;
 
 // CSM's live sun line (CSMShader.js lights_fragment_begin, the branch for
 // USE_SHADOWMAP without CSM_FADE), inside its unrolled per-cascade loop.
@@ -105,6 +129,15 @@ const INTENSITY = 'directionalLightShadow.shadowIntensity';
 // the shadow keeps its shape and edge; B3's thinGroundShadow, run after this,
 // still finds its token in every copy and multiplies it by groundKeep.
 export const EASE_TERM = ' * sunFarKeep( length( vViewPosition ), linearDepth )';
+// STEEP_FACE_FADE's factor, after the ease (B3's token, then the ease, then
+// this). The slope from ground.js's own varying `groundNormal` (the ground's
+// normal in its mesh's space, which is the world's; declared in every ground
+// program). No new declaration, no uniform. No term on the sun's angle: one
+// (smoothstep -0.15 to 0 on the normal against the sun) was tried, alone
+// (p6-shadowfix-v2) it left the stripes, and beside the slope it would have
+// faded tree shadows on gentle slopes turned from a low sun.
+const f2 = v => v.toFixed(2);
+export const STEEP_TERM = ` * smoothstep( ${f2(STEEP_EDGES[0])}, ${f2(STEEP_EDGES[1])}, normalize( groundNormal ).y )`;
 const ONE_CALL = 'sunOneTap(';
 
 // Declared after three's shadowmap_pars_fragment (getShadow and the samplers
@@ -133,8 +166,9 @@ export function farShadowPars(ease = FAR_SHADOW_EASE, tap = FAR_CASCADE_ONE_TAP)
 }
 
 // The text of each cascade's line: [nearest, middle, far].
-export function cascadeLines(ease = FAR_SHADOW_EASE, tap = FAR_CASCADE_ONE_TAP, from = ONE_TAP_FROM) {
- const five = ease ? CSM_SUN_LINE.replace(INTENSITY, INTENSITY + EASE_TERM) : CSM_SUN_LINE;
+export function cascadeLines(ease = FAR_SHADOW_EASE, tap = FAR_CASCADE_ONE_TAP, from = ONE_TAP_FROM, steep = STEEP_FACE_FADE) {
+ const terms = (ease ? EASE_TERM : '') + (steep ? STEEP_TERM : '');
+ const five = terms ? CSM_SUN_LINE.replace(INTENSITY, INTENSITY + terms) : CSM_SUN_LINE;
  const one = five.replace('getShadow(', ONE_CALL);
  return [CSM_SUN_LINE, tap && from <= 1 ? one : five, tap && from <= 2 ? one : five];
 }
@@ -144,11 +178,11 @@ export function cascadeLines(ease = FAR_SHADOW_EASE, tap = FAR_CASCADE_ONE_TAP, 
 // literal 0, 1, 2 before the preprocessor runs, WebGLProgram.js unrollLoops;
 // CSM's own `#if ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )` relies on
 // the same). Throws unless the line is there exactly once.
-export function farLightsText(chunk, ease = FAR_SHADOW_EASE, tap = FAR_CASCADE_ONE_TAP, from = ONE_TAP_FROM) {
+export function farLightsText(chunk, ease = FAR_SHADOW_EASE, tap = FAR_CASCADE_ONE_TAP, from = ONE_TAP_FROM, steep = STEEP_FACE_FADE) {
  const text = String(chunk);
- if (!ease && !tap) return text;
+ if (!ease && !tap && !steep) return text;
  if (text.split(CSM_SUN_LINE).length !== 2) throw new Error('Fairway: CSM\'s sun shadow line was not found once in lights_fragment_begin');
- const [a, b, c] = cascadeLines(ease, tap, from);
+ const [a, b, c] = cascadeLines(ease, tap, from, steep);
  const I = 'UNROLLED_LOOP_INDEX';
  let block;
  if (b === c) block = `\n#if ( ${I} == 0 )\n${a}\n#else\n${b}\n#endif\n`;
