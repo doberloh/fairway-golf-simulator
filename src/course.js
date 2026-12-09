@@ -2017,10 +2017,11 @@ export function* generateWorldSteps(settings={},options={}){
   // hole's mown ground) and continuous, so it adds no seam; nothing here reads `nearest()` or a
   // corridor distance still. Off the mask the ground is `full` exactly, as at generator 108.
   if(landM){
-   // A recipe that sinks cannot be land first yet. A `level` (the Lowcountry's marsh, generator 117)
-   // is the land model's: land-shape.js lays it on `full` and `macro` and hands on the recipe
-   // without it, so one still here is a level the model did not take, and would be lost.
-   if(landform.sinks||landform.level)throw new Error(`course.js land: '${s.biome}' is land-first but its recipe ${landform.sinks?'sinks; convert it first (piece 6, step 10)':'still sets a level the land model did not take (land-shape.js landModel)'}`);
+   // A `level` (the Lowcountry's marsh, generator 117) and a recipe that `sinks` (the Badlands,
+   // generator 125) are the land model's: land-shape.js lays the level on `full` and `macro`, stands
+   // the formations at full height with the finder keeping the holes off them, and hands on the
+   // recipe without either; so one still here is a rule the model did not take, and would be lost.
+   if(landform.sinks||landform.level)throw new Error(`course.js land: '${s.biome}' is land-first but its recipe still ${landform.sinks?'sinks':'sets a level'}, which the land model did not take (land-shape.js landModel)`);
    let y=landM.full(x,z);
    if(turfAt){const m=turfAt(x,z);if(m>0)y-=turfEase*m*turfEased(landM.micro(x,z));}
    if(perches.length){const q=perchAt(x,z);if(q)y+=q.lift;}

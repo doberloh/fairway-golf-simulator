@@ -24,7 +24,10 @@ const run = (biome, holes, seed = 'FAIRWAY') => {
  return runs.get(key);
 };
 
-for (const biome of THREE) for (const holes of [1, 9, 18]) {
+// And the Badlands since generator 125: their formations are the field no hole may take
+// (landforms.js `rangeShareOf`, the formations' share), so "no centre point on a range" below holds
+// the holes off them.
+for (const biome of [...THREE, 'badlands']) for (const holes of [1, 9, 18]) {
  test(`${biome}, ${holes} hole${holes > 1 ? 's' : ''}: laid, apart, on land, the planned yards`, () => {
   const r = run(biome, holes), bio = biomeOf(biome), s = r.model.settings;
   if (holes === 18) console.log(`  ${biome}: 18 holes found in ${r.ms.toFixed(0)} ms (land model, reading and search); forced: ${r.found.map((f, i) => f.forced.length ? `${i + 1}:${f.forced.join('+')}` : null).filter(Boolean).join(' ') || 'none'}`);

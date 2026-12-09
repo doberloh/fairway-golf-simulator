@@ -163,15 +163,23 @@ test('the Badlands are carved: peaks off the prairie, sunk near a hole, the road
  // Generator 83: landforms.js `carve`, a drainage network baked once a seed.
  const o = BIOMES.badlands.landform, r = landformOf(BIOMES.badlands, 'SHAPE'), lifts = sample(r.lift);
  assert.ok(r.sinks, 'the recipe takes the fade itself');
+ // FEWER FORMATIONS (generator 125; the owner's pick of 8 December 2026 from pictures of three
+ // densities, "A-mid: fewer": the recipe's `from`/`to` .56/.64, were .46/.54). On this sample the
+ // tallest stands 66 m (79 before) and the prairie is 82% (66% before), so the bounds follow the
+ // pick: still over 60 m, and the prairie between 70% and 90% (was 20-75%). PLACED round the
+ // measured figures.
  assert.ok(Math.max(...lifts) > 60, `formations stand tall (${Math.max(...lifts).toFixed(0)} m)`);
  const open = lifts.filter(y => y < o.swale).length / lifts.length;
- assert.ok(open > .2 && open < .75, `prairie between them (${(open * 100).toFixed(0)}%)`);
+ assert.ok(open > .7 && open < .9, `prairie between them (${(open * 100).toFixed(0)}%)`);
  // Separate summits, not one lump: local tops at least 25 m tall.
  const n = 120, tops = lifts.filter((y, i) => y > 25 && i > n && i < lifts.length - n && y >= lifts[i - 1] && y >= lifts[i + 1] && y >= lifts[i - n] && y >= lifts[i + n]).length;
  assert.ok(tops > 40, `many summits (${tops})`);
  // Sunk, not squashed -- and since the formations are routed round (8 November 2026; `routed`,
  // `sink` 12) only a little: near a hole a tall point loses some metres off its top and still stands
  // as a wall beside the corridor (before, `sink` 80 took it away entirely there).
+ // (Since generator 125 the Badlands are land first: the land model asks the recipe at full height
+ // and hands course.js a recipe without `sinks` -- tests/land-shape.test.mjs. What is held here is
+ // the recipe's own fade, which the old path still has.)
  let high = null, best = 0;
  for (let x = -700; x < 700; x += 11) for (let z = -700; z < 700; z += 11) { const y = r.lift(x, z); if (y > best) { best = y; high = [x, z]; } }
  const half = r.lift(...high, .5), none = r.lift(...high, 0);

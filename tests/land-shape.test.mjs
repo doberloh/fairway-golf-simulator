@@ -7,13 +7,13 @@ import assert from 'node:assert/strict';
 import {biomeOf} from '../src/biomes.js';
 import {landModel, moved, RELIEF} from '../src/land-shape.js';
 import {readLand} from '../src/land-read.js';
-import {tideMarshOf} from '../src/landforms.js';
+import {tideMarshOf, rangeShareOf, formationShareOf, landformOf} from '../src/landforms.js';
 
 // Every land-first landscape: the first three, batch (a)'s four since generator 114, the
 // Pacific Northwest since 115, Florida Palms, Desert Resort and Hawaiian Resort since 116, and
-// Lowcountry and Gulf since 117.
+// Lowcountry and Gulf since 117, and the Badlands since 125.
 const LANDS = Object.keys(RELIEF);
-assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
+assert.deepEqual(['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood', 'southpines', 'prairie', 'pacnw', 'flpalms', 'dresort', 'hiresort', 'lowgulf', 'badlands'].filter(b => !LANDS.includes(b)), [], 'a land-first landscape without its relief record');
 const model = (biome, extra = {}) => landModel(biomeOf(biome), {seed: 'FAIRWAY', biome, holes: 18, ...extra});
 // Points over a box every `step` metres.
 function* over(box, step) { for (let z = box.z0; z <= box.z1; z += step) for (let x = box.x0; x <= box.x1; x += step) yield [x, z]; }
@@ -81,14 +81,18 @@ function walk(f, m, x, z) {
  }
  return y0 - y;
 }
-// The ridges of a field: points every 40 m that stand above everything within 80 m.
+// The ridges of a field: points every 40 m that stand above everything within 80 m that is not
+// rock. (Since generator 125 the rock is not counted as higher ground: on the Badlands the
+// formations, a third of the box, stand over most of the land beside them, and no point of the
+// land between stood above all of them -- one ridge on seed FAIRWAY. A ridge is the land's own,
+// as its walk down already stops at the rock. On the other landscapes the count can only grow.)
 function ridges(f, m) {
  const out = [], B = m.searchBox;
  for (const [x, z] of over(B, 40)) {
   if (m.rock(x, z) > .2 || (m.coast && m.coast.share(x, z) > .05)) continue;
   const y = f(x, z);
   let top = true;
-  for (let k = 0; k < 8 && top; k++) for (const d of [40, 80]) { const a = k * Math.PI / 4; if (f(x + d * Math.sin(a), z + d * Math.cos(a)) > y) { top = false; break; } }
+  for (let k = 0; k < 8 && top; k++) for (const d of [40, 80]) { const a = k * Math.PI / 4, px = x + d * Math.sin(a), pz = z + d * Math.cos(a); if (m.rock(px, pz) > .2) continue; if (f(px, pz) > y) { top = false; break; } }
   if (top) out.push([x, z]);
  }
  return out;
@@ -192,6 +196,14 @@ test('moved moves every function, the box and the coast together', () => {
    assert.equal(n.tilt(x, z), m.tilt(ox, oz));
    assert.equal(n.parts.valleys(x, z), m.parts.valleys(ox, oz));
    assert.equal(n.parts.recipe.lift(x, z), m.parts.recipe.lift(ox, oz));
+   // The recipe's paint too, handed a height sampler in its own frame (generator 125: the
+   // Badlands' `raw` reads how the ground bends round the point through it; every other recipe
+   // ignores it, and must read the same either way).
+   const hM = (a, c) => m.full(a, c), hN = (a, c) => hM(a + sh.x, c + sh.z);
+   // (Within 1e-6, not to the bit: the moved sampler adds the shift and takes it off again.)
+   const rn = n.parts.recipe.raw(x, z, hN(x, z), .3, hN), rm = m.parts.recipe.raw(ox, oz, hM(ox, oz), .3, hM);
+   assert.equal(rn.length, rm.length, `${b}: the recipe's paint at ${x},${z}`);
+   rn.forEach((v, i) => assert.ok(Math.abs(v - rm[i]) < 1e-6, `${b}: the recipe's paint, channel ${i}, at ${x},${z}: ${v} against ${rm[i]}`));
    if (m.coast) {
     assert.equal(n.coast.share(x, z), m.coast.share(ox, oz));
     assert.ok(Math.abs(n.coast.at(z) - (m.coast.at(oz) - sh.x)) < 1e-9);
@@ -201,6 +213,52 @@ test('moved moves every function, the box and the coast together', () => {
   assert.equal(n.searchBox.z1, m.searchBox.z1 - sh.z);
   assert.equal(moved(m, {x: 0, z: 0}), m);
  }
+});
+
+// THE BADLANDS, LAND FIRST (generator 125). Their formations are the field no hole may take: the
+// finder and the model's `rock` read `rangeShareOf`, which for a routed `badlands` recipe is now
+// `formationShareOf` -- the same function routing.js already read (`rangeShareOf(...) ??
+// formationShareOf(...)`), so a course routed the old way would get the same field, value for value.
+// (This pins the branch and that the field is neither empty nor closed; it is the same call by
+// construction. That no routed course moved rests on routing.js:39 being the old path's only reader
+// and on the fingerprint moving the Badlands alone; since 125 no course routes the Badlands at all.)
+test('the Badlands\' formations are the field no hole may take, the one routing.js read', () => {
+ const o = biomeOf('badlands').landform;
+ for (const seed of ['FAIRWAY', 'S1']) {
+  const r = rangeShareOf(o, seed), f = formationShareOf(o, seed), routing = rangeShareOf(o, seed) ?? formationShareOf(o, seed);
+  assert.ok(r && f, `${seed}: a field`);
+  let on = 0, off = 0;
+  for (let z = -1400; z <= 1400; z += 37) for (let x = -1400; x <= 1400; x += 37) {
+   const v = f(x, z);
+   assert.equal(r(x, z), v, `${seed} at ${x},${z}`);
+   assert.equal(routing(x, z), v, `${seed} at ${x},${z}: routing.js's field`);
+   if (v > .5) on++; else if (v === 0) off++;
+  }
+  // Not an empty field, and not a closed one.
+  assert.ok(on > 100 && off > 100, `${seed}: ${on} points on the formations, ${off} clear of them`);
+ }
+ // A Badlands recipe that is not routed has no field (as before).
+ assert.equal(rangeShareOf({...o, routed: false}, 'FAIRWAY'), null);
+});
+
+test('the Badlands\' formations stand at full height in the land model, and the recipe handed on does not sink', () => {
+ const m = model('badlands'), whole = landformOf(biomeOf('badlands'), 'FAIRWAY');
+ // The record's own recipe still sinks (the old path's), the model's does not.
+ assert.equal(whole.sinks, true);
+ assert.equal(m.parts.recipe.sinks, undefined);
+ assert.equal(m.parts.recipe.routed, true);
+ const share = rangeShareOf(biomeOf('badlands').landform, 'FAIRWAY'), [r0, r1] = RELIEF.badlands.rock;
+ let tall = 0;
+ for (const [x, z] of over(m.searchBox, 53)) {
+  // Full height: the model's own lift (at the default Landscape character, 70: scale 1) is the
+  // recipe's with the fade at 1, nothing taken off the top.
+  assert.equal(m.parts.lift(x, z), whole.lift(x, z, 1), `lift at ${x},${z}`);
+  if (whole.lift(x, z, 1) > 10) tall++;
+  // The formations are the model's rock, from the record's thresholds on their share.
+  const t = Math.min(1, Math.max(0, (share(x, z) - r0) / (r1 - r0)));
+  assert.ok(Math.abs(m.rock(x, z) - t * t * (3 - 2 * t)) < 1e-9, `rock at ${x},${z}`);
+ }
+ assert.ok(tall > 20, `only ${tall} points of the box stand 10 m up on a formation`);
 });
 
 test('the search box holds the course and the coast is on its +x side', () => {

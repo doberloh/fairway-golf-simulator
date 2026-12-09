@@ -763,7 +763,24 @@ export const SCHEMA_VERSION=51;
 //     Parkland and Cedar Hollow have rock too, but rarely beside a hole past the tees, and none of
 //     the fingerprint's samples (surface on a 29 m grid, every plant) moved there; their lie can
 //     still move where rock lies by a hole. The land, holes and tees do not move. PLACED.
-export const GENERATOR_VERSION=124;
+// 125: Land first on the Badlands (piece 6, part 1, step 10, batch (d); the owner's piece 6
+//     direction, 6 December 2026), a `relief` record and `turfEase` in a new TERRAIN entry in
+//     biomes.js (every number PLACED). The formations are no longer sunk near the holes: the land
+//     model stands them at full height everywhere, and the hole finder keeps the holes off them
+//     through the field it reads (landforms.js `rangeShareOf`, now the formations' share, as
+//     routing.js read it), so the holes play the prairie between and most run along their feet;
+//     the recipe handed on has no `sinks` (land-shape.js). The far ring takes off the world's own
+//     moved carving (landscape-edge.js), and the clay faces' rock reads the ground's bend where it
+//     is (land-shape.js `moved`). Its hardpan comes up to the mown grass and its rock keeps its
+//     gates along the holes (its carry record, written at 123). FEWER FORMATIONS (the owner, 8
+//     December 2026, from pictures of three densities: "A-mid: fewer"): the recipe's `from`/`to`
+//     .46/.54 -> .56/.64, so about a third of a property is formation (was about two thirds on
+//     seed FAIRWAY), in long ridges between the holes; the density the owner was shown, at which no course on
+//     FAIRWAY or S1-S5, 9 or 18 holes, has its search run again in a wider box (the finder's rung
+//     4); on W01-W40 8 courses of 80 do, none with a hole pushed aside. The relief: valleys
+//     11 m deep 260 m apart, hills and roll .3. Every Badlands course changes, as 114's did on its
+//     four. The fingerprint moved the Badlands only.
+export const GENERATOR_VERSION=125;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
@@ -968,7 +985,7 @@ export const SETTINGS=[
  {key:'biome',category:'course',kind:'choice',options:BIOME_KEYS,def:'pacnw',label:'Landscape',tip:'Regional planting, ground colours, light, temperature and altitude.'},
  // `season` was here until schema 50: the round's now (PLAY_KEYS, seasons.js).
  {key:'landform',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:70,label:'Landscape character',tip:'How much the country around the holes stands out: its mountains, dunes, mesas or island channels. The land rises and falls on both sides of a hole. With Elevation severity also at 0 the land is flat.'},
- {key:'elevation',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Elevation severity',tip:'Height change along the playing corridors, taken from the land they lie on. Where the land is made first and the holes are found on it (every landscape but Mountain, Badlands and California Coast), 0 keeps the landscape\'s own shape, gentler, and 0 with Landscape character also at 0 is flat land; on the other landscapes 0 makes every hole level. At the top end a hole climbs or falls tens of metres, while tees and greens keep gentle surfaces.'},
+ {key:'elevation',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Elevation severity',tip:'Height change along the playing corridors, taken from the land they lie on. Where the land is made first and the holes are found on it (every landscape but Mountain and California Coast), 0 keeps the landscape\'s own shape, gentler, and 0 with Landscape character also at 0 is flat land; on the other landscapes 0 makes every hole level. At the top end a hole climbs or falls tens of metres, while tees and greens keep gentle surfaces.'},
  {key:'blindTees',category:'landscape',kind:'range',min:0,max:100,step:5,unit:'%',def:0,label:'Blind tee shots',tip:'How often a tee shot is left blind. A tee complex is normally raised until the shot clears the ground in front of it; this is the share of holes allowed to keep the hidden landing area instead. Only holes the land makes blind are affected, so the true rate tops out around one in five.'},
  // THE ROUGH BORDER (schema 51, generator 123; the owner, the night of 7 to 8 December 2026: "Maybe
  // it would be best if we also gave it a setting in the generator"; "we should not interrupt it at
@@ -976,9 +993,9 @@ export const SETTINGS=[
  // band of plain rough kept, each landscape along its holes as at generator 122.
  {key:'roughBorder',category:'landscape',kind:'toggle',def:false,label:'Rough border along holes',short:'Rough border',tip:'Off: each landscape\'s natural ground (native grass, heather, sand, marsh) comes right up to the mown grass -- round the tees, in front of and beside the fairways, round the greens -- wherever it grows; bare rock grows up to the tees but stays back from the fairways and greens, as a ball on rock bounces hard. On: a band of plain rough is kept along every hole, which is easier to play. The desert landscapes keep their lawns either way.'},
 
- {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee. It does nothing for now where the land is made first (every landscape but Mountain, Badlands and California Coast): there the holes are found on the land.'},
+ {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee. It does nothing for now where the land is made first (every landscape but Mountain and California Coast): there the holes are found on the land.'},
  {key:'spacing',category:'landscape',kind:'range',min:8,max:65,step:1,unit:' m',def:18,label:'Space between hole corridors',tip:'Clearance kept between neighbouring corridors when packing the routing.'},
- {key:'doglegs',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Dogleg frequency',tip:'How many par 4s and 5s should bend. Where the land is made first (every landscape but Mountain, Badlands and California Coast) it is a lean, not an exact share: the holes are laid where the land suits them, so at 0 most holes run straight but some still bend. On Mountain, Badlands and California Coast it is the share that bends. Par 3s are always straight. Left and right turns are balanced across the course.'},
+ {key:'doglegs',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Dogleg frequency',tip:'How many par 4s and 5s should bend. Where the land is made first (every landscape but Mountain and California Coast) it is a lean, not an exact share: the holes are laid where the land suits them, so at 0 most holes run straight but some still bend. On Mountain and California Coast it is the share that bends. Par 3s are always straight. Left and right turns are balanced across the course.'},
  {key:'doglegAngle',category:'landscape',kind:'range',min:0,max:70,step:1,unit:'°',def:45,label:'Maximum dogleg turn',tip:'The largest turn a dogleg may take.'},
  {key:'doglegPosition',category:'landscape',kind:'range',min:30,max:75,step:1,unit:'% along hole',def:55,label:'Dogleg turning point',tip:'Where the bend sits along the hole. Each hole varies up to 22 points either side of this.'},
 

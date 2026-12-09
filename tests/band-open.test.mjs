@@ -25,9 +25,13 @@ import {TIERS} from '../src/graphics.js';
 // page, 8 December 2026: "B: Right, and bare rock should stay back from the fairways (a ball on rock
 // bounces hard)"): along the holes rock keeps its 122 gates, round the tees it still opens. Redwood
 // Coast, rock only, is not opened at all (`HARD_ONLY`).
-const OPENED = ['seaside', 'prairie', 'southpines', 'parkland', 'pacnw', 'redwood', 'northwoods', 'hiresort', 'lowgulf', 'flpalms'];
+// The Badlands since generator 125 (land first; its carry record was written 'open' at 123): its
+// hardpan comes up to the mown grass, its clay faces (rock) stay back along the holes (the owner, 8
+// December 2026: "A: Only rock stays back; scree and hardpan come up to the grass like other natural
+// ground"), so it is one of the rock landscapes too.
+const OPENED = ['seaside', 'prairie', 'southpines', 'parkland', 'pacnw', 'redwood', 'northwoods', 'hiresort', 'lowgulf', 'flpalms', 'badlands'];
 const HARD_ONLY = ['redwood'];
-const ROCKY = ['parkland', 'pacnw', 'redwood', 'northwoods'];
+const ROCKY = ['parkland', 'pacnw', 'redwood', 'northwoods', 'badlands'];
 const now = (biome, seed = 'FAIRWAY') => world({seed, biome, holes: 9});
 const border = (biome, seed = 'FAIRWAY') => world({seed, biome, holes: 9, roughBorder: true});
 const grid = (w, step, f) => { for (let x = -w.halfX + step / 2; x < w.halfX; x += step) for (let z = -w.halfZ + step / 2; z < w.halfZ; z += step) f(x, z); };

@@ -817,12 +817,21 @@ const LAND = {
   rough: '#9a9868', rock: '#c8b8a4', sky: '#bed6ec', altitude: 750, temperature: 22, sun: 45, treeKind: 'pine',
   rockStyle: 'badlands', rockMoss: '#c8a050', treeDensity: .5, hills: {base: 30, severity: 60, reach: 80},
   ringLift: 34, ringFace: 'rock',
+  // FEWER FORMATIONS (generator 125; the owner, 8 December 2026, from pictures of three densities:
+  // "A-mid: fewer"): the landform's `from`/`to` .56/.64 (were .46/.54), so on land first the holes
+  // play the prairie between long ridges of formation -- about a third of a property, two thirds on
+  // seed FAIRWAY before -- and none has its search run again in a wider box (the finder's rung 4)
+  // on FAIRWAY or S1-S5, 9 or 18 holes; on W01-W40 8 courses of 80 do (the other land-first
+  // landscapes: 0 to 3), none with a hole pushed aside. .56/.64 is the density the owner was
+  // shown; .58/.66 does no better (10 of 80) and only .60/.68, the sparsest pictured, does (3):
+  // RESEARCH.md, generator 125. PLACED. The far ring (`ringCarve`) is its own record and keeps its
+  // density.
   // The far country is the same carving ten times coarser (landscape-edge.js
   // `ringRelief`), for the ring's rows to draw: tables with fluted scarps,
   // the White River's Wall, standing out of the prairie. PLACED.
   ringCarve: {tile: 7000, grid: 350, scale: 1300, from: .44, to: .5, spine: 900, slope: 1.2, concavity: .5, wander: 14, blur: 1,
    peakFrom: 90, peak: 1.3, cap: 110, capAt: .52, capScale: 1200, near: 140, far: 700},
-  landform: {type: 'badlands', tile: 1500, grid: 750, scale: 300, from: .46, to: .54, spine: 260, slope: 1.9, concavity: .5, wander: 14, blur: 1,
+  landform: {type: 'badlands', tile: 1500, grid: 750, scale: 300, from: .56, to: .64, spine: 260, slope: 1.9, concavity: .5, wander: 14, blur: 1,
    peakFrom: 44, peak: 1.7, cap: 50, capAt: .42, capScale: 320, sink: 12, routed: true, ledges: 2.2, ledge: .22, swale: 3, reach: 30,
    kinds: {a: 'rock', b: 'hardpan'}, gates: {a: {near: 14, ramp: 18}, b: {near: 10, ramp: 16}}},
   groundTints: {hardpan: '#c8b8a0', rock: '#c4b4a0'},
@@ -1588,6 +1597,37 @@ const TERRAIN = {
    hollows: null,
    hills: .5, roll: 1,
   }},
+ // The Badlands: its recipe lives in its LAND record (`landform` 'badlands', above); this entry
+ // carries only its land-first record. LAND FIRST (piece 6, part 1, step 10, batch (d); generator
+ // 125; see Classic Parkland above). On the old path the holes were routed round the formations
+ // (routing.js, `formationShareOf`) and the formations sunk into the prairie near each hole
+ // (`sinks`). Here the land model stands them at full height everywhere, and the hole finder keeps
+ // the holes off them through the field it already reads (landforms.js `rangeShareOf`, now the
+ // formations' share), so the holes play the prairie between and most run along their feet; the
+ // model hands course.js the recipe without `sinks` (land-shape.js). The prairie tables are gentle
+ // ground: the relief is the formations', so the draws between are broad-floored (the White
+ // River's), no shelves (the formations carry their own ledges), no kettles; hills and roll at .3,
+ // under batch (a)'s half, so the draws read against the roll. `rock` is the default threshold on
+ // the share (the carving about 3 m high to 5 m), written out. Every number PLACED, from in-memory
+ // rounds on FAIRWAY and S1-S5 at 9 and 18 holes (8 December 2026; RESEARCH.md, generator 125):
+ // the first guess (valleys 8 m deep 340 m apart, hills and roll .5) and every relief tried left
+ // the hole finder about where it was -- 12 to 17 rung-3 holes over six 18-hole courses and
+ // FAIRWAY's 18 on rung 4 -- because the formations close about two thirds of the box on that
+ // seed; the relief cannot open it. So fewer formations stand (the LAND record's `from`/`to`, the
+ // owner's pick "A-mid: fewer", 8 December 2026), and with them this record (valleys 11 m, 260 m
+ // apart) leaves none of those twelve courses searched twice (rung 4). Hills .2 with roll .3 sent
+ // S4's 18 to it.
+ badlands: {
+  landFirst: true,
+  // The prairie fairway mown smooth (Classic Parkland's). PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 11, spacing: 260, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .2, blur: 3, stretch: 1, along: null},
+   shelves: null,
+   hollows: null,
+   hills: .3, roll: .3,
+   rock: [.04, .2],
+  }},
  // Napa's valley floor between the Mayacamas and the Vaca ranges: alluvial
  // and gentle, the ranges standing 600-800 m over it at the horizon (the
  // Napa Valley Vintners' guide: 30 mi by up to 5 mi, Atlas Peak 2,663 ft).
@@ -1736,6 +1776,10 @@ const CARRY = {
  // gets the natural ground along its holes the day it is switched.
  mountains: {kinds: ['native'], ...ALONG},
  calcoast: {kinds: ['native'], ...ALONG},
+ // Land first since generator 125: its hardpan (the wash at the formations' feet) comes up to the
+ // mown grass; its bare clay faces are rock (HARD_GROUND) and keep their gates along the holes (the
+ // owner, 8 December 2026: "A: Only rock stays back; scree and hardpan come up to the grass like
+ // other natural ground").
  badlands: {kinds: ['hardpan'], ...ALONG},
 };
 export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) => {

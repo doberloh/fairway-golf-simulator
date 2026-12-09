@@ -350,6 +350,10 @@ const RECIPES = {
  // Bare clay faces are rock (A) where the finished ground is steep; hardpan
  // (B) is the shallower wash at their feet. Every number PLACED from the study's pictures
  // (subs/plains/plains.badlands.md, local).
+ // LAND FIRST SINCE GENERATOR 125: the land model asks `lift` with no fade (full height
+ // everywhere) and hands course.js this recipe without `sinks`; the hole finder keeps the holes
+ // off the formations instead (`rangeShareOf`). The fade and `routed` serve only the old path,
+ // which no generated Badlands course takes now.
  badlands(o, seed) {
   const sc = saltOf(seed, 'badl-cluster'), sf = saltOf(seed, 'badl-floor');
   const {height: carved, cluster} = carvedField(o, seed, 'near');
@@ -960,7 +964,8 @@ export const fallenAt = (field, x, z) => Math.abs(x) < field.ex && Math.abs(z) <
 // kind of desert routing work while still keeping the badlands look"): where the carving stands over
 // 2 m, rising to 1 by 12 m, from the same field the landform draws (`carvedField` 'near'), so
 // routing.js treats the formations as Desert Mountain's ranges -- no hole on them, most holes up
-// against them. Null for a recipe without it. PLACED.
+// against them. Null for a recipe without it. PLACED. Since generator 125 (the Badlands land
+// first) the hole finder reads it too, through `rangeShareOf`, below.
 export function formationShareOf(o, seed) {
  if (o?.type !== 'badlands' || !o.routed) return null;
  const {height} = carvedField(o, seed, 'near');
@@ -1073,8 +1078,14 @@ export function tideInlandOf(o, seed) {
 // and grows the box for it; land-shape.js reads it as `rock`, ground the land
 // reader counts as closed). The finder itself is unchanged (hole-finder.js is
 // frozen): the marsh reaches it only through this function.
+// And since generator 125 the Badlands' formations (`formationShareOf`, above: a routed `badlands`
+// recipe), so on a land-first Badlands the finder keeps the holes off them and most run along their
+// feet, as routing.js did round them, and the land model reads them as `rock`. routing.js asks
+// `rangeShareOf(...) ?? formationShareOf(...)`, so a routed Badlands gets the same function from
+// either and does not move.
 export function rangeShareOf(o, seed) {
  if (o?.type === 'lowland' && o.tide) return tideMarshOf(o, seed);
+ if (o?.type === 'badlands') return formationShareOf(o, seed);
  const R = o?.range;
  if (!R) return null;
  const sr = saltOf(seed, 'range'), ra = hash(3, 5, sr) * Math.PI, rc = Math.cos(ra), rs = Math.sin(ra);

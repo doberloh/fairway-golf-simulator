@@ -380,7 +380,8 @@ export function landModel(bio, settings = {}, opts = {}) {
  // WHERE NO HOLE MAY GO: Desert Mountain's ranges (landforms.js `rangeShareOf`),
  // rock from `rel.rock[0]` of a range's share to all of it by `rel.rock[1]`;
  // on the Lowcountry (generator 117) the same field is its marsh, so `rock`
- // is closed ground to the land reader there, not rock.
+ // is closed ground to the land reader there, not rock; on the Badlands
+ // (generator 125) it is their formations (landforms.js `formationShareOf`).
  const share = rangeShareOf(bio.landform, seed);
  const rock = share ? (x, z) => smooth(rel?.rock?.[0] ?? .04, rel?.rock?.[1] ?? .2, share(x, z)) : () => 0;
 
@@ -456,7 +457,14 @@ export function landModel(bio, settings = {}, opts = {}) {
  const micro = level ? (x, z) => { const r = rest(x, z); return level(x, z, r + lift(x, z), fadeL) - level(x, z, r + liftMacro(x, z), fadeL); } : (x, z) => lift(x, z) - liftMacro(x, z);
  const full = level ? (x, z) => level(x, z, rest(x, z) + lift(x, z), fadeL) : (x, z) => rest(x, z) + lift(x, z);
  const height = coast ? (x, z) => coast.apply(macro(x, z), x, z) : macro;
- const handed = level ? (({level: _taken, ...kept}) => kept)(recipe) : recipe;
+ // A RECIPE THAT SINKS (`sinks`: the Badlands, landforms.js `badlands`; generator 125). On the old
+ // path course.js lowered its formations into the prairie near a corridor (`lift(x, z, fade)`,
+ // course.js `land`). Here there is no corridor before the holes: `lift` is asked with no fade, so
+ // the formations stand at full height everywhere, and the hole finder keeps the holes off them
+ // (landforms.js `rangeShareOf`, the formations' share, read as `rock` above) and runs most along
+ // their feet. The model has taken the sinking's place, so the recipe handed on has no `sinks`, as
+ // it has no `level` (course.js throws on a land-first recipe that still has either).
+ const handed = level || recipe.sinks ? (({level: _taken, sinks: _sunk, ...kept}) => kept)(recipe) : recipe;
 
  return {macro, micro, full, height, rock, coast, tilt, searchBox: box, relief: rel, settings: s, featureScale,
   parts: {base, hills, valleys, hollows, washes, features, drain, lift, liftMacro, recipe: handed}};
@@ -475,7 +483,14 @@ export function moved(model, shift) {
  const parts = {};
  for (const name of ['base', 'hills', 'valleys', 'hollows', 'washes', 'features', 'drain', 'lift', 'liftMacro']) parts[name] = F(model.parts[name]);
  const rc = model.parts.recipe;
- parts.recipe = {...rc, lift: F(rc.lift), longLift: F(rc.longLift), raw: F(rc.raw), treeKeep: F(rc.treeKeep), rocky: F(rc.rocky)};
+ // A recipe that reads the finished ground round a point (`needsHeight` with a height sampler as
+ // its fifth argument: the Badlands' `raw` measures how the ground bends over 12 m) is handed a
+ // sampler in the course's frame, and asks it at points in its own (moved) frame: so the sampler is
+ // moved back the other way. Only the Badlands' `raw` reads that argument (generator 125); every
+ // other recipe ignores it, so nothing else moves. (The old path, course.js's routed shift, hands
+ // the sampler on unmoved; left as it is, so a routed course does not move.)
+ const rawOf = f => f && ((x, z, y, slope, height, ...r) => f(x + ox, z + oz, y, slope, typeof height === 'function' ? (a, b) => height(a - ox, b - oz) : height, ...r));
+ parts.recipe = {...rc, lift: F(rc.lift), longLift: F(rc.longLift), raw: rc.needsHeight ? rawOf(rc.raw) : F(rc.raw), treeKeep: F(rc.treeKeep), rocky: F(rc.rocky)};
  let coast = null;
  if (model.coast) {
   const c = model.coast;

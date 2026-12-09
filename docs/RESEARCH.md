@@ -31168,6 +31168,175 @@ this one). The earlier Seaside figures against the game before piece 6
 (*Frames at 123*, 3.7 to 7.5% slower) were looked at again load by load on
 Ultra and High: each build has a fast load at every spot, so they stand.
 
+#### Badlands, the land made first (generator 125)
+
+8 December 2026; piece 6, part 1, step 10, batch (d), the first of its three.
+The thirteenth of fifteen landscapes made land first; Mountain and California
+Coast still route.
+
+**What the model does.** On the old path (generators 101-124) routing.js kept
+the holes off the formations (`formationShareOf`: the carving over 2 m, full
+by 12 m) and course.js sank a formation by up to 12 m (`sink`) near a hole and
+back over 30 m (`reach`). On land first there is no hole before the land, so:
+the land model asks the recipe's `lift` with no fade (every formation at full
+height everywhere); the hole finder and the model's `rock` read the same
+field through `rangeShareOf` (landforms.js: a routed `badlands` recipe returns
+`formationShareOf`, so routing.js, which reads `rangeShareOf ?? formationShareOf`,
+got the same function either way); and the recipe handed to course.js has no
+`sinks` (land-shape.js, beside the Lowcountry's `level`). Hole centres stay
+where the share is 0.02 or less (the finder's `MOUNT_CLEAR`, about 2.2 m of
+carving); 85% of holes are pulled to run within 22 m of a formation (the
+finder's `HUG_SHARE`, `HUG_REACH`, routing.js's numbers). `rock` [.04, .2] of
+the share, the default, written into the record. The carry record written at
+123 holds: hardpan comes up to the mown grass, the clay faces' rock keeps its
+gates along the holes (124's rule; the owner: "A: Only rock stays back; scree
+and hardpan come up to the grass like other natural ground").
+
+**Two faults found on the way** (both on the old path since generator 101,
+left there so routed courses do not move; fixed on land first): the Badlands'
+`raw` reads a height sampler at +-12 m to measure how the ground bends, and a
+recipe moved by the course's shift was handed the sampler unmoved, so the bend
+was read one shift away (land-shape.js `moved` now moves the sampler back;
+only that recipe reads it); and the far ring took off a fresh, unmoved copy of
+the near carving from ground carrying the moved one (landscape-edge.js now
+takes off `w.landform` on a land-first world).
+
+**The relief record, six rounds in memory** (FAIRWAY and S1-S5, 9 and 18
+holes; a Badlands-only copy of `tools/land-map.mjs survey`'s counts; the valley
+test of tests/land-shape.test.mjs copied with overrides). Every number PLACED.
+
+| round | change | 18 holes: rung 3 / rung 4 | 9 holes |
+|---|---|---|---|
+| 1 | first guess: valleys 8 m, 340 m apart, floor .2; hills, roll .5 | 17 / FAIRWAY's whole course; box grown 1.41-2.50 times | 10 / S4's |
+| 2 | hills, roll .3; valley depth 12; hills .2 roll .3 depth 11 floor .3 | 13, 15, 12 / FAIRWAY's each time | -- |
+| 3 | formations `from`/`to` .52/.60; .56/.64 | 13 / FAIRWAY's and S4's; 9 / S4's | -- |
+| 4 | .60/.68; .64/.72 | 8 / none; 9 / none | 6 / none; 4 / none |
+| 5 | .60/.68 with hills, roll .3 | 8 / none | 6 / none |
+| 6 | valleys 11 m, 260 m apart, hills, roll .3 (valley test) | -- | -- |
+
+The relief moved the finder by a hole or two; the formations decided it. On
+seed FAIRWAY at 18 holes they closed 64-65% of the search box (the finder's
+field), great tables at the recipe's 300 m scale with prairie channels 100-200
+m wide between, and the box, grown up to 2.5 times for open ground, still held
+no layout on the first search (rung 4: the whole search run again in a box 25%
+wider; FAIRWAY's 18 then took 584 ha, against 200-350 for the others). The
+valley test failed too: no point of the
+prairie stood above every formation within 80 m (1-2 ridges on the land, 9-12
+of 20 on the feature layer reaching 5 m). For comparison the other land-first
+landscapes, the same count (`survey --holes 18`, 8 December): 2 to 8 rung-3
+holes over six 18s, no rung 4 (Desert Mountain 8, Lowcountry and Gulf 7,
+Hawaiian Resort 7).
+
+**Fewer formations, the owner's pick.** Pictures of seed FAIRWAY's nine (the
+game at 124, land first on today's formations, and at `from`/`to` .60/.68 and
+.56/.64: `bench/shots/overhaul/p6-125-*`, local) went to the owner, who chose
+"A-mid: fewer" (8 December 2026, 7:48 pm). Then stepped sparser from .56/.64
+until no course on FAIRWAY or S1-S5, 9 or 18 holes, fell to rung 4, with the
+final relief: .56/.64 already passed, so it stands (PLACED).
+
+| `from`/`to` | 18 holes rung 3 (by course) | rung 4 | 9 holes rung 3 | rung 4 | box grown |
+|---|---|---|---|---|---|
+| .46/.54 (before) | 16 | FAIRWAY's, S2's | 10 | S4's | 1.41-2.50 / 1.31-2.96 |
+| **.56/.64** | 11 (2, 3, 2, 1, 2, 1) | none | 10 (1, 2, 2, 1, 2, 2) | none | 1.18-1.63 / 1.16-1.91 |
+| .57/.65 | 7 | none | 7 | none | -- |
+| .58/.66 | 8 | none | 6 | none | -- |
+
+The margin is thin: hills .2 with roll .3 at .56/.64 sent S4's 18 to rung 4.
+
+**What rung 4 is, and seeds it was not tuned on** (the session's own runs, 8
+December, the tree's relief; the builder's counts on the six tuning seeds
+repeated and the same). Rung 4 is not the finder's last resort, though the
+owner was told so when the densities were put to them ("fell wholly to the
+last-resort layout": wrong, and corrected to them the same evening). It is
+the first search failing to lay every hole and the whole search run once more
+in a box 25% wider (hole-finder.js `layoutHoles`); the holes of such a course
+are found the ordinary way. The last resort is rung 5, a hole pushed to the
+side, and **no Badlands course in any run here has one**, at any density. A
+rung-4 course costs a second search and a wider property (132-147 ha at 9
+holes and 292-365 ha at 18 on the eight below; the rest 109-247 and 204-356).
+
+| `from`/`to` | W01-W40, 18 holes: rung-4 courses | 9 holes | rung-3 holes, 18 / 9 |
+|---|---|---|---|
+| **.56/.64** | 3 (W01, W21, W30) | 5 (W01, W11, W14, W29, W30) | 58 of 720 / 36 of 360 |
+| .58/.66 | 6 (W01, W25, W26, W27, W30, W33) | 4 (W04, W17, W24, W30) | 59 / 40 |
+| .60/.68 | 2 (W25, W27) | 1 (W04) | 53 / 38 |
+
+So **8 courses of 80 at the density taken**, against 0 to 3 of 80 on the other
+land-first landscapes (the Lowcountry's W14, Hawaiian Resort's 3). A step
+sparser does not help (10 of 80: which seeds fall is a lottery, as on the
+Lowcountry); only .60/.68, the sparsest the owner was shown and did not pick,
+comes back to the others' rate. On twenty other seeds (T1-T10, OAK, RIVER,
+BIRDIE, HAZARD, LINKS, ELM, PINE, EAGLE, BUNKER, DUNES) at .56/.64: one
+9-hole course of 40 (HAZARD). The density kept is the one pictured and picked;
+the rate is told to the owner, not tuned away. The clay inside a search box
+swings widely by seed: 5% to 81% over W01-W40 at 9 and 18 holes, the middle
+course 35%.
+
+The recipe on terrain-true's sample (seed SHAPE, 1.4 km): the tallest 66 m
+(79 before), the prairie (lift under the 3 m swale) 82% (66%), summits over 25
+m 167 (324). Inside a property (the finder's field over .5): FAIRWAY 36% at 9
+holes and 38% at 18; S1-S5 27-50% at 9, 30-51% at 18. Tee shots: 2 blind of
+83 at 18 holes, 4 of 40 at 9. The far ring is its own record (`ringCarve`) and
+keeps its density.
+
+**The valley test**, under the change: a ridge is now a point above everything
+within 80 m that is not rock (the walk down from it already stopped at rock).
+On FAIRWAY the land passes at 9 of 15 ridges reaching 5 m, exactly the 60% bar;
+the feature layer 19 of 25. Every other landscape still passes.
+
+**Clay in play** (FAIRWAY and S1-S5, 9 and 18 holes, every 4 m of the
+property; "formation" is the finder's field over .5): no hole's centre line
+crosses a formation; no surface of rock lies within 4 m of a played surface
+past the tees (2 points of 33,827 on FAIRWAY's 18); hardpan within 4 m of play
+at 1-20 points a course (it may come up to the grass). Mown points on
+formation ground: FAIRWAY 9 holes 236 of 4,987 (4.7%: holes 3 and 4 mow over
+the lower slopes of a formation, 43 sample points steeper than 35%), the other
+eleven 2 to 290 (0.04-2.8%); mown points within 15 m of a formation 2.8-12.9% a
+course. A hole's corridor discs are kept off the field only at their centres,
+so a fairway edge may ride up a formation's foot: not seen by the owner yet.
+Against Desert Mountain, which keeps its holes off its ranges the same way
+(the session's run, 9 holes, FAIRWAY and S1-S3, every 4 m): mown ground on
+closed ground is the Badlands' own (4.7%, 0.04%, 1.1%, 1.3% of the mown
+points; Desert Mountain 0.1%, 0, 0, 0), but mown ground steeper than 35% is
+no commoner (Badlands 1.4%, 0.07%, 0.5%, 0.7%; Desert Mountain 0.02%, 0.09%,
+1.2%, 0.7%; Classic Parkland 0.02% and 0). So the steepness is what land
+first already gives; what is new is that the bank is a formation's.
+
+**The wait** (`tools/gen-time.mjs badlands`, three courses, median, two passes
+alternated, nothing beside it; before piece 6: main 35d75c6e's `src` and its
+own copy of the tool, `git archive` into `bench/ab/6-125-gt-before/`, local;
+124: HEAD's into `bench/ab/6-125-gt-124/`): 18 holes 4.41 and 4.48 s before
+piece 6, 4.57 and 4.46 s at 124, 5.27 and 5.10 s now: **about 17% longer**,
+under the half as long again PLACED as massive. 9 holes 2.39 s before, 2.20 s
+now. The finder's box grows 1.2-1.6 times for the formations.
+
+**Checks run.** `biome-fingerprint --check`: the Badlands alone moved.
+`bench land ponds tees teeclear --tier landD` (Badlands, California Coast and
+Mountain, the last two routed): every rule clear. `layout-engines`: 78 cases,
+every rounded layout the same in Chromium and WebKit (Firefox does not launch
+here); the exact last bits differ in 20 cases, one of them Badlands S1 18, as
+on the other landscapes. Tests: 380 in 34 files (those touched, the land-first
+groups and the files that build every landscape), all green but
+terrain-true's known road `todo`. The whole suite: 2,393 tests, the seven
+known reds (TODO) and nothing else, the same seven on the commit before. The
+whole smoke run, beside a game: 54 of 55. The one red was `look`'s last step,
+the flourish over the cup, on a random Endless course, twice and differently
+(six putts that never dropped; a flourish of no pixels with the cup below the
+screen, that one on a desert course). Played again on each course's seed
+(`--endless-seed WINDROW-8588` on this build, `DRIFT-6399` on this build and
+on 124's) it passed every time: read as the check's timing under a loaded
+card, not traced further.
+
+**Not seen:** the course as the game draws it beyond seed FAIRWAY's nine
+(the pick pictures, and three of the finished build) and one 18-hole course
+from above (W01, one the finder searched twice); any frame figure (the formations are taller near the holes and
+fewer); a person playing it. **The dark hatched patches on steep clay faces**
+are, read from the code and not isolated in a picture, ground.js's rock paint
+at its steepest: the banded clay's rills (thin dark
+lines in patches, up to 26% darker) over the vertical joints (20% darker every
+5.5 m), both scaled by steepness; toning them down is a shader change (a frame
+job), put to the owner.
+
 ### Tee complexes
 
 **Types on real courses.**

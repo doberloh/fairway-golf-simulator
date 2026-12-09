@@ -30,9 +30,10 @@ Southern Pines and Prairie & Sand Hills (since generator 114), the
 Pacific Northwest, the default landscape and the Challenge Course's
 (since generator 115), Florida Palms, Desert Resort and Hawaiian
 Resort (since generator 116), and Lowcountry and Gulf (since generator
-117), the steps above run in another order: the land first, then the
-holes found on it. The other three landscapes (Mountain, Badlands,
-California Coast), and the range, still route as in steps 7 and 8. On a
+117), and the Badlands (since generator 125), the steps above run in
+another order: the land first, then the holes found on it. The other two
+landscapes (Mountain, California Coast), and the range, still route as in
+steps 7 and 8. On a
 land-first landscape Elevation severity 0 keeps the landscape's own
 shape (gentler) with the holes found on it, and only Elevation severity
 and Landscape character both at 0 give flat land (the owner's answer, 6
@@ -219,8 +220,9 @@ of the fairway or the green (RESEARCH.md, generator 122). In order (course.js `l
    rock refused stand again.
    The deserts keep their lawns (the owner, the work page, 8 December 2026:
    "A: Yes, the deserts keep their lawns"; first the session's reading of
-   "i don't want natural land replacing ALL rough"); Mountain, Badlands and California
-   Coast, still routed, get it when they are switched to land first. **The
+   "i don't want natural land replacing ALL rough"); the Badlands have it since generator
+   125 (their hardpan up to the grass, their clay faces' rock kept back); Mountain and
+   California Coast, still routed, get it when they are switched to land first. **The
    Rough border setting** (`roughBorder`, off by default) keeps the band:
    on, each landscape along its holes is as at generator 122. Trees,
    shrubs, boulders, deadfall and homes are decided on the 122 surface
@@ -452,10 +454,18 @@ from what lies between the holes on real courses of its kind
   grown in from the prairie, heights built up it, steep on the divides and
   almost flat along the big channels), so what stands between the gullies
   is ridges, pyramids and spires, the summits drawn up above 44 m and the
-  land stopped at a 50 m caprock in places, a flat-topped butte. Near a hole
-  it is SUNK into the prairie, not squashed (`sinks`): the peaks keep their
-  faces and only the tallest reach the grass. The four lines the public road
-  can take are kept clear as a valley (course.js `roadValley`). Bare rock on
+  land stopped at a 50 m caprock in places, a flat-topped butte. **Since
+  generator 125 the land is made first**: the formations stand at full
+  height everywhere and the hole finder keeps the holes off them (the
+  carving over 2 m is its no-go field, landforms.js `formationShareOf`
+  through `rangeShareOf`), so the holes play the prairie between long ridges
+  of formation and most run along their feet; and there are fewer of them
+  (`from`/`to` .56/.64, were .46/.54; the owner's pick of 8 December 2026,
+  "A-mid: fewer"), about a third of a property. On the old routed path
+  (generator 101 to 124) a formation near a hole was SUNK into the prairie
+  (`sinks`), and the four lines the public road can take were kept clear as
+  a valley (course.js `roadValley`); neither is read on a land-first course
+  (no road is laid on a generated course for now). Bare rock on
   the steep faces, a narrow hardpan wash at their feet, every rock face
   painted in level beds of the landscape's colours (ground.js strata,
   biomes.js `strata`). The far land is the same carving at a tenth the

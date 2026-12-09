@@ -2225,8 +2225,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       first 40 to 80 m and round late par 3 greens, and never showed in the
       render. The deserts unchanged (first the session's reading of "not
       ALL rough"; the owner's word since 8 December 2026: "A: Yes, the
-      deserts keep their lawns"); Mountain, Badlands and California
-      Coast when switched. **Rough border along holes** (`roughBorder`,
+      deserts keep their lawns"); the Badlands since generator 125;
+      Mountain and California Coast when switched. **Rough border along holes** (`roughBorder`,
       off by default, in the studio's main list) gives 122's world, proved
       against the 122 tree on three landscapes (surface on a 4 m grid and
       every plant identical). Plants decided on the 122 surface, then
@@ -2443,13 +2443,84 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         .55/.22 against rock's .62/.55), so on Mountain and Badlands
         they come up to the mown grass when those switch to land first.
         Nothing to build.
-    **Next:** Mountain, Badlands and
-    California Coast (batch (d); a draft plan read from the code, not
-    checked, is local at `docs/studies/fairway-1-0/batch-d-plan.md`: it
-    proposes Badlands, California Coast, Mountain). **Badlands' code is
-    written and not committed** (generator 125 in the working tree; its
-    fast tests 69 of 71, the one red its first-guess relief: valleys
-    under 5 m). **The owner's answers for the other two** (8 December
+    - **Badlands land first (generator 125, schema still 51, 8 December
+      2026): built and through the tests, not seen by the owner beyond
+      the pick pictures and the four on the looks page, not played, its
+      frames not measured** (the whole suite 2,393 tests with the seven
+      known reds and nothing else; the whole smoke run 54 of 55, see
+      `look` below; the fingerprint saved at 125; frames and the wait
+      are one job at the end of part 1). The thirteenth of
+      fifteen landscapes made land first. The formations stand at full
+      height and are the hole finder's no-go field (`rangeShareOf` ->
+      `formationShareOf`); the land model takes the recipe's sinking; a
+      new `TERRAIN.badlands` (relief: valleys 11 m deep 260 m apart,
+      hills and roll .3, `turfEase` 1; PLACED). Fewer formations
+      (`from`/`to` .56/.64, were .46/.54), the owner's pick from
+      pictures of three densities ("A-mid: fewer", 8 December, 7:48
+      pm): on today's formations the finder's first search failed on
+      whole courses whatever the relief, and they were laid again in a
+      wider box (FAIRWAY's 18 on 584 ha). Its hardpan comes up to the
+      grass and its rock stays back (124's rule). The wait for an
+      18-hole course about 17% longer than before piece 6 (4.41-4.48 s
+      to 5.10-5.27 s). RESEARCH, *Badlands, the land made first
+      (generator 125)*. To check:
+      - The owner's look at the course as built (not the pick pictures:
+        the relief and the finder's holes are the same, the pictures
+        were of seed FAIRWAY's nine only).
+      - Fairway on formation feet: on FAIRWAY's nine, holes 3 and 4 mow
+        over the lower slopes of a formation (232 of 4,987 mown sample
+        points on ground the finder counts as formation, 43 of them
+        steeper than 35%); on the other eleven courses 2 to 290 points.
+        No hole's line crosses a formation and no rock touches play. If
+        the owner or the pictures say it reads as a fairway climbing a
+        face, the finder's field can reach further out (the share's 2 m
+        start), at the cost of rung-3 holes.
+      - The dark hatched patches on steep clay faces (ground.js rock
+        paint: the rills and the vertical joints), put to the owner.
+      - **About one Badlands course in ten has its holes searched for
+        twice** (the finder's rung 4: the first search fails and the
+        whole search is run again in a box 25% wider): 8 of 80 on
+        W01-W40 at 9 and 18 holes, against 0 to 3 of 80 on the other
+        land-first landscapes; none on the twelve tuning courses, and
+        no hole pushed aside on any course. Such a course is laid the
+        ordinary way, on a wider property, after a longer wait (not
+        timed). A step sparser does not help (10 of 80 at .58/.66);
+        only the sparsest density the owner was shown (.60/.68, 3 of
+        80) does. Told to the owner with the correction that rung 4 is
+        not the "last-resort layout" it was called when the densities
+        were put to them; theirs to say if the sparser one is wanted.
+        One relief change tried (hills .2) sent S4's 18 to it.
+      - The valley test passes on the Badlands exactly at its bar (9 of
+        15 ridges reaching 5 m, the bar 60%), after its ridge rule was
+        changed to leave rock out of "higher ground" on every
+        landscape: thin, and a change to the Badlands' relief or
+        formations will likely trip it.
+      - **Two things seen in the finished pictures, neither looked
+        into** (the looks page, *the Badlands as committed*): at hole
+        3's fairway edge on FAIRWAY's nine, a straight upright edge
+        where a formation's cast shadow starts on the bank (the grass
+        is the same hue on both sides and the dark side runs into the
+        shadow, so it is read as the reach of the drawn shadows, now
+        that tall land stands beside a hole; not proven, and drawing
+        code if it is to change), and the hatched dark patches showing
+        on a grass-painted steep hill as well as on clay. On W01's 18
+        from above, a round clearing inside a formation, away from the
+        holes.
+      - **Smoke's `look` journey failed its last step twice beside a
+        game** ("holing out plays a flourish over the cup", on a random
+        Endless course each time: once six putts never dropped, once the
+        flourish drew no pixels with the cup below the screen, the
+        second on a desert course this change does not touch). Played
+        again on each course's seed (`--only look --endless-seed
+        WINDROW-8588` on this build; `DRIFT-6399` on this build and on
+        124's) it passed every time, and it passed in a whole run of
+        124's build. Read as the check's timing under
+        a loaded card, not the land; not traced further. If it fails
+        with no game on the card, it is a fault to find.
+    **Next:** California Coast, then Mountain (batch (d); California
+    Coast's plan, mapped from the code by a read-only agent, is local at
+    `docs/studies/fairway-1-0/calcoast-brief.md`; the earlier draft for
+    all three is `docs/studies/fairway-1-0/batch-d-plan.md`). **The owner's answers for the other two** (8 December
     2026, 4:12 pm, on the work page, each asked because the outline did
     not cover it): Mountain, "A: Yes: full cliffs, holes on the valley
     floors along their feet; show me pictures"; California Coast, "A:
