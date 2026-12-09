@@ -293,8 +293,10 @@ const TRAITS = {
   dust: true, spray: '#ead9a7', arid: true, treeDensity: 1.1, edgeCoast: true,
   cover: 'prairie', waterMurk: .8,
   // Marram on rumpled dune crests, heather on the settled ground behind.
-  // The Old Course and Chambers Bay: fairways 1.3 times as wide, holes routed
-  // out and back side by side (routing.js), and fairways that meet where
+  // The Old Course and Chambers Bay: fairways 1.3 times as wide, holes laid
+  // out and back side by side (the hole finder's pull toward a pair,
+  // `routeParallel`, hole-finder.js; routing.js until step 11 of piece 6),
+  // and fairways that meet where
   // they do (course.js shareFairways): a pair joined only where their
   // fairways run alongside for two thirds of their length (the far-landscape
   // goal), so a double fairway, never a crossbar. PLACED, all of it.

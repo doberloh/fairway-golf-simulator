@@ -1905,9 +1905,10 @@ export function* generateWorldSteps(settings={},options={}){
  // allows, rocky all over and flat only where each pad is cut (round 3, the
  // owner: "Instead of flattening the entire top. Let's just try flattening only
  // the tee box ... Make sure we don't introduce blind shots"), wholly on
- // its own hole's ground, and gone 10 m short of the fairway, so the drive is played down off it. Added after
- // the corridor fade (`land`), since the fade would flatten it like any other
- // landform. Its own draws (':rock-tees'), so no other hole moves. Every
+ // its own hole's ground, and gone 10 m short of the fairway, so the drive is played down off it. Laid in
+ // `land` on top of the land model's ground, after the turf's rumple is eased (`perchAt`), never
+ // in the landform recipe (on the old path, until step 11 of piece 6, the corridor fade would have
+ // flattened a landform outcrop like any other knob). Its own draws (':rock-tees'), so no other hole moves. Every
  // number PLACED: height 10 to 16 m, 26 m half-width, its body full to 0.6 of
  // it, the tees within 0.55; 9 m clear round each pad, and in front of each, a
  // lane 8 m either side (widening 15% of the way out) where no rock stands above

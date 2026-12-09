@@ -1745,14 +1745,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       before; the ninth green can end about 360 m from the first tee.
     - **Settled, not open:** on a land-first hole the tees may step up
       the hill (the owner, 6 December 2026, 5:27 pm, on the work page: "A:
-      Yes. The tees step up the hill, as on real climbing holes"); the
-      landscapes not yet switched (three since generator 117) keep the old
-      rule until they are.
-    - **On the twelve switched landscapes the Course footprint choice is
-      not read** (PLAYING.md says so, and since generator 115 its help
-      text too, naming since 117 the three it still shapes: the owner, 6 December 2026, "A: Leave it, with a line in
-      its help text saying where it does nothing"). Drawing the layout
-      replaces the ready-made shapes in a later part.
+      Yes. The tees step up the hill, as on real climbing holes"); every
+      landscape is switched since generator 128, so the old rule holds on
+      the driving range only.
+    - **The Course footprint choice is not read on any landscape** (since
+      generator 128; PLAYING.md says so, and its help ends "It does
+      nothing for now: the land is made first and the holes are found on
+      it": the owner, 6 December 2026, "A: Leave it, with a line in its
+      help text saying where it does nothing"). It stays in the schema
+      for its draw in `randomSettings` and old course codes. Drawing the
+      layout replaces the ready-made shapes in a later part.
     - **Safari on a real iPhone or Mac has not laid a course** (the
       cross-engine check used Playwright's WebKit on Windows; Chromium
       and WebKit match Node in 36 of 36 cases, Firefox would not start on
@@ -1848,7 +1850,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         as land; it passed unchanged at generator 115, so no land of its
         own is needed for now (its comment says so).
       - **The Pacific Northwest's land is lower, not higher, in total
-        relief** than the routed course's: at the default Elevation its
+        relief** than the course before generator 115, when its holes
+        were routed: at the default Elevation its
         height spreads 18 to 23 m against 24 to 26 m, at 100 32 to 42 m
         against 54 m (RESEARCH.md, *Elevation, plainly*). Its shape is
         what changed. Told to the owner with the pictures; raising the
@@ -1927,8 +1930,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         two holes a course.
       - The brief's questions for the owner on these three: Q1 (Florida
         Palms stays flat) on the work page with the pictures, open. Q3
-        (Hawaiian Resort gentler than before, 13-24 m against the routed
-        27-32 m) **answered** on the work page, 7 December 2026: "B:
+        (Hawaiian Resort gentler than before, 13-24 m against the
+        27-32 m of its routed course before generator 116) **answered** on the work page, 7 December 2026: "B:
         Bolder: raise it toward the old height, and show me again"; built
         as generator 118, below.
       - The tour's events and the course of the week on these three
@@ -2683,16 +2686,24 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       the top. RESEARCH, *California Coast, the strip the whole length
       (generator 130)*. To check: the pictures (FAIRWAY 9, the hole that
       bends inland, from its tee and beyond its green).
-    **Next:** the end of part 1 (the whole suite, the whole smoke run,
-    frames and the wait over every landscape, pictures), then step 11,
-    the old path's removal. Mountain's brief is local at
-    `docs/studies/fairway-1-0/mountain-brief.md`. **The owner's answers for the last two** (8 December
-    2026, 4:12 pm, on the work page, each asked because the outline did
-    not cover it): Mountain, "A: Yes: full cliffs, holes on the valley
-    floors along their feet; show me pictures"; California Coast, "A:
-    Yes: a fixed cliff line, holes drawn to it; show me pictures". Then
-    step 11, the
-    old path's removal. The owner's
+    **Where part 1 stands (9 December 2026):** steps 10 and 11 are done
+    and committed -- all fifteen landscapes are land first (the last,
+    Mountain, at generator 128; the owner's answers for the last two, 8
+    December 2026, 4:12 pm, on the work page: Mountain, "A: Yes: full
+    cliffs, holes on the valley floors along their feet; show me
+    pictures"; California Coast, "A: Yes: a fixed cliff line, holes drawn
+    to it; show me pictures"), step 11 removed the old path (bb76b948,
+    below) and generator 130 is the last ground change (5b111832). Step
+    12, bringing the documents in line with the code, is being done now.
+    **Open:**
+    - [ ] **The end-of-part gate**: the whole test run, the whole smoke
+      run, the frame rates and the wait when a course is made for the
+      Badlands, the California Coast and Mountain against the build before
+      piece 6, and a clean reading of Mountain's 18-hole wait.
+    - [ ] **The owner's look at part 1** as a whole (pictures on the looks
+      page).
+    - [ ] **Then part 2: no visible corridors.** Its plan is local at
+      `docs/studies/fairway-1-0/part-2-plan.md`.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the
@@ -2723,7 +2734,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       smoke's range, range-greens, course-pieces-round, landscape-map,
       challenge and endless-round journeys. Not yet: the whole suite and
       the whole smoke run (the part's gate); nobody has played it.
-    terms for the piece are in AGENTS.md, *The 1.0 work*: test
+    The owner's terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.
   - **What it costs, known now:** it moves generated ground, so
@@ -3598,6 +3609,11 @@ here is a claim of support until it is done.
   heading)
 
 ## Housekeeping
+
+- [ ] **docs/ARCHITECTURE.md is about 118 KB against its rule of about 40
+  KB** (AGENTS.md); it was already far over before step 12; cutting it
+  down to the short map it is meant to be, with the detail left in
+  PROJECT_HANDOFF.md, is owed.
 
 - [ ] **The documents disagree on how many challenges there are**: 27 in
   ARCHITECTURE.md's line for `src/challenges.js`, 36 and "99 medals" in
