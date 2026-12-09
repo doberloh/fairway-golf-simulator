@@ -31075,10 +31075,98 @@ grey rock a little further from the fairways, trees back) and low along its
 (the same picture as at 123 but for the clouds, so the gates draw the soft
 kinds as the bonus did). The other pictures were taken and not looked at.
 
-**Not seen:** nobody has played it; the frames are not measured (the program
-text is unchanged; the gate uniforms and the route table's carry numbers hold
-different values); the wait is not measured (the same work is done with
-different gate values).
+**Frames at 124** (the session, 8 December 2026, 2:58 to 3:55 pm, the card
+free and nothing beside it; `bench/ab/6-123` (A) against `bench/ab/6-124`
+(B), `tools/frame-ab.mjs`, four loads a build, 400 frames after 600 of
+settling, the nine tees and the overview, seed PROFILE; saved
+`bench/ab/p6-124step-<landscape>-<tier>.json`). Card time, the mean of the
+ten spots, each spot by the least of a build's four loads (a load runs in one
+of two states, below; the least is a fast load where a build has one):
+
+| | Ultra | Medium | Phone |
+|---|---|---|---|
+| Redwood Coast (122's world again) | 2.21 to 2.20 ms, -0.2%: level | 1.39 to 1.40, +0.7%: level | the nine tees 0.40 to 0.41, +1.9%: level; the overview not comparable (123 slow on all four loads) |
+| Northern Woods (rock held, native open) | 2.64 to 2.65, +0.4%: level | 1.15 to 1.15: level | 0.42 to 0.42: level |
+| Seaside Links (no rock: no ground moved) | tee 2, tee 3 and the overview level (2.32 to 2.33, 1.75 to 1.76, 3.49 to 3.53 ms); the other seven spots not comparable (below) | not measured | 0.33 to 0.33: level |
+
+**Seaside on Ultra first read 31% slower (2.17 to 2.85 ms), and that was not
+the change.** 124 ran in its slow state on all four of its loads and 123 in
+its fast state on all four, so the job's best-load line set a slow load
+against a fast one. Twelve loads a build afterwards (`p6-124modes-seaside-ultra`,
+124 against the same build with a fix that was then withdrawn; tee 2, tee 3,
+the overview): 124 slow on 6 loads of 12, the other on 5 of 12, and the fast
+loads of both read as 123's (tee 2: 2.33 to 2.44 ms). The seven other spots
+have no fast load of 124 to compare; the withdrawn build, whose ground is
+124's, read level with 123 there. (The fix, built and measured before the
+twelve loads were in: a landscape with no hard kind handed 123's own numbers,
+the pair 100 km past the hole and the landform's gates. It changed nothing
+the twelve loads could show and was taken out; it was never committed.)
+
+**Not seen:** nobody has played it; the wait is not measured (the same work
+is done with different gate values); High and Low not measured; Classic
+Parkland and the Pacific Northwest, the two other landscapes with a hard and
+a soft kind, not measured (Northern Woods, the same case, read level).
+
+#### A load's two states, looked into (8 December 2026)
+
+The owner, of the Seaside reading: "Try to understand what caused it but
+don't roll back any of our land changes." What was found, on Seaside Links,
+Ultra, seed PROFILE, build `bench/ab/6-124` against itself unless said, the
+unchanged headless browser of the frame tools; no outside source was read.
+(On record since 14 November: *A load runs in one of two modes*, above.)
+
+- **It is in every build, and on other landscapes.** Northern Woods on Ultra
+  shows it at seven of ten spots in both builds (2.76 against 4.46 ms at tee
+  2). Medium and Phone do not show it at the tees; Redwood on Phone shows it
+  at the overview (0.84 against 1.1 to 1.6 ms).
+- **How often:** of 52 loads read at tee 2 with nothing changed, 30 were
+  slow or in between; job by job, from 4 of 8 to 7 of 8.
+- **A load keeps its state.** Four loads held at tee 2, the view timed 24
+  times in a row, 3,000 frames each, about four minutes a load
+  (`p6-124hold-seaside-ultra`; frame-ab's `tee2~2` spot names): two stayed
+  fast throughout (the page's script 2.4 ms a frame, the card 95% busy, 350
+  W), one in between throughout (3.0 ms, 77%, 296 W), and one read fast for
+  its first 3,000 frames, then slow for the other 23 (3.5 ms, 65%, 260 W).
+  Nothing went back to fast. So there are at least three levels, and the
+  state is set at or soon after the start of a load.
+- **The card's work is the same in every state** (2.5 ms a frame held at tee
+  2); what grows is the page's own thread, and the card waits on it. That is
+  why a spot shows the slow state only where the page's time passes the
+  card's: Seaside's tee 1, 5, 8 and 9 hide it (2 to 10% slower, not 75%).
+- **The time is inside the browser's own calls to the card, not the game's
+  code** (`--cpuprofile`, eight loads, seven slow and one fast,
+  `p6-124prof-seaside-ultra`; the page's thread, ms a frame at tee 2, slowest
+  against fastest): `uniformMatrix4fv` 1.43 against 0.24, `uniform2fv` 0.22
+  against 0.04, `drawElementsInstanced` 0.18 against 0.07, `bindVertexArray`
+  0.16 against 0.08; no function of the game or of three.js differs by more
+  than 0.05. As on 14 November.
+
+Three readings tried, one job each, eight loads a job (frame-ab's new
+`--chrome` option passes a browser switch to both builds):
+
+| What was changed | Fast / between / slow of 8 | What it shows |
+|---|---|---|
+| nothing (the profile job) | 1 / 0 / 7 | |
+| the script engine's direct route to the card's functions off (`--js-flags=--no-turbo-fast-api-calls`) | 4 / 1 / 3 | not that: both states still come |
+| the script engine's fast code made on the page's own thread, in order (`--js-flags=--no-concurrent-recompilation`) | 0 / 1 / 7 | nothing by itself: the unchanged browser gave 1 / 0 / 7 just before |
+| the tool and the browser held to one logical processor a core (`start /affinity 55555555`; whether the browser's processes kept the mask was not checked) | 4 / 0 / 4 | not two busy threads sharing a core |
+
+**The cause is not found.** Not ruled out: the browser's card process being
+slow to take commands for the life of that process (each load is a new
+browser), and anything else settled when the browser starts. Not known:
+whether a player's own browser, with a window, runs in these states (every
+reading here is the headless browser of the tools). The small commands the
+session ran during the twelve-load job (searches, a syntax check, one
+PowerShell query) are a flaw in that job, not in the later ones.
+
+**What it means for a frame comparison here.** Four loads a build is not
+always enough: where a build's four loads are all slow at a spot (about one
+time in sixteen at even odds, and it happened), the best-load line compares
+states, not builds. A spot counts only where both builds have a load with
+the card 90% busy or more; otherwise more loads are made (twelve settled
+this one). The earlier Seaside figures against the game before piece 6
+(*Frames at 123*, 3.7 to 7.5% slower) were looked at again load by load on
+Ultra and High: each build has a fast load at every spot, so they stand.
 
 ### Tee complexes
 

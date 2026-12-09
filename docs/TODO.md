@@ -2395,8 +2395,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - Pictures for the owner, owed (the session's).
     - **Bare rock kept back from the fairways (generator 124, schema
       still 51, 8 December 2026), at the owner's answer of that day: on
-      the branch, through the gate, pictured; not seen by the owner, not
-      played, frames not measured.** Along a hole and round its green
+      the branch, through the gate, pictured, its frames measured level;
+      not seen by the owner, not played.** Along a hole and round its green
       the hard kinds (rock and coral rock: every natural ground the
       ball's surface table marks hard; PLACED) keep their gates as at
       generator 122; every other kind stays open as at 123; round the
@@ -2408,8 +2408,34 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       36 pictures on a second looks page (three pairs looked at by the
       session). RESEARCH, *Bare rock kept back from the fairways
       (generator 124)*.
-      - To check: the owner's look at the pictures; a frame measurement
-        on the Redwood Coast and Northern Woods (owed, the session's).
+      - **Frames, measured against 123 (8 December, 2:58 to 3:55 pm):
+        level.** The Redwood Coast and Northern Woods on Ultra, Medium
+        and Phone, and Seaside Links on Phone, all under 2%. Seaside on
+        Ultra first read 31% slower; that was 124 caught in a load's
+        slow state on all four loads, not the change (twelve loads a
+        build afterwards: slow on 6 of 12 against 5 of 12, the fast
+        loads level at the three spots timed; a fix built meanwhile was
+        withdrawn and never committed). Not measured: High and Low;
+        Classic Parkland and the Pacific Northwest; Seaside's other
+        seven spots in a fast load. RESEARCH, *Frames at 124*.
+      - **A load's slow state, looked into at the owner's word and not
+        solved** (8 December: "Try to understand what caused it but
+        don't roll back any of our land changes"). Each load of any
+        build runs fast, slow or in between and keeps that for minutes;
+        the card's work is the same, the extra time is inside the
+        browser's own calls to the card (`uniformMatrix4fv` six times
+        as long), not the game's code. Ruled out: the script engine's
+        direct calls, two busy threads on one core. Not ruled out: the
+        browser's card process, anything settled as the browser starts.
+        Not known: whether a player's own browser does it. RESEARCH, *A
+        load's two states, looked into*. Open:
+        - `tools/frame-ab.mjs` should say when a spot has no card-bound
+          load of a build (card under 90% busy on every load), and not
+          give a best-load figure there; today that is read by hand.
+        - Whether the game can make fewer of those calls a frame on
+          High and Ultra (it would lift the slow state's cost whatever
+          sets it) is an idea, in IDEAS.md, not work.
+      - To check: the owner's look at the pictures.
       - **Scree and hardpan are not held back, at the owner's word** (8
         December 2026, 3:00 pm, on the work page: "A: Only rock stays
         back; scree and hardpan come up to the grass like other natural
@@ -2420,7 +2446,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     **Next:** Mountain, Badlands and
     California Coast (batch (d); a draft plan read from the code, not
     checked, is local at `docs/studies/fairway-1-0/batch-d-plan.md`: it
-    proposes Badlands, California Coast, Mountain), then step 11, the
+    proposes Badlands, California Coast, Mountain). **Badlands' code is
+    written and not committed** (generator 125 in the working tree; its
+    fast tests 69 of 71, the one red its first-guess relief: valleys
+    under 5 m). **The owner's answers for the other two** (8 December
+    2026, 4:12 pm, on the work page, each asked because the outline did
+    not cover it): Mountain, "A: Yes: full cliffs, holes on the valley
+    floors along their feet; show me pictures"; California Coast, "A:
+    Yes: a fixed cliff line, holes drawn to it; show me pictures". Then
+    step 11, the
     old path's removal. The owner's
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of

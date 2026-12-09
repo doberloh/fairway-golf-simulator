@@ -138,6 +138,9 @@ const SPOTS = {
  studio: {menu: 'menuStudio'},
 };
 const spotNames = String(flag('spots', 'tee1,tee5,tee9')).split(',');
+// `tee2~2`, `tee2~3`: the same spot timed again in the same load, under its own name (for watching
+// one load over minutes: does it change between its fast and slow modes without a reload?).
+for (const s of spotNames) if (!SPOTS[s] && SPOTS[s.split('~')[0]]) SPOTS[s] = SPOTS[s.split('~')[0]];
 for (const s of spotNames) if (!SPOTS[s]) throw Error(`No spot ${s}; one of ${Object.keys(SPOTS).join(', ')}`);
 // The menus are measured before any course is out, over a backdrop that
 // borrows its own hour: --hour cannot reach them.
@@ -181,7 +184,11 @@ const setHour = (page, hour) => page.evaluate(h => {
 const PACED = !!flag('paced', false);
 const GPU_ARGS = ['--use-angle=default', '--enable-gpu', '--ignore-gpu-blocklist',
  ...(PACED ? [] : ['--disable-gpu-vsync', '--disable-frame-rate-limit']), '--disable-background-timer-throttling',
- '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
+ '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
+ // `--chrome "<switch> <switch>"`: extra browser switches for BOTH builds, written WITHOUT their two
+ // dashes (the option reader takes a word starting with two dashes as the next option), for asking
+ // what puts a load into its slow mode (the same build as A and B, many rounds, one switch at a time).
+ ...String(flag('chrome', '') || '').split(' ').filter(Boolean).map(s => '--' + s)];
 const PROBE = fs.readFileSync(path.join(ROOT, 'tools', 'profile-probe.js'), 'utf8');
 const OUT = path.join(ROOT, 'bench', 'ab');
 

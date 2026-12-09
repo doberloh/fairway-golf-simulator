@@ -405,6 +405,26 @@ landscape: `--device weak-laptop` for a weak machine, whose figures are an estim
 Expect a modest gain outside the folders above. **Who and when:** the owner, 5 November
 2026, to be decided later.
 
+### Fewer calls to the card a frame on High and Ultra
+
+**What.** Hand the card its position data for the things drawn in fewer, larger pieces
+(one shared block a frame for the camera and the light's shadow positions, in place of a
+call a program), so a frame makes far fewer `uniformMatrix4fv` calls.
+
+**Why.** A load of the game runs in a fast or a slow state on this desktop (RESEARCH, *A
+load's two states, looked into*, 8 December 2026). In the slow state those calls take six
+times as long (1.43 against 0.24 ms a frame at one tee of Seaside Links on Ultra) and the
+frame is up to 1.75 times as long with the card a third idle. What sets the state was not
+found, so the remedy within reach is to make fewer of the calls. Not known: whether a
+player's own browser has the slow state (only the tools' headless browser was measured),
+which should be found out first; and how many of the calls are the game's to remove
+rather than three.js's.
+
+**Rough cost.** Unknown until the calls are counted by caller: a day to count and to try
+it on one landscape. **Where:** renderer.js, ground.js, vegetation.js, the three.js
+materials' shared uniforms. **Who and when:** the session, 8 December 2026, out of the
+Seaside frame reading; not picked.
+
 ## New biomes (9 October)
 
 Sixteen landscapes the owner and Claude drew up together, with what each would
