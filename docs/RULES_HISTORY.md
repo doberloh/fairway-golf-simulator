@@ -954,3 +954,41 @@ the current look is on top and what it replaced is folded under the step
 it came from. The same fault as the work page's log (above) is ruled out
 from the start: it is not a pile that grows downward, and nothing is
 deleted from it.
+
+## Work at a crawl (8 December 2026)
+
+Piece 6's terms of 6 December asked for the whole test run and the whole
+smoke run "at the gates, not at every step", one gate being "before
+pictures go to the owner for a part". In practice every batch of
+landscapes in part 1's step 10 sent pictures, so every batch ran both
+(about eight and ten minutes), then twenty pictures, then a frame job of
+an hour or more with its repeats, then a page publish or three. TODO
+records at least seven such whole runs from generator 116 to 125, each
+ending on the same seven known reds; whether any of them was the first to
+show a fault was not gone back over, and the last, at 125, showed nothing
+the changed files' own tests and the fingerprint had not. On 8 December, with the thirteenth landscape in its
+gate, the owner asked what was left of the piece (five of six parts), and
+then: "please alter whatever processes you need to to ensure that you are
+efficient with time in finishing up the rest of these pieces. Make changes
+to speed up iteration time if you need, Less pictures are ok if that
+speeds things up. I feel like work is at a crawl. So many full test runs.
+Do we need that many?"
+
+No. So for the rest of the branch (AGENTS.md, *The rest of the 1.0 work
+is done at speed*): the whole runs once a part; a step commits on its own
+test files, the fingerprint, its bench tier and the smoke journeys it
+touches; frames and the wait once a part unless drawing code changed;
+three pictures a landscape; one page publish a committed step; the next
+step mapped while the last is checked. What it gives up, said to the owner
+the same evening: a break outside the area being worked on can go unseen
+until the part's end, and then takes a search through the part's commits
+to place.
+
+The same evening the session asked for the one change that was the
+owner's to make: the Badlands had waited two hours on a pick of how many
+formations to keep, because a change the outline did not cover was put to
+the owner before it was built. Asked "When a design choice comes up, may I
+build my recommended option first and show you?", the owner answered "Yes,
+build first". So the recommendation is built and shown, the options not
+taken are named on the work page, and the owner overrules afterwards if
+they wish.

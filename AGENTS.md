@@ -69,7 +69,14 @@ for the names. And go ahead and get started."), from an outline they read
 first ("I want to review an outline of what you are going to change first
 so please don't start till I say so"; the outline is on the work page and
 its content in TODO.md, *Fairway 1.0*, piece 6). **A change the outline
-does not cover is put to the owner before it is built.** **The owner read
+does not cover is built on the session's recommendation and shown to the
+owner, who may overrule it** (the owner, 8 December 2026, asked "When a
+design choice comes up, may I build my recommended option first and show
+you?": "Yes, build first"; until then it was put to them before it was
+built, and Badlands waited two hours on a pick). The choice, the options
+not taken and the recommendation's reason go on the work page with the
+pictures, as a question that is open but blocks nothing; it is committed
+on the branch, never merged, pushed or released on that footing. **The owner read
 the outline on 6
 December and answered on the work page ("I think you kind of nailed it
 without needing a part zero so maybe we shouldn't do that?"): its part 0,
@@ -101,9 +108,10 @@ RULES_HISTORY.md, *The 1.0 work*.
   - **A step is checked by the test files for what it changed**
     (`npm run test:changed`, or the files named), the fingerprint and the
     bench tier that covers it. **The whole test run and the whole smoke run
-    are made at the gates, not at every step:** when the new land is first
-    switched on in the game, before pictures go to the owner for a part,
-    and before any merge. Nothing is called working or seen that was not
+    are made at the gates, not at every step:** since 8 December 2026 once
+    a part, when it is finished, and before any merge (*done at speed*,
+    below; until then they were also run for each batch of landscapes
+    whose pictures went to the owner, which was most steps). Nothing is called working or seen that was not
     run or looked at.
   - **The wait when a course is made may grow.** It is measured
     (`tools/gen-time.mjs`) and written on the work page as a running total
@@ -119,6 +127,44 @@ RULES_HISTORY.md, *The 1.0 work*.
     "Massive" is not defined by the owner; PLACED at 10% on the best-load
     line for frames, and half as long again for the wait on an 18-hole
     course, until they say.
+- **The rest of the 1.0 work is done at speed** (the owner, 8 December
+  2026: "please alter whatever processes you need to to ensure that you are
+  efficient with time in finishing up the rest of these pieces. Make changes
+  to speed up iteration time if you need, Less pictures are ok if that
+  speeds things up. I feel like work is at a crawl. So many full test runs.
+  Do we need that many?"). It holds for the rest of piece 6 and every piece
+  still to come on this branch, and replaces the terms above where they
+  differ. RULES_HISTORY.md, *Work at a crawl*.
+  - **The whole test run and the whole smoke run are made once a part** (a
+    piece without parts: once a piece): when the part is finished, before
+    its pictures go to the owner as a whole, and before any merge. Not for
+    each landscape, each generator number or each commit.
+  - **A step is committed on** the test files for what it changed
+    (`npm run test:changed`, or the files named), the fingerprint, the
+    bench tier that covers it, and the one or two smoke journeys it
+    touches. What the whole runs would have caught is then caught at the
+    part's end, and found by search if it is not plain which step did it.
+  - **Frames and the wait: one job a part**, at its end, over every
+    landscape and tier the part changed. A step that changes drawing code
+    (a shader, a material, `renderer.js`, `graphics.js`, how something is
+    batched) is still measured at that step. A massive slowdown found at
+    the end is traced then.
+  - **Pictures: three a landscape or look** (from above, from a tee, one
+    close view), one course, every one looked at by the session before it
+    is sent. A sheet of options only where a question needs the owner's
+    eye. They still go on the looks page.
+  - **The work page is published once a committed step**, and the chat
+    says what changed, what is not checked, and any question: no more.
+  - **The next step is mapped while the last is checked**: a read-only
+    agent plans the next landscape or part while the builder's change is
+    in its tests. Two agents still never write the same files.
+  - **Unchanged:** nothing is called working, seen or faster that was not
+    run, looked at or measured; documents in the same pass; the version
+    numbers; one job at a time beside a game; merges, pushes and
+    releases only at the owner's word.
+  - **A design choice does not wait** (the same evening: "Yes, build
+    first"): the recommended option is built and shown, the others named
+    (*A change the outline does not cover*, above).
 - **A hole does not cut the natural ground back, at default settings**
   (the owner, 7 December 2026, on the work page: "C: Tees right; take that
   band away, wild ground right up to the mown grass (harder to play)"; the
@@ -209,7 +255,9 @@ RULES_HISTORY.md, *The 1.0 work*.
     step before are in flight it may not** (they read `src/`, and smoke
     refuses a build older than it): it designs, and drafts outside `src/`
     and `tests/`, until they finish.
-  - **One measurement job a change, designed before it starts**: the tiers
+  - **One measurement job a change, designed before it starts** (since 8
+    December 2026 one a part where a step changes no drawing code; *done
+    at speed*, above): the tiers
     whose program or per-frame code the change touches (a tier a test
     proves unchanged to the character is reported as that, not measured),
     three repeats of the spots that matter inside the one job, the change
@@ -218,9 +266,10 @@ RULES_HISTORY.md, *The 1.0 work*.
     best-load line at one spot, and under that it is written as level.
   - **A step that draws nothing gets no frame measurement** (a pure
     module, a rule, a menu).
-  - **Smoke: the journeys touched while a step is worked on, the whole run
-    once a step** (`node tools/smoke-shards.mjs`, several journeys at a
-    time, with no game on the card), with nothing else running beside it.
+  - **Smoke: the journeys touched for a step, the whole run once a part**
+    (`node tools/smoke-shards.mjs`, several journeys at a time, with no
+    game on the card), with nothing else running beside it. (Once a step
+    until 8 December 2026; *done at speed*, above.)
   - None of this drops a check another rule asks for, or lets anything be
     called faster, working or seen that was not measured or looked at.
 - **Beside a game, a job is low and memory aware**: permanent since 2
