@@ -36,7 +36,8 @@ import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
 import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,tideMarshOf,tideInlandOf} from './landforms.js';
 import {groveMask} from './groves.js';
 import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus,carryGates,carryOutline,outlineValue,openCarry,CARRY_FILL_ROOM,OUTLINE_RAMP} from './carry-ground.js';
-import {standsOf,standSites,choose} from './stands.js';
+import {standsOf,standSites,choose,landStandField,standCut,settleStands,STAND_FIELD} from './stands.js';
+import {coverField} from './surround.js';
 import {allows,isNatural} from './grounds.js';
 // FNV-1a-style string seed hash, then Mulberry32: Tommy Ettinger (CC0),
 // JavaScript variant published by bryc (MIT fallback). See THIRD_PARTY_NOTICES.txt.
@@ -3464,21 +3465,41 @@ export function* generateWorldSteps(settings={},options={}){
  // from the tee and each other's trunks -- with crowns allowed to close.
  // Hashed, not drawn: the ecology stream above is untouched. The range has
  // none.
- const stands=s.range?null:standsOf(bio,s.seed);
- if(stands){
-  const mix=stands.plants??bio.plants.filter(([k])=>!GROUND_PLANTS.has(k));
+ // WOODS SET BY THE LAND (generator 131; stands.js `landStandField`): the
+ // rim that ran parallel to every hole is gone; a site is a wood where the
+ // country's cover, the drifts, the land's hollows and the nearness of the
+ // property line score it highest, outside a clearance from play that
+ // wanders from 25 m to wide open. Two passes over the same sites: the first
+ // asks each site's ground once and counts how many the rim would have
+ // planted, and sets the score's cut to plant as many (`standCut`); the
+ // second plants, in grid order as before.
+ const standRec=s.range?null:standsOf(bio,s.seed);
+ let stands=null;
+ if(standRec){
+  const mix=standRec.plants??bio.plants.filter(([k])=>!GROUND_PLANTS.has(k));
+  const field=landStandField(standRec,s.seed,{halfX,halfZ,cover:coverField(bio,s.seed),height,keep:bio.landform?landform.treeKeep:null});
   // PROGRESS THROUGH THE STANDS (the cartoon overhaul): they made planting a
   // fifth of a wooded course's wait, and as one step the bar stood still and
   // the page got no frames for a second. Reporting is all a yield does here --
   // generateWorld runs straight through -- so nothing generated moves.
-  const sites=standSites(stands,halfX,halfZ,s.seed);let visited=0;
+  const sites=standSites(standRec,halfX,halfZ,s.seed);
   yield phaseAt(4,.25);
-  for(const p of sites){
-   if(++visited%300===0)yield phaseAt(4,.25+.5*visited/sites.length);
-   const {x,z}=p,n=nearest(x,z);
-   if(stands.at(x,z,n.d)<.5||height(x,z)<.8||!allows(plantSurface(x,z),'trees'))continue;
-   if(builtOn(x,z))continue;
+  const near=new Array(sites.length),may=new Uint8Array(sites.length),free=[];let rimmed=0;
+  for(let i=0;i<sites.length;i++){
+   if((i+1)%300===0)yield phaseAt(4,.25+.25*(i+1)/sites.length);
+   const p=sites[i],{x,z}=p,n=nearest(x,z);near[i]=n;
+   if(height(x,z)<.8||!allows(plantSurface(x,z),'trees')||builtOn(x,z))continue;
    if(bio.landform&&p.shade>landform.treeKeep(x,z))continue;
+   may[i]=1;
+   if(standRec.at(x,z,n.d)>=.5)rimmed++;
+   const f=field.free(x,z,n.d);if(f>-Infinity)free.push(f);
+  }
+  stands=settleStands(standRec,field,standCut(free,Math.round(rimmed*STAND_FIELD.count*(standRec.fill??1))));
+  for(let i=0;i<sites.length;i++){
+   if((i+1)%300===0)yield phaseAt(4,.5+.25*(i+1)/sites.length);
+   if(!may[i])continue;
+   const p=sites[i],{x,z}=p,n=near[i];
+   if(stands.at(x,z,n.d)<.5)continue;
    // Trees in a closed wood grow taller than in the open, reaching for light
    // (`grow`, 1.2 unless the stand says: PLACED); ground plants do not.
    const kind=choose(mix,p.pick),small=GROUND_PLANTS.has(kind),size=treeSize(kind,p.a,p.b),grow=small?1:stands.grow??1.2,h=size.h*grow,r=size.r*grow;
@@ -3496,12 +3517,14 @@ export function* generateWorldSteps(settings={},options={}){
   // two sites kept, by the ground-plant rules -- ground that allows shrubs,
   // clear of houses and of the view from the tee. No trunk, so nothing a
   // ball stops on. Marked `under`, so a graphics tier may draw fewer.
-  const underSites=stands.under?standSites({spacing:stands.under.spacing},halfX,halfZ,s.seed,'under'):[];visited=0;
+  const underSites=stands.under?standSites({spacing:stands.under.spacing},halfX,halfZ,s.seed,'under'):[];let visited=0;
   yield phaseAt(4,.75);
   for(const p of underSites){
    if(++visited%600===0)yield phaseAt(4,.75+.2*visited/underSites.length);
    const {x,z}=p;
-   if(p.shade>.55)continue;
+   // (A record's `fill` widens its woods to hold the trees' count; the understory is thinned by
+   // as much, so its count holds too.)
+   if(p.shade>.55/(standRec.fill??1))continue;
    const n=nearest(x,z);
    if(stands.at(x,z,n.d)<.5||height(x,z)<.8||!allows(plantSurface(x,z),'shrubs'))continue;
    if(builtOn(x,z))continue;
@@ -3798,7 +3821,7 @@ export function* generateWorldSteps(settings={},options={}){
   // A desert's nose (generator 113): the metres added to `d` for `carryKinds`, null where the
   // landscape's carry is a share or there is none; `carryLawn` the floor gate's middle the shader
   // is handed. `holeDistance(i, x, z)`: hole i's own `d` (corridorDistance), for the checks.
-  carryBonus:carry?.nose?((x,z,n=nearest(x,z))=>carryBonusAt(n)):null,wildGates:wildRecipe?.gates??null,plantSurface,carryLawn:carry?.nose?.lawn??null,holeDistance:(i,x,z)=>corridorDistance(i,x,z).d,coastAt,coastMin,coastMax,teeSites,lakeOwner,largeLakes,homes,buildings,life,walls,wallBoxes:wallBoxes(walls,height),storyProps,roads,lot:roadLot,boundary,streetProps:streetFurniture({lot:roadLot,roads,club:buildings.find(b=>b.kind==='clubhouse')}),waterworks,rocks,paths,bridges,markers,wear,streams,footprint,groundGrid,groundCover,straw,blowouts,wild,fallenField,surfaceField:sandField,landform,settings:s,bio,holes,halfX,halfZ,waterLevel,height,surface,trees,treeSize,nearby,nearest,land,seed:s.seed,ecology:bio.plants.map(([kind])=>kind)};
+  carryBonus:carry?.nose?((x,z,n=nearest(x,z))=>carryBonusAt(n)):null,wildGates:wildRecipe?.gates??null,plantSurface,carryLawn:carry?.nose?.lawn??null,holeDistance:(i,x,z)=>corridorDistance(i,x,z).d,coastAt,coastMin,coastMax,teeSites,lakeOwner,largeLakes,homes,buildings,life,walls,wallBoxes:wallBoxes(walls,height),storyProps,roads,lot:roadLot,boundary,streetProps:streetFurniture({lot:roadLot,roads,club:buildings.find(b=>b.kind==='clubhouse')}),waterworks,rocks,paths,bridges,markers,wear,streams,footprint,groundGrid,groundCover,straw,blowouts,wild,fallenField,surfaceField:sandField,landform,settings:s,bio,holes,halfX,halfZ,waterLevel,height,surface,trees,treeSize,nearby,nearest,land,stands,seed:s.seed,ecology:bio.plants.map(([kind])=>kind)};
  for(const h of holes){h.world=world;h.residentialOB=!!s.residentialOB;h.height=(x,z)=>{const p=h.toWorld({x,z});return height(p.x,p.z);};h.surface=(x,z)=>{const p=h.toWorld({x,z});return surface(p.x,p.z);};h.trees=trees.filter(t=>t.hole===h.hole).map(t=>({...t,...h.toLocal(t)}));}
  return world;
 }

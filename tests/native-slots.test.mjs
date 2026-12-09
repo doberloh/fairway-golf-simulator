@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {generateWorld, BIOMES} from '../src/course.js';
 import {landformOf, wildField, wildAt} from '../src/landforms.js';
-import {standsOf} from '../src/stands.js';
 import {GROUND_PLANTS} from '../src/species.js';
 import {groveClusters} from '../src/groves.js';
 import {groundMaterial, HOLE_ATLAS} from '../src/ground.js';
@@ -131,7 +130,8 @@ test('the Pacific Northwest: native grass under the rough\'s groves, straw under
  };
  const before = trial('pacnw', NO_UNDER, () => generateWorld(settings)), haBefore = near(before);
  const w = generateWorld(settings), haAfter = near(w);
- const stands = standsOf(w.bio, w.seed), fallen = new Set(w.bio.fallen.from);
+ // The course's own stand (generator 131: the woods set by the land, `w.stands`), not the record's rim.
+ const stands = w.stands, fallen = new Set(w.bio.fallen.from);
  const big = w.trees.filter(t => !t.feature && !GROUND_PLANTS.has(t.kind));
  const inRough = big.filter(t => stands.at(t.x, t.z, w.nearest(t.x, t.z).d) < .5);
  const onNative = inRough.filter(t => w.surface(t.x, t.z) === 'native');

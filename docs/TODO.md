@@ -2710,6 +2710,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       page).
     - [ ] **Then part 2: no visible corridors.** Its plan is local at
       `docs/studies/fairway-1-0/part-2-plan.md`.
+      - [ ] **Step 1, the woods set by the land (generator 131), built, not
+        committed or played.** Seen from the air on Mountain, Pacific
+        Northwest, Seaside Links and Classic Parkland (seed FAIRWAY); not
+        seen on the other eleven, nor on 18 holes. Owed: the frame job (the
+        tree count held within 10% on every landscape, not measured on the
+        card), the owner's look, a straight clear strip along the Pacific
+        Northwest's west side (present in both rounds, not traced), and the
+        woods-step reading still over 2 on six landscapes (the 10-25 m band
+        can never hold a stand; step 2, the open scatter, is the rest).
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

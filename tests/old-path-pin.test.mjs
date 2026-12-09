@@ -43,9 +43,13 @@ const CASES = {
  'range on lowgulf': [() => ({seed: 'L1', biome: 'lowgulf', range: true}), 'f0e8db22579b41c1'],
  'range on calcoast': [() => ({seed: 'L1', biome: 'calcoast', range: true}), '9fd2570dc36fa673'],
  'range on mountains': [() => ({seed: 'L1', biome: 'mountains', range: true}), '93667aca120e3ed1'],
- '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), '84e4ef64832a505c'],
- '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), 'e778b0bef6a1db22'],
- 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), '266efa948a8bd8de'],
+ // Generator 131 (the woods set by the land) moved these three: the holes, the half sizes and every
+ // height hash as at 130, and only the ground the planting lays changed -- pine straw under the
+ // woods and native ground under the rough's groves (course.js `fallenField`, groves.js), which read
+ // where the stands are. Was 84e4ef64832a505c, e778b0bef6a1db22, 266efa948a8bd8de.
+ '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), '04413735c3c01bcf'],
+ '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), '62322479a7bdaec3'],
+ 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), '9c1a11d7e6e89166'],
 };
 
 for (const [name, [settings, want]] of Object.entries(CASES)) {

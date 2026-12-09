@@ -826,7 +826,16 @@ export const SCHEMA_VERSION=51;
 //     from, the green and tee rings carrying the 8 m reach along the coast past both ends (course.js,
 //     after planting, so no stream moves). Trees only: on the eight 18-hole courses of 129, 0-68
 //     dropped a course (was 0-22). The fingerprint is to move the California Coast only.
-export const GENERATOR_VERSION=130;
+// 131: piece 6, part 2, step 1: the woods are set by the land, not by the distance to a hole (the
+//     owner, 6 December 2026: the hole corridors "need to go away entirely"). The stands' rim, 45 to
+//     95 m outside every hole and parallel to it, no longer says where a wood stands: a stand site
+//     is a wood where the country's cover (surround.js `coverField`), broad drifts, finer clumps,
+//     the land's hollows, its `treeKeep` and a lean toward the property line score it highest, outside a
+//     clearance from play that wanders from 25 m to wide open on a 140 m noise (stands.js
+//     `landStandField`, `STAND_FIELD`; PLACED). As many sites are planted as the rim would have
+//     planted on the same course (`standCut`). The understory and the groves follow the new field.
+//     Every landscape's planting moves; the range and built courses do not.
+export const GENERATOR_VERSION=131;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

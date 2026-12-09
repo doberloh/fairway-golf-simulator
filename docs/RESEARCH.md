@@ -32001,6 +32001,68 @@ and the tee and putt views (by the aim) already work in the hole's frame.
 The pin's slope was checked too: the share above its day's cap measured
 at 0.25 m was 31 of 400 on both builds. That is not new, and not this fault.
 
+#### Woods set by the land (piece 6, part 2, step 1; generator 131; 9 December 2026)
+
+What: the stands' rim (45 to 95 m out, parallel to every hole) is replaced by a
+score at each stand site -- the country's cover (surround.js `coverField`, weight
+1.5), drifts (the patch noise at the record's `scale`, 0.8), clumps (55 m noise,
+0.45), hollows (the mean ground on a 60 m ring of six literal offsets minus the
+site's, over 6 m, squashed by r/(1+|r|), 0.4), `treeKeep` (0.6 x (keep-1)) and a
+lean to the property line (1.0 easing to 0 over 60 +- 25 m) -- planted best
+first, as many sites as the rim would have planted on that course x 1.03
+(`STAND_FIELD.count`) x the record's `fill` (Classic Parkland 1.18; its
+understory thinned by the same factor). No stand tree inside a clearance of
+25 m + 75 m x smooth(.62, .72, fbm at 140 m, 2 octaves) + up to 5 m of 35 m
+jitter. EVERY NUMBER PLACED. All 15 landscapes move (the fingerprint, --check
+only); the range does not.
+
+The corridors gauge, seed FAIRWAY, nine holes (130 -> 131): woodsStep redwood
+2.01 -> 1.54, badlands 11.38 -> 2.68, parkland 1.08 -> 1.30, southpines 1.69
+-> 1.83, lowgulf 1.55 -> 1.60, hiresort 2.77 -> 2.26, dmountain 5.16 -> 2.42,
+dresort 2.01 -> 1.69, pacnw 2.56 -> 1.67, calcoast 5.32 -> 2.53, seaside 23.0 ->
+3.24, mountains 5.62 -> 2.17, prairie - -> 3.12, flpalms 3.40 -> 2.59,
+northwoods 3.48 -> 1.87; median 3.09 (14 read) -> 2.17 (15). standByD 0.79-0.98 -> 0.70-0.80.
+tallNear/tallFar on the open three: seaside 4.66/54.4 -> 26.4/73.4, prairie
+1.10/51.9 -> 24.9/67.5, badlands 1.76/8.08 -> 4.24/7.17. Stand trees within -7%
+(southpines, lowgulf) to +6% (prairie) of 130 on every landscape; all plants
+within +4%. 18 holes: Pacific Northwest stand trees 4147 -> 4037, Seaside
+2293 -> 2328. The wait for an 18-hole course (tools/gen-time.mjs, three seeds,
+against a frozen 130): Mountain 5.82 -> 5.97 s, Pacific Northwest 5.61 -> 5.89
+s, Seaside 5.30 -> 5.63 s (3 to 6% longer). Frames not measured.
+
+Why woodsStep does not reach the 1.5 target: its near band is 10 to 40 m, and
+10 to 25 m can never hold a stand, so with woods evenly spread beyond the
+clearance the stands alone read about 2; only the open scatter (step 2) and a
+clearance sitting at 25 m pull it lower. The clearance's open share was cut
+for that (smooth from .55-.68 to .62-.72: woodsStep median 2.45 -> 2.26
+round to round), and the clearance ramp's penalty dropped to 0.
+
+Tried and dropped: (1) keeping the old rim in a 45 +- 25 m strip at the
+property line: it held 18% of the property, put the woods' weight 100 to 200 m
+from play (Hawaiian Resort's woods covered 0.71 of the ground there against 0.17 at 25 to 40 m) and its
+inner edge ran straight beside the line; a 25 +- 12 m strip still drew a
+straight edge, so the line became a lean in the score. (2) A single
+count factor for every landscape left Classic Parkland 15% short (its dense
+open scatter refuses broad crowns near play), hence `fill`. Seen: Mountain,
+Pacific Northwest, Seaside Links (gorse in drifts between holes, no belt along
+a fairway) and Classic Parkland, from above. A straight clear strip on the
+Pacific Northwest's west side, in both rounds, is not traced.
+
+The session's own readings of this step (9 December 2026, seed FAIRWAY, nine
+holes, the fixed `corridors` command): `woodsStep` under 2 on seven
+landscapes and 2.2 to 3.2 on eight (Seaside 23.0 to 3.24, Prairie skipped to
+3.12), against a working target of 1.5 that needs the open scatter's step;
+`standByD` 0.70 to 0.80 everywhere (it was 0.84 to 0.98). On the open
+landscapes tall plants now stand much nearer play: within 10 to 40 m of a
+hole, Prairie 1.1 to 24.9 a hectare, Seaside 4.7 to 26.4, the Badlands 1.8
+to 4.2. Pictured from above and from a tee on Prairie and Seaside: copses and
+gorse in drifts, no belt along a hole, so no landscape was given a wider
+clearance; that is the owner's to overrule. NOT checked: that every browser
+engine plants the same trees (`tools/layout-engines.mjs`, not run since
+generator 124). The new field itself uses no sine, cosine or tanh, but the
+country's cover it reads (surround.js `coverField`) keeps one sine, and it
+now decides where trees that stop a ball stand.
+
 #### A boulder's collider stood on its centre's ground (9 December 2026; no generator number)
 
 tests/obstacle-collision, *a ball rolled into a boulder does not pass through

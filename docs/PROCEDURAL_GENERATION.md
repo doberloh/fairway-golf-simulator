@@ -629,6 +629,19 @@ jittered grid every 8-11 m, by the rules every tree obeys, with crowns
 allowed to close and trees 1.2 times the open scatter's size (generator 40). Hashed, not drawn: nothing else on the course is decided
 differently. Under each stand an understory of shrubs and ferns is planted from a grid of its own (generator 42). The Giant Redwood (already a grove) and the range have none.
 
+**Since generator 131 (piece 6, part 2, step 1) the woods are set by the land,
+not by the distance to a hole.** The rim and the patches above described the
+woods to 130; they ran parallel to every hole and traced the routing from the
+air. Now each stand site is scored by the country's own cover (the far woods'
+pattern, surround.js `coverField`), broad drifts, finer clumps, how far it
+lies in a hollow below the ground 60 m round it, the land's `treeKeep`, and a
+lean toward the property line, and the best-scored sites are planted, as many
+as the old rim would have planted on the same course (stands.js
+`landStandField`, `standCut`; `STAND_FIELD`). The distance to a hole enters
+only as a clearance: no stand tree nearer play than 25 m, and that clearance
+wanders on a 140 m noise up to about 100 m, so the woods come close in places
+and stand back in others. The understory and the groves follow.
+
 ## The world round the holes (generator 55)
 
 Architect's pieces, on every generated course but the driving range since 2

@@ -884,7 +884,10 @@ const LAND = {
   // so the far paint moves no more than floor.js NATIVE_CAP toward the leaf
   // (tests/carpet-wiring.test.mjs). PLACED.
   carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grasstallfescue', far: .4}, colonyShapes: 2},
-  stands: {...TRAITS.northeast.stands, edge: 95, wobble: 30, patch: .05, near: 70, spacing: 13, share: .8,
+  // `fill` (generator 131, stands.js STAND_FIELD): the woods set by the land come nearer play here
+  // than the rim did (95 m), where the dense open scatter leaves a broad crown less room, so 15% of
+  // the sites the rim would have planted were refused; asked for 18% more to hold the count. PLACED.
+  stands: {...TRAITS.northeast.stands, edge: 95, wobble: 30, patch: .05, near: 70, spacing: 13, share: .8, fill: 1.18,
    plants: [['whiteoak', .4], ['pinoak', .24], ['parkmaple', .24], ['parkpoplar', .05], ['norwayspruce', .03], ['parkelm', .04]]},
   plants: [['whiteoak', .3], ['pinoak', .2], ['parkmaple', .24], ['parkpoplar', .09], ['parkelm', .07], ['norwayspruce', .06], ['shrub', .04]],
   ui: {panel: 'rgba(14,32,20,.88)', a1: '#bbf7d0', a2: '#166534', hot: '#fde68a', soft: '#b6d4bc', onHot: '#0a1f10'},
