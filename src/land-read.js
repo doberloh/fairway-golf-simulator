@@ -2,9 +2,10 @@
 // docs/studies/fairway-1-0/PIECE-6-PART-1-PLAN.md, local, sections 1.1 and 4).
 // The land model (land-shape.js) read on a grid before any hole exists, and
 // where on it a tee, a landing area and a green would sit well. The hole
-// finder (not built yet) searches these grids.
+// finder (src/hole-finder.js) searches these grids.
 //
-// UNWIRED: nothing in the game calls it yet.
+// WIRED since generator 106: hole-finder.js `layoutHoles` reads the land with
+// it for every generated course (course.js `layoutCourse`).
 //
 // `readLand(model, box, cell = READ_CELL)` returns
 //   {x0, z0, cell, nx, nz, pad, box,

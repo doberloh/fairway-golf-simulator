@@ -31871,6 +31871,35 @@ green or tee between it and the top (which hole's was not looked at), so the
 150 m reach can just reach across mown ground, rarely. Out of 5,400-9,700 plants a course. The ground
 pins (old-path-pin) do not hash trees and did not move.
 
+#### The straight edge on a Badlands bank (no generator number)
+
+9 December 2026. The capture `h3-edge` (Badlands, FAIRWAY, 9 holes, hole 3,
+camera 140 m along and 34 m across, looking at the pin) shows a straight
+upright edge on the bank: clay on one side, dark green on the other. Read
+first as the drawn shadows' reach, then (the brief for 131) as 127's opening
+of standing rock cut off at a hole's end. **Neither.** Rays cast from the
+view's camera (1600 x 900, vertical field 53 degrees) hit the line at the
+hole's corridor edge, `nearest().d` = 0, local x 34.2, world about (285.7,
+72-75): inside it is the corridor's semi-rough lying on the bank's lower face
+(slope 0.46-0.49; the clay field 0.70-0.83); outside, at `d` 0 to 0.5 m,
+clay. The camera stands on that edge and looks 7 degrees off the hole's line,
+straight down it, so the edge reads upright.
+
+Which rule draws each side: the clay is the `badlands` recipe's slope face
+(landforms.js), every gate open on a `standing` record (carry-ground.js
+`carryRule`: no hard kind kept back, no end, no box); the semi-rough is the
+corridor's own (course.js `surface()` asks the wild ground only of rough,
+after `localSurface`). So 127 already brings the clay to the mown grass; the
+line is the semi-rough's straight edge where a corridor climbs a face.
+
+Extent (2 m grid, points where the clay field is past half under mown
+ground): FAIRWAY 9, semi-rough 183 of 7,292 and fairway 105 of 17,826 (holes
+3, 4, 5, 9); FAIRWAY 18, 118 of 14,548 and 93 of 34,227. Mountain (also
+`standing`) not measured. Not changed: rock inside the corridor is rock on
+mown ground; a shorter gate for standing rock alone puts rough back on the
+face (against 127); keeping the corridors off the faces belongs to the hole
+finder or the land. Left for the owner.
+
 ### Tee complexes
 
 **Types on real courses.**

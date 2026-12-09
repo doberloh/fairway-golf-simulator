@@ -2,7 +2,7 @@
 // docs/studies/fairway-1-0/PIECE-6-PART-1-PLAN.md, local, sections 1.1-1.3
 // and 1.7). The land is given its features -- valleys, shelves, hollows --
 // before any hole exists, and the holes are found on it later
-// (src/land-read.js reads it; a hole finder, not built yet, will use that).
+// (src/land-read.js reads it, and src/hole-finder.js searches that reading).
 //
 // WIRED since generator 106 (step 6) on the land-first landscapes
 // (biomes.js `landFirst`: Classic Parkland, Seaside Links, Desert Mountain
@@ -11,7 +11,8 @@
 // it, and `land` is its `full` with no easing under the holes (step 7,
 // generator 107). Each landscape's `relief` record is in its biomes.js
 // entry. course.js still keeps its own copies of the lines mirrored here for
-// every other landscape (listed at each mirror below).
+// the driving range alone, the one hole not laid land first (step 11, 9
+// December 2026; listed at each mirror below).
 //
 // `landModel(bio, s)` returns
 //   macro(x, z)   metres: everything with a wavelength of about 60 m or more --

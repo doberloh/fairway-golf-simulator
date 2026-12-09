@@ -2496,13 +2496,30 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         and more from the eye, so it is the far shadows; routed, the
         formations beside a hole were lowered and it did not show.
         **The straight upright edge beside hole 3 is not a shadow** (it
-        is still there with the ground casting none): it is where the
-        clay stops and rough begins on the bank, along a straight line
-        across the hole. The session's reading, not traced: the rule
-        that opens the formation's rock (generator 127) stops at the
-        end of a hole's own length, so a formation past a tee or a
-        green is still rough-painted. To trace and fix (generation, so
-        its own generator number).
+        is still there with the ground casting none). **Traced 9
+        December 2026: it is the hole's own corridor edge, not the
+        carry rule** (the reading that 127's opening stops at a hole's
+        end was wrong: on a `standing` record every gate is open
+        everywhere, with no end and no box). The view stands 34 m
+        across, on the corridor's outer edge, looking 7 degrees off the
+        hole's line, so it looks straight down the edge. The
+        corridor's semi-rough there lies on the bank's lower face
+        (slope 0.46-0.49, where the clay field reads 0.7-0.8); outside
+        the edge the clay starts at once (course.js `surface()` asks
+        the wild ground only of rough, so mown ground keeps its kind
+        whatever the field says). So the line is the semi-rough's
+        straight edge climbing a face, and 127's rule already brings
+        the clay to the mown grass there. On FAIRWAY's nine, 183 points
+        of semi-rough and 105 of fairway (2 m grid, of 7,292 and
+        17,826) stand where the clay field says face, on holes 3, 4, 5
+        and 9; FAIRWAY's 18, 118 and 93. Mountain (also `standing`)
+        not measured. **Not fixed; a choice for the owner**: rock
+        inside the corridor would be rock on mown ground; a shorter
+        gate for standing rock puts a strip of rough back on the face,
+        against 127; keeping corridors off the faces is the hole
+        finder's or the land's work (hole-finder.js, landforms.js).
+        RESEARCH, *The straight edge on a Badlands bank (no generator
+        number)*.
       - **About one Badlands course in ten has its holes searched for
         twice** (the finder's rung 4: the first search fails and the
         whole search is run again in a box 25% wider): 8 of 80 on
@@ -2525,11 +2542,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - **Two things seen in the finished pictures, neither looked
         into** (the looks page, *the Badlands as committed*): at hole
         3's fairway edge on FAIRWAY's nine, a straight upright edge
-        where a formation's cast shadow starts on the bank (the grass
-        is the same hue on both sides and the dark side runs into the
-        shadow, so it is read as the reach of the drawn shadows, now
-        that tall land stands beside a hole; not proven, and drawing
-        code if it is to change), and the hatched dark patches showing
+        on the bank (first read as the drawn shadows' reach; since
+        traced to the corridor's semi-rough edge on the face, above),
+        and the hatched dark patches showing
         on a grass-painted steep hill as well as on clay. On W01's 18
         from above, a round clearing inside a formation, away from the
         holes.
