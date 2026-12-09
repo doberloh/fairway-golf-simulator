@@ -857,7 +857,16 @@ export const SCHEMA_VERSION=52;
 //     `h.rockLimit`, owner's answer of 9 December 2026); the fairway never narrows. Fairways, greens,
 //     tees, bunkers and water do not move; planting follows the new bytes. The range and built
 //     courses do not move.
-export const GENERATOR_VERSION=133;
+// 134: piece 6, part 2, the owner's answer B of 9 December 2026 ("Let the edge move in as well as
+//     out"): on the two deserts the floor's gate (the lawn's edge; waste and rock keep theirs) is
+//     lowered by its room past the corridor envelope (Desert Mountain 2 m, Desert Resort 8 m;
+//     course.js `DESERT_LAWN`, PLACED) where every reader takes it, and the rag's bake steps back
+//     from the lowered gate through a rational bias, so the lawn's edge moves in and out about the
+//     132 line with about its area. Rock, fairways, greens, tees, bunkers and water do not move; no
+//     rough is added round the tees (a texel of desert may pass a nose's tip); planting reads the
+//     old gates, and a plant the new ground refuses is dropped. Every other landscape, the range
+//     and built courses do not move.
+export const GENERATOR_VERSION=134;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

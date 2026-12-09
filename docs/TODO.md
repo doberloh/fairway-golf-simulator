@@ -2768,7 +2768,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - [ ] **Step 4, ragged rock and lawn edges, and the formation
         over the first cut (generator 133), committed (da64c640), frames
         measured level on both deserts on every tier, not played.** Rock held back and the desert lawns' edges step back
-        from play by up to 14 m on a 70 m noise, never nearer; on the
+        from play by up to 14 m on a 70 m noise, never nearer (the
+        desert lawn's edge moves in too since generator 134, below); on the
         Badlands and Mountain the first cut stops where the formation's
         rock begins (course.js `ROCK_RAG`, `formationCut`; RESEARCH,
         *Ragged rock and lawn edges*). Seen from the air and one tee on
@@ -2786,9 +2787,23 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         the work page, 9 December 2026, asked whether the desert lawn
         should only grow: "B: Let the edge move in as well as out (less
         lawn in places and more desert; a stronger effect, about the
-        same grass as before)".** Owed: that change on the two deserts
-        (rock still never nearer; the tees untouched), and the part's
-        whole test and smoke runs.
+        same grass as before)".** That change is built (generator 134,
+        below). Owed: the part's whole test and smoke runs.
+      - [ ] **The desert lawn's edge moves in as well as out (generator
+        134), built, not committed, not played.** On Desert Mountain and
+        Desert Resort the floor's gate (the lawn's edge) is lowered 2 m
+        and 8 m where every reader takes it, and the rag's bake steps
+        back from the lowered gate, so the lawn's edge moves from 2 m
+        (7 m) in to about 4.4 m (3.5 m) out of the 132 line, the lawn's
+        area within about 3% of 132's; at least 2 m (7.5 m) of rough always
+        lies past the corridor envelope; rock and waste as at 133; no rough
+        added round the tees, a texel of desert may pass a nose's tip
+        (course.js `DESERT_LAWN`; RESEARCH, *The desert lawn's edge
+        moves in as well as out*). To check: from the air the edge
+        narrows as well as widens; no rough round a desert tee; a ball
+        where the paint narrows the lawn lies on desert; the map, the
+        paint and the lie agree there. Owed: the owner's look, the
+        frame job with the part (no shader change, expected level).
       - **Step 5, the small plants' edges, tried once and dropped (9
         December 2026; no generator number, the code is as at 133).** A
         wandering gap for the tall grass's colonies made no difference

@@ -32381,8 +32381,9 @@ unchanged, and on the deserts each wild fragment now makes the third
 layer's one field fetch it skipped before (and the field texture is
 the atlas's size, about 4 MB, instead of one texel). The lie reads it in
 `wildGround`'s floor line, the carpet in `groundShareAt`. Bytes are only
-scaled down, so rock only steps back from play and a desert lawn only
-widens; nowhere is either nearer than at 132. Every hole's nose (round
+scaled down, so rock only steps back from play and (at 133; since 134 see
+*The desert lawn's edge moves in as well as out*, below) a desert lawn only
+widened; nowhere was either nearer than at 132. Every hole's nose (round
 the tees, to the fairway; its bonus over 0 measured from that hole, not
 only the nearest) and two texels round it are not touched: without that,
 a neighbouring hole's widened lawn reached behind a Desert Mountain tee.
@@ -32513,6 +32514,117 @@ come from the woods, the first cut and the held-back ground (steps 1, 3 and
 4). The change is kept as a patch at
 `docs/studies/fairway-1-0/part-2-step-5-dropped.patch` (local). The gauge is
 in the session's scratch folder and is not kept.
+
+#### The desert lawn's edge moves in as well as out (piece 6, part 2; generator 134)
+
+The owner, the work page, 9 December 2026, asked "On the two deserts the
+lawn's edge is now uneven, and the lawn only ever grows. Right?": "B: Let
+the edge move in as well as out (less lawn in places and more desert; a
+stronger effect, about the same grass as before)".
+
+Why the bake alone could not: it multiplies a byte by at most 1, and every
+reader multiplies the byte by its own gate, so a byte can only step the
+desert back from play. What was built (course.js `DESERT_LAWN`,
+`desertLawnOf`, the lowered `wildRecipe`, and the lowered branch of the
+`ROCK_RAG` bake):
+
+- **The floor's gate lowered where every reader takes it.** On a `gates`
+  record (Desert Mountain, Desert Resort) the hardpan floor -- the lawn's
+  edge on both; the waste lies beyond it, and rock is `HARD_GROUND` -- has
+  its gate's `near` lowered by `L` = `near - DESERT_LAWN.near`, at most
+  `DESERT_LAWN.in`: Desert Mountain 2 m (gate 2 + 4), Desert Resort 8 m
+  (14 + 3). Waste and rock keep their gates and the 133 outward-only rag.
+  The lowered gates are `wildRecipe.gates`, which the lie
+  (`surface` through `wildGround`) and `world.wildGates` read; the ground
+  shader's `wildGateA/B/F` uniforms (every tier, and the Phone's painted
+  ground, which runs the same program), the carpet's `groundShareAt` and
+  the map (which reads `surface`) take that. Grepped: nothing else reads a
+  desert's gates. `carryRule` (the nose's `lawn`, `lawnW`, `carryLawn`)
+  and the planting (`plantSurface`) keep reading the landform's own gates.
+- **The bake steps back from the lowered gate**: byte times (wanted gate
+  over the gate the readers take), wanted = the lowered gate read at
+  `d - 14 m x b(r)`, `r` the 133 rag and `b(u) = u / ((1/t - 2)(1 - u) + 1)`
+  (Schlick's bias: rational, no pow), `t = centre x L / 14`. The edge then
+  lies `14 b(r) - L` from the 132 line: Desert Mountain from 2 m in to
+  about 4.4 m out (mostly in, bulges out where the noise is high), Desert
+  Resort from about 7 m in to 3.5 m out.
+- **The noses**: every nose texel and `ROCK_RAG.keep` round it, which 133
+  left untouched, is now baked to the old gate over the lowered one at the
+  readers' own distance (the nearest hole's `d` plus its bonus), so the
+  readers see the 133 value at each texel centre. That alone left rough
+  between texels round the tees: near the nose's tip the bonus rises
+  steeply (the quarter ellipse is vertical there), from 32 m to 54 m
+  across 3 m on Desert Resort, so a byte cut to suit its own centre took
+  the desert from a point a metre away (tests/ragged-edges). So in a nose
+  texel the byte keeps the largest such ratio over the eight points a
+  texel round it that lie in a tee block (bonus at `CARRY_NOSE_OPEN` or
+  more) and were desert at 133. No rough is added round the tees; a
+  texel of desert can pass the tip's rim where 133 had rough (counted
+  by the test with the rim's changes, at most 2% of the nose's samples).
+- **The minimum lawn** is the lowered gate itself: `DESERT_LAWN.near` 0,
+  so the floor's gate never opens inside the corridor envelope (`h.width +
+  semiRough`), and the desert's 0.5 lies at least the lowered gate's
+  middle past it: Desert Mountain 2 m, Desert Resort 7.5 m. The first cut
+  (narrowed to 0.4 of its width by `semiCutOf`, never past the envelope)
+  and a green's collar are mown surfaces, which the wild ground never
+  takes (rough only); so there is always that much rough, or more, between
+  them and the desert. Enforced by the gate in every reader, not by the
+  byte -- except in a nose (behind each nose's base, so a fairway's first
+  stretch), where the readers take the lowered gate at `d + bonus` and
+  only the nose's bake (the old gate over the lowered one) holds the
+  desert back, to texel accuracy; the test checks the minimum outside the
+  noses only.
+- The Rough border setting leaves a desert as it is, as since generator
+  124 (tests/band-open: the deserts are the same with it on or off).
+  First built with no lowering under the setting; that broke that test and
+  was taken out.
+- **Plants**: the planting reads the old gates (`plantSurface`), so no
+  stream moves; a plant the lowered ground refuses is dropped as on the
+  open records (`refusedNow`, now `carry.open || deserted`). With the
+  floor alone lowered none was dropped on the courses measured (hardpan
+  takes trees); with waste lowered too a Desert Mountain creosote stood
+  on waste (tests/landforms) until this drop.
+
+PLACED: `near` 0 m, `in` 8 m, `centre` .6 (tuned once, with waste then
+lowered too: 1 gave Desert Mountain +7.0% lawn, Desert Resort +0.5%; .9
++6.1% and -0.1%; .3 Desert Mountain -2.0%; .6 +2.5% and -2.1%), the
+tee-block footprint (eight points a texel round, bonus at
+`CARRY_NOSE_OPEN`).
+
+Measured (seed FAIRWAY, 9 holes, every 2 m over the wild field; the long
+grass on High; a scratch gauge, not kept):
+
+| | lawn at 132 | 133 | 134 | long grass clumps 132 / 133 / 134 |
+|---|---|---|---|---|
+| Desert Mountain | 48,952 m2 | 64,896 (+32.6%) | 50,076 (+2.3%) | 0 / 0 / 0 |
+| Desert Resort | 109,768 m2 | 120,376 (+9.7%) | 106,176 (-3.3%) | 72 / 99 / 72 |
+
+Other courses, the lawn against the even band (`ragOff`): seed alpha
+Desert Mountain -1.0%, Desert Resort -7.5%; seed breeze -0.7%, -5.4%;
+FAIRWAY on 18 holes +1.5%, -4.1%. Desert Resort runs a little short of
+132's lawn on most courses: `centre` was tuned on one, and a little more
+(about .7, not tried) would centre it at some cost on Desert Mountain.
+
+Desert Mountain's lawn carries no long grass: its grass is the carpet,
+drawn by area, so its lawn area stands for it. Trees (4,897 and 6,309)
+and stones (385 and 351) are the same at 132, 133 and 134.
+
+Dead ends: the symmetric shape (`centre` 1 with the edge spread evenly
+about the 132 line) could move Desert Mountain only 1.6 m either way, its
+lawn being 4 m wide past the envelope: weaker than 133's, the opposite of
+the owner's "a stronger effect"; the bias puts the inward move where the
+noise is low and bulges out where it is high. Even so the edge's range is
+smaller than 133's (1.4 to 12.6 m out): Desert Mountain 2 m in to about
+4.4 m out, Desert Resort about 7 m in to 3.5 m out. The minimum lawn and
+the area held together set that; a wider range is the owner's call. Waste lowered with the
+floor (first built so): between texels round the tees hardpan turned to
+waste (tests/ragged-edges), as the waste's own field has a pattern the
+nose's ratio cannot carry through the filter; the floor is the lawn's
+edge alone, so waste was left at its 133 gate. A first fix for the tees
+that kept the larger ratio of the nose's own hole wherever a nose texel's
+nearest hole was another took 23% of Desert Resort's lawn (a nose's
+texels run 60 m across, beside the next hole's fairway) and was replaced
+by the tee-block footprint above.
 
 ### Tee complexes
 

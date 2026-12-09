@@ -668,9 +668,24 @@ Redwood Coast, and on the two deserts the rock, the waste and the floor that
 bounds the lawn -- reads its gate `ROCK_RAG.reach` (14 m) times a 70 m noise
 further out (course.js `ROCK_RAG`, PLACED), baked into the kind's byte of the
 wild field after the carry's bake (the desert floor gets a byte of its own,
-`wild.f`). The bytes are only ever scaled down, so rock only steps back and a
-desert lawn only widens; every hole's nose (round the tees, to the fairway)
-is left untouched, so the tees stay on desert. **On the Badlands and Mountain
+`wild.f`). The bytes are only ever scaled down, so rock only steps back;
+every hole's nose (round the tees, to the fairway) is left as it was, so the
+tees stay on desert. **Since generator 134 a desert's lawn edge moves in as
+well as out** (the owner's answer B, 9 December 2026): on Desert Mountain and
+Desert Resort the floor's gate (the lawn's edge; the waste and rock keep
+theirs) is lowered by its room past the corridor envelope, `L` (2 m and 8 m;
+course.js `DESERT_LAWN`, PLACED), where every reader takes it (`wildRecipe`,
+the world's `wildGates`), and the bake steps back from the lowered gate by 14 m
+times the noise through a rational bias, so the edge lies from `L` in to
+`14 - L` out of the generator-132 line, mostly in with long bulges out, the
+lawn's area within about 3% of 132's. No soft gate opens before the envelope, so
+at least the lowered gate's middle of rough (Desert Mountain 2 m, Desert
+Resort 7.5 m) always lies past the first cut's outermost line and round a
+green's collar (by the gate itself, except within a nose, where the nose's
+bake holds it to a texel). In each nose the bake writes the
+old gate over the lowered one, so no rough is added round the tees (a texel
+of desert can pass a nose's tip); planting reads the old gates, and a plant
+the lowered ground refuses is dropped. The Rough border setting leaves a desert as it is. **On the Badlands and Mountain
 (`standing`) the first cut gives way to the formation**: on each side of each
 hole, every metre, the semi-rough stops where the rock's own field reaches 0.5
 (course.js `formationCut`, `h.rockLimit`, read by `fairwayWidth`, the fairway

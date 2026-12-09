@@ -35,7 +35,7 @@ import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
 import {landformOf,wildField,wildGround,wildGate,wildAt,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,tideMarshOf,tideInlandOf} from './landforms.js';
 import {groveMask} from './groves.js';
-import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus,carryGates,carryOutline,outlineValue,openCarry,CARRY_FILL_ROOM,OUTLINE_RAMP,OPEN_GATE,HARD_GROUND} from './carry-ground.js';
+import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus,carryGates,carryOutline,outlineValue,openCarry,CARRY_FILL_ROOM,OUTLINE_RAMP,OPEN_GATE,HARD_GROUND,CARRY_NOSE_OPEN} from './carry-ground.js';
 import {standsOf,standSites,choose,landStandField,standCut,settleStands,STAND_FIELD} from './stands.js';
 import {coverField} from './surround.js';
 import {allows,isNatural} from './grounds.js';
@@ -327,8 +327,9 @@ function formationCut(holes,rockAt,semi){
 // above. Each such gate now reads `d - reach * r`, `r` 0 to 1 a long value noise (landforms.js
 // `fbm`, hashed, no sin or cos) through a rational squash (no tanh), baked into the kind's byte of
 // the wild field (`raggedGates`, course.js, after the carry's bake): the byte is multiplied by the
-// shifted gate, never by more than 1, so the rock and the desert floor only ever step BACK from
-// play -- nearer than at 132 nowhere -- and the desert's lawn only ever widens. The desert floor has
+// shifted gate, never by more than 1, so the rock only ever steps BACK from play -- nearer than at
+// 132 nowhere. (At 133 the desert's lawn only widened too; since 134 a desert's soft gates are
+// lowered first, `DESERT_LAWN` below, so its lawn's edge moves in as well as out.) The desert floor has
 // no field of its own, so it gets one here (`wild.f`, 255 away from the holes), which the ground
 // shader reads through its third layer's field fetch (ground.js `wildFieldC`), the lie through
 // `wildGround`, the carpet through `groundShareAt`. Round the tees (the nose), on a rock tee's
@@ -341,6 +342,43 @@ function formationCut(holes,rockAt,semi){
 // 40 m, past it).
 export const ROCK_RAG={reach:14,wave:70,spread:.06,keep:2};
 const CARRY_NOSE_ROOM=60;
+// THE DESERT LAWN'S EDGE MOVES IN AS WELL AS OUT (generator 134; the owner, the work page, 9 December
+// 2026, asked whether the deserts' lawn only ever grows: "B: Let the edge move in as well as out (less
+// lawn in places and more desert; a stronger effect, about the same grass as before)"). On the two
+// deserts (`side: 'gates'`) the bake above can only multiply a byte down, so it steps the desert back
+// from play and never nearer. So the desert FLOOR's gate (the lawn's edge; waste beyond it and the
+// HARD_GROUND rock keep their gates and stay outward only) is lowered by `L` metres where every reader takes it
+// (course.js `wildRecipe`: the lie, `world.wildGates`: the ground shader's gate uniforms on every tier
+// and the Phone's painted ground, the carpet and the map), and the bake steps back from the lowered
+// gate by `r`, so the lawn's edge lies `r - L` from the generator-132 line: from `L` in to `R - L`
+// out. `L` is the floor gate's room, `near - DESERT_LAWN.near`, at most `DESERT_LAWN.in` (Desert
+// Mountain 2 m, its floor's gate 2 + 4; Desert Resort 8 m, its 14 + 3). THE MINIMUM LAWN
+// is the lowered gate itself: the floor's gate opens no nearer than `DESERT_LAWN.near` metres past the corridor
+// envelope, so in every reader the desert's 0.5 lies at least `near + ramp/2` past it (Desert Mountain
+// 2 m, Desert Resort 6 + 1.5 m), never on the first cut however narrow (`semiCutOf` keeps it inside
+// the envelope; the wild ground is rough-only) or a green's collar -- except within a nose, where
+// the readers add the nose's bonus and the nose's bake alone holds it, to a texel. `r` is `ROCK_RAG.reach` times the
+// rag through a rational bias (`u / ((1/t - 2)(1 - u) + 1)`, no pow) whose middle is `t = centre x L /
+// reach`: mostly in, out in long bulges up to `R - L`, the lawn's area about 132's, `centre` the one
+// constant tuned (RESEARCH, *The desert lawn's edge moves in as well as out*). The
+// nose (every hole's, and `ROCK_RAG.keep` texels round it) is baked back to the old gate (its byte the
+// old gate over the lowered one, and in a tee block the largest of that a texel round, so the filter
+// keeps the desert), so round the tees no rough is added; a texel of desert may reach past the
+// tip's rim where 133 had rough. The Rough border setting
+// leaves a desert alone, as since 124. PLACED: `near` 0, `in` 8 m; `centre` .6, tuned once so both
+// deserts' lawn (seed FAIRWAY, 9 holes) is within 3% of 132's (1 gave Desert Mountain +7%).
+export const DESERT_LAWN={near:0,in:8,centre:.6};
+// The channels a desert lowers (the floor) and by how much: `{chs, L}`, or null.
+function desertLawnOf(landform,carry){
+ if(!carry?.nose||!landform?.gates)return null;
+ // The floor only: it is the lawn's edge on both deserts (waste lies beyond it), and its byte has no
+ // pattern of its own, so a nose's bake can give it back its old gate; waste lowered too switched
+ // hardpan to waste round the tees between texels (tests/ragged-edges), and is left as at 133.
+ const chs=['floor'].filter(ch=>{const k=landform.kinds?.[ch],g=landform.gates[ch];return k&&g&&g!==OPEN_GATE&&carry.kinds?.has(k)&&!HARD_GROUND.has(k);});
+ if(!chs.length)return null;
+ const L=Math.min(DESERT_LAWN.in,...chs.map(ch=>landform.gates[ch].near-DESERT_LAWN.near));
+ return L>0?{chs,L}:null;
+}
 // THE LOWCOUNTRY'S INLAND CREEKS' GATE FROM PLAY (generator 122): 0 within `clear[0]` m outside a
 // hole's corridor envelope (`nearest().d`), opening over `clear[1]` m. course.js `land` lays the
 // creeks (landforms.js `tideInlandOf`) through it; tests/turf-ease reads the same function.
@@ -3089,7 +3127,13 @@ export function* generateWorldSteps(settings={},options={}){
  // from the fairways") opens at any distance; the hard ones keep their gates and read the nose, as at
  // 122. The planting reads the landform's own (`plantSurface`). world.wildGates hands the same to
  // the shader's gate uniforms and the carpet.
- const wildRecipe=carry?.open?{...landform,gates:carryGates(landform,carry)}:landform;
+ // A DESERT'S FLOOR GATE LOWERED (generator 134; `DESERT_LAWN`, at the top of the file): on the
+ // record whose floor fills the strip, not with the rag off (a caller's switch); the Rough border
+ // setting leaves a desert as it is (tests/band-open). `carry`, `lawnW` and `carryLawn` keep reading
+ // the landform's own gates, so every nose is shaped as at 133; the planting reads them too
+ // (`plantSurface`), so nothing is planted nearer, and a plant the lowered ground refuses is dropped.
+ const deserted=landFirst&&wild&&!s.ragOff&&bio.carry?.side==='gates'?desertLawnOf(landform,carry):null;
+ const wildRecipe=carry?.open?{...landform,gates:carryGates(landform,carry)}:deserted?{...landform,gates:{...landform.gates,...Object.fromEntries(deserted.chs.map(ch=>[ch,{...landform.gates[ch],near:landform.gates[ch].near-deserted.L}]))}}:landform;
  const fillCh=carry?.fill?['a','b','c'].find(k=>landform.kinds?.[k]===carry.fill&&wild[k]):null;
  // A carry on a fill record is a nose since generator 121 (`side: 'tees'`), its strip the outline:
  // only an outlined carry is baked, over the outline's own box, and the outline's value is KEPT
@@ -3159,18 +3203,47 @@ export function* generateWorldSteps(settings={},options={}){
     keep=new Uint8Array(Sx*Sz);const K=R.keep;
     for(let j=0;j<Sz;j++)for(let i=0;i<Sx;i++)if(nose[j*Sx+i])for(let b=Math.max(0,j-K);b<=Math.min(Sz-1,j+K);b++)for(let a=Math.max(0,i-K);a<=Math.min(Sx-1,i+K);a++)keep[b*Sx+a]=1;
    }
+   // A desert's lowered floor gate (`deserted`, DESERT_LAWN): its own reach, `r` through the bias
+   // whose middle is `t`, and the byte set to the wanted gate over the gate the readers take there.
+   const low=new Set(deserted?.chs||[]),orig=landform.gates||{};
+   const tl=deserted?Math.min(.95,DESERT_LAWN.centre*deserted.L/R.reach):0;
+   const bias=u=>u/((1/tl-2)*(1-u)+1),tsz=Math.max(2*ex/Sx,2*ez/Sz);
    const seen=new Uint8Array(Sx*Sz);
    for(const h of holes){
     let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
     for(let z=-pad;z<=h.length+pad+4;z+=4)for(const sd of [-1,1]){const zz=Math.min(z,h.length+pad),q=h.toWorld({x:h.center(clamp(zz,0,h.length))+sd*(h.width(clamp(zz,0,h.length))+s.semiRough+pad),z:zz});x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
     const i0=Math.max(0,Math.floor(((x0/ex)+1)*.5*Sx)),i1=Math.min(Sx-1,Math.ceil(((x1/ex)+1)*.5*Sx)),j0=Math.max(0,Math.floor(((z0/ez)+1)*.5*Sz)),j1=Math.min(Sz-1,Math.ceil(((z1/ez)+1)*.5*Sz));
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
-     const k=j*Sx+i;if(seen[k]||keep?.[k])continue;seen[k]=1;
+     const k=j*Sx+i,kept=!!keep?.[k];if(seen[k]||(kept&&!low.size))continue;seen[k]=1;
      if(!closed.some(ch=>data(ch)[k]>0))continue;
-     const x=((i+.5)/Sx*2-1)*ex,z=((j+.5)/Sz*2-1)*ez,n=nearest(x,z),r=R.reach*rag(x,z),po=perches.length?perchOpen(x,z):0;
+     const x=((i+.5)/Sx*2-1)*ex,z=((j+.5)/Sz*2-1)*ez,n=nearest(x,z),u=rag(x,z),r=R.reach*u,po=perches.length?perchOpen(x,z):0;
      for(const ch of closed){
       const d=data(ch);if(!(d[k]>0))continue;
+      if(kept&&!low.has(ch))continue;
       const kind=landform.kinds[ch],mine=!!carry?.kinds?.has(kind),bonus=mine&&carry.nose?carryBonusAt(n):0;
+      if(low.has(ch)){
+       // What the readers take here (the lowered gate, the nose's bonus added as they add it) and
+       // what is wanted: in a nose, the old gate as at 133; elsewhere the lowered gate stepped back
+       // by the biased rag, the nose's old opening kept where it reaches.
+       const dn=bonus>0?n.d+bonus:n.d,reads=Math.max(wildGate(dn,gates[ch]),po);
+       const want=kept?Math.max(wildGate(dn,orig[ch]),po):Math.max(wildGate(n.d-R.reach*bias(u),gates[ch]),bonus>0?wildGate(dn,orig[ch]):0,po);
+       let m=reads>0?Math.min(1,want/reads):1;
+       // ROUND THE TEES, THE LARGEST OVER THE TEXEL'S REACH: the filter reads this byte at points up
+       // to a texel away, where the nose's bonus may be much larger (its rounded tip rises steeply)
+       // or the nearest hole another. Of the eight points a texel round it, each in a tee block (its
+       // bonus at CARRY_NOSE_OPEN or more) and desert at 133 wants the old gate over the lowered one
+       // at its own distance, and the byte keeps the largest. The tees keep their desert (a texel of
+       // it may reach past the tip); the nose's sides are left at their own texel's value.
+       if(kept&&m<1)for(let b=-1;b<=1&&m<1;b++)for(let a=-1;a<=1&&m<1;a++){
+        if(!a&&!b)continue;
+        const px=x+a*tsz,pz=z+b*tsz,pn=nearest(px,pz),pb=mine&&carry.nose?carryBonusAt(pn):0;
+        if(pb<CARRY_NOSE_OPEN)continue;
+        const pd=pn.d+pb,pp=perches.length?perchOpen(px,pz):0,pw=Math.max(wildGate(pd,orig[ch]),pp),pr=Math.max(wildGate(pd,gates[ch]),pp);
+        if(pr>0&&pw>=.5)m=Math.max(m,Math.min(1,pw/pr));
+       }
+       if(m<1)d[k]=Math.floor(d[k]*m);
+       continue;
+      }
       // The nose's own opening is kept whole (`bonus`: round the tees, to its base), so the rag
       // never closes what the nose opens; the rag reads the plain distance.
       const m=Math.max(wildGate(n.d-r,gates[ch]),bonus>0?wildGate(n.d+bonus,gates[ch]):0,po,mine?carryAt(n):0);
@@ -3935,7 +4008,9 @@ export function* generateWorldSteps(settings={},options={}){
  // Homes keep the 122 surface's say (a house is laid with its streets; none was found standing on
  // ground the real surface refuses in the courses checked: RESEARCH, generator 123).
  const refusedNow=(x,z,what)=>allows(plantSurface(x,z),what)&&!allows(surface(x,z),what);
- if(carry?.open){
+ // A desert's lowered floor gate (generator 134, `DESERT_LAWN`) brings the desert nearer than the
+ // planting's gates: the same drop, where the ground refuses a plant.
+ if(carry?.open||deserted){
   for(let i=trees.length-1;i>=0;i--)if(refusedNow(trees[i].x,trees[i].z,'trees'))trees.splice(i,1);
   for(let i=rocks.length-1;i>=0;i--)if(!rocks[i].feature&&refusedNow(rocks[i].x,rocks[i].z,'boulders'))rocks.splice(i,1);
  }

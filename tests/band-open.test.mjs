@@ -298,7 +298,9 @@ test('the shader\'s gate uniforms and the carpet read the world\'s gates, as the
  assert.match(veg, /const gate3=lfGates\?\.\[c\],/);
  assert.ok(!/lf\.gates/.test(veg), 'no reader of the landform\'s own gates left in vegetation.js');
  const course = src('course.js');
- assert.match(course, /const wildRecipe=carry\?\.open\?\{\.\.\.landform,gates:carryGates\(landform,carry\)\}:landform;/);
+ // Since generator 134 a desert's soft gates are lowered there too (course.js DESERT_LAWN), so every
+ // reader still takes one value.
+ assert.match(course, /const wildRecipe=carry\?\.open\?\{\.\.\.landform,gates:carryGates\(landform,carry\)\}:deserted\?\{\.\.\.landform,gates:/);
  assert.match(course, /wildGround\(wild,plants\?landform:wildRecipe,/);
  assert.match(course, /wildGates:wildRecipe\?\.gates\?\?null,/);
 });

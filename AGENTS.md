@@ -189,6 +189,12 @@ RULES_HISTORY.md, *The 1.0 work*.
   distance it had before the band went. **The two deserts keep their
   lawns** (the same day, on the page: "A: Yes, the deserts keep their
   lawns"; there the desert floor would replace all the rough). **The
+  lawn's outer edge moves in as well as out** (9 December 2026, on the
+  page, asked whether the desert lawn should only ever grow: "B: Let the
+  edge move in as well as out (less lawn in places and more desert; a
+  stronger effect, about the same grass as before)"): the lawn stays, with
+  a strip of rough always between the first cut and the desert, and
+  about as much of it as before; rock still never comes nearer. **The
   forward tee's longer carry over natural ground is left** (the same
   day: "A: Leave it: the natural ground is not interrupted, as I
   asked"), and is not raised again. **Only rock is held back** (the same
