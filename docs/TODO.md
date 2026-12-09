@@ -2752,7 +2752,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         woods-step reading still over 2 on six landscapes (the 10-25 m band
         can never hold a stand; step 2, the open scatter, is the rest).
       - [ ] **Step 3, the first cut's uneven width (generator 132),
-        built, not committed, not played.** The semi-rough beside each
+        committed (b348881c), not played.** The semi-rough beside each
         fairway wanders from 0.4 to 1.0 of the setting along the hole
         (course.js `semiCutOf`; RESEARCH, *The first cut's uneven
         width*). Seen from the air and one tee on Classic Parkland,
@@ -2764,6 +2764,26 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         held back as before. Owed: the owner's look, the part's whole
         test and smoke runs, the frame job (no shader change, so expected
         level).
+      - [ ] **Step 4, ragged rock and lawn edges, and the formation
+        over the first cut (generator 133), committed, frames not yet
+        measured, not played.** Rock held back and the desert lawns' edges step back
+        from play by up to 14 m on a 70 m noise, never nearer; on the
+        Badlands and Mountain the first cut stops where the formation's
+        rock begins (course.js `ROCK_RAG`, `formationCut`; RESEARCH,
+        *Ragged rock and lawn edges*). Seen from the air and one tee on
+        Desert Mountain, Badlands and Mountain (seed FAIRWAY); not seen
+        on the other twelve, nor on 18 holes. To check: a ball beside a
+        Badlands fairway at a formation's foot lies on the rock, and the
+        map shows no first cut there; no rough round a desert tee; the
+        paint and the lie agree at a ragged desert lawn edge. Owed: the
+        frame job (the deserts now make the third layer's field fetch,
+        and their lawns are wider: every tier, Phone included), the
+        owner's look (outward only, or a lawn whose inner edge also
+        moves in), the part's whole test and smoke runs, and a frame
+        reading of Mountain on Low and Phone, where the tall grass is
+        3.3% more triangles than before part 2 (tests/carpet-wiring's
+        pins on Mountain and Florida Palms were raised to the counts;
+        RESEARCH, *Ragged rock and lawn edges*).
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

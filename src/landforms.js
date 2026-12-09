@@ -1179,6 +1179,8 @@ export function wildGround(field, recipe, x, z, d, open = 0, carry = 0, carryKin
  // The third slot after b, so a and b keep every point they hold (Mountain's
  // rock and scree) and c takes only what would have been rough or straw.
  if (kinds.c && field.c && wildAt(field, 'c', x, z) * g(gates.c, kinds.c) >= .5) return kinds.c;
- if (kinds.floor && g(gates.floor, kinds.floor) >= .5) return kinds.floor;
+ // The floor's own byte (`field.f`, generator 133: course.js ROCK_RAG, its ragged lawn edge on the
+ // deserts), read as the shader reads it in the third layer's field; none: 1, as before.
+ if (kinds.floor && (field.f ? wildAt(field, 'f', x, z) : 1) * g(gates.floor, kinds.floor) >= .5) return kinds.floor;
  return null;
 }

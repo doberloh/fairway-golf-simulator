@@ -32360,6 +32360,92 @@ ground. Nothing else is harder.
 Dead ends: none tried. Not measured: frames (the shader and its table
 are unchanged in size; only the values move), and nobody has played it.
 
+#### Ragged rock and lawn edges, and the formation over the first cut (piece 6, part 2, step 4; generator 133)
+
+Until generator 132 every wild gate still closed along the holes -- bare
+rock and coral rock on the open landscapes and the Redwood Coast (the
+owner's "bare rock should stay back", 8 December 2026), and on the two
+deserts the rock, waste and floor that bound the lawn -- opened at one
+distance from the corridor envelope the length of every hole, so from
+above the rock's edge and the lawn's edge traced each hole.
+
+What was built (course.js `ROCK_RAG`, the bake after the carry's): each
+such gate now reads `d - 14 m x r`, `r` 0 to 1 from the landforms' value
+noise (`fbm`, 70 m, two octaves, hashed, no sin or cos) through a
+rational squash (`spread` .06: r about .1 to .9), baked as a multiplier
+into the kind's byte of the wild field. The desert floor had no byte (its
+paint was its gate alone), so it gets one, `wild.f` (255 away from play),
+which ground.js puts where Mountain's third slot goes (the field
+texture's green byte, `wildFieldC` on): the ground program's text is
+unchanged, and on the deserts each wild fragment now makes the third
+layer's one field fetch it skipped before (and the field texture is
+the atlas's size, about 4 MB, instead of one texel). The lie reads it in
+`wildGround`'s floor line, the carpet in `groundShareAt`. Bytes are only
+scaled down, so rock only steps back from play and a desert lawn only
+widens; nowhere is either nearer than at 132. Every hole's nose (round
+the tees, to the fairway; its bonus over 0 measured from that hole, not
+only the nearest) and two texels round it are not touched: without that,
+a neighbouring hole's widened lawn reached behind a Desert Mountain tee.
+Soft kinds whose gate is closed only by the Rough border setting keep
+their even band (that band is what the setting asks for).
+
+The formation over the first cut (course.js `formationCut`,
+`h.rockLimit`; the owner, the work page, 9 December 2026: "A: Yes: the
+first cut gives way to the formation, so the rock comes down to its base
+and the edge follows the rock (a ball there lies on clay)"): on a
+`standing` record (the Badlands, Mountain) each side of each hole, every
+metre along it, the first point out from the centre line where a hard
+kind's field reads 0.5 caps the semi-rough's width there, never below the
+fairway's own width (`fairwayWidth` at margin 0). The freed ground is
+rough, where the rock's open gate paints and plays it as rock. The
+fairway, the green's own collar and the cut's rounded ends do not move.
+
+PLACED, all of it: `reach` 14 m (the most the edge steps back), `wave`
+70 m, `spread` .06, two octaves, `keep` 2 texels round a nose, the nose
+search 60 m past the envelope; `FORMATION_CUT` .5 (the lie's and the
+paint's switch), `FORMATION_SPAN` 2 m (the limit is the least within 2 m
+along the hole, so the width table's 1 m rows do not step across the
+rock's edge), the 1 m step along the hole and 2 m search refined to
+0.5 m (`marshCut`'s). Outward only, where the part-2 plan recommended
+"the same average width": the stricter reading of "the deserts keep
+their lawns", the owner's to overrule.
+
+Gauge, generator 132 to 133 (seed FAIRWAY, 9 holes): the step in the
+natural ground (`groundStep`) Desert Mountain 59.70 to 37.21, Desert
+Resort 51.35 to 35.32, California Coast 9.45 to 9.09, Redwood Coast
+9.45 to 9.03, the rest level; the Badlands' cut spread 0.23 to 0.29;
+the woods step within 0.02 and trees and plants within 3 everywhere.
+The deserts' step is still the largest: their lawn's inner edge, at
+its old distance wherever `r` is small, still follows the holes; moving
+it in as well would narrow the lawn in places. The fingerprint moved
+on Redwood, Parkland, both deserts, the Pacific Northwest, California
+Coast and the Northern Woods (planting reads the same bytes); the
+Badlands and Mountain kept theirs (its samples miss the cut).
+`bench --tier quick`: rules all clear.
+
+Dead ends: the rag on every closed gate (the soft kinds too where the
+Rough border setting or `carryOff` closes them) broke the setting's band
+(tests/band-open, tests/carry-ground) and was narrowed to hard ground and
+the deserts; first built without the any-hole nose, which let a
+neighbour's lawn behind a tee (tests/ragged-edges). Not measured:
+frames (the deserts' extra fetch, the wider lawns' grass on every tier,
+the Phone's baked ground included); nobody has played it.
+
+**The tall grass on Low and Phone grew over part 2's steps, found here**
+(tests/carpet-wiring's pin on the colonies' triangles, seed `overhaul`, 9
+holes; the session ran the pin on archived trees of each commit). Mountain:
+214,868 when pinned at generator 128 (the pin held in part 1's whole run
+at 130), 219,732 at 131 (the woods set by the land: tall
+grass where a stand used to shade it out; +2.3%), 221,932 at 133 (steps 3
+and 4 together, not told apart; +3.3% in all). Florida Palms: 197,868
+until 131, 198,044 from 132 (the first cut narrower in places; +0.09%).
+The other four pinned landscapes are within their pins. The pin had gone
+red at step 1 and was not seen until step 4, because neither step's test
+list held that file (the part's whole run would have caught it). The
+colony code is unchanged; the pins are raised to the counts, as at
+generators 123 and 128, and what the extra costs a frame is for the part's
+frame job on Mountain's Low and Phone.
+
 ### Tee complexes
 
 **Types on real courses.**

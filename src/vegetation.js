@@ -876,7 +876,8 @@ function carpetPainter(view){
  const groundShareAt=(x,z,ground,surface)=>{
   const lie=surface===ground?1:0,c=chOf(ground);
   if(!c||!wild||Math.abs(x)>=wild.ex||Math.abs(z)>=wild.ez||(surface!=='rough'&&surface!==ground))return lie;
-  const gate3=lfGates?.[c],v=c==='floor'?1:wildAt(wild,c,x,z);
+  // The floor's own byte where it has one (`wild.f`, generator 133: the deserts' ragged lawn edge).
+  const gate3=lfGates?.[c],v=c==='floor'?(wild.f?wildAt(wild,'f',x,z):1):wildAt(wild,c,x,z);
   if(v<=.34&&c!=='floor')return lie;
   const s=wildSoft(v*gateOf(dAt(x,z),gate3,ground));
   return lie?Math.max(.5,s):Math.min(.49,s);

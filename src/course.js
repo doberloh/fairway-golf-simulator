@@ -33,9 +33,9 @@ import {teeOn} from './tees.js';
 export {BIOMES, biomeOf} from './biomes.js';
 import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
-import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,tideMarshOf,tideInlandOf} from './landforms.js';
+import {landformOf,wildField,wildGround,wildGate,wildAt,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,tideMarshOf,tideInlandOf} from './landforms.js';
 import {groveMask} from './groves.js';
-import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus,carryGates,carryOutline,outlineValue,openCarry,CARRY_FILL_ROOM,OUTLINE_RAMP} from './carry-ground.js';
+import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus,carryGates,carryOutline,outlineValue,openCarry,CARRY_FILL_ROOM,OUTLINE_RAMP,OPEN_GATE,HARD_GROUND} from './carry-ground.js';
 import {standsOf,standSites,choose,landStandField,standCut,settleStands,STAND_FIELD} from './stands.js';
 import {coverField} from './surround.js';
 import {allows,isNatural} from './grounds.js';
@@ -224,7 +224,14 @@ export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
  // (the fairway itself) is never touched. Never wider than `margin`, so the corridor envelope
  // (`h.width + semiRough`, which `nearest().d`, the gates and the lawns read) is unchanged.
  const cut=margin>0&&h.semiCut?margin*h.semiCut(side,z):margin;
- const w=((width*(1-blend)+neck*blend)*g+cut)*capFactor;
+ const bare=(width*(1-blend)+neck*blend)*g;
+ let w=(bare+cut)*capFactor;
+ // THE FORMATION WINS OVER THE FIRST CUT (generator 133; `formationCut`, below): on a landscape
+ // whose rock is formations standing beside the holes (biomes.js CARRY `standing`: the Badlands,
+ // Mountain) the semi-rough stops where the rock begins, on each side; the fairway itself (this
+ // function's own width at margin 0) never narrows. `uncut` (the turf mask) reads the widths the
+ // land was shaped on.
+ if(h.rockLimit&&margin>0&&!uncut)w=Math.max(fairwayWidth(h,z,0,side),Math.min(w,side?h.rockLimit(side<0?-1:1,z):Math.min(h.rockLimit(-1,z),h.rockLimit(1,z))));
  // THE MARSH WINS (generator 117; `marshCut`, below): on Lowcountry and Gulf the fairway and its
  // semi-rough stop where the marsh begins, on each side. Only a hole that met the marsh has
  // `marshLimit`; every other hole returns `w` as before. `uncut` (the turf mask only, built
@@ -271,6 +278,69 @@ function semiCutOf(h,seed,o=SEMI_CUT){
  const at=(salt,z)=>{const r=(fbm(z/o.wave,.37,salt,2)-.5)/o.spread,v=r/(1+Math.abs(r));return o.min+(o.max-o.min)*(v+1)/2;};
  return (side,z)=>side<0?at(sl,z):side>0?at(sr,z):Math.min(at(sl,z),at(sr,z));
 }
+// THE FORMATION WINS OVER THE FIRST CUT (generator 133; piece 6, part 2, step 4: the owner, the work
+// page, 9 December 2026: "A: Yes: the first cut gives way to the formation, so the rock comes down
+// to its base and the edge follows the rock (a ball there lies on clay)"). On a `standing` record
+// (the Badlands' formations, Mountain's crag walls: their rock's gate is open, carry-ground.js
+// carryRule) the semi-rough beside a fairway was mown wherever its margin reached, up the face of a
+// formation standing at the fairway's side. Here, as `marshCut` does for the marsh, each side of
+// each hole, every metre along it, the distance out from the centre line to the first point where
+// the rock's own field reads FORMATION_CUT (the 0.5 the lie and the paint switch at) caps the
+// first cut there (`h.rockLimit`, read by `fairwayWidth`, so the lie, the ground shader's width
+// table, the map and the carpet cut alike). The fairway itself is never narrowed, and the green's
+// own semi collar and the cut's rounded ends are not cut. The freed ground is rough, so the rock's
+// own field paints and plays it as rock from the formation's foot up. The limit is the least
+// within FORMATION_SPAN metres along the hole, so the 1 m rows of the width table do not step
+// across the rock's edge. PLACED: FORMATION_CUT .5, FORMATION_SPAN 2 m, the 1 m step along the
+// hole, the 2 m search refined to 0.5 m across it (marshCut's).
+export const FORMATION_CUT=.5,FORMATION_SPAN=2;
+function formationCut(holes,rockAt,semi){
+ for(const h of holes){
+  const z0=Math.floor((h.mowStart??h.fairwayStart??22)-semi-2),z1=Math.ceil(h.length+semi+2),n=z1-z0,lim={};
+  let any=false;
+  for(const side of [-1,1]){
+   const a=new Float32Array(n+1).fill(Infinity);
+   for(let k=0;k<=n;k++){
+    const z=z0+k,reach=fairwayWidth(h,z,semi,side)+1;
+    if(!(reach>1))continue;
+    const c=h.center(z),hit=x=>{const p=h.toWorld({x:c+side*x,z});return rockAt(p.x,p.z)>=FORMATION_CUT;};
+    for(let x=0;x<=reach+2;x+=2){
+     if(!hit(x))continue;
+     let y=Math.max(0,x-2);while(y<x&&!hit(y+.5))y+=.5;
+     a[k]=y;any=true;break;
+    }
+   }
+   const b=new Float32Array(n+1);
+   for(let k=0;k<=n;k++){let m=Infinity;for(let q=Math.max(0,k-FORMATION_SPAN);q<=Math.min(n,k+FORMATION_SPAN);q++)m=Math.min(m,a[q]);b[k]=m;}
+   lim[side]=b;
+  }
+  if(!any)continue;
+  h.rockLimit=(side,z)=>{const a=lim[side],f=z-z0;if(!(f>=0&&f<=n))return Infinity;const k=Math.floor(f);return Math.min(a[k],a[Math.min(n,k+1)]);};
+ }
+}
+// RAGGED ROCK AND LAWN EDGES (generator 133; piece 6, part 2, step 4: the owner, 6 December 2026,
+// the hole corridors "need to go away entirely"). Where a landscape's own ground is still held back
+// by a gate on the distance from the corridor envelope -- bare rock and coral rock beside the holes
+// (the owner, 8 December 2026: "bare rock should stay back from the fairways"), and on the two
+// deserts every kind with the floor's lawn edge (the owner, 8 December 2026: "A: Yes, the deserts
+// keep their lawns") -- that edge ran at one distance the length of every hole and drew it from
+// above. Each such gate now reads `d - reach * r`, `r` 0 to 1 a long value noise (landforms.js
+// `fbm`, hashed, no sin or cos) through a rational squash (no tanh), baked into the kind's byte of
+// the wild field (`raggedGates`, course.js, after the carry's bake): the byte is multiplied by the
+// shifted gate, never by more than 1, so the rock and the desert floor only ever step BACK from
+// play -- nearer than at 132 nowhere -- and the desert's lawn only ever widens. The desert floor has
+// no field of its own, so it gets one here (`wild.f`, 255 away from the holes), which the ground
+// shader reads through its third layer's field fetch (ground.js `wildFieldC`), the lie through
+// `wildGround`, the carpet through `groundShareAt`. Round the tees (the nose), on a rock tee's
+// outcrop (`perchOpen`) and in a carry the mask is the gate's own opening there, so nothing the
+// nose opens is cut. A gate open at any distance (OPEN_GATE: the soft kinds on an open record, the
+// standing rock) has no line to rag. PLACED: `reach` 14 m (the most the edge steps back); `wave`
+// 70 m (the noise's scale); `spread` .06 (the squash's scale: r from about .1 to .9); two octaves.
+// `keep` 2 texels (about 3.5 m) round every hole's nose left untouched; CARRY_NOSE_ROOM 60 m, how
+// far past the corridor envelope a nose's box is searched (the nose's bonus reaches CARRY_NOSE_OPEN,
+// 40 m, past it).
+export const ROCK_RAG={reach:14,wave:70,spread:.06,keep:2};
+const CARRY_NOSE_ROOM=60;
 // THE LOWCOUNTRY'S INLAND CREEKS' GATE FROM PLAY (generator 122): 0 within `clear[0]` m outside a
 // hole's corridor envelope (`nearest().d`), opening over `clear[1]` m. course.js `land` lays the
 // creeks (landforms.js `tideInlandOf`) through it; tests/turf-ease reads the same function.
@@ -3049,6 +3119,67 @@ export function* generateWorldSteps(settings={},options={}){
  // field puts it. The setting `roughBorder` (on) keeps the band, the world along the holes as at
  // generator 122. After the fill bake: the outline reads the 121 tip, kept on the carry.
  if(carry?.open)for(const h of holes)if(h.carry)h.carry=openCarry(h.carry);
+ // RAGGED ROCK AND LAWN EDGES (generator 133; `ROCK_RAG`, at the top of the file): every gate still
+ // closed along the holes reads a shifted gate, baked into its byte (the desert floor into a byte of
+ // its own, `wild.f`), so the lie, the paint, the carpet and the map read one answer. After the
+ // carry's bake and opening, before anything asks a surface or plants. `ragOff` is a caller's
+ // switch, never a player's (tests/ragged-edges.test.mjs).
+ if(landFirst&&wild&&!s.ragOff&&!bio.carry?.standing){
+  // Hard ground everywhere; on a desert ('gates' record) every kind, the floor's lawn edge too. A
+  // soft kind's gate closed only by the Rough border setting (or a caller's `carryOff`) keeps its
+  // even band: that band is what the setting asks for.
+  const desert=bio.carry?.side==='gates';
+  const gates=wildRecipe.gates||{},closed=['a','b','floor'].filter(ch=>landform.kinds?.[ch]&&gates[ch]&&gates[ch]!==OPEN_GATE&&(ch==='floor'||wild[ch])&&(desert||HARD_GROUND.has(landform.kinds[ch])));
+  if(closed.length){
+   const {Sx,Sz,ex,ez}=wild,sr=saltOf(s.seed,'rock-rag'),R=ROCK_RAG;
+   const rag=(x,z)=>{const v=(fbm(x/R.wave,z/R.wave,sr,2)-.5)/R.spread;return (v/(1+Math.abs(v))+1)/2;};
+   if(closed.includes('floor'))wild.f=new Uint8Array(Sx*Sz).fill(255);
+   const data=ch=>ch==='floor'?wild.f:wild[ch];
+   let pad=0;for(const ch of closed)pad=Math.max(pad,gates[ch].near+gates[ch].ramp);pad+=R.reach+4;
+   // EVERY HOLE'S NOSE KEPT WHOLE: a texel inside any hole's nose (its bonus over 0, measured from
+   // that hole, which need not be the nearest: behind one hole's tees a neighbour's lawn edge is
+   // often nearer), or within ROCK_RAG.keep texels of one, is not touched, so a neighbour's widened
+   // lawn never reaches round a tee or into the ground between a tee and its fairway, and the
+   // linear filter cannot carry a cut byte into a nose.
+   const tx=(x,ex_,S)=>((x/ex_)+1)*.5*S;
+   let keep=null;
+   if(carry?.nose){
+    const nose=new Uint8Array(Sx*Sz);
+    holes.forEach((h,hi)=>{
+     const c=h.carry;if(!c?.nose)return;
+     let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+     for(let z=-80;z<=c.base+8;z+=4)for(const sd of [-1,1]){const zz=clamp(z,0,h.length),q=h.toWorld({x:h.center(zz)+sd*(h.width(zz)+s.semiRough+CARRY_NOSE_ROOM),z});x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
+     const i0=Math.max(0,Math.floor(tx(x0,ex,Sx))),i1=Math.min(Sx-1,Math.ceil(tx(x1,ex,Sx))),j0=Math.max(0,Math.floor(tx(z0,ez,Sz))),j1=Math.min(Sz-1,Math.ceil(tx(z1,ez,Sz)));
+     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+      const k=j*Sx+i;if(nose[k])continue;
+      const x=((i+.5)/Sx*2-1)*ex,z=((j+.5)/Sz*2-1)*ez,q=corridorDistance(hi,x,z);
+      if(carryBonusAt({h,p:q.p,d:q.d})>0)nose[k]=1;
+     }
+    });
+    keep=new Uint8Array(Sx*Sz);const K=R.keep;
+    for(let j=0;j<Sz;j++)for(let i=0;i<Sx;i++)if(nose[j*Sx+i])for(let b=Math.max(0,j-K);b<=Math.min(Sz-1,j+K);b++)for(let a=Math.max(0,i-K);a<=Math.min(Sx-1,i+K);a++)keep[b*Sx+a]=1;
+   }
+   const seen=new Uint8Array(Sx*Sz);
+   for(const h of holes){
+    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+    for(let z=-pad;z<=h.length+pad+4;z+=4)for(const sd of [-1,1]){const zz=Math.min(z,h.length+pad),q=h.toWorld({x:h.center(clamp(zz,0,h.length))+sd*(h.width(clamp(zz,0,h.length))+s.semiRough+pad),z:zz});x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
+    const i0=Math.max(0,Math.floor(((x0/ex)+1)*.5*Sx)),i1=Math.min(Sx-1,Math.ceil(((x1/ex)+1)*.5*Sx)),j0=Math.max(0,Math.floor(((z0/ez)+1)*.5*Sz)),j1=Math.min(Sz-1,Math.ceil(((z1/ez)+1)*.5*Sz));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+     const k=j*Sx+i;if(seen[k]||keep?.[k])continue;seen[k]=1;
+     if(!closed.some(ch=>data(ch)[k]>0))continue;
+     const x=((i+.5)/Sx*2-1)*ex,z=((j+.5)/Sz*2-1)*ez,n=nearest(x,z),r=R.reach*rag(x,z),po=perches.length?perchOpen(x,z):0;
+     for(const ch of closed){
+      const d=data(ch);if(!(d[k]>0))continue;
+      const kind=landform.kinds[ch],mine=!!carry?.kinds?.has(kind),bonus=mine&&carry.nose?carryBonusAt(n):0;
+      // The nose's own opening is kept whole (`bonus`: round the tees, to its base), so the rag
+      // never closes what the nose opens; the rag reads the plain distance.
+      const m=Math.max(wildGate(n.d-r,gates[ch]),bonus>0?wildGate(n.d+bonus,gates[ch]):0,po,mine?carryAt(n):0);
+      if(m<1)d[k]=Math.floor(d[k]*m);
+     }
+    }
+   }
+  }
+ }
  // THE SURFACE FIELD (surface-field.js): a hole's bunkers past the table's
  // slots, baked on the same grid. Architect's hand made them; since it went
  // (2 November 2026) no generated hole has more than twelve, so this is null
@@ -3061,6 +3192,12 @@ export function* generateWorldSteps(settings={},options={}){
  if(marshShare)marshCut(holes,(x,z)=>marshShare(x+laid.shift.x,z+laid.shift.z),s.semiRough);
  // THE FIRST CUT WANDERS (generator 132; `semiCutOf`, at the top of the file): after the marsh
  // cut, so its limits are found as at 131, and before anything asks a surface.
+ // THE FORMATION WINS OVER THE FIRST CUT (generator 133; `formationCut`, at the top of the file):
+ // on a standing record, before the cut wanders, so the search reaches the full margin.
+ if(landFirst&&wild&&!s.ragOff&&bio.carry?.standing){
+  const rockCh=['a','b','c'].filter(ch=>wild[ch]&&HARD_GROUND.has(landform.kinds?.[ch]));
+  if(rockCh.length)formationCut(holes,(x,z)=>Math.abs(x)>=wild.ex||Math.abs(z)>=wild.ez?0:Math.max(...rockCh.map(ch=>wildAt(wild,ch,x,z))),s.semiRough);
+ }
  if(landFirst)for(const h of holes)h.semiCut=semiCutOf(h,s.seed);
  // Fallen needles and leaves (biomes.js `fallen`) are planted with the trees,
  // so their field is baked after planting below; until then nothing is litter.

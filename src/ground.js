@@ -501,9 +501,13 @@ export function groundMaterial(view,palette){
  const built=w.builtField||null;
  // THE THIRD GROUND SLOT (`wild.c`, Mountain's meadow) in its green byte, a
  // copy (the surface field's own bytes are the lie's): above, at the top.
- const wildC=!built&&!!wild?.c;
+ // Or the floor's own byte in the same place (`wild.f`, generator 133: course.js ROCK_RAG, the
+ // deserts' ragged lawn edge; a record names c or a floor, never both, landforms.js landformOf):
+ // the shader's third layer already multiplies its gate by this byte when `wildFieldC` is on, so
+ // the program's text is unchanged and a desert's wild fragments take that one fetch.
+ const wildC=!built&&!!(wild?.c||wild?.f);
  let fieldBytes=built?built.a:sandField?sandField.data:null;
- if(wildC){const c=wild.c,f=new Uint8Array(Sx*Sz*4);if(fieldBytes)f.set(fieldBytes);for(let k=0;k<Sx*Sz;k++)f[k*4+1]=c[k];fieldBytes=f;}
+ if(wildC){const c=wild.c||wild.f,f=new Uint8Array(Sx*Sz*4);if(fieldBytes)f.set(fieldBytes);for(let k=0;k<Sx*Sz;k++)f[k*4+1]=c[k];fieldBytes=f;}
  const fieldWide=built||sandField||wildC;
  const fieldTex=new T.DataTexture(fieldBytes??new Uint8Array(4),built?built.Sx:fieldWide?Sx:1,built?built.Sz:fieldWide?Sz:1,T.RGBAFormat,T.UnsignedByteType);
  fieldTex.minFilter=fieldTex.magFilter=T.LinearFilter;fieldTex.needsUpdate=true;view.resources.push(fieldTex);

@@ -383,7 +383,15 @@ test('the colonies on Low and Phone send no more triangles than before the nativ
  // course on other land (crags at full height, the meadow and scree up to the mown grass), and the
  // colony code is unchanged by that step. Counted on the new course: 214,868 on Low (was 203,711,
  // +5.5%). What the extra costs a frame is the part's frame job.
- const HEAD_LOW = {flpalms: 197868, hiresort: 383396, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 214868};
+ // Mountain and Florida Palms re-pinned at generator 133 (piece 6, part 2; 9 December 2026). The
+ // colony code is unchanged; the ground under it moved. Mountain: 219,732 at generator 131 (the
+ // woods set by the land, step 1: tall grass where a stand used to shade it out; +2.3% on 214,868)
+ // and 221,932 at 133 (steps 3 and 4 together, not told apart: the narrower first cut and the
+ // formations' edge; +3.3% in all). Florida Palms: 198,044 from generator 132 (step 3, the first
+ // cut narrower in places, so the tall grass comes a little nearer; +176, 0.09%). Both were missed
+ // at their own steps, whose test lists did not hold this file, and found at step 4. What the
+ // extra costs a frame is the part's frame job; RESEARCH, *Ragged rock and lawn edges*.
+ const HEAD_LOW = {flpalms: 198044, hiresort: 383396, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 221932};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

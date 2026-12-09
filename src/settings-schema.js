@@ -847,7 +847,17 @@ export const SCHEMA_VERSION=52;
 //     every gate measured from it (rock held back, desert lawns, `roughBorder`) stay; the freed
 //     ground is the landscape's own ground or plain rough. Fairways, greens, tees, bunkers and water
 //     do not move. Every landscape's ground moves; the range and built courses do not.
-export const GENERATOR_VERSION=132;
+// 133: piece 6, part 2, step 4: ragged rock and lawn edges, and the formation wins over the first
+//     cut. Every wild gate still closed along the holes (bare rock and coral rock on the open
+//     records and the Redwood Coast; the deserts' rock, waste and floor) reads the gate at
+//     `d - 14 m x r`, r a 70 m noise (course.js `ROCK_RAG`, PLACED), baked into the kind's byte (the
+//     desert floor into a new byte, `wild.f`, the shader's third-layer field): rock only steps back,
+//     a desert lawn only widens, nothing round the tees moves. On the Badlands and Mountain
+//     (`standing`) the semi-rough stops where the formation's rock begins (`formationCut`,
+//     `h.rockLimit`, owner's answer of 9 December 2026); the fairway never narrows. Fairways, greens,
+//     tees, bunkers and water do not move; planting follows the new bytes. The range and built
+//     courses do not move.
+export const GENERATOR_VERSION=133;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

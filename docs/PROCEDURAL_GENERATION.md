@@ -661,6 +661,22 @@ narrows, the landscape's own ground grows where its field puts it, plain
 rough elsewhere. The cut's ends and a green's own collar keep the full
 width. The range and built courses are unchanged.
 
+**Since generator 133 (piece 6, part 2, step 4) the held-back edges are
+ragged.** Every kind of the landscape's own ground still held back by a gate
+along the holes -- bare rock and coral rock on the open landscapes and the
+Redwood Coast, and on the two deserts the rock, the waste and the floor that
+bounds the lawn -- reads its gate `ROCK_RAG.reach` (14 m) times a 70 m noise
+further out (course.js `ROCK_RAG`, PLACED), baked into the kind's byte of the
+wild field after the carry's bake (the desert floor gets a byte of its own,
+`wild.f`). The bytes are only ever scaled down, so rock only steps back and a
+desert lawn only widens; every hole's nose (round the tees, to the fairway)
+is left untouched, so the tees stay on desert. **On the Badlands and Mountain
+(`standing`) the first cut gives way to the formation**: on each side of each
+hole, every metre, the semi-rough stops where the rock's own field reaches 0.5
+(course.js `formationCut`, `h.rockLimit`, read by `fairwayWidth`, the fairway
+itself never narrowed), so the rock runs down to its foot. Planting follows
+the new bytes; fairways, greens, tees, bunkers and water do not move.
+
 ## The world round the holes (generator 55)
 
 Architect's pieces, on every generated course but the driving range since 2
