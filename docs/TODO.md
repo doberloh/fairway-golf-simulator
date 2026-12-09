@@ -2712,11 +2712,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       generation is fine") and the frames for the three newest (Mountain
       and the California Coast faster on every tier; the Badlands 4 to 5%
       slower on Ultra, High and Low).
-    - [ ] **The Badlands' whole-course view on the Phone tier costs 2.7
-      times what it did** (0.42 to 1.13 ms on this desktop; level at the
-      tees and on Medium and above), which puts the landscape's Phone mean
-      13% up, past the 10% PLACED as massive for frames. Put to the owner
-      on the work page; RESEARCH has the trace.
+    - [ ] **The Badlands on the Phone tier read 13% slower in the part's
+      frame job, past the 10% PLACED as massive, and the reading does not
+      stand up.** It rests on one spot, the whole-course view reached from
+      the ninth tee (0.42 to 1.13 ms). Measured alone from a fresh load
+      the same view is 10 to 14% cheaper than before piece 6 (0.76 to
+      0.66 ms), and the nine tees average about 6% cheaper. On the work
+      page for the owner with that correction. Not traced: why the new
+      course's view costs 1.13 ms with the ninth hole current and 0.66
+      with the first (RESEARCH, *Part 1's closing measurements*).
     - [ ] **The owner's look at part 1** as a whole (pictures on the looks
       page).
     - [ ] **Then part 2: no visible corridors.** Its plan is local at
@@ -2747,6 +2751,19 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         Northwest's west side (present in both rounds, not traced), and the
         woods-step reading still over 2 on six landscapes (the 10-25 m band
         can never hold a stand; step 2, the open scatter, is the rest).
+      - [ ] **Step 3, the first cut's uneven width (generator 132),
+        built, not committed, not played.** The semi-rough beside each
+        fairway wanders from 0.4 to 1.0 of the setting along the hole
+        (course.js `semiCutOf`; RESEARCH, *The first cut's uneven
+        width*). Seen from the air and one tee on Classic Parkland,
+        Seaside Links and Desert Mountain (seed FAIRWAY); not seen on the
+        other twelve, nor on 18 holes. To check: the cut's edge on the
+        map, the ground and the lie agree (a ball where the paint narrows
+        reads rough or the native ground, not semi); with *Rough border
+        along holes* on, the band still shows; the desert lawns and rock
+        held back as before. Owed: the owner's look, the part's whole
+        test and smoke runs, the frame job (no shader change, so expected
+        level).
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

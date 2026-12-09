@@ -47,9 +47,12 @@ const CASES = {
  // height hash as at 130, and only the ground the planting lays changed -- pine straw under the
  // woods and native ground under the rough's groves (course.js `fallenField`, groves.js), which read
  // where the stands are. Was 84e4ef64832a505c, e778b0bef6a1db22, 266efa948a8bd8de.
- '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), '04413735c3c01bcf'],
- '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), '62322479a7bdaec3'],
- 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), '9c1a11d7e6e89166'],
+ // Generator 132 (the first cut's uneven width, course.js `semiCutOf`) moved them again: only the
+ // surfaces beside the fairways (semi to rough or native ground); the seven ranges held. Was
+ // 04413735c3c01bcf, 62322479a7bdaec3, 9c1a11d7e6e89166.
+ '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), '8be9e93c59f727ba'],
+ '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), '8a3cc7868ea06b70'],
+ 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), '84693bc039516362'],
 };
 
 for (const [name, [settings, want]] of Object.entries(CASES)) {

@@ -218,7 +218,13 @@ export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
  // lips rounded over 6 m; the semi-rough's margin stays, so the shader's
  // curves and this agree. A Classic hole has none.
  let g=1;if(h.gaps)for(const [g0,g1] of h.gaps)g=Math.min(g,z<g0?smooth((g0-z)/6):z>g1?smooth((z-g1)/6):0);
- const w=((width*(1-blend)+neck*blend)*g+margin)*capFactor;
+ // THE FIRST CUT WANDERS (generator 132; `semiCutOf`, below): on a land-first hole the semi-rough's
+ // lateral margin is scaled along the hole, per side, by `h.semiCut` (0.4 to 1.0). Only the margin
+ // beside the fairway: the ends (`start`, `end`, `cap`) keep the full margin, and a margin of 0
+ // (the fairway itself) is never touched. Never wider than `margin`, so the corridor envelope
+ // (`h.width + semiRough`, which `nearest().d`, the gates and the lawns read) is unchanged.
+ const cut=margin>0&&h.semiCut?margin*h.semiCut(side,z):margin;
+ const w=((width*(1-blend)+neck*blend)*g+cut)*capFactor;
  // THE MARSH WINS (generator 117; `marshCut`, below): on Lowcountry and Gulf the fairway and its
  // semi-rough stop where the marsh begins, on each side. Only a hole that met the marsh has
  // `marshLimit`; every other hole returns `w` as before. `uncut` (the turf mask only, built
@@ -245,6 +251,26 @@ export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
 // semi collar does on about half the courses (RESEARCH, generator 117). PLACED: MARSH_CUT .5; the
 // 1 m step along the hole, the 2 m search refined to 0.5 m across it.
 export const MARSH_CUT=.5;
+// THE FIRST CUT'S UNEVEN WIDTH (generator 132; piece 6, part 2, step 3: the owner, 6 December 2026,
+// the hole corridors "need to go away entirely"). Until 131 the semi-rough beside a fairway kept
+// one even width, `semiRough`, the whole length of every hole, and drew the hole's outline. On a
+// land-first course (not the range; a built course never runs this) each side of each hole gets a
+// factor along the hole, `min` to `max` of the setting, from a long value noise (landforms.js
+// `fbm`, hashed, no sin or cos) through a rational squash (no tanh), so every browser cuts the same
+// ground. The factor never passes 1, so the cut stays inside the corridor envelope (`h.width +
+// semiRough`): the gates measured from it (bare rock held back, the desert lawns, `roughBorder`'s
+// band) do not move, and the ground freed beside a narrow stretch becomes the landscape's own
+// ground where its field puts it, plain rough elsewhere (the same path the marsh cut takes).
+// Attached after the layout, the hazards and the shaping (course.js, beside `marshCut`), so no
+// bunker, tee, green or fairway moves. `side` 0 takes the narrower side, as `marshLimit` does.
+// PLACED: `min` .4 and `max` 1 (part-2 plan: "a little harder, keeps the envelope"); `wave` 55 m,
+// the noise's period along the hole; `spread` .1, the squash's scale; two octaves.
+export const SEMI_CUT={min:.4,max:1,wave:55,spread:.1};
+function semiCutOf(h,seed,o=SEMI_CUT){
+ const sl=saltOf(seed,'semi:'+h.hole+':left'),sr=saltOf(seed,'semi:'+h.hole+':right');
+ const at=(salt,z)=>{const r=(fbm(z/o.wave,.37,salt,2)-.5)/o.spread,v=r/(1+Math.abs(r));return o.min+(o.max-o.min)*(v+1)/2;};
+ return (side,z)=>side<0?at(sl,z):side>0?at(sr,z):Math.min(at(sl,z),at(sr,z));
+}
 // THE LOWCOUNTRY'S INLAND CREEKS' GATE FROM PLAY (generator 122): 0 within `clear[0]` m outside a
 // hole's corridor envelope (`nearest().d`), opening over `clear[1]` m. course.js `land` lays the
 // creeks (landforms.js `tideInlandOf`) through it; tests/turf-ease reads the same function.
@@ -3033,6 +3059,9 @@ export function* generateWorldSteps(settings={},options={}){
  // shaped and baked, before anything asks a surface -- so the layout and the heights stay as found.
  const marshShare=landFirst&&laid?tideMarshOf(bio.landform,s.seed):null;
  if(marshShare)marshCut(holes,(x,z)=>marshShare(x+laid.shift.x,z+laid.shift.z),s.semiRough);
+ // THE FIRST CUT WANDERS (generator 132; `semiCutOf`, at the top of the file): after the marsh
+ // cut, so its limits are found as at 131, and before anything asks a surface.
+ if(landFirst)for(const h of holes)h.semiCut=semiCutOf(h,s.seed);
  // Fallen needles and leaves (biomes.js `fallen`) are planted with the trees,
  // so their field is baked after planting below; until then nothing is litter.
  let fallenField=null;

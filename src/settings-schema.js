@@ -840,7 +840,14 @@ export const SCHEMA_VERSION=52;
 //     `landStandField`, `STAND_FIELD`; PLACED). As many sites are planted as the rim would have
 //     planted on the same course (`standCut`). The understory and the groves follow the new field.
 //     Every landscape's planting moves; the range and built courses do not.
-export const GENERATOR_VERSION=131;
+// 132: piece 6, part 2, step 3: the first cut's uneven width. The semi-rough beside a fairway no
+//     longer keeps one even width the length of every hole: on each side of each land-first hole it
+//     wanders from 0.4 to 1.0 of `semiRough` on a 55 m noise (course.js `semiCutOf`, `SEMI_CUT`,
+//     read by `fairwayWidth`'s margin; PLACED). Never wider than today, so the corridor envelope and
+//     every gate measured from it (rock held back, desert lawns, `roughBorder`) stay; the freed
+//     ground is the landscape's own ground or plain rough. Fairways, greens, tees, bunkers and water
+//     do not move. Every landscape's ground moves; the range and built courses do not.
+export const GENERATOR_VERSION=132;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

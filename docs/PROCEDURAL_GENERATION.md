@@ -648,6 +648,19 @@ the default a course is generator 131's to the tree. The count planted is
 still the old rim's, so a wider setback plants as many woods further out
 where there is room, and fewer only when the free sites run short.
 
+**Since generator 132 (piece 6, part 2, step 3) the first cut wanders.** The
+semi-rough beside a fairway kept one even width (`semiRough`) the length of
+every hole and drew the hole's outline; now, on each side of each land-first
+hole, its width runs from 0.4 to 1.0 of the setting along the hole on a 55 m
+noise (course.js `semiCutOf`, `SEMI_CUT`, read through `fairwayWidth`'s
+margin; PLACED). It is attached after the layout, hazards and shaping, so no
+fairway, green, tee, bunker or pond moves, and it never passes the setting,
+so the corridor envelope and every gate measured from it (bare rock held
+back, the desert lawns, the `roughBorder` band) stay put. Where the cut
+narrows, the landscape's own ground grows where its field puts it, plain
+rough elsewhere. The cut's ends and a green's own collar keep the full
+width. The range and built courses are unchanged.
+
 ## The world round the holes (generator 55)
 
 Architect's pieces, on every generated course but the driving range since 2

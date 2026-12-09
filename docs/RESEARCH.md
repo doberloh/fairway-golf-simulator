@@ -32235,19 +32235,41 @@ on the California Coast takes 28% off (0.71 to 0.51 ms), so the Badlands'
 far ground costs nearly twice the Coast's in this view (0.37 against
 0.20 ms); its painting of the ring's floor and faces is about a quarter of
 that. At tee 1 the far ground is 46% of the Badlands' frame (0.30 to
-0.16 ms). Ruled out by the same run: the shadows, the pictures being
-repainted while frames are timed, and the course's own ground. Not traced
-further: why the far ground fills more of the Badlands' view than before
-piece 6 (a larger property and so a higher camera, or flatter land to the
-horizon), and **not reconciled: this tool read the settled view at 0.65 ms
-where `frame-ab` read 1.13 ms in all four of its rounds** (the first two
-readings here, before the page had run long, were 0.94 and 1.10 ms; a
-load's two states are in *A load's two states, looked into*). Nothing was
-changed: the owner's terms for piece 6 keep optimisation for the end, and
-the figure goes to them as a question. The cheapest saving, if it is
-wanted: a plainer program for the far ground on Phone and Low only (a
-define beside `GROUND_HAZARD_REACH`, ground.js about line 526), which
-leaves Medium and above exactly as they are.
+0.16 ms). In the settled view the shadows and the course's own ground are
+small. **This trace priced a different state from the one the frame job
+read**: its settled rows are 222 draws, 0.8 M triangles and 0.65 ms, where
+`frame-ab` read 238 draws, 1.1 M and 1.13 ms; so it does not explain the
+2.7 times, and it does not rule out the pictures being repainted, which it
+only showed are not repainted once the view has stood still.
+
+**Measured again, the whole-course view alone** (`frame-ab`, the same two
+builds, Badlands, Phone, `--spots overview`, three rounds, 400 frames):
+
+| settle frames | before piece 6 | generator 130 | change (best load) |
+|---|---|---|---|
+| 600 | 0.76 ms, 246 draws, 1.1 M | 0.66 ms, 235 draws, 1.0 M | -13.9% |
+| 3000 | 0.67 ms, 229 draws, 1.0 M | 0.60 ms, 215 draws, 0.8 M | -10.4% |
+
+**Alone, the new Badlands' whole-course view is 10 to 14% cheaper than the
+old one, not 2.7 times dearer.** The camera is the same in both jobs
+(renderer.js `mode==='overview'`, a fixed place over the property), so
+what differs is what the game has loaded when it gets there: in the big
+job the view was reached from the ninth tee each round, here from a fresh
+load on the first hole, and the old build then drew 198 draws against 246,
+the new one 238 against 235. The likely reason, not traced: on the lower
+tiers some of what is drawn follows the hole being played (`frame-ab`'s
+own note on Low's trees), so this view's cost depends on which hole that
+is, and the two builds lay out different holes. **The 0.42 to 1.13 ms is
+a single spot in one state on two different courses, which does not
+compare, as no single tee does; the 13% on Phone rests on it.** Without
+it, the nine tees of the Badlands on Phone average about 6% cheaper than
+before (0.31 to 0.30 ms, from the same job). Not traced: why the new
+course's view with the ninth hole current costs 1.13 ms where the same
+view with the first hole current costs 0.66 (what is loaded round that
+hole). Nothing was changed. The one saving priced, a plainer program for
+the far ground on Phone and Low only (a define beside
+`GROUND_HAZARD_REACH`, ground.js about line 526), would take about 15% off
+the settled view and leave Medium and above exactly as they are.
 
 #### Loose trees beside the fairways, tried and dropped (piece 6, part 2, step 2; 9 December 2026; no generator number)
 
@@ -32286,6 +32308,57 @@ is made by the stands and by the first cut, not by where the scatter
 stops. The
 change is kept as a patch at
 `docs/studies/fairway-1-0/part-2-step-2-dropped.patch` (local).
+
+#### The first cut's uneven width (piece 6, part 2, step 3; generator 132)
+
+Until generator 131 the first cut of rough (the semi-rough beside a
+fairway) kept one even width, the `semiRough` setting (6 m by default),
+the whole length of every hole on both sides, so the edge of the mown
+grass drew the hole's outline from the air. The session's gauge (CV of
+the cut's width, every 5 m, both sides, seed FAIRWAY, 9 holes) read 0.00
+on fourteen landscapes and 0.07 on Lowcountry and Gulf (where the marsh
+cuts it short).
+
+What was built (course.js `semiCutOf`, `SEMI_CUT`, read by
+`fairwayWidth`): on a land-first hole each side gets a factor along the
+hole, 0.4 to 1.0 of the setting, from the landforms' value noise (`fbm`,
+two octaves, a hash and no sin or cos) through a rational squash (no
+tanh), so every browser cuts the same ground. Only the lateral margin
+is scaled: the cut's rounded ends before the tee and past the green keep
+the full margin, and the fairway itself (margin 0) is never touched. The
+factor never passes 1, so the corridor envelope (`h.width + semiRough`)
+that `nearest().d`, the rock gates, the desert lawns and `roughBorder`'s
+band are measured from does not move: rock keeps its distance, the
+deserts keep their lawns, and where the cut narrows the ground freed is
+the landscape's own ground wherever its field grows (the open carry's
+gates are open from the centre line), plain rough elsewhere -- the same
+path the Lowcountry marsh cut already takes. It is attached after the
+layout, the hazards and the shaping (beside `marshCut`), so no fairway,
+green, tee, bunker or pond moves; the bunker banks that read the semi
+edge read it before. The ground shader, the map, the carpet and the lie
+all read `fairwayWidth` (the shader through the table's semi widths,
+512 texels a hole), so no shader change. The range and built courses
+never get the factor.
+
+PLACED, all of it: `min` 0.4 and `max` 1 (the part-2 plan's
+recommendation: "a little harder, keeps the envelope"; the alternative,
+0.5 to 1.5 with a widened envelope, would move every gate measured from
+it); `wave` 55 m, the noise's period along the hole; `spread` 0.1, the
+squash's scale; two octaves. A side with no sign (a point on the centre
+line) takes the narrower side, as `marshLimit` does.
+
+Gauge, generator 131 to 132 (seed FAIRWAY, 9 holes, `semiSpread`): 0.00
+to 0.22-0.23 on every landscape (Lowcountry and Gulf 0.07 to 0.23). The
+other columns held: the woods step within 0.1 everywhere, the step in
+the natural ground level except Redwood Coast 8.83 to 9.45, Southern
+Pines 7.71 to 8.42 and the Pacific Northwest 7.08 to 6.65; tree and
+plant counts within 1%. The average cut is about 0.7 of the setting, so
+the first cut is a little narrower on average than before: a ball just
+off the fairway is more often in the rough or the landscape's own
+ground. Nothing else is harder.
+
+Dead ends: none tried. Not measured: frames (the shader and its table
+are unchanged in size; only the values move), and nobody has played it.
 
 ### Tee complexes
 
