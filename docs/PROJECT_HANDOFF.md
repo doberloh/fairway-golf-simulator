@@ -243,7 +243,7 @@ Every one of these imports its geometry from `src/` and never reimplements it. F
 | --- | --- |
 | tools/bench.mjs | Measures the generator across many courses in parallel; `npm run bench` |
 | tools/bench-worker.mjs | One bench worker: builds the courses it is given and measures them there, because a generated world is full of closures and cannot cross a thread boundary |
-| tools/metrics.mjs | What a course is measured on, and the rules that must stay at zero |
+| tools/metrics.mjs | What a course is measured on, and the rules that must stay at zero. Its `corridors` metric (9 December 2026) is the gauge for piece 6 part 2, how plainly the holes' corridors show: it reads `w.nearest().d`, `surface`, grounds.js `allows`/`isNatural` and `fairwayWidth` from src, and its totals (`trees`, `standTrees`, `plants`) hold the count when trees move. It needs `--set trees=65` |
 | tools/fixtures.mjs | The three fixture sizes a measurement runs over |
 | tools/biome-fingerprint.mjs | THE ARBITER FOR `GENERATOR_VERSION`. Hashes each biome's record and its generated ground separately; only a ground change owes a bump |
 | tools/profile.mjs | What a frame costs and what it is spent on. Minutes of a machine at full tilt -- run it deliberately. The `sun` group is the only one that turns the camera to the sun (`lab.camera` `look: 'sun'`, `pitch: 'sun'`), so the only one that sees the god rays' cost |

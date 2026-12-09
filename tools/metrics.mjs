@@ -4,7 +4,7 @@ import {unbridgedWater, pathShape, partsOf} from '../src/paths.js';
 import {roadOnPlay, roadOnHouse} from '../src/roads.js';
 import {GROUND_PLANTS} from '../src/species.js';
 import {seatGap, FLOAT_TOLERANCE} from '../src/tree-seat.js';
-import {allows} from '../src/grounds.js';
+import {allows, isNatural} from '../src/grounds.js';
 import {surroundTrees} from '../src/surround.js';
 import {drawnGround} from '../src/landscape-edge.js';
 import {pondCrossing} from '../tests/measure/water-keep-out.mjs';
@@ -148,6 +148,159 @@ export const METRICS = {
    // work removed; it must not come back at any fairway width.
    const invariants = {teeSurroundClearCut: teeVal !== null && teeVal < .25 ? 1 : 0};
    return {series, counts, invariants};
+  },
+ },
+
+ corridors: {
+  describe: 'how plainly the holes\' corridors show in the woods, the ground and the first cut -- NEEDS `--set trees=65`',
+  run(w) {
+   // PIECE 6, PART 2: THE VISIBLE HOLE CORRIDORS GO (the owner, 6 December 2026: "you can still
+   // see 'hole corridors' on our courses ... That needs to go away entirely"). The session's own
+   // gauge, built before any generation change so each step is read against today
+   // (docs/studies/fairway-1-0/part-2-plan.md, section 3). Not an approved gate: the corridor score
+   // went with part 0.
+   //
+   // `d` IS THE WORLD'S OWN: `w.nearest(x, z).d`, how far a point lies outside the nearest hole's
+   // corridor envelope (course.js `corridorDistance`), the distance the planting and the ground
+   // gates are keyed to. Nothing here recomputes it.
+   //
+   // WHAT IS A TREE HERE. Every entry of `w.trees` inside the property that is not a shrub or a
+   // ground plant (species.js GROUND_PLANTS, as `surrounds` reads it), not a stand's understorey
+   // (`under`) and not a placed feature tree (`feature`: one specimen set in play on purpose).
+   // Shrubs are left out although Seaside's stands are mostly gorse and the deserts' mostly
+   // creosote: counted, they dilute the near band with scattered gorse, heather and brush and the
+   // step reads lower than the wall a player sees (seed FAIRWAY, generator 130: Desert Mountain
+   // 3.1 with them, 5.2 without; Seaside 11.5 and 23). The trees alone still show every stand.
+   const series = {woodsStep: [], woodsFar: [], woodsNear: [], tallStep: [], tallFar: [], tallNear: [], standByD: [], groundStep: [], groundStepAt: [], semiSpread: []};
+   const inside = (x, z) => Math.abs(x) <= w.halfX && Math.abs(z) <= w.halfZ;
+   const trunked = w.trees.filter(t => !GROUND_PLANTS.has(t.kind) && inside(t.x, t.z));
+   // Reports nothing without `--set trees=...`: the standard fixtures build with `trees: 0`, which
+   // still plants the stands but no open scatter, so the near band reads empty and every course a
+   // clean wall. Read from the setting, not from the scatter's count as `surrounds` does, because
+   // at the default 65 the Badlands and Prairie have only about 20 scattered trees a 9-hole course
+   // and would drop out. The same floor of 50 trees as `surrounds` besides.
+   if (!(w.settings?.trees > 0) || trunked.filter(t => !t.feature).length < 50) return {series: {}, counts: {}, invariants: {}};
+   const measured = trunked.filter(t => !t.under && !t.feature);
+   // `trees` and `standTrees` hold the total for a later step that moves trees (the outline: "The
+   // same number of trees as today, moved"); feature trees are in `trees`. `plants` is every entry
+   // of `w.trees` inside the property, shrubs and understorey too, so a step that moves shrubs
+   // shows as well (they are about half the instances on Pacific Northwest, two thirds on Seaside).
+   // NOTE: a Redwood ring's extra stems (course.js `clumpRound`) carry `stand: true` whether the
+   // redwood they ring is a stand tree or a scattered one, so they count as stand trees here.
+   const counts = {trees: trunked.length, standTrees: trunked.filter(t => t.stand).length,
+    plants: w.trees.filter(t => inside(t.x, t.z)).length, woodsStepSkipped: 0, standByDSkipped: 0};
+   const dOf = measured.map(t => w.nearest(t.x, t.z).d);
+
+   // ONE GRID PASS, 7 m (PLACED: fine enough for 4 m bins of `d` along some kilometres of corridor
+   // edge, coarse enough to stay well under a second a course). Each cell is asked `nearest` first
+   // and `surface` only if its `d` matters.
+   //   woods area: cells where a tree may stand (grounds.js `allows(surface, 'trees')`, as
+   //     `surrounds` reads it): water, sand, every mown surface, bare rock, scree, waste sand,
+   //     paths and roads are not area. Outside the property is never sampled.
+   //   ground bins: unmown natural ground (grounds.js `isNatural`: plain rough or any natural
+   //     ground kind, not paths or roads), in 4 m bins of `d` from 0 to 60 m; each bin's share
+   //     that is NOT plain rough.
+   const CELL = 7, BIN = 4, BINS = 15, MIN_CELLS = 40;
+   const NEAR = [10, 40], FAR = [50, 100];
+   let nearArea = 0, farArea = 0;
+   const binAll = new Array(BINS).fill(0), binWild = new Array(BINS).fill(0);
+   for (let x = -w.halfX + CELL / 2; x < w.halfX; x += CELL) for (let z = -w.halfZ + CELL / 2; z < w.halfZ; z += CELL) {
+    const d = w.nearest(x, z).d;
+    if (!(d >= 0 && d < FAR[1])) continue;
+    const s = w.surface(x, z);
+    if (allows(s, 'trees')) {
+     if (d >= NEAR[0] && d < NEAR[1]) nearArea++;
+     else if (d >= FAR[0]) farArea++;
+    }
+    if (d < BIN * BINS && isNatural(s)) {
+     const b = Math.floor(d / BIN);
+     binAll[b]++; if (s !== 'rough') binWild[b]++;
+    }
+   }
+   const HA = CELL * CELL / 1e4;
+   let nearN = 0, farN = 0;
+   for (const d of dOf) { if (d >= NEAR[0] && d < NEAR[1]) nearN++; else if (d >= FAR[0] && d < FAR[1]) farN++; }
+   // Trees a hectare of ground that can hold one. A tree standing on ground the grid did not call
+   // plantable (a cell's centre on rock beside it) still counts: the grid only sizes the band.
+   const near = nearArea * HA >= 1 ? nearN / (nearArea * HA) : null, far = farArea * HA >= 1 ? farN / (farArea * HA) : null;
+   if (near !== null) series.woodsNear.push(near);
+   if (far !== null) series.woodsFar.push(far);
+   // The ratio only where the near band holds enough trees to divide by (PLACED: 5); otherwise it
+   // is counted as skipped and the two densities are the reading (Prairie: one or two trees there).
+   if (near !== null && far !== null && nearN >= 5) series.woodsStep.push(far / near);
+   else counts.woodsStepSkipped++;
+   // THE SAME TWO BANDS WITH EVERYTHING THAT STANDS A METRE HIGH COUNTED (`t.h >= 1`, PLACED),
+   // shrubs and understorey too. On Seaside Links and the two deserts the wall a player sees is
+   // gorse and creosote, which `woodsStep` leaves out: there this is the reading, and the trunked
+   // one is not. Over the same area (ground a tree may stand on), so the two can be set side by
+   // side; a shrub standing on ground no tree may still counts, as a tree does above.
+   {
+    let nearT = 0, farT = 0;
+    for (const t of w.trees) {
+     if (t.feature || !(t.h >= 1) || !inside(t.x, t.z)) continue;
+     const d = w.nearest(t.x, t.z).d;
+     if (d >= NEAR[0] && d < NEAR[1]) nearT++; else if (d >= FAR[0] && d < FAR[1]) farT++;
+    }
+    if (nearArea * HA >= 1) series.tallNear.push(nearT / (nearArea * HA));
+    if (farArea * HA >= 1) series.tallFar.push(farT / (farArea * HA));
+    if (nearArea * HA >= 1 && farArea * HA >= 1 && nearT >= 5) series.tallStep.push((farT / farArea) / (nearT / nearArea));
+   }
+
+   // HOW WELL `d` ALONE SAYS "STAND" (src/stands.js, `t.stand`) AGAINST "OPEN SCATTER": the area
+   // under the ROC curve, by rank sum with tied ranks averaged. 0.5: `d` says nothing; 1: every
+   // stand tree stands farther out than every scattered one, a clean wall. Not folded: under 0.5
+   // means stands stand nearer than the scatter. Skipped below 20 of either (PLACED).
+   {
+    const idx = measured.map((t, i) => i).sort((a, b) => dOf[a] - dOf[b]);
+    let nStand = 0, nOpen = 0, rankStand = 0;
+    for (let i = 0; i < idx.length;) {
+     let j = i; while (j + 1 < idx.length && dOf[idx[j + 1]] === dOf[idx[i]]) j++;
+     const rank = (i + j) / 2 + 1;
+     for (let k = i; k <= j; k++) if (measured[idx[k]].stand) { nStand++; rankStand += rank; } else nOpen++;
+     i = j + 1;
+    }
+    if (nStand >= 20 && nOpen >= 20) series.standByD.push((rankStand - nStand * (nStand + 1) / 2) / (nStand * nOpen));
+    else counts.standByDSkipped++;
+   }
+
+   // THE LARGEST STEP IN THE GROUND between neighbouring 4 m bins of `d`, in percentage points of
+   // the unmown ground that is not plain rough, and the `d` of the boundary it happens at. Both
+   // bins need 40 cells (PLACED). A landscape with no wild ground near play reads about 0.
+   {
+    let step = -1, at = 0;
+    for (let b = 0; b + 1 < BINS; b++) {
+     if (binAll[b] < MIN_CELLS || binAll[b + 1] < MIN_CELLS) continue;
+     const jump = Math.abs(binWild[b + 1] / binAll[b + 1] - binWild[b] / binAll[b]) * 100;
+     if (jump > step) { step = jump; at = (b + 1) * BIN; }
+    }
+    if (step >= 0) { series.groundStep.push(step); series.groundStepAt.push(at); }
+   }
+
+   // HOW EVEN THE FIRST CUT IS: its width on each side of each hole, every 5 m, read as `localSurface`
+   // reads it (`fairwayWidth` with the semi-rough's margin, less `fairwayWidth` without), and the
+   // coefficient of variation over the course. Only from 12 m past the mowing's start to 12 m short
+   // of the hole's end: there `fairwayWidth` rounds both widths' ends off over different lengths
+   // (its `cap`), and the difference is not the cut. A par 3 with no fairway (`par3Mow` 'none') has
+   // no cut. 0 today by construction, except where the Lowcountry's marsh cuts the semi short.
+   {
+    const widths = [];
+    for (const h of w.holes) {
+     if (h.par3Mow === 'none') continue;
+     const semi = (h.settings ?? w.settings).semiRough, z0 = (h.mowStart ?? h.fairwayStart ?? 22) + 12, z1 = h.length - 12;
+     for (let z = z0; z <= z1; z += 5) for (const side of [-1, 1]) {
+      const cut = fairwayWidth(h, z, semi, side) - fairwayWidth(h, z, 0, side);
+      if (fairwayWidth(h, z, semi, side) > 0) widths.push(cut);
+     }
+    }
+    if (widths.length) {
+     const mean = widths.reduce((a, b) => a + b, 0) / widths.length;
+     const sd = Math.sqrt(widths.reduce((a, b) => a + (b - mean) ** 2, 0) / widths.length);
+     if (mean > 0) series.semiSpread.push(sd / mean);
+    }
+   }
+   // A series with no reading is left out, not printed as a row of NaN.
+   for (const k of Object.keys(series)) if (!series[k].length) delete series[k];
+   return {series, counts, invariants: {}};
   },
  },
 

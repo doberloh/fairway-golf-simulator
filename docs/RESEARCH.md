@@ -31900,6 +31900,73 @@ mown ground; a shorter gate for standing rock alone puts rough back on the
 face (against 127); keeping the corridors off the faces belongs to the hole
 finder or the land. Left for the owner.
 
+#### The corridors gauge (piece 6, part 2; 9 December 2026; a tool, no generator number)
+
+Part 2 is the owner's "you can still see 'hole corridors' on our courses ...
+That needs to go away entirely" (6 December 2026). Before any generation
+change, a measure of how plainly they show today: the bench's `corridors`
+metric (tools/metrics.mjs), read with `d`, the world's own distance outside
+the nearest hole's corridor envelope (`w.nearest().d`). It is the session's
+gauge, not a gate the owner approved (the corridor score went with part 0),
+and the picture stays the judge.
+
+What it counts. A tree is an entry of `w.trees` inside the property that is
+not in species.js `GROUND_PLANTS`, not understorey and not a placed feature
+tree. `woodsNear` and `woodsFar` are trees a hectare at `d` 10 to 40 m and 50
+to 100 m, the area sampled from the world on a 7 m grid and counted only
+where a tree may stand (grounds.js `allows(surface, 'trees')`); `woodsStep`
+is far over near, skipped under 5 near trees. `tallNear`, `tallFar` and
+`tallStep` are the same with everything a metre high counted (`t.h >= 1`),
+shrubs and understorey too: on Seaside Links and the deserts the wall is
+gorse and creosote, which the trunked count leaves out. `standByD` is how
+well `d` alone tells a stand tree from an open-scatter one (the area under
+the ROC curve: 0.5 nothing, 1 a clean wall; skipped under 20 of either).
+`groundStep` is the largest jump, in percentage points, between neighbouring
+4 m bands of `d` (0 to 60 m) in the share of unmown natural ground that is
+not plain rough, and `groundStepAt` where; `semiSpread` the coefficient of
+variation of the first cut's width, read through `fairwayWidth` as the game
+paints it. PLACED: the 7 m grid, the two bands, 5 near trees, 20 a class, 40
+cells a band, 1 m for "tall". It reports nothing with trees at 0 (the
+fixtures' default: the stands are planted and the open scatter is not, so
+every course would read as a wall).
+
+Generator 130, seed FAIRWAY, nine holes, trees 65, water 35, no lakes, rivers
+or creeks (`--tier quick --set biome=<key> --set seed=FAIRWAY --set trees=65
+--set water=35 --set lakes=0 --set rivers=0 --set creeks=0`, one landscape a
+run; kept at docs/studies/fairway-1-0/bench/corridors-130.txt, local):
+
+| Landscape | woodsStep | near | far | tallStep | standByD | groundStep at d | trees | stand trees |
+|---|---|---|---|---|---|---|---|---|
+| Classic Parkland | 1.08 | 17.9 | 19.4 | 1.21 | 0.98 | 1.1 at 48 | 2,089 | 882 |
+| Lowcountry and Gulf | 1.55 | 10.6 | 16.4 | 2.10 | 0.94 | 7.7 at 40 | 1,726 | 1,042 |
+| Southern Pines | 1.69 | 14.6 | 24.7 | 1.84 | 0.94 | 6.1 at 20 | 2,795 | 1,683 |
+| Redwood Coast | 2.01 | 59.4 | 120 | 3.58 | 0.79 | 10.1 at 52 | 8,795 | 6,744 |
+| Desert Resort | 2.01 | 13.1 | 26.4 | 4.84 | 0.89 | 51.4 at 16 | 1,589 | 728 |
+| Pacific Northwest | 2.56 | 28.3 | 72.4 | 4.44 | 0.87 | 8.9 at 12 | 5,257 | 3,146 |
+| Hawaiian Resort | 2.77 | 6.7 | 18.6 | 2.92 | 0.91 | 2.6 at 4 | 1,403 | 949 |
+| Florida Palms | 3.40 | 3.8 | 12.9 | 3.59 | 0.94 | 5.4 at 20 | 1,284 | 1,037 |
+| Northern Woods | 3.48 | 22.4 | 78.1 | 4.93 | 0.87 | 10.1 at 56 | 4,961 | 3,425 |
+| Desert Mountain | 5.16 | 4.1 | 21.0 | 5.26 | 0.90 | 59.7 at 4 | 2,003 | 1,636 |
+| California Coast | 5.32 | 6.0 | 31.7 | 8.05 | 0.90 | 4.2 at 56 | 1,993 | 1,610 |
+| Mountain | 5.62 | 16.8 | 94.4 | 9.10 | 0.86 | 8.1 at 48 | 8,857 | 7,413 |
+| Badlands | 11.4 | 0.28 | 3.1 | 4.59 | skipped | 4.7 at 16 | 287 | 268 |
+| Seaside Links | 23.0 | 0.74 | 17.0 | 11.7 | 0.84 | 4.3 at 4 | 1,395 | 1,345 |
+| Prairie and Sand Hills | skipped | 0.05 | 10.2 | 47.0 | skipped | 5.1 at 4 | 939 | 919 |
+
+`semiSpread` is 0.00 on every landscape (the first cut is an even ribbon by
+construction) but the Lowcountry, 0.07, where the marsh cuts it short. Read:
+only Classic Parkland has woods as thick near play as far from it; on eleven
+landscapes the woods are two to six times thicker past 50 m, and the distance
+alone tells a stand tree from a scattered one nine times in ten. The two
+deserts' ground changes from lawn to desert floor across one 4 m band (51 and
+60 points). Seaside Links, the Badlands and the prairie are open by
+character: their near band is nearly empty and the ratio means little there.
+A working target for part 2, PLACED by the session: `woodsStep` 1.5 or under
+on the wooded landscapes, `standByD` clearly down, the totals within 10%.
+Runtime: 40 to 115 ms a course. Not settled: a Redwood ring's extra stems
+carry `stand` even round a scattered redwood, which probably lowers the
+Redwood Coast's `standByD`.
+
 ### Tee complexes
 
 **Types on real courses.**
