@@ -17,7 +17,7 @@ test('dogleg controls produce straight, left, right, and late-turning holes',()=
  // it was made land first (generator 126); Mountain, the last routed landscape, kept it until it too
  // was made land first (generator 128). The two world checks (straight holes at 0, every long hole
  // bent at 100) are RETIRED: no generated course is routed now; the plan's own shapes, below, still
- // answer the controls. Step 11 removes the old path.
+ // answer the controls. Step 11 removed the old path (9 December 2026).
  const index=Array.from({length:9},(_,i)=>generateCourse({seed:'DOGLEG'},i)).find(h=>h.par!==3).hole;
  const early=generateCourse({seed:'DOGLEG',doglegs:100,doglegAngle:60,doglegPosition:30},index),late=generateCourse({seed:'DOGLEG',doglegs:100,doglegAngle:60,doglegPosition:75},index);const peak=h=>Array.from({length:100},(_,i)=>({z:i*h.length/100,v:Math.abs(h.center(i*h.length/100))})).sort((a,b)=>b.v-a.v)[0].z;assert(peak(late)/late.length>peak(early)/early.length+.22);
 });

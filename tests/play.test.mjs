@@ -168,7 +168,8 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // 126 and joins the half below too; Mountain, the last routed landscape, stands alone here on six
  // seeds (T1-T6), so the fixture keeps 54 holes. RETIRED at generator 128: Mountain is land first
  // too, so no generated course takes the old path (only the range, one hole with one tee set), and
- // the land-first half below is the rule every landscape plays by; step 11 removes the old path.
+ // the land-first half below is the rule every landscape plays by; step 11 removed the old path
+ // (9 December 2026).
 
  // ON A LAND-FIRST COURSE THE TEES MAY STEP UP THE HILL (the owner, 6 December 2026, asked "On a
  // hole that climbs, may the back tee stand lower than the forward tees?": "A: Yes. The tees step

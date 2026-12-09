@@ -2,56 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {world} from './worlds.mjs';
 
-// NO SEAM WHERE TWO CORRIDORS MEET (PROJECT_HANDOFF; course.js `land`). The
-// relief kept behind a tee belonged to the nearest hole, so where one hole's
-// tee area met another's fairway the ground switched there as a bank: 2.4 m
-// across 1.5 m of Links ST-1's first fairway (Architect, the owner's "weird
-// hole"), a 4 m wall in 3 m at the edge of HZ-2's fifth fairway (Classic).
-// Measured where the nearest hole changes between neighbouring points, on
-// played ground clear of sand, water, paths and tee pads (whose banks are
-// meant): the sharpest bend, the height's second difference over 2 m.
-
-const PLAYED = new Set(['fairway', 'fringe', 'green', 'semi']);
+// NO SEAM WHERE TWO CORRIDORS MEET (PROJECT_HANDOFF; course.js `land`). On the old path (holes
+// routed on a flat sheet, the land eased under each corridor) the relief kept behind a tee belonged
+// to the nearest hole, so where one hole's tee area met another's fairway the ground switched there
+// as a bank: 2.4 m across 1.5 m of Links ST-1's first fairway, a 4 m wall in 3 m at the edge of
+// HZ-2's fifth fairway (Classic). That case measured the sharpest bend where the nearest hole
+// changes between neighbouring points; it was retired at generator 128, when the last routed
+// landscape was made land first, and its measure (`sharpestOnSeams`) went with the old path at
+// step 11 (9 December 2026). The land-first check below applies to all fifteen.
 const KEEP_CLEAR = new Set(['sand', 'water', 'path', 'tee']);
-
-function sharpestOnSeams(w) {
- let worst = 0, seams = 0;
- const bend = (x, z) => {
-  const y = w.height(x, z);
-  let c = 0;
-  for (const [ax, az] of [[1, 0], [0, 1], [.707, .707], [.707, -.707]]) c = Math.max(c, Math.abs(w.height(x + ax * 2, z + az * 2) + w.height(x - ax * 2, z - az * 2) - 2 * y) / 4);
-  return c;
- };
- for (const h of w.holes) for (let z = 0; z < h.length + 30; z += 3) {
-  const half = Math.max(h.leftWidth(Math.min(z, h.length)), h.rightWidth(Math.min(z, h.length))) + 30;
-  for (let o = -half; o <= half; o += 3) {
-   const p = h.toWorld({x: h.center(Math.min(z, h.length)) + o, z});
-   if (!PLAYED.has(w.surface(p.x, p.z))) continue;
-   const own = w.nearest(p.x, p.z).h;
-   if ([[3, 0], [-3, 0], [0, 3], [0, -3]].every(([dx, dz]) => w.nearest(p.x + dx, p.z + dz).h === own)) continue;
-   let clear = true;
-   for (let a = 0; a < 8 && clear; a++) for (const r of [2, 4, 6]) if (KEEP_CLEAR.has(w.surface(p.x + Math.cos(a * .785) * r, p.z + Math.sin(a * .785) * r))) clear = false;
-   if (!clear) continue;
-   seams++;
-   worst = Math.max(worst, bend(p.x, p.z));
-  }
- }
- return {worst, seams};
-}
-
-// ON THE OLD PATH (6 December 2026, piece 6 step 7, generator 107). The seams this was written for
-// were Seaside Links', which is land first now (below). The Pacific Northwest took their place
-// (of nine seeds tried only HZ-2 at 18 holes had more than 8 seam points: 14) and is land first
-// itself since generator 115 (piece 6, step 10, batch (a)). California Coast, still routed and the
-// last landscape to be switched, takes its place on the same seed: an old-path course is routed
-// from its seed alone, so HZ-2 at 18 holes has 14 seam points on every routed landscape tried
-// (California Coast, Desert Resort, Hawaiian Resort, Lowcountry and Gulf, Mountain: worst bend 0.001-0.007), and
-// HZ-1, HZ-3, ST-1 and S1 have 0-2 on each. The old path goes at step 11, and this case with it.
-// California Coast is land first since generator 126: Mountain, the last routed landscape, takes its
-// place on the same seed (it had 14 seam points there when counted). RETIRED at generator 128:
-// Mountain is land first too, so no generated course has the old path's corridor easing to make a
-// seam; the land-first check below is the one that applies to all fifteen. (`sharpestOnSeams` is
-// kept for the record until step 11 removes the old path.)
 
 // LAND FIRST (piece 6, part 1, step 7; generator 107): on Classic Parkland, Seaside Links and
 // Desert Mountain the land is the land model's with no easing under the holes, so there is no seam

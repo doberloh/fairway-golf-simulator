@@ -87,7 +87,7 @@ test('Lowcountry and Gulf: no fairway or semi-rough on the marsh, and nothing in
  console.log(`Lowcountry and Gulf, the marsh cut: ${lines.join('; ')}`);
 });
 
-// THE RANGE stays on the old path (`s.range`: no land model, no recipe, `rangeShareOf` not read),
+// THE RANGE is not land first (`s.range`: no land model, no recipe, `rangeShareOf` not read),
 // so the marsh never reaches it: it builds, carries no ground field, and none of its play is under
 // 0.9 m or water. Measured at generator 117 (seeds L1, R2): play 3.7-6.9 m, no water cell.
 test('the Lowcountry\'s driving range builds, with no marsh, no ground field and nothing in play low or wet', () => {

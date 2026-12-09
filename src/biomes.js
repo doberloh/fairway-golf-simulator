@@ -56,8 +56,6 @@ const DEFAULTS = {
  ringMesas: false,
  // Far islets out of the sea (landscape-edge.js `isles`): how many; none unless asked.
  ringIslands: 0,
- // How far the router hops between holes on its long walk.
- hop: 58,
  // Scenery counts. Grass is blades, tufts are the near-field clumps.
  // `rockScale` and the blade fields are how big the scatter reads, not how
  // much of it there is. `bladeTint` null means take the biome's rough colour.
@@ -331,7 +329,7 @@ const TRAITS = {
  florida: {light: {shade: '#6fa0bf'},
   longGrass: {families: [['grassplume', 1, 1.3]], count: 1800, near: 20, leaf: '#5d8f45', accent: '#efe4c4'},
   farForest: {cover: .8, size: 10, colors: ['#3f7a35', '#4d8a3a', '#62983f']},
-  bank: '#aaad7a', ringLift: 0, ringFace: null, ringIslands: 5, hop: 155, shoreSand: true, mapWater: '#6eb8c0',
+  bank: '#aaad7a', ringLift: 0, ringFace: null, ringIslands: 5, shoreSand: true, mapWater: '#6eb8c0',
   coastal: true, sea: true, inlandWater: false, litter: false,
   // Teeth of the Dog: coral ironshore just above the beach.
   landform: {type: 'coral', low: 1.0, high: 3.4, kinds: {a: 'coral'}, gates: {a: {near: 3, ramp: 4}}},
@@ -1360,9 +1358,10 @@ const TERRAIN = {
   // "ours are far too grey. Work on color matching the landscapes to the rock props"). Was #8e7d6a.
   groundTints: {rock: '#b07a50'},
   hills: {base: 8, severity: 22, reach: 80}, ringLift: 900, ringMesas: false,
-  // The land rising toward the big mountain, and no bench round the holes (course.js `tilt`,
-  // `wideFade`; the owner, round 6). PLACED.
-  tilt: {height: 38, over: 1400}, wideFade: 130, pondShare: .37,
+  // The land rising toward the big mountain (`tilt`, the land model's since land first; the owner,
+  // round 6). PLACED. (`wideFade`, 130 m, eased the old path's bench round the holes; it went with
+  // the old path at step 11, 9 December 2026, as did every landscape's `hop`, the router's walk.)
+  tilt: {height: 38, over: 1400}, pondShare: .37,
   ringMassif: {at: 2200, length: 9000, face: 1400, back: 3500},
   // The big mountain is bare rock from its apron up (round 11 of the
   // surroundings rework; the owner, 13 November 2026, of scrub standing along

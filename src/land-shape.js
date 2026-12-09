@@ -106,10 +106,11 @@ export const RELIEF = Object.fromEntries(Object.entries(BIOMES).filter(([, b]) =
 // ---------------------------------------------------------------- the search box
 //
 // Fixed before any hole exists (plan 1.3): half-size R = sqrt(route * 32) *
-// spread * 1.3, the footprint radius routing.js:18 uses with 30% slack
-// (PLACED). The route is the plan's yards in metres (today routing.js sums
+// spread * 1.3, the footprint radius the old path's routing.js used, with 30%
+// slack (PLACED). The route is the plan's yards in metres (routing.js summed
 // each built hole's `routeLength`, its centre line; the plan's yards are the
-// back tee's playing line, near enough before any hole exists). Its aspect is
+// back tee's playing line, near enough before any hole exists). (routing.js's
+// `routeHoles` went at step 11, 9 December 2026.) Its aspect is
 // a seeded draw (`:land-box`) between 1 and 1.4, area kept; Seaside's long
 // side runs along the coast (z), every other landscape's way is a second draw.
 export const BOX_SLACK = 1.3; // PLACED

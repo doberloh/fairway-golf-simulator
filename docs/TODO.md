@@ -2478,8 +2478,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         face, the finder's field can reach further out (the share's 2 m
         start), at the cost of rung-3 holes.
       - The dark hatched patches on steep clay faces: the owner, the
-        work page, 8 December 2026, 10:14 pm: "B: Tone them down". **Not
-        done.** First tried: the banded clay's rills made broad and
+        work page, 8 December 2026, 10:14 pm: "B: Tone them down". **Done
+        on 9 December 2026 (far-shadows.js `STEEP_FACE_FADE`: past 100 m
+        the ground's sun shadow fades out on steep ground, none above
+        about 53 degrees; RESEARCH, *Far shadows off steep ground*),
+        pictured on the Badlands and Mountain, frames level on High and
+        Ultra; not played.** Left: the same fine striping within 100 m
+        on a steep bank (hole 3's edge view), which this does not
+        touch. First tried: the banded clay's rills made broad and
         faint (ground.js, .26 over the last 16% of the wave to .11 over
         the last 40%); the patches in the first-tee picture did not
         change, so the rills are not it, and the edit was taken back.
@@ -2488,11 +2494,15 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         every light's `castShadow` off has no patch at all; local,
         `bench/shots/overhaul/p6-hatch-noshadow`). The faces are 200 m
         and more from the eye, so it is the far shadows; routed, the
-        formations beside a hole were lowered and it did not show. To
-        fix in the shadow code (a bias that grows with the slope, or
-        the like) without softening tree shadows; drawing code, so
-        measured. The straight upright shadow edge beside hole 3 may be
-        the same family (where one shadow map ends); not looked into.
+        formations beside a hole were lowered and it did not show.
+        **The straight upright edge beside hole 3 is not a shadow** (it
+        is still there with the ground casting none): it is where the
+        clay stops and rough begins on the bank, along a straight line
+        across the hole. The session's reading, not traced: the rule
+        that opens the formation's rock (generator 127) stops at the
+        end of a hole's own length, so a formation past a tee or a
+        green is still rough-painted. To trace and fix (generation, so
+        its own generator number).
       - **About one Badlands course in ten has its holes searched for
         twice** (the finder's rung 4: the first search fails and the
         whole search is run again in a box 25% wider): 8 of 80 on
@@ -2653,6 +2663,36 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     Yes: a fixed cliff line, holes drawn to it; show me pictures". Then
     step 11, the
     old path's removal. The owner's
+    - **Step 11, the old path removed (9 December 2026; no ground
+      moved):** routing.js's
+      `routeHoles` (the packing of a course's holes on a flat sheet, the
+      footprint guide, the hug round the ranges, the links pairing) is
+      gone, and with it country.js (`softField`, `fieldMean`) and its
+      test, and course.js's old-path branches: the many-hole flat build,
+      `routeShift`, `tiltAt`, the road's valley (`roadLines`), the long
+      shape (`longAt`, `longShape`, `longKeep`, the softened `clearOf`)
+      and its constants, and in `land` the `wideFade` easing, the
+      `sinks` lift, the `level` and the old arm's perches; the landscape
+      fields `hop` and `wideFade`. **What stays for the range**, the one
+      hole not laid land first: routing.js `placeRange` (the same
+      arithmetic `routeHoles` did for one hole, checked equal to the bit
+      over 33 range settings before it went), `placeHole` (built courses
+      import it), course.js's old `base`, `floorAt = base`, `clearOf =
+      nearest().d`, the corridor fade in `land`, the California Coast
+      range's coast blocks (`coastSeek`, the old cliff), the `edgeCoast`
+      foreshore and the tee-siting arms for a hole without a land model.
+      **Kept on purpose:** the `footprint` setting (its draw in
+      `randomSettings` feeds every Endless hole and Surprise me roll, and
+      course codes name it; part 6 removes it with a migration), the
+      `landFirst` field on the fifteen records (landscape-edge.js reads
+      it). Proved by tests/old-path-pin.test.mjs (the range on seven
+      settings, two 18s and an Endless hole, recorded before) and the
+      fingerprint, unchanged; the pin was also run on an untouched copy
+      of the commit before (10 of 10). Run by the session: 29 test files
+      (the two known reds for *Over the water* only), a fresh build, and
+      smoke's range, range-greens, course-pieces-round, landscape-map,
+      challenge and endless-round journeys. Not yet: the whole suite and
+      the whole smoke run (the part's gate); nobody has played it.
     terms for the piece are in AGENTS.md, *The 1.0 work*: test
     efficiently, and note the total slowdowns for review instead of
     optimising step by step.

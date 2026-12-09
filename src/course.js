@@ -3,7 +3,7 @@ import {generateHomes} from './homes.js';
 import {generateStreams,shoreBands,WATER_FREEBOARD,WATER_LIP,cutFor} from './streams.js';
 import {planCourse,holeLine,enabledTees,greenContour,greenPedestal,rng,shapeGain,spreadHarmonics,GREEN_SHAPE,BUNKER_SHAPE} from './course-plan.js';
 import {makeGroundGrid,makeGroundGridSteps,makeGroundGridPooled,groundHeight} from './terrain-grid.js';
-import {routeHoles,placeHole} from './routing.js';
+import {placeRange,placeHole} from './routing.js';
 // LAND FIRST (piece 6, part 1). A MODULE CYCLE: hole-finder.js imports
 // landing-view.js and markings.js, which import this file. So nothing at this
 // file's top level may read an export of hole-finder.js, land-shape.js,
@@ -22,8 +22,7 @@ import {placeStory,wallBoxes,segDist} from './story.js';
 import {placeLife} from './life.js';
 import {markOverflow,surfaceField,isFieldSand} from './surface-field.js';
 import {siteClubhouse,inBuilding,inForecourt} from './clubhouse.js';
-import {softField,fieldMean} from './country.js';
-import {placeRoads,placeStreets,onRoad,streetFurniture,placeCartBarn,holesBox,ROAD_MARGIN} from './roads.js';
+import {placeRoads,placeStreets,onRoad,streetFurniture,placeCartBarn} from './roads.js';
 import {GROUND_PLANTS,TREE_SIZE,tallHeight,crownFraction,crownRadius,COVER_STEEPEST} from './species.js';
 import {gapAt,coverRadius,FLOAT_TOLERANCE} from './seat-core.js';
 import {teeOn} from './tees.js';
@@ -34,7 +33,7 @@ import {teeOn} from './tees.js';
 export {BIOMES, biomeOf} from './biomes.js';
 import {BIOMES, biomeOf} from './biomes.js';
 import {blowoutField,isBlowout,BLOWOUT_WATER} from './blowouts.js';
-import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,massifHeading,tideMarshOf,tideInlandOf} from './landforms.js';
+import {landformOf,wildField,wildGround,fallenBake,fallenAt,underBake,WILD_WATER,fbm,saltOf,tideMarshOf,tideInlandOf} from './landforms.js';
 import {groveMask} from './groves.js';
 import {carryRule,holeCarry,carryOpen as carryShareAt,carryBonus,carryGates,carryOutline,outlineValue,openCarry,CARRY_FILL_ROOM,OUTLINE_RAMP} from './carry-ground.js';
 import {standsOf,standSites,choose} from './stands.js';
@@ -1304,16 +1303,12 @@ const TEE_STAGGER_W=5;
 // doubles the steepness there, tapering to nothing at the sides so the bank
 // behind and beside the pad -- the part you actually look at -- is untouched.
 const TEE_FRONT_FALL=0.35;
-// The country (land; country.js). PLACED, round by round: how far the long shape
-// is softened, in metres to a side of each of three passes; how far the
-// distance from a corridor is; how much of that distance counts as the
-// corridor still, so that a tee at its tip stays clear; how far past the
-// course the fields reach; and
-// how much of the long shape a hole keeps per unit of elevation, and the most
-// it may vary per unit, as one standard deviation in metres: on the whole of
-// the long shape a Rockies fairway was 12% at the median. No elevation, no
-// height change along a hole at all (tests/play.test.mjs).
-const COUNTRY_SOFT=50,CLEAR_SOFT=14,CLEAR_EDGE=12,COUNTRY_MARGIN=340,COUNTRY_KEEP=1.85,COUNTRY_SPREAD=18.5;
+// The range's ground (`land`): how much of the distance from its corridor
+// counts as the corridor still, so that a tee at its tip stays clear. PLACED.
+// (The old path's country constants -- COUNTRY_SOFT 50, CLEAR_SOFT 14,
+// COUNTRY_MARGIN 340, COUNTRY_KEEP 1.85, COUNTRY_SPREAD 18.5 -- went with it
+// at step 11, 9 December 2026.)
+const CLEAR_EDGE=12;
 // THE PAD IS THE GROUND; THE TEE IS WHERE YOU STAND ON IT.
 //
 // They used to be the same thing -- one fixed oval centred on every marker --
@@ -1676,15 +1671,18 @@ export function* generateWorldSteps(settings={},options={}){
  // is still a hole, so everything past this line -- routing, terrain, ground
  // textures, vegetation -- treats it exactly like any other and needs no branch.
  // LAND FIRST (`bio.landFirst`, piece 6): the land is made and the holes are
- // found on it (`layoutCourse`), in place of building them flat and routing
- // them blind. Never the range. Every other landscape keeps the line below
- // as it was. On this path `land` is the land model's own, with no easing
- // under the holes (step 7, generator 107; said there) but the rumple eased
- // on mown ground (`turfMask`, generator 109).
- const bio=biomeOf(s.biome),landFirst=!!bio.landFirst&&!s.range;
+ // found on it (`layoutCourse`). Every generated landscape is land first since
+ // generator 128, so every course but the range takes this path; the old one
+ // (holes built flat and packed by routing.js `routeHoles`, the land fitted
+ // to them) was removed at step 11 (9 December 2026). The range is one
+ // hand-built hole placed by routing.js `placeRange`, on `base` and the
+ // corridor fade below. On the land-first path `land` is the land model's
+ // own, with no easing under the holes (step 7, generator 107; said there)
+ // but the rumple eased on mown ground (`turfMask`, generator 109).
+ const bio=biomeOf(s.biome),landFirst=!s.range;
  if(landFirst)yield readingLand();
  const laid=landFirst?layoutCourse(s):null,landM=laid?.model??null;
- const holes=laid?laid.holes:s.range?[buildRange(s,0)]:Array.from({length:s.holes},(_,i)=>generateCourse(s,i)),{halfX,halfZ,footprint,shift:routeShift}=laid??routeHoles(holes,s,random),waterLevel=0,severity=s.elevation/100;
+ const holes=laid?laid.holes:[buildRange(s,0)],{halfX,halfZ,footprint}=laid??placeRange(holes[0]),waterLevel=0,severity=s.elevation/100;
  yield phaseAt(1);
  // WHERE AN EDGE COAST RUNS (`coastAt(z)`: the middle of the shore's ramp at
  // each z; the water itself starts about 40 m further out). 90 m in from the
@@ -1734,10 +1732,10 @@ export function* generateWorldSteps(settings={},options={}){
  let landform=landM?landM.parts.recipe:landformOf(s.range?{}:bio,s.seed);
  // The Lowcountry's inland creeks (generator 122), laid by `land` after the holes; null elsewhere.
  const inlandCreeks=landM?tideInlandOf(bio.landform,s.seed):null,inlandClear=inlandClearOf(bio);
- // A course routed round its ranges (routing.js) was moved to the middle after routing; the ranges
- // move with it, or the holes would land back on them.
- if(!landM&&(landform.longLift||landform.routed)&&routeShift&&(routeShift.x||routeShift.z)){const o=routeShift,F=f=>f&&((x,z,...r)=>f(x+o.x,z+o.z,...r));
-  landform={...landform,lift:F(landform.lift),longLift:F(landform.longLift),raw:F(landform.raw),treeKeep:F(landform.treeKeep),rocky:F(landform.rocky)};}const liftScale=(s.landform??70)/70;
+ // (A course routed round its ranges, routing.js, was moved to the middle after routing and its
+ // recipe moved with it, `routeShift`, until the old path went at step 11: the range's recipe is
+ // the empty one, and a land-first course's is already moved by land-shape.js `moved`.)
+ const liftScale=(s.landform??70)/70;
  // THE GREEN-END ALLOWANCE IS RAMPED, NOT SWITCHED.
  //
  // This read `zz===h.length ? 25+fringe+semiRough : 0` -- an exact float
@@ -1858,18 +1856,13 @@ export function* generateWorldSteps(settings={},options={}){
  // `baseHeight`: where the ground sits above the sea before it rolls, for a
  // landscape whose sea comes in among the holes (the Lowcountry's creeks,
  // generator 80). 12 m everywhere else. PLACED.
- // THE LAND TILTED UP TOWARD THE BIG MOUNTAIN (`tilt`, Desert Mountain; the owner, 7 November 2026:
- // "a landscape overall high point and a landscape overall low point. The entire landscape would be
- // gradually rising towards wherever the big mountain is placed"). Everything rides on it -- the
- // ground, the holes, the ponds' levels, the far ring past the edge -- through `base`: a rise of
- // `tilt.height` either side of the middle, eased over `tilt.over` metres (tanh), so the slope is
- // at most height/over at the middle and the far country levels off. Scaled by the elevation
- // setting as the hills are, so a flat course stays gentle. PLACED.
+ // (THE LAND TILTED UP TOWARD THE BIG MOUNTAIN, `tilt`, Desert Mountain, was laid on the old
+ // path's `base` here, never on the range's; it is the land model's own now, land-shape.js.)
  const cliffSalt=saltOf(s.seed,'cliff');
- const tiltAt=bio.tilt&&!s.range&&!coastal?(()=>{const a=massifHeading(s.seed),ux=Math.cos(a),uz=Math.sin(a),T=bio.tilt.height*Math.min(1,.4+severity);return (x,z)=>T*Math.tanh((x*ux+z*uz)/bio.tilt.over);})():()=>0;
  // On a land-first course `base` is the land model's (its own roll, base height and tilt, land-shape.js),
- // so a pond's first level (below; fitPondBasin sets the one it keeps) reads the same land.
- const base=landM?landM.parts.base:(x,z)=>tiltAt(x,z)+Math.max(coastal?1.8:-100,(coastal?3.5:bio.baseHeight??12)+severity*baseRoll*((coastal?15:22)+(coastal?12:22)*Math.sin(x/145+phase)*Math.cos(z/190)+(coastal?6:12)*Math.sin(z/94+x/180)));
+ // so a pond's first level (below; fitPondBasin sets the one it keeps) reads the same land. The
+ // formula is the range's.
+ const base=landM?landM.parts.base:(x,z)=>Math.max(coastal?1.8:-100,(coastal?3.5:bio.baseHeight??12)+severity*baseRoll*((coastal?15:22)+(coastal?12:22)*Math.sin(x/145+phase)*Math.cos(z/190)+(coastal?6:12)*Math.sin(z/94+x/180)));
  // Hazards follow their local ground elevation instead of draining every lake
  // down to a single sea level. Depth is the selected maximum basin depth.
  for(const h of holes){h.ponds=h.ponds.filter(p=>{const q=h.toWorld(p);return nearby(q.x,q.z)===h&&Array.from({length:24},(_,i)=>{const edge=ovalRadius(p,i*Math.PI/12,1);const v=h.toWorld({x:p.x+edge.x,z:p.z+edge.z});return nearby(v.x,v.z)===h;}).every(Boolean)&&!holes.some(other=>other!==h&&['tee','green','fringe','fairway'].includes(localSurface(other,other.toLocal(q).x,other.toLocal(q).z)));});for(const p of h.ponds){const q=h.toWorld(p);p.level=base(q.x,q.z)-.45;}}
@@ -1885,46 +1878,25 @@ export function* generateWorldSteps(settings={},options={}){
  // fringe, and handing the ground to the bunker's hole instead would cut the
  // neighbour's corridor. No draw is taken, so nothing generated after shifts.
  for(const h of holes)h.bunkers=h.bunkers.filter(b=>Array.from({length:48},(_,i)=>{const e=ovalRadius(b,i*Math.PI/24),v=h.toWorld({x:b.x+e.x*1.15,z:b.z+e.z*1.15});return nearby(v.x,v.z)===h;}).every(Boolean));
- // THE ROAD'S VALLEY (a recipe that `sinks`, the Badlands). The public road is
- // laid long after the ground (roads.js), straight, ROAD_MARGIN outside the box
- // round the holes on whichever side the clubhouse ends up, and it drapes over
- // what it meets: over a 60 m formation, a black ribbon up a wall. So the
- // formations leave the four lines it can take, a valley 2 * ROAD_VALLEY wide
- // running the length of each, the ground rising out of it over the recipe's
- // own reach. PLACED.
- const ROAD_VALLEY=26,roadLines=landform.sinks&&!s.range&&holes.length?(b=>[[b.x0-ROAD_MARGIN,b.z0-120,b.z1+120,0],[b.x1+ROAD_MARGIN,b.z0-120,b.z1+120,0],[b.z0-ROAD_MARGIN,b.x0-120,b.x1+120,1],[b.z1+ROAD_MARGIN,b.x0-120,b.x1+120,1]])(holesBox(holes)):null;
- const roadValley=(x,z)=>{
-  let d=Infinity;
-  for(const [at,lo,hi,across] of roadLines){const u=across?x:z,v=across?z:x;d=Math.min(d,Math.hypot(v-at,Math.max(lo-u,0,u-hi)));}
-  return smooth((d-ROAD_VALLEY)/(landform.reach??bio.hills.reach));
- };
- // THE COUNTRY IS ONE SURFACE (country.js; the owner, 4 November 2026). Hills
- // and landforms stand everywhere, and a hole lies on the long shape of them,
- // softened over COUNTRY_SOFT metres and eased toward the course's mean by how
- // much elevation was asked for: the ground beside it rises one way and falls
- // the other. `fade` runs from that long shape on a corridor to the full
- // country past the recipe's reach, read from a softened distance so that no
- // line stands where two corridors are equally near. The driving range and
- // the islands keep `base` under them: any tilt on a range is a variable the
- // player did not set. A recipe that `sinks` stands its formations on the
- // floor and takes the fade itself, and its lift is not part of the long shape.
+ // (THE ROAD'S VALLEY, `roadLines`, cut the Badlands' formations along the road's four lines on
+ // the old path, a recipe that `sinks`; the range's recipe never sinks, and on a land-first course
+ // the land model stands the formations, so it went with the old path at step 11.)
+ // THE RANGE'S GROUND. The driving range keeps `base` under its hole (`floorAt`): any tilt on a
+ // range is a variable the player did not set. The country (`base`, the hills and the recipe's
+ // lift; the range's recipe is the empty one) comes back in past the recipe's reach from the
+ // corridor's own distance (`clearOf`, `land` below). (THE COUNTRY IS ONE SURFACE, generator 85:
+ // the old path laid a routed course's holes on the country's softened long shape, `softField` in
+ // country.js, read the corridor distance softened too, and kept a recipe's `longLift` out of the
+ // long shape; all of it went with the old path at step 11, 9 December 2026.)
  const relief=s.landform/100;
  const rollingAt=(x,z)=>.45+.28*Math.sin(x/96+phase)*Math.cos(z/113)+.2*Math.sin(x/49-z/71);
  const hillsAt=(x,z)=>relief*(bio.hills.base+severity*bio.hills.severity)*rollingAt(x,z);
- // LAND FIRST: none of the country, the long shape, the floor or the corridor distance below is
- // built on a land-first course (`landM`): `land` is the land model's own (step 7), so each is
- // null there and nothing reads it (greens stand on the finder's `greenBase`).
- const countryAt=landM?null:(x,z)=>base(x,z)+hillsAt(x,z)+(landform.sinks?0:liftScale*landform.lift(x,z));
- // A recipe may keep part of its lift out of the long shape (`longLift`, Desert Mountain's ranges):
- // a hole crossing a range then keeps the valley floor -- a draw -- instead of climbing onto it,
- // which hid a landing area 13 m deep (round 5).
- const longAt=landM?null:landform.longLift&&!landform.sinks?(x,z)=>base(x,z)+hillsAt(x,z)+liftScale*landform.longLift(x,z):countryAt;
- const fieldBox=[-halfX-COUNTRY_MARGIN,-halfZ-COUNTRY_MARGIN,halfX+COUNTRY_MARGIN,halfZ+COUNTRY_MARGIN];
- const longShape=s.range||coastal||landM?null:softField(...fieldBox,24,longAt,COUNTRY_SOFT);
- const longMean=longShape?fieldMean(...fieldBox,60,longShape):0,longSpread=longShape?Math.sqrt(fieldMean(...fieldBox,60,(x,z)=>(longShape(x,z)-longMean)**2)):0;
- const longKeep=Math.min(1,severity*COUNTRY_KEEP,severity*COUNTRY_SPREAD/(longSpread||1));
- const floorAt=landM?null:longShape?(x,z)=>longMean+longKeep*(longShape(x,z)-longMean):base;
- const clearOf=landM?null:s.range||coastal?(x,z)=>nearest(x,z).d:softField(...fieldBox,12,(x,z)=>nearest(x,z).d,CLEAR_SOFT);
+ // LAND FIRST: none of the country, the floor or the corridor distance below is built on a
+ // land-first course (`landM`): `land` is the land model's own (step 7), so each is null there and
+ // nothing reads it (greens stand on the finder's `greenBase`).
+ const countryAt=landM?null:(x,z)=>base(x,z)+hillsAt(x,z)+liftScale*landform.lift(x,z);
+ const floorAt=landM?null:base;
+ const clearOf=landM?null:(x,z)=>nearest(x,z).d;
  // TEES UP ON THE ROCK (`rockTees`, Desert Mountain; the owner, 7 November
  // 2026: "is there any way we can have some of our tee shots hit off of these
  // mountain structures? Maybe like 1.5 holes per 18"). On that share of holes
@@ -2041,30 +2013,12 @@ export function* generateWorldSteps(settings={},options={}){
    else if(landM.coast){const coast=landM.coast.share(x,z);y=foreshore(y*(1-coast)-s.waterMax*coast,coast);}
    return y;
   }
-  const near=smooth((clearOf(x,z)-CLEAR_EDGE)/(landform.reach??bio.hills.reach));
-  const fade=roadLines?Math.min(near,roadValley(x,z)):near,floor=floorAt(x,z);
+  // THE RANGE (the one hole not laid land first): `base` under the hole, the country back in over
+  // the recipe's reach from the corridor. (The old path's `wideFade` bench easing, a sinking
+  // recipe's lift, a recipe's `level` and the rock-tee perches were laid here too until step 11;
+  // the range has none of them, and on a land-first course each is the land model's or laid above.)
+  const fade=smooth((clearOf(x,z)-CLEAR_EDGE)/(landform.reach??bio.hills.reach)),floor=floorAt(x,z);
   let y=floor+(countryAt(x,z)-floor)*fade;
-  // NO BENCH ROUND THE HOLES (`wideFade`, Desert Mountain; the owner: "I can still see 'platforms'
-  // outlining every hole"). A hole lies on the softened long shape; the country rejoined it over
-  // `reach`, so wherever the two differ a few metres the join stood as a bench tracing the hole.
-  // With `longLift` the ranges keep `reach`, and the rest of the country rejoins over
-  // `wideFade` metres instead. Only a recipe that asks; every other landscape is unchanged.
-  if(landform.longLift&&bio.wideFade&&!landform.sinks){
-   const wide=smooth((clearOf(x,z)-CLEAR_EDGE)/bio.wideFade),fw=roadLines?Math.min(wide,roadValley(x,z)):wide;
-   const ranges=liftScale*(landform.lift(x,z)-landform.longLift(x,z)),rest=countryAt(x,z)-ranges;
-   // (A shorter approach for the ranges alone, `rangeFade` [5, 11], was tried in round 6 and taken
-   // out: with it the finished ground stood a range across a fairway -- seed FAIRWAY's hole 2, 45 m up
-   // across 50 m -- where `land` itself read flat. Not understood; written down in RESEARCH.)
-   y=floor+(rest-floor)*fw+ranges*fade;
-  }
-  if(landform.sinks)y+=liftScale*landform.lift(x,z,fade);
-  // A recipe that sets ground to a height, not by a height (the Lowcountry's
-  // marsh at the tide line and its creeks below it), does so last, faded in
-  // from play as the lift is. (Old path only: the Lowcountry, the one recipe
-  // with a level, is land first since generator 117 and its level is the land
-  // model's, land-shape.js.)
-  if(landform.level)y=landform.level(x,z,y,fade);
-  if(perches.length){const q=perchAt(x,z);if(q)y+=q.lift;}
   // A coast that seeks play never ramps down within 5 m of a corridor's
   // envelope, and is sea from 25 m
   // (`nearest().d`, the real corridor, doglegs and all): the sea comes in

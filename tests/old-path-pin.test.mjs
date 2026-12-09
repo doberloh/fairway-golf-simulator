@@ -1,0 +1,53 @@
+// THE GROUND THE FINGERPRINT CANNOT SEE, PINNED (piece 6, part 1, step 11; 9 December 2026).
+//
+// tools/biome-fingerprint.mjs builds nine holes on each of the fifteen landscapes and nothing
+// else: no driving range, no eighteen, no Endless hole. Step 11 took out the old way of making a
+// course (holes built flat and packed by routing.js, the land fitted to them), which only the
+// range still reached, and put a one-hole `placeRange` in place of `routeHoles`. This test is
+// what proved that changed no ground, and it stays as the guard that the range and the courses
+// the fingerprint does not build keep their ground: the half sizes, each hole's place and turn,
+// its green and tees, and a 60 x 60 grid of heights and surfaces over the whole property.
+//
+// The hashes were recorded from generator 129 (7d065c3c) before anything was removed. A change
+// that moves generated ground for an unchanged seed owes GENERATOR_VERSION (AGENTS.md, *Three
+// version numbers*) and new hashes here, both in the same commit.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import {generateWorld} from '../src/course.js';
+import {RANGE_SETTINGS} from '../src/range.js';
+import {endlessHole, endlessSettings} from '../src/endless.js';
+
+const n = v => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(4) : String(v));
+
+function pinOf(settings) {
+ const w = generateWorld(settings), h = crypto.createHash('sha1');
+ h.update(`${n(w.halfX)},${n(w.halfZ)},${n(w.waterLevel)}|`);
+ for (const hole of w.holes) {
+  h.update(`H${hole.hole},${n(hole.origin.x)},${n(hole.origin.z)},${n(hole.rotation)},${n(hole.worldGreen.x)},${n(hole.worldGreen.z)};`);
+  for (const t of Object.values(hole.tees || {})) h.update(`t${n(t.x)},${n(t.z)};`);
+ }
+ const N = 60;
+ for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+  const x = -w.halfX + (i + .5) / N * 2 * w.halfX, z = -w.halfZ + (j + .5) / N * 2 * w.halfZ;
+  h.update(n(w.height(x, z)) + w.surface(x, z) + ';');
+ }
+ return h.digest('hex').slice(0, 16);
+}
+
+const CASES = {
+ 'the driving range (RANGE_SETTINGS)': [() => RANGE_SETTINGS, 'ed10f5da0d4b6b27'],
+ 'range on pacnw': [() => ({seed: 'L1', biome: 'pacnw', range: true}), '599f50a04b1db17a'],
+ 'range on seaside': [() => ({seed: 'L1', biome: 'seaside', range: true}), '970610a67e62f584'],
+ 'range on dmountain': [() => ({seed: 'L1', biome: 'dmountain', range: true}), '4ff6fb179ec91f88'],
+ 'range on lowgulf': [() => ({seed: 'L1', biome: 'lowgulf', range: true}), 'f0e8db22579b41c1'],
+ 'range on calcoast': [() => ({seed: 'L1', biome: 'calcoast', range: true}), '9fd2570dc36fa673'],
+ 'range on mountains': [() => ({seed: 'L1', biome: 'mountains', range: true}), '93667aca120e3ed1'],
+ '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), '84e4ef64832a505c'],
+ '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), 'e778b0bef6a1db22'],
+ 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), '266efa948a8bd8de'],
+};
+
+for (const [name, [settings, want]] of Object.entries(CASES)) {
+ test(`the ground is pinned: ${name}`, () => assert.equal(pinOf(settings()), want));
+}

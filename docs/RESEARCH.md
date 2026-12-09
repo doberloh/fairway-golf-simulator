@@ -31763,8 +31763,67 @@ running on the processor beside them and are not the ones in the table: on
 Ultra they read -2.7%, -2.0%, -0.8% (the full-clock line +4.4%, -3.9%,
 +1.3%), on High +0.9%, -0.1%, +4.6%. Mountain's ninth tee on High loads into
 one of two states on both builds (1.85 to 2.09 ms across eight loads), which
-is what the +4.6% was; the second run, with nothing beside it, is the table's. A look the owner picked that measures level stays (AGENTS.md, the
+is what the +4.6% was; the second run, with nothing beside it, is the
+table's. A look the owner picked that measures level stays (AGENTS.md, the
 owner's exception of 4 December 2026); it is not called faster.
+
+#### Step 11: the old path removed (9 December 2026; no generator number)
+
+Since generator 128 no generated course was routed, so the old way of making
+one (holes built flat, packed by routing.js, the land fitted to them) was
+reached only by the driving range. Removed:
+- routing.js `routeHoles` with its footprint guide (`footprintGuide`), the
+  hug against the ranges, the links pairing and `frontTurn` (198 lines to 33);
+- src/country.js, the long shape of the country (generator 85), and its test;
+- course.js's routed-only branches: the many-hole flat build, `routeShift`,
+  `tiltAt`, `roadLines`/`roadValley`, `longAt`/`fieldBox`/`longShape`, and in
+  `land`'s old arm `wideFade`, the `sinks` lift, `level` and the perch line
+  (3836 lines to 3790);
+- the landscape fields `hop` (the router's walk) and `wideFade` (Desert
+  Mountain's);
+- course-picture.js's routed branch: a picture's holes always come from
+  `layoutCourse`.
+
+**Kept, because the range still stands on it:** course.js's own `base`, the
+corridor fade in `land`'s old arm (`floorAt = base`, `clearOf =
+nearest().d`), the `landM?` arms of tee siting, the `coastal` terms `base` is
+built round, the California Coast's old coast blocks (a range there is built
+only by tests), the Seaside foreshore. **Kept for other reasons:** `placeHole`
+(built-world.js places a built course's holes with it); the `footprint`
+setting, which does nothing but is one of `randomSettings`' draws (removing
+it would change every Endless hole and Surprise-me roll) and is named by old
+course codes; footprints.js, for the setting's icons; `landFirst` on the
+fifteen records (landscape-edge.js reads it); the template `holeLine`
+without a shape (its draws are part of the seeded stream).
+
+**The range's placement** is routing.js `placeRange(h)`: the hole unturned at
+the origin, its line sampled every 16 m from the tee to one metre past its
+length plus the green's centre, the property the box round those points plus
+125 m a side, the hole moved so the box is centred. Before `routeHoles` was
+deleted a script compared the two over 33 range settings (nine landscapes,
+the range green's sizes and difficulty, the short-game and centre options,
+fringe and semi-rough): half sizes, shift, origin, rotation, world green,
+pin, tee, cell and `toWorld` equal to the bit (the builder's run, not
+repeated). `world.footprint` is null on the range now; nothing reads it.
+
+**That no ground moved** is held two ways. The fingerprint (nine holes on each
+of the fifteen landscapes) is unchanged. It builds no range, no eighteen and
+no Endless hole, so tests/old-path-pin.test.mjs was written first and its
+hashes recorded at generator 129 before anything was removed (run again on
+an untouched copy of commit 7d065c3c: 10 of 10): the half sizes, the water
+level, each hole's place, turn, green and tees, and a 60 by 60 grid of heights
+and surfaces, for the game's own range, a range on six landscapes (Pacific
+Northwest, Seaside Links, Desert Mountain, Lowcountry, California Coast,
+Mountain), an 18-hole course on the Pacific Northwest and on the California
+Coast, and one Endless hole. It stays in the suite as the guard for that
+ground.
+
+Tests retired with the code: that the footprint choices route an 18 into
+distinct arrangements (atmosphere-routing), each footprint's routed nine
+(course-living; the curves and icons are still checked), the seams between
+routed corridors (corridor-seam `sharpestOnSeams`), country.test.mjs, and
+turf-ease's check that a landscape that is not land first has no turf ease
+(there is none).
 
 ### Tee complexes
 

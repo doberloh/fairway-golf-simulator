@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateCourse,DEFAULT_COURSE,random,ovalRadius,hazardMetric,hazardProfile,fairwayWidth,greenDistance} from '../src/course.js';
-import {routeHoles} from '../src/routing.js';
+import {generateCourse,ovalRadius,hazardMetric,hazardProfile,fairwayWidth,greenDistance} from '../src/course.js';
 import {aimTarget,windDrift,localWind} from '../src/shot-visuals.js';
 
 test('par 3 centerlines stay straight at maximum dogleg settings and fairways end inside the green',()=>{
@@ -13,9 +12,9 @@ test('procedural water banks follow fairways without crossing turf and share a c
   assert(hazardMetric(p.x,p.z,p)<1);const a=hazardProfile(p,p.z-p.rz*.7),b=hazardProfile(p,p.z+p.rz*.7);if(Math.abs(a.x-b.x)>5)curved++;
  }}assert(count>10);assert(curved>4);
 });
-test('footprint choices produce distinct reproducible non-square course arrangements',()=>{
- const results=[];for(const footprint of ['organic','oval','crescent','ribbon']){const s={...DEFAULT_COURSE,seed:'FOOTPRINT',holes:18,courseYards:6480,footprint},make=()=>{const holes=Array.from({length:18},(_,i)=>generateCourse(s,i)),bounds=routeHoles(holes,s,random);return {holes,bounds};},a=make(),b=make();assert.deepEqual(a.holes.map(h=>h.origin),b.holes.map(h=>h.origin));const points=a.holes.map(h=>h.cell),mx=points.reduce((v,p)=>v+p.x,0)/18,mz=points.reduce((v,p)=>v+p.z,0)/18,xx=points.reduce((v,p)=>v+(p.x-mx)**2,0),zz=points.reduce((v,p)=>v+(p.z-mz)**2,0),xz=points.reduce((v,p)=>v+(p.x-mx)*(p.z-mz),0),spread=Math.sqrt((xx-zz)**2+4*xz*xz);assert((xx+zz+spread)/(xx+zz-spread)>1.5);results.push(JSON.stringify(a.holes.map(h=>h.origin)));}assert.equal(new Set(results).size,4);
-});
+// (A test that the footprint choices routed an 18 into distinct arrangements stood here until
+// step 11 of piece 6, 9 December 2026: courses are laid land first, and routing.js `routeHoles`,
+// which read the footprint, went with the old path.)
 test('the aim target sits exactly the requested distance away in every playing direction',()=>{
  for(const degrees of [-180,-90,0,45,135,180]){const origin={x:24,z:-10},target=aimTarget(origin,degrees,120);assert(Math.abs(Math.hypot(target.x-origin.x,target.z-origin.z)-120)<1e-8);}
 });

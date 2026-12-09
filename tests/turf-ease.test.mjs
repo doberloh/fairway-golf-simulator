@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {world} from './worlds.mjs';
 import {layoutCourse, shareFairways, turfMask, turfEased, TURF_STRIP, TURF_FALL, TEE_SLIDE, TURF_DEPTH, inlandGate, inlandClearOf} from '../src/course.js';
 import {tideInlandOf} from '../src/landforms.js';
-import {BIOMES, biomeOf} from '../src/biomes.js';
+import {biomeOf} from '../src/biomes.js';
 
 // THE TURF'S RUMPLE EASED ON MOWN GROUND (piece 6, part 1; generator 109; course.js `turfMask`,
 // `turfEased`, `land`). On a land-first course the land is `full - K * m * s(micro)`: K the
@@ -114,8 +114,4 @@ for (const biome of ['parkland', 'seaside', 'dmountain', 'northwoods', 'redwood'
  }
  assert.ok(off > 500, `only ${off} points off the mown ground`);
  assert.equal(far, 0, 'a point off the mask is fairway or tee');
-});
-
-test('a landscape that is not land first has no turf ease', () => {
- for (const [key, b] of Object.entries(BIOMES)) if (!b.landFirst) assert.equal(b.turfEase, undefined, key);
 });

@@ -466,11 +466,9 @@ test('the outline\'s value: 1 inside, a half on its edge, 0 by the ramp outside,
  assert.equal(outlineValue(null, 50, 0, room), 0);
 });
 
-test('no carry where the land is not land first, nor on the range', () => {
- // Desert Resort, which this used, is land first since generator 116 (piece 6, step 10) and carries
- // its desert nose; Mountain, still routed, takes its place (seed FAIRWAY, 9 holes: no carry share,
- // no nose, no hole with a carry, measured 7 December 2026). Mountain is land first itself since
- // generator 128, so the range alone is left to carry the claim.
+test('no carry on the range', () => {
+ // This also held a routed landscape until generator 128 made Mountain, the last of them, land
+ // first; the old path went at step 11, so the range alone is left to carry the claim.
  for (const s of [{...RANGE_SETTINGS, biome: 'dmountain'}]) {
   const w = world(s);
   assert.equal(w.carryOpen, null, JSON.stringify(s));

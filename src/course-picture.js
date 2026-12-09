@@ -2,9 +2,11 @@
 // 2026: "course pictures are drawn top-down from each course's plan in its
 // biome's colours: no 3D render needed").
 //
-// The holes are the generator's own: each one from generateCourse and routed
-// across the property by routeHoles, or on a land-first landscape found on its
-// land by course.js `layoutCourse`, exactly as generateWorld lays them out --
+// The holes are the generator's own, found on the land by course.js
+// `layoutCourse` exactly as generateWorld lays them out (every generated
+// landscape is land first since generator 128; the routed `else`, which
+// built holes flat and packed them with routing.js `routeHoles`, went with
+// the old path at step 11, 9 December 2026) --
 // the same seed gives the same picture as the course it names. No terrain, no
 // planting, no world: a nine takes a few tens of milliseconds and an eighteen
 // about a tenth of a second, so pictures are made one at a time, off the
@@ -14,8 +16,7 @@
 // the biome's rough as the ground, `mapTurf` for semi-rough, fairway and green,
 // ponds and bunkers in the map's own blue and sand, the tees as dots.
 
-import {generateCourse, layoutCourse, DEFAULT_COURSE, random, BIOMES, biomeOf, fairwayWidth, greenRadius, greenPoint, ovalRadius} from './course.js';
-import {routeHoles} from './routing.js';
+import {layoutCourse, DEFAULT_COURSE, biomeOf, fairwayWidth, greenRadius, greenPoint, ovalRadius} from './course.js';
 import {generationKeys} from './settings-schema.js';
 
 const TAU = Math.PI * 2;
@@ -24,12 +25,9 @@ const TAU = Math.PI * 2;
 export function courseLayout(settings = {}) {
  const s = {...DEFAULT_COURSE, ...settings, courseYards: settings.courseYards ?? (settings.holes === 18 ? 6480 : 3240)};
  s.holes = s.holes === 18 ? 18 : s.holes === 1 ? 1 : 9;
- // A land-first landscape's holes are found on its land (course.js `layoutCourse`), as the world
- // finds them; every other one is built flat and routed, as generateWorld does.
- let holes;
- // Never the range, which course.js never lays land first either (`!s.range`).
- if (biomeOf(s.biome)?.landFirst && !s.range) holes = layoutCourse(s).holes;
- else { holes = Array.from({length: s.holes}, (_, i) => generateCourse(s, i)); routeHoles(holes, s, random); }
+ // Found on the land (course.js `layoutCourse`), as the world finds them. Never asked for the
+ // range, which has no picture (main.js draws pictures for courses only).
+ const holes = layoutCourse(s).holes;
  // The box every tee, fairway and green falls in.
  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
  const grow = p => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z); };

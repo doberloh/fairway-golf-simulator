@@ -35,7 +35,7 @@ const TIERS = {
  // (generator 116), and Lowcountry and Gulf (generator 117).
  landB:    {biomes: ['flpalms', 'dresort', 'hiresort', 'lowgulf'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
  // Batch (d): the last three, switched one at a time -- the Badlands (generator 125), then
- // California Coast and Mountain. Until each is switched it is measured here routed. The
+ // California Coast (126) and Mountain (128); the routing they had before is gone (step 11). The
  // Badlands are in no other tier (`BIOMES` above lacks them), so `full` never covers them.
  landD:    {biomes: ['badlands', 'calcoast', 'mountains'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
 };

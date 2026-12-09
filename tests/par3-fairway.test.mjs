@@ -133,4 +133,4 @@ test('in the built world: no tee collar on mown fairway, and a full fairway read
 
 // "A landscape that is not land first keeps the old par 3 apron" (the Pacific Northwest, then
 // California Coast, then Mountain) RETIRED at generator 128: every landscape is land first, so no
-// generated par 3 takes the old apron; step 11 removes the old path.
+// generated par 3 takes the old apron; step 11 removed the old path (9 December 2026).

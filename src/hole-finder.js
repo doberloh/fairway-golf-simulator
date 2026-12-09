@@ -39,7 +39,10 @@
 // broken by order of generation. The same settings give the same holes to the
 // byte, in any worker, and in any browser engine (SAME HOLES IN EVERY ENGINE,
 // below). EVERY WEIGHT AND LIMIT HERE IS PLACED unless it names routing.js,
-// where it is that file's own number.
+// where it is that file's own number. (Every `routing.js:NN` here is the old
+// path's `routeHoles` as it stood at 7d065c3c, generator 129; step 11 of
+// piece 6, 9 December 2026, removed it, and routing.js now holds only
+// `placeHole` and the range's `placeRange`. The numbers are kept here.)
 import {rng, planCourse, shapedCenter, SHAPE_TURN_MAX} from './course-plan.js';
 import {sampleGrid, crossSlopeAt, readLand, READ_CELL} from './land-read.js';
 import {landModel} from './land-shape.js';
