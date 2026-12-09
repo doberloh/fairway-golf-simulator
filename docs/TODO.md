@@ -2730,8 +2730,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         the session agreed): step 2 got one check and was dropped
         (RESEARCH, *Loose trees beside the fairways, tried and dropped*);
         step 6, reshaping the tee fans and approaches, is dropped; what is
-        left is the uneven first cut, the ragged rock and lawn edges, and
-        the small plants' edges.
+        left is the uneven first cut and the ragged rock and lawn edges;
+        step 5, the small plants' edges, got one check and was dropped
+        too.
       - [ ] **Woods setback from holes (`woodsSetback`, schema 52): not
         played by a person.** The owner's note on the work page asked for
         it ("Allow adjustments by the user also in course generation
@@ -2765,8 +2766,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         test and smoke runs, the frame job (no shader change, so expected
         level).
       - [ ] **Step 4, ragged rock and lawn edges, and the formation
-        over the first cut (generator 133), committed, frames not yet
-        measured, not played.** Rock held back and the desert lawns' edges step back
+        over the first cut (generator 133), committed (da64c640), frames
+        measured level on both deserts on every tier, not played.** Rock held back and the desert lawns' edges step back
         from play by up to 14 m on a 70 m noise, never nearer; on the
         Badlands and Mountain the first cut stops where the formation's
         rock begins (course.js `ROCK_RAG`, `formationCut`; RESEARCH,
@@ -2775,15 +2776,26 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         on the other twelve, nor on 18 holes. To check: a ball beside a
         Badlands fairway at a formation's foot lies on the rock, and the
         map shows no first cut there; no rough round a desert tee; the
-        paint and the lie agree at a ragged desert lawn edge. Owed: the
-        frame job (the deserts now make the third layer's field fetch,
-        and their lawns are wider: every tier, Phone included), the
-        owner's look (outward only, or a lawn whose inner edge also
-        moves in), the part's whole test and smoke runs, and a frame
-        reading of Mountain on Low and Phone, where the tall grass is
-        3.3% more triangles than before part 2 (tests/carpet-wiring's
-        pins on Mountain and Florida Palms were raised to the counts;
-        RESEARCH, *Ragged rock and lawn edges*).
+        paint and the lie agree at a ragged desert lawn edge. Measured
+        after the commit: both deserts level on all five tiers; Mountain
+        3.9% slower on Low and level on Phone against the end of part 1,
+        where the tall grass is 3.3% more triangles than before part 2
+        (tests/carpet-wiring's pins on Mountain and Florida Palms were
+        raised to the counts; noted in the running total, not chased;
+        RESEARCH, *Ragged rock and lawn edges*). **The owner answered on
+        the work page, 9 December 2026, asked whether the desert lawn
+        should only grow: "B: Let the edge move in as well as out (less
+        lawn in places and more desert; a stronger effect, about the
+        same grass as before)".** Owed: that change on the two deserts
+        (rock still never nearer; the tees untouched), and the part's
+        whole test and smoke runs.
+      - **Step 5, the small plants' edges, tried once and dropped (9
+        December 2026; no generator number, the code is as at 133).** A
+        wandering gap for the tall grass's colonies made no difference
+        that could be seen from the air or measured, and raised three of
+        tests/carpet-wiring's triangle pins (RESEARCH, *The tall grass's
+        edge, tried and dropped*). Nothing is owed for it. With steps 2,
+        5 and 6 dropped, part 2 is steps 1, 3 and 4.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

@@ -32427,9 +32427,24 @@ Dead ends: the rag on every closed gate (the soft kinds too where the
 Rough border setting or `carryOff` closes them) broke the setting's band
 (tests/band-open, tests/carry-ground) and was narrowed to hard ground and
 the deserts; first built without the any-hole nose, which let a
-neighbour's lawn behind a tee (tests/ragged-edges). Not measured:
-frames (the deserts' extra fetch, the wider lawns' grass on every tier,
-the Phone's baked ground included); nobody has played it.
+neighbour's lawn behind a tee (tests/ragged-edges). Nobody has played it.
+
+**Frames, measured after the commit** (`tools/frame-ab.mjs`, a quiet card,
+three rounds, 400 frames, settle 600, spots tee 1, tee 4, tee 7 and the
+whole-course view; the holes did not move at this step, so spots compare;
+the card's ms a frame on the best-load line, mean of the four spots; a run
+here scatters about 2%). The build at generator 132 against 133:
+
+| landscape | Ultra | High | Medium | Low | Phone |
+|---|---|---|---|---|---|
+| Desert Mountain | 2.21 to 2.20 (-0.3%) | 1.72 to 1.74 (+1.0%) | 1.15 to 1.15 (0.0%) | 0.62 to 0.63 (+1.2%) | 0.35 to 0.35 (0.0%) |
+| Desert Resort | 2.92 to 2.96 (+1.5%) | 2.44 to 2.42 (-0.9%) | 1.36 to 1.38 (+1.1%) | 0.67 to 0.68 (+0.7%) | 0.49 to 0.49 (+1.0%) |
+
+**Level on both deserts, every tier**: the third layer's field fetch and
+the wider lawns cost nothing that shows over the scatter (single spots
+from 2.6% faster to 6.4% slower, the larger ones on Low and Phone where the
+card was never the limit). The Badlands and Mountain's formation cut
+changed no program and was not measured.
 
 **The tall grass on Low and Phone grew over part 2's steps, found here**
 (tests/carpet-wiring's pin on the colonies' triangles, seed `overhaul`, 9
@@ -32443,8 +32458,61 @@ The other four pinned landscapes are within their pins. The pin had gone
 red at step 1 and was not seen until step 4, because neither step's test
 list held that file (the part's whole run would have caught it). The
 colony code is unchanged; the pins are raised to the counts, as at
-generators 123 and 128, and what the extra costs a frame is for the part's
-frame job on Mountain's Low and Phone.
+generators 123 and 128. **What it costs a frame, measured** (the same job;
+Mountain, the build at generator 130 against 133, so part 2's steps 1, 3
+and 4 together): Low 0.71 to 0.74 ms, **3.9% slower** (single spots from
+level at the whole-course view to 8.9% at tee 4); Phone 0.49 to 0.48 ms,
+level. Under the 10% PLACED as massive; noted in the running total, not
+chased (the owner's terms for piece 6).
+
+#### The tall grass's edge, tried and dropped (piece 6, part 2, step 5; 9 December 2026; no generator number)
+
+**Tried once, measured, and taken out again; the code is as at generator
+133.** The plan's step 5 (part-2 plan, V9; V10, `carryFade`, was left alone
+because it keeps tall grass out of the line from a tee): the long grass's
+colonies are kept `longGrass.near` (14 to 25 m) outside every hole's corridor
+envelope (vegetation.js `addLongGrass`), which could read from above as a
+line beside each hole. The change made that gap `near` times a factor from
+0.5 to 1.5 on an 80 m two-octave `fbm` noise in world metres, squashed by
+r/(1+|r|) with r = (fbm - 0.5)/0.08 (all PLACED), averaging `near`, the
+colony count unchanged. Drawn only, so the fingerprint was silent ("every
+existing biome is unchanged") and no generator number was due.
+
+It did not plainly help:
+
+- **The measure barely moved.** A scratch gauge built every landscape's
+  vegetation in Node (seed FAIRWAY, 9 holes, High) and cut each side of each
+  hole into 10 m pieces. For each piece it took the nearest tall-grass clump,
+  then the spread of those nearest distances. A clean line would read near 0.
+  Even with the fixed gap the spread was already 14 to 22 m, coefficient of
+  variation 0.43 to 2.7, because the colonies' own drifts (`drift`) and the
+  landscape's ground left gaps along the edge. With the wandering gap the
+  spread rose by 0 to 1.7 m. Parkland CV 0.44 to 0.48, Southern Pines 0.43
+  to 0.50, Northern Woods 0.47 to 0.55, Badlands 0.53 to 0.58; Seaside 2.73
+  to 2.76, Prairie 0.96 to 0.99, Pacific Northwest 0.77 to 0.75. Clump
+  counts held within 2% (Florida Palms 49,187 to 48,346).
+- **From the air nothing changed that the eye can find.** Seaside Links and
+  Prairie from above (seed FAIRWAY) matched the generator-131 pictures. There
+  the landscape's own ground already carries colonies up to the holes (the
+  generator-123 rule). Southern Pines from above and from tee 1 showed no
+  line before or after.
+- **Three of tests/carpet-wiring's triangle pins went red** (seed overhaul,
+  Low and Phone): Florida Palms 198,044 to 199,914 (+0.9%), Classic Parkland
+  107,966 to 108,372 (+0.4%), Mountain 221,932 to 222,544 (+0.3%). Every
+  colony moves when the gate changes, because the stream reshuffles, and the
+  number of clumps a colony keeps then lands either side of the pin.
+- tee-corridor, flight-trees, fairway-features, green-surround, native-slots,
+  old-path-pin and band-open (its long-grass test rewritten for the
+  wandering gap) passed, 56 of 56.
+
+The dead end for the next person (the session's reading, not measured
+apart): the tall grass's edge is not what draws the corridor. The colonies
+are scattered in drifts and stand on the landscape's own ground up to the
+holes, so their nearest edge was already ragged. The lines a player sees
+come from the woods, the first cut and the held-back ground (steps 1, 3 and
+4). The change is kept as a patch at
+`docs/studies/fairway-1-0/part-2-step-5-dropped.patch` (local). The gauge is
+in the session's scratch folder and is not kept.
 
 ### Tee complexes
 
