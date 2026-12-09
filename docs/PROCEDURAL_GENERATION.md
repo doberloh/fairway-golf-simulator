@@ -32,7 +32,10 @@ Pacific Northwest, the default landscape and the Challenge Course's
 Resort (since generator 116), and Lowcountry and Gulf (since generator
 117), the Badlands (since generator 125), the California Coast (since
 generator 126: its sea and sandstone cliff a fixed line on the property's
-+x side, the holes drawn to run along it) and Mountain (since generator
++x side, the holes drawn to run along it; since generator 129 a bench
+along its top the finder likes and a keep-off line 14 m short of the edge,
+with no tree or shrub above 1.2 m between a coast hole and the edge) and
+Mountain (since generator
 128: its crags at full height, the holes on the valley floors between
 them) -- every landscape since 128 -- the steps above run in another
 order: the land first, then the holes found on it. Only the range still

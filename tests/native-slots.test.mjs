@@ -24,7 +24,11 @@ import {groundMaterial, HOLE_ATLAS} from '../src/ground.js';
 
 const gate = (near, ramp) => ({near, ramp});
 const NO_MEADOW = lf => ({...lf, meadow: undefined, kinds: {a: lf.kinds.a, b: lf.kinds.b}, gates: {a: lf.gates.a, b: lf.gates.b}});
-const NO_DRIFT = lf => ({...lf, drift: undefined, kinds: {a: lf.kinds.a}, gates: {a: lf.gates.a}});
+// The drift alone taken away (generator 129): its channel b and gate are kept, so only the drift
+// differs. Until then the trial also dropped channel b, and with it b's gate from the carry nose's
+// width round the tees (carry-ground.js carryRule's `lawn`): once a California Coast tee stood by
+// the cliff's rock (generator 129, the holes nearer the cliff) that moved one rock point (N1).
+const NO_DRIFT = lf => ({...lf, drift: undefined});
 const NO_UNDER = lf => ({...lf, groves: undefined, gates: {...lf.gates, b: gate(8, 10)}}); // the Northwest's gate before generator 104
 function trial(key, change, fn) {
  const was = BIOMES[key].landform;

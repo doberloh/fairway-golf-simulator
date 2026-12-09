@@ -2624,6 +2624,25 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - The pictures, and the brief's measures (RESEARCH: mown ground on
         risers, grass-painted faces, trees on faces, scree by the grass,
         grey rough).
+    - **California Coast, holes nearer the cliff (generator 129, schema
+      still 51, 9 December 2026): built, its own test files run; not
+      pictured, not seen, not played.** The owner's answer, "A: Yes: holes
+      closer to the edge and no trees between a coast hole and the cliff",
+      with the finder unchanged: `setback` 0 (corridors may come within 14 m
+      of the cliff's top, was 24: the nearest the finder allows), a bench
+      along the top (`bench` [40, 200], land-shape.js) its scoring likes, and
+      `seaView` 60 (course.js: no tree or shrub above 1.2 m between a coast
+      hole's corridor and the edge). On eight built 18s the holes with the
+      sea within 80 m: median 3 (was 1), their mown ground 10-54 m from the
+      top (was 37-58); rung 4 on 3 of 80, as before. RESEARCH, *California
+      Coast, holes nearer the cliff (generator 129)*. To check:
+      - The pictures: the cliff and the sea from a coast hole's tee,
+        fairway and green.
+      - Some courses still have no coast hole (MT-b, W02 of eight): the
+        finder lays no hole within its 150 m reach of the coast there.
+      - The nearest mown ground, 10 m, is a tee or green collar (W04's 6th).
+      - The wait for an 18: 6.45-6.48 s against 5.64-5.75 at 128 (+14%),
+        +36% over before piece 6.
     **Next:** the end of part 1 (the whole suite, the whole smoke run,
     frames and the wait over every landscape, pictures), then step 11,
     the old path's removal. Mountain's brief is local at

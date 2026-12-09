@@ -3793,6 +3793,27 @@ export function* generateWorldSteps(settings={},options={}){
   for(let i=trees.length-1;i>=0;i--)if(refusedNow(trees[i].x,trees[i].z,'trees'))trees.splice(i,1);
   for(let i=rocks.length-1;i>=0;i--)if(!rocks[i].feature&&refusedNow(rocks[i].x,rocks[i].z,'boulders'))rocks.splice(i,1);
  }
+ // THE VIEW TO THE SEA (generator 129; a cliff coast with `seaView` metres, the California Coast;
+ // the owner, 8 December 2026: "A: Yes: holes closer to the edge and no trees between a coast hole
+ // and the cliff"). Wherever a hole's corridor (its widest side plus the semi-rough, every 4 m of its
+ // line and its green) comes within `seaView` m of the cliff's top, nothing taller than low cover
+ // (a ground plant, or a plant under SEA_VIEW_LOW m) stands between that corridor's seaward edge and
+ // the top: the plants are dropped after everything else is placed, so no stream moves. The sea is
+ // on +x (land-shape.js's cliff coast). PLACED: the 4 m step, the 8 m reach either way along the
+ // coast, SEA_VIEW_LOW 1.2 m.
+ if(landM?.coast?.cliff&&bio.seaView&&!s.range){
+  const top=landM.coast.top,SEA_VIEW_LOW=1.2,bins=new Map();
+  for(const h of holes){
+   const half=z=>Math.max(h.leftWidth(z),h.rightWidth(z))+s.semiRough;
+   for(let z=0;z<=h.length;z+=4){
+    const w=half(z),a=h.toWorld({x:h.center(z)-w,z}),b=h.toWorld({x:h.center(z)+w,z}),e=a.x>b.x?a:b;
+    if(top(e.z)-e.x>=bio.seaView)continue;
+    const k=Math.floor(e.z/4);bins.set(k,Math.min(bins.get(k)??Infinity,e.x));
+   }
+  }
+  const inView=(x,z)=>{if(x>=top(z))return false;const k=Math.floor(z/4);for(let j=k-2;j<=k+2;j++){const e=bins.get(j);if(e!==undefined&&x>e)return true;}return false;};
+  if(bins.size)for(let i=trees.length-1;i>=0;i--){const t=trees[i];if(t.feature||GROUND_PLANTS.has(t.kind)||t.h<SEA_VIEW_LOW)continue;if(inView(t.x,t.z))trees.splice(i,1);}
+ }
  // THE COURSE'S MARKINGS (markings.js): stakes, yardage posts and rakes,
  // decoration placed on the finished ground. None on the range.
  const markers=!s.range?placeMarkings({holes,surface,nearest,halfX,halfZ,streams}):[];

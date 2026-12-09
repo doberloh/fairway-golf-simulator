@@ -462,7 +462,20 @@ export function landModel(bio, settings = {}, opts = {}) {
   };
  }
 
- const rest = (x, z) => base(x, z) + hills(x, z) + layer(x, z) + drain(x, z) + hollows(x, z);
+ // A BENCH ALONG THE CLIFF TOP (`rel.bench` [in, out] metres, a cliff coast only; generator 129, the
+ // owner, 8 December 2026: "A: Yes: holes closer to the edge and no trees between a coast hole and
+ // the cliff"). Within `in` metres of the cliff's top the land's relief -- hills, valleys, washes, the
+ // drain's fill, hollows and the recipe's lift -- is taken away down to the base roll, easing back in
+ // by `out`: a broad, gently rolling bench along the top, the ground the hole finder's own scoring
+ // likes for a landing area and a green, so its W_SHORE-drawn holes come to lie on it. Laid in
+ // `rest` and on the lift alike, so macro + micro = full still holds. PLACED; none without `bench`.
+ const benchK = coast?.cliff && rel?.bench ? (() => {
+  const [bin, bout] = rel.bench;
+  return (x, z) => { const d = coast.top(z) - x; return d >= bout ? 1 : d <= bin ? 0 : smooth(bin, bout, d); };
+ })() : null;
+ const rest = benchK
+  ? (x, z) => { const k = benchK(x, z); return base(x, z) + k * (hills(x, z) + layer(x, z) + drain(x, z) + hollows(x, z)); }
+  : (x, z) => base(x, z) + hills(x, z) + layer(x, z) + drain(x, z) + hollows(x, z);
  // A RECIPE THAT SETS GROUND TO A HEIGHT (`level`: the Lowcountry's marsh at
  // the tide line and its creeks below the sea, landforms.js `lowland` with
  // `tide`; generator 117). On the old path course.js laid it last, faded from
@@ -483,9 +496,9 @@ export function landModel(bio, settings = {}, opts = {}) {
  // land is unchanged to the bit.
  const level = recipe.level || null, fadeL = Math.min(1, L);
  if (level && rel?.turn) throw new Error(`land-shape.js: the landscape '${s.biome}' turns its recipe and sets a level; the level (and rangeShareOf) is not turned`);
- const macro = level ? (x, z) => level(x, z, rest(x, z) + liftMacro(x, z), fadeL) : (x, z) => rest(x, z) + liftMacro(x, z);
- const micro = level ? (x, z) => { const r = rest(x, z); return level(x, z, r + lift(x, z), fadeL) - level(x, z, r + liftMacro(x, z), fadeL); } : (x, z) => lift(x, z) - liftMacro(x, z);
- const full = level ? (x, z) => level(x, z, rest(x, z) + lift(x, z), fadeL) : (x, z) => rest(x, z) + lift(x, z);
+ const macro = level ? (x, z) => level(x, z, rest(x, z) + liftMacro(x, z), fadeL) : benchK ? (x, z) => rest(x, z) + benchK(x, z) * liftMacro(x, z) : (x, z) => rest(x, z) + liftMacro(x, z);
+ const micro = level ? (x, z) => { const r = rest(x, z); return level(x, z, r + lift(x, z), fadeL) - level(x, z, r + liftMacro(x, z), fadeL); } : benchK ? (x, z) => benchK(x, z) * (lift(x, z) - liftMacro(x, z)) : (x, z) => lift(x, z) - liftMacro(x, z);
+ const full = level ? (x, z) => level(x, z, rest(x, z) + lift(x, z), fadeL) : benchK ? (x, z) => rest(x, z) + benchK(x, z) * lift(x, z) : (x, z) => rest(x, z) + lift(x, z);
  const height = coast ? (x, z) => coast.apply(macro(x, z), x, z) : macro;
  // A RECIPE THAT SINKS (`sinks`: the Badlands, landforms.js `badlands`; generator 125). On the old
  // path course.js lowered its formations into the prairie near a corridor (`lift(x, z, fade)`,

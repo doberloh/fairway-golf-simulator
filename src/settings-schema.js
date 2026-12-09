@@ -808,7 +808,16 @@ export const SCHEMA_VERSION=51;
 //     the holes play the valley floors and most run along the walls' feet. Its carry record is
 //     `standing` (127's rule): the crag rock is rock from its foot up. Every Mountain course
 //     changes, as 114's did on its four. The fingerprint is to move Mountain only.
-export const GENERATOR_VERSION=128;
+// 129: California Coast, holes nearer the cliff and the view to the sea open (the owner, 8 December
+//     2026, on the work page: "A: Yes: holes closer to the edge and no trees between a coast hole
+//     and the cliff"). Its record (biomes.js, PLACED): `setback` 0 (was 10), so the hole finder's
+//     keep-off line stands 14 m short of the cliff's top (was 24); a bench along the top (`bench`
+//     [40, 200]: the land's relief taken away within 40 m of the top, back by 200 m; land-shape.js)
+//     that the finder's scoring likes; and `seaView` 60: where a hole's corridor comes within 60 m
+//     of the top, no tree or plant above 1.2 m stands between its seaward edge and the top
+//     (course.js, dropped after planting, so no stream moves). The finder is unchanged. Every
+//     California Coast course changes. The fingerprint is to move the California Coast only.
+export const GENERATOR_VERSION=129;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
@@ -1019,7 +1028,7 @@ export const SETTINGS=[
  // it would be best if we also gave it a setting in the generator"; "we should not interrupt it at
  // default settings"). Off: the band along the holes taken away (carry-ground.js openCarry); on: the
  // band of plain rough kept, each landscape along its holes as at generator 122.
- {key:'roughBorder',category:'landscape',kind:'toggle',def:false,label:'Rough border along holes',short:'Rough border',tip:'Off: each landscape\'s natural ground (native grass, heather, sand, marsh) comes right up to the mown grass -- round the tees, in front of and beside the fairways, round the greens -- wherever it grows; bare rock grows up to the tees but stays back from the fairways and greens, as a ball on rock bounces hard. On: a band of plain rough is kept along every hole, which is easier to play. The desert landscapes keep their lawns either way.'},
+ {key:'roughBorder',category:'landscape',kind:'toggle',def:false,label:'Rough border along holes',short:'Rough border',tip:'Off: each landscape\'s natural ground (native grass, heather, sand, marsh) comes right up to the mown grass -- round the tees, in front of and beside the fairways, round the greens -- wherever it grows; bare rock grows up to the tees but stays back from the fairways and greens, as a ball on rock bounces hard (the Badlands\' formations and Mountain\'s cliffs are rock right down to their foot). On: a band of plain rough is kept along every hole, which is easier to play. The desert landscapes keep their lawns either way.'},
 
  {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee. It does nothing for now: the land is made first and the holes are found on it.'},
  {key:'spacing',category:'landscape',kind:'range',min:8,max:65,step:1,unit:' m',def:18,label:'Space between hole corridors',tip:'Clearance kept between neighbouring corridors when packing the routing.'},

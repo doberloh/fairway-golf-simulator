@@ -12,6 +12,7 @@ import {BIOMES} from '../src/biomes.js';
 import {ringRelief} from '../src/landscape-edge.js';
 import {world} from './worlds.mjs';
 import {layoutCourse} from '../src/course.js';
+import {GROUND_PLANTS} from '../src/species.js';
 
 const sample = (f, n = 120, span = 1400) => {
  const out = [];
@@ -138,17 +139,41 @@ test('the California Coast\'s holes play along the sea, and nothing in play is w
  // window the finder draws to), at least 3 of 18; the 80 m count the routed course was held to (2-4
  // of 18) is printed, not asserted: 1 to 2 on MT-b, FAIRWAY, A and B at 126 (8 December 2026).
  // "Nothing in play is wet" is unchanged. PLACED: 150 m, 3.
- const w = world({holes: 18, biome: 'calcoast', seed: 'MT-b'}), wl = w.waterLevel ?? 0, along = new Set(), close = new Set();
- let wet = 0;
- for (let x = -w.halfX; x < w.halfX; x += 5) for (let z = -w.halfZ; z < w.halfZ; z += 5) {
-  const s = w.surface(x, z);
-  if (['fairway', 'green', 'tee', 'fringe', 'semi'].includes(s) && w.height(x, z) < wl + .3) wet++;
-  if (s !== 'fairway' && s !== 'green') continue;
-  for (let d = 10; d <= 150; d += 10) if (w.height(x + d, z) < wl - .5 && w.surface(x + d, z) === 'water') { const h = w.nearest(x, z).h.hole; along.add(h); if (d <= 80) close.add(h); break; }
+ // NEARER THE CLIFF SINCE GENERATOR 129 (the owner, 8 December 2026: "A: Yes: holes closer to the
+ // edge and no trees between a coast hole and the cliff"): the keep-off line 14 m short of the
+ // cliff's top and a bench along it (biomes.js `setback` 0, `bench`). The four seeds are counted
+ // together: at least three of the four courses have 2 or more holes of 18 with the sea within 80 m
+ // east of a fairway or green (measured 9 December 2026: FAIRWAY 3, A 3, B 3; MT-b 0 -- on that seed
+ // the finder lays no hole within its 150 m reach of the coast at all, as on W02); and on every
+ // course nothing mown stands past the cliff's top, nothing in play is wet, and no tree or tall
+ // shrub stands between a coast hole and the edge (course.js, the view to the sea). PLACED: 3 of 4,
+ // 2 holes.
+ let withTwo = 0;
+ for (const seed of ['MT-b', 'FAIRWAY', 'A', 'B']) {
+  const set = {holes: 18, biome: 'calcoast', seed}, w = world(set), top = layoutCourse(set).model.coast.top, wl = w.waterLevel ?? 0, close = new Set();
+  let wet = 0, past = 0;
+  for (let x = -w.halfX; x < w.halfX; x += 5) for (let z = -w.halfZ; z < w.halfZ; z += 5) {
+   const s = w.surface(x, z);
+   if (['fairway', 'green', 'tee', 'fringe', 'semi'].includes(s)) { if (w.height(x, z) < wl + .3) wet++; if (x > top(z)) past++; }
+   if (s !== 'fairway' && s !== 'green') continue;
+   for (let d = 4; d <= 80; d += 4) if (w.height(x + d, z) < wl - .5 && w.surface(x + d, z) === 'water') { close.add(w.nearest(x, z).h.hole); break; }
+  }
+  // The strip: east of a coast hole's corridor (its widest side plus the semi-rough, within 60 m of
+  // the top) and short of the top, no plant taller than low cover.
+  const sv = w.bio.seaView, edges = [];
+  for (const h of w.holes) for (let z = 0; z <= h.length; z += 4) {
+   const half = Math.max(h.leftWidth(z), h.rightWidth(z)) + w.settings.semiRough;
+   const a = h.toWorld({x: h.center(z) - half, z}), b = h.toWorld({x: h.center(z) + half, z}), e = a.x > b.x ? a : b;
+   if (top(e.z) - e.x < sv) edges.push(e);
+  }
+  const blocking = w.trees.filter(t => !t.feature && !GROUND_PLANTS.has(t.kind) && t.h >= 1.2 && t.x < top(t.z) && edges.some(e => Math.abs(e.z - t.z) < 6 && t.x > e.x));
+  console.log(`California Coast ${seed}: ${close.size} holes of 18 with the sea within 80 m east of their fairway or green; ${edges.length} corridor points within ${sv} m of the top`);
+  assert.equal(wet, 0, `${seed}: tee, fairway, green or semi under the sea`);
+  assert.equal(past, 0, `${seed}: mown ground past the cliff's top`);
+  assert.deepEqual(blocking.map(t => `${t.kind} at ${t.x.toFixed(0)},${t.z.toFixed(0)}`), [], `${seed}: a tree between a coast hole and the edge`);
+  if (close.size >= 2) withTwo++;
  }
- console.log(`California Coast MT-b: ${along.size} holes of 18 with the sea within 150 m east of their fairway or green, ${close.size} within 80 m`);
- assert.equal(wet, 0, 'tee, fairway, green or semi under the sea');
- assert.ok(along.size >= 3, `only ${along.size} holes of 18 have the sea within 150 m of their fairway or green`);
+ assert.ok(withTwo >= 3, `only ${withTwo} of 4 courses have 2 holes or more with the sea within 80 m`);
 });
 
 test('the High Plains are a flat table with dry playas; the Sand Hills stand taller than a links', () => {

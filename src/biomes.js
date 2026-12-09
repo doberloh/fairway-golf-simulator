@@ -1522,6 +1522,10 @@ const TERRAIN = {
   // so every corridor disc ends 24 m short of it and the face, painted rock, keeps rock's gate from
   // play. Every number PLACED (RESEARCH.md, generator 126).
   landFirst: true,
+  // THE VIEW TO THE SEA (generator 129; the owner, 8 December 2026: "A: Yes: holes closer to the edge
+  // and no trees between a coast hole and the cliff"): where a hole's corridor comes within `seaView`
+  // m of the cliff's top, nothing above low cover stands between it and the edge (course.js). PLACED.
+  seaView: 60,
   // A links-like cliff-top course mown smooth (Pebble Beach's). PLACED.
   turfEase: 1,
   relief: {
@@ -1529,7 +1533,11 @@ const TERRAIN = {
    shelves: {steps: 2, riser: .3, mix: .4},
    hollows: null,
    hills: .5, roll: .5,
-   setback: 10, coastIn: 200,
+   // Generator 129 (the owner: "holes closer to the edge"): `setback` 0 (was 10), so a corridor
+   // may come within 14 m of the cliff's top (the finder's keep-off line, `25 - width + setback`);
+   // and a bench along the top (`bench`: the relief taken away within 40 m of the top, back by
+   // 200 m; land-shape.js) that the finder's scoring likes. PLACED (RESEARCH.md, generator 129).
+   setback: 0, coastIn: 200, bench: [40, 200],
   }},
  // Mountain: the Rockies' crags, a little lower than the Rockies' own (PLACED, and apart from them
  // while both stand); routed, they were gentler round the holes, faded within `reach`.

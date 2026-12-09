@@ -235,6 +235,18 @@ test('the California Coast\'s cliff: nothing short of its top, deep water past i
   assert.ok(Math.abs(top - keepOff - (25 - o.width + setback)) < 1e-9, `keep-off line at ${z}`);
  }
  assert.ok(!model('seaside').coast.cliff);
+ // THE BENCH (generator 129, `bench` [in, out]): within `in` m of the top the land is its base roll
+ // alone (macro and full equal `parts.base`), and past `out` m the bench takes nothing away (the same
+ // land as with no bench record). The setback the record sets is 0 since 129: corridors 14 m short.
+ const [bin, bout] = RELIEF.calcoast.bench, plain = landModel(biomeOf('calcoast'), {seed: 'FAIRWAY', biome: 'calcoast', holes: 18}, {relief: {...RELIEF.calcoast, bench: undefined}});
+ assert.equal(25 - o.width + setback, 14);
+ let onBench = 0;
+ for (let z = m.searchBox.z0; z <= m.searchBox.z1; z += 23) {
+  const top = c.top(z);
+  for (const d of [1, bin / 2, bin - 1]) { const x = top - d; assert.ok(Math.abs(m.full(x, z) - m.parts.base(x, z)) < 1e-9 && Math.abs(m.macro(x, z) - m.parts.base(x, z)) < 1e-9, `bench at ${d} m from the top, z ${z}`); onBench++; }
+  for (const d of [bout + 1, bout + 150]) { const x = top - d; assert.ok(Math.abs(m.full(x, z) - plain.full(x, z)) < 1e-9, `past the bench at ${d} m, z ${z}`); }
+ }
+ assert.ok(onBench > 30);
  // Moved with a course's shift, it keeps its flag and its top.
  const n = moved(m, {x: 137, z: -59});
  assert.ok(n.coast.cliff);

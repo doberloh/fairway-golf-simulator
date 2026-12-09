@@ -31609,6 +31609,83 @@ off, all but 2 points of 16,205 (0.01%): an outcrop on open ground does not
 come up to the grass, so `standing` is the owner's rule as it reads, and no
 further rule is needed.
 
+#### California Coast, holes nearer the cliff (generator 129)
+
+9 December 2026. The owner, on the work page (8 December, 11:44 pm), asked
+"California Coast: bring the holes nearer the cliff and open the view to the
+sea?": "A: Yes: holes closer to the edge and no trees between a coast hole and
+the cliff; show me pictures". Not "change how holes are found": the hole finder
+and `searchBoxOf` are unchanged; the levers are the land model's and the
+landscape's record.
+
+**How near the finder can come.** It reads the coast as `at` and `shore` only:
+no corridor disc past `at + shore/2 - 25`, which on the cliff coast is the top
+less `25 - width + setback` (land-shape.js). At 126's `setback` 10 that was 24
+m; the record's `setback` 0 makes it **14 m, the nearest any corridor can come
+whatever the land says** (a negative setback would put the keep-off line
+nearer, and the semi-rough with it, so it is not used). And its W_SHORE pays a
+hole the same anywhere within 150 m of that line (SHORE_NEAR), so nothing in
+the finder pulls a hole to the edge itself: the land has to.
+
+**The bench** (land-shape.js, `rel.bench` [in, out], a cliff coast only):
+within `in` 40 m of the cliff's top the land's relief (hills, valleys, washes,
+the drain's fill, hollows, the recipe's terraces) is taken away down to the
+base roll, easing back in by `out` 200 m; laid in `rest` and on the lift alike,
+so macro + micro = full holds. A broad, gently rolling shelf along the top,
+ground the finder's own landing and green scoring prefers. PLACED.
+
+**Tuning** (the finder alone, in memory: holes whose corridor comes within 40 m
+of the top; FAIRWAY and S1-S5, then W01-W40, 18 and 9 holes):
+
+| record | 6 seeds, 18: holes near (min/median/max), nearest disc | W01-W40, 18: near (median/max); 9: near | rung 4 of 80, rung 5 |
+|---|---|---|---|
+| 126 (`setback` 10) | 0/2/3, 25.3 m | 1/4; 1 | 3 (2 + 1), 0 |
+| `setback` 0 | 0/2/3, 14.1 m | 2/5; 1 | 4 (1 + 3), 0 |
+| `bench` [20, 120] alone | 0/1/1, 24.6 m | -- | (S4's 18 on rung 4) |
+| `setback` -5, `bench` [20, 120] | 1/3/4, 9.1 m | -- | -- |
+| **`setback` 0, `bench` [40, 200] (built)** | 2/3/4, 14.4 m | **3/5 (min 1); 2** | **3 (0 + 3), 0** |
+| `setback` 0, `bench` [20, 120], `coastIn` 300 / 120 | 0/2/4 / 0/1/2 | -- | -- |
+
+**Built 18-hole courses** (seeds MT-b, FAIRWAY, A, B, W01-W04; the sea within
+80 m east of a fairway or green; the nearest mown ground -- fairway, green,
+tee, fringe -- of those holes to the cliff's top):
+
+| | holes with the sea within 80 m (min / median / max) | their mown ground to the top |
+|---|---|---|
+| 126 | 0 / 1 / 3 | 37-58 m |
+| **129** | **0 / 3 / 4** | **10-54 m** |
+
+Nothing mown past the top and nothing in play under 0.3 m on any of them. The
+nearest, 10 m, is a tee's or green's collar outside the corridor discs (W04's
+6th). Two seeds of the eight (MT-b, W02) have no hole near the coast at all:
+there the finder laid none within its 150 m reach of it.
+
+**The view to the sea** (course.js, after all planting; `seaView` 60 m, PLACED):
+wherever a hole's corridor (its widest side plus the semi-rough, every 4 m of
+its line) comes within 60 m of the cliff's top, every tree and shrub taller
+than 1.2 m (PLACED) standing between that corridor's seaward edge and the top,
+within 8 m either way along the coast, is dropped; ground plants and the
+feature trees on the fairways stay. Dropped after everything is placed, so no
+stream moves (the pine straw laid under a dropped tree stays). On the eight
+built 18s: 0-22 trees and tall shrubs a course (FAIRWAY 13).
+
+**Checks run.** `biome-fingerprint --check`: "CHANGED calcoast" alone.
+terrain-true's California Coast check, over MT-b, FAIRWAY, A and B: at least
+three of the four with 2 or more holes with the sea within 80 m (3, 3, 3; MT-b
+0), and on every one nothing mown past the top, nothing wet and no tree or tall
+shrub in a coast hole's strip. land-shape's cliff test: the bench is the base
+roll alone within 40 m of the top and the land unchanged past 200 m, and the
+keep-off 14 m. Two tests re-keyed by the move: water-shore's band (California
+Coast's six courses no longer have water touching play; Seaside Links added,
+51 points) and native-slots' drift trial (it now takes the drift alone away;
+dropping channel b too had narrowed the carry nose round a tee standing by the
+cliff's rock and moved one rock point).
+
+**The wait** (`tools/gen-time.mjs calcoast`, 18 holes, median of three, beside
+another graphics job, two runs each): 5.75 and 5.64 s at 128, 6.48 and 6.45 s
+now (about 14% longer: the bench reads the cliff's top at every height); 4.75 s
+before piece 6, so about 36% over that.
+
 ### Tee complexes
 
 **Types on real courses.**

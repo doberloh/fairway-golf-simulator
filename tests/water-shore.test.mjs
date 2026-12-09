@@ -50,7 +50,11 @@ test('a fairway stops behind semi-rough where it meets water', () => {
  // Coast, then routed, had water that reaches play, so the band is measured there; the invariant is
  // held over both. California Coast is land first since generator 126 and the band still turns up
  // on these six courses (the check passed at 126). Every landscape is land first since generator 128.
- for (const biome of ['pacnw', 'calcoast']) for (const seed of ['A', 'B', 'C', 'D', 'E', 'F']) {
+ // Since generator 129 (California Coast's holes nearer the cliff, laid elsewhere) its six courses
+ // have no band point either, so Seaside Links joins: 51 semi-rough points touching water on the
+ // same six seeds, none fairway (measured 9 December 2026; its holes are kept 25 m and more off
+ // the sea by the hole finder, so the water there is its ponds and creeks).
+ for (const biome of ['pacnw', 'calcoast', 'seaside']) for (const seed of ['A', 'B', 'C', 'D', 'E', 'F']) {
   const w = buildWorld({seed, biome, holes: 9, water: 100, rivers: 1, creeks: 2});
   for (const h of w.holes) for (let z = 10; z < h.length - 10; z += 3) {
    const half = h.width(z);
