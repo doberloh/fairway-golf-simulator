@@ -31419,6 +31419,57 @@ held; water-shore's band still turns up with the California Coast land first.
 **Not seen, not measured:** no picture of it yet; the wait for a course; any
 frame figure; layout-engines; a person playing it. Mountain is the last.
 
+**Pictured with generator 127's build** (8 December 2026, 11:10 pm; seed
+FAIRWAY, 9 holes; from above, from the air, the first tee, hole 3's edge):
+three holes run along the coast, the nearest fairway about 50 m in from the
+cliff with trees between; no view from the ground shows the cliff or the sea.
+Smoke's `every-landscape` journey passed on that build. Put to the owner:
+whether to bring holes nearer and open the view (a smaller `setback`, no trees
+on the strip between a coast hole and the edge), or leave it.
+
+#### The rough ends at the base of a formation (generator 127)
+
+The owner, 8 December 2026, of 125's first-tee picture (a grass-covered cone at
+the end of the formation beside hole 1): "The rough is going WAY too far up
+onto the rock formations. We need to prevent that from happening while keeping
+the fairways able to be close to the rocks"; and of the same picture, "Just
+need to make sure the rough ends at the base of the formation".
+
+**Cause.** 124's rule (bare rock stays back from the fairways) keeps a hard
+kind behind its own gate along a hole. The Badlands' rock gate is 14 m plus an
+18 m ramp from the corridor, so the clay was at full strength only 32 m outside
+a corridor's edge and the formation inside that was plain rough, on a face as
+steep as any. Routed, that never showed: the formations were lowered beside the
+holes. Land first (125) they stand at full height and the finder runs holes
+along their feet.
+
+**The change.** A carry record may be marked `standing` (biomes.js `CARRY`;
+carry-ground.js `carryRule`): its hard kinds open like the soft ones. Marked on
+the Badlands only, where the rock is exactly the field the hole finder keeps
+the holes off (`rangeShareOf`). Rock on the other landscapes (outcrops, risers,
+the California Coast's cliff) is not that field and stays back. The shader's
+program does not change: the rock channel's gate uniform holds the open gate's
+numbers. PLACED: which landscapes are marked.
+
+**Measured** (tests/band-open, three 9-hole seeds, every 2 m of each hole's
+surroundings): points of formation beside the holes that are rock 9,492, 5,452
+and 7,455; on a made surface (mown grass, sand) 342, 21 and 270; rough 0, 0 and
+0 outside the water's own band (ROCK-2 had 3 within it); with the Rough border
+setting on, 3,194, 692 and 2,306 of them are rough again, which is how many
+were rough at 125. The fingerprint moved the Badlands only.
+
+**What it means in play:** a ball that misses a fairway on a formation's side
+lands on clay, which bounces as rock, where at 125 it landed in rough.
+
+**Seen** (seed FAIRWAY, 9 holes, three pictures against 125's): the cone beside
+hole 1 is clay to its base; from above the green fringes on the formations are
+gone; at hole 3 the bank is clay down to the mown grass. **Not seen, not
+checked:** 18 holes; in play; frames (no drawing code changed). The straight
+shadow edge beside hole 3 and the dark hatched patches are untouched: a first
+try at the patches (the banded clay's rills made broad and faint) changed
+nothing in the first-tee picture and was taken back, so the rills are not the
+cause.
+
 ### Tee complexes
 
 **Types on real courses.**

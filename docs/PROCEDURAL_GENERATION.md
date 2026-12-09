@@ -219,10 +219,22 @@ of the fairway or the green (RESEARCH.md, generator 122). In order (course.js `l
    the others open through their gates (`carryGates`). The Redwood Coast,
    whose only kind is rock, is therefore not opened at all. Plants the 123
    rock refused stand again.
+   **But standing rock is not held back** (generator 127; the owner, 8
+   December 2026, of the Badlands land first: "The rough is going WAY too
+   far up onto the rock formations. We need to prevent that from happening
+   while keeping the fairways able to be close to the rocks"; "Just need to
+   make sure the rough ends at the base of the formation"). Where a
+   landscape's rock is formations standing at full height that the hole
+   finder already keeps the holes off, its gate (on the Badlands 14 m plus
+   an 18 m ramp from a corridor) painted the formation's own face as rough
+   beside every hole that ran along its foot. A carry record marked
+   `standing` (biomes.js `CARRY`; the Badlands only) opens its hard kinds
+   like the rest: clay from the formation's foot up, and beside the mown
+   grass where a fairway touches one.
    The deserts keep their lawns (the owner, the work page, 8 December 2026:
    "A: Yes, the deserts keep their lawns"; first the session's reading of
    "i don't want natural land replacing ALL rough"); the Badlands have it since generator
-   125 (their hardpan up to the grass, their clay faces' rock kept back), the California
+   125 (their hardpan up to the grass; their clay faces' rock kept back at 125, not since 127), the California
    Coast since 126 (its bunchgrass; its rock, the cliff face among it, kept back); Mountain,
    still routed, gets it when it is switched to land first. **The
    Rough border setting** (`roughBorder`, off by default) keeps the band:

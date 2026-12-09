@@ -788,8 +788,18 @@ export const SCHEMA_VERSION=51;
 //     instead of a line following the eastern holes (`coastSeek`, old path only); the hole finder
 //     keeps every corridor `setback` (10 m) plus 14 m short of the cliff's top and draws holes to run
 //     along it (its W_SHORE, as on Seaside Links). Every California Coast course changes, as 114's
-//     did on its four. The fingerprint is to move the California Coast only.
-export const GENERATOR_VERSION=126;
+//     did on its four. The fingerprint moved the California Coast only.
+// 127: On the Badlands the rough ends at the base of a formation (the owner, 8 December 2026, of
+//     125's pictures: "The rough is going WAY too far up onto the rock formations. We need to
+//     prevent that from happening while keeping the fairways able to be close to the rocks"). 124's
+//     rule held the clay faces (rock) back behind their gate, 32 m and more from a corridor, so a
+//     formation beside a hole was rough up its face. A carry record marked `standing`
+//     (biomes.js CARRY, carry-ground.js carryRule: rock that is formations the hole finder keeps
+//     the holes off) opens its hard kinds like the rest: clay from the foot up, and beside the
+//     mown grass where a fairway touches a formation (a ball there bounces as on rock). Only the
+//     Badlands is marked; bare rock stays back on every other landscape. The fingerprint is to
+//     move the Badlands only.
+export const GENERATOR_VERSION=127;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

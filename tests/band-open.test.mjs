@@ -32,7 +32,11 @@ import {TIERS} from '../src/graphics.js';
 // bunchgrass opens, its rock (the terraces' risers, the cliff face) stays back.
 const OPENED = ['seaside', 'prairie', 'southpines', 'parkland', 'pacnw', 'redwood', 'northwoods', 'hiresort', 'lowgulf', 'flpalms', 'badlands', 'calcoast'];
 const HARD_ONLY = ['redwood'];
-const ROCKY = ['parkland', 'pacnw', 'redwood', 'northwoods', 'badlands', 'calcoast'];
+// The Badlands since generator 127 is `STANDING` instead: its rock is the formations the hole finder
+// keeps the holes off, and it is not held back (the owner, 8 December 2026: "The rough is going WAY
+// too far up onto the rock formations"; the test at the end).
+const ROCKY = ['parkland', 'pacnw', 'redwood', 'northwoods', 'calcoast'];
+const STANDING = ['badlands'];
 const now = (biome, seed = 'FAIRWAY') => world({seed, biome, holes: 9});
 const border = (biome, seed = 'FAIRWAY') => world({seed, biome, holes: 9, roughBorder: true});
 const grid = (w, step, f) => { for (let x = -w.halfX + step / 2; x < w.halfX; x += step) for (let z = -w.halfZ + step / 2; z < w.halfZ; z += step) f(x, z); };
@@ -109,7 +113,8 @@ test('the deserts are the same with the rough border on or off', () => {
 test('the natural ground right up to the mown grass the whole hole long', t => {
  for (const b of OPENED) {
   const w = now(b), k = border(b);
-  const recipe = {...w.landform, gates: Object.fromEntries(Object.entries(w.landform.gates).map(([ch, g]) => [ch, HARD_GROUND.has(w.landform.kinds[ch]) ? g : {near: -1e6, ramp: 1}]))};
+  // (Since generator 127 a standing record's hard kinds open too: the Badlands' formations.)
+  const recipe = {...w.landform, gates: Object.fromEntries(Object.entries(w.landform.gates).map(([ch, g]) => [ch, HARD_GROUND.has(w.landform.kinds[ch]) && !STANDING.includes(b) ? g : {near: -1e6, ramp: 1}]))};
   const fallen = w.bio.fallen?.kind, own = new Set(Object.values(w.landform.kinds));
   let checked = 0, bad = 0, rough = 0, roughKept = 0, water = 0;
   const off = [];
@@ -181,6 +186,45 @@ test('bare rock as at 122 along the holes and round the tees, the soft ground st
  }
  // Some courses have no rock near a hole at all (Classic Parkland's FAIRWAY): counted over them all.
  assert.ok(allHard > 1000 && allTees > 100, `${allHard} points of hard ground, ${allTees} round the tees`);
+});
+
+// THE ROUGH ENDS AT THE BASE OF A FORMATION (generator 127; carry-ground.js `standing`; the owner, 8
+// December 2026, of the Badlands land first: "The rough is going WAY too far up onto the rock
+// formations. We need to prevent that from happening while keeping the fairways able to be close to
+// the rocks"; "Just need to make sure the rough ends at the base of the formation"). On a standing
+// record, three seeds, at every point of a hole's surroundings: where the formation's own field is
+// rock (the landform's channel a, asked with its gate open at any distance) the lie is never rough
+// -- it is rock, or a surface a person made (mown grass, sand, a path), but within the water's own
+// band of a stream or pond (WILD_WATER, skipped); and the record's hard kinds
+// are not held back at all. With the rough border on the band comes back: rough on the formation.
+test('standing rock: no rough on a formation beside a hole; the rough border brings it back', t => {
+ for (const b of STANDING) {
+  const rule = carryRule(biomeOf(b).carry, now(b).landform);
+  assert.ok(rule.open && rule.hard.size === 0, `${b}: its hard kinds are held back`);
+  for (const seed of ['FAIRWAY', 'ROCK-2', 'ROCK-3']) {
+   const w = now(b, seed), k = border(b, seed), field = {kinds: {a: w.landform.kinds.a}, gates: {a: OPEN_GATE}};
+   assert.ok(HARD_GROUND.has(w.landform.kinds.a), `${b}: channel a is its rock`);
+   let rock = 0, made = 0, rough = 0, banded = 0;
+   const off = [];
+   for (const h of w.holes) for (let z = -40; z <= h.length + 40; z += 2) for (let dx = -70; dx <= 70; dx += 2) {
+    const q = h.toWorld({x: h.center(Math.min(Math.max(z, 0), h.length)) + dx, z}), n = w.nearest(q.x, q.z);
+    if (n.h !== h || Math.abs(q.x) > w.halfX || Math.abs(q.z) > w.halfZ) continue;
+    if (wildGround(w.wild, field, q.x, q.z, 0) !== field.kinds.a) continue;
+    // The water's rule still holds rough beside a stream or the hole's pond (as in the test above).
+    const st = w.streams.at(q.x, q.z);
+    if ((st && st.edge < WILD_WATER + 1) || h.ponds.some(p => pondDistance(n.p.x, n.p.z, p) < WILD_WATER + .5)) continue;
+    const s = w.surface(q.x, q.z);
+    if (s === field.kinds.a) rock++;
+    else if (s === 'rough') { rough++; if (off.length < 3) off.push(`#${h.hole + 1} z ${z} dx ${dx}`); }
+    else made++;
+    if (k.surface(q.x, q.z) === 'rough') banded++;
+   }
+   t.diagnostic(`${b} ${seed}: ${rock} points of formation beside the holes are rock, ${made} a made surface, ${rough} rough; ${banded} rough with the rough border on`);
+   assert.equal(rough, 0, `${b} ${seed}: ${rough} points of formation are rough (${off.join('; ')})`);
+   assert.ok(rock > 500, `${b} ${seed}: only ${rock} points of formation beside the holes`);
+   assert.ok(banded > 200, `${b} ${seed}: the rough border brought back ${banded} points`);
+  }
+ }
 });
 
 // THE TALL GRASS FOLLOWS THE GROUND (vegetation.js addLongGrass): the long grass's colonies were kept

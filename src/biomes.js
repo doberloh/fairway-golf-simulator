@@ -1802,10 +1802,16 @@ const CARRY = {
  // and the terraces' risers) kept back along the holes (124's rule).
  calcoast: {kinds: ['native'], ...ALONG},
  // Land first since generator 125: its hardpan (the wash at the formations' feet) comes up to the
- // mown grass; its bare clay faces are rock (HARD_GROUND) and keep their gates along the holes (the
+ // mown grass. At 125 its bare clay faces, rock (HARD_GROUND), kept their gates along the holes (the
  // owner, 8 December 2026: "A: Only rock stays back; scree and hardpan come up to the grass like
- // other natural ground").
- badlands: {kinds: ['hardpan'], ...ALONG},
+ // other natural ground"), and a formation standing beside a hole was painted rough 30 m and more
+ // up its face. SINCE GENERATOR 127 `standing` (carry-ground.js carryRule; the owner, the same
+ // night, of a picture of hole 1: "The rough is going WAY too far up onto the rock formations. We
+ // need to prevent that from happening while keeping the fairways able to be close to the rocks";
+ // "Just need to make sure the rough ends at the base of the formation"): its rock is the
+ // formations the hole finder keeps the holes off, so it is not held back -- clay from the
+ // formation's foot up, and to the mown grass where a fairway touches one.
+ badlands: {kinds: ['hardpan'], ...ALONG, standing: true},
 };
 export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) => {
  const place = LANDSCAPES[key], region = place.region;

@@ -191,7 +191,15 @@ RULES_HISTORY.md, *The 1.0 work*.
   stay back too on Mountain and Badlands: "A: Only rock stays back;
   scree and hardpan come up to the grass like other natural ground");
   in the code that is rock and coral rock, the grounds the ball's table
-  marks hard. The session's readings, the owner's to overrule: trees are
+  marks hard. **Rock formations are rock down to their base** (the same
+  night, in chat, of the Badlands land first: "The rough is going WAY too
+  far up onto the rock formations. We need to prevent that from happening
+  while keeping the fairways able to be close to the rocks"; "Just need
+  to make sure the rough ends at the base of the formation"): where rock
+  is formations standing at full height that the holes are kept off, it
+  is not held back, and a fairway may run beside it. The session's
+  reading: this is asked of Mountain's cliffs too when they stand beside
+  holes. The session's readings, the owner's to overrule: trees are
   not moved closer; rock stays back from the green as from the fairway,
   and round the tees stays as the owner accepted on 7 December.
 - **Spend the session's own tokens sparingly, and delegate as much as can

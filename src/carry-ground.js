@@ -181,8 +181,16 @@ export function carryRule(rec, recipe, kept = false) {
   // HARD kinds (HARD_GROUND, below) keep their gates and read the nose, as at generator 122; the
   // rest open. Round the tees every kind still opens (the nose). A landscape whose every kind is
   // hard (Redwood Coast: rock only) is not opened at all: along its holes, the world as at 122.
+  // BUT NOT STANDING ROCK (`rec.standing`, generator 127; the owner, 8 December 2026, of the
+  // Badlands land first: "The rough is going WAY too far up onto the rock formations. We need to
+  // prevent that from happening while keeping the fairways able to be close to the rocks"). Where a
+  // landscape's rock is formations standing at full height that the hole finder already keeps the
+  // holes off (landforms.js rangeShareOf), the gate that held it back 30 m and more from a corridor
+  // painted the formation's own face as rough wherever a hole ran along its foot. On such a record
+  // the hard kinds open like the rest: the formation is rock down to its foot, and to the mown
+  // grass where a fairway touches it.
   const whole = rec.side === 'open' && !kept && kinds.size > 0;
-  const hard = new Set(whole ? [...kinds].filter(k => HARD_GROUND.has(k)) : []);
+  const hard = new Set(whole && !rec.standing ? [...kinds].filter(k => HARD_GROUND.has(k)) : []);
   const open = whole && hard.size < kinds.size;
   return {kinds, fill: rec.fill || null, side: [0, CARRY_SIDE], nose: {lawn}, open, hard: open ? hard : new Set()};
  }

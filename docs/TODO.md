@@ -2471,12 +2471,23 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         over the lower slopes of a formation (232 of 4,987 mown sample
         points on ground the finder counts as formation, 43 of them
         steeper than 35%); on the other eleven courses 2 to 290 points.
-        No hole's line crosses a formation and no rock touches play. If
+        No hole's line crosses a formation; since generator 127 the
+        formation beside such a fairway is rock up to the mown grass
+        (at 125 it was rough). If
         the owner or the pictures say it reads as a fairway climbing a
         face, the finder's field can reach further out (the share's 2 m
         start), at the cost of rung-3 holes.
-      - The dark hatched patches on steep clay faces (ground.js rock
-        paint: the rills and the vertical joints), put to the owner.
+      - The dark hatched patches on steep clay faces: the owner, the
+        work page, 8 December 2026, 10:14 pm: "B: Tone them down". **Not
+        done.** First tried: the banded clay's rills made broad and
+        faint (ground.js, .26 over the last 16% of the wave to .11 over
+        the last 40%); the patches in the first-tee picture did not
+        change, so the rills are not it, and the edit was taken back.
+        What they are is not known: they sit on the steepest faces and
+        look like fine striping, so the vertical joints, the 1.8 m beds
+        at a distance and the shadows striping on a steep face are the
+        candidates. To find (a capture with each turned off), then fix;
+        drawing code, so measured.
       - **About one Badlands course in ten has its holes searched for
         twice** (the finder's rung 4: the first search fails and the
         whole search is run again in a box 25% wider): 8 of 80 on
@@ -2488,7 +2499,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         only the sparsest density the owner was shown (.60/.68, 3 of
         80) does. Told to the owner with the correction that rung 4 is
         not the "last-resort layout" it was called when the densities
-        were put to them; theirs to say if the sparser one is wanted.
+        were put to them; they kept it (the work page, 8 December 2026,
+        10:13 pm: "A: Keep A-mid as built").
         One relief change tried (hills .2) sent S4's 18 to it.
       - The valley test passes on the Badlands exactly at its bar (9 of
         15 ridges reaching 5 m, the bar 60%), after its ridge rule was
@@ -2540,15 +2552,41 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         150 m. Rung 4 (searched twice) on 3 of 80 fresh courses, at the
         top of the other landscapes' 0-3; no rung 5. terrain-true's check now counts 150 m (at least 3). The
         owner's look decides whether that reads as "drawn to it".
-      - The pictures: the cliff from a tee beside it, and from above.
+      - Pictured with 127's build (seed FAIRWAY, 9 holes; the second
+        looks page), and smoke's `every-landscape` passed on it: three
+        holes run along the coast, the nearest fairway about 50 m in
+        with trees between it and the edge, and **no view from the
+        ground shows the cliff or the sea**. Put to the owner on the
+        work page (`q-p6-calcoast-near`, open, blocking nothing):
+        bring holes nearer and open the view (a smaller `setback`, no
+        trees on the strip between a coast hole and the edge), or
+        leave it.
       - Old-path tests re-keyed from California Coast to Mountain:
         corridor-seam's HZ-2, par3-fairway's apron, landscape's dogleg
         share, play's tee order (six seeds); water-keep-out's bite rate,
         water-shore's band and native-slots' drift as reported with the
         step.
-    **Next:** Mountain (batch (d); the earlier draft for all three is
-    `docs/studies/fairway-1-0/batch-d-plan.md`; California Coast's brief
-    is `docs/studies/fairway-1-0/calcoast-brief.md`). **The owner's answers for the other two** (8 December
+    - **The rough ends at the base of a formation (generator 127, 8
+      December 2026): built, its tests run, pictured; not played.** The
+      owner, of 125's first-tee picture: "The rough is going WAY too far
+      up onto the rock formations. We need to prevent that from
+      happening while keeping the fairways able to be close to the
+      rocks". 124's rule held the Badlands' clay 32 m and more back from
+      every corridor, so a formation beside a hole was rough up its
+      face. A carry record marked `standing` (the Badlands only) opens
+      its hard kinds like the rest (carry-ground.js `carryRule`,
+      biomes.js `CARRY`). RESEARCH, *The rough ends at the base of a
+      formation (generator 127)*. To check:
+      - The owner's look at the three before-and-after pairs.
+      - A ball beside a fairway on a formation's side now lands on clay
+        (it bounces as rock): theirs to say if a strip of rough should
+        stay beside the mown grass.
+      - Mountain's cliffs get the same mark when it is switched (the
+        session's reading of the owner's words; AGENTS.md).
+    **Next:** Mountain (batch (d), generator 128; its brief, mapped
+    from the code by a read-only agent and not checked, is local at
+    `docs/studies/fairway-1-0/mountain-brief.md`; California Coast's is
+    `docs/studies/fairway-1-0/calcoast-brief.md`). **The owner's answers for the other two** (8 December
     2026, 4:12 pm, on the work page, each asked because the outline did
     not cover it): Mountain, "A: Yes: full cliffs, holes on the valley
     floors along their feet; show me pictures"; California Coast, "A:
