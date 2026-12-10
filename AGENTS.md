@@ -193,8 +193,11 @@ RULES_HISTORY.md, *The 1.0 work*.
   page, asked whether the desert lawn should only ever grow: "B: Let the
   edge move in as well as out (less lawn in places and more desert; a
   stronger effect, about the same grass as before)"): the lawn stays, with
-  a strip of rough always between the first cut and the desert, and
-  about as much of it as before; rock still never comes nearer. **The
+  a strip of rough always between the semi-rough and the desert, and
+  about as much of it as before; rock still never comes nearer (both but
+  at a rock formation's foot, since the owner's answers of the same
+  evening, below: there the formation and the soft ground at its foot
+  come down to the semi-rough's edge). **The
   forward tee's longer carry over natural ground is left** (the same
   day: "A: Leave it: the natural ground is not interrupted, as I
   asked"), and is not raised again. **Only rock is held back** (the same

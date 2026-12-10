@@ -2793,10 +2793,24 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         FAIRWAY), the owner's two circled spots smooth; a Badlands fairway
         beside a formation keeps its band of semi-rough; the map, paint and
         lie agree on the strip of hardpan or desert floor at a formation's
-        foot. Not checked: Desert Resort (no hole meets a formation on 3
-        seeds at 9 and 18 holes), the whole test and smoke runs, frames
-        (no shader change; the deserts' paint reads opened gates, expected
-        level).
+        foot. **Still there, against "no sharp edges"** (seen by the
+        session on the Badlands, seed FAIRWAY, hole 3, 9 December 2026):
+        before a fairway's mown start the rough still meets a formation's
+        rock jaggedly (the strip of soft ground is laid only from the mown
+        start to the green), and two Badlands fairway starts turn at a
+        corner (29 and 19 degrees a metre) where the formation's cut meets
+        the rounded start. To be fixed in a follow-up generator before part
+        2 is called ready for the owner's look. Loosened, to know: on the
+        deserts a tee block's rim may read lawn up to a texel in where it
+        meets another hole's ground (tests/ragged-edges allows 1% of block
+        points, 2% of lawn points beside a block); the planting still reads
+        the landform's own gates over bytes that now hold the gate, so
+        plants keep a little further from the lawn's edge than the paint
+        shows (no plant seen on a strip or on opened rock in the captures;
+        not measured). Not checked: Desert Resort (one seed, DR12, meets a
+        formation: measured, not looked at), the whole test and smoke runs,
+        frames (no shader change; the deserts' paint reads opened gates,
+        expected level).
       - [ ] **The semi-rough one even width again, and the fairway at a
         formation's foot (generator 135), built and committed, not
         played.** The semi-rough is `semiRough` wide the length of every
