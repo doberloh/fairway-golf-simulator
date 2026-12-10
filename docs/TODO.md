@@ -2937,9 +2937,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         nothing), far inside the 30 seconds allowed and not chased. **Noted,
         not traced: Seaside Links loads into one of two states on Ultra and
         High**, one about a third slower a frame than the other (the page,
-        not the card, is the limit in it), in the build before the tees as
-        in the one after; whether it was there before piece 6 is not
-        measured.
+        not the card, is the limit in it). It is not the tees' or part 2's
+        doing: the build at the end of part 1 (generator 130) and the tip
+        (142) each came up slow in 3 of 8 loads, and with both fast the tip
+        is 2% slower, like the other landscapes. Whether it was there
+        before piece 6 (0.9.26) is not measured; what decides it is not
+        known.
         Still owed for the part: the owner's look, and the answers to the
         three open questions on the work page (blind tee shots; the par 3
         tees' look; whether a par 3 round counts toward the index).
@@ -2969,7 +2972,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         build before the tees as in the one after, and load for load in the
         same state the two builds are within 2%; the run's own summary
         (+28% on Ultra, -5% on High) compares one state with the other and
-        is not a reading of the tees. Owed: the owner's look at the kinds
+        is not a reading of the tees. A third run at eight loads a build
+        (generator 130 against 142) reads Seaside 2% slower on Ultra over
+        parts 2 and 3 together. Owed: the owner's look at the kinds
         and the size. Run by the session at the commit: the step's sixteen test
         files (154 of 154), the fingerprint (all fifteen moved), the bench's
         rules, the smoke journeys `boot` and `endless-round`. Seen by the

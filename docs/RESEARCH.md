@@ -33254,12 +33254,23 @@ overview, A 3.22 against B 3.25 to 3.29. Within 2% either way, which is this
 machine's scatter. `frame-ab.mjs` itself flagged the Ultra spots ("one build
 never had the card as its limit: more rounds").
 
+**A third run settled who has the slow state: the end of part 1 (generator
+130) against the tip (142), Seaside, Ultra, eight loads a build, tee 1 and
+the overview, 7:11 to 7:26 am.** Build A (130) came up slow in 3 of 8 loads
+and build B (142) in 3 of 8 (the overview 5.02 to 5.13 ms against 5.07 to
+5.17 slow; 3.54 to 3.71 against 3.61 to 3.71 fast). With both builds fast in
+five loads the best-load line can be trusted here: tee 1 +2.3% (2.31 to 2.36
+ms), the overview +2.1% (3.54 to 3.61). So parts 2 and 3 together cost
+Seaside about 2% on Ultra, as they cost the other landscapes, and the slow
+state is neither part's doing: it was in the build at the end of part 1 and
+both builds fall into it as often. The five-load run's 0 of 5 for build B was
+the draw.
+
 What is and is not known: the tees do not cost Seaside a frame that can be
-measured. The slow state is real, is about a third slower a frame, has the
-page and not the card as its limit, and is in the build before the tees as
-in the one after. Whether build B lands in it more often (3 of 13 against 6
-of 13 is thirteen loads, too few to say), what decides it, and whether it
-was there before piece 6 are not measured. Classic Parkland and the deserts
+measured beyond that 2%. The slow state is real, is about a third slower a
+frame, has the page and not the card as its limit, and is in the builds at
+130, 137, 141 and 142 alike. What decides it, and whether it was there
+before piece 6 (0.9.26), are not measured. Classic Parkland and the deserts
 did not show it tonight (the card 99 to 100% busy on Ultra on every load).
 It looks like the "two modes" of the earlier frame work (search this file
 for "two modes"), seen here on one landscape; that it is the same thing is
