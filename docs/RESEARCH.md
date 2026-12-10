@@ -33180,7 +33180,7 @@ at 140 (5.1 to 8.9 s) and the whole is measured again at part 3's end
 
 #### Part 3's closing measurements (10 December 2026)
 
-One job, alone on the card, 5:56 to 7:08 am (`tools/gen-time.mjs` inside the
+One job, alone on the card, about 5:56 to 7:09 am (`tools/gen-time.mjs` inside the
 frozen sources, then `tools/frame-ab.mjs` eleven times; 400 frames after a
 settle of 600, the spots tee 1, tee 4, tee 7 and the overview; the gate read
 "quiet: no game" before each run). B against A on the best-load line unless
@@ -33256,7 +33256,7 @@ never had the card as its limit: more rounds").
 
 **A third run settled who has the slow state: the end of part 1 (generator
 130) against the tip (142), Seaside, Ultra, eight loads a build, tee 1 and
-the overview, 7:11 to 7:26 am.** Build A (130) came up slow in 3 of 8 loads
+the overview, 7:16 to 7:27 am.** Build A (130) came up slow in 3 of 8 loads
 and build B (142) in 3 of 8 (the overview 5.02 to 5.13 ms against 5.07 to
 5.17 slow; 3.54 to 3.71 against 3.61 to 3.71 fast). With both builds fast in
 five loads the best-load line can be trusted here: tee 1 +2.3% (2.31 to 2.36
