@@ -92,7 +92,15 @@ default.** **On a land-first course the tees step up a hole that climbs**
 climbs, may the back tee stand lower than the forward tees?": "A: Yes. The
 tees step up the hill, as on real climbing holes"): the old rule that no
 tee sits below the tee in front of it holds only on landscapes not yet
-switched. Pieces 3
+switched. **The tees are real size, in complexes, and the par 3 tees are
+markers only** (the owner, on the work page, 9 December 2026, asked how
+big: "A: Real size, about three times today's"; of how the par 3 tees
+look: "A: Markers only, on mown ground (nothing shows when off)"; of who
+plays them: "A: The whole round: everyone plays the par 3 tees, par 3 on
+every hole"; of a tiered tee: "C: Tier only the back two; the forward tee
+keeps its own place further up the hole"; of the mown collar, which had
+grown with the tee: "B: A fixed narrow collar all round every tee").
+Pieces 3
 to 5 wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
 are the branch's and hold while it carries the remaining pieces.
@@ -236,7 +244,9 @@ RULES_HISTORY.md, *The 1.0 work*.
   gate no longer holds a desert's formation back, and the rough's own edge
   is a smooth line along the formation's foot, with the landscape's own
   soft ground between the line and the rock's jagged edge on every
-  formation landscape. **A thin band of semi-rough always wraps the
+  formation landscape (the owner, the same evening, asked what ground
+  should lie there: "A: Keep it: the landscape's soft ground between the
+  smooth line and the rock"). **A thin band of semi-rough always wraps the
   fairway** (the same answers: "B: Always keep a thin band of semi-rough
   round the fairway; the fairway narrows more"): the fairway stops short
   of the line so the band is always mown, and where the fairway cannot
