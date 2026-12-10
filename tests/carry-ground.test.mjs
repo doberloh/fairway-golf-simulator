@@ -23,7 +23,9 @@ const course = (biome, seed) => world({seed, biome, holes: 9});
 const bordered = (biome, seed) => world({seed, biome, holes: 9, roughBorder: true});
 const DESERT = new Set(['hardpan', 'waste', 'rock']);
 const front = h => Math.max(...Object.values(h.tees).map(t => t.z));
-const padFront = h => Math.max(...Object.values(h.tees).map(teePad).filter(Boolean).map(p => p.z + p.rz));
+// (On the deserts a tee complex's pad, generator 138, by its turned box's front corner, as course.js
+// reads it there; elsewhere its centre line's end.)
+const padFront = h => Math.max(...Object.values(h.tees).map(teePad).filter(Boolean).map(p => p.own && h.settings?.biome && biomeOf(h.settings.biome).carry?.side === 'gates' ? p.z + Math.abs(p.uz) * p.rz + Math.abs(p.ux) * p.hx : p.z + p.rz));
 // Within a pond's or creek's WILD_WATER, rough keeps its place (the gates never open there).
 const nearWater = (w, h, x, z) => {
  const q = h.toWorld({x, z}), st = w.streams.at(q.x, q.z);
@@ -112,13 +114,18 @@ test(`${name}: no rough round the tees, desert to the nose, and the nose ends on
    // No rough within 15 m of any pad on the hole's own ground (water's 12 m aside).
    for (const t of Object.values(h.tees)) {
     const p = teePad(t); if (!p) continue;
-    for (let dz = -p.rz - 15; dz <= p.rz + 15; dz += 1.5) for (let dx = -18; dx <= 18; dx += 1.5) {
-     const out = Math.hypot(Math.max(0, Math.abs(dx) - 3), Math.max(0, Math.abs(dz) - p.rz));
+    // (A pad by its own centre and half-width: a tee complex's since generator 138.)
+    for (let dz = -p.rz - 15; dz <= p.rz + 15; dz += 1.5) for (let dx = -p.hx - 15; dx <= p.hx + 15; dx += 1.5) {
+     const out = Math.hypot(Math.max(0, Math.abs(dx) - p.hx), Math.max(0, Math.abs(dz) - p.rz));
      if (out > 15) continue;
-     const x = t.x + dx, z = p.z + dz, qq = h.toWorld({x, z}), nn = w.nearest(qq.x, qq.z);
+     const x = p.x + dx, z = p.z + dz, qq = h.toWorld({x, z}), nn = w.nearest(qq.x, qq.z);
      if (nn.h !== h) continue;
      const k = w.surface(qq.x, qq.z);
      if (k !== 'rough') continue;
+     // Within 3 m (a texel) of another hole's ground: that hole's own rough, painted at the edge
+     // between them (generator 138: a complex's pad, three times the old, brings a back tee nearer
+     // a neighbour's ground, Desert Resort FAIRWAY #4's against hole 2's green).
+     if ([[3, 0], [-3, 0], [0, 3], [0, -3]].some(([a, b]) => { const e = h.toWorld({x: x + a, z: z + b}); return w.nearest(e.x, e.z).h !== h; })) continue;
      assert.ok(nearWater(w, h, x, z), `${tag}: rough ${out.toFixed(1)} m from a pad at ${x.toFixed(0)},${z.toFixed(0)}`);
      near++;
     }
@@ -316,7 +323,7 @@ test('the corridor bites nothing round the tees: every kind grows where its own 
     assert.ok(c?.nose, `${biome} ${seed} #${h.hole + 1}: a nose`);
     const pads = Object.values(h.tees).map(tt => ({t: tt, p: teePad(tt)})).filter(e => e.p), back = Math.min(...pads.map(e => e.p.z - e.p.rz));
     for (let z = back - 25; z < c.tip - 1; z += 1.5) for (let x = h.center(Math.max(0, z)) - 40; x <= h.center(Math.max(0, z)) + 40; x += 1.5) {
-     if (z > back && !pads.some(({t: tt, p}) => Math.hypot(x - tt.x, z - p.z) <= 25)) continue;
+     if (z > back && !pads.some(({p}) => Math.hypot(x - p.x, z - p.z) <= 25 + p.rz - 3.6)) continue;
      const q = h.toWorld({x, z}), n = w.nearest(q.x, q.z);
      if (n.h !== h || nearWater(w, h, x, z)) continue;
      const k = w.surface(q.x, q.z);

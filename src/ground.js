@@ -382,7 +382,9 @@ export function groundMaterial(view,palette){
   // slot of the first was already the pad's half-length; the direction needed
   // somewhere of its own.
   Object.values(h.tees).forEach((t,i)=>{const p=teePad(t);
-   holeData.set(p?[t.x,p.z,1,p.rz,p.ux,p.uz,0,0]:[0,0,0,0,0,0,0,0],(h.hole*HW+HOLE_ATLAS.tees)*4+i*8);});for(let j=0;j<512;j++){const z=j/511*span-32;curves.set([h.center(z),fairwayWidth(h,z,0,-1),fairwayWidth(h,z,0,1),h.width(z)],(h.hole*1024+j)*4);curves.set([fairwayWidth(h,z,w.settings.semiRough,-1),fairwayWidth(h,z,w.settings.semiRough,1),...carryPair(h.carry)],(h.hole*1024+512+j)*4);}}
+   // A complex's pad (generator 138) writes its own centre, half-width and corner into the second
+   // texel's spare channels; an old pad writes 0 there and the shader reads TEE_PAD.x and TEE_ROUND.
+   holeData.set(p?[p.x,p.z,1,p.rz,p.ux,p.uz,p.own?p.hx:0,p.own?p.r:0]:[0,0,0,0,0,0,0,0],(h.hole*HW+HOLE_ATLAS.tees)*4+i*8);});for(let j=0;j<512;j++){const z=j/511*span-32;curves.set([h.center(z),fairwayWidth(h,z,0,-1),fairwayWidth(h,z,0,1),h.width(z)],(h.hole*1024+j)*4);curves.set([fairwayWidth(h,z,w.settings.semiRough,-1),fairwayWidth(h,z,w.settings.semiRough,1),...carryPair(h.carry)],(h.hole*1024+512+j)*4);}}
  // THE CARRY'S TWO NUMBERS (carry-ground.js; generator 111) ride in the semi-rough half's spare
  // z and w, the same in every texel of the row, so the linear filter returns them exactly and the
  // shader's carryOpen is the closed form course.js reads (outerAt is fetched for every pixel
@@ -1024,7 +1026,7 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  float teeGround=0.;
  // The pad a fragment lies on, for its mowing (the polish goal): its signed
  // edge distance (negative inside) and the point in the pad's own frame.
- float teePadD=1e3,teeBuilt=0.;vec2 teeF=vec2(0.),teeAxis=vec2(0.,1.),teeHalf=vec2(1.);
+ float teePadD=1e3,teeBuilt=0.,teeRR=${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)};vec2 teeF=vec2(0.),teeAxis=vec2(0.,1.),teeHalf=vec2(1.);
  // A painted fringe's signed edge distance (negative inside), for its lap;
  // how far into a painted approach a point is (0 to 1, over 15 cm), for its
  // narrower bands.
@@ -1042,15 +1044,21 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
   vec4 teeDir=holeTexel(4.+float(ti)*2.,row);
   // Into the pad's own frame: across the line of play, then along it.
   vec2 td=p-tee.xy,tf=vec2(td.x*teeDir.y-td.y*teeDir.x,td.x*teeDir.x+td.y*teeDir.y);
-  float apronD=tee.z>.5?teeBox(tf,vec2(${TEE_APRON.x.toFixed(2)},tee.w*${TEE_APRON_SCALE.toFixed(4)}),${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)}):1e3;
+  // A tee complex's pad (generator 138) carries its half-width and corner in the direction
+  // texel's spare channels; 0 there (the range, a built course's tees) is the old pad's.
+  // (The old pad's numbers stay the literals they were, so it paints to the bit as before.)
+  bool padOwn=teeDir.z>0.;
+  float padHX=padOwn?teeDir.z:${TEE_PAD.x.toFixed(2)},padR=padOwn?teeDir.w:${TEE_ROUND.toFixed(2)};
+  float apronHX=padOwn?padHX*${TEE_APRON_SCALE.toFixed(4)}:${TEE_APRON.x.toFixed(2)},apronR=padOwn?padR*${TEE_APRON_SCALE.toFixed(4)}:${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)};
+  float apronD=tee.z>.5?teeBox(tf,vec2(apronHX,tee.w*${TEE_APRON_SCALE.toFixed(4)}),apronR):1e3;
   // (Eased in over the rough as every turf edge is, edgeIn; 26 November 2026.)
   if(kind<.5){turf=mix(turf,teeTurf,edgeIn(apronD));if(apronD<0.){kind=1.;teeGround=1.;}}
-  float padD=tee.z>.5?teeBox(tf,vec2(${TEE_PAD.x.toFixed(2)},tee.w),${TEE_ROUND.toFixed(2)}):1e3;
+  float padD=tee.z>.5?teeBox(tf,vec2(padHX,tee.w),padR):1e3;
   turf=mix(turf,teeTurf,edgeIn(padD));if(padD<0.){kind=1.;teeGround=1.;}
   // The mowing reads the whole mown tee -- the pad and its collar, one colour
   // and one mown shape on screen (round 2: striping the pad alone stopped the
   // bands partway in and drew the lap as a frame inside the green).
-  if(teeGround>.5&&kind==1.&&apronD<teePadD){teePadD=apronD;teeF=tf;teeAxis=teeDir.xy;teeHalf=vec2(${TEE_APRON.x.toFixed(2)},tee.w*${TEE_APRON_SCALE.toFixed(4)});}}
+  if(teeGround>.5&&kind==1.&&apronD<teePadD){teePadD=apronD;teeF=tf;teeAxis=teeDir.xy;teeHalf=vec2(apronHX,tee.w*${TEE_APRON_SCALE.toFixed(4)});teeRR=apronR;}}
  // THE BEACH, AND IT CLAIMS ROUGH ONLY -- AFTER THE TEES, NOT BEFORE.
  //
  // Ordering is the whole of it. Run before the tee block, the beach turned low
@@ -1583,7 +1591,7 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
   // you light, toward you dark -- turning smoothly as the mower goes round,
   // never in steps: the lap's direction of travel (along the pad's outline)
   // against the view, in the pad's own frame.
-  float re=.05,rr=${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)};
+  float re=.05,rr=teeRR;
   vec2 tg=vec2(teeBox(teeF+vec2(re,0.),teeHalf,rr)-teeBox(teeF-vec2(re,0.),teeHalf,rr),teeBox(teeF+vec2(0.,re),teeHalf,rr)-teeBox(teeF-vec2(0.,re),teeHalf,rr));
   // A built tee has no box: its outline's way is the edge distance's slope over
   // the ground (as the green's lap reads it), turned into the hole's frame.

@@ -2874,6 +2874,38 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         tests/carpet-wiring's triangle pins (RESEARCH, *The tall grass's
         edge, tried and dropped*). Nothing is owed for it. With steps 2,
         5 and 6 dropped, part 2 is steps 1, 3 and 4.
+     - [ ] **Then part 3: the tees reworked.** Its plan is local at
+       docs/studies/fairway-1-0/part-3-plan.md; step 1's figures before are in
+       RESEARCH, *Part 3, the tees: the figures before*.
+      - [ ] **Step 2, tee complexes (generator 138), built and committed,
+        not played.** Every land-first hole's tees are one of five kinds
+        (separate, combined, one long runway tee, tiered, free-form), about
+        400 m2 of tee a par 4 or 5 and 550 m2 a par 3 (the owner, the work
+        page, 9 December 2026: "A: Real size, about three times today's");
+        par 3s mostly a runway, holes on a slope mostly tiered, Seaside and
+        the Prairie free-form, the deserts separate pads only
+        (src/tee-complex.js; course.js `layTeeComplexes`, `teePad`,
+        `padDistance`; the ground shader reads each pad's width and corner;
+        RESEARCH, *Part 3, the tees: complexes*; tests/tee-complex). The
+        tiered tees' steps, benching, the lift caps and the free-form tees'
+        lowness are step 3's. To check: on Classic Parkland, Seaside Links
+        and Desert Mountain (seed FAIRWAY) the tees paint where they play
+        (a ball on the painted tee lies 'tee'), every marker on its tee, no
+        tee across another hole, a fairway or water, nothing floating or
+        buried; a long runway tee on a par 3 faces the green; the map shows
+        the bigger tees. Owed: the frame job (the ground shader changed:
+        the tee loop reads the pad's half-width and corner), the part's
+        whole test and smoke runs, the owner's look at the kinds and the
+        size. Run by the session at the commit: the step's sixteen test
+        files (154 of 154), the fingerprint (all fifteen moved), the bench's
+        rules, the smoke journeys `boot` and `endless-round`. Seen by the
+        session in six captures only. Faults seen: the bank between two
+        tiers takes the dry-slope tint; on Desert Mountain a forward tee
+        stands a few metres from the lawn's start. Built on the session's
+        recommendation, the owner's to overrule: a tiered tee's forward sets
+        stand close behind each other from the back tee (they play longer);
+        the collar is 1.45 times the tee (about 13 m past a runway's ends;
+        the option not taken is a fixed margin); a runway is up to 60 m.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {world} from './worlds.mjs';
 import {layoutCourse, generateCourse, fairwayWidth, greenDistance, greenRadius, ovalRadius, bigGreenFits,
- P3_MOW, TEE_PAD, TEE_APRON, TEE_APRON_SCALE} from '../src/course.js';
+ P3_MOW, TEE_PAD, TEE_APRON, TEE_APRON_SCALE, teePad} from '../src/course.js';
 import {biomeOf} from '../src/biomes.js';
 
 // A LAND-FIRST PAR 3 OF FOUR KINDS (piece 6, part 1, step 9; generator 110; course.js `P3_MOW`).
@@ -18,7 +18,9 @@ for (const biome of LANDS) for (const seed of SEEDS) {
  const s = {seed, biome, holes: 9}, L = layoutCourse(s);
  L.holes.forEach((h, i) => { if (h.par === 3) laid.push({s, L, h, i}); });
 }
-const front = h => Math.max(...Object.values(h.tees).map(t => t.z));
+// The plan's forward tee, which the fairway's start was drawn from (since generator 138 a tee
+// complex may stand a marker behind it: course.js `layTeeComplexes`, `h.planTees`).
+const front = h => Math.max(...Object.values(h.planTees ?? h.tees).map(t => t.z));
 const apronStart = h => Math.max(front(h) + 22, h.length * .55, h.length - (h.greenSize + 38));
 
 test('every land-first par 3 records its kind, all four kinds occur, each in a wide band', () => {
@@ -105,10 +107,15 @@ test('in the built world: no tee collar on mown fairway, and a full fairway read
   const w = world({seed, biome, holes: 9});
   for (const h of w.holes) {
    if (h.par !== 3) continue;
-   const R = Math.sqrt(TEE_APRON.x * TEE_APRON.x + (TEE_PAD.z * TEE_APRON_SCALE) ** 2);
-   for (const t of w.teeSites.filter(t => t.hole === h.hole)) for (let k = 0; k < 16; k++) {
-    const l = h.toLocal({x: t.x + Math.cos(k * Math.PI / 8) * R, z: t.z + Math.sin(k * Math.PI / 8) * R}), off = l.x - h.center(l.z);
+   // Round each pad's own collar (a tee complex's since generator 138, up to 60 m long), every 2 m
+   // or closer, in the pad's frame.
+   for (const p of Object.values(h.tees).map(teePad).filter(Boolean)) {
+    const hx = p.hx * TEE_APRON_SCALE, hz = p.rz * TEE_APRON_SCALE, n = Math.max(16, 4 * Math.ceil((hx + hz) / 2));
+    for (let k = 0; k < n; k++) {
+    const a = k * 2 * Math.PI / n, c = Math.cos(a), s = Math.sin(a), m = Math.min(Math.abs(c) > 1e-6 ? hx / Math.abs(c) : 1e9, Math.abs(s) > 1e-6 ? hz / Math.abs(s) : 1e9) - p.r * TEE_APRON_SCALE * .3;
+    const l = {x: p.x + c * m * p.uz + s * m * p.ux, z: p.z - c * m * p.ux + s * m * p.uz}, off = l.x - h.center(l.z);
     assert.ok(Math.abs(off) >= fairwayWidth(h, l.z, 0, off), `${biome} ${seed} #${h.hole + 1} ${h.par3Mow}: tee collar on fairway`);
+    }
    }
    if (h.par3Mow === 'none') {
     // The world's surface: no fairway anywhere down the line, and green over the grown green.

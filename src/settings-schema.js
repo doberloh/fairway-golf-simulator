@@ -902,7 +902,20 @@ export const SCHEMA_VERSION=52;
 //     ROCK_RAG.blend 10 texels (the hook at a nose's end), the nose's rounded front read through its
 //     slope (no texel teeth). The Badlands, Mountain and the two deserts move; no other landscape's
 //     ground does (a 3 m surface hash of seed FAIRWAY). The range and built courses do not move.
-export const GENERATOR_VERSION=137;
+// 138: piece 6, part 3, step 2, tee complexes (the owner, 6 December 2026: "real courses have things
+//     like combined tees tiered tees. Etc. ... I think they need a complete re work"; on the work page,
+//     9 December 2026: "A: Real size, about three times today's"): every hole of every landscape gets
+//     one of five kinds of teeing ground from tee-complex.js (separate, combined, one long runway,
+//     tiered, free-form), its own stream (':tee-complex:<hole>'), laid in `layoutCourse` after the
+//     holes are placed; about 400 m2 of pad a par 4 or 5 and 500 to 600 m2 a par 3 (was about 127),
+//     each pad its own centre, half-width and corner, the markers on its centre line. The siting keeps
+//     each pad's own gap to the pad in front, samples a long collar along its length, counts sites
+//     refused for another hole's ground, and makes a pad with no site smaller rather than leave it
+//     across ground it may not use. The tees, their collars, the earthwork round them, the turf mask's
+//     tee end, the trees kept off them, the rock-tee outcrops' clear ground and every mown edge near a
+//     tee move on every landscape. The hole finder's holes, the plan's yardage draws, fairways, greens,
+//     hazards, the range and built courses do not move.
+export const GENERATOR_VERSION=138;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

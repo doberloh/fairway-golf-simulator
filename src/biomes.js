@@ -1858,6 +1858,19 @@ const CARRY = {
  // formation's foot up, and to the mown grass where a fairway touches one.
  badlands: {kinds: ['hardpan'], ...ALONG, standing: true},
 };
+// THE TEE COMPLEXES' MIX (piece 6, part 3, step 2; generator 138; tee-complex.js): `flat`, the
+// kinds' weights on a hole that is not steep; `par3`, a par 3's; `tiered`, the share of holes whose
+// land rises or falls more than 2 m over the tee end that are tiered; `size`, the pad area's
+// scale. The plan's recommendation (docs/studies, part 3's plan, section 7, choice 2): par 3s
+// mostly one long runway tee; holes on a slope tiered with the land; flat holes separate or
+// combined; Seaside Links and the Prairie free-form and low (the owner, 7 December 2026: "A: Leave
+// Seaside's tees open, as a links has them"); the two deserts separate pads, each on its own mown
+// collar standing in the desert (the owner, 6 December 2026: "There should just be no rough at all
+// around the tees"), and Desert Mountain's rock tees with them. Every weight PLACED.
+const TEE_MIX_PARK = {flat: {separate: .6, combined: .4}, par3: {runway: .75, separate: .25}, tiered: .8, size: 1};
+const TEE_MIX_DESERT = {flat: {separate: 1}, par3: {separate: 1}, tiered: 0, size: 1};
+const TEE_MIX_OPEN = {flat: {freeform: 1}, par3: {freeform: .6, runway: .4}, tiered: 0, size: 1};
+const TEE_MIX = {dmountain: TEE_MIX_DESERT, dresort: TEE_MIX_DESERT, seaside: TEE_MIX_OPEN, prairie: TEE_MIX_OPEN};
 export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) => {
  const place = LANDSCAPES[key], region = place.region;
  const {ui, world, ...rest} = own;
@@ -1869,6 +1882,7 @@ export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) =
   if (groundTints) rest.groundTints = {...(merged.groundTints || {}), ...groundTints};
  }
  rest.carry = CARRY[key] ?? null;
+ rest.tees = TEE_MIX[key] ?? TEE_MIX_PARK;
  const rec = {...DEFAULTS, ...PALETTES[region], ...(TRAITS[region] || {}), ...rest};
  return [key, {...rec,
   // ONE HUE FOR THE PLAYING TURF (turf-ladder.js; 26 November 2026): the

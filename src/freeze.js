@@ -51,7 +51,7 @@ function teeRing(h, t, p, hx, hz, r) {
  for (const [cx, cz, q] of corners) for (let k = 0; k <= 6; k++) {
   const a = q * Math.PI / 2 + k / 6 * Math.PI / 2, across = cx + Math.cos(a) * r, along = cz + Math.sin(a) * r;
   const dx = across * p.uz + along * p.ux, dz = -across * p.ux + along * p.uz;
-  const w = h.toWorld({x: t.x + dx, z: p.z + dz});
+  const w = h.toWorld({x: p.x + dx, z: p.z + dz});
   pts.push([r2(w.x), r2(w.z)]);
  }
  return pts;
@@ -119,9 +119,10 @@ export function freezeWorld(w, {name = 'Frozen course', onStep = () => {}} = {})
   const sr = corridor(h, s.semiRough, mow - s.semiRough, h.length + 8 + s.semiRough); if (sr) surfaces.semi.push(sr);
   for (const t of Object.values(h.tees)) {
    const p = teePad(t); if (!p) continue;
-   surfaces.tee.push([teeRing(h, t, p, TEE_PAD.x, p.rz, TEE_ROUND)]);
-   surfaces.semi.push([teeRing(h, t, p, TEE_APRON.x, p.rz * TEE_APRON_SCALE, TEE_ROUND * TEE_APRON_SCALE)]);
-   const tw = h.toWorld({x: t.x, z: p.z}); patchAt(tw.x, tw.z, Math.max(TEE_APRON.x, p.rz * TEE_APRON_SCALE) + 3);
+   // A tee complex's pad (generator 138) by its own half-width and corner (`teePad`).
+   surfaces.tee.push([teeRing(h, t, p, p.own ? p.hx : TEE_PAD.x, p.rz, p.own ? p.r : TEE_ROUND)]);
+   surfaces.semi.push([teeRing(h, t, p, p.own ? p.hx * TEE_APRON_SCALE : TEE_APRON.x, p.rz * TEE_APRON_SCALE, (p.own ? p.r : TEE_ROUND) * TEE_APRON_SCALE)]);
+   const tw = h.toWorld({x: p.x, z: p.z}); patchAt(tw.x, tw.z, Math.max(p.own ? p.hx * TEE_APRON_SCALE : TEE_APRON.x, p.rz * TEE_APRON_SCALE) + 3);
   }
   // A bunker's lip and face are sharper than the 1 m land holds, so each gets
   // a 0.25 m patch too (the virtual golfer took about a stroke more per

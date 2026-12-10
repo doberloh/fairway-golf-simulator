@@ -33018,6 +33018,77 @@ holes, 1,350 holes and 4,050 tees), with the bench's new `teeparts` group and it
   only reads), and its totals were compared with `land.teeAbove10m`, `land.blindTeeShots` and
   `blind.blockedOver1m`, which they equal.
 
+#### Part 3, the tees: complexes (step 2, generator 138)
+
+Built 9 December 2026 (src/tee-complex.js; course.js `layTeeComplexes`, the siting block). The
+owner's size, on the work page the same day: "A: Real size, about three times today's".
+
+- **Five kinds** (*Tee complexes*, below, for the sources): separate (one pad a set), combined (the
+  back set alone, the other two on one long pad), runway (one long pad for all three), tiered (a
+  pad a set in line, edge to edge, each stepping 0.3 to 0.6 m with the land, Hanse's figure; the
+  step is carried as data, the levels stay the siting's until step 3) and free-form (corners
+  rounded almost to an oval).
+- **Which kind** (the plan's recommendation, choice 2): a hole whose land rises or falls more than
+  2 m over the first 60 m of its line (the land model's `macro`, before any shaping) is tiered 4
+  times in 5; otherwise flat holes are separate 60% and combined 40% (combined 1.5 times as likely
+  on a par 4 under 340 m, 0.7 times on a longer one, 0.3 times on a par 5), par 3s a runway 75%
+  and separate 25%. Seaside Links and the Prairie: free-form, never tiered (par 3s free-form 60%,
+  runway 40%). The two deserts: separate pads only (each on its own mown collar in the desert),
+  which also keeps Desert Mountain's rock tees as they were built. Every weight PLACED.
+- **Size.** About 400 m2 of pad a par 4 or 5 and 550 m2 a par 3, each drawn within +-8% (so
+  368-432 and 506-594 m2), against about 127 m2 before: Tucker 2009 and Brauer (*Tee complexes*,
+  below) give about 400 m2 and 500-600 m2; the 550 and the 8% are PLACED. A set's share, back to
+  front: 30, 42 and 28% on separate pads; 35% for the back set and 65% for the shared pad on a
+  combined tee. Half-widths 5, 5 and 4.5 m (a par 3's separate pads 6, 6 and 5.5; free-form 5.5,
+  5.5 and 5; tiered 5.5; a runway 4.5 to 7.5 from its area), Brauer's teeing grounds being 9 to
+  10 m wide; corners 0.32 of the smaller half-extent (today's pad 0.37), free-form 0.9. A runway
+  is the plan's span plus 5 m at each end, 30 to 60 m long. The mown collar stays 1.45 times the
+  pad, so on a 60 m runway it reaches about 13 m past each end (choice not taken: a fixed collar
+  margin). All PLACED.
+- **Spacing.** Separate pads keep their collars 3 m apart along the line (the old pads had 10.4 m
+  of ground between pads 7.2 m long); a par 3's separate pads 1 m, a tiered complex's 2 m (room for
+  the short bank between two tiers: at 1.5 m between the pads themselves a collar stood half on
+  the tier in front, and the bench's `teeCollarTilted` broke on 4 pads of its quick tier). The
+  complex is laid from the forward set back, so the forward pad never passes the forward set's
+  plan place (the fairway's start was drawn from it); a tiered complex is laid from the back tee
+  forward, so the back tee keeps its place and the card its length and the forward sets come back
+  toward it, unless that would pass the forward set's place, when the whole complex comes back. A combined
+  pad's markers stand 3.5 m in from its ends, at least 6 m apart; a runway's 5 m. All PLACED.
+- **Siting** (the old loop, kept for step 3 to rework): a complex's pad keeps its own gap to the
+  pad in front from that pad's back edge, and its collar 8.4 m short of the mown turf as an old
+  pad's was; its collar is sampled every 5 m or closer (an old pad keeps its 12 points); a tiered
+  complex's pads are not pushed apart sideways or by their collars' overlap but pulled 0.3 a metre
+  toward the pad in front's line and back edge (PLACED); a pad with no site at all is made 0.85,
+  0.7 or 0.55 of its size at its home until its collar clears every hard rule (PLACED). Every
+  marker is laid back on its pad's centre line once the pad is squared to the shot. Trees keep
+  their crowns 0.5 m (PLACED) off the pad's own collar box, not a circle round the marker (at 1 m
+  Parkland's tee surround read 60% of its course's density, tests/tee-corridor's line), and the
+  tee frame's extra candidates are drawn in a band round the collar, not a ring round the marker
+  (a ring grown by the pad's size put it at 53%).
+- **What it made** (the bench's `teeparts` group, `TEE_BY_BIOME=1`, tier `land`: Classic Parkland,
+  Seaside Links and Desert Mountain, seeds S1 to S5, 9 holes, 45 holes each; run before the last
+  two changes of the step, the tier gap and the crowns' 0.5 m, which move no kind or area). Kinds:
+  Parkland 16 separate, 8 combined, 7 runway, 14 tiered; Seaside 41 free-form, 4 runway; Desert
+  Mountain 45 separate. Pad area a hole: median 413 m2 (was 127), 369 to 595; with collars about
+  2.1 times. The siting tried 16,094 candidate sites and refused 390 (2.4%) for another hole's
+  ground (Parkland 70 of 4,948, 1.4%; Seaside 203 of 5,547, 3.7%; Desert Mountain 117 of 5,599,
+  2.1%); one pad of 135 found no site and was made smaller. Tees more than 10 m above their landing
+  and blind tee shots (`landingView`), against the figures before: Parkland 1 and 8 (was 0 and 6),
+  Seaside 1 and 5 (1 and 4), Desert Mountain 11 and 7 (11 and 6); step 3's work. On the quick tier
+  (Pacific Northwest and Mountain, S1 and S2) every rule is clear; the kinds read 14 separate, 11
+  combined, 4 runway and 7 tiered, the area a median 414 m2, 87 refusals of 3,889 candidates.
+- **Seen** (seed FAIRWAY, 9 holes, from above, from hole 1's tee and close above a complex, on
+  Classic Parkland, Seaside Links and Desert Mountain): the pads paint as rounded boxes where they
+  play, the markers on them, no pad across another hole, a fairway or water; Seaside's tees ovals in
+  its native grass with two runway tees on par 3s; Desert Mountain's pads each standing in the
+  desert. A tiered complex's tiers stand at the heights their ground gives (step 3 levels them), and
+  the short bank between two tiers is painted with the dry tint mown grass takes on a slope.
+- **tests/carpet-wiring's tall-grass pin for Southern Pines** rose from 88,416 to 90,208 triangles on
+  Low and Phone (+11% on its generator-135 count of 81,196), re-pinned there and not traced further;
+  its cost in frames is the part's frame job.
+- **Not done here (step 3):** the levels (a tiered complex's steps), benching into the slope, the
+  lift caps, the free-form tees' lowness.
+
 ### Tee complexes
 
 **Types on real courses.**

@@ -54,9 +54,12 @@ const CASES = {
  // pacnw and the Endless hole to exactly their 131 hashes, which proves the uneven width is wholly
  // gone; calcoast to a new one, as generator 133's ragged rock edge (ROCK_RAG) moved its ground
  // since 131. Was 8be9e93c59f727ba, 8a3cc7868ea06b70, 84693bc039516362.
- '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), '04413735c3c01bcf'],
- '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), 'ab110031d5b2cf91'],
- 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), '9c1a11d7e6e89166'],
+ // Generator 138 (tee complexes, tee-complex.js) moved them again: every hole's tees, their markers,
+ // collars and earthwork; the seven ranges held (no complex on a range). Was 04413735c3c01bcf,
+ // ab110031d5b2cf91, 9c1a11d7e6e89166.
+ '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), 'a680020a6e4186a0'],
+ '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), 'e144535f683e9760'],
+ 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), 'e4fc46a5a8f0072d'],
 };
 
 for (const [name, [settings, want]] of Object.entries(CASES)) {

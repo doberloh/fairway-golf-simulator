@@ -696,16 +696,19 @@ export function teeFade(world) {
  for (const h of world.holes) for (const t of Object.values(h.tees || {})) {
   const p = teePad(t);
   if (!p) continue;
-  tees.push({h, x: t.x, z: p.z, ux: p.ux, uz: p.uz, hz: p.rz * TEE_APRON_SCALE, w: h.toWorld({x: t.x, z: p.z})});
+  // A tee complex's pad (generator 138) by its own centre, half-width and corner.
+  tees.push({h, x: p.x, z: p.z, ux: p.ux, uz: p.uz, hz: p.rz * TEE_APRON_SCALE, w: h.toWorld({x: p.x, z: p.z}),
+   hx: p.own ? p.hx * TEE_APRON_SCALE : TEE_APRON.x, r: p.own ? p.r * TEE_APRON_SCALE : TEE_ROUND * TEE_APRON_SCALE,
+   far: p.own ? Math.hypot(p.hx, p.rz) * TEE_APRON_SCALE : 12});
  }
- const hx = TEE_APRON.x, r = TEE_ROUND * TEE_APRON_SCALE, reach = TEE_FADE.clear + TEE_FADE.span;
+ const reach = TEE_FADE.clear + TEE_FADE.span;
  return (x, z) => {
   let d = Infinity;
   for (const t of tees) {
-   if ((t.w.x - x) ** 2 + (t.w.z - z) ** 2 > (reach + 12) ** 2) continue;
+   if ((t.w.x - x) ** 2 + (t.w.z - z) ** 2 > (reach + Math.max(12, t.far)) ** 2) continue;
    const l = t.h.toLocal({x, z}), dx = l.x - t.x, dz = l.z - t.z;
-   const qa = Math.abs(dx * t.uz - dz * t.ux) - hx + r, qb = Math.abs(dx * t.ux + dz * t.uz) - t.hz + r;
-   d = Math.min(d, Math.hypot(Math.max(qa, 0), Math.max(qb, 0)) + Math.min(Math.max(qa, qb), 0) - r);
+   const qa = Math.abs(dx * t.uz - dz * t.ux) - t.hx + t.r, qb = Math.abs(dx * t.ux + dz * t.uz) - t.hz + t.r;
+   d = Math.min(d, Math.hypot(Math.max(qa, 0), Math.max(qb, 0)) + Math.min(Math.max(qa, qb), 0) - t.r);
   }
   if (d === Infinity) return 1;
   const f = Math.min(1, Math.max(0, (d - TEE_FADE.clear) / TEE_FADE.span));

@@ -65,7 +65,7 @@ import * as T from 'three';
 import {fountainDrops,dropAt,ringAt,jetAt} from './fountain.js';
 
 import {solarState,hemiSky,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount} from './daylight.js';
-import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf} from './course.js';
+import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf,teePad} from './course.js';
 import {addVegetation,farWoodGeometry} from './vegetation.js';
 import {makeWaterMirror} from './water-mirror.js';
 import {buildGroundLod, select as selectGround, nodeBox as groundNodeBox, GROUND_LOD} from './ground-lod.js';
@@ -2851,9 +2851,13 @@ export class GolfView{
   // where the fairway begins -- not to the pin. On a dogleg the two differ by
   // more than ten degrees, so markers squared to the green aim at trees.
   const teeList=Object.entries(h.tees);
+  // The pad a marker stands on: its own, or (a tee complex's rider, generator 138) the set's it
+  // names. A complex's markers face the way their pad does and stand in from ITS edges.
+  const padOf=t=>teePad(t)??(t.on&&h.tees[t.on]?teePad(h.tees[t.on]):null);
   teeList.forEach(([name,t],k)=>{
+   const pad=padOf(t),own=!!pad?.own;
    const target=teeAim(h,t);
-   const dx=target.x-t.x,dz=target.z-t.z,len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len;
+   const dx=target.x-t.x,dz=target.z-t.z,len=Math.hypot(dx,dz)||1,ux=own?pad.ux:dx/len,uz=own?pad.uz:dz/len;
    // ON THE TEE, SIX INCHES IN FROM ITS EDGE.
    //
    // They stood at 4 m either side of a pad whose half-width is 3, so both
@@ -2865,7 +2869,7 @@ export class GolfView{
    // hole with fewer boxes than the course has sets) stand side by side, each
    // pair 40 cm inside the one before, not all on one spot (PLACED).
    const shared=teeList.slice(0,k).filter(([,u])=>Math.abs(u.x-t.x)<.01&&Math.abs(u.z-t.z)<.01).length;
-   const inset=Math.max(.3,TEE_PAD.x-TEE_MARKER_INSET-shared*.4);
+   const inset=Math.max(.3,(own?pad.hx:TEE_PAD.x)-TEE_MARKER_INSET-shared*.4);
    for(const sideSign of [-1,1]){
     // Perpendicular to the line of play, set a metre back from the tee centre.
     // ON A BUILT TEE, INSIDE ITS BOX (the owner, 10 November 2026: "Our tee
@@ -2911,7 +2915,7 @@ export class GolfView{
    const bt=teeAim(h,backTee),bdx=bt.x-backTee.x,bdz=bt.z-backTee.z,blen=Math.hypot(bdx,bdz)||1;
    const bux=bdx/blen,buz=bdz/blen;
    // Clear of the mown collar by a stride, and level with the markers.
-   const side=-(TEE_APRON.x+1.4);
+   const bpad=padOf(backTee),side=-((bpad?.own?bpad.hx*TEE_APRON_SCALE:TEE_APRON.x)+1.4);
    const lx=backTee.x+buz*side,lz=backTee.z-bux*side;
    const q=h.toWorld({x:lx,z:lz}),ground=h.height(lx,lz);
    // The furniture's sign: two timber posts and a gable cap round the board,

@@ -31,7 +31,8 @@ import {pondCrossing} from '../tests/measure/water-keep-out.mjs';
 // under test, and a metric's job is only to sample and count.
 import {ovalRadius, fairwayWidth, sightline, localSurface, teePad, teeBox,
  launchCorridors, blocksLaunch, teeFans, inTeeFan, blocksView,
- TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, insideOval, landingCore, layoutCourse} from '../src/course.js';
+ TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, insideOval, landingCore, layoutCourse, padDistance} from '../src/course.js';
+import {TEE_KINDS} from '../src/tee-complex.js';
 import {landingView, landingZone, zoneSlope, greenSiteSlope, slopeAt} from '../src/landing-view.js';
 
 const DEG = 180 / Math.PI;
@@ -356,13 +357,21 @@ export const METRICS = {
     // another hole. Checked round the collar, because half a pad on a green is
     // as wrong as all of it.
     const pads = Object.values(h.tees).map(t => ({t, p: teePad(t)})).filter(e => e.p);
-    for (const {t, p} of pads) {
+    // (Each pad by its own centre, size and facing, `teePad`; a tee complex's since generator 138,
+    // up to 60 m long, its collar's outline read every 4 m or closer.)
+    const ring = (p, k, n) => Array.from({length: n}, (_, i) => {
+     const a = i * 2 * Math.PI / n, c = Math.cos(a), s = Math.sin(a), hx = p.hx * k, hz = p.rz * k;
+     const m = Math.min(Math.abs(c) > 1e-6 ? hx / Math.abs(c) : 1e9, Math.abs(s) > 1e-6 ? hz / Math.abs(s) : 1e9);
+     return {x: p.x + c * m * p.uz + s * m * p.ux, z: p.z - c * m * p.ux + s * m * p.uz};
+    });
+    const oval = (p, kx, kz, n) => Array.from({length: n}, (_, i) => {
+     const a = i * 2 * Math.PI / n, ac = Math.cos(a) * p.hx * kx, al = Math.sin(a) * p.rz * kz;
+     return h.toWorld({x: p.x + ac * p.uz + al * p.ux, z: p.z - ac * p.ux + al * p.uz});
+    });
+    for (const {p} of pads) {
      // Round the collar's outline, corners included.
-     for (let i = 0; i < 12; i++) {
-      const a = i * Math.PI / 6, c = Math.cos(a), n = Math.sin(a);
-      const hx = TEE_APRON.x, hz = p.rz * TEE_APRON_SCALE;
-      const k = Math.min(Math.abs(c) > 1e-6 ? hx / Math.abs(c) : 1e9, Math.abs(n) > 1e-6 ? hz / Math.abs(n) : 1e9);
-      const lx = t.x + c * k, lz = p.z + n * k;
+     const n = Math.max(12, 4 * Math.ceil((p.hx + p.rz) * TEE_APRON_SCALE / 4));
+     for (const {x: lx, z: lz} of ring(p, TEE_APRON_SCALE, n)) {
       const surf = localSurface(h, lx, lz);
       if (surf === 'green' || surf === 'fringe' || surf === 'water' || surf === 'sand')
        invariants.padOnGroundItMayNotUse++;
@@ -371,16 +380,13 @@ export const METRICS = {
     for (const t of Object.values(h.tees)) {
      counts.tees++;
      series.lateral.push(Math.abs(t.x - h.center(t.z)));
-     // Every marker must stand on some pad, its own or a neighbour's.
-     if (!pads.some(({t: o, p}) => teeBox(t.x - o.x, t.z - p.z, TEE_PAD.x, p.rz, TEE_ROUND) < 0))
+     // Every marker must stand on some pad, its own or a neighbour's, in the pad's own frame and by
+     // its own half-width (generator 138: the markers stand on a complex's centre line).
+     if (!pads.some(({p}) => padDistance(p, t.x, t.z) < 0))
       invariants.markerOffItsPad++;
-     const pad = [], collar = [];
-     for (let i = 0; i < 16; i++) {
-      const a = i * Math.PI / 8;
-      const p = h.toWorld({x: t.x + Math.cos(a) * TEE_PAD.x * .85, z: t.z + Math.sin(a) * TEE_PAD.z * .85});
-      const c = h.toWorld({x: t.x + Math.cos(a) * TEE_APRON.x * .95, z: t.z + Math.sin(a) * TEE_APRON.z * .95});
-      pad.push(w.height(p.x, p.z)); collar.push(w.height(c.x, c.z));
-     }
+     const own = teePad(t) ?? (t.on ? teePad(h.tees[t.on]) : null) ?? {x: t.x, z: t.z, hx: TEE_PAD.x, rz: TEE_PAD.z, ux: 0, uz: 1};
+     const pad = oval(own, .85, .85, 16).map(q => w.height(q.x, q.z));
+     const collar = oval(own, TEE_APRON_SCALE * .95, TEE_APRON_SCALE * .95, 16).map(q => w.height(q.x, q.z));
      series.padSpread.push(Math.max(...pad) - Math.min(...pad));
      series.collarRelief.push(Math.max(...collar) - Math.min(...collar));
      // A mown collar stands flat round its pad (the country, generator 85).
@@ -389,9 +395,9 @@ export const METRICS = {
      let jump = 0, slope = 0;
      for (const scale of [1.05, 1.3, 1.8, 2.4]) {
       let prev = null;
+      const pts = oval(own, scale, scale, 120);
       for (let i = 0; i <= 120; i++) {
-       const a = i * Math.PI / 60;
-       const q = h.toWorld({x: t.x + Math.cos(a) * TEE_PAD.x * scale, z: t.z + Math.sin(a) * TEE_PAD.z * scale});
+       const q = pts[i % 120];
        const n = normalAt(w, q.x, q.z);
        slope = Math.max(slope, n.slope);
        if (prev) jump = Math.max(jump, Math.acos(Math.min(1, n.x * prev.x + n.y * prev.y + n.z * prev.z)) * DEG);
@@ -738,8 +744,12 @@ export const METRICS = {
     padsLifted: 0, proudOver1m: 0, proudOver2m: 0, bankOver18deg: 0, bankOver27deg: 0,
     high: 0, blindLV: 0, blindSL: 0, blindBoth: 0, blindLVonly: 0, blindSLonly: 0, highRelaxed: 0, blindRelaxed: 0,
     highOtherUnclean: 0, blindOtherUnclean: 0, highLiftAtCap: 0, blindLiftAtCap: 0,
-    ownGround400: 0, ownGroundToday: 0};
+    ownGround400: 0, ownGroundToday: 0,
+    // Since generator 138: the siting's candidates tried and refused for another hole's ground
+    // (course.js counts them, `teeSites`), pads made smaller for want of a site, and holes by kind.
+    siteTried: 0, siteRefusedOtherHole: 0, padsShrunk: 0};
    for (const c of C) { counts[`high.${c}`] = 0; counts[`blind.${c}`] = 0; }
+   for (const k of TEE_KINDS) counts[`kind.${k}`] = 0;
    const height = (x, z) => w.height(x, z);
    const land = typeof w.land === 'function' ? (x, z) => w.land(x, z) : height;
    // The join to `w.teeSites`: course.js builds them hole by hole, tee by tee, padded tees only.
@@ -752,7 +762,7 @@ export const METRICS = {
      const p = teePad(t);
      if (!p) continue;
      const s = sites[si++];
-     const q = h.toWorld({x: t.x, z: p.z});
+     const q = h.toWorld({x: p.x, z: p.z});
      if (!s || s.hole !== h.hole || Math.hypot(s.x - q.x, s.z - q.z) > .05)
       throw new Error(`teeparts: teeSites do not line up with hole ${h.hole} ${name}`);
      list.push({name, t, p, s});
@@ -788,15 +798,14 @@ export const METRICS = {
     // Area, a 0.5 m lattice over the box round every collar.
     if (pads.length) {
      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-     const R = Math.hypot(TEE_APRON.x, TEE_PAD.z * TEE_APRON_SCALE) + 1;
-     for (const {t, p} of pads) { x0 = Math.min(x0, t.x - R - p.rz); x1 = Math.max(x1, t.x + R + p.rz); z0 = Math.min(z0, p.z - R - p.rz); z1 = Math.max(z1, p.z + R + p.rz); }
+     // (Each pad by its own centre and size, `teePad`: a tee complex's since generator 138.)
+     for (const {p} of pads) { const R = Math.hypot(p.hx, p.rz) * TEE_APRON_SCALE + 1; x0 = Math.min(x0, p.x - R); x1 = Math.max(x1, p.x + R); z0 = Math.min(z0, p.z - R); z1 = Math.max(z1, p.z + R); }
      let nPad = 0, nCol = 0;
      for (let x = x0; x <= x1; x += .5) for (let z = z0; z <= z1; z += .5) {
       let inPad = false, inCol = false;
       for (const {t, p} of pads) {
-       const dx = x - t.x, dz = z - p.z, across = dx * p.uz - dz * p.ux, along = dx * p.ux + dz * p.uz;
-       if (teeBox(across, along, TEE_PAD.x, p.rz, TEE_ROUND) < 0) inPad = true;
-       if (teeBox(across, along, TEE_APRON.x, p.rz * TEE_APRON_SCALE, TEE_ROUND * TEE_APRON_SCALE) < 0) inCol = true;
+       if (padDistance(p, x, z) < 0) inPad = true;
+       if (padDistance(p, x, z, true) < 0) inCol = true;
       }
       if (inPad) nPad++;
       if (inCol) nCol++;
@@ -809,8 +818,8 @@ export const METRICS = {
        let hit = false;
        for (let i = 0; i < 24 && !hit; i++) {
         const a = i * Math.PI / 12, c = Math.cos(a), n = Math.sin(a);
-        const rx = TEE_APRON.x * k, rz = p.rz * TEE_APRON_SCALE * k, r = rimK(c, n, rx, rz);
-        const q = at(h, p, t.x, c * r, n * r);
+        const rx = p.hx * TEE_APRON_SCALE * k, rz = p.rz * TEE_APRON_SCALE * k, r = rimK(c, n, rx, rz);
+        const q = at(h, p, p.x, c * r, n * r);
         if (w.nearby(q.x, q.z) !== h) hit = true;
        }
        if (hit) counts[key]++;
@@ -819,8 +828,11 @@ export const METRICS = {
     }
     // Each pad: proud, bank, lift.
     const liftOf = new Map();
+    if (h.teeKind) counts[`kind.${h.teeKind}`]++;
     for (const {t, p, s} of pads) {
      counts.pads++;
+     counts.siteTried += s.tried ?? 0; counts.siteRefusedOtherHole += s.refused ?? 0;
+     if ((s.shrunk ?? 1) < 1) counts.padsShrunk++;
      liftOf.set(t, s.lift);
      if (s.lift > .05) counts.padsLifted++;
      const proud = s.level - s.site;
@@ -831,11 +843,11 @@ export const METRICS = {
      let bank = 0;
      for (let i = 0; i < 24; i++) {
       const a = i * Math.PI / 12, c = Math.cos(a), n = Math.sin(a);
-      const rx = TEE_APRON.x, rz = p.rz * TEE_APRON_SCALE, r = rimK(c, n, rx, rz);
-      const e = at(h, p, t.x, c * r, n * r);
+      const rx = p.hx * TEE_APRON_SCALE, rz = p.rz * TEE_APRON_SCALE, r = rimK(c, n, rx, rz);
+      const e = at(h, p, p.x, c * r, n * r);
       ring.push(land(e.x, e.z));
       for (let d = .5; d <= 33; d += 1) {
-       const q = at(h, p, t.x, c * (r + d), n * (r + d));
+       const q = at(h, p, p.x, c * (r + d), n * (r + d));
        // The tee's own earthwork only: ground moved more than 0.25 m off the land, and moved
        // TOWARD the pad's level (a bunker or a pond's cut moves it away and is not counted), in
        // one run out from the collar's edge: the walk stops at the first point that is not, so a
