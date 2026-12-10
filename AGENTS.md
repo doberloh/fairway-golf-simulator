@@ -254,7 +254,20 @@ RULES_HISTORY.md, *The 1.0 work*.
   edges** (the same note: "the edges of rough and semi rough can be
   "squiggly" but they should always be smooth, no sharp edges"): every
   rough and semi-rough edge may wave but never turns at a corner, step,
-  hook or notch. The
+  hook or notch. **On the deserts the rough still surrounds the hole on a
+  formation's side** (the owner, 10 December 2026, in chat, circling
+  Desert Mountain's hole 6, where the lawn ended in a hook and was missing
+  all down the formation's side: "the rough should surround the hole
+  properly where it can. The right side of the fairway should still have
+  rough, but it looks like its been dropped entirely and there is still
+  this weird hook formation. the rough shouldnt go over the foot of the
+  rock, but it certainly should not be left out entirely on the right side
+  of the fairway. Make the fix so that there is still a smooth line once
+  the rough is placed, and as discussed before, keep the semi rough an
+  equal width around the entire hole."): the lawn keeps its rough beside a
+  formation wherever there is room short of the rock's foot, its edge
+  there is a smooth line, and the semi-rough is one equal width all round
+  the hole. The
   session's readings, the owner's to overrule: trees are
   not moved closer; rock stays back from the green as from the fairway,
   and round the tees stays as the owner accepted on 7 December.
