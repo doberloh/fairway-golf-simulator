@@ -11,6 +11,8 @@
 // enough to catch a rule that is outright broken -- and `full` is for the
 // answer you report. `standard` is the middle one for a change you believe in
 // but have not confirmed.
+import {challengeCourseSettings, CHALLENGE_BIOME} from '../src/challenges.js';
+
 export const BIOMES = ['dmountain', 'mountains', 'redwood',
  'prairie', 'parkland', 'southpines', 'lowgulf', 'flpalms', 'seaside', 'calcoast', 'pacnw', 'dresort', 'hiresort',    'northwoods'];
 export const COASTAL = ['flpalms', 'seaside', 'calcoast'];
@@ -41,6 +43,12 @@ const TIERS = {
  // Piece 6, part 3 (the tees): all fifteen landscapes at once -- `full`'s fourteen and the
  // Badlands -- on the same five seeds, 75 courses. The union of `land`, `landA`, `landB`, `landD`.
  landAll:  {biomes: [...BIOMES, 'badlands'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
+ // Piece 6, part 4 (shapes): `CHALLENGE-1` to `-40` on the Challenge Course's own settings (src/
+ // challenges.js `challengeCourseSettings`, 18 holes, the starting choices), not the bench's, for
+ // the `overwater` group's count of seeds that host *Over the water*. The part's other figures
+ // (`shapes`) run on `landAll`, which already covers all fifteen landscapes.
+ challenge: {biomes: [CHALLENGE_BIOME], seeds: Array.from({length: 40}, (_, i) => `CHALLENGE-${i + 1}`),
+  settings: seed => ({...challengeCourseSettings(18), seed})},
 };
 
 // A settings object per course. `extra` overrides anything -- a sweep of one
@@ -50,7 +58,7 @@ export function fixture(tier = 'standard', extra = {}) {
  if (!t) throw new Error(`unknown fixture tier "${tier}" (${Object.keys(TIERS).join(', ')})`);
  const out = [];
  for (const biome of t.biomes) for (const seed of t.seeds)
-  out.push({seed, biome, holes: 9, trees: 0, ...WATER, ...extra});
+  out.push(t.settings ? {...t.settings(seed), ...extra} : {seed, biome, holes: 9, trees: 0, ...WATER, ...extra});
  return out;
 }
 

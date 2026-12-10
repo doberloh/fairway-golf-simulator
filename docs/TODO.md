@@ -3071,7 +3071,30 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         `course-pieces-round` (3 of 3). The counts are the builder's, by
         the bench; the session did not run them again. No frame or wait
         measurement (no drawing code changed; the wait is taken with part
-        4's). Owed: the owner's answer; a look (no picture yet).
+        4's). Pictures taken the same morning (the second looks page:
+        Seaside, seed FAIRWAY, hole 2, the back tee lifted 0.5 m and 24 m
+        from where it stood; the Prairie, seed S3, hole 7, lifted 0.3 m,
+        moved 16 m): the pads sit low with no bank like a wall, and **the
+        session cannot see a clear gain in the view from either tee**; the
+        picture helper's own sightline check read the Seaside tee as
+        seeing at 142 and 0.61 m short at 143, which is not explained (it
+        is not the game's `landingView` measure). Owed: the owner's
+        answer.
+    - [ ] **Then part 4: bunker, pond and green shapes.** Planned 10
+      December 2026 in seven steps (local,
+      `docs/studies/fairway-1-0/part-4-plan.md`): 1 the figures before; 2
+      one outline module, `src/outline.js`, with a GLSL twin, nothing
+      moving; 3 greens turned to the approach and given kinds; 4 bunkers
+      by kind, turned, clustered, dug by kind; 5 every body of water on a
+      radius table; 6 ponds in low ground with shores from the land they
+      flood, and carries to some par 3 greens; 7 the debts parked for
+      "the pond part". The plan's design choices are built on its
+      recommended options and shown (the owner's "Yes, build first").
+      Generator 143 rides on this part's whole test and smoke runs.
+      Step 1, the figures before, is finished (10 December 2026; DONE.md,
+      *Fairway 1.0, piece 6, part 4, step 1*; RESEARCH, *Part 4, bunker,
+      pond and green shapes: the figures before*).
+      - [ ] **Step 2, one outline module (nothing moves).** Not started.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

@@ -32,6 +32,9 @@ import {pondCrossing} from '../tests/measure/water-keep-out.mjs';
 import {ovalRadius, fairwayWidth, sightline, localSurface, teePad, teeBox,
  launchCorridors, blocksLaunch, teeFans, inTeeFan, blocksView,
  TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, TEE_LIFT_CAP, collarOf, insideOval, landingCore, layoutCourse, padDistance} from '../src/course.js';
+import {greenRadius, greenPoint, outsideLandingCore} from '../src/course.js';
+import {challenge} from '../src/challenges.js';
+import {chooseHole, spotsFor, holeAdapter} from '../src/challenge-spots.js';
 import {TEE_KINDS} from '../src/tee-complex.js';
 import {landingView, landingZone, zoneSlope, greenSiteSlope, slopeAt} from '../src/landing-view.js';
 
@@ -1078,6 +1081,195 @@ export const METRICS = {
    }
    return {series: {}, counts, invariants};
   },
+ },
+};
+
+// THE SHAPES BEFORE PART 4 (piece 6, part 4, step 1; 10 December 2026). Readings only, no
+// invariant: what generated greens, bunkers and ponds are TODAY, so the part's later steps are
+// judged against it (docs/studies/fairway-1-0/part-4-plan.md, section 4, step 1). Every outline is
+// src's own: `greenPoint` at `greenRadius` for a green, `ovalRadius` for a bunker or a body of
+// water (banks and all); areas are the shoelace sum over those points (256 a green or a body of
+// water, 128 a bunker), so this file computes no outline of its own.
+//
+// - greens: `greenArea` (m2); `greenDepthOverWidth`, the outline's extent along the approach over
+//   its extent across it; `greenLongAxisOffApproach`, degrees (0 = the long axis down the line of
+//   play, 90 = across it), the long axis being the widest of 180 one-degree directions;
+//   `greensTurned`, holes with a `greenTurn`. The approach comes from the centre line
+//   APPROACH_BACK m short of the green's centre (a par 3, or a hole too short: the back tee).
+//   PLACED: 60 m.
+// - bunkers: `bunkersPerHole`, `bunkersPerCourse`, `bunkerArea`, `sandPerHole` (m2), `bunkerDepth`
+//   (`b.depth`, what course.js digs). `removedAfterLayout`: bunkers `layoutCourse` laid that the
+//   finished world does not have (by their place on the hole), which is the two drops course.js
+//   makes after the layout -- off another hole's ground (the 1.15 ring) and washed out by a channel
+//   -- TOGETHER: src records neither, and telling them apart would mean copying the two tests here.
+//   `addedAfterLayout`: the other way (a links seam's pot bunkers, if laid after).
+// - `hazardsMax`: bunkers + bodies of water on the course's worst hole (the hole table has 12 hazard
+//   slots, ground.js); `holesOver12Hazards` counts the holes past it.
+// - ponds (every body on a hole: `pond` placed by the hole, `sink` at a channel's end, `lake`
+//   large): `pondArea`, `waterPerHole` (m2); `pondToLanding`, metres from the body's outline to the
+//   nearest landing core of its hole (`landingCore`, `outsideLandingCore`; 0 when it reaches in),
+//   and `pondsWithin40mOfLanding`; `pondCarryTeeToGreen`, a body the straight line from the back
+//   tee to the green's centre crosses (`insideOval` every 2 m); `pondCrossesApproach`, one the
+//   approach -- the centre line at the last landing patch (a par 3: the back tee) straight to the
+//   green's centre -- crosses, and `pondLateralToApproach`, one that does not but whose outline
+//   comes within LATERAL m of it. PLACED: 40 m (the plan's), 25 m.
+// - `landingSteepAtPond`, `landingSteepAtBunker`, `landingSteepElsewhere`: the `land` group's
+//   `landingSteepAtHazard` and `landingTooSteep`, by the same reading (its own calls and
+//   thresholds), with the hazard split: a pond within 40 m first, then a bunker within 3 m. The
+//   first two sum to `land.landingSteepAtHazard`.
+// - `groundM2`, `pondM2`, `waterSurfaceM2`: the course's ground rectangle (2 halfX x 2 halfZ), its
+//   bodies' water, and water by `w.surface` on 20000 seeded points of it (creeks, rivers and any
+//   sea inside the rectangle too), for the share of the property under water.
+// - `<biome>.holes`, `.greenM2`, `.bunkers`, `.sandM2`, `.ponds`, `.waterM2` and the series
+//   `<biome>.hazardsMax`: the same, a landscape at a time, so one run gives the per-landscape table.
+// Green and bunker KINDS are not counted: today there is one of each (the contour's character is
+// kept in course-plan.js's private recipe map, not on the hole).
+const APPROACH_BACK = 60, LATERAL = 25;
+const polyArea = pts => {
+ let a = 0;
+ for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p.x * q.z - q.x * p.z; }
+ return Math.abs(a) / 2;
+};
+const ring = (o, n) => Array.from({length: n}, (_, i) => { const e = ovalRadius(o, i * Math.PI * 2 / n); return {x: o.x + e.x, z: o.z + e.z}; });
+const segDist = (p, a, b) => {
+ const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2));
+ return Math.hypot(p.x - a.x - t * dx, p.z - a.z - t * dz);
+};
+const crossesBody = (a, b, o) => {
+ const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2));
+ for (let i = 0; i <= n; i++) { const f = i / n; if (insideOval(a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f, o)) return true; }
+ return false;
+};
+METRICS.shapes = {
+ describe: 'greens, bunkers and ponds as generated today: sizes, counts, where the water lies (part 4\'s before figures)',
+ run(w, settings = w.settings || {}) {
+  const biome = settings.biome || 'unknown';
+  const series = {greenArea: [], greenDepthOverWidth: [], greenLongAxisOffApproach: [],
+   bunkersPerHole: [], bunkersPerCourse: [], bunkerArea: [], sandPerHole: [], bunkerDepth: [],
+   hazardsMax: [], pondArea: [], waterPerHole: [], pondsPerHole: [], pondToLanding: [], [`${biome}.hazardsMax`]: []};
+  const counts = {holes: 0, greenM2: 0, greensTurned: 0, bunkers: 0, greensideBunkers: 0, fairwayBunkers: 0, sandM2: 0,
+   removedAfterLayout: 0, addedAfterLayout: 0, holesOver12Hazards: 0,
+   ponds: 0, 'ponds.pond': 0, 'ponds.sink': 0, 'ponds.lake': 0, pondM2: 0, pondsNoLanding: 0, pondsWithin40mOfLanding: 0,
+   pondCarryTeeToGreen: 0, pondCrossesApproach: 0, pondLateralToApproach: 0,
+   landingSteepAtPond: 0, landingSteepAtBunker: 0, landingSteepElsewhere: 0,
+   groundM2: 0, waterSurfaceM2: 0};
+  const by = {holes: 0, greenM2: 0, bunkers: 0, sandM2: 0, ponds: 0, waterM2: 0};
+  const height = (x, z) => w.height(x, z);
+  // What the layout laid, before the world's drops (see above).
+  let laid = null;
+  try { laid = layoutCourse(w.settings); } catch { laid = null; }
+  const key = b => `${b.x.toFixed(3)},${b.z.toFixed(3)}`;
+  let worst = 0;
+  w.holes.forEach((h, i) => {
+   counts.holes++; by.holes++;
+   // Greens.
+   const g = h.green ?? h.pin;
+   const gpts = Array.from({length: 256}, (_, k) => { const a = k * Math.PI * 2 / 256; return greenPoint(h, a, greenRadius(h, a)); });
+   const garea = polyArea(gpts);
+   series.greenArea.push(garea); counts.greenM2 += garea; by.greenM2 += garea;
+   if (h.greenTurn) counts.greensTurned++;
+   const back = Object.values(h.tees || {})[0] || h.tee;
+   const zA = (g.z ?? h.length) - APPROACH_BACK;
+   const from = h.par === 3 || !(zA > 0) ? back : {x: h.center(zA), z: zA};
+   if (from) {
+    let ux = g.x - from.x, uz = g.z - from.z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
+    const extent = (cx, cz) => { let lo = Infinity, hi = -Infinity; for (const p of gpts) { const d = (p.x - g.x) * cx + (p.z - g.z) * cz; lo = Math.min(lo, d); hi = Math.max(hi, d); } return hi - lo; };
+    series.greenDepthOverWidth.push(extent(ux, uz) / extent(-uz, ux));
+    let best = -1, bestA = 0;
+    for (let d = 0; d < 180; d++) { const a = d * Math.PI / 180, e = extent(Math.cos(a), Math.sin(a)); if (e > best) { best = e; bestA = a; } }
+    const off = Math.abs(Math.acos(Math.min(1, Math.abs(Math.cos(bestA) * ux + Math.sin(bestA) * uz)))) * DEG;
+    series.greenLongAxisOffApproach.push(off);
+   }
+   // Bunkers.
+   let sand = 0;
+   for (const b of h.bunkers) {
+    const a = polyArea(ring(b, 128));
+    series.bunkerArea.push(a); sand += a;
+    if (b.depth != null) series.bunkerDepth.push(b.depth);
+    if (b.greenSide) counts.greensideBunkers++; else counts.fairwayBunkers++;
+   }
+   counts.bunkers += h.bunkers.length; by.bunkers += h.bunkers.length;
+   series.bunkersPerHole.push(h.bunkers.length); series.sandPerHole.push(sand);
+   counts.sandM2 += sand; by.sandM2 += sand;
+   if (laid?.holes?.[i]) {
+    const now = new Set(h.bunkers.map(key)), was = new Set(laid.holes[i].bunkers.map(key));
+    for (const k of was) if (!now.has(k)) counts.removedAfterLayout++;
+    for (const k of now) if (!was.has(k)) counts.addedAfterLayout++;
+   }
+   const hz = h.bunkers.length + h.ponds.length;
+   worst = Math.max(worst, hz);
+   if (hz > 12) counts.holesOver12Hazards++;
+   // Ponds.
+   const cores = (h.patches || []).map(p => landingCore(h, p));
+   const lastPatch = (h.patches || []).length ? [...h.patches].sort((a, b) => b.z - a.z)[0] : null;
+   const appFrom = h.par === 3 || !lastPatch ? back : {x: h.center(lastPatch.z), z: lastPatch.z};
+   let water = 0;
+   for (const p of h.ponds) {
+    counts.ponds++; by.ponds++;
+    counts[`ponds.${p.large ? 'lake' : p.sink ? 'sink' : 'pond'}`]++;
+    const pts = ring(p, 256), a = polyArea(pts);
+    series.pondArea.push(a); water += a;
+    if (cores.length) {
+     let near = Infinity;
+     for (const q of pts) { const v = h.toWorld(q); for (const t of cores) near = Math.min(near, outsideLandingCore(t, v.x, v.z)); }
+     series.pondToLanding.push(near);
+     if (near <= 40) counts.pondsWithin40mOfLanding++;
+    } else counts.pondsNoLanding++;
+    if (back && crossesBody(back, g, p)) counts.pondCarryTeeToGreen++;
+    if (appFrom) {
+     if (crossesBody(appFrom, g, p)) counts.pondCrossesApproach++;
+     else if (pts.some(q => segDist(q, appFrom, g) <= LATERAL)) counts.pondLateralToApproach++;
+    }
+   }
+   series.waterPerHole.push(water); series.pondsPerHole.push(h.ponds.length);
+   counts.pondM2 += water; by.waterM2 += water;
+   // The land group's steep landing, its hazard split.
+   if (h.teeBase !== undefined) {
+    const steep = (s, zone, keep) => {
+     if (!(s > .15)) return;
+     let wp = null, ws = -1;
+     for (const p of zone.points) { const q = h.toWorld(p); if (!keep(q)) continue; const v = slopeAt(height, q.x, q.z); if (v > ws) { ws = v; wp = p; } }
+     if (wp && h.ponds.some(o => insideOval(wp.x, wp.z, o, 40))) counts.landingSteepAtPond++;
+     else if (wp && h.bunkers.some(b => insideOval(wp.x, wp.z, b, 3))) counts.landingSteepAtBunker++;
+     else counts.landingSteepElsewhere++;
+    };
+    const mown = q => w.surface(q.x, q.z) === 'fairway', putting = q => w.surface(q.x, q.z) === 'green';
+    if (h.par !== 3) for (const name of Object.keys(h.tees)) {
+     const v = landingView(h, name, undefined, height);
+     if (!v) continue;
+     const s = zoneSlope(h, v.zone, height, mown);
+     if (s >= 0) steep(s, v.zone, mown);
+    } else {
+     const zone = landingZone(h, Object.keys(h.tees)[0]);
+     if (zone) { const s = zoneSlope(h, zone, height, putting); if (s >= 0) steep(s, zone, putting); }
+    }
+   }
+  });
+  series.bunkersPerCourse.push(counts.bunkers);
+  series.hazardsMax.push(worst); series[`${biome}.hazardsMax`].push(worst);
+  // The share of the ground under water.
+  const area = (w.halfX * 2) * (w.halfZ * 2);
+  let seed = 20261210, wet = 0;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  for (let i = 0; i < 20000; i++) if (w.surface((rnd() - .5) * w.halfX * 2, (rnd() - .5) * w.halfZ * 2) === 'water') wet++;
+  counts.groundM2 = Math.round(area); counts.waterSurfaceM2 = Math.round(area * wet / 20000);
+  for (const k of ['greenM2', 'sandM2', 'pondM2']) counts[k] = Math.round(counts[k]);
+  for (const [k, v] of Object.entries(by)) counts[`${biome}.${k}`] = Math.round(v);
+  return {series, counts, invariants: {}};
+ },
+};
+
+// *OVER THE WATER* HOSTS (piece 6, part 4, step 1): whether the course can host the challenge,
+// by the game's own choice (challenge-spots.js `chooseHole`, `spotsFor`, as
+// tests/challenge-spots.test.mjs picks it). Run on the `challenge` tier: CHALLENGE-1 to -40 on
+// the Challenge Course's own settings.
+METRICS.overwater = {
+ describe: 'whether the course hosts the Over the water challenge (run on --tier challenge)',
+ run(w, settings = w.settings || {}) {
+  const def = challenge('water'), adapters = w.holes.map(h => holeAdapter(h));
+  const holes = w.holes.map(h => ({par: h.par, length: h.routeLength}));
+  const host = chooseHole(def, holes, i => spotsFor(def, adapters[i], `${settings.seed}:${i}:${def.id}`));
+  return {series: {}, counts: {courses: 1, hosts: host ? 1 : 0, [`host.${settings.seed}`]: host ? 1 : 0}, invariants: {}};
  },
 };
 

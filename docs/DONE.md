@@ -25,6 +25,32 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Fairway 1.0, piece 6, part 4, step 1: the figures before (branch `fairway-1-0`, 10 December 2026)
+
+Was in TODO's *Fairway 1.0*, piece 6, *Then part 4: bunker, pond and green
+shapes*, as its first step. Nothing under `src/` changed and no ground moved.
+
+**What was built:** the bench's `shapes` group and `overwater` measure
+(tools/metrics.mjs) and a `challenge` tier (tools/fixtures.mjs), so the
+part's later steps are judged against what courses had before it. Every
+outline is the game's own (`greenPoint`, `greenRadius`, `ovalRadius`).
+
+**What it found** (the fifteen landscapes, seeds S1 to S5; RESEARCH, *Part 4,
+bunker, pond and green shapes: the figures before*): greens 551 m2 on
+average at 9 holes and 592 at 18 (real courses 511 to 530), none turned, the
+median green's long axis about 70 degrees off the approach; 2.2 to 2.4
+bunkers a hole and 490 to 526 m2 of sand a hole (about 530 real), every
+bunker one shape and 1.05 m deep; bodies of water held 20 m from the landing
+areas, none crossing or beside an approach; at most 7 hazards on a hole
+against 12 slots; *Over the water* hosted on 0 of 40 Challenge seeds.
+
+**Left out, and why:** bunkers dropped for another hole's ground and bunkers
+washed out by a channel are one number (49 at 9 holes, 111 at 18), since the
+game records neither and telling them apart would mean copying its tests
+into the bench; a pond's rim against the nearest landing plane is not
+counted. The 9-hole run was made again by the session; the 18-hole and
+Challenge figures are the builder's.
+
 ## Fairway 1.0, piece 6: Dogleg frequency 0 does not make straight holes on a land-first landscape (branch `fairway-1-0`, answered 7 December 2026)
 
 Was in TODO's *Fairway 1.0*, piece 6, step 10's open items: on a

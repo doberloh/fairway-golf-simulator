@@ -33670,6 +33670,151 @@ is not changed; a built course has none.
 - **The wait**: one `shortTeePlace` a hole at the end of generation, up to 15 candidates, each a
   line walk and one `landingView` of the green: not measured.
 
+#### Part 4, bunker, pond and green shapes: the figures before (step 1)
+
+Measured 10 December 2026, 08:51 PST, on `fairway-1-0` at ef3306a0 (generator
+143) with the working tree's new bench group; nothing under `src/` changed.
+
+- `node tools/bench.mjs shapes --tier landAll` (9 holes) and
+  `... --set holes=18`: all fifteen landscapes, seeds S1 to S5, 75 courses
+  each run (675 and 1350 holes), the bench's water settings, no trees. 48 s
+  and 89 s of wall time.
+- `node tools/bench.mjs overwater --tier challenge`: `CHALLENGE-1` to `-40`
+  on the Challenge Course's own settings (18 holes, the starting choices).
+
+Every outline is the game's own (`greenPoint`/`greenRadius`, `ovalRadius`);
+areas are summed over those outline points. The definitions are in
+`tools/metrics.mjs`, *THE SHAPES BEFORE PART 4*.
+
+**Real courses, beside them**
+
+The yardsticks and their tags ([R] read, [S] from a summary) are the part's plan's (local, `docs/studies/fairway-1-0/part-4-plan.md`, section 4, step 1); they are not yet in REFERENCES.md and are to be checked at the source before they are quoted to a player.
+
+| Yardstick | Real courses | Here, 9 holes | Here, 18 holes |
+|---|---|---|---|
+| Sand a hole | about 530 m2 (GCSAA 2015 [R]) | 490 m2 | 526 m2 |
+| Bunkers a course (18 holes) | 49 (a UK audit [S]) | 20.1 a 9 (40 a 18 at that rate) | 42.6 |
+| Green size | 511 to 530 m2 (US average [S]) | 551 m2 mean, 512 median | 592 m2 mean, 576 median |
+| Water | 4.2% of a facility [R] | 6.5% of the ground by surface; 2.6% in ponds and lakes alone | 4.9%; 2.1% |
+
+The water share is of the course's ground rectangle, not of a facility's
+boundary: "by surface" counts every water point on 20000 points of it
+(creeks, rivers and any sea inside the rectangle too); "ponds and lakes
+alone" is the bodies on the holes. Neither is the same measure as the
+yardstick, so read it as roughly in line, not as a match.
+
+**A landscape at a time, 9 holes (five courses each)**
+
+| Landscape | Green m2 (mean) | Bunkers a hole | Bunkers a course | Sand m2 a hole | Ponds a hole | Water m2 a hole | Worst hole (hazards) |
+|---|---|---|---|---|---|---|---|
+| dmountain | 546 | 2.24 | 20.2 | 493 | 0.27 | 2430 | 4 |
+| lowgulf | 556 | 2.24 | 20.2 | 497 | 0.22 | 2133 | 5 |
+| hiresort | 556 | 2.27 | 20.4 | 498 | 0.58 | 3988 | 6 |
+| northwoods | 556 | 2.20 | 19.8 | 481 | 0.47 | 3382 | 5 |
+| flpalms | 546 | 2.09 | 18.8 | 444 | 0.44 | 3528 | 6 |
+| mountains | 556 | 2.27 | 20.4 | 497 | 0.38 | 3092 | 5 |
+| badlands | 556 | 2.29 | 20.6 | 507 | 0.49 | 2874 | 5 |
+| seaside | 546 | 2.33 | 21.0 | 496 | 0.38 | 2848 | 6 |
+| redwood | 546 | 2.22 | 20.0 | 483 | 0.42 | 3213 | 5 |
+| calcoast | 546 | 2.29 | 20.6 | 504 | 0.38 | 3295 | 6 |
+| prairie | 550 | 2.22 | 20.0 | 490 | 0.56 | 4165 | 6 |
+| pacnw | 550 | 2.18 | 19.6 | 478 | 0.49 | 3716 | 6 |
+| parkland | 546 | 2.22 | 20.0 | 494 | 0.44 | 3309 | 5 |
+| dresort | 556 | 2.20 | 19.8 | 476 | 0.56 | 4224 | 5 |
+| southpines | 550 | 2.31 | 20.8 | 516 | 0.42 | 2915 | 6 |
+| **all fifteen** | **551** | **2.24** | **20.1** | **490** | **0.43** | **3274** | **6** |
+
+"Ponds" here is every body of water on a hole: ponds the hole places, sink
+ponds at a channel's end and large lakes. "Worst hole" is bunkers plus
+bodies of water on the course's busiest hole, the most over the five
+courses.
+
+**A landscape at a time, 18 holes (five courses each)**
+
+| Landscape | Green m2 (mean) | Bunkers a hole | Bunkers a course | Sand m2 a hole | Ponds a hole | Water m2 a hole | Worst hole (hazards) |
+|---|---|---|---|---|---|---|---|
+| dmountain | 600 | 2.21 | 39.8 | 492 | 0.21 | 1621 | 5 |
+| lowgulf | 590 | 2.32 | 41.8 | 518 | 0.26 | 2017 | 6 |
+| hiresort | 594 | 2.39 | 43.0 | 534 | 0.34 | 2182 | 5 |
+| northwoods | 594 | 2.40 | 43.2 | 534 | 0.39 | 2744 | 6 |
+| flpalms | 594 | 2.23 | 40.2 | 496 | 0.31 | 2167 | 7 |
+| mountains | 600 | 2.41 | 43.4 | 532 | 0.32 | 2112 | 6 |
+| badlands | 591 | 2.41 | 43.4 | 543 | 0.32 | 1489 | 6 |
+| seaside | 594 | 2.38 | 42.8 | 500 | 0.34 | 2401 | 5 |
+| redwood | 584 | 2.38 | 42.8 | 530 | 0.36 | 2391 | 6 |
+| calcoast | 592 | 2.40 | 43.2 | 534 | 0.24 | 1914 | 5 |
+| prairie | 585 | 2.44 | 44.0 | 549 | 0.34 | 2173 | 6 |
+| pacnw | 590 | 2.36 | 42.4 | 526 | 0.49 | 3468 | 5 |
+| parkland | 588 | 2.43 | 43.8 | 544 | 0.39 | 3122 | 6 |
+| dresort | 593 | 2.36 | 42.4 | 525 | 0.38 | 2727 | 6 |
+| southpines | 583 | 2.38 | 42.8 | 526 | 0.40 | 2733 | 6 |
+| **all fifteen** | **592** | **2.37** | **42.6** | **526** | **0.34** | **2351** | **7** |
+
+**The fifteen landscapes together**
+
+| Measure | 9 holes | 18 holes |
+|---|---|---|
+| Holes | 675 | 1350 |
+| Green area, 5% / median / 95% | 370 / 512 / 775 m2 | 387 / 576 / 811 m2 |
+| Green depth over width (along the approach / across it), 5% / median / 95% | 0.74 / 0.89 / 1.09 | 0.73 / 0.90 / 1.09 |
+| Green's long axis off the approach, median | 73 degrees (most lie across the line) | 71 degrees |
+| Greens turned (`greenTurn` set) | 0 | 0 |
+| Bunkers | 1511 (910 greenside, 601 fairway) | 3195 (1851 greenside, 1344 fairway) |
+| Bunkers a hole, median (max) | 2 (5) | 2 (5) |
+| Bunkers a course, 5% / median / 95% | 15 / 21 / 24 | 36 / 40 / 53 |
+| One bunker's sand, 5% / median / 95% | 93 / 210 / 385 m2 | 100 / 213 / 389 m2 |
+| Sand a hole, median (max) | 452 (1105) m2 | 503 (1290) m2 |
+| Bunker depth | 1.05 m, every bunker | 1.05 m, every bunker |
+| Bunkers dropped after the layout (another hole's ground, or washed out by a channel, together) | 49 | 111 |
+| Bunkers in the world the layout did not lay | 4 | 11 |
+| Hazards on the worst hole, median course (most) | 4 (6) | 5 (7) |
+| Holes past the 12 hazard slots | 0 | 0 |
+| Bodies of water (ponds / sink ponds / lakes) | 292 (212 / 5 / 75) | 459 (377 / 7 / 75) |
+| One body's water, 5% / median / 95% | 1702 / 7428 / 14372 m2 | 2078 / 5890 / 13763 m2 |
+| Bodies within 40 m of a landing core | 208 of 284 on holes with one | 366 of 444 |
+| Body's distance to the nearest landing core, 5% / median | 20.2 / 20.9 m | 20.2 / 20.9 m |
+| Bodies the back-tee-to-green straight line crosses | 24 | 46 |
+| Bodies the approach crosses (last landing to the green) | 0 | 0 |
+| Bodies within 25 m of the approach, not crossing it | 0 | 0 |
+| Steep landing (over 15%) at a pond (40 m) / a bunker (3 m) / elsewhere | 9 / 42 / 74 | 27 / 93 / 93 |
+
+***Over the water* on the Challenge Course**
+
+`CHALLENGE-1` to `-40`, 18 holes: **no seed hosts it (0 of 40)**, by the
+game's own choice of hole (`chooseHole`, `spotsFor`), as `src/challenges.js`
+already says of CHALLENGE-1 to -240 since generator 115.
+
+**What these say, in plain words**
+
+- The amount of sand is about right (490 to 526 m2 a hole against about
+  530), and the greens a little big (mean 551 to 592 m2 against 511 to 530;
+  the median 9-hole green is on it). Bunkers a course run under the audit's
+  49 (about 43 at 18 holes).
+- Every green is one shape, never turned, and most lie across the line of
+  play: depth over width has a median of 0.9, and the long axis is about 70
+  degrees off the approach on the median green.
+- Every bunker is one depth (1.05 m) and one shape.
+- Ponds sit by the landing areas, not by the green: three in four are within
+  40 m of a landing core, nearly all of those held at the 20 m the rule
+  sets, and **none crosses or lies beside the approach to the green**. The
+  straight tee-to-green line crosses some (24 and 46), but on a dogleg that
+  line is not the line of play. Nothing on these 150 courses is a water
+  carry to a green, and no Challenge seed hosts *Over the water*.
+- No hole comes near the 12 hazard slots (7 at most).
+- Of the steep landings the `land` group counts at a hazard, most are at a
+  bunker (42 and 93), fewer at a pond (9 and 27).
+
+**Not measured, and why**
+
+- **Culled and drowned apart.** The bunkers dropped after the layout are
+  given as one number: the game records neither drop, and telling them
+  apart here would mean copying its two tests into the bench.
+- **Green and bunker kinds.** There is one of each today; the green's
+  contour character is kept in a private map in `course-plan.js`, not on
+  the hole.
+- **A pond's rim above or below the nearest landing plane** (in the plan's
+  list, not in this step's brief): not counted.
+
 ### Tee complexes
 
 **Types on real courses.**
