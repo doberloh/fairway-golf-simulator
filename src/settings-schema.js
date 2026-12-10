@@ -888,7 +888,21 @@ export const SCHEMA_VERSION=52;
 //     that never lies on the rock. The semi-rough and the fairway (floor .6 as at 135) beside a
 //     formation move on the landscapes where a hole meets one; rock's bytes and gates, greens, tees,
 //     bunkers, water and the deserts' lawn edges do not. The range and built courses do not move.
-export const GENERATOR_VERSION=136;
+// 137: piece 6, part 2, the owner on the work page, 9 December 2026 ("B: On the deserts too, let a
+//     formation's rock come down to the semi-rough's curved edge", "but also rough needs to countour
+//     the rock the same way semi rough does"; "B: Always keep a thin band of semi-rough round the
+//     fairway; the fairway narrows more", "the edges of rough and semi rough can be "squiggly" but they
+//     should always be smooth, no sharp edges"): the formation's line is found 30 m past the semi-rough
+//     (FORMATION_REACH) and found before the rag's bake; the fairway stops FORMATION_BAND 2 m short of
+//     it, a band of semi-rough always round it, every join a smooth min or max over FORMATION_EASE 6 m;
+//     the landscape's soft ground (FORMATION_FOOT: hardpan, scree, the desert floor) is laid between
+//     the line and the rock (FOOT); on the two deserts the rock's and the floor's gates are baked whole
+//     into their bytes (the readers' gates open), the rock opened past the line, the floor joined by a
+//     soft max to the strip, the rock and the waste, the nose's kept bytes blended out over
+//     ROCK_RAG.blend 10 texels (the hook at a nose's end), the nose's rounded front read through its
+//     slope (no texel teeth). The Badlands, Mountain and the two deserts move; no other landscape's
+//     ground does (a 3 m surface hash of seed FAIRWAY). The range and built courses do not move.
+export const GENERATOR_VERSION=137;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

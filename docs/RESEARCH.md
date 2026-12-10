@@ -32798,7 +32798,8 @@ narrower than the fairway.
   strip between the contoured semi-rough and the gated rock is desert lawn
   rough, 10.5 m at the 10th percentile, 13 m median, 27 m at the 90th: the
   rock's gate keeps it back, as at 135. Whether the rock should come down
-  to the contoured edge is the owner's question.
+  to the contoured edge was the owner's question; answered B ("On the
+  deserts too"), built at generator 137 (next entry).
 - Desert Resort: nothing cut.
 - The limit's steepest change where it is inside the uncut band: 1.0 m a
   metre on the Badlands, 0.69 on Mountain, 0.42 on Desert Mountain;
@@ -32821,6 +32822,145 @@ The fingerprint moved Mountain only (67c1c662c527f977 to 31bc30b234e0549d;
 its nine holes on the other landscapes read as before); tests/old-path-pin's
 hashes held; tests/carpet-wiring's colonies within their pins; the quick
 bench's rules all clear.
+
+#### A thin band, the rough contoured too, no sharp edges (piece 6, part 2; generator 137)
+
+The owner, on the work page, 9 December 2026, 7:03 pm: asked "On the deserts,
+should a rock formation come down to meet the contoured semi-rough?", **"B: On
+the deserts too, let a formation's rock come down to the semi-rough's curved
+edge"**, noting **"but also rough needs to countour the rock the same way semi
+rough does"**; asked "Where a formation comes nearest a fairway, the
+semi-rough band thins to nothing. Keep that?", **"B: Always keep a thin band
+of semi-rough round the fairway; the fairway narrows more"**, noting **"the
+edges of rough and semi rough can be "squiggly" but they should always be
+smooth, no sharp edges."** With a screenshot of Desert Mountain (seed
+FAIRWAY, hole 6 from above, bench/shots/overhaul/p6-136-cut) with two spots
+circled on the lawn's outer edge.
+
+**What made the two circled spots (measured on a surface map of the same
+view, 0.1 m cells, at 136).** *The hook* (upper right): hole 6 is a par 3
+whose nose runs from 88 m to 118.7 m, just short of the green. Every texel in
+a nose, or within `ROCK_RAG.keep` (2) texels of one, was baked to the old
+gate; the next texel to the lowered gate stepped back by the rag. At the nose's
+base the lawn's edge jumped between the two lines inside one texel: a hook.
+The same step sits at every desert hole's nose base, both sides. *The notch*
+(left): the lawn's outer edge is the first of the floor's ragged edge, the
+waste's and the rock's; beside the formation the rock's own edge (its field
+under a gate of 2 m) met the floor's line at an angle, and the lawn's edge took
+the corner where the two crossed, with the rock's own jags beside it. Two more
+causes found on the way: a row of **texel teeth along each desert nose's
+rounded front** (the bonus rises from 0 to the lawn's half-width over a few
+metres at the nose's tip, so the gate went from 0 to 1 inside one texel, and
+the tee block's one-texel rule stepped it again), and **small teeth along the
+lawn's edge everywhere on the deserts** (the byte held the wanted gate over
+the gate the readers took, a ratio sampled at texel centres and multiplied by
+a gate evaluated at each pixel). On the semi-rough's edge (traced in the world
+every 0.5 m beside holes that meet a formation, a turn of over 12 degrees in a
+metre counted as a corner): Badlands 14 (the most 51 degrees), Mountain 4
+(31), Desert Mountain 2 (39) at 9 holes; 15, 2, 2 at 18. The three read
+row by row lay where the limit met the even width (`Math.min(w, lim)`: the cone's slope 1 joining a
+flat edge at up to 45 degrees) or where the floor took over
+(`Math.max(0.6 w, lim)`). The Badlands close view's scallops are the same
+joins.
+
+**What was built (course.js).**
+- **A** (`fairwayWidth`, `FORMATION_BAND` 2 m, `FORMATION_EASE` 6 m): the
+  fairway stops 2 m short of the line, so a band of semi-rough at least 2 m
+  wide always wraps it; where the floor (still 0.6) holds the fairway wider,
+  the semi-rough is mown 2 m past it, over the rock's foot (the wild ground is
+  rough-only, so the rock yields under it in the lie, the paint and the map
+  alike). Every join is a smooth min or max (`smoothMax`, the same polynomial
+  the shore bands use) over 6 m, or over the gap to the even width where that
+  is less, so where no formation is within 6 m of the edge the widths are
+  exactly 136's.
+- **The line found further and earlier** (`FORMATION_REACH` 30 m): the rock is
+  searched 30 m past the semi-rough's edge (1 m at 136), so the line also runs
+  along a formation standing out in the rough; `formationCut` runs before the
+  rag's bake.
+- **D, the strip** (`FORMATION_FOOT`, `FOOT`, `footAt`): between the line and
+  the rock's jagged edge the landscape's own soft ground is laid, hardpan on
+  the Badlands, scree on Mountain, the floor on the deserts: its share is
+  past the line (a 4 m ramp, so its 0.5 is a smooth line through the texels),
+  within 24 m of it (fading over 8 m), near the rock (the rock's 0.5 grown by
+  6 texels and blurred twice by a five-texel box), along the hole from the
+  fairway's mown start to the green (10 m fades). On the Badlands and Mountain
+  it is joined into the soft kind's byte by a soft max (`FOOT.union` .3 on
+  0-1 shares).
+- **B and C, the deserts** (`opened`, `wildRecipe`): the rock's and the
+  floor's whole gates are baked into their bytes (each byte the share the
+  readers took at 136) and the readers' gates for them opened, so ground can
+  lie inside the corridor envelope. The rock is then opened past the line
+  (its raw field times the strip's share without the nearness term; kept back
+  from the green as before: the opening fades out over 10 m, from a green's
+  length plus 20 m short of the hole's end), and the floor joined by the soft max to the strip, the rock
+  and the waste, so the lawn never touches the rock and its outer edge is one
+  smooth line wherever any of them meets it.
+- **The hook** (`ROCK_RAG.blend` 10 texels): the floor's kept gate blends
+  out into its ragged one by a smooth step of the chamfer distance from the
+  kept texels, on the deserts only. The rock and the waste keep their rag up
+  to the kept texels as at 136 (blended too in a first try, the rag faded out
+  within 17 m of every nose, beside hole 6's green among them); against 136
+  on both deserts (FAIRWAY, the test's samples) no point is rock or waste
+  that was not, outside a formation's strip (23 rock points inside it on
+  Desert Mountain).
+- **The nose's front** (deserts): the gate is read over the bonus's slope
+  (`c + (d - c) / sqrt(1 + slope^2)`, the 0.5 unmoved, the ramp its own width
+  on the ground), and the tee block's one-texel rule takes from the same hole
+  a ramp two texels wide across the block's rim (the bonus is a function of
+  the distance along the hole) and from another hole the ratio as at 136.
+
+**Measured after** (seed FAIRWAY unless said; "rows" are 1 m along one side):
+- Semi-rough edge corners over 12 degrees a metre: Badlands 2 (29 and 19
+  degrees, both where a fairway's rounded start rises past the line in a
+  metre or two: the fairway's own cap shape, left), Mountain 0 (the most 4),
+  Desert Mountain 0 (4) at 9 holes; 1 (13), 0, 0 at 18. Pinned in
+  tests/smooth-edges (12 degrees, PLACED; the caps' first 12 m plus the
+  semi-rough left out).
+- Desert Mountain's lawn edge in the owner's view (hole 6, both sides, every
+  0.5 m): at 136 the hook turned 47 and 39 degrees in a metre; at 137 the most
+  is 23. Pinned at 30 degrees (PLACED: "squiggly" is the owner's word).
+- 3 seeds (FAIRWAY, B2, C3), 9 holes / 18 holes. Badlands: fairway narrowed on
+  518 / 427 rows (221 / 162 at 136), the floor holding on 74 rows at FAIRWAY 9
+  (tests/ragged-edges), the band over the line on 224 of them; a band of at
+  least 2 m on every row (at 136 none on 223 / 163 rows). Mountain: fairway
+  narrowed on 156 / 49 rows (0 at 136), by the ease only, the band least 3.8
+  m. Desert Mountain: 56 / 16 rows narrowed, least band 3.8 m.
+- Desert Resort: no hole meets a formation on those seeds; 1 of 14 seeds
+  tried (DR12) has 2 holes with a line and 9 rows of semi-rough cut. Not
+  looked at.
+- The deserts' lawn against the even band (tests/ragged-edges): Desert
+  Mountain -0.4% (+1.8% at 136), Desert Resort -3.7% (-3.8%); the bound 5%
+  is unchanged. A 3 m surface hash over the whole course (FAIRWAY, 9 holes):
+  rough 4,097 against 4,173 cells on Desert Mountain, 10,556 against 10,504 on
+  Desert Resort.
+- What the change opens, read through texels: the floor's and rock's gates
+  are in their bytes, so a jump of the nose's bonus between two holes (one
+  hole's tee block meeting another's lawn) is blurred over a texel or two: 17
+  lawn points on Desert Resort, 0 on Desert Mountain within two texels of
+  another hole's block read desert nearer than the lawn's bounds, and 4 of
+  34,279 block points by another hole read lawn. Counted in the test (2% and
+  1% bounds, PLACED), not held as before.
+
+**Tried and dropped.** A strip without the nearness term only (rock grown by
+3 texels): a speck of lawn stayed inside the strip where it ran more than
+about 5 m from the rock; grown by 6 texels and the depth raised from 12 to 24
+m, the specks went (98 cells of 0.06 m to 9 in the view checked). Dropping
+the tee block's one-texel rule: the nose's front was smooth but lawn reached
+into a block where two holes meet; taking another hole's block whole (not as a
+ratio) took 2 m of lawn off its neighbour there. A blend of 6 texels: the hook
+became a bend with a small kink; 10 smoothed it.
+
+PLACED: `FORMATION_BAND` 2 m, `FORMATION_EASE` 6 m, `FORMATION_REACH` 30 m,
+`FOOT` (depth 24 m, fade 8 m, near 6 texels, ramp 4 m, along 10 m, union .3),
+`ROCK_RAG.blend` 10 texels, `FORMATION_FOOT`'s kinds, the green keep-back of
+the opened rock, the tests' bounds (12 and 30 degrees a metre, 2% and 1%).
+`FORMATION_FLOOR` stays .6 (the band does not need it lower). The fingerprint's
+GROUND moved on the Badlands, Mountain and both deserts only (it hashes height
+and surface on a 29 m grid over the course, plus holes, tees, ponds, bunkers
+and trees: so at 136 a mown edge moving a few metres beside a formation missed
+every grid point on the Badlands and Desert Mountain); a 3 m surface hash of
+all fifteen (FAIRWAY, 9 holes) moved those four only. No shader change, no
+setting.
 
 #### Part 3, the tees: the figures before
 

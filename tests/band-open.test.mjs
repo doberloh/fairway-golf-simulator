@@ -300,7 +300,10 @@ test('the shader\'s gate uniforms and the carpet read the world\'s gates, as the
  const course = src('course.js');
  // Since generator 134 a desert's soft gates are lowered there too (course.js DESERT_LAWN), so every
  // reader still takes one value.
- assert.match(course, /const wildRecipe=carry\?\.open\?\{\.\.\.landform,gates:carryGates\(landform,carry\)\}:deserted\?\{\.\.\.landform,gates:/);
+ // Since generator 137 a desert's rock and floor gates are baked whole into their bytes and the
+ // readers' gates for them opened, after the bake: still one value for every reader.
+ assert.match(course, /const bakeRecipe=carry\?\.open\?\{\.\.\.landform,gates:carryGates\(landform,carry\)\}:deserted\?\{\.\.\.landform,gates:/);
+ assert.match(course, /const wildRecipe=openedChs\.length\?\{\.\.\.bakeRecipe,gates:\{\.\.\.bakeRecipe\.gates,\.\.\.Object\.fromEntries\(openedChs\.map\(ch=>\[ch,OPEN_GATE\]\)\)\}\}:bakeRecipe;/);
  assert.match(course, /wildGround\(wild,plants\?landform:wildRecipe,/);
  assert.match(course, /wildGates:wildRecipe\?\.gates\?\?null,/);
 });

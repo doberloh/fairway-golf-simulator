@@ -2768,12 +2768,37 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         semi-rough's edge curves short of the formation's lower slope with
         desert lawn rough between, and on the Badlands the edge runs along
         a formation's foot without steps; the map, paint and lie agree.
-        Owed: the owner's answer on whether the gated rock should come down
-        to the contoured edge (the strip between is about 13 m on Desert
-        Mountain), the part's whole test and smoke runs, the frame job (no
-        shader change).
+        The owner's answer on whether the gated rock should come down to the
+        contoured edge came on 9 December 2026 ("B: On the deserts too"):
+        built at generator 137, next. Owed: the part's whole test and smoke
+        runs, the frame job (no shader change).
+      - [ ] **A thin band of semi-rough always, the rough contoured to a
+        formation too, no sharp edges (generator 137), built and committed,
+        not played.** The owner, the work page, 9 December 2026: "B: On the
+        deserts too, let a formation's rock come down to the semi-rough's
+        curved edge", "but also rough needs to countour the rock the same way
+        semi rough does"; "B: Always keep a thin band of semi-rough round the
+        fairway; the fairway narrows more", "the edges of rough and semi
+        rough can be "squiggly" but they should always be smooth, no sharp
+        edges". The fairway stops 2 m short of the formation's line, every
+        join eased over 6 m; the landscape's soft ground lies between the
+        line and the rock; on the deserts the rock comes down to the line,
+        the lawn's edge is one smooth line round the rock and the waste, a
+        nose's end blends out (the hook gone) and its front has no texel
+        teeth (course.js `FORMATION_BAND`, `FORMATION_EASE`,
+        `FORMATION_REACH`, `FORMATION_FOOT`, `FOOT`, `ROCK_RAG.blend`;
+        RESEARCH, *A thin band, the rough contoured too, no sharp edges*;
+        tests/smooth-edges). Seen in surface maps and the captures named in
+        RESEARCH only. To check: Desert Mountain hole 6 from above (seed
+        FAIRWAY), the owner's two circled spots smooth; a Badlands fairway
+        beside a formation keeps its band of semi-rough; the map, paint and
+        lie agree on the strip of hardpan or desert floor at a formation's
+        foot. Not checked: Desert Resort (no hole meets a formation on 3
+        seeds at 9 and 18 holes), the whole test and smoke runs, frames
+        (no shader change; the deserts' paint reads opened gates, expected
+        level).
       - [ ] **The semi-rough one even width again, and the fairway at a
-        formation's foot (generator 135), built, not committed, not
+        formation's foot (generator 135), built and committed, not
         played.** The semi-rough is `semiRough` wide the length of every
         hole and no natural ground grows in it (tests/semi-band); on the
         Badlands and Mountain the fairway, like the semi-rough, stops at a
@@ -2814,7 +2839,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         same grass as before)".** That change is built (generator 134,
         below). Owed: the part's whole test and smoke runs.
       - [ ] **The desert lawn's edge moves in as well as out (generator
-        134), built, not committed, not played.** On Desert Mountain and
+        134), built and committed, not played.** On Desert Mountain and
         Desert Resort the floor's gate (the lawn's edge) is lowered 2 m
         and 8 m where every reader takes it, and the rag's bake steps
         back from the lowered gate, so the lawn's edge moves from 2 m

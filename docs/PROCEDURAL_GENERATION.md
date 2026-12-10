@@ -698,13 +698,36 @@ formation."): the cut runs on every landscape with a hard kind but those whose
 rock is flat outcrop or cliff top (course.js `FORMATION_FLAT`: Redwood Coast,
 Classic Parkland, Pacific Northwest, California Coast, Northwoods), so on the
 Badlands, Mountain and both deserts. On a desert the rock is read from its own
-field before its gate's rag is baked, and its bytes and gates do not move, so
-between the contoured semi-rough and the rock lies the desert's lawn rough. The
+field before its gate's rag is baked, and at 136 its bytes and gates did not
+move, so between the contoured semi-rough and the rock lay the desert's lawn
+rough (since 137 the rock comes down to the line: below). The
 limit is no longer the least over 2 m (which stepped with every texel): it is a
 cone that turns in at most a metre a metre along the hole (`FORMATION_SLOPE`),
 then the least and the mean over 12 m (`FORMATION_SPAN`), always at or short of
 the rock's own foot at each row. Planting follows the new bytes; greens, tees,
-bunkers and water do not move.
+bunkers and water do not move. **Since generator 137 a thin band, the rough
+too, and no sharp edges** (the owner, the work page, 9 December 2026: "B:
+Always keep a thin band of semi-rough round the fairway; the fairway narrows
+more"; "B: On the deserts too, let a formation's rock come down to the
+semi-rough's curved edge", "but also rough needs to countour the rock the same
+way semi rough does"; "the edges of rough and semi rough can be "squiggly" but
+they should always be smooth, no sharp edges"). The line is found up to 30 m
+past the semi-rough (`FORMATION_REACH`) and before the rag's bake. The fairway
+stops 2 m short of it (`FORMATION_BAND`), so a band of semi-rough always wraps
+it; where the floor (0.6) holds the fairway wider, the band is still mown over
+the rock's foot. Every join of the line with the even width, the floor and the
+band is a smooth min or max over 6 m (`FORMATION_EASE`), so the mown edges turn
+there as curves. Between the line and the rock's jagged edge the landscape's
+own soft ground is laid (`FORMATION_FOOT`, `FOOT`: hardpan on the Badlands,
+scree on Mountain, the floor on the deserts), within 24 m of the line and near
+the rock, so the edges read semi-rough, smooth line, natural ground, rock. On
+the two deserts the rock's and the floor's gates are baked whole into their
+bytes and the readers' gates for them open, so the rock is opened past the
+line, and the floor is joined by a soft max to the strip, the rock and the
+waste: the lawn's outer edge is one smooth line, never the rock's own edge. A
+nose's kept bytes blend out over 10 texels (`ROCK_RAG.blend`; it ended in one
+texel, a hook in the lawn's edge where a nose ends) and its rounded front is
+read through the bonus's slope (it stepped a texel at a time).
 
 ## The world round the holes (generator 55)
 

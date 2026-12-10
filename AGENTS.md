@@ -225,8 +225,23 @@ RULES_HISTORY.md, *The 1.0 work*.
   formation."): on every landscape whose rock is formations (not flat
   outcrop or cliff top), the mown edge is a smooth line along the hole
   at or short of the formation's foot, not a step at every jag; rock
-  itself still stays back where it is gated, so on the deserts the
-  ground between is the landscape's own. The
+  elsewhere still stays back where it is gated, but **on the deserts a
+  formation's rock comes down to that line too** (the owner, 9 December
+  2026, on the work page: "B: On the deserts too, let a formation's rock
+  come down to the semi-rough's curved edge", with "but also rough needs
+  to countour the rock the same way semi rough does"): beside a hole the
+  gate no longer holds a desert's formation back, and the rough's own edge
+  is a smooth line along the formation's foot, with the landscape's own
+  soft ground between the line and the rock's jagged edge on every
+  formation landscape. **A thin band of semi-rough always wraps the
+  fairway** (the same answers: "B: Always keep a thin band of semi-rough
+  round the fairway; the fairway narrows more"): the fairway stops short
+  of the line so the band is always mown, and where the fairway cannot
+  narrow further the band is mown over the rock's foot. **No sharp
+  edges** (the same note: "the edges of rough and semi rough can be
+  "squiggly" but they should always be smooth, no sharp edges"): every
+  rough and semi-rough edge may wave but never turns at a corner, step,
+  hook or notch. The
   session's readings, the owner's to overrule: trees are
   not moved closer; rock stays back from the green as from the fairway,
   and round the tees stays as the owner accepted on 7 December.
