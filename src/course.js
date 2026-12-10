@@ -285,12 +285,41 @@ export const MARSH_CUT=.5;
 // Badlands has fairway on a formation (4 holes of 27, 4 of 54; up to 16 m of overlap), and the
 // floor holds on 42 of 186 rows narrowed at 9 holes, 51 of 123 at 18; Mountain's crags never reach a fairway. The
 // green's own semi collar is not cut. The freed ground is rough, so the rock's own field paints and
-// plays it as rock (or its hardpan) from the formation's foot up. The limit is the least within
-// FORMATION_SPAN metres along the hole, so the 1 m rows of the width table do not step across the
-// rock's edge. PLACED: FORMATION_CUT .5, FORMATION_SPAN 2 m, FORMATION_FLOOR .6, the 1 m step
-// along the hole, the 2 m search refined to 0.5 m across it (marshCut's).
-export const FORMATION_CUT=.5,FORMATION_SPAN=2,FORMATION_FLOOR=.6;
+// plays it as rock (or its hardpan) from the formation's foot up (on a standing record; on a gated
+// one, the landscape's ground short of the gated rock). Until 136 the limit was the least within
+// 2 m along the hole; since 136 it is the smooth line below. PLACED: FORMATION_CUT .5, FORMATION_FLOOR .6, the 1 m step along the hole, the 2 m
+// search refined to 0.5 m across it (marshCut's).
+// SMOOTHLY, TO THE FOOT, ON ANY LANDSCAPE (generator 136; the owner, the work page, 9 December 2026:
+// "when a rock formation (on any biome) meets semi rough, smoothly contour the semi rough for the
+// hole to the foot of the rock formation."). Until 136 the limit was the least of the rock's
+// distance within 2 m along the hole, which followed every texel of the rock's edge in steps and
+// notches; and it was found on the two standing records only. Now, on every land-first landscape
+// with a hard kind (rock, coral rock: carry-ground.js HARD_GROUND) but those whose hard ground is
+// flat patches and not formations (`FORMATION_FLAT`), each side's row distances `a` (Infinity where
+// no rock is in reach) become a smooth line that never lies on the rock: (1) a cone, the least of
+// `a[j] + FORMATION_SLOPE * |k - j|`, so the line turns in toward the rock no faster than
+// FORMATION_SLOPE metres a metre along the hole; (2) the least within FORMATION_SPAN / 2 + 1 rows;
+// (3) the mean within FORMATION_SPAN / 2 rows. Each step keeps the slope bound and every value at
+// or under `a` at its own row and the rows either side (the least in (2) reaches one row past the
+// mean in (3)), so `h.rockLimit`, read between rows by linear interpolation, is never past the rock
+// at the rows it was measured on. On a gated record (rock held back from the holes by its gate,
+// as the owner asked on 8 December 2026) the rock is read from its own field before the gate's rag
+// is baked into its byte (`rockRaw` where formationCut is called); the rock's bytes and gates do
+// not move, only the mown edge, so between the contoured semi-rough and the gated rock lies the
+// landscape's own ground. PLACED: FORMATION_SPAN 12 m (the smoothing window), FORMATION_SLOPE 1 (a
+// metre in for a metre along at most; 0.5 was tried and stood the line off the Badlands' rock by
+// 25 m at the 90th percentile of cut rows, against 11 m at 1).
+export const FORMATION_CUT=.5,FORMATION_SPAN=12,FORMATION_SLOPE=1,FORMATION_FLOOR=.6;
+// Landscapes whose hard ground is flat patches, not formations standing up from the ground round
+// them (measured at generator 136 over 3 seeds at 9 holes, the rock's own field before its gate;
+// RESEARCH, *The semi-rough contoured to a formation's foot*): where a hole meets their rock the
+// ground does not rise past its edge (median rise over 11 m across it -1.8 to -0.2 m) and it lies
+// under the fairway and across the centre line (the Redwood Coast's outcrops on 308 rows), so it
+// is outcrop and cliff top, not a formation. Their rock stays held back by its gate as at 135, and
+// their semi-rough is not cut. PLACED (the session's reading of the measurement).
+export const FORMATION_FLAT=new Set(['redwood','parkland','pacnw','calcoast','northwoods']);
 function formationCut(holes,rockAt,semi){
+ const V=Math.round(FORMATION_SPAN/2),S=FORMATION_SLOPE;
  for(const h of holes){
   const z0=Math.floor((h.mowStart??h.fairwayStart??22)-semi-2),z1=Math.ceil(h.length+semi+2),n=z1-z0,lim={};
   let any=false;
@@ -306,12 +335,23 @@ function formationCut(holes,rockAt,semi){
      a[k]=y;any=true;break;
     }
    }
-   const b=new Float32Array(n+1);
-   for(let k=0;k<=n;k++){let m=Infinity;for(let q=Math.max(0,k-FORMATION_SPAN);q<=Math.min(n,k+FORMATION_SPAN);q++)m=Math.min(m,a[q]);b[k]=m;}
-   lim[side]=b;
+   lim[side]=a;
   }
   if(!any)continue;
-  h.rockLimit=(side,z)=>{const a=lim[side],f=z-z0;if(!(f>=0&&f<=n))return Infinity;const k=Math.floor(f);return Math.min(a[k],a[Math.min(n,k+1)]);};
+  for(const side of [-1,1]){
+   const a=lim[side];
+   if(!a.some(Number.isFinite)){lim[side]=null;continue;}
+   // (1) The cone: two passes.
+   const c=Float64Array.from(a);
+   for(let k=1;k<=n;k++)c[k]=Math.min(c[k],c[k-1]+S);
+   for(let k=n-1;k>=0;k--)c[k]=Math.min(c[k],c[k+1]+S);
+   // (2) The least within V+1 rows, (3) the mean within V rows (the window shortened at the ends).
+   const e=new Float64Array(n+1),b=new Float64Array(n+1);
+   for(let k=0;k<=n;k++){let m=Infinity;for(let q=Math.max(0,k-V-1);q<=Math.min(n,k+V+1);q++)m=Math.min(m,c[q]);e[k]=m;}
+   for(let k=0;k<=n;k++){const q0=Math.max(0,k-V),q1=Math.min(n,k+V);let t=0;for(let q=q0;q<=q1;q++)t+=e[q];b[k]=t/(q1-q0+1);}
+   lim[side]=b;
+  }
+  h.rockLimit=(side,z)=>{const b=lim[side],f=z-z0;if(!b||!(f>=0&&f<=n))return Infinity;const k=Math.floor(f),k1=Math.min(n,k+1);return b[k]+(b[k1]-b[k])*(f-k);};
  }
 }
 // RAGGED ROCK AND LAWN EDGES (generator 133; piece 6, part 2, step 4: the owner, 6 December 2026,
@@ -3165,6 +3205,11 @@ export function* generateWorldSteps(settings={},options={}){
  // its own, `wild.f`), so the lie, the paint, the carpet and the map read one answer. After the
  // carry's bake and opening, before anything asks a surface or plants. `ragOff` is a caller's
  // switch, never a player's (tests/ragged-edges.test.mjs).
+ // THE ROCK'S OWN FIELD BEFORE ITS GATE'S RAG (generator 136; `formationCut`, below): on a record
+ // whose rock is gated, its bytes are copied before the rag is baked into them, so the formation's
+ // foot is read where the rock stands, not where its gate lets it show.
+ const rockChs=landFirst&&wild&&!s.ragOff&&!FORMATION_FLAT.has(s.biome)?['a','b','c'].filter(ch=>wild[ch]&&HARD_GROUND.has(landform.kinds?.[ch])):[];
+ const rockRaw=rockChs.length?{Sx:wild.Sx,Sz:wild.Sz,ex:wild.ex,ez:wild.ez,...Object.fromEntries(rockChs.map(ch=>[ch,bio.carry?.standing?wild[ch]:wild[ch].slice()]))}:null;
  if(landFirst&&wild&&!s.ragOff&&!bio.carry?.standing){
   // Hard ground everywhere; on a desert ('gates' record) every kind, the floor's lawn edge too. A
   // soft kind's gate closed only by the Rough border setting (or a caller's `carryOff`) keeps its
@@ -3261,11 +3306,10 @@ export function* generateWorldSteps(settings={},options={}){
  const marshShare=landFirst&&laid?tideMarshOf(bio.landform,s.seed):null;
  if(marshShare)marshCut(holes,(x,z)=>marshShare(x+laid.shift.x,z+laid.shift.z),s.semiRough);
  // THE FORMATION WINS (generator 133, the fairway too since 135; `formationCut`, at the top of the
- // file): on a standing record, after the marsh cut and before anything asks a surface.
- if(landFirst&&wild&&!s.ragOff&&bio.carry?.standing){
-  const rockCh=['a','b','c'].filter(ch=>wild[ch]&&HARD_GROUND.has(landform.kinds?.[ch]));
-  if(rockCh.length)formationCut(holes,(x,z)=>Math.abs(x)>=wild.ex||Math.abs(z)>=wild.ez?0:Math.max(...rockCh.map(ch=>wildAt(wild,ch,x,z))),s.semiRough);
- }
+ // file): after the marsh cut and before anything asks a surface. On a standing record until 136;
+ // since 136 on every landscape with a hard kind but FORMATION_FLAT, the rock read from `rockRaw`
+ // (its field before the gate's rag; on a standing record the bytes themselves, never ragged).
+ if(rockRaw)formationCut(holes,(x,z)=>Math.abs(x)>=rockRaw.ex||Math.abs(z)>=rockRaw.ez?0:Math.max(...rockChs.map(ch=>wildAt(rockRaw,ch,x,z))),s.semiRough);
  // Fallen needles and leaves (biomes.js `fallen`) are planted with the trees,
  // so their field is baked after planting below; until then nothing is litter.
  let fallenField=null;

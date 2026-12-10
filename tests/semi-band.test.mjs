@@ -8,7 +8,8 @@ import {generateWorld, BIOMES, fairwayWidth} from '../src/course.js';
 // no point of a hole's semi-rough band -- from the fairway's edge out to `semiRough`, the hole's own
 // ground (`nearest().h` the hole: where two holes' bands meet, the nearer hole's ground is read and
 // is counted apart in RESEARCH) -- reads one of the landscape's own grounds, except where the band is
-// cut on purpose: past a formation's foot (`h.rockLimit`, Mountain and the Badlands) and the
+// cut on purpose: past a formation's foot (`h.rockLimit`: Mountain and the Badlands at generator
+// 135; since 136 every landscape whose rock is formations, the deserts too) and the
 // Lowcountry's marsh (`h.marshLimit`). And the band's width does not wander: both sides of every
 // hole are the full setting wherever nothing cuts them.
 const SEED = 'FAIRWAY';
@@ -24,7 +25,9 @@ test('the semi-rough is one even width, and no natural ground grows in it but pa
    const inner = fairwayWidth(h, z, 0, side, true), outer = fairwayWidth(h, z, semi, side, true);
    if (!(inner > 0)) continue;
    // One even width where nothing cuts it: the band is the full setting (the rounded ends aside).
-   if (!h.rockLimit && !h.marshLimit && z > (h.mowStart ?? h.fairwayStart ?? 22) + 14 && z < h.length - 14) assert.ok(Math.abs(fairwayWidth(h, z, semi, side) - inner - semi) < 1e-6, `${biome} hole ${h.hole} z ${z}: the band is ${(fairwayWidth(h, z, semi, side) - inner).toFixed(2)} m`);
+   // Since generator 136 a formation's cut is read row by row: a hole that meets one keeps the full
+   // band wherever its limit lies past the band's uncut edge.
+   if (!(h.rockLimit && h.rockLimit(side, z) < outer + 1e-6) && !h.marshLimit && z >(h.mowStart ?? h.fairwayStart ?? 22) + 14 && z < h.length - 14) assert.ok(Math.abs(fairwayWidth(h, z, semi, side) - inner - semi) < 1e-6, `${biome} hole ${h.hole} z ${z}: the band is ${(fairwayWidth(h, z, semi, side) - inner).toFixed(2)} m`);
    const edge = fairwayWidth(h, z, semi, side);
    for (let d = inner + .25; d < outer - .2; d += .75) {
     const q = h.toWorld({x: h.center(z) + side * d, z});

@@ -2755,6 +2755,23 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - **Step 3, the semi-rough's uneven width (generator 132), reversed
         at generator 135 at the owner's word ("C: Put it back to one even
         width"); its record is in RESEARCH, *The first cut's uneven width*.**
+      - [ ] **The semi-rough smoothly contoured to a formation's foot on any
+        landscape (generator 136), built and committed, not played.** The
+        owner, the work page, 9 December 2026: "when a rock formation (on
+        any biome) meets semi rough, smoothly contour the semi rough for the
+        hole to the foot of the rock formation." The cut now runs on the
+        Badlands, Mountain and both deserts (not on the five landscapes whose
+        rock is flat outcrop or cliff top, course.js `FORMATION_FLAT`), its
+        line a smooth curve (`FORMATION_SLOPE`, `FORMATION_SPAN`); rock does
+        not move (RESEARCH, *The semi-rough contoured to a formation's
+        foot*). To check: on Desert Mountain hole 6 (seed FAIRWAY) the
+        semi-rough's edge curves short of the formation's lower slope with
+        desert lawn rough between, and on the Badlands the edge runs along
+        a formation's foot without steps; the map, paint and lie agree.
+        Owed: the owner's answer on whether the gated rock should come down
+        to the contoured edge (the strip between is about 13 m on Desert
+        Mountain), the part's whole test and smoke runs, the frame job (no
+        shader change).
       - [ ] **The semi-rough one even width again, and the fairway at a
         formation's foot (generator 135), built, not committed, not
         played.** The semi-rough is `semiRough` wide the length of every

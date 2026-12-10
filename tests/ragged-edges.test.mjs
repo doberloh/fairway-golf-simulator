@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateWorld, fairwayWidth, ROCK_RAG, DESERT_LAWN, FORMATION_CUT, FORMATION_FLOOR} from '../src/course.js';
+import {generateWorld, fairwayWidth, ROCK_RAG, DESERT_LAWN, FORMATION_CUT, FORMATION_FLOOR, FORMATION_SLOPE, FORMATION_FLAT} from '../src/course.js';
 import {wildAt} from '../src/landforms.js';
 import {HARD_GROUND, CARRY_NOSE_OPEN} from '../src/carry-ground.js';
 
@@ -24,6 +24,8 @@ function* samples(w) {
 test('bare rock only ever steps back from play, and does somewhere (rock held back: California Coast, Redwood Coast, Desert Mountain)', () => {
  for (const biome of ['calcoast', 'redwood', 'dmountain']) {
   const [on, off] = pair(biome);
+  // Their rock is outcrop and cliff top (FORMATION_FLAT, generator 136): no hole's semi-rough is cut.
+  if (FORMATION_FLAT.has(biome)) assert.ok(!on.holes.some(h => h.rockLimit), `${biome}: a semi-rough cut on flat rock`);
   let rock = 0, gone = 0;
   for (const q of samples(on)) {
    const a = on.surface(q.x, q.z), b = off.surface(q.x, q.z);
@@ -135,6 +137,42 @@ test('on the Badlands the semi-rough and the fairway stop at the formation\'s fo
  }
  assert.ok(rows > 0 && floor < rows, `rows ${rows}, at the floor ${floor}`);
  assert.ok(ROCK_RAG.reach > 0);
+});
+
+// SMOOTHLY, TO THE FOOT, ON ANY LANDSCAPE (generator 136; the owner, the work page, 9 December 2026:
+// "when a rock formation (on any biome) meets semi rough, smoothly contour the semi rough for the
+// hole to the foot of the rock formation."). On every landscape whose rock is formations (the
+// Badlands, Mountain, Desert Mountain: Desert Resort's holes meet none on this seed) the limit the
+// semi-rough and the fairway follow turns in no faster than FORMATION_SLOPE metres a metre along the
+// hole, and neither is mown on the rock's own field (read off the twin without the step, whose bytes
+// are the field before any gate's rag) at the rows the limit was measured on (tests/semi-band holds
+// the setting's width wherever the limit does not reach in).
+test('the semi-rough follows a formation\'s foot in a smooth line, never on the rock, on any landscape with formations', () => {
+ for (const biome of ['badlands', 'mountains', 'dmountain']) {
+  const [on, off] = pair(biome);
+  const lf = off.landform, chs = ['a', 'b', 'c'].filter(ch => off.wild?.[ch] && HARD_GROUND.has(lf.kinds?.[ch]));
+  const rock = (x, z) => Math.abs(x) >= off.wild.ex || Math.abs(z) >= off.wild.ez ? 0 : Math.max(...chs.map(ch => wildAt(off.wild, ch, x, z)));
+  const semi = on.settings?.semiRough ?? on.holes[0].settings.semiRough;
+  let cut = 0, steps = 0;
+  for (const h of on.holes) {
+   if (!h.rockLimit) continue;
+   for (let z = (h.mowStart ?? h.fairwayStart ?? 22); z <= h.length; z += 1) for (const side of [-1, 1]) {
+    const outer0 = fairwayWidth(h, z, semi, side, true), outer = fairwayWidth(h, z, semi, side), inner = fairwayWidth(h, z, 0, side);
+    if (!(outer0 > 0)) continue;
+    const l0 = h.rockLimit(side, z), l1 = h.rockLimit(side, z + 1);
+    // The line turns in no faster than its slope, wherever it is the semi-rough's edge.
+    if (Number.isFinite(l0) && Number.isFinite(l1) && Math.min(l0, l1) < outer0) { steps++; assert.ok(Math.abs(l1 - l0) <= FORMATION_SLOPE + 1e-6, `${biome} hole ${h.hole} z ${z}: the limit moves ${Math.abs(l1 - l0).toFixed(2)} m in a metre`); }
+    if (outer < outer0 - 1e-6) cut++;
+    // Not mown on the rock: the semi-rough beside the fairway (its rounded ends and the floor's rows
+    // aside, where the fairway is held at FORMATION_FLOOR on the rock's edge).
+    if (inner > fairwayWidth(h, z, 0, side, true) * FORMATION_FLOOR + 1e-6 || inner === fairwayWidth(h, z, 0, side, true)) for (let d = 0; d < outer - .01; d += .5) {
+     const q = h.toWorld({x: h.center(z) + side * d, z});
+     assert.ok(rock(q.x, q.z) < FORMATION_CUT, `${biome} hole ${h.hole} z ${z}: mown ${d.toFixed(1)} m out on the rock`);
+    }
+   }
+  }
+  assert.ok(cut > 0 && steps > 0, `${biome}: the semi-rough cut on ${cut} rows`);
+ }
 });
 
 // Mountain's crag walls never stand under a fairway (measured at generator 135: 0 fairway samples on

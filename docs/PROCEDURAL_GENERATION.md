@@ -654,7 +654,7 @@ of a land-first hole; at the owner's answer of 9 December 2026 ("C: Put it
 back to one even width") generator 135 took that out. The landscape's own
 ground grows on rough only, so it never stands inside the band; the band is
 cut on purpose in two places only, the Lowcountry's marsh (`marshCut`) and a
-standing formation's foot (below). tests/semi-band pins it on all fifteen
+formation's foot (below). tests/semi-band pins it on all fifteen
 landscapes.
 
 **Since generator 133 (piece 6, part 2, step 4) the held-back edges are
@@ -690,9 +690,21 @@ fairway's edge stops there too (the owner, 9 December 2026: "the semi rough
 and fairway should conform to the foot of that rock face"), never under 0.6 of
 its width at that point (`FORMATION_FLOOR`, PLACED). Only the Badlands has
 fairway on a formation (3 seeds: 4 holes of 27 at 9 holes, 4 of 54 at 18);
-Mountain's crags never reach a fairway; the deserts' rock is held back by its
-gate and is not cut. Planting follows the new bytes; greens, tees, bunkers and
-water do not move.
+Mountain's crags never reach a fairway. **Since generator 136 on any landscape
+whose rock is formations, in a smooth line** (the owner, the work page, 9
+December 2026: "when a rock formation (on any biome) meets semi rough,
+smoothly contour the semi rough for the hole to the foot of the rock
+formation."): the cut runs on every landscape with a hard kind but those whose
+rock is flat outcrop or cliff top (course.js `FORMATION_FLAT`: Redwood Coast,
+Classic Parkland, Pacific Northwest, California Coast, Northwoods), so on the
+Badlands, Mountain and both deserts. On a desert the rock is read from its own
+field before its gate's rag is baked, and its bytes and gates do not move, so
+between the contoured semi-rough and the rock lies the desert's lawn rough. The
+limit is no longer the least over 2 m (which stepped with every texel): it is a
+cone that turns in at most a metre a metre along the hole (`FORMATION_SLOPE`),
+then the least and the mean over 12 m (`FORMATION_SPAN`), always at or short of
+the rock's own foot at each row. Planting follows the new bytes; greens, tees,
+bunkers and water do not move.
 
 ## The world round the holes (generator 55)
 

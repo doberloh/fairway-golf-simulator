@@ -218,7 +218,15 @@ RULES_HISTORY.md, *The 1.0 work*.
   badlands or desert the semi rough and fairway should conform to the
   foot of that rock face."): the semi-rough is the setting's width the
   length of every hole and natural ground never grows into it; where a
-  rock face stands, the semi-rough and the fairway follow its foot. The
+  rock face stands, the semi-rough and the fairway follow its foot.
+  **And smoothly, on any landscape** (the owner, 9 December 2026, on the
+  work page: "when a rock formation (on any biome) meets semi rough,
+  smoothly contour the semi rough for the hole to the foot of the rock
+  formation."): on every landscape whose rock is formations (not flat
+  outcrop or cliff top), the mown edge is a smooth line along the hole
+  at or short of the formation's foot, not a step at every jag; rock
+  itself still stays back where it is gated, so on the deserts the
+  ground between is the landscape's own. The
   session's readings, the owner's to overrule: trees are
   not moved closer; rock stays back from the green as from the fairway,
   and round the tees stays as the owner accepted on 7 December.

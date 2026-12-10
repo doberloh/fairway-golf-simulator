@@ -32731,6 +32731,96 @@ often as to the rock itself, as the semi-rough's did at 133.
 PLACED: `FORMATION_FLOOR` .6 (the brief: "never under about 60% of its
 width"). Unchanged and still PLACED: `FORMATION_CUT` .5, `FORMATION_SPAN`
 2 m. No setting, no shader change. The quick bench's rules all clear.
+(`FORMATION_SPAN` and the limit's shape changed at generator 136, below.)
+
+#### The semi-rough contoured to a formation's foot (piece 6, part 2; generator 136)
+
+The owner, on the work page, 9 December 2026, asked "On Desert Mountain one
+hole's semi-rough reaches a rock formation's lower slope. Leave it?",
+picked neither option and wrote: **"when a rock formation (on any biome)
+meets semi rough, smoothly contour the semi rough for the hole to the foot
+of the rock formation."**
+
+**Measured first (3 seeds FAIRWAY, B2, C3, 9 holes; every landscape with a
+hard kind, each course built with `ragOff` so the rock's bytes are its own
+field before any gate's rag; every 1 m along each hole from its mown start,
+every 0.5 m across to the uncut semi-rough's edge, rock at 0.5; the "rise"
+is the ground 8 m past the rock's first point against 3 m short of it, on
+each row that meets rock).**
+
+| Landscape | semi-rough on rock | fairway on rock | holes of 27 | rows (under 0.6 of the fairway / on the centre line) | rise p10 / median / p90 |
+|---|---|---|---|---|---|
+| Badlands | 2,489 | 1,206 | 7 | 322 (24 / 0) | 2.3 / 5.2 / 7.5 m |
+| Mountain | 192 | 0 | 3 | 51 (0 / 0) | 2.1 / 8.1 / 12.3 m |
+| Desert Mountain | 17 | 0 | 1 | 7 (0 / 0) | 1.3 / 1.6 / 2.2 m |
+| Desert Resort | 0 | 0 | 0 | 0 | -- |
+| Redwood Coast | 4,828 | 13,821 | 16 | 842 (482 / 308) | -1.3 / -0.2 / 1.1 m |
+| Pacific Northwest | 86 | 245 | 7 | 46 (26 / 14) | -4.5 / -0.5 / 2.7 m |
+| California Coast | 255 | 614 | 3 | 55 (21 / 14) | -3.7 / -1.5 / 0.0 m |
+| Northwoods | 158 | 380 | 7 | 50 (20 / 0) | -3.6 / -1.8 / 2.7 m |
+| Classic Parkland | 7 | 0 | 1 | 2 (0 / 0) | -1.5 m |
+
+The other six landscapes have no hard kind. On the Badlands, Mountain and
+Desert Mountain the ground rises past the rock's edge: a formation. On the
+Redwood Coast, Pacific Northwest, California Coast, Northwoods and Classic
+Parkland it does not (median rise -1.8 to -0.2 m), and their rock lies
+under the fairways and across the centre line (the Redwood Coast's on 308
+rows): outcrop in the turf and cliff top, held back from play by its gate
+as the owner asked on 8 December 2026, not a formation beside a hole.
+**They are left out** (course.js `FORMATION_FLAT`, PLACED: the session's
+reading of these figures). Desert Resort's rule is on but meets nothing on
+these seeds.
+
+**What was built.** `formationCut` runs on every land-first landscape with
+a hard kind but `FORMATION_FLAT`. On a gated record (the deserts) the
+rock's channels are copied before the rag is baked into them (`rockRaw`),
+so the foot is read where the rock stands; the rock's own bytes and gates
+are not touched. The row distances (1 m along, as at 133) become a smooth
+line in three steps, each keeping every value at or under the rock's
+distance at its own row and the rows either side, and the slope bound: a
+cone, the least of `a[j] + FORMATION_SLOPE * |k - j|`; the least within
+`FORMATION_SPAN / 2 + 1` rows; the mean within `FORMATION_SPAN / 2` rows.
+`h.rockLimit` interpolates linearly between rows (it took the lesser of
+the two rows at 133, a 1 m stair). The fairway takes the same limit with
+the same floor (`FORMATION_FLOOR` 0.6) as at 135; the semi-rough is never
+narrower than the fairway.
+
+**Measured after (same seeds, 9 holes; against the course without the step).**
+- Badlands: 9 holes of 27 cut; 471 rows (1 m, one side) of semi-rough cut,
+  3,303 m of semi-rough width given up in all; the fairway narrowed on
+  223 rows, the floor holding on 58; fairway on the rock 63 samples, all
+  on floor rows (64 at 135). From the cut edge out to the first rock the
+  world plays: 0.5 m at the 10th percentile, 3.0 m median, 11 m at the
+  90th.
+- Mountain: 4 holes cut, 114 rows, 209 m; no fairway narrowed; the strip
+  1.0 / 2.0 / 8.0 m.
+- Desert Mountain: 2 holes cut, 34 rows, 58 m; no fairway narrowed. The
+  strip between the contoured semi-rough and the gated rock is desert lawn
+  rough, 10.5 m at the 10th percentile, 13 m median, 27 m at the 90th: the
+  rock's gate keeps it back, as at 135. Whether the rock should come down
+  to the contoured edge is the owner's question.
+- Desert Resort: nothing cut.
+- The limit's steepest change where it is inside the uncut band: 1.0 m a
+  metre on the Badlands, 0.69 on Mountain, 0.42 on Desert Mountain;
+  semi-rough on the rock's own field at the sampled rows: none anywhere.
+- The deserts' lawn against the even band (tests/ragged-edges,
+  FAIRWAY): Desert Mountain +1.8%, Desert Resort -3.8% (the bound 5%).
+
+**Tried and not taken.** `FORMATION_SLOPE` 0.5: the same smoothness, but
+the line stood far off a jutting formation (the Badlands' strip 25 m at
+the 90th percentile against 11 m at 1, 540 rows cut against 471). A plain
+blur or spline of the row distances: rises above the rock at every inward
+tooth, so the semi-rough would be mown on the rock (the lower envelope is
+why the least comes before the mean).
+
+PLACED: `FORMATION_SLOPE` 1 (a metre in for a metre along at most),
+`FORMATION_SPAN` 12 m (the smoothing window; was 2 m, the least only),
+`FORMATION_FLAT` (the five landscapes above). Unchanged and still PLACED:
+`FORMATION_CUT` .5, `FORMATION_FLOOR` .6. No setting, no shader change.
+The fingerprint moved Mountain only (67c1c662c527f977 to 31bc30b234e0549d;
+its nine holes on the other landscapes read as before); tests/old-path-pin's
+hashes held; tests/carpet-wiring's colonies within their pins; the quick
+bench's rules all clear.
 
 ### Tee complexes
 

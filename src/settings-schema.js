@@ -878,7 +878,17 @@ export const SCHEMA_VERSION=52;
 //     deserts' rock is held back by its gate and is not cut. Every landscape's ground moves (the
 //     semi-rough beside its fairways); rock, greens, tees, bunkers, water and the deserts' lawn edges
 //     do not. The range and built courses do not move.
-export const GENERATOR_VERSION=135;
+// 136: piece 6, part 2, the owner on the work page, 9 December 2026 ("when a rock formation (on any
+//     biome) meets semi rough, smoothly contour the semi rough for the hole to the foot of the rock
+//     formation."): `formationCut` runs on every landscape with a hard kind but those whose rock is
+//     flat outcrop or cliff top (course.js FORMATION_FLAT: Redwood Coast, Classic Parkland, Pacific
+//     Northwest, California Coast, Northwoods), so on the Badlands, Mountain and the two deserts; the
+//     rock read from its own field before the gate's rag, and its limit is a smooth line (a cone of
+//     slope FORMATION_SLOPE 1, then the least and the mean over FORMATION_SPAN 12 m along the hole)
+//     that never lies on the rock. The semi-rough and the fairway (floor .6 as at 135) beside a
+//     formation move on the landscapes where a hole meets one; rock's bytes and gates, greens, tees,
+//     bunkers, water and the deserts' lawn edges do not. The range and built courses do not move.
+export const GENERATOR_VERSION=136;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
