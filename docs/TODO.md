@@ -2943,9 +2943,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         (generator 130) and the tip (142) each came up slow in 3 of 8
         loads, and with both fast the tip is 2% slower, like the other
         landscapes. Nothing new is owed for it.
-        Still owed for the part: the owner's look, and the answers to the
-        three open questions on the work page (blind tee shots; the par 3
-        tees' look; whether a par 3 round counts toward the index).
+        Still owed for the part: the owner's look. (The three questions
+        that were open on the work page were answered there on 10
+        December 2026, each the option already built: the small lift for
+        the low tees, "B"; the par 3 tees, "A: Keep it: orange markers, 80
+        to 150 yards"; the handicap, "A: Keep it: in the history, not in
+        the handicap index". AGENTS.md has the words.)
       - [ ] **Step 2, tee complexes (generator 138), built and committed,
         not played.** Every land-first hole's tees are one of five kinds
         (separate, combined, one long runway tee, tiered, free-form), about
@@ -3047,7 +3050,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         orange markers; "Par-3 Sweep" asks a birdie on every hole of a par 3
         round; a short round not counted in the index.
       - [ ] **A small lift for the free-form tees (generator 143), built on
-        the session's recommendation, the owner's question still open, not
+        the session's recommendation and kept by the owner (the work page,
+        10 December 2026: "B: Give the low oval tees on Seaside and Prairie
+        a small lift (up to about half a metre) where it buys a view"), not
         played.** The work page's question on blind tee shots, its option B
         built first ("Give the low oval tees on Seaside and Prairie a small
         lift (up to about half a metre) where it buys a view"): a free-form
@@ -3078,8 +3083,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         session cannot see a clear gain in the view from either tee**; the
         picture helper's own sightline check read the Seaside tee as
         seeing at 142 and 0.61 m short at 143, which is not explained (it
-        is not the game's `landingView` measure). Owed: the owner's
-        answer.
+        is not the game's `landingView` measure). Owed: a play.
     - [ ] **Then part 4: bunker, pond and green shapes.** Planned 10
       December 2026 in seven steps (local,
       `docs/studies/fairway-1-0/part-4-plan.md`): 1 the figures before; 2
@@ -3094,7 +3098,23 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       Step 1, the figures before, is finished (10 December 2026; DONE.md,
       *Fairway 1.0, piece 6, part 4, step 1*; RESEARCH, *Part 4, bunker,
       pond and green shapes: the figures before*).
-      - [ ] **Step 2, one outline module (nothing moves).** Not started.
+      - [ ] **Step 2, one outline module (nothing moves).** Built and
+        committed, not played (10 December 2026): src/outline.js and its
+        GLSL twin `OUTLINE_GLSL`; course.js's green and hazard outline
+        names and surface-field.js `bunkerDistance` call it; the ground
+        shader's greens and hazards read the twin, and a pond no longer
+        works out the bunker's wave it threw away; the hole table's
+        zero `shapes` block (`HOLE_ATLAS.shapes`, 13 texels) added and
+        read by nothing. Fingerprint silent on all fifteen; tests/outline.
+        Run by the session: tests/outline and seven of the files beside
+        it (61 of 61), the fingerprint (silent), a build, smoke
+        `no-late-shaders`, `course-pieces-round` and `boot` (3 of 3), and
+        the frame job: level on every tier on Classic Parkland and on
+        Ultra and Medium on the Pacific Northwest (under 1% either way),
+        not faster; the picture unchanged by the frame tool's
+        changed-pixel count. Owed: a play. The whole test and smoke runs
+        are the part's. RESEARCH, *Part 4 ...: one outline module (step
+        2)*.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

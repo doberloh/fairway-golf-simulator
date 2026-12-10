@@ -33551,8 +33551,8 @@ landscapes, seeds S1 to S5; before at c96dc3ad, generator 139):
 
 #### A small lift for the free-form tees (generator 143)
 
-Built 10 December 2026 on the session's recommendation, the owner's question on the work page still
-open (its option B, built first under the owner's "Yes, build first": "Give the low oval tees on
+Built 10 December 2026 on the session's recommendation and kept by the owner on the work page the
+same morning (the question's option B, built first under the owner's "Yes, build first": "Give the low oval tees on
 Seaside and Prairie a small lift (up to about half a metre) where it buys a view"). tee-complex.js
 `TEE_FREE_LIFT`, `liftCap`, `leastLift`; course.js's siting (`mayLift`, `seeLift`, the pad's
 `cap`); tests/tee-complex, tee-siting, play.
@@ -33814,6 +33814,67 @@ already says of CHALLENGE-1 to -240 since generator 115.
   the hole.
 - **A pond's rim above or below the nearest landing plane** (in the plan's
   list, not in this step's brief): not counted.
+
+#### Part 4, bunker, pond and green shapes: one outline module (step 2)
+
+Built 10 December 2026 on `fairway-1-0` after 342fccee (generator 143, not
+bumped): a refactor, and nothing generated moved.
+
+- **What moved where.** The arithmetic of a green's outline (course.js
+  `greenRadius`, the single-green part of `greenDistance`, `greenOffset`,
+  `greenPoint`) and of a hazard's (`hazardProfile`, `hazardMetric`,
+  `ovalRadius`, `insideOval`; surface-field.js `bunkerDistance`) now lives
+  in `src/outline.js`, copied operation for operation; the old names are
+  thin calls into it. The ground shader's hole green, the range's other
+  greens and the hazard loop's edge and distance come from its GLSL twin
+  `OUTLINE_GLSL`. New and not yet read by anything: `greenReach` and
+  `outlineReach` (bounds on how far an outline reaches) and the hole
+  table's zeroed `shapes` block (13 texels after the range greens,
+  `HOLE_ATLAS.width` 59 to 72).
+- **Water skips the wave it threw away.** The hazard loop computed a
+  bunker's two waves (two `atan`, two `sin`) for every pond pixel and then
+  set the edge to 1; it now sets 1 and computes the waves only for a
+  bunker or collection area. The answer is the same.
+- **Nothing generated moved.** `tools/biome-fingerprint.mjs --check`:
+  every landscape unchanged; `tools/bench.mjs --tier quick --since`: rules
+  all clear; `tools/bench.mjs shapes --tier landAll`: the last sixteen
+  lines identical before and after. tests/outline.test.mjs compares the
+  module with the old lines with `Object.is`, and its GLSL with the CPU
+  within 1e-9 over a grid.
+- **Left on their literal arithmetic, on purpose** (the plan, step 2): the
+  refine boxes and the green's 38 m disc, the bunker basin's `reach`, the
+  Phone skip bound and freeze.js's sand ellipse. Each decides which ground
+  is refined or how a frozen file is traced, so they move with the steps
+  that change the shapes (3 and 4).
+- **The frames: level on every tier, not faster** (10 December 2026, 9:25
+  to 10:05 am, one job alone on the card; generator 143, `bench/ab/6-143`,
+  against the step's build, `bench/ab/6-p4s2`; three loads a build, 400
+  frames after a settle of 600, tee 1, tee 4, tee 7 and the overview; B
+  against A on the best-load line, the whole frame in brackets):
+
+  | landscape | Ultra | High | Medium | Low | Phone |
+  |---|---|---|---|---|---|
+  | Classic Parkland | +0.1% (+0.6%) | +0.5% (+0.4%) | +0.2% (-0.4%) | +0.8% (+0.2%) | 0.0% (0.0%) |
+  | Pacific Northwest | +0.2% (-2.4%) | not run | +0.7% (+0.1%) | not run | -2.9% (+5.4%), the two lines disagree |
+
+  Every reading is inside this machine's 2% scatter but Pacific
+  Northwest's Phone tier, where a frame is 0.4 ms with the card a third to
+  half busy and the two lines point opposite ways. The saving hoped for
+  where ponds fill the screen (the wave a pond no longer works out) cannot
+  be measured. Under the frame-rate rule this is a change that measures
+  level; under piece 6's terms it is noted, not chased.
+- **The picture is unchanged as far as the frame tool's count can tell**
+  (`--shots`: the share of pixels whose summed RGB differs by more than
+  24, build against build beside each build against itself, since wind,
+  water and clouds move between any two frames): over the 32 spots, build
+  against build was the largest of the three figures at 11, which is the
+  third that chance gives when all three are the same thing; none of the
+  twelve spots on Ultra or High; the others 0.04 to 0.6% of pixels beside
+  0.01 to 0.5% for a build against itself. (The overview on Low and Phone
+  reads 22 to 61% on all three figures, the build against itself too: that
+  count says nothing there.) Smoke `no-late-shaders`, `course-pieces-round`
+  and `boot` pass on the step's build, so the shader compiles and a hole
+  plays. Not played by a person; no still pictures were compared by eye.
 
 ### Tee complexes
 

@@ -1806,6 +1806,8 @@ export class GolfView{
   // four textures, and each texture is a sampler in every fragment of the
   // ground: packed, it frees three of the sixteen WebGL guarantees, which is
   // what lets the floodlights cast shadows at all.
+  // The shapes block (HOLE_ATLAS.shapes, a texel a hazard slot and one for the
+  // green) is left as the zeroed array has it until the steps that fill it.
   const rows=this.world.holes.length,W=HOLE_ATLAS.width,holeData=new Float32Array(W*rows*4);
   const put=(hole,col,v)=>holeData.set(v,(hole*W+col)*4);
   for(const h of this.world.holes){

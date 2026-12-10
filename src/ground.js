@@ -10,6 +10,7 @@ import {occlusionAtlas} from './occlusion.js';
 import {BLOWOUT_NEAR,BLOWOUT_RAMP,BLOWOUT_WATER} from './blowouts.js';
 import {WILD_WATER} from './landforms.js';
 import {CARRY_GLSL,carryPair} from './carry-ground.js';
+import {OUTLINE_GLSL} from './outline.js';
 import {TURF_DETAIL} from './turf-detail.js';
 import {FIELD_RANGE} from './surface-field.js';
 import {BUILT_FIELD,BUILT_CHANNELS,builtFieldAt,builtGroundAt} from './built-world.js';
@@ -285,7 +286,13 @@ export function groundGeometry(g){
 // range.js greenTexels. The pin texel's fourth channel is an Architect
 // green's turn (course.js greenDistance), zero everywhere else.
 export const RANGE_GREENS = 8;
-export const HOLE_ATLAS = {route: 0, tees: 3, cups: 9, hazards: 11, greens: 35, width: 35 + 3 * RANGE_GREENS};
+// THE SHAPES BLOCK (piece 6, part 4, step 2) rides after the range's greens:
+// one texel a hazard slot (12; surface-field.js HAZARD_SLOTS) and one for the
+// green, for the outline's later fields (outline.js; the plan's section 3.1:
+// a hazard's turn, bend, w4, w5, the green's bend, w4 and bay). Written zero
+// by makeHazardAtlas (its table starts zeroed) and read by nothing yet, so
+// nothing drawn changes.
+export const HOLE_ATLAS = {route: 0, tees: 3, cups: 9, hazards: 11, greens: 35, shapes: 35 + 3 * RANGE_GREENS, width: 35 + 3 * RANGE_GREENS + 12 + 1};
 // The painted forest on the far hills (biomes.js `farForest`; the shader says
 // how it is drawn). Off where a biome has none.
 // OPEN COUNTRY AMONG THE WOODS (the owner, 13 November 2026: "I dont think we
@@ -782,6 +789,9 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // The ground between a land-first hole's tees and its fairway opens the gates of its record's
  // kinds (carry-ground.js carryOpen, written the same; course.js surface asks it).
  ${CARRY_GLSL}
+ // A green's and a hazard's outline (outline.js OUTLINE_GLSL, held to the CPU
+ // by tests/outline.test.mjs).
+ ${OUTLINE_GLSL}
  // (An Architect course's native grass took a mower's crisp edge here until the
  // designer was removed, 2 November 2026; every ground type keeps the soft
  // edge above.)
@@ -969,12 +979,13 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // A green turned to its approach (course.js greenDistance, the same branch):
  // the turn rides in the pin texel's fourth channel, zero on Classic, whose
  // greens skip it and draw exactly as before.
- vec2 gu=p-cup;float greenTurn=holeTexel(10.,row).w;if(greenTurn!=0.){float gcs=cos(greenTurn),gsn=sin(greenTurn);gu=vec2(gu.x*gcs+gu.y*gsn,-gu.x*gsn+gu.y*gcs);}
- vec2 gd=vec2(gu.x/cupInfo.w,gu.y);float angle=atan(gd.y,gd.x);float greenD=length(gd)-cupInfo.z*(1.+outline.y*sin(angle*2.+info.y)+outline.z*sin(angle*3.+info.y)+outline.w*cos(angle*5.));
+ // The arithmetic is outline.js's (OUTLINE_GLSL greenDistG, the CPU's
+ // greenOutlineDistance).
+ float greenD=greenDistG(p-cup,holeTexel(10.,row).w,cupInfo.z,cupInfo.w,info.y,outline.yzw);
  // The range's other greens (HOLE_ATLAS.greens): nearest edge wins, the same
  // rule as greenDistance on the CPU, and the nearest cup is the one cut.
  vec2 cupAt=pin;float extraGreens=holeTexel(10.,row).z;
- for(int gi=0;gi<${RANGE_GREENS};gi++){if(float(gi)>=extraGreens)break;float c0=${HOLE_ATLAS.greens}.+float(gi)*3.;vec4 ga=holeTexel(c0,row),gb=holeTexel(c0+1.,row);vec2 gc=holeTexel(c0+2.,row).xy;vec2 gq=vec2((p.x-ga.x)/ga.w,p.y-ga.y);float gang=atan(gq.y,gq.x);greenD=min(greenD,length(gq)-ga.z*(1.+gb.x*sin(gang*2.+gb.w)+gb.y*sin(gang*3.+gb.w)+gb.z*cos(gang*5.)));if(distance(p,gc)<distance(p,cupAt))cupAt=gc;}
+ for(int gi=0;gi<${RANGE_GREENS};gi++){if(float(gi)>=extraGreens)break;float c0=${HOLE_ATLAS.greens}.+float(gi)*3.;vec4 ga=holeTexel(c0,row),gb=holeTexel(c0+1.,row);vec2 gc=holeTexel(c0+2.,row).xy;greenD=min(greenD,greenDistG(p-ga.xy,0.,ga.z,ga.w,gb.w,gb.xyz));if(distance(p,gc)<distance(p,cupAt))cupAt=gc;}
  float width=p.x<curve.x?curve.y:curve.z;float fw=abs(p.x-curve.x)-width;float margin=info.w;
  float mowStart=holeTexel(2.,row).x;float start=mowStart-margin,end=info.x+8.+margin;
  vec4 outerRow=outerAt(p.y,row);vec2 outerCurve=outerRow.xy,carryZ=outerRow.zw;float outerWidth=p.x<curve.x?outerCurve.x:outerCurve.y;
@@ -1117,7 +1128,7 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
 #ifdef GROUND_NO_HAZARDS
  continue;
 #endif
- if(hz.z>0.){vec2 q=(p-hz.xy)/hz.zw;if(meta.y>.5){float bj=floor(owner.r+.5)*4.+meta.y-1.,br=floor(bj*.5);vec2 bank=texture2D(tables,vec2((bj-br*2.)*.5+(clamp(q.y*.5+.5,0.,1.)*511.+.5)/1024.,(rows*2.+br+.5)/tableRows)).xy;q.x=(p.x-bank.x)/bank.y;}float edge=1.+meta.z*sin(atan(q.y,q.x)*2.+meta.x)+meta.w*sin(atan(q.y,q.x)*3.+meta.x);if(meta.y>.5)edge=1.;float hd=(length(q)-edge)*length(p-hz.xy)/max(length(q),.0001);
+ if(hz.z>0.){vec2 q=(p-hz.xy)/hz.zw;if(meta.y>.5){float bj=floor(owner.r+.5)*4.+meta.y-1.,br=floor(bj*.5);vec2 bank=texture2D(tables,vec2((bj-br*2.)*.5+(clamp(q.y*.5+.5,0.,1.)*511.+.5)/1024.,(rows*2.+br+.5)/tableRows)).xy;q.x=(p.x-bank.x)/bank.y;}float edge=1.;if(meta.y<=.5)edge=hazardEdgeG(q,meta.x,meta.z,meta.w);float hd=hazardDistG(q,edge,length(p-hz.xy));
  // Ponds and lakes take the same shoreline as a channel instead of a sand bed
  // and sand collar. Their band is capped tighter than a channel's because the
  // owner atlas stops carrying this hole's hazards a short way outside them.

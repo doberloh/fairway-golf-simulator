@@ -29,6 +29,7 @@
 // bunker past the slots, bakes no field and samples none (ground.js binds a
 // one-texel stand-in and never reads it: `archGround`).
 import {ownerAtlasSize} from './owner-atlas.js';
+import {outlineDistance} from './outline.js';
 
 // The hazard slots in the per-hole table (ground.js HOLE_ATLAS.hazards).
 export const HAZARD_SLOTS = 12;
@@ -52,10 +53,9 @@ export function markOverflow(h) {
 // A bunker's signed distance at a hole-local point, metres (negative inside):
 // the shader's own measure for its slots (ground.js, the hazard loop) -- the
 // radius ratio against the wavy edge, scaled back to metres along the ray.
+// Said once, in outline.js (outlineDistance, the shader's hazardDistG).
 export function bunkerDistance(x, z, b) {
- const qx = (x - b.x) / b.rx, qz = (z - b.z) / b.rz, a = Math.atan2(qz, qx), q = Math.hypot(qx, qz);
- const edge = 1 + (b.wave2 ?? 0) * Math.sin(a * 2 + b.phase) + (b.wave3 ?? .07) * Math.sin(a * 3 + b.phase);
- return (q - edge) * Math.hypot(x - b.x, z - b.z) / Math.max(q, 1e-4);
+ return outlineDistance(b, x, z);
 }
 
 // The field for a course whose ground runs `ex`, `ez` either side of its

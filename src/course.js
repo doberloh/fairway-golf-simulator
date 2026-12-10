@@ -14,6 +14,7 @@ import {layoutHoles} from './hole-finder.js';
 import {moved} from './land-shape.js';
 import {buildRange,rangeContour} from './range.js';
 import {clamp} from './physics.js';
+import {greenEdge,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,outlineProfile,outlineMetric,outlineInside,outlinePoint} from './outline.js';
 import {DEFAULT_COURSE as SCHEMA_DEFAULTS} from './settings-schema.js';
 import {routePaths,pathIndex,linkBuilding,pathTouches,pathClearance,findBridges} from './paths.js';
 import {placeMarkings,placeWear} from './markings.js';
@@ -54,7 +55,9 @@ const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 // Defaults, bounds and validation all live in the settings schema; re-exported
 // here because course.js has long been the import site for them.
 export {DEFAULT_COURSE} from './settings-schema.js';
-export function greenRadius(hole,angle){return (hole.greenSize??17)*(1+(hole.greenWave2??0)*Math.sin(angle*2+hole.phase)+(hole.greenWave3??.075)*Math.sin(angle*3+hole.phase)+(hole.greenWave5??.045)*Math.cos(angle*5));}
+// A green's and a hazard's outline are said once, in outline.js (with the
+// ground shader's twin, OUTLINE_GLSL); the names below are thin calls into it.
+export function greenRadius(hole,angle){return greenEdge(hole,angle);}
 // Measured from the centre of the green, which since hole locations started
 // moving is not the same point as the cup. Falling back to the pin keeps any
 // caller that only has a cup working.
@@ -68,14 +71,14 @@ export function greenRadius(hole,angle){return (hole.greenSize??17)*(1+(hole.gre
 // it always did -- the turn is skipped, not multiplied by one -- so its lie and
 // its paint (ground.js, the same branch) are bit for bit what they were.
 // A BUILT hole (built-world.js) answers from its stored outline, exactly.
-export function greenDistance(hole,x,z){if(hole.built)return hole.greenDist(x,z);if(hole.greens){let d=Infinity;for(const g of hole.greens)if(!g.hidden)d=Math.min(d,greenDistance(g,x,z));return d;}const c=hole.green??hole.pin,t=hole.greenTurn;let ux=x-c.x,uz=z-c.z;if(t){const cs=Math.cos(t),sn=Math.sin(t),rx=ux*cs+uz*sn;uz=-ux*sn+uz*cs;ux=rx;}const dx=ux/(hole.greenAspect??1.17),dz=uz,angle=Math.atan2(dz,dx);return Math.hypot(dx,dz)-greenRadius(hole,angle);}
+export function greenDistance(hole,x,z){if(hole.built)return hole.greenDist(x,z);if(hole.greens){let d=Infinity;for(const g of hole.greens)if(!g.hidden)d=Math.min(d,greenDistance(g,x,z));return d;}return greenOutlineDistance(hole,x,z);}
 // The point at angle `a` round a green's own oval, `r` out in the oval's
 // stretched frame (r = greenRadius(hole,a) is the edge), turned with the green.
 // Everything that draws or places round a green asks this, so a turned green
 // is one shape on the ground and the maps.
-export function greenPoint(hole,a,r){const c=hole.green??hole.pin,o=greenOffset(hole,a,r);return {x:c.x+o.x,z:c.z+o.z};}
+export function greenPoint(hole,a,r){return greenOutlinePoint(hole,a,r);}
 // The same, from the green's centre.
-export function greenOffset(hole,a,r){const x=Math.cos(a)*r*(hole.greenAspect??1.17),z=Math.sin(a)*r,t=hole.greenTurn;if(!t)return {x,z};const cs=Math.cos(t),sn=Math.sin(t);return {x:x*cs-z*sn,z:x*sn+z*cs};}
+export function greenOffset(hole,a,r){return greenOutlineOffset(hole,a,r);}
 // Where the cup is cut, and why it moves.
 //
 // A tournament moves the hole around the green through the week, and the two
@@ -903,9 +906,11 @@ function keepStrips(holes,strip,step,ease){
   h.width=z=>Math.max(h.leftWidth(z),h.rightWidth(z));
  }
 }
-export function hazardProfile(o,z){if(!o.banks)return {x:o.x,rx:o.rx};const f=clamp((z-o.z)/o.rz*.5+.5,0,1)*(o.banks.length-1),i=Math.min(o.banks.length-2,Math.floor(f)),t=f-i;return {x:o.banks[i].x+(o.banks[i+1].x-o.banks[i].x)*t,rx:o.banks[i].rx+(o.banks[i+1].rx-o.banks[i].rx)*t};}
-export function hazardMetric(x,z,o,margin=0){const profile=hazardProfile(o,z),nx=(x-profile.x)/(profile.rx+margin),nz=(z-o.z)/(o.rz+margin),a=Math.atan2(nz,nx);return Math.hypot(nx,nz)/(o.banks?1:1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase));}
-export function ovalRadius(o,a,margin=0){if(o.banks){const z=o.z+Math.sin(a)*(o.rz+margin),p=hazardProfile(o,z);return {x:p.x-o.x+Math.cos(a)*(p.rx+margin),z:z-o.z};}return {x:Math.cos(a)*(o.rx+margin)*(1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase)),z:Math.sin(a)*(o.rz+margin)*(1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase))};}
+// A hazard's outline (outline.js): its banks' profile at z, the radius ratio,
+// and the point at an angle, as thin calls.
+export function hazardProfile(o,z){return outlineProfile(o,z);}
+export function hazardMetric(x,z,o,margin=0){return outlineMetric(o,x,z,margin);}
+export function ovalRadius(o,a,margin=0){return outlinePoint(o,a,margin);}
 
 // FITTING A POND TO THE GROUND IT SITS IN.
 //
@@ -923,7 +928,7 @@ export function fitPondBasin(h,p,shapedLand){
  p.level=low-WATER_FREEBOARD; p.reachX=Math.max(...p.banks.map(b=>Math.abs(b.x-p.x)+b.rx));return {h,b:p,pond:true,reach:Math.max(p.reachX,p.rz)+p.shoreWidth+4};
 }
 
-export function insideOval(x,z,o,margin=0){return hazardMetric(x,z,o,margin)<1;}
+export function insideOval(x,z,o,margin=0){return outlineInside(o,x,z,margin);}
 // A LANDING PATCH'S CORE (piece 6, land first): the ellipse round a found landing (`h.patches`, the
 // hole finder's), LANDING_ALONG m either way along the centre line's heading there and the fairway's
 // wider half plus LANDING_WIDE across, in the hole's current frame (`h.toWorld`). `shapedNoTees`
