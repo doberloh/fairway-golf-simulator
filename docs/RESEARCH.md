@@ -32311,6 +32311,11 @@ change is kept as a patch at
 
 #### The first cut's uneven width (piece 6, part 2, step 3; generator 132)
 
+**Reversed at generator 135** at the owner's word ("C: Put it back to one
+even width", 9 December 2026): the semi-rough is one even width again. See
+*The semi-rough goes back to one even width*, below. What follows is the
+record of what 132 did.
+
 Until generator 131 the first cut of rough (the semi-rough beside a
 fairway) kept one even width, the `semiRough` setting (6 m by default),
 the whole length of every hole on both sides, so the edge of the mown
@@ -32400,6 +32405,8 @@ kind's field reads 0.5 caps the semi-rough's width there, never below the
 fairway's own width (`fairwayWidth` at margin 0). The freed ground is
 rough, where the rock's open gate paints and plays it as rock. The
 fairway, the green's own collar and the cut's rounded ends do not move.
+(Since generator 135 the fairway gives way to the formation too, never
+under 0.6 of its width: *The semi-rough goes back to one even width*.)
 
 PLACED, all of it: `reach` 14 m (the most the edge steps back), `wave`
 70 m, `spread` .06, two octaves, `keep` 2 texels round a nose, the nose
@@ -32564,9 +32571,9 @@ desert back from play. What was built (course.js `DESERT_LAWN`,
 - **The minimum lawn** is the lowered gate itself: `DESERT_LAWN.near` 0,
   so the floor's gate never opens inside the corridor envelope (`h.width +
   semiRough`), and the desert's 0.5 lies at least the lowered gate's
-  middle past it: Desert Mountain 2 m, Desert Resort 7.5 m. The first cut
-  (narrowed to 0.4 of its width by `semiCutOf`, never past the envelope)
-  and a green's collar are mown surfaces, which the wild ground never
+  middle past it: Desert Mountain 2 m, Desert Resort 7.5 m. The semi-rough
+  (at 134 narrowed to 0.4 of its width by `semiCutOf`, never past the
+  envelope; one even width again since 135) and a green's collar are mown surfaces, which the wild ground never
   takes (rough only); so there is always that much rough, or more, between
   them and the desert. Enforced by the gate in every reader, not by the
   byte -- except in a nose (behind each nose's base, so a fairway's first
@@ -32625,6 +32632,105 @@ that kept the larger ratio of the nose's own hole wherever a nose texel's
 nearest hole was another took 23% of Desert Resort's lawn (a nose's
 texels run 60 m across, beside the next hole's fairway) and was replaced
 by the tee-block footprint above.
+
+#### The semi-rough goes back to one even width (piece 6, part 2; generator 135)
+
+The owner, on the work page, 9 December 2026, asked "The first cut of
+rough now varies in width along a hole, and is never wider than before.
+Right?", answered **"C: Put it back to one even width"**, with the note:
+"Natural ground should not cut into the semi rough. It should always stay
+out. But on places where the semi rough may be going up a rock face like
+a mountain on badlands or desert the semi rough and fairway should
+conform to the foot of that rock face."
+
+**What was reversed.** Generator 132's uneven width (`SEMI_CUT`,
+`semiCutOf`, `h.semiCut`; *The first cut's uneven width*, above) is taken
+out of course.js: `fairwayWidth` adds the full `semiRough` margin again.
+Proof that nothing of it is left: tests/old-path-pin's 18-hole Pacific
+Northwest and Endless hashes returned exactly to their generator-131
+values (04413735c3c01bcf, 9c1a11d7e6e89166; 18-hole California Coast took
+a new one, ab110031d5b2cf91, as 133's ragged rock had moved it); the
+fingerprints of the seven landscapes 133 and 134 never touched (Southern
+Pines, Lowcountry, Hawaiian Resort, Seaside Links, Mountain, Prairie,
+Florida Palms) returned exactly to 131's; tests/carpet-wiring's tall
+grass came back to its earlier counts (Florida Palms 197,868, Mountain
+219,732, Low and Phone alike). Everything else of part 2 stays: the woods
+by the land, `ROCK_RAG`, `DESERT_LAWN`, `formationCut`.
+
+**Natural ground in the band (measured, 3 seeds FAIRWAY, B2, C3, 9 holes,
+all fifteen landscapes; every 2 m along each hole from its mown start to 2
+m short of the green, every 0.5 m across the band from the uncut
+fairway's edge to the uncut semi-rough's; about 68,000 samples a
+landscape).** The landscape's own ground is laid on rough only (course.js
+`surface`: `wildGround` and the fallen litter are asked only when
+`localSurface` is 'rough'), so it cannot take the semi-rough; what reads
+non-semi in the band is the hole's own green, fringe, sand and water (by
+far the most) and these:
+- **Past a formation's foot** (`h.rockLimit`, cut on purpose): Badlands
+  rock 1,184, rough 359, hardpan 139, sand 43; Mountain rock 98, rough
+  42, scree 7, native 6, sand 6. The rough, hardpan, scree and native
+  there are ground below the rock's 0.5 inside the 2 m span the limit
+  takes its least over (`FORMATION_SPAN`), and the formation's own
+  hardpan apron.
+- **Past the marsh** (`h.marshLimit`, cut on purpose, left as it is):
+  Lowcountry native 1,074, rough 272.
+- **Where another hole is nearer** (`nearest().h` another hole, whose
+  ground is rough there): plain rough on Florida Palms 114, Mountain 111,
+  Southern Pines 97, the Badlands 37, Lowcountry 15, Redwood 2; and
+  Florida Palms 3 samples of native ground. Not fixed: the world's
+  surface reads one hole, the nearest, everywhere (and the shader the
+  same), so a band where two holes meet takes the nearer hole's ground; a
+  fix would be every hole's band asked at every point, in the lie and the
+  shader alike, not one place.
+- Nothing else: no natural ground in the band on any landscape otherwise.
+tests/semi-band pins it: all fifteen landscapes (FAIRWAY, 9 holes), the
+band full width wherever nothing cuts it, and no landscape ground in a
+hole's own band except past `h.rockLimit` or `h.marshLimit`.
+
+**Fairway on a formation (measured before the change, on the uncut
+fairway and the rock's own field at 0.5; 3 seeds, 9 and 18 holes).**
+- **Badlands**: 1,206 of 457,908 fairway samples on rock at 9 holes, on 4
+  holes of 27, the widest overlap 10.3 m; 852 of 869,858 at 18 holes, on
+  4 holes of 54, the widest 15.7 m.
+- **Mountain**: none at 9 or 18 holes (its crags reach the semi-rough's
+  band in places, 192 and 21 samples, which 133's cut already takes);
+  pinned in tests/ragged-edges.
+- **Desert Mountain and Desert Resort**: their rock is held back from the
+  holes by its gate, so the rock's own field before the gate was read
+  (each course built again with `ragOff`, the bytes before the rag's
+  bake, every hard channel at 0.5). No fairway on it; semi-rough on it in
+  17 (9 holes) and 13 (18 holes) samples on Desert Mountain (seed
+  FAIRWAY's hole 6, 14 to 19 m out on its left about 110 and 133 m down
+  the hole; at 18 holes the first hole, about 30 m out at 280 m down
+  it), none on Desert Resort; lawn (rough past the band)
+  on it in 717 and 1,349 samples on Desert Mountain, 125 and 0 on Desert
+  Resort. All of it reads semi-rough or rough, never rock: the gate keeps
+  the rock back, so no formation stands at the semi-rough there. Cutting
+  the semi-rough back to that field would leave rough, not rock, at its
+  foot, and bringing the rock nearer would open the gate (the owner, 8
+  December 2026: "bare rock should stay back from the fairways"). Not
+  built; it would need more than `formationCut`.
+
+**What was built.** On a `standing` record (the Badlands, Mountain)
+`h.rockLimit`, found by `formationCut` as at 133, now caps the fairway's
+own width too (`fairwayWidth` at margin 0), never under `FORMATION_FLOOR`
+(0.6) of its width at that point, so a fairway is never pinched shut;
+the semi-rough stays at least the fairway's width, so where the floor
+holds there is no semi-rough on that side. All readers take it through
+`fairwayWidth` (the lie, the ground shader's width table, the map, the
+carpet, the mowing); `uncut` (the turf mask) does not, so the land does
+not move. Over the same seeds on the Badlands: 186 rows (1 m, one side)
+narrowed at 9 holes, the floor holding on 42; 123 at 18 holes, the floor
+on 51. The fairway left on rock afterwards: 64 and 86 samples, all but 2
+on floor rows (those 2 on the 0.5 m boundary of the sampling). The
+fairway ground given up, by what it reads now (both sizes): rock 1,908,
+rough 857, hardpan 412 (and 105 on the sampling's boundary); so the
+fairway's edge comes to the formation's apron of rough and hardpan as
+often as to the rock itself, as the semi-rough's did at 133.
+
+PLACED: `FORMATION_FLOOR` .6 (the brief: "never under about 60% of its
+width"). Unchanged and still PLACED: `FORMATION_CUT` .5, `FORMATION_SPAN`
+2 m. No setting, no shader change. The quick bench's rules all clear.
 
 ### Tee complexes
 

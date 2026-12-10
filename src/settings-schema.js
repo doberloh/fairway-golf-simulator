@@ -846,7 +846,8 @@ export const SCHEMA_VERSION=52;
 //     read by `fairwayWidth`'s margin; PLACED). Never wider than today, so the corridor envelope and
 //     every gate measured from it (rock held back, desert lawns, `roughBorder`) stay; the freed
 //     ground is the landscape's own ground or plain rough. Fairways, greens, tees, bunkers and water
-//     do not move. Every landscape's ground moves; the range and built courses do not.
+//     do not move. Every landscape's ground moves; the range and built courses do not. (Taken out
+//     at 135, at the owner's word.)
 // 133: piece 6, part 2, step 4: ragged rock and lawn edges, and the formation wins over the first
 //     cut. Every wild gate still closed along the holes (bare rock and coral rock on the open
 //     records and the Redwood Coast; the deserts' rock, waste and floor) reads the gate at
@@ -854,7 +855,7 @@ export const SCHEMA_VERSION=52;
 //     desert floor into a new byte, `wild.f`, the shader's third-layer field): rock only steps back,
 //     a desert lawn only widens, nothing round the tees moves. On the Badlands and Mountain
 //     (`standing`) the semi-rough stops where the formation's rock begins (`formationCut`,
-//     `h.rockLimit`, owner's answer of 9 December 2026); the fairway never narrows. Fairways, greens,
+//     `h.rockLimit`, owner's answer of 9 December 2026); the fairway never narrows (until 135). Fairways, greens,
 //     tees, bunkers and water do not move; planting follows the new bytes. The range and built
 //     courses do not move.
 // 134: piece 6, part 2, the owner's answer B of 9 December 2026 ("Let the edge move in as well as
@@ -866,7 +867,18 @@ export const SCHEMA_VERSION=52;
 //     rough is added round the tees (a texel of desert may pass a nose's tip); planting reads the
 //     old gates, and a plant the new ground refuses is dropped. Every other landscape, the range
 //     and built courses do not move.
-export const GENERATOR_VERSION=134;
+// 135: piece 6, part 2, the owner's answer C of 9 December 2026 ("Put it back to one even width";
+//     "Natural ground should not cut into the semi rough ... the semi rough and fairway should
+//     conform to the foot of that rock face"): 132's uneven semi-rough is taken out (`SEMI_CUT`,
+//     `semiCutOf`, `h.semiCut`), so the semi-rough is `semiRough` wide the length of every hole
+//     again; and on the Badlands and Mountain (`standing`) the fairway too stops at a formation's
+//     foot (`h.rockLimit` on the fairway's width in `fairwayWidth`), never under 0.6 of its width
+//     there (course.js `FORMATION_FLOOR`, PLACED). Measured over 3 seeds: only the Badlands has
+//     fairway on a formation (4 holes of 27 at 9 holes, 4 of 54 at 18); Mountain has none; the
+//     deserts' rock is held back by its gate and is not cut. Every landscape's ground moves (the
+//     semi-rough beside its fairways); rock, greens, tees, bunkers, water and the deserts' lawn edges
+//     do not. The range and built courses do not move.
+export const GENERATOR_VERSION=135;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

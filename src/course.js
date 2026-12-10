@@ -218,20 +218,21 @@ export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
  // lips rounded over 6 m; the semi-rough's margin stays, so the shader's
  // curves and this agree. A Classic hole has none.
  let g=1;if(h.gaps)for(const [g0,g1] of h.gaps)g=Math.min(g,z<g0?smooth((g0-z)/6):z>g1?smooth((z-g1)/6):0);
- // THE FIRST CUT WANDERS (generator 132; `semiCutOf`, below): on a land-first hole the semi-rough's
- // lateral margin is scaled along the hole, per side, by `h.semiCut` (0.4 to 1.0). Only the margin
- // beside the fairway: the ends (`start`, `end`, `cap`) keep the full margin, and a margin of 0
- // (the fairway itself) is never touched. Never wider than `margin`, so the corridor envelope
- // (`h.width + semiRough`, which `nearest().d`, the gates and the lawns read) is unchanged.
- const cut=margin>0&&h.semiCut?margin*h.semiCut(side,z):margin;
+ // The semi-rough is one even width, `margin`, the whole length of a hole (generator 135: the
+ // uneven width of 132, `semiCutOf`, was taken out at the owner's word; RESEARCH, *The semi-rough
+ // goes back to one even width*).
  const bare=(width*(1-blend)+neck*blend)*g;
- let w=(bare+cut)*capFactor;
- // THE FORMATION WINS OVER THE FIRST CUT (generator 133; `formationCut`, below): on a landscape
- // whose rock is formations standing beside the holes (biomes.js CARRY `standing`: the Badlands,
- // Mountain) the semi-rough stops where the rock begins, on each side; the fairway itself (this
- // function's own width at margin 0) never narrows. `uncut` (the turf mask) reads the widths the
+ let w=(bare+margin)*capFactor;
+ // THE FORMATION WINS (generator 133, the fairway too since 135; `formationCut`, below): on a
+ // landscape whose rock is formations standing beside the holes (biomes.js CARRY `standing`: the
+ // Badlands, Mountain) the semi-rough and the fairway stop at the rock's foot, on each side. The
+ // semi-rough is never narrower than the fairway's own width here; the fairway is never narrower
+ // than FORMATION_FLOOR of its width at that point. `uncut` (the turf mask) reads the widths the
  // land was shaped on.
- if(h.rockLimit&&margin>0&&!uncut)w=Math.max(fairwayWidth(h,z,0,side),Math.min(w,side?h.rockLimit(side<0?-1:1,z):Math.min(h.rockLimit(-1,z),h.rockLimit(1,z))));
+ if(h.rockLimit&&!uncut){
+  const lim=side?h.rockLimit(side<0?-1:1,z):Math.min(h.rockLimit(-1,z),h.rockLimit(1,z));
+  w=margin>0?Math.max(fairwayWidth(h,z,0,side),Math.min(w,lim)):Math.max(w*FORMATION_FLOOR,Math.min(w,lim));
+ }
  // THE MARSH WINS (generator 117; `marshCut`, below): on Lowcountry and Gulf the fairway and its
  // semi-rough stop where the marsh begins, on each side. Only a hole that met the marsh has
  // `marshLimit`; every other hole returns `w` as before. `uncut` (the turf mask only, built
@@ -258,26 +259,14 @@ export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
 // semi collar does on about half the courses (RESEARCH, generator 117). PLACED: MARSH_CUT .5; the
 // 1 m step along the hole, the 2 m search refined to 0.5 m across it.
 export const MARSH_CUT=.5;
-// THE FIRST CUT'S UNEVEN WIDTH (generator 132; piece 6, part 2, step 3: the owner, 6 December 2026,
-// the hole corridors "need to go away entirely"). Until 131 the semi-rough beside a fairway kept
-// one even width, `semiRough`, the whole length of every hole, and drew the hole's outline. On a
-// land-first course (not the range; a built course never runs this) each side of each hole gets a
-// factor along the hole, `min` to `max` of the setting, from a long value noise (landforms.js
-// `fbm`, hashed, no sin or cos) through a rational squash (no tanh), so every browser cuts the same
-// ground. The factor never passes 1, so the cut stays inside the corridor envelope (`h.width +
-// semiRough`): the gates measured from it (bare rock held back, the desert lawns, `roughBorder`'s
-// band) do not move, and the ground freed beside a narrow stretch becomes the landscape's own
-// ground where its field puts it, plain rough elsewhere (the same path the marsh cut takes).
-// Attached after the layout, the hazards and the shaping (course.js, beside `marshCut`), so no
-// bunker, tee, green or fairway moves. `side` 0 takes the narrower side, as `marshLimit` does.
-// PLACED: `min` .4 and `max` 1 (part-2 plan: "a little harder, keeps the envelope"); `wave` 55 m,
-// the noise's period along the hole; `spread` .1, the squash's scale; two octaves.
-export const SEMI_CUT={min:.4,max:1,wave:55,spread:.1};
-function semiCutOf(h,seed,o=SEMI_CUT){
- const sl=saltOf(seed,'semi:'+h.hole+':left'),sr=saltOf(seed,'semi:'+h.hole+':right');
- const at=(salt,z)=>{const r=(fbm(z/o.wave,.37,salt,2)-.5)/o.spread,v=r/(1+Math.abs(r));return o.min+(o.max-o.min)*(v+1)/2;};
- return (side,z)=>side<0?at(sl,z):side>0?at(sr,z):Math.min(at(sl,z),at(sr,z));
-}
+// THE SEMI-ROUGH IS ONE EVEN WIDTH AGAIN (generator 135; the owner, the work page, 9 December 2026:
+// "C: Put it back to one even width", with the note "Natural ground should not cut into the semi
+// rough. It should always stay out."). Generator 132 scaled the semi-rough along each side of a
+// land-first hole by 0.4 to 1.0 of the setting (`SEMI_CUT`, `semiCutOf`, `h.semiCut`); that is
+// taken out, and the semi-rough is `semiRough` wide the whole length of every hole, as until 131.
+// The landscape's own ground grows on rough only (`surface`, below), so it never stands inside
+// the band; the marsh (`marshCut`) and a standing formation's rock (`formationCut`) are the two
+// places the band is cut on purpose (RESEARCH, *The semi-rough goes back to one even width*).
 // THE FORMATION WINS OVER THE FIRST CUT (generator 133; piece 6, part 2, step 4: the owner, the work
 // page, 9 December 2026: "A: Yes: the first cut gives way to the formation, so the rock comes down
 // to its base and the edge follows the rock (a ball there lies on clay)"). On a `standing` record
@@ -286,14 +275,21 @@ function semiCutOf(h,seed,o=SEMI_CUT){
 // formation standing at the fairway's side. Here, as `marshCut` does for the marsh, each side of
 // each hole, every metre along it, the distance out from the centre line to the first point where
 // the rock's own field reads FORMATION_CUT (the 0.5 the lie and the paint switch at) caps the
-// first cut there (`h.rockLimit`, read by `fairwayWidth`, so the lie, the ground shader's width
-// table, the map and the carpet cut alike). The fairway itself is never narrowed, and the green's
-// own semi collar and the cut's rounded ends are not cut. The freed ground is rough, so the rock's
-// own field paints and plays it as rock from the formation's foot up. The limit is the least
-// within FORMATION_SPAN metres along the hole, so the 1 m rows of the width table do not step
-// across the rock's edge. PLACED: FORMATION_CUT .5, FORMATION_SPAN 2 m, the 1 m step along the
-// hole, the 2 m search refined to 0.5 m across it (marshCut's).
-export const FORMATION_CUT=.5,FORMATION_SPAN=2;
+// semi-rough there (`h.rockLimit`, read by `fairwayWidth`, so the lie, the ground shader's width
+// table, the map and the carpet cut alike). SINCE GENERATOR 135 THE FAIRWAY TOO (the owner, the
+// work page, 9 December 2026: "on places where the semi rough may be going up a rock face like a
+// mountain on badlands or desert the semi rough and fairway should conform to the foot of that rock
+// face"): the same limit caps the fairway's own width, never under FORMATION_FLOOR of it at that
+// point, so a fairway is never pinched shut (where the floor holds, the fairway stays on the rock's
+// edge and the semi-rough there is gone). Measured over 3 seeds at 9 and 18 holes: only the
+// Badlands has fairway on a formation (4 holes of 27, 4 of 54; up to 16 m of overlap), and the
+// floor holds on 42 of 186 rows narrowed at 9 holes, 51 of 123 at 18; Mountain's crags never reach a fairway. The
+// green's own semi collar is not cut. The freed ground is rough, so the rock's own field paints and
+// plays it as rock (or its hardpan) from the formation's foot up. The limit is the least within
+// FORMATION_SPAN metres along the hole, so the 1 m rows of the width table do not step across the
+// rock's edge. PLACED: FORMATION_CUT .5, FORMATION_SPAN 2 m, FORMATION_FLOOR .6, the 1 m step
+// along the hole, the 2 m search refined to 0.5 m across it (marshCut's).
+export const FORMATION_CUT=.5,FORMATION_SPAN=2,FORMATION_FLOOR=.6;
 function formationCut(holes,rockAt,semi){
  for(const h of holes){
   const z0=Math.floor((h.mowStart??h.fairwayStart??22)-semi-2),z1=Math.ceil(h.length+semi+2),n=z1-z0,lim={};
@@ -355,8 +351,8 @@ const CARRY_NOSE_ROOM=60;
 // Mountain 2 m, its floor's gate 2 + 4; Desert Resort 8 m, its 14 + 3). THE MINIMUM LAWN
 // is the lowered gate itself: the floor's gate opens no nearer than `DESERT_LAWN.near` metres past the corridor
 // envelope, so in every reader the desert's 0.5 lies at least `near + ramp/2` past it (Desert Mountain
-// 2 m, Desert Resort 6 + 1.5 m), never on the first cut however narrow (`semiCutOf` keeps it inside
-// the envelope; the wild ground is rough-only) or a green's collar -- except within a nose, where
+// 2 m, Desert Resort 6 + 1.5 m), never on the semi-rough (one even width inside
+// the envelope since 135; the wild ground is rough-only) or a green's collar -- except within a nose, where
 // the readers add the nose's bonus and the nose's bake alone holds it, to a texel. `r` is `ROCK_RAG.reach` times the
 // rag through a rational bias (`u / ((1/t - 2)(1 - u) + 1)`, no pow) whose middle is `t = centre x L /
 // reach`: mostly in, out in long bulges up to `R - L`, the lawn's area about 132's, `centre` the one
@@ -1913,7 +1909,8 @@ export function* generateWorldSteps(settings={},options={}){
  if(bio.sharedFairways&&!s.range)shareFairways(holes,bio.sharedFairways);
  // THE TURF MASK (generator 109; `turfMask`, above): built here, once, after the fairways are shared
  // (nothing widens or narrows a fairway after this line but the Lowcountry's marsh cut, `marshCut`,
- // which the mask does not read: `fairwayWidth`'s `uncut`) and before the tees are sited, so `land`
+ // and since generator 135 a standing formation's foot, `formationCut`, which the mask does not
+ // read: `fairwayWidth`'s `uncut`) and before the tees are sited, so `land`
  // reads the fairways as drawn and the plan's tees, never a sited pad. Land-first courses only.
  const turfEase=landM?(bio.turfEase??0):0,turfAt=turfEase>0?turfMask(holes):null;
  const holeBoxes = holes.map(h => {
@@ -3263,15 +3260,12 @@ export function* generateWorldSteps(settings={},options={}){
  // shaped and baked, before anything asks a surface -- so the layout and the heights stay as found.
  const marshShare=landFirst&&laid?tideMarshOf(bio.landform,s.seed):null;
  if(marshShare)marshCut(holes,(x,z)=>marshShare(x+laid.shift.x,z+laid.shift.z),s.semiRough);
- // THE FIRST CUT WANDERS (generator 132; `semiCutOf`, at the top of the file): after the marsh
- // cut, so its limits are found as at 131, and before anything asks a surface.
- // THE FORMATION WINS OVER THE FIRST CUT (generator 133; `formationCut`, at the top of the file):
- // on a standing record, before the cut wanders, so the search reaches the full margin.
+ // THE FORMATION WINS (generator 133, the fairway too since 135; `formationCut`, at the top of the
+ // file): on a standing record, after the marsh cut and before anything asks a surface.
  if(landFirst&&wild&&!s.ragOff&&bio.carry?.standing){
   const rockCh=['a','b','c'].filter(ch=>wild[ch]&&HARD_GROUND.has(landform.kinds?.[ch]));
   if(rockCh.length)formationCut(holes,(x,z)=>Math.abs(x)>=wild.ex||Math.abs(z)>=wild.ez?0:Math.max(...rockCh.map(ch=>wildAt(wild,ch,x,z))),s.semiRough);
  }
- if(landFirst)for(const h of holes)h.semiCut=semiCutOf(h,s.seed);
  // Fallen needles and leaves (biomes.js `fallen`) are planted with the trees,
  // so their field is baked after planting below; until then nothing is litter.
  let fallenField=null;

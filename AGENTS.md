@@ -210,7 +210,16 @@ RULES_HISTORY.md, *The 1.0 work*.
   is formations standing at full height that the holes are kept off, it
   is not held back, and a fairway may run beside it. The session's
   reading: this is asked of Mountain's cliffs too when they stand beside
-  holes. The session's readings, the owner's to overrule: trees are
+  holes. **The semi-rough is one even width, and the fairway too follows
+  a rock face's foot** (the owner, 9 December 2026, on the work page,
+  answering "C: Put it back to one even width": "Natural ground should
+  not cut into the semi rough. It should always stay out. But on places
+  where the semi rough may be going up a rock face like a mountain on
+  badlands or desert the semi rough and fairway should conform to the
+  foot of that rock face."): the semi-rough is the setting's width the
+  length of every hole and natural ground never grows into it; where a
+  rock face stands, the semi-rough and the fairway follow its foot. The
+  session's readings, the owner's to overrule: trees are
   not moved closer; rock stays back from the green as from the fairway,
   and round the tees stays as the owner accepted on 7 December.
 - **Spend the session's own tokens sparingly, and delegate as much as can

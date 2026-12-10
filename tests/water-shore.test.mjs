@@ -101,12 +101,6 @@ test('the band sits outside the painted shore, and scales with the setting', () 
  for (const semiRough of [2, 6, 10, 15]) {
   const w = buildWorld({seed: 'A', biome: 'pacnw', holes: 9, water: 100, semiRough});
   const reach = shoreBands(10, true, 16).outer + semiRough;
-  // Since generator 132 the corridor's own first cut wanders from 0.4 to 1.0 of the setting
-  // (course.js `semiCutOf`), and on seed A at 2 m the widest run was a pond out in the rough
-  // reaching the corridor's semi, not the shore band. The shore band keeps the full setting; so
-  // the corridor's wander is held off for this measurement and put back (the world is cached).
-  const cuts = w.holes.map(h => h.semiCut);
-  for (const h of w.holes) h.semiCut = null;
   let widest = 0;
   for (const h of w.holes) for (const p of h.ponds) for (const dir of [-1, 1]) {
    let run = 0, started = false;
@@ -117,7 +111,6 @@ test('the band sits outside the painted shore, and scales with the setting', () 
    }
    widest = Math.max(widest, run);
   }
-  w.holes.forEach((h, i) => { h.semiCut = cuts[i]; });
   // The run outward from the water covers the shore band and then the semi.
   assert.ok(Math.abs(widest - reach) < 1.5,
    `semiRough ${semiRough}: band ran ${widest.toFixed(2)} m against ${reach.toFixed(2)} expected`);

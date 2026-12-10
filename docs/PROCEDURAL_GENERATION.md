@@ -648,18 +648,14 @@ the default a course is generator 131's to the tree. The count planted is
 still the old rim's, so a wider setback plants as many woods further out
 where there is room, and fewer only when the free sites run short.
 
-**Since generator 132 (piece 6, part 2, step 3) the first cut wanders.** The
-semi-rough beside a fairway kept one even width (`semiRough`) the length of
-every hole and drew the hole's outline; now, on each side of each land-first
-hole, its width runs from 0.4 to 1.0 of the setting along the hole on a 55 m
-noise (course.js `semiCutOf`, `SEMI_CUT`, read through `fairwayWidth`'s
-margin; PLACED). It is attached after the layout, hazards and shaping, so no
-fairway, green, tee, bunker or pond moves, and it never passes the setting,
-so the corridor envelope and every gate measured from it (bare rock held
-back, the desert lawns, the `roughBorder` band) stay put. Where the cut
-narrows, the landscape's own ground grows where its field puts it, plain
-rough elsewhere. The cut's ends and a green's own collar keep the full
-width. The range and built courses are unchanged.
+**The semi-rough is one even width (`semiRough`) the length of every hole.**
+Generator 132 made it wander from 0.4 to 1.0 of the setting along each side
+of a land-first hole; at the owner's answer of 9 December 2026 ("C: Put it
+back to one even width") generator 135 took that out. The landscape's own
+ground grows on rough only, so it never stands inside the band; the band is
+cut on purpose in two places only, the Lowcountry's marsh (`marshCut`) and a
+standing formation's foot (below). tests/semi-band pins it on all fifteen
+landscapes.
 
 **Since generator 133 (piece 6, part 2, step 4) the held-back edges are
 ragged.** Every kind of the landscape's own ground still held back by a gate
@@ -680,17 +676,23 @@ times the noise through a rational bias, so the edge lies from `L` in to
 `14 - L` out of the generator-132 line, mostly in with long bulges out, the
 lawn's area within about 3% of 132's. No soft gate opens before the envelope, so
 at least the lowered gate's middle of rough (Desert Mountain 2 m, Desert
-Resort 7.5 m) always lies past the first cut's outermost line and round a
+Resort 7.5 m) always lies past the semi-rough's outer line and round a
 green's collar (by the gate itself, except within a nose, where the nose's
 bake holds it to a texel). In each nose the bake writes the
 old gate over the lowered one, so no rough is added round the tees (a texel
 of desert can pass a nose's tip); planting reads the old gates, and a plant
 the lowered ground refuses is dropped. The Rough border setting leaves a desert as it is. **On the Badlands and Mountain
-(`standing`) the first cut gives way to the formation**: on each side of each
-hole, every metre, the semi-rough stops where the rock's own field reaches 0.5
-(course.js `formationCut`, `h.rockLimit`, read by `fairwayWidth`, the fairway
-itself never narrowed), so the rock runs down to its foot. Planting follows
-the new bytes; fairways, greens, tees, bunkers and water do not move.
+(`standing`) the semi-rough and the fairway give way to the formation**: on
+each side of each hole, every metre, the semi-rough stops where the rock's own
+field reaches 0.5 (course.js `formationCut`, `h.rockLimit`, read by
+`fairwayWidth`), so the rock runs down to its foot; since generator 135 the
+fairway's edge stops there too (the owner, 9 December 2026: "the semi rough
+and fairway should conform to the foot of that rock face"), never under 0.6 of
+its width at that point (`FORMATION_FLOOR`, PLACED). Only the Badlands has
+fairway on a formation (3 seeds: 4 holes of 27 at 9 holes, 4 of 54 at 18);
+Mountain's crags never reach a fairway; the deserts' rock is held back by its
+gate and is not cut. Planting follows the new bytes; greens, tees, bunkers and
+water do not move.
 
 ## The world round the holes (generator 55)
 

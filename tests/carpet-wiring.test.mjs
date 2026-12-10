@@ -391,7 +391,12 @@ test('the colonies on Low and Phone send no more triangles than before the nativ
  // cut narrower in places, so the tall grass comes a little nearer; +176, 0.09%). Both were missed
  // at their own steps, whose test lists did not hold this file, and found at step 4. What the
  // extra costs a frame is the part's frame job; RESEARCH, *Ragged rock and lawn edges*.
- const HEAD_LOW = {flpalms: 198044, hiresort: 383396, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 221932};
+ // Both came back down at generator 135 (the semi-rough one even width again: 132's narrower cut
+ // taken out), Low and Phone alike: Florida Palms to 197,868 (its generator-123 count) and Mountain
+ // to 219,732 (its generator-131 count), so the formations' edge of 133 cost it nothing here. The
+ // other four read at 135: Hawaiian Resort 383,396 (its pin), Lowcountry 334,368, Classic Parkland
+ // 107,038, Southern Pines 81,196 (under pins set earlier; left as they were).
+ const HEAD_LOW = {flpalms: 197868, hiresort: 383396, lowgulf: 374004, parkland: 107966, southpines: 88416, mountains: 219732};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

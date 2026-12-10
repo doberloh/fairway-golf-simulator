@@ -2752,31 +2752,38 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         Northwest's west side (present in both rounds, not traced), and the
         woods-step reading still over 2 on six landscapes (the 10-25 m band
         can never hold a stand; step 2, the open scatter, is the rest).
-      - [ ] **Step 3, the first cut's uneven width (generator 132),
-        committed (b348881c), not played.** The semi-rough beside each
-        fairway wanders from 0.4 to 1.0 of the setting along the hole
-        (course.js `semiCutOf`; RESEARCH, *The first cut's uneven
-        width*). Seen from the air and one tee on Classic Parkland,
-        Seaside Links and Desert Mountain (seed FAIRWAY); not seen on the
-        other twelve, nor on 18 holes. To check: the cut's edge on the
-        map, the ground and the lie agree (a ball where the paint narrows
-        reads rough or the native ground, not semi); with *Rough border
-        along holes* on, the band still shows; the desert lawns and rock
-        held back as before. Owed: the owner's look, the part's whole
-        test and smoke runs, the frame job (no shader change, so expected
-        level).
+      - **Step 3, the semi-rough's uneven width (generator 132), reversed
+        at generator 135 at the owner's word ("C: Put it back to one even
+        width"); its record is in RESEARCH, *The first cut's uneven width*.**
+      - [ ] **The semi-rough one even width again, and the fairway at a
+        formation's foot (generator 135), built, not committed, not
+        played.** The semi-rough is `semiRough` wide the length of every
+        hole and no natural ground grows in it (tests/semi-band); on the
+        Badlands and Mountain the fairway, like the semi-rough, stops at a
+        formation's foot, never under 0.6 of its width (course.js
+        `formationCut`, `FORMATION_FLOOR`; RESEARCH, *The semi-rough goes
+        back to one even width*); in practice only Badlands fairways meet a
+        formation. Seen from the air and one tee on the Badlands, Mountain
+        and Classic Parkland (seed FAIRWAY); not seen on the other twelve,
+        nor on 18 holes. To check: a ball at the narrowed edge of a
+        Badlands fairway lies on rock (or hardpan), and the map, the paint
+        and the mowing stripes narrow together there; where the floor
+        holds, the fairway runs onto the rock's edge with no semi-rough
+        beside it. Owed: the owner's look, the part's whole test and smoke
+        runs, the frame job (no shader change, expected level).
       - [ ] **Step 4, ragged rock and lawn edges, and the formation
         over the first cut (generator 133), committed (da64c640), frames
         measured level on both deserts on every tier, not played.** Rock held back and the desert lawns' edges step back
         from play by up to 14 m on a 70 m noise, never nearer (the
         desert lawn's edge moves in too since generator 134, below); on the
-        Badlands and Mountain the first cut stops where the formation's
-        rock begins (course.js `ROCK_RAG`, `formationCut`; RESEARCH,
+        Badlands and Mountain the semi-rough stops where the formation's
+        rock begins, and since generator 135 the fairway too (above)
+        (course.js `ROCK_RAG`, `formationCut`; RESEARCH,
         *Ragged rock and lawn edges*). Seen from the air and one tee on
         Desert Mountain, Badlands and Mountain (seed FAIRWAY); not seen
         on the other twelve, nor on 18 holes. To check: a ball beside a
         Badlands fairway at a formation's foot lies on the rock, and the
-        map shows no first cut there; no rough round a desert tee; the
+        map shows no semi-rough there; no rough round a desert tee; the
         paint and the lie agree at a ragged desert lawn edge. Measured
         after the commit: both deserts level on all five tiers; Mountain
         3.9% slower on Low and level on Phone against the end of part 1,

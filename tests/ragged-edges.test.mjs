@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateWorld, ROCK_RAG, DESERT_LAWN} from '../src/course.js';
+import {generateWorld, fairwayWidth, ROCK_RAG, DESERT_LAWN, FORMATION_CUT, FORMATION_FLOOR} from '../src/course.js';
 import {wildAt} from '../src/landforms.js';
 import {HARD_GROUND, CARRY_NOSE_OPEN} from '../src/carry-ground.js';
 
@@ -92,15 +92,22 @@ test('a desert lawn\'s edge moves in and out within its bounds, keeps its minimu
  }
 });
 
-test('on the Badlands the first cut stops at the formation, and the fairway does not move', () => {
+// Since generator 135 (the owner, the work page, 9 December 2026: "on places where the semi rough
+// may be going up a rock face like a mountain on badlands or desert the semi rough and fairway should
+// conform to the foot of that rock face") the fairway gives way to the formation too, never under
+// FORMATION_FLOOR of its width at that point: it only ever shrinks, only past the rock's foot.
+test('on the Badlands the semi-rough and the fairway stop at the formation\'s foot, the fairway never under its floor', () => {
  const [on, off] = pair('badlands');
  const ch = Object.keys(on.landform.kinds).find(k => HARD_GROUND.has(on.landform.kinds[k]));
  assert.ok(ch && on.wild[ch], 'the formation rock\'s channel');
- let cut = 0, fair = 0;
+ let cut = 0, fair = 0, narrowed = 0;
  for (const q of samples(on)) {
   const a = on.surface(q.x, q.z), b = off.surface(q.x, q.z);
-  if (b === 'fairway' || a === 'fairway') { fair++; assert.equal(a, b, `fairway at ${q.x.toFixed(1)},${q.z.toFixed(1)}`); }
-  // The first cut beside the fairway on the formation's rock: no longer mown.
+  if (a === 'fairway' || b === 'fairway') fair++;
+  // The fairway only shrinks, and only where its own hole has met a formation.
+  if (a === 'fairway') assert.equal(b, 'fairway', `fairway grew at ${q.x.toFixed(1)},${q.z.toFixed(1)}`);
+  else if (b === 'fairway') { narrowed++; assert.ok(on.nearest(q.x, q.z).h.rockLimit, `fairway lost off a formation at ${q.x.toFixed(1)},${q.z.toFixed(1)}`); }
+  // The semi-rough beside the fairway on the formation's rock: no longer mown.
   if (b === 'semi' && a !== 'semi') cut++;
   if (a === 'semi' && Math.abs(q.x) < on.wild.ex && Math.abs(q.z) < on.wild.ez) {
    const n = on.nearest(q.x, q.z);
@@ -110,6 +117,38 @@ test('on the Badlands the first cut stops at the formation, and the fairway does
   }
  }
  assert.ok(fair > 0, 'fairway sampled');
- assert.ok(cut > 0, 'the first cut gave way to a formation somewhere');
+ assert.ok(cut > 0, 'the semi-rough gave way to a formation somewhere');
+ assert.ok(narrowed > 0, 'the fairway gave way to a formation somewhere');
+ // Every row of every hole: the fairway at least FORMATION_FLOOR of its uncut width, never wider,
+ // and its edge at the rock's foot unless the floor holds it.
+ let rows = 0, floor = 0;
+ for (const h of on.holes) for (let z = (h.mowStart ?? h.fairwayStart ?? 22); z <= h.length; z += 1) for (const side of [-1, 1]) {
+  const was = fairwayWidth(h, z, 0, side, true), now = fairwayWidth(h, z, 0, side);
+  if (!(was > 0)) continue;
+  rows++;
+  assert.ok(now <= was + 1e-9 && now >= was * FORMATION_FLOOR - 1e-9, `hole ${h.hole} z ${z}: ${now.toFixed(2)} of ${was.toFixed(2)}`);
+  if (now < was - 1e-9) {
+   const lim = h.rockLimit(side, z);
+   if (now > lim + 1e-6) { floor++; assert.ok(Math.abs(now - was * FORMATION_FLOOR) < 1e-6, `hole ${h.hole} z ${z}: past the foot but not at the floor`); }
+   else assert.ok(Math.abs(now - lim) < 1e-6, `hole ${h.hole} z ${z}: the edge ${now.toFixed(2)} is not the foot ${lim.toFixed(2)}`);
+  }
+ }
+ assert.ok(rows > 0 && floor < rows, `rows ${rows}, at the floor ${floor}`);
  assert.ok(ROCK_RAG.reach > 0);
+});
+
+// Mountain's crag walls never stand under a fairway (measured at generator 135: 0 fairway samples on
+// the formation's rock over 3 seeds at 9 and 18 holes), so its fairways are never narrowed. Pinned.
+test('on Mountain no fairway lies on a formation, so none is narrowed', () => {
+ const w = generateWorld({seed: SEED, biome: 'mountains', holes: 9}), lf = w.landform;
+ const chs = ['a', 'b', 'c'].filter(ch => w.wild?.[ch] && HARD_GROUND.has(lf.kinds?.[ch]));
+ assert.ok(chs.length, 'the crag rock\'s channel');
+ for (const h of w.holes) for (let z = (h.mowStart ?? h.fairwayStart ?? 22); z <= h.length; z += 2) for (const side of [-1, 1]) {
+  const was = fairwayWidth(h, z, 0, side, true);
+  assert.equal(fairwayWidth(h, z, 0, side), was, `hole ${h.hole} z ${z}: narrowed`);
+  for (let d = 0; d < was; d += 1) {
+   const q = h.toWorld({x: h.center(z) + side * d, z});
+   if (Math.abs(q.x) < w.wild.ex && Math.abs(q.z) < w.wild.ez) assert.ok(Math.max(...chs.map(ch => wildAt(w.wild, ch, q.x, q.z))) < FORMATION_CUT, `hole ${h.hole} z ${z}: fairway on the crag`);
+  }
+ }
 });
