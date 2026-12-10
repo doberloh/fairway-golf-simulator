@@ -481,10 +481,18 @@ export function greenContour(h,x,z){
  // edge along an ellipse of the green's own proportions, so the crease curves
  // round the front as the edge does. Unchanged on the centre line.
  if(r.falseFront<(h.settings.falseFronts??0)/100){
-  const reach=h.greenSize??17,half=reach*(h.greenAspect??1.17),depth=r.frontDepth;
-  // In the green's own frame, so a green turned to its approach (architect.js
-  // approachTurn) keeps its false front on its own front edge.
-  let fx=dx,fz=dz;const t=h.greenTurn;if(t){const cs=Math.cos(t),sn=Math.sin(t);fx=dx*cs+dz*sn;fz=-dx*sn+dz*cs;}
+  let reach=h.greenSize??17,half=reach*(h.greenAspect??1.17);const depth=r.frontDepth;
+  // (Not in use at generator 144: green-form.js leaves `greenFront` unset, so
+  // the front is laid in the green's own turned frame; see its note. Step 3b.)
+  // In the approach's frame, so the false front faces the shot coming in. A
+  // generated green (generator 144, green-form.js) carries the approach's own
+  // heading, `greenFront`, beside its turn, which a short approach sets up to 30
+  // degrees off it; the front is laid on the heading and its ellipse is the
+  // green's frame seen from it (depth along, half-width across). A hole with no
+  // heading (the range, a built course) keeps its own turn, as before.
+  const t=h.greenFront??h.greenTurn,d=h.greenFront!=null&&h.greenTurn?h.greenTurn-h.greenFront:0;
+  if(d){const A=h.greenAspect??1.17,c=Math.cos(d),n=Math.sin(d);half=reach*Math.sqrt(A*A*c*c+n*n);reach*=Math.sqrt(A*A*n*n+c*c);}
+  let fx=dx,fz=dz;if(t){const cs=Math.cos(t),sn=Math.sin(t);fx=dx*cs+dz*sn;fz=-dx*sn+dz*cs;}
   const start=-reach*.74*Math.sqrt(Math.max(.15,1-(fx/half)**2));
   y-=r.frontDrop*Math.pow(slider,.6)*smoothstep01((start-fz)/depth)*(1-smoothstep01((Math.abs(fx)-half)/12));
  }

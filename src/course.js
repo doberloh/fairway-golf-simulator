@@ -14,7 +14,8 @@ import {layoutHoles} from './hole-finder.js';
 import {moved} from './land-shape.js';
 import {buildRange,rangeContour} from './range.js';
 import {clamp} from './physics.js';
-import {greenEdge,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,outlineProfile,outlineMetric,outlineInside,outlinePoint} from './outline.js';
+import {greenEdge,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,greenReach,greenHalfAcross,outlineProfile,outlineMetric,outlineInside,outlinePoint} from './outline.js';
+import {greenForm,greenAreaFactors} from './green-form.js';
 import {DEFAULT_COURSE as SCHEMA_DEFAULTS} from './settings-schema.js';
 import {routePaths,pathIndex,linkBuilding,pathTouches,pathClearance,findBridges} from './paths.js';
 import {placeMarkings,placeWear} from './markings.js';
@@ -77,6 +78,13 @@ export function greenDistance(hole,x,z){if(hole.built)return hole.greenDist(x,z)
 // Everything that draws or places round a green asks this, so a turned green
 // is one shape on the ground and the maps.
 export function greenPoint(hole,a,r){return greenOutlinePoint(hole,a,r);}
+// THE REFINED GROUND ROUND A GREEN (piece 6, part 4, step 3a; generator 144): the half-metre cells
+// were a fixed 38 m disc round the green's centre, which a long green (a peanut, a green at a large
+// Green size) reaches past. It is the outline's reach plus `margin`, never under the old disc.
+// PLACED: margin 12 m (today's widest green, 15 m at 1.33 with every wave at its peak, reached
+// about 27 m, 11 m inside the disc). The range and a built hole keep the disc.
+export const GREEN_REFINE={disc:38,margin:12};
+export function greenRefineReach(h){return h.greens||h.built?GREEN_REFINE.disc:Math.max(GREEN_REFINE.disc,greenReach(h)+GREEN_REFINE.margin);}
 // The same, from the green's centre.
 export function greenOffset(hole,a,r){return greenOutlineOffset(hole,a,r);}
 // Where the cup is cut, and why it moves.
@@ -206,7 +214,9 @@ export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
  if(h.par3Mow==='none')return 0;
  const start=(h.mowStart??h.fairwayStart??22)-margin,end=h.length+margin;if(z<start||z>end)return 0;
  const cap=12+margin,capFactor=Math.sqrt(Math.max(0,1-(1-clamp(Math.min(z-start,end-z)/cap,0,1))**2));
- const green=(h.greenSize??17)*(h.greenAspect??1.17);
+ // The green's half-width across the line (outline.js greenHalfAcross: `greenSize*greenAspect`
+ // unturned; a turned green's own frame across the hole since generator 144).
+ const green=greenHalfAcross(h);
  // A par three's apron reads as an apron the green wears, so it never runs wider
  // than the green itself. A land-first par three mown as a fairway (`par3Mow`
  // 'half' or 'full', generator 110) is a fairway and is not held to it; any
@@ -425,10 +435,95 @@ export const FORMATION_FLAT=new Set(['redwood','parkland','pacnw','calcoast','no
 // PLACED: DESERT_FOOT.shown .5 (a row half faded in counts as shown), .gap 1 m, .lawn 3 m, .span 6 m,
 // .union .8.
 export const DESERT_FOOT={shown:.5,gap:1,lawn:3,span:6,union:.8};
+// THE LAWN'S OWN EDGE MEETS THE CAP IN A CURVE (generator 144, piece 6 part 4 step 3a's fix;
+// `lawnMeet`, below). The soft max above rounds the meeting of the lawn's own edge (the floor's rag,
+// or a par three's nose widening into its apron) with the cap only inside the cap's 4 m ramp, in
+// shares, not metres: where the lawn's edge climbs into the cap at 45 to 60 degrees the bytes, 1.75
+// m apart, turned it as a corner (Desert Mountain, FAIRWAY, hole index 5, side -1: 37 degrees in a
+// metre at z 94 once step 3a's green moved the apron; 22 to 27 there at 143; Desert Resort S2, hole
+// index 3, side 1, z 114, 39 degrees at 143 and since). DESERT_FOOT.union at .8, 1.2, 1.6 and 2.4
+// left the first at 37, 36, 42 and 37 degrees: no ease in shares rounds past the ramp. So the meeting is rounded in metres, on lines
+// along the hole, as `formationLine` rounds the rock's: after the bake, each row's lawn edge is read
+// from the bytes (`E`, the first floor share of .5 out from the semi-rough), the lawn opened by a
+// disc of `radius` m (a corner its edge turns outward becomes an arc of that radius; a straight or
+// inward-turning edge does not move; so the line is never outside `E`), and the floor raised to
+// that line by a plain max where the cap shapes the row: `E` within `near` m of the cap, spread
+// `reach` rows along the hole and eased over `span`/2 rows each way (`w`), so the rounding is whole
+// across the corner and nothing moves away from the cap. (A least-then-mean window, as
+// `formationLine` rounds the rock, was tried first: it pulled every steep stretch in by its slope
+// times the window, 4 m and more along a par three's nose.) PLACED: radius 10 m (a turn of 30
+// degrees in a metre is a radius of about 1.9 m, but the bytes are 1.75 m apart and the line is
+// laid on 1 m rows: read at five offsets of the test's rows, hole index 5's side -1 turned at most
+// 29 degrees at 5 m, 30 at 8, 24 at 10 and 25 at 12 (27 at 143); a 55 degree meeting is pulled in
+// about 1.3 m at 10), near 1 m, reach 8 rows, span 6 rows, hold 2 m (a row with less lawn holds
+// no disc in: without it the disc cut 8.6 m off a nose's tip, Desert Resort S2 hole index 3).
+DESERT_FOOT.meet={radius:10,near:1,reach:8,span:6,hold:2};
+// The rows' lines (`lines`: {h, line} with line from `formationLine`), then the bytes raised to them.
+function lawnMeet(lines,wild,{N,seen,nH,nOff,nZ,holes,rampF,semi}){
+ const M=DESERT_FOOT.meet,{ex,ez}=wild,V=Math.round(M.span/2),meet=new Map();
+ if(!(M.radius>0))return;
+ const f=(x,z)=>Math.abs(x)>=ex||Math.abs(z)>=ez?1:wildAt(wild,'f',x,z);
+ for(const {h,line} of lines){
+  const {z0,n}=line,rows={};let any=false;
+  for(const side of [-1,1]){
+   const E=new Float64Array(n+1).fill(NaN),cap=new Float64Array(n+1).fill(NaN);
+   for(let k=0;k<=n;k++){
+    const z=z0+k,ll=line.fn(side,z);
+    if(!Number.isFinite(ll))continue;
+    cap[k]=ll-DESERT_FOOT.gap;
+    const c=h.center(z),at=x=>{const p=h.toWorld({x:c+side*x,z});return f(p.x,p.z);};
+    const x0=Math.max(0,fairwayWidth(h,clamp(z,0,h.length),semi,side)),x1=cap[k]+M.near+4;
+    for(let x=x0;x<=x1;x+=.25){
+     if(at(x)<.5)continue;
+     let a=Math.max(x0,x-.25),b=x;
+     if(at(a)>=.5){E[k]=a;break;}
+     for(let i=0;i<6;i++){const m=(a+b)/2;if(at(m)>=.5)b=m;else a=m;}
+     E[k]=b;break;
+    }
+    // A row with under `hold` m of lawn (a nose's first rows, where the desert reaches the mown
+    // ground) holds no disc in, so the tip of a nose is not cut back.
+    if(E[k]-x0<M.hold)E[k]=NaN;
+   }
+   // The cap shapes a row (`E` within `near` of it), spread `reach` rows each way, then eased.
+   const w0=new Float64Array(n+1),w1=new Float64Array(n+1),w=new Float64Array(n+1);
+   for(let k=0;k<=n;k++)if(E[k]>=cap[k]-M.near)w0[k]=1;
+   for(let k=0;k<=n;k++){let m=0;for(let q=Math.max(0,k-M.reach);q<=Math.min(n,k+M.reach);q++)m=Math.max(m,w0[q]);w1[k]=m;}
+   for(let k=0;k<=n;k++){let t=0,c=0;for(let q=Math.max(0,k-V);q<=Math.min(n,k+V);q++){t+=w1[q];c++;}w[k]=t/c;}
+   if(!w.some(v=>v>0))continue;
+   // The rounded line: the lawn opened by a disc of `radius` m (the union of every disc that fits
+   // inside it), so a corner the lawn's edge turns outward becomes an arc of that radius and a
+   // straight or inward-turning edge does not move. `C[q]`: how far out a disc centred on row q
+   // may stand; the line, the farthest any such disc reaches on the row. Rows with no edge do not
+   // hold a disc in.
+   const R=M.radius,Ri=Math.ceil(R),C=new Float64Array(n+1).fill(-Infinity),L=new Float64Array(n+1).fill(Infinity);
+   const arc=d=>Math.sqrt(Math.max(0,R*R-d*d));
+   for(let q=0;q<=n;q++){let m=Infinity;for(let r=Math.max(0,q-Ri);r<=Math.min(n,q+Ri);r++)if(Number.isFinite(E[r]))m=Math.min(m,E[r]-arc(r-q));C[q]=m;}
+   for(let k=0;k<=n;k++){
+    if(!(w[k]>0)||!Number.isFinite(E[k]))continue;
+    let o=-Infinity;for(let q=Math.max(0,k-Ri);q<=Math.min(n,k+Ri);q++)if(Number.isFinite(C[q]))o=Math.max(o,C[q]+arc(k-q));
+    // Every row the cap shapes holds a line, the edge itself where nothing is cut, so a row cut
+    // beside one that is not is joined by its chord, never by a step.
+    const inset=w[k]*(E[k]-Math.min(E[k],o));
+    L[k]=E[k]-inset;if(inset>.01)any=true;
+   }
+   rows[side]=L;
+  }
+  if(!any)continue;
+  meet.set(h,(side,z)=>{const L=rows[side];if(!L)return Infinity;const t=z-z0;if(!(t>=0&&t<=n))return Infinity;const k=Math.floor(t),k1=Math.min(n,k+1);if(!Number.isFinite(L[k])||!Number.isFinite(L[k1]))return Infinity;return L[k]+(L[k1]-L[k])*(t-k);});
+ }
+ if(!meet.size)return;
+ for(let k=0;k<N;k++){
+  if(!seen[k]||!nH[k])continue;
+  const fn=meet.get(holes[nH[k]-1]);if(!fn)continue;
+  const L=fn(nOff[k]<0?-1:1,nZ[k]);if(!Number.isFinite(L))continue;
+  const c=smooth((Math.abs(nOff[k])-L)/rampF+.5),b=Math.round(255*c);
+  if(b>wild.f[k])wild.f[k]=b;
+ }
+}
 // How far along a hole's mown length the strip at the line is laid, and the opening's fade before the
 // green (generator 137 inside `generateWorldSteps`; hoisted at 141 for the deserts' `shown`).
 export const footAlongOf=(h,zz)=>smooth((zz-(h.mowStart??h.fairwayStart??22))/FOOT.along)*(1-smooth((zz-(h.length-FOOT.along))/FOOT.along));
-export const footAwayOf=(h,zz)=>{const green=(h.greenSize??17)*(h.greenAspect??1.17);return 1-smooth((zz-(h.length-green-2*FOOT.along))/FOOT.along);};
+export const footAwayOf=(h,zz)=>{const green=(h.greenSize??17)*Math.max(1,h.greenAspect??1.17);return 1-smooth((zz-(h.length-green-2*FOOT.along))/FOOT.along);};
 // One side's smooth line and its raw rows (`formationCut`'s steps (1) to (3)), as a function of z.
 function formationLine(h,rockAt,semi,shown,span=FORMATION_SPAN){
  const V=Math.round(span/2),S=FORMATION_SLOPE;
@@ -1020,14 +1115,21 @@ export function turfMask(holes,{strip=TURF_STRIP,fall=TURF_FALL,slide=TEE_SLIDE}
 // Without it, the hole is the one this function has always built.
 export function generateCourse(settings={},hole=0,found){
  const s={...SCHEMA_DEFAULTS,...settings,courseYards:settings.courseYards??(settings.holes===18?6480:3240)},rng=random(s.seed+':'+hole),bio=biomeOf(s.biome)||BIOMES.pnw;
- const planned=planCourse(s).holes[hole%s.holes],par=planned.par;
+ const plan=planCourse(s),planned=plan.holes[hole%s.holes],par=planned.par;
  // THE SKELETON COMES FROM course-plan.js, so the scorecard shown before a
  // course is built and the course that gets built cannot disagree: they run
  // the same function over the same seeded stream. It consumes a contiguous
  // prefix of `rng`, and everything below carries on from where it left off.
  const line=holeLine(s,planned,rng,found?.shape);
- const {greenSize:drawnGreen,greenAspect,greenWave2,greenWave3,greenWave5,phase,angle,isDogleg,
-  turnFraction,soft,slope,unitCenter,arc,length,pivot,center,tees,turns}=line;
+ const {angle,isDogleg,turnFraction,soft,slope,unitCenter,arc,length,pivot,center,tees,turns}=line;
+ // A GREEN'S FORM (piece 6, part 4, step 3a; green-form.js): turned to its approach, deep or wide
+ // by the shot in, sized by it (the course's mean area kept) and of a kind (oval, peanut,
+ // three-lobe), from the hole's own stream after the skeleton, so no skeleton draw moves. The
+ // range keeps the skeleton's green, unturned.
+ const form=s.range?{...line,greenTurn:undefined,greenFront:undefined,greenKind:undefined}:greenForm({par,yards:planned.yards,length,center,skeleton:line,
+  slider:s.greenShape,scale:s.greenScale,areaFactor:greenAreaFactors(plan.holes)[hole%s.holes],
+  mix:bio.greens,rand:random(s.seed+':green-shape:'+hole)});
+ const {greenSize:drawnGreen,greenAspect,greenWave2,greenWave3,greenWave5,phase,greenTurn,greenFront,greenKind}=form;
  // Each edge is an independent, smooth random field. No outline/profile catalogue.
  const widthTrend=(rng()-.5)*1.8;
  const makeEdge=()=>{const count=4+Math.floor(rng()*5),knots=[0,...Array.from({length:count-2},(_,i)=>(i+1+(rng()-.5)*.65)/(count-1)),1],trend=widthTrend+(rng()-.5)*.65,base=.85+rng()*.35,values=knots.map(u=>clamp(base+trend*(u-.5)+(rng()-.5)*1.05,.42,1.85));return{knots,values};};
@@ -1100,7 +1202,8 @@ export function generateCourse(settings={},hole=0,found){
  // `bounds.x`: keep it 120 m (PLACED) past the line's widest point. Unshaped
  // holes keep the old bound.
  if(found?.shape){let widest=0;for(let z=0;z<=length;z+=5)widest=Math.max(widest,Math.abs(center(z)));bounds.x=Math.max(bounds.x,widest+120);}
- const fairwayGuide={fairwayStart,length,greenSize,greenAspect,leftWidth,rightWidth,width};
+ // (The turn too, since generator 144: `fairwayWidth`'s neck reads the turned green's width across.)
+ const fairwayGuide={fairwayStart,length,greenSize,greenAspect,greenTurn,leftWidth,rightWidth,width};
  // A LANDSCAPE'S SHARE OF HOLES WITH A POND (`pondShare`; Desert Mountain, the owner, 8 November
  // 2026: "1.5 ponds per 18 holes"): at the default Pond frequency only that share of holes try for
  // one, scaled with the setting; drawn from its own stream, so the hole's own draws do not move.
@@ -1154,7 +1257,7 @@ export function generateCourse(settings={},hole=0,found){
    }
    if(!ok)continue;
   }
-  const greenGuide={green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5};
+  const greenGuide={green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn};
   if(boundary.some(q=>greenDistance(greenGuide,q.x,q.z)<s.fringe+5||Object.values(tees).some(t=>Math.hypot(q.x-t.x,q.z-t.z)<12)))continue;
   if(!ponds.some(q=>boundary.some(v=>insideOval(v.x,v.z,q,5))||insideOval(q.x,q.z,p,5)))ponds.push(p);
  }
@@ -1174,11 +1277,11 @@ export function generateCourse(settings={},hole=0,found){
   // ends up the intended distance off the fringe rather than eating into it.
   {const even=spreadHarmonics([b.wave2,b.wave3],s.bunkerShape);
    const k=shapeGain(s.bunkerShape,BUNKER_SHAPE),sum=even.reduce((a,w)=>a+Math.abs(w),0);
-   const use=sum>1e-6?Math.min(k,BUNKER_SHAPE.cap/sum):1;b.wave2=even[0]*use;b.wave3=even[1]*use;}if(greenSide){const a=Math.atan2(z-green.z,(x-green.x)/greenAspect),target=s.fringe+s.bunkerGap+.04;let lo=0,hi=90;for(let j=0;j<16;j++){const radius=(lo+hi)/2;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;let gap=Infinity;for(let k=0;k<64;k++){const q=ovalRadius(b,k*Math.PI/32);gap=Math.min(gap,greenDistance({green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5},b.x+q.x,b.z+q.z));}if(gap<target)lo=radius;else hi=radius;}const radius=hi;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;x=b.x;z=b.z;}if(!Object.values(tees).some(t=>Math.hypot(t.x-x,t.z-z)<Math.max(rx,rz)+11)&&!ponds.some(p=>insideOval(x,z,p,Math.max(rx,rz)+3))&&!bunkers.some(p=>insideOval(x,z,p,Math.max(rx,rz)+2)))bunkers.push(b);
+   const use=sum>1e-6?Math.min(k,BUNKER_SHAPE.cap/sum):1;b.wave2=even[0]*use;b.wave3=even[1]*use;}if(greenSide){const a=Math.atan2(z-green.z,(x-green.x)/greenAspect),target=s.fringe+s.bunkerGap+.04;let lo=0,hi=90;for(let j=0;j<16;j++){const radius=(lo+hi)/2;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;let gap=Infinity;for(let k=0;k<64;k++){const q=ovalRadius(b,k*Math.PI/32);gap=Math.min(gap,greenDistance({green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn},b.x+q.x,b.z+q.z));}if(gap<target)lo=radius;else hi=radius;}const radius=hi;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;x=b.x;z=b.z;}if(!Object.values(tees).some(t=>Math.hypot(t.x-x,t.z-z)<Math.max(rx,rz)+11)&&!ponds.some(p=>insideOval(x,z,p,Math.max(rx,rz)+3))&&!bunkers.some(p=>insideOval(x,z,p,Math.max(rx,rz)+2)))bunkers.push(b);
  }
  let routeLength=0;for(let z=0;z<length;z+=1){const next=Math.min(length,z+1);routeLength+=Math.hypot(center(next)-center(z),next-z);}
 
- const h={greenSize,greenAspect,greenWave2,greenWave3,greenWave5,leftEdge,rightEdge,fairwayStart,mowStart,tees,turnFraction,routeLength,settings:s,bio,par,length,tee,green,bounds,center,width:z=>Math.max(leftWidth(z),rightWidth(z)),leftWidth,rightWidth,ponds,bunkers,seed:s.seed,hole,phase,doglegAngle:angle,turns};
+ const h={greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,greenFront,greenKind,leftEdge,rightEdge,fairwayStart,mowStart,tees,turnFraction,routeLength,settings:s,bio,par,length,tee,green,bounds,center,width:z=>Math.max(leftWidth(z),rightWidth(z)),leftWidth,rightWidth,ponds,bunkers,seed:s.seed,hole,phase,doglegAngle:angle,turns};
  if(found){h.teeBase=found.teeBase;h.greenBase=found.greenBase;h.patches=found.patches;h.forced=found.forced;if(par3Mow)h.par3Mow=par3Mow;}
  // A PAR 3 WITH NO FAIRWAY ('none'): its turf starts at the front of the green's collar on the
  // centre line (the fringe's outer edge), so everything that reads `mowStart` as "where the turf
@@ -2064,15 +2167,20 @@ function rangeGreensShape(h,p,y,base,fringe){
 // on the layout, so no Math.hypot anywhere in it (PROJECT_HANDOFF, *NO Math.hypot ON THE LAYOUT
 // PATH*): `greenGap` is greenDistance with a square root.
 export function greenGap(hole,x,z){
- const c=hole.green,dx=(x-c.x)/(hole.greenAspect??1.17),dz=z-c.z;
+ // Turned into the green's own frame first, as greenOutlineDistance does (generator 144: every
+ // generated green is turned to its approach); skipped with no turn.
+ const c=hole.green,t=hole.greenTurn;let ux=x-c.x,uz=z-c.z;
+ if(t){const cs=Math.cos(t),sn=Math.sin(t),rx=ux*cs+uz*sn;uz=-ux*sn+uz*cs;ux=rx;}
+ const dx=ux/(hole.greenAspect??1.17),dz=uz;
  return Math.sqrt(dx*dx+dz*dz)-greenRadius(hole,Math.atan2(dz,dx));
 }
 export function bigGreenFits(holes,i,halfX,halfZ){
- const h=holes[i],s=h.settings,c=h.green,out=s.fringe+s.semiRough+P3_MOW.room,a=h.greenAspect??1.17;
+ const h=holes[i],s=h.settings,out=s.fringe+s.semiRough+P3_MOW.room;
  const teeR=Math.sqrt(TEE_APRON.x*TEE_APRON.x+TEE_APRON.z*TEE_APRON.z)+1;
  for(let k=0;k<48;k++){
+  // The green's own point, turned with it (generator 144).
   const ang=k*Math.PI/24,r=greenRadius(h,ang)+out;
-  const q=h.toWorld({x:c.x+Math.cos(ang)*r*a,z:c.z+Math.sin(ang)*r});
+  const q=h.toWorld(greenPoint(h,ang,r));
   if(Math.abs(q.x)>halfX||Math.abs(q.z)>halfZ)return false;
   for(const [j,o] of holes.entries()){
    if(j===i)continue;
@@ -2846,7 +2954,7 @@ export function* generateWorldSteps(settings={},options={}){
  // brown scar, because mown grass is tinted dry past about six degrees and a
  // tee bank is far steeper than that.
  const greenGuards=holes.map(h=>{
-  const c=h.worldGreen??h.worldPin,keep=h.greenSize*h.greenAspect+s.fringe+s.semiRough+4;
+  const c=h.worldGreen??h.worldPin,keep=h.greenSize*Math.max(1,h.greenAspect)+s.fringe+s.semiRough+4;
   return {x:c.x,z:c.z,keep,fade:keep+16};
  });
  // A TEE COMPLEX IS LEVELLED AS ONE THING, NOT AS THREE INDEPENDENT PADS.
@@ -3619,7 +3727,7 @@ export function* generateWorldSteps(settings={},options={}){
  // the hole's frame, turned into the world; a cell outside it gets `false`
  // from every question, which is what the full test would have said.
  const refineBoxes=holes.map(h=>{
-  const g=h.green??h.pin;let x0=g.x-38,x1=g.x+38,z0=g.z-38,z1=g.z+38;
+  const g=h.green??h.pin,R=greenRefineReach(h);let x0=g.x-R,x1=g.x+R,z0=g.z-R,z1=g.z+R;
   const grow=(a,b,c,d)=>{x0=Math.min(x0,a);x1=Math.max(x1,b);z0=Math.min(z0,c);z1=Math.max(z1,d);};
   // (A complex's pad, generator 138, turned to the shot: its half-diagonal every way.)
   for(const t of Object.values(h.tees)){const q=teePad(t);if(!q)continue;if(q.own){const e=Math.hypot(q.hx,q.rz)+6;grow(q.x-e,q.x+e,q.z-e,q.z+e);}else grow(t.x-TEE_PAD.x-6,t.x+TEE_PAD.x+6,q.z-q.rz-6,q.z+q.rz+6);}
@@ -3641,7 +3749,7 @@ export function* generateWorldSteps(settings={},options={}){
  const lakeOwner=(x,z,margin=0)=>largeLakes.find(({h,p})=>{const q=h.toLocal({x,z});return hazardMetric(q.x,q.z,p)<1+margin/Math.min(p.rx,p.rz);})?.h;
  // Which cells are cut to half a metre. Named, because a worker that computes
  // heights for the grid (B2) has to ask exactly this.
- const refineCell=(x,z,a,b,c,d)=>(streams.at(x,z)?.edge<3)||nearShore(x,z,a,b,c,d)||holes.some((h,i)=>{const w=refineBoxes[i];if(x<w.minX||x>w.maxX||z<w.minZ||z>w.maxZ)return false;const p=h.toLocal({x,z});return Math.hypot(p.x-(h.green??h.pin).x,p.z-(h.green??h.pin).z)<38||Object.values(h.tees).some(t=>{const q=teePad(t);return q&&(q.own?padDistance(q,p.x,p.z)<6:Math.abs(p.x-t.x)<TEE_PAD.x+6&&Math.abs(p.z-q.z)<q.rz+6);})||h.ponds.some(b=>{const d=hazardMetric(p.x,p.z,b);return d<1.35;})||h.bunkers.some(b=>Math.abs(p.x-b.x)<b.rx*1.4+4&&Math.abs(p.z-b.z)<b.rz*1.4+4);});
+ const refineCell=(x,z,a,b,c,d)=>(streams.at(x,z)?.edge<3)||nearShore(x,z,a,b,c,d)||holes.some((h,i)=>{const w=refineBoxes[i];if(x<w.minX||x>w.maxX||z<w.minZ||z>w.maxZ)return false;const p=h.toLocal({x,z});return Math.hypot(p.x-(h.green??h.pin).x,p.z-(h.green??h.pin).z)<greenRefineReach(h)||Object.values(h.tees).some(t=>{const q=teePad(t);return q&&(q.own?padDistance(q,p.x,p.z)<6:Math.abs(p.x-t.x)<TEE_PAD.x+6&&Math.abs(p.z-q.z)<q.rz+6);})||h.ponds.some(b=>{const d=hazardMetric(p.x,p.z,b);return d<1.35;})||h.bunkers.some(b=>Math.abs(p.x-b.x)<b.rx*1.4+4&&Math.abs(p.z-b.z)<b.rz*1.4+4);});
  // A worker stops here: it needed the land and the question, not the grid.
  if(options.capture){yield {capture:{sample:analyticHeight,refine:refineCell,nearest,lakeOwner,streamAt:(x,z)=>streams.at(x,z)}};return null;}
  const groundGrid=yield* stepGrid(options.gridPool
@@ -4010,9 +4118,10 @@ export function* generateWorldSteps(settings={},options={}){
     // and short of it, along the mown length (`footAlongOf`), the lawn kept DESERT_FOOT.lawn wide from
     // the semi-rough's cut edge. Both joined by a soft min and max (DESERT_FOOT.union), so the lawn's edge is
     // one smooth line: the rag's, the minimum's or the cap's.
+    const lawnLines=[];
     if(hard.length&&val.floor&&nH){
      const vis=(x,z)=>Math.abs(x)>=ex||Math.abs(z)>=ez?0:Math.max(...hard.map(ch=>wildAt(wild,ch,x,z)));
-     for(const h of holes)h.lawnLimit=formationLine(h,vis,s.semiRough,null,DESERT_FOOT.span)?.fn??null;
+     for(const h of holes){const line=formationLine(h,vis,s.semiRough,null,DESERT_FOOT.span);h.lawnLimit=line?.fn??null;if(line)lawnLines.push({h,line});}
     }
     const rampF=gates.floor?.ramp||4;
     for(let k=0;k<N;k++){
@@ -4036,6 +4145,11 @@ export function* generateWorldSteps(settings={},options={}){
      v=smoothMax(v,rockOf[k],U);v=smoothMax(v,other[k],U);
      wild.f[k]=Math.round(255*Math.min(1,Math.max(0,v)));
     }
+    // THE LAWN'S EDGE MEETS THE CAP IN A CURVE (generator 144, step 3a's fix; DESERT_FOOT.meet, at
+    // the top of the file): read row by row from the bytes just baked, the lawn's edge rounded where
+    // the cap shapes it, and the floor raised to that line (a plain max, so the edge is the line
+    // wherever it lies inside the baked edge, and the baked edge elsewhere).
+    if(lawnLines.length)lawnMeet(lawnLines,wild,{N,seen,nH,nOff,nZ,holes,rampF,semi:s.semiRough});
     openedChs=opened;
    }
   }
@@ -4872,8 +4986,9 @@ export function* generateWorldSteps(settings={},options={}){
    for(let z=0;z<=h.length;z+=4){
     const w=half(z),a=h.toWorld({x:h.center(z)-w,z}),b=h.toWorld({x:h.center(z)+w,z});pts.push(a.x>b.x?a:b);
    }
-   const g=h.green,asp=h.greenAspect??1.17;
-   if(g)for(let k=0;k<48;k++){const ang=k*Math.PI/24,r=greenRadius(h,ang)+s.fringe+s.semiRough;pts.push(h.toWorld({x:g.x+Math.cos(ang)*r*asp,z:g.z+Math.sin(ang)*r}));}
+   // The green's own points, turned with it (generator 144).
+   const g=h.green;
+   if(g)for(let k=0;k<48;k++){const ang=k*Math.PI/24,r=greenRadius(h,ang)+s.fringe+s.semiRough;pts.push(h.toWorld(greenPoint(h,ang,r)));}
    // (A complex's pad, generator 138: the ring round its collar, TEE_CROWN_CLEAR less the old
    // collar's half-width further out, 16 points round its box.)
    for(const t of Object.values(h.tees||{})){

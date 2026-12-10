@@ -3111,10 +3111,60 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         `no-late-shaders`, `course-pieces-round` and `boot` (3 of 3), and
         the frame job: level on every tier on Classic Parkland and on
         Ultra and Medium on the Pacific Northwest (under 1% either way),
-        not faster; the picture unchanged by the frame tool's
+        not faster; the Pacific Northwest on Phone, at six loads, shows
+        no slowdown at the tees and is not settled for the view from
+        above; the picture unchanged by the frame tool's
         changed-pixel count. Owed: a play. The whole test and smoke runs
         are the part's. RESEARCH, *Part 4 ...: one outline module (step
         2)*.
+      - [ ] **Step 3a, greens turned, sized and the first kinds
+        (generator 144).** Built and committed, not played (10 December
+        2026): src/green-form.js (turned to the approach, deep over 150
+        yd in and wide under, sized by the approach with each course's
+        mean area kept, oval, peanut or three-lobe by biomes.js `greens`,
+        no bend under a quarter of the green's own mean radius (at least
+        2.5 m), the elongation capped at 1.25); outline.js `greenArea`,
+        `greenBend`, `greenHalfAcross` (the neck and a par three's apron);
+        course.js `greenRefineReach` and the layout's green checks read the
+        turned outline; the false front in the green's own turned frame
+        (on the approach's own heading, `greenFront`, was built and taken
+        out the same day: it cost Desert Mountain's hole 6 its rough beside
+        the formation; it is step 3b's, with the drop given an end down
+        the approach); a path piece cut back to one point is dropped
+        (paths.js); the desert lawn's edge rounded where it meets the
+        rock's cap (course.js `lawnMeet`); no shader text changed. Fixed
+        after the session's first read (the floor was a fixed 7.6 m and
+        made nearly every green an oval; a 37 degree corner in Desert
+        Mountain FAIRWAY hole 6's lawn; the neck and apron read the
+        unturned width; the false front faced up to 30 degrees off a short
+        approach); tests/ragged-edges' formation check re-aimed to Desert
+        Mountain seed '2', tests/ai-golfer's rating to 'AI-TEST-2'.
+        tests/world's collar test now reads the green's sides through
+        `greenPoint` (it drew them by hand, unturned). Three tests the
+        builder left red, settled by the session: tests/smooth-edges
+        (the false front taken back to the green's frame, above);
+        tests/carpet-wiring (Hawaiian Resort's tall grass on Low and
+        Phone 383,958 triangles against 383,396, +0.15%, the ground round
+        the greens moved; re-pinned with the reason, not traced);
+        tests/paths (a one-point path piece on Classic Parkland PA-4,
+        now dropped). Run by the session: `test:changed` (1,873 tests,
+        all but the five old failures by name), the fingerprint (silent),
+        a build, smoke `endless-round`, `challenge` and `no-late-shaders`
+        (3 of 3), the wait (level: Classic Parkland 8.00 against 7.87 s,
+        Desert Mountain 10.28 against 10.18, Mountain 8.72 against 8.76)
+        and the frame job (level on Classic Parkland Ultra, Medium, Low
+        and Phone and Desert Mountain Ultra and Phone, every best-load
+        reading under 2%; not faster; High not run). Pictures looked at:
+        Classic Parkland from above, a tee and a green; Desert Mountain
+        hole 6 from above (a thin band of rough the whole rock side).
+        Owed: a play. Not done: the shaped-turn sweep over both deserts
+        after the last change; a close look at a strongly stretched
+        turned green. Step 3b next, trimmed on 10 December to fit the
+        week's usage (the metric collar; kidney, boomerang and squared
+        by the bend, the 4 wave and the bay; the shapes texel); ribbon
+        and template greens and the front on the heading are in IDEAS.md.
+        RESEARCH, *Part 4 ...: greens turned and the first kinds (step
+        3a)*.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

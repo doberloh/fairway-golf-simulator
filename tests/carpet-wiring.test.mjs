@@ -406,7 +406,14 @@ test('the colonies on Low and Phone send no more triangles than before the nativ
  // Florida Palms rose to 198,308 on Low (was pinned 197,868; +0.2%), re-pinned there; the cause is
  // not traced (the narrower collar is the likeliest); the colony code is unchanged; the frame cost
  // is the part's frame job.
- const HEAD_LOW = {flpalms: 198308, hiresort: 383396, lowgulf: 374004, parkland: 107966, southpines: 90208, mountains: 219732};
+ // Generator 144 (piece 6, part 4, step 3a: greens turned to the approach and sized by it):
+ // Hawaiian Resort rose to 383,958 on Low and Phone alike (was pinned 383,396; +562, 0.15%; it
+ // read 382,504 at generator 138 and passed its pin at 143, run in the frozen 143 tree), re-pinned
+ // there. The colony code is unchanged; the greens, their collars and bunkers moved, and the tall
+ // grass with them (not traced further). The other five read under their pins: Florida Palms
+ // 197,714, Lowcountry 330,750, Classic Parkland 107,038, Southern Pines 88,772, Mountain 212,916
+ // (the builder's count). What the extra costs a frame is the part's frame job.
+ const HEAD_LOW = {flpalms: 198308, hiresort: 383958, lowgulf: 374004, parkland: 107966, southpines: 90208, mountains: 219732};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

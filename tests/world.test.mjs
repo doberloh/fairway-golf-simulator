@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {greenRadius, fairwayWidth, BIOMES} from '../src/course.js';
+import {greenRadius, greenPoint, fairwayWidth, BIOMES} from '../src/course.js';
 import {world as buildWorld} from './worlds.mjs';
 import {playerCameraPose} from '../src/camera.js';
 import {localReliefField,RELIEF_RADIUS} from '../src/ground.js';
@@ -13,7 +13,10 @@ test('all biome surfaces and world terrain agree at local coordinates',()=>{for(
 // side lies 2-5 m from hole 2's line, so it is hole 2's (the nearest hole owns it, as everywhere)
 // and reads hole 2's rough, while hole 1's own surface there is semi. So the green's bands are read on whichever side (+x or -x) hole 1 owns
 // out past the collar; the fairway's edge below is unchanged.
-test('fringe and semi-rough widths control actual playable boundaries',()=>{for(const [fringe,semiRough]of [[0,0],[2,6],[6,15]]){const w=buildWorld({fringe,semiRough,water:0,trees:0,bunkerCount:0}),h=w.holes[0],own=(sg,d)=>{const r=greenRadius(h,sg>0?0:Math.PI),p=h.toWorld({x:h.green.x+sg*(r+d)*1.17,z:h.green.z});return w.nearest(p.x,p.z).h===h;},side=[1,-1].find(sg=>own(sg,fringe+semiRough+3));assert.ok(side,'hole 1 owns neither side of its green past the collar');const radius=greenRadius(h,side>0?0:Math.PI),sample=d=>h.surface(h.green.x+side*(radius+d)*1.17,h.green.z);assert.equal(sample(-.1),'green');if(fringe>0)assert.equal(sample(fringe*.5),'fringe');if(semiRough>0)assert.equal(sample(fringe+semiRough*.5),'semi');const z=120,x=h.center(z)+fairwayWidth(h,z,0,1);assert.equal(h.surface(x-.1,z),'fairway');if(semiRough>0)assert.equal(h.surface(x+semiRough*.5,z),'semi');}});
+// The green's sides are read through the outline's own point (greenPoint: turned and stretched
+// as the green is), not drawn by hand as `x*1.17`: since generator 144 every generated green is
+// turned to its approach and of its own aspect, so the hand-drawn point missed its edge.
+test('fringe and semi-rough widths control actual playable boundaries',()=>{for(const [fringe,semiRough]of [[0,0],[2,6],[6,15]]){const w=buildWorld({fringe,semiRough,water:0,trees:0,bunkerCount:0}),h=w.holes[0],at=(sg,d)=>{const a=sg>0?0:Math.PI;return greenPoint(h,a,greenRadius(h,a)+d);},own=(sg,d)=>{const p=h.toWorld(at(sg,d));return w.nearest(p.x,p.z).h===h;},side=[1,-1].find(sg=>own(sg,fringe+semiRough+3));assert.ok(side,'hole 1 owns neither side of its green past the collar');const sample=d=>{const p=at(side,d);return h.surface(p.x,p.z);};assert.equal(sample(-.1),'green');if(fringe>0)assert.equal(sample(fringe*.5),'fringe');if(semiRough>0)assert.equal(sample(fringe+semiRough*.5),'semi');const z=120,x=h.center(z)+fairwayWidth(h,z,0,1);assert.equal(h.surface(x-.1,z),'fairway');if(semiRough>0)assert.equal(h.surface(x+semiRough*.5,z),'semi');}});
 test('lateral camera offset translates eye and target without changing view direction',()=>{const w=buildWorld({holes:18});for(const h of [w.holes[0],w.holes[1],w.holes[17]])for(const aim of [-35,0,65]){const p={x:2,z:50},config={height:8,distance:22,offset:0},center=playerCameraPose(h,p,aim,config);for(const offset of [-20,10,20]){const side=playerCameraPose(h,p,aim,{...config,offset}),a=delta(center.target,center.eye),b=delta(side.target,side.eye);for(const k of ['x','y','z'])assert(Math.abs(a[k]-b[k])<1e-9);assert(Math.abs(Math.hypot(side.eye.x-center.eye.x,side.eye.z-center.eye.z)-Math.abs(offset))<1e-9);}}});
 test('world layout and vegetation are reproducible from a seed',()=>{const a=buildWorld({seed:'REPLAY',holes:18}),b=buildWorld({seed:'REPLAY',holes:18});assert.deepEqual(a.trees,b.trees);assert.deepEqual(a.holes.map(h=>h.worldPin),b.holes.map(h=>h.worldPin));});
 

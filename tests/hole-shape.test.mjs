@@ -47,10 +47,17 @@ const PINNED={
  // December 2026). It hashes ponds, bunkers, trees and pins as well as the
  // line, so a DELIBERATE generator change (one with its GENERATOR_VERSION
  // bump) turns it red: re-pin it then, from the digests the failure prints.
- 'DIGEST-A':'0e4895216f663b8241e96166f5711e719783e118ffb08dacc0e3fc4a78ec43b8',
- 'DIGEST-A/steep':'51267be1ccdd7f1c236656e9c2036595b7ca1d00e799d809543411cdbcb0030d',
- 'DIGEST-B':'95497e4c4603374d87e255d72b79f8f440ee06285ea3af84f983f250f1227812',
- 'DIGEST-B/steep':'275936d3b6dfe0b322c6777bdf56846aeb22b0919fa36744e8eb151cc21c0496',
+ // Re-pinned at generator 144 (piece 6, part 4, step 3a: greens turned, sized
+ // and of a kind; again after its fixes, the bend floor by the green's own
+ // size among them). Against the tree before it, on these 72 holes the centre
+ // line, widths, tees, length, route length, dogleg and green centre were
+ // unchanged to the bit; the pins (all 72), bunkers (57 holes), ponds (10),
+ // trees (3) and a par three's mown start (10) moved, as they sit against
+ // the turned outline.
+ 'DIGEST-A':'96985c6faac10bd4ba9ebb80480e3faa76033cba236d2be3a029b3270511bbdd',
+ 'DIGEST-A/steep':'93ebebda000614b8f39702588217c1f44161bf4f21c6db7e5880c156d22a0bd9',
+ 'DIGEST-B':'9897eac145e1b4b9fa809aeb6ce683580d4ab4982e965517833e296c1d25d9e6',
+ 'DIGEST-B/steep':'ee8a651c98a8a6fa0c0865eb13322409c43aef496496ad17be81ff13099e26a3',
 };
 test('a hole built with no shape is bit-for-bit the hole built before shapes existed',()=>{
  const got={};

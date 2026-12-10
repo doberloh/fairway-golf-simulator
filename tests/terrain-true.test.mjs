@@ -11,7 +11,7 @@ import {landformOf} from '../src/landforms.js';
 import {BIOMES} from '../src/biomes.js';
 import {ringRelief} from '../src/landscape-edge.js';
 import {world} from './worlds.mjs';
-import {layoutCourse, greenRadius} from '../src/course.js';
+import {layoutCourse, greenRadius, greenPoint} from '../src/course.js';
 import {GROUND_PLANTS} from '../src/species.js';
 
 const sample = (f, n = 120, span = 1400) => {
@@ -192,10 +192,10 @@ function seaStrip(w, top) {
    const a = h.toWorld({x: h.center(z) - half, z}), b = h.toWorld({x: h.center(z) + half, z});
    pts.push(a.x > b.x ? a : b);
   }
-  const g = h.green, asp = h.greenAspect ?? 1.17;
+  // The green's own points, turned with it (generator 144), as course.js's corridor ring takes them.
   for (let k = 0; k < 48; k++) {
    const ang = k * Math.PI / 24, r = greenRadius(h, ang) + s.fringe + s.semiRough;
-   pts.push(h.toWorld({x: g.x + Math.cos(ang) * r * asp, z: g.z + Math.sin(ang) * r}));
+   pts.push(h.toWorld(greenPoint(h, ang, r)));
   }
   for (const t of Object.values(h.tees || {})) for (let k = 0; k < 16; k++) {
    const ang = k * Math.PI / 8;

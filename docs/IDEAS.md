@@ -221,6 +221,23 @@ open list before the 11 November 2026 prune*.
   owner's two colours, 1 December 2026 (RESEARCH, *Mountain's meadow and
   Hawaii's native grass*).
 
+- **More green shapes, left out of piece 6 to fit the week's usage.** Three
+  things the part 4 plan held and the session trimmed on 10 December 2026
+  (the owner: "try to finish this piece with the usage we have left for the
+  week"; shown to the owner on the work page, theirs to put back). (1)
+  Ribbon greens: a long thin green, aspect about 2.5; the bend floor of
+  generator 144 (a quarter of the mean radius) only just allows one. (2)
+  Template greens: Biarritz (a swale across), redan (falling away to the
+  back corner), thumbprint (a hollow), as contours in course-plan.js
+  `greenContour`, a few a course. (3) The false front laid on the shot's
+  own heading, not the green's turned frame: built and taken out the same
+  day, because the drop has no end down the approach and turning it moved
+  the ground 30 m short of the green (course-plan.js keeps the arithmetic
+  behind `greenFront`; give the drop an end first). Cost: each a builder
+  step with a generator number; (1) and (2) need the shader's shapes block
+  that step 3b lays. RESEARCH, *Part 4 ...: greens turned and the first
+  kinds (step 3a)*.
+
 ## Under the hood
 
 - **The rough border switched on by an easier difficulty step.** Generator 123

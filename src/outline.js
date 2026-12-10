@@ -17,6 +17,9 @@
 // them with copies of the old lines with Object.is. Nothing generated moves.
 // The new fields of the later steps (a turn and bend on a hazard, w4, a bay)
 // are to be skipped when unset, not multiplied by one, as greenTurn is.
+// Step 3a (greens turned and the first kinds) adds two readings and no new
+// arithmetic to the outline: `greenArea` and `greenBend`, below. The kinds'
+// draw and their frame and wave values are in green-form.js.
 //
 // Every shape is star-shaped from its centre in its own frame (the plan's
 // section 2.4): each reader may sample it by angle or measure it by the
@@ -37,10 +40,46 @@ export function greenOutlineDistance(g,x,z){const c=g.green??g.pin,t=g.greenTurn
 export function greenOutlineOffset(g,a,r){const x=Math.cos(a)*r*(g.greenAspect??1.17),z=Math.sin(a)*r,t=g.greenTurn;if(!t)return {x,z};const cs=Math.cos(t),sn=Math.sin(t);return {x:x*cs-z*sn,z:x*sn+z*cs};}
 // The same, in the hole's frame.
 export function greenOutlinePoint(g,a,r){const c=g.green??g.pin,o=greenOutlineOffset(g,a,r);return {x:c.x+o.x,z:c.z+o.z};}
+// The green's half-width across the hole's line (its local x), metres: the
+// half-extent of its frame, the ellipse of `greenSize` stretched by the aspect
+// and turned, without the waves (piece 6, part 4, step 3a: what the neck and a
+// par three's apron read, which read `greenSize*greenAspect` until a turned
+// green made that the width across its own frame, not the hole's). Exactly
+// `greenSize*greenAspect` with no turn, so the range and built courses keep it
+// to the bit.
+export function greenHalfAcross(g){const s=g.greenSize??17,A=g.greenAspect??1.17,t=g.greenTurn;if(!t)return s*A;const c=Math.cos(t),n=Math.sin(t);return s*Math.sqrt(A*A*c*c+n*n);}
 // The farthest the edge reaches from the green's centre, metres: a bound, not
 // the exact maximum (every wave at its peak at once, on the longer axis). A
 // turn does not change it.
 export function greenReach(g){return (g.greenSize??17)*(1+Math.abs(g.greenWave2??0)+Math.abs(g.greenWave3??.075)+Math.abs(g.greenWave5??.045))*Math.max(g.greenAspect??1.17,1);}
+// The green's area, square metres, exactly: half the integral of the squared
+// edge round the circle, times the aspect. The three waves are orthogonal over
+// a turn, so the cross terms vanish and each adds half its square (piece 6,
+// part 4, step 3a; green-form.js holds a course's mean area with it).
+export function greenArea(g){const w2=g.greenWave2??0,w3=g.greenWave3??.075,w5=g.greenWave5??.045,s=g.greenSize??17;return Math.PI*s*s*(g.greenAspect??1.17)*(1+(w2*w2+w3*w3+w5*w5)/2);}
+// THE TIGHTEST BEND OF A GREEN'S EDGE (piece 6, part 4, step 3a), metres: the
+// smallest radius of curvature of the real outline (the aspect applied; a turn
+// changes no curvature), outward (a convex bend, a lobe's tip) and inward (a
+// concave one, a waist), from the edge's own first and second derivatives at
+// `n` angles -- no finite differences. `inward` is Infinity on an outline that
+// never bends in. The plan's "no sharp edges" is held on it by green-form.js's
+// fit (`greenBendFloor`, by the green's own size) and tests/green-form.test.mjs.
+export function greenBend(g,n=1440){
+ const s=g.greenSize??17,A=g.greenAspect??1.17,w2=g.greenWave2??0,w3=g.greenWave3??.075,w5=g.greenWave5??.045,p=g.phase??0;
+ let outward=Infinity,inward=Infinity;
+ for(let i=0;i<n;i++){
+  const a=i*2*Math.PI/n,c=Math.cos(a),sn=Math.sin(a);
+  const r=s*(1+w2*Math.sin(a*2+p)+w3*Math.sin(a*3+p)+w5*Math.cos(a*5));
+  const r1=s*(2*w2*Math.cos(a*2+p)+3*w3*Math.cos(a*3+p)-5*w5*Math.sin(a*5));
+  const r2=s*(-4*w2*Math.sin(a*2+p)-9*w3*Math.sin(a*3+p)-25*w5*Math.cos(a*5));
+  const x1=A*(r1*c-r*sn),x2=A*(r2*c-2*r1*sn-r*c),z1=r1*sn+r*c,z2=r2*sn+2*r1*c-r*sn;
+  const speed=Math.hypot(x1,z1),cross=x1*z2-z1*x2;
+  if(Math.abs(cross)<1e-12)continue;
+  const R=speed*speed*speed/Math.abs(cross);
+  if(cross>0)outward=Math.min(outward,R);else inward=Math.min(inward,R);
+ }
+ return {outward,inward,tightest:Math.min(outward,inward)};
+}
 
 // ---- Hazards: bunkers, collection areas, ponds ----------------------------
 // A pond (or lake) carries `banks`: 257 samples along z of an across-hole

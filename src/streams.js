@@ -585,7 +585,7 @@ export function streamIndex(){
 }
 export function generateStreams(s,holes,halfX,halfZ,height,random,isSea=()=>false,corridor=()=>({d:Infinity,ux:0,uz:0}),onSink=null){
  const rng=random(s.seed+':streams'),specs=[...Array(s.rivers||0).fill('river'),...Array(s.creeks||0).fill('creek')],streams=[],index=streamIndex(),segments=index.segments,reach=Math.hypot(halfX,halfZ)+210;
- const protect=holes.flatMap(h=>[{...(h.worldGreen??h.worldPin),r:h.greenSize*h.greenAspect+s.fringe+30,keep:h.greenSize*h.greenAspect+s.fringe+8},...Object.values(h.tees).map(t=>({...h.toWorld(t),r:18,flat:14,keep:16})),...h.ponds.map(p=>({...h.toWorld(p),pond:true,r:Math.max(p.reachX||p.rx,p.rz)+(p.shoreWidth||14)+12,keep:Math.max(p.reachX||p.rx,p.rz)+(p.shoreWidth||14)+12}))]);
+ const protect=holes.flatMap(h=>[{...(h.worldGreen??h.worldPin),r:h.greenSize*Math.max(1,h.greenAspect)+s.fringe+30,keep:h.greenSize*Math.max(1,h.greenAspect)+s.fringe+8},...Object.values(h.tees).map(t=>({...h.toWorld(t),r:18,flat:14,keep:16})),...h.ponds.map(p=>({...h.toWorld(p),pond:true,r:Math.max(p.reachX||p.rx,p.rz)+(p.shoreWidth||14)+12,keep:Math.max(p.reachX||p.rx,p.rz)+(p.shoreWidth||14)+12}))]);
  // Bunkers are excavated dry hazards: a channel crossing one would leave water
  // standing in sand. They are avoided too, and are dropped only when a course is
  // so tight that no route exists around them.

@@ -972,7 +972,28 @@ export const SCHEMA_VERSION=52;
 //     beside them move on those two landscapes (the fingerprint: Seaside and the Prairie only);
 //     every other kind keeps TEE_LIFT_CAP 1.2 m and its 0.3 m steps, to the bit. The range and
 //     built courses do not move.
-export const GENERATOR_VERSION=143;
+// 144: piece 6, part 4, step 3a: greens turned to the approach, deep or wide, sized by the shot in
+//     and of a kind (green-form.js). Every generated green is turned so its depth runs down the
+//     line of the approach (the centre line's last 60 m, a par 3's from the back tee), up to 30
+//     degrees off for a short approach; deeper than wide over 150 yd in, wider under; its area
+//     by the approach with the course's mean kept; and an oval, a peanut or a three-lobed green,
+//     drawn from its own stream (`<seed>:green-shape:<hole>`) by the landscape's `greens` weights,
+//     all ovals at Green shape 0. Every edge's bend is held at or over a quarter of the green's
+//     own mean radius, never under 2.5 m at the default Green size, both scaled with it (waves
+//     eased first, then the length; green-form.js `greenBendFloor`) and the aspect to 1.25 either way (the collar's evenness). The greenside
+//     bunkers and the ponds now keep their gaps off the turned outline; the layout's green checks
+//     (`greenGap`, `bigGreenFits`, the corridor ring) read it turned; the refined half-metre
+//     ground round a green grows past the old 38 m disc where the outline's reach needs it
+//     (`greenRefineReach`); a reach bound read as `greenSize*greenAspect` is
+//     `greenSize*Math.max(1,greenAspect)`; the neck and a par three's apron read the turned
+//     green's half-width across the line (outline.js `greenHalfAcross`); the false front is laid
+//     in the green's own turned frame (on the approach's own heading, `greenFront`, is step 3b's:
+//     built and taken out, it cost a desert lawn its rough beside a formation); a path piece cut
+//     back to one point is dropped (paths.js); and on the deserts the lawn's edge is rounded where it meets
+//     the rock's cap (course.js `lawnMeet`, a 10 m disc, after the bake). The fingerprint now hashes the green's shape fields
+//     (aspect, waves, phase, turn, kind), so every hash moves once for that line as well as for
+//     the ground. No skeleton draw moves. The range and built courses do not move, to the bit.
+export const GENERATOR_VERSION=144;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
@@ -1202,7 +1223,7 @@ export const SETTINGS=[
  {key:'mowGreen',category:'turf',kind:'choice',options:MOW_STYLES,names:MOW_NAMES,def:'diamonds',label:'Green mowing',tip:'How the greens are cut: straight stripes, a checkerboard or diamonds. Looks only; the ball rolls the same.'},
  {key:'fringe',category:'turf',kind:'range',min:0,max:6,step:.25,unit:' m',def:2,label:'Green fringe width',tip:'The closely mown collar around each green.'},
  {key:'semiRough',category:'turf',kind:'range',min:0,max:15,step:.5,unit:' m',def:6,label:'Semi-rough width',tip:'The intermediate cut between fairway and rough.'},
- {key:'greenShape',category:'turf',kind:'range',min:0,max:100,step:5,unit:'%',def:30,label:'Green shape',short:'Irregularity',tip:'How far a green departs from an oval. Low is the rounded shape a green has always had here; high gives lobes, a pinched waist and an irregular edge. Raising it also EVENS OUT the waves that make the outline, so no single one takes over — letting one dominate is what turns a green into a clean three-lobed flower rather than a golf green.'},
+ {key:'greenShape',category:'turf',kind:'range',min:0,max:100,step:5,unit:'%',def:30,label:'Green shape',short:'Irregularity',tip:'How far a green departs from an oval. At 0 every green is an oval, turned to face the shot in. From the default up, some greens take other kinds: a peanut with a pinched waist on a long approach, three soft lobes on a short one; higher, more of them, and every outline more irregular. Raising it also EVENS OUT the waves that make the outline, so no single one takes over — letting one dominate is what turns a green into a clean three-lobed flower rather than a golf green. Edges stay gently curved at any setting.'},
  {key:'greenScale',category:'turf',kind:'range',min:60,max:160,step:5,unit:'%',def:100,label:'Green size',short:'Size',tip:'How big the putting surfaces are. At 100% a typical green is about 6,000 square feet, the size of an average American green; at 160% about 14,000, the sprawling greens of a links; at 60% about 2,000, as small as the smallest famous greens. The slopes on a green grow and shrink with it, so a bigger green is not a steeper one.'},
  {key:'bunkerShape',category:'turf',kind:'range',min:0,max:100,step:5,unit:'%',def:30,label:'Bunker shape',short:'Irregularity',tip:'How ragged the outline of a bunker is. Low is a smooth oval; high gives waisted and lobed sand. Green-side bunkers are re-fitted to the green after shaping, so they keep the gap they are told to leave whatever this is set to.'},
  {key:'greenDifficulty',category:'turf',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Green slope & difficulty',tip:'Slope and contour on the putting surfaces. At 0 greens are level; higher settings add tilts, rolls, ridges, tiers and bowls, each green with a character of its own. The top of the range is severe: championship relief, with tier faces well past ten per cent.',

@@ -111,7 +111,7 @@ export function freezeWorld(w, {name = 'Frozen course', onStep = () => {}} = {})
  for (const h of w.holes) {
   surfaces.green.push([greenRing(h)]);
   const gw = h.worldGreen ?? h.toWorld(h.green ?? h.pin);
-  patchAt(gw.x, gw.z, (h.greenSize ?? 15) * (h.greenAspect ?? 1) * 1.45 + s.fringe + 4);
+  patchAt(gw.x, gw.z, (h.greenSize ?? 15) * Math.max(1, h.greenAspect ?? 1) * 1.45 + s.fringe + 4);
   // The green's semi collar: the ground within fringe + semi-rough of it.
   surfaces.semi.push([greenRing(h, s.fringe + s.semiRough)]);
   const mow = h.mowStart ?? h.fairwayStart ?? 0;

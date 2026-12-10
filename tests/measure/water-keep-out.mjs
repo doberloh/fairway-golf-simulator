@@ -36,7 +36,7 @@ export function measure(w) {
  m.holes = 0; m.greenWorst = Infinity;
  for (const h of w.holes) {
   m.holes++;
-  const g = h.worldGreen ?? h.worldPin, radius = h.greenSize * h.greenAspect;
+  const g = h.worldGreen ?? h.worldPin, radius = h.greenSize * Math.max(1, h.greenAspect);
   for (const st of w.streams.streams) for (const p of st.points)
    m.greenWorst = Math.min(m.greenWorst, Math.hypot(p.x - g.x, p.z - g.z) - p.width * .5 - radius);
  }

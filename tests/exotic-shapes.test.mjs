@@ -14,12 +14,17 @@ const at = (greenShape, bunkerShape, biome, seed) =>
  world({holes: 9, biome, seed, greenShape, bunkerShape});
 const SETTINGS = [[0, 0], [30, 30], [100, 100]];
 
-test('the slider at zero reproduces the outline the generator always had', () => {
- // The guarantee that makes this safe to ship: an existing course looks the way
- // it did if the slider is put back down.
+test('at zero every green is an oval, turned', () => {
+ // Rewritten at generator 144 (piece 6, part 4, step 3a; the plan's choice 9 (a)):
+ // until then "the slider at zero reproduces the outline the generator always
+ // had". Since every green is turned to its approach and of a kind, the way
+ // back for a player who wants the old look is the oval family, turned: every
+ // green an oval, its outline no lumpier than the old family's.
  for (const biome of BIOMES) {
   const w = at(0, 0, biome, 'shape-' + biome);
   for (const h of w.holes) {
+   assert.equal(h.greenKind, 'oval', `${biome} hole ${h.hole + 1}: a ${h.greenKind} at slider 0`);
+   assert.ok(Number.isFinite(h.greenTurn), `${biome} hole ${h.hole + 1}: not turned`);
    const rs = Array.from({length: 72}, (_, i) => greenRadius(h, i / 72 * 6.283));
    const ratio = Math.max(...rs) / Math.min(...rs);
    assert.ok(ratio < 1.45, `${biome} hole ${h.hole + 1}: green ratio ${ratio.toFixed(2)} at slider 0`);

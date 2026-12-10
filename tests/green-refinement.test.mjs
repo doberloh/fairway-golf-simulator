@@ -5,6 +5,7 @@ import {rollAtCup} from '../src/cup.js';
 import {makeGroundGrid,groundHeight} from '../src/terrain-grid.js';
 import {groundGeometry} from '../src/ground.js';
 import {generateCourse,generateWorld,fairwayWidth,greenDistance} from '../src/course.js';
+import {greenHalfAcross} from '../src/outline.js';
 import {planCourse, PAR_YARDS, greenGradient} from '../src/course-plan.js';
 import {slopeColor,createGreenReading} from '../src/green-reading.js';
 import {mapLayout,mapPoint,mapPosition} from '../src/course-map.js';
@@ -105,8 +106,10 @@ test('par threes get a green approach, not a fairway, and keep their hazards',()
   assert(h.mowStart>=h.length*.55,'an approach must not cover more than the last 45% of the hole');
   // Nothing mown between the tees and the approach.
   for(const z of [back+10,(back+h.mowStart)/2,h.mowStart-6])assert.equal(fairwayWidth(h,z,0,0),0,`turf at ${z} on a par three`);
-  // The approach is an apron on the green, never wider than the green itself.
-  const green=h.greenSize*h.greenAspect;
+  // The approach is an apron on the green, never wider than the green itself:
+  // its half-width across the hole's line (outline.js greenHalfAcross, the
+  // turned green's since generator 144; greenSize*greenAspect unturned).
+  const green=greenHalfAcross(h);
   for(let z=h.mowStart;z<=h.length;z+=4)assert(fairwayWidth(h,z,0,0)<=green*.95+1e-9,'approach wider than its green');
   assert(fairwayWidth(h,h.length-20,0,0)>4,'the approach must actually be mown');
   // fairwayStart still anchors hazards, so par threes are not stripped of them.

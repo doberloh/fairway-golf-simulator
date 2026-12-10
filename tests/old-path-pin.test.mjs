@@ -60,9 +60,20 @@ const CASES = {
  // Generator 140 (tees set into the land: the 2.5 m collar, the back two sets tiered, the pads
  // benched) moved them again: every hole's tees, collars and earthwork; the seven ranges held. Was
  // a680020a6e4186a0, e144535f683e9760, e4fc46a5a8f0072d.
- '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), 'a7c2cbed077cef14'],
- '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), '58dcab1741195b30'],
- 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), 'bc8be5a07725366e'],
+ // Generator 144 (greens turned, sized and of a kind, green-form.js) moved them again: every
+ // green's outline and the ground shaped round it; the seven ranges held (the range keeps its
+ // skeleton green, unturned). Was a7c2cbed077cef14, 58dcab1741195b30, bc8be5a07725366e.
+ // Step 3a's fixes (the bend floor by the green's own size, the neck and a par three's apron
+ // from the turned green's width across, the false front on the approach's heading) moved them
+ // again, at the same 144; the seven ranges held. Was 73e71f1166033e6a, 674c5f6a0ab4d02d,
+ // 88d7229a43201e5c.
+ // The session's read of the same day took the false front back to the green's own turned frame
+ // (the heading cost a desert lawn its rough; green-form.js) and dropped path pieces cut back to
+ // one point (paths.js): moved once more, still 144, the seven ranges held. Was 4fcb0a1242f02022,
+ // d00875194a5cf36f, 33925a616d31342e.
+ '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), '0aaead40cc92ccb1'],
+ '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), '3248c1d63e42f31b'],
+ 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), '95ecaa9b5adef793'],
 };
 
 for (const [name, [settings, want]] of Object.entries(CASES)) {

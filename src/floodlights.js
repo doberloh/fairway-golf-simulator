@@ -66,7 +66,7 @@ const GREEN_SETBACK = 10 * YARD;
 export function polesFor(hole) {
  if (!hole?.length) return [];
  const poles = [];
- const greenReach = (hole.greenSize ?? 17) * (hole.greenAspect ?? 1.17);
+ const greenReach = (hole.greenSize ?? 17) * Math.max(1, hole.greenAspect ?? 1.17);
  const first = hole.length * START;
  // Hand over to the green's own ring rather than running a pole into it.
  const last = hole.length - greenReach - GREEN_SETBACK;

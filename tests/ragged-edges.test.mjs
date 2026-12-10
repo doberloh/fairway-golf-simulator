@@ -12,7 +12,7 @@ import {HARD_GROUND, CARRY_NOSE_OPEN} from '../src/carry-ground.js';
 // its tees; on the Badlands the first cut gives way to the formation ("A: Yes: the first cut gives
 // way to the formation, so the rock comes down to its base", 9 December 2026) and the fairway stays.
 const SEED = 'FAIRWAY';
-const pair = biome => [generateWorld({seed: SEED, biome, holes: 9}), generateWorld({seed: SEED, biome, holes: 9, ragOff: true})];
+const pair = (biome, seed = SEED) => [generateWorld({seed, biome, holes: 9}), generateWorld({seed, biome, holes: 9, ragOff: true})];
 // Every point 1.5 m apart across, 3 m along, out to 70 m either side of each hole's centre line.
 function* samples(w) {
  for (const h of w.holes) for (let z = -20; z <= h.length + 20; z += 3) for (let dx = -70; dx <= 70; dx += 1.5) {
@@ -218,9 +218,15 @@ test('on the Badlands the semi-rough and the fairway stop at the formation\'s fo
 // hole, and neither is mown on the rock's own field (read off the twin without the step, whose bytes
 // are the field before any gate's rag) at the rows the limit was measured on (tests/semi-band holds
 // the setting's width wherever the limit does not reach in).
-test('the semi-rough follows a formation\'s foot in a smooth line, never on the rock, on any landscape with formations', () => {
+// Desert Mountain on seed '2' since generator 144 (piece 6, part 4, step 3a): on `FAIRWAY` its one
+// formation hole (index 5, a par 3) has a deep green since then, its apron is narrower, and no row's
+// line came inside the semi-rough's even edge, so the case went unread (0 rows). Seed '2' is the one
+// tests/smooth-edges reads for the desert's cut: the shown rock stands inside the even edge there
+// (hole index 6), and this test counts those rows (`steps`) and asserts them.
+const FORMATION_SEED = {dmountain: '2'};
+test('the semi-rough follows a formation\'s foot in a smooth line, never on the rock, on any landscape with formations', t => {
  for (const biome of ['badlands', 'mountains', 'dmountain']) {
-  const [on, off] = pair(biome);
+  const [on, off] = pair(biome, FORMATION_SEED[biome]);
   const lf = off.landform, chs = ['a', 'b', 'c'].filter(ch => off.wild?.[ch] && HARD_GROUND.has(lf.kinds?.[ch]));
   // Since generator 141 a desert's semi-rough is read against the rock as shown (the baked bytes:
   // rock its gate holds back and never shows may lie under the even semi-rough; course.js DESERT_FOOT).
@@ -247,8 +253,9 @@ test('the semi-rough follows a formation\'s foot in a smooth line, never on the 
     }
    }
   }
-  // A desert's semi-rough is cut only where shown rock stands inside its even edge (none on this seed).
-  assert.ok((desert || cut > 0) && steps > 0, `${biome}: the semi-rough cut on ${cut} rows`);
+  // A desert's semi-rough is cut only where shown rock stands inside its even edge.
+  t.diagnostic(`${biome} ${FORMATION_SEED[biome] ?? SEED}: ${steps} rows with the line inside the semi-rough's even edge, ${cut} cut`);
+  assert.ok((desert || cut > 0) && steps > 0, `${biome}: the line inside the semi-rough on ${steps} rows, cut on ${cut}`);
  }
 });
 

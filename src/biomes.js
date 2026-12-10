@@ -1871,6 +1871,17 @@ const TEE_MIX_PARK = {flat: {separate: .6, combined: .4}, par3: {runway: .75, se
 const TEE_MIX_DESERT = {flat: {separate: 1}, par3: {separate: 1}, tiered: 0, size: 1};
 const TEE_MIX_OPEN = {flat: {freeform: 1}, par3: {freeform: .6, runway: .4}, tiered: 0, size: 1};
 const TEE_MIX = {dmountain: TEE_MIX_DESERT, dresort: TEE_MIX_DESERT, seaside: TEE_MIX_OPEN, prairie: TEE_MIX_OPEN};
+// A LANDSCAPE'S GREENS (piece 6, part 4, step 3a; green-form.js): the weights of the green kinds a
+// generated hole draws, weights only. Ovals everywhere and commonest; peanuts on long approaches,
+// a little more on the classic parkland and pines courses; three-lobed greens on short shots, a
+// little more on the resorts; fewest kinds on the open links and prairie. Every weight PLACED.
+const GREEN_MIX_PARK = {oval: 6, peanut: 2, threeLobe: 2};
+const GREEN_MIX_CLASSIC = {oval: 5, peanut: 3, threeLobe: 2};
+const GREEN_MIX_RESORT = {oval: 5, peanut: 2, threeLobe: 3};
+const GREEN_MIX_OPEN = {oval: 7, peanut: 2, threeLobe: 1};
+const GREEN_MIX = {parkland: GREEN_MIX_CLASSIC, southpines: GREEN_MIX_CLASSIC, northwoods: GREEN_MIX_CLASSIC,
+ hiresort: GREEN_MIX_RESORT, flpalms: GREEN_MIX_RESORT, dresort: GREEN_MIX_RESORT, lowgulf: GREEN_MIX_RESORT,
+ seaside: GREEN_MIX_OPEN, prairie: GREEN_MIX_OPEN};
 export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) => {
  const place = LANDSCAPES[key], region = place.region;
  const {ui, world, ...rest} = own;
@@ -1883,6 +1894,7 @@ export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) =
  }
  rest.carry = CARRY[key] ?? null;
  rest.tees = TEE_MIX[key] ?? TEE_MIX_PARK;
+ rest.greens = GREEN_MIX[key] ?? GREEN_MIX_PARK;
  const rec = {...DEFAULTS, ...PALETTES[region], ...(TRAITS[region] || {}), ...rest};
  return [key, {...rec,
   // ONE HUE FOR THE PLAYING TURF (turf-ladder.js; 26 November 2026): the

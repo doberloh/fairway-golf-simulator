@@ -33,6 +33,8 @@ import {ovalRadius, fairwayWidth, sightline, localSurface, teePad, teeBox,
  launchCorridors, blocksLaunch, teeFans, inTeeFan, blocksView,
  TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, TEE_LIFT_CAP, collarOf, insideOval, landingCore, layoutCourse, padDistance} from '../src/course.js';
 import {greenRadius, greenPoint, outsideLandingCore} from '../src/course.js';
+import {greenBend, greenArea} from '../src/outline.js';
+import {greenBendFloor} from '../src/green-form.js';
 import {challenge} from '../src/challenges.js';
 import {chooseHole, spotsFor, holeAdapter} from '../src/challenge-spots.js';
 import {TEE_KINDS} from '../src/tee-complex.js';
@@ -1001,7 +1003,7 @@ export const METRICS = {
     }
    }
    for (const h of w.holes) {
-    const g = h.worldGreen ?? h.worldPin, radius = h.greenSize * h.greenAspect;
+    const g = h.worldGreen ?? h.worldPin, radius = h.greenSize * Math.max(1, h.greenAspect);
     let near = Infinity;
     for (const st of w.streams.streams) for (const p of st.points)
      near = Math.min(near, Math.hypot(p.x - g.x, p.z - g.z) - p.width * .5 - radius);
@@ -1093,8 +1095,10 @@ export const METRICS = {
 //
 // - greens: `greenArea` (m2); `greenDepthOverWidth`, the outline's extent along the approach over
 //   its extent across it; `greenLongAxisOffApproach`, degrees (0 = the long axis down the line of
-//   play, 90 = across it), the long axis being the widest of 180 one-degree directions;
-//   `greensTurned`, holes with a `greenTurn`. The approach comes from the centre line
+//   play, 90 = across it), the long axis being the widest of 180 one-degree directions; since
+//   step 3a the same split by the axis each green should lie on: `greenDeepLongAxisOff` (a deep
+//   green's, `greenAspect` under 1, long axis off the approach) and `greenWideShortAxisOff` (the
+//   rest: the short axis off it, 90 less the long axis's); `greensTurned`, holes with a `greenTurn`. The approach comes from the centre line
 //   APPROACH_BACK m short of the green's centre (a par 3, or a hole too short: the back tee).
 //   PLACED: 60 m.
 // - bunkers: `bunkersPerHole`, `bunkersPerCourse`, `bunkerArea`, `sandPerHole` (m2), `bunkerDepth`
@@ -1122,8 +1126,11 @@ export const METRICS = {
 //   sea inside the rectangle too), for the share of the property under water.
 // - `<biome>.holes`, `.greenM2`, `.bunkers`, `.sandM2`, `.ponds`, `.waterM2` and the series
 //   `<biome>.hazardsMax`: the same, a landscape at a time, so one run gives the per-landscape table.
-// Green and bunker KINDS are not counted: today there is one of each (the contour's character is
-// kept in course-plan.js's private recipe map, not on the hole).
+// Green and bunker KINDS: before step 3a there was one of each. Since step 3a (generator 144) the
+// green's kind (`h.greenKind`) is counted as `kind.<name>`, and its tightest bend
+// (`greenBendOutward`, `greenBendInward`, `greenBendTightest`, metres, from outline.js greenBend;
+// `greenBendOverRadius`, the same over the green's mean radius sqrt(area/pi); `greensAtBendFloor`
+// counts the greens the fit eased to green-form.js's `greenBendFloor`). Bunker kinds are step 4's.
 const APPROACH_BACK = 60, LATERAL = 25;
 const polyArea = pts => {
  let a = 0;
@@ -1144,10 +1151,10 @@ METRICS.shapes = {
  describe: 'greens, bunkers and ponds as generated today: sizes, counts, where the water lies (part 4\'s before figures)',
  run(w, settings = w.settings || {}) {
   const biome = settings.biome || 'unknown';
-  const series = {greenArea: [], greenDepthOverWidth: [], greenLongAxisOffApproach: [],
+  const series = {greenArea: [], greenDepthOverWidth: [], greenLongAxisOffApproach: [], greenDeepLongAxisOff: [], greenWideShortAxisOff: [], greenBendOutward: [], greenBendInward: [], greenBendTightest: [], greenBendOverRadius: [],
    bunkersPerHole: [], bunkersPerCourse: [], bunkerArea: [], sandPerHole: [], bunkerDepth: [],
    hazardsMax: [], pondArea: [], waterPerHole: [], pondsPerHole: [], pondToLanding: [], [`${biome}.hazardsMax`]: []};
-  const counts = {holes: 0, greenM2: 0, greensTurned: 0, bunkers: 0, greensideBunkers: 0, fairwayBunkers: 0, sandM2: 0,
+  const counts = {holes: 0, greenM2: 0, greensTurned: 0, greensAtBendFloor: 0, bunkers: 0, greensideBunkers: 0, fairwayBunkers: 0, sandM2: 0,
    removedAfterLayout: 0, addedAfterLayout: 0, holesOver12Hazards: 0,
    ponds: 0, 'ponds.pond': 0, 'ponds.sink': 0, 'ponds.lake': 0, pondM2: 0, pondsNoLanding: 0, pondsWithin40mOfLanding: 0,
    pondCarryTeeToGreen: 0, pondCrossesApproach: 0, pondLateralToApproach: 0,
@@ -1168,6 +1175,10 @@ METRICS.shapes = {
    const garea = polyArea(gpts);
    series.greenArea.push(garea); counts.greenM2 += garea; by.greenM2 += garea;
    if (h.greenTurn) counts.greensTurned++;
+   // Since step 3a (generator 144): the green's kind, and its tightest bend (outline.js greenBend,
+   // the edge's own derivatives), outward and inward, metres.
+   counts[`kind.${h.greenKind ?? 'none'}`] = (counts[`kind.${h.greenKind ?? 'none'}`] ?? 0) + 1;
+   { const bend = greenBend(h); series.greenBendOutward.push(bend.outward); if (Number.isFinite(bend.inward)) series.greenBendInward.push(bend.inward); series.greenBendTightest.push(bend.tightest); const R = Math.sqrt(greenArea(h) / Math.PI); series.greenBendOverRadius.push(bend.tightest / R); if (bend.tightest <= greenBendFloor(greenArea(h), settings.greenScale ?? 100) * 1.005) counts.greensAtBendFloor++; }
    const back = Object.values(h.tees || {})[0] || h.tee;
    const zA = (g.z ?? h.length) - APPROACH_BACK;
    const from = h.par === 3 || !(zA > 0) ? back : {x: h.center(zA), z: zA};
@@ -1179,6 +1190,11 @@ METRICS.shapes = {
     for (let d = 0; d < 180; d++) { const a = d * Math.PI / 180, e = extent(Math.cos(a), Math.sin(a)); if (e > best) { best = e; bestA = a; } }
     const off = Math.abs(Math.acos(Math.min(1, Math.abs(Math.cos(bestA) * ux + Math.sin(bestA) * uz)))) * DEG;
     series.greenLongAxisOffApproach.push(off);
+    // Since step 3a: a deep green (aspect under 1) should lie down the line, a wide one across it,
+    // so each is read on the axis it should lie on: the deep green's long axis off the approach,
+    // the wide green's short axis off it (90 less the long axis's).
+    if (h.greenAspect != null && h.greenAspect < 1) series.greenDeepLongAxisOff.push(off);
+    else series.greenWideShortAxisOff.push(90 - off);
    }
    // Bunkers.
    let sand = 0;
