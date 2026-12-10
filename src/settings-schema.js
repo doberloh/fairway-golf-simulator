@@ -915,7 +915,19 @@ export const SCHEMA_VERSION=52;
 //     tee end, the trees kept off them, the rock-tee outcrops' clear ground and every mown edge near a
 //     tee move on every landscape. The hole finder's holes, the plan's yardage draws, fairways, greens,
 //     hazards, the range and built courses do not move.
-export const GENERATOR_VERSION=138;
+// 139: piece 6, part 2, the two edges 137 left (the owner's "no sharp edges", 9 December 2026). (A)
+//     `fairwayWidth` cuts the fairway and the semi-rough at a formation's line BEFORE their rounded
+//     ends (`formationWidth`), so a rounded start or end beside a formation turns as a curve, not a
+//     corner, and the band's lower bound exists on every row of the semi-rough. (B) On the Badlands and
+//     Mountain the soft ground (hardpan, scree) is laid round the rock at both ends of every hole too,
+//     from the back tee to the mown start and past the green, within FOOT.depth of the corridor
+//     envelope, so the rough meets it there in a smooth line, not at the rock's texel edge. The
+//     fingerprint's GROUND moved on the Badlands and Mountain only; Desert Mountain's mown edges move
+//     beside a formation (57 one-metre rows at FAIRWAY 9 holes, a rounded end a little narrower,
+//     missed by the fingerprint's 29 m grid), Desert Resort's on a seed whose holes meet one; no
+//     other landscape has a hole with a line (FAIRWAY 9 and 18), so none moves. The range and built
+//     courses do not move.
+export const GENERATOR_VERSION=139;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

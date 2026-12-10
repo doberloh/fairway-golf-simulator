@@ -32883,7 +32883,8 @@ joins.
   past the line (a 4 m ramp, so its 0.5 is a smooth line through the texels),
   within 24 m of it (fading over 8 m), near the rock (the rock's 0.5 grown by
   6 texels and blurred twice by a five-texel box), along the hole from the
-  fairway's mown start to the green (10 m fades). On the Badlands and Mountain
+  fairway's mown start to the green (10 m fades; since 139 on the Badlands and
+  Mountain also at both ends of every hole: *The two edges 137 left*, below). On the Badlands and Mountain
   it is joined into the soft kind's byte by a soft max (`FOOT.union` .3 on
   0-1 shares).
 - **B and C, the deserts** (`opened`, `wildRecipe`): the rock's and the
@@ -32912,10 +32913,12 @@ joins.
 **Measured after** (seed FAIRWAY unless said; "rows" are 1 m along one side):
 - Semi-rough edge corners over 12 degrees a metre: Badlands 2 (29 and 19
   degrees, both where a fairway's rounded start rises past the line in a
-  metre or two: the fairway's own cap shape, left), Mountain 0 (the most 4),
+  metre or two: left at 137, a formation corner fixed at 139), Mountain 0 (the most 4),
   Desert Mountain 0 (4) at 9 holes; 1 (13), 0, 0 at 18. Pinned in
   tests/smooth-edges (12 degrees, PLACED; the caps' first 12 m plus the
-  semi-rough left out).
+  semi-rough left out until 139, which traces the whole edge, the rounded
+  ends and the fairway's edge too: *The two edges 137 left*, below; traced
+  finely there, the 137 corner read 51 degrees, not 29).
 - Desert Mountain's lawn edge in the owner's view (hole 6, both sides, every
   0.5 m): at 136 the hook turned 47 and 39 degrees in a metre; at 137 the most
   is 23. Pinned at 30 degrees (PLACED: "squiggly" is the owner's word).
@@ -32961,6 +32964,71 @@ and trees: so at 136 a mown edge moving a few metres beside a formation missed
 every grid point on the Badlands and Desert Mountain); a 3 m surface hash of
 all fifteen (FAIRWAY, 9 holes) moved those four only. No shader change, no
 setting.
+
+#### The two edges 137 left (piece 6, part 2; generator 139)
+
+What the session saw on the Badlands at 137 (seed FAIRWAY, hole 3, from
+above), against the owner's "no sharp edges": before a fairway's mown start
+the rough met a formation's rock at the rock's own texel edge, and a
+fairway's rounded start turned at a corner where the formation's cut met it.
+The causes, read in the code: (1) the strip of soft ground at the line
+(`footAt`) is laid only along the mown length (`FOOT.along` fades it out at
+the mown start and the green), and the line itself (`formationCut`) exists
+only on rows with semi-rough; (2) `fairwayWidth` applied the rounded end's
+`capFactor` first and the formation's cut after, and the cut's smooth joins
+are eased over 6 m of WIDTH, which at a rounded end, where the width climbs
+several metres a metre along the hole, is a metre or two along it: a corner.
+
+**The change.** (A) `fairwayWidth` cuts the even width at the line first
+(`formationWidth`), then multiplies by the cap. The semi-rough's lower bound
+(the fairway's cut width plus the 2 m band) is the fairway's width before its
+own cap, so it exists on every row of the semi-rough. Where no line is within
+6 m of the even width nothing moves; with one near, the rounded ends are a
+little narrower than before, never wider. (B) On the Badlands and Mountain the
+soft ground is also laid round the rock at both ends of every hole (a line or
+none), from `footNear` (the rock grown by 6 texels and blurred, already a
+smooth contour round it), within `FOOT.depth` of the corridor envelope fading
+over `FOOT.fade`, taking `1 - along` where the strip at the line takes
+`along`. The two are ADDED, clamped at 1 (the brief said their larger, which
+is half the share where `along` is 0.5: the strip would waist 5 m either side
+of the hand-over); measured, the strip's cells a metre at a time through the
+mown start and the green's end fall or rise smoothly, with no waist. Rock bytes
+are untouched; the deserts keep 137's strip.
+
+**Measured** (seed FAIRWAY, 9 / 18 holes; before = 138, after = 139; edges
+traced on holes with a line, finely in the rounded ends and resampled every
+0.5 m of their own length; corners are steps turning over 12 degrees a metre;
+"touching" is rough points within FOOT.depth of the envelope before the mown
+start or past the green with hard ground a metre away):
+- Badlands: semi-rough edge most 50.7 / 29.1 degrees a metre before, 5.9 /
+  24.6 after; corners 6 / 3 before, 0 / 2 after; fairway edge most 13.9 / 12.5
+  before, 9.5 / 12.5 after. Touching rock 741 / 1,621 before, 0 / 0 after.
+  Width rows moved (1 m rows, either side, fairway and semi-rough): 86 of
+  8,184 / 69 of 16,340.
+- Mountain: semi-rough most 4.1 / 45 both before and after (corners 0 / 2 both);
+  touching 593 / 629 before, 0 / 0 after; no width row moved.
+- Desert Mountain: semi most 3.2 / 5.2 before and 3.3 / 5.2 after; touching 1 / 7
+  before and after (by reading 0 was expected: measured, a cell or a few,
+  left); 57 width rows moved at 9 holes, none at 18. Desert Resort: nothing
+  moved.
+- What is left past 12 degrees is the hole's own shape, not a formation's:
+  just past the green the width table steps (`h.leftWidth` drops 0.8 m in a
+  quarter metre: Mountain at 18 holes hole 7, 45 degrees; the Badlands at 18
+  hole 18, 25), the same on the edge without the cut. Not fixed here.
+- The deserts' lawn against the even band (tests/ragged-edges): Desert
+  Mountain -0.4%, Desert Resort -3.7%, as at 137.
+- The rough's edge at both ends (tests/smooth-edges, rows every 0.5 m, the
+  edge found to a centimetre, read where the ground past it is the strip's
+  kind made by the step): Badlands 1,009 rows within reach, none on rock, the
+  most 25.5 degrees a metre; Mountain 2,705 rows, none on rock, one step of 794
+  at 42 degrees (hole 9, 23 m past the green: a curve of about 2 m, where the
+  0.5 line of the byte bends at a texel's side, seen in a row map of the
+  ground), the rest under 30.
+
+PLACED: the ends' reach (FOOT.depth, fading over FOOT.fade, from the envelope);
+the box's ends (FOOT.depth before the back tee and past the green's
+semi-rough); the sum in place of the larger; the ends test's allowance (1% of
+steps past 30 degrees, none past 60).
 
 #### Part 3, the tees: the figures before
 

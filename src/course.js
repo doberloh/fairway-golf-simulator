@@ -223,7 +223,7 @@ export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
  // uneven width of 132, `semiCutOf`, was taken out at the owner's word; RESEARCH, *The semi-rough
  // goes back to one even width*).
  const bare=(width*(1-blend)+neck*blend)*g;
- let w=(bare+margin)*capFactor;
+ let W=bare+margin;
  // THE FORMATION WINS (generator 133, the fairway too since 135; `formationCut`, below): on a
  // landscape whose rock is formations standing beside the holes (biomes.js CARRY `standing`: the
  // Badlands, Mountain) the semi-rough and the fairway stop at the rock's foot, on each side. The
@@ -237,22 +237,40 @@ export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
  // wider, the band is still mown, over the rock's foot (the wild ground is rough-only, so the rock
  // yields under it). Every join (the limit meeting the even width, the floor, the band) is a smooth
  // min or max over FORMATION_EASE metres, so the edges turn there as curves, not corners.
- if(h.rockLimit&&!uncut&&w>0){
+ // SINCE GENERATOR 139 THE CUT COMES BEFORE THE ROUNDED ENDS (`formationWidth`, below): the width is
+ // cut while it is still the even width, then multiplied by the end's `capFactor`. Cut after the cap
+ // (136 to 138), the smooth joins, eased over FORMATION_EASE metres of WIDTH, covered a metre or two
+ // ALONG the hole where the cap's width climbs several metres a metre, so the fairway's rounded start
+ // turned at a corner where the line met it (the Badlands at 137: 51 degrees in a metre on the
+ // semi-rough's edge). The cut width is smooth along the hole and the cap is a smooth factor, so their
+ // product has no corner. Widths are as before wherever the line is more than FORMATION_EASE past the
+ // even width; with a line near, the rounded ends are a little narrower than before, never wider.
+ if(h.rockLimit&&!uncut&&W>0&&capFactor>0){
   const lim=side?h.rockLimit(side<0?-1:1,z):Math.min(h.rockLimit(-1,z),h.rockLimit(1,z));
-  if(Number.isFinite(lim)){
-   // The two lower bounds ease over no more than their own gap from the even width, so where no
-   // formation is near (the limit far out) the width is exactly what it was.
-   const K=FORMATION_EASE;
-   if(margin>0){const f=fairwayWidth(h,z,0,side),b=Math.min(margin,FORMATION_BAND);w=smoothMax(-smoothMax(-w,-lim,K),f>0?f+b:0,Math.min(K,Math.max(0,w-fairwayWidth(h,z,0,side,true)-b)));}
-   else w=Math.max(0,smoothMax(w*FORMATION_FLOOR,-smoothMax(-w,-(lim-FORMATION_BAND),K),Math.min(K,w*(1-FORMATION_FLOOR))));
-  }
+  if(Number.isFinite(lim))W=formationWidth(bare,margin,lim);
  }
+ let w=W*capFactor;
  // THE MARSH WINS (generator 117; `marshCut`, below): on Lowcountry and Gulf the fairway and its
  // semi-rough stop where the marsh begins, on each side. Only a hole that met the marsh has
  // `marshLimit`; every other hole returns `w` as before. `uncut` (the turf mask only, built
  // before the cut) reads the widths the land was shaped on, so `land` does not move.
  if(!h.marshLimit||uncut)return w;
  return Math.min(w,side?h.marshLimit(side<0?-1:1,z):Math.min(h.marshLimit(-1,z),h.marshLimit(1,z)));
+}
+// A row's width cut at a formation's line `lim`, before the rounded ends (generator 139; `fairwayWidth`):
+// `bare` the fairway's even width there, `margin` the semi-rough's (0: the fairway itself). The fairway
+// stops FORMATION_BAND short of the line, never under FORMATION_FLOOR of its width; the semi-rough stops
+// at the line, never nearer the fairway's own cut width than the band (the fairway's width here is its
+// width before ITS cap, so the bound exists on every row of the semi-rough, the rows before the
+// fairway's mown start too: no step from 0 to the band there). The two lower bounds ease over no more
+// than their own gap from the even width, so where no formation is near the width is exactly the even
+// width.
+function formationWidth(bare,margin,lim){
+ const K=FORMATION_EASE,F=FORMATION_FLOOR;
+ const fair=W=>Math.max(0,smoothMax(W*F,-smoothMax(-W,-(lim-FORMATION_BAND),K),Math.min(K,W*(1-F))));
+ if(!(margin>0))return fair(bare);
+ const W=bare+margin,b=Math.min(margin,FORMATION_BAND);
+ return smoothMax(-smoothMax(-W,-lim,K),bare>0?fair(bare)+b:0,Math.min(K,Math.max(0,margin-b)));
 }
 // THE MARSH WINS OVER THE MOWN GROUND (generator 117; the session's decision, 7 December 2026, of
 // the owner's answer on the work page: "A: Holes stay out of the marsh, and many run along its
@@ -3408,7 +3426,9 @@ export function* generateWorldSteps(settings={},options={}){
  const footKind=rockRaw?FORMATION_FOOT[s.biome]:null;
  const footCh=footKind?['b','c','floor'].find(ch=>landform.kinds?.[ch]===footKind&&(ch==='floor'||wild[ch])):null;
  let footNear=null;
- if(footCh&&holes.some(h=>h.rockLimit)){
+ // Since 139 on a standing record whether or not a hole has a line: the strip at the holes' ends
+ // (below) is laid beside every hole.
+ if(footCh&&(holes.some(h=>h.rockLimit)||bio.carry?.standing)){
   const {Sx,Sz}=rockRaw,N=Sx*Sz;
   let g=new Float32Array(N);
   for(let k=0;k<N;k++){let v=0;for(const ch of rockChs)v=Math.max(v,rockRaw[ch][k]);g[k]=v>=128?1:0;}
@@ -3431,10 +3451,13 @@ export function* generateWorldSteps(settings={},options={}){
   g=both(both(g,2,false),2,false);
   footNear=g;
  }
+ // How far along a hole's mown length the strip at the line is laid (1 from FOOT.along past the mown
+ // start to FOOT.along short of the green, fading over FOOT.along at each end; 0 outside).
+ const footAlong=(h,zz)=>smooth((zz-(h.mowStart??h.fairwayStart??22))/FOOT.along)*(1-smooth((zz-(h.length-FOOT.along))/FOOT.along));
  const footAt=(n,k)=>{
   const h=n.h;if(!footNear||!h?.rockLimit)return null;
-  const zz=n.p.z,mow=h.mowStart??h.fairwayStart??22;
-  const along=smooth((zz-mow)/FOOT.along)*(1-smooth((zz-(h.length-FOOT.along))/FOOT.along));
+  const zz=n.p.z;
+  const along=footAlong(h,zz);
   if(!(along>0))return null;
   const off=n.p.x-h.center(clamp(zz,0,h.length)),foot=h.rockLimit(off<0?-1:1,zz);
   if(!Number.isFinite(foot))return null;
@@ -3641,17 +3664,37 @@ export function* generateWorldSteps(settings={},options={}){
  // whose soft kinds' gates are open, the landscape's soft ground (hardpan, scree) is joined into its
  // byte by the same soft max, so between the smooth mown line and the rock's jagged edge the ground
  // is the landscape's own and the rough's edge there is the strip's smooth line.
+ // SINCE GENERATOR 139 AT THE HOLES' ENDS TOO (the edge follow-up of 137: before the mown start and
+ // past the green the rough met a formation's rock at the rock's own texel edge, since the line, and
+ // so `footAt`, exists only along the mown length): from the back tee to the fairway's mown start and
+ // past the green, the soft ground is laid round the rock from `footNear` (already a smooth contour
+ // round it) within FOOT.depth of the corridor envelope (`nearest`'s distance, whose centre line
+ // carries straight on past both ends), fading out over FOOT.fade, on every hole, a line or none. It
+ // takes `1 - along` where the strip at the line takes `along`, and the two are ADDED (clamped at 1),
+ // so the strip keeps its full share through the FOOT.along metres where one hands over to the other
+ // (their larger would be half there). Rock bytes are not touched, and the wild ground grows on rough
+ // only, so nothing enters the semi-rough, a tee's apron or a green's collar. The deserts keep 137's
+ // strip (their floor is joined to the rock by its soft max on every texel a box reached). PLACED:
+ // the ends' reach (FOOT.depth, fading over FOOT.fade, from the envelope); the box's ends, FOOT.depth
+ // before the back tee and past the green's semi-rough.
  if(footNear&&bio.carry?.standing&&footCh!=='floor'){
   const {Sx,Sz,ex,ez}=wild,d=wild[footCh],done=new Uint8Array(Sx*Sz),U=FOOT.union;
   for(const h of holes){
-   if(!h.rockLimit)continue;
    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
-   for(let z=0;z<=h.length+4;z+=4)for(const sd of [-1,1]){const zz=Math.min(z,h.length),q=h.toWorld({x:h.center(zz)+sd*(h.width(zz)+s.semiRough+FORMATION_REACH+FOOT.depth+FOOT.fade+4),z:zz});x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
+   const zA=Math.min(0,...Object.values(h.tees||{}).map(t=>t.z))-FOOT.depth,zB=h.length+25+s.fringe+s.semiRough+FOOT.depth;
+   const e0=h.center(0),t0=h.center(1)-e0,eL=h.center(h.length),tL=eL-h.center(h.length-1);
+   for(let z=zA;z<=zB+4;z+=4)for(const sd of [-1,1]){
+    const zz=Math.min(z,zB),zc=clamp(zz,0,h.length),cx=zz>h.length?eL+tL*(zz-h.length):zz<0?e0+t0*zz:h.center(zc);
+    const q=h.toWorld({x:cx+sd*(h.width(zc)+s.semiRough+FORMATION_REACH+FOOT.depth+FOOT.fade+4),z:zz});
+    x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);
+   }
    const i0=Math.max(0,Math.floor(((x0/ex)+1)*.5*Sx)),i1=Math.min(Sx-1,Math.ceil(((x1/ex)+1)*.5*Sx)),j0=Math.max(0,Math.floor(((z0/ez)+1)*.5*Sz)),j1=Math.min(Sz-1,Math.ceil(((z1/ez)+1)*.5*Sz));
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
     const k=j*Sx+i;if(done[k])continue;done[k]=1;
-    const x=((i+.5)/Sx*2-1)*ex,z=((j+.5)/Sz*2-1)*ez,f=footAt(nearest(x,z),k);
-    if(f&&f.fill>0)d[k]=Math.round(255*Math.min(1,smoothMax(d[k]/255,f.fill,U)));
+    const x=((i+.5)/Sx*2-1)*ex,z=((j+.5)/Sz*2-1)*ez,n=nearest(x,z),f=footAt(n,k);
+    const ends=n.h?(1-footAlong(n.h,n.p.z))*footNear[k]*(1-smooth((n.d-FOOT.depth)/FOOT.fade)):0;
+    const v=Math.min(1,(f?.fill??0)+ends);
+    if(v>0)d[k]=Math.round(255*Math.min(1,smoothMax(d[k]/255,v,U)));
    }
   }
  }

@@ -729,7 +729,15 @@ line, and the floor is joined by a soft max to the strip, the rock and the
 waste: the lawn's outer edge is one smooth line, never the rock's own edge. A
 nose's kept bytes blend out over 10 texels (`ROCK_RAG.blend`; it ended in one
 texel, a hook in the lawn's edge where a nose ends) and its rounded front is
-read through the bonus's slope (it stepped a texel at a time).
+read through the bonus's slope (it stepped a texel at a time). **Since
+generator 139** the formation's cut is applied to the even width before a
+fairway's or semi-rough's rounded end (course.js `formationWidth`), so a
+rounded start or end beside a formation curves instead of turning at a corner;
+and on the Badlands and Mountain the soft ground is laid round the rock at both
+ends of every hole too, from the back tee to the mown start and past the green,
+within 24 m of the corridor envelope, so the rough meets it there in a smooth
+line and never the rock's own edge (until 139 the strip ran only from the mown
+start to the green).
 
 ## The world round the holes (generator 55)
 

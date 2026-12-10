@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateWorld, fairwayWidth, ROCK_RAG, DESERT_LAWN, FORMATION_CUT, FORMATION_FLOOR, FORMATION_SLOPE, FORMATION_FLAT, FORMATION_BAND, FORMATION_EASE, FOOT} from '../src/course.js';
+import {generateWorld, fairwayWidth, ROCK_RAG, DESERT_LAWN, FORMATION_CUT, FORMATION_FLOOR, FORMATION_SLOPE, FORMATION_FLAT, FORMATION_BAND, FORMATION_EASE, FOOT, FORMATION_FOOT as FORMATION_FOOT_KIND} from '../src/course.js';
 import {wildAt} from '../src/landforms.js';
 import {HARD_GROUND, CARRY_NOSE_OPEN} from '../src/carry-ground.js';
 
@@ -178,14 +178,18 @@ test('on the Badlands the semi-rough and the fairway stop at the formation\'s fo
  // semi-rough at least FORMATION_BAND wide always wraps it (the owner, 9 December 2026: "B: Always
  // keep a thin band of semi-rough round the fairway; the fairway narrows more").
  const semi = on.settings?.semiRough ?? on.holes[0].settings.semiRough, slack = FORMATION_EASE / 4 + 1e-6;
- let rows = 0, floor = 0, narrowedRows = 0, overRock = 0;
+ let rows = 0, floor = 0, narrowedRows = 0, narrowedAll = 0, overRock = 0;
  for (const h of on.holes) for (let z = (h.mowStart ?? h.fairwayStart ?? 22); z <= h.length; z += 1) for (const side of [-1, 1]) {
   const was = fairwayWidth(h, z, 0, side, true), now = fairwayWidth(h, z, 0, side);
   if (!(was > 0)) continue;
   rows++;
   assert.ok(now <= was + 1e-9 && now >= was * FORMATION_FLOOR - 1e-9, `hole ${h.hole} z ${z}: ${now.toFixed(2)} of ${was.toFixed(2)}`);
   assert.ok(fairwayWidth(h, z, semi, side) - now >= Math.min(semi, FORMATION_BAND) - 1e-6, `hole ${h.hole} z ${z}: the band is ${(fairwayWidth(h, z, semi, side) - now).toFixed(2)} m`);
-  if (now < was - 1e-9) {
+  if (now < was - 1e-9) narrowedAll++;
+  // Since generator 139 the cut comes before the rounded ends (course.js `formationWidth`), so in the
+  // ends (the first and last 12 m, where either cap is under 1) the width is the cut width times the
+  // cap, not the capped width cut: held above (never wider, never under the floor), not to `plain`.
+  if (now < was - 1e-9 && z >= (h.mowStart ?? h.fairwayStart ?? 22) + 12 && z <= h.length - 12) {
    narrowedRows++;
    const lim = h.rockLimit(side, z), plain = Math.max(was * FORMATION_FLOOR, Math.min(was, lim - FORMATION_BAND));
    assert.ok(Math.abs(now - plain) <= slack, `hole ${h.hole} z ${z}: the edge ${now.toFixed(2)} against ${plain.toFixed(2)}`);
@@ -193,7 +197,7 @@ test('on the Badlands the semi-rough and the fairway stop at the formation\'s fo
    if (fairwayWidth(h, z, semi, side) > lim + 1e-6) overRock++;
   }
  }
- t.diagnostic(`badlands: ${rows} rows, ${narrowedRows} narrowed, the floor holds on ${floor}, the band over the line on ${overRock}`);
+ t.diagnostic(`badlands: ${rows} rows, ${narrowedAll} narrowed (${narrowedRows} between the rounded ends), the floor holds on ${floor}, the band over the line on ${overRock}`);
  assert.ok(rows > 0 && floor < narrowedRows, `rows ${rows}, at the floor ${floor}`);
  assert.ok(ROCK_RAG.reach > 0);
 });
@@ -232,6 +236,26 @@ test('the semi-rough follows a formation\'s foot in a smooth line, never on the 
    }
   }
   assert.ok(cut > 0 && steps > 0, `${biome}: the semi-rough cut on ${cut} rows`);
+ }
+});
+
+// THE ROCK IS NOT TOUCHED (generator 139; course.js, the strip at a standing formation's foot): on
+// the Badlands and Mountain the soft ground laid at the line (137) and at both ends of every hole
+// (139) is joined into its own kind's byte only, so wherever neither twin is mown, sand or water, the
+// ground is rock with the step exactly where it is rock without it, the same kind.
+test('on a standing record the strip never moves the rock (the Badlands, Mountain)', t => {
+ const mown = new Set(['semi', 'fairway', 'fringe', 'green', 'tee', 'sand', 'water']);
+ for (const biome of ['badlands', 'mountains']) {
+  const [on, off] = pair(biome);
+  let rock = 0, soft = 0;
+  for (const q of samples(on)) {
+   const a = on.surface(q.x, q.z), b = off.surface(q.x, q.z);
+   if (mown.has(a) || mown.has(b)) continue;
+   if (HARD_GROUND.has(a) || HARD_GROUND.has(b)) { rock++; assert.equal(a, b, `${biome}: ${a} with the step, ${b} without, at ${q.x.toFixed(1)},${q.z.toFixed(1)}`); }
+   else if (a === FORMATION_FOOT_KIND[biome] && b !== a) soft++;
+  }
+  t.diagnostic(`${biome}: ${rock} rock samples alike; the strip laid on ${soft} more`);
+  assert.ok(rock > 0 && soft > 0, `${biome}: rock ${rock}, strip ${soft}`);
  }
 });
 

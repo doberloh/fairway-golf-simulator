@@ -2793,14 +2793,22 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         FAIRWAY), the owner's two circled spots smooth; a Badlands fairway
         beside a formation keeps its band of semi-rough; the map, paint and
         lie agree on the strip of hardpan or desert floor at a formation's
-        foot. **Still there, against "no sharp edges"** (seen by the
-        session on the Badlands, seed FAIRWAY, hole 3, 9 December 2026):
-        before a fairway's mown start the rough still meets a formation's
-        rock jaggedly (the strip of soft ground is laid only from the mown
-        start to the green), and two Badlands fairway starts turn at a
-        corner (29 and 19 degrees a metre) where the formation's cut meets
-        the rounded start. To be fixed in a follow-up generator before part
-        2 is called ready for the owner's look. Loosened, to know: on the
+        foot. **The two edges it left, fixed at generator 139, built and
+        committed, not played** (seen by the session on the Badlands, seed
+        FAIRWAY, hole 3, 9 December 2026): before a fairway's mown start
+        the rough met a formation's rock jaggedly (the strip was laid only
+        from the mown start to the green), and fairway starts turned at a
+        corner where the formation's cut met the rounded start. Since 139
+        the cut comes before the rounded ends (course.js `formationWidth`),
+        and on the Badlands and Mountain the strip is laid at both ends of
+        every hole too (RESEARCH, *The two edges 137 left*): at FAIRWAY 9 /
+        18 holes no rough touches rock at the ends (741 / 1,621 points on
+        the Badlands before), and no formation corner is left on the
+        semi-rough's or the fairway's edge. Left: just past a green the
+        width table steps (up to 45 degrees a metre on Mountain at 18
+        holes, with no formation: the hole's own edge), and one 42-degree
+        bend of the strip's edge on Mountain (a texel's side; the ends test
+        allows 1% of steps past 30 degrees). Loosened, to know: on the
         deserts a tee block's rim may read lawn up to a texel in where it
         meets another hole's ground (tests/ragged-edges allows 1% of block
         points, 2% of lawn points beside a block); the planting still reads
