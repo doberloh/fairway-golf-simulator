@@ -952,7 +952,15 @@ export const SCHEMA_VERSION=52;
 //     holes: hole index 5), Desert Resort's on a seed whose holes meet one; the Badlands' and
 //     Mountain's wild bytes and widths are byte-identical (hashed). The range and built courses do
 //     not move.
-export const GENERATOR_VERSION=141;
+// 142: piece 6, part 3, step 4, the par 3 tees' places (the owner, 6 December 2026: "Make the par
+//     three tees a toggle when setting up a round. They should not render of not turned on"; on
+//     the work page, 9 December 2026: "A: Markers only, on mown ground (nothing shows when off)").
+//     Every generated hole gets `h.shortTee` (short-tees.js `shortTeePlace`, its own stream
+//     ':par3-tees:<hole>'), chosen on the finished course: data only, no ground, paint, planting or
+//     other draw moves. Bumped because a round with the par 3 tees on plays from it, and the
+//     fingerprint now hashes it (every landscape's fingerprint moves for that line alone). The
+//     range and built courses have none and do not move.
+export const GENERATOR_VERSION=142;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

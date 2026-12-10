@@ -327,6 +327,9 @@ function entryFor(p, meta, now) {
  }
  Object.assign(e, {updated: now, me: meta.me, mode: meta.mode, players: meta.players, tee: meta.tee,
   holes: meta.holes, endless: !!meta.endless, finished: !!meta.finished, course: meta.course});
+ // A round from the par 3 tees (short-tees.js; piece 6, part 3, step 5): marked, and only then,
+ // so every other entry is as it was.
+ if (meta.short) e.short = true;
  return e;
 }
 const holeRecord = (e, hole) => (e.card[hole] ||= {});
@@ -422,8 +425,11 @@ const scored = h => h && Number.isFinite(h.score) && Number.isInteger(h.par);
 const ownScore = r => r.mode !== 'scramble';
 // What the handicap is allowed to see: a whole 9 or 18 on a course that has an
 // end, every hole scored with its par and length.
+// A round from the par 3 tees (`short`) is kept and shown but not counted (PLACED: a course of
+// 80- to 150-yard holes is far below the length a handicap system rates; docs/RESEARCH.md, *Part 3,
+// the tees: the par 3 tees*).
 export function qualifies(r) {
- if (r.endless || !ownScore(r) || ![9, 18].includes(r.holes)) return false;
+ if (r.endless || r.short || !ownScore(r) || ![9, 18].includes(r.holes)) return false;
  for (let i = 0; i < r.holes; i++) { const h = r.card[i]; if (!scored(h) || !(h.yards > 0)) return false; }
  return true;
 }

@@ -3126,6 +3126,44 @@ const JOURNEYS = [
    });
   },
  },
+ // THE PAR 3 TEES (short-tees.js; piece 6, part 3, step 5): Play's house rules offer them; a round
+ // with them on starts every golfer on the hole's par 3 place with the hole a par 3 and their
+ // markers drawn, and a shot is played from there.
+ {
+  name: 'short-tees-round',
+  what: 'Play offers the par 3 tees as a house rule; a round with them on starts on the par 3 place, par 3, its markers drawn; a shot plays from there',
+  context: {viewport: {width: 1366, height: 768}},
+  async run(t) {
+   await menuReady(t);
+   await t.step('Play → Endless: a Par 3 tees choice, Full course and Par 3 tees', async () => {
+    // Play opens on the course of the week, which does not offer them; Endless does (and grows
+    // nothing until it is started).
+    await fromMenu(t, 'Endless');
+    await t.page.waitForSelector('#roundShortTees', {state: 'attached', timeout: 10000 * SLOW});
+    const opts = await t.page.evaluate(() => [...(document.getElementById('roundShortTees')?.options || [])].map(o => o.value));
+    if (opts.join() !== 'off,on') throw new Error(`the Par 3 tees choice offers ${JSON.stringify(opts)}`);
+   });
+   await t.step('a round with the par 3 tees starts on the par 3 place, par 3, its markers drawn', async () => {
+    await t.page.evaluate(() => window.lab.course({holes: 9}, {players: [{name: 'Ann', team: 'A', hand: 'RH'}, {name: 'Ben', team: 'A', hand: 'RH', tee: 'red'}], mode: 'stroke', tee: 'blue', shortTees: true}));
+    await t.inPlay(120 * SLOW);
+    const saved = await t.page.evaluate(() => JSON.parse(localStorage.getItem('fairway-round-v1') || 'null')?.round);
+    if (saved?.shortTees !== true) throw new Error(`the saved round's par 3 tees: ${saved?.shortTees}`);
+    if (saved.pars?.[0] !== 3) throw new Error(`the saved round's first par is ${saved.pars?.[0]}`);
+    const s = await t.page.evaluate(() => window.lab.state());
+    if (s.par !== 3) throw new Error(`the hole's par is ${s.par}`);
+    if (!s.shortTee || Math.abs(s.ballAt.x - s.shortTee.x) > 1e-6 || Math.abs(s.ballAt.z - s.shortTee.z) > 1e-6) throw new Error(`the ball is at ${JSON.stringify(s.ballAt)}, the par 3 tee at ${JSON.stringify(s.shortTee)}`);
+    if (!s.shortMarks) throw new Error('the par 3 tees\' markers are not drawn');
+    const hud = await t.page.evaluate(() => document.getElementById('holePar')?.textContent);
+    if (hud !== '3') throw new Error(`the HUD's par reads ${hud}`);
+    await t.page.screenshot({path: path.join(SHOTS, 'short-tees-round.png')});
+   });
+   await t.step('a shot from the par 3 tee', async () => {
+    await t.shot();
+    const s = await t.page.evaluate(() => window.lab.state());
+    if (s.par !== 3) throw new Error(`after the shot the par is ${s.par}`);
+   });
+  },
+ },
  // THE TOUR EDITOR AND A TOUR FILE (the fairway-tour goal): a tour built in
  // the editor and saved; shared as a .fairway-tour; opened again, its
  // contents shown before Add tour, and added.

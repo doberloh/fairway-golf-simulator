@@ -8,6 +8,7 @@ import {outOfBounds} from '../physics.js';
 import {reliefGround} from '../relief-ground.js';
 import {lieAt} from './golfer.js';
 import {strokesFor} from './strokes.js';
+import {parOf, teesOf} from '../short-tees.js';
 
 // The key of a shot: the round, the hole, the seat and the stroke. A mulligan
 // or a reload asks for the same key, and gets the same shot. The stroke is the
@@ -40,8 +41,10 @@ const avoidance = new WeakMap();
 export const PICK_UP_OVER = 5;
 // Never once the ball is on the green: from there it putts out.
 export const shouldPickUp = (round, hole, seat = round.active) => {
- if (round.relief || round.holeComplete || round.mode === 'scramble' || !Number.isFinite(hole?.par)) return false;
- if ((round.strokes?.[seat] ?? 0) < hole.par + PICK_UP_OVER) return false;
+ // The hole's par in this round (short-tees.js: 3 from the par 3 tees).
+ const par = parOf(hole, round);
+ if (round.relief || round.holeComplete || round.mode === 'scramble' || !Number.isFinite(par)) return false;
+ if ((round.strokes?.[seat] ?? 0) < par + PICK_UP_OVER) return false;
  const p = round.positions?.[seat];
  return !p || hole.surface(p.x, p.z) !== 'green';
 };
@@ -99,8 +102,8 @@ export function chooseForTeam(round, hole, golfers) {
 // A whole hole, every seat a computer golfer (`golfers[seat]`). Stops after
 // `limit` actions (PLACED 60) and says so rather than loop for ever.
 export function playHole(round, hole, golfers, {roundKey = '', limit = 60, onTurn = null} = {}) {
- round.pars[round.hole] = hole.par;
- if (!round.teePlaced) round.placeTee(hole.tees);
+ round.pars[round.hole] = parOf(hole, round);
+ if (!round.teePlaced) round.placeTee(teesOf(hole, round));
  let n = 0;
  while (!round.holeComplete && n < limit) {
   if (round.scrambleSelection) { chooseForTeam(round, hole, golfers); n++; continue; }

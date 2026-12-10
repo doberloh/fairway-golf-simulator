@@ -105,6 +105,14 @@ this machine with `lab.relay(url)`, a console hook no player reaches.
 
 ## What an online round does differently (PLACED)
 
+- **The par 3 tees travel with the round** (piece 6, part 3, step 5;
+  generator 142; not yet played online): `shortTees` is a field of the
+  round, which goes to every guest whole in `start` and `state`
+  (protocol.js `roundForGuests` and `guestRound` keep every field), so a
+  guest plays every hole from its par 3 place, par 3, and draws the markers
+  at its own hole start (main.js `loadCourse`). Nothing on the wire changed
+  shape, and a guest on another version is refused at the door, so no copy
+  meets a switch it does not know.
 - No mulligans, free drops or group changes once it starts -- except
   dropping in, below.
 - Not autosaved: a round of several machines cannot be carried on alone.

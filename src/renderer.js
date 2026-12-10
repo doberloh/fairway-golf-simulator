@@ -16,6 +16,10 @@ import {greenHeatTile} from './green-map.js';
 import {createGreenReading} from './green-reading.js';
 import {greenGradient} from './course-plan.js';
 import {TEE_COLOURS} from './tees.js';
+import {SHORT_TEE_COLOUR} from './short-tees.js';
+// The par 3 tees' markers stand this many metres either side of the place (PLACED: inside the
+// 2.5 m of fairway short-tees.js asks of the place on each side).
+const SHORT_MARKER_HALF=2;
 import {greenDistance} from './course.js';
 import {worldOf,biomeOf} from './biomes.js';
 import {clubhouseModel} from './clubhouse.js';
@@ -2839,6 +2843,51 @@ export class GolfView{
   mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
   this.group.add(mesh);this.resources.push(g,mat);
  }
+ // THE PAR 3 TEES' MARKERS (short-tees.js; piece 6, part 3, step 5; the owner, 9 December 2026:
+ // "A: Markers only, on mown ground (nothing shows when off)"). Drawn only for a round with them
+ // on: a pair at each hole's par 3 place, squared to the green, SHORT_MARKER_HALF m either side of
+ // it, in orange (SHORT_TEE_COLOUR). Their own group -- one instanced mesh a model part and one for
+ // its ink, as flushFurniture draws furniture (a ball where the build has no model) -- made when
+ // switched on and taken away when off. The batched furniture is flushed once at build and a world
+ // is kept across rounds, so this is asked at every hole's start (main.js loadCourse) rather than
+ // built with the course. Nothing else on the course changes, on or off.
+ setShortTees(world,on){
+  const have=this.shortTeeMarks;
+  if(have&&(!on||have.world!==world||have.group.parent!==this.group)){
+   have.group.parent?.remove(have.group);
+   have.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
+   for(const r of have.own)r.dispose();
+   this.shortTeeMarks=null;
+  }
+  if(!on||this.shortTeeMarks||!world?.holes)return;
+  const at=[];
+  for(const h of world.holes){
+   const p=h.shortTee;if(!p||!h.toWorld||!h.height)continue;
+   const g=h.green??h.pin,dx=g.x-p.x,dz=g.z-p.z,len=Math.sqrt(dx*dx+dz*dz)||1,ux=dx/len,uz=dz/len;
+   for(const side of [-1,1]){const x=p.x+uz*side*SHORT_MARKER_HALF,z=p.z-ux*side*SHORT_MARKER_HALF,q=h.toWorld({x,z});at.push({x:q.x,y:h.height(x,z),z:q.z});}
+  }
+  if(!at.length)return;
+  const group=new T.Group(),own=[],o=new T.Object3D();
+  const place=(geometry,material,height,lift)=>{
+   const m=new T.InstancedMesh(geometry,material,at.length);
+   at.forEach((p,i)=>{o.position.set(p.x,p.y+lift,p.z);o.scale.setScalar(height);o.updateMatrix();m.setMatrixAt(i,o.matrix);});
+   m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();return m;
+  };
+  const parts=this.style==='cartoon'&&modelParts('Blender_TeeMarker_1');
+  const colours={accent:SHORT_TEE_COLOUR,bark:'#4f4a44'};
+  if(parts)for(const p of parts){
+   const mat=this.surfaceMaterial(colours[p.role]??'#ffffff',{vertexColors:p.painted});own.push(mat);
+   const m=place(p.geometry,mat,.11,0),ink=place(p.geometry,this.inkMaterial(.11),.11,0);
+   m.castShadow=m.receiveShadow=true;ink.castShadow=ink.receiveShadow=false;group.add(m,ink);
+  }else{
+   const geo=new T.SphereGeometry(.085,12,8),mat=this.surfaceMaterial(SHORT_TEE_COLOUR);own.push(geo,mat);
+   const m=place(geo,mat,1,.085);m.castShadow=m.receiveShadow=true;group.add(m);
+  }
+  this.group.add(group);this.shortTeeMarks={world,group,own};
+  // Their materials take the cascades, the mist and the cloud shade as everything built with the
+  // course did (idempotent for what is already registered).
+  this.registerCascadeMaterials();
+ }
  addHoleDetails(h){
   const group=this.group;
   // Kept so the range's green can be moved without rebuilding the world. Every
@@ -4733,7 +4782,8 @@ function mapOnScreen(canvas){
  if(!mapsWatched.has(canvas)){mapsWatched.add(canvas);new IntersectionObserver(es=>{for(const e of es)canvas.mapOnScreen=e.isIntersecting;}).observe(canvas);}
  return canvas.mapOnScreen;
 }
-export function drawMap(canvas,course,position,candidates=[],full=false,camera=null,aimPoint=null,time=0){
+// `shortTees`: the round plays the par 3 tees (short-tees.js), so each hole's par 3 tee is drawn.
+export function drawMap(canvas,course,position,candidates=[],full=false,camera=null,aimPoint=null,time=0,shortTees=false){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,world=course.world;
  // THE BASE COAT IS WHAT YOU SEE AROUND THE HOLE, so it has to be ground.
  // `mapWater` is the colour BEYOND the generated land -- sea on the island,
@@ -4873,6 +4923,9 @@ export function drawMap(canvas,course,position,candidates=[],full=false,camera=n
   for(const p of hole.ponds){ctx.fillStyle='#70a6aa';ctx.beginPath();for(let i=0;i<64;i++){const v=ovalRadius(p,i/64*TAU),q=to(p.x+v.x,p.z+v.z,hole);i?ctx.lineTo(...q):ctx.moveTo(...q);}ctx.closePath();ctx.fill();}
   for(const p of hole.bunkers){ctx.fillStyle='#efe0b9';ctx.beginPath();for(let i=0;i<64;i++){const v=ovalRadius(p,i/64*TAU),q=to(p.x+v.x,p.z+v.z,hole);i?ctx.lineTo(...q):ctx.moveTo(...q);}ctx.closePath();ctx.fill();}
   for(const[name,t]of Object.entries(hole.tees)){const q=to(t.x,t.z,hole);ctx.fillStyle=TEE_COLOURS[name];ctx.beginPath();ctx.arc(...q,full?1.8:3,0,TAU);ctx.fill();}
+  // The par 3 tee (short-tees.js), only for a round that has them on: an orange dot, a little
+  // larger, so the tee the group plays from stands out.
+  if(shortTees&&hole.shortTee){const q=to(hole.shortTee.x,hole.shortTee.z,hole);ctx.fillStyle=SHORT_TEE_COLOUR;ctx.beginPath();ctx.arc(...q,full?2.4:4,0,TAU);ctx.fill();}
   // The disc is the green, so it is drawn around the green's centre; the number
   // that labels the hole goes with it.
   const centre=hole.green??hole.pin;

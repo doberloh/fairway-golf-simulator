@@ -33101,6 +33101,81 @@ the box's ends (FOOT.depth before the back tee and past the green's
 semi-rough); the sum in place of the larger; the ends test's allowance (1% of
 steps past 30 degrees, none past 60).
 
+#### Part 2's closing measurements, and the tee steps' frames (10 December 2026)
+
+One job a part (AGENTS.md, *done at speed*). `tools/frame-ab.mjs`, three
+rounds, 400 frames after 600 of settling, four spots (tee 1, tee 4, tee 7, the
+overview), seed FAIRWAY, 9 holes, noon; the figure is the best-load line, the
+card's work a frame in ms, B against A, the mean of the four spots. Nothing
+else ran beside a sitting. A run here scatters about 2%, so under 2% is level.
+
+**Part 2 whole: the end of part 1 (generator 130, `bench/ab/6-130`) against
+generator 137 (`bench/ab/6-137`).** Measured 9 December 8:30 to 9:40 pm
+(Desert Mountain, Badlands) and 10 December 2:44 to 4:07 am (the rest).
+
+| landscape | Ultra | High | Medium | Low | Phone |
+|---|---|---|---|---|---|
+| Desert Mountain | +2.0% (1.97 to 2.01) | +2.1% | +0.2% | +0.8% | -21.8%, disturbed |
+| Badlands | +2.3% (2.08 to 2.13) | +2.1% | +1.0% | +1.4% | 0.0% |
+| Classic Parkland | +1.0% (2.19 to 2.21) | +1.6% | +1.7% | 0.0% | +15.0%, disturbed |
+| Pacific Northwest | +2.0% (3.27 to 3.33) | +2.3% | +1.1% | +2.1% | +3.0% |
+| Mountain | +1.3% (2.75 to 2.79) | +1.4% | +2.5% | +3.2% | +1.0% |
+| Desert Resort | +0.7% (2.44 to 2.46) | +4.2% | +1.7% | +3.9% | +8.9%, disturbed |
+
+So part 2 is a slowdown of about 1 to 2.5% on Ultra and High, and up to 4% on
+a tier here and there (Desert Resort on High and Low, Mountain on Low). None
+is near the 10% line (PLACED) that stops a step. Noted for the owner's total,
+not chased.
+
+**The Phone readings marked disturbed are not readings of the change.** The
+test, the same for each: on the Phone tier the card is 30 to 55% busy and
+slows its own clock, and where the best-load line and the whole frame of the
+same run disagree by more than the run's scatter, the best-load line is not
+trusted. Classic Parkland: best-load +15.0%, whole frame 0.95 to 0.97 ms
+(+2.6%), one spot (the overview) carrying +37% and another 0%, and the same
+build (137) read 0.38 there and 0.35 an hour later. Desert Resort: best-load
++8.9%, whole frame 1.13 to 1.15 ms (+2.2%). Desert Mountain, part 2: best-load
+-21.8%, whole frame 1.07 to 1.02 ms (-4.7%). Desert Mountain, the tee steps
+(the table below): best-load +5.1%, whole frame 0.95 to 0.97 ms (+2.6%). The
+whole-frame lines say 2 to 3% slower on the Phone tier on three of the four,
+which is believable and small; none is written as faster, slower or level
+until the second run that all four are owed.
+
+**The tee steps and the desert lawn fix: generator 137 against 141
+(`bench/ab/6-141`: the complexes at 138, the edge fix at 139, the tees set into
+the land at 140, the desert lawn beside a formation at 141).** Measured 10
+December 4:07 to 5:13 am.
+
+| landscape | Ultra | High | Medium | Low | Phone |
+|---|---|---|---|---|---|
+| Classic Parkland | -0.4% (2.23 to 2.22) | -0.7% | -1.5% | +0.4% | -2.9% |
+| Seaside Links | +5.0%, disturbed | -18.0%, disturbed | 0.0% | -0.4% | 0.0% |
+| Desert Mountain | +2.6% (2.01 to 2.07) | +2.2% | +1.1% | +2.0% | +5.1%, disturbed |
+
+Classic Parkland is level on every tier: the ground shader's longer tee loop
+(the pad's half-width and corner, the `teeOwn` flag) costs nothing that can be
+measured. Desert Mountain is 2 to 2.6% slower on Ultra, High and Low, on top
+of part 2's 2%; which of the four steps does it is not traced (141 gave the
+lawn back beside the formations, which is more grass drawn; that is a guess,
+not a measurement). Seaside's Ultra and High runs had the card off full load
+for one build and not the other (A at 62 to 79% busy on High, B at 69 to 96%
+on Ultra), so they say nothing and are owed a second run; its other three
+tiers are level.
+
+**The wait for an 18-hole course, part 2** (`tools/gen-time.mjs`, three seeds,
+seconds, generator 130 to 135, the copy at 130 run first on a machine about a
+quarter slower than the morning's): Redwood Coast 6.47 to 7.00, Badlands 6.80
+to 6.82, Classic Parkland 6.28 to 7.01, Southern Pines 5.44 to 5.60, Lowcountry
+and Gulf 7.41 to 8.00, Hawaiian Resort 5.22 to 5.30, Desert Mountain 5.87 to 7.45,
+Desert Resort 5.63 to 7.02, Pacific Northwest 6.96 to 7.38, California Coast
+6.45 to 7.07, Seaside Links 6.55 to 6.93, Mountain 7.05 to 7.39, Prairie &
+Sand Hills 5.39 to 5.57, Florida Palms 5.62 to 5.89, Northern Woods 7.25 to
+7.89. The deserts grew
+most (about a second and a half: the lawn's edge and the formation's foot are
+read a row at a time); every one is far inside the 30 seconds the owner allows.
+Generators 136 to 141 are not in these figures; the tee steps' wait was read
+at 140 (5.1 to 8.9 s) and the whole is measured again at part 3's end.
+
 #### Part 3, the tees: the figures before
 
 Taken on 9 December 2026 at generator 136, before the tee rework changes anything, over all
@@ -33326,6 +33401,72 @@ landscapes, seeds S1 to S5; before at c96dc3ad, generator 139):
 - The bench's `teeCollarTilted` reads a complex's collar from the plane fitted to it (residual 0.5 m,
   the plane at most 1.5%, PLACED) and a tier's only to its flat top's edge; `LiftAtCap` reads
   `TEE_LIFT_CAP`. The collar-area and tilt lines are not like for like with the before figures.
+
+#### Part 3, the tees: the par 3 tees (steps 4 and 5, generator 142)
+
+Written 10 December 2026 (src/short-tees.js; course.js at the end of `generateWorldSteps`; game.js
+`Round` `shortTees`; main.js `holePar`, `playTees`; renderer.js `setShortTees`; ai/play.js; rival.js;
+profile.js `qualifies`). **Built, not run, not played**: every figure below is a placed number, not
+a measurement. The owner's words: 6 December 2026, in chat, "Make the par three tees a toggle when
+setting up a round. They should not render of not turned on"; on the work page, 9 December 2026, of
+how they look, "A: Markers only, on mown ground (nothing shows when off)", and of who plays them, "A:
+The whole round: everyone plays the par 3 tees, par 3 on every hole". Generated courses keep three
+sets; the par 3 tees are a fourth, only for a round that has them on. The Builder keeps its six and
+is not changed; a built course has none.
+
+- **The place** (`shortTeePlace`), one a hole, data only (`h.shortTee`, the hole's frame): chosen on
+  the finished course, after planting, reading the world's own `surface`, so nothing it reads can
+  move under it and nothing else moves for it (no pad, paint, earthwork or planting; its own stream
+  `':par3-tees:<hole>'`, one draw). On a par 4 or 5 and a par 3 whose red tee is over 150 yd, a
+  spot on the centre line `SHORT_TEES.yards` 80 to 150 yd from the green's centre along the line
+  (PLACED: a short course of about 1,800 to 2,300 yd an 18; the card's measure, metre steps along
+  the line), the drawn target first, then 5 yd steps (`step`, PLACED) out to both ends. It must be
+  `'fairway'` at the place and `half` 2.5 m either side across the line (where its markers stand;
+  PLACED), at least `pastRed` 10 m ahead of the red marker (PLACED); the straight line to the green
+  free of `'water'` and `'sand'` (walked every 2 m, `sample`), and of any standing tree of the hole's
+  own (1.5 m tall or more) whose crown comes within its radius plus `treeClear` 0.5 m of it (PLACED).
+  `rule` 'line': the line mown all the way (fairway, fringe, green) and `seen` 0.5 or more of the
+  green seen (`landingView` with the green as the zone, a par 3's; PLACED); else 'open': the clean
+  spot seeing most of the green; else 'carry': the first spot on fairway whose line crosses water or
+  sand (or a tree; one clean of trees first), as many real par 3s play over a hazard (PLACED: one
+  bunker or pond on the last stretch to the green fails every candidate's line); else, only when no
+  fairway spot in range exists at all, 'red' (on a par 4 or 5 a long "par 3": tests/short-tees fails
+  on one). **A par 3 whose red tee is 150 yd or less, or with no
+  fairway (`par3Mow` 'none')**: the red tee, `redAhead` 2 m ahead of its marker where that is still
+  tee (PLACED, so the two pairs of markers are apart). A tree of a neighbouring hole is not read
+  (only the hole's own `h.trees`), and the sight line reads the ground only. How many places fall
+  to each rule on all fifteen landscapes is not counted yet (tests/short-tees prints a count over
+  four).
+- **The rule** (`parOf`, `teesOf`, `yardsOf`, `roundHole`): a round with `shortTees` on plays every
+  hole with a place as a par 3 (`SHORT_PAR`), every golfer from the place whatever set they carry
+  (`teesOf` hands every set's name the place, so `placeTee`, `setPlayers` and `teeOn` work
+  unchanged and the round's `tee` stays one of the six sets); a hole without a place (a built
+  course, the range) plays as itself, par and tees together. Par 27 a nine, 54 an eighteen.
+- **No first-stroke lie rule**: the place is always on fairway (or a tee), and `lieFactor` is 1 and
+  the flyer loss nothing on both, so a shot from it flies as from a tee. The computer golfers choose
+  no driver off fairway (ai/golfer.js), which at 80 to 150 yd changes nothing.
+- **Where it is offered** (`shortTeesAllowed`, PLACED): a new or saved generated course, Surprise me
+  and Endless; not the course of the week (its bests compare like with like), a tour event (its
+  field is drawn from the full course), a round with a goal (Sudden death, Bogey-free nine: the
+  same test for everyone), a built course or the range. Only 'water' and 'sand' count as trouble
+  on the line; rock, scree, heather and the other natural grounds only make the line unmown
+  ('open'). A friend's challenge carries
+  the switch in its rules (`short`, written only when on, so every other code is byte for byte as
+  before) and the friend plays the challenger's.
+- **Handicap**: strokes in the round from net.js's yardage formula on the place's yards (no new
+  number). **Not counted toward the sim handicap index** (profile.js `qualifies`; PLACED): a course
+  of 80- to 150-yard holes is far below the length a handicap system rates. The World Handicap
+  System's minimum length for a rated course was NOT fetched in this pass (no network was used);
+  its figure is owed here, with its source, before it is quoted anywhere.
+- **Achievements**: read par 3 as every other reader does; "Par-3 Sweep" (birdie every par 3 in a
+  round) then asks a birdie on every hole of a par 3 round (PLACED; the option not taken: count only
+  the course's own par 3s).
+- **The markers**: a pair at each place, `SHORT_MARKER_HALF` 2 m either side across the line to the
+  green (renderer.js; PLACED), the tee-marker model in `SHORT_TEE_COLOUR` orange (PLACED: a colour no
+  set uses), one instanced mesh a model part and one for its ink, made only when a round has them
+  on. **Frames not measured** (two to four draw calls when on, none when off).
+- **The wait**: one `shortTeePlace` a hole at the end of generation, up to 15 candidates, each a
+  line walk and one `landingView` of the green: not measured.
 
 ### Tee complexes
 

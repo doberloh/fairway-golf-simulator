@@ -202,6 +202,9 @@ export function rulesOf(round, seat, settings = {}, input = 'monitor', {weatherR
   weather,
   ...(weather !== 'steady' ? {weatherRound: isRoundId(weatherRound) ? weatherRound : String(round.uid), weatherSeat: seat} : {}),
   ...windRules(settings),
+  // THE PAR 3 TEES (short-tees.js; piece 6, part 3, step 5): carried only when on, so a code from
+  // any other round is byte for byte the code it always was. The friend plays them too.
+  ...(round.shortTees === true ? {short: true} : {}),
  };
 }
 // The wind as the rules carry it: nothing for today's old wind or for none.
@@ -229,7 +232,7 @@ const safeTurf = t => { try { return turfConfig(t); } catch { return turfConfig(
 export function describeRules(r, all = false) {
  const t = r.turf || {}, weather = weatherChoice(r.weather);
  return [
-  ['Tees', `${r.tee[0].toUpperCase()}${r.tee.slice(1)}`],
+  ['Tees', r.short === true ? 'Par 3 tees' : `${r.tee[0].toUpperCase()}${r.tee.slice(1)}`],
   ['Putting', puttingText(r.putting)],
   ['Out of bounds', r.ob === 'e5' ? 'two-stroke drop (Local Rule E-5)' : 'stroke and distance'],
   ['Lie penalty on monitor shots', r.lie ? 'on' : 'off'],
@@ -369,7 +372,9 @@ export function readRivalCode(code) {
    ...(Number.isInteger(q.weatherSeat) && q.weatherSeat >= 0 && q.weatherSeat < 4 ? {weatherSeat: q.weatherSeat} : {})} : {}),
   // The challenger's wind (step C6), each number in its bounds or today's old
   // one; none carried is 4 mph toward 65 degrees, and stays absent.
-  ...windRules(q)};
+  ...windRules(q),
+  // The challenger's par 3 tees (short-tees.js), only when they played them.
+  ...(q.short === true ? {short: true} : {})};
  // With weather, each shot's stroke follows its numbers (step C5d).
  const strokes = withStrokes(rules) ? [] : null;
  let shots;

@@ -34,6 +34,7 @@ import {TIME_RATES,RATE_LABELS,PRESETS,formatClock,phaseName,PHASE_ICONS,solarSt
 import {generateCourse,generateWorld,generateWorldSteps,DEFAULT_COURSE,BIOMES} from './course.js';
 import {makeGridPool} from './gen-pool.js';
 import {Round,playsWith,FORMATS} from './game.js';
+import {parOf,teesOf,shortOn,shortTeesAllowed} from './short-tees.js';
 import {PLAY_ORDERS,validPlayOrder} from './play-order.js';
 import {XP,XP_MULT,levelOf,holeXp,holeXpParts,shotXpParts,sumParts,onTheNumber,roundXp,withMult,award,takeBack,hasOnNumber,dailyXp,rangeXp,challengePay,CHALLENGE_PAY} from './progression.js';
 import {loadProfiles,storeProfiles,addProfile,renameProfile,setMainProfile,deleteProfile,removeRound,findProfile,exportProfiles,importProfiles,profileByName,mainProfile,tallyShot,tallyMulligan,syncHole,profileSummary,sameGolfer,COUNTERS,BESTS,SCORE_TYPES,roundTotals,qualifies,MAX_PLAYER_NAME,setProfileBag,adoptDistances,setProfileMeter,meterDifficulty,setProfilePlay,setProfileWorn,playingIndex,gainedSummary} from './profile.js';
@@ -532,7 +533,7 @@ const CONDITIONS_KEY='fairway-conditions-v1';
 let playerTurf=(()=>{try{return turfConfig(JSON.parse(localStorage.getItem(CONDITIONS_KEY)||'null')||{});}catch{return turfConfig();}})();
 const conditionsNow=()=>{try{return turfConfig(settings.turf??playerTurf);}catch{return playerTurf;}};
 const keepConditions=turf=>{playerTurf=settings.turf=turfConfig(turf);try{localStorage.setItem(CONDITIONS_KEY,JSON.stringify(playerTurf));}catch{}};
-const saveRules=()=>{try{localStorage.setItem(RULES_KEY,JSON.stringify({outOfBounds:Round.defaultOutOfBounds,monitorLie:Round.defaultMonitorLie,playOrder:Round.defaultPlayOrder,cpuWatch,caddie:caddieMode,wind:windPick,weather:weatherPick,season:seasonPick}));}catch{}};
+const saveRules=()=>{try{localStorage.setItem(RULES_KEY,JSON.stringify({outOfBounds:Round.defaultOutOfBounds,monitorLie:Round.defaultMonitorLie,playOrder:Round.defaultPlayOrder,shortTees:shortTeesPick,cpuWatch,caddie:caddieMode,wind:windPick,weather:weatherPick,season:seasonPick}));}catch{}};
 // THE WEATHER GROUP'S TWO CHOICES (piece 2, step C6, build step 4): the
 // wind's level (settings-schema.js WIND_LEVELS, Light at first) and the
 // weather (weather.js: 'steady' Settled or 'changing' Changing), kept with
@@ -559,8 +560,12 @@ let cpuWatch=DEFAULT_WATCH,cpuTimer=0,cpuTurnKey='';
 // one on a launch monitor (PLACED: a monitor golfer has a real bag in hand) --
 // 'on' or 'off'. Kept with the round rules.
 let caddieMode='auto';
+// THE PAR 3 TEES (short-tees.js; piece 6, part 3, step 5): the group's last choice, offered again
+// when the next round is set up, kept with the round rules. Off at first. It is not the Round's
+// default: a saved round keeps its own, and one from before them is off.
+let shortTeesPick=false;
 const cpuGolfers=new Map();
-try{const r=JSON.parse(localStorage.getItem(RULES_KEY)||'null');if(WATCH.some(([k])=>k===r?.cpuWatch))cpuWatch=r.cpuWatch;if(['auto','on','off'].includes(r?.caddie))caddieMode=r.caddie;if(WIND_LEVELS.some(l=>l.id===r?.wind))windPick=r.wind;if(['steady','changing'].includes(r?.weather))weatherPick=r.weather;seasonPick=roundSeason(r?.season);}catch{}
+try{const r=JSON.parse(localStorage.getItem(RULES_KEY)||'null');if(typeof r?.shortTees==='boolean')shortTeesPick=r.shortTees;if(WATCH.some(([k])=>k===r?.cpuWatch))cpuWatch=r.cpuWatch;if(['auto','on','off'].includes(r?.caddie))caddieMode=r.caddie;if(WIND_LEVELS.some(l=>l.id===r?.wind))windPick=r.wind;if(['steady','changing'].includes(r?.weather))weatherPick=r.weather;seasonPick=roundSeason(r?.season);}catch{}
 let settings={...DEFAULT_COURSE,style:'cartoon'},round=new Round(),course,world,worldKey='',view,aim=0,shotShape={...DEFAULT_SHAPE},swing=null,flight=null,latest=null,ws=null,monitorConnected=false,armed=false,armSwitch=false,monitorDevice=null,panel=null,toastTimer,keys=new Set(),gamepadLast=[],lastTick=performance.now();
 // The 1.0 lobby's course colours, and launch monitor setup's redraw, while open.
 // CARD PICTURES (the 1.0 polish; they were tiny turning 3D models, round 14):
@@ -650,11 +655,20 @@ function profileOf(player){
 function profileMeta(seat){
  if(rangeMode||!course)return null;
  return {id:round.uid,me:seat,mode:round.mode,players:round.players.length,tee:round.tee,holes:round.endless?null:round.holes,endless:round.endless,finished:round.finished,
+  // A round from the par 3 tees (short-tees.js): kept in the history, not counted in the
+  // handicap index (profile.js `qualifies`).
+  ...(shortOn(course,round)?{short:true}:{}),
   // The recipe for "Replay this course": generation settings for a course,
   // the run's seed for an endless one, whose holes are grown from it.
   course:{name:playingCourseName(),settings:round.endless?null:courseSettings(settings),seed:round.endless?round.seed:settings.seed,biome:settings.biome,generator:round.endless?GENERATOR_VERSION:generatorFor(settings),schema:SCHEMA_VERSION}};
 }
-const holeFacts=()=>({index:round.hole,par:course.par,yards:Math.round(course.tees?.[round.tee]?.yards||0)});
+// THE PAR 3 TEES (short-tees.js; piece 6, part 3, step 5): a hole's par and tees IN THIS ROUND,
+// read through one place. With the round's par 3 tees on, every hole is a par 3 played from its
+// par 3 place by every golfer; off (and on a hole with no place: a built course, the range), the
+// hole is itself. Every read of a hole's par or tees for play goes through these two.
+const holePar=h=>parOf(h,round);
+const playTees=h=>teesOf(h,round);
+const holeFacts=()=>({index:round.hole,par:holePar(course),yards:Math.round(playTees(course)?.[round.tee]?.yards||0)});
 // STROKES GAINED ON THIS HOLE for a seat (strokes-gained.js), from the shot
 // log the friend's challenge keeps: each shot from where it was struck to
 // where the next was (a drop in between is a penalty stroke), the last holed.
@@ -668,7 +682,7 @@ function holeGainedFor(seat){
   const dropped=next&&Math.hypot(next.s[1]/1000-ex,next.s[2]/1000-ez)>.5;
   const to=holed?null:next?at(next.s[1]/1000,next.s[2]/1000):at(ex,ez);
   return {from:at(fx,fz),to,penalty:dropped?1:0};});
- return holeGained(shots,course.par);
+ return holeGained(shots,holePar(course));
 }
 // THE CARD, COPIED INTO EVERY GOLFER'S HISTORY. save() runs whenever the round
 // changes -- a shot, a scramble choice, a mulligan, a golfer joining -- so a
@@ -688,7 +702,7 @@ function syncProfile(){
  const was=new Map(rows.map(r=>[r.prof.id,levelOf(r.prof.xp).level]));
  for(const r of rows){
   const h=r.prof.rounds.find(e=>e.id===round.uid)?.card?.[round.hole]||{},before=r.prof.xp||0,items=[];
-  const parts=Number.isFinite(r.score)?holeXpParts({strokes:r.score,par:course.par,fairway:!!h.fairway,gir:!!h.gir}):[],mult=xpMult(r.seat);
+  const parts=Number.isFinite(r.score)?holeXpParts({strokes:r.score,par:holePar(course),fairway:!!h.fairway,gir:!!h.gir}):[],mult=xpMult(r.seat);
   const got=award(r.prof,`${round.uid}:h${round.hole}`,withMult(sumParts(parts),mult));
   // A hole paid in full is told part by part; a re-scored one (a mulligan, a
   // decimal putting change) as one line.
@@ -703,7 +717,7 @@ function syncProfile(){
   // up-and-down from sand -- and, once the round is over, the round's.
   const earned=[],prog=(r.prof.progress||=blankProgress());
   if(Number.isFinite(r.score)){
-   earned.push(...holeAchievements({score:r.score,par:course.par}));
+   earned.push(...holeAchievements({score:r.score,par:holePar(course)}));
    if(sandSave(h.sand,r.score)&&markOnce(prog,`${round.uid}:h${round.hole}:sand`))r.prof.counters.sandSaves=(r.prof.counters.sandSaves||0)+1;
   }
   if(round.finished&&!round.endless&&markOnce(prog,`${round.uid}:done`)){
@@ -904,7 +918,7 @@ function placeForTurn(from=null){
  // Bingo Bango Bongo: every golfer's ball where it lies (the engine keeps them).
  if(c.def.order==='holes'){const st=c.play,tee=st.spots[Math.min(st.h,st.spots.length-1)];round.positions=round.players.map((_,s)=>{const q=st.pos?.[s]||tee;return {x:q.x,z:q.z};});}
  if(p)round.positions[seat]={x:p.x,z:p.z};
- else if(!rangeMode){const tee=teeOn(course.tees,round.teeOf(seat))||Object.values(course.tees)[0];round.positions[seat]={x:tee.x,z:tee.z};}
+ else if(!rangeMode){const tee=teeOn(playTees(course),round.teeOf(seat))||Object.values(playTees(course))[0];round.positions[seat]={x:tee.x,z:tee.z};}
  round.active=seat;round.teePlaced=true;round.strokes[seat]=c.def.order==='spotOut'||c.def.order==='holes'?t.strokes:0;
  const at=round.positions[seat];
  c.aimAt=t.target?{x:t.target.x,z:t.target.z}:t.zone?{...t.zone}:typeof t.call==='number'?{x:at.x,z:at.z+t.call*YARD}:null;
@@ -1474,12 +1488,14 @@ function loadCourse(){
  if(!rangeMode)warmLeaves(course);
  // What the hole was worth is recorded now, because the landscape behind it is
  // thrown away the moment the next one grows and the scorecard still needs par.
- round.pars[round.hole]=course.par;
+ round.pars[round.hole]=holePar(course);
+ // The par 3 tees' markers (renderer.js `setShortTees`): drawn only when the round has them on.
+ view.setShortTees?.(world,shortOn(course,round));
  // The hole's sky, set here at the hole's start and nowhere else (TODO's
  // "Traps owed by C5 and C6": a change of cover retakes every pond's sky
  // picture, so it may only change behind a hole's start).
  view.weather=skyForHole();
- round.placeTee(course.tees);view.setPutting(round.putting);latest=null;showStandingResult();setUpTurn();if(activeRival())view.setShotHistory?.(visibleTrails());updateExplorer();requestAnimationFrame(updateExplorer);save();
+ round.placeTee(playTees(course));view.setPutting(round.putting);latest=null;showStandingResult();setUpTurn();if(activeRival())view.setShotHistory?.(visibleTrails());updateExplorer();requestAnimationFrame(updateExplorer);save();
 }
 function updateExplorer(){
  const free=view.config.mode==='free';$('world').dataset.artDirection=settings.style;$('map').setAttribute('aria-label',free||view.config.mode==='overview'?'Whole course map; click to fly':'Hole map; click to aim');$('world').classList.toggle('exploring',free);$('rhFly')?.setAttribute('aria-pressed',String(free));$('exploreBar').hidden=!free;
@@ -1491,8 +1507,8 @@ function updateExplorer(){
  if(onGreen())$('mapTitle').textContent='GREEN · CONTOURS';
  {const z=$('map')?.mapNav?.zoom??1;
   if(z>1.02)$('mapTitle').textContent+=` · ${z.toFixed(1)}×`;}
- $('exploreHole').innerHTML=world.holes.map(h=>`<option value="${h.hole}">Hole ${h.hole+1} · Par ${h.par}</option>`).join('');$('exploreHole').value=round.hole;$('exploreHole').__dd?.refresh();
-  drawMap($('map'),flight?.replay?view.course:course,flight?.replay?lastShot.shot.origin:round.position,round.candidates,['free','overview'].includes(view.config.mode),view.camera.position,flight||dropState||computerUp()?null:aimPoint,view.elapsed);
+ $('exploreHole').innerHTML=world.holes.map(h=>`<option value="${h.hole}">Hole ${h.hole+1} · Par ${holePar(h)}</option>`).join('');$('exploreHole').value=round.hole;$('exploreHole').__dd?.refresh();
+  drawMap($('map'),flight?.replay?view.course:course,flight?.replay?lastShot.shot.origin:round.position,round.candidates,['free','overview'].includes(view.config.mode),view.camera.position,flight||dropState||computerUp()?null:aimPoint,view.elapsed,!!round?.shortTees);
 }
 
 function distance(){return Math.hypot(round.position.x-course.pin.x,round.position.z-course.pin.z);}
@@ -1520,7 +1536,8 @@ const PIN_ATTEND_M=3;
 function ensureNet(){
  if(!round.handicaps||!world?.holes?.length||round.endless)return;
  if(round.net&&round.net.strokes.length===round.players.length&&round.net.strokes.every(r=>r.length))return;
- const holes=world.holes.slice(0,round.holes).map(h=>{const t=h.tees?.[teeFor(round.tee,Object.keys(h.tees||{}))];return {par:h.par,yards:Math.round(t?.yards||h.length/YARD||0)};});
+ // (With the par 3 tees on, each hole's par 3 and the yards from its par 3 place: short-tees.js.)
+ const holes=world.holes.slice(0,round.holes).map(h=>{const t=playTees(h)?.[teeFor(round.tee,Object.keys(h.tees||{}))];return {par:holePar(h),yards:Math.round(t?.yards||h.length/YARD||0)};});
  // An online guest's index is the one their own device worked out and
  // brought with them (online/protocol.js cleanGolfer): the host has no
  // profile of theirs to read it from.
@@ -1538,7 +1555,7 @@ function adaptOpponents(){
  const seats=round.players.map((p,i)=>i).filter(i=>round.players[i].cpu?.level==='adaptive');if(!seats.length)return;
  const me=round.players.findIndex(p=>!isComputer(p)&&profileOf(p));if(me<0)return;
  const prof=profileOf(round.players[me]),idx=playingIndex(prof,profileSummary(prof).handicap?.index);
- const holes=(world?.holes||[]).slice(0,round.holes).map(h=>({par:h.par,yards:Math.round(h.tees?.[teeFor(round.tee,Object.keys(h.tees||{}))]?.yards||0)}));
+ const holes=(world?.holes||[]).slice(0,round.holes).map(h=>({par:holePar(h),yards:Math.round(playTees(h)?.[teeFor(round.tee,Object.keys(h.tees||{}))]?.yards||0)}));
  if(!holes.length)return;
  const f=adaptForm({card:round.cards[me].slice(0,round.hole),holes:holes.slice(0,round.hole),index:idx});
  for(const i of seats){const c=round.players[i].cpu;c.handicap=adaptHandicap({base:c.base??c.handicap,now:c.handicap,personForm:f,holes:round.holes});}
@@ -1824,7 +1841,7 @@ function onlineSeatNow(){
  const {players,left}=seatsAtNextTee(round.players,online.seatNext,{members:online.session.members,former:online.former});
  online.seatNext=[];
  const was=new Set(round.players.map(p=>p.online).filter(Boolean));
- try{round.setPlayers(players,course?.tees);}catch(e){toast(e.message);return;}
+ try{round.setPlayers(players,playTees(course));}catch(e){toast(e.message);return;}
  const joined=round.players.filter(p=>p.online&&!was.has(p.online));
  for(const p of joined)online.former.delete(p.online);
  if(joined.length)toast(`${joined.map(p=>p.name).join(' and ')} ${joined.length>1?'join':'joins'} the group.`);
@@ -2531,7 +2548,7 @@ function updateHUD(){
  // have a distance, and that one is real -- it follows the green slider.
  // No leading zero: "01" read as "O1" in the old serif, and a hole number is
  // a count, not a code. The total rides beside it, lighter, on the same line.
- $('holeNumber').innerHTML=rangeMode?'Range':`${round.hole+1}<span>/${round.endless?'&infin;':round.holes}</span>`;$('holePar').textContent=practice?'—':course.par;
+ $('holeNumber').innerHTML=rangeMode?'Range':`${round.hole+1}<span>/${round.endless?'&infin;':round.holes}</span>`;$('holePar').textContent=practice?'—':holePar(course);
  // Which day the cups are cut for, and where on the green this one is. Front,
  // middle and back come round in turn as the round goes on.
  // The day moves up into the label, so the value is one word in one case:
@@ -2542,7 +2559,7 @@ function updateHUD(){
  // the tee yardage.
  $('holeDistance').innerHTML=practice
   ? `${Math.round(distance()/YARD)}`
-  : `${Math.round(teeOn(course.tees,round.tee)?.yards??course.routeLength/YARD)}`;
+  : `${Math.round(teeOn(playTees(course),round.tee)?.yards??course.routeLength/YARD)}`;
  // THE GOLFER'S OWN COLOUR, on the two chips that say who is up: the same dot
  // as beside their scorecard row, so the chip and the name on the card are
  // recognisably the same person. (It was their tracer's colour too until 15
@@ -3834,12 +3851,12 @@ function rivalHoleLine(event){
 // Strokes, what that is called, and how it moved the round -- the three things
 // worth reading in the second after a ball drops.
 function holeCard(event){
- const rel=Number.isFinite(event.score)?Math.round((event.score-course.par)*100)/100:0;
- const name=holeScoreName(event.score,course.par);
+ const rel=Number.isFinite(event.score)?Math.round((event.score-holePar(course))*100)/100:0;
+ const name=holeScoreName(event.score,holePar(course));
  const tint=parTint(rel,1);
  return `<div class="hole-summary">`
   +`<div class="hole-summary-score"><strong>${scoreText(event.score)}</strong><small>${event.score===1?'STROKE':'STROKES'}</small></div>`
-  +`<div class="hole-summary-detail"><strong>${escape(name||'')}</strong><span>Par ${course.par} · ${scoreText(event.puttingTotal)} ${event.puttingTotal===1?'putt':'putts'}</span>${rivalHoleLine(event)}</div>`
+  +`<div class="hole-summary-detail"><strong>${escape(name||'')}</strong><span>Par ${holePar(course)} · ${scoreText(event.puttingTotal)} ${event.puttingTotal===1?'putt':'putts'}</span>${rivalHoleLine(event)}</div>`
   +`<div class="hole-summary-par" data-side="${parSide(rel,1)}"${tint?` style="background:${tint}"`:''}>${parText(rel)}</div>`
   +`</div>`;
 }
@@ -3908,16 +3925,16 @@ let holeOutTimer=0,holeOutLeave=0,holeOutAt=-1e9;
 function announceHoleOut(before,{chipIn=false}={}){
  const seats=round.players.map((_,i)=>i).filter(i=>!before[i]&&Number.isFinite(round.cards[i]?.[round.hole]));
  if(!seats.length)return;
- const seat=seats[0],score=round.cards[seat][round.hole],label=holeOutLabel(score,course.par);
+ const seat=seats[0],score=round.cards[seat][round.hole],label=holeOutLabel(score,holePar(course));
  if(!label)return;
- gameAudio?.score(score,course.par);holeOutAt=performance.now();
+ gameAudio?.score(score,holePar(course));holeOutAt=performance.now();
  // Who, only when there is more than one golfer to tell apart. A scramble
  // score belongs to the team, so the team is named.
  const who=round.players.length<2?'':round.mode==='scramble'?`Team ${round.players[seat].team}`:round.players[seat].name;
- const tint=parTint(label.rel,1),el=$('holeOut'),cele=hud1?celebrationFor(score,course.par,{chipIn}):null;
+ const tint=parTint(label.rel,1),el=$('holeOut'),cele=hud1?celebrationFor(score,holePar(course),{chipIn}):null;
  el.innerHTML='<canvas class="hole-out-ball" width="72" height="72" aria-hidden="true"></canvas>'+(who?`<span class="hole-out-who"><i style="background:${playerColour(seat)}"></i>${escape(who)}</span>`:'')
   +`<strong class="hole-out-name">${escape(cele?cele.name:label.name)}</strong>`
-  +`<span class="hole-out-line">${scoreText(score)} ${score===1?'stroke':'strokes'} · Par ${course.par}<b data-side="${label.side}"${tint?` style="background:${tint}"`:''}>${parText(label.rel)}</b></span>`
+  +`<span class="hole-out-line">${scoreText(score)} ${score===1?'stroke':'strokes'} · Par ${holePar(course)}<b data-side="${label.side}"${tint?` style="background:${tint}"`:''}>${parText(label.rel)}</b></span>`
   +skinsBannerLine();
  // Restart the animation even when the banner is already up: hidden, reflow, shown.
  el.hidden=true;void el.offsetWidth;el.hidden=false;
@@ -3925,7 +3942,7 @@ function announceHoleOut(before,{chipIn=false}={}){
  // THE FLOURISH (Phase 6): the rarest the golfer has earned for this score,
  // over the cup, visual only.
  {const prof=profileOf(round.players[seat]),gir=prof?.rounds.find(e=>e.id===round.uid)?.card?.[round.hole]?.gir;
-  const lv=prof?levelOf(prof.xp).level:1,id=prof&&flourishFor({score,par:course.par,chipIn},lv);
+  const lv=prof?levelOf(prof.xp).level:1,id=prof&&flourishFor({score,par:holePar(course),chipIn},lv);
   if(id){const pin=course.pin;playFlourish($('flourish'),id,()=>view.screenPoint?.(pin),{gold:goldFlourishes(lv)});}}
  // On the round screen (celebration.js): the full-width band for a birdie or
  // better, a quiet strip otherwise, two seconds at most, and the next turn is
@@ -4659,7 +4676,7 @@ function setUpRangeTurn(pick=false){
   p=st.next??(st.mode==='chip'?chipSpot(course,st.green,st.yards,st.n):puttSpot(course,st.green,st.feet,st.n));
  }
  st.next=null;
- if(!p){const tee=teeOn(course.tees,round.teeOf(round.active))||Object.values(course.tees)[0];p={x:tee.x,z:tee.z};}
+ if(!p){const tee=teeOn(playTees(course),round.teeOf(round.active))||Object.values(playTees(course))[0];p={x:tee.x,z:tee.z};}
  round.positions[round.active]={x:p.x,z:p.z};round.teePlaced=true;
  shotShape={...DEFAULT_SHAPE};cancelSwing();rangePlaced=aimTurned=false;
  const toPin=Math.hypot(course.pin.x-p.x,course.pin.z-p.z);
@@ -4889,7 +4906,10 @@ function confirmDrop(){if(!dropState||$('confirmDrop').disabled)return;try{round
 
 // The group as the round panel currently describes it. Hole count is not here:
 // a course owns that, so the two can never disagree.
-function readGroup(){return {players:readDraft(),mode:$('roundMode').value,tee:$('roundTee').value,outOfBounds:$('roundOB')?.value||Round.defaultOutOfBounds,playOrder:validPlayOrder($('roundOrder')?.value)?$('roundOrder').value:Round.defaultPlayOrder,monitorLie:$('roundMonLie')?$('roundMonLie').value!=='off':Round.defaultMonitorLie,handicaps:$('roundNet')?.value==='net'};}
+function readGroup(){return {players:readDraft(),mode:$('roundMode').value,tee:$('roundTee').value,outOfBounds:$('roundOB')?.value||Round.defaultOutOfBounds,playOrder:validPlayOrder($('roundOrder')?.value)?$('roundOrder').value:Round.defaultPlayOrder,monitorLie:$('roundMonLie')?$('roundMonLie').value!=='off':Round.defaultMonitorLie,handicaps:$('roundNet')?.value==='net',
+ // The par 3 tees: the picker's choice; mid-round (disabled) the round's own; none offered
+ // (the course of the week, a friend's challenge) is off.
+ shortTees:$('roundShortTees')?($('roundShortTees').disabled?!!round.shortTees:$('roundShortTees').value==='on'):false};}
 // Guarded at the entrance rather than at each call site: this is reachable from
 // the library panel, which opens in the studio too, and it used to walk straight
 // out of an unsaved landscape without a word.
@@ -5291,7 +5311,8 @@ async function buildRoundOn(courseSettings,group,name,wind={},weather='steady',s
  // (a remembered group, Play again, carries the last room's).
  group={...group,players:(group.players||[]).map(p=>p?.online&&!onlineGuestIn(p.online)?(({online:_,...q})=>q)(p):p)};
  // Build the Round first: an invalid group must fail before the overlay appears.
- const fresh=new Round({...group,holes:next.holes,putting:restorePutting()});
+ // A built course has no par 3 tees (short-tees.js `shortTeesAllowed`): it plays its full course.
+ const fresh=new Round({...group,holes:next.holes,putting:restorePutting(),shortTees:!!group.shortTees&&shortTeesAllowed({built:!!next.built})});
  // The round's wind, minted now from its own id: never the last round's,
  // never the course's (*THE ROUND'S WIND*).
  mintWind(next,fresh,wind);
@@ -5652,7 +5673,7 @@ async function continueRound(){
  if(menuBackdrop)await whileGenerating('Rebuilding the course…',async report=>{
   leaveBackdrop();
   if(pendingRound){challenge=null;round=pendingRound;pendingRound=null;if(round.endless)settings=endlessFor(round.seed,round.hole,settings);}
-  else{challenge=null;round=new Round({players:round.players,mode:round.mode,holes:settings.holes===18?18:9,tee:round.tee,putting:round.putting});mintWind(settings,round,{wind:windOf(settings).wind});}
+  else{challenge=null;round=new Round({players:round.players,mode:round.mode,holes:settings.holes===18?18:9,tee:round.tee,putting:round.putting,shortTees:!!round.shortTees});mintWind(settings,round,{wind:windOf(settings).wind});}
   await prepareWorld(report);
   loadCourse();
  });
@@ -6366,7 +6387,7 @@ function resumeRound(id){
 function showVersionNotice(){
  const box=$('versionNotice');box.hidden=false;updateHUD();
  $('versionContinue').onclick=()=>{box.hidden=true;save();updateHUD();toast('Playing on the rebuilt landscape.');};
- $('versionFresh').onclick=()=>{box.hidden=true;challenge=null;round=new Round({players:round.players,mode:round.mode,holes:round.holes===18?18:9,tee:round.tee,putting:round.putting});mintWind(settings,round,{wind:windOf(settings).wind});loadCourse();toast('Fresh round started on this course.');};
+ $('versionFresh').onclick=()=>{box.hidden=true;challenge=null;round=new Round({players:round.players,mode:round.mode,holes:round.holes===18?18:9,tee:round.tee,putting:round.putting,shortTees:!!round.shortTees});mintWind(settings,round,{wind:windOf(settings).wind});loadCourse();toast('Fresh round started on this course.');};
  $('versionContinue').focus();
 }
 // The top nav shows where you are. A panel with its own tab (the scorecard)
@@ -6592,6 +6613,17 @@ function seasonField(playing){
  if(playing)return `<label class="field">Season<select id="roundSeason" disabled><option>${escape(SEASON_NAMES[roundSeason(settings.season)])} · fixed at the first tee</option></select></label>`;
  return `<label class="field">Season<select id="roundSeason">${SEASONS.map(k=>`<option value="${k}" ${seasonPick===k?'selected':''}>${SEASON_NAMES[k]} · ${SEASON_LINES[k]}</option>`).join('')}</select></label><p class="note" id="roundSeasonHelp">${SEASON_HELP}</p>`;
 }
+// THE PAR 3 TEES (short-tees.js; piece 6, part 3, step 5; the owner, 6 December 2026: "Make the
+// par three tees a toggle when setting up a round. They should not render of not turned on"). A
+// house rule (ui-lobby.js `rulesColumn`). Not offered on the course of the week (its bests compare
+// like with like) or a friend's challenge (it plays the challenger's, from the code); a built
+// course plays its full course whatever is picked (`buildRoundOn`). Mid-round the round's own,
+// fixed at the first tee.
+function shortTeesField({kind='course',playing=false}={}){
+ if(playing)return `<label class="field">Par 3 tees<select id="roundShortTees" disabled><option>${round.shortTees?'Par 3 tees':'Full course'} · fixed at the first tee</option></select></label>`;
+ if(kind==='weekly'||kind==='friend')return '';
+ return `<label class="field">Par 3 tees<select id="roundShortTees"><option value="off" ${shortTeesPick?'':'selected'}>Full course · every golfer from their own tees</option><option value="on" ${shortTeesPick?'selected':''}>Par 3 tees · every hole a par 3, about 80 to 150 yards</option></select></label>`;
+}
 function airFields({kind='course',playing=false}={}){
  if(playing){
   const l=WIND_LEVELS.find(x=>x.mph===windOf(settings).wind),wn=l?l.name:`${Math.round(Number(windOf(settings).wind)||0)} mph`;
@@ -6653,6 +6685,9 @@ function wireFormatFields(){
  // Swing Meter shots keep the lie either way -- on the meter it is part of the
  // swing, not an adjustment to a measurement.
  $('roundMonLie').onchange=()=>{const v=$('roundMonLie').value!=='off';Round.defaultMonitorLie=v;round.monitorLie=v;saveRules();save();updateHUD();};
+ // The par 3 tees: kept for the next round only. Unlike the rules above it never changes the round
+ // being played (its holes, pars and card were set at the first tee); mid-round it is disabled.
+ if($('roundShortTees')&&!$('roundShortTees').disabled)$('roundShortTees').onchange=()=>{shortTeesPick=$('roundShortTees').value==='on';saveRules();};
  wireConditions('round');
  // The Weather group's two choices: kept for the next round, as the other
  // rules are; mid-round they are disabled, the round's own.
@@ -6714,7 +6749,9 @@ async function startRivalRound(base){
  const problem=rivalProblem(pick,{version:GAME_VERSION});if(problem)throw Error(problem);
  // A challenge on a built course: the same file, and the challenger's cups.
  if(pick.built&&!await builtStore.load(pick.built))throw Error('This challenge was played on a course built in the course builder, which is not on this device. Ask for its .fairway file and open it in Saved courses.');
- const group={...base,mode:'stroke',rival:pick.id,...(pick.built&&pick.pinSeed?{pinSeed:pick.pinSeed}:{})};new Round({...group,holes:pick.holes});
+ // The challenger's par 3 tees, if they played them (rival.js `rulesOf` `short`), so both play
+ // the same holes.
+ const group={...base,mode:'stroke',rival:pick.id,shortTees:pick.rules?.short===true,...(pick.built&&pick.pinSeed?{pinSeed:pick.pinSeed}:{})};new Round({...group,holes:pick.holes});
  rivalSetup=false;closePanel();
  // In the challenger's wind, strength and bearing (rival.js `rulesOf`; a code
  // without one, today's old 4 mph toward 65 degrees), and weather.
@@ -6808,7 +6845,7 @@ function redrawMap(){
  // itself mid-flight.
  drawMap($('map'),flight?.replay?view.course:course,flight?flight.origin:round.position,
   round.candidates,['free','overview'].includes(view.config.mode),view.camera.position,
-  flight||dropState||computerUp()?null:aimPoint,view.elapsed);
+  flight||dropState||computerUp()?null:aimPoint,view.elapsed,!!round?.shortTees);
  drawFlightOnMap();
 }
 // THE BALL IN FLIGHT, ON THE MAP: the line it has drawn so far and where it is
@@ -7000,7 +7037,7 @@ let timeScale=1;
 // A normal round can read par straight off the course it is being played on. An
 // endless run cannot: every landscape is discarded as the next one grows, so the
 // pars it recorded hole by hole are the only record left.
-const roundPars=()=>round.endless?round.pars.map(p=>p??0):(world?.holes||[]).map(h=>h.par);
+const roundPars=()=>round.endless?round.pars.map(p=>p??0):(world?.holes||[]).map(holePar);
 // Scramble scores are kept per team, so the team's card is the one that counts.
 function toPar(index=round.active){
  const pars=roundPars();
@@ -7216,7 +7253,7 @@ function drawRoundHud(){
  const c=clubs[$('club').value],putt=c?.code==='PT'||!!ballOnGreen;
  // The hole slab.
  const s=rangeMode?holeSlab({range:true,yards:distance()/YARD,green:rangeGreenLabel(activeGreen(course))})
-  :holeSlab({hole:round.hole,par:course.par,yards:teeOn(course.tees,round.teeOf(round.active))?.yards??course.routeLength/YARD,course:playingCourseName(),pin:pinBandFor(round.hole),title:holeNameOf(round.hole)});
+  :holeSlab({hole:round.hole,par:holePar(course),yards:teeOn(playTees(course),round.teeOf(round.active))?.yards??course.routeLength/YARD,course:playingCourseName(),pin:pinBandFor(round.hole),title:holeNameOf(round.hole)});
  // The hole's own name in place of the course's (architect-courses, phase 2);
  // the course's stays as the slab's tooltip.
  setHtml($('rhHole'),`<div class="rh-n"><span>${escape(s.number)}</span></div><div class="rh-f"><div><div class="rh-a" title="${escape(s.name)}">${escape(s.title||s.name)}${s.pin?`<i>${escape(s.pin)}</i>`:''}</div><div class="rh-b">${escape(s.line[0])}<i>/</i>${escape(s.line[1])}</div></div></div>`);
@@ -7352,7 +7389,7 @@ function roundCompleteHtml(){
 // laid out as a list over the course (round-hud.css), so every one keeps its
 // id, its name and its handler.
 function drawPauseInfo(){
- const where=rangeMode?'Driving range':`${playingCourseName()} · Hole ${round.hole+1} · Par ${course.par}`;
+ const where=rangeMode?'Driving range':`${playingCourseName()} · Hole ${round.hole+1} · Par ${holePar(course)}`;
  $('pauseWhere').textContent=where;
  // The standings beside the list: each golfer, how far through, against par.
  // Each row the golfer's ball in its frame. Where you are is said once, in the
@@ -8413,7 +8450,7 @@ function renderPanel(name,content){
     // APPLIED IN PLACE. Shots already recorded keep the index they were hit
     // under, and the list shows the name recorded with them, so dropping a
     // player never silently swallows their session.
-    try{round.setPlayers(players,course?.tees);}
+    try{round.setPlayers(players,playTees(course));}
     catch(e){$('roundError').textContent=e.message;return;}
     // `setRangeGreen` on the range because it also remembers the preference for
     // the next visit.
@@ -8422,7 +8459,7 @@ function renderPanel(name,content){
     toast(`${players.length} ${players.length===1?'golfer':'golfers'} practising.`);
    }else{
     rangeSetup=false;closePanel();
-    try{round.setPlayers(players,course?.tees);}catch{ /* a fresh Round is built below anyway */ }
+    try{round.setPlayers(players,playTees(course));}catch{ /* a fresh Round is built below anyway */ }
     if(Object.keys(shape).length){rangeGreensPref=saveRangeSetup({...rangeGreensPref,centre:{...rangeGreensPref.centre,...shape}});settings.rangeCentre=rangeGreensPref.centre;}
     enterRange({green}).then(()=>{if(hit!=='mats')setRangeStation({mode:hit});});
    }
@@ -8444,7 +8481,7 @@ function renderPanel(name,content){
   <p class="research-label">Surprise me builds a fresh nine-hole course from randomised settings and tees straight off. Save it afterwards from Course studio if you want to keep it.</p>
   ${playingNow?'':'<div class="code-import" id="lobbyImport"><label class="field">Course code<textarea id="lobbyCode" rows="2" placeholder="FW1.…"></textarea></label><button class="secondary" id="lobbyImportGo">Import this code</button></div>'}
   ${lobbyKind==='friend'?friendStepHtml():''}${lobbyKind==='endless'?`<label class="field">Goal<select id="endlessGoal"><option value="" ${endlessGoal?'':'selected'}>None · play as long as you like</option><option value="suddendeath" ${endlessGoal==='suddendeath'?'selected':''}>Sudden death · out at your first bogey</option></select></label>`:''}
-  <h3>Format &amp; tees</h3>${formatFields({match:lobbyKind!=='endless'})}${airFields({kind:lobbyKind,playing:playingNow})}<h3>Your group</h3><div class="players-list" id="playerRows"></div><p id="formatNote" class="note"></p><p class="field-error" id="roundError"></p>${(appMode==='play'&&!rangeMode)?'<button class="secondary" id="applyGroup">Apply to this session</button>':''}${playingNow?'':'<button class="primary" data-panel-action id="startRound">Start fresh round <i data-lucide="arrow-right"></i></button>'}
+  <h3>Format &amp; tees</h3>${formatFields({match:lobbyKind!=='endless'})}${shortTeesField({kind:lobbyKind,playing:playingNow})}${airFields({kind:lobbyKind,playing:playingNow})}<h3>Your group</h3><div class="players-list" id="playerRows"></div><p id="formatNote" class="note"></p><p class="field-error" id="roundError"></p>${(appMode==='play'&&!rangeMode)?'<button class="secondary" id="applyGroup">Apply to this session</button>':''}${playingNow?'':'<button class="primary" data-panel-action id="startRound">Start fresh round <i data-lucide="arrow-right"></i></button>'}
   <h3>Saved rounds</h3>
   ${roundCards()}
   <p class="field-error" id="roundsError"></p>
@@ -8533,7 +8570,7 @@ function renderPanel(name,content){
     return;
    }
    delete el.dataset.armed;
-   try{round.setPlayers(players,course?.tees);}
+   try{round.setPlayers(players,playTees(course));}
    catch(e){
     // Loudly. The inline error alone reads as the button doing nothing.
     $('roundError').textContent=e.message;toast(e.message);return;
@@ -8889,7 +8926,9 @@ function renderPanel(name,content){
   const pars=allPars.slice(from);
   // Yardages come off the built course, which an endless run no longer has for
   // any hole but the one under the player's feet.
-  const teeRows=round.endless?[]:TEE_ORDER.filter(t=>world.holes.every(h=>h.tees[t])).map(t=>({name:t,yards:world.holes.map(h=>Math.round(h.tees[t].yards))}));
+  // With the par 3 tees on (short-tees.js), the one row of yards is theirs.
+  const teeRows=round.endless?[]:world.holes.every(h=>shortOn(h,round))?[{name:'par3',label:'Par 3',yards:world.holes.map(h=>Math.round(h.shortTee.yards))}]
+   :TEE_ORDER.filter(t=>world.holes.every(h=>h.tees[t])).map(t=>({name:t,yards:world.holes.map(h=>Math.round(h.tees[t].yards))}));
   const hcol=h=>from+h+1;
   // SKINS (skins.js): the count on the top line, the result once the round is
   // over, and a Skins row under the golfers -- each decided hole's winner as
@@ -8902,7 +8941,7 @@ function renderPanel(name,content){
   const rv=round.endless?null:activeRival();
   const rivalRow=rv?`<tr class="rival-row"><td><span class="player-dot" style="background:#ffffff"></span>${escape(rv.name)}’s card</td>${pars.map((_,h)=>{const v=rv.card[from+h],mk=paperMark(v,pars[h]);return `<td${mk?` class="mk-${mk}"`:''}>${Number.isFinite(v)?scoreText(v):'—'}</td>`;}).join('')}<td>${scoreText(sumScores(rv.card))}</td>${(rel=>`<td class="to-par" data-side="${parSide(rel,true)}">${parText(rel)}</td>`)(sumScores(rv.card)-allPars.reduce((a,b)=>a+b,0))}</tr>`:'';
   const skinsRow=sk?`<tr class="skins-row"><td>Skins</td>${pars.map((_,h)=>skinCell(from+h)).join('')}<td>${sk.won.reduce((a,b)=>a+b,0)}</td><td>${sk.carry?`${sk.carry} carried`:''}</td></tr>`:'';
-  content.innerHTML=`${status?`<div class="match-status">${escape(status)}</div>`:''}${rv?`<p class="rival-status">${rivalLines().map(escape).join(' · ')}</p>`:''}<p class="score-where">${round.endless?`Endless · seed ${escape(round.seed)}`:escape(playingCourseName())} · ${{scramble:'Team scramble',match:'Best-ball match',skins:'Skins'}[round.mode]||'Stroke play'} · ${round.finished?'Final scores':'Hole '+(round.hole+1)}</p>${round.endless&&from>0?`<p class="research-label">Showing the last ${ENDLESS_WINDOW} holes. Total and +/- cover all ${round.pars.length}.</p>`:''}<div class="score-table-wrap"><table class="score-table"><thead><tr><th>Hole</th>${pars.map((_,h)=>`<th${round.holeComplete&&from+h===round.hole?' class="rh-done"':''}>${hcol(h)}</th>`).join('')}<th>Total</th><th>+/-</th></tr><tr><th>Par</th>${pars.map(p=>`<td>${p||'—'}</td>`).join('')}<td>${allPars.reduce((a,b)=>a+b,0)}</td><td>E</td></tr>${teeRows.map(t=>`<tr class="yardage-row"><th><span class="tee-dot ${t.name}"></span>${t.name} yd</th>${t.yards.map(y=>`<td>${y}</td>`).join('')}<td>${t.yards.reduce((a,b)=>a+b,0)}</td><td></td></tr>`).join('')}</thead><tbody>${round.players.map((p,i)=>`<tr class="${round.active===i?'current':''}"><td><span class="player-dot" style="background:${playerColour(i)}"></span>${escape(p.name)}${['match','scramble'].includes(round.mode)?' · '+p.team:''}${(t=>t?`<small class="golfer-title">${escape(t)}</small>`:'')(titleName(seatLooks(i).title))}</td>${pars.map((_,h)=>{const g=from+h,mk=paperMark(round.cards[i][g],pars[h]);return `<td${mk?` class="mk-${mk}"`:''}>${round.cards[i][g]!==undefined?scoreText(round.cards[i][g]):(g===round.hole&&round.strokes[i]>0?scoreText(round.strokes[i])+'*':'—')}</td>`;}).join('')}<td>${scoreText(sumScores(round.cards[i]))}</td>${(({rel,played})=>`<td class="to-par" data-side="${parSide(rel,played)}"${parTint(rel,played)?` style="background:${parTint(rel,played)}"`:''}>${played?parText(rel):'—'}</td>`)(toPar(i))}</tr><tr class="putts-row"><td>Putts</td>${pars.map((_,h)=>`<td>${round.puttCards[i][from+h]!==undefined?scoreText(round.puttCards[i][from+h]):'—'}</td>`).join('')}<td>${scoreText(sumScores(round.puttCards[i]))}</td><td></td></tr>`).join('')}${skinsRow}${rivalRow}</tbody></table></div>${!round.holeComplete&&!round.finished&&round.strokes.some(n=>n>0)?`<p class="research-label">* Hole in progress. Totals include completed holes. ${round.mode==='scramble'?'Teammates share one score.':''}</p>`:round.mode==='scramble'?'<p class="research-label">Teammates share one score.</p>':''}${round.scrambleSelection?'<h3>Choose your team’s lie</h3><p>Close this card: every ball the team hit is on the course, and the bar at the foot of the screen steps between them.</p>':''}${round.holeComplete&&!round.finished?'<div class="hole-advance"><p id="autoAdvanceLabel">Hole complete</p><button class="secondary" id="pauseAdvance">Stay on scorecard</button><button class="primary" id="nextHoleScore">Next hole now →</button></div>':''}<button class="secondary" id="downloadScore">Download scorecard</button>`;
+  content.innerHTML=`${status?`<div class="match-status">${escape(status)}</div>`:''}${rv?`<p class="rival-status">${rivalLines().map(escape).join(' · ')}</p>`:''}<p class="score-where">${round.endless?`Endless · seed ${escape(round.seed)}`:escape(playingCourseName())} · ${{scramble:'Team scramble',match:'Best-ball match',skins:'Skins'}[round.mode]||'Stroke play'} · ${round.finished?'Final scores':'Hole '+(round.hole+1)}</p>${round.endless&&from>0?`<p class="research-label">Showing the last ${ENDLESS_WINDOW} holes. Total and +/- cover all ${round.pars.length}.</p>`:''}<div class="score-table-wrap"><table class="score-table"><thead><tr><th>Hole</th>${pars.map((_,h)=>`<th${round.holeComplete&&from+h===round.hole?' class="rh-done"':''}>${hcol(h)}</th>`).join('')}<th>Total</th><th>+/-</th></tr><tr><th>Par</th>${pars.map(p=>`<td>${p||'—'}</td>`).join('')}<td>${allPars.reduce((a,b)=>a+b,0)}</td><td>E</td></tr>${teeRows.map(t=>`<tr class="yardage-row"><th><span class="tee-dot ${t.name}"></span>${t.label??t.name} yd</th>${t.yards.map(y=>`<td>${y}</td>`).join('')}<td>${t.yards.reduce((a,b)=>a+b,0)}</td><td></td></tr>`).join('')}</thead><tbody>${round.players.map((p,i)=>`<tr class="${round.active===i?'current':''}"><td><span class="player-dot" style="background:${playerColour(i)}"></span>${escape(p.name)}${['match','scramble'].includes(round.mode)?' · '+p.team:''}${(t=>t?`<small class="golfer-title">${escape(t)}</small>`:'')(titleName(seatLooks(i).title))}</td>${pars.map((_,h)=>{const g=from+h,mk=paperMark(round.cards[i][g],pars[h]);return `<td${mk?` class="mk-${mk}"`:''}>${round.cards[i][g]!==undefined?scoreText(round.cards[i][g]):(g===round.hole&&round.strokes[i]>0?scoreText(round.strokes[i])+'*':'—')}</td>`;}).join('')}<td>${scoreText(sumScores(round.cards[i]))}</td>${(({rel,played})=>`<td class="to-par" data-side="${parSide(rel,played)}"${parTint(rel,played)?` style="background:${parTint(rel,played)}"`:''}>${played?parText(rel):'—'}</td>`)(toPar(i))}</tr><tr class="putts-row"><td>Putts</td>${pars.map((_,h)=>`<td>${round.puttCards[i][from+h]!==undefined?scoreText(round.puttCards[i][from+h]):'—'}</td>`).join('')}<td>${scoreText(sumScores(round.puttCards[i]))}</td><td></td></tr>`).join('')}${skinsRow}${rivalRow}</tbody></table></div>${!round.holeComplete&&!round.finished&&round.strokes.some(n=>n>0)?`<p class="research-label">* Hole in progress. Totals include completed holes. ${round.mode==='scramble'?'Teammates share one score.':''}</p>`:round.mode==='scramble'?'<p class="research-label">Teammates share one score.</p>':''}${round.scrambleSelection?'<h3>Choose your team’s lie</h3><p>Close this card: every ball the team hit is on the course, and the bar at the foot of the screen steps between them.</p>':''}${round.holeComplete&&!round.finished?'<div class="hole-advance"><p id="autoAdvanceLabel">Hole complete</p><button class="secondary" id="pauseAdvance">Stay on scorecard</button><button class="primary" id="nextHoleScore">Next hole now →</button></div>':''}<button class="secondary" id="downloadScore">Download scorecard</button>`;
   // Between holes Download goes in the countdown's row, not alone under it (UI/UX pass V2).
   {const adv=content.querySelector('.hole-advance'),dl=$('downloadScore');if(adv&&dl)adv.querySelector('#pauseAdvance')?.before(dl);}
 
@@ -9464,7 +9503,7 @@ function bind(){
  $('nextHoleBar').onclick=()=>{if(!round.holeComplete||flight)return;if(round.finished)openPanel('score');else advanceHole();};
  for(const [id,key] of [['readSlope','greenGrid'],['readFlow','greenFlow'],['readHeat','greenHeat']])
   $(id).onclick=()=>{gameAudio?.ui?.('toggle');view.config[key]=!view.config[key];view.config.readingChosen=true;view.setGreenReading();updateHUD();save();};
-$('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;const pristine=round.strokes.every(n=>n===0)&&Object.values(round.scrambleShots).every(n=>n===0)&&!round.candidates.length;round.tee=$('activeTee').value;if(pristine){round.teePlaced=false;round.placeTee(course.tees);setUpTurn();}else{updateHUD();toast('Tee preference saved for the next hole.');}save();};$('pickPrev').onclick=()=>stepPick(-1);$('pickNext').onclick=()=>stepPick(1);
+$('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;const pristine=round.strokes.every(n=>n===0)&&Object.values(round.scrambleShots).every(n=>n===0)&&!round.candidates.length;round.tee=$('activeTee').value;if(pristine){round.teePlaced=false;round.placeTee(playTees(course));setUpTurn();}else{updateHUD();toast('Tee preference saved for the next hole.');}save();};$('pickPrev').onclick=()=>stepPick(-1);$('pickNext').onclick=()=>stepPick(1);
  $('reliefTake').onclick=()=>{const o=reliefList[reliefChoice];if(o)takeReliefOption(o);};
  $('reliefCloser').onclick=()=>moveReliefBack(-10*YARD);$('reliefFurther').onclick=()=>moveReliefBack(10*YARD);
  // THE KEYBOARD CHOOSES TOO, ahead of the game's own keys: while relief is
@@ -9746,6 +9785,9 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
    {offsets:options.offsets,decel:rollDeceleration('green',settings.turf)}),
   // Enough internal state to check what is on screen against what should be.
   state:()=>({inFlight:!!flight,canSwing:canSwing(),pinAt:course?.pin?{x:course.pin.x,z:course.pin.z}:null,ballAt:round?.position?{x:round.position.x,z:round.position.z}:null,
+   // The hole's par in this round and, with the par 3 tees on, the place it is played from
+   // (short-tees.js), and whether their markers are drawn (smoke's short-tees-round).
+   par:course&&!rangeMode?holePar(course):null,shortTee:course&&shortOn(course,round)?{x:course.shortTee.x,z:course.shortTee.z}:null,shortMarks:!!view?.shortTeeMarks,
    // Whose turn, and whether a computer golfer's (the fairway-tour goal).
    turn:round?{hole:round.hole,active:round.active,computer:isComputer(round.player),strokes:[...(round.strokes||[])],cards:round.cards.map(c=>c.slice()),holeComplete:round.holeComplete,cpuWatch,flownAhead:[...cpuFlownAhead]}:null,
    // THE SWING IN PROGRESS, on the input clock (`event.timeStamp`): when it
@@ -10456,7 +10498,7 @@ function tick(now){
  if(summaryCamera&&!flight){holeSummary+=dt;view.summaryOrbit(holeSummary);}
  // The flyover circles the whole hole now, so there is no moment where it
  // arrives at the green and the contour heat map becomes the thing to look at.
- if(tour){tour.elapsed+=dt;const pose=tour.path.pose(tour.elapsed);setText($('flightAltitude'),'Hole flyover · Circling the hole');drawMap($('map'),course,round.position,round.candidates,true,pose.eye,null,view.elapsed);view.targetPos.copy(pose.eye);view.targetLook.copy(pose.target);view.camera.position.copy(pose.eye);view.look.copy(pose.target);if(pose.done)stopTour();}
+ if(tour){tour.elapsed+=dt;const pose=tour.path.pose(tour.elapsed);setText($('flightAltitude'),'Hole flyover · Circling the hole');drawMap($('map'),course,round.position,round.candidates,true,pose.eye,null,view.elapsed,!!round?.shortTees);view.targetPos.copy(pose.eye);view.targetLook.copy(pose.target);view.camera.position.copy(pose.eye);view.look.copy(pose.target);if(pose.done)stopTour();}
  if(flight){const heardFrom=flight.elapsed;flight.elapsed+=dt*FLIGHT_PLAYBACK*timeScale*(flight.rate||1);playFlightSounds(flight,heardFrom);const pts=flight.result.points;while(flight.index<pts.length-1&&pts[flight.index+1].t<flight.elapsed)flight.index++;const a=pts[flight.index],b=pts[Math.min(flight.index+1,pts.length-1)],f=clamp((flight.elapsed-a.t)/(b.t-a.t||1),0,1),p={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f};
   // The drawn ball skips a little while it rolls (roll-hop.js); `p` itself, which
   // the trail and the camera use, is the simulated position, untouched.
@@ -10488,7 +10530,7 @@ function tick(now){
   else if(flight.result.puttStroke){view.puttChase(p,flight.camBearing,!flight.puttChased);flight.puttChased=true;}
   else if(flight.hold>=CAMERA_HOLD)view.chase(p,flight.camBearing);
   if(flight.elapsed>=flight.result.time&&!flight.reviewing){flight.reviewing=true;if(hud1&&!flight.replay)showShotCard(cardRecord(),true,apexOf(flight.result.points));if(watching&&!flight.result.puttStroke&&view.config.review!==false){const pose=planReview({points:flight.result.points,toWorld:q=>view.course.toWorld(q),groundAt:(x,z)=>view.world.height(x,z),trees:view.world.trees,fov:view.camera.fov,aspect:view.camera.aspect});if(pose){view.tvReview(pose);flight.reviewed=true;}}}view.setTrail(flight.result.puttStroke?[]:trailUpTo(pts,flight.elapsed-TRACER_LAG,flight.index+1));if(flight.elapsed>=flight.result.time){if(flight.replay){flight.endHold=(flight.endHold||0)+dt;liveLine(`Final lie · returning in ${Math.max(0,Math.ceil(REPLAY_HOLD_SECONDS-flight.endHold))}s`);if(replayFinished(flight.elapsed,flight.result.time,flight.endHold))finishShot();}else{flight.endHold=(flight.endHold||0)+dt;const need=flight.reviewed?REVIEW_HOLD_SECONDS:flight.result.holed?HOLED_HOLD_SECONDS:SHOT_HOLD_SECONDS;liveLine(`Final lie · playing on in ${Math.max(0,Math.ceil(need-flight.endHold))}s`);if(shotSettled(flight.elapsed,flight.result.time,flight.endHold,need)){finishShot();sendPlayer();}}}}
- if(!flight&&!dropState&&view.config.mode!=='free'&&now-lastMapFrame>80){lastMapFrame=now;drawMap($('map'),course,round.position,round.candidates,view.config.mode==='overview',view.camera.position,computerUp()?null:aimPoint,view.elapsed);}
+ if(!flight&&!dropState&&view.config.mode!=='free'&&now-lastMapFrame>80){lastMapFrame=now;drawMap($('map'),course,round.position,round.candidates,view.config.mode==='overview',view.camera.position,computerUp()?null:aimPoint,view.elapsed,!!round?.shortTees);}
  // The reading tools come off while the ball is moving. Driven from the state
  // every frame rather than flipped at the two ends of a shot: a shot starts and
  // finishes several ways -- struck, replayed, skipped, settled -- and a flag set

@@ -27,6 +27,7 @@ import {GROUND_PLANTS,TREE_SIZE,tallHeight,crownFraction,crownRadius,COVER_STEEP
 import {gapAt,coverRadius,FLOAT_TOLERANCE} from './seat-core.js';
 import {teeOn} from './tees.js';
 import {teeComplex} from './tee-complex.js';
+import {shortTeePlace} from './short-tees.js';
 // (A module cycle: landing-view.js imports course.js. Used only inside functions, generator 140's
 // tee siting, so neither reads the other while it loads: ARCHITECTURE, the module-cycle trap.)
 import {landingView} from './landing-view.js';
@@ -4904,5 +4905,21 @@ export function* generateWorldSteps(settings={},options={}){
   // is handed. `holeDistance(i, x, z)`: hole i's own `d` (corridorDistance), for the checks.
   carryBonus:carry?.nose?((x,z,n=nearest(x,z))=>carryBonusAt(n)):null,wildGates:wildRecipe?.gates??null,plantSurface,carryLawn:carry?.nose?.lawn??null,holeDistance:(i,x,z)=>corridorDistance(i,x,z).d,coastAt,coastMin,coastMax,teeSites,teeRefusals,lakeOwner,largeLakes,homes,buildings,life,walls,wallBoxes:wallBoxes(walls,height),storyProps,roads,lot:roadLot,boundary,streetProps:streetFurniture({lot:roadLot,roads,club:buildings.find(b=>b.kind==='clubhouse')}),waterworks,rocks,paths,bridges,markers,wear,streams,footprint,groundGrid,groundCover,straw,blowouts,wild,fallenField,surfaceField:sandField,landform,settings:s,bio,holes,halfX,halfZ,waterLevel,height,surface,trees,treeSize,nearby,nearest,land,stands,seed:s.seed,ecology:bio.plants.map(([kind])=>kind)};
  for(const h of holes){h.world=world;h.residentialOB=!!s.residentialOB;h.height=(x,z)=>{const p=h.toWorld({x,z});return height(p.x,p.z);};h.surface=(x,z)=>{const p=h.toWorld({x,z});return surface(p.x,p.z);};h.trees=trees.filter(t=>t.hole===h.hole).map(t=>({...t,...h.toLocal(t)}));}
+ // THE PAR 3 TEES' PLACES (piece 6, part 3, step 4; generator 142; short-tees.js). Chosen last, on
+ // the finished course, so the place reads the world's own surface (water, field sand, rock, paths,
+ // another hole's ground) and the trees already standing; it is data only (`h.shortTee`, the
+ // hole's own frame), so no ground, planting or other draw moves. Its own stream a hole
+ // (':par3-tees:<hole>'). The green seen from it is `landingView` with the green as the zone (a
+ // par 3's), as the finder and the siting read a tee. Not on the range; a built course never comes
+ // here, so it has none.
+ if(!s.range)for(const h of holes){
+  const standing=h.trees.filter(t=>!GROUND_PLANTS.has(t.kind)&&t.h>=1.5);
+  // The hole read as a par 3 from the place, made once a hole, its one tee swapped per candidate. (A
+  // par 4 or 5 keeps its own fairway's width: `par3Mow` 'full', so `fairwayWidth` does not hold it
+  // to a par 3 apron's.)
+  const asPar3={...h,par:3,par3Mow:h.par===3?h.par3Mow:'full',tees:{}};
+  h.shortTee=shortTeePlace(h,{rng:random(s.seed+':par3-tees:'+h.hole),surface:h.surface,trees:standing,
+   seen:p=>{asPar3.tees={short:p};return landingView(asPar3,'short',undefined,height)?.share??0;}});
+ }
  return world;
 }

@@ -145,6 +145,11 @@ export function rulesColumn(doc, q) {
  const dist = q('roundPutting-distances'); if (dist) rules.append(dist);
  if (ob) rules.append(picker(doc, ob, 'OUT OF BOUNDS'));
  if (lie) rules.append(picker(doc, lie, 'LIE PENALTY'));
+ // THE PAR 3 TEES (short-tees.js; piece 6, part 3, step 5; the owner, 6 December 2026: "Make the
+ // par three tees a toggle when setting up a round"). Absent on a course of the week and a
+ // friend's challenge; mid-round one disabled option, the round's own.
+ const shortTees = q('roundShortTees');
+ if (shortTees) rules.append(picker(doc, shortTees, 'PAR 3 TEES'));
  const caddie = q('roundCaddie');
  // The computer golfers' features are beta (the owner, 19 November 2026,
  // at the merge): the caddie's suggestion comes from their model.

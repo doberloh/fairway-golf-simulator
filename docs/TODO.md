@@ -2725,6 +2725,18 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       page).
     - [ ] **Then part 2: no visible corridors.** Its plan is local at
       `docs/studies/fairway-1-0/part-2-plan.md`.
+      - **The part's frame job and wait are run (9 and 10 December 2026;
+        RESEARCH, *Part 2's closing measurements, and the tee steps'
+        frames*), so "the frame job" in the steps below is no longer
+        owed.** Against the end of part 1, six landscapes: 1 to 2.5% slower
+        on Ultra and High, up to 4% on a tier here and there (Desert Resort
+        High and Low, Mountain Low); nothing near the 10% line. The wait for
+        an 18 grew by up to 1.6 s (the deserts most), all under 8 s. Still
+        owed: the Phone tier again on Classic Parkland, Desert Resort and
+        Desert Mountain (part 2's three runs and the tee steps' Desert
+        Mountain run: the best-load line read -22 to +15% where the whole
+        frame of the same run read -5 to +3%, so they are not trusted);
+        the owner's look at the part as a whole.
       - **The owner trimmed part 2** (9 December 2026: "I don't think we
         need a ton more work on the woods thing unless you think we do";
         the session agreed): step 2 got one check and was dropped
@@ -2927,8 +2939,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         (a ball on the painted tee lies 'tee'), every marker on its tee, no
         tee across another hole, a fairway or water, nothing floating or
         buried; a long runway tee on a par 3 faces the green; the map shows
-        the bigger tees. Owed: the frame job (the ground shader changed:
-        the tee loop reads the pad's half-width and corner), the part's
+        the bigger tees. Frames measured with steps 139 to 141 (10 December
+        2026; RESEARCH, *Part 2's closing measurements, and the tee steps'
+        frames*): Classic Parkland level on every tier, Desert Mountain 2
+        to 2.6% slower on Ultra, High and Low (which step is not traced),
+        Seaside level on Medium, Low and Phone, its Ultra and High runs
+        disturbed and owed a second run. Owed: the part's
         whole test and smoke runs, the owner's look at the kinds and the
         size. Run by the session at the commit: the step's sixteen test
         files (154 of 154), the fingerprint (all fifteen moved), the bench's
@@ -2957,11 +2973,45 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         collars 6 to 0; blind tee shots ROSE, 64 to 86 (99 to 118 at 18
         holes), mostly the free-form tees (no lift) and crests the old 3.5 m
         lift saw over. The wait for an 18 0.4 to 1.2 s more (5.1 to 8.9 s).
-        Owed: the frame job (the ground shader changed), the part's whole
+        Frames: measured with step 2's (above). Owed: Seaside's Ultra and
+        High run again, the part's whole
         test and smoke runs, the owner's look (the blind count is a choice for
         them). Faults seen, not fixed: a small notch of rough where two tier
         collars' rounded corners meet, and a short crease out into the rough
         at each side of the bank. Not checked: frozen courses with tiers.
+      - [ ] **Steps 4 and 5, the par 3 tees (generator 142), built and
+        committed, not played.** Every generated hole gets a par 3
+        place (`h.shortTee`, src/short-tees.js `shortTeePlace`, chosen last on
+        the finished course: data only, nothing else moves); a round set up
+        with *Par 3 tees* on (game.js `Round` `shortTees`, off by default)
+        plays every hole from it, par 3 on every hole, every golfer (the
+        owner, 9 December 2026: "A: The whole round: everyone plays the par 3
+        tees, par 3 on every hole"), orange markers drawn only then ("A:
+        Markers only, on mown ground (nothing shows when off)"). Par, tees and
+        yards read through `parOf`/`teesOf` (main.js `holePar`, `playTees`;
+        ai/play.js); a friend's code carries it; the round is not counted in
+        the handicap index; not offered on the course of the week, tour
+        events, built courses or the range (RESEARCH, *Part 3, the tees: the
+        par 3 tees*; PLAYING, *Par 3 tees*). Run by the session at the commit
+        (10 December 2026): tests/short-tees, round-matrix, rival, profile and
+        play (96 of 96), the tests for the changed files (only roads' known
+        failure), the fingerprint (`--check --no-short` against the stored
+        set: nothing moved; with the place hashed all fifteen move, saved),
+        the bench's rules, a build, the smoke journeys `short-tees-round`,
+        `hud-reachable` and `boot` (3 of 3). Seen by the session in four
+        captures only (Classic Parkland, seed FAIRWAY, hole 1, a par 5 played
+        from 122 yards): the two orange markers sit on the mown fairway and
+        face the green; nothing is drawn with the switch off; from straight
+        above the course they are too small to see (the map draws an orange
+        dot at the place; the dot itself is not seen yet). Owed: the frame job for the
+        markers (two to four draws when on), the wait, the part's whole test
+        and smoke runs, the owner's look.
+        Not checked by reading: the camera's first view at a par 3 tee, a
+        flyover's start, an online guest's markers, the WHS minimum length
+        (not fetched; owed in RESEARCH before it is quoted). Built on the
+        session's recommendation, the owner's to overrule: 80 to 150 yards;
+        orange markers; "Par-3 Sweep" asks a birdie on every hole of a par 3
+        round; a short round not counted in the index.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

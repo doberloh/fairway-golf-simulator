@@ -462,6 +462,24 @@ Blind tee shots that remain are the landscape at the landing area rather than
 the tee, or a free-form tee pressed low, or a crest more than the 1.2 m lift
 would clear (RESEARCH, *Part 3, the tees: benched and stepped (step 3)*).
 
+## The par 3 tees' places (generator 142)
+
+The last thing generation does, once the ground, water, sand, paths and trees
+all exist: every generated hole gets one place from which it plays as a par 3
+(`h.shortTee`, src/short-tees.js `shortTeePlace`, its own stream
+`':par3-tees:<hole>'`). It is data only -- no pad, paint, earthwork or planting
+-- so the course is the same with it as without it. On a par 4 or 5, and a par
+3 whose red tee is more than 150 yards out, it is a spot on the centre line 80
+to 150 yards from the green, on fairway there and 2.5 m either side, at least
+10 m past the red tee, with no water, sand or standing tree on the straight
+line to the green; the first that also has the line mown and sees half the
+green, else the clean one seeing most of it, else the first on fairway whose
+line carries water or sand (a par 3 over a hazard), and only if no fairway
+spot is in range at all the red tee. A par 3 of 150
+yards or less from the red tee, or with no fairway, uses the red tee. Nothing
+is drawn unless a round plays them (PLAYING.md, *Par 3 tees*). The range and
+built courses have none. RESEARCH, *Part 3, the tees: the par 3 tees*.
+
 ## No two landscapes share their ground (generator 87)
 
 Every landscape's land is its own: the last eight on another's took recipes of their own, researched from the place (RESEARCH *The last landscapes on another's ground*), and tests/terrain-true.test.mjs holds it.

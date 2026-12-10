@@ -2,6 +2,7 @@ import {puttingConfig,awardedPutts} from './putting.js';
 import {isTee,teeFor} from './tees.js';
 import {goalProblem} from './round-goals.js';
 import {cleanCpu} from './ai/seat.js';
+import {shortTeesAllowed} from './short-tees.js';
 import {honours,nextToPlay,validPlayOrder,defaultPlayOrder} from './play-order.js';
 // HOW A GOLFER PLAYS IN A MIXED GROUP (Phase 3, 14 October 2026). 'monitor' --
 // the default, and every golfer from before this -- plays off the launch
@@ -62,7 +63,7 @@ export class Round{
  // WHO PLAYS NEXT (play-order.js): 'holeOut' or 'farthest'. main.js keeps the
  // group's choice as a preference, like the out-of-bounds rule.
  static defaultPlayOrder=defaultPlayOrder;
- constructor({players=[{...Round.defaultPlayer}],mode='stroke',holes=9,gimme=0,putting,tee='blue',endless=false,seed='',uid,outOfBounds=Round.defaultOutOfBounds,monitorLie=Round.defaultMonitorLie,playOrder=Round.defaultPlayOrder,weekly='',goal='',rival='',pinSeed='',net=null,handicaps=false,event=''}={}){
+ constructor({players=[{...Round.defaultPlayer}],mode='stroke',holes=9,gimme=0,putting,tee='blue',endless=false,seed='',uid,outOfBounds=Round.defaultOutOfBounds,monitorLie=Round.defaultMonitorLie,playOrder=Round.defaultPlayOrder,weekly='',goal='',rival='',pinSeed='',net=null,handicaps=false,event='',shortTees=false}={}){
   if(!Array.isArray(players)||players.length<1||players.length>4)throw Error('Choose 1–4 players.');
   if(!FORMATS.includes(mode)||![3,9,18].includes(holes)||!Number.isFinite(gimme)||gimme<0||gimme>3)throw Error('Invalid round settings.');
   if(!players.every(p=>p&&typeof p.name==='string'&&p.name.length<=24&&['A','B'].includes(p.team)&&validTee(p)&&(p.online===undefined||onlineSeat(p.online))))throw Error('Invalid player.');
@@ -111,6 +112,13 @@ export class Round{
   // A ROUND OF A TOUR EVENT (tour.js, tournament.js): which tour, event and
   // round, as `tour.event.round`, or ''. Rides through saves like `weekly`.
   if(typeof event!=='string'||(event&&!/^[a-z0-9]{2,40}\.[a-z0-9]{2,40}\.[0-3]$/.test(event)))throw Error('Invalid tour event.');this.event=event;
+  // THE PAR 3 TEES (short-tees.js; piece 6, part 3, step 5): the whole group plays every hole
+  // from its par 3 tee, par 3 on every hole (the owner, 9 December 2026: "A: The whole round:
+  // everyone plays the par 3 tees, par 3 on every hole"). Off unless the round is set up with it,
+  // and never on a course of the week, a tour event or a round with a goal (short-tees.js
+  // `shortTeesAllowed`); a save
+  // from before it existed has none, and is off. Rides through saves like `weekly`.
+  if(typeof shortTees!=='boolean')throw Error('Invalid par 3 tee rule.');this.shortTees=shortTees&&shortTeesAllowed({weekly,event,goal});
   this.players=players.map((p,i)=>({...p,id:i}));this.mode=mode;this.holes=holes;this.gimme=gimme;this.hole=0;this.finished=false;this.endless=!!endless;this.seed=seed;this.pars=[];
   this.putting=puttingConfig(putting);this.history=[];this.puttCards=players.map(()=>[]);this.cards=players.map(()=>[]);this.teamCards={A:[],B:[]};this.match={A:0,B:0};this.beginHole();
  }
@@ -360,7 +368,7 @@ export class Round{
  toJSON(){return {...this};}
  static restore(data,withHistory=true){
   // A save from before the order of play was a choice was played hole-out.
-  data=upgradeSave(data);const r=new Round({...data,playOrder:data.playOrder===undefined?'holeOut':data.playOrder});r.teePlaced=data.teePlaced!==false;if(!Number.isInteger(data.hole)||data.hole<0||(!r.endless&&data.hole>=r.holes)||data.hole>9999)throw Error('Invalid saved hole.');
+  data=upgradeSave(data);const r=new Round({...data,playOrder:data.playOrder===undefined?'holeOut':data.playOrder,shortTees:data.shortTees===true});r.teePlaced=data.teePlaced!==false;if(!Number.isInteger(data.hole)||data.hole<0||(!r.endless&&data.hole>=r.holes)||data.hole>9999)throw Error('Invalid saved hole.');
   for(const key of ['cards','positions','strokes','done'])if(!Array.isArray(data[key])||data[key].length!==r.players.length)throw Error('Invalid saved round.');
   const integer=v=>Number.isInteger(v)&&v>=0&&v<=999,score=v=>Number.isFinite(v)&&v>=0&&v<=999&&Math.abs(v*100-Math.round(v*100))<1e-6;
   // A HOLE NOBODY SCORED. A golfer who joins mid-round has no score for the

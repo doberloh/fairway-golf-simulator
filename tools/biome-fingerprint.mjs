@@ -5,6 +5,7 @@
 //   node tools/biome-fingerprint.mjs            print the hash per biome
 //   node tools/biome-fingerprint.mjs --save     store them
 //   node tools/biome-fingerprint.mjs --check    compare against the stored set
+//   ... --no-short                              leave the par 3 tees' places out (generator 142)
 //
 // WHY THIS EXISTS. Moving a biome's behaviour out of scattered conditionals and
 // into one record is a refactor with no visible intent: every existing biome
@@ -75,6 +76,11 @@ function fingerprint(biome) {
   for (const hole of w.holes) {
    h.update(`H${hole.hole},${n(hole.length)},${n(hole.par)},${n(hole.greenSize)};`);
    for (const t of Object.values(hole.tees)) h.update(`t${n(t.x)},${n(t.z)},${n(t.yards)};`);
+   // THE PAR 3 TEE'S PLACE (generator 142; short-tees.js): data only, but a round with the par 3
+   // tees on plays from it, so a place that moves is ground that moved for that round.
+   // `--no-short` leaves it out, so `--check --no-short` against a set saved before generator
+   // 142 proves the place moved nothing else.
+   if (hole.shortTee && !argv.includes('--no-short')) h.update(`s${n(hole.shortTee.x)},${n(hole.shortTee.z)},${n(hole.shortTee.yards)},${hole.shortTee.rule};`);
    // LAND FIRST (generator 106): what the hole finder chose -- where the hole is placed, its bends,
    // the fallback rungs it was forced down and the site heights it read. Only a land-first hole
    // carries `teeBase` (course.js `generateCourse` with `found`), so no other landscape's hash moves.
