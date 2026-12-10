@@ -8,6 +8,7 @@
 //   ... --device iphone-13      that device's screen and processor, its graphics scaled
 //   ... --shots                 a screenshot per spot, compared A against B
 //   ... --homes 45              the course with fairway homes at that density (its streets)
+//   ... --round '<json>'        the round's rules (lab.course's group), e.g. the par 3 tees on
 //   ... --scene                 after each spot, what the scene holds by group
 //                               (lab.scene: triangles built, instances held in view)
 //   ... --built <x.fairway>     a BUILT course from its file instead of a seeded one
@@ -62,6 +63,10 @@ if (!['spring', 'summer', 'autumn'].includes(SEASON)) throw Error(`--season is s
 const ROUNDS = Number(flag('rounds', 2)), FRAMES = Number(flag('frames', 150)), SETTLE = Number(flag('settle', 40));
 const HOMES = flag('homes', null), SHOTS = !!flag('shots', false), LABEL = flag('label', new Date().toISOString().replace(/[:.]/g, '-'));
 const PREFS = JSON.parse(flag('prefs', '{}'));
+// `--round '{"players":[...],"mode":"stroke","tee":"blue","shortTees":true}'`: the round's own
+// rules, handed to lab.course as its group (the par 3 tees' markers are drawn only for a round
+// set up with them on). A build from before a rule existed ignores it. None: the lab's own group.
+const ROUND_RULES = JSON.parse(flag('round', 'null'));
 // A built course's file, served beside the page and fetched by it: a 99 MB
 // course as a JSON array of numbers through page.evaluate (the profiler's way)
 // would be gigabytes of text.
@@ -327,7 +332,7 @@ async function measureBuild(file, tag, round) {
   if (spotNames.every(n => 'menu' in SPOTS[n])) { out.errors = errors; return out; }
   const loadFrom = await page.evaluate(() => performance.now());
   const built = BUILT ? await page.evaluate(async () => window.lab.built(new Uint8Array(await (await fetch('/built.fairway')).arrayBuffer()))) : null;
-  await page.evaluate(o => window.lab.course(o), {biome: BIOME, holes: HOLES, seed: SEED, season: SEASON, ...(HOMES ? {homes: true, homeDensity: Number(HOMES)} : {}), ...(built ? {built} : {})});
+  await page.evaluate(([o, g]) => window.lab.course(o, g || undefined), [{biome: BIOME, holes: HOLES, seed: SEED, season: SEASON, ...(HOMES ? {homes: true, homeDensity: Number(HOMES)} : {}), ...(built ? {built} : {})}, ROUND_RULES]);
   await frames(page, 2);
   out.loadMs = await page.evaluate(t0 => performance.now() - t0, loadFrom);
   if (HOUR != null) {

@@ -2731,12 +2731,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         owed.** Against the end of part 1, six landscapes: 1 to 2.5% slower
         on Ultra and High, up to 4% on a tier here and there (Desert Resort
         High and Low, Mountain Low); nothing near the 10% line. The wait for
-        an 18 grew by up to 1.6 s (the deserts most), all under 8 s. Still
-        owed: the Phone tier again on Classic Parkland, Desert Resort and
-        Desert Mountain (part 2's three runs and the tee steps' Desert
-        Mountain run: the best-load line read -22 to +15% where the whole
-        frame of the same run read -5 to +3%, so they are not trusted);
-        the owner's look at the part as a whole.
+        an 18 grew by up to 1.6 s (the deserts most), all under 8 s. The
+        Phone tier was run again at five loads a build (10 December 2026;
+        RESEARCH, *Part 3's closing measurements*): Classic Parkland 3 to
+        4% slower, Desert Resort level, Desert Mountain between level and
+        6% slower (its two lines still disagree; no third run is planned).
+        Still owed: the owner's look at the part as a whole.
       - **The owner trimmed part 2** (9 December 2026: "I don't think we
         need a ton more work on the woods thing unless you think we do";
         the session agreed): step 2 got one check and was dropped
@@ -2923,6 +2923,26 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
      - [ ] **Then part 3: the tees reworked.** Its plan is local at
        docs/studies/fairway-1-0/part-3-plan.md; step 1's figures before are in
        RESEARCH, *Part 3, the tees: the figures before*.
+      - **The part's whole runs are made (10 December 2026, at generator
+        142, covering 137 to 142), so "the part's whole test and smoke
+        runs" in the steps below are no longer owed.** The whole test run:
+        2,457 of 2,464 pass, the 6 failures all in the four files that
+        failed before part 3 (roads 1, paths 1, challenge-virtual 2,
+        challenge-spots 2; one fewer in paths than at generator 136). The
+        whole smoke run (`tools/smoke-shards.mjs`): 56 of 56 journeys.
+        **The part's wait and frames are measured too** (RESEARCH, *Part
+        3's closing measurements*): the wait for an 18 is 1.1 to 2.0 s
+        longer than before the tees (5.1 to 9.0 s now; the complexes add
+        about 0.7 s, setting them into the land about 1 s, the par 3 tees
+        nothing), far inside the 30 seconds allowed and not chased. **Noted,
+        not traced: Seaside Links loads into one of two states on Ultra and
+        High**, one about a third slower a frame than the other (the page,
+        not the card, is the limit in it), in the build before the tees as
+        in the one after; whether it was there before piece 6 is not
+        measured.
+        Still owed for the part: the owner's look, and the answers to the
+        three open questions on the work page (blind tee shots; the par 3
+        tees' look; whether a par 3 round counts toward the index).
       - [ ] **Step 2, tee complexes (generator 138), built and committed,
         not played.** Every land-first hole's tees are one of five kinds
         (separate, combined, one long runway tee, tiered, free-form), about
@@ -2943,10 +2963,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         2026; RESEARCH, *Part 2's closing measurements, and the tee steps'
         frames*): Classic Parkland level on every tier, Desert Mountain 2
         to 2.6% slower on Ultra, High and Low (which step is not traced),
-        Seaside level on Medium, Low and Phone, its Ultra and High runs
-        disturbed and owed a second run. Owed: the part's
-        whole test and smoke runs, the owner's look at the kinds and the
-        size. Run by the session at the commit: the step's sixteen test
+        Seaside level on Medium, Low and Phone. Seaside's Ultra and High were
+        run again at five loads a build (RESEARCH, *Part 3's closing
+        measurements*): the game there loads into one of two states, in the
+        build before the tees as in the one after, and load for load in the
+        same state the two builds are within 2%; the run's own summary
+        (+28% on Ultra, -5% on High) compares one state with the other and
+        is not a reading of the tees. Owed: the owner's look at the kinds
+        and the size. Run by the session at the commit: the step's sixteen test
         files (154 of 154), the fingerprint (all fifteen moved), the bench's
         rules, the smoke journeys `boot` and `endless-round`. Seen by the
         session in six captures only. Faults seen: the bank between two
@@ -3003,9 +3027,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         from 122 yards): the two orange markers sit on the mown fairway and
         face the green; nothing is drawn with the switch off; from straight
         above the course they are too small to see (the map draws an orange
-        dot at the place; the dot itself is not seen yet). Owed: the frame job for the
-        markers (two to four draws when on), the wait, the part's whole test
-        and smoke runs, the owner's look.
+        dot at the place; the dot itself is not seen yet). Measured 10
+        December 2026 (RESEARCH, *Part 3's closing measurements*): with the
+        switch on the markers are level on Ultra, High and Medium (0.7%,
+        0.1%, -0.2%) and read 5 to 7% slower on Low and Phone, where a frame
+        is a third of a millisecond and the reading is loose; with the
+        switch off nothing is drawn. The wait is not changed by them. Noted
+        for the owner's total, not chased. Owed: the owner's look.
         Not checked by reading: the camera's first view at a par 3 tee, a
         flyover's start, an online guest's markers, the WHS minimum length
         (not fetched; owed in RESEARCH before it is quoted). Built on the

@@ -33138,8 +33138,8 @@ build (137) read 0.38 there and 0.35 an hour later. Desert Resort: best-load
 -21.8%, whole frame 1.07 to 1.02 ms (-4.7%). Desert Mountain, the tee steps
 (the table below): best-load +5.1%, whole frame 0.95 to 0.97 ms (+2.6%). The
 whole-frame lines say 2 to 3% slower on the Phone tier on three of the four,
-which is believable and small; none is written as faster, slower or level
-until the second run that all four are owed.
+which is believable and small. All four were run again at five loads a build
+(*Part 3's closing measurements*, below), and those readings replace these.
 
 **The tee steps and the desert lawn fix: generator 137 against 141
 (`bench/ab/6-141`: the complexes at 138, the edge fix at 139, the tees set into
@@ -33159,8 +33159,9 @@ of part 2's 2%; which of the four steps does it is not traced (141 gave the
 lawn back beside the formations, which is more grass drawn; that is a guess,
 not a measurement). Seaside's Ultra and High runs had the card off full load
 for one build and not the other (A at 62 to 79% busy on High, B at 69 to 96%
-on Ultra), so they say nothing and are owed a second run; its other three
-tiers are level.
+on Ultra), so they say nothing; its other three tiers are level. The second
+run, and what it found about Seaside, is in *Part 3's closing measurements*,
+below.
 
 **The wait for an 18-hole course, part 2** (`tools/gen-time.mjs`, three seeds,
 seconds, generator 130 to 135, the copy at 130 run first on a machine about a
@@ -33174,7 +33175,128 @@ Sand Hills 5.39 to 5.57, Florida Palms 5.62 to 5.89, Northern Woods 7.25 to
 most (about a second and a half: the lawn's edge and the formation's foot are
 read a row at a time); every one is far inside the 30 seconds the owner allows.
 Generators 136 to 141 are not in these figures; the tee steps' wait was read
-at 140 (5.1 to 8.9 s) and the whole is measured again at part 3's end.
+at 140 (5.1 to 8.9 s) and the whole is measured again at part 3's end
+(the next entry).
+
+#### Part 3's closing measurements (10 December 2026)
+
+One job, alone on the card, 5:56 to 7:08 am (`tools/gen-time.mjs` inside the
+frozen sources, then `tools/frame-ab.mjs` eleven times; 400 frames after a
+settle of 600, the spots tee 1, tee 4, tee 7 and the overview; the gate read
+"quiet: no game" before each run). B against A on the best-load line unless
+the whole frame is named.
+
+**The par 3 markers, switch on: generator 141 against 142, Classic Parkland,
+three loads a build.** `frame-ab.mjs` grew a `--round` flag for this, so the
+measured round starts with the par 3 tees on; build A (141) does not know the
+rule and draws no markers, so the pair is "no markers" against "markers on"
+(the generator's other change at 142 is data only). Each spot's draw and
+triangle counts match between the builds but for 3 to 7 more draws in B
+(Ultra, tee 1: 402 to 409; Phone, tee 1: 192 to 196), so the views are the
+same and the difference is the markers.
+
+| tier | best-load | whole frame | card busy |
+|---|---|---|---|
+| Ultra | +0.7% (2.18 to 2.20 ms) | -2.0% | 99 to 100% |
+| High | +0.1% (1.86 to 1.86) | +0.8% | 99 to 100% |
+| Medium | -0.2% (1.18 to 1.17) | -0.5% | 81 to 96% |
+| Low | +4.7% (0.64 to 0.67) | +9.6% | A 53 to 73%, B 37 to 53% |
+| Phone | +6.8% (0.33 to 0.35) | +5.7% | 31 to 48% |
+
+Level on Ultra, High and Medium. On Low and Phone the markers read 5 to 7%
+slower, 0.02 to 0.03 ms on a frame of a third to two thirds of a millisecond,
+with the overview (every marker in view) carrying most of it (+8% and +8.7%).
+On those tiers the card is a third to half busy and the reading is loose (the
+Low run's two builds sat at different loads), but both lines agree on the
+Phone tier, so it is written as slower, not as level. It is under the 10%
+line (PLACED) that stops a step, it costs only a round with the switch on,
+and with the switch off nothing is drawn. Noted for the owner's total, not
+chased. The cost is the markers' own 3 to 7 draws a frame (counted above);
+that they are drawn whether or not they are in view is read from the code,
+not traced.
+
+**The Phone tier again, five loads a build** (the four readings the entry
+above marked disturbed):
+
+| run | best-load | whole frame | reading |
+|---|---|---|---|
+| Classic Parkland, part 2 (130 to 137) | +3.9% (0.32 to 0.33 ms) | +2.9% | 3 to 4% slower |
+| Desert Resort, part 2 | 0.0% (0.56 to 0.56) | 0.0% | level |
+| Desert Mountain, part 2 | 0.0% (0.35 to 0.35) | +5.6% | between level and 6% slower; the two lines disagree again |
+| Desert Mountain, the tees (137 to 141) | -8.8% (0.46 to 0.41) | 0.0% | not slower; the best-load line is one spot (the overview, -14.6%) and is not trusted as a gain |
+
+So the first run's +15%, +8.9% and -21.8% were the measurement, as the entry
+above said. Part 2 on the Phone tier: level to 4% slower. No third run is
+planned for Desert Mountain: at a third of a millisecond a frame with the
+card a third busy, five loads do not settle a few percent.
+
+**Seaside Links on Ultra and High again (137 to 141), five loads a build:
+the summary lines are not readings of the tees.** The run's own lines say
+Ultra +28.0% (whole frame +37.4%) and High -4.6% (-3.7%). The loads say why.
+On Seaside the game comes up in one of two states, set when the course loads
+and nearly always held for that load (three of the 26 loads changed state
+between spots):
+
+| state | page's own time a frame | card busy | tee 1 | tee 4 | overview |
+|---|---|---|---|---|---|
+| fast, Ultra | about 1.2 to 2.2 ms | 85 to 100% | 2.36 to 2.45 ms | 1.99 to 2.03 | 3.56 to 3.69 |
+| slow, Ultra | about 2.5 to 5.2 ms | 60 to 82% | 3.02 to 3.22 | 3.16 to 3.49 | 5.01 to 5.47 |
+
+Both builds land in both. Counting whole loads over the night's two Ultra
+runs (three and five loads a build) and the High run (five): build A (137)
+came up fast in 6 of 13, build B (141) in 3 of 13 and for one spot of a
+fourth. In the five-load Ultra run A was fast four times and B never for a
+whole load, so "best load" set A's fast state against B's slow one. Load for
+load in the same state the builds agree: Ultra fast, tee 1, A 2.36 to 2.43
+against B 2.40 to 2.45; Ultra slow, tee 4, A 3.23 and 3.32 against B 3.16 to
+3.49, the overview A 5.13 to 5.47 against B 5.01 to 5.42; High fast, the
+overview, A 3.22 against B 3.25 to 3.29. Within 2% either way, which is this
+machine's scatter. `frame-ab.mjs` itself flagged the Ultra spots ("one build
+never had the card as its limit: more rounds").
+
+What is and is not known: the tees do not cost Seaside a frame that can be
+measured. The slow state is real, is about a third slower a frame, has the
+page and not the card as its limit, and is in the build before the tees as
+in the one after. Whether build B lands in it more often (3 of 13 against 6
+of 13 is thirteen loads, too few to say), what decides it, and whether it
+was there before piece 6 are not measured. Classic Parkland and the deserts
+did not show it tonight (the card 99 to 100% busy on Ultra on every load).
+It looks like the "two modes" of the earlier frame work (search this file
+for "two modes"), seen here on one landscape; that it is the same thing is
+not shown. Noted in TODO, not traced.
+
+**The wait for an 18-hole course across the tee steps** (`tools/gen-time.mjs`,
+three seeds, the median in seconds; 137 and 142 back to back on all fifteen,
+then 138, 140 and 141 on two):
+
+| landscape | 137 | 142 | longer by |
+|---|---|---|---|
+| Redwood Coast | 5.46 | 6.76 | 1.3 |
+| Badlands | 5.58 | 7.11 | 1.5 |
+| Classic Parkland | 5.30 | 6.99 | 1.7 |
+| Southern Pines | 4.30 | 6.18 | 1.9 |
+| Lowcountry and Gulf | 6.01 | 7.24 | 1.2 |
+| Hawaiian Resort | 3.95 | 5.12 | 1.2 |
+| Desert Mountain | 7.01 | 8.98 | 2.0 |
+| Desert Resort | 7.06 | 8.75 | 1.7 |
+| Pacific Northwest | 5.88 | 7.48 | 1.6 |
+| California Coast | 5.55 | 6.88 | 1.3 |
+| Seaside Links | 5.24 | 6.74 | 1.5 |
+| Mountain | 6.15 | 7.64 | 1.5 |
+| Prairie & Sand Hills | 4.41 | 5.83 | 1.4 |
+| Florida Palms | 4.52 | 5.64 | 1.1 |
+| Northern Woods | 6.01 | 7.78 | 1.8 |
+
+By step, Classic Parkland and Desert Mountain: 137 5.30 and 7.01; 138 (the
+complexes) 6.02 and 7.66; 140 (set into the land, with 139's edges) 6.95 and
+8.72; 141 (the desert lawn) 7.02 and 9.01; 142 (the par 3 tees) 6.99 and
+8.98. So the complexes add about 0.7 s, setting them into the land about 1 s,
+the desert lawn fix up to 0.3 s on a desert, and the par 3 tees nothing. A
+quarter to two fifths longer than before the tees, the longest 9 seconds,
+inside the 30 the owner allows (9 December 2026); measured and written here,
+not chased. These figures are not comparable with the part 2 figures above
+by subtraction: the machine ran about a fifth faster this morning (Classic
+Parkland at 135 read 7.01 there, at 137 5.30 here).
 
 #### Part 3, the tees: the figures before
 
