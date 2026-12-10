@@ -100,6 +100,14 @@ plays them: "A: The whole round: everyone plays the par 3 tees, par 3 on
 every hole"; of a tiered tee: "C: Tier only the back two; the forward tee
 keeps its own place further up the hole"; of the mown collar, which had
 grown with the tee: "B: A fixed narrow collar all round every tee").
+**The low free-form tees take a small sight lift, the par 3 tees are orange
+at 80 to 150 yards, and a par 3 round stays out of the handicap index** (the
+owner, on the work page, 10 December 2026, each built first on the session's
+recommendation and then kept: of the blind tee shots, "B: Give the low oval
+tees on Seaside and Prairie a small lift (up to about half a metre) where it
+buys a view"; of the par 3 tees' place and colour, "A: Keep it: orange
+markers, 80 to 150 yards"; of the handicap, "A: Keep it: in the history, not
+in the handicap index").
 Pieces 3
 to 5 wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
