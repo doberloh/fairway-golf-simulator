@@ -33488,7 +33488,8 @@ its own place further up the hole" and "B: A fixed narrow collar all round every
   that ratio (smoothstep's steepest is 1.5 times its mean), between 2 and 24 m (all PLACED; Brauer:
   25%, 33% at most). An old pad keeps 9 m + 4 x drop to 33 m.
 - **The lift**: `TEE_LIFT_CAP` 1.2 m (was 3.5; PLACED), none on a free-form pad (Seaside, the
-  Prairie), a tier pair together; only when `landingView` finds a set on the pad blind, and then the
+  Prairie; up to 0.5 m since generator 143, *A small lift for the free-form tees*, below), a tier
+  pair together; only when `landingView` finds a set on the pad blind, and then the
   least of `sightline`'s lift and the `TEE_LIFT_STEP` 0.3 m steps to the cap (PLACED) that lets every
   set see, none if none does. (Lifting by `sightline` alone, as before, lifted pads that already saw:
   pads over 1 m proud read 177 at 9 holes that way, 42 this way.) A hole that drew `keepBlind` is
@@ -33547,6 +33548,61 @@ landscapes, seeds S1 to S5; before at c96dc3ad, generator 139):
 - The bench's `teeCollarTilted` reads a complex's collar from the plane fitted to it (residual 0.5 m,
   the plane at most 1.5%, PLACED) and a tier's only to its flat top's edge; `LiftAtCap` reads
   `TEE_LIFT_CAP`. The collar-area and tilt lines are not like for like with the before figures.
+
+#### A small lift for the free-form tees (generator 143)
+
+Built 10 December 2026 on the session's recommendation, the owner's question on the work page still
+open (its option B, built first under the owner's "Yes, build first": "Give the low oval tees on
+Seaside and Prairie a small lift (up to about half a metre) where it buys a view"). tee-complex.js
+`TEE_FREE_LIFT`, `liftCap`, `leastLift`; course.js's siting (`mayLift`, `seeLift`, the pad's
+`cap`); tests/tee-complex, tee-siting, play.
+
+- **The rule**: a free-form complex's pad whose tee shot `landingView` finds blind is lifted by the
+  least of `sightline`'s lift and the `TEE_LIFT_STEP` 0.3 m steps up to `TEE_FREE_LIFT` 0.5 m
+  (PLACED: the owner's option's "about half a metre") that lets every set see; none where 0.5 m does
+  not, none where the shot already sees. **The siting prices a free-form site with that 0.5 m**
+  (`mayLift`, as it prices the other kinds' with 1.2 m), so a site the small lift lets see is not
+  priced as blind. Every other kind keeps `TEE_LIFT_CAP` 1.2 m and the same steps, to the bit (the
+  old `seeLift` is `leastLift` unchanged).
+- **Figures** (`TEE_BY_BIOME=1 node tools/bench.mjs teeparts land blind tees --tier landAll`, the
+  fifteen landscapes, seeds S1 to S5, 9 holes; before at generator 142, c024c592):
+
+| | 142 | the lift alone (a first version) | 143: the lift counted by the siting |
+|---|---|---|---|
+| blind tee shots (`landingView`), all fifteen | 86 | 85 | 75 |
+| Prairie & Sand Hills | 16 | 15 | 7 |
+| Seaside Links | 10 | 10 | 8 |
+| pads lifted (the bench's count, by tee set), all fifteen | 79 | 81 | 117 |
+| of them Prairie / Seaside | 2 / 0 | 4 / 0 | 26 / 14 |
+| free-form pads lifted, listed pad by pad, Prairie / Seaside | 0 / 0 | 1 / 0 | 21 / 14 |
+
+- **The lift alone bought almost nothing**: with the siting pricing a free-form site as unliftable
+  (`mayLift` 0, as at 140), the sites were those of 142, chosen without the lift in mind, and the
+  blind ones left needed more than 0.5 m. One free-form pad was lifted (the Prairie S3's 7th, 0.3
+  m). Of the blind shots then, the least rise of the eye that sees (the eye alone raised over the
+  finished ground, an estimate): on Seaside 0.1 m once, 0.6 m once, 0.9 m four times (one a
+  runway), 2 m once, 3 m three times; on the Prairie 0.1 m once, 0.6 m once, 0.9 m three times (one
+  a runway), 1.2 m once, 2 m three times, 3 m three times, 5 m twice, never once. The two that 0.1 m
+  would clear were not lifted (`blindTees` is 0); most likely they saw at their siting and went
+  blind on ground built after. Not traced.
+- **The lift counted by the siting (as built)**: 35 free-form pads lifted over the ten courses, mean
+  0.39 m (the Prairie 21, mean 0.39; Seaside 14, mean 0.40), every one 0.26 to 0.5 m; the Prairie's
+  two runways (S4's 2nd 0.3 m, S5's 8th 0.42 m) as at 142. The bench's pad count reads per tee set
+  (one entry a marker), not per pad; why it read the Prairie 2 to 4 for one more lifted pad in the
+  first version was not found.
+- **What else moved, Seaside and the Prairie** (the same run against 142): pads proud of their
+  ground, 95th percentile, 0.06 to 0.46 m on Seaside and 0.05 to 0.50 m on the Prairie (the lift);
+  banks over 26.6 degrees on Seaside 5 to 8, its steepest bank 29.7 to 50.1 degrees (the Prairie's
+  51.3 to 44.3, its count over 18.4 degrees 38 to 33); tee height above the landing level within a
+  few tenths; blocked by `sightline` over 1 m 12 to 13 on Seaside, 17 to 14 on the Prairie. Over all
+  fifteen: landing zones too steep 73 to 74, on sand 155 to 156, tee pairs in line 605 to 595 (the
+totals are not split by landscape; only the free-form tees' sites can move).
+- **The fingerprint** (`node tools/biome-fingerprint.mjs --check`): GROUND moved on Seaside Links and
+  Prairie & Sand Hills only (the lift alone moved none: seed FAIRWAY had no lifted free pad). The
+  bench's rules all clear (`--tier quick --since`). The bench's `LiftAtCap` lines read
+  `TEE_LIFT_CAP` only and do not count a free-form pad at its 0.5 m.
+- **Not measured**: the wait (a few `landingView` calls a blind free-form pad, as for the other
+  kinds); frames (no drawing code changed). Not seen in the game, not played.
 
 #### Part 3, the tees: the par 3 tees (steps 4 and 5, generator 142)
 

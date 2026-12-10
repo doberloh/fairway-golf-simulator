@@ -23,7 +23,8 @@
 //   forward tee keeps its own place further up the hole"). course.js's siting levels the two tiers
 //   as one (`padShape`, the pair's level);
 // - freeform: a pad a set with corners rounded almost to an oval, pressed low (Seaside Links and
-//   the Prairie: no sight lift, banks 1:6, course.js generator 140).
+//   the Prairie: banks 1:6, course.js generator 140; a sight lift of at most TEE_FREE_LIFT since
+//   generator 143, `liftCap`).
 //
 // Its own stream (the caller passes `random(seed+':tee-complex:'+hole)`), three draws a hole always,
 // so no draw of any other stream moves and a hole's complex never depends on another's.
@@ -67,6 +68,26 @@ export const TEE_COMPLEX = {
 // The landscape's record when it has none of its own (biomes.js `tees`): flat holes separate or
 // combined, par 3s mostly one long runway, a hole on a slope tiered four times in five.
 export const TEE_RECORD = {flat: {separate: .6, combined: .4}, par3: {runway: .75, separate: .25}, tiered: .8, size: 1};
+
+// A COMPLEX'S SIGHT LIFT (generator 143; course.js's siting, `seeLift`). A complex's pad is lifted
+// only when a set on it sees none of its landing zone, and only by the least lift that lets every
+// set see: `lift` (sightline's own, already capped) or a `step` up to `cap`, whichever is least and
+// sees; none when no lift up to the cap sees (a lift that buys no sight only stands the pad proud),
+// none when the pad already sees. `blindAt(L)`: whether a set is still blind with the pad L m up.
+// The cap by kind (`liftCap`): a free-form pad (Seaside Links, the Prairie), pressed low, at most
+// TEE_FREE_LIFT (PLACED: 0.5 m; the work page's option B, built first: "Give the low oval tees on
+// Seaside and Prairie a small lift (up to about half a metre) where it buys a view"; none at
+// generators 140 to 142, when blind tee shots there rose from 7 to 16 and 5 to 10); every other kind
+// the caller's cap (course.js TEE_LIFT_CAP, 1.2 m), as before. The siting prices a site with the
+// same cap (course.js `mayLift`).
+export const TEE_FREE_LIFT = .5;
+export const liftCap = (kind, cap) => kind === 'freeform' ? Math.min(cap, TEE_FREE_LIFT) : cap;
+export function leastLift(blindAt, {lift = 0, cap, step}) {
+ if (!(cap > 0) || !blindAt(0)) return 0;
+ const tries = [...new Set([lift, ...Array.from({length: Math.round(cap / step)}, (_, i) => Math.min(cap, (i + 1) * step))])].filter(L => L > 0).sort((a, b) => a - b);
+ for (const L of tries) if (!blindAt(L)) return L;
+ return 0;
+}
 
 // The area of a rounded box of half-extents hx, hz and corner r.
 export const padArea = p => 4 * p.hx * p.hz - (4 - Math.PI) * p.r * p.r;

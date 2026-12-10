@@ -5,6 +5,7 @@ import {awardedPutts,puttingConfig,sumScores} from '../src/putting.js';
 import {simulateShot,MPH,YARD,R,CUP_RADIUS,trunkRadius} from '../src/physics.js';
 import {customizeClubs,manualLaunch} from '../src/clubs.js';
 import {teePad, padDistance, localSurface, teeBox, TEE_PAD, TEE_APRON, TEE_ROUND, TEE_APRON_SCALE, TEE_LIFT_CAP, collarOf, generateWorld,generateCourse} from '../src/course.js';
+import {TEE_FREE_LIFT} from '../src/tee-complex.js';
 const flat={height:()=>0,surface:()=> 'green',bounds:{x:2000,minZ:-2000,maxZ:2000},trees:[]};
 const shot={origin:{x:0,z:0},aim:0,hla:0,spinAxis:0,vla:0,spin:0,speed:2};
 const pin={x:0,z:100},finish=(yards,onGreen=true)=>({end:{x:yards*YARD,z:100},holed:false,onGreen});
@@ -178,8 +179,8 @@ test('the back tee is never below the one in front, and a flat course keeps flat
  // up the hill, as on real climbing holes").
  // SINCE GENERATOR 140 A COMPLEX'S PADS ARE BENCHED, NOT RAISED (piece 6, part 3, step 3): no order
  // rule; each pad stands at its own collar's median ground under its 1% fall (so within the fall's
- // reach of the median its site gave it, `site`), lifted at most TEE_LIFT_CAP (a free-form pad not at
- // all); a tiered complex's two tiers flat, the forward one exactly its `step` from the back one,
+ // reach of the median its site gave it, `site`), lifted at most TEE_LIFT_CAP (a free-form pad at
+ // most TEE_FREE_LIFT, 0.5 m, since generator 143; none before);a tiered complex's two tiers flat, the forward one exactly its `step` from the back one,
  // the way the land goes, lifted together. Read from the generator's own record (`teeSites`).
  let stepped=0,landTees=0,unexplained=0,tierPairs=0;
  // Hawaiian Resort, a climbing landscape, since generator 116; the Badlands since generator 125;
@@ -193,7 +194,7 @@ test('the back tee is never below the one in front, and a flat course keeps flat
    landTees+=pads.length;
    for(const p of pads){
     assert(p.own,`${biome} ${seed} hole ${h.hole+1}: a complex's pad`);
-    assert(p.lift<=(p.kind==='freeform'?0:TEE_LIFT_CAP)+1e-9,`${biome} ${seed} hole ${h.hole+1}: a ${p.kind} pad lifted ${p.lift.toFixed(2)} m`);
+    assert(p.lift<=(p.kind==='freeform'?TEE_FREE_LIFT:TEE_LIFT_CAP)+1e-9,`${biome} ${seed} hole ${h.hole+1}: a ${p.kind} pad lifted ${p.lift.toFixed(2)} m`);
     // Benched: within its fall's reach (1% of the collar's half-extent) of its site's median.
     if(!p.tier&&Math.abs(p.level-p.lift-p.site)>.01*(Math.max(p.hx,p.rz)+2.5)+.01){unexplained++;console.log(`${biome} ${seed} hole ${h.hole+1}: a pad ${(p.level-p.lift-p.site).toFixed(2)} m off its site`);}
     // The record is the built ground: the pad's middle stands where the generator says.

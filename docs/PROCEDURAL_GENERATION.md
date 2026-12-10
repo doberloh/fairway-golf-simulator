@@ -450,8 +450,12 @@ that climbs and below it on one that falls, the pair at the level that makes
 cut equal fill over both collars; between them a short mown bank, flat to each
 pad's edge plus 0.5 m, played and painted as collar. The forward set is a
 separate pad at its own place. A pad blind by `landingView` is lifted at most
-1.2 m (`TEE_LIFT_CAP`; a free-form pad not at all; a tier pair together), the
-least that lets it see, and not at all if 1.2 m will not. On the range and a built course the old rules hold: the order
+1.2 m (`TEE_LIFT_CAP`; a free-form pad at most 0.5 m, `TEE_FREE_LIFT`, since
+generator 143, none before; a tier pair together), the least that lets it see
+(sightline's lift or a 0.3 m step), and not at all if the cap will not
+(tee-complex.js `liftCap`, `leastLift`). The siting prices each site with the
+lift its pad may take (1.2 m, or 0.5 m for a free-form pad), so a site that
+lift lets see is not priced as blind. On the range and a built course the old rules hold: the order
 step, the shoulder 9 m plus 4 times the drop (to 33 m, 35% shorter ahead), the
 lift to 3.5 m and the merge.
 
@@ -459,8 +463,9 @@ Markers sit six inches in from each edge of the pad, and the hole sign stands
 beside the blue tee on the player's right.
 
 Blind tee shots that remain are the landscape at the landing area rather than
-the tee, or a free-form tee pressed low, or a crest more than the 1.2 m lift
-would clear (RESEARCH, *Part 3, the tees: benched and stepped (step 3)*).
+the tee, or a free-form tee pressed low (more than its 0.5 m would clear), or a
+crest more than the 1.2 m lift would clear (RESEARCH, *Part 3, the tees: benched
+and stepped (step 3)* and *A small lift for the free-form tees*).
 
 ## The par 3 tees' places (generator 142)
 

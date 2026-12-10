@@ -5,8 +5,8 @@
 // driving range keeps today's mats.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {teeComplex, complexKind, padArea, TEE_COMPLEX, TEE_KINDS, TEE_RECORD} from '../src/tee-complex.js';
-import {random, teePad, teeBox, teeFrame, localSurface, TEE_PAD, TEE_ROUND} from '../src/course.js';
+import {teeComplex, complexKind, padArea, TEE_COMPLEX, TEE_KINDS, TEE_RECORD, TEE_FREE_LIFT, liftCap, leastLift} from '../src/tee-complex.js';
+import {random, teePad, teeBox, teeFrame, localSurface, TEE_PAD, TEE_ROUND, TEE_LIFT_CAP, TEE_LIFT_STEP} from '../src/course.js';
 import {biomeOf} from '../src/biomes.js';
 import {world} from './worlds.mjs';
 
@@ -98,6 +98,42 @@ test('pad areas in the placed ranges, markers on their pads, pads in order and a
   }
  }
  assert.equal(Object.keys(kinds).length, 5, `all five kinds made: ${JSON.stringify(kinds)}`);
+});
+
+// The sight lift (generator 143; the work page's option B, built first: "Give the low oval tees on
+// Seaside and Prairie a small lift (up to about half a metre) where it buys a view"). A pad whose
+// sets are blind until the eye stands `need` m higher; `Infinity`: no lift sees.
+const blindUntil = need => L => L < need - 1e-9;
+test('a blind free-form tee takes the least step up to 0.5 m; other kinds as before', () => {
+ assert.equal(TEE_FREE_LIFT, .5);
+ assert.equal(liftCap('freeform', TEE_LIFT_CAP), .5);
+ for (const k of ['separate', 'combined', 'runway', 'tiered']) assert.equal(liftCap(k, TEE_LIFT_CAP), TEE_LIFT_CAP);
+ const lift = (kind, need, from = 0) => leastLift(blindUntil(need), {lift: from, cap: liftCap(kind, TEE_LIFT_CAP), step: TEE_LIFT_STEP});
+ // Free-form: the least of the 0.3 m steps to the 0.5 m cap that sees.
+ assert.equal(lift('freeform', .2), .3);
+ assert.equal(lift('freeform', .3), .3);
+ assert.equal(lift('freeform', .45), .5);
+ assert.equal(lift('freeform', .5), .5);
+ // Sightline's own lift, when it is less and sees, is taken.
+ assert.equal(lift('freeform', .2, .25), .25);
+ // 0.5 m does not buy the view: none.
+ assert.equal(lift('freeform', .6), 0);
+ assert.equal(lift('freeform', Infinity), 0);
+ // A tee that sees is not touched, whatever sightline asked.
+ assert.equal(lift('freeform', 0), 0);
+ assert.equal(lift('freeform', 0, .4), 0);
+ // Other kinds: the 0.3 m steps to 1.2 m, exactly as at generator 142.
+ for (const k of ['separate', 'combined', 'runway', 'tiered']) {
+  assert.equal(lift(k, 0), 0);
+  assert.equal(lift(k, .2), .3);
+  assert.equal(lift(k, .45), .6);
+  assert.equal(lift(k, .7), 3 * .3);
+  assert.equal(lift(k, 1.1), 1.2);
+  assert.equal(lift(k, 1.3), 0);
+  assert.equal(lift(k, .7, .8), .8);
+ }
+ // No cap, no lift (a forward tier waits for its pair; a hole that keeps its blind shot).
+ assert.equal(leastLift(blindUntil(.2), {lift: 0, cap: 0, step: TEE_LIFT_STEP}), 0);
 });
 
 test('the same seed makes the same complex, from three draws', () => {

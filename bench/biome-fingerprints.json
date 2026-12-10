@@ -1,5 +1,5 @@
 {
- "generator": 142,
+ "generator": 143,
  "biomes": {
   "redwood": "43b92723c78ffcdd",
   "badlands": "75a465e27aea39e1",
@@ -11,9 +11,9 @@
   "dresort": "d83c951b732139e5",
   "pacnw": "17cb36c23a1a2f65",
   "calcoast": "f28bc6aa27b62421",
-  "seaside": "c169bc8143be22eb",
+  "seaside": "906fcd84f90bab5b",
   "mountains": "fe57c38c6fdcd5fb",
-  "prairie": "a21a794b7b0bfb99",
+  "prairie": "b4db9db76d7ea873",
   "flpalms": "ce3844cc9872137d",
   "northwoods": "09acbf9fdf35f639"
  },

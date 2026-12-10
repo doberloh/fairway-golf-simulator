@@ -960,7 +960,19 @@ export const SCHEMA_VERSION=52;
 //     other draw moves. Bumped because a round with the par 3 tees on plays from it, and the
 //     fingerprint now hashes it (every landscape's fingerprint moves for that line alone). The
 //     range and built courses have none and do not move.
-export const GENERATOR_VERSION=142;
+// 143: piece 6, part 3, a small sight lift for the free-form tees (the work page's open question,
+//     its recommended option B built first, the owner's standing "Yes, build first": "Give the low
+//     oval tees on Seaside and Prairie a small lift (up to about half a metre) where it buys a
+//     view"). A free-form complex's pad (Seaside Links, Prairie & Sand Hills) whose tee shot
+//     `landingView` finds blind is lifted by the least of sightline's lift and the 0.3 m steps up to
+//     0.5 m (tee-complex.js TEE_FREE_LIFT, PLACED; `liftCap`, `leastLift`) that lets it see, and not
+//     at all where 0.5 m does not; none from 140 to 142. The siting prices a free-form site with
+//     that 0.5 m (`mayLift`), as it prices the other kinds' with 1.2 m, so a site the small lift
+//     lets see may be chosen. The free-form tees' sites, levels and banks and what stands on or
+//     beside them move on those two landscapes (the fingerprint: Seaside and the Prairie only);
+//     every other kind keeps TEE_LIFT_CAP 1.2 m and its 0.3 m steps, to the bit. The range and
+//     built courses do not move.
+export const GENERATOR_VERSION=143;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

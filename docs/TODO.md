@@ -2992,7 +2992,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         mown bank between, the forward tier 0.3-0.6 m up a climbing hole and
         down a falling one, the forward set a separate pad at its place; pads
         benched at their ground's median, falling 1%, lifted only when blind
-        and at most 1.2 m (free-form not at all), banks shaped to 1 in 4 (1 in
+        and at most 1.2 m (free-form not at all; up to 0.5 m since generator
+        143, below), banks shaped to 1 in 4 (1 in
         6 free-form); the siting asks `landingView` and refuses a tee over
         10 m above its landing; the ground shader leaves a complex's mown
         ground untinted by slope (RESEARCH, *Part 3, the tees: benched and
@@ -3045,6 +3046,32 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         session's recommendation, the owner's to overrule: 80 to 150 yards;
         orange markers; "Par-3 Sweep" asks a birdie on every hole of a par 3
         round; a short round not counted in the index.
+      - [ ] **A small lift for the free-form tees (generator 143), built on
+        the session's recommendation, the owner's question still open, not
+        played.** The work page's question on blind tee shots, its option B
+        built first ("Give the low oval tees on Seaside and Prairie a small
+        lift (up to about half a metre) where it buys a view"): a free-form
+        pad whose tee shot `landingView` finds blind takes the least of
+        sightline's lift and the 0.3 m steps up to 0.5 m that sees, none
+        where 0.5 m does not (tee-complex.js `TEE_FREE_LIFT`, PLACED,
+        `liftCap`, `leastLift`; tests/tee-complex, tee-siting, play), and
+        the siting prices a free-form site with that 0.5 m (`mayLift`), as
+        it prices the other kinds' with 1.2 m. Over the fifteen at 9 holes
+        (landAll) blind tee shots 86 to 75, the Prairie 16 to 7, Seaside 10
+        to 8; 35 free-form pads lifted, mean 0.39 m. (A first version, the
+        lift without the siting counting it, read 86 to 85: RESEARCH, *A
+        small lift for the free-form tees*.) Ground moved on Seaside and the
+        Prairie only (fingerprint). Seaside's steep banks (over 26.6
+        degrees) 5 to 8, its steepest 30 to 50 degrees (not looked at: a
+        lifted pad's bank, or a new site on a slope). Generator 143 rides
+        on part 4's whole test and smoke runs. Run by the session at the
+        commit: the three tee files (25 of 25), the fingerprint (Seaside
+        and the Prairie only; saved at 143), the bench's rules (all
+        clear), a build, the smoke journeys `boot`, `short-tees-round` and
+        `course-pieces-round` (3 of 3). The counts are the builder's, by
+        the bench; the session did not run them again. No frame or wait
+        measurement (no drawing code changed; the wait is taken with part
+        4's). Owed: the owner's answer; a look (no picture yet).
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

@@ -2,11 +2,13 @@
 // the siting's pair level and benching). The collar a fixed width round a complex's pad (the owner,
 // 9 December 2026: "B: A fixed narrow collar all round every tee"), an old pad's 1.45 times kept; a
 // tier pair levelled as one, the bank between the tiers mown and played as collar; no complex pad
-// lifted past TEE_LIFT_CAP, a free-form one not at all.
+// lifted past TEE_LIFT_CAP, a free-form one past TEE_FREE_LIFT (0.5 m, generator 143; none until
+// then).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {collarOf, TEE_COLLAR, TEE_APRON_SCALE, TEE_LIFT_CAP, localSurface, generateWorld} from '../src/course.js';
+import {TEE_FREE_LIFT} from '../src/tee-complex.js';
 
 test('a complex\'s collar is TEE_COLLAR m round its pad; an old pad keeps 1.45 times', () => {
  assert.equal(TEE_COLLAR, 2.5);
@@ -23,7 +25,7 @@ test('tier pairs step the way the land goes, the bank between them mown and play
    const sites = w.teeSites.filter(p => p.hole === h.hole);
    for (const p of sites) {
     assert.ok(p.lift <= TEE_LIFT_CAP + 1e-9, `${biome} #${h.hole + 1}: lifted ${p.lift}`);
-    if (p.kind === 'freeform') { free++; assert.equal(p.lift, 0, `${biome} #${h.hole + 1}: a free-form pad lifted`); }
+    if (p.kind === 'freeform') { free++; assert.ok(p.lift <= TEE_FREE_LIFT + 1e-9, `${biome} #${h.hole + 1}: a free-form pad lifted ${p.lift}`); }
    }
    const tiers = sites.filter(p => p.tier);
    if (tiers.length !== 2) continue;
@@ -56,6 +58,16 @@ test('tier pairs step the way the land goes, the bank between them mown and play
  }
  assert.ok(pairs > 0, 'no tier pair in the fixture');
  assert.ok(free > 0, 'no free-form pad in the fixture');
+});
+
+// Generator 143: the siting prices a free-form site with the 0.5 m it may take (`mayLift`), so a
+// site its small lift lets see is chosen and lifted. With the lift alone and the siting blind to it,
+// Prairie S3 had one free-form pad lifted (the 7th); with the siting counting it, five on four holes.
+test('a free-form site is priced with its small lift, and blind pads take it (generator 143: Prairie S3)', () => {
+ const w = generateWorld({seed: 'S3', biome: 'prairie', holes: 9, trees: 0});
+ const lifted = w.teeSites.filter(p => p.kind === 'freeform' && p.lift > 0);
+ assert.ok(lifted.length >= 3, `only ${lifted.length} free-form pads lifted`);
+ for (const p of lifted) assert.ok(p.lift <= TEE_FREE_LIFT + 1e-9, `#${p.hole + 1}: lifted ${p.lift}`);
 });
 
 test('the ground shader leaves a complex\'s own mown ground untinted by slope', () => {

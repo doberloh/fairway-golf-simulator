@@ -26,7 +26,7 @@ import {placeRoads,placeStreets,onRoad,streetFurniture,placeCartBarn} from './ro
 import {GROUND_PLANTS,TREE_SIZE,tallHeight,crownFraction,crownRadius,COVER_STEEPEST} from './species.js';
 import {gapAt,coverRadius,FLOAT_TOLERANCE} from './seat-core.js';
 import {teeOn} from './tees.js';
-import {teeComplex} from './tee-complex.js';
+import {teeComplex,liftCap,leastLift} from './tee-complex.js';
 import {shortTeePlace} from './short-tees.js';
 // (A module cycle: landing-view.js imports course.js. Used only inside functions, generator 140's
 // tee siting, so neither reads the other while it loads: ARCHITECTURE, the module-cycle trap.)
@@ -3018,8 +3018,11 @@ export function* generateWorldSteps(settings={},options={}){
    // zone (`blind`), and the most any stands above its zone's centre (`above`). The markers are moved
    // there for the call (`landingView` reads `h.tees`) and put back.
    // The eye stands `raise` higher: the lift the pad may still take (`mayLift`), so a site the
-   // capped lift lets see is not priced as blind.
-   const mayLift=keepBlind||!pad.own||pad.kind==='freeform'?0:TEE_LIFT_CAP;
+   // capped lift lets see is not priced as blind: TEE_LIFT_CAP for most kinds, a free-form pad's
+   // TEE_FREE_LIFT 0.5 m since generator 143 (`liftCap`; none from 140 to 142). (Lifting a free-form
+   // pad without counting its 0.5 m here bought almost nothing, blind tee shots 86 to 85 at 9 holes:
+   // RESEARCH, *A small lift for the free-form tees*.)
+   const mayLift=keepBlind||!pad.own?0:liftCap(pad.kind,TEE_LIFT_CAP);
    const sightOf=(cx,cz,level,raise=0)=>{
     const ddx=cx-home.x,ddz=cz-home.z;let blind=0,above=-Infinity;
     for(const m of pad.markers){m.x+=ddx;m.z+=ddz;}
@@ -3048,13 +3051,9 @@ export function* generateWorldSteps(settings={},options={}){
    // far as lets every set see: the least of `sightline`'s lift (`lift`, capped) and the
    // TEE_LIFT_STEP steps to `cap` (PLACED: 0.3 m) that does; none if no lift up to the cap sees (a
    // lift that buys no sight only stands the pad proud). (`sightline` alone lifted pads that
-   // already saw: more pads over 1 m proud than before step 3.)
-   const seeLift=(list,levels,lift,cap)=>{
-    if(!blindOf(list,levels,0))return 0;
-    const tries=[...new Set([lift,...Array.from({length:Math.round(cap/TEE_LIFT_STEP)},(_,i)=>Math.min(cap,(i+1)*TEE_LIFT_STEP))])].filter(L=>L>0).sort((a,b)=>a-b);
-    for(const L of tries)if(!blindOf(list,levels,L))return L;
-    return 0;
-   };
+   // already saw: more pads over 1 m proud than before step 3.) The rule is tee-complex.js
+   // `leastLift`, tested there.
+   const seeLift=(list,levels,lift,cap)=>leastLift(L=>blindOf(list,levels,L)>0,{lift,cap,step:TEE_LIFT_STEP});
    const backTier=pad.tier&&pad.partner&&!placed.includes(pad.partner)?pad.partner:null;
    const backOfPair=pad.tier&&!!pad.partner&&placed.includes(pad.partner);
    if(backOfPair){
@@ -3252,9 +3251,10 @@ export function* generateWorldSteps(settings={},options={}){
    }
    // And only now, if the best site available is still blind, is the tee
    // raised to see over what is in front of it. (A complex's pad at most TEE_LIFT_CAP, generator
-   // 140; a free-form one not at all, pressed low and seeing by its site alone.)
+   // 140; a free-form one, pressed low, at most tee-complex.js TEE_FREE_LIFT, 0.5 m, since
+   // generator 143 (none from 140 to 142), `liftCap`.)
    // (A forward tier's lift is its pair's, below, once the back tier is sited.)
-   const cap=!pad.own?TEE_LIFT_OLD:pad.kind==='freeform'||backTier?0:TEE_LIFT_CAP;
+   const cap=!pad.own?TEE_LIFT_OLD:backTier?0:liftCap(pad.kind,TEE_LIFT_CAP);
    let lift=0;
    if(!keepBlind&&cap>0)for(const m of pad.markers)lift=Math.max(lift,sightline(h,m,level+TEE_EYE,built).lift);
    lift=Math.min(lift,cap);
