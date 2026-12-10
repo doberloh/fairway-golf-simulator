@@ -75,7 +75,27 @@ test('pad areas in the placed ranges, markers on their pads, pads in order and a
   // The back tee is the back marker.
   const zs = Object.fromEntries(Object.entries(c.markers).map(([k, m]) => [k, m.z]));
   assert.ok(zs.blue <= zs.white && zs.white <= zs.red, `${c.kind}: markers out of order ${JSON.stringify(zs)}`);
-  if (c.kind === 'tiered') for (const p of c.pads.slice(1)) assert.ok(Math.abs(p.step) >= .3 - 1e-9 && Math.abs(p.step) <= .6 + 1e-9 && Math.sign(p.step) === (rise < 0 ? -1 : 1), 'a tier steps the way the land goes');
+  // GENERATOR 140: only the back two sets are tiers (the owner: "C: Tier only the back two; the
+  // forward tee keeps its own place further up the hole"), the forward tier `step` from the back
+  // one the way the land goes, their collars meeting (2 x the margin edge to edge); the forward
+  // set a separate pad, at its own plan place unless the tiers' room pushed it, kept the separate
+  // pads' gap.
+  if (c.kind === 'tiered') {
+   const tiers = c.pads.filter(p => p.tier), rest = c.pads.filter(p => !p.tier);
+   assert.equal(tiers.length, Math.min(TEE_COMPLEX.tierSets, c.pads.length), 'the back two are tiers');
+   assert.ok(c.pads.slice(0, tiers.length).every(p => p.tier), 'the tiers are the back pads');
+   assert.equal(tiers[0].step, 0, 'the back tier is the base');
+   for (const p of tiers.slice(1)) assert.ok(Math.abs(p.step) >= .3 - 1e-9 && Math.abs(p.step) <= .6 + 1e-9 && Math.sign(p.step) === (rise < 0 ? -1 : 1), 'a tier steps the way the land goes');
+   for (let j = 1; j < tiers.length; j++) assert.ok(Math.abs(tiers[j].z - tiers[j].hz - tiers[j - 1].z - tiers[j - 1].hz - 2 * 2.5 - TEE_COMPLEX.tierGap) < 1e-6, 'tier collars meet');
+   for (const p of rest) {
+    assert.equal(p.step, 0, 'the forward pad is not a tier');
+    assert.ok(Math.abs(p.z - tees[p.sets[0]].z) < 1e-6 && Math.abs(p.x - tees[p.sets[0]].x) < 1e-6, 'the forward set keeps its own place');
+   }
+   if (rest.length) assert.ok(rest[0].z - rest[0].hz - tiers[tiers.length - 1].z - tiers[tiers.length - 1].hz >= 2 * 2.5 + TEE_COMPLEX.collarGap - 1e-6, 'the forward pad keeps the separate pads\' gap from the tiers');
+  } else if (c.kind === 'separate' && par !== 3) for (let j = 1; j < c.pads.length; j++) {
+   const a = c.pads[j - 1], b = c.pads[j];
+   assert.ok(b.z - b.hz - (a.z + a.hz) >= 2 * 2.5 + TEE_COMPLEX.collarGap - 1e-6, 'separate collars (2.5 m round each pad) keep collarGap apart');
+  }
  }
  assert.equal(Object.keys(kinds).length, 5, `all five kinds made: ${JSON.stringify(kinds)}`);
 });

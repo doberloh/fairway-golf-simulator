@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {world} from './worlds.mjs';
 import {layoutCourse, generateCourse, fairwayWidth, greenDistance, greenRadius, ovalRadius, bigGreenFits,
- P3_MOW, TEE_PAD, TEE_APRON, TEE_APRON_SCALE, teePad} from '../src/course.js';
+ P3_MOW, TEE_PAD, TEE_APRON, TEE_APRON_SCALE, teePad, collarOf} from '../src/course.js';
 import {biomeOf} from '../src/biomes.js';
 
 // A LAND-FIRST PAR 3 OF FOUR KINDS (piece 6, part 1, step 9; generator 110; course.js `P3_MOW`).
@@ -110,9 +110,10 @@ test('in the built world: no tee collar on mown fairway, and a full fairway read
    // Round each pad's own collar (a tee complex's since generator 138, up to 60 m long), every 2 m
    // or closer, in the pad's frame.
    for (const p of Object.values(h.tees).map(teePad).filter(Boolean)) {
-    const hx = p.hx * TEE_APRON_SCALE, hz = p.rz * TEE_APRON_SCALE, n = Math.max(16, 4 * Math.ceil((hx + hz) / 2));
+    // (Its collar, `collarOf`: TEE_COLLAR m round a complex's pad since generator 140.)
+    const ck = collarOf(p), hx = ck.hx, hz = ck.rz, n = Math.max(16, 4 * Math.ceil((hx + hz) / 2));
     for (let k = 0; k < n; k++) {
-    const a = k * 2 * Math.PI / n, c = Math.cos(a), s = Math.sin(a), m = Math.min(Math.abs(c) > 1e-6 ? hx / Math.abs(c) : 1e9, Math.abs(s) > 1e-6 ? hz / Math.abs(s) : 1e9) - p.r * TEE_APRON_SCALE * .3;
+    const a = k * 2 * Math.PI / n, c = Math.cos(a), s = Math.sin(a), m = Math.min(Math.abs(c) > 1e-6 ? hx / Math.abs(c) : 1e9, Math.abs(s) > 1e-6 ? hz / Math.abs(s) : 1e9) - ck.r * .3;
     const l = {x: p.x + c * m * p.uz + s * m * p.ux, z: p.z - c * m * p.ux + s * m * p.uz}, off = l.x - h.center(l.z);
     assert.ok(Math.abs(off) >= fairwayWidth(h, l.z, 0, off), `${biome} ${seed} #${h.hole + 1} ${h.par3Mow}: tee collar on fairway`);
     }

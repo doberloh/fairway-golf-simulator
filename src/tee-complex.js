@@ -16,11 +16,14 @@
 // - separate: one pad a set, as before, larger (flat ground; the deserts' only kind);
 // - combined: the back set alone, the other two on one long pad (flat ground, short par 4s);
 // - runway: one long pad for every set (par 3s, mostly);
-// - tiered: a pad a set, in line, a short bank between collars, each `step` m above or below the one behind it in
-//   the way the land goes (a rise or fall of more than TEE_COMPLEX.tierRise m). The step is DATA in
-//   this step: the levels are still the siting's (course.js), which step 3 changes;
+// - tiered: the back two sets (`tierSets`) on two pads in line, their collars meeting, a short mown
+//   bank between them, the forward tier `step` m above or below the back one in the way the land
+//   goes (a rise or fall of more than TEE_COMPLEX.tierRise m); the forward set a separate pad at its
+//   own place further up the hole (generator 140; the owner: "C: Tier only the back two; the
+//   forward tee keeps its own place further up the hole"). course.js's siting levels the two tiers
+//   as one (`padShape`, the pair's level);
 // - freeform: a pad a set with corners rounded almost to an oval, pressed low (Seaside Links and
-//   the Prairie; the lowness is step 3's, with the lift caps).
+//   the Prairie: no sight lift, banks 1:6, course.js generator 140).
 //
 // Its own stream (the caller passes `random(seed+':tee-complex:'+hole)`), three draws a hole always,
 // so no draw of any other stream moves and a hole's complex never depends on another's.
@@ -42,11 +45,16 @@ export const TEE_COMPLEX = {
  // 0.37); free-form nearly an oval.
  corner: .32, freeCorner: .9,
  // Edge to edge along the line to the pad in front, m: separate pads keep their mown collars
- // `collarGap` m apart (the collar is TEE_APRON_SCALE times the pad); a par 3's separate pads keep
- // theirs `shortGap` m apart, so three fit its shorter run; a tiered complex's collars `tierGap` m
- // apart, room for the short bank between two tiers (with the pads 1.5 m apart edge to edge, a
- // collar stood half on the tier in front: the bench's `teeCollarTilted`, 4 pads on its quick tier).
- collarGap: 3, shortGap: 1, tierGap: 2,
+ // `collarGap` m apart (the collar is course.js TEE_COLLAR m round the pad since generator 140,
+ // the owner's "B: A fixed narrow collar all round every tee"); a par 3's separate pads keep
+ // theirs `shortGap` m apart, so three fit its shorter run; a tiered complex's two tiers' collars
+ // `tierGap` m apart: 0 since generator 140, the collars meet and the short mown bank between the
+ // tiers lies in them (no strip of rough for natural ground to grow in; course.js `padShape`).
+ collarGap: 3, shortGap: 1, tierGap: 0,
+ // How many sets a tiered complex tiers, from the back (generator 140; the owner, on the work page,
+ // 9 December 2026: "C: Tier only the back two; the forward tee keeps its own place further up the
+ // hole"). The rest are separate pads at their own plan places.
+ tierSets: 2,
  // A runway: its markers `runwayEnd` m in from its ends, at most `runwayMax` m long and at least
  // `runwayMin`; a combined pad's markers `combinedEnd` m in from its ends, at least `markerGap` apart.
  runwayEnd: 5, runwayMax: 60, runwayMin: 30, combinedEnd: 3.5, markerGap: 6,
@@ -96,10 +104,12 @@ export function complexKind({par, rise = 0, length = 0, sets = 3, record = TEE_R
 }
 // THE COMPLEX. `tees`: the plan's sets ({name: {x, z}}, any order); `rise`: the land's height
 // gained from the back tee's place to `riseOver` m down the line (negative: it falls); `rng`: the
-// hole's own stream. `collar`: the collar's scale (course.js TEE_APRON_SCALE), for the gaps.
+// hole's own stream. `margin`: the collar's width past the pad (course.js TEE_COLLAR), for the gaps.
 // Returns {kind, pads, markers}: pads back to front, each {sets (the first its owner), x, z, hx, hz,
-// r, gap, step}; markers {name: {x, z}}, every one on its pad's centre line, inside it.
-export function teeComplex({par, length = 0, tees, rise = 0, record = TEE_RECORD, rng, collar = 1.45, force = null}) {
+// r, gap, step, tier}; markers {name: {x, z}}, every one on its pad's centre line, inside it.
+// `tier`: true on a tiered complex's tiers only (the back TEE_COMPLEX.tierSets sets); `step` on the
+// tier in front of another (the forward tier), signed the way the land goes.
+export function teeComplex({par, length = 0, tees, rise = 0, record = TEE_RECORD, rng, margin = 2.5, force = null}) {
  const C = TEE_COMPLEX, rec = {...TEE_RECORD, ...record};
  // Three draws, always, in this order: the kind, the size, the tier step.
  const u = rng(), v = rng(), w = rng();
@@ -108,7 +118,7 @@ export function teeComplex({par, length = 0, tees, rise = 0, record = TEE_RECORD
  const area = (par === 3 ? C.area.short : C.area.long) * (rec.size ?? 1) * (1 + (v * 2 - 1) * C.jitter);
  const at = names.map(k => tees[k]);
  const pads = [], markers = {};
- const sepGap = (a, b) => (collar - 1) * (a.hz + b.hz) + C.collarGap;
+ const sepGap = () => 2 * margin + C.collarGap;
  // Laid front to back: each pad at its own place unless that runs into the pad in front of it,
  // so the forward pad's front never passes the forward set's plan place (the fairway's start and
  // the siting's front limit were drawn from it) and the complex grows back toward the back tee.
@@ -119,7 +129,7 @@ export function teeComplex({par, length = 0, tees, rise = 0, record = TEE_RECORD
    a.gap = g;
   }
  };
- const one = (sets, x, z, s) => ({sets, x, z, hx: s.hx, hz: s.hz, r: s.r, gap: 0, step: 0});
+ const one = (sets, x, z, s) => ({sets, x, z, hx: s.hx, hz: s.hz, r: s.r, gap: 0, step: 0, tier: false});
  if (kind === 'runway') {
   const z0 = at[0].z, z1 = at[n - 1].z;
   const len = Math.min(C.runwayMax, Math.max(C.runwayMin, z1 - z0 + 2 * C.runwayEnd)), hz = len / 2;
@@ -154,20 +164,25 @@ export function teeComplex({par, length = 0, tees, rise = 0, record = TEE_RECORD
   const short = par === 3 && kind === 'separate';
   const hxs = kind === 'tiered' ? Array(n).fill(C.halfWidth.tiered) : short ? C.halfWidth.short : kind === 'freeform' ? C.halfWidth.freeform : C.halfWidth.separate;
   const k = kind === 'freeform' ? C.freeCorner : C.corner;
-  // A tiered complex stands in line, on the back set's line across.
-  const list = at.map((t, i) => one([names[i]], kind === 'tiered' ? at[0].x : t.x, t.z, sized(area * split[i], hxs[Math.min(i, hxs.length - 1)], k)));
+  // A tiered complex's tiers stand in line, on the back set's line across; its other sets (the
+  // forward one, since generator 140) at their own places.
+  const nt = kind === 'tiered' ? Math.min(n, C.tierSets) : 0;
+  const list = at.map((t, i) => one([names[i]], i < nt ? at[0].x : t.x, t.z, sized(area * split[i], hxs[Math.min(i, hxs.length - 1)], k)));
   if (kind === 'tiered') {
    // Edge to edge from the back tee's place forward: the back tee keeps its place (and the card
-   // its length), the forward sets come back toward it.
-   // Each collar its own level (the bank between two tiers falls between their collars, so a
-   // collar never sits half on the tier above: the bench's `teeCollarTilted`).
-   for (let i = 1; i < n; i++) { const a = list[i - 1], b = list[i], g = (collar - 1) * (a.hz + b.hz) + C.tierGap; b.z = a.z + a.hz + g + b.hz; a.gap = g; }
-   // But never past the forward set's place (a short hole): then the whole complex comes back.
-   const over = list[n - 1].z - at[n - 1].z;
-   if (over > 0) for (const p of list) p.z -= over;
+   // its length), the forward tier comes back toward it. The collars meet (`tierGap` 0): the bank
+   // between the two tiers lies in them (course.js `padShape`).
+   for (let i = 1; i < nt; i++) { const a = list[i - 1], b = list[i], g = 2 * margin + C.tierGap; b.z = a.z + a.hz + g + b.hz; a.gap = g; }
+   // But never past the forward tier's own place, nor into the separate pad in front of it (laid
+   // as `stack` lays separate pads): then the tiers come back together.
+   const lim = nt < n ? Math.min(at[nt - 1].z, list[nt].z - list[nt].hz - sepGap() - list[nt - 1].hz) : at[n - 1].z;
+   const over = list[nt - 1].z - lim;
+   if (over > 0) for (let i = 0; i < nt; i++) list[i].z -= over;
+   if (nt < n) { list[nt - 1].gap = sepGap(); stack(list.slice(nt), sepGap); }
    const step = (C.tierStep[0] + (C.tierStep[1] - C.tierStep[0]) * w) * (rise < 0 ? -1 : 1);
-   for (let i = 1; i < n; i++) list[i].step = step;
-  } else stack(list, par === 3 ? (a, b) => (collar - 1) * (a.hz + b.hz) + C.shortGap : sepGap);
+   for (let i = 0; i < nt; i++) list[i].tier = true;
+   for (let i = 1; i < nt; i++) list[i].step = step;
+  } else stack(list, par === 3 ? () => 2 * margin + C.shortGap : sepGap);
   pads.push(...list);
   list.forEach((p, i) => { markers[names[i]] = {x: p.x, z: p.z}; });
  }

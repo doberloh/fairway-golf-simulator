@@ -425,25 +425,42 @@ height.
 
 ## Tee complexes
 
-Each tee is sited by a score over candidate ground: flatness first, then the
-order of the tees, then how much it can see, then how far out of line it sits
-with **every** tee already placed. The pad is a tee complex's (generator 138:
-one of five kinds, about 400 m2 a par 4 or 5 and 550 m2 a par 3, from
-src/tee-complex.js; on the range and a built course still 6 by 7.2 m) with a
-mown collar 1.45 times that, and its plateau reaches the collar's edge so the whole mown
-surface is flat. The shoulder that falls from the plateau to natural ground is
-a fixed reach with whatever steepness the drop makes -- and 35% shorter
-directly ahead than to the sides or behind, because the bank that makes a tee
-read as built when you see it from the side is a slope between you and the
-fairway when you stand on it.
+Each tee is sited by a score over candidate ground: flatness first, then how
+far out of line it sits with **every** tee already placed, then the finder's
+height for it; on a tee complex's pad (since generator 140) a site whose cheap
+terms could still win is then asked `landingView` (src/landing-view.js, the
+finder's and the bench's measure) from each set on it: a set that sees none of
+its landing zone pays 60, a tee more than 6 m above its zone's centre 3 a
+metre, and one more than 10 m above is refused (a rock tee exempt; the least
+high of the refused is kept if nothing else will do). The pad is a tee
+complex's (generator 138: one of five kinds, about 400 m2 a par 4 or 5 and
+550 m2 a par 3, from src/tee-complex.js; on the range and a built course still
+6 by 7.2 m) with a mown collar 2.5 m round it (`TEE_COLLAR`, generator 140; the
+range's and a built course's 1.45 times their pad).
+
+**Benched, not lifted (generator 140).** A complex's pad stands at its
+collar's median ground, falling 1% the way the land falls; no order rule and no
+merge. Its bank is shaped to fall to the land at 1 in 4 at its steepest to
+the sides and behind, 1 in 3 in front, 1 in 6 round a free-form pad (Seaside,
+the Prairie); the land's own slope adds to that (the bench reads a median of
+13 degrees, 25 at the 95th percentile).
+A tiered complex tiers only its back two sets: the two pads stand in line, their
+collars meeting, the forward tier 0.3 to 0.6 m above the back one on a hole
+that climbs and below it on one that falls, the pair at the level that makes
+cut equal fill over both collars; between them a short mown bank, flat to each
+pad's edge plus 0.5 m, played and painted as collar. The forward set is a
+separate pad at its own place. A pad blind by `landingView` is lifted at most
+1.2 m (`TEE_LIFT_CAP`; a free-form pad not at all; a tier pair together), the
+least that lets it see, and not at all if 1.2 m will not. On the range and a built course the old rules hold: the order
+step, the shoulder 9 m plus 4 times the drop (to 33 m, 35% shorter ahead), the
+lift to 3.5 m and the merge.
 
 Markers sit six inches in from each edge of the pad, and the hole sign stands
 beside the blue tee on the player's right.
 
-A tee is raised only after siting has failed to find a view, and never by more
-than `TEE_LIFT_CAP`. Blind tee shots that remain are the landscape at the
-landing area rather than the tee: measured, every one of them is caused by
-ground 96 to 190 m out.
+Blind tee shots that remain are the landscape at the landing area rather than
+the tee, or a free-form tee pressed low, or a crest more than the 1.2 m lift
+would clear (RESEARCH, *Part 3, the tees: benched and stepped (step 3)*).
 
 ## No two landscapes share their ground (generator 87)
 

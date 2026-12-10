@@ -26,7 +26,7 @@
 //    walls, cart-path furniture, markings, life. Boulders were solid, so a
 //    frozen course plays without them; said when an Architect course is
 //    taken over.
-import {greenPoint, greenRadius, ovalRadius, teePad, TEE_PAD, TEE_ROUND, TEE_APRON, TEE_APRON_SCALE, fairwayWidth} from './course.js';
+import {greenPoint, greenRadius, ovalRadius, teePad, TEE_PAD, TEE_ROUND, TEE_APRON, TEE_APRON_SCALE, collarOf, fairwayWidth} from './course.js';
 import {trunkRadius} from './physics.js';
 import {GROUND_PLANTS} from './species.js';
 import {GROUND_KINDS} from './grounds.js';
@@ -121,8 +121,10 @@ export function freezeWorld(w, {name = 'Frozen course', onStep = () => {}} = {})
    const p = teePad(t); if (!p) continue;
    // A tee complex's pad (generator 138) by its own half-width and corner (`teePad`).
    surfaces.tee.push([teeRing(h, t, p, p.own ? p.hx : TEE_PAD.x, p.rz, p.own ? p.r : TEE_ROUND)]);
-   surfaces.semi.push([teeRing(h, t, p, p.own ? p.hx * TEE_APRON_SCALE : TEE_APRON.x, p.rz * TEE_APRON_SCALE, (p.own ? p.r : TEE_ROUND) * TEE_APRON_SCALE)]);
-   const tw = h.toWorld({x: p.x, z: p.z}); patchAt(tw.x, tw.z, Math.max(p.own ? p.hx * TEE_APRON_SCALE : TEE_APRON.x, p.rz * TEE_APRON_SCALE) + 3);
+   // (Its collar by `collarOf`: TEE_COLLAR m round a complex's pad since generator 140.)
+   const k = collarOf(p);
+   surfaces.semi.push([teeRing(h, t, p, p.own ? k.hx : TEE_APRON.x, k.rz, p.own ? k.r : TEE_ROUND * TEE_APRON_SCALE)]);
+   const tw = h.toWorld({x: p.x, z: p.z}); patchAt(tw.x, tw.z, Math.max(p.own ? k.hx : TEE_APRON.x, k.rz) + 3);
   }
   // A bunker's lip and face are sharper than the 1 m land holds, so each gets
   // a 0.25 m patch too (the virtual golfer took about a stroke more per

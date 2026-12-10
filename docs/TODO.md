@@ -2912,8 +2912,30 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         stands a few metres from the lawn's start. Built on the session's
         recommendation, the owner's to overrule: a tiered tee's forward sets
         stand close behind each other from the back tee (they play longer);
-        the collar is 1.45 times the tee (about 13 m past a runway's ends;
-        the option not taken is a fixed margin); a runway is up to 60 m.
+        the collar was 1.45 times the tee (about 13 m past a runway's ends;
+        the owner chose a fixed margin on 9 December, built at step 3); a
+        runway is up to 60 m.
+      - [ ] **Step 3, tees set into the land (generator 140), built and
+        committed, not played.** A 2.5 m collar round every complex's pad
+        (`collarOf`); only the back two sets tiered, collars meeting, a short
+        mown bank between, the forward tier 0.3-0.6 m up a climbing hole and
+        down a falling one, the forward set a separate pad at its place; pads
+        benched at their ground's median, falling 1%, lifted only when blind
+        and at most 1.2 m (free-form not at all), banks shaped to 1 in 4 (1 in
+        6 free-form); the siting asks `landingView` and refuses a tee over
+        10 m above its landing; the ground shader leaves a complex's mown
+        ground untinted by slope (RESEARCH, *Part 3, the tees: benched and
+        stepped*; tests/tee-siting). Over all fifteen at 9 holes: tees over
+        10 m above their landing 34 to 14, pads over 1 m proud 170 to 42 (over
+        2 m 113 to 0), steep banks (over 26.6 degrees) 300 to 69, tilted
+        collars 6 to 0; blind tee shots ROSE, 64 to 86 (99 to 118 at 18
+        holes), mostly the free-form tees (no lift) and crests the old 3.5 m
+        lift saw over. The wait for an 18 0.4 to 1.2 s more (5.1 to 8.9 s).
+        Owed: the frame job (the ground shader changed), the part's whole
+        test and smoke runs, the owner's look (the blind count is a choice for
+        them). Faults seen, not fixed: a small notch of rough where two tier
+        collars' rounded corners meet, and a short crease out into the rough
+        at each side of the bank. Not checked: frozen courses with tiers.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

@@ -2,7 +2,7 @@ import {ownerAtlasSize,ownerRows,strawChannel,builtMowOwners} from './owner-atla
 import {BANK_COLORS} from './streams.js';
 import {toonRamp} from './textures.js';
 import * as T from 'three';
-import {fairwayWidth,teePad,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND,BEACH_RISE,BEACH_FADE,GREEN_RAMP,BAND_ROUND} from './course.js';
+import {fairwayWidth,teePad,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND,TEE_COLLAR,BEACH_RISE,BEACH_FADE,GREEN_RAMP,BAND_ROUND} from './course.js';
 import {CUP_RADIUS} from './physics.js';
 import {biomeOf} from './biomes.js';
 import {nativeStreak} from './floor.js';
@@ -1024,6 +1024,10 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // this paints exactly what localSurface classifies. The collar only claims
  // ground that is still rough, so a fairway or green beside a tee keeps it.
  float teeGround=0.;
+ // A tee complex's own mown ground, pad and collar (generator 140): its slope is not tinted dry
+ // (below, SLOPE DRIES OUT), so the short bank between two tiers stays the tee's green. An old pad
+ // (the range, a built course's tees) is left as it was.
+ float teeOwn=0.;
  // The pad a fragment lies on, for its mowing (the polish goal): its signed
  // edge distance (negative inside) and the point in the pad's own frame.
  float teePadD=1e3,teeBuilt=0.,teeRR=${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)};vec2 teeF=vec2(0.),teeAxis=vec2(0.,1.),teeHalf=vec2(1.);
@@ -1049,16 +1053,19 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
   // (The old pad's numbers stay the literals they were, so it paints to the bit as before.)
   bool padOwn=teeDir.z>0.;
   float padHX=padOwn?teeDir.z:${TEE_PAD.x.toFixed(2)},padR=padOwn?teeDir.w:${TEE_ROUND.toFixed(2)};
-  float apronHX=padOwn?padHX*${TEE_APRON_SCALE.toFixed(4)}:${TEE_APRON.x.toFixed(2)},apronR=padOwn?padR*${TEE_APRON_SCALE.toFixed(4)}:${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)};
-  float apronD=tee.z>.5?teeBox(tf,vec2(apronHX,tee.w*${TEE_APRON_SCALE.toFixed(4)}),apronR):1e3;
+  // A complex's collar is TEE_COLLAR m all round its pad since generator 140 (course.js collarOf).
+  float apronHX=padOwn?padHX+${TEE_COLLAR.toFixed(2)}:${TEE_APRON.x.toFixed(2)},apronR=padOwn?padR+${TEE_COLLAR.toFixed(2)}:${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)};
+  float apronHZ=padOwn?tee.w+${TEE_COLLAR.toFixed(2)}:tee.w*${TEE_APRON_SCALE.toFixed(4)};
+  float apronD=tee.z>.5?teeBox(tf,vec2(apronHX,apronHZ),apronR):1e3;
   // (Eased in over the rough as every turf edge is, edgeIn; 26 November 2026.)
+  if(padOwn&&apronD<0.&&kind<1.5)teeOwn=1.;
   if(kind<.5){turf=mix(turf,teeTurf,edgeIn(apronD));if(apronD<0.){kind=1.;teeGround=1.;}}
   float padD=tee.z>.5?teeBox(tf,vec2(padHX,tee.w),padR):1e3;
   turf=mix(turf,teeTurf,edgeIn(padD));if(padD<0.){kind=1.;teeGround=1.;}
   // The mowing reads the whole mown tee -- the pad and its collar, one colour
   // and one mown shape on screen (round 2: striping the pad alone stopped the
   // bands partway in and drew the lap as a frame inside the green).
-  if(teeGround>.5&&kind==1.&&apronD<teePadD){teePadD=apronD;teeF=tf;teeAxis=teeDir.xy;teeHalf=vec2(apronHX,tee.w*${TEE_APRON_SCALE.toFixed(4)});teeRR=apronR;}}
+  if(teeGround>.5&&kind==1.&&apronD<teePadD){teePadD=apronD;teeF=tf;teeAxis=teeDir.xy;teeHalf=vec2(apronHX,apronHZ);teeRR=apronR;}}
  // THE BEACH, AND IT CLAIMS ROUGH ONLY -- AFTER THE TEES, NOT BEFORE.
  //
  // Ordering is the whole of it. Run before the tee block, the beach turned low
@@ -1773,7 +1780,8 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
    // a fringe most of the way; a fairway a quarter less than the rough
    // (25 November 2026, was all of it: once the drying could be seen, Alpine's
    // steep approaches went one dull olive close up; PLACED).
-   float dryGain=kind==4.?.25:kind==3.?.5:kind==2.?.75:1.;
+   // (None on a tee complex's own mown ground, generator 140: teeOwn.)
+   float dryGain=kind==4.?.25:kind==3.?.5:kind==2.?.75:teeOwn>.5&&kind==1.?0.:1.;
    // The mown turf in its own hue, and at a little over half the strength
    // (26 November 2026: the turn toward straw drew an orange band round every
    // raised green on the one-hue turf); the rough as before.

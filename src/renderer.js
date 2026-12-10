@@ -65,7 +65,7 @@ import * as T from 'three';
 import {fountainDrops,dropAt,ringAt,jetAt} from './fountain.js';
 
 import {solarState,hemiSky,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount} from './daylight.js';
-import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf,teePad} from './course.js';
+import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf,teePad,collarOf} from './course.js';
 import {addVegetation,farWoodGeometry} from './vegetation.js';
 import {makeWaterMirror} from './water-mirror.js';
 import {buildGroundLod, select as selectGround, nodeBox as groundNodeBox, GROUND_LOD} from './ground-lod.js';
@@ -2915,7 +2915,7 @@ export class GolfView{
    const bt=teeAim(h,backTee),bdx=bt.x-backTee.x,bdz=bt.z-backTee.z,blen=Math.hypot(bdx,bdz)||1;
    const bux=bdx/blen,buz=bdz/blen;
    // Clear of the mown collar by a stride, and level with the markers.
-   const bpad=padOf(backTee),side=-((bpad?.own?bpad.hx*TEE_APRON_SCALE:TEE_APRON.x)+1.4);
+   const bpad=padOf(backTee),side=-((bpad?.own?collarOf(bpad).hx:TEE_APRON.x)+1.4);
    const lx=backTee.x+buz*side,lz=backTee.z-bux*side;
    const q=h.toWorld({x:lx,z:lz}),ground=h.height(lx,lz);
    // The furniture's sign: two timber posts and a gable cap round the board,

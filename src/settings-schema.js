@@ -927,7 +927,20 @@ export const SCHEMA_VERSION=52;
 //     missed by the fingerprint's 29 m grid), Desert Resort's on a seed whose holes meet one; no
 //     other landscape has a hole with a line (FAIRWAY 9 and 18), so none moves. The range and built
 //     courses do not move.
-export const GENERATOR_VERSION=139;
+// 140: piece 6, part 3, step 3, tees set into the land (the owner, 6 December 2026: "our tees can
+//     also sometimes end up on massive hills"; on the work page, 9 December 2026: "C: Tier only the
+//     back two; the forward tee keeps its own place further up the hole" and "B: A fixed narrow
+//     collar all round every tee"). A complex's mown collar is TEE_COLLAR (2.5 m) round its pad, not
+//     1.45 times it (`collarOf`); a tiered complex tiers the back two sets, their collars meeting, the
+//     forward tier `step` above the back one on a climbing hole and below it on a falling one, the
+//     pair levelled as one with a short mown bank between them (`padShape`), and the forward set a
+//     separate pad at its own place; a complex's pad is benched at its collar's median ground,
+//     falling 1% the way the land falls, its lift capped at 1.2 m (none on a free-form pad), no order
+//     raise and no merge, its banks 1 in 4 (1 in 3 in front, 1 in 6 round a free-form pad). The tees,
+//     their collars and earthwork, the mown edges, planting and rock-tee outcrops' clear ground near a
+//     tee move on every landscape. The hole finder's holes, fairways, greens, hazards, the range and
+//     built courses do not move.
+export const GENERATOR_VERSION=140;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

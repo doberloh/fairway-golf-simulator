@@ -27,6 +27,9 @@ import {GROUND_PLANTS,TREE_SIZE,tallHeight,crownFraction,crownRadius,COVER_STEEP
 import {gapAt,coverRadius,FLOAT_TOLERANCE} from './seat-core.js';
 import {teeOn} from './tees.js';
 import {teeComplex} from './tee-complex.js';
+// (A module cycle: landing-view.js imports course.js. Used only inside functions, generator 140's
+// tee siting, so neither reads the other while it loads: ARCHITECTURE, the module-cycle trap.)
+import {landingView} from './landing-view.js';
 // The biome table lives in its own module now: it had grown into the answer to
 // every "what does this biome do" question, and half those answers were
 // conditionals in other files. Re-exported because everything imports it from
@@ -1156,6 +1159,18 @@ export const TEE_PAD={x:3,z:3.6},TEE_ROUND=1.1,TEE_APRON_SCALE=1.45;
 // OFF the tee they mark.
 export const TEE_MARKER_INSET=.1524;
 export const TEE_APRON={x:TEE_PAD.x*TEE_APRON_SCALE,z:TEE_PAD.z*TEE_APRON_SCALE};
+// A TEE COMPLEX'S MOWN COLLAR IS A FIXED WIDTH ALL ROUND (piece 6, part 3, step 3; generator 140):
+// the owner, on the work page, 9 December 2026: "B: A fixed narrow collar all round every tee".
+// Until then it was TEE_APRON_SCALE (1.45) times the pad, which on a 60 m runway tee is a collar
+// 13 m deep at its ends. TEE_COLLAR m past the pad's edge, the corner `r + TEE_COLLAR`. PLACED:
+// 2.5 m. An old pad (`own` false: the driving range's mats, a built course's tees) keeps its
+// 1.45 times, to the bit. Every reader of a collar asks `collarOf` (a `teePad`, or any record with
+// `own`, `hx`, `rz` and `r`): the siting, the lie, the paint, the shaping, the planting, the map.
+export const TEE_COLLAR=2.5;
+export function collarOf(p){
+ return p.own?{hx:p.hx+TEE_COLLAR,rz:p.rz+TEE_COLLAR,r:p.r+TEE_COLLAR}
+  :{hx:p.hx*TEE_APRON_SCALE,rz:p.rz*TEE_APRON_SCALE,r:p.r*TEE_APRON_SCALE};
+}
 // The middle of the fairway, which is not the centre line it is drawn around:
 // the two edges vary independently, so where one side runs wider the playable
 // middle sits several metres off that line. Stub holes in tests carry a centre
@@ -1443,8 +1458,8 @@ export function launchCorridors(holes,groundAt){
    const pp=teePad(tee)??(tee.on?teePad(h.tees[tee.on]):null);
    let pad=null;
    if(pp?.own){
-    const c=h.toWorld({x:pp.x,z:pp.z}),e=h.toWorld({x:pp.x+pp.ux,z:pp.z+pp.uz}),k=TEE_APRON_SCALE;
-    pad={x:c.x,z:c.z,ax:e.x-c.x,az:e.z-c.z,hx:pp.hx*k,hz:pp.rz*k,r:pp.r*k,reach:Math.hypot(pp.hx,pp.rz)*k+TEE_CROWN_MARGIN};
+    const c=h.toWorld({x:pp.x,z:pp.z}),e=h.toWorld({x:pp.x+pp.ux,z:pp.z+pp.uz}),k=collarOf(pp);
+    pad={x:c.x,z:c.z,ax:e.x-c.x,az:e.z-c.z,hx:k.hx,hz:k.rz,r:k.r,reach:Math.sqrt(k.hx*k.hx+k.rz*k.rz)+TEE_CROWN_MARGIN};
    }
    out.push({x:from.x,z:from.z,dx:dx/len,dz:dz/len,carry:len,
     groundY:groundAt?groundAt(from.x,from.z):0,aimY:groundAt?groundAt(to.x,to.z):0,pad});
@@ -1557,6 +1572,72 @@ const TEE_STAGGER_W=5;
 // doubles the steepness there, tapering to nothing at the sides so the bank
 // behind and beside the pad -- the part you actually look at -- is untouched.
 const TEE_FRONT_FALL=0.35;
+// BENCHED, NOT LIFTED (piece 6, part 3, step 3; generator 140). The owner, 6 December 2026: "our
+// tees can also sometimes end up on massive hills. I think they need a complete re work". A tee
+// complex's pad (`own`) stands at its collar's median ground (cut equals fill), its surface falling
+// TEE_FALL the way the land falls (or as much as the land falls, if less), and the sight lift
+// stops at TEE_LIFT_CAP. Its bank is the land's own slope where that is gentle and never steeper
+// than 1 in TEE_BANK.side to the sides and behind, 1 in TEE_BANK.front straight ahead (the front
+// shorter by TEE_FRONT_FALL, as before), 1 in TEE_BANK.free round a free-form pad (Seaside, the
+// Prairie: pressed low); `peak` is smoothstep's steepest slope over its mean, so the steepest point
+// of the bank is the ratio named; `min` and `max` bound its width, m. Every number PLACED (Tucker
+// 2009 and USGA: 0.5 to 1.5% on a teeing ground; Brauer: banks 25%, 33% at most; RESEARCH, *Part 3,
+// the tees: benched and stepped (step 3)*). An old pad (the range's mats, a built course's tees)
+// keeps the old shoulder (9 + 4 x drop, to 33 m) and lift (TEE_LIFT_OLD), to the bit.
+// (TEE_LIFT_STEP: the steps a blind complex is lifted in, PLACED 0.3 m; the siting's `seeLift`.)
+export const TEE_LIFT_CAP=1.2,TEE_LIFT_STEP=.3;
+// WHAT A COMPLEX'S SITE PAYS FOR SIGHT AND HEIGHT (generator 140; the siting's `sightOf`): `blind`
+// a set that sees none of its landing zone (`landingView`), `high` a metre above its zone's centre
+// past `over` m, and past `refuse` m the site is refused. All PLACED (the bench's `teeAbove10m` line
+// is the 10 m).
+export const TEE_SIGHT={blind:60,high:3,over:6,refuse:10};
+const TEE_LIFT_OLD=3.5,TEE_FALL=.01,TEE_BANK={side:4,front:3,free:6,peak:1.5,min:2,max:24};
+// A TIER'S FLAT TOP REACHES TEE_TIER_FLAT m past its pad on the side facing the other tier; the
+// rest of the two collars between them is the bank (PLACED: 0.5 m). With the collars meeting, the
+// pads stand 2 x TEE_COLLAR apart edge to edge, so the bank is 4 m across: a 0.3 to 0.6 m step is
+// 1 in 13 to 1 in 6.7 at its mean, about 1 in 9 to 1 in 4.4 at its steepest.
+const TEE_TIER_FLAT=.5;
+// A pad's own level at a point of its hole's frame `q`: flat on an old pad and a tier, falling
+// across a complex's other pads (`fx`, `fz`, m a metre in the hole's frame).
+export function padLevel(p,q){return p.y+(p.fx||0)*(q.x-p.px)+(p.fz||0)*(q.z-p.localZ);}
+// HOW A PAD SHAPES THE GROUND AT A WORLD POINT, `y0` the ground without it: `b` (1 on its flat top,
+// falling to 0 at its bank's foot) and the height it pulls toward. One function for the shaping
+// (`shapedLand`), the siting's view of the pads already built (`built`) and the pond shelves'
+// restore, so the three agree. `p`: a siting record (course.js `teePads`: h, px, localZ, ux, uz,
+// hx, rz, r, own, y, fx, fz, kind, tier, partner). A tier's flat top stops TEE_TIER_FLAT m past
+// its pad toward the other tier, and the back tier owns the bank between them: flat to each pad's
+// edge plus TEE_TIER_FLAT, then a smooth fall from one tier's level to the other's, its sides
+// falling to the land as a bank does. `out`: how far the point is from the pad's flat region (its
+// top, or the bank between tiers), 0 inside it (a complex's pad only).
+function padShape(p,x,z,y0){
+ const q=p.h.toLocal({x,z}),f=teeFrame(q.x-p.px,q.z-p.localZ,p.ux,p.uz);
+ if(!p.own){
+  const ahead=f.along>0?f.along/Math.max(1e-6,Math.hypot(f.across,f.along)):0;
+  const out=Math.max(0,teeBox(f.across,f.along,p.hx*TEE_APRON_SCALE,p.rz*TEE_APRON_SCALE,p.r*TEE_APRON_SCALE));
+  const ramp=(9+Math.min(24,Math.abs(y0-p.y)*4))*(1-TEE_FRONT_FALL*ahead);
+  return {b:ramp>1e-6?1-smooth(out/ramp):0,target:p.y};
+ }
+ const k=collarOf(p),B=TEE_BANK,ahead=f.along>0?f.along/Math.max(1e-6,Math.sqrt(f.across*f.across+f.along*f.along)):0;
+ const rampOf=drop=>Math.min(B.max,Math.max(B.min,B.peak*drop*(p.kind==='freeform'?B.free:B.side)*(1-TEE_FRONT_FALL*ahead),B.peak*drop*B.front));
+ const P=p.tier?p.partner:null;
+ if(P){
+  const g=teeFrame(P.px-p.px,P.localZ-p.localZ,p.ux,p.uz),sg=g.along>=0?1:-1;
+  // The bank between the tiers, the back tier's: along its axis from its flat top's edge to the
+  // other's.
+  if(sg>0){
+   const s0=p.rz+TEE_TIER_FLAT,s1=g.along-P.rz-TEE_TIER_FLAT,w=Math.min(k.hx,collarOf(P).hx);
+   if(s1>s0&&f.along>=s0&&f.along<=s1){
+    const target=p.y+(P.y-p.y)*smooth((f.along-s0)/(s1-s0)),side=Math.abs(f.across)-w;
+    return {b:side<=0?1:1-smooth(side/rampOf(Math.abs(y0-target))),target,out:Math.max(0,side)};
+   }
+  }
+  const sh=(TEE_COLLAR-TEE_TIER_FLAT)/2,hz=k.rz-sh;
+  const out=Math.max(0,teeBox(f.across,f.along+sg*sh,k.hx,hz,Math.min(k.r,k.hx,hz)));
+  return {b:1-smooth(out/rampOf(Math.abs(y0-p.y))),target:p.y,out};
+ }
+ const out=Math.max(0,teeBox(f.across,f.along,k.hx,k.rz,k.r)),level=padLevel(p,q);
+ return {b:1-smooth(out/rampOf(Math.abs(y0-level))),target:level,out};
+}
 // The range's ground (`land`): how much of the distance from its corridor
 // counts as the corridor still, so that a tee at its tip stays clear. PLACED.
 // (The old path's country constants -- COUNTRY_SOFT 50, CLEAR_SOFT 14,
@@ -1597,10 +1678,12 @@ export function teePad(t){
   :{x:t.x,z:t.z,rz:TEE_PAD.z,hx:TEE_PAD.x,r:TEE_ROUND,ux:t.ux??0,uz:t.uz??1,own:false};
 }
 // The rounded-box distance (negative inside) of a hole-frame point from a pad (`teePad`), or from
-// its mown collar (`collar` true: TEE_APRON_SCALE times the pad, as the paint and the lie have it).
+// its mown collar (`collar` true: `collarOf`, as the paint and the lie have it).
 export function padDistance(p,x,z,collar=false){
- const f=teeFrame(x-p.x,z-p.z,p.ux,p.uz),k=collar?TEE_APRON_SCALE:1;
- return teeBox(f.across,f.along,p.hx*k,p.rz*k,p.r*k);
+ const f=teeFrame(x-p.x,z-p.z,p.ux,p.uz);
+ if(!collar)return teeBox(f.across,f.along,p.hx,p.rz,p.r);
+ const k=collarOf(p);
+ return teeBox(f.across,f.along,k.hx,k.rz,k.r);
 }
 // A TEE IS SQUARED TO THE SHOT, AND SO IS THE GROUND UNDER IT.
 //
@@ -1947,12 +2030,12 @@ function layTeeComplexes(holes,s,bio,model){
   // Quantised to the centimetre: the kind is a discrete choice on the layout path (ARCHITECTURE,
   // *NO Math.hypot ON THE LAYOUT PATH*).
   const rise=Math.round((at(z0+over)-at(z0))*100)/100;
-  const c=teeComplex({par:h.par,length:h.length,tees:plan,rise,record:bio.tees,rng:random(s.seed+':tee-complex:'+h.hole),collar:TEE_APRON_SCALE});
+  const c=teeComplex({par:h.par,length:h.length,tees:plan,rise,record:bio.tees,rng:random(s.seed+':tee-complex:'+h.hole),margin:TEE_COLLAR});
   // `planTees`: the plan's places, which the fairway's start and the par 3 apron were drawn from.
   h.teeKind=c.kind;h.teeRise=rise;h.planTees=plan;
   for(const p of c.pads){
    const [own,...riders]=p.sets;
-   h.tees[own].pad={x:p.x,z:p.z,rz:p.hz,hx:p.hx,r:p.r,gap:p.gap,step:p.step,kind:c.kind};
+   h.tees[own].pad={x:p.x,z:p.z,rz:p.hz,hx:p.hx,r:p.r,gap:p.gap,step:p.step,kind:c.kind,tier:p.tier};
    for(const k of riders){h.tees[k].pad=null;h.tees[k].on=own;}
   }
   for(const k of names){h.tees[k].x=c.markers[k].x;h.tees[k].z=c.markers[k].z;}
@@ -2238,7 +2321,7 @@ export function* generateWorldSteps(settings={},options={}){
    const p={h,cx:a.x,cz:a.z,ux:(b.x-a.x)/len,uz:(b.z-a.z)/len,L,r,top:front,height:10+6*pr(),
     // Each with the rock-free ground round it (9 m; a complex's pad, generator 138, its own collar's
     // half-diagonal and a metre more, at least the 9 m).
-    pads:t.filter(q=>q.z<=front-8+1e-6).map(q=>{const pp=teePad(q);return {...h.toWorld(q),clear:pp?.own?Math.max(9,Math.hypot(pp.hx,pp.rz)*TEE_APRON_SCALE+1):9};})};
+    pads:t.filter(q=>q.z<=front-8+1e-6).map(q=>{const pp=teePad(q);return {...h.toWorld(q),clear:pp?.own?(k=>Math.max(9,Math.sqrt(k.hx*k.hx+k.rz*k.rz)+1))(collarOf(pp)):9};})};
    let own=true;
    for(let u=-1;u<=1&&own;u+=.1)for(let v=-1;v<=1&&own;v+=.1){if(u*u+v*v>1)continue;const x=p.cx+u*L*p.ux-v*r*p.uz,z=p.cz+u*L*p.uz+v*r*p.ux;if(nearby(x,z)!==h)own=false;}
    if(own)perches.push(p);
@@ -2638,9 +2721,13 @@ export function* generateWorldSteps(settings={},options={}){
    // it keeps to the pad in front and its kind; `along`: each marker's place down the pad's centre
    // line, so the markers are laid back on that line once the pad is squared to the shot.
    const markers=[t,...all.filter(([k,m])=>m!==t&&teePad(m)===null&&(m.on==null||m.on===key)).map(([,m])=>m)];
-   teePads.push({h,t,rz:p.rz,hx:p.hx,r:p.r,px:p.x,own:p.own,gap:t.pad?.gap,kind:t.pad?.kind,localZ:p.z,x:q.x,z:q.z,ux:p.ux,uz:p.uz,
+   // (Generator 140: `tier`, `step` and the tier's `partner`, the other tier of its complex; `fx`,
+   // `fz` the pad's fall, `padLevel`.)
+   teePads.push({h,t,rz:p.rz,hx:p.hx,r:p.r,px:p.x,own:p.own,gap:t.pad?.gap,kind:t.pad?.kind,tier:!!t.pad?.tier,step:t.pad?.step??0,partner:null,fx:0,fz:0,localZ:p.z,x:q.x,z:q.z,ux:p.ux,uz:p.uz,
     markers,along:markers.map(m=>m.z-p.z),refused:0,tried:0});
   }
+  const tiers=teePads.filter(p=>p.h===h&&p.tier);
+  if(tiers.length===2){tiers[0].partner=tiers[1];tiers[1].partner=tiers[0];}
  }
  // Must cover the apron plus the WIDEST ramp, or the falloff is cut off part
  // way down and the cut is a crease. At the old 78 a full-lift pad wanted 98
@@ -2668,7 +2755,9 @@ export function* generateWorldSteps(settings={},options={}){
  // Two things happen here, and they are the same lever: deciding the complex's
  // level deliberately instead of reading it off the ground.
  // (TEE_SLIDE, 20 m, is at the top of the file since generator 109: the turf mask reads it.)
- const TEE_STEP=.35,TEE_LIFT_CAP=3.5,TEE_TRIES=44,TEE_ORDER_RAISE=1,TEE_TIER_PULL=.3,TEE_SHRINK=[1,.85,.7,.55];
+ // (TEE_STEP and TEE_ORDER_RAISE, the order rule, and TEE_LIFT_OLD hold for an old pad only since
+ // generator 140: a complex's pad is benched, `padShape`.)
+ const TEE_STEP=.35,TEE_TRIES=44,TEE_ORDER_RAISE=1,TEE_TIER_PULL=.3,TEE_SHRINK=[1,.85,.7,.55];
  // A TEE IS SITED ON GROUND THAT SUITS IT, RATHER THAN CUT INTO GROUND THAT
  // DOES NOT.
  //
@@ -2705,9 +2794,11 @@ export function* generateWorldSteps(settings={},options={}){
   let aheadZ=Infinity,aheadLevel=-Infinity,aheadRz=TEE_PAD.z,aheadX=0;
   const placed=[];
   for(const pad of order){
-   let rx=pad.hx*TEE_APRON_SCALE,rz=pad.rz*TEE_APRON_SCALE;
+   let {hx:rx,rz}=collarOf(pad);
    // How the ground reads over the whole collar, not just at a point: a site
    // is only as good as its worst corner.
+   // (`raw`: the 12 rim heights in order, then the centre, for a complex's fall and a tier pair's
+   // level, generator 140.)
    const survey=(cx,cz)=>{
     const ys=[];
     for(let i=0;i<12;i++){
@@ -2717,8 +2808,9 @@ export function* generateWorldSteps(settings={},options={}){
     }
     const c=pad.h.toWorld({x:cx,z:cz});
     ys.push(shapedNoTees(c.x,c.z));
+    const raw=[...ys];
     ys.sort((m,n)=>m-n);
-    return {lo:ys[0],hi:ys[ys.length-1],mid:ys[ys.length>>1],spread:ys[ys.length-1]-ys[0]};
+    return {lo:ys[0],hi:ys[ys.length-1],mid:ys[ys.length>>1],spread:ys[ys.length-1]-ys[0],raw,cx,cz};
    };
    // The room this pad has. Never past the start of mown turf, never past the
    // pad ahead of it, and never so far across that it leaves the hole.
@@ -2729,9 +2821,8 @@ export function* generateWorldSteps(settings={},options={}){
    // pad: 10.4 m of clear ground between two 7.2 m pads); a complex's pad (generator 138) keeps its
    // own gap (tee-complex.js) from the front pad's back edge.
    // And its mown collar as far short of the mown turf as an old pad's was (10 m from the pad, 8.4 m
-   // from its collar): a complex's collar reaches 0.45 of its half-length past the pad, 13 m on a
-   // runway tee.
-   const mowGap=pad.own?pad.rz*TEE_APRON_SCALE+10-TEE_PAD.z*(TEE_APRON_SCALE-1):pad.rz+10;
+   // from its collar): a complex's collar reaches TEE_COLLAR past the pad (generator 140).
+   const mowGap=pad.own?rz+10-TEE_PAD.z*(TEE_APRON_SCALE-1):pad.rz+10;
    const frontLimit=Math.min(home.z+TEE_SLIDE,(h.mowStart??h.fairwayStart)-mowGap,aheadZ-pad.rz-(pad.gap==null?14:aheadRz+pad.gap));
    // The height this pad should keep to on a land-first course (the score's last term, below):
    // the back tee (sited last) the finder's `teeBase`, a forward pad the land's macro at its home.
@@ -2746,10 +2837,17 @@ export function* generateWorldSteps(settings={},options={}){
    //
    // Pads are sited forward-most first, so by the time a back tee is judged
    // the tees in front of it are already placed and their levels are known.
+   // (A complex's pads since generator 140: shaped as `shapedLand` shapes them, `padShape`, the
+   // flat tops, the falls, the banks and the bank between two tiers, blended as it blends them.)
    const built=(x,z)=>{
+    if(pad.own&&landM&&placed.length){
+     const y0=shapedNoTees(x,z);let blend=0,ws=0,ts=0;
+     for(const p of placed){const {b,target}=padShape(p,x,z,y0);if(b<=0)continue;const wt=b/(1.001-b);blend=Math.max(blend,b);ws+=wt;ts+=wt*target;}
+     return blend>0?y0*(1-blend)+ts/ws*blend:y0;
+    }
     const q=pad.h.toLocal({x,z});
     for(const p of placed){
-     const f=teeFrame(q.x-p.x,q.z-p.z,p.ux,p.uz);
+     const f=teeFrame(q.x-p.px,q.z-p.localZ,p.ux,p.uz);
      if(teeBox(f.across,f.along,p.hx*TEE_APRON_SCALE,p.rz*TEE_APRON_SCALE,p.r*TEE_APRON_SCALE)<0)return p.y;
     }
     // AND THEIR BANKS, on a land-first course (6 December 2026): with the order capped
@@ -2761,9 +2859,7 @@ export function* generateWorldSteps(settings={},options={}){
     if(landM&&placed.length){
      const y0=shapedNoTees(x,z);let y=y0;
      for(const p of placed){
-      const f=teeFrame(q.x-p.x,q.z-p.z,p.ux,p.uz),out=Math.max(0,teeBox(f.across,f.along,p.hx*TEE_APRON_SCALE,p.rz*TEE_APRON_SCALE,p.r*TEE_APRON_SCALE));
-      const ahead=f.along>0?f.along/Math.max(1e-6,Math.hypot(f.across,f.along)):0,ramp=(9+Math.min(24,Math.abs(y0-p.y)*4))*(1-TEE_FRONT_FALL*ahead);
-      const b=ramp>1e-6?1-smooth(out/ramp):0;
+      const {b}=padShape(p,x,z,y0);
       if(b>0)y=Math.max(y,y0*(1-b)+p.y*b);
      }
      return y;
@@ -2774,27 +2870,31 @@ export function* generateWorldSteps(settings={},options={}){
    // points by angle onto its box, as ever. A complex's pad (generator 138; up to 60 m long): equal
    // steps round its box, a point every 5 m or closer (PLACED), so a long pad's sides are read along
    // their length rather than bunched at their middles.
-   const rimN=pad.own?Math.max(12,4*Math.ceil((rx+rz)/5)):12;
-   const rimAt=(cx,cz,i,k)=>{
-    if(!pad.own){
+   // (Since generator 140 a complex's collar is the pad, scaled by k when it is made smaller, plus
+   // TEE_COLLAR, `collarOf`; `P` another pad than this one, the tier behind a forward tier.)
+   const rimNOf=P=>{if(!P.own)return 12;const c=collarOf(P);return Math.max(12,4*Math.ceil((c.hx+c.rz)/5));};
+   const rimN=rimNOf(pad);
+   const rimAt=(cx,cz,i,k,P=pad,N=rimN)=>{
+    if(!P.own){
      const a=i*Math.PI/6,c=Math.cos(a),n=Math.sin(a);
      const kk=Math.min(Math.abs(c)>1e-6?rx/Math.abs(c):1e9,Math.abs(n)>1e-6?rz/Math.abs(n):1e9);
      // c is across the line of play and n is along it, so the outline turns
      // with the pad instead of with the hole.
      return {x:cx+c*kk*pad.uz+n*kk*pad.ux,z:cz-c*kk*pad.ux+n*kk*pad.uz};
     }
-    const ax=rx*k,az=rz*k,d=(i+.5)/rimN*4*(ax+az);
+    const ax=P.hx*k+TEE_COLLAR,az=P.rz*k+TEE_COLLAR,d=(i+.5)/N*4*(ax+az);
     let c,n;
     if(d<2*ax){c=-ax+d;n=az;}else if(d<2*ax+2*az){c=ax;n=az-(d-2*ax);}
     else if(d<4*ax+2*az){c=ax-(d-2*ax-2*az);n=-az;}else{c=-ax;n=-az+(d-4*ax-2*az);}
-    return {x:cx+c*pad.uz+n*pad.ux,z:cz-c*pad.ux+n*pad.uz};
+    return {x:cx+c*P.uz+n*P.ux,z:cz-c*P.ux+n*P.uz};
    };
    // Nothing a tee may not stand on, round the collar. `count`: a site refused for another hole's
    // ground is counted on the pad (`refused`, of `tried`; generator 138, part 3's step 1 could not
    // count it from outside), as the bench's `teeparts` reads it from `teeSites`.
-   const blockedAt=(cx,cz,k,count)=>{
-    for(let i=0;i<rimN;i++){
-     const {x:lx,z:lz}=rimAt(cx,cz,i,k);
+   const blockedAt=(cx,cz,k,count,P=pad)=>{
+    const N=rimNOf(P);
+    for(let i=0;i<N;i++){
+     const {x:lx,z:lz}=rimAt(cx,cz,i,k,P,N);
      const surf=localSurface(h,lx,lz);
      if(surf==='green'||surf==='fringe'||surf==='water'||surf==='sand')return true;
      // And clear of the green's mown surround, not merely of the green.
@@ -2806,7 +2906,63 @@ export function* generateWorldSteps(settings={},options={}){
     return false;
    };
    let best=null;
-   for(let attempt=0;attempt<TEE_TRIES;attempt++){
+   // A TIER PAIR IS SITED AS ONE (generator 140). The forward tier, sited first, keeps room for the
+   // back one (`backTier`, above in the loop); the back tier then stands on the forward tier's axis
+   // behind it, its collar meeting the forward tier's, facing the same way (`rigid`), unless that
+   // spot is refused, when it is sited as before with the pull toward the forward tier
+   // (`backOfPair`).
+   let worst=null;
+   const names=pad.markers.map(m=>Object.keys(h.tees).find(k=>h.tees[k]===m));
+   // The sets on this pad seen from a site (cx, cz) at `level`: how many see none of their landing
+   // zone (`blind`), and the most any stands above its zone's centre (`above`). The markers are moved
+   // there for the call (`landingView` reads `h.tees`) and put back.
+   // The eye stands `raise` higher: the lift the pad may still take (`mayLift`), so a site the
+   // capped lift lets see is not priced as blind.
+   const mayLift=keepBlind||!pad.own||pad.kind==='freeform'?0:TEE_LIFT_CAP;
+   const sightOf=(cx,cz,level,raise=0)=>{
+    const ddx=cx-home.x,ddz=cz-home.z;let blind=0,above=-Infinity;
+    for(const m of pad.markers){m.x+=ddx;m.z+=ddz;}
+    for(const name of names){
+     const v=name&&landingView(h,name,level+raise+TEE_EYE,built);
+     if(!v)continue;
+     if(v.visible===0)blind++;
+     above=Math.max(above,level-v.landY);
+    }
+    for(const m of pad.markers){m.x-=ddx;m.z-=ddz;}
+    return {blind,above};
+   };
+   // How many sets on the pads `list` see none of their landing zone with each pad at its level in
+   // `levels` plus `raise`; and the least lift from `lift` up, in TEE_LIFT_STEP steps to `cap`, that
+   // leaves none blind (`lift` itself if none does). The markers stand where they will (the pads are
+   // squared by then).
+   const blindOf=(list,levels,raise)=>{
+    let n=0;
+    list.forEach((P,i)=>{for(const m of P.markers){
+     const name=Object.keys(h.tees).find(k=>h.tees[k]===m),v=name&&landingView(h,name,levels[i]+raise+TEE_EYE,built);
+     if(v&&v.visible===0)n++;
+    }});
+    return n;
+   };
+   // A COMPLEX'S PADS ARE LIFTED ONLY WHEN `landingView` FINDS ONE OF THEIR SETS BLIND, and only as
+   // far as lets every set see: the least of `sightline`'s lift (`lift`, capped) and the
+   // TEE_LIFT_STEP steps to `cap` (PLACED: 0.3 m) that does; none if no lift up to the cap sees (a
+   // lift that buys no sight only stands the pad proud). (`sightline` alone lifted pads that
+   // already saw: more pads over 1 m proud than before step 3.)
+   const seeLift=(list,levels,lift,cap)=>{
+    if(!blindOf(list,levels,0))return 0;
+    const tries=[...new Set([lift,...Array.from({length:Math.round(cap/TEE_LIFT_STEP)},(_,i)=>Math.min(cap,(i+1)*TEE_LIFT_STEP))])].filter(L=>L>0).sort((a,b)=>a-b);
+    for(const L of tries)if(!blindOf(list,levels,L))return L;
+    return 0;
+   };
+   const backTier=pad.tier&&pad.partner&&!placed.includes(pad.partner)?pad.partner:null;
+   const backOfPair=pad.tier&&!!pad.partner&&placed.includes(pad.partner);
+   if(backOfPair){
+    const F=pad.partner,d=F.rz+pad.gap+pad.rz,cx=F.px-d*F.ux,cz=F.localZ-d*F.uz;
+    pad.ux=F.ux;pad.uz=F.uz;
+    pad.tried++;
+    if(!blockedAt(cx,cz,1,true)){const g=survey(cx,cz);best={score:0,cx,cz,level:g.mid,g};pad.rigid=true;}
+   }
+   for(let attempt=0;attempt<TEE_TRIES&&!pad.rigid;attempt++){
     // The first attempt is where the hole put it, so a good original site is
     // never thrown away for a worse one.
     const cz=attempt===0?home.z:backLimit+siteRng()*(frontLimit-backLimit);
@@ -2826,6 +2982,15 @@ export function* generateWorldSteps(settings={},options={}){
     const rim=i=>rimAt(cx,cz,i,1);
     pad.tried++;
     if(blockedAt(cx,cz,1,true))continue;
+    // A FORWARD TIER'S SITE MUST LEAVE ITS BACK TIER ROOM (generator 140): the back tier stands on
+    // its axis behind it, collars meeting, so that spot too must clear every hard rule.
+    if(backTier){
+     const d=pad.rz+backTier.gap+backTier.rz,save=[backTier.ux,backTier.uz];
+     backTier.ux=pad.ux;backTier.uz=pad.uz;
+     const no=blockedAt(cx-d*pad.ux,cz-d*pad.uz,1,false,backTier);
+     backTier.ux=save[0];backTier.uz=save[1];
+     if(no)continue;
+    }
     // NO TWO COLLARS SHOULD TOUCH. Siting can move a tee sideways, and nothing
     // said it had to keep out of its neighbour's way -- measured, the mown
     // collars overlapped on 12% of tee pairs, which is the merged blob of
@@ -2840,8 +3005,8 @@ export function* generateWorldSteps(settings={},options={}){
     for(let i=0;i<rimN;i++){
      const {x:lx,z:lz}=rim(i);
      for(const p of placed){
-      const f=teeFrame(lx-p.x,lz-p.z,p.ux,p.uz);
-      const d=teeBox(f.across,f.along,p.hx*TEE_APRON_SCALE,p.rz*TEE_APRON_SCALE,p.r*TEE_APRON_SCALE);
+      const f=teeFrame(lx-p.px,lz-p.localZ,p.ux,p.uz),k=collarOf(p);
+      const d=teeBox(f.across,f.along,k.hx,k.rz,k.r);
       if(d<0)clash=Math.max(clash,-d);
      }
     }
@@ -2849,18 +3014,22 @@ export function* generateWorldSteps(settings={},options={}){
     // Sat at the middle of what the ground is doing, so the cut and the fill
     // are the same size and neither is large.
     const level=g.mid;
-    const c=h.toWorld({x:cx,z:cz});
-    const blind=Math.max(...pad.markers.map(m=>
+    // ONE MEASURE OF BLIND ON A COMPLEX'S PAD (generator 140): `landingView`, the finder's and the
+    // bench's, below, after the cheap terms; an old pad keeps `sightline`'s.
+    const blind=pad.own?0:Math.max(...pad.markers.map(m=>
      sightline(h,{x:m.x+(cx-home.x),z:m.z+(cz-home.z)},level+TEE_EYE,built).over));
     // Lower is better. Flatness dominates: it is both how little digging the
     // site needs and how much it already looks like a tee.
-    const score=g.spread*3
-     +Math.max(0,aheadLevel+TEE_STEP-level)*2.5
+    let score=g.spread*3
+     // (The order's term on an old pad only since generator 140: a complex's tees step with the land.)
+     +(pad.own?0:Math.max(0,aheadLevel+TEE_STEP-level)*2.5)
      +blind*TEE_SEE
      // A TIERED COMPLEX'S PADS (generator 138) overlap their collars by design and keep together:
      // no clash between them, and a pull toward the pad in front's line and its back edge
      // (TEE_TIER_PULL, 0.3 a metre off, PLACED), so the siting moves the complex rather than scattering it.
-     +(pad.kind==='tiered'?(aheadZ<Infinity?(Math.abs(cx-aheadX)+Math.max(0,aheadZ-aheadRz-pad.rz-pad.gap-cz))*TEE_TIER_PULL:0):clash*4)
+     // (Since generator 140 the back tier stands where its forward tier puts it, `rigid`, and is sited
+     // here only when that spot is refused; the forward tier is scored as a separate pad.)
+     +(backOfPair?(Math.abs(cx-aheadX)+Math.max(0,aheadZ-aheadRz-pad.rz-pad.gap-cz))*TEE_TIER_PULL:clash*4)
      +Math.abs(cx-h.center(cz))*.02
      // STAGGERED, BECAUSE A TEE DIRECTLY IN FRONT IS A TEE YOU LOOK OVER.
      // A quarter of consecutive pairs used to sit within 1.5 m of each other
@@ -2874,13 +3043,27 @@ export function* generateWorldSteps(settings={},options={}){
      // at consecutive ones. The worst offender decides the penalty, so moving
      // clear of one tee cannot be paid for by sliding into another.
      // NOT ON A TIERED COMPLEX (generator 138): its pads stand in line, edge to edge, by design.
-     +(pad.kind==='tiered'?0:placed.reduce((worst,p)=>Math.max(worst,Math.max(0,TEE_STAGGER-Math.abs(cx-p.x))),0)*TEE_STAGGER_W)
+     // (Since generator 140, against every pad but the other tier.)
+     +placed.reduce((worst,p)=>p===pad.partner?worst:Math.max(worst,Math.max(0,TEE_STAGGER-Math.abs(cx-p.px))),0)*TEE_STAGGER_W
      // ON THE FINDER'S RISE (land first, step 7): a pad keeps to the height the finder chose it for
      // rather than climbing a shoulder. The back tee's goal is the finder's own `teeBase`; a forward
      // pad's, the land's broad height (`macro`) at its home site.
      +(teeGoal==null?0:Math.abs(level-teeGoal)*TEE_BASE_W);
+    // SEEN AND NOT TOO HIGH, ON A COMPLEX'S PAD (generator 140), asked only of a site whose cheap
+    // terms could still beat the best (the wait): `landingView` from each set on the pad, its markers
+    // moved here, the eye TEE_EYE over the pad's level, over the ground with the pads already built
+    // (`built`). A set that sees none of its landing zone costs TEE_SIGHT.blind (not on a hole that
+    // drew `keepBlind`: it is not moved for sight); a tee more than TEE_SIGHT.over m above its
+    // landing costs TEE_SIGHT.high a metre, and one more than TEE_SIGHT.refuse m is refused (a rock
+    // tee exempt: the owner's outcrops), the least high of those kept should nothing else do.
+    if(pad.own&&(!best||score<best.score)){
+     const v=sightOf(cx,cz,level,mayLift);
+     if(!h.rockTee&&v.above>TEE_SIGHT.refuse){if(!worst||v.above<worst.above)worst={score,cx,cz,level,g,above:v.above};continue;}
+     score+=(keepBlind?0:v.blind*TEE_SIGHT.blind)+(h.rockTee?0:Math.max(0,v.above-TEE_SIGHT.over)*TEE_SIGHT.high);
+    }
     if(!best||score<best.score)best={score,cx,cz,level,g};
    }
+   if(!best&&worst)best=worst;
    if(!best){
     // No candidate cleared the hard rules, so leave the tee where the hole put
     // it and settle it to the ground there.
@@ -2902,7 +3085,7 @@ export function* generateWorldSteps(settings={},options={}){
     if(pad.own){
      const k=TEE_SHRINK.find(f=>!blockedAt(home.x,fz,f,false))??TEE_SHRINK[TEE_SHRINK.length-1];
      if(k<1){
-      pad.hx*=k;pad.rz*=k;pad.r*=k;rx*=k;rz*=k;pad.along=pad.along.map(a=>a*k);pad.shrunk=k;
+      pad.hx*=k;pad.rz*=k;pad.r*=k;({hx:rx,rz}=collarOf(pad));pad.along=pad.along.map(a=>a*k);pad.shrunk=k;
       Object.assign(pad.t.pad,{hx:pad.hx,rz:pad.rz,r:pad.r});
      }
     }
@@ -2923,8 +3106,9 @@ export function* generateWorldSteps(settings={},options={}){
     // A COMPLEX'S PAD (generator 138) is squared from its own centre, and every marker on it is
     // laid back on its centre line at its own place down it and faces the way the pad does: a
     // marker 20 m down a runway tee would otherwise stand metres off a pad turned a few degrees.
+    // (A back tier at its spot faces the way its forward tier does, generator 140: one axis.)
     const target=teeAim(h,{x:pad.px,z:pad.localZ}),ax=target.x-pad.px,az=target.z-pad.localZ,alen=Math.hypot(ax,az)||1;
-    const ux=ax/alen,uz=az/alen;
+    const ux=pad.rigid?pad.partner.ux:ax/alen,uz=pad.rigid?pad.partner.uz:az/alen;
     pad.markers.forEach((m,i)=>{m.x=pad.px+ux*pad.along[i];m.z=pad.localZ+uz*pad.along[i];m.ux=ux;m.uz=uz;});
    }else if(!h.range)for(const m of pad.markers){
     const target=teeAim(h,m),ax=target.x-m.x,az=target.z-m.z,alen=Math.hypot(ax,az)||1;
@@ -2944,21 +3128,59 @@ export function* generateWorldSteps(settings={},options={}){
    // level (6 December 2026: where the land climbs to the forward tees this rule jacked a back tee
    // up to 20 m above its ground to stand over them, the commonest reason a tee stood over 10 m above
    // its landing). Beyond that the tees step UP the hill toward the green, as they do on real
-   // climbing holes; the sight lift below (its own cap, TEE_LIFT_CAP) still sees a tee over the pads
+   // climbing holes; the sight lift below (its own cap, TEE_LIFT_OLD) still sees a tee over the pads
    // in front of it, their banks included (`built`). PLACED: 1.0 m.
+   // (An old pad only since generator 140: a complex's pad is benched, below.)
    const raiseCap=landM?TEE_ORDER_RAISE:Infinity;
-   let level=Math.max(best.level,aheadLevel>-Infinity?Math.min(aheadLevel+step,best.level+raiseCap):-Infinity);
+   let level=pad.own?best.level:Math.max(best.level,aheadLevel>-Infinity?Math.min(aheadLevel+step,best.level+raiseCap):-Infinity);
+   // A COMPLEX'S PAD FALLS TEE_FALL THE WAY THE LAND FALLS (generator 140), or as far as the land
+   // does if that is less, and stands where the cut equals the fill under that plane: the fall from
+   // the 12 rim heights round its site (a least-squares plane: with the points evenly round, its
+   // slope is the sum of each height times its cosine or sine over 6 times the radius). A tier is
+   // flat (its step is the pair's). `fx`, `fz`: the plane's rise a metre across and along the hole.
+   if(pad.own&&!pad.tier){
+    const r=best.g.raw;let gx=0,gz=0;
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;gx+=r[i]*Math.cos(a);gz+=r[i]*Math.sin(a);}
+    gx/=6*rx*.9;gz/=6*rz*.9;
+    const gl=Math.sqrt(gx*gx+gz*gz),k=gl>1e-9?Math.min(TEE_FALL,gl)/gl:0;
+    pad.fx=gx*k;pad.fz=gz*k;
+    const off=[];
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;off.push(r[i]-pad.fx*Math.cos(a)*rx*.9-pad.fz*Math.sin(a)*rz*.9);}
+    off.push(r[12]);off.sort((m,n)=>m-n);
+    level=off[off.length>>1];
+   }
    // And only now, if the best site available is still blind, is the tee
-   // raised to see over what is in front of it.
+   // raised to see over what is in front of it. (A complex's pad at most TEE_LIFT_CAP, generator
+   // 140; a free-form one not at all, pressed low and seeing by its site alone.)
+   // (A forward tier's lift is its pair's, below, once the back tier is sited.)
+   const cap=!pad.own?TEE_LIFT_OLD:pad.kind==='freeform'||backTier?0:TEE_LIFT_CAP;
    let lift=0;
-   for(const m of pad.markers)lift=Math.max(lift,sightline(h,m,level+TEE_EYE,built).lift);
-   lift=keepBlind?0:Math.min(lift,TEE_LIFT_CAP);
+   if(!keepBlind&&cap>0)for(const m of pad.markers)lift=Math.max(lift,sightline(h,m,level+TEE_EYE,built).lift);
+   lift=Math.min(lift,cap);
+   // A complex's pad still blind by `landingView` after `sightline`'s lift takes the least more,
+   // in TEE_LIFT_STEP steps up to its cap, that lets every set on it see; none if no lift will.
+   if(pad.own&&!keepBlind&&cap>0)lift=seeLift([pad],[level],lift,cap);
    pad.y=level+lift;
    // What the site was like before anything was done to it, and how far it
    // had to move to be found, and the level its site gave it before the order rule (`site`; the
    // tee order test reads it on a land-first course). Reported by the measurement harness.
-   pad.spread=best.g.spread;pad.slid=Math.hypot(dx,dz);pad.lift=lift;pad.site=best.level;
-   placed.push({x:pad.px,z:pad.localZ,rz:pad.rz,hx:pad.hx,r:pad.r,y:pad.y,ux:pad.ux,uz:pad.uz});
+   pad.spread=best.g.spread;pad.slid=Math.hypot(dx,dz);pad.lift=lift;pad.site=best.level;pad.ys=best.g.raw;
+   // A TIER PAIR'S LEVEL (generator 140), once the back tier is sited: the two tiers flat, the
+   // forward one `step` above the back one on a hole that climbs and below it on one that falls
+   // (the owner: "A: Yes. The tees step up the hill, as on real climbing holes"), the back tier at
+   // the level that makes the cut equal the fill over both collars given the step (the median of
+   // both surveys, the forward one less the step; PLACED). A sight lift raises both together.
+   if(backOfPair){
+    const F=pad.partner,ys=[...pad.ys,...F.ys.map(y=>y-F.step)].sort((m,n)=>m-n);
+    const base=ys[ys.length>>1];
+    F.y=base+F.step;pad.y=base;
+    let both=0;
+    if(!keepBlind)for(const P of [F,pad])for(const m of P.markers)both=Math.max(both,sightline(h,m,P.y+TEE_EYE,built).lift);
+    both=Math.min(both,TEE_LIFT_CAP);
+    if(!keepBlind)both=seeLift([F,pad],[F.y,pad.y],both,TEE_LIFT_CAP);
+    F.y+=both;pad.y+=both;F.lift=both;pad.lift=both;
+   }
+   placed.push(pad);
    aheadZ=pad.localZ;aheadLevel=pad.y;aheadRz=pad.rz;aheadX=pad.px;
   }
   // ONE PIECE OF EARTHWORK, NOT ONE PER TEE.
@@ -2979,10 +3201,13 @@ export function* generateWorldSteps(settings={},options={}){
   // see over the tee in front of it must not then drag that tee up to meet it
   // -- that is precisely the view it was raised for. Merging is for pads that
   // already sit at much the same height and would otherwise read as two humps.
+  // OLD PADS ONLY SINCE GENERATOR 140: a complex's pads are benched each on its own ground, a tier
+  // pair stepped as one, and a merge raised a benched pad up to TEE_MERGE off it (and would undo a
+  // tier's step).
   for(let again=true;again;){
    again=false;
    for(const a of pads)for(const b of pads)
-    if(a!==b&&near(a,b)&&b.y>a.y+1e-6&&b.y-a.y<TEE_MERGE){a.y=b.y;again=true;}
+    if(a!==b&&!a.own&&near(a,b)&&b.y>a.y+1e-6&&b.y-a.y<TEE_MERGE){a.y=b.y;again=true;}
   }
   // Yardage follows the tee, or the card lies about the hole.
   for(const t of Object.values(h.tees)){
@@ -3009,9 +3234,6 @@ export function* generateWorldSteps(settings={},options={}){
    // Same idiom the pond shelves use: normalise into the ellipse, then convert
    // back to metres along the ray so the ramp width means the same thing in
    // every direction.
-   const q=pad.h.toLocal({x,z});
-   const f=teeFrame(q.x-pad.px,q.z-pad.localZ,pad.ux,pad.uz);
-   const out=Math.max(0,teeBox(f.across,f.along,pad.hx*TEE_APRON_SCALE,pad.rz*TEE_APRON_SCALE,pad.r*TEE_APRON_SCALE));
    // A ROUNDED SHOULDER, THE WAY A BUNKER HAS ONE -- NOT A LONG RAMP.
    //
    // The reach used to grow with the drop, 14 m plus seven times it, so a tee
@@ -3031,9 +3253,8 @@ export function* generateWorldSteps(settings={},options={}){
    // way out that is FORWARD: 1 straight ahead, 0 to the side, 0 behind. The
    // reach is cut by that share, which steepens the ground between the pad and
    // the fairway without touching the bank you see when you look at the tee.
-   const ahead=f.along>0?f.along/Math.max(1e-6,Math.hypot(f.across,f.along)):0;
-   const level=pad.y,ramp=(9+Math.min(24,Math.abs(y-level)*4))*(1-TEE_FRONT_FALL*ahead);
-   const b=ramp>1e-6?1-smooth(out/ramp):0;
+   // (An old pad's shoulder as it was; a complex's pad benched, generator 140: `padShape`.)
+   const {b,target:level}=padShape(pad,x,z,y);
    if(b<=0)continue;
    // Same weighting the pond shelves use: the pad you are standing on decides
    // the height while neighbouring pads stay continuous with it, instead of
@@ -3232,14 +3453,27 @@ export function* generateWorldSteps(settings={},options={}){
  // after the tee was: a pad with no level to it, on six tees of 5,265 (the bench's
  // `teeCollarTilted`). The pad and its collar are set back to their level here,
  // over a 3 m edge.
+ // A COMPLEX'S PAD (generator 140) is set back to what `padShape` made of it -- its flat top
+ // under its fall, the bank between two tiers -- not to one level over its whole collar (that
+ // flattened the tiers' bank into a 3 m fall at the meeting line). Its flat region (`out` 0) wins
+ // outright, as on the shaping; within the 3 m edge the pads are weighed as the shaping weighs them.
+ let rb=0,rws=0,rts=0,rn=0,rs=0;
  for(const pad of teePads){
   // (A complex's pad, generator 138, by its own collar's half-diagonal and the 3 m edge.)
-  const near=pad.own?Math.max(14,Math.hypot(pad.hx,pad.rz)*TEE_APRON_SCALE+3):14;
+  const k=collarOf(pad),near=pad.own?Math.max(14,Math.sqrt(k.hx*k.hx+k.rz*k.rz)+3):14;
   if(Math.abs(x-pad.x)>near||Math.abs(z-pad.z)>near)continue;
+  if(pad.own){
+   const s=padShape(pad,x,z,y);
+   if(s.out>=3)continue;
+   if(s.out<=0){rn++;rs+=s.target;continue;}
+   const b=1-smooth(s.out/3),wt=b/(1.001-b);rb=Math.max(rb,b);rws+=wt;rts+=wt*s.target;
+   continue;
+  }
   const q=pad.h.toLocal({x,z}),f=teeFrame(q.x-pad.px,q.z-pad.localZ,pad.ux,pad.uz);
-  const out=Math.max(0,teeBox(f.across,f.along,pad.hx*TEE_APRON_SCALE,pad.rz*TEE_APRON_SCALE,pad.r*TEE_APRON_SCALE));
+  const out=Math.max(0,teeBox(f.across,f.along,k.hx,k.rz,k.r));
   if(out<3){const b=1-smooth(out/3);y=y*(1-b)+pad.y*b;}
  }
+ if(rn)y=rs/rn;else if(rb>0)y=y*(1-rb)+rts/rws*rb;
  return streams.carve(x,z,y);}
  // THE SHORELINE IS REFINED LIKE ANY OTHER FEATURE.
  //
@@ -3720,7 +3954,9 @@ export function* generateWorldSteps(settings={},options={}){
  // siting candidates were tried and how many refused for another hole's ground (`teeRefusals`, the
  // course's totals).
  const teeSites=teePads.map(p=>({hole:p.h.hole,x:p.x,z:p.z,rz:p.rz,hx:p.hx,kind:p.kind??null,level:p.y,
-  spread:p.spread??0,slid:p.slid??0,lift:p.lift??0,site:p.site??p.y,tried:p.tried,refused:p.refused,shrunk:p.shrunk??1}));
+  spread:p.spread??0,slid:p.slid??0,lift:p.lift??0,site:p.site??p.y,tried:p.tried,refused:p.refused,shrunk:p.shrunk??1,
+  // (Generator 140: a complex's fall, `padLevel`; a tier, its step, whether it stood where its pair put it.)
+  own:!!p.own,fx:p.fx,fz:p.fz,tier:!!p.tier,step:p.step??0,rigid:!!p.rigid}));
  const teeRefusals={tried:teePads.reduce((n,p)=>n+p.tried,0),otherHole:teePads.reduce((n,p)=>n+p.refused,0)};
  // THE LIE HALF OF THE MOWN BAND AROUND WATER. The painted half is in
  // ground.js and both use `semiRough`, because a first attempt at this changed
@@ -4496,7 +4732,7 @@ export function* generateWorldSteps(settings={},options={}){
    // collar's half-width further out, 16 points round its box.)
    for(const t of Object.values(h.tees||{})){
     const p=teePad(t);
-    if(p?.own){const e=TEE_CROWN_CLEAR-TEE_APRON.x,ax=p.hx*TEE_APRON_SCALE+e,az=p.rz*TEE_APRON_SCALE+e;
+    if(p?.own){const e=TEE_CROWN_CLEAR-TEE_APRON.x,k=collarOf(p),ax=k.hx+e,az=k.rz+e;
      for(let k=0;k<16;k++){const ang=k*Math.PI/8,c=Math.cos(ang),n=Math.sin(ang),m=Math.min(Math.abs(c)>1e-6?ax/Math.abs(c):1e9,Math.abs(n)>1e-6?az/Math.abs(n):1e9);
       pts.push(h.toWorld({x:p.x+c*m*p.uz+n*m*p.ux,z:p.z-c*m*p.ux+n*m*p.uz}));}
     }else if(p||t.pad===undefined)for(let k=0;k<16;k++){const ang=k*Math.PI/8;pts.push(h.toWorld({x:t.x+Math.cos(ang)*TEE_CROWN_CLEAR,z:t.z+Math.sin(ang)*TEE_CROWN_CLEAR}));}

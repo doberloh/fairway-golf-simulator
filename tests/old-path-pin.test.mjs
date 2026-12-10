@@ -57,9 +57,12 @@ const CASES = {
  // Generator 138 (tee complexes, tee-complex.js) moved them again: every hole's tees, their markers,
  // collars and earthwork; the seven ranges held (no complex on a range). Was 04413735c3c01bcf,
  // ab110031d5b2cf91, 9c1a11d7e6e89166.
- '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), 'a680020a6e4186a0'],
- '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), 'e144535f683e9760'],
- 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), 'e4fc46a5a8f0072d'],
+ // Generator 140 (tees set into the land: the 2.5 m collar, the back two sets tiered, the pads
+ // benched) moved them again: every hole's tees, collars and earthwork; the seven ranges held. Was
+ // a680020a6e4186a0, e144535f683e9760, e4fc46a5a8f0072d.
+ '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), 'a7c2cbed077cef14'],
+ '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), '58dcab1741195b30'],
+ 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), 'bc8be5a07725366e'],
 };
 
 for (const [name, [settings, want]] of Object.entries(CASES)) {

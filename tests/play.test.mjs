@@ -4,7 +4,7 @@ import {Round} from '../src/game.js';
 import {awardedPutts,puttingConfig,sumScores} from '../src/putting.js';
 import {simulateShot,MPH,YARD,R,CUP_RADIUS,trunkRadius} from '../src/physics.js';
 import {customizeClubs,manualLaunch} from '../src/clubs.js';
-import {teePad, padDistance, localSurface, teeBox, TEE_PAD, TEE_APRON, TEE_ROUND, TEE_APRON_SCALE, generateWorld,generateCourse} from '../src/course.js';
+import {teePad, padDistance, localSurface, teeBox, TEE_PAD, TEE_APRON, TEE_ROUND, TEE_APRON_SCALE, TEE_LIFT_CAP, collarOf, generateWorld,generateCourse} from '../src/course.js';
 const flat={height:()=>0,surface:()=> 'green',bounds:{x:2000,minZ:-2000,maxZ:2000},trees:[]};
 const shot={origin:{x:0,z:0},aim:0,hla:0,spinAxis:0,vla:0,spin:0,speed:2};
 const pin={x:0,z:100},finish=(yards,onGreen=true)=>({end:{x:yards*YARD,z:100},holed:false,onGreen});
@@ -124,7 +124,8 @@ test('tees are sited on ground that suits them, and never on ground they may not
    // (Each pad by its own centre, size and facing: a tee complex's since generator 138.)
    for(const {p} of pads) for(let i=0;i<12;i++){
     const a=i*Math.PI/6;
-    const c=Math.cos(a),n=Math.sin(a),hx=p.hx*TEE_APRON_SCALE,hz=p.rz*TEE_APRON_SCALE;
+    // (Its collar, `collarOf`: TEE_COLLAR m round a complex's pad since generator 140.)
+    const c=Math.cos(a),n=Math.sin(a),{hx,rz:hz}=collarOf(p);
     const k=Math.min(Math.abs(c)>1e-6?hx/Math.abs(c):1e9,Math.abs(n)>1e-6?hz/Math.abs(n):1e9);
     const surf=localSurface(h,p.x+c*k*p.uz+n*k*p.ux,p.z-c*k*p.ux+n*k*p.uz);
     if(surf==='green'||surf==='fringe'||surf==='water'||surf==='sand')onWrongGround++;
@@ -174,15 +175,13 @@ test('the back tee is never below the one in front, and a flat course keeps flat
 
  // ON A LAND-FIRST COURSE THE TEES MAY STEP UP THE HILL (the owner, 6 December 2026, asked "On a
  // hole that climbs, may the back tee stand lower than the forward tees?": "A: Yes. The tees step
- // up the hill, as on real climbing holes"). The order rule there raises a tee at most 1 m above
- // the level its own site gave it (course.js TEE_ORDER_RAISE), so a back tee below the one in
- // front is allowed only where (a) it was raised that full metre -- the rule ran out, it did not
- // give up -- and (b) it is below by no more than the land climbs between the two sites, plus the
- // front tee's own sight lift (the most course.js can put there: the front pad stands at most
- // 1 m over its site, and the back one, being below, exactly 1 m over its own). Read from the
- // generator's own record of each pad (`teeSites`: `site` before the order rule, `level` after,
- // `lift`). Anything else below the tee in front is a fault, as it always was.
- let stepped=0,landTees=0,unexplained=0;
+ // up the hill, as on real climbing holes").
+ // SINCE GENERATOR 140 A COMPLEX'S PADS ARE BENCHED, NOT RAISED (piece 6, part 3, step 3): no order
+ // rule; each pad stands at its own collar's median ground under its 1% fall (so within the fall's
+ // reach of the median its site gave it, `site`), lifted at most TEE_LIFT_CAP (a free-form pad not at
+ // all); a tiered complex's two tiers flat, the forward one exactly its `step` from the back one,
+ // the way the land goes, lifted together. Read from the generator's own record (`teeSites`).
+ let stepped=0,landTees=0,unexplained=0,tierPairs=0;
  // Hawaiian Resort, a climbing landscape, since generator 116; the Badlands since generator 125;
  // the California Coast since 126; Mountain since 128.
  for(const biome of ['parkland','seaside','dmountain','northwoods','pacnw','hiresort','badlands','calcoast','mountains']) for(const seed of ['T1','T2']){
@@ -193,23 +192,29 @@ test('the back tee is never below the one in front, and a flat course keeps flat
    const pads=w.teeSites.filter(p=>p.hole===h.hole).map(p=>({...p,along:h.toLocal({x:p.x,z:p.z}).z})).sort((a,b)=>a.along-b.along);
    landTees+=pads.length;
    for(const p of pads){
-    assert(p.level-p.lift>=p.site-1e-6,`${biome} ${seed} hole ${h.hole+1}: a tee below its own site`);
+    assert(p.own,`${biome} ${seed} hole ${h.hole+1}: a complex's pad`);
+    assert(p.lift<=(p.kind==='freeform'?0:TEE_LIFT_CAP)+1e-9,`${biome} ${seed} hole ${h.hole+1}: a ${p.kind} pad lifted ${p.lift.toFixed(2)} m`);
+    // Benched: within its fall's reach (1% of the collar's half-extent) of its site's median.
+    if(!p.tier&&Math.abs(p.level-p.lift-p.site)>.01*(Math.max(p.hx,p.rz)+2.5)+.01){unexplained++;console.log(`${biome} ${seed} hole ${h.hole+1}: a pad ${(p.level-p.lift-p.site).toFixed(2)} m off its site`);}
     // The record is the built ground: the pad's middle stands where the generator says.
     assert(Math.abs(w.height(p.x,p.z)-p.level)<.05,`${biome} ${seed} hole ${h.hole+1}: a pad built ${(w.height(p.x,p.z)-p.level).toFixed(2)} m off its level`);
    }
-   for(let i=0;i<pads.length-1;i++){
-    const back=pads[i],front=pads[i+1];
-    if(back.level>=front.level-1e-6)continue;
-    stepped++;
-    const raised=back.level-back.lift-back.site,below=front.level-back.level,climb=front.site-back.site;
-    if(raised<1-1e-6||below>climb+front.lift+1e-6){unexplained++;console.log(`${biome} ${seed} hole ${h.hole+1}: back tee ${below.toFixed(2)} m below, raised ${raised.toFixed(2)} m, land climbs ${climb.toFixed(2)} m`);}
+   const tiers=pads.filter(p=>p.tier);
+   if(tiers.length===2){
+    tierPairs++;
+    const [back,front]=tiers;
+    assert(Math.abs(front.level-back.level-front.step)<1e-6,`${biome} ${seed} hole ${h.hole+1}: tiers ${(front.level-back.level).toFixed(2)} m apart, step ${front.step.toFixed(2)}`);
+    assert(Math.abs(front.step)>=.3-1e-9&&Math.abs(front.step)<=.6+1e-9&&Math.sign(front.step)===((h.teeRise??0)<0?-1:1),`${biome} ${seed} hole ${h.hole+1}: a tier step ${front.step}`);
+    assert.equal(back.lift,front.lift,'a pair is lifted together');
    }
+   for(let i=0;i<pads.length-1;i++)if(pads[i].level<pads[i+1].level-1e-6)stepped++;
   }
  }
  assert(landTees>=54,`only ${landTees} land-first tee pads in the fixture`);
- // And the fixture must reach the case at all, or the check above proves nothing.
+ // And the fixture must reach the cases at all, or the checks above prove nothing.
  assert(stepped>0,'no land-first tee in the fixture steps up the hill');
- assert.equal(unexplained,0,`${unexplained} land-first tees below the one in front by more than the rule allows`);
+ assert(tierPairs>0,'no tier pair in the fixture');
+ assert.equal(unexplained,0,`${unexplained} land-first tees not benched on their own ground`);
 
  // THE STEP CORRECTS AN INVERSION, IT DOES NOT MANUFACTURE A STAIRCASE.
  //

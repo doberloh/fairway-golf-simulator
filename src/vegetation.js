@@ -14,7 +14,7 @@ import {plantPose} from './tree-seat.js';
 import {rockSeat,rockBase} from './rock-seat.js';
 import {allows} from './grounds.js';
 import {wildAt,wildGate} from './landforms.js';
-import {launchCorridors,blocksLaunch,BEACH_RISE,teePad,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND} from './course.js';
+import {launchCorridors,blocksLaunch,BEACH_RISE,teePad,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND,collarOf} from './course.js';
 import {windMaterial,toonRamp,rimLit,turfGrade} from './textures.js';
 import {biomeOf} from './biomes.js';
 import {regionOf} from './regions.js';
@@ -697,9 +697,11 @@ export function teeFade(world) {
   const p = teePad(t);
   if (!p) continue;
   // A tee complex's pad (generator 138) by its own centre, half-width and corner.
-  tees.push({h, x: p.x, z: p.z, ux: p.ux, uz: p.uz, hz: p.rz * TEE_APRON_SCALE, w: h.toWorld({x: p.x, z: p.z}),
-   hx: p.own ? p.hx * TEE_APRON_SCALE : TEE_APRON.x, r: p.own ? p.r * TEE_APRON_SCALE : TEE_ROUND * TEE_APRON_SCALE,
-   far: p.own ? Math.hypot(p.hx, p.rz) * TEE_APRON_SCALE : 12});
+  // (Its collar by `collarOf`: TEE_COLLAR m round a complex's pad since generator 140.)
+  const k = collarOf(p);
+  tees.push({h, x: p.x, z: p.z, ux: p.ux, uz: p.uz, hz: k.rz, w: h.toWorld({x: p.x, z: p.z}),
+   hx: p.own ? k.hx : TEE_APRON.x, r: p.own ? k.r : TEE_ROUND * TEE_APRON_SCALE,
+   far: p.own ? Math.sqrt(k.hx * k.hx + k.rz * k.rz) : 12});
  }
  const reach = TEE_FADE.clear + TEE_FADE.span;
  return (x, z) => {

@@ -31,11 +31,22 @@ import {pondCrossing} from '../tests/measure/water-keep-out.mjs';
 // under test, and a metric's job is only to sample and count.
 import {ovalRadius, fairwayWidth, sightline, localSurface, teePad, teeBox,
  launchCorridors, blocksLaunch, teeFans, inTeeFan, blocksView,
- TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, insideOval, landingCore, layoutCourse, padDistance} from '../src/course.js';
+ TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, TEE_LIFT_CAP, collarOf, insideOval, landingCore, layoutCourse, padDistance} from '../src/course.js';
 import {TEE_KINDS} from '../src/tee-complex.js';
 import {landingView, landingZone, zoneSlope, greenSiteSlope, slopeAt} from '../src/landing-view.js';
 
 const DEG = 180 / Math.PI;
+// The plane y = c + a x + b z that fits points [x, z, y] best (least squares; Cramer's rule on the
+// normal equations). For a tee collar's fall (generator 140).
+function planeFit(pts) {
+ let n = 0, sx = 0, sz = 0, sy = 0, sxx = 0, szz = 0, sxz = 0, sxy = 0, szy = 0;
+ for (const [x, z, y] of pts) { n++; sx += x; sz += z; sy += y; sxx += x * x; szz += z * z; sxz += x * z; sxy += x * y; szy += z * y; }
+ const det3 = (m) => m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
+ const M = [n, sx, sz, sx, sxx, sxz, sz, sxz, szz], v = [sy, sxy, szy], D = det3(M);
+ if (Math.abs(D) < 1e-9) return {c: sy / Math.max(1, n), a: 0, b: 0};
+ const col = (i) => M.map((e, j) => (j % 3 === i ? v[Math.floor(j / 3)] : e));
+ return {c: det3(col(0)) / D, a: det3(col(1)) / D, b: det3(col(2)) / D};
+}
 
 // Surface normal of the finished terrain, as the shader would see it.
 const normalAt = (w, x, z, e = 1.5) => {
@@ -344,7 +355,8 @@ export const METRICS = {
     const ys = Object.values(h.tees).map(t => {const q = h.toWorld(t); return w.height(q.x, q.z);});
     // ON A LAND-FIRST HOLE (`h.teeBase`, set by the hole finder) a tee below the one in front is
     // COUNTED, not broken (piece 6, part 1, step 7; 6 December 2026): there the order rule raises a
-    // tee at most 1 m above its own site (course.js TEE_ORDER_RAISE), because holding a back tee
+    // tee at most 1 m above its own site (course.js TEE_ORDER_RAISE; since generator 140 a complex's
+    // pads have no order rule at all, benched each on its own ground), because holding a back tee
     // above forward tees that stand up a climb lifted it as much as 20 m over its ground. The
     // tees step up the hill instead. The owner's decision (the work page, 6 December 2026, asked
     // "On a hole that climbs, may the back tee stand lower than the forward tees?": "A: Yes. The
@@ -359,8 +371,9 @@ export const METRICS = {
     const pads = Object.values(h.tees).map(t => ({t, p: teePad(t)})).filter(e => e.p);
     // (Each pad by its own centre, size and facing, `teePad`; a tee complex's since generator 138,
     // up to 60 m long, its collar's outline read every 4 m or closer.)
-    const ring = (p, k, n) => Array.from({length: n}, (_, i) => {
-     const a = i * 2 * Math.PI / n, c = Math.cos(a), s = Math.sin(a), hx = p.hx * k, hz = p.rz * k;
+    // (Its collar, `collarOf`: TEE_COLLAR m round a complex's pad since generator 140.)
+    const ring = (p, n) => Array.from({length: n}, (_, i) => {
+     const a = i * 2 * Math.PI / n, c = Math.cos(a), s = Math.sin(a), {hx, rz: hz} = collarOf(p);
      const m = Math.min(Math.abs(c) > 1e-6 ? hx / Math.abs(c) : 1e9, Math.abs(s) > 1e-6 ? hz / Math.abs(s) : 1e9);
      return {x: p.x + c * m * p.uz + s * m * p.ux, z: p.z - c * m * p.ux + s * m * p.uz};
     });
@@ -370,8 +383,8 @@ export const METRICS = {
     });
     for (const {p} of pads) {
      // Round the collar's outline, corners included.
-     const n = Math.max(12, 4 * Math.ceil((p.hx + p.rz) * TEE_APRON_SCALE / 4));
-     for (const {x: lx, z: lz} of ring(p, TEE_APRON_SCALE, n)) {
+     const ck = collarOf(p), n = Math.max(12, 4 * Math.ceil((ck.hx + ck.rz) / 4));
+     for (const {x: lx, z: lz} of ring(p, n)) {
       const surf = localSurface(h, lx, lz);
       if (surf === 'green' || surf === 'fringe' || surf === 'water' || surf === 'sand')
        invariants.padOnGroundItMayNotUse++;
@@ -386,11 +399,33 @@ export const METRICS = {
       invariants.markerOffItsPad++;
      const own = teePad(t) ?? (t.on ? teePad(h.tees[t.on]) : null) ?? {x: t.x, z: t.z, hx: TEE_PAD.x, rz: TEE_PAD.z, ux: 0, uz: 1};
      const pad = oval(own, .85, .85, 16).map(q => w.height(q.x, q.z));
-     const collar = oval(own, TEE_APRON_SCALE * .95, TEE_APRON_SCALE * .95, 16).map(q => w.height(q.x, q.z));
+     // A complex's collar (generator 140) is TEE_COLLAR m round its pad (`collarOf`); a tier's is
+     // read only as far as its flat top reaches toward the other tier (its pad's edge plus 0.5 m),
+     // the rest being the bank between them.
+     const ck = collarOf(own), kx = ck.hx / own.hx * .95, kz = ck.rz / own.rz * .95;
+     const tp = t.pad ?? (t.on ? h.tees[t.on]?.pad : null);
+     const mate = tp?.tier ? Object.values(h.tees).map(m => m.pad).find(m => m && m !== tp && m.tier) : null;
+     let collarPts = oval(own, kx, kz, 16);
+     if (mate) {
+      const sg = ((mate.x - own.x) * own.ux + (mate.z - own.z) * own.uz) >= 0 ? 1 : -1, lim = own.rz + .5;
+      collarPts = Array.from({length: 16}, (_, i) => {
+       const a = i * 2 * Math.PI / 16, ac = Math.cos(a) * own.hx * kx;
+       let al = Math.sin(a) * own.rz * kz; if (al * sg > lim) al = sg * lim;
+       return h.toWorld({x: own.x + ac * own.uz + al * own.ux, z: own.z - ac * own.ux + al * own.uz});
+      });
+     }
+     const collar = collarPts.map(q => w.height(q.x, q.z));
      series.padSpread.push(Math.max(...pad) - Math.min(...pad));
      series.collarRelief.push(Math.max(...collar) - Math.min(...collar));
-     // A mown collar stands flat round its pad (the country, generator 85).
-     if (Math.max(...collar) - Math.min(...collar) > .5) invariants.teeCollarTilted++;
+     // A mown collar stands flat round its pad (the country, generator 85). A complex's pad falls
+     // 1% the way the land falls since generator 140 (course.js TEE_FALL; a 60 m runway 0.6 m end to
+     // end), so its collar is read from the plane that fits it (least squares): what stands off that
+     // plane by more than 0.5 m, or a plane steeper than 1.5% (PLACED), is tilted. An old pad as before.
+     if (own.own) {
+      const pts = collarPts.map((q, i) => { const l = h.toLocal(q); return [l.x - own.x, l.z - own.z, collar[i]]; });
+      const fit = planeFit(pts), res = pts.map(([x, z, y]) => y - (fit.c + fit.a * x + fit.b * z));
+      if (Math.max(...res) - Math.min(...res) > .5 || Math.sqrt(fit.a * fit.a + fit.b * fit.b) > .015) invariants.teeCollarTilted++;
+     } else if (Math.max(...collar) - Math.min(...collar) > .5) invariants.teeCollarTilted++;
      // The crease a square plateau leaves under an oval of paint.
      let jump = 0, slope = 0;
      for (const scale of [1.05, 1.3, 1.8, 2.4]) {
@@ -703,7 +738,8 @@ export const METRICS = {
  // - `area.pads`, `area.collars`: m2 of teeing ground a hole, the union of its pads (`teeBox` < 0
  //   on a 0.5 m lattice), and with their mown collars.
  // - `proud`: how far each pad stands above the ground its site gave it, `level - site` from
- //   `w.teeSites` (the generator's own record: the order raise, the sight lift and the merge).
+ //   `w.teeSites` (the generator's own record: the order raise, the sight lift and the merge; on a
+ //   complex's pad since generator 140 the sight lift, its 1% fall and a tier pair's shared level).
  //   `proudLand`: the pad's finished level above the median of `w.land` round its collar (the
  //   natural ground; `w.land` carries the rock-tee perches, so a rock tee reads near zero here).
  // - `bank`: the steepest finished slope, degrees, on rays out from the collar's edge to 33 m (the
@@ -723,7 +759,7 @@ export const METRICS = {
  //   the split and not in it, high or blind tees on a hole that took rung 1, 2 or 4 (rung 4 is
  //   course-wide). `OtherUnclean`: high or blind tees put in `lifted` or `rest` on a hole the
  //   finder kept unclean for another reason (its check stops at 'drop' or 'climb' before it looks
- //   for a blind shot). `LiftAtCap`: those in `lifted` whose pad is at the 3.5 m lift cap. The
+ //   for a blind shot). `LiftAtCap`: those in `lifted` whose pad is at the lift cap (course.js TEE_LIFT_CAP, 1.2 m since generator 140). The
  //   finder is consulted on land-first holes only (`h.teeBase`); elsewhere `unclean` is null.
  //   `blindTees` is 0 by default, so no hole is blind by setting on these fixtures.
  // - `ownGround400`: a footprint probe, NOT a candidate refusal rate (the refusals are inside the
@@ -741,6 +777,9 @@ export const METRICS = {
     'aboveLanding.blue': [], 'aboveLanding.white': [], 'aboveLanding.red': [], slOver: []};
    const C = ['rock', 'unclean', 'fallback', 'lifted', 'rest'];
    const counts = {holes: 0, tees: 0, pads: 0, holesRock: 0, holesUnclean: 0, holesFallback: 0, holesRelaxed: 0,
+    // (Generator 140: tier pairs, those whose back tier did not stand where its forward tier put it,
+    // and the steps between tiers, `tierStep`, forward minus back, signed by the hole's rise.)
+    tierPairs: 0, tierApart: 0,
     padsLifted: 0, proudOver1m: 0, proudOver2m: 0, bankOver18deg: 0, bankOver27deg: 0,
     high: 0, blindLV: 0, blindSL: 0, blindBoth: 0, blindLVonly: 0, blindSLonly: 0, highRelaxed: 0, blindRelaxed: 0,
     highOtherUnclean: 0, blindOtherUnclean: 0, highLiftAtCap: 0, blindLiftAtCap: 0,
@@ -799,7 +838,7 @@ export const METRICS = {
     if (pads.length) {
      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
      // (Each pad by its own centre and size, `teePad`: a tee complex's since generator 138.)
-     for (const {p} of pads) { const R = Math.hypot(p.hx, p.rz) * TEE_APRON_SCALE + 1; x0 = Math.min(x0, p.x - R); x1 = Math.max(x1, p.x + R); z0 = Math.min(z0, p.z - R); z1 = Math.max(z1, p.z + R); }
+     for (const {p} of pads) { const ck = collarOf(p), R = Math.hypot(ck.hx, ck.rz) + 1; x0 = Math.min(x0, p.x - R); x1 = Math.max(x1, p.x + R); z0 = Math.min(z0, p.z - R); z1 = Math.max(z1, p.z + R); }
      let nPad = 0, nCol = 0;
      for (let x = x0; x <= x1; x += .5) for (let z = z0; z <= z1; z += .5) {
       let inPad = false, inCol = false;
@@ -818,7 +857,7 @@ export const METRICS = {
        let hit = false;
        for (let i = 0; i < 24 && !hit; i++) {
         const a = i * Math.PI / 12, c = Math.cos(a), n = Math.sin(a);
-        const rx = p.hx * TEE_APRON_SCALE * k, rz = p.rz * TEE_APRON_SCALE * k, r = rimK(c, n, rx, rz);
+        const ck = collarOf(p), rx = ck.hx * k, rz = ck.rz * k, r = rimK(c, n, rx, rz);
         const q = at(h, p, p.x, c * r, n * r);
         if (w.nearby(q.x, q.z) !== h) hit = true;
        }
@@ -843,7 +882,7 @@ export const METRICS = {
      let bank = 0;
      for (let i = 0; i < 24; i++) {
       const a = i * Math.PI / 12, c = Math.cos(a), n = Math.sin(a);
-      const rx = p.hx * TEE_APRON_SCALE, rz = p.rz * TEE_APRON_SCALE, r = rimK(c, n, rx, rz);
+      const ck = collarOf(p), rx = ck.hx, rz = ck.rz, r = rimK(c, n, rx, rz);
       const e = at(h, p, p.x, c * r, n * r);
       ring.push(land(e.x, e.z));
       for (let d = .5; d <= 33; d += 1) {
@@ -869,6 +908,15 @@ export const METRICS = {
      // PLACED: 1 in 3 (18.4 degrees) the usual steepest mown bank, 1 in 2 (26.6) a steep one.
      if (deg > 18.4) counts.bankOver18deg++;
      if (deg > 26.6) counts.bankOver27deg++;
+    }
+    {
+     const tl = pads.filter(e => e.s.tier);
+     if (tl.length === 2) {
+      const back = tl.find(e => !e.s.step) ?? tl[0], front = tl.find(e => e !== back);
+      counts.tierPairs++;
+      if (!back.s.rigid) counts.tierApart++;
+      (series.tierStep ??= []).push((front.s.level - back.s.level) * ((h.teeRise ?? 0) < 0 ? -1 : 1));
+     }
     }
     for (const [name, t] of Object.entries(h.tees)) {
      counts.tees++;
@@ -899,7 +947,7 @@ export const METRICS = {
       counts[`${kind}.${k}`]++;
       if (relaxed) counts[`${kind}Relaxed`]++;
       if ((k === 'lifted' || k === 'rest') && why && why !== want) counts[`${kind}OtherUnclean`]++;
-      if (k === 'lifted' && lift >= 3.5 - 1e-6) counts[`${kind}LiftAtCap`]++;
+      if (k === 'lifted' && lift >= TEE_LIFT_CAP - 1e-6) counts[`${kind}LiftAtCap`]++;
      };
      if (high) tally('high', 'drop');
      if (lvBlind) tally('blind', 'blind');

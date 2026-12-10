@@ -57,7 +57,8 @@ const tasks = fixture(opts.tier, opts.set);
 // One worker per core is not one per task: a worker pays its module-loading
 // cost once and then reuses it, so slicing the work is cheaper than spawning
 // a thread per course.
-const workers = Math.max(1, Math.min(tasks.length, (os.cpus().length || 4) - 1));
+// `BENCH_WORKERS` caps them (a run beside a game: about half the cores).
+const workers = Math.max(1, Math.min(tasks.length, Number(process.env.BENCH_WORKERS) || Infinity, (os.cpus().length || 4) - 1));
 const slices = Array.from({length: workers}, () => []);
 tasks.forEach((t, i) => slices[i % workers].push(t));
 

@@ -9901,7 +9901,7 @@ source.
 vegetation.js `teeFade`: the distance from a point to the nearest mown tee's
 edge -- a rounded box of TEE_APRON.x by the pad's half-length x
 TEE_APRON_SCALE, corner TEE_ROUND x TEE_APRON_SCALE, in the pad's own frame,
-the shape ground.js paints. Fade f = smoothstep over 1.2 m (nothing tall)
+the shape ground.js paints (a tee complex's since generator 140: its pad plus 2.5 m, `collarOf`). Fade f = smoothstep over 1.2 m (nothing tall)
 to 7 m. Long-grass colonies: kept with probability f^0.7, height x
 (0.35 + 0.65 f). Tiled tall clumps: likewise. Course-wide blades: height x
 (0.3 + 0.7 f), and the native ground's 1.9 x lift becomes 1 + 0.9 f. Ground
@@ -28288,7 +28288,7 @@ not a share. Each hole gets `h.carry = {tip, base, nose: true}`:
   and ahead of the pads, is the desert, and the waste's gate (full at
   16 m) opens over the 6 m behind the tip rather than at a line.
 - The tee pads' collars (`TEE_APRON`, the pad's size 1.45 times, about
-  1.35 m beyond the pad across) are 'semi' in `localSurface`, painted
+  1.35 m beyond the pad across; a tee complex's 2.5 m round its pad since generator 140, `collarOf`) are 'semi' in `localSurface`, painted
   in the tee's own mown turf and grown with no carpet blades (the desert
   carpet has none for 'semi'). They are a mown tee cut, not rough, never
   reach the wild gates, and stay.
@@ -33155,7 +33155,106 @@ owner's size, on the work page the same day: "A: Real size, about three times to
   Low and Phone (+11% on its generator-135 count of 81,196), re-pinned there and not traced further;
   its cost in frames is the part's frame job.
 - **Not done here (step 3):** the levels (a tiered complex's steps), benching into the slope, the
-  lift caps, the free-form tees' lowness.
+  lift caps, the free-form tees' lowness. (Built at step 3, generator 140: the next entry.)
+
+#### Part 3, the tees: benched and stepped (step 3, generator 140)
+
+Built 10 December 2026 (course.js `collarOf`, `padShape`, `padLevel`, the siting block; src/tee-complex.js
+`tierSets`; ground.js `teeOwn`). The owner's words: 6 December 2026, "our tees can also sometimes end
+up on massive hills. I think they need a complete re work"; asked "On a hole that climbs, may the
+back tee stand lower than the forward tees?": "A: Yes. The tees step up the hill, as on real
+climbing holes"; on the work page, 9 December 2026: "C: Tier only the back two; the forward tee keeps
+its own place further up the hole" and "B: A fixed narrow collar all round every tee".
+
+- **The collar**: `TEE_COLLAR` 2.5 m round a complex's pad, the corner `r + 2.5` (PLACED; was 1.45
+  times the pad, 13 m deep at a 60 m runway's ends). An old pad (the range, a built course) keeps
+  1.45 times to the bit. Collars a hole, median 868 m2 before, 802 after (9 holes; 866 to 794 at 18).
+- **Tiers**: only the back two sets (`TEE_COMPLEX.tierSets` 2); their collars meet (`tierGap` 0, the
+  pads 5 m apart edge to edge); the forward set a separate pad at its own plan place, the separate
+  pads' gap (2 x 2.5 + 3 m) kept from the tiers. The back tier is set on the forward tier's axis
+  behind it, facing the same way (`rigid`); refused there, it is sited as before with the pull. The
+  pair's level: the median of both collars' heights, the forward one's less the step (cut equals
+  fill given the step, PLACED); the forward tier the step (0.3 to 0.6 m, Hanse, drawn) above the
+  back one where the land rises over the first 60 m, below where it falls. Steps read 0.46 m median,
+  0.59 m most, all 0.3 to 0.6 m the way the land goes (tests/play, tests/tee-siting); 150 pairs at 9
+  holes, 2 not rigid; 289 at 18, 1.
+- **The bank between two tiers**: each tier's flat top reaches `TEE_TIER_FLAT` 0.5 m past its pad
+  toward the other (PLACED); between, a smoothstep from one level to the other over 4 m: a 0.6 m step
+  is 1 in 6.7 at its mean, 1 in 4.4 at its steepest. It lies in the two collars, so it plays as
+  semi-rough, and the ground shader's slope tint is off on a complex's own mown ground (`teeOwn`:
+  the pad and its collar where `padOwn`; old pads and built courses' `teeBuilt` ground untouched).
+  floor.js's slope tint (`roughPaint`) paints the rough under the blades only, not a collar: not gated.
+  The rounded corners of two meeting collars leave a small notch of rough at each side of the bank.
+  Along the axis between two tiers on Parkland FAIRWAY's 1st the ground reads flat to the pad's edge,
+  then 30.71, 30.59, 30.42, 30.25, 30.18 m to the forward tier's 30.17 (a 0.56 m step).
+- **Benched**: a complex's pad stands at its collar's median ground under a plane falling `TEE_FALL`
+  1% the way the land falls (or as far as the land falls, if less; Tucker 2009, USGA 0.5 to 1.5%;
+  PLACED), the fall from the 12 rim heights' least-squares plane. No order raise (`TEE_STEP`,
+  `TEE_ORDER_RAISE` for old pads only) and no merge (`TEE_MERGE`, old pads only: it raised a benched
+  pad up to 1.2 m off its ground and would undo a step). Banks: `TEE_BANK` 1 in 4 at the steepest to
+  the sides and behind, 1 in 3 in front, 1 in 6 round a free-form pad, the width 1.5 x the drop x
+  that ratio (smoothstep's steepest is 1.5 times its mean), between 2 and 24 m (all PLACED; Brauer:
+  25%, 33% at most). An old pad keeps 9 m + 4 x drop to 33 m.
+- **The lift**: `TEE_LIFT_CAP` 1.2 m (was 3.5; PLACED), none on a free-form pad (Seaside, the
+  Prairie), a tier pair together; only when `landingView` finds a set on the pad blind, and then the
+  least of `sightline`'s lift and the `TEE_LIFT_STEP` 0.3 m steps to the cap (PLACED) that lets every
+  set see, none if none does. (Lifting by `sightline` alone, as before, lifted pads that already saw:
+  pads over 1 m proud read 177 at 9 holes that way, 42 this way.) A hole that drew `keepBlind` is
+  neither lifted nor slid for sight.
+- **The pond shelves' restore** sets a complex's pad back to `padShape`'s shape (its flat top under
+  its fall, the bank between tiers), the flat region deciding alone; it had set the whole collar to
+  one level, so the bank between two tiers was a 3 m fall at their meeting line, beginning on the
+  back pad (seen on a probe of Parkland FAIRWAY's 1st), and a rock tee's collar on Desert Mountain
+  S3's 8th read 0.9 m tilted where a neighbour's bank was weighed in.
+- **One measure of blind**: the siting asks `landingView` (the finder's and the bench's) of a
+  complex's candidate site, its markers moved there, the eye at the level plus the lift it may still
+  take, over the ground with the pads already built, only when its cheap terms could still win
+  (`TEE_SIGHT`, all PLACED): 60 a set blind (on a first version of the lift: weight 20, 108 blind at 9
+  holes; 60, 99; the eye allowed the lift it may take, 87); 3 a metre above the zone's centre past 6 m;
+  over 10 m refused, a rock tee exempt, the least high refused kept if nothing else will do.
+  `sightline` stays for an old pad's score and for how much to lift.
+
+Figures (`TEE_BY_BIOME=1 node tools/bench.mjs teeparts land blind tees --tier landAll`, all fifteen
+landscapes, seeds S1 to S5; before at c96dc3ad, generator 139):
+
+| | 9 holes before | after | 18 holes before | after |
+|---|---|---|---|---|
+| tees over 10 m above their landing | 34 | 14 | 43 | 12 |
+| of them rock / finder unclean / fallback / lifted / rest | 5/26/0/2/1 | 5/9/0/0/0 | 5/27/0/11/0 | 5/7/0/0/0 |
+| blind tee shots (`landingView`) | 64 | 86 | 99 | 118 |
+| of them rock / unclean / fallback / lifted / rest | 0/20/6/14/24 | 2/33/8/3/40 | 0/34/0/28/37 | 0/45/1/11/61 |
+| pads lifted | 193 | 79 | 309 | 145 |
+| pads over 1 m proud (95th percentile) | 170 (2.64 m) | 42 (0.60 m) | 261 (1.90) | 62 (0.53) |
+| pads over 2 m proud | 113 | 0 | 172 | 1 |
+| banks over 18.4 / 26.6 degrees | 530 / 300 | 561 / 69 | 1,000 / 502 | 1,015 / 116 |
+| bank median / 95th percentile, degrees | 12.3 / 41.5 | 13.5 / 24.6 | 11.7 / 37.6 | 13.3 / 23.5 |
+| `teeCollarTilted` | 6 | 0 | 5 | 0 |
+
+- **Blind tee shots ROSE** (64 to 86 at 9 holes, 99 to 118 at 18), against the step's aim of no
+  more than before. Most on the Prairie (7 to 16; 11 to 13 at 18) and Seaside (5 to 10; 8 to 12),
+  whose free-form tees take no lift, and on Desert Mountain (7 to 14 at 9; 8 to 9 at 18), the
+  Pacific Northwest (7 to 12; 15 to 18) and the Badlands at 18 (8 to 13), where the crests the old
+  3.5 m lift saw over need more than 1.2 m: of the blind left on five landscapes (25 seeds, an
+  earlier version of this step), most needed 1.5 to 6 m of lift or no lift saw at all. The option not
+  taken: a higher cap (each metre back buys sight and stands pads proud) or a small lift for
+  free-form tees.
+- **High tees** fell everywhere; what is left is the rock tees (5, exempt) and holes the finder kept
+  unclean for their drop (9; the finder is frozen). Pads over 1 m proud fell from 170 to 42, over 2 m
+  from 113 to 0. Banks over 26.6 degrees fell by three quarters at 9 holes; over 18.4 degrees rose a
+  little (530 to 561) where the land's own slope adds to a narrower bank: the bank is shaped to 1 in 4
+  at its steepest on flat land, and the bench reads the finished slope.
+- **The wait for an 18** (`node tools/gen-time.mjs --seeds 2`): 4.45 to 8.14 s before, 5.05 to 8.93 s
+  after, 0.4 to 1.2 s more on every landscape (the `landingView` calls).
+- **Seen** (seed FAIRWAY, 9 holes; bench/shots/overhaul/p6-140-close, local): Parkland's 1st, a
+  falling tier pair, from above and from the back tee: the tiers' collars meet, the bank between
+  them mown and green, the forward tier lower; the Redwood Coast's 7th, a climbing pair, from above and
+  from the back tee: the forward tier steps up, the bank green; Seaside's oval tees low in the native
+  grass. Faults seen: where the two collars' rounded corners meet a small notch of rough, and from
+  above a crease running a few metres out into the rough from the meeting line at each side (the
+  strip's sides meeting the tiers' own banks).
+- The bench's `teeCollarTilted` reads a complex's collar from the plane fitted to it (residual 0.5 m,
+  the plane at most 1.5%, PLACED) and a tier's only to its flat top's edge; `LiftAtCap` reads
+  `TEE_LIFT_CAP`. The collar-area and tilt lines are not like for like with the before figures.
 
 ### Tee complexes
 
