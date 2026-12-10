@@ -1,6 +1,6 @@
 // The courses a measurement is taken over.
 //
-// THREE TIERS (and `land`, `landA`, `landB` and `landD`, piece 6's own), BECAUSE THE COST OF ASKING IS WHAT DECIDES HOW OFTEN YOU ASK.
+// THREE TIERS (and `land`, `landA`, `landB`, `landD` and `landAll`, piece 6's own), BECAUSE THE COST OF ASKING IS WHAT DECIDES HOW OFTEN YOU ASK.
 // A 9-hole world with water takes about 5 seconds to build, so a 30-course
 // sweep is two and a half minutes of pure generation if nothing shares it. That
 // is affordable once and ruinous as an inner loop: a session spent tuning one
@@ -38,6 +38,9 @@ const TIERS = {
  // California Coast (126) and Mountain (128); the routing they had before is gone (step 11). The
  // Badlands are in no other tier (`BIOMES` above lacks them), so `full` never covers them.
  landD:    {biomes: ['badlands', 'calcoast', 'mountains'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
+ // Piece 6, part 3 (the tees): all fifteen landscapes at once -- `full`'s fourteen and the
+ // Badlands -- on the same five seeds, 75 courses. The union of `land`, `landA`, `landB`, `landD`.
+ landAll:  {biomes: [...BIOMES, 'badlands'], seeds: ['S1', 'S2', 'S3', 'S4', 'S5']},
 };
 
 // A settings object per course. `extra` overrides anything -- a sweep of one

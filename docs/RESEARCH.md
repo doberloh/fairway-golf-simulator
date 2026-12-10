@@ -32822,6 +32822,62 @@ its nine holes on the other landscapes read as before); tests/old-path-pin's
 hashes held; tests/carpet-wiring's colonies within their pins; the quick
 bench's rules all clear.
 
+#### Part 3, the tees: the figures before
+
+Taken on 9 December 2026 at generator 136, before the tee rework changes anything, over all
+fifteen landscapes on five seeds each (75 courses at 9 holes, 675 holes and 2,025 tees; 75 at 18
+holes, 1,350 holes and 4,050 tees), with the bench's new `teeparts` group and its `landAll` tier.
+
+- **Size.** Every hole has the same tee: three pads of 6 by 7.2 m, about 127 m2 of teeing ground a
+  hole (266 m2 with the mown collars). Real courses build about 400 m2 a par 4 or 5 and 500 to
+  600 m2 a par 3 (*Tee complexes*).
+- **Tees high above where the drive lands.** 30 tees of 2,025 at 9 holes and 40 of 4,050 at 18
+  stand more than 10 m above their landing area (`landingView`). The back tee's median is 2.3 m
+  above; the highest 24.7 m (Desert Mountain, 9 holes). By cause, first match winning: rock tees
+  on purpose 5 and 5; a hole the hole finder kept although its tee broke the 7 m drop rule
+  (nothing clean was found) 24 and 26; a hole laid by a fallback rung 0 and 0; on a lifted pad
+  1 and 8; the rest 0 and 1. **So two thirds to four fifths of the high tees come from the finder,
+  and only 1 of 30 and 9 of 40 are anything the tee siting itself can reach** (of those, 1 and 6
+  are on holes the finder kept unclean for another reason, a climb or a blind shot).
+- **Blind tee shots.** 39 at 9 holes and 60 at 18 by `landingView` (none of the landing zone
+  seen), 34 and 62 by the siting's own `sightline` (blocked by more than a metre). The two agree
+  on only 18 and 30: each misses about half of the other's. By cause (landingView): rock 0 and 0;
+  a hole the finder kept blind 17 and 24; a fallback hole 5 and 0; on a lifted pad 11 and 25
+  (8 and 17 of them with the lift at its 3.5 m cap, the lift being sized by `sightline`, not by
+  the landing view); the rest 6 and 11. **So siting could reach 17 of 39 and 36 of 60** (2 and 8
+  of them on holes the finder kept unclean for another reason: its check stops at a drop or a
+  climb before it looks for a blind shot, so those holes may be blind from the finder's ground
+  too). `blindTees` is 0 by default, so none is blind by setting.
+- **How proud the pads stand.** The median pad sits at the median of its own ground (0 m added),
+  but 162 of 2,025 pads stand more than 1 m above it and 106 more than 2 m (246 and 171 of 4,050
+  at 18 holes): the order raise (up to 1 m) and the sight lift (up to 3.5 m) together, 4.5 m at
+  most. 187 and 296 pads were lifted to see.
+- **Banks.** The steepest slope of each pad's own earthwork has a median of 6.6 and 6.8 degrees
+  and a 95th percentile of 22 and 21; 186 and 315 pads have a bank steeper than 1 in 3 (18.4
+  degrees, PLACED as the steepest mown bank) and 50 and 64 steeper than 1 in 2. **An upper bound**:
+  the reading takes the steepest point of ground moved toward the pad's level in one run out from
+  the collar, which on a hillside includes slope the land already had. Traced on Northern Woods at
+  18 holes (17 pads over 1 in 2, the most of any): 6 are raised pads (1 to 4.5 m), the steepest
+  point 7 to 22 m out and moved 0.35 to 3.5 m, four of them clearly the pad's own shoulder; the
+  other 11 are pads at their own ground on a steep hillside, the point moved only 0.3 to 1.8 m,
+  where much of the slope is the hill's.
+- **Where.** The most high and blind tees together, both hole counts: Desert Mountain 30 (10 of
+  them its rock tees, on purpose), the Hawaiian Resort 20, the Pacific Northwest 20, Northern
+  Woods 18 (12 blind at 18 holes, most of any). The flat coasts (Lowcountry and Gulf, Florida
+  Palms) have almost none.
+- **Room for a bigger tee.** A teeing ground of 400 m2 a hole, centred where today's pads stand,
+  would reach another hole's ground on 6 pads of 2,025 and 19 of 4,050. How often the siting
+  refuses a candidate for that reason is not counted yet (it happens inside the siting loop);
+  step 2 adds the count.
+- The 10 m line, the 1 m sightline line, the 18.4 and 26.6 degree lines and the 0.25 m that
+  marks a bank are PLACED. Figures were read from the bench, not looked at.
+- The counts are the bench's `teeparts` group (tools/metrics.mjs) on the `landAll` tier
+  (tools/fixtures.mjs): `TEE_BY_BIOME=1 node tools/bench.mjs teeparts land blind --tier landAll
+  --json`, and the same with `--set holes=18`. The table for each landscape is in the local note
+  docs/studies/fairway-1-0/part-3-before.md. Not checked: no test was run for the new group (it
+  only reads), and its totals were compared with `land.teeAbove10m`, `land.blindTeeShots` and
+  `blind.blockedOver1m`, which they equal.
+
 ### Tee complexes
 
 **Types on real courses.**

@@ -31,7 +31,7 @@ import {pondCrossing} from '../tests/measure/water-keep-out.mjs';
 // under test, and a metric's job is only to sample and count.
 import {ovalRadius, fairwayWidth, sightline, localSurface, teePad, teeBox,
  launchCorridors, blocksLaunch, teeFans, inTeeFan, blocksView,
- TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, insideOval, landingCore} from '../src/course.js';
+ TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, insideOval, landingCore, layoutCourse} from '../src/course.js';
 import {landingView, landingZone, zoneSlope, greenSiteSlope, slopeAt} from '../src/landing-view.js';
 
 const DEG = 180 / Math.PI;
@@ -684,6 +684,224 @@ export const METRICS = {
     counts.holesTippingToWater = tipped.size;
    }
    return {series, counts, invariants};
+  },
+ },
+
+ // THE TEES BEFORE PART 3 (piece 6, part 3, step 1; 9 December 2026). Readings only, no invariant:
+ // the figures the tee rework is judged against (docs/studies/fairway-1-0/part-3-plan.md, step 1).
+ // A group of its own rather than more lines in `tees` and `land`, so those groups' figures cannot
+ // move, and because the cause split re-runs the hole finder (below). Every piece of geometry is
+ // src's: `teePad`, `teeBox`, `teeFrame`-style axes from the pad's own `ux, uz`, `sightline`,
+ // `landingView`, `w.teeSites`, `w.land`, `w.nearby`, `layoutCourse`.
+ //
+ // - `area.pads`, `area.collars`: m2 of teeing ground a hole, the union of its pads (`teeBox` < 0
+ //   on a 0.5 m lattice), and with their mown collars.
+ // - `proud`: how far each pad stands above the ground its site gave it, `level - site` from
+ //   `w.teeSites` (the generator's own record: the order raise, the sight lift and the merge).
+ //   `proudLand`: the pad's finished level above the median of `w.land` round its collar (the
+ //   natural ground; `w.land` carries the rock-tee perches, so a rock tee reads near zero here).
+ // - `bank`: the steepest finished slope, degrees, on rays out from the collar's edge to 33 m (the
+ //   widest shoulder, 9 + 24), counted only where the finished ground stands more than 0.25 m off
+ //   `w.land` (PLACED) and has been moved toward the pad's level, and is not bare rock, in one
+ //   unbroken run out from the collar's edge, so a hillside the pad sits on, a bunker, a pond's,
+ //   creek's or marsh's cut or a crag is not read as its bank. Near the forward tee the fairway's own
+ //   shaping (a landing patch, the carry) can still enter; read as an upper bound.
+ // - `aboveLanding.<set>`, `high` (over 10 m), `blindLV`: the `land` group's own `landingView` call
+ //   and thresholds, so `high` and `blindLV` equal `land.teeAbove10m` and `land.blindTeeShots`.
+ // - `blindSL`: `sightline` from the finished tee over the finished ground blocked by more than 1 m
+ //   (the `blind` group's `blockedOver1m`); `blindBoth`, `blindLVonly`, `blindSLonly`: the gap.
+ // - CAUSES, first match wins, for `high` and `blindLV` alike: `rock` (`h.rockTee`); `unclean`
+ //   (the finder kept the hole unclean for that very reason: 'drop' for a high tee, 'blind' for a
+ //   blind one; `layoutCourse(...).found[i].unclean`); `fallback` (rung 3, the template line, or
+ //   5, pushed aside); `lifted` (the pad's sight lift over 5 cm); `rest`. `relaxed` counts, beside
+ //   the split and not in it, high or blind tees on a hole that took rung 1, 2 or 4 (rung 4 is
+ //   course-wide). `OtherUnclean`: high or blind tees put in `lifted` or `rest` on a hole the
+ //   finder kept unclean for another reason (its check stops at 'drop' or 'climb' before it looks
+ //   for a blind shot). `LiftAtCap`: those in `lifted` whose pad is at the 3.5 m lift cap. The
+ //   finder is consulted on land-first holes only (`h.teeBase`); elsewhere `unclean` is null.
+ //   `blindTees` is 0 by default, so no hole is blind by setting on these fixtures.
+ // - `ownGround400`: a footprint probe, NOT a candidate refusal rate (the refusals are inside the
+ //   siting loop, course.js, and cannot be counted from here; step 2). For each hole, every pad's
+ //   collar outline scaled by sqrt(400 / today's pads' area) about its own centre, 24 points round
+ //   it: pads whose scaled collar reaches another hole's ground (`w.nearby`). `ownGroundToday`:
+ //   the same with today's collar (siting refuses that, so it reads 0 unless a pad fell back).
+ //
+ // Set TEE_BY_BIOME=1 in the environment for every count and series again under `<biome>.`, for a
+ // table a landscape a row (worker threads inherit the environment).
+ teeparts: {
+  describe: 'piece 6 part 3 before figures: tee area, how proud and steep, high and blind tees by cause',
+  run(w) {
+   const series = {'area.pads': [], 'area.collars': [], proud: [], proudLand: [], bank: [],
+    'aboveLanding.blue': [], 'aboveLanding.white': [], 'aboveLanding.red': [], slOver: []};
+   const C = ['rock', 'unclean', 'fallback', 'lifted', 'rest'];
+   const counts = {holes: 0, tees: 0, pads: 0, holesRock: 0, holesUnclean: 0, holesFallback: 0, holesRelaxed: 0,
+    padsLifted: 0, proudOver1m: 0, proudOver2m: 0, bankOver18deg: 0, bankOver27deg: 0,
+    high: 0, blindLV: 0, blindSL: 0, blindBoth: 0, blindLVonly: 0, blindSLonly: 0, highRelaxed: 0, blindRelaxed: 0,
+    highOtherUnclean: 0, blindOtherUnclean: 0, highLiftAtCap: 0, blindLiftAtCap: 0,
+    ownGround400: 0, ownGroundToday: 0};
+   for (const c of C) { counts[`high.${c}`] = 0; counts[`blind.${c}`] = 0; }
+   const height = (x, z) => w.height(x, z);
+   const land = typeof w.land === 'function' ? (x, z) => w.land(x, z) : height;
+   // The join to `w.teeSites`: course.js builds them hole by hole, tee by tee, padded tees only.
+   const sites = w.teeSites || [];
+   let si = 0;
+   const padsOf = new Map();
+   for (const h of w.holes) {
+    const list = [];
+    for (const [name, t] of Object.entries(h.tees)) {
+     const p = teePad(t);
+     if (!p) continue;
+     const s = sites[si++];
+     const q = h.toWorld({x: t.x, z: p.z});
+     if (!s || s.hole !== h.hole || Math.hypot(s.x - q.x, s.z - q.z) > .05)
+      throw new Error(`teeparts: teeSites do not line up with hole ${h.hole} ${name}`);
+     list.push({name, t, p, s});
+    }
+    padsOf.set(h, list);
+   }
+   // The finder's record (`found[i].unclean` is not kept on the world): the finder run again on the
+   // same settings, checked hole by hole against the world. Doubles the finder's share of a course.
+   let found = null;
+   const finder = () => {
+    if (found) return found;
+    const laid = layoutCourse(w.settings);
+    if (laid.found.length !== w.holes.length) throw new Error('teeparts: layoutCourse found a different number of holes');
+    laid.found.forEach((f, i) => {
+     const h = w.holes[i];
+     if (f.teeBase !== h.teeBase || JSON.stringify(f.forced) !== JSON.stringify(h.forced))
+      throw new Error(`teeparts: layoutCourse does not match the world at hole ${i}`);
+    });
+    return (found = laid.found);
+   };
+   // A point on a pad's frame: `across` and `along` the pad, as course.js's siting rim turns them.
+   const at = (h, p, cx, a, b) => h.toWorld({x: cx + a * p.uz + b * p.ux, z: p.z - a * p.ux + b * p.uz});
+   const rimK = (c, n, rx, rz) => Math.min(Math.abs(c) > 1e-6 ? rx / Math.abs(c) : 1e9, Math.abs(n) > 1e-6 ? rz / Math.abs(n) : 1e9);
+   w.holes.forEach((h, hi) => {
+    if (!h.tees) return;
+    counts.holes++;
+    const pads = padsOf.get(h);
+    const rungs = h.forced || [];
+    if (h.rockTee) counts.holesRock++;
+    const fallback = rungs.includes(3) || rungs.includes(5), relaxed = rungs.some(r => r === 1 || r === 2 || r === 4);
+    if (fallback) counts.holesFallback++;
+    if (relaxed) counts.holesRelaxed++;
+    // Area, a 0.5 m lattice over the box round every collar.
+    if (pads.length) {
+     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+     const R = Math.hypot(TEE_APRON.x, TEE_PAD.z * TEE_APRON_SCALE) + 1;
+     for (const {t, p} of pads) { x0 = Math.min(x0, t.x - R - p.rz); x1 = Math.max(x1, t.x + R + p.rz); z0 = Math.min(z0, p.z - R - p.rz); z1 = Math.max(z1, p.z + R + p.rz); }
+     let nPad = 0, nCol = 0;
+     for (let x = x0; x <= x1; x += .5) for (let z = z0; z <= z1; z += .5) {
+      let inPad = false, inCol = false;
+      for (const {t, p} of pads) {
+       const dx = x - t.x, dz = z - p.z, across = dx * p.uz - dz * p.ux, along = dx * p.ux + dz * p.uz;
+       if (teeBox(across, along, TEE_PAD.x, p.rz, TEE_ROUND) < 0) inPad = true;
+       if (teeBox(across, along, TEE_APRON.x, p.rz * TEE_APRON_SCALE, TEE_ROUND * TEE_APRON_SCALE) < 0) inCol = true;
+      }
+      if (inPad) nPad++;
+      if (inCol) nCol++;
+     }
+     series['area.pads'].push(nPad * .25); series['area.collars'].push(nCol * .25);
+     // The 400 m2 probe: each collar scaled by the same factor about its own centre.
+     const k400 = Math.sqrt(400 / Math.max(1, nPad * .25));
+     for (const {t, p} of pads) {
+      for (const [k, key] of [[1, 'ownGroundToday'], [k400, 'ownGround400']]) {
+       let hit = false;
+       for (let i = 0; i < 24 && !hit; i++) {
+        const a = i * Math.PI / 12, c = Math.cos(a), n = Math.sin(a);
+        const rx = TEE_APRON.x * k, rz = p.rz * TEE_APRON_SCALE * k, r = rimK(c, n, rx, rz);
+        const q = at(h, p, t.x, c * r, n * r);
+        if (w.nearby(q.x, q.z) !== h) hit = true;
+       }
+       if (hit) counts[key]++;
+      }
+     }
+    }
+    // Each pad: proud, bank, lift.
+    const liftOf = new Map();
+    for (const {t, p, s} of pads) {
+     counts.pads++;
+     liftOf.set(t, s.lift);
+     if (s.lift > .05) counts.padsLifted++;
+     const proud = s.level - s.site;
+     series.proud.push(proud);
+     if (proud > 1) counts.proudOver1m++;
+     if (proud > 2) counts.proudOver2m++;
+     const ring = [];
+     let bank = 0;
+     for (let i = 0; i < 24; i++) {
+      const a = i * Math.PI / 12, c = Math.cos(a), n = Math.sin(a);
+      const rx = TEE_APRON.x, rz = p.rz * TEE_APRON_SCALE, r = rimK(c, n, rx, rz);
+      const e = at(h, p, t.x, c * r, n * r);
+      ring.push(land(e.x, e.z));
+      for (let d = .5; d <= 33; d += 1) {
+       const q = at(h, p, t.x, c * (r + d), n * (r + d));
+       // The tee's own earthwork only: ground moved more than 0.25 m off the land, and moved
+       // TOWARD the pad's level (a bunker or a pond's cut moves it away and is not counted), in
+       // one run out from the collar's edge: the walk stops at the first point that is not, so a
+       // creek's or a marsh's cut further out, also moved toward a low pad's level, is not read
+       // (the Lowcountry read 50 banks over 26.6 degrees of 135 pads before this).
+       const y = height(q.x, q.z), y0 = land(q.x, q.z);
+       if (Math.abs(y - y0) <= .25 || Math.sign(y - y0) !== Math.sign(s.level - y0) || Math.abs(s.level - y) >= Math.abs(s.level - y0)) break;
+       // Nor bare rock: a crag's face cut near a tee (Mountain S2's 9th, 32 m out, 78 degrees)
+       // is not the tee's bank.
+       const sf = w.surface(q.x, q.z);
+       if (sf === 'rock' || sf === 'coral') break;
+       bank = Math.max(bank, normalAt(w, q.x, q.z, .75).slope);
+      }
+     }
+     ring.sort((m, o) => m - o);
+     series.proudLand.push(s.level - ring[ring.length >> 1]);
+     const deg = Math.atan(bank) * DEG;
+     series.bank.push(deg);
+     // PLACED: 1 in 3 (18.4 degrees) the usual steepest mown bank, 1 in 2 (26.6) a steep one.
+     if (deg > 18.4) counts.bankOver18deg++;
+     if (deg > 26.6) counts.bankOver27deg++;
+    }
+    for (const [name, t] of Object.entries(h.tees)) {
+     counts.tees++;
+     const q = h.toWorld(t);
+     const sl = sightline(h, t, height(q.x, q.z) + TEE_EYE, height).over;
+     series.slOver.push(sl);
+     const v = landingView(h, name, undefined, height);
+     const lvBlind = !!v && v.visible === 0, slBlind = sl > 1;
+     if (slBlind) counts.blindSL++;
+     if (lvBlind && slBlind) counts.blindBoth++;
+     else if (lvBlind) counts.blindLVonly++;
+     else if (slBlind) counts.blindSLonly++;
+     if (!v) continue;
+     const above = v.teeY - v.landY;
+     series[`aboveLanding.${name}`]?.push(above);
+     const high = above > 10;
+     if (high) counts.high++;
+     if (lvBlind) counts.blindLV++;
+     if (!high && !lvBlind) continue;
+     const why = h.teeBase === undefined ? null : finder()[hi].unclean;
+     const own = pads.find(e => e.t === t) ?? pads[0];
+     const lift = own ? liftOf.get(own.t) : 0, lifted = lift > .05;
+     const cause = want => h.rockTee ? 'rock' : why === want ? 'unclean' : fallback ? 'fallback' : lifted ? 'lifted' : 'rest';
+     // The finder's check answers 'drop' or 'climb' before it looks for a blind shot, so a blind
+     // tee on a hole kept unclean for another reason lands in `lifted` or `rest`: counted beside.
+     const tally = (kind, want) => {
+      const k = cause(want);
+      counts[`${kind}.${k}`]++;
+      if (relaxed) counts[`${kind}Relaxed`]++;
+      if ((k === 'lifted' || k === 'rest') && why && why !== want) counts[`${kind}OtherUnclean`]++;
+      if (k === 'lifted' && lift >= 3.5 - 1e-6) counts[`${kind}LiftAtCap`]++;
+     };
+     if (high) tally('high', 'drop');
+     if (lvBlind) tally('blind', 'blind');
+    }
+    // A hole the finder kept unclean at all, for any reason (land-first holes only).
+    if (h.teeBase !== undefined && finder()[hi].unclean) counts.holesUnclean++;
+   });
+   for (const k of Object.keys(series)) if (!series[k].length) delete series[k];
+   if (process.env.TEE_BY_BIOME) {
+    const b = w.settings?.biome ?? 'unknown';
+    for (const k of Object.keys(counts)) counts[`${b}.${k}`] = counts[k];
+    for (const k of Object.keys(series)) series[`${b}.${k}`] = series[k];
+   }
+   return {series, counts, invariants: {}};
   },
  },
 
