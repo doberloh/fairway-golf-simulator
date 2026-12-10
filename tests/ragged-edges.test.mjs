@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateWorld, fairwayWidth, ROCK_RAG, DESERT_LAWN, FORMATION_CUT, FORMATION_FLOOR, FORMATION_SLOPE, FORMATION_FLAT, FORMATION_BAND, FORMATION_EASE, FOOT, FORMATION_FOOT as FORMATION_FOOT_KIND} from '../src/course.js';
+import {generateWorld, fairwayWidth, ROCK_RAG, DESERT_LAWN, FORMATION_CUT, FORMATION_FLOOR, FORMATION_SLOPE, FORMATION_FLAT, FORMATION_BAND, FORMATION_EASE, FOOT, FORMATION_FOOT as FORMATION_FOOT_KIND, DESERT_FOOT} from '../src/course.js';
 import {wildAt} from '../src/landforms.js';
 import {HARD_GROUND, CARRY_NOSE_OPEN} from '../src/carry-ground.js';
 
@@ -41,8 +41,16 @@ function meetsOther(w, q, n) {
 // depth (FOOT.depth + FOOT.fade), along the hole from its mown start to its green's end; for rock
 // (`rock`), only to where the opened rock fades out short of the green (a green's length and
 // FOOT.along short of its last 2 x FOOT.along), so the rock's keep-back from the green is pinned.
+// Since generator 141 on the deserts (course.js DESERT_FOOT) the lawn, not rock, is also past the
+// foot where it lies within the floor's ramp of its cap: the line read from the rock as shown
+// (`h.lawnLimit`) less DESERT_FOOT.gap. Measured from the hole's centre line, not from the corridor
+// envelope (a par three's envelope stands about 6 m past its mown edge: step 0, hole index 5).
 function pastFoot(w, q, rock = false) {
  const n = w.nearest(q.x, q.z), h = n.h;
+ if (!rock && h?.lawnLimit) {
+  const z = n.p.z, off = n.p.x - h.center(Math.min(h.length, Math.max(0, z))), ll = h.lawnLimit(off < 0 ? -1 : 1, z);
+  if (Number.isFinite(ll) && Math.abs(off) >= ll - DESERT_FOOT.gap - w.landform.gates.floor.ramp / 2 - .25) return true;
+ }
  if (!h?.rockLimit) return false;
  const z = n.p.z, mow = h.mowStart ?? h.fairwayStart ?? 22, green = (h.greenSize ?? 17) * (h.greenAspect ?? 1.17);
  if (z < mow || z > (rock ? h.length - green - FOOT.along : h.length)) return false;
@@ -214,7 +222,11 @@ test('the semi-rough follows a formation\'s foot in a smooth line, never on the 
  for (const biome of ['badlands', 'mountains', 'dmountain']) {
   const [on, off] = pair(biome);
   const lf = off.landform, chs = ['a', 'b', 'c'].filter(ch => off.wild?.[ch] && HARD_GROUND.has(lf.kinds?.[ch]));
-  const rock = (x, z) => Math.abs(x) >= off.wild.ex || Math.abs(z) >= off.wild.ez ? 0 : Math.max(...chs.map(ch => wildAt(off.wild, ch, x, z)));
+  // Since generator 141 a desert's semi-rough is read against the rock as shown (the baked bytes:
+  // rock its gate holds back and never shows may lie under the even semi-rough; course.js DESERT_FOOT).
+  const shownRock = (x, z) => Math.abs(x) >= on.wild.ex || Math.abs(z) >= on.wild.ez ? 0 : Math.max(...chs.map(ch => wildAt(on.wild, ch, x, z)));
+  const rawRock = (x, z) => Math.abs(x) >= off.wild.ex || Math.abs(z) >= off.wild.ez ? 0 : Math.max(...chs.map(ch => wildAt(off.wild, ch, x, z)));
+  const desert = on.holes.some(h => h.rockDesert), rock = desert ? shownRock : rawRock;
   const semi = on.settings?.semiRough ?? on.holes[0].settings.semiRough;
   let cut = 0, steps = 0;
   for (const h of on.holes) {
@@ -235,7 +247,8 @@ test('the semi-rough follows a formation\'s foot in a smooth line, never on the 
     }
    }
   }
-  assert.ok(cut > 0 && steps > 0, `${biome}: the semi-rough cut on ${cut} rows`);
+  // A desert's semi-rough is cut only where shown rock stands inside its even edge (none on this seed).
+  assert.ok((desert || cut > 0) && steps > 0, `${biome}: the semi-rough cut on ${cut} rows`);
  }
 });
 

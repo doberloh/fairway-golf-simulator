@@ -32823,6 +32823,77 @@ its nine holes on the other landscapes read as before); tests/old-path-pin's
 hashes held; tests/carpet-wiring's colonies within their pins; the quick
 bench's rules all clear.
 
+**The desert lawn beside a formation (generator 141).** The owner, 10
+December 2026, in chat, circling Desert Mountain's hole 6, where the lawn
+ended in a hook and was missing all down the formation's side: "the rough
+should surround the hole properly where it can. The right side of the
+fairway should still have rough, but it looks like its been dropped entirely
+and there is still this weird hook formation. the rough shouldnt go over the
+foot of the rock, but it certainly should not be left out entirely on the
+right side of the fairway. Make the fix so that there is still a smooth line
+once the rough is placed, and as discussed before, keep the semi rough an
+equal width around the entire hole." Measured at 139 on that hole (FAIRWAY,
+9 holes, index 5, a par 3 mown from 98 to 147 m), every metre against the
+twin without the rag (`ragOff`): no lawn for 26 m (z 121 to 146.5). For
+20.5 m of it (z 121 to 141) the twin has 9 to 11 m of lawn: the line was read
+from the rock's field before its gate on every row, and a bulge 14.8 m out
+at z 132 to 136 that is never shown (the rock there stays gated 29 to 41 m
+out, its opening faded by `away`) pinned it inside the semi-rough's even edge
+for 18 m; the strip at the foot (`fill`, which had no `away`) laid desert
+from it. The other 5.5 m is the green's collar meeting the floor, bare on the
+twin too. The hook was the strip's share edge straight across the hole where
+`along` is 0.5 (z 103: the lawn 8.4 m, then 4.4 m half a metre on). The
+semi-rough was narrower than its even width on 121 rows with the rock you see
+outside that edge: 68 by the hidden rock's line (up to 2.16 m), 53 by the
+ease alone (up to 1.36 m). The rag's own minimum was not the cause (it gives
+15 to 17 m there). A par three's corridor envelope (`h.width + semiRough`)
+stands about 6 m past its mown edge (the fairway is held to the green's
+width, `h.width` is not), so the lawn's distances are measured from the cut
+edge, not from the envelope.
+Since 141, on the two deserts only (course.js `DESERT_FOOT`): the line is
+read only where the rock is shown (`footAlongOf x footAwayOf` at
+`DESERT_FOOT.shown` .5 or more); the semi-rough and the fairway are their
+even widths but where rock as shown stands inside the semi-rough's even edge
+(`rockCut`: the depth grown 6 rows and blurred twice over 3; on Desert
+Mountain seed 2, hole index 6, 73 rows, up to 4.3 m, 48 with the rock
+inside; its edges turn at most 5.7 degrees a metre; a cut reaching a rounded
+end is on no seed measured); no strip is laid; the lawn is capped by a line
+read the same way from the rock's baked bytes (`lawnLimit`, smoothed over
+`DESERT_FOOT.span` 6 m, not 12: the shown rock's own edge steps across the
+hole where its opening fades, and the 12 m window held the lawn in for up to
+2.8 m more at z 122 to 128), 1 m short of it (`gap`), and kept at least 3 m
+wide from the cut edge along the mown length (`lawn`); the two join the floor
+softly, their ease .8 of a share where the minimum's or the cap's share is a
+half and none where it is whole (a fixed ease left the floor's byte at 204,
+not 255, along the strip between the lawn and the cap; at .3 the lawn's edge
+turned 38 degrees a metre where the cap met the nose's lawn, at .5 32 on
+seed 2). After, on hole 6: no lawn on 11 rows of the mown length (was 52),
+2 of them (z 116 to 116.5, 4.1 m from the semi-rough to the rock) where the
+twin has lawn (was 41), the rest the green's collar; the lawn's median on
+that side 9.0 m over z 121 to 141 (was 0, twin 10.2) and 2.4 m over the
+mown length (was 0.4; the other side 9.4); no row of semi-rough narrowed
+(was 121; at 18 holes 175 rows to none); the lawn's edge turns at most 26.7
+degrees a metre (`LAWN_TURN` 30). Where the rock you see stands within 1 to
+2 m of the even semi-rough edge (hole 6, z 104 to 116; FAIRWAY 18 holes,
+hole index 0, z 275 to 284) there is no lawn: the semi-rough keeps its width
+and the rough does not go over the rock's foot. Near the old hook (z 98 to
+104) the lawn now narrows smoothly from 9 m to none over about 8 m beside
+rock that steps in where its opening fades (median 2.4 m, was 9.2 up to the
+hook): the cap turns in at most a metre a metre. So 3 m of lawn wherever
+the rock you see is 4 m or more out is not met everywhere: 17 half-metre
+rows on hole 6 (z 100.5 to 102.5, 116 to 120.5; 139: 37) and at 18 holes 21
+each on hole indices 0 and 13 (139: 33 and 56). Lawn area against the twin
+(seeds FAIRWAY, 2, 3, 9 holes): Desert Mountain -0.0, +2.6, -0.3% (139:
+-0.4, +2.5, -0.4); Desert Resort -3.7, -5.6, -4.2%, unchanged (no hole meets
+a formation on those seeds; seed 2's -5.6% is 139's too, outside the 5% the
+ragged-edges test holds FAIRWAY to). The Badlands' and Mountain's wild bytes
+and mown widths hash as at 139; the fingerprint moved Desert Mountain only
+(b98f68bb79d7dc2b to 78747a0e91ee1e56; Desert Resort's course meets no
+formation); the quick bench's rules all clear. A kink of the rag's own lawn
+edge, 62 degrees a metre on Desert Mountain seed 2, hole index 2, 429 m (7 m
+inside the cap, the same edge at 139), is not this step's and is left.
+PLACED: `DESERT_FOOT` shown .5, gap 1 m, lawn 3 m, span 6 m, union .8.
+
 #### A thin band, the rough contoured too, no sharp edges (piece 6, part 2; generator 137)
 
 The owner, on the work page, 9 December 2026, 7:03 pm: asked "On the deserts,

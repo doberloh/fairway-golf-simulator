@@ -940,7 +940,19 @@ export const SCHEMA_VERSION=52;
 //     their collars and earthwork, the mown edges, planting and rock-tee outcrops' clear ground near a
 //     tee move on every landscape. The hole finder's holes, fairways, greens, hazards, the range and
 //     built courses do not move.
-export const GENERATOR_VERSION=140;
+// 141: piece 6, part 2, the desert lawn beside a formation (the owner, 10 December 2026, in chat,
+//     circling Desert Mountain's hole 6: "the rough should surround the hole properly where it can
+//     ... keep the semi rough an equal width around the entire hole"). On the two deserts only
+//     (course.js DESERT_FOOT): the formation's line is read only where its rock is shown; the
+//     semi-rough and the fairway are their even widths but where shown rock stands inside the
+//     semi-rough's even edge (`desertCutOf`, `desertWidth`); the strip at the foot is not laid; the
+//     lawn is capped by a smooth line read from the rock as baked (`lawnLimit`), DESERT_FOOT.gap short
+//     of it, and kept DESERT_FOOT.lawn wide from the cut edge along the mown length where the room
+//     allows. Desert Mountain's lawn, rock opening and mown edges move beside a formation (FAIRWAY 9
+//     holes: hole index 5), Desert Resort's on a seed whose holes meet one; the Badlands' and
+//     Mountain's wild bytes and widths are byte-identical (hashed). The range and built courses do
+//     not move.
+export const GENERATOR_VERSION=141;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

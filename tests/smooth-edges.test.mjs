@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateWorld, fairwayWidth, FOOT, FORMATION_FOOT} from '../src/course.js';
+import {generateWorld, fairwayWidth, FOOT, FORMATION_FOOT, DESERT_FOOT, footAlongOf, FORMATION_BAND, FORMATION_FLOOR} from '../src/course.js';
 import {HARD_GROUND} from '../src/carry-ground.js';
 
 // NO SHARP EDGES ON ROUGH OR SEMI-ROUGH (generator 137; the owner, the work page, 9 December 2026:
@@ -184,4 +184,121 @@ test('Desert Mountain\'s lawn edge in the owner\'s picture turns no faster than 
  }
  t.diagnostic(`dmountain hole 6: ${rows} steps, ${folds} folds, the most a metre turns ${most.toFixed(1)} degrees`);
  assert.ok(rows > 100, `${rows} steps`);
+});
+
+// THE DESERT LAWN BESIDE A FORMATION (generator 141; course.js DESERT_FOOT; the owner, 10 December
+// 2026, in chat, circling Desert Mountain's hole 6: "the rough should surround the hole properly where
+// it can ... the rough shouldnt go over the foot of the rock, but it certainly should not be left out
+// entirely on the right side of the fairway. Make the fix so that there is still a smooth line once the
+// rough is placed, and as discussed before, keep the semi rough an equal width around the entire
+// hole."). Every hole with a lawn cap (`h.lawnLimit`), each side that has one, every half metre from
+// the fairway's mown start plus FOOT.along to 5 m short of the green, traced across from the centre
+// line (the lawn: from the outer edge of the mown ground to the first natural ground; the rock you see:
+// the first rock or coral rock), against the twin without the step (`ragOff`):
+// - no row without rough where the rock you see stands more than ROOM metres past the semi-rough's
+//   edge and the twin has 2 m of lawn or more (the owner's picture: at 139, 41 such rows on hole 6);
+// - the lawn at least the smaller of DESERT_FOOT.lawn (faded in and out along the hole as the bake
+//   fades it, `footAlongOf`) and its cap's room (the cap less the semi-rough's
+//   edge), less a texel's slack: the minimum holds wherever the line leaves room for it;
+// - no rough past the cap (the line less DESERT_FOOT.gap) by more than a texel's slack;
+// - the semi-rough and the fairway their even widths on every row of every hole but where the cut
+//   (`rockCut`) is over 0; each run of cut rows has rock shown inside the semi-rough's even edge on
+//   some of its rows (the cut eases in and out over FORMATION_SPAN / 2 rows and its blurs either side
+//   of them: Desert Mountain seed 2, hole index 6, 73 rows cut, 48 with the rock inside), and on a
+//   cut row the fairway keeps FORMATION_BAND of semi-rough round it, never under FORMATION_FLOOR;
+// - the lawn's edge turns no faster than LAWN_TURN a metre; null rows and folds (a jump over 2 m) are
+//   counted, a fold held to none where both rows have lawn and the twin's edge does not fold too.
+// PLACED: ROOM 6 m (a lawn short of the rock at 4 to 6 m of room may be held in by the cap's slope:
+// the shown rock's own edge steps across the hole where its opening fades, and the cap turns in at a
+// metre a metre); the texel's slack 1 m (the bytes' texels are about 1.75 m).
+test('a desert lawn beside a formation keeps rough where there is room, off the rock, in a smooth line, the semi-rough even (Desert Mountain, Desert Resort)', t => {
+ const ROOM = 6, SLACK = 1, mownSet = new Set(['semi', 'fairway', 'fringe', 'green', 'sand', 'tee']);
+ const trace = (w, h, z, side) => {
+  let mownEnd = 0, inLawn = false, last = null, lawnEnd = null, seen = null;
+  for (let x = 0; x <= 90; x += .1) {
+   const q = h.toWorld({x: h.center(z) + side * x, z});
+   if (Math.abs(q.x) >= w.halfX || Math.abs(q.z) >= w.halfZ) break;
+   const s = w.surface(q.x, q.z);
+   if (seen === null && HARD_GROUND.has(s)) seen = x;
+   if (lawnEnd === null) {
+    if (mownSet.has(s)) { mownEnd = x + .1; last = 'm'; inLawn = true; }
+    else if (s === 'rough') { if (!inLawn) { mownEnd = x; inLawn = true; } last = 'rough'; }
+    else lawnEnd = x;
+   }
+   if (lawnEnd !== null && seen !== null) break;
+  }
+  return {lawn: lawnEnd !== null && last === 'rough' ? lawnEnd - mownEnd : 0, lawnEnd: last === 'rough' ? lawnEnd : null, seen, mownEnd};
+ };
+ let capped = 0;
+ // Desert Resort's holes meet a formation on none of FAIRWAY, 2, 3 at 9 holes; at 18 holes FAIRWAY's
+ // hole index 2 does (step 0).
+ for (const [biome, seed, holes] of [['dmountain', 'FAIRWAY', 9], ['dmountain', '2', 9], ['dresort', 'FAIRWAY', 18]]) {
+  const w = generateWorld({seed, biome, holes}), off = generateWorld({seed, biome, holes, ragOff: true});
+  const semi = w.settings?.semiRough ?? w.holes[0].settings.semiRough;
+  let rows = 0, gone = 0, nulls = 0, folds = 0, most = 0, short = 0, past = 0, ragOwn = 0, ragOwnAt = '', cutRows = 0, insideRows = 0;
+  const bad = [];
+  for (const h of w.holes) {
+   const mow = h.mowStart ?? h.fairwayStart ?? 22;
+   for (const side of [-1, 1]) {
+    let run = 0, inside = 0;
+    for (let z = mow - semi; z <= h.length + semi + 1; z += 1) {
+     const S = fairwayWidth(h, z, semi, side), S0 = fairwayWidth(h, z, semi, side, true), F = fairwayWidth(h, z, 0, side), F0 = fairwayWidth(h, z, 0, side, true);
+     const D = h.rockCut ? h.rockCut(side, z) : 0;
+     if (!(D > 0)) {
+      assert.ok(Math.abs(S - S0) < 1e-9 && Math.abs(F - F0) < 1e-9, `${biome} ${seed} hole ${h.hole} side ${side} z ${z}: the semi-rough or fairway cut with no rock inside`);
+      if (run) { assert.ok(inside > 0, `${biome} ${seed} hole ${h.hole} side ${side}: cut ${run} rows to z ${z} with no rock shown inside the even edge`); cutRows += run; insideRows += inside; }
+      run = 0; inside = 0; continue;
+     }
+     // Cut (`rockCut`): never wider, the fairway never under its floor, a band always round it.
+     run++;
+     assert.ok(S <= S0 + 1e-9 && F <= F0 + 1e-9 && F >= F0 * FORMATION_FLOOR - 1e-9 && S - F >= Math.min(semi, FORMATION_BAND) - 1e-6, `${biome} ${seed} hole ${h.hole} side ${side} z ${z}: semi ${S.toFixed(2)} of ${S0.toFixed(2)}, fairway ${F.toFixed(2)} of ${F0.toFixed(2)}`);
+     for (let x = 0; x < S0; x += .25) { const q = h.toWorld({x: h.center(z) + side * x, z}); if (HARD_GROUND.has(w.surface(q.x, q.z))) { inside++; break; } }
+    }
+   }
+   if (!h.lawnLimit) continue;
+   const ho = off.holes[w.holes.indexOf(h)];
+   for (const side of [-1, 1]) {
+    const e = [];
+    for (let z = mow + FOOT.along; z <= h.length - 5; z += .5) {
+     const ll = h.lawnLimit(side, z);
+     if (!Number.isFinite(ll)) { e.push(undefined); continue; }
+     capped++; rows++;
+     const cut = fairwayWidth(h, z, semi, side), a = trace(w, h, z, side), b = trace(off, ho, z, side);
+     // A bunker or a green's collar reaching out past the semi-rough (other mown ground) is not this
+     // step's: the row is traced for the edge, not held to the room or the minimum.
+     if (a.mownEnd > cut + .5) { e.push(a.lawnEnd === null ? null : {p: h.toWorld({x: h.center(z) + side * a.lawnEnd, z}), twin: b.lawnEnd, shaped: false}); continue; }
+     if (a.seen !== null && a.seen - cut > ROOM && b.lawn >= 2 && a.lawn < .5) { gone++; assert.fail(`${biome} ${seed} hole ${h.hole} side ${side} z ${z.toFixed(1)}: no rough, the rock ${(a.seen - cut).toFixed(1)} m out`); }
+     const want = Math.min(DESERT_FOOT.lawn * footAlongOf(h, z), ll - DESERT_FOOT.gap - cut);
+     if (want > SLACK && a.lawn < want - SLACK) { short++; bad.push(`hole ${h.hole} side ${side} z ${z.toFixed(1)}: lawn ${a.lawn.toFixed(1)} of ${want.toFixed(1)}`); }
+     if (a.lawnEnd !== null && a.lawnEnd > ll - DESERT_FOOT.gap + SLACK) { past++; bad.push(`hole ${h.hole} side ${side} z ${z.toFixed(1)}: rough ${(a.lawnEnd - ll + DESERT_FOOT.gap).toFixed(1)} m past the cap`); }
+     if (a.lawnEnd === null) nulls++;
+     // Shaped by the step: within half the floor's ramp (2 m) of the cap or of the minimum lawn.
+     const shaped = a.lawnEnd !== null && (a.lawnEnd > ll - DESERT_FOOT.gap - 2 || a.lawn < DESERT_FOOT.lawn * footAlongOf(h, z) + 2);
+     e.push(a.lawnEnd === null ? null : {p: h.toWorld({x: h.center(z) + side * a.lawnEnd, z}), twin: b.lawnEnd, shaped});
+    }
+    for (let k = 2; k < e.length; k++) {
+     const [a, b, c] = [e[k - 2], e[k - 1], e[k]];
+     if (!a || !b || !c) continue;
+     if (Math.hypot(b.p.x - a.p.x, b.p.z - a.p.z) > 2 || Math.hypot(c.p.x - b.p.x, c.p.z - b.p.z) > 2) {
+      folds++;
+      // Held where the step shapes the edge; the rag's own folds (Desert Resort FAIRWAY 18 holes, hole
+      // index 2, 2.2 m at 311 m, the same at 139) and the twin's are counted.
+      const twinFolds = [a.twin, b.twin, c.twin].some(v => v === null) || Math.abs(b.twin - a.twin) > 2 || Math.abs(c.twin - b.twin) > 2;
+      assert.ok(twinFolds || !(a.shaped || b.shaped || c.shaped), `${biome} ${seed} hole ${h.hole} side ${side}: the lawn's edge folds at row ${k}`);
+      continue;
+     }
+     const d = turn(a.p, b.p, c.p);
+     // Away from the cap and the minimum the edge is the rag's own, as before the step (its waves
+     // were measured at 137; a rag kink on Desert Mountain seed 2, hole index 2, 56.8 degrees at
+     // 429 m, is the same at 139): counted, not held here.
+     if (!b.shaped) { if (d > ragOwn) { ragOwn = d; ragOwnAt = `hole ${h.hole} side ${side} z ${h.toLocal(b.p).z.toFixed(1)}`; } continue; }
+     most = Math.max(most, d);
+     assert.ok(d <= LAWN_TURN, `${biome} ${seed} hole ${h.hole} side ${side}: the lawn's edge turns ${d.toFixed(1)} degrees in a metre at ${h.toLocal(b.p).z.toFixed(1)} m`);
+    }
+   }
+  }
+  t.diagnostic(`${biome} ${seed}: mown edges cut on ${cutRows} one-metre rows (rock shown inside the even edge on ${insideRows}); ${rows} capped rows, ${gone} with no rough where there is room, ${nulls} with no lawn edge, ${short} short of the minimum, ${past} past the cap, ${folds} folds (the twin's too), the most a metre turns ${most.toFixed(1)} degrees where the step shapes the edge (${ragOwn.toFixed(1)} on the rag's own, ${ragOwnAt})`);
+  assert.ok(short === 0 && past === 0, `${biome} ${seed}: ${short} rows short of the minimum lawn, ${past} past the cap:\n${bad.slice(0, 12).join('\n')}`);
+ }
+ assert.ok(capped > 100, `${capped} capped rows`);
 });

@@ -754,7 +754,20 @@ and on the Badlands and Mountain the soft ground is laid round the rock at both
 ends of every hole too, from the back tee to the mown start and past the green,
 within 24 m of the corridor envelope, so the rough meets it there in a smooth
 line and never the rock's own edge (until 139 the strip ran only from the mown
-start to the green).
+start to the green). **Since generator 141 on the two deserts** (the owner, 10
+December 2026: "the rough should surround the hole properly where it can";
+"keep the semi rough an equal width around the entire hole"; course.js
+`DESERT_FOOT`): the formation's line is read only where its rock is shown (the
+opening's `along` and `away` at half or more), so rock its gate never shows
+no longer pins it; the semi-rough and the fairway keep their even widths
+unless rock as shown stands inside the semi-rough's even edge, and then they
+ease in by that depth (`rockCut`, `desertWidth`), keeping the 2 m band; no
+strip of floor is laid at the foot; and the lawn is capped 1 m short of a
+smooth line read from the rock as baked (`lawnLimit`, smoothed over 6 m), and
+kept at least 3 m wide from the semi-rough along the mown length where that
+line leaves room, both joined to the floor softly. Where the rock you see
+stands within a metre or two of the semi-rough there is no lawn: the rough
+does not go over the rock's foot.
 
 ## The world round the holes (generator 55)
 

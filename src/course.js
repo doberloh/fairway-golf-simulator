@@ -248,6 +248,13 @@ export function fairwayWidth(h,z,margin=0,side=0,uncut=false){
  // semi-rough's edge). The cut width is smooth along the hole and the cap is a smooth factor, so their
  // product has no corner. Widths are as before wherever the line is more than FORMATION_EASE past the
  // even width; with a line near, the rounded ends are a little narrower than before, never wider.
+ // ON THE DESERTS SINCE GENERATOR 141 (`desertCutOf`, `desertWidth`): the even width, exactly, but
+ // where shown rock stands inside the semi-rough's even edge; a desert hole is never cut by the line.
+ if(h.rockDesert){
+  if(uncut||!h.rockCut||!(W>0&&capFactor>0))return W*capFactor;
+  const D=side?h.rockCut(side<0?-1:1,z):Math.max(h.rockCut(-1,z),h.rockCut(1,z));
+  return D>0?desertWidth(bare,margin,h.rockSemi,capFactor,D):W*capFactor;
+ }
  if(h.rockLimit&&!uncut&&W>0&&capFactor>0){
   const lim=side?h.rockLimit(side<0?-1:1,z):Math.min(h.rockLimit(-1,z),h.rockLimit(1,z));
   if(Number.isFinite(lim))W=formationWidth(bare,margin,lim);
@@ -378,41 +385,134 @@ export const FOOT={depth:24,fade:8,near:6,ramp:4,along:10,union:.3};
 // is outcrop and cliff top, not a formation. Their rock stays held back by its gate as at 135, and
 // their semi-rough is not cut. PLACED (the session's reading of the measurement).
 export const FORMATION_FLAT=new Set(['redwood','parkland','pacnw','calcoast','northwoods']);
-function formationCut(holes,rockAt,semi){
- const V=Math.round(FORMATION_SPAN/2),S=FORMATION_SLOPE;
- for(const h of holes){
-  const z0=Math.floor((h.mowStart??h.fairwayStart??22)-semi-2),z1=Math.ceil(h.length+semi+2),n=z1-z0,lim={};
-  let any=false;
-  for(const side of [-1,1]){
-   const a=new Float32Array(n+1).fill(Infinity);
-   for(let k=0;k<=n;k++){
-    const z=z0+k,edge=fairwayWidth(h,z,semi,side);
-    if(!(edge>0))continue;
-    const reach=edge+FORMATION_REACH;
-    const c=h.center(z),hit=x=>{const p=h.toWorld({x:c+side*x,z});return rockAt(p.x,p.z)>=FORMATION_CUT;};
-    for(let x=0;x<=reach+2;x+=2){
-     if(!hit(x))continue;
-     let y=Math.max(0,x-2);while(y<x&&!hit(y+.5))y+=.5;
-     a[k]=y;any=true;break;
-    }
+// THE DESERTS' LINE ONLY WHERE ROCK IS SHOWN, THE MOWN EDGES CUT ONLY BY ROCK INSIDE THEM, THE LAWN
+// CAPPED BY THE ROCK YOU SEE (generator 141; the owner, 10 December 2026, in chat, circling Desert
+// Mountain's hole 6: "the rough should surround the hole properly where it can ... the rough shouldnt
+// go over the foot of the rock, but it certainly should not be left out entirely on the right side
+// of the fairway. Make the fix so that there is still a smooth line once the rough is placed, and as
+// discussed before, keep the semi rough an equal width around the entire hole."). Measured at 139
+// (FAIRWAY, 9 holes, hole index 5, a par 3): the line was read from the rock's field before its gate
+// (`rockRaw`) on every row, also where that rock is never shown (the formation's rock is opened only
+// where `footAlongOf * footAwayOf` is up, so near a par three's green it stays gated 29 to 41 m out),
+// and a hidden bulge 14.8 m out pinned the line inside the semi-rough's even edge for 20 m; the strip
+// (`fill`, with no `away`) then laid desert from that line, so the lawn was gone for 20.5 m where the
+// twin without the rag (`ragOff`) has 9 to 11 m, and its share edge across the hole (`along` at 0.5)
+// made the hook. On the deserts (`desert`, the 'gates' records) since 141:
+// - the line (`h.rockLimit`, read by `footAt`'s opening, which still fades by `along` and `away` as
+//   at 137) is read only on rows where the rock is shown (`shown(h, z)` DESERT_FOOT.shown or more), so
+//   rock that is never shown no longer pins it; the cone carries it out of the shown span at
+//   FORMATION_SLOPE;
+// - the semi-rough and the fairway are cut only by how far the shown rock stands INSIDE the semi-rough's
+//   even edge (`h.rockCut`, the depth `need` grown by FORMATION_SPAN / 2 rows and blurred twice, so it
+//   is never under `need` on a row that has one and rises from 0 as a smooth curve); nowhere else is
+//   either narrowed (no ease beside rock that is merely near), and where it is cut the fairway keeps
+//   FORMATION_BAND of semi-rough round it, never under FORMATION_FLOOR of its width (`desertWidth`);
+// - the lawn is capped by the rock you see (`h.lawnLimit`, the same smooth line read from the rock's
+//   bytes after they are baked, gated and opened alike), its edge DESERT_FOOT.gap short of it, and
+//   kept at least DESERT_FOOT.lawn wide from the semi-rough's cut edge where the room allows
+//   (`raggedGates`' floor, below). The strip at the foot (`fill`) is not laid on the deserts.
+// The lawn's line is smoothed over DESERT_FOOT.span rows, not FORMATION_SPAN: the shown rock's own
+// edge steps across the hole where the opening fades (`along`, `away` at 0.5), and the longer window
+// held the lawn's edge in for about 13 m either side of the step (measured at 141 on hole index 5:
+// up to 2.8 m less lawn, at z 122 to 128, at 12 m than at 6 m); the cone still bounds its turn in to a metre a metre.
+// The lawn's minimum and cap join the floor by a soft min and max whose ease is DESERT_FOOT.union
+// where their share is a half and 0 where it is whole (at .3 the edge turned 38 degrees a metre where
+// the cap met the nose's lawn on hole index 5; at .5, 32 on Desert Mountain seed 2).
+// PLACED: DESERT_FOOT.shown .5 (a row half faded in counts as shown), .gap 1 m, .lawn 3 m, .span 6 m,
+// .union .8.
+export const DESERT_FOOT={shown:.5,gap:1,lawn:3,span:6,union:.8};
+// How far along a hole's mown length the strip at the line is laid, and the opening's fade before the
+// green (generator 137 inside `generateWorldSteps`; hoisted at 141 for the deserts' `shown`).
+export const footAlongOf=(h,zz)=>smooth((zz-(h.mowStart??h.fairwayStart??22))/FOOT.along)*(1-smooth((zz-(h.length-FOOT.along))/FOOT.along));
+export const footAwayOf=(h,zz)=>{const green=(h.greenSize??17)*(h.greenAspect??1.17);return 1-smooth((zz-(h.length-green-2*FOOT.along))/FOOT.along);};
+// One side's smooth line and its raw rows (`formationCut`'s steps (1) to (3)), as a function of z.
+function formationLine(h,rockAt,semi,shown,span=FORMATION_SPAN){
+ const V=Math.round(span/2),S=FORMATION_SLOPE;
+ const z0=Math.floor((h.mowStart??h.fairwayStart??22)-semi-2),z1=Math.ceil(h.length+semi+2),n=z1-z0,lim={},raw={};
+ let any=false;
+ for(const side of [-1,1]){
+  const a=new Float32Array(n+1).fill(Infinity);
+  for(let k=0;k<=n;k++){
+   const z=z0+k,edge=fairwayWidth(h,z,semi,side);
+   if(!(edge>0))continue;
+   if(shown&&!(shown(h,z)>=DESERT_FOOT.shown))continue;
+   const reach=edge+FORMATION_REACH;
+   const c=h.center(z),hit=x=>{const p=h.toWorld({x:c+side*x,z});return rockAt(p.x,p.z)>=FORMATION_CUT;};
+   for(let x=0;x<=reach+2;x+=2){
+    if(!hit(x))continue;
+    let y=Math.max(0,x-2);while(y<x&&!hit(y+.5))y+=.5;
+    a[k]=y;any=true;break;
    }
-   lim[side]=a;
   }
-  if(!any)continue;
-  for(const side of [-1,1]){
-   const a=lim[side];
-   if(!a.some(Number.isFinite)){lim[side]=null;continue;}
-   // (1) The cone: two passes.
-   const c=Float64Array.from(a);
-   for(let k=1;k<=n;k++)c[k]=Math.min(c[k],c[k-1]+S);
-   for(let k=n-1;k>=0;k--)c[k]=Math.min(c[k],c[k+1]+S);
-   // (2) The least within V+1 rows, (3) the mean within V rows (the window shortened at the ends).
-   const e=new Float64Array(n+1),b=new Float64Array(n+1);
-   for(let k=0;k<=n;k++){let m=Infinity;for(let q=Math.max(0,k-V-1);q<=Math.min(n,k+V+1);q++)m=Math.min(m,c[q]);e[k]=m;}
-   for(let k=0;k<=n;k++){const q0=Math.max(0,k-V),q1=Math.min(n,k+V);let t=0;for(let q=q0;q<=q1;q++)t+=e[q];b[k]=t/(q1-q0+1);}
-   lim[side]=b;
+  lim[side]=a;raw[side]=a;
+ }
+ if(!any)return null;
+ for(const side of [-1,1]){
+  const a=lim[side];
+  if(!a.some(Number.isFinite)){lim[side]=null;continue;}
+  // (1) The cone: two passes.
+  const c=Float64Array.from(a);
+  for(let k=1;k<=n;k++)c[k]=Math.min(c[k],c[k-1]+S);
+  for(let k=n-1;k>=0;k--)c[k]=Math.min(c[k],c[k+1]+S);
+  // (2) The least within V+1 rows, (3) the mean within V rows (the window shortened at the ends).
+  const e=new Float64Array(n+1),b=new Float64Array(n+1);
+  for(let k=0;k<=n;k++){let m=Infinity;for(let q=Math.max(0,k-V-1);q<=Math.min(n,k+V+1);q++)m=Math.min(m,c[q]);e[k]=m;}
+  for(let k=0;k<=n;k++){const q0=Math.max(0,k-V),q1=Math.min(n,k+V);let t=0;for(let q=q0;q<=q1;q++)t+=e[q];b[k]=t/(q1-q0+1);}
+  lim[side]=b;
+ }
+ const at=(arr,z)=>{const f=z-z0;if(!arr||!(f>=0&&f<=n))return Infinity;const k=Math.floor(f),k1=Math.min(n,k+1);return arr[k]+(arr[k1]-arr[k])*(f-k);};
+ return {fn:(side,z)=>at(lim[side],z),raw,z0,n};
+}
+// The deserts' cut (generator 141, above): on each side, the depth the shown rock stands inside the
+// semi-rough's even edge, grown FORMATION_SPAN / 2 rows and blurred twice over a quarter of the span,
+// so it is never under the depth on a row that has one and eases in and out along the hole. Null where
+// no shown rock stands inside.
+function desertCutOf(h,line,semi,rockAt){
+ const {raw,z0,n,fn}=line,V=Math.round(FORMATION_SPAN/2),B=Math.round(FORMATION_SPAN/4),D={};
+ let any=false;
+ for(const side of [-1,1]){
+  const a=raw[side],need=new Float64Array(n+1);
+  let some=false;
+  for(let k=0;k<=n;k++){
+   if(!Number.isFinite(a[k]))continue;
+   const z=z0+k,e=fairwayWidth(h,z,semi,side,true);if(!(e>a[k]))continue;
+   // The rock as it will be shown here: its field opened past the line as `footAt` opens it.
+   const lz=fn(side,z),aa=footAlongOf(h,z)*footAwayOf(h,z),c=h.center(z);
+   for(let x=a[k];x<e;x+=.25){const p=h.toWorld({x:c+side*x,z});if(rockAt(p.x,p.z)*clamp((x-lz)/FOOT.ramp+.5,0,1)*aa>=FORMATION_CUT){need[k]=e-x;some=true;break;}}
   }
-  h.rockLimit=(side,z)=>{const b=lim[side],f=z-z0;if(!b||!(f>=0&&f<=n))return Infinity;const k=Math.floor(f),k1=Math.min(n,k+1);return b[k]+(b[k1]-b[k])*(f-k);};
+  if(!some){D[side]=null;continue;}
+  any=true;
+  let g=new Float64Array(n+1);
+  for(let k=0;k<=n;k++){let m=0;for(let q=Math.max(0,k-V);q<=Math.min(n,k+V);q++)m=Math.max(m,need[q]);g[k]=m;}
+  for(let pass=0;pass<2;pass++){const o=new Float64Array(n+1);for(let k=0;k<=n;k++){let t=0,c=0;for(let q=k-B;q<=k+B;q++){t+=q<0||q>n?0:g[q];c++;}o[k]=t/c;}g=o;}
+  D[side]=g;
+ }
+ if(!any)return null;
+ return (side,z)=>{const arr=D[side],f=z-z0;if(!arr||!(f>=0&&f<=n))return 0;const k=Math.floor(f),k1=Math.min(n,k+1);return arr[k]+(arr[k1]-arr[k])*(f-k);};
+}
+// A row's width on a desert beside a formation (generator 141; `fairwayWidth`): `cap` the rounded
+// ends' factor, `bare` the fairway's even width, `margin` the asked margin, `semi` the semi-rough's
+// width, `D` how far the shown rock stands inside the semi-rough's even edge here (0: the even width,
+// exactly). The semi-rough's edge moves in by D; the fairway keeps FORMATION_BAND of semi-rough round
+// it, yielding only once D passes the semi-rough's width less the band, never under FORMATION_FLOOR
+// of its width; each join is a smooth min or max whose ease is no more than its gap at D = 0, so
+// where D is 0 every width is the even width.
+function desertWidth(bare,margin,semi,cap,D){
+ const K=FORMATION_EASE,F=FORMATION_FLOOR,b=Math.min(semi,FORMATION_BAND),Bc=bare*cap,Sc=(bare+semi)*cap,L=Sc-D;
+ const kf=Math.min(K,Math.max(0,semi-b));
+ const fair=Math.max(0,smoothMax(Bc*F,-smoothMax(-Bc,-(L-FORMATION_BAND),kf),Math.min(K,Bc*(1-F))));
+ if(!(margin>0))return fair;
+ if(margin>=semi)return Math.max(fair+Math.min(margin,b),(bare+margin)*cap-D);
+ const Wm=(bare+margin)*cap,bm=Math.min(margin,b);
+ return Math.max(0,smoothMax(-smoothMax(-Wm,-L,Math.min(K,semi-margin)),fair+bm,Math.min(K,Math.max(0,margin-bm))));
+}
+function formationCut(holes,rockAt,semi,shown=null){
+ for(const h of holes){
+  const line=formationLine(h,rockAt,semi,shown);
+  if(!line)continue;
+  h.rockLimit=line.fn;
+  // The deserts (`shown` given): the mown edges cut only by shown rock inside them.
+  if(shown){h.rockDesert=true;h.rockSemi=semi;h.rockCut=desertCutOf(h,line,semi,rockAt);}
  }
 }
 // RAGGED ROCK AND LAWN EDGES (generator 133; piece 6, part 2, step 4: the owner, 6 December 2026,
@@ -3649,7 +3749,9 @@ export function* generateWorldSteps(settings={},options={}){
  // gate's rag; on a standing record the bytes themselves, never ragged). Since 137 here, before the
  // rag's bake, which lays the ground at the line (`formationFoot`); until 137 after the marsh cut
  // (a landscape has a marsh or formations, never both, and nothing between read a fairway's width).
- if(rockRaw)formationCut(holes,(x,z)=>Math.abs(x)>=rockRaw.ex||Math.abs(z)>=rockRaw.ez?0:Math.max(...rockChs.map(ch=>wildAt(rockRaw,ch,x,z))),s.semiRough);
+ // Since 141 on the deserts only where the rock is shown (`DESERT_FOOT`, at the top of the file).
+ const desertFoot=landFirst&&wild&&bio.carry?.side==='gates';
+ if(rockRaw)formationCut(holes,(x,z)=>Math.abs(x)>=rockRaw.ex||Math.abs(z)>=rockRaw.ez?0:Math.max(...rockChs.map(ch=>wildAt(rockRaw,ch,x,z))),s.semiRough,desertFoot?(h,z)=>footAlongOf(h,z)*footAwayOf(h,z):null);
  // THE GROUND AT A FORMATION'S FOOT (generator 137; FORMATION_FOOT and FOOT, at the top of the file):
  // `footNear` is the rock's own field (its 0.5) grown by FOOT.near texels and blurred twice by a
  // five-texel box, so its 0.5 is a smooth line some metres out from the rock, round its notches;
@@ -3687,7 +3789,7 @@ export function* generateWorldSteps(settings={},options={}){
  }
  // How far along a hole's mown length the strip at the line is laid (1 from FOOT.along past the mown
  // start to FOOT.along short of the green, fading over FOOT.along at each end; 0 outside).
- const footAlong=(h,zz)=>smooth((zz-(h.mowStart??h.fairwayStart??22))/FOOT.along)*(1-smooth((zz-(h.length-FOOT.along))/FOOT.along));
+ const footAlong=footAlongOf;
  const footAt=(n,k)=>{
   const h=n.h;if(!footNear||!h?.rockLimit)return null;
   const zz=n.p.z;
@@ -3697,9 +3799,13 @@ export function* generateWorldSteps(settings={},options={}){
   if(!Number.isFinite(foot))return null;
   const t=Math.abs(off)-foot,beyond=clamp(t/FOOT.ramp+.5,0,1);
   if(!(beyond>0))return null;
-  const depth=1-smooth((t-FOOT.depth)/FOOT.fade),green=(h.greenSize??17)*(h.greenAspect??1.17);
-  const away=1-smooth((zz-(h.length-green-2*FOOT.along))/FOOT.along);
-  return {fill:beyond*depth*footNear[k]*along,open:beyond*depth*along*away};
+  const depth=1-smooth((t-FOOT.depth)/FOOT.fade);
+  const away=footAwayOf(h,zz);
+  // On the deserts since 141 no strip is laid: the lawn's cap (`lawnLimit`, read from the rock as
+  // baked) keeps the lawn off the rock in a smooth line, so the strip's share edge across the hole
+  // (`along` at 0.5, the hook) is gone. The rock still opens as at 137, faded by `along` and `away`,
+  // so near the green it stays back as before.
+  return {fill:h.rockDesert?0:beyond*depth*footNear[k]*along,open:beyond*depth*along*away};
  };
  // The channels whose gates a desert's readers take open since 137 (their whole gate baked into the
  // byte below): the floor and the hard kinds. Empty everywhere else.
@@ -3771,6 +3877,7 @@ export function* generateWorldSteps(settings={},options={}){
    const opened=deserted?closed.filter(ch=>ch==='floor'||HARD_GROUND.has(landform.kinds[ch])):[];
    const N=Sx*Sz,val=Object.fromEntries(opened.map(ch=>[ch,new Float32Array(N)]));
    const other=opened.length?new Float32Array(N):null,fill=opened.length?new Float32Array(N):null,open=opened.length?new Float32Array(N):null;
+   const nH=opened.length?new Int16Array(N):null,nOff=opened.length?new Float32Array(N):null,nZ=opened.length?new Float32Array(N):null,holeIx=new Map(holes.map((h,i)=>[h,i]));
    const greenEnd=25+s.fringe+s.semiRough;
    for(const h of holes){
     let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
@@ -3782,7 +3889,11 @@ export function* generateWorldSteps(settings={},options={}){
      if(!closed.some(ch=>data(ch)[k]>0))continue;
      const x=((i+.5)/Sx*2-1)*ex,z=((j+.5)/Sz*2-1)*ez,n=nearest(x,z),u=rag(x,z),r=R.reach*u,po=perches.length?perchOpen(x,z):0;
      const wb=kept?1:blend?blend[k]:0;
-     if(opened.length){const f=footAt(n,k);if(f){fill[k]=f.fill;open[k]=f.open;}}
+     if(opened.length){
+      const f=footAt(n,k);if(f){fill[k]=f.fill;open[k]=f.open;}
+      // The texel's hole and where it lies across and along it, for the lawn's cap (since 141).
+      if(n.h){const zz=n.p.z;nH[k]=holeIx.get(n.h)+1;nOff[k]=n.p.x-n.h.center(clamp(zz,0,n.h.length));nZ[k]=zz;}
+     }
      for(const ch of closed){
       const d=data(ch);if(!(d[k]>0))continue;
       const kind=landform.kinds[ch],mine=!!carry?.kinds?.has(kind),bonus=mine&&carry.nose?carryBonusAt(n):0;
@@ -3876,6 +3987,7 @@ export function* generateWorldSteps(settings={},options={}){
    // their gates took whole at 136, far from every hole).
    if(opened.length){
     const U=FOOT.union,hard=opened.filter(ch=>ch!=='floor');
+    const rockOf=new Float32Array(N);
     for(let k=0;k<N;k++){
      if(!seen[k])continue;
      let rock=0;
@@ -3884,11 +3996,39 @@ export function* generateWorldSteps(settings={},options={}){
       if(open[k]>0)v=Math.max(v,rockRaw[ch][k]/255*open[k]);
       wild[ch][k]=Math.round(255*Math.min(1,v));rock=Math.max(rock,v);
      }
-     if(val.floor){
-      let v=smoothMax(val.floor[k],fill[k],U);
-      v=smoothMax(v,rock,U);v=smoothMax(v,other[k],U);
-      wild.f[k]=Math.round(255*Math.min(1,v));
+     rockOf[k]=rock;
+    }
+    // THE LAWN CAPPED BY THE ROCK YOU SEE (generator 141; DESERT_FOOT, at the top of the file): each
+    // hole's smooth line read from the rock's bytes as now baked (gated and opened alike), and the
+    // floor's share past it: its 0.5 DESERT_FOOT.gap short of the line, over the floor gate's ramp;
+    // and short of it, along the mown length (`footAlongOf`), the lawn kept DESERT_FOOT.lawn wide from
+    // the semi-rough's cut edge. Both joined by a soft min and max (DESERT_FOOT.union), so the lawn's edge is
+    // one smooth line: the rag's, the minimum's or the cap's.
+    if(hard.length&&val.floor&&nH){
+     const vis=(x,z)=>Math.abs(x)>=ex||Math.abs(z)>=ez?0:Math.max(...hard.map(ch=>wildAt(wild,ch,x,z)));
+     for(const h of holes)h.lawnLimit=formationLine(h,vis,s.semiRough,null,DESERT_FOOT.span)?.fn??null;
+    }
+    const rampF=gates.floor?.ramp||4;
+    for(let k=0;k<N;k++){
+     if(!seen[k]||!val.floor)continue;
+     let v=val.floor[k];
+     const h=nH?.[k]?holes[nH[k]-1]:null;
+     if(h?.lawnLimit){
+      const side=nOff[k]<0?-1:1,zz=nZ[k],ll=h.lawnLimit(side,zz);
+      if(Number.isFinite(ll)){
+       const x=Math.abs(nOff[k]),al=footAlongOf(h,zz);
+       // The ease is DESERT_FOOT.union where the minimum's or the cap's share is a half, and 0 where it
+       // is 0 or 1 (4 s (1 - s)), so the joins are exact on the plain lawn and the plain desert: at a
+       // fixed ease the soft min of two whole desert shares is 1 - union / 4, a lighter desert across
+       // the whole strip between the lawn and the cap.
+       const UC=s=>DESERT_FOOT.union*4*s*(1-s);
+       if(al>0){const cut=fairwayWidth(h,clamp(zz,0,h.length),s.semiRough,side),m=smooth((x-(cut+DESERT_FOOT.lawn*al))/rampF+.5);v=-smoothMax(-v,-m,UC(m));}
+       const c=smooth((x-(ll-DESERT_FOOT.gap))/rampF+.5);v=smoothMax(v,c,UC(c));
+      }
      }
+     v=smoothMax(v,fill[k],U);
+     v=smoothMax(v,rockOf[k],U);v=smoothMax(v,other[k],U);
+     wild.f[k]=Math.round(255*Math.min(1,Math.max(0,v)));
     }
     openedChs=opened;
    }

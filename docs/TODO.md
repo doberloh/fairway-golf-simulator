@@ -2819,6 +2819,32 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         formation: measured, not looked at), the whole test and smoke runs,
         frames (no shader change; the deserts' paint reads opened gates,
         expected level).
+      - [ ] **The desert lawn beside a formation (generator 141), built and
+        committed, not played.** The owner, 10 December 2026, in chat,
+        circling Desert Mountain's hole 6: "the rough should surround the
+        hole properly where it can. The right side of the fairway should
+        still have rough, but it looks like its been dropped entirely and
+        there is still this weird hook formation. the rough shouldnt go
+        over the foot of the rock, but it certainly should not be left out
+        entirely on the right side of the fairway. Make the fix so that
+        there is still a smooth line once the rough is placed, and as
+        discussed before, keep the semi rough an equal width around the
+        entire hole." On the two deserts the formation's line is read only
+        where its rock is shown, the semi-rough and fairway keep their even
+        widths unless shown rock stands inside the even edge, no strip is
+        laid at the foot, and the lawn is capped 1 m short of a smooth line
+        along the rock as baked, at least 3 m wide where there is room
+        (course.js `DESERT_FOOT`; RESEARCH, *The desert lawn beside a
+        formation*; tests/smooth-edges). On hole 6: the lawn back along the
+        formation's side from z 121 (median 9 m, the twin's 10), no hook,
+        the semi-rough even. To check, in the owner's view from 95 m up:
+        near the old hook (z 98 to 104) the lawn now narrows smoothly to
+        none over about 8 m beside rock that steps in where its opening
+        fades, and at z 104 to 116 there is none (the rock you see is 1 to
+        2 m from the semi-rough); 3 m of lawn wherever the rock is 4 m or
+        more out is not met on 17 half-metre rows of hole 6. Not checked:
+        the whole test and smoke runs, frames (no shader change), a cut
+        reaching a rounded end (no seed has one).
       - [ ] **The semi-rough one even width again, and the fairway at a
         formation's foot (generator 135), built and committed, not
         played.** The semi-rough is `semiRough` wide the length of every
