@@ -33203,17 +33203,25 @@ same and the difference is the markers.
 | Low | +4.7% (0.64 to 0.67) | +9.6% | A 53 to 73%, B 37 to 53% |
 | Phone | +6.8% (0.33 to 0.35) | +5.7% | 31 to 48% |
 
-Level on Ultra, High and Medium. On Low and Phone the markers read 5 to 7%
-slower, 0.02 to 0.03 ms on a frame of a third to two thirds of a millisecond,
-with the overview (every marker in view) carrying most of it (+8% and +8.7%).
-On those tiers the card is a third to half busy and the reading is loose (the
-Low run's two builds sat at different loads), but both lines agree on the
-Phone tier, so it is written as slower, not as level. It is under the 10%
-line (PLACED) that stops a step, it costs only a round with the switch on,
-and with the switch off nothing is drawn. Noted for the owner's total, not
-chased. The cost is the markers' own 3 to 7 draws a frame (counted above);
-that they are drawn whether or not they are in view is read from the code,
-not traced.
+Level on Ultra, High and Medium. On Low and Phone that first run read the
+markers 5 to 7% slower (the Low run's two builds at different card loads,
+its whole frame +9.6%), so both were run again at six loads a build, 7:32 to
+7:48 am:
+
+| tier, six loads | best-load | whole frame | single spots |
+|---|---|---|---|
+| Low | +0.8% (0.65 to 0.65 ms) | +0.2% | -1.0% to +1.5% |
+| Phone | -0.8% (0.33 to 0.33) | -2.9% | -1.6% to +0.4% |
+
+**The markers are level on every tier.** The first run's 5 to 7% on Low and
+Phone was three loads on tiers where the card is a third to half busy; six
+loads read under 1% either way at every spot but the overview on Low
+(+1.5%). With the switch off nothing is drawn. The markers do add 3 to 7
+draws a frame (counted above); they cost nothing that can be measured.
+renderer.js `setShortTees` makes one instanced mesh a model part for the
+whole course, and one more for its ink, each with a bounding sphere round
+every marker on the course, so they are drawn from any view that has the
+course in it, not only where a marker shows.
 
 **The Phone tier again, five loads a build** (the four readings the entry
 above marked disturbed):
@@ -33266,15 +33274,20 @@ state is neither part's doing: it was in the build at the end of part 1 and
 both builds fall into it as often. The five-load run's 0 of 5 for build B was
 the draw.
 
-What is and is not known: the tees do not cost Seaside a frame that can be
-measured beyond that 2%. The slow state is real, is about a third slower a
-frame, has the page and not the card as its limit, and is in the builds at
-130, 137, 141 and 142 alike. What decides it, and whether it was there
-before piece 6 (0.9.26), are not measured. Classic Parkland and the deserts
-did not show it tonight (the card 99 to 100% busy on Ultra on every load).
-It looks like the "two modes" of the earlier frame work (search this file
-for "two modes"), seen here on one landscape; that it is the same thing is
-not shown. Noted in TODO, not traced.
+The tees do not cost Seaside a frame that can be measured beyond that 2%.
+**The slow state is nothing new: it is the load's two states already on
+record** (*A load runs in one of two modes*, 14 November; *A load's two
+states, looked into (8 December 2026)*, above, at the owner's word): in
+every build, on other landscapes too, the card's work the same in every
+state and the page's own thread the limit in the slow one, 30 of 52 loads
+slow or in between at Seaside's tee 2. Tonight's counts (3 of 8 slow for
+each build) sit inside that. Classic Parkland and the deserts did not show
+it tonight (the card 99 to 100% busy on Ultra on every load). **The lesson
+is the measurement's:** on Seaside on Ultra and High five loads a build can
+leave one build without a fast load, and the best-load line then compares
+the states (+28% here); eight loads gave both builds five fast ones. Read
+the loads before trusting the line wherever a spot is flagged "one build
+never had the card as its limit".
 
 **The wait for an 18-hole course across the tee steps** (`tools/gen-time.mjs`,
 three seeds, the median in seconds; 137 and 142 back to back on all fifteen,
@@ -33302,8 +33315,8 @@ By step, Classic Parkland and Desert Mountain: 137 5.30 and 7.01; 138 (the
 complexes) 6.02 and 7.66; 140 (set into the land, with 139's edges) 6.95 and
 8.72; 141 (the desert lawn) 7.02 and 9.01; 142 (the par 3 tees) 6.99 and
 8.98. So the complexes add about 0.7 s, setting them into the land about 1 s,
-the desert lawn fix up to 0.3 s on a desert, and the par 3 tees nothing. A
-quarter to two fifths longer than before the tees, the longest 9 seconds,
+the desert lawn fix up to 0.3 s on a desert, and the par 3 tees nothing. 20
+to 44% longer than before the tees, the longest 9 seconds,
 inside the 30 the owner allows (9 December 2026); measured and written here,
 not chased. These figures are not comparable with the part 2 figures above
 by subtraction: the machine ran about a fifth faster this morning (Classic

@@ -2926,7 +2926,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       - **The part's whole runs are made (10 December 2026, at generator
         142, covering 137 to 142), so "the part's whole test and smoke
         runs" in the steps below are no longer owed.** The whole test run:
-        2,457 of 2,464 pass, the 6 failures all in the four files that
+        2,457 of 2,464 pass (the one test that neither passed nor failed
+        is a skip, not looked up by name), the 6 failures all in the four
+        files that
         failed before part 3 (roads 1, paths 1, challenge-virtual 2,
         challenge-spots 2; one fewer in paths than at generator 136). The
         whole smoke run (`tools/smoke-shards.mjs`): 56 of 56 journeys.
@@ -2934,15 +2936,13 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         3's closing measurements*): the wait for an 18 is 1.1 to 2.0 s
         longer than before the tees (5.1 to 9.0 s now; the complexes add
         about 0.7 s, setting them into the land about 1 s, the par 3 tees
-        nothing), far inside the 30 seconds allowed and not chased. **Noted,
-        not traced: Seaside Links loads into one of two states on Ultra and
-        High**, one about a third slower a frame than the other (the page,
-        not the card, is the limit in it). It is not the tees' or part 2's
-        doing: the build at the end of part 1 (generator 130) and the tip
-        (142) each came up slow in 3 of 8 loads, and with both fast the tip
-        is 2% slower, like the other landscapes. Whether it was there
-        before piece 6 (0.9.26) is not measured; what decides it is not
-        known.
+        nothing), far inside the 30 seconds allowed and not chased. Seaside's
+        +28% on Ultra in one run was the load's two states already on
+        record (RESEARCH, *A load's two states, looked into (8 December
+        2026)*), not the tees or part 2: the build at the end of part 1
+        (generator 130) and the tip (142) each came up slow in 3 of 8
+        loads, and with both fast the tip is 2% slower, like the other
+        landscapes. Nothing new is owed for it.
         Still owed for the part: the owner's look, and the answers to the
         three open questions on the work page (blind tee shots; the par 3
         tees' look; whether a par 3 round counts toward the index).
@@ -3034,11 +3034,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         above the course they are too small to see (the map draws an orange
         dot at the place; the dot itself is not seen yet). Measured 10
         December 2026 (RESEARCH, *Part 3's closing measurements*): with the
-        switch on the markers are level on Ultra, High and Medium (0.7%,
-        0.1%, -0.2%) and read 5 to 7% slower on Low and Phone, where a frame
-        is a third of a millisecond and the reading is loose; with the
-        switch off nothing is drawn. The wait is not changed by them. Noted
-        for the owner's total, not chased. Owed: the owner's look.
+        switch on the markers are level on every tier (Ultra +0.7%, High
+        +0.1%, Medium -0.2%; Low +0.8% and Phone -0.8% at six loads a
+        build, after a first three-load run read them 5 to 7% slower);
+        with the switch off nothing is drawn. The wait is not changed by
+        them. Owed: the owner's look.
         Not checked by reading: the camera's first view at a par 3 tee, a
         flyover's start, an online guest's markers, the WHS minimum length
         (not fetched; owed in RESEARCH before it is quoted). Built on the
