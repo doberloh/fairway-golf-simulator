@@ -3309,7 +3309,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       direct job against that build: Classic Parkland level on every
       tier; DESERT MOUNTAIN SLOWER, +11.9% on Ultra and +7.0% on Phone on
       the best-load line, past the 10% PLACED as massive.** Put to the
-      owner (work page, `q-p6-desert-frames`). Split by one more job
+      owner (work page, `q-p6-desert-frames`), **who accepted it on 11
+      December 2026** ("C: It is fine as it is: more to look at costs
+      more to draw"): closed, not listed for an optimisation pass. Split
+      by one more job
       (146 against 148, between which no drawing code changed): Ultra
       +6.8%, tee 1 +17.8% and the view from above +2.1%; Phone +1.4%. A
       pond is in view from hole 1 at 148 that was not at 146 (picture on
@@ -3348,9 +3351,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       desert lawn test); the whole smoke run, 56 of 56; the wait, 18
       holes at Standard: Classic Parkland 10.40 s, Desert Mountain 12.18
       s, Mountain 10.54 s (7.85, 10.02 and 8.59 before part 4); no
-      drawing file changed, no frames job. **Open, put to the owner
-      (work page, `q-p6-difficulty-holes`): each step of one seed is a
-      different course.** The hole finder reads the fairway width and
+      drawing file changed, no frames job. **Settled by the owner on 11
+      December 2026 (work page, `q-p6-difficulty-holes`: "A: Keep it:
+      each step is its own course"): each step of one seed is a
+      different course, and stays so.** The hole finder reads the fairway width and
       green size, so the holes are found afresh on every step (the
       pictures show three unlike layouts); and so the ladder is not
       monotone on every lever on one seed (RESEARCH, the ladder):

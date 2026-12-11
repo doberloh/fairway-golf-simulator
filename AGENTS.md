@@ -213,6 +213,17 @@ RULES_HISTORY.md, *The 1.0 work*.
     Bring back some large ponds along fairways as well": a course has
     both, the small ponds in low ground by a green and some large ponds
     lying along a fairway.
+  - **Two more, the same day, on the work page.** Of the difficulty
+    control, where each step of one seed lays out a different course (the
+    step changes fairway width and green size before the holes are
+    found): "A: Keep it: each step is its own course". The same holes on
+    every step is turned down (IDEAS.md, *Turned down*) and is not raised
+    again. Of Desert Mountain drawing about 12% slower on Ultra than
+    before part 4's shapes: "C: It is fine as it is: more to look at costs
+    more to draw". That slowdown is accepted and is not listed for an
+    optimisation pass. The session's reading, the owner's to overrule: it
+    covers that reading on that landscape, and a later slowdown past the
+    line is still put to them.
 - **A hole does not cut the natural ground back, at default settings**
   (the owner, 7 December 2026, on the work page: "C: Tees right; take that
   band away, wild ground right up to the mown grass (harder to play)"; the

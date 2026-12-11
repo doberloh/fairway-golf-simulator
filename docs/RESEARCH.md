@@ -34704,7 +34704,10 @@ bound widened):
     brackets: Classic Parkland Ultra -0.7% (-3.1), High -1.2% (-1.4),
     Medium -0.6% (-6.6), Low +0.8% (-1.9), Phone +2.1% (-4.1): level.
     **Desert Mountain Ultra +11.9% (+10.1), Phone +7.0% (+6.3): slower,
-    and on Ultra past the 10% PLACED as massive.** The steps' own
+    and on Ultra past the 10% PLACED as massive.** (The owner, 11
+    December 2026, on the work page: "C: It is fine as it is: more to
+    look at costs more to draw". Accepted; not listed for an
+    optimisation pass.) The steps' own
     readings there were +0.3% (144), +4.6% (145, the green's metric
     distance) and +4.9% (146, the shaped bunkers; waste bunkers are the
     largest shaped slots), with 147 and 148 not measured. On Classic
@@ -35303,8 +35306,9 @@ two; and none of the three shares a hole's place with another. The cause is
 the builder's "the hole finder reads fairway width and green size": the step
 is applied before the holes are found. So a step is not "the same course made
 harder", and the ladder's lumps (bunkers, ponds) are differences between
-courses as much as between steps. Put to the owner as an open question that
-blocks nothing (`q-p6-difficulty-holes`); the option not taken is to find the
+courses as much as between steps. Put to the owner (`q-p6-difficulty-holes`),
+who kept it on 11 December 2026 ("A: Keep it: each step is its own course");
+the option not taken, and now turned down, is to find the
 holes at Standard's width and green size and apply the step after, which
 needs the wider Beginner fairways to be checked against their neighbours.
 **Not seen:** a course grown from the studio's button on a step; a round

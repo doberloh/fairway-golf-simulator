@@ -504,6 +504,7 @@ pack again, with its credit put back in ATTRIBUTION.md.
 
 One line each: the idea, when, and the owner's reason.
 
+- **The same holes on every Course difficulty step** (find the holes once, at Standard's fairway width and green size, and apply the step after; RESEARCH, *Course difficulty*) (11 December 2026): asked on the work page whether each step of one seed should stay a different course, "A: Keep it: each step is its own course".
 - **Rings on the water in a shower** (W2, piece 2's weather, a later option after the rain streaks; RESEARCH, *Weather (piece 2)*) (5 December 2026): "dont do any of the 'not built, none of it asked for'".
 
 - **An online guest's lobby showing the host's weather before the round starts** (piece 2's weather screens) (5 December 2026): "dont do any of the 'not built, none of it asked for'". A guest sees the host's weather once the round starts.
