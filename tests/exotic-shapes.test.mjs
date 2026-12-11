@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {greenRadius, greenDistance, ovalRadius, hazardMetric} from '../src/course.js';
+import {greenRadius, greenOffset, greenDistance, ovalRadius, hazardMetric} from '../src/course.js';
 import {world} from './worlds.mjs';
 
 // Five things read these outlines: pin placement, the fit that holds a green-side
@@ -37,9 +37,21 @@ test('turning the slider up actually changes the shape', () => {
  for (const biome of BIOMES) {
   const ratios = SETTINGS.map(([g, b]) => {
    const w = at(g, b, biome, 'shape-' + biome);
+   // Since step 3b (generator 145) a kidney's or a boomerang's shape is mostly its bend, which
+   // the edge's radius (greenRadius) does not carry, so the radius is read off the real outline:
+   // each point (greenOffset) turned back and its across shrunk by the aspect, the green's own
+   // stretched frame, where greenRadius was always measured. With no bend that is greenRadius
+   // exactly (so slider 0 reads as it did).
    const all = w.holes.map(h => {
-    const rs = Array.from({length: 72}, (_, i) => greenRadius(h, i / 72 * 6.283));
-    return Math.max(...rs) / Math.min(...rs);
+    const t = h.greenTurn || 0, A = h.greenAspect ?? 1.17;
+    const rs = Array.from({length: 72}, (_, i) => { const a = i / 72 * 6.283, p = greenOffset(h, a, greenRadius(h, a)), x = p.x * Math.cos(t) + p.z * Math.sin(t), z = -p.x * Math.sin(t) + p.z * Math.cos(t); return Math.hypot(x / A, z); });
+    // The bend itself, which that radius still barely shows (a boomerang at full slider read
+    // 1.2 to 1.3, less than the wavy oval it replaced, and Heartland's median came to 1.62
+    // against the 1.66 this test asks): how far the bend carries the green's end off its own
+    // line (the sag at the frame's end, outline.js greenHalfAcross's own figure) as a share of
+    // the green's size, counted as departure from an oval beside the radius's. No bend: 1.
+    const s = h.greenSize ?? 17, sag = Math.abs(h.greenArc ?? 0) * (s * Math.max(A, 1)) ** 2 / 2;
+    return Math.max(...rs) / Math.min(...rs) * (1 + sag / s);
    }).sort((x, y) => x - y);
    return all[all.length >> 1];
   });

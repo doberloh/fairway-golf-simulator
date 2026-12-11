@@ -54,10 +54,13 @@ const PINNED={
  // unchanged to the bit; the pins (all 72), bunkers (57 holes), ponds (10),
  // trees (3) and a par three's mown start (10) moved, as they sit against
  // the turned outline.
- 'DIGEST-A':'96985c6faac10bd4ba9ebb80480e3faa76033cba236d2be3a029b3270511bbdd',
- 'DIGEST-A/steep':'93ebebda000614b8f39702588217c1f44161bf4f21c6db7e5880c156d22a0bd9',
- 'DIGEST-B':'9897eac145e1b4b9fa809aeb6ce683580d4ab4982e965517833e296c1d25d9e6',
- 'DIGEST-B/steep':'ee8a651c98a8a6fa0c0865eb13322409c43aef496496ad17be81ff13099e26a3',
+ // Re-pinned at generator 145 (step 3b: a green with a kind measured in metres, and kidney,
+ // boomerang and squared greens): the pins, bunkers and ponds sit against the new outlines and
+ // the new metric gap. Was 96985c6f..., 93ebebda..., 9897eac1..., ee8a651c....
+ 'DIGEST-A':'c0ba108fba907f2562363b4fcefe56a809d82b32d361d5b86e035be1d7d815ca',
+ 'DIGEST-A/steep':'db7a3f286052efdce2cab09ea88050fbcfd4acc6884d61cce88fd0b642639771',
+ 'DIGEST-B':'6168d6fc49181542dffb2ddb7ed316deab2f5b53aefbf57391f4f6ff0a61200c',
+ 'DIGEST-B/steep':'e562931f182c75d98f6a9d0e17e00e70403ea3feb1f741d7d737eeaddac85f25',
 };
 test('a hole built with no shape is bit-for-bit the hole built before shapes existed',()=>{
  const got={};

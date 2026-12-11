@@ -79,6 +79,8 @@ function fingerprint(biome) {
    // turn and kind, so a turn alone cannot pass unseen between the 29 m grid points. Every hash
    // moved once for this line.
    h.update(`G${n(hole.greenAspect)},${n(hole.greenWave2)},${n(hole.greenWave3)},${n(hole.greenWave5)},${n(hole.phase)},${n(hole.greenTurn)},${hole.greenKind ?? ''};`);
+   // Step 3b (generator 145): the fourth wave, the bend and the bay.
+   h.update(`g${n(hole.greenWave4 ?? 0)},${n(hole.greenArc ?? 0)},${n(hole.greenBayAngle ?? 0)},${n(hole.greenBayDepth ?? 0)};`);
    for (const t of Object.values(hole.tees)) h.update(`t${n(t.x)},${n(t.z)},${n(t.yards)};`);
    // THE PAR 3 TEE'S PLACE (generator 142; short-tees.js): data only, but a round with the par 3
    // tees on plays from it, so a place that moves is ground that moved for that round.

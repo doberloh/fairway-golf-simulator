@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {greenEdge, greenOutlineDistance, greenOutlineOffset, greenOutlinePoint, greenReach,
+import {greenEdge, greenOutlineDistance, greenOutlineOffset, greenOutlinePoint, greenReach, greenBend,
  outlineProfile, outlineMetric, outlineInside, outlinePoint, outlineDistance, outlineReach, OUTLINE_GLSL} from '../src/outline.js';
 import {greenRadius, greenDistance, greenPoint, greenOffset, hazardProfile, hazardMetric, ovalRadius, insideOval} from '../src/course.js';
 import {bunkerDistance} from '../src/surface-field.js';
@@ -171,9 +171,49 @@ function glslFunctions() {
   .replace(/\b(?:float|vec2|vec3|vec4) (\w+)\(([^)]*)\)\{/g, (_, name, params) => `function ${name}(${params.replace(/\b(?:float|vec2|vec3|vec4) /g, '')}){`)
   .replace(/\b(?:float|vec2|vec3|vec4) (\w+)=/g, 'let $1=');
  const names = [...OUTLINE_GLSL.matchAll(/\b(?:float|vec2|vec3|vec4) (\w+)\(/g)].map(m => m[1]);
- const vec2 = (x, y) => ({x, y}), length = v => Math.hypot(v.x, v.y), atan = (y, x) => Math.atan2(y, x);
- return new Function('vec2', 'length', 'atan', 'max', 'sin', 'cos', `${js}\nreturn {${names.join(',')}};`)(vec2, length, atan, Math.max, Math.sin, Math.cos);
+ const vec2 = (x, y) => ({x, y}), vec3 = (x, y, z) => ({x, y, z}), length = v => Math.hypot(v.x, v.y), atan = (y, x) => Math.atan2(y, x);
+ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+ return new Function('vec2', 'vec3', 'length', 'atan', 'max', 'sin', 'cos', 'sqrt', 'abs', 'clamp', `${js}\nreturn {${names.join(',')}};`)(vec2, vec3, length, atan, Math.max, Math.sin, Math.cos, Math.sqrt, Math.abs, clamp);
 }
+
+// Greens with a kind (step 3b): one of each, turned, with every new term.
+function formGreens() {
+ const base = {green: {x: 3, z: -2}, greenSize: 12.5, phase: .9, greenTurn: .37};
+ return [
+  {...base, greenKind: 'oval', greenAspect: 1.2, greenWave2: .03, greenWave3: .05, greenWave5: .03, greenWave4: 0, greenArc: 0, greenBayAngle: 0, greenBayDepth: 0},
+  {...base, greenKind: 'kidney', greenAspect: 1.3, greenWave2: 0, greenWave3: .03, greenWave5: .015, greenWave4: 0, greenArc: .025, greenBayAngle: Math.PI / 2, greenBayDepth: .12},
+  {...base, greenKind: 'boomerang', greenAspect: 1 / 1.55, greenWave2: 0, greenWave3: .02, greenWave5: .01, greenWave4: 0, greenArc: -.045, greenBayAngle: Math.PI, greenBayDepth: .05, greenTurn: 0},
+  {...base, greenKind: 'squared', greenAspect: 1.1, greenWave2: .01, greenWave3: .02, greenWave5: .004, greenWave4: -.07, greenArc: 0, greenBayAngle: 0, greenBayDepth: 0},
+ ];
+}
+
+test('a green with a kind: the twin agrees, the centre is inside, every ray crosses once, metres all round', () => {
+ const G = glslFunctions();
+ for (const g of formGreens()) {
+  const w = {x: g.greenWave2, y: g.greenWave3, z: g.greenWave5}, s = {x: g.greenArc, y: g.greenWave4, z: g.greenBayAngle, w: g.greenBayDepth};
+  for (let j = -20; j <= 20; j++) for (let i = -20; i <= 20; i++) {
+   const x = g.green.x + i * 1.7 + .01, z = g.green.z + j * 1.7 + .01;
+   const gpu = G.greenFormDistG({x: x - g.green.x, y: z - g.green.z}, g.greenTurn, g.greenSize, g.greenAspect, g.phase, w, s);
+   assert.ok(Math.abs(gpu - greenOutlineDistance(g, x, z)) < 1e-9, `${g.greenKind} at ${i},${j}`);
+  }
+  assert.ok(greenOutlineDistance(g, g.green.x, g.green.z) < -5, `${g.greenKind}: the centre is well inside`);
+  assert.equal(greenBend(g).star, true, g.greenKind);
+  for (let i = 0; i < 72; i++) {
+   const a = i * Math.PI / 36; let crossings = 0, prev = greenOutlineDistance(g, g.green.x, g.green.z);
+   for (let r = .2; r < 50; r += .2) { const d = greenOutlineDistance(g, g.green.x + Math.cos(a) * r, g.green.z + Math.sin(a) * r); if ((d < 0) !== (prev < 0)) crossings++; prev = d; }
+   assert.equal(crossings, 1, `${g.greenKind} ray ${i}`);
+  }
+  // The edge's own points read zero; a point 2 m out along the normal reads 2 m to 5%.
+  for (let i = 0; i < 90; i++) {
+   const a = i * Math.PI / 45, p = greenOutlinePoint(g, a, greenEdge(g, a)), q = greenOutlinePoint(g, a + 1e-5, greenEdge(g, a + 1e-5));
+   assert.ok(Math.abs(greenOutlineDistance(g, p.x, p.z)) < 1e-6, `${g.greenKind}: edge point ${i}`);
+   let nx = q.z - p.z, nz = -(q.x - p.x); const l = Math.hypot(nx, nz); nx /= l; nz /= l;
+   if (nx * (p.x - g.green.x) + nz * (p.z - g.green.z) < 0) { nx = -nx; nz = -nz; }
+   const d = greenOutlineDistance(g, p.x + nx * 2, p.z + nz * 2);
+   assert.ok(Math.abs(d - 2) < .1, `${g.greenKind}: 2 m out reads ${d.toFixed(3)}`);
+  }
+ }
+});
 
 test('the shader twin says what the CPU says, over a grid', () => {
  assert.doesNotMatch(OUTLINE_GLSL, /`/, 'no backtick inside the shader text');
@@ -202,7 +242,8 @@ test('the shader twin says what the CPU says, over a grid', () => {
 test('the ground shader reads its outlines from the twin, and water skips the wave', () => {
  const src = fs.readFileSync(new URL('../src/ground.js', import.meta.url), 'utf8');
  assert.ok(src.includes('${OUTLINE_GLSL}'), 'the twin is in the ground shader');
- assert.match(src, /float greenD=greenDistG\(p-cup,holeTexel\(10\.,row\)\.w,cupInfo\.z,cupInfo\.w,info\.y,outline\.yzw\);/, 'the hole\'s green');
+ // A green with a kind (pin texel z marked -1) takes the metric twin; every other the old call, untouched.
+ assert.match(src, /float greenD=holeTexel\(10\.,row\)\.z<0\.\?greenFormDistG\(p-cup,holeTexel\(10\.,row\)\.w,cupInfo\.z,cupInfo\.w,info\.y,outline\.yzw,holeTexel\(\$\{HOLE_ATLAS\.shapes\+12\}\.,row\)\):greenDistG\(p-cup,holeTexel\(10\.,row\)\.w,cupInfo\.z,cupInfo\.w,info\.y,outline\.yzw\);/, 'the hole\'s green');
  assert.match(src, /greenD=min\(greenD,greenDistG\(p-ga\.xy,0\.,ga\.z,ga\.w,gb\.w,gb\.xyz\)\);/, 'the range\'s other greens, unturned');
  assert.match(src, /float edge=1\.;if\(meta\.y<=\.5\)edge=hazardEdgeG\(q,meta\.x,meta\.z,meta\.w\);float hd=hazardDistG\(q,edge,length\(p-hz\.xy\)\);/, 'a pond takes edge 1 without the wave\'s trigonometry');
  assert.doesNotMatch(src, /sin\(atan\(q\.y,q\.x\)\*2\./, 'no inline copy of the bunker\'s wave left');

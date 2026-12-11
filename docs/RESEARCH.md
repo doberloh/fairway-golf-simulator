@@ -34184,6 +34184,125 @@ the 4 wave, the bay, the ribbon and the template greens are step 3b's.
   on the paint), not on a strongly stretched green close to; the 18-hole
   shapes bench was not repeated; nothing was played by a person.
 
+#### Part 4, bunker, pond and green shapes: the metric green and three more kinds (step 3b)
+
+Generator 145, 10 December 2026; trimmed by the session to fit the week's
+usage (no ribbon, no template greens, the false front still not on the
+approach's heading; IDEAS.md).
+
+- **The distance in metres.** A green with a kind (`greenKind`; every
+  generated green) is measured by outline.js `greenFormDistance` and its
+  shader twin `greenFormDistG`: the outline's value F = r - size*e(angle)
+  in the stretched frame, divided by the length of its gradient in metres,
+  taken twice (once at the point, once at the foot it points to, the two
+  added). One pass left the collar up to 13% wider at a tight lobe (a 2 m
+  fringe, the worst generated oval); the ray-scaled measure the hazards
+  use would leave it 6% (aspect 1.4) to 8% (1.5) wider on a plain ellipse.
+  Measured along the outline's normal out to 2 m, widest over narrowest,
+  on 270 generated greens (one 18-hole course a landscape): oval 1.024,
+  three-lobe 1.014, peanut 1.010, kidney 1.026, boomerang 1.041, squared
+  1.022 (all under the 1.05 the brief set); at Green shape 100, 540 greens,
+  worst 1.034. At step 3a's measure the plain ellipse read 25% at aspect
+  1.25. The centre always reads inside (the angle's term is held at half
+  the edge's radius near it). The ground's shader pays one more texel read
+  and two evaluations of the green's wave for a green with a kind: **not
+  measured** (no frame job at this step).
+- **The cap**: elongation 1.7 (PLACED): ovals and three-lobes keep the
+  skeleton's .95 to 1.33 unclamped; peanut 1.35-1.6, boomerang 1.45-1.7,
+  kidney at least 1.2-1.35, squared at most 1.2 (all PLACED).
+- **The kinds** (every figure PLACED): kidney, a bend of .3-.45 of the long
+  half-axis (the sag at the frame's end half of that) and a bay of depth
+  .1-.15 on its inside, power 6 (half depth about 39 degrees either side);
+  boomerang (short shots, as the three-lobe), bend .55-.75, bay .04-.07;
+  squared, a fourth wave cos 4a of -.05 to -.08 (corners on the frame's
+  diagonals) and half the 2 wave. All three keep the skeleton's waves; the
+  bend and bay lean with the slider (caps .9 and .2), the 4 wave within the
+  old wave total. Weights in biomes.js: kidney 2 on the classic courses, 1
+  on park and resorts, .5 open; boomerang 1, 2 on resorts; squared 1.5
+  classic, 1 park, .5 resorts, 0 open. The bend is a parabola along the
+  long axis out to the outline's reach and straight past it (a shear: no
+  area). The fit also keeps every outline star-shaped (`greenFormBend`
+  `star`).
+- **Figures** (bench shapes, landAll, 75 courses of 9): mean green area
+  551 m2 (step 1: 551), per landscape 545, 549 or 556 m2 against step 1's
+  546 to 556, every one within 1%. 270 greens of one 18-hole course a
+  landscape: 160 ovals, 29 three-lobe, 20 peanut, 25 kidney, 20 boomerang,
+  16 squared. Tightest bend 2.51 m against the 2.5 m floor; bend over mean
+  radius least .25 (the floor), median .33; 151 of 675 greens at the floor.
+  Every invariant zero; `bench --tier quick --since` rules all clear.
+- **What moved besides the greens**: tests/smooth-edges (two desert and
+  formation edge checks: a lawn edge turning 33.2 degrees in a metre on
+  Desert Mountain course 2 hole 2 at 432 m; one step of 987 past 30
+  degrees on the semi-rough along a formation's foot) and tests/paths (a
+  2 m jog between two paths, piece 19) went red on the moved ground; out
+  of this step's scope (no edge or path change), left for the session.
+  tests/exotic-shapes' "turning the slider up actually changes the shape"
+  now reads the radius off the real outline in the green's stretched frame
+  (greenRadius exactly when there is no bend) and is red on heartland:
+  median 1.28 at 0, 1.59 at 30, 1.62 at 100 (needs 1.66). At 100 more
+  greens are boomerangs, whose bend shows little as radius and which the
+  bend floor eases (each 1.2-1.3); the window was not widened.
+- **Not done** (by the builder): no pictures, no frame job, nothing played.
+- **The session's read (10 December 2026, 4:42 to 5:52 pm).**
+  - **The slider test now counts the bend.** tests/exotic-shapes' measure
+    is the radius ratio times (1 + sag / greenSize), the sag being how far
+    the bend carries the green's end off its own line
+    (`|greenArc| * (greenSize * max(aspect, 1))^2 / 2`, outline.js
+    `greenHalfAcross`'s own figure); with no bend it is the old measure.
+    The 1.3x window is not widened; the test passes (6 of 6).
+  - **`npm run test:changed`, eight at a time:** 1,858 tests in 216
+    files, 1,847 pass, 10 fail. Five are the old ones by name ("Over the
+    water", "a steady golfer medals", "every spot is on ground its
+    challenge allows", "the Challenge Course has a hole for every
+    challenge", "no end stops just past a junction or a crossing"). **Five
+    are new on the moved ground and are HELD for step 7** (the part's
+    debts), because steps 4 to 6 move the same ground again:
+    tests/ragged-edges' formation test, "badlands hole 8 z 317.4: mown
+    21.5 m out on the rock" (seen in a picture from above: a fairway
+    bunker on the formation's foot; step 4's brief asks for no bunker on
+    shown rock); tests/smooth-edges' desert lawn test (Desert Mountain
+    seed 2, hole index 2, side 1: the lawn's edge turns 33.2 degrees in a
+    metre at 432 m, bound 30) and its ends test (1 of 987 steps past 30
+    degrees); tests/paths "the paths are one network" (piece 19, a 2 m
+    jog); tests/solid-colliders "a ball passing just outside a house's
+    wall does not touch it" (3 of 78 struck, the test allows 2; 4 of 4 in
+    the frozen 144 tree; the test's own note says the ground under the
+    landing decides it).
+  - **Fingerprint** silent after the builder's save; `npm run build`;
+    **smoke** `endless-round`, `challenge`, `no-late-shaders`,
+    `course-pieces-round`: 4 of 4 (223 s).
+  - **The wait is longer** (`tools/gen-time.mjs`, 18 holes, median of 3,
+    145 against the frozen 144 tree, run back to back twice): Classic
+    Parkland 9.62 and 9.69 s against 8.01 (+21%), Desert Mountain 11.43
+    and 11.52 against 10.33 (+12%). The two-pass metric distance is the
+    likely cost (every reader of a green's edge takes it); not traced.
+    Inside the owner's 30 seconds; noted, not chased.
+  - **Frames are slower on four of five tiers**
+    (`tools/frame-ab.mjs`, `bench/ab/6-144` against `bench/ab/6-145`,
+    three loads, 400 frames, tees 1, 4, 7 and the view from above; 5:20
+    to 5:52 pm, no game on the card), best-load line with the whole frame
+    in brackets: Classic Parkland Ultra +3.4% (+1.7), High +2.5% (+5.1),
+    Medium +4.9% (-3.3), Low +3.6% (-1.9), Phone -2.0% (-11.8); Desert
+    Mountain Ultra +4.6% (+4.2), Phone +1.4% (0.0). Not run a second
+    time: five separate runs agree on +2.5 to +4.9% on Ultra to Low,
+    which is past this machine's 2% scatter; Phone reads level. Under
+    piece 6's terms this is a slowdown that is not massive (PLACED at
+    10%): noted in the running total, not chased. Where to look at the
+    end of the piece: ground.js picks `greenFormDistG` by a ternary on
+    the pin texel's z, and a card may work out both arms for every ground
+    pixel; the form's distance is two passes of the outline's value.
+  - **Pictures looked at** (seed FAIRWAY, hooked build of this tree):
+    Classic Parkland hole 1 from behind its green beside the 144 build
+    (a rounded triangle became a kidney; flag and putting grid on the
+    paint; the collar one width), hole 2's green close to (a kidney, the
+    grid to its edge), the course from above (too high to tell the
+    outlines apart); Desert Mountain hole 6 from above (the band of rough
+    still runs the rock side); the Badlands hole 9 from above (the bunker
+    on the formation's foot, above). No boomerang was looked at: seed
+    FAIRWAY has none on the landscapes captured.
+  - **Not done:** the collar's 4% figure and the shapes bench are the
+    builder's runs, not repeated; nothing played by a person.
+
 ### Tee complexes
 
 **Types on real courses.**

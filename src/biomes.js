@@ -1875,10 +1875,13 @@ const TEE_MIX = {dmountain: TEE_MIX_DESERT, dresort: TEE_MIX_DESERT, seaside: TE
 // generated hole draws, weights only. Ovals everywhere and commonest; peanuts on long approaches,
 // a little more on the classic parkland and pines courses; three-lobed greens on short shots, a
 // little more on the resorts; fewest kinds on the open links and prairie. Every weight PLACED.
-const GREEN_MIX_PARK = {oval: 6, peanut: 2, threeLobe: 2};
-const GREEN_MIX_CLASSIC = {oval: 5, peanut: 3, threeLobe: 2};
-const GREEN_MIX_RESORT = {oval: 5, peanut: 2, threeLobe: 3};
-const GREEN_MIX_OPEN = {oval: 7, peanut: 2, threeLobe: 1};
+// Step 3b adds kidneys (most on the classic parkland and pines courses, the plan's table), boomerangs
+// on short shots (most on the resorts) and squared greens (a few, the classic courses; none on the
+// open links and prairie).
+const GREEN_MIX_PARK = {oval: 6, peanut: 2, threeLobe: 2, kidney: 1, boomerang: 1, squared: 1};
+const GREEN_MIX_CLASSIC = {oval: 5, peanut: 3, threeLobe: 2, kidney: 2, boomerang: 1, squared: 1.5};
+const GREEN_MIX_RESORT = {oval: 5, peanut: 2, threeLobe: 3, kidney: 1, boomerang: 2, squared: .5};
+const GREEN_MIX_OPEN = {oval: 7, peanut: 2, threeLobe: 1, kidney: .5, boomerang: 1, squared: 0};
 const GREEN_MIX = {parkland: GREEN_MIX_CLASSIC, southpines: GREEN_MIX_CLASSIC, northwoods: GREEN_MIX_CLASSIC,
  hiresort: GREEN_MIX_RESORT, flpalms: GREEN_MIX_RESORT, dresort: GREEN_MIX_RESORT, lowgulf: GREEN_MIX_RESORT,
  seaside: GREEN_MIX_OPEN, prairie: GREEN_MIX_OPEN};

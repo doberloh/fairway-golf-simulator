@@ -186,6 +186,26 @@ RULES_HISTORY.md, *The 1.0 work*.
   - **A design choice does not wait** (the same evening: "Yes, build
     first"): the recommended option is built and shown, the others named
     (*A change the outline does not cover*, above).
+- **Piece 6 is to be finished inside the week's usage** (the owner, 10
+  December 2026, with about a quarter of the week's allowance left: "Can
+  you please try to finish this piece with the usage we have left for the
+  week?"). Until the allowance resets (15 December 2026), and as the
+  session reads it, the owner's to overrule:
+  - **One builder a step, on a fixed budget** (150 tool calls) and a short
+    brief; a builder that stops short is followed by a fresh one, never
+    resumed. The session reads the report, runs the checks and the
+    pictures, and does not re-derive what the builder measured.
+  - **Scope is trimmed on the session's recommendation and shown**: what
+    is left out goes to IDEAS.md and is named on the work page, the
+    owner's to put back. The order is the rest of part 4, then part 5
+    (the difficulty steps), then part 6 (the drawing screen) only if
+    usage is left.
+  - **A test that goes red only because a step moved the ground under a
+    fixture** (an edge's turn a few degrees past its bound, a path stub,
+    a bounce) **is held for the part's last step**, named in the commit,
+    TODO and the work page, when later steps of the part move the same
+    ground again. It is made green before the part's gate. A fault that
+    belongs to the step itself is fixed in the step.
 - **A hole does not cut the natural ground back, at default settings**
   (the owner, 7 December 2026, on the work page: "C: Tees right; take that
   band away, wild ground right up to the mown grass (harder to play)"; the

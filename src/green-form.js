@@ -8,10 +8,10 @@
 // skeleton or of anything after it moves. The range never calls it, and a
 // built course never runs the generator.
 //
-// Everything here makes values the outline already carries (outline.js:
-// size, aspect, turn, the 2, 3 and 5 waves, the phase), so the ground shader,
-// the lie and the maps need no change: OUTLINE_GLSL and what renderer.js
-// writes per texel are untouched.
+// Everything here makes values the outline carries (outline.js: size, aspect,
+// turn, the 2, 3 and 5 waves, the phase; since step 3b the 4 wave, the bay and
+// the bend, which renderer.js writes to the shapes block's green texel), so
+// the lie, the maps and the paint all read the one outline.
 //
 // THE GREEN'S FRAME. outline.js stretches a green's local x by its aspect and
 // turns the local frame by `greenTurn` (its local z runs along (-sin t, cos t)
@@ -48,13 +48,18 @@ export const GREEN_FORM = {
  // whole of it at `offFull` yd or under, none at `offNone` or over, straight
  // between. PLACED.
  offMax: 30 * Math.PI / 180, offFull: 80, offNone: 200,
- // How long a green may be against its width through the aspect alone: the
- // collar (fringe, the mown surround, the pin's margin, the bunker's gap, all
- // measured off greenOutlineDistance, which divides across by the aspect and
- // never scales back to metres) is wider along the long axis by the aspect, so
- // 1.25 keeps it even to within 25% all round (PLACED; measured in
- // tests/green-form.test.mjs). Today's draw (.95 to 1.33) is clamped to it.
- aspectCap: 1.25,
+ // How long a green may be against its width through the aspect alone. At
+ // step 3a the collar (measured off a distance that divided across by the
+ // aspect and never scaled back) was wider along the long axis by the aspect,
+ // so the draw was capped at 1.25. Since step 3b a green with a kind is
+ // measured in metres all round (outline.js greenFormDistance) and the cap is
+ // the plan's range: the skeleton's own draw (.95 to 1.33) unclamped, the long
+ // kinds drawn longer (`long`, below), never over `aspectCap`. PLACED.
+ aspectCap: 1.7,
+ // The long kinds' elongation, [least, spread] (PLACED): a peanut 1.35 to 1.6,
+ // a boomerang 1.45 to 1.7, a kidney at least 1.2 to 1.35; a squared green at
+ // most `squareMax` (a square stretched far is a strip).
+ long: {peanut: [1.35, .25], boomerang: [1.45, .25], kidney: [1.2, .15]}, squareMax: 1.2,
  // Size by the approach (the plan's choice 5 (a)): the green's AREA times
  // 1 + (approach - areaRef)/areaYards, held to areaLo..areaHi, then divided by
  // the course's mean of the same so the course's mean area is kept. PLACED.
@@ -77,12 +82,16 @@ export const GREEN_FORM = {
  // higher, they lean further by the slider's own gain, capped at the old
  // total (GREEN_SHAPE.cap).
  wavesAt: 30,
+ // The most a bend (as a share of the long half-axis) and a bay may lean to at
+ // a high Green shape. PLACED; the fit's star test and bend floor hold the rest.
+ bendCap: .9, bayCap: .2,
 };
 
-// The kinds this step makes (3b adds the bend, the 4 wave and the bay).
-export const GREEN_KINDS = ['oval', 'peanut', 'three-lobe'];
+// The kinds (3a: oval, peanut, three-lobe; 3b adds kidney, boomerang and
+// squared, with the bend, the 4 wave and the bay of outline.js).
+export const GREEN_KINDS = ['oval', 'peanut', 'three-lobe', 'kidney', 'boomerang', 'squared'];
 // A landscape's `greens` record (biomes.js): weights only.
-export const GREEN_MIX_DEFAULT = {oval: 6, peanut: 2, threeLobe: 2};
+export const GREEN_MIX_DEFAULT = {oval: 6, peanut: 2, threeLobe: 2, kidney: 1, boomerang: 1, squared: 1};
 
 // THE BEND FLOOR, metres, for a green of `area` m2 at Green size `scale` %:
 // `bendRel` of its mean radius, never under `bendMin` scaled by the setting.
@@ -124,7 +133,9 @@ export function greenAreaFactors(planned) {
 export function greenKindOf(u, {par, approach, slider, mix}) {
  const G = GREEN_FORM, m = {...GREEN_MIX_DEFAULT, ...(mix || {})};
  const lean = clamp(slider ?? 30, 0, 100) / G.wavesAt, deep = approach > G.deep;
- const w = [['oval', m.oval], ['peanut', deep ? m.peanut * lean : 0], ['three-lobe', par === 3 || !deep ? m.threeLobe * lean : 0]];
+ // Step 3b: a kidney and a squared green anywhere; a boomerang on a short shot.
+ const w = [['oval', m.oval], ['peanut', deep ? m.peanut * lean : 0], ['three-lobe', par === 3 || !deep ? m.threeLobe * lean : 0],
+  ['kidney', m.kidney * lean], ['boomerang', par === 3 || !deep ? m.boomerang * lean : 0], ['squared', m.squared * lean]];
  const total = w.reduce((a, [, v]) => a + v, 0);
  if (!(total > 0)) return 'oval';
  let t = u * total;
@@ -134,19 +145,42 @@ export function greenKindOf(u, {par, approach, slider, mix}) {
 
 // THE FORM. `skeleton` is what holeLine drew (size, aspect, the three waves
 // already shaped by the slider as they always were, phase); `rand` the hole's
-// ':green-shape' stream. Always takes six draws, whatever the kind.
+// ':green-shape' stream. Always takes eight draws, whatever the kind (the
+// last two since step 3b).
 export function greenForm({par, yards, length, center, skeleton, slider, scale, areaFactor = 1, mix, rand}) {
  const G = GREEN_FORM;
- const uKind = rand(), uOff = rand(), uSide = rand(), u1 = rand(), u2 = rand(), u3 = rand();
+ const uKind = rand(), uOff = rand(), uSide = rand(), u1 = rand(), u2 = rand(), u3 = rand(), u4 = rand(), u5 = rand();
  const approach = approachYards(par, yards), deep = approach > G.deep;
  const kind = greenKindOf(uKind, {par, approach, slider, mix});
- // Long by the skeleton's own draw, clamped to the cap; which way by the shot.
- const a0 = skeleton.greenAspect ?? 1.17, e = clamp(Math.max(a0, 1 / a0), 1, G.aspectCap);
+ // Long by the skeleton's own draw (a long kind by its own), never over the
+ // cap; which way by the shot.
+ const a0 = skeleton.greenAspect ?? 1.17, l = G.long[kind];
+ let e = Math.max(a0, 1 / a0);
+ if (l) e = kind === 'kidney' ? Math.max(e, l[0] + l[1] * u4) : l[0] + l[1] * u4;
+ if (kind === 'squared') e = Math.min(e, G.squareMax);
+ e = clamp(e, 1, G.aspectCap);
  const aspect = deep ? 1 / e : e;
- let w2 = skeleton.greenWave2, w3 = skeleton.greenWave3, w5 = skeleton.greenWave5, phase = skeleton.phase;
+ let w2 = skeleton.greenWave2, w3 = skeleton.greenWave3, w5 = skeleton.greenWave5, w4 = 0, phase = skeleton.phase;
+ // Step 3b: the bend as a share of the long half-axis (the sag at the frame's
+ // end is half of it times that half-axis), and the bay's depth; signed by
+ // the side. The bay sits on the bend's inside (the concave side). PLACED.
+ let bendRel = 0, bay = 0;
+ const side = uSide < .5 ? -1 : 1;
  if (kind !== 'oval') {
-  const side = uSide < .5 ? -1 : 1;
-  if (kind === 'peanut') {
+  // The step 3b kinds keep the skeleton's own waves (already shaped by the
+  // slider, as an oval's are; half the 2 wave on a squared green) and add
+  // their own terms, which lean with the slider below.
+  if (kind === 'kidney') {
+   // A gentle bend with a dent on its inside: a kidney.
+   bendRel = side * (.3 + .15 * u5); bay = .1 + .05 * u1;
+  } else if (kind === 'boomerang') {
+   // A strong bend on a long frame, a slight dent on its inside.
+   bendRel = side * (.55 + .2 * u5); bay = .04 + .03 * u1;
+  } else if (kind === 'squared') {
+   // The 4 wave leads, its corners on the frame's diagonals; little 2 wave
+   // (MacKenzie's "square, flat greens" condemned: few, and kept soft).
+   w4 = -(.05 + .03 * u1); w2 *= .5;
+  } else if (kind === 'peanut') {
    // The 2 wave's low on the green's sides (local x, the short axis): a waist
    // across a long green. The 3 and 5 waves pinch the same side further, so
    // the waist is deeper on one side, and keep the 2 wave from owning the
@@ -157,10 +191,20 @@ export function greenForm({par, yards, length, center, skeleton, slider, scale, 
    w3 = .11 + .04 * u1; w5 = .025 + .02 * u2; w2 = side * (.02 + .03 * u3);
   }
   const k = shapeGain(slider, GREEN_SHAPE) / shapeGain(G.wavesAt, GREEN_SHAPE);
-  const sum = (Math.abs(w2) + Math.abs(w3) + Math.abs(w5)) * k;
-  const use = sum > GREEN_SHAPE.cap ? k * GREEN_SHAPE.cap / sum : k;
-  w2 *= use; w3 *= use; w5 *= use;
+  if (kind === 'peanut' || kind === 'three-lobe') {
+   const sum = (Math.abs(w2) + Math.abs(w3) + Math.abs(w5)) * k;
+   const use = sum > GREEN_SHAPE.cap ? k * GREEN_SHAPE.cap / sum : k;
+   w2 *= use; w3 *= use; w5 *= use;
+  } else {
+   // The skeleton's waves already lean; the 4 wave does, within the old total.
+   w4 = Math.sign(w4) * Math.min(Math.abs(w4) * k, Math.max(0, GREEN_SHAPE.cap - Math.abs(w2) - Math.abs(w3) - Math.abs(w5)));
+  }
+  // The bend and the bay lean with the slider too, within their own caps.
+  bendRel = clamp(bendRel * k, -G.bendCap, G.bendCap); bay = Math.min(bay * k, G.bayCap);
  }
+ // The bay's angle in the stretched frame: on the bend's inside (local +z
+ // for a positive bend on a frame long across, local +x on one long down).
+ const bayAngle = aspect >= 1 ? side * Math.PI / 2 : (side > 0 ? 0 : Math.PI);
  // A short approach's green may sit off the line, a long one's along it.
  const off = (uOff * 2 - 1) * G.offMax * clamp((G.offNone - approach) / (G.offNone - G.offFull), 0, 1);
  const front = approachTurn(par, length, center), turn = front + off;
@@ -170,15 +214,20 @@ export function greenForm({par, yards, length, center, skeleton, slider, scale, 
  // bends it about n*n times as hard, so at `lw` the 5 wave keeps lw^2, the 3
  // wave lw and the 2 wave lw^.5 -- the green keeps its character (which way it
  // is long, where its lobes are) and loses its wobble first.
+ // Step 3b: the 4 wave eased as lw^2 (it bends like the 5), the bend and the
+ // bay as lw; the bend in 1/m from its share of the long half-axis.
  const make = (lw, la) => {
-  const g = {greenAspect: Math.exp(Math.log(aspect) * la), greenWave2: w2 * Math.sqrt(lw), greenWave3: w3 * lw, greenWave5: w5 * lw * lw, phase};
+  const g = {greenKind: kind, greenAspect: Math.exp(Math.log(aspect) * la), greenWave2: w2 * Math.sqrt(lw), greenWave3: w3 * lw, greenWave5: w5 * lw * lw, phase,
+   greenWave4: w4 * lw * lw, greenBayDepth: bay * lw, greenBayAngle: bayAngle, greenArc: 0};
   g.greenSize = Math.sqrt(target / greenArea({...g, greenSize: 1}));
+  g.greenArc = bendRel * lw / (g.greenSize * Math.max(g.greenAspect, 1));
   return g;
  };
  // No sharp edges: the waves eased first (above), then the length, until every
- // bend passes the floor (the area held throughout, so the floor is fixed).
+ // bend passes the floor (the area held throughout, so the floor is fixed),
+ // and star-shaped (every ray from the centre crosses the edge once).
  const floor = greenBendFloor(target, scale) * 1.002;
- const ok = g => greenBend(g).tightest >= floor;
+ const ok = g => { const b = greenBend(g); return b.tightest >= floor && b.star !== false; };
  let g = make(1, 1);
  if (!ok(g)) {
   const fit = (f, test) => { let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (test(m)) lo = m; else hi = m; } return f(lo); };
@@ -193,5 +242,6 @@ export function greenForm({par, yards, length, center, skeleton, slider, scale, 
  // the lawn lost its rough beside the formation (tests/smooth-edges). It is step 3b's, with the
  // drop given an end; course-plan.js keeps the arithmetic for it.
  return {greenKind: kind, greenTurn: turn, greenFront: undefined, greenSize: g.greenSize, greenAspect: g.greenAspect,
-  greenWave2: g.greenWave2, greenWave3: g.greenWave3, greenWave5: g.greenWave5, phase, approach};
+  greenWave2: g.greenWave2, greenWave3: g.greenWave3, greenWave5: g.greenWave5, phase, approach,
+  greenWave4: g.greenWave4, greenArc: g.greenArc, greenBayAngle: g.greenBayAngle, greenBayDepth: g.greenBayDepth};
 }

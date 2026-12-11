@@ -3165,6 +3165,31 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         and template greens and the front on the heading are in IDEAS.md.
         RESEARCH, *Part 4 ...: greens turned and the first kinds (step
         3a)*.
+      - [ ] **Step 3b, the metric green and kidney, boomerang, squared
+        (generator 145).** Built and committed, not played (10 December
+        2026): a green with a kind measured in metres
+        (outline.js `greenFormDistance`, shader `greenFormDistG`, the
+        shapes block's green texel, -1 in the pin texel's z), the collar
+        within 5% all round, the aspect cap 1.7, three kinds by the bend,
+        the 4 wave and the bay. Run by the session: `test:changed` (1,858
+        tests; the five old failures and the five held below), the
+        fingerprint, a build, smoke `endless-round`, `challenge`,
+        `no-late-shaders` and `course-pieces-round` (4 of 4), pictures
+        (two kidney greens close to, paint and play agreeing; no
+        boomerang looked at). **Slower, noted, not chased:** the wait
+        +21% on Classic Parkland (9.7 s against 8.0) and +12% on Desert
+        Mountain; frames +2.5 to +4.9% on Ultra, High, Medium and Low,
+        level on Phone. **Red on the moved ground, HELD for step 7 (the
+        part's debts), each to be made green before the part's gate:**
+        tests/ragged-edges (a fairway bunker on a formation's foot,
+        Badlands FAIRWAY hole index 8; step 4 is asked to cure it),
+        tests/smooth-edges (a desert lawn edge turning 33.2 degrees in a
+        metre on Desert Mountain seed 2; one step of 987 past 30 degrees
+        at a hole's end), tests/paths "the paths are one network" (a 2 m
+        jog), tests/solid-colliders (3 of 78 shots past a house's wall
+        touch it, 2 allowed). tests/exotic-shapes' slider test now
+        counts a green's bend and passes. Owed: a play. RESEARCH, *Part 4 ...: the metric green and
+        three more kinds (step 3b)*.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

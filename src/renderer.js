@@ -21,6 +21,7 @@ import {SHORT_TEE_COLOUR} from './short-tees.js';
 // 2.5 m of fairway short-tees.js asks of the place on each side).
 const SHORT_MARKER_HALF=2;
 import {greenDistance} from './course.js';
+import {greenHasForm} from './outline.js';
 import {worldOf,biomeOf} from './biomes.js';
 import {clubhouseModel} from './clubhouse.js';
 import {roundSeason,seasonPalette} from './seasons.js';
@@ -1807,12 +1808,19 @@ export class GolfView{
   // ground: packed, it frees three of the sixteen WebGL guarantees, which is
   // what lets the floodlights cast shadows at all.
   // The shapes block (HOLE_ATLAS.shapes, a texel a hazard slot and one for the
-  // green) is left as the zeroed array has it until the steps that fill it.
+  // green): the hazard slots are left as the zeroed array has it until the
+  // steps that fill them. The green's texel, its last (piece 6, part 4, step
+  // 3b), is [bend, w4, bay angle, bay depth] for a green with a kind
+  // (outline.js greenHasForm), marked by -1 in the pin texel's third channel
+  // (which is the range's count of extra greens, never negative), so a plain
+  // oval with every term zero is still drawn by the metric distance. The
+  // range and a built hole write neither and draw exactly as before.
   const rows=this.world.holes.length,W=HOLE_ATLAS.width,holeData=new Float32Array(W*rows*4);
   const put=(hole,col,v)=>holeData.set(v,(hole*W+col)*4);
   for(const h of this.world.holes){
    if(h.greens)writeRangeGreens(h,(col,v)=>put(h.hole,col,v),{cups:HOLE_ATLAS.cups,greens:HOLE_ATLAS.greens,max:RANGE_GREENS});
-   else{const g=h.green??h.pin;put(h.hole,HOLE_ATLAS.cups,[g.x,g.z,h.greenSize,h.greenAspect]);put(h.hole,HOLE_ATLAS.cups+1,[h.pin.x,h.pin.z,0,h.greenTurn||0]);}
+   else{const g=h.green??h.pin,form=greenHasForm(h);put(h.hole,HOLE_ATLAS.cups,[g.x,g.z,h.greenSize,h.greenAspect]);put(h.hole,HOLE_ATLAS.cups+1,[h.pin.x,h.pin.z,form?-1:0,h.greenTurn||0]);
+    if(form)put(h.hole,HOLE_ATLAS.shapes+12,[h.greenArc??0,h.greenWave4??0,h.greenBayAngle??0,h.greenBayDepth??0]);}
    // An Architect hole's collection areas first (marked -1; architect.js), so a
    // bunker over one is painted after it and stays sand.
    // A bunker past the slots (`field`, surface-field.js) is painted from the

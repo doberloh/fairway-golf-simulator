@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {layoutCourse, greenDistance, greenRadius, greenPoint, greenRefineReach} from '../src/course.js';
 import {greenBend, greenArea, greenOutlineDistance, greenOutlinePoint, greenEdge, greenHalfAcross} from '../src/outline.js';
-import {GREEN_FORM, greenAreaFactors, approachYards, approachTurn, greenKindOf, greenBendFloor} from '../src/green-form.js';
+import {GREEN_FORM, GREEN_KINDS, greenAreaFactors, approachYards, approachTurn, greenKindOf, greenBendFloor} from '../src/green-form.js';
 import {planCourse, holeLine, rng} from '../src/course-plan.js';
 import {BIOME_KEYS, DEFAULT_COURSE} from '../src/settings-schema.js';
 
@@ -15,35 +15,35 @@ import {BIOME_KEYS, DEFAULT_COURSE} from '../src/settings-schema.js';
 const floorOf = h => greenBendFloor(greenArea(h), h.settings?.greenScale ?? 100);
 const layout = s => layoutCourse({holes: 18, ...s});
 
-// THE COLLAR BY ASPECT. greenOutlineDistance divides across by the aspect and
-// never scales back to metres, so everything measured off it (fringe, mown
-// surround, pin margin, bunker gap) is wider along the long axis. Measured here
-// on a plain oval (no waves, 13 m): the collar's real width along the outline's
-// normal, out to where the distance reads the fringe (2 m), its widest over its
-// narrowest. The cap is the aspect at which that stays within 25%.
-function collarSpread(aspect, waves = [0, 0, 0], size = 13, fringe = 2) {
- const g = {green: {x: 0, z: 0}, greenSize: size, greenAspect: aspect, greenWave2: waves[0], greenWave3: waves[1], greenWave5: waves[2], phase: .7};
+// THE COLLAR. Measured on a green's own outline: the collar's real width along
+// the outline's normal, out to where the distance reads the fringe (2 m), its
+// widest over its narrowest. Step 3a's distance divided across by the aspect
+// and never scaled back (25% at aspect 1.25, the old cap); since step 3b a
+// green with a kind is measured in metres (outline.js greenFormDistance) and
+// the collar is one width all round to within 5%, on every kind.
+function collarSpreadOf(g, fringe = 2, n = 360) {
+ const c = g.green ?? {x: 0, z: 0};
  let lo = Infinity, hi = 0;
- for (let i = 0; i < 360; i++) {
-  const a = i * Math.PI / 180, p = greenOutlinePoint(g, a, greenEdge(g, a));
+ for (let i = 0; i < n; i++) {
+  const a = i * 2 * Math.PI / n, p = greenOutlinePoint(g, a, greenEdge(g, a));
   const q = greenOutlinePoint(g, a + 1e-4, greenEdge(g, a + 1e-4));
   let nx = q.z - p.z, nz = -(q.x - p.x); const l = Math.hypot(nx, nz); nx /= l; nz /= l;
-  if (nx * p.x + nz * p.z < 0) { nx = -nx; nz = -nz; }
+  if (nx * (p.x - c.x) + nz * (p.z - c.z) < 0) { nx = -nx; nz = -nz; }
   let a0 = 0, a1 = fringe * 3;
   for (let k = 0; k < 40; k++) { const m = (a0 + a1) / 2; if (greenOutlineDistance(g, p.x + nx * m, p.z + nz * m) < fringe) a0 = m; else a1 = m; }
   lo = Math.min(lo, a0); hi = Math.max(hi, a0);
  }
  return hi / lo;
 }
+const collarSpread = (aspect, waves = [0, 0, 0], kind, size = 13) => collarSpreadOf({green: {x: 0, z: 0}, greenSize: size, greenAspect: aspect, greenWave2: waves[0], greenWave3: waves[1], greenWave5: waves[2], phase: .7, greenKind: kind});
 
-test('the collar by aspect: the cap keeps it even to within 25%', t => {
- const rows = [1, 1.1, 1.17, 1.25, 1.33, 1.5, 2, 2.5].map(a => [a, collarSpread(a), collarSpread(1 / a)]);
- t.diagnostic('aspect: collar widest/narrowest (long across | long down the line)');
- for (const [a, wide, deep] of rows) t.diagnostic(`${a.toFixed(2)}: ${wide.toFixed(3)} | ${deep.toFixed(3)}`);
- // With today's waves on top (the default's typical oval), for the record.
- t.diagnostic(`1.25 with waves .05/.08/.05: ${collarSpread(1.25, [.05, .08, .05]).toFixed(3)}`);
- assert.ok(collarSpread(GREEN_FORM.aspectCap) <= 1.25 + 1e-3);
- assert.ok(collarSpread(1 / GREEN_FORM.aspectCap) <= 1.25 + 1e-3);
+test('the collar by aspect: step 3a\'s measure against step 3b\'s metres, to the cap', t => {
+ const rows = [1, 1.1, 1.17, 1.25, 1.33, 1.5, 1.7, 2].map(a => [a, collarSpread(a), collarSpread(a, undefined, 'oval'), collarSpread(1 / a, undefined, 'oval')]);
+ t.diagnostic('aspect: collar widest/narrowest (no kind | a kind, long across | a kind, long down the line)');
+ for (const [a, old, wide, deep] of rows) t.diagnostic(`${a.toFixed(2)}: ${old.toFixed(3)} | ${wide.toFixed(3)} | ${deep.toFixed(3)}`);
+ t.diagnostic(`1.25 with waves .05/.08/.05: ${collarSpread(1.25, [.05, .08, .05]).toFixed(3)} | ${collarSpread(1.25, [.05, .08, .05], 'oval').toFixed(3)}`);
+ assert.ok(collarSpread(GREEN_FORM.aspectCap, undefined, 'oval') <= 1.05);
+ assert.ok(collarSpread(1 / GREEN_FORM.aspectCap, undefined, 'oval') <= 1.05);
 });
 
 test('the bend is the edge\'s own: a circle is its radius, an ellipse its ends', () => {
@@ -56,6 +56,16 @@ test('the bend is the edge\'s own: a circle is its radius, an ellipse its ends',
  let A = 0; const n = 4096, pts = Array.from({length: n}, (_, i) => greenOutlinePoint(g, i * 2 * Math.PI / n, greenEdge(g, i * 2 * Math.PI / n)));
  for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; A += p.x * q.z - q.x * p.z; }
  assert.ok(Math.abs(Math.abs(A) / 2 - greenArea(g)) < 1e-3 * greenArea(g));
+ // Step 3b: a bent green with a bay and a fourth wave (a bend is a shear: no area).
+ for (const extra of [{greenArc: .03, greenBayDepth: .12, greenBayAngle: 1.2, greenWave4: -.05}, {greenWave4: -.06}, {greenArc: -.05}]) {
+  const k = {...g, greenKind: 'kidney', ...extra};
+  let B = 0; const q = Array.from({length: n}, (_, i) => greenOutlinePoint(k, i * 2 * Math.PI / n, greenEdge(k, i * 2 * Math.PI / n)));
+  for (let i = 0; i < n; i++) { const p = q[i], r = q[(i + 1) % n]; B += p.x * r.z - r.x * p.z; }
+  assert.ok(Math.abs(Math.abs(B) / 2 - greenArea(k)) < 1e-3 * greenArea(k), JSON.stringify(extra));
+  // Its bend from its derivatives against a fine polygon's three-point circles.
+  let tight = Infinity; for (let i = 0; i < n; i++) { const a = q[(i + n - 1) % n], b = q[i], c = q[(i + 1) % n]; const ab = Math.hypot(b.x - a.x, b.z - a.z), bc = Math.hypot(c.x - b.x, c.z - b.z), ca = Math.hypot(a.x - c.x, a.z - c.z), cr = Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)); if (cr > 1e-12) tight = Math.min(tight, ab * bc * ca / (2 * cr)); }
+  assert.ok(Math.abs(tight - greenBend(k).tightest) < .02 * tight, `${JSON.stringify(extra)}: bend ${greenBend(k).tightest} against ${tight}`);
+ }
 });
 
 test('the half-width across the hole is the turned frame\'s, and size times aspect unturned', () => {
@@ -85,12 +95,17 @@ test('the area factors keep the course mean, and the approach reads the card', (
 });
 
 test('every generated green: a kind, turned to its approach, the aspect capped, no bend under its floor, star-shaped', t => {
- const kinds = {}, offs = {}; let n = 0, worst = Infinity;
+ const kinds = {}, offs = {}, collar = {}; let n = 0, worst = Infinity;
  for (const biome of BIOME_KEYS) {
   const {holes} = layout({biome, seed: 'FORM-' + biome});
   for (const h of holes) {
    n++;
-   assert.ok(['oval', 'peanut', 'three-lobe'].includes(h.greenKind), `${biome} ${h.hole}: kind ${h.greenKind}`);
+   assert.ok(GREEN_KINDS.includes(h.greenKind), `${biome} ${h.hole}: kind ${h.greenKind}`);
+   // Step 3b: the collar one width all round, to within 5%, on every kind.
+   const spread = collarSpreadOf(h, 2, 120);
+   collar[h.greenKind] = Math.max(collar[h.greenKind] ?? 0, spread);
+   assert.ok(spread <= 1.05, `${biome} hole ${h.hole + 1} (${h.greenKind}): collar widest over narrowest ${spread.toFixed(3)}`);
+   assert.ok(greenDistance(h, h.green.x, h.green.z) < 0, `${biome} hole ${h.hole + 1}: the centre on the green`);
    kinds[h.greenKind] = (kinds[h.greenKind] ?? 0) + 1;
    assert.ok(Number.isFinite(h.greenTurn), `${biome} ${h.hole}: turn`);
    assert.ok(h.greenAspect <= GREEN_FORM.aspectCap + 1e-9 && h.greenAspect >= 1 / GREEN_FORM.aspectCap - 1e-9, `${biome} ${h.hole}: aspect ${h.greenAspect}`);
@@ -116,7 +131,8 @@ test('every generated green: a kind, turned to its approach, the aspect capped, 
  }
  t.diagnostic(`${n} greens: ${JSON.stringify(kinds)}, tightest bend ${worst.toFixed(2)} m`);
  for (const [k, v] of Object.entries(offs)) t.diagnostic(`${k}: ${v.n}, mean wave total ${(v.waves / v.n).toFixed(3)}, mean elongation ${(v.aspect / v.n).toFixed(3)}, with an inward bend ${v.waist}`);
- for (const k of ['oval', 'peanut', 'three-lobe']) assert.ok(kinds[k] > 0, `no ${k}`);
+ t.diagnostic(`collar widest over narrowest, worst by kind: ${JSON.stringify(Object.fromEntries(Object.entries(collar).map(([k, v]) => [k, +v.toFixed(3)])))}`);
+ for (const k of GREEN_KINDS) assert.ok(kinds[k] > 0, `no ${k}`);
 });
 
 test('at Green shape 0 every green is an oval, turned; higher, more kinds', () => {

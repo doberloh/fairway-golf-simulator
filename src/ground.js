@@ -981,7 +981,11 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // greens skip it and draw exactly as before.
  // The arithmetic is outline.js's (OUTLINE_GLSL greenDistG, the CPU's
  // greenOutlineDistance).
- float greenD=greenDistG(p-cup,holeTexel(10.,row).w,cupInfo.z,cupInfo.w,info.y,outline.yzw);
+ // A green with a kind (piece 6, part 4, step 3b; renderer.js writes -1 in the pin texel's third
+ // channel for one): measured in metres all round, with its fourth wave, bay and bend from its
+ // texel at the end of the shapes block (OUTLINE_GLSL greenFormDistG, the CPU's greenFormDistance).
+ // Every other green (the range's, a built hole's) takes the old call, untouched.
+ float greenD=holeTexel(10.,row).z<0.?greenFormDistG(p-cup,holeTexel(10.,row).w,cupInfo.z,cupInfo.w,info.y,outline.yzw,holeTexel(${HOLE_ATLAS.shapes+12}.,row)):greenDistG(p-cup,holeTexel(10.,row).w,cupInfo.z,cupInfo.w,info.y,outline.yzw);
  // The range's other greens (HOLE_ATLAS.greens): nearest edge wins, the same
  // rule as greenDistance on the CPU, and the nearest cup is the one cut.
  vec2 cupAt=pin;float extraGreens=holeTexel(10.,row).z;

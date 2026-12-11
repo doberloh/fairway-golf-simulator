@@ -14,7 +14,7 @@ import {layoutHoles} from './hole-finder.js';
 import {moved} from './land-shape.js';
 import {buildRange,rangeContour} from './range.js';
 import {clamp} from './physics.js';
-import {greenEdge,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,greenReach,greenHalfAcross,outlineProfile,outlineMetric,outlineInside,outlinePoint} from './outline.js';
+import {greenEdge,greenHasForm,greenFormDistance,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,greenReach,greenHalfAcross,outlineProfile,outlineMetric,outlineInside,outlinePoint} from './outline.js';
 import {greenForm,greenAreaFactors} from './green-form.js';
 import {DEFAULT_COURSE as SCHEMA_DEFAULTS} from './settings-schema.js';
 import {routePaths,pathIndex,linkBuilding,pathTouches,pathClearance,findBridges} from './paths.js';
@@ -1129,7 +1129,9 @@ export function generateCourse(settings={},hole=0,found){
  const form=s.range?{...line,greenTurn:undefined,greenFront:undefined,greenKind:undefined}:greenForm({par,yards:planned.yards,length,center,skeleton:line,
   slider:s.greenShape,scale:s.greenScale,areaFactor:greenAreaFactors(plan.holes)[hole%s.holes],
   mix:bio.greens,rand:random(s.seed+':green-shape:'+hole)});
- const {greenSize:drawnGreen,greenAspect,greenWave2,greenWave3,greenWave5,phase,greenTurn,greenFront,greenKind}=form;
+ const {greenSize:drawnGreen,greenAspect,greenWave2,greenWave3,greenWave5,phase,greenTurn,greenFront,greenKind,greenWave4,greenArc,greenBayAngle,greenBayDepth}=form;
+ // Step 3b's terms (outline.js): one object for every check below that asks for the green's shape.
+ const greenFormFields={greenKind,greenWave4,greenArc,greenBayAngle,greenBayDepth};
  // Each edge is an independent, smooth random field. No outline/profile catalogue.
  const widthTrend=(rng()-.5)*1.8;
  const makeEdge=()=>{const count=4+Math.floor(rng()*5),knots=[0,...Array.from({length:count-2},(_,i)=>(i+1+(rng()-.5)*.65)/(count-1)),1],trend=widthTrend+(rng()-.5)*.65,base=.85+rng()*.35,values=knots.map(u=>clamp(base+trend*(u-.5)+(rng()-.5)*1.05,.42,1.85));return{knots,values};};
@@ -1257,7 +1259,7 @@ export function generateCourse(settings={},hole=0,found){
    }
    if(!ok)continue;
   }
-  const greenGuide={green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn};
+  const greenGuide={green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,...greenFormFields};
   if(boundary.some(q=>greenDistance(greenGuide,q.x,q.z)<s.fringe+5||Object.values(tees).some(t=>Math.hypot(q.x-t.x,q.z-t.z)<12)))continue;
   if(!ponds.some(q=>boundary.some(v=>insideOval(v.x,v.z,q,5))||insideOval(q.x,q.z,p,5)))ponds.push(p);
  }
@@ -1277,11 +1279,11 @@ export function generateCourse(settings={},hole=0,found){
   // ends up the intended distance off the fringe rather than eating into it.
   {const even=spreadHarmonics([b.wave2,b.wave3],s.bunkerShape);
    const k=shapeGain(s.bunkerShape,BUNKER_SHAPE),sum=even.reduce((a,w)=>a+Math.abs(w),0);
-   const use=sum>1e-6?Math.min(k,BUNKER_SHAPE.cap/sum):1;b.wave2=even[0]*use;b.wave3=even[1]*use;}if(greenSide){const a=Math.atan2(z-green.z,(x-green.x)/greenAspect),target=s.fringe+s.bunkerGap+.04;let lo=0,hi=90;for(let j=0;j<16;j++){const radius=(lo+hi)/2;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;let gap=Infinity;for(let k=0;k<64;k++){const q=ovalRadius(b,k*Math.PI/32);gap=Math.min(gap,greenDistance({green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn},b.x+q.x,b.z+q.z));}if(gap<target)lo=radius;else hi=radius;}const radius=hi;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;x=b.x;z=b.z;}if(!Object.values(tees).some(t=>Math.hypot(t.x-x,t.z-z)<Math.max(rx,rz)+11)&&!ponds.some(p=>insideOval(x,z,p,Math.max(rx,rz)+3))&&!bunkers.some(p=>insideOval(x,z,p,Math.max(rx,rz)+2)))bunkers.push(b);
+   const use=sum>1e-6?Math.min(k,BUNKER_SHAPE.cap/sum):1;b.wave2=even[0]*use;b.wave3=even[1]*use;}if(greenSide){const a=Math.atan2(z-green.z,(x-green.x)/greenAspect),target=s.fringe+s.bunkerGap+.04;let lo=0,hi=90;for(let j=0;j<16;j++){const radius=(lo+hi)/2;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;let gap=Infinity;for(let k=0;k<64;k++){const q=ovalRadius(b,k*Math.PI/32);gap=Math.min(gap,greenDistance({green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,...greenFormFields},b.x+q.x,b.z+q.z));}if(gap<target)lo=radius;else hi=radius;}const radius=hi;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;x=b.x;z=b.z;}if(!Object.values(tees).some(t=>Math.hypot(t.x-x,t.z-z)<Math.max(rx,rz)+11)&&!ponds.some(p=>insideOval(x,z,p,Math.max(rx,rz)+3))&&!bunkers.some(p=>insideOval(x,z,p,Math.max(rx,rz)+2)))bunkers.push(b);
  }
  let routeLength=0;for(let z=0;z<length;z+=1){const next=Math.min(length,z+1);routeLength+=Math.hypot(center(next)-center(z),next-z);}
 
- const h={greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,greenFront,greenKind,leftEdge,rightEdge,fairwayStart,mowStart,tees,turnFraction,routeLength,settings:s,bio,par,length,tee,green,bounds,center,width:z=>Math.max(leftWidth(z),rightWidth(z)),leftWidth,rightWidth,ponds,bunkers,seed:s.seed,hole,phase,doglegAngle:angle,turns};
+ const h={greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,greenFront,greenKind,greenWave4,greenArc,greenBayAngle,greenBayDepth,leftEdge,rightEdge,fairwayStart,mowStart,tees,turnFraction,routeLength,settings:s,bio,par,length,tee,green,bounds,center,width:z=>Math.max(leftWidth(z),rightWidth(z)),leftWidth,rightWidth,ponds,bunkers,seed:s.seed,hole,phase,doglegAngle:angle,turns};
  if(found){h.teeBase=found.teeBase;h.greenBase=found.greenBase;h.patches=found.patches;h.forced=found.forced;if(par3Mow)h.par3Mow=par3Mow;}
  // A PAR 3 WITH NO FAIRWAY ('none'): its turf starts at the front of the green's collar on the
  // centre line (the fringe's outer edge), so everything that reads `mowStart` as "where the turf
@@ -2167,6 +2169,9 @@ function rangeGreensShape(h,p,y,base,fringe){
 // on the layout, so no Math.hypot anywhere in it (PROJECT_HANDOFF, *NO Math.hypot ON THE LAYOUT
 // PATH*): `greenGap` is greenDistance with a square root.
 export function greenGap(hole,x,z){
+ // A green with a kind (step 3b, generator 145) is measured by outline.js's own metric distance,
+ // which takes no Math.hypot.
+ if(greenHasForm(hole))return greenFormDistance(hole,x,z);
  // Turned into the green's own frame first, as greenOutlineDistance does (generator 144: every
  // generated green is turned to its approach); skipped with no turn.
  const c=hole.green,t=hole.greenTurn;let ux=x-c.x,uz=z-c.z;

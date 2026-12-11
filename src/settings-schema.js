@@ -993,7 +993,18 @@ export const SCHEMA_VERSION=52;
 //     the rock's cap (course.js `lawnMeet`, a 10 m disc, after the bake). The fingerprint now hashes the green's shape fields
 //     (aspect, waves, phase, turn, kind), so every hash moves once for that line as well as for
 //     the ground. No skeleton draw moves. The range and built courses do not move, to the bit.
-export const GENERATOR_VERSION=144;
+// 145: piece 6, part 4, step 3b: a green of a kind is measured in metres all round, and three more
+//     kinds. Its distance (outline.js `greenFormDistance`, the shader's `greenFormDistG`) is the
+//     outline's value over its gradient, taken twice, so the fringe, the collar, the pin's margin
+//     and the bunker's gap are one width round the long axis and the short (within 5%; it was
+//     up to 25% at the old 1.25 cap); so the aspect cap is lifted to 1.7, the skeleton's own draw
+//     (.95 to 1.33) unclamped and the long kinds drawn longer. Kidney (a bend with a dent on its
+//     inside), boomerang (a strong bend on a long frame, short shots) and squared (a fourth wave)
+//     join oval, peanut and three-lobe, by the landscape's `greens` weights; two more draws from
+//     the green's own stream. The bend floor holds every kind, and the fit also keeps every
+//     outline star-shaped. The fingerprint hashes the fourth wave, the bend and the bay. The
+//     range and built courses do not move, to the bit (no kind: the old arithmetic).
+export const GENERATOR_VERSION=145;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
@@ -1223,7 +1234,7 @@ export const SETTINGS=[
  {key:'mowGreen',category:'turf',kind:'choice',options:MOW_STYLES,names:MOW_NAMES,def:'diamonds',label:'Green mowing',tip:'How the greens are cut: straight stripes, a checkerboard or diamonds. Looks only; the ball rolls the same.'},
  {key:'fringe',category:'turf',kind:'range',min:0,max:6,step:.25,unit:' m',def:2,label:'Green fringe width',tip:'The closely mown collar around each green.'},
  {key:'semiRough',category:'turf',kind:'range',min:0,max:15,step:.5,unit:' m',def:6,label:'Semi-rough width',tip:'The intermediate cut between fairway and rough.'},
- {key:'greenShape',category:'turf',kind:'range',min:0,max:100,step:5,unit:'%',def:30,label:'Green shape',short:'Irregularity',tip:'How far a green departs from an oval. At 0 every green is an oval, turned to face the shot in. From the default up, some greens take other kinds: a peanut with a pinched waist on a long approach, three soft lobes on a short one; higher, more of them, and every outline more irregular. Raising it also EVENS OUT the waves that make the outline, so no single one takes over — letting one dominate is what turns a green into a clean three-lobed flower rather than a golf green. Edges stay gently curved at any setting.'},
+ {key:'greenShape',category:'turf',kind:'range',min:0,max:100,step:5,unit:'%',def:30,label:'Green shape',short:'Irregularity',tip:'How far a green departs from an oval. At 0 every green is an oval, turned to face the shot in. From the default up, some greens take other kinds: a peanut with a pinched waist on a long approach, three soft lobes or a bent boomerang on a short one, a kidney curled round a dent, now and then a squared green; higher, more of them, and every outline more irregular. Raising it also EVENS OUT the waves that make the outline, so no single one takes over — letting one dominate is what turns a green into a clean three-lobed flower rather than a golf green. Edges stay gently curved at any setting.'},
  {key:'greenScale',category:'turf',kind:'range',min:60,max:160,step:5,unit:'%',def:100,label:'Green size',short:'Size',tip:'How big the putting surfaces are. At 100% a typical green is about 6,000 square feet, the size of an average American green; at 160% about 14,000, the sprawling greens of a links; at 60% about 2,000, as small as the smallest famous greens. The slopes on a green grow and shrink with it, so a bigger green is not a steeper one.'},
  {key:'bunkerShape',category:'turf',kind:'range',min:0,max:100,step:5,unit:'%',def:30,label:'Bunker shape',short:'Irregularity',tip:'How ragged the outline of a bunker is. Low is a smooth oval; high gives waisted and lobed sand. Green-side bunkers are re-fitted to the green after shaping, so they keep the gap they are told to leave whatever this is set to.'},
  {key:'greenDifficulty',category:'turf',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Green slope & difficulty',tip:'Slope and contour on the putting surfaces. At 0 greens are level; higher settings add tilts, rolls, ridges, tiers and bowls, each green with a character of its own. The top of the range is severe: championship relief, with tier faces well past ten per cent.',

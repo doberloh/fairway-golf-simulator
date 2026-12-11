@@ -71,9 +71,12 @@ const CASES = {
  // (the heading cost a desert lawn its rough; green-form.js) and dropped path pieces cut back to
  // one point (paths.js): moved once more, still 144, the seven ranges held. Was 4fcb0a1242f02022,
  // d00875194a5cf36f, 33925a616d31342e.
- '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), '0aaead40cc92ccb1'],
- '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), '3248c1d63e42f31b'],
- 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), '95ecaa9b5adef793'],
+ // Generator 145 (step 3b: a green with a kind measured in metres; kidney, boomerang and squared
+ // greens) moved them again: every green's collar and the ground round it; the seven ranges held.
+ // Was 0aaead40cc92ccb1, 3248c1d63e42f31b, 95ecaa9b5adef793.
+ '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), '68b47fd51444f547'],
+ '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), '9efd9da98a910e8f'],
+ 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), '2da90c22bd675695'],
 };
 
 for (const [name, [settings, want]] of Object.entries(CASES)) {
