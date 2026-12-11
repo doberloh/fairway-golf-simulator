@@ -3328,7 +3328,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       draws every schema field). `src/difficulty.js` scales the existing
       sliders (fairway width, green size, green slopes, bunkers per hole,
       pond frequency, woods setback, trees close to greens) and three
-      constants (bunker depth, `POND_KEEP`, the carry's score), turns the
+      constants (bunker depth and the carry's score; a third, on
+      `POND_KEEP`, squared the pond step and was taken out in part 5b),
+      turns the
       rough border on for the two easy steps, and offers no carry pond
       short of a green on them. Standard hands the settings back
       untouched: the fingerprint is silent. Every factor PLACED
@@ -3352,9 +3354,14 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       pictures show three unlike layouts); and so the ladder is not
       monotone on every lever on one seed (RESEARCH, the ladder):
       Championship has no more bunkers than Tough, ponds are lumpy.
-      Built as it is on the session's recommendation; the option not
-      taken is to find the holes once, at Standard, and only then apply
-      the step.
+      This was not chosen: it was found in the pictures, after the
+      step was built, and is shown to the owner as found; the other way
+      is to find the holes once, at Standard, and only then apply the
+      step. **Part 5b (11 December):** a course on a step reloads as
+      the same course from a saved course and a code (what is stored is
+      the player's own settings, `playerSettings`; tested); the pond
+      lever no longer applies twice; the ladder over the bench's
+      courses is in RESEARCH, *Course difficulty*.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

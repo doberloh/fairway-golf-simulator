@@ -1235,7 +1235,7 @@ export function generateCourse(settings={},hole=0,found){
  // the default 35% (PLACED: about the count before generator 108's loss, and about the share of
  // holes the setting's own figure names), rising with the setting to every hole from 54%. A
  // landscape with its own `pondShare` is already thinned above and is left alone.
- const pondKeep=!pondSite||bio.pondShare!=null||random(s.seed+':pond-keep:'+hole)()<POND_KEEP*(s.tuned?.pondKeep??1)*s.water/35;
+ const pondKeep=!pondSite||bio.pondShare!=null||random(s.seed+':pond-keep:'+hole)()<POND_KEEP*s.water/35;
  // The hole's pond kind (step 8, generator 149): drawn once, on its own stream, so no other draw moves.
  const pondKind=pondSite&&par>3?random(s.seed+':pond-kind:'+hole):null,pondLarge=!!pondKind&&pondKind()<POND_LARGE;
  // (A hole that does not keep them still runs every try and drops the pond at the end, so the

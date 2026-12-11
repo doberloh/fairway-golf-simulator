@@ -35151,7 +35151,19 @@ by the factor below and clamps it to the schema's bounds (rounded where the
 setting is a whole number). Applied where settings enter generation
 (`generateWorldSteps`, `layoutCourse`, `generateCourse`; a stepped object
 carries `tuned` and is not stepped twice); the range and built courses are
-never stepped. **Every factor is PLACED** (the session's, 11 December 2026):
+never stepped. **What is stored or sent is the player's own settings, never
+the stepped copy** (part 5b): a world's `settings` are the stepped copy, and
+`tuned` is no schema field, so a store that keeps schema keys only (a saved
+course, a course code) would have dropped it and stepped the course twice on
+reload. The game stores its own unstepped settings; anything that stores from
+a world (the frozen course's record, freeze.js) reads `playerSettings`, which
+puts back the player's values the step moved (kept in `tuned.asked`).
+tests/difficulty.test.mjs regenerates a Tough and a Beginner course from a
+saved course and a code and finds the same ground. **The pond lever is the
+Pond frequency slider alone** (part 5b): the share of holes keeping a sited
+pond (`POND_KEEP`) already scales with `water/35`, so the first build's own
+factor on it squared the step (Classic Parkland FAIRWAY: 1 pond at Standard,
+6 at Tough, 9 at Championship); it was taken out. **Every factor is PLACED** (the session's, 11 December 2026):
 about 1.3 of Standard in the easy direction on Beginner, Casual half-way,
 Tough and Championship the mirror (1/1.15 and 1/1.3 for a size). It is not
 fitted to the rating manual above; the manual's easy and hard values ([I]:
@@ -35166,15 +35178,18 @@ landing zone 41 to 50 m easy, 23 to 27 m hard) bracket the fairway's 49 m and
 | Bunkers per hole (`bunkerCount`, rounded) | x0.6 | x0.8 | 1 | x1.2 | x1.4 |
 | Bunker depth (`b.dig ?? 1.05` m) | x0.7 | x0.85 | 1 | x1.15 | x1.3 |
 | Pond frequency (`water`) | x0.7 | x0.85 | 1 | x1.15 | x1.3 |
-| Share keeping a sited pond (`POND_KEEP`) | x0.7 | x0.85 | 1 | x1.15 | x1.3 |
 | The carry's 1.5 m score | x0 | x0.5 | 1 | x2 | x3 |
 | Carry station short of the green | off | off | on | on | on |
 | Rough border (`roughBorder`) | on | on | player's | player's | player's |
 | Woods setback (`woodsSetback`) | x1.3 | x1.15 | 1 | x0.87 | x0.77 |
 | Trees close to greens (`greenTrees`) | x0.7 | x0.85 | 1 | x1.15 | x1.3 |
 
-**The ladder** (`node tools/difficulty-ladder.mjs`; 9 holes, seed S1, the
-world's own surface on a 2 m grid; sand includes Seaside's dunes and beach):
+**The ladder on one seed** (the first build, before part 5b took the second
+pond factor out, so its Ponds column is the squared one; `node
+tools/difficulty-ladder.mjs`; 9 holes, seed S1, the world's own surface on a
+2 m grid; sand includes Seaside's dunes and beach). One seed cannot tell a
+lever's direction, since each step finds its holes afresh; the ladder over the
+bench's courses, below it, is the one to read:
 
 | Landscape | Step | Fairway m2 | Green m2/hole | Bunkers | Sand m2 | Ponds | Carries |
 |---|---|---|---|---|---|---|---|
@@ -35209,14 +35224,50 @@ Parkland): 0.73, 0.89, 1.05, 1.21 and 1.37 m. Wired and not yet seen moving in
 a world: green slopes, the woods' setback, trees by the greens and the rough
 border. Pond
 counts move in whole tries (`round(water/27)`: one try a hole from Beginner to
-Tough at the 35% default, two on Championship), so the keep share does most of
-the work. Seaside's Tough fairway (130,228 m2, above Standard's) is on S1
+Tough at the 35% default, two on Championship). Seaside's Tough fairway (130,228 m2, above Standard's) is on S1
 alone: on S2 the five steps read 114,152, 108,316, 101,560, 75,708 and
 76,724, in order bar the last two; most likely the links' shared fairways
 joining on that routing (not checked). Seaside's sand is mostly dunes, so its
 column says little about bunkers.
 
-**The session's read (11 December 2026, 3:18 to 4:20 am, no game on the
+**The ladder over the bench's courses** (part 5b, 11 December 2026, after the
+second pond factor was taken out; `node tools/bench.mjs shapes --tier landAll
+--set difficulty=<step> --set water=35`: 75 courses of 9 holes, every
+landscape and Badlands on seeds S1 to S5, 675 holes; rules all clear on every
+step; logs local in bench/shots/p5b/). Bunkers and sand are the bunkers the
+generator laid (not dunes); hole ponds are the ponds a hole sited (large lakes,
+about 70 on every step, apart); a carry is a pond on the line from the back tee
+to the green. The bench reads no fairway area.
+
+| Step | Bunkers a hole | Sand m2 a hole | Hole ponds | Ponds within 40 m of a landing | Tee-to-green carries | Green m2 (mean) |
+|---|---|---|---|---|---|---|
+| Beginner | 1.44 | 311 | 94 | 91 | 7 | 936 |
+| Casual | 1.92 | 407 | 107 | 85 | 4 | 732 |
+| Standard | 2.25 | 483 | 190 | 166 | 48 | 554 |
+| Tough | 2.49 | 527 | 256 | 224 | 82 | 420 |
+| Championship | 2.32 | 478 | 343 | 295 | 92 | 327 |
+
+Green size, hole ponds and ponds by a landing run the right way over the five
+steps (Casual's ponds by a landing, 85, one under Beginner's 91, are level);
+carries run the right way but for Casual's 4 against Beginner's 7 (both steps
+take the carry station away, so what is left is chance). **Bunkers do not:
+Championship lays fewer than Tough** (1,563 against 1,679, sand 478 against
+527 m2 a hole), though it asks for more (7 a hole at the most against 6).
+**Why, checked:** a bunker is refused where it would lie in a pond, and the
+ponds are placed first; Championship's extra ponds take the fairway bunkers'
+places (757 fairway bunkers against Tough's 834; greenside 806 against 845).
+Championship with its pond frequency set so its stepped value matches Tough's
+(`--set water=31`: 261 hole ponds against Tough's 256) lays 1,806 bunkers, 968
+of them in the fairway, above Tough. Counted together, bunkers and hole ponds
+are level from Tough to Championship (1,935 and 1,906): on the hardest step
+water takes bunkers' places rather than adding to them. Not fixed: a second try for a refused
+bunker would draw from the hole's seeded stream and could only be had off
+Standard; the session's to decide. Greenside bunkers stop rising after
+Standard (813, 845, 806, and 838 with Tough's ponds): smaller greens leave
+less edge for more bunkers, which the overlap rule then refuses (not
+measured apart).
+
+**The session's read (11 December 2026, 3:18 to 4:03 am, no game on the
 card).** The gate for part 4's step 8 and this part, on the one tree:
 fingerprint silent; build; the whole test run, 2,490 tests in 311 files, 2,488
 pass, 1 fail (tests/smooth-edges' desert lawn test, known since generator

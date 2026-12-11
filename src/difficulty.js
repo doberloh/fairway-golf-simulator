@@ -9,8 +9,7 @@
 // a whole-number setting). The separate sliders stay for fine tuning: they set the Standard value
 // a step scales.
 //
-// Where a lever has no setting (how deep a bunker is dug, the share of holes that keep a sited
-// pond, the carry pond short of a green) the step's factor rides on the settings as `tuned`, read
+// Where a lever has no setting (how deep a bunker is dug, the carry pond short of a green) the step's factor rides on the settings as `tuned`, read
 // in course.js as `s.tuned?.x ?? 1`. `tuned` is also the mark that the settings were already
 // stepped: generateWorldSteps, layoutCourse and generateCourse all pass their settings through
 // here, and nest, so a course is stepped once however it is entered. It is a plain key (not a
@@ -45,8 +44,9 @@ export const DIFFICULTY_LEVERS=Object.freeze({
 // Constants with no slider, handed to course.js through `tuned`.
 export const DIFFICULTY_CONSTANTS=Object.freeze({
  bunkerDig:{easy:'down',f:[.7,.85,1,1.15,1.3]},          // how deep a bunker is dug (b.dig ?? 1.05 m)
- pondKeep: {easy:'down',f:[.7,.85,1,1.15,1.3]},          // POND_KEEP, the share of holes keeping a sited pond
- carry:    {easy:'down',f:[0,.5,1,2,3]},                 // the 1.5 m score a pond the shot in carries earns
+ // No factor on POND_KEEP (the share of holes keeping a sited pond): course.js already scales it by
+ // `s.water/35`, and `water` has taken the step's factor, so a second one squared it (part 5b).
+ carry:   {easy:'down',f:[0,.5,1,2,3]},                 // the 1.5 m score a pond the shot in carries earns
 });
 // The carry pond that bites the fairway short of a green: not offered on the two easy steps.
 export const CARRY_STATION=Object.freeze([false,false,true,true,true]);
@@ -76,6 +76,24 @@ export function applyDifficulty(settings){
   out[key]=Math.min(bound(f.max,out),Math.max(bound(f.min,out),x));
  }
  if(k.roughBorder)out.roughBorder=true;
- out.tuned={step,bunkerDig:k.bunkerDig,pondKeep:k.pondKeep,carry:k.carry,carryStation:k.carryStation};
+ // `asked`: the player's own value of every key the step moved, so the player's settings can be
+ // had back from a stepped copy (playerSettings).
+ const asked={};
+ for(const key of [...Object.keys(DIFFICULTY_LEVERS),'roughBorder'])if(out[key]!==s[key])asked[key]=s[key];
+ out.tuned={step,bunkerDig:k.bunkerDig,carry:k.carry,carryStation:k.carryStation,asked};
  return out;
+}
+
+// THE PLAYER'S SETTINGS FROM A STEPPED COPY (piece 6, part 5b). A world's `settings` (and a hole's)
+// are the stepped copy the generator used: scaled sliders, `difficulty` still named, and `tuned`.
+// What is stored or sent (a saved course, a course code, a saved round, a frozen course's record,
+// a room) must be the player's own settings, never the stepped copy: `tuned` is not a schema field,
+// so a store that keeps only schema keys would drop it and the step would be applied twice on
+// reload. Anything that stores from a world reads it through here. Unstepped settings come back
+// as they are.
+export function playerSettings(settings){
+ const t=settings?.tuned;
+ if(!t||typeof t!=='object')return settings;
+ const {tuned,...rest}=settings;
+ return {...rest,...(t.asked||{})};
 }

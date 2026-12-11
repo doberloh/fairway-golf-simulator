@@ -28,6 +28,7 @@
 //    taken over.
 import {greenPoint, greenRadius, ovalRadius, teePad, TEE_PAD, TEE_ROUND, TEE_APRON, TEE_APRON_SCALE, collarOf, fairwayWidth} from './course.js';
 import {trunkRadius} from './physics.js';
+import {playerSettings} from './difficulty.js';
 import {hazardHasShape, outlineReach, outlineMetric} from './outline.js';
 import {GROUND_PLANTS} from './species.js';
 import {GROUND_KINDS} from './grounds.js';
@@ -179,7 +180,7 @@ export function freezeWorld(w, {name = 'Frozen course', onStep = () => {}} = {})
  return {type: 'built', name, landscape: s.biome, designer: 'classic', halfX: w.halfX, halfZ: w.halfZ,
   fringe: s.fringe, semiRough: s.semiRough, sea: w.bio.sea ? {level: w.waterLevel} : null,
   land, patches, surfaces, water, creeks, holes, trees: new Float32Array(trees), treeKinds: kindsOf,
-  credits: [], source: {kind: 'generated'}, from: {seed: s.seed, settings: {...s}, generator: w.settings.generator ?? null}, picture: null,
+  credits: [], source: {kind: 'generated'}, from: {seed: s.seed, settings: {...playerSettings(s)}, generator: w.settings.generator ?? null}, picture: null,
   // Its mowing (26 November 2026), only where it is not every course's:
   // a course mown as the defaults is the file it was before.
   ...(mownAs(s) ? {mowing: mownAs(s)} : {})};

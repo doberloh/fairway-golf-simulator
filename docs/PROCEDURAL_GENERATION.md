@@ -15,10 +15,11 @@ every generated course: *The world round the holes*, at the end of this file.
 anything is made, a step other than Standard scales the settings the
 generator reads (fairway width, green size and slopes, bunkers per hole, pond
 frequency, the woods' setback, trees by the greens), turns the rough border on
-for Beginner and Casual, and hands course.js three factors in `tuned` (bunker
-depth, the share of holes keeping a sited pond, the carry pond's score; no
-carry station short of a green on the two easy steps). Standard changes
-nothing. The land is made from settings no step touches; the hole finder reads
+for Beginner and Casual, and hands course.js two factors in `tuned` (bunker
+depth and the carry pond's score; no carry station short of a green on the
+two easy steps); the share of holes keeping a sited pond follows the pond
+frequency alone. Standard changes nothing. A world's `settings` are the
+stepped copy; what is stored is the player's own (`playerSettings`). The land is made from settings no step touches; the hole finder reads
 the width and green size, so the holes may lie differently. RESEARCH, *Course
 difficulty*.
 
