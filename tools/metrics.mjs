@@ -1232,12 +1232,26 @@ METRICS.shapes = {
      let near = Infinity;
      for (const q of pts) { const v = h.toWorld(q); for (const t of cores) near = Math.min(near, outsideLandingCore(t, v.x, v.z)); }
      series.pondToLanding.push(near);
-     if (near <= 40) counts.pondsWithin40mOfLanding++;
+     if (near <= 40) { counts.pondsWithin40mOfLanding++; by.pondsInPlay = (by.pondsInPlay ?? 0) + 1; }
     } else counts.pondsNoLanding++;
     if (back && crossesBody(back, g, p)) counts.pondCarryTeeToGreen++;
     if (appFrom) {
      if (crossesBody(appFrom, g, p)) counts.pondCrossesApproach++;
      else if (pts.some(q => segDist(q, appFrom, g) <= LATERAL)) counts.pondLateralToApproach++;
+    }
+    // IN LOW GROUND, AND LYING ALONG THE FALL (piece 6, part 4, step 6; generator 147). Read on the
+    // land model's own height (the layout's, before any shelf is cut), never a copy: a hole's pond
+    // (not a lake or a sink) is in low ground when its centre stands 0.25 m (PLACED) or more below
+    // the mean of 16 points 20 and 40 m round it; it lies along the fall when its long half-axis
+    // (rz along the hole, rx across) points the way the land falls more steeply over 10 m.
+    const H = laid?.model?.height;
+    if (H && !p.large && !p.sink) {
+     counts.pondsSited = (counts.pondsSited ?? 0) + 1;
+     const at = (x, z) => { const v = h.toWorld({x, z}); return H(v.x, v.z); };
+     let m = 0; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = k % 2 ? 40 : 20; m += at(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r) / 16; }
+     if (at(p.x, p.z) <= m - .25) counts.pondsInLowGround = (counts.pondsInLowGround ?? 0) + 1;
+     const gx = Math.abs(at(p.x + 10, p.z) - at(p.x - 10, p.z)), gz = Math.abs(at(p.x, p.z + 10) - at(p.x, p.z - 10));
+     if ((p.rz >= p.rx) === (gz >= gx)) counts.pondsAlongFall = (counts.pondsAlongFall ?? 0) + 1;
     }
    }
    series.waterPerHole.push(water); series.pondsPerHole.push(h.ponds.length);

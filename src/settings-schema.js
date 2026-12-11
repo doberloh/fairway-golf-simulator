@@ -1013,7 +1013,15 @@ export const SCHEMA_VERSION=52;
 //     a bunker standing on a formation's rock is dropped. The outline (turn, bend, wave4) is
 //     outline.js's for every reader, and its shader twin reads the slot's shapes texel. A plain
 //     bunker (built courses, the range) keeps the old arithmetic, to the bit.
-export const GENERATOR_VERSION=146;
+// 147 -- piece 6, part 4, step 6 (ponds in low ground): on a land-first course a pond is sited from
+//     the land read (`found.site`, handed in by layoutCourse with the hole's placement): beside
+//     the approach, at a dogleg's corner (its inside) or against a par 3's green, the candidate
+//     scoring lowest on the read (`pond` x2 less `tpi40`), moved out from the landing cores, the
+//     green and the tees, passed over where nearer another hole's corridor, its long half-axis
+//     along the land's steeper fall; drawn from ':pond-site:' (the main stream keeps its draws).
+//     A pond whose shelf stands over 3 m above its own landing patch's plane within 40 m is
+//     dropped. Same outline (banks), shader and texture rows; the radius table is left out.
+export const GENERATOR_VERSION=147;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

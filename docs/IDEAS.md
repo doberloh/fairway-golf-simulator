@@ -237,6 +237,20 @@ open list before the 11 November 2026 prune*.
   step with a generator number; (1) and (2) need the shader's shapes block
   that step 3b lays. RESEARCH, *Part 4 ...: greens turned and the first
   kinds (step 3a)*.
+- **More bunker and pond shapes, left out of piece 6 to fit the week's
+  usage.** Trimmed by the session on 10 December 2026 from the part 4
+  plan (`docs/studies/fairway-1-0/part-4-plan.md`, local), the owner's to
+  put back. **Bunkers** (step 4 built kinds, turn, bend and depth only):
+  clusters and cape-and-bay groups, fairway bunkers sited by the landing
+  finder, bunkers shared by two holes, Builder stamps of the new shapes.
+  Where: bunker-form.js, course.js's bunker block. **Ponds** (the plan's
+  step 5): every body of water held as a 512-radius table round its
+  centre in place of banks, so a shore can take the shape of the land it
+  floods, with bays and points; it changes the shader's water branch and
+  the pond rows of the hole atlas, so it owes a frame measurement. Where:
+  course.js (`shrinkPond`, `fitPondBasin`), lakes.js, renderer.js,
+  ground.js, outline.js. Cost: about a builder's step each. Who and when:
+  the session, 10 December 2026.
 
 ## Under the hood
 

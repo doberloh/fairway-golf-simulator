@@ -34388,6 +34388,106 @@ Builder stamps; no tilted fairway floor.
     -6%, sand -11%, Seaside 249 m2 a hole, outside the 15% band PLACED in
     the brief and accepted as the pot's nature, the owner's to overrule).
 
+#### Part 4, bunker, pond and green shapes: ponds in low ground (steps 5 and 6)
+
+Built 10 December 2026, generator 147 (course.js `generateCourse`'s pond
+block, `layoutCourse`'s `found.site`). Trimmed by the session: the plan's
+radius table (step 5) is left out, so a pond keeps its banks outline,
+shader and texture rows; no drawing code changed.
+
+- **How a hole reaches the read** (the plan's "Unverified"): `layoutCourse`
+  hands `generateCourse` the land read, the finder's origin and turn for
+  the hole (the read is in the land model's unshifted frame; checked:
+  the read's height under the placement matched the shifted model's
+  height under `toWorld` to 0.04 m at six points) and every hole's
+  corridor discs.
+- **Siting** (every number PLACED): candidates beside the approach (55,
+  65, 75% of the hole, both sides), at a dogleg's inside (the largest
+  second difference over 20 m, if over 1 m), against a par 3's green, and
+  a carry short of a par 4 or 5's green (between the last landing core's
+  far end plus 20 m and the green; half-length at most 30 m; passed over
+  under 20 m of room; bite 0.95 of the half width, the near bank just
+  short of the centre line; 1.15, past it, was tried first and put water
+  on Seaside FAIRWAY's line of play, tests/land-first). Score: 2 x `read.pond` less
+  `read.tpi40`, less 0.15 a metre pushed out (from the cores 20 m, the
+  green fringe + 5 m, the tees 12 m), plus 1.5 for a carry (the line from
+  the centre 110, 130 or 150 yards out, found as challenge-spots `onLine`
+  finds it, to the green crosses the pond), plus a tie draw up to 0.5.
+  A candidate whose rim is nearer another hole's corridor disc than its
+  own is passed over (before this, about three of four laid ponds were
+  culled later for another hole's ground: 21 of 102 kept on four
+  landscapes, against 54 with the test). Long axis: rx and rz swapped
+  where the read's height falls more steeply across than along over 12 m
+  (or the reverse). A pond shelf more than 3 m above its own landing
+  patch's plane within 40 m is dropped (0 to 2 a run on the landscapes
+  tried). A carry shrinks away from play (its near bank kept).
+- **Measured** (`node tools/bench.mjs shapes ponds land --tier landAll`,
+  75 courses, 9 holes; before = generator 146; `pondsInLowGround` and
+  `pondsAlongFall` are tools/metrics.mjs's new counts on the land model's
+  height: centre 0.25 m or more below the mean of 16 points at 20 and 40
+  m; long half-axis along the steeper 10 m fall):
+
+  | | before | after |
+  |---|---|---|
+  | hole ponds (not lakes or sinks) | 213 | 428 |
+  | within 40 m of a landing (in play) | 209 | 362 |
+  | in low ground | 66 (31%) | 146 (34%) |
+  | long axis along the fall | 106 (50%) | 266 (62%) |
+  | carried tee to green | 25 | 106 |
+  | `pondCrossesAFairway`, overlaps | 0 | 0 |
+  | `landingTipsToWater` | not run | 1 (not traced) |
+
+  Every landscape has more ponds and more in play except Desert
+  Mountain's in play (7 to 7). The share in low ground barely moved:
+  the read's low places mostly lie away from the corridors, and the
+  keep-outs push a pond up out of them. **Water nearly doubled**, the
+  owner's look to judge; the carry bonus or the tries are where to turn
+  it down.
+- **Over the water**: hosted again on `CHALLENGE-13` (a carry on a par 4),
+  so challenge-spots and challenge-virtual are green (steady golfer: a
+  medal in 28 of 31, a score in 30). The seed did not move.
+- **The wait**: Classic Parkland 18 holes, `tools/gen-time.mjs`, 10.11 s
+  before, 10.01 s after (median of three): level. The 75 courses' summed
+  generation in the bench, 1,110 s before and 1,129 s after (+2%).
+- **The session's read (10 December 2026, 8:34 pm on): the sited pond is
+  thinned.** The builder's figures above are at the bench's own Pond
+  frequency, 60% (tools/fixtures.mjs `WATER`), where a hole tries twice. A
+  pond sited in low ground nearly always finds a place, where the old
+  station was mostly refused or culled, so the water doubled; on Classic
+  Parkland FAIRWAY (9 holes, the default 35%) it was 5 ponds against 2,
+  every one by a green. That is more than the "a little harder than
+  today" the owner set for a default course, so a hole now keeps its
+  pond on a draw from its own stream, `':pond-keep:'` (every try still
+  runs and the pond is dropped at the end, so the hole's other draws,
+  its bunkers and trees, do not move; a first version skipped the tries
+  and moved them): `POND_KEEP` 0.65
+  at the default, scaled by the setting over 35 (every hole from 54%);
+  a landscape with its own `pondShare` (Desert Mountain) is left alone.
+  **PLACED**: 0.65 is about the count before generator 108's loss
+  (213 / (68 / 90) = 282 of 428) and about the share of holes the
+  setting's own figure names. **At the default 35%, on landAll's 75
+  nine-hole courses, 147 against the frozen 146 tree** (`bench shapes
+  ponds --tier landAll --set water=35`): hole ponds 187 against 127
+  (+47%), within 40 m of a landing 163 against 124 (+31%), tee-to-green
+  carries 54 against 12, in low ground 63; rules all clear on both.
+  Classic Parkland FAIRWAY: 3 ponds. *Over the water* is still hosted
+  (challenge-spots and challenge-virtual green after the thinning).
+  - **What it looks like, from above** (seed FAIRWAY, Classic Parkland
+    and Southern Pines, 146 beside 147): the large ponds that lay beside
+    a fairway are gone; the new ones are smaller (a carry pond is capped
+    at 30 m each way) and stand by the green, beside the approach or
+    short of it. Put to the owner as a look (work page,
+    `q-p6-pond-look`), built first on the session's recommendation.
+  - **tests/water-shore's band test** measured the semi-rough outward
+    from a pond and took the widest run; a pond one band's width from
+    its fairway's own semi-rough now joins it (31 m against 16.36 at a
+    15 m setting: the two added). Such runs are set aside by length and
+    must be the fewer; the 1.5 m window is not widened.
+  - **tests/old-path-pin** re-pinned twice at 147 (the builder's cut,
+    then the thinning), the seven ranges held.
+  - **Held for step 7:** `landingTipsToWater` 1 on landAll at 60% (a
+    count, not a rule; not traced; not read at the default).
+
 ### Tee complexes
 
 **Types on real courses.**

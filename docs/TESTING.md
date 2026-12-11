@@ -247,10 +247,11 @@ through the ball model, so High and low and Curve it stay reachable), and
 `challenge-spots` checks on the real Challenge Course that it hosts every
 challenge and every spot is on ground its challenge allows (the course is the
 starting course at full length on seed `CHALLENGE-13` since 12 November 2026;
-red since generator 115 for *Over the water* (with it left out, all else
-passes on scratch copies), which no seed of
-`CHALLENGE-1` to `-240` hosts on the land-first Pacific Northwest -- a
-question for the owner, TODO.md;
+red from generator 115 to 146 for *Over the water*, which no seed of
+`CHALLENGE-1` to `-240` hosted on the land-first Pacific Northwest; green
+again since generator 147, whose carry ponds short of a par 4's green give
+the challenge its hole on the same seed (hole 18), with challenge-virtual's
+steady golfer medalling in 28 of 31;
 `challenges` pins that, and the Bogey-free nine as the same course asked for
 as nine holes).
 `challenge-matrix` also plays the head-to-heads: a referee of its own follows every

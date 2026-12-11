@@ -77,9 +77,16 @@ const CASES = {
  // Generator 146 (step 4: bunkers of a kind, turned, bent and dug by kind) moved them again: the
  // bunkers and the ground they are dug into; the seven ranges held (no bunkers). Was
  // 68b47fd51444f547, 9efd9da98a910e8f, 2da90c22bd675695.
- '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), 'fd03f72a10ec15c2'],
- '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), 'eaa39374add2bb4c'],
- 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), 'a39eacd82b67d9f5'],
+ // Generator 147 (ponds sited in low ground from the land's read, and carries) moved them again:
+ // where a hole's pond stands and the ground it floods; the seven ranges held (no pond). Was
+ // fd03f72a10ec15c2, eaa39374add2bb4c, a39eacd82b67d9f5. The session's read thinned the sited
+ // ponds (course.js `POND_KEEP`), still 147: the two 18s moved once more (the first cut's were
+ // 3bb624306aca9c6e, ad6fade4ddd4fba7); the Endless hole kept its pond. (A first thinning that
+ // skipped the tries, and so shifted the hole's other draws, read 480dd12a8e909350,
+ // 27dae5bb0a33497a; it was replaced the same evening by one that drops the pond at the end.)
+ '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), 'fcd0a28bd2a1e04f'],
+ '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), 'fca1c3710c6a1851'],
+ 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), 'a644293684c90b59'],
 };
 
 for (const [name, [settings, want]] of Object.entries(CASES)) {

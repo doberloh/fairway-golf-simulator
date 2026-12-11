@@ -12,6 +12,7 @@ import {placeRange,placeHole} from './routing.js';
 // function it is safe. PROJECT_HANDOFF *Land first*.
 import {layoutHoles} from './hole-finder.js';
 import {moved} from './land-shape.js';
+import {sampleGrid} from './land-read.js';
 import {buildRange,rangeContour} from './range.js';
 import {clamp} from './physics.js';
 import {greenEdge,greenHasForm,greenFormDistance,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,greenReach,greenHalfAcross,outlineProfile,outlineMetric,outlineInside,outlinePoint,outlineReach,hazardSpan,hazardHasShape} from './outline.js';
@@ -1044,6 +1045,9 @@ export function outsideLandingCore(t,x,z){const dx=x-t.x,dz=z-t.z,a=dx*t.ux+dz*t
 // A POND STAYS CLEAR OF A LANDING PATCH'S CORE (6 December 2026, generator 108): its water at least
 // POND_CLEAR m outside every core of its own hole. See the siting in `generateCourse`.
 export const POND_CLEAR=20;
+// How many ponds this module has dropped for standing above their own landing (the rule beside
+// `POND_OVER_PATCH`, generateWorld), counted over its life; read by tools, never by the game.
+export let pondsPerched=0;
 // THE TURF'S RUMPLE EASED ON MOWN GROUND (piece 6, part 1; generator 109). On a land-first course
 // `land` is `full - K * m * turfEased(micro)` (land-shape.js: `full` = `macro + micro`, the broad
 // shape and the small rumple), K the landscape's `turfEase` (biomes.js) and m this mask. THE EASING
@@ -1214,13 +1218,25 @@ export function generateCourse(settings={},hole=0,found){
  // one, scaled with the setting; drawn from its own stream, so the hole's own draws do not move.
  const cores=(found?.patches||[]).map(p=>landingCore({length,center,width,toWorld:q=>q},p));
  const pondTries=NO_INLAND_WATER.has(s.biome)?0:bio.pondShare==null?Math.round(s.water/27):random(s.seed+':pond:'+hole)()<bio.pondShare*s.water/35?Math.max(1,Math.round(s.water/27)):0;
+ const pondSite=found?.site?.read?random(s.seed+':pond-site:'+hole):null;
+ // A SITED POND IS THINNED (generator 147, the session's read of the builder's first cut). Sited
+ // in low ground a pond nearly always finds a place, where the old station beside the fairway was
+ // mostly refused or culled: at the default Pond frequency every hole tries once, and the first
+ // cut doubled the water (213 to 428 ponds on the land tier's 75 courses; 5 holes of 9 on Classic
+ // Parkland FAIRWAY, against 2). So a hole keeps its tries on a draw from its own stream: 0.65 at
+ // the default 35% (PLACED: about the count before generator 108's loss, and about the share of
+ // holes the setting's own figure names), rising with the setting to every hole from 54%. A
+ // landscape with its own `pondShare` is already thinned above and is left alone.
+ const pondKeep=!pondSite||bio.pondShare!=null||random(s.seed+':pond-keep:'+hole)()<POND_KEEP*s.water/35;
+ // (A hole that does not keep them still runs every try and drops the pond at the end, so the
+ // main stream's draws, and with them the hole's bunkers and trees, are the same either way.)
  for(let i=0;i<pondTries;i++){
   // Banks are anchored a fixed gap outside the fairway edge, so a larger pond
   // grows away from play rather than into it.
   // pondSize is a plain multiplier on both dimensions; its default of 120 leaves
   // the ranges the generator has always used.
   const pondScale=(s.pondSize??120)/120;
-  let z=length*(.27+rng()*.46);const rx=(18+rng()*34)*pondScale,rz=Math.min((32+rng()*70)*pondScale,length*.30),side=rng()<.5?-1:1;
+  let z=length*(.27+rng()*.46),rx=(18+rng()*34)*pondScale,rz=Math.min((32+rng()*70)*pondScale,length*.30),side=rng()<.5?-1:1;
   // HOW FAR INTO PLAY THE POND IS ALLOWED TO REACH.
   //
   // The bank is anchored outside the semi-rough, and `gap` could only ever push
@@ -1245,10 +1261,86 @@ export function generateCourse(settings={},hole=0,found){
   // which is a shore beside a fairway rather than water in play. The bite has
   // to be seen from the tee to change a decision.
   const bite=rng(),halfWay=fairwayWidth(fairwayGuide,z,0,side);
-  const reach=bite<.40?halfWay*(.25+rng()*.45):0;
-  const gap=-s.semiRough*.8-reach+rng()*(s.semiRough*.8+10),phase=rng()*6.28,variation=[rng(),rng(),rng(),rng()],banks=[];const minZ=fairwayStart+rz+8,maxZ=length-greenSize*1.5-rz;if(minZ>maxZ)continue;z=clamp(z,minZ,maxZ);
-  for(let j=0;j<=256;j++){const u=j/256,zz=z+(u*2-1)*rz,k=Math.min(2,Math.floor(u*3)),t=smooth(u*3-k),size=rx*(.65+.65*(variation[k]*(1-t)+variation[k+1]*t)),edge=center(zz)+side*fairwayWidth(fairwayGuide,zz,s.semiRough,side);banks.push({x:edge+side*(gap+.75+size),rx:size});}
-  const p={x:banks[128].x,z,rx,rz,phase,banks,side,gap,depth:s.waterMin+rng()*(s.waterMax-s.waterMin)};
+  const reachDraw=bite<.40?.25+rng()*.45:0;let reach=halfWay*reachDraw;
+  const gapDraw=rng();let gap=-s.semiRough*.8-reach+gapDraw*(s.semiRough*.8+10);const phase=rng()*6.28,variation=[rng(),rng(),rng(),rng()];const minZ=fairwayStart+rz+8,maxZ=length-greenSize*1.5-rz;let sitePlace=null;
+  // Where the old station had no room (a par 3, mostly) the try ended here, before its depth was
+  // drawn; a sited pond then draws its depth from ':pond-site:', so the main stream keeps its count.
+  const oldSkip=minZ>maxZ;if(oldSkip&&!pondSite)continue;if(!oldSkip)z=clamp(z,minZ,maxZ);
+  const banksAt=(z,side,rx,rz,gap)=>{const banks=[];for(let j=0;j<=256;j++){const u=j/256,zz=z+(u*2-1)*rz,k=Math.min(2,Math.floor(u*3)),t=smooth(u*3-k),size=rx*(.65+.65*(variation[k]*(1-t)+variation[k+1]*t)),edge=center(zz)+side*fairwayWidth(fairwayGuide,zz,s.semiRough,side);banks.push({x:edge+side*(gap+.75+size),rx:size});}return banks;};
+  // A POND IN LOW GROUND (piece 6, part 4, step 6; generator 147). On a land-first course (the
+  // hole handed the land read, `found.site`) the station and side drawn above are only the
+  // fallback: the pond is sited where the land is low, in one of three places (Lohmann and
+  // Rodgers 1987; the plan's 3.4): beside the approach, at a dogleg's corner (its inside), or
+  // against a par 3's green. Each candidate is built in today's outline (the banks, anchored
+  // outside the fairway's semi-rough), held to every keep-out below, and scored on the read alone
+  // (no new height sampling): the water the read says would stand there (`pond`, x2) less its
+  // height over the 40 m mean (`tpi40`), with a draw from ':pond-site:' (up to 0.5 m) to break
+  // ties. Its long half-axis is laid the way the land falls more steeply over 12 m on the read's
+  // height (a swap of rx and rz where today's lens allows: rz no more than 30% of the hole, rx
+  // no more than its largest draw). The main stream's draws are all taken first, in their old
+  // order, so the hole's other draws keep theirs. PLACED: the weights, 12 m, the stations.
+  if(pondSite){
+   const {read,origin:o,rot,own,others=[]}=found.site,co=Math.cos(rot),sn=Math.sin(rot);
+   const at=(grid,x,z)=>sampleGrid(read,grid,o.x+x*co+z*sn,o.z-x*sn+z*co);
+   const stations=[];
+   if(par>3){
+    for(const f of [.55,.65,.75])stations.push({z:length*f,place:'approach'});
+    let bend=0,zc=0;for(let zz=length*.25;zz<=length*.75;zz+=5){const b=center(zz+20)-2*center(zz)+center(zz-20);if(Math.abs(b)>Math.abs(bend)){bend=b;zc=zz;}}
+    if(Math.abs(bend)>1)stations.push({z:zc,place:'corner',side:Math.sign(bend)});
+    // A CARRY TO THE GREEN: short of the green, on the side the line from an approach 130 yards
+    // out cuts across (the inside of a late bend; either side on a straight finish), biting the
+    // fairway to 0.95 of its half width (PLACED; a drawn bite stops at 0.7), its near bank just
+    // short of the centre line, so the line of play stays dry (tests/land-first) while the shot in
+    // from the centre, bent across it, plays over water; the far half is the dry way round. (1.15,
+    // past the centre line, put water on Seaside's line of play.)
+    const zs=length-130*.9144,zm=(zs+length)/2,off=(center(zs)+center(length))/2-center(zm);
+    if(zs>fairwayStart)stations.push({z:(zm+length)/2,place:'green',side:Math.abs(off)>.5?Math.sign(off):0,bite:.95});
+   }else stations.push({z:length-greenSize*.5,place:'green',near:true},{z:length-greenSize*1.5,place:'green',near:true});
+   let best=null;
+   for(const st of stations)for(const sd of st.side?[st.side]:[-1,1]){
+    const tie=pondSite()*.5;
+    // A carry's pond is held to 30 m each way along the hole (PLACED), so it fits between the
+    // drive's landing (20 m clear) and the green.
+    // It lies between the last landing core's far end (20 m clear) and the green, and is passed
+    // over where that room is under 20 m long (PLACED).
+    let crx=rx,crz=rz,zHi,cz;
+    if(st.bite){const lo=Math.max(fairwayStart,...cores.map(t=>t.z+t.A))+POND_CLEAR,hi=length-greenSize*1.5;if(hi-lo<20)continue;crz=Math.min(rz,30*pondScale,(hi-lo)/2);zHi=hi-crz;cz=lo+crz;}
+    else{zHi=st.near?length-crz*.35:length-greenSize*1.5-crz;cz=clamp(st.z,fairwayStart+crz+8,zHi);if(fairwayStart+crz+8>zHi)continue;}
+    const cReach=fairwayWidth(fairwayGuide,cz,0,sd)*(st.bite??reachDraw),cGap=-s.semiRough*.8-cReach+(st.bite?0:gapDraw*(s.semiRough*.8+10));
+    let b=banksAt(cz,sd,crx,crz,cGap);const cx=b[128].x;
+    const gx=Math.abs(at(read.height,cx+12,cz)-at(read.height,cx-12,cz)),gz=Math.abs(at(read.height,cx,cz+12)-at(read.height,cx,cz-12));
+    if(!st.bite&&(gx>gz)!==(crx>crz)){const t=crx;crx=Math.min(crz,52*pondScale);crz=Math.min(t,length*.30);const hi=st.near?length-crz*.35:length-greenSize*1.5-crz;if(fairwayStart+crz+8<=hi){cz=clamp(st.z,fairwayStart+crz+8,hi);b=banksAt(cz,sd,crx,crz,cGap);}else{crx=rx;crz=rz;}}
+    const q={x:b[128].x,z:cz,rx:crx,rz:crz,banks:b};
+    let ring=Array.from({length:64},(_,j)=>{const e=ovalRadius(q,j*Math.PI/32);return{x:q.x+e.x,z:q.z+e.z};});
+    // Moved out from the landing cores as the fallback below is (the same 20 m, eight steps), and
+    // scored a little worse for every metre it was moved (0.15 m a metre, PLACED).
+    // So too from the green (its fringe and 5 m) and the tees (12 m), the refusals below: a pond
+    // against a green stands beside it, with the other side dry.
+    const gg={green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,...greenFormFields},teeList=Object.values(tees);
+    let pushed=0,clear=false;
+    for(let k=0;k<8;k++){
+     let short=0;for(const v of ring){for(const t of cores)short=Math.max(short,POND_CLEAR-outsideLandingCore(t,v.x,v.z));short=Math.max(short,s.fringe+5-greenDistance(gg,v.x,v.z));for(const t of teeList)short=Math.max(short,12-Math.hypot(v.x-t.x,v.z-t.z));}
+     short=Math.round(short*1e3)/1e3;if(short<=0){clear=true;break;}
+     const push=short+1;pushed+=push;q.x+=sd*push;for(const v of ring)v.x+=sd*push;
+    }
+    if(!clear)continue;
+    if(own&&others.length&&ring.some((v,j)=>{if(j%4)return false;const X=o.x+v.x*co+v.z*sn,Z=o.z-v.x*sn+v.z*co,d=list=>{let m=Infinity;for(const c of list)m=Math.min(m,Math.hypot(X-c.x,Z-c.z)-c.r);return m;};return d(others)<d(own);}))continue;
+    // A pond the shot in carries (the line from the centre 110, 130 or 150 yards out to the green's
+    // centre crosses it) scores 1.5 m more (PLACED): a carry is one of the three places, and the
+    // only one the read's low ground does not find by itself.
+    const qs={...q,banks:b.map(v=>({x:v.x+sd*pushed,rx:v.rx}))};
+    // The approach's place is found as challenge-spots.js `onLine` finds it: the station on the
+    // centre line that far from the green in a straight line.
+    const carry=par>3&&[110,130,150].some(y=>{let lo=-60,hi=length;for(let k=0;k<30;k++){const m=(lo+hi)/2;if(Math.hypot(center(m)-green.x,m-length)>y*.9144)lo=m;else hi=m;}const z0=(lo+hi)/2;if(z0<fairwayStart)return false;const x0=center(z0);for(let k=1;k<24;k++){const t=k/24,x=x0+(green.x-x0)*t,z=z0+(length-z0)*t;if(hazardMetric(x,z,qs)<1)return true;}return false;});
+    const score=2*at(read.pond,q.x,q.z)-at(read.tpi40,q.x,q.z)-.15*pushed+(carry?1.5:0)+tie;
+    if(!best||score>best.score)best={score,z:cz,side:sd,rx:crx,rz:crz,reach:cReach,gap:cGap+pushed,place:carry?'carry':st.place};
+   }
+   if(best){({z,side,rx,rz,reach,gap}=best);sitePlace=best.place;}
+  }
+  if(oldSkip&&!sitePlace)continue;
+  const banks=banksAt(z,side,rx,rz,gap);
+  const p={x:banks[128].x,z,rx,rz,phase,banks,side,gap,depth:s.waterMin+(oldSkip?pondSite():rng())*(s.waterMax-s.waterMin)};
+  if(sitePlace)p.place=sitePlace;
   p.reachX=Math.max(...banks.map(b=>Math.abs(b.x-p.x)+b.rx))+8;
   let boundary=Array.from({length:64},(_,j)=>{const q=ovalRadius(p,j*Math.PI/32);return{x:p.x+q.x,z:p.z+q.z};});
   if(cores.length){
@@ -1264,7 +1356,7 @@ export function generateCourse(settings={},hole=0,found){
   }
   const greenGuide={green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,...greenFormFields};
   if(boundary.some(q=>greenDistance(greenGuide,q.x,q.z)<s.fringe+5||Object.values(tees).some(t=>Math.hypot(q.x-t.x,q.z-t.z)<12)))continue;
-  if(!ponds.some(q=>boundary.some(v=>insideOval(v.x,v.z,q,5))||insideOval(q.x,q.z,p,5)))ponds.push(p);
+  if(pondKeep&&!ponds.some(q=>boundary.some(v=>insideOval(v.x,v.z,q,5))||insideOval(q.x,q.z,p,5)))ponds.push(p);
  }
  // Greenside pockets are measured from the fringe, with an explicit turf gap.
  const bunkerTotal=Math.round(s.bunkerCount*(.3+rng()*.7)),greenShare=rng(),cluster=rng()*Math.PI*2,bunkerShapes=random(s.seed+':bunker-shape:'+hole);
@@ -2019,6 +2111,9 @@ export function localSurface(h,x,z){
 // Kept as a name because tests and other modules ask the question this way,
 // but the answer lives on the biome now rather than in a list here.
 export const NO_INLAND_WATER = {has: key => !biomeOf(key).inlandWater};
+// The share of holes that keep their pond tries at the default Pond frequency, once a pond is
+// sited in low ground (generateCourse, `pondKeep`). PLACED.
+export const POND_KEEP = .65;
 
 // WHERE THE SEA MEETS THE LAND.
 //
@@ -2230,14 +2325,22 @@ export function layoutCourse(settings={}){
  const out=layoutHoles(bio,s);
  if(!out.placed)throw new Error(`layoutCourse: no layout was found for ${s.biome} '${s.seed}' (${s.holes} holes), even past the finder's last rung`);
  const {shift}=out;
- const holes=out.found.map((f,i)=>generateCourse(s,i,f));
+ // THE LAND READ, HANDED TO A HOLE (piece 6, part 4, step 6; generator 147): `generateCourse`
+ // works in the hole's own frame before the hole is placed, and the read is gridded in the land
+ // model's own (unshifted) frame, so each hole is handed the read with its placement (the finder's
+ // origin and turn, the same transform `placeHole` lays) to site its ponds in low ground. Not on
+ // `out.found`, which the fingerprint and the finder's own callers read.
+ // With it, the corridor discs of this hole and of the others (the finder's own, model frame), so
+ // a site nearer another hole's corridor than its own is passed over there rather than culled later.
+ const siteOf=i=>({read:out.read,origin:out.placed[i].origin,rot:out.placed[i].rot,own:out.placed[i].points,others:out.placed.flatMap((p,j)=>j===i?[]:p.points)});
+ const holes=out.found.map((f,i)=>generateCourse(s,i,{...f,site:siteOf(i)}));
  const place=(h,i)=>{const p=out.placed[i];placeHole(h,{x:p.origin.x-shift.x,z:p.origin.z-shift.z},p.rot);};
  holes.forEach(place);
  // A NO-FAIRWAY PAR 3'S BIGGER GREEN (generator 110) is checked among the placed holes, in hole
  // order; one that does not fit is built again as an apron (`noBigGreen`), so the hole finder's
  // spacing (sized for a drawn green) is never overrun.
  for(let i=0;i<holes.length;i++)if(holes[i].par3Mow==='none'&&!bigGreenFits(holes,i,out.halfX,out.halfZ)){
-  holes[i]=generateCourse(s,i,{...out.found[i],noBigGreen:true});place(holes[i],i);
+  holes[i]=generateCourse(s,i,{...out.found[i],noBigGreen:true,site:siteOf(i)});place(holes[i],i);
  }
  const model=moved(out.model,shift);
  layTeeComplexes(holes,s,bio,model);
@@ -2483,7 +2586,10 @@ export function* generateWorldSteps(settings={},options={}){
  const base=landM?landM.parts.base:(x,z)=>Math.max(coastal?1.8:-100,(coastal?3.5:bio.baseHeight??12)+severity*baseRoll*((coastal?15:22)+(coastal?12:22)*Math.sin(x/145+phase)*Math.cos(z/190)+(coastal?6:12)*Math.sin(z/94+x/180)));
  // Hazards follow their local ground elevation instead of draining every lake
  // down to a single sea level. Depth is the selected maximum basin depth.
- for(const h of holes){h.ponds=h.ponds.filter(p=>{const q=h.toWorld(p);return nearby(q.x,q.z)===h&&Array.from({length:24},(_,i)=>{const edge=ovalRadius(p,i*Math.PI/12,1);const v=h.toWorld({x:p.x+edge.x,z:p.z+edge.z});return nearby(v.x,v.z)===h;}).every(Boolean)&&!holes.some(other=>other!==h&&['tee','green','fringe','fairway'].includes(localSurface(other,other.toLocal(q).x,other.toLocal(q).z)));});for(const p of h.ponds){const q=h.toWorld(p);p.level=base(q.x,q.z)-.45;}}
+ // And POND_CLEAR from every OTHER hole's landing cores too (generator 147): with ponds sited in
+ // low ground, one could lie 20 m clear of its own hole's landings and inside a neighbour's.
+ const otherCores=holes.flatMap(h=>(h.patches||[]).map(pt=>({h,t:landingCore(h,pt)})));
+ for(const h of holes){h.ponds=h.ponds.filter(p=>{const q=h.toWorld(p);return nearby(q.x,q.z)===h&&Array.from({length:24},(_,i)=>{const edge=ovalRadius(p,i*Math.PI/12,1);const v=h.toWorld({x:p.x+edge.x,z:p.z+edge.z});return nearby(v.x,v.z)===h&&otherCores.every(c=>c.h===h||outsideLandingCore(c.t,v.x,v.z)>=POND_CLEAR);}).every(Boolean)&&!holes.some(other=>other!==h&&['tee','green','fringe','fairway'].includes(localSurface(other,other.toLocal(q).x,other.toLocal(q).z)));});for(const p of h.ponds){const q=h.toWorld(p);p.level=base(q.x,q.z)-.45;}}
  // A BUNKER STAYS ON ITS OWN HOLE'S GROUND, as a pond already must. The ground
  // shader paints only the owning hole's hazards, and the owner is `nearest`, so
  // a bunker reaching onto a neighbour's ground was dug out there -- every
@@ -2688,7 +2794,8 @@ export function* generateWorldSteps(settings={},options={}){
  // Shrink a pond toward ground it can actually sit on before giving up on it.
  // Levelling a shelf for a pond on a hillside means a deep cut, and cutting one
  // per pond flattened half the course; a smaller pond needs a smaller shelf.
- const shrinkPond=(p,factor)=>{const old={...p};p.rz*=factor;p.banks=Array.from({length:257},(_,j)=>{const b=hazardProfile(old,p.z+(j/256*2-1)*p.rz);return{x:b.x,rx:b.rx*factor};});p.x=p.banks[128].x;p.rx*=factor;p.reachX=Math.max(...p.banks.map(b=>Math.abs(b.x-p.x)+b.rx));};
+ // A carry (generator 147) shrinks away from play: its near bank stays where the shot in crosses it.
+ const shrinkPond=(p,factor)=>{const old={...p},keep=p.place==='carry'?-(p.side||0):0;p.rz*=factor;p.banks=Array.from({length:257},(_,j)=>{const b=hazardProfile(old,p.z+(j/256*2-1)*p.rz);return{x:b.x+keep*b.rx*(1-factor),rx:b.rx*factor};});p.x=p.banks[128].x;p.rx*=factor;p.reachX=Math.max(...p.banks.map(b=>Math.abs(b.x-p.x)+b.rx));};
  for(const h of holes)for(const p of h.ponds){
   let site=null;
   for(let attempt=0;attempt<5&&!site;attempt++){
@@ -2829,6 +2936,20 @@ export function* generateWorldSteps(settings={},options={}){
    }
   }
   patchSites.forEach((t,i)=>{t.plane=planes.get(find(i));delete t.pts;});
+  // NO POND STANDS ABOVE ITS OWN LANDING (piece 6, part 4, step 6; generator 147): a pond whose
+  // shelf level (`target`, what its rim is cut to) stands more than POND_OVER_PATCH above the plane
+  // of one of its own hole's landing patches, at a rim point within POND_OVER_REACH of that patch's
+  // core, is dropped: water perched over a fairway's landing (the two of TODO's 9-hole count) is
+  // what the hold of POND_IN_PATCH below otherwise ramps a landing up toward. PLACED: 3 m, 40 m.
+  const POND_OVER_PATCH=3,POND_OVER_REACH=40,perched=new Set();
+  for(const st of pondSites)for(const t of patchSites){
+   if(t.h!==st.h||!t.plane)continue;
+   for(let i=0;i<24&&!perched.has(st.p);i++){const e=ovalRadius(st.p,i*Math.PI/12),q=st.h.toWorld({x:st.p.x+e.x,z:st.p.z+e.z});
+    if(outsideLandingCore(t,q.x,q.z)>POND_OVER_REACH)continue;
+    const P=t.plane;if(st.target-(P.m+P.gx*(q.x-P.cx)+P.gz*(q.z-P.cz))>POND_OVER_PATCH)perched.add(st.p);}
+  }
+  if(perched.size){for(let i=pondSites.length-1;i>=0;i--)if(perched.has(pondSites[i].p))pondSites.splice(i,1);for(const h of holes)h.ponds=h.ponds.filter(p=>!perched.has(p));}
+  pondsPerched+=perched.size;
  }
  const capOut=[],capPlane=[];
  function shapedNoTees(x,z){let y=land(x,z),capN=0;

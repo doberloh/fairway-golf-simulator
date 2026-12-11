@@ -1815,7 +1815,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       tests/play's elevation contract rewritten to that meaning (bounds
       PLACED from five seeds, the old 25 m climb at 100 now 15 m).
       **Open from it:**
-      - **The Challenge Course has no hole for *Over the water*.** No seed
+      - **Settled at generator 147 (a carry pond short of a par 4's green
+        hosts it on `CHALLENGE-13` again; TODO *Steps 5 and 6*); kept for the
+        record until the part's gate moves it to DONE:** The Challenge Course had no hole for *Over the water*. No seed
         of `CHALLENGE-1` to `-80` hosts it on the switched land (each lacks
         the water carry and nothing else; 1 to 8 ponds a course against
         CHALLENGE-13's 10 before): ponds are kept clear of the landing
@@ -3210,6 +3212,48 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         owed at the part's gate.** Owed: a play. Left out (trimmed): clusters, cape-and-bay, cross bunkers,
         landing-patch siting, shared bunkers, Builder stamps. RESEARCH,
         *Part 4 ...: bunkers by kind (step 4)*.
+      - [ ] **Steps 5 and 6 as one, trimmed: ponds in low ground (generator
+        147).** Built and committed, not played (10 December 2026): a
+        pond is sited from the land read (beside
+        the approach, at a dogleg's inside, against a par 3's green, or a
+        carry short of a par 4 or 5's green biting to just short of the
+        centre line), its long axis along the fall where the lens allows; a pond
+        perched over 3 m above its own landing within 40 m is dropped.
+        *Over the water* is hosted again on `CHALLENGE-13` (four long-red
+        tests green). **Left out (trimmed): the radius table (step 5)**,
+        so shores still follow the banks, no bays or points (IDEAS.md).
+        **The first cut doubled the water** (at the bench's 60% Pond
+        frequency: 428 hole ponds against 213, 106 tee-to-green carries
+        against 25); **the session thinned it** (course.js `POND_KEEP`,
+        0.65 of holes keep their tries at the default 35%, PLACED): at
+        the default, on the same 75 courses, 187 hole ponds against 127,
+        163 in play against 124, 54 carries against 12. **A question for
+        the owner, open and blocking nothing** (work page,
+        `q-p6-pond-look`): the ponds are now smaller and mostly by the
+        green, and the large ponds beside a fairway are gone. Seen from
+        above on Classic Parkland and Southern Pines (seed FAIRWAY); no
+        pond looked at from the ground. Run by the session on the final
+        tree: `test:changed` (1,551 tests in 191 files, 11 red, below),
+        the fingerprint, a build, smoke, the wait (level: Classic
+        Parkland 9.75 s against 10.27). No drawing code changed, so no
+        frame job. **Red on the moved ground, HELD for step 7 with the
+        three already held** (tests/smooth-edges' desert lawn,
+        tests/paths "the paths are one network", tests/solid-colliders'
+        wall), each to be green before the part's gate:
+        tests/green-form (Desert Resort hole 6, a boomerang's bend 3.86 m
+        against its 4.39 m floor), tests/ai-adapt ("opponent of a person
+        playing like a 30"), tests/par3-fairway ("a none drawn where the
+        bigger green does not fit is built as an apron"),
+        tests/lowcountry-marsh ("W02 18: mown, tee or green ground under
+        0.9 m"; red on the builder's cut too), tests/ragged-edges (the
+        semi-rough on a formation's foot; red on the builder's cut too),
+        tests/carpet-wiring twice (Hawaiian Resort's tall grass on Low
+        387,138 triangles against the 383,958 recorded, +0.8%, and the
+        families' looks check). Also open: one landing point that tips
+        toward water on the bench's 75 courses (`landingTipsToWater` 1
+        at 60%; a count, not a rule; cause not traced). Of the five old
+        failures only "no end stops just past a junction or a crossing"
+        is left. Owed: a play. RESEARCH, *Part 4 ...: ponds in low ground (steps 5 and 6)*.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

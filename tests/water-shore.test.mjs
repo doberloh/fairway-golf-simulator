@@ -101,19 +101,29 @@ test('the band sits outside the painted shore, and scales with the setting', () 
  for (const semiRough of [2, 6, 10, 15]) {
   const w = buildWorld({seed: 'A', biome: 'pacnw', holes: 9, water: 100, semiRough});
   const reach = shoreBands(10, true, 16).outer + semiRough;
-  let widest = 0;
+  // A pond in low ground beside its hole (generator 147) can stand one band's
+  // width from the fairway's own semi-rough, and the run outward then carries
+  // on across it: that run is the two joined, not a wider band. Such runs are
+  // set aside by their length and counted; they must be the fewer. A band that
+  // was really too wide would put every run over, and fail on the count.
+  let widest = 0, joined = 0, runs = 0;
   for (const h of w.holes) for (const p of h.ponds) for (const dir of [-1, 1]) {
    let run = 0, started = false;
-   for (let d = 0; d < 40; d += .25) {
+   for (let d = 0; d < 60; d += .25) {
     const surface = h.surface(p.x + dir * (p.rx + d), p.z);
     if (surface === 'semi') { started = true; run += .25; }
     else if (started) break;
    }
-   widest = Math.max(widest, run);
+   if (!started) continue;
+   runs++;
+   if (run >= reach + 1.5) joined++;
+   else widest = Math.max(widest, run);
   }
   // The run outward from the water covers the shore band and then the semi.
   assert.ok(Math.abs(widest - reach) < 1.5,
    `semiRough ${semiRough}: band ran ${widest.toFixed(2)} m against ${reach.toFixed(2)} expected`);
+  assert.ok(joined * 2 < runs,
+   `semiRough ${semiRough}: ${joined} of ${runs} runs carried on past the band`);
  }
 });
 

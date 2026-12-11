@@ -69,7 +69,10 @@ export function seeded(seed) {
 // against 20 on 13). Less water makes a hosting seed rare, so expect to
 // search again after any change to the starting course or the generator.
 //
-// SINCE GENERATOR 115 NO SEED HOSTS *OVER THE WATER* (7 December 2026): the
+// HOSTED AGAIN SINCE GENERATOR 147 (10 December 2026): ponds sited in low
+// ground include a carry short of a par 4's green, and CHALLENGE-13's 18th
+// is one. Before that, the record:
+// FROM GENERATOR 115 NO SEED HOSTED *OVER THE WATER* (7 December 2026): the
 // Pacific Northwest is land first and its ponds are kept clear of the landing
 // areas; CHALLENGE-1 to -240 all lack the water carry and nothing else. The
 // seed is left here, tests/challenge-spots is red for that one challenge, and
