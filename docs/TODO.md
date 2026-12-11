@@ -3182,7 +3182,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         level on Phone. **Red on the moved ground, HELD for step 7 (the
         part's debts), each to be made green before the part's gate:**
         tests/ragged-edges (a fairway bunker on a formation's foot,
-        Badlands FAIRWAY hole index 8; step 4 is asked to cure it),
+        Badlands FAIRWAY hole index 8; green since step 4 drops a bunker
+        on a formation's rock),
         tests/smooth-edges (a desert lawn edge turning 33.2 degrees in a
         metre on Desert Mountain seed 2; one step of 987 past 30 degrees
         at a hole's end), tests/paths "the paths are one network" (a 2 m
@@ -3190,6 +3191,25 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         touch it, 2 allowed). tests/exotic-shapes' slider test now
         counts a green's bend and passes. Owed: a play. RESEARCH, *Part 4 ...: the metric green and
         three more kinds (step 3b)*.
+      - [ ] **Step 4, bunkers by kind (generator 146).** Built and
+        committed, not played (10 December 2026): pot, oval, crescent, finger and waste by the
+        landscape's `bunkers` weights (bunker-form.js), turned to play,
+        crescents bent round the green, dug by kind, a 2.05 m bend floor,
+        no bunker on a formation's rock (tests/ragged-edges green); the
+        shader reads a shaped slot's shapes texel. Run by the session:
+        `test:changed` (1,859 tests; the five old failures and the four
+        still held from step 3b), a build, smoke `endless-round`,
+        `challenge`, `no-late-shaders`, `course-pieces-round` (4 of 4),
+        pictures from above and from behind three greens (no bunker
+        looked at close to, no waste bunker). **Slower, noted, not
+        chased:** the wait +6% (Classic Parkland 10.2 s against 9.6);
+        frames level to +2.1% on Classic Parkland, +4.9% on Desert
+        Mountain on Ultra, level on Phone. **Since part 4 began the
+        steps' readings sum to about +5% on Classic Parkland and +10% on
+        Desert Mountain on Ultra; one direct reading against step 2 is
+        owed at the part's gate.** Owed: a play. Left out (trimmed): clusters, cape-and-bay, cross bunkers,
+        landing-patch siting, shared bunkers, Builder stamps. RESEARCH,
+        *Part 4 ...: bunkers by kind (step 4)*.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

@@ -29,7 +29,7 @@
 // bunker past the slots, bakes no field and samples none (ground.js binds a
 // one-texel stand-in and never reads it: `archGround`).
 import {ownerAtlasSize} from './owner-atlas.js';
-import {outlineDistance} from './outline.js';
+import {outlineDistance, outlineReach, hazardHasShape} from './outline.js';
 
 // The hazard slots in the per-hole table (ground.js HOLE_ATLAS.hazards).
 export const HAZARD_SLOTS = 12;
@@ -70,7 +70,7 @@ export function surfaceField(holes, ex, ez) {
  // wave by the range, so the bake costs the bunkers' area, not the course's.
  const best = new Float32Array(Sx * Sz).fill(FIELD_RANGE);
  for (const {h, b} of over) {
-  const reach = Math.max(b.rx, b.rz) * (1 + Math.abs(b.wave2 ?? 0) + Math.abs(b.wave3 ?? .07)) + FIELD_RANGE + 2;
+  const reach = (hazardHasShape(b) ? outlineReach(b) : Math.max(b.rx, b.rz) * (1 + Math.abs(b.wave2 ?? 0) + Math.abs(b.wave3 ?? .07))) + FIELD_RANGE + 2;
   const c = h.toWorld({x: b.x, z: b.z});
   const i0 = Math.max(0, Math.floor(((c.x - reach) / ex + 1) * .5 * Sx)), i1 = Math.min(Sx - 1, Math.ceil(((c.x + reach) / ex + 1) * .5 * Sx));
   const j0 = Math.max(0, Math.floor(((c.z - reach) / ez + 1) * .5 * Sz)), j1 = Math.min(Sz - 1, Math.ceil(((c.z + reach) / ez + 1) * .5 * Sz));

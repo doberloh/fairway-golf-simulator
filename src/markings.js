@@ -16,6 +16,7 @@
 // coordinates, as `{kind, x, z, rot}`; renderer.js `addMarkings` draws them
 // instanced. Every generated course. Pure: tests/markings.test.mjs.
 import {ovalRadius} from './course.js';
+import {hazardHasShape, outlineReach, outlineInside} from './outline.js';
 
 const YARD = .9144;
 const STAKE_GAP = 11, BOUNDARY_GAP = 13, POST_YARDS = [100, 150, 200];
@@ -63,7 +64,11 @@ export function placeMarkings({holes, surface, nearest, halfX, halfZ, streams}) 
   for (const b of h.bunkers) {
    if (b.lobe) continue;   // a complex has one rake, in its main bunker
    const g = h.green, dx = b.x - g.x, dz = b.z - g.z, l = Math.hypot(dx, dz) || 1, a = Math.atan2(dz / l, dx / l);
-   const e = ovalRadius(b, a), r = Math.hypot(e.x, e.z) * .5;
+   // A shaped bunker (piece 6, part 4, step 4): its outline's angle is its own frame's, so the
+   // edge along the ray away from the green is found on the outline itself (outline.js).
+   let r;
+   if (hazardHasShape(b)) { let lo = 0, hi = outlineReach(b); for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (outlineInside(b, b.x + dx / l * m, b.z + dz / l * m)) lo = m; else hi = m; } r = lo * .5; }
+   else { const e = ovalRadius(b, a); r = Math.hypot(e.x, e.z) * .5; }
    const q = h.toWorld({x: b.x + dx / l * r, z: b.z + dz / l * r});
    if (surface(q.x, q.z) === 'sand') out.push({kind: 'rake', x: q.x, z: q.z, rot: Math.atan2(dx / l, dz / l) + Math.PI / 2 + (h.rotation || 0)});
   }

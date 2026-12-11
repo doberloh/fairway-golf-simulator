@@ -28,6 +28,7 @@
 //    taken over.
 import {greenPoint, greenRadius, ovalRadius, teePad, TEE_PAD, TEE_ROUND, TEE_APRON, TEE_APRON_SCALE, collarOf, fairwayWidth} from './course.js';
 import {trunkRadius} from './physics.js';
+import {hazardHasShape, outlineReach, outlineMetric} from './outline.js';
 import {GROUND_PLANTS} from './species.js';
 import {GROUND_KINDS} from './grounds.js';
 import {maskRings, simplify} from './contour.js';
@@ -129,7 +130,7 @@ export function freezeWorld(w, {name = 'Frozen course', onStep = () => {}} = {})
   // A bunker's lip and face are sharper than the 1 m land holds, so each gets
   // a 0.25 m patch too (the virtual golfer took about a stroke more per
   // bunker on a frozen Midwest before they had one).
-  for (const b of h.bunkers) { surfaces.sand.push([ovalRing(h, b)]); const bw = h.toWorld(b); patchAt(bw.x, bw.z, Math.max(b.rx, b.rz) * 1.35 + 4); }
+  for (const b of h.bunkers) { surfaces.sand.push([ovalRing(h, b)]); const bw = h.toWorld(b); patchAt(bw.x, bw.z, (hazardHasShape(b) ? outlineReach(b) : Math.max(b.rx, b.rz)) * 1.35 + 4); }
   for (const c of h.collections || []) surfaces.fairway.push([ovalRing(h, c)]);
   for (const p of h.ponds) water.push({rings: [ovalRing(h, p, 128)], level: p.level, kind: p.large ? 'lake' : 'pond'});
   const tees = Object.entries(h.tees).map(([set, t]) => { const q = h.toWorld(t); return {x: r2(q.x), z: r2(q.z), set: {blue: 'back', white: 'middle', red: 'front'}[set] || set}; });
@@ -156,7 +157,7 @@ export function freezeWorld(w, {name = 'Frozen course', onStep = () => {}} = {})
    const x = x0 + i * R, z = z0 + j * R, k = w.surface(x, z);
    const g = GROUND_KINDS.indexOf(k);
    if (g >= 0 && k !== 'path' && k !== 'road') kinds[j * rx + i] = g + 1;
-   else if (k === 'sand') { const n = w.nearest(x, z); if (!n.h.bunkers.some(b => { const v = n.p; const d = Math.hypot((v.x - b.x) / (b.rx + 1.5), (v.z - b.z) / (b.rz + 1.5)); return d < 1.6; })) kinds[j * rx + i] = SAND; }
+   else if (k === 'sand') { const n = w.nearest(x, z); if (!n.h.bunkers.some(b => { const v = n.p; if (hazardHasShape(b)) return outlineMetric(b, v.x, v.z, 1.5) < 1.6; const d = Math.hypot((v.x - b.x) / (b.rx + 1.5), (v.z - b.z) / (b.rz + 1.5)); return d < 1.6; })) kinds[j * rx + i] = SAND; }
   }
   if (j % 64 === 0) onStep('The landscape\'s ground', .4 + .4 * j / rz);
  }

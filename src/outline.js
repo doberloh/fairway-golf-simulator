@@ -179,31 +179,81 @@ export function greenFormBend(g,n=1440){
 // A pond (or lake) carries `banks`: 257 samples along z of an across-hole
 // centre and half-width. Its outline at z is that centre and half-width; a
 // bunker's is its own centre and rx.
+//
+// A BUNKER OF A KIND (piece 6, part 4, step 4; generator 146): a generated
+// bunker carries `turn` (radians: its own x axis lies along (cos, sin) of it in
+// the hole's frame), `bend` (1/m: its x axis laid along a curve, the across
+// offset growing as bend*s*s/2 out to the span and straight past it, as a
+// green's arc) and `wave4` (a fourth wave, sin(4a + phase)). `hazardHasShape`
+// says whether any is set; a bunker with none (a built course's, the range's,
+// an old save's) takes the old one-liners below exactly. The shader keys on
+// the same: renderer.js writes .25 in the slot's type channel for a shaped
+// bunker and [cos turn, sin turn, bend, wave4] in its shapes texel.
+// HAZARD_SHAPE caps, PLACED: wave4 at most .12 and the bend's sag, out to the
+// outline's reach plus a metre, at most half the bunker's longer half-axis, so
+// the Phone tier's skip bound is read from the slot's own two texels (no third
+// read for a far bunker): max(rx, rz) * (1 + |w2| + |w3| + w4max + sagmax) + 1.
+export const HAZARD_SHAPE={w4max:.12,sagmax:.5};
+export const hazardHasShape=o=>!o.banks&&!!(o.turn||o.bend||o.wave4);
+const hazardSum=o=>Math.abs(o.wave2??0)+Math.abs(o.wave3??.07)+Math.abs(o.wave4??0);
+// How far along its x axis a bunker's bend is a parabola.
+export const hazardSpan=o=>o.rx*(1+hazardSum(o));
+// The largest bend the skip bound allows a bunker (HAZARD_SHAPE): the sag at
+// the bound's reach plus a metre no more than sagmax of the longer half-axis.
+export function hazardBendCap(o){const m=Math.max(o.rx,o.rz),M=m*(1+Math.abs(o.wave2??0)+Math.abs(o.wave3??.07)+HAZARD_SHAPE.w4max)+1;return 2*HAZARD_SHAPE.sagmax*m/(M*M);}
+const hazardWave=(o,a)=>1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase)+(o.wave4??0)*Math.sin(a*4+o.phase);
+// Into the bunker's frame: turned (skipped with no turn), then unbent.
+function hazardLocal(o,x,z){let ux=x-o.x,uz=z-o.z;const t=o.turn;if(t){const c=Math.cos(t),s=Math.sin(t),r=ux*c+uz*s;uz=-ux*s+uz*c;ux=r;}if(o.bend)uz-=arcSag(o.bend,hazardSpan(o),ux);return {ux,uz};}
 export function outlineProfile(o,z){if(!o.banks)return {x:o.x,rx:o.rx};const f=clamp((z-o.z)/o.rz*.5+.5,0,1)*(o.banks.length-1),i=Math.min(o.banks.length-2,Math.floor(f)),t=f-i;return {x:o.banks[i].x+(o.banks[i+1].x-o.banks[i].x)*t,rx:o.banks[i].rx+(o.banks[i+1].rx-o.banks[i].rx)*t};}
 // The radius ratio: under 1 inside the outline grown by `margin` metres on
 // each axis, 1 on it. A bunker's wavy edge divides it; a pond's banks are the
-// edge already.
-export function outlineMetric(o,x,z,margin=0){const profile=outlineProfile(o,z),nx=(x-profile.x)/(profile.rx+margin),nz=(z-o.z)/(o.rz+margin),a=Math.atan2(nz,nx);return Math.hypot(nx,nz)/(o.banks?1:1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase));}
+// edge already. A shaped bunker: in its own frame.
+export function outlineMetric(o,x,z,margin=0){if(hazardHasShape(o)){const u=hazardLocal(o,x,z),nx=u.ux/(o.rx+margin),nz=u.uz/(o.rz+margin);return Math.sqrt(nx*nx+nz*nz)/hazardWave(o,Math.atan2(nz,nx));}const profile=outlineProfile(o,z),nx=(x-profile.x)/(profile.rx+margin),nz=(z-o.z)/(o.rz+margin),a=Math.atan2(nz,nx);return Math.hypot(nx,nz)/(o.banks?1:1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase));}
 // Inside the outline grown by `margin`.
 export function outlineInside(o,x,z,margin=0){return outlineMetric(o,x,z,margin)<1;}
 // The outline's point at angle `a` from the centre, grown by `margin`, as an
-// offset from the centre.
-export function outlinePoint(o,a,margin=0){if(o.banks){const z=o.z+Math.sin(a)*(o.rz+margin),p=outlineProfile(o,z);return {x:p.x-o.x+Math.cos(a)*(p.rx+margin),z:z-o.z};}return {x:Math.cos(a)*(o.rx+margin)*(1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase)),z:Math.sin(a)*(o.rz+margin)*(1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase))};}
+// offset from the centre. A shaped bunker's `a` is in its own frame; the point
+// is bent, then turned, into the hole's.
+export function outlinePoint(o,a,margin=0){if(hazardHasShape(o)){const E=hazardWave(o,a);let x=Math.cos(a)*(o.rx+margin)*E,z=Math.sin(a)*(o.rz+margin)*E;if(o.bend)z+=arcSag(o.bend,hazardSpan(o),x);const t=o.turn;if(!t)return {x,z};const c=Math.cos(t),s=Math.sin(t);return {x:x*c-z*s,z:x*s+z*c};}if(o.banks){const z=o.z+Math.sin(a)*(o.rz+margin),p=outlineProfile(o,z);return {x:p.x-o.x+Math.cos(a)*(p.rx+margin),z:z-o.z};}return {x:Math.cos(a)*(o.rx+margin)*(1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase)),z:Math.sin(a)*(o.rz+margin)*(1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase))};}
 // The signed distance in metres (negative inside): the radius ratio against
 // the edge, scaled back to metres along the ray from the centre -- the
 // shader's own measure (OUTLINE_GLSL hazardDist). For a bunker this is the
 // old surface-field.js bunkerDistance, unchanged; a pond's banks are its edge.
 export function outlineDistance(o,x,z){
  if(o.banks){const p=outlineProfile(o,z),qx=(x-p.x)/p.rx,qz=(z-o.z)/o.rz,q=Math.hypot(qx,qz);return (q-1)*Math.hypot(x-o.x,z-o.z)/Math.max(q,1e-4);}
+ if(hazardHasShape(o)){const u=hazardLocal(o,x,z),qx=u.ux/o.rx,qz=u.uz/o.rz,q=Math.sqrt(qx*qx+qz*qz);return (q-hazardWave(o,Math.atan2(qz,qx)))*Math.sqrt(u.ux*u.ux+u.uz*u.uz)/Math.max(q,1e-4);}
  const qx=(x-o.x)/o.rx,qz=(z-o.z)/o.rz,a=Math.atan2(qz,qx),q=Math.hypot(qx,qz);
  const edge=1+(o.wave2??0)*Math.sin(a*2+o.phase)+(o.wave3??.07)*Math.sin(a*3+o.phase);
  return (q-edge)*Math.hypot(x-o.x,z-o.z)/Math.max(q,1e-4);
 }
+// THE TIGHTEST BEND OF A SHAPED BUNKER'S EDGE (step 4), metres, as greenFormBend
+// reads a green's: the smallest radius of curvature, outward and inward, from
+// the edge's own derivatives at `n` angles (a turn changes no curvature), and
+// `star`: every ray from the centre crosses the outline once. course.js's fit
+// holds `tightest` at or over HAZARD_BEND_FLOOR (course.js; PLACED).
+export function hazardBend(o,n=720){
+ const A=o.rx,B=o.rz,k=o.bend??0,L=k?hazardSpan(o):0,w2=o.wave2??0,w3=o.wave3??.07,w4=o.wave4??0,p=o.phase??0;
+ let outward=Infinity,inward=Infinity,star=true;
+ for(let i=0;i<n;i++){
+  const a=i*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a);
+  const E=1+w2*Math.sin(a*2+p)+w3*Math.sin(a*3+p)+w4*Math.sin(a*4+p),E1=2*w2*Math.cos(a*2+p)+3*w3*Math.cos(a*3+p)+4*w4*Math.cos(a*4+p),E2=-4*w2*Math.sin(a*2+p)-9*w3*Math.sin(a*3+p)-16*w4*Math.sin(a*4+p);
+  let x=A*E*c,z=B*E*s,x1=A*(E1*c-E*s),x2=A*(E2*c-2*E1*s-E*c),z1=B*(E1*s+E*c),z2=B*(E2*s+2*E1*c-E*s);
+  if(k){const sl=k*Math.max(-L,Math.min(L,x)),cv=Math.abs(x)<L?k:0;z+=arcSag(k,L,x);z2+=cv*x1*x1+sl*x2;z1+=sl*x1;}
+  if(x*z1-z*x1<=0)star=false;
+  const speed=Math.sqrt(x1*x1+z1*z1),cross=x1*z2-z1*x2;
+  if(Math.abs(cross)<1e-12)continue;
+  const R=speed*speed*speed/Math.abs(cross);
+  if(cross>0)outward=Math.min(outward,R);else inward=Math.min(inward,R);
+ }
+ return {outward,inward,tightest:Math.min(outward,inward),star};
+}
 // The farthest the outline grown by `margin` reaches from the centre, metres:
-// a bound on every outlinePoint. Not yet read by the refine boxes, the basin
-// reach, the Phone skip bound or freeze.js, which keep their own arithmetic
-// until the steps that change their shapes (the plan, step 2).
+// a bound on every outlinePoint. Read for a shaped bunker (step 4) by the
+// refine boxes, the basin reach, the play-ground boxes, the surface field and
+// freeze.js; a plain one keeps their old arithmetic. A shaped bunker adds its
+// bend's sag at the reach along its x axis.
 export function outlineReach(o,margin=0){
+ if(hazardHasShape(o)){const S=1+hazardSum(o),X=(o.rx+margin)*S;return (Math.max(o.rx,o.rz)+margin)*S+Math.abs(o.bend??0)*X*X/2;}
  if(o.banks){let x=0;for(const b of o.banks)x=Math.max(x,Math.abs(b.x-o.x)+b.rx);return Math.hypot(x+margin,o.rz+margin);}
  return Math.max(o.rx,o.rz)*(1+Math.abs(o.wave2??0)+Math.abs(o.wave3??.07))+margin*(1+Math.abs(o.wave2??0)+Math.abs(o.wave3??.07));
 }
@@ -225,10 +275,17 @@ export function outlineReach(o,margin=0){
 //  hazardEdgeG: one plus a bunker's two waves at q's angle.
 //  hazardDistG: the radius ratio q against edge, scaled to metres by dist,
 //   the pixel's distance from the centre.
+//  hazardFrameG (step 4): u (pixel less the centre) into a shaped bunker's
+//   frame, from its shapes texel sh = [cos turn, sin turn, bend, w4]: turned
+//   (no trig: the texel holds the cosine and sine), then unbent over the span
+//   rx * (1 + w), w the sum of the waves' sizes. hazardEdge4G: the edge with
+//   the fourth wave.
 export const OUTLINE_GLSL=`float greenEdgeG(float a,float ph,vec3 w){return 1.+w.x*sin(a*2.+ph)+w.y*sin(a*3.+ph)+w.z*cos(a*5.);}
  float greenDistG(vec2 u,float turn,float size,float aspect,float ph,vec3 w){if(turn!=0.){float cs=cos(turn),sn=sin(turn);u=vec2(u.x*cs+u.y*sn,-u.x*sn+u.y*cs);}vec2 g=vec2(u.x/aspect,u.y);return length(g)-size*greenEdgeG(atan(g.y,g.x),ph,w);}
  float greenArcSagG(float k,float L,float s){float c=clamp(s,-L,L);return k*(c*s-c*c/2.);}
  vec3 greenFormValueG(float ux,float uz,float size,float aspect,float ph,vec3 w,vec4 s){float k=s.x,slope=0.;if(k!=0.){float L=size*max(aspect,1.)*(1.+abs(w.x)+abs(w.y)+abs(w.z)+abs(s.y));if(aspect>=1.){uz-=greenArcSagG(k,L,ux);slope=k*clamp(ux,-L,L);}else{ux-=greenArcSagG(k,L,uz);slope=k*clamp(uz,-L,L);}}float gx=ux/aspect,gz=uz,r=sqrt(gx*gx+gz*gz),a=atan(gz,gx);float s2=sin(a*2.+ph),c2=cos(a*2.+ph),s3=sin(a*3.+ph),c3=cos(a*3.+ph);float e=1.+w.x*s2+w.y*s3+w.z*cos(a*5.)+s.y*cos(a*4.),e1=2.*w.x*c2+3.*w.y*c3-5.*w.z*sin(a*5.)-4.*s.y*sin(a*4.);if(s.w!=0.){float D=a-s.z,h=.5+.5*cos(D),h1=-.5*sin(D),h4=h*h*h*h;e-=s.w*h4*h*h;e1-=s.w*6.*h4*h*h1;}float F=r-size*e,q=size*e1/max(r,.5*size*e),ca=r>0.?gx/r:1.,sa=r>0.?gz/r:0.;float fx=(ca+q*sa)/aspect,fz=sa-q*ca;if(k!=0.){if(aspect>=1.)fx-=slope*fz;else fz-=slope*fx;}return vec3(F,fx,fz);}
  float greenFormDistG(vec2 u,float turn,float size,float aspect,float ph,vec3 w,vec4 s){if(turn!=0.){float cs=cos(turn),sn=sin(turn);u=vec2(u.x*cs+u.y*sn,-u.x*sn+u.y*cs);}vec3 a=greenFormValueG(u.x,u.y,size,aspect,ph,w,s);float la=sqrt(a.y*a.y+a.z*a.z),d1=a.x/la;vec3 b=greenFormValueG(u.x-a.y/la*d1,u.y-a.z/la*d1,size,aspect,ph,w,s);return d1+b.x/sqrt(b.y*b.y+b.z*b.z);}
  float hazardEdgeG(vec2 q,float ph,float w2,float w3){float a=atan(q.y,q.x);return 1.+w2*sin(a*2.+ph)+w3*sin(a*3.+ph);}
- float hazardDistG(vec2 q,float edge,float dist){return (length(q)-edge)*dist/max(length(q),.0001);}`;
+ float hazardDistG(vec2 q,float edge,float dist){return (length(q)-edge)*dist/max(length(q),.0001);}
+ vec2 hazardFrameG(vec2 u,float rx,float w,vec4 sh){u=vec2(u.x*sh.x+u.y*sh.y,-u.x*sh.y+u.y*sh.x);if(sh.z!=0.)u.y-=greenArcSagG(sh.z,rx*(1.+w),u.x);return u;}
+ float hazardEdge4G(vec2 q,float ph,float w2,float w3,float w4){float a=atan(q.y,q.x);return 1.+w2*sin(a*2.+ph)+w3*sin(a*3.+ph)+w4*sin(a*4.+ph);}`;

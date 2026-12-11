@@ -14,8 +14,9 @@ import {layoutHoles} from './hole-finder.js';
 import {moved} from './land-shape.js';
 import {buildRange,rangeContour} from './range.js';
 import {clamp} from './physics.js';
-import {greenEdge,greenHasForm,greenFormDistance,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,greenReach,greenHalfAcross,outlineProfile,outlineMetric,outlineInside,outlinePoint} from './outline.js';
+import {greenEdge,greenHasForm,greenFormDistance,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,greenReach,greenHalfAcross,outlineProfile,outlineMetric,outlineInside,outlinePoint,outlineReach,hazardSpan,hazardHasShape} from './outline.js';
 import {greenForm,greenAreaFactors} from './green-form.js';
+import {bunkerForm,fitBunker} from './bunker-form.js';
 import {DEFAULT_COURSE as SCHEMA_DEFAULTS} from './settings-schema.js';
 import {routePaths,pathIndex,linkBuilding,pathTouches,pathClearance,findBridges} from './paths.js';
 import {placeMarkings,placeWear} from './markings.js';
@@ -953,10 +954,12 @@ function seamBunkers(holes,count,step){
    const want=Math.min(count,1+Math.floor((pts[pts.length-1].z-pts[0].z)/90)),placed=[];
    for(let k=0;k<want*3&&placed.length<want;k++){
     if(h.bunkers.length+h.ponds.length>=12)break;
-    const at=pts[Math.floor(pts.length*(.25+.5*r()))],rx=1.8+r()*.8,rz=1.8+r()*.8,x=at.x+(r()-.5)*4,z=at.z;
+    const at=pts[Math.floor(pts.length*(.25+.5*r()))],rx=2.2+r()*.5,rz=rx*(.96+r()*.08),x=at.x+(r()-.5)*4,z=at.z;
     if(placed.some(b=>Math.abs(b.z-z)<45))continue;
     if(h.ponds.some(p=>insideOval(x,z,p,rx+6))||h.bunkers.some(b=>insideOval(x,z,b,rx+4))||Object.values(h.tees).some(t=>Math.hypot(t.x-x,t.z-z)<20))continue;
-    const b={x,z,rx,rz,phase:r()*6.28,wave2:(r()-.5)*.04,wave3:.02+r()*.03,greenSide:false,seam:true};
+    // A seam pot (piece 6, part 4, step 4; generator 146): 4.4 to 5.4 m across (it was 3.6 to
+    // 5.2, under the 2 m bend floor), dug 1.5 to 2 m by its size, its waves fitted to the floor.
+    const b=fitBunker({x,z,rx,rz,phase:r()*6.28,wave2:(r()-.5)*.04,wave3:.02+r()*.03,greenSide:false,seam:true,kind:'pot',dig:1.5+(rx-2.2)});
     h.bunkers.push(b);placed.push(b);
    }
   }
@@ -1264,13 +1267,17 @@ export function generateCourse(settings={},hole=0,found){
   if(!ponds.some(q=>boundary.some(v=>insideOval(v.x,v.z,q,5))||insideOval(q.x,q.z,p,5)))ponds.push(p);
  }
  // Greenside pockets are measured from the fringe, with an explicit turf gap.
- const bunkerTotal=Math.round(s.bunkerCount*(.3+rng()*.7)),greenShare=rng(),cluster=rng()*Math.PI*2;
+ const bunkerTotal=Math.round(s.bunkerCount*(.3+rng()*.7)),greenShare=rng(),cluster=rng()*Math.PI*2,bunkerShapes=random(s.seed+':bunker-shape:'+hole);
  for(let i=0;i<bunkerTotal;i++){
   // A par three has no fairway to bunker, so every pocket guards the green. The
   // draw is still taken so the seeded stream keeps its shape.
-  const roll=rng()<greenShare,greenSide=par===3||roll,rx=4.5+rng()*5.5,rz=5+rng()*9;let x,z;
+  // A BUNKER'S FORM (piece 6, part 4, step 4; generator 146; bunker-form.js): the main stream's
+  // draws are taken in their old order and number, the kind, size, turn, bend and depth from the
+  // hole's own ':bunker-shape:' stream, six draws a bunker; a fairway bunker's offset is laid
+  // after its form, from its own across half-axis.
+  const roll=rng()<greenShare,greenSide=par===3||roll,rx=4.5+rng()*5.5,rz=5+rng()*9;let x,z,side=0,inFairway=false,uIn=0;
   if(greenSide){const a=cluster+(greenShare>.65?(rng()-.5)*2:rng()*Math.PI*2),gr=17*(1+.075*Math.sin(a*3+phase)+.045*Math.cos(a*5)),radius=gr+s.fringe+s.bunkerGap+Math.max(rx,rz)*1.08;x=green.x+Math.cos(a)*radius*1.17;z=length+Math.sin(a)*radius;}
-  else{if(length-fairwayStart<65)continue;z=fairwayStart+18+rng()*Math.max(1,length-fairwayStart-55);const side=rng()<.5?1:-1,inFairway=rng()*100<s.fairwayBunkers;x=center(z)+(inFairway?(rng()-.5)*Math.max(0,width(z)-rx)*.9:side*((side<0?leftWidth(z):rightWidth(z))+rx+1+s.bunkerGap));}
+  else{if(length-fairwayStart<65)continue;z=fairwayStart+18+rng()*Math.max(1,length-fairwayStart-55);side=rng()<.5?1:-1;inFairway=rng()*100<s.fairwayBunkers;if(inFairway)uIn=rng()-.5;x=center(z);}
   const b={x,z,rx,rz,phase:rng()*6.28,wave2:(rng()-.5)*.1,wave3:.025+rng()*.08,greenSide};
   // Same treatment as a green's outline, and for the same reason: the hazard
   // texture packs whatever the bunker carries, so scaling here keeps the sand a
@@ -1279,7 +1286,14 @@ export function generateCourse(settings={},hole=0,found){
   // ends up the intended distance off the fringe rather than eating into it.
   {const even=spreadHarmonics([b.wave2,b.wave3],s.bunkerShape);
    const k=shapeGain(s.bunkerShape,BUNKER_SHAPE),sum=even.reduce((a,w)=>a+Math.abs(w),0);
-   const use=sum>1e-6?Math.min(k,BUNKER_SHAPE.cap/sum):1;b.wave2=even[0]*use;b.wave3=even[1]*use;}if(greenSide){const a=Math.atan2(z-green.z,(x-green.x)/greenAspect),target=s.fringe+s.bunkerGap+.04;let lo=0,hi=90;for(let j=0;j<16;j++){const radius=(lo+hi)/2;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;let gap=Infinity;for(let k=0;k<64;k++){const q=ovalRadius(b,k*Math.PI/32);gap=Math.min(gap,greenDistance({green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,...greenFormFields},b.x+q.x,b.z+q.z));}if(gap<target)lo=radius;else hi=radius;}const radius=hi;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;x=b.x;z=b.z;}if(!Object.values(tees).some(t=>Math.hypot(t.x-x,t.z-z)<Math.max(rx,rz)+11)&&!ponds.some(p=>insideOval(x,z,p,Math.max(rx,rz)+3))&&!bunkers.some(p=>insideOval(x,z,p,Math.max(rx,rz)+2)))bunkers.push(b);
+   const use=sum>1e-6?Math.min(k,BUNKER_SHAPE.cap/sum):1;b.wave2=even[0]*use;b.wave3=even[1]*use;}
+  // Turned to play: greenside, its long axis along the green's edge (square to the line from the
+  // green's centre) and a crescent bent toward the green; a fairway bunker along the hole.
+  {const dc=(center(z+1)-center(z-1))/2;
+   bunkerForm(b,{mix:bio.bunkers,greenSide,turn:greenSide?Math.atan2(z-green.z,x-green.x)+Math.PI/2:Math.atan2(1,dc),greenDist:greenSide?Math.sqrt((x-green.x)**2+(z-green.z)**2):0,shape:s.bunkerShape,rand:bunkerShapes});
+   if(!greenSide){const across=b.rz+Math.abs(b.bend??0)*hazardSpan(b)**2/2;x=center(z)+(inFairway?uIn*Math.max(0,width(z)-across)*.9:side*((side<0?leftWidth(z):rightWidth(z))+across+1+s.bunkerGap));b.x=x;}}
+  const reach=outlineReach(b);
+  if(greenSide){const a=Math.atan2(z-green.z,(x-green.x)/greenAspect),target=s.fringe+s.bunkerGap+.04;let lo=0,hi=90;for(let j=0;j<16;j++){const radius=(lo+hi)/2;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;let gap=Infinity;for(let k=0;k<64;k++){const q=ovalRadius(b,k*Math.PI/32);gap=Math.min(gap,greenDistance({green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,...greenFormFields},b.x+q.x,b.z+q.z));}if(gap<target)lo=radius;else hi=radius;}const radius=hi;b.x=green.x+Math.cos(a)*radius*greenAspect;b.z=green.z+Math.sin(a)*radius;x=b.x;z=b.z;}if(!Object.values(tees).some(t=>Math.hypot(t.x-x,t.z-z)<reach+11)&&!ponds.some(p=>insideOval(x,z,p,reach+3))&&!bunkers.some(p=>insideOval(x,z,p,reach+2)))bunkers.push(b);
  }
  let routeLength=0;for(let z=0;z<length;z+=1){const next=Math.min(length,z+1);routeLength+=Math.hypot(center(next)-center(z),next-z);}
 
@@ -2194,7 +2208,7 @@ export function bigGreenFits(holes,i,halfX,halfZ){
    if(Math.abs(off)<fairwayWidth(o,l.z,os.semiRough,off))return false;
    for(const t of Object.values(o.tees)){const dx=l.x-t.x,dz=l.z-t.z;if(Math.sqrt(dx*dx+dz*dz)<teeR)return false;}
    for(const p of o.ponds)if(Math.abs(l.x-p.x)<(p.reachX??p.rx*1.6)&&Math.abs(l.z-p.z)<p.rz*1.2)return false;
-   for(const b of o.bunkers)if(Math.abs(l.x-b.x)<b.rx*1.3+1&&Math.abs(l.z-b.z)<b.rz*1.3+1)return false;
+   for(const b of o.bunkers){const R=hazardHasShape(b)?outlineReach(b)*1.3+1:0;if(Math.abs(l.x-b.x)<(R||b.rx*1.3+1)&&Math.abs(l.z-b.z)<(R||b.rz*1.3+1))return false;}
   }
  }
  return true;
@@ -3510,8 +3524,18 @@ export function* generateWorldSteps(settings={},options={}){
  yield phaseAt(2);
  if(!NO_INLAND_WATER.has(s.biome))addLargeLakes(s,holes,halfX,halfZ,nearest,shapedLand,random);
  let basins=[];
+ const rockIdx=landFirst&&!FORMATION_FLAT.has(s.biome)?['a','b','c'].map((ch,i)=>HARD_GROUND.has(landform.kinds?.[ch])?i:-1).filter(i=>i>=0):[];
+ const rawRockAt=(x,z)=>{const E=1.5,sl=landform.needsSlope?Math.sqrt((shapedLand(x+E,z)-shapedLand(x-E,z))**2+(shapedLand(x,z+E)-shapedLand(x,z-E))**2)/(2*E):0,r=landform.raw(x,z,landform.needsHeight?shapedLand(x,z):undefined,sl,shapedLand);return Math.max(0,...rockIdx.map(i=>r[i]??0));};
  for(const h of holes){h.ponds=h.ponds.filter(p=>{const basin=fitPondBasin(h,p,shapedLand);if(basin)basins.push(basin);return !!basin;});
- for(const b of h.bunkers){const q=h.toWorld(b);let low=Infinity;for(let i=0;i<24;i++){const e=ovalRadius(b,i*Math.PI/12),v=h.toWorld({x:b.x+e.x,z:b.z+e.z});low=Math.min(low,shapedLand(v.x,v.z));}b.floor=low-1.05;b.depth=1.05;basins.push({h,b,pond:false,reach:Math.max(b.rx,b.rz)*1.3});}}
+ // NO BUNKER ON A FORMATION'S ROCK (piece 6, part 4, step 4; generator 146): on a landscape whose
+ // rock is formations (not FORMATION_FLAT), a bunker whose sand, or its centre, stands where the
+ // recipe raises rock (its hard channels at FORMATION_CUT or more, read on the ground before any
+ // bunker is dug) is dropped: its bowl would be dug into the formation's foot and the rock read
+ // round it moved (tests/ragged-edges, Badlands FAIRWAY hole index 8 was mown on rock beside one).
+ if(rockIdx.length)h.bunkers=h.bunkers.filter(b=>![{x:0,z:0},...Array.from({length:24},(_,i)=>ovalRadius(b,i*Math.PI/12))].some(e=>{const v=h.toWorld({x:b.x+e.x,z:b.z+e.z});return rawRockAt(v.x,v.z)>=FORMATION_CUT;}));
+ // Dug by kind (step 4; bunker-form.js `dig`): pots deeper, waste shallow, the rest 1.05 m. A
+ // shaped bunker's basin reaches its outline's own reach past the bowl's 1.15 ratio.
+ for(const b of h.bunkers){const q=h.toWorld(b);let low=Infinity;for(let i=0;i<24;i++){const e=ovalRadius(b,i*Math.PI/12),v=h.toWorld({x:b.x+e.x,z:b.z+e.z});low=Math.min(low,shapedLand(v.x,v.z));}const dig=b.dig??1.05;b.floor=low-dig;b.depth=dig;basins.push({h,b,pond:false,reach:hazardHasShape(b)?outlineReach(b)*1.33:Math.max(b.rx,b.rz)*1.3});}}
  // An island's water is the ocean: it is handed no channels rather than
  // streams.js being taught about biomes, which would make the two files
  // import each other.
@@ -3744,7 +3768,7 @@ export function* generateWorldSteps(settings={},options={}){
    const banks=b.banks??[{x:b.x,rx:b.rx}];
    for(const k of banks)grow(k.x-k.rx*f,k.x+k.rx*f,b.z-b.rz*f,b.z+b.rz*f);
   }
-  for(const b of h.bunkers)grow(b.x-b.rx*1.4-4,b.x+b.rx*1.4+4,b.z-b.rz*1.4-4,b.z+b.rz*1.4+4);
+  for(const b of h.bunkers){if(hazardHasShape(b)){const R=outlineReach(b)*1.4+4;grow(b.x-R,b.x+R,b.z-R,b.z+R);}else grow(b.x-b.rx*1.4-4,b.x+b.rx*1.4+4,b.z-b.rz*1.4-4,b.z+b.rz*1.4+4);}
   return worldBoxOf(h,x0,x1,z0,z1);
  });
  // Which large lake owns a point, if any. Defined before the grid (nothing in
@@ -3754,7 +3778,7 @@ export function* generateWorldSteps(settings={},options={}){
  const lakeOwner=(x,z,margin=0)=>largeLakes.find(({h,p})=>{const q=h.toLocal({x,z});return hazardMetric(q.x,q.z,p)<1+margin/Math.min(p.rx,p.rz);})?.h;
  // Which cells are cut to half a metre. Named, because a worker that computes
  // heights for the grid (B2) has to ask exactly this.
- const refineCell=(x,z,a,b,c,d)=>(streams.at(x,z)?.edge<3)||nearShore(x,z,a,b,c,d)||holes.some((h,i)=>{const w=refineBoxes[i];if(x<w.minX||x>w.maxX||z<w.minZ||z>w.maxZ)return false;const p=h.toLocal({x,z});return Math.hypot(p.x-(h.green??h.pin).x,p.z-(h.green??h.pin).z)<greenRefineReach(h)||Object.values(h.tees).some(t=>{const q=teePad(t);return q&&(q.own?padDistance(q,p.x,p.z)<6:Math.abs(p.x-t.x)<TEE_PAD.x+6&&Math.abs(p.z-q.z)<q.rz+6);})||h.ponds.some(b=>{const d=hazardMetric(p.x,p.z,b);return d<1.35;})||h.bunkers.some(b=>Math.abs(p.x-b.x)<b.rx*1.4+4&&Math.abs(p.z-b.z)<b.rz*1.4+4);});
+ const refineCell=(x,z,a,b,c,d)=>(streams.at(x,z)?.edge<3)||nearShore(x,z,a,b,c,d)||holes.some((h,i)=>{const w=refineBoxes[i];if(x<w.minX||x>w.maxX||z<w.minZ||z>w.maxZ)return false;const p=h.toLocal({x,z});return Math.hypot(p.x-(h.green??h.pin).x,p.z-(h.green??h.pin).z)<greenRefineReach(h)||Object.values(h.tees).some(t=>{const q=teePad(t);return q&&(q.own?padDistance(q,p.x,p.z)<6:Math.abs(p.x-t.x)<TEE_PAD.x+6&&Math.abs(p.z-q.z)<q.rz+6);})||h.ponds.some(b=>{const d=hazardMetric(p.x,p.z,b);return d<1.35;})||h.bunkers.some(b=>{const R=hazardHasShape(b)?outlineReach(b)*1.4+4:0;return Math.abs(p.x-b.x)<(R||b.rx*1.4+4)&&Math.abs(p.z-b.z)<(R||b.rz*1.4+4);});});
  // A worker stops here: it needed the land and the question, not the grid.
  if(options.capture){yield {capture:{sample:analyticHeight,refine:refineCell,nearest,lakeOwner,streamAt:(x,z)=>streams.at(x,z)}};return null;}
  const groundGrid=yield* stepGrid(options.gridPool

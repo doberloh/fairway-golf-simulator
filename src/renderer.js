@@ -21,7 +21,7 @@ import {SHORT_TEE_COLOUR} from './short-tees.js';
 // 2.5 m of fairway short-tees.js asks of the place on each side).
 const SHORT_MARKER_HALF=2;
 import {greenDistance} from './course.js';
-import {greenHasForm} from './outline.js';
+import {greenHasForm,hazardHasShape} from './outline.js';
 import {worldOf,biomeOf} from './biomes.js';
 import {clubhouseModel} from './clubhouse.js';
 import {roundSeason,seasonPalette} from './seasons.js';
@@ -1825,7 +1825,11 @@ export class GolfView{
    // bunker over one is painted after it and stays sand.
    // A bunker past the slots (`field`, surface-field.js) is painted from the
    // surface field instead.
-   [...(h.collections||[]),...h.bunkers.filter(b=>!b.field),...h.ponds].slice(0,12).forEach((b,j)=>{put(h.hole,HOLE_ATLAS.hazards+j*2,[b.x,b.z,b.rx,b.rz]);put(h.hole,HOLE_ATLAS.hazards+j*2+1,[b.phase,b.collection?-1:h.ponds.includes(b)?h.ponds.indexOf(b)+1:0,b.wave2??0,b.wave3??.07]);});
+   // A shaped bunker (outline.js hazardHasShape; piece 6, part 4, step 4) is
+   // marked .25 in the type channel and its slot's shapes texel holds
+   // [cos turn, sin turn, bend, wave4]; a plain one writes 0 and no texel.
+   [...(h.collections||[]),...h.bunkers.filter(b=>!b.field),...h.ponds].slice(0,12).forEach((b,j)=>{const shaped=!b.collection&&hazardHasShape(b);put(h.hole,HOLE_ATLAS.hazards+j*2,[b.x,b.z,b.rx,b.rz]);put(h.hole,HOLE_ATLAS.hazards+j*2+1,[b.phase,b.collection?-1:h.ponds.includes(b)?h.ponds.indexOf(b)+1:shaped?.25:0,b.wave2??0,b.wave3??.07]);
+    if(shaped)put(h.hole,HOLE_ATLAS.shapes+j,[Math.cos(b.turn||0),Math.sin(b.turn||0),b.bend??0,b.wave4??0]);});
   }
   // Plain arrays: the ground packs them, with its curves and streams, into one
   // texture (ground.js packTables) -- a sampler each was three too many.

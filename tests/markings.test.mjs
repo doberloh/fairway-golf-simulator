@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {world} from './worlds.mjs';
 import {ovalRadius} from '../src/course.js';
+import {hazardHasShape, outlineDistance} from '../src/outline.js';
 
 // A COURSE'S MARKINGS (architect-courses, phase 2; markings.js): red stakes
 // round water, white ones where the boundary nears play, yardage posts at
@@ -53,7 +54,9 @@ test('a rake lies in its bunker, clear of the edge', () => {
  for (const m of arch.markers.filter(m => m.kind === 'rake')) {
   const h = arch.nearest(m.x, m.z).h, q = h.toLocal(m);
   // Inside some bunker's sand, at least a metre in from its edge.
-  const inside = Math.max(...h.bunkers.map(b => { const a = Math.atan2(q.z - b.z, q.x - b.x), e = ovalRadius(b, a); return Math.hypot(e.x, e.z) - Math.hypot(q.x - b.x, q.z - b.z); }));
+  // A shaped bunker (generator 146) is measured by outline.js's own distance: its angle is its
+  // own frame's, so the old ray reading of `ovalRadius` no longer says where its edge is.
+  const inside = Math.max(...h.bunkers.map(b => { if (hazardHasShape(b)) return -outlineDistance(b, q.x, q.z); const a = Math.atan2(q.z - b.z, q.x - b.x), e = ovalRadius(b, a); return Math.hypot(e.x, e.z) - Math.hypot(q.x - b.x, q.z - b.z); }));
   assert.ok(inside > 1, `a rake ${inside.toFixed(1)} m inside the sand`);
  }
 });

@@ -95,7 +95,9 @@ function fingerprint(biome) {
     for (const c of hole.turns || []) h.update(`c${n(c.at)},${n(c.turn)};`);
    }
    for (const p of hole.ponds) h.update(`p${n(p.x)},${n(p.z)},${n(p.rx)},${n(p.rz)},${n(p.level)};`);
-   for (const b of hole.bunkers) h.update(`b${n(b.x)},${n(b.z)},${n(b.rx)};`);
+   // Since generator 146 (part 4, step 4) a bunker's form too: kind, turn, bend, waves and depth,
+   // each only when set, so a plain bunker's line is unchanged.
+   for (const b of hole.bunkers) h.update(`b${n(b.x)},${n(b.z)},${n(b.rx)};` + (b.kind ? `k${b.kind},${n(b.rz)},${n(b.turn)},${n(b.bend ?? 0)},${n(b.wave2)},${n(b.wave3)},${n(b.wave4 ?? 0)},${n(b.depth ?? b.dig)};` : ''));
    for (const t of hole.trees || []) h.update(`T${n(t.x)},${n(t.z)},${n(t.h)},${n(t.r)};`);
   }
   // Scenery and water are where a biome's own rules live.

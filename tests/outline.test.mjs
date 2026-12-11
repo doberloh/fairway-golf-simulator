@@ -5,7 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {greenEdge, greenOutlineDistance, greenOutlineOffset, greenOutlinePoint, greenReach, greenBend,
- outlineProfile, outlineMetric, outlineInside, outlinePoint, outlineDistance, outlineReach, OUTLINE_GLSL} from '../src/outline.js';
+ outlineProfile, outlineMetric, outlineInside, outlinePoint, outlineDistance, outlineReach, OUTLINE_GLSL,
+ hazardHasShape, hazardBend, HAZARD_SHAPE} from '../src/outline.js';
+import {bunkerForm, BUNKER_BEND_FLOOR} from '../src/bunker-form.js';
 import {greenRadius, greenDistance, greenPoint, greenOffset, hazardProfile, hazardMetric, ovalRadius, insideOval} from '../src/course.js';
 import {bunkerDistance} from '../src/surface-field.js';
 
@@ -238,6 +240,44 @@ test('the shader twin says what the CPU says, over a grid', () => {
   }
  }
 });
+
+// Bunkers of a kind (piece 6, part 4, step 4): every kind, turned and bent, from bunker-form.js.
+function shapedBunkers() {
+ const out = [];
+ for (const kind of ['pot', 'oval', 'crescent', 'finger', 'waste']) for (let k = 0; k < 6; k++) {
+  const greenSide = kind === 'crescent' || k % 2 === 0;
+  const b = {x: rnd() * 100 - 50, z: rnd() * 300, rx: 4.5 + rnd() * 5.5, rz: 5 + rnd() * 9, phase: rnd() * 6.28, wave2: (rnd() - .5) * .2, wave3: .05 + rnd() * .2, greenSide};
+  out.push(bunkerForm(b, {mix: {[kind]: 1}, greenSide, turn: rnd() * 6.28 - 3.14, greenDist: 18 + rnd() * 14, shape: 30 + rnd() * 70, rand: rnd}));
+ }
+ return out;
+}
+
+test('a bunker of a kind: twin, edge, bend floor, star shape and the Phone skip bound', () => {
+ const G = glslFunctions();
+ for (const o of shapedBunkers()) {
+  assert.ok(hazardHasShape(o), o.kind);
+  const m = hazardBend(o, 1440);
+  assert.ok(m.tightest >= BUNKER_BEND_FLOOR - .05 && m.star, `${o.kind}: tightest bend ${m.tightest.toFixed(2)} m, star ${m.star}`);
+  const sh = {x: Math.cos(o.turn || 0), y: Math.sin(o.turn || 0), z: o.bend ?? 0, w: o.wave4 ?? 0};
+  const W = Math.abs(o.wave2) + Math.abs(o.wave3) + Math.abs(sh.w), R = outlineReach(o);
+  const bound = Math.max(o.rx, o.rz) * (1 + Math.abs(o.wave2) + Math.abs(o.wave3) + HAZARD_SHAPE.w4max + HAZARD_SHAPE.sagmax) + 1;
+  for (let j = -24; j <= 24; j++) for (let i = -24; i <= 24; i++) {
+   const x = o.x + i * R / 10, z = o.z + j * R / 10;
+   const u = G.hazardFrameG({x: x - o.x, y: z - o.z}, o.rx, W, sh), q = {x: u.x / o.rx, y: u.y / o.rz};
+   const gpu = G.hazardDistG(q, G.hazardEdge4G(q, o.phase, o.wave2, o.wave3, sh.w), length2(u)), cpu = outlineDistance(o, x, z);
+   assert.ok(Math.abs(gpu - cpu) < 1e-9, `${o.kind} at ${i},${j}: ${gpu} against ${cpu}`);
+   if (i || j) assert.equal(cpu < 0, outlineInside(o, x, z), `${o.kind} inside at ${i},${j}`);
+   // The Phone skip: past its bound, nothing a bunker paints (to 0.35 m out) reaches the pixel.
+   if (Math.hypot(x - o.x, z - o.z) > bound) assert.ok(cpu > .35, `${o.kind}: ${cpu.toFixed(2)} m past the skip bound`);
+  }
+  for (let i = 0; i < 72; i++) {
+   const e = outlinePoint(o, i * Math.PI / 36);
+   assert.ok(Math.abs(outlineMetric(o, o.x + e.x, o.z + e.z) - 1) < 1e-9, `${o.kind}: edge point ${i}`);
+   assert.ok(Math.hypot(e.x, e.z) <= R + 1e-9, `${o.kind}: edge point ${i} past the reach`);
+  }
+ }
+});
+const length2 = v => Math.hypot(v.x, v.y);
 
 test('the ground shader reads its outlines from the twin, and water skips the wave', () => {
  const src = fs.readFileSync(new URL('../src/ground.js', import.meta.url), 'utf8');

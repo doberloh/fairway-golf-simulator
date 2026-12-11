@@ -1885,6 +1885,17 @@ const GREEN_MIX_OPEN = {oval: 7, peanut: 2, threeLobe: 1, kidney: .5, boomerang:
 const GREEN_MIX = {parkland: GREEN_MIX_CLASSIC, southpines: GREEN_MIX_CLASSIC, northwoods: GREEN_MIX_CLASSIC,
  hiresort: GREEN_MIX_RESORT, flpalms: GREEN_MIX_RESORT, dresort: GREEN_MIX_RESORT, lowgulf: GREEN_MIX_RESORT,
  seaside: GREEN_MIX_OPEN, prairie: GREEN_MIX_OPEN};
+// A LANDSCAPE'S BUNKERS (piece 6, part 4, step 4; bunker-form.js): the weights of the bunker kinds
+// a generated bunker draws, weights only (a fairway bunker's crescent weight goes to the oval).
+// Pots on the links and the prairie, crescents and fingers on the parkland courses, waste bunkers on
+// the deserts and the sandhills (Southern Pines). Every weight PLACED.
+const BUNKER_MIX_PARK = {oval: 4, crescent: 3, finger: 2};
+const BUNKER_MIX_CLASSIC = {oval: 3, crescent: 3, finger: 4};
+const BUNKER_MIX = {parkland: BUNKER_MIX_CLASSIC, northwoods: BUNKER_MIX_CLASSIC,
+ seaside: {pot: 5, oval: 3, crescent: 1},
+ prairie: {pot: 3, oval: 3, finger: 2, crescent: 1, waste: 1},
+ dmountain: {waste: 5, oval: 2, crescent: 2, finger: 1}, dresort: {waste: 5, oval: 2, crescent: 2, finger: 1},
+ southpines: {waste: 4, finger: 2, oval: 2, crescent: 2}};
 export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) => {
  const place = LANDSCAPES[key], region = place.region;
  const {ui, world, ...rest} = own;
@@ -1898,6 +1909,7 @@ export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) =
  rest.carry = CARRY[key] ?? null;
  rest.tees = TEE_MIX[key] ?? TEE_MIX_PARK;
  rest.greens = GREEN_MIX[key] ?? GREEN_MIX_PARK;
+ rest.bunkers = BUNKER_MIX[key] ?? BUNKER_MIX_PARK;
  const rec = {...DEFAULTS, ...PALETTES[region], ...(TRAITS[region] || {}), ...rest};
  return [key, {...rec,
   // ONE HUE FOR THE PLAYING TURF (turf-ladder.js; 26 November 2026): the

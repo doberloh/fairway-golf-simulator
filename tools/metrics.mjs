@@ -33,7 +33,7 @@ import {ovalRadius, fairwayWidth, sightline, localSurface, teePad, teeBox,
  launchCorridors, blocksLaunch, teeFans, inTeeFan, blocksView,
  TEE_PAD, TEE_APRON, TEE_APRON_SCALE, TEE_ROUND, TEE_EYE, TEE_LIFT_CAP, collarOf, insideOval, landingCore, layoutCourse, padDistance} from '../src/course.js';
 import {greenRadius, greenPoint, outsideLandingCore} from '../src/course.js';
-import {greenBend, greenArea} from '../src/outline.js';
+import {greenBend, greenArea, hazardBend} from '../src/outline.js';
 import {greenBendFloor} from '../src/green-form.js';
 import {challenge} from '../src/challenges.js';
 import {chooseHole, spotsFor, holeAdapter} from '../src/challenge-spots.js';
@@ -1203,6 +1203,9 @@ METRICS.shapes = {
     series.bunkerArea.push(a); sand += a;
     if (b.depth != null) series.bunkerDepth.push(b.depth);
     if (b.greenSide) counts.greensideBunkers++; else counts.fairwayBunkers++;
+    // Since step 4 (generator 146): the bunker's kind, a landscape at a time too, and its tightest bend.
+    const bk = `bkind.${b.kind ?? 'none'}`; counts[bk] = (counts[bk] ?? 0) + 1; by[bk] = (by[bk] ?? 0) + 1;
+    series.bunkerBendTightest ??= []; series.bunkerBendTightest.push(hazardBend(b).tightest);
    }
    counts.bunkers += h.bunkers.length; by.bunkers += h.bunkers.length;
    series.bunkersPerHole.push(h.bunkers.length); series.sandPerHole.push(sand);

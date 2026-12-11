@@ -10,7 +10,7 @@ import {occlusionAtlas} from './occlusion.js';
 import {BLOWOUT_NEAR,BLOWOUT_RAMP,BLOWOUT_WATER} from './blowouts.js';
 import {WILD_WATER} from './landforms.js';
 import {CARRY_GLSL,carryPair} from './carry-ground.js';
-import {OUTLINE_GLSL} from './outline.js';
+import {OUTLINE_GLSL,HAZARD_SHAPE} from './outline.js';
 import {TURF_DETAIL} from './turf-detail.js';
 import {FIELD_RANGE} from './surface-field.js';
 import {BUILT_FIELD,BUILT_CHANNELS,builtFieldAt,builtGroundAt} from './built-world.js';
@@ -1127,12 +1127,25 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // past R + 1 m nothing it does can reach the pixel, and its trigonometry is
  // skipped. Water (meta.y > .5) follows its banks and is never skipped.
  // tests/phone-tier.test.mjs holds the bound. Exact: not a pixel changes.
- if(meta.y<=.5&&hz.z>0.&&length(p-hz.xy)>max(hz.z,hz.w)*(1.+abs(meta.z)+abs(meta.w))+1.)continue;
+ // A SHAPED BUNKER (piece 6, part 4, step 4; meta.y .25, renderer.js): its
+ // fourth wave and its bend's sag are capped (outline.js HAZARD_SHAPE), so its
+ // bound adds their caps and is still read from these two texels alone.
+ if(meta.y<=.5&&hz.z>0.&&length(p-hz.xy)>max(hz.z,hz.w)*(1.+abs(meta.z)+abs(meta.w)+(meta.y>.1?${(HAZARD_SHAPE.w4max+HAZARD_SHAPE.sagmax).toFixed(2)}:0.))+1.)continue;
 #endif
 #ifdef GROUND_NO_HAZARDS
  continue;
 #endif
- if(hz.z>0.){vec2 q=(p-hz.xy)/hz.zw;if(meta.y>.5){float bj=floor(owner.r+.5)*4.+meta.y-1.,br=floor(bj*.5);vec2 bank=texture2D(tables,vec2((bj-br*2.)*.5+(clamp(q.y*.5+.5,0.,1.)*511.+.5)/1024.,(rows*2.+br+.5)/tableRows)).xy;q.x=(p.x-bank.x)/bank.y;}float edge=1.;if(meta.y<=.5)edge=hazardEdgeG(q,meta.x,meta.z,meta.w);float hd=hazardDistG(q,edge,length(p-hz.xy));
+ // A shaped bunker (step 4) reads its shapes texel, the slot's own in the
+ // shapes block, under an if: a plain slot reads nothing more and takes the
+ // old arithmetic, operation for operation.
+ if(hz.z>0.&&meta.y>.1&&meta.y<.5){vec4 sh=holeTexel(${HOLE_ATLAS.shapes}.+float(i),row);vec2 u=hazardFrameG(p-hz.xy,hz.z,abs(meta.z)+abs(meta.w)+abs(sh.w),sh),q=u/hz.zw;float hd=hazardDistG(q,hazardEdge4G(q,meta.x,meta.z,meta.w,sh.w),length(u));
+#ifdef GROUND_HAZARD_REACH
+ turf=mix(turf,tint_sand,max(edgeInFoot(hd),.2*edgeInFoot(hd-.35)));if(hd<0.)kind=5.;
+#else
+ turf=mix(turf,tint_sand,max(edgeIn(hd),.2*edgeIn(hd-.35)));if(hd<0.)kind=5.;
+#endif
+ }
+ else if(hz.z>0.){vec2 q=(p-hz.xy)/hz.zw;if(meta.y>.5){float bj=floor(owner.r+.5)*4.+meta.y-1.,br=floor(bj*.5);vec2 bank=texture2D(tables,vec2((bj-br*2.)*.5+(clamp(q.y*.5+.5,0.,1.)*511.+.5)/1024.,(rows*2.+br+.5)/tableRows)).xy;q.x=(p.x-bank.x)/bank.y;}float edge=1.;if(meta.y<=.5)edge=hazardEdgeG(q,meta.x,meta.z,meta.w);float hd=hazardDistG(q,edge,length(p-hz.xy));
  // Ponds and lakes take the same shoreline as a channel instead of a sand bed
  // and sand collar. Their band is capped tighter than a channel's because the
  // owner atlas stops carrying this hole's hazards a short way outside them.

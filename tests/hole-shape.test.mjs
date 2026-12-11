@@ -57,10 +57,13 @@ const PINNED={
  // Re-pinned at generator 145 (step 3b: a green with a kind measured in metres, and kidney,
  // boomerang and squared greens): the pins, bunkers and ponds sit against the new outlines and
  // the new metric gap. Was 96985c6f..., 93ebebda..., 9897eac1..., ee8a651c....
- 'DIGEST-A':'c0ba108fba907f2562363b4fcefe56a809d82b32d361d5b86e035be1d7d815ca',
- 'DIGEST-A/steep':'db7a3f286052efdce2cab09ea88050fbcfd4acc6884d61cce88fd0b642639771',
- 'DIGEST-B':'6168d6fc49181542dffb2ddb7ed316deab2f5b53aefbf57391f4f6ff0a61200c',
- 'DIGEST-B/steep':'e562931f182c75d98f6a9d0e17e00e70403ea3feb1f741d7d737eeaddac85f25',
+ // Re-pinned at generator 146 (step 4: bunkers of a kind, turned and bent, sized by kind, and
+ // spaced by their outline's reach): the bunkers move, and whatever is kept clear of them. Was
+ // c0ba108f..., db7a3f28..., 6168d6fc..., e562931f....
+ 'DIGEST-A':'7e929bde73a1390a0f30f2d1d803149539e3d693bd711ee975ee7976e661cee4',
+ 'DIGEST-A/steep':'f5bb98841ea0e246d45752587ca128a9f114e975c69e82420e3e03e66a5a2662',
+ 'DIGEST-B':'d7889304e4d762a5dae9894a04388c628e674c4e615e8fbd25a5679efe802fd7',
+ 'DIGEST-B/steep':'8fe411da9333f3824f99c01334315b830b43c5468061a772ce4c16cd718338a2',
 };
 test('a hole built with no shape is bit-for-bit the hole built before shapes existed',()=>{
  const got={};

@@ -34303,6 +34303,91 @@ approach's heading; IDEAS.md).
   - **Not done:** the collar's 4% figure and the shapes bench are the
     builder's runs, not repeated; nothing played by a person.
 
+#### Part 4, bunker, pond and green shapes: bunkers by kind (step 4)
+
+Built 10 December 2026, generator 146 (`src/bunker-form.js`; outline.js's
+shaped hazard, its twin `hazardFrameG`/`hazardEdge4G`). Trimmed scope: no
+clusters, cape-and-bay, cross bunkers, landing-patch siting, shared bunkers or
+Builder stamps; no tilted fairway floor.
+
+- **Kinds, every number PLACED** (sizes are across, metres): pot 4.4 to 5.4,
+  dug 1.5 to 2 m; oval as before (4.5 to 10 by 5 to 14 half-axes), turned;
+  crescent 16 to 26 long, 8 to 11 wide, bent at 1 / its distance from the
+  green's centre; finger 18 to 30 by 9 to 14, a fourth wave .05 to .11;
+  waste 22 to 36 by 12 to 19, a fourth wave .06 to .12, dug 0.3 to 0.5 m;
+  the rest dug 1.05 m. Weights (biomes.js `bunkers`): parkland default
+  oval 4, crescent 3, finger 2; Classic Parkland and Northwoods 3/3/4;
+  Seaside pot 5, oval 3, crescent 1; Prairie pot 3, oval 3, finger 2,
+  crescent 1, waste 1; the deserts waste 5, oval 2, crescent 2, finger 1;
+  Southern Pines waste 4, finger 2, oval 2, crescent 2. Depths follow the
+  plan's reading of Brauer ("3- to 5-feet-deep greenside" [R]); pots are
+  deeper than that on purpose, waste shallower.
+- **Bend floor 2.05 m** (PLACED; the brief's "no bend tighter than 2 m"):
+  the fit shrinks the waves and bend, then widens the short axis. Old ovals
+  were not held to it (a 4.5 by 14 oval's tips bend at 1.45 m); every
+  generated bunker is now. **Skip caps** (`HAZARD_SHAPE`, PLACED): fourth
+  wave .12, the bend's sag at the bound's reach half the longer half-axis.
+- **No bunker on a formation's rock**: on the formation landscapes a bunker
+  with any outline point or its centre where the recipe's hard channels
+  reach `FORMATION_CUT`, read on the ground before any bunker is dug, is
+  dropped. On the Badlands, seed FAIRWAY, hole index 8, the bunker beside
+  the failing row was what changed the rock there: with every bunker off
+  the rock at 21.5 m out read 0.83 instead of 0.55 (its dug bowl moved the
+  recipe's slope reading).
+- **Bench, `node tools/bench.mjs shapes --tier landAll`** (9 holes, 75
+  courses), against step 1: bunkers a hole 2.09 (2.23 before, -6%); sand a
+  hole 437 m2 (490, -11%); both inside the PLACED 15% band. By kind: oval
+  most, then finger, crescent, waste, pot (counts in the run's
+  `bkind.*`). Seaside's sand a hole is 249 m2 (496 before): pots are
+  small by design, so the links miss the band alone; the deserts carry
+  more (569 to 612). Holes over 12 hazards 0; tightest bunker bend
+  2.05 m; `--tier quick --since` rules all clear, invariants zero
+  (`bunkerOnAnotherHolesGround` 0).
+- **A ground pixel's cost**: a plain slot (ponds, collection areas, the
+  range, built courses) reads and computes exactly what it did. A shaped
+  bunker in reach reads one more texel (its shapes texel), turns by a
+  stored cosine and sine (four multiplies, no trig), takes a parabola's
+  sag when bent, and one more sine for the fourth wave, beside the one
+  atan it always took. A far bunker on the Phone tier is skipped before
+  that read. Frames not measured (by the builder).
+- **The session's read (10 December 2026, 6:31 to 7:33 pm).**
+  - **`npm run test:changed`, eight at a time:** 1,859 tests in 216
+    files, 1,849 pass, 9 fail: the five old ones by name and four of the
+    five held at step 3b (tests/smooth-edges' two, tests/paths "the paths
+    are one network", tests/solid-colliders' wall). tests/ragged-edges is
+    green: the bunker on the Badlands formation's foot is gone.
+  - **Fingerprint** silent; `npm run build`; **smoke** `endless-round`,
+    `challenge`, `no-late-shaders`, `course-pieces-round`: 4 of 4 (228 s).
+  - **The wait** (`tools/gen-time.mjs`, 18 holes, median of 3, against
+    the frozen 145 tree, back to back): Classic Parkland 10.22 s against
+    9.61 (+6%), Desert Mountain 12.49 against 11.75 (+6%). Since step 2
+    of this part: 8.0 to 10.2 s on Classic Parkland. Noted, not chased.
+  - **Frames** (`tools/frame-ab.mjs`, `bench/ab/6-145` against
+    `bench/ab/6-146`, three loads, 400 frames, tees 1, 4, 7 and the view
+    from above; 7:00 to 7:33 pm, no game on the card), best-load line
+    with the whole frame in brackets: Classic Parkland Ultra +2.0%
+    (+1.2), High +2.1% (-4.0), Medium +1.0% (-1.8), Low +1.9% (-1.9),
+    Phone +1.4% (+2.3); Desert Mountain Ultra +4.9% (+0.4), Phone 0.0%
+    (0.0). Classic Parkland reads level at the 2% line; Desert Mountain
+    on Ultra is slower (its waste bunkers are the largest shaped slots),
+    not massive, not run a second time. **The steps of this part sum, on
+    the best-load line, to about +5% on Classic Parkland on Ultra and
+    about +10% on Desert Mountain on Ultra** (3a, 3b, 4: -0.4, +3.4,
+    +2.0 and +0.3, +4.6, +4.9); a sum of separate runs is not a reading,
+    so one direct job against `bench/ab/6-p4s2` is owed at the part's
+    gate, and the total is the owner's to read.
+  - **Pictures looked at** (seed FAIRWAY, hooked build of this tree):
+    Classic Parkland from above beside the 145 build (fairway bunkers
+    longer and along the hole, a greenside one turned along its green);
+    the Badlands hole index 8 from above beside 145 (the two bunkers on
+    the formation's foot gone); Seaside hole 1 from behind (one small
+    pot); Desert Mountain hole 1 from behind (bunkers far off). No bunker
+    was looked at from close to; no waste bunker; paint against lie rests
+    on the builder's outline test.
+  - **Not repeated by the session:** the bench figures (bunkers a hole
+    -6%, sand -11%, Seaside 249 m2 a hole, outside the 15% band PLACED in
+    the brief and accepted as the pot's nature, the owner's to overrule).
+
 ### Tee complexes
 
 **Types on real courses.**
