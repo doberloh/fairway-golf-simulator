@@ -460,7 +460,14 @@ export const DESERT_FOOT={shown:.5,gap:1,lawn:3,span:6,union:.8};
 // 29 degrees at 5 m, 30 at 8, 24 at 10 and 25 at 12 (27 at 143); a 55 degree meeting is pulled in
 // about 1.3 m at 10), near 1 m, reach 8 rows, span 6 rows, hold 2 m (a row with less lawn holds
 // no disc in: without it the disc cut 8.6 m off a nose's tip, Desert Resort S2 hole index 3).
-DESERT_FOOT.meet={radius:10,near:1,reach:8,span:6,hold:2};
+// NEAR 2 M SINCE GENERATOR 150 (piece 6 part 4 step 9): at near 1 the cap's soft max flattened a
+// rag's steep rise at 1.3 to 1.5 m short of the cap, outside the disc's reach, and that row turned
+// as a corner (Desert Mountain seed 2, 9 holes, hole index 2, side 1: the edge rose 34.2 to 36.9 m out
+// over 3 m and turned 33.2 degrees in a metre at 432.5 m, the cap at 38.5 m and the green 33 m on).
+// At 2 m the disc rounds every row whose edge lies within the same 2 m the smooth-edges test holds
+// as shaped. Chosen over the brief's fade of the rag before the green: this row lies far short of
+// the green, and the rag's own waves elsewhere are left as they are. PLACED.
+DESERT_FOOT.meet={radius:10,near:2,reach:8,span:6,hold:2};
 // The rows' lines (`lines`: {h, line} with line from `formationLine`), then the bytes raised to them.
 function lawnMeet(lines,wild,{N,seen,nH,nOff,nZ,holes,rampF,semi}){
  const M=DESERT_FOOT.meet,{ex,ez}=wild,V=Math.round(M.span/2),meet=new Map();

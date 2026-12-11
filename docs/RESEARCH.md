@@ -34552,6 +34552,21 @@ shader and texture rows; no drawing code changed.
     the test's 1% allowance; now none). Rock bytes untouched; on rock 0.
     The desert lawn's rag beside a green (Desert Mountain seed '2', 33.2
     degrees) is the lawn's rag, not this join, and is left as it was.
+  - **The desert lawn's rag, cured (step 9, generator 150).** Read again
+    row by row: the cap the test holds to (`lawnLimit` less the 1 m gap)
+    is 38.5 m out there, not 37.5, and the turn is 33 m short of the
+    green (the hole is 465 m), so the "shaped" band is the cap's 2 m,
+    not a band at the green. The rag's rise (34.2 to 36.9 m out over 3 m)
+    was flattened by the cap's soft max at 37.0 to 37.2 m, 1.3 to 1.5 m
+    short of the cap, where `lawnMeet`'s disc did not reach (`near` 1
+    m). Cure: `DESERT_FOOT.meet.near` 2 m (**PLACED**: the same 2 m the
+    test calls shaped), so the disc rounds that meeting. The brief's
+    other cure, fading the rag over 6 to 8 m before the green, was not
+    built: this row is far from the green. The turn there: 33.2 to 22.6
+    degrees in a metre at most where the step shapes the edge (seed 2);
+    FAIRWAY 21.8, Desert Resort FAIRWAY 18 holes 0.0; the rag's own,
+    counted and not held, 31.2 (seed 2, the same hole, 432.5 m) and
+    33.5 (Desert Resort, hole index 2, 312.7 m).
   - **The session's read of step 8 and 8b (11 December, 2:00 to 2:43 am,
     no game on the card).** The changed test files
     (`npm run test:changed`): 2 red, tests/smooth-edges' desert lawn test
@@ -34620,7 +34635,8 @@ bound widened):
   same golfer left it at 17 each. The test now reads the mean of four
   rounds, the old one among them, each round still held to the bound.
 - **smooth-edges** (Desert Mountain seed 2, hole index 2, side 1, 33.2
-  degrees at 432 m): not cured, still red. The test already records a rag
+  degrees at 432 m): cured at step 9 (generator 150; `meet.near` 2 m,
+  the ponds entry's step 9 bullet). Until then, not cured, still red. The test already records a rag
   kink of 56.8 degrees at 429 m on this hole as the rag's own; at 432 m
   the row falls within the step's 2 m "shaped" band near the green
   (since generator 145's green shapes), so the same kink is now held to

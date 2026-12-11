@@ -3266,11 +3266,11 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         and Southern Pines re-pinned, ponds become grass, shown against
         the 146 tree; Desert Mountain held on seed CARPET-W3, as its
         colonies grew only where a pond was; the session's to
-        overrule). **Still open, before the part's gate:** smooth-edges'
-        desert lawn, traced: the rag's own bulge (34.1 to 36.9 m out over
-        3 m, the twin level) whose top falls in the test's 2 m shaped
-        band; `lawnMeet` does not reach it; the session to judge.
-        `landingTipsToWater` not traced. Not seen in the game. RESEARCH, *Part 4: the debts
+        overrule). smooth-edges' desert lawn (the rag's own bulge, 34.1
+        to 36.9 m out over 3 m, flattened by the cap 1.3 to 1.5 m short
+        of it, where `lawnMeet`'s disc did not reach) is cured at step 9
+        (generator 150: `DESERT_FOOT.meet.near` 2 m, PLACED; 33.2 to
+        22.6 degrees). **Still open:** `landingTipsToWater` not traced. Not seen in the game. RESEARCH, *Part 4: the debts
         (step 7, generator 148)*.
     - [ ] **Step 8, some large ponds along fairways as well (11 December
         2026; generator 149; the owner: "C: Bring back some large ponds
@@ -3283,8 +3283,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         generator: a hardpan patch ended just inside the strip's line, and
         the join is now rounded in metres (`FOOT.fillet`, PLACED); the
         Badlands' most turn 21.7 degrees, Mountain's 13.6. The desert
-        lawn's 33.2 is a different cause (the lawn's rag) and stays open,
-        above. Built, not played. RESEARCH, *Part 4 ...: ponds in low
+        lawn's 33.2 is a different cause (the lawn's rag), cured at step
+        9 (generator 150), above. Built, not played. RESEARCH, *Part 4 ...: ponds in low
         ground (steps 5 and 6)*, step 8's bullet. **Checked by the
         session:** the changed test files (one red, the known desert lawn
         test; tests/band-open's standing-rock test moved from ROCK-2 to
@@ -3299,7 +3299,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     - [ ] **Part 4's gate, run by the session on generator 148 (10 to 11
       December 2026), and what it leaves open.** The whole test run:
       2,484 tests in 310 files, 1 red (tests/smooth-edges' desert lawn,
-      above: open, the owner's to judge; the test is not changed). The
+      above; the test is not changed). Step 9 (generator 150) turns it
+      green in its own file; the whole run is not made again for it. The
       whole smoke run: 56 of 56 (pull-push failed beside the others and
       passed alone). The wait against the build before the part's shape
       steps (18 holes, median of 3): Classic Parkland 9.73 s against 7.85

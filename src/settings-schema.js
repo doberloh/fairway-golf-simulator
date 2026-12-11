@@ -1045,7 +1045,11 @@ export const SCHEMA_VERSION=53;
 //     in metres (course.js FOOT.fillet: the byte blended toward its box blur within the strip's
 //     reach), so a patch ending a metre inside the strip's line no longer turns the rough's edge
 //     at a corner (seed FAIRWAY, Badlands hole index 8, 40 m past the green: 84 degrees in a metre).
-export const GENERATOR_VERSION=149;
+// 150 -- piece 6, part 4, step 9: on the two deserts the lawn's edge is rounded where it comes
+//     within 2 m of its cap, not 1 (course.js DESERT_FOOT.meet.near), so a rag's steep rise that
+//     the cap flattens 1.3 to 1.5 m short of it turns as a curve (Desert Mountain seed 2, 9 holes,
+//     hole index 2, side 1, 432.5 m: 33.2 degrees in a metre at 149, 22.6 at most now).
+export const GENERATOR_VERSION=150;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
