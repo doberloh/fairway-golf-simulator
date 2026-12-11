@@ -3272,6 +3272,30 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         band; `lawnMeet` does not reach it; the session to judge.
         `landingTipsToWater` not traced. Not seen in the game. RESEARCH, *Part 4: the debts
         (step 7, generator 148)*.
+    - [ ] **Step 8, some large ponds along fairways as well (11 December
+        2026; generator 149; the owner: "C: Bring back some large ponds
+        along fairways as well").** Built: about a third of hole ponds
+        (`POND_LARGE` 0.65, PLACED) are the old large lateral kind beside
+        the fairway, the rest the small sited ponds; never a par 3 or a
+        carry. tests/smooth-edges' formation test, red with it
+        (Badlands FAIRWAY hole 9, an 84-degree turn in the rough's edge
+        41 m past the green), is cured at its source in step 8b, same
+        generator: a hardpan patch ended just inside the strip's line, and
+        the join is now rounded in metres (`FOOT.fillet`, PLACED); the
+        Badlands' most turn 21.7 degrees, Mountain's 13.6. The desert
+        lawn's 33.2 is a different cause (the lawn's rag) and stays open,
+        above. Built, not played. RESEARCH, *Part 4 ...: ponds in low
+        ground (steps 5 and 6)*, step 8's bullet. **Checked by the
+        session:** the changed test files (one red, the known desert lawn
+        test; tests/band-open's standing-rock test moved from ROCK-2 to
+        ROCK-5, floors unchanged, the cause shown: a large pond beside
+        the formation), fingerprint, build, five smoke journeys, three
+        pictures from above. **Owed:** the whole test run and the whole
+        smoke run on generator 149 (at part 5's end); a large pond seen
+        from the ground; a played round. Slowdowns noted: Hawaiian
+        Resort's tall grass on Low +1.9% triangles since 146, not
+        measured in frames; the wait about level (Classic Parkland 10.3
+        s).
     - [ ] **Part 4's gate, run by the session on generator 148 (10 to 11
       December 2026), and what it leaves open.** The whole test run:
       2,484 tests in 310 files, 1 red (tests/smooth-edges' desert lawn,
@@ -3284,11 +3308,16 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       direct job against that build: Classic Parkland level on every
       tier; DESERT MOUNTAIN SLOWER, +11.9% on Ultra and +7.0% on Phone on
       the best-load line, past the 10% PLACED as massive.** Put to the
-      owner (work page, `q-p6-desert-frames`); not traced beyond the
-      steps' own readings (about half at generator 145, the green's
-      metric distance, and half at 146, the shaped bunkers; ground.js
-      :988 picks the green's function by a ternary a card may work both
-      arms of). No drawing code is added until the owner answers; an
+      owner (work page, `q-p6-desert-frames`). Split by one more job
+      (146 against 148, between which no drawing code changed): Ultra
+      +6.8%, tee 1 +17.8% and the view from above +2.1%; Phone +1.4%. A
+      pond is in view from hole 1 at 148 that was not at 146 (picture on
+      the looks page). So part is the drawing code of generators 145 and
+      146 (the green's metric distance, the shaped bunkers; those steps
+      read +4.6% and +4.9%) and part is what is in view; the readings do
+      not add up and it is not split finer. A second open question,
+      `q-p6-desert-edge`, is the red smooth-edges test. No drawing code is
+      added until the owner answers; an
       optimisation pass on the ground shader's green and bunker branches
       is the session's recommendation, before any merge. Not played.
     - **Step 11, the old path removed (9 December 2026; no ground

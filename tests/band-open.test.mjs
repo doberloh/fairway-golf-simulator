@@ -203,7 +203,13 @@ test('standing rock: no rough on a formation beside a hole; the rough border bri
  for (const b of STANDING) {
   const rule = carryRule(biomeOf(b).carry, now(b).landform);
   assert.ok(rule.open && rule.hard.size === 0, `${b}: its hard kinds are held back`);
-  for (const seed of ['FAIRWAY', 'ROCK-2', 'ROCK-3']) {
+  // ROCK-5 stood in for ROCK-2 at generator 149 (piece 6, part 4, step 8; ROCK-4 was tried first and
+  // has only 619 points of formation beside Mountain's holes): on Mountain's ROCK-2 a
+  // large pond now lies along a fairway beside the formation, the water's rule sets its points
+  // aside (below), and the rough border's count there fell from 257 to 127, under this test's
+  // floor of 200 (120 with step 8b's fillet off, so the pond, not the fillet). The floors are
+  // unchanged.
+  for (const seed of ['FAIRWAY', 'ROCK-5', 'ROCK-3']) {
    const w = now(b, seed), k = border(b, seed), field = {kinds: {a: w.landform.kinds.a}, gates: {a: OPEN_GATE}};
    assert.ok(HARD_GROUND.has(w.landform.kinds.a), `${b}: channel a is its rock`);
    let rock = 0, made = 0, rough = 0, banded = 0;

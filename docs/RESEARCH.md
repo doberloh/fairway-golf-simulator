@@ -34487,6 +34487,99 @@ shader and texture rows; no drawing code changed.
     then the thinning), the seven ranges held.
   - **Held for step 7:** `landingTipsToWater` 1 on landAll at 60% (a
     count, not a rule; not traced; not read at the default).
+  - **Some large ponds along fairways as well (step 8, generator 149).**
+    Shown both, the owner answered on 11 December 2026: "C: Bring back
+    some large ponds along fairways as well". So a hole's sited pond is,
+    on a draw from its own stream `':pond-kind:'` (so no other draw
+    moves), the large lateral kind: the old lens and banks anchored
+    outside the semi-rough, at the size the main stream draws (not capped
+    at 30 m), its long axis along the hole. Never on a par 3, and never
+    where the sited pond is a carry to the green (so *Over the water* and
+    the carries keep their hole). Tried at the drawn station, then 35, 50
+    and 65% along, on both sides; held to the sited pond's keep-outs
+    (landing cores 20 m, green fringe + 5 m, tees 12 m, its rim on its own
+    hole's ground), its centre line dry along its length, and screened on
+    the read for the world's later refusals where the read can answer
+    (rim spread over 15 m; a shelf over 3 m above a landing within 40 m);
+    scored lowest-lying on the read, the mean at its middle and two ends.
+    None fits: the sited pond stands as before. It replaces the hole's
+    small pond, not adds to it (`POND_KEEP` unchanged). **PLACED**:
+    `POND_LARGE` 0.65, set after a first run at 0.4 made 45 of 189 hole
+    ponds large (24%); at 0.65 it is 34% (one adjustment, no tuning). The sea rule, the
+    steepness shrink and the perch drop still run at the world stage,
+    with no fall back to the small pond. **landAll, 75 nine-hole courses,
+    water 35, 149 against 148**: hole ponds 190 against 186, of them 64
+    the large kind (34%); within 40 m of a landing 166 against 162;
+    tee-to-green carries 48 against 54; crossing the approach 5 and 5;
+    all bodies 268 against 265, their water 1,657,803 m2 against
+    1,378,541 (mean body 6,186 m2 against 5,202; the large kind's median
+    8,140 m2, against 2,151 for every body before); biting into the
+    fairway 83 against 125; rules all clear. `pondsSited`,
+    `pondsInLowGround` and `pondsAlongFall` now leave the large kind out
+    (126, 45, 88). With `POND_LARGE` at 0 the tree reads 148 again
+    (tests/old-path-pin's 148 pins pass), so nothing else moved. Most of
+    a large pond's gain is place, not size: a sited pond beside the
+    approach already had the drawn size (Hawaiian Resort 'overhaul' and
+    pacnw PIN-18 keep their water to the square metre), the carries and
+    green-side ponds were the small ones. Tests moved by the water:
+    old-path-pin's two 18s and carpet-wiring's Hawaiian Resort (391,184 on
+    Low, +1.0%) re-pinned; paths' bridge fixture moved from BR-4 (its path
+    no longer meets a creek) to BR-8. **Red, left for the session:**
+    smooth-edges' formation test, Badlands FAIRWAY hole 9, the rough's
+    edge 41 m past the green turns 84 degrees in a metre (past its 60);
+    at 148 the hole's small pond stood by the green (z 330 of 367, the
+    other side, rz 11), at 149 it is the large kind 150 m further back
+    (z 180, rz 19), so the ground near the green that the small pond's
+    shelf levelled is not levelled now (the likelier cause; not traced
+    further); green with `POND_LARGE` at 0. Badlands' large pond is
+    small (rz 19): the world stage still shrinks some, and the sea rule
+    is not screened before.
+  - **That red, cured (step 8b, generator 149 kept).** Traced on rows
+    every half metre against the twin without the strip (`ragOff`): the
+    edge was the strip's smooth line at about 26 m out, except where one
+    of the Badlands' own hardpan patches poked about 1.5 m inside it and
+    ended at 39.5 m past the green, so the edge stepped round the patch's
+    tip (at 148 the strip's line lay about 2.5 m further in and swallowed
+    the patch; the pond's moving shifted the ground, not the rule). The
+    join's soft max (`FOOT.union`) rounds only where the two bytes are
+    within 0.3 of each other, a fraction of a texel against a patch's
+    steep edge. Cure at the join (course.js, the strip at a standing
+    formation's foot): within the strip's reach the channel's byte is
+    blended toward its own box blur (`FOOT.fillet`, 1 texel each side,
+    run twice, about 3.5 m; **PLACED**), weighted by the strip's share
+    blurred the same way and doubled. The test's Badlands most turn 84.3
+    to 21.7 degrees in a metre (0 past 30), Mountain's 13.6 (it had used
+    the test's 1% allowance; now none). Rock bytes untouched; on rock 0.
+    The desert lawn's rag beside a green (Desert Mountain seed '2', 33.2
+    degrees) is the lawn's rag, not this join, and is left as it was.
+  - **The session's read of step 8 and 8b (11 December, 2:00 to 2:43 am,
+    no game on the card).** The changed test files
+    (`npm run test:changed`): 2 red, tests/smooth-edges' desert lawn test
+    (known) and tests/band-open's "standing rock ... the rough border
+    brings it back" on Mountain's ROCK-2: 127 points against the floor of
+    200. Traced: the frozen 148 tree counts 257 there (4,049 points of
+    formation beside the holes) and this tree 127 (3,849); with
+    `FOOT.fillet` at 0 it is 120, so the cause is the pond, not the
+    fillet: a large pond now lies along a fairway beside the formation
+    and the water's rule sets its points aside. The test now holds
+    ROCK-5 in ROCK-2's place (Mountain 2,309 points, 282 back; Badlands
+    7,385 and 1,484; ROCK-4 was tried first and has only 619 points on
+    Mountain); the floors are unchanged. Fingerprint silent after the
+    builder's save; build; five smoke journeys (endless-round, challenge,
+    no-late-shaders, course-pieces-round, relief: 5 of 5, 282 s). The
+    wait, not compared back to back: Classic Parkland 10.33 s, Badlands
+    9.71 s (18 holes, median of 3; Parkland read 9.73 at 148). No drawing
+    file changed (`git diff --stat` on ground.js, renderer.js and
+    outline.js is empty), so no frames job. **No whole test run and no
+    whole smoke run on 149: they are made at part 5's end.** Pictures
+    looked at: Classic Parkland from above, 147 beside 149 (one large
+    pond added beside the bottom-right fairway, which had none; four
+    ponds on the nine holes against three); Southern Pines (no change in
+    the frame); Badlands hole 9 from above (the large pond beside the
+    fairway, not across; no corner to be seen in the rough past the
+    green). No large pond seen from the ground. Tall grass on Low on
+    Hawaiian Resort is 391,184 triangles, +1.9% since generator 146,
+    water that became grass; its frame cost is not measured.
 
 #### Part 4: the debts (step 7, generator 148)
 
@@ -34602,7 +34695,17 @@ bound widened):
     Parkland the steps read +3.4% and +2.0% and the direct job reads
     level: the two builds are different courses from the same tees
     (Parkland has less water in view since 147), so a step's reading and
-    the direct one need not add up. **Not traced further.** Leads:
+    the direct one need not add up. **Split by one more job** (11
+    December, 12:47 to 12:57 am; `bench/ab/6-146` against `6-148`,
+    Desert Mountain only; no drawing code changed between them): Ultra
+    +6.8% on the best-load line (+4.5% whole frame), single spots +2.1%
+    (the view from above) to +17.8% (tee 1); Phone +1.4% (level). A
+    capture from behind hole 1's green shows a pond in the middle
+    distance at 148 that is not there at 146. So more than half of
+    Ultra's direct reading is what is in view since the ponds moved, not
+    per-pixel cost; Phone's +7.0% is not explained by it (its steps read
+    +1.4%, 0.0% and +1.4%; at 0.35 ms a frame, 0.01 ms is 3%). **Not
+    traced further.** Leads for the drawing code's share:
     ground.js :988 picks the green's distance function by a ternary on
     the pin texel's z, and a card may work out both arms for every ground
     pixel; the form's distance is two passes of the outline; a shaped

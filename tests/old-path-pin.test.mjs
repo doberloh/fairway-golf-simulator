@@ -84,8 +84,13 @@ const CASES = {
  // 3bb624306aca9c6e, ad6fade4ddd4fba7); the Endless hole kept its pond. (A first thinning that
  // skipped the tries, and so shifted the hole's other draws, read 480dd12a8e909350,
  // 27dae5bb0a33497a; it was replaced the same evening by one that drops the pond at the end.)
- '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), 'fcd0a28bd2a1e04f'],
- '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), 'fca1c3710c6a1851'],
+ // Generator 149 (step 8: some large ponds along the fairway, POND_LARGE) moved the two 18s once
+ // more: on pacnw holes 3, 7 and 11's sited ponds became the large kind beside the fairway (8
+ // bodies either way); on calcoast hole 11's green-side pond became one and hole 7, which kept no
+ // pond at 148, gained one (3 bodies and 3,666 m2 of water to 4 and 14,714). With POND_LARGE at
+ // 0 both read their 148 pins again, so nothing else moved. Was fcd0a28bd2a1e04f, fca1c3710c6a1851.
+ '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), 'a004e513c620b1a9'],
+ '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), '2eb30ee0ad1fdb95'],
  'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), 'a644293684c90b59'],
 };
 

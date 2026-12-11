@@ -430,7 +430,13 @@ test('the colonies on Low and Phone send no more triangles than before the nativ
  // 147, the rough +20,376 m2. The other four read under their pins at 148 (the frozen tree's count
  // in brackets): Florida Palms 197,098 (197,274), Lowcountry 347,350 (332,356), Classic Parkland
  // 107,398 (107,038), Mountain 210,804 (208,916).
- const HEAD_LOW = {flpalms: 198308, hiresort: 387138, lowgulf: 374004, parkland: 107966, southpines: 91594, mountains: 219732};
+ // Generator 149 (piece 6, part 4, step 8: some large ponds along the fairway): Hawaiian Resort
+ // rose to 391,184 on Low (was pinned 387,138; +1.0%), re-pinned there. Traced: the course's one
+ // pond (hole 1) is the same size (2,772 m2 of water, the drawn size either way) but is now the
+ // large kind beside the fairway, not the sited pond beside the approach, so the ground it stood
+ // on at 148 is grass again, where the tall grass grows; with POND_LARGE at 0 the course is the
+ // 148 course (tests/old-path-pin's pins return). The colony code is unchanged.
+ const HEAD_LOW = {flpalms: 198308, hiresort: 391184, lowgulf: 374004, parkland: 107966, southpines: 91594, mountains: 219732};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

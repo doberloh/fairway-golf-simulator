@@ -1029,7 +1029,19 @@ export const SCHEMA_VERSION=52;
 //     the cart paths' shape pass drops a piece under 3 m and its last stitch skips a link under
 //     8 m or one passing within 8 m of a loose end (paths.js): paths are not in the fingerprint,
 //     and a course with paths can lay them differently.
-export const GENERATOR_VERSION=148;
+// 149 -- piece 6, part 4, step 8 (the owner, 11 December 2026: "C: Bring back some large ponds
+//     along fairways as well"): on a land-first course a hole's sited pond is, on a ':pond-kind:'
+//     draw (POND_LARGE 0.65; never a par 3 or a carry to the green), the large lateral kind (the
+//     old lens and banks outside the semi-rough, at the main stream's size, not capped at 30 m),
+//     tried at the drawn station and 35, 50 and 65% along on both sides, kept to the sited pond's
+//     keep-outs and scored lowest-lying on the read; none fits, the sited pond stands. 64 of 190
+//     hole ponds on the land tier at the default water; the main stream's draws are unchanged.
+//     Step 8b, the same number (nothing saved at 149 yet): on the Badlands and Mountain the strip at
+//     a formation's foot is joined to the landscape's own patches of its ground and then rounded
+//     in metres (course.js FOOT.fillet: the byte blended toward its box blur within the strip's
+//     reach), so a patch ending a metre inside the strip's line no longer turns the rough's edge
+//     at a corner (seed FAIRWAY, Badlands hole index 8, 40 m past the green: 84 degrees in a metre).
+export const GENERATOR_VERSION=149;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

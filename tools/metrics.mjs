@@ -1226,7 +1226,11 @@ METRICS.shapes = {
    for (const p of h.ponds) {
     counts.ponds++; by.ponds++;
     counts[`ponds.${p.large ? 'lake' : p.sink ? 'sink' : 'pond'}`]++;
+    // Since step 8 (generator 149): a hole's pond of the large kind lying along its fairway
+    // (`place` 'lateral', course.js POND_LARGE), and the area of that kind.
+    if (p.place === 'lateral') counts.pondsLargeKind = (counts.pondsLargeKind ?? 0) + 1;
     const pts = ring(p, 256), a = polyArea(pts);
+    if (p.place === 'lateral') { series.pondLargeKindArea ??= []; series.pondLargeKindArea.push(a); }
     series.pondArea.push(a); water += a;
     if (cores.length) {
      let near = Infinity;
@@ -1245,7 +1249,7 @@ METRICS.shapes = {
     // the mean of 16 points 20 and 40 m round it; it lies along the fall when its long half-axis
     // (rz along the hole, rx across) points the way the land falls more steeply over 10 m.
     const H = laid?.model?.height;
-    if (H && !p.large && !p.sink) {
+    if (H && !p.large && !p.sink && p.place !== 'lateral') {
      counts.pondsSited = (counts.pondsSited ?? 0) + 1;
      const at = (x, z) => { const v = h.toWorld({x, z}); return H(v.x, v.z); };
      let m = 0; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = k % 2 ? 40 : 20; m += at(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r) / 16; }

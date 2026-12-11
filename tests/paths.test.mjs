@@ -107,7 +107,11 @@ test('a creek the path crosses gets a bridge', () => {
  // channel, `streams.at` edge <= 0; none on unbridged water, paths.js `unbridgedWater`), so no
  // bridge is owed there, not one missing. Of BR-1 to BR-7, BR-1 and BR-5 have
  // none, the rest one to five; BR-4 has two, and its first deck holds the ball dropped below.)
- const bridged = world({seed: 'BR-4', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
+ // Generator 149 (piece 6, part 4, step 8: some large ponds along the fairway): BR-4 has none, as
+ // its hole 4's pond became the large kind beside the fairway and the path no longer meets a creek
+ // (with POND_LARGE at 0 it has its bridge again); so BR-8, with three (spans 9.2 to 11.1 m) and no
+ // pond of the large kind. Of BR-1 to BR-8 at 149: BR-3, 6, 7 and 8 have bridges.
+ const bridged = world({seed: 'BR-8', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
  assert.ok(bridged.bridges.length >= 1, 'no bridge where the path crosses a creek');
  for (const b of [...arch.bridges, ...bridged.bridges]) {
   assert.ok(b.span > 3 && b.span < 60, `bridge span ${b.span}`);
@@ -135,7 +139,8 @@ import {simulateShot} from '../src/physics.js';
 test('a ball dropped on a bridge stops on its deck, in the penalty area', () => {
  // BR-4 (6 December 2026, piece 6 step 7, generator 107; was BR-1, and before it BR-5, each left
  // with no bridge by a new land-first layout): its first deck stands 1.36 m over the creek bed.
- const w = world({seed: 'BR-4', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
+ // BR-8 since generator 149 (BR-4 lost its bridge to a large pond; see the test above).
+ const w = world({seed: 'BR-8', holes: 9, biome: 'parkland', creeks: 3, rivers: 1});
  assert.ok(w.bridges.length, 'this course has a bridge');
  const b = w.bridges[0], h = w.nearest(b.x, b.z).h, at = h.toLocal({x: b.x, z: b.z});
  assert.ok(b.deck > w.height(b.x, b.z) + .3, 'the deck stands over the water');

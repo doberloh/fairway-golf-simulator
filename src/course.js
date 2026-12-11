@@ -392,7 +392,7 @@ export const FORMATION_CUT=.5,FORMATION_SPAN=12,FORMATION_SLOPE=1,FORMATION_FLOO
 //   the waste and the strip, so the lawn's edge is one smooth line where any of them meets it. PLACED.
 export const FORMATION_BAND=2,FORMATION_EASE=6,FORMATION_REACH=30;
 export const FORMATION_FOOT={badlands:'hardpan',mountains:'scree',dmountain:'hardpan',dresort:'hardpan'};
-export const FOOT={depth:24,fade:8,near:6,ramp:4,along:10,union:.3};
+export const FOOT={depth:24,fade:8,near:6,ramp:4,along:10,union:.3,fillet:1};
 // Landscapes whose hard ground is flat patches, not formations standing up from the ground round
 // them (measured at generator 136 over 3 seeds at 9 holes, the rock's own field before its gate;
 // RESEARCH, *The semi-rough contoured to a formation's foot*): where a hole meets their rock the
@@ -1232,6 +1232,8 @@ export function generateCourse(settings={},hole=0,found){
  // holes the setting's own figure names), rising with the setting to every hole from 54%. A
  // landscape with its own `pondShare` is already thinned above and is left alone.
  const pondKeep=!pondSite||bio.pondShare!=null||random(s.seed+':pond-keep:'+hole)()<POND_KEEP*s.water/35;
+ // The hole's pond kind (step 8, generator 149): drawn once, on its own stream, so no other draw moves.
+ const pondKind=pondSite&&par>3?random(s.seed+':pond-kind:'+hole):null,pondLarge=!!pondKind&&pondKind()<POND_LARGE;
  // (A hole that does not keep them still runs every try and drops the pond at the end, so the
  // main stream's draws, and with them the hole's bunkers and trees, are the same either way.)
  for(let i=0;i<pondTries;i++){
@@ -1339,7 +1341,45 @@ export function generateCourse(settings={},hole=0,found){
     const score=2*at(read.pond,q.x,q.z)-at(read.tpi40,q.x,q.z)-.15*pushed+(carry?1.5:0)+tie;
     if(!best||score>best.score)best={score,z:cz,side:sd,rx:crx,rz:crz,reach:cReach,gap:cGap+pushed,place:carry?'carry':st.place};
    }
-   if(best){({z,side,rx,rz,reach,gap}=best);sitePlace=best.place;}
+   // A LARGE POND ALONG THE FAIRWAY (piece 6, part 4, step 8; generator 149; the owner, 11
+   // December 2026: "C: Bring back some large ponds along fairways as well"). On the hole's
+   // ':pond-kind:' draw (POND_LARGE of the holes with a sited pond, never a par 3, never where the
+   // sited pond is a carry to the green), the pond is instead the old lateral kind: today's lens
+   // and banks anchored outside the semi-rough, at the size the main stream drew (not capped at
+   // 30 m), its long axis along the hole. Tried at the drawn station, then 35, 50 and 65% along,
+   // on both sides; held to the sited pond's keep-outs (the landing cores, green and tees, its own
+   // hole's ground), its centre line dry along its length, and screened on the read for the world's
+   // later refusals where the read can answer (a rim spread over 15 m, which shrinks a pond; a shelf
+   // over 3 m above a landing within 40 m, which drops one). Scored lowest-lying on the read, the
+   // mean of its middle and its two ends. None fits: the sited pond stands, as before. PLACED.
+   let big=null;
+   if(pondLarge&&!oldSkip&&best?.place!=='carry'){
+    for(const zz of [z,length*.35,length*.5,length*.65])for(const sd of [-1,1]){
+     const cz=clamp(zz,minZ,maxZ),cReach=fairwayWidth(fairwayGuide,cz,0,sd)*reachDraw,cGap=-s.semiRough*.8-cReach+gapDraw*(s.semiRough*.8+10);
+     const b=banksAt(cz,sd,rx,rz,cGap),q={x:b[128].x,z:cz,rx,rz,banks:b},tie=pondKind()*.5;
+     const ring=Array.from({length:64},(_,j)=>{const e=ovalRadius(q,j*Math.PI/32);return{x:q.x+e.x,z:q.z+e.z};});
+     const gg={green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,...greenFormFields},teeList=Object.values(tees);
+     let pushed=0,clear=false;
+     for(let k=0;k<8;k++){
+      let short=0;for(const v of ring){for(const t of cores)short=Math.max(short,POND_CLEAR-outsideLandingCore(t,v.x,v.z));short=Math.max(short,s.fringe+5-greenDistance(gg,v.x,v.z));for(const t of teeList)short=Math.max(short,12-Math.hypot(v.x-t.x,v.z-t.z));}
+      short=Math.round(short*1e3)/1e3;if(short<=0){clear=true;break;}
+      const push=short+1;pushed+=push;q.x+=sd*push;for(const v of ring)v.x+=sd*push;
+     }
+     if(!clear)continue;
+     if(own&&others.length&&ring.some((v,j)=>{if(j%4)return false;const X=o.x+v.x*co+v.z*sn,Z=o.z-v.x*sn+v.z*co,d=list=>{let m=Infinity;for(const c of list)m=Math.min(m,Math.hypot(X-c.x,Z-c.z)-c.r);return m;};return d(others)<d(own);}))continue;
+     const qs={...q,banks:b.map(v=>({x:v.x+sd*pushed,rx:v.rx}))};
+     let wet=false;for(let k=0;k<=16&&!wet;k++){const zk=cz+(k/8-1)*rz;wet=hazardMetric(center(zk),zk,qs)<1;}
+     if(wet)continue;
+     const hs=ring.filter((_,j)=>j%2===0).map(v=>at(read.height,v.x,v.z)).sort((a,c)=>a-c),target=hs[Math.floor(hs.length*.3)];
+     if(hs[hs.length-1]-target>15)continue;
+     if(cores.some(t=>target-at(read.height,t.x,t.z)>3&&ring.some(v=>outsideLandingCore(t,v.x,v.z)<=40)))continue;
+     const low=(x,zp)=>2*at(read.pond,x,zp)-at(read.tpi40,x,zp);
+     const score=(low(q.x,cz)+low(qs.banks[64].x,cz-rz/2)+low(qs.banks[192].x,cz+rz/2))/3-.15*pushed+tie;
+     if(!big||score>big.score)big={score,z:cz,side:sd,rx,rz,reach:cReach,gap:cGap+pushed};
+    }
+   }
+   if(big){({z,side,rx,rz,reach,gap}=big);sitePlace='lateral';}
+   else if(best){({z,side,rx,rz,reach,gap}=best);sitePlace=best.place;}
   }
   if(oldSkip&&!sitePlace)continue;
   const banks=banksAt(z,side,rx,rz,gap);
@@ -2118,6 +2158,14 @@ export const NO_INLAND_WATER = {has: key => !biomeOf(key).inlandWater};
 // The share of holes that keep their pond tries at the default Pond frequency, once a pond is
 // sited in low ground (generateCourse, `pondKeep`). PLACED.
 export const POND_KEEP = .65;
+// The share of holes with a sited pond (never a par 3, never a carry to the green) whose pond is
+// instead the large kind lying along the fairway, where one fits (generateCourse, `pondLarge`;
+// piece 6, part 4, step 8, generator 149; the owner, 11 December 2026: "C: Bring back some large
+// ponds along fairways as well"). PLACED: the brief's share was 0.4 of kept ponds, and a draw of
+// 0.4 made 45 of 189 hole ponds the large kind on the land tier (24%: par 3s, carries and holes
+// with no place that fits keep the small kind), so the draw is 0.65: 64 of 190 (34%), one
+// adjustment and no more.
+export const POND_LARGE = .65;
 
 // WHERE THE SEA MEETS THE LAND.
 //
@@ -4354,7 +4402,7 @@ export function* generateWorldSteps(settings={},options={}){
  // the ends' reach (FOOT.depth, fading over FOOT.fade, from the envelope); the box's ends, FOOT.depth
  // before the back tee and past the green's semi-rough.
  if(footNear&&bio.carry?.standing&&footCh!=='floor'){
-  const {Sx,Sz,ex,ez}=wild,d=wild[footCh],done=new Uint8Array(Sx*Sz),U=FOOT.union;
+  const {Sx,Sz,ex,ez}=wild,d=wild[footCh],done=new Uint8Array(Sx*Sz),U=FOOT.union,share=new Float32Array(Sx*Sz);
   for(const h of holes){
    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
    const zA=Math.min(0,...Object.values(h.tees||{}).map(t=>t.z))-FOOT.depth,zB=h.length+25+s.fringe+s.semiRough+FOOT.depth;
@@ -4370,9 +4418,27 @@ export function* generateWorldSteps(settings={},options={}){
     const x=((i+.5)/Sx*2-1)*ex,z=((j+.5)/Sz*2-1)*ez,n=nearest(x,z),f=footAt(n,k);
     const ends=n.h?(1-footAlong(n.h,n.p.z))*footNear[k]*(1-smooth((n.d-FOOT.depth)/FOOT.fade)):0;
     const v=Math.min(1,(f?.fill??0)+ends);
-    if(v>0)d[k]=Math.round(255*Math.min(1,smoothMax(d[k]/255,v,U)));
+    if(v>0){share[k]=v;d[k]=Math.round(255*Math.min(1,smoothMax(d[k]/255,v,U)));}
    }
   }
+  // THE JOIN ROUNDED IN METRES (piece 6, part 4, step 8b; generator 149): the soft max above rounds
+  // the meeting of the strip's line and the landscape's own patch of the same ground only where their
+  // two bytes are within FOOT.union of each other, which against a patch's steep edge is a fraction of
+  // a texel; where a patch poked a metre or two inside the line and ended there, the rough's edge
+  // stepped round the patch's tip at a corner (the Badlands, seed FAIRWAY, hole index 8, 40 m past the
+  // green: 84 degrees in a metre, once the pond that had covered it moved up the fairway). So within
+  // the strip's reach the byte is blended toward its own box blur (FOOT.fillet texels each side, run
+  // twice; about 3.5 m), by the strip's share blurred the same way and doubled: a straight edge keeps
+  // its 0.5 line, a corner turns as a curve of a few metres, and there is no new edge where the blend
+  // fades. Only this channel's byte; rock bytes are not touched. PLACED: FOOT.fillet.
+  const box=(src,r)=>{
+   const a=new Float32Array(Sx*Sz),b=new Float32Array(Sx*Sz);
+   for(let j=0;j<Sz;j++){const o=j*Sx;for(let i=0;i<Sx;i++){let v=0,c=0;for(let q=Math.max(0,i-r);q<=Math.min(Sx-1,i+r);q++){v+=src[o+q];c++;}a[o+i]=v/c;}}
+   for(let i=0;i<Sx;i++)for(let j=0;j<Sz;j++){let v=0,c=0;for(let q=Math.max(0,j-r);q<=Math.min(Sz-1,j+r);q++){v+=a[q*Sx+i];c++;}b[j*Sx+i]=v/c;}
+   return b;
+  };
+  const R=FOOT.fillet,f0=Float32Array.from(d,v=>v/255),blur=box(box(f0,R),R),reach=box(box(share,R),R);
+  for(let k=0;k<Sx*Sz;k++){const t=Math.min(1,2*reach[k]);if(t>0)d[k]=Math.round(255*(f0[k]+(blur[k]-f0[k])*t));}
  }
  // The gates the readers take (the lie, world.wildGates: the ground shader's uniforms, the carpet,
  // the map): a desert's rock and floor open since 137, their whole gate in the byte.
