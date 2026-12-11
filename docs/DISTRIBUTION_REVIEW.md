@@ -2506,3 +2506,45 @@ removal as well. Nothing was run on a Mac or an iPhone that
 night beyond the owner's own play. Not seen by a person: TODO, *Play the
 current build by hand*.
 
+## Addendum, 11 December 2026: v0.9.27
+
+**v0.9.27** is published at the owner's request ("Let's build and release a
+new patch version from this branch and also update the live website demo
+from this branch as well. Let's not merge back to main yet."), as "Fairway
+0.9.27 (beta)", tag `v0.9.27`, not a pre-release, the same six files, notes
+in `docs/releases/v0.9.27.md`. **Unlike every release before it, it is built
+and tagged from the branch `fairway-1-0` (its tip that day, the commit the
+tag names; the branch was pushed for it and is public), not from
+`main`; `main` stays at 0.9.26 until the owner asks for a merge.** The
+website's demo is redeployed from the same release, at the owner's word
+above. Content: piece 6 of the 1.0 work, bolder land, parts 1 to 5 -- the
+land made first and the holes found on it on every landscape; no visible
+hole corridors, the woods standing where the land puts them, each
+landscape's own ground up to the semi-rough and the mown collar round a
+green (the Rough border along holes and Woods setback from holes settings);
+real-size tee complexes, and par 3 tees as a house rule (orange markers, 80
+to 150 yards, kept in the history and out of the sim handicap); the new
+green, bunker and pond shapes, with small ponds in low ground and some
+large ponds along fairways; and Course difficulty, one control of five
+steps (Beginner, Casual, Standard, Tough, Championship; Standard the
+default). The course-drawing screen (piece 6's part 6) is not in it.
+**Schema 53** (50 in 0.9.26: 51 to 53 added piece 6's settings); **generator 150** (105 in 0.9.26), so every generated course
+changed and a round saved on one in 0.9.26 is shown the version notice;
+**built 3 unchanged**, so a Course Builder file plays as it did. Online play
+code is unchanged since 0.9.26; the build stamp keeps two versions apart
+online and in a friend's challenge. **Still one offline file**, no request
+of its own (every smoke journey checks; the one connection is Play online's
+relay, in a room). The game's page is 61,098,025 bytes against 0.9.26's
+60,874,573; the builder's 56,578,973. No dependency changed.
+
+Checked: the whole Node suite at cbd2a5d7, the commit before the version
+number and these notes went in (2,491 tests, 2,490 pass, 1 skipped, 0
+failing; 311 files); the game's smoke journeys there, 56 of 56 (`profile`
+failed beside the others and passed alone); on the build at 0.9.27,
+`floodlit-night` 1 of 1 and the builder's journeys, 10 of 10; then five
+journeys again on the release build itself.
+
+**Not run:** a frame reading of the whole piece against 0.9.26 (each part
+was measured against the part before it; RESEARCH). Nobody has played
+piece 6 by hand: TODO, *Play the current build by hand*.
+

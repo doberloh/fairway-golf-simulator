@@ -114,6 +114,17 @@ merge of one piece is still the owner's to ask for, each time. These terms
 are the branch's and hold while it carries the remaining pieces.
 RULES_HISTORY.md, *The 1.0 work*.
 
+**0.9.27 was released from this branch, not from `main`, and `main` was
+left at 0.9.26** (the owner, 11 December 2026, having looked at piece 6's
+pictures: "Let's build and release a new patch version from this branch
+and also update the live website demo from this branch as well. Let's not
+merge back to main yet."). It carries piece 6's parts 1 to 5. It is a
+one-time exception to *Release from `main` after a merge the owner asked
+for* (below), at their word: the tag `v0.9.27` sits on a `fairway-1-0`
+commit, the branch was pushed for it and is public, and nothing was
+merged. The next release is from `main` again unless the owner says so
+that time. A merge of piece 6 is still theirs to ask for.
+
 - **Piece 6 is tested efficiently, and its slowdowns are noted, not chased**
   (the owner, 6 December 2026, saying start: "Since this is such a big
   piece. Please test efficiently so we aren't spending all our time running

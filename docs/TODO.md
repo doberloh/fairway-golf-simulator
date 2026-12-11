@@ -55,9 +55,12 @@ create patch release, release to github, push demo to the live site, then
 go back onto the fairway 1.0 branch and start planning out piece 2");
 what it left open is in the lists below. **Piece 2, sky and light by the
 hour with the weather, was merged into `main` and released as 0.9.26 on 6
-December 2026** (DONE.md, *Fairway 1.0*). **Piece 6, bolder land, is
-next: an outline for the owner to review, and nothing built until they say
-to start** (its entry below). Pieces 3 to 5 are not to be raised
+December 2026** (DONE.md, *Fairway 1.0*). **Piece 6, bolder land, parts 1
+to 5, was released as 0.9.27 on 11 December 2026 from this branch, not
+merged: `main` stays at 0.9.26** (DONE.md, *Release 0.9.27*; the owner:
+"Let's build and release a new patch version from this branch and also
+update the live website demo from this branch as well. Let's not merge back
+to main yet."); its part 6, the drawing screen, waits (its entry below). Pieces 3 to 5 are not to be raised
 until the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
@@ -3888,18 +3891,34 @@ here is a claim of support until it is done.
     flight's end waited on something.
   - `lab.state().lastStroke` holds the last reading, with its sample count.
 
-- [ ] **Play the current build by hand** (0.9.26, 6 December 2026). What has
+- [ ] **Play the current build by hand** (0.9.27, 11 December 2026). What has
   been built and seen only in captures, measurements or smoke runs, and still
   exists in the game. The archive has each item's full list.
-  - **Release 0.9.26** (6 December 2026: piece 2 of the 1.0 work -- sky and
-    light by the hour, weather, trees that sway and glow, three seasons
-    picked with the weather, Tools & settings as one window). The whole
-    suite and every smoke journey on the release build are in
-    DISTRIBUTION_REVIEW's addendum; frame measurements were waived by the
-    owner for this merge. **Tried by the owner before the merge** ("all
-    the other changes look great."; "It has been tested by me and runs
-    well"). To play, by
+  - **Release 0.9.27** (11 December 2026, from the branch `fairway-1-0`, not
+    from `main`, which stays at 0.9.26: piece 6 of the 1.0 work, bolder land,
+    parts 1 to 5 -- the land first, no visible corridors, real-size tees and
+    the par 3 tees, the new green, bunker and pond shapes, Course
+    difficulty). The whole suite and the smoke journeys on the release build
+    are in DISTRIBUTION_REVIEW's addendum. **Nobody has played piece 6**, and
+    no frame reading of the whole piece against 0.9.26 exists. To play, by
     hand:
+    - A round on a few landscapes at Standard (a wooded one, Mountain or the
+      Badlands, a desert, Lowcountry and Gulf): the holes on the land, the
+      landscape's own ground up to the semi-rough, the tee complexes, the
+      greens, bunkers and ponds.
+    - Each difficulty step, Beginner to Championship, on one seed: each a
+      different course, easier or harder as it says.
+    - The par 3 tees: Play, Rules, Par 3 tees; the orange markers, par 3 on
+      every hole, the card, and the round in the history but not the sim
+      handicap; nothing of them drawn with the rule off.
+    - A round saved on a step other than Standard, resumed on the same
+      step.
+    - The Course Builder's Generate door with the difficulty control.
+    - A round saved in 0.9.26 on a generated course, showing the version
+      notice when continued.
+    Still unplayed from 0.9.26 (tried by the owner before its merge: "all
+    the other changes look great."; "It has been tested by me and runs
+    well"):
     - An evening and a night round: the sky and light by the hour, dusk,
       the moon, clouds and their soft shadows.
     - A round with Weather set to Changing: Play, a course, Rules, Wind to

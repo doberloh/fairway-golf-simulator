@@ -69,6 +69,30 @@ doglegs)` holes bend) it is the share. PLAYING.md says the same. No
 course changes; help text only, so no `SCHEMA_VERSION` bump.
 hole-finder.js untouched.
 
+## Release 0.9.27 (11 December 2026)
+
+The owner, 11 December 2026: "Let's build and release a new patch version
+from this branch and also update the live website demo from this branch as
+well. Let's not merge back to main yet." It carries piece 6 of the 1.0 work,
+bolder land, parts 1 to 5 (TODO's *Fairway 1.0*, piece 6), and is the first
+release built from `fairway-1-0` rather than `main`, which stays at 0.9.26.
+Notes in docs/releases/v0.9.27.md, checks in DISTRIBUTION_REVIEW's addendum.
+The release's line in TODO's *Play the current build by hand* replaced
+0.9.26's, which was (its unplayed items carried into the new line):
+
+- **Release 0.9.26** (6 December 2026: piece 2 of the 1.0 work -- sky and
+  light by the hour, weather, trees that sway and glow, three seasons
+  picked with the weather, Tools & settings as one window). The whole
+  suite and every smoke journey on the release build are in
+  DISTRIBUTION_REVIEW's addendum; frame measurements were waived by the
+  owner for this merge. **Tried by the owner before the merge** ("all
+  the other changes look great."; "It has been tested by me and runs
+  well"). To play, by hand: an evening and a night round; a round with
+  Weather set to Changing; the wind levels and the week's weather; trees
+  swaying and crowns glowing at a low sun; the three seasons; Tools &
+  settings as one window; the big map on a forest landscape; a computer
+  golfer's word; the "graphics stopped" box.
+
 ## Release 0.9.26 (5 December 2026)
 
 The owner, 5 December 2026, about 10:35 pm: "get the final tests moving (do
