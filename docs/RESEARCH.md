@@ -35141,6 +35141,110 @@ https://www.usga.org/etc/designs/usga/content/rule-book/handicap-manual/rule-143
   11 to 12 contoured hard. Length weighs most, then rough, then width; bunker
   count changes the picture more than the score [I].
 
+### Course difficulty (piece 6, part 5; schema 53, generator still 149)
+
+One choice of five steps (`difficulty`; src/difficulty.js), the owner's names.
+**Standard is today's course to the bit**: its settings are handed back
+untouched, so `tools/biome-fingerprint.mjs --check` is silent and no
+`GENERATOR_VERSION` moved. Every other step multiplies each lever's own slider
+by the factor below and clamps it to the schema's bounds (rounded where the
+setting is a whole number). Applied where settings enter generation
+(`generateWorldSteps`, `layoutCourse`, `generateCourse`; a stepped object
+carries `tuned` and is not stepped twice); the range and built courses are
+never stepped. **Every factor is PLACED** (the session's, 11 December 2026):
+about 1.3 of Standard in the easy direction on Beginner, Casual half-way,
+Tough and Championship the mirror (1/1.15 and 1/1.3 for a size). It is not
+fitted to the rating manual above; the manual's easy and hard values ([I]:
+landing zone 41 to 50 m easy, 23 to 27 m hard) bracket the fairway's 49 m and
+29 m at the 38 m default.
+
+| Lever | Beginner | Casual | Standard | Tough | Championship |
+|---|---|---|---|---|---|
+| Fairway width (`width`) | x1.3 | x1.15 | 1 | x0.87 | x0.77 |
+| Green size (`greenScale`) | x1.3 | x1.15 | 1 | x0.87 | x0.77 |
+| Green slopes (`greenDifficulty`) | x0.7 | x0.85 | 1 | x1.15 | x1.3 |
+| Bunkers per hole (`bunkerCount`, rounded) | x0.6 | x0.8 | 1 | x1.2 | x1.4 |
+| Bunker depth (`b.dig ?? 1.05` m) | x0.7 | x0.85 | 1 | x1.15 | x1.3 |
+| Pond frequency (`water`) | x0.7 | x0.85 | 1 | x1.15 | x1.3 |
+| Share keeping a sited pond (`POND_KEEP`) | x0.7 | x0.85 | 1 | x1.15 | x1.3 |
+| The carry's 1.5 m score | x0 | x0.5 | 1 | x2 | x3 |
+| Carry station short of the green | off | off | on | on | on |
+| Rough border (`roughBorder`) | on | on | player's | player's | player's |
+| Woods setback (`woodsSetback`) | x1.3 | x1.15 | 1 | x0.87 | x0.77 |
+| Trees close to greens (`greenTrees`) | x0.7 | x0.85 | 1 | x1.15 | x1.3 |
+
+**The ladder** (`node tools/difficulty-ladder.mjs`; 9 holes, seed S1, the
+world's own surface on a 2 m grid; sand includes Seaside's dunes and beach):
+
+| Landscape | Step | Fairway m2 | Green m2/hole | Bunkers | Sand m2 | Ponds | Carries |
+|---|---|---|---|---|---|---|---|
+| Classic Parkland | Beginner | 100,388 | 852 | 15 | 3,404 | 0 | 0 |
+| | Casual | 89,552 | 669 | 19 | 4,192 | 1 | 0 |
+| | Standard | 77,580 | 508 | 21 | 4,640 | 1 | 0 |
+| | Tough | 66,040 | 381 | 22 | 4,620 | 6 | 2 |
+| | Championship | 57,204 | 299 | 21 | 5,336 | 9 | 2 |
+| Seaside Links | Beginner | 142,740 | 848 | 19 | 42,060 | 2 | 0 |
+| | Casual | 116,816 | 664 | 21 | 46,212 | 2 | 0 |
+| | Standard | 115,552 | 503 | 24 | 47,092 | 0 | 0 |
+| | Tough | 130,228 | 377 | 29 | 48,448 | 1 | 1 |
+| | Championship | 82,928 | 302 | 24 | 41,948 | 3 | 1 |
+| Desert Mountain | Beginner | 99,628 | 853 | 14 | 4,336 | 3 | 0 |
+| | Casual | 89,152 | 666 | 15 | 4,644 | 2 | 0 |
+| | Standard | 77,040 | 501 | 22 | 6,784 | 2 | 0 |
+| | Tough | 66,612 | 383 | 19 | 6,096 | 4 | 0 |
+| | Championship | 59,408 | 296 | 18 | 5,944 | 2 | 1 |
+
+Fairway area, green area and carries move the right way on all three (one
+exception below). **Not monotone, and why:** the hole finder reads the
+fairway's width and the green's size when it lays the holes, so each step lays
+them a little differently on the same land, and ponds and bunkers fall on other
+holes; on nine holes that is lumpy. **The hard steps did not add bunkers on
+these courses**: Classic Parkland 21, 22, 21 and Seaside 24, 29, 24 from
+Standard up, Desert Mountain 22, 19, 18, so Championship is never above Tough
+and on Desert Mountain below Standard, though more are asked for (the setting
+is an upper target). Most likely, on narrower fairways and smaller greens more
+placements overlap a green, tee or pond and are dropped (not checked). The
+easy steps do take bunkers away. Bunker depth (the mean dug depth, Classic
+Parkland): 0.73, 0.89, 1.05, 1.21 and 1.37 m. Wired and not yet seen moving in
+a world: green slopes, the woods' setback, trees by the greens and the rough
+border. Pond
+counts move in whole tries (`round(water/27)`: one try a hole from Beginner to
+Tough at the 35% default, two on Championship), so the keep share does most of
+the work. Seaside's Tough fairway (130,228 m2, above Standard's) is on S1
+alone: on S2 the five steps read 114,152, 108,316, 101,560, 75,708 and
+76,724, in order bar the last two; most likely the links' shared fairways
+joining on that routing (not checked). Seaside's sand is mostly dunes, so its
+column says little about bunkers.
+
+**The session's read (11 December 2026, 3:18 to 4:20 am, no game on the
+card).** The gate for part 4's step 8 and this part, on the one tree:
+fingerprint silent; build; the whole test run, 2,490 tests in 311 files, 2,488
+pass, 1 fail (tests/smooth-edges' desert lawn test, known since generator
+147); the whole smoke run (`tools/smoke-shards.mjs`), 56 of 56; the wait at
+Standard, 18 holes, median of 3: Classic Parkland 10.40 s, Desert Mountain
+12.18 s, Mountain 10.54 s (9.73, 11.92 and 10.26 at generator 148; 7.85, 10.02
+and 8.59 before part 4). No drawing file changed (ground.js, renderer.js,
+outline.js), so no frames job. **Seen:** the control in the built game's
+Course studio (a scripted look: a select below the landscape picker, five
+options in the owner's order, "standard" to start; set to Tough, it shows
+Tough; no page error); Classic Parkland FAIRWAY, 9 holes, from above at
+Beginner, Standard and Championship (`tools/capture/overhaul.mjs --course
+'{"difficulty":"..."}'`). **What the pictures show: three different courses.**
+Beginner has wide fairways, no pond and few bunkers; Championship narrow
+fairways and five ponds, three of them large, one fairway running between
+two; and none of the three shares a hole's place with another. The cause is
+the builder's "the hole finder reads fairway width and green size": the step
+is applied before the holes are found. So a step is not "the same course made
+harder", and the ladder's lumps (bunkers, ponds) are differences between
+courses as much as between steps. Put to the owner as an open question that
+blocks nothing (`q-p6-difficulty-holes`); the option not taken is to find the
+holes at Standard's width and green size and apply the step after, which
+needs the wider Beginner fairways to be checked against their neighbours.
+**Not seen:** a course grown from the studio's button on a step; a round
+played on a step; a save resumed on a step (the scaled settings carry a
+`tuned` mark: whether a save stores them or the player's own was not
+checked); the Builder's Generate door.
+
 ### Drawing a routing
 
 - Hanse sketches by hand on tracing paper over the topographic map, good holes

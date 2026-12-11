@@ -11,6 +11,17 @@ every generated course: *The world round the holes*, at the end of this file.
 
 ## What is generated
 
+**Course difficulty comes first** (schema 53; src/difficulty.js): before
+anything is made, a step other than Standard scales the settings the
+generator reads (fairway width, green size and slopes, bunkers per hole, pond
+frequency, the woods' setback, trees by the greens), turns the rough border on
+for Beginner and Casual, and hands course.js three factors in `tuned` (bunker
+depth, the share of holes keeping a sited pond, the carry pond's score; no
+carry station short of a green on the two easy steps). Standard changes
+nothing. The land is made from settings no step touches; the hole finder reads
+the width and green size, so the holes may lie differently. RESEARCH, *Course
+difficulty*.
+
 Since generator 128 every generated course is made **land first** (the 1.0
 work's piece 6, part 1): the land before any hole, then the holes found on
 it. The driving range, one hand-built hole, is the only exception (it is

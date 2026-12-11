@@ -19,6 +19,7 @@ import {greenEdge,greenHasForm,greenFormDistance,greenOutlineDistance,greenOutli
 import {greenForm,greenAreaFactors} from './green-form.js';
 import {bunkerForm,fitBunker} from './bunker-form.js';
 import {DEFAULT_COURSE as SCHEMA_DEFAULTS} from './settings-schema.js';
+import {applyDifficulty} from './difficulty.js';
 import {routePaths,pathIndex,linkBuilding,pathTouches,pathClearance,findBridges} from './paths.js';
 import {placeMarkings,placeWear} from './markings.js';
 import {placeWaterworks} from './waterworks.js';
@@ -1121,7 +1122,10 @@ export function turfMask(holes,{strip=TURF_STRIP,fall=TURF_FALL,slide=TEE_SLIDE}
 // `found[i]` (same plan, same draws, another line).
 // Without it, the hole is the one this function has always built.
 export function generateCourse(settings={},hole=0,found){
- const s={...SCHEMA_DEFAULTS,...settings,courseYards:settings.courseYards??(settings.holes===18?6480:3240)},rng=random(s.seed+':'+hole),bio=biomeOf(s.biome)||BIOMES.pnw;
+ // COURSE DIFFICULTY (piece 6, part 5; difficulty.js): the step scales the settings here, in
+ // layoutCourse and in generateWorldSteps, once (a stepped object carries `tuned` and is not
+ // stepped again); Standard passes through untouched.
+ const s=applyDifficulty({...SCHEMA_DEFAULTS,...settings,courseYards:settings.courseYards??(settings.holes===18?6480:3240)}),rng=random(s.seed+':'+hole),bio=biomeOf(s.biome)||BIOMES.pnw;
  const plan=planCourse(s),planned=plan.holes[hole%s.holes],par=planned.par;
  // THE SKELETON COMES FROM course-plan.js, so the scorecard shown before a
  // course is built and the course that gets built cannot disagree: they run
@@ -1231,7 +1235,7 @@ export function generateCourse(settings={},hole=0,found){
  // the default 35% (PLACED: about the count before generator 108's loss, and about the share of
  // holes the setting's own figure names), rising with the setting to every hole from 54%. A
  // landscape with its own `pondShare` is already thinned above and is left alone.
- const pondKeep=!pondSite||bio.pondShare!=null||random(s.seed+':pond-keep:'+hole)()<POND_KEEP*s.water/35;
+ const pondKeep=!pondSite||bio.pondShare!=null||random(s.seed+':pond-keep:'+hole)()<POND_KEEP*(s.tuned?.pondKeep??1)*s.water/35;
  // The hole's pond kind (step 8, generator 149): drawn once, on its own stream, so no other draw moves.
  const pondKind=pondSite&&par>3?random(s.seed+':pond-kind:'+hole):null,pondLarge=!!pondKind&&pondKind()<POND_LARGE;
  // (A hole that does not keep them still runs every try and drops the pond at the end, so the
@@ -1305,6 +1309,9 @@ export function generateCourse(settings={},hole=0,found){
    let best=null;
    for(const st of stations)for(const sd of st.side?[st.side]:[-1,1]){
     const tie=pondSite()*.5;
+    // COURSE DIFFICULTY (difficulty.js): the carry short of the green is not offered on Beginner or
+    // Casual. Passed over after its tie draw, so the stream's later draws do not move.
+    if(st.bite&&s.tuned&&!s.tuned.carryStation)continue;
     // A carry's pond is held to 30 m each way along the hole (PLACED), so it fits between the
     // drive's landing (20 m clear) and the green.
     // It lies between the last landing core's far end (20 m clear) and the green, and is passed
@@ -1338,7 +1345,7 @@ export function generateCourse(settings={},hole=0,found){
     // The approach's place is found as challenge-spots.js `onLine` finds it: the station on the
     // centre line that far from the green in a straight line.
     const carry=par>3&&[110,130,150].some(y=>{let lo=-60,hi=length;for(let k=0;k<30;k++){const m=(lo+hi)/2;if(Math.hypot(center(m)-green.x,m-length)>y*.9144)lo=m;else hi=m;}const z0=(lo+hi)/2;if(z0<fairwayStart)return false;const x0=center(z0);for(let k=1;k<24;k++){const t=k/24,x=x0+(green.x-x0)*t,z=z0+(length-z0)*t;if(hazardMetric(x,z,qs)<1)return true;}return false;});
-    const score=2*at(read.pond,q.x,q.z)-at(read.tpi40,q.x,q.z)-.15*pushed+(carry?1.5:0)+tie;
+    const score=2*at(read.pond,q.x,q.z)-at(read.tpi40,q.x,q.z)-.15*pushed+(carry?1.5*(s.tuned?.carry??1):0)+tie;
     if(!best||score>best.score)best={score,z:cz,side:sd,rx:crx,rz:crz,reach:cReach,gap:cGap+pushed,place:carry?'carry':st.place};
    }
    // A LARGE POND ALONG THE FAIRWAY (piece 6, part 4, step 8; generator 149; the owner, 11
@@ -2372,7 +2379,7 @@ export function bigGreenFits(holes,i,halfX,halfZ){
 // plus `model` (the land, moved by `shift` into the course's frame), `found`
 // and `placed` (the finder's, in the land model's own frame).
 export function layoutCourse(settings={}){
- const s={...SCHEMA_DEFAULTS,...settings,courseYards:settings.courseYards??(settings.holes===18?6480:3240)};s.holes=s.holes===18?18:s.holes===1?1:9;s.waterMin=clamp(s.waterMin,.2,8);s.waterMax=clamp(s.waterMax,s.waterMin,12);
+ const s=applyDifficulty({...SCHEMA_DEFAULTS,...settings,courseYards:settings.courseYards??(settings.holes===18?6480:3240)});s.holes=s.holes===18?18:s.holes===1?1:9;s.waterMin=clamp(s.waterMin,.2,8);s.waterMax=clamp(s.waterMax,s.waterMin,12);
  const bio=biomeOf(s.biome);
  const out=layoutHoles(bio,s);
  if(!out.placed)throw new Error(`layoutCourse: no layout was found for ${s.biome} '${s.seed}' (${s.holes} holes), even past the finder's last rung`);
@@ -2438,7 +2445,7 @@ export function generateWorld(settings={}){
 // makeGroundGridPooled); the grid is the same either way. `options.capture`: a
 // worker's run, which stops at the grid and yields `{capture: {sample, refine}}`.
 export function* generateWorldSteps(settings={},options={}){
- const s={...SCHEMA_DEFAULTS,...settings,courseYards:settings.courseYards??(settings.holes===18?6480:3240)};s.holes=s.holes===18?18:s.holes===1?1:9;s.waterMin=clamp(s.waterMin,.2,8);s.waterMax=clamp(s.waterMax,s.waterMin,12);
+ const s=applyDifficulty({...SCHEMA_DEFAULTS,...settings,courseYards:settings.courseYards??(settings.holes===18?6480:3240)});s.holes=s.holes===18?18:s.holes===1?1:9;s.waterMin=clamp(s.waterMin,.2,8);s.waterMax=clamp(s.waterMax,s.waterMin,12);
  // The driving range is one hand-built hole rather than a generated one, but it
  // is still a hole, so everything past this line -- routing, terrain, ground
  // textures, vegetation -- treats it exactly like any other and needs no branch.
@@ -3718,7 +3725,7 @@ export function* generateWorldSteps(settings={},options={}){
  if(rockIdx.length)h.bunkers=h.bunkers.filter(b=>![{x:0,z:0},...Array.from({length:24},(_,i)=>ovalRadius(b,i*Math.PI/12))].some(e=>{const v=h.toWorld({x:b.x+e.x,z:b.z+e.z});return rawRockAt(v.x,v.z)>=FORMATION_CUT;}));
  // Dug by kind (step 4; bunker-form.js `dig`): pots deeper, waste shallow, the rest 1.05 m. A
  // shaped bunker's basin reaches its outline's own reach past the bowl's 1.15 ratio.
- for(const b of h.bunkers){const q=h.toWorld(b);let low=Infinity;for(let i=0;i<24;i++){const e=ovalRadius(b,i*Math.PI/12),v=h.toWorld({x:b.x+e.x,z:b.z+e.z});low=Math.min(low,shapedLand(v.x,v.z));}const dig=b.dig??1.05;b.floor=low-dig;b.depth=dig;basins.push({h,b,pond:false,reach:hazardHasShape(b)?outlineReach(b)*1.33:Math.max(b.rx,b.rz)*1.3});}}
+ for(const b of h.bunkers){const q=h.toWorld(b);let low=Infinity;for(let i=0;i<24;i++){const e=ovalRadius(b,i*Math.PI/12),v=h.toWorld({x:b.x+e.x,z:b.z+e.z});low=Math.min(low,shapedLand(v.x,v.z));}const dig=(b.dig??1.05)*(h.settings?.tuned?.bunkerDig??1);b.floor=low-dig;b.depth=dig;basins.push({h,b,pond:false,reach:hazardHasShape(b)?outlineReach(b)*1.33:Math.max(b.rx,b.rz)*1.3});}}
  // An island's water is the ocean: it is handed no channels rather than
  // streams.js being taught about biomes, which would make the two files
  // import each other.

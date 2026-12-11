@@ -12,7 +12,11 @@
 //                     rather than applied behind their back.
 //   (ARCHITECT_VERSION, the Architect designer's own number, went with the
 //   designer on 2 November 2026: the owner. Its history is kept below.)
-export const SCHEMA_VERSION=52;
+export const SCHEMA_VERSION=53;
+// 53: `difficulty`, Course difficulty, five steps (piece 6, part 5; the owner's names): Beginner,
+//     Casual, Standard (the default), Tough, Championship. Standard is today's course to the bit
+//     (difficulty.js hands its settings back untouched), so no GENERATOR_VERSION moved. A save from
+//     before takes Standard (MIGRATIONS[52]; tests/settings-schema.test.mjs loads one).
 // 52: `woodsSetback`, how near the woods set by the land may come to a hole (piece 6, part 2; the
 //     owner asked for a generation setting for it, 9 December 2026). The nearest an uncut stand
 //     tree may stand to play, 25 m by default, which is stands.js `STAND_FIELD.clearMin`, so a
@@ -1219,6 +1223,10 @@ export const FOOTPRINT_KEYS=['organic','oval','crescent','ribbon','square','figu
 // Their order is the shader's code (ground.js `mowStyle`): 0, 1, 2.
 export const MOW_STYLES=['stripes','checker','diamonds'];
 export const MOW_NAMES={stripes:'Stripes',checker:'Checkerboard',diamonds:'Diamonds'};
+// COURSE DIFFICULTY (schema 53; piece 6, part 5): the owner's five names. The factors each step
+// applies are difficulty.js's; kept here so this module still imports nothing.
+export const DIFFICULTY_KEYS=['beginner','casual','standard','tough','championship'];
+export const DIFFICULTY_NAMES={beginner:'Beginner',casual:'Casual',standard:'Standard',tough:'Tough',championship:'Championship'};
 
 // Third entry is a note for the group, used where the context belongs to the
 // whole category rather than to any one control.
@@ -1239,6 +1247,10 @@ export const CATEGORIES=[
 // field that lives in a LABELLED group in main.js's FIELD_GROUPS; anywhere
 // else it is ignored.
 export const SETTINGS=[
+ // COURSE DIFFICULTY (schema 53; piece 6, part 5; the owner: "options that make a course easier or
+ // harder", the five names theirs). One choice that moves the sliders below together
+ // (difficulty.js `applyDifficulty`); Standard is the course every setting makes on its own.
+ {key:'difficulty',category:'course',kind:'choice',options:DIFFICULTY_KEYS,names:DIFFICULTY_NAMES,def:'standard',label:'Course difficulty',tip:'How hard the holes play, in five steps. Standard is the course your other settings make. Easier steps widen the fairways, grow the greens and flatten their slopes, put fewer and shallower bunkers and less water in play, keep the woods further back and bring back a band of plain rough beside the holes; Beginner and Casual do not cut a pond into the fairway short of a green. Tough and Championship do the opposite. The land itself is the same on every step. The sliders below still fine-tune the course: a step scales what they are set to.'},
  {key:'holes',category:'course',kind:'choice',options:[9,18],def:9,label:'Holes',tip:'How many holes the course contains. A saved course is fixed at this length.'},
  {key:'seed',category:'course',kind:'text',max:50,def:'EVERGREEN',label:'Course seed',tip:'The same seed and settings rebuild the same course, within one generator version.'},
  {key:'courseYards',category:'course',kind:'range',min:s=>s.holes*110,max:s=>s.holes*470,step:10,unit:' yd',def:3240,label:'Course length',tip:'Target total yardage from the blue tees; all three tee sets are built, and each golfer picks theirs when playing. Par stays within 68–72 for eighteen holes or 34–36 for nine; past those limits the holes keep changing length while par holds.'},
@@ -1617,6 +1629,8 @@ const MIGRATIONS={
  // 51 -> 52: `woodsSetback` is new; an old save takes the default, 25 m, the clearance every course
  // was planted with at generator 131 (tests/settings-schema.test.mjs).
  51:s=>({...s,woodsSetback:s.woodsSetback??25}),
+ // 52 -> 53: `difficulty` is new (piece 6, part 5); an old save takes Standard, the course it was.
+ 52:s=>({...s,difficulty:s.difficulty??'standard'}),
 };
 
 // Play-scope keys (turf, club yardages, art style) ride along in

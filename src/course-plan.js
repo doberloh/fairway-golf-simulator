@@ -1,5 +1,6 @@
 // Yardages are measured along the playing line; the blue tee is the reference.
 import {GENERATED_TEES,TEE_COLOURS} from './tees.js';
+import {applyDifficulty} from './difficulty.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // THE ONE SEEDED GENERATOR. course.js re-exports this as `random` rather than
 // keeping its own copy: there were two, written differently but producing
@@ -386,7 +387,9 @@ export function holeLine(s,planned,rng,shape){
 
 // The full card, before anything is built. Same seed, same numbers as the
 // course that will be grown from it.
-export function planScorecard(s={}){
+export function planScorecard(settings={}){
+ // Stepped as the course is (difficulty.js), so the card and the course cannot disagree.
+ const s=applyDifficulty(settings);
  const plan=planCourse(s),seed=s.seed||'EVERGREEN';
  const holes=plan.holes.map((h,i)=>{
   const line=holeLine(s,h,rng(seed+':'+i));

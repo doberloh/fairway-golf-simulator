@@ -177,7 +177,8 @@ test('a schema 50 save loads with the rough border off; the switch round-trips i
 test('a schema 51 save loads with the woods set back 25 m; the setting round-trips in a course code',async()=>{
  const {exportCourse,importCourse}=await import('../src/course-library.js');
  const {STAND_FIELD}=await import('../src/stands.js');
- assert.equal(SCHEMA_VERSION,52);
+ // (Pinned at 52 until schema 53 added `difficulty`, below.)
+ assert.ok(SCHEMA_VERSION>=52);
  const f=FIELD.woodsSetback;
  assert.equal(f.kind,'range');assert.equal(f.category,'scenery');
  assert.equal(f.def,STAND_FIELD.clearMin,'the default is generator 131\'s clearance');
@@ -192,6 +193,30 @@ test('a schema 51 save loads with the woods set back 25 m; the setting round-tri
  assert.equal(importCourse(code).settings.woodsSetback,60);
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,woodsSetback:10}),/Woods setback/);
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,woodsSetback:90}),/Woods setback/);
+});
+
+// 52 -> 53 (11 December 2026): `difficulty`, Course difficulty (piece 6, part 5). A save from
+// schema 52 loads at Standard, the course it was; a course code carries a step only when it is
+// not Standard, and round-trips; the random rolls stay at Standard.
+test('a schema 52 save loads at Standard difficulty; the step round-trips in a course code',async()=>{
+ const {exportCourse,importCourse}=await import('../src/course-library.js');
+ assert.equal(SCHEMA_VERSION,53);
+ const f=FIELD.difficulty;
+ assert.equal(f.kind,'choice');assert.equal(f.category,'course');assert.equal(f.def,'standard');
+ assert.deepEqual(f.options,['beginner','casual','standard','tough','championship']);
+ assert.deepEqual(f.options.map(o=>f.names[o]),['Beginner','Casual','Standard','Tough','Championship']);
+ assert.equal(SETTINGS.filter(x=>x.category==='course')[0].key,'difficulty','first in its category');
+ assert.ok(generationKeys().includes('difficulty'));
+ const old={...DEFAULT_COURSE,seed:'OLDSTEP'};delete old.difficulty;
+ assert.equal(validateSettings(migrateSettings(old,52)).difficulty,'standard');
+ const bare=importCourse(exportCourse({name:'Step',settings:{...DEFAULT_COURSE,seed:'STEP'}}));
+ assert.equal(bare.settings.difficulty??DEFAULT_COURSE.difficulty,'standard');
+ for(const step of f.options){
+  const code=exportCourse({name:'Step',settings:{...DEFAULT_COURSE,seed:'STEP',difficulty:step}});
+  assert.equal(importCourse(code).settings.difficulty??'standard',step,step);
+ }
+ for(let i=0;i<20;i++){let n=i*7919;const r=()=>((n=(n*16807+11)%2147483647)/2147483647);assert.equal(randomSettings(r).difficulty,'standard');}
+ assert.throws(()=>validateSettings({...DEFAULT_COURSE,difficulty:'easy'}),/Course difficulty/);
 });
 
 // 49 -> 50 (5 December 2026): the season is the round's, and only spring,

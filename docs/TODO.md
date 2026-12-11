@@ -3320,6 +3320,41 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       added until the owner answers; an
       optimisation pass on the ground shader's green and bunker branches
       is the session's recommendation, before any merge. Not played.
+    - [ ] **Part 5, Course difficulty: built, not played, not seen in the
+      game (11 December 2026; schema 53, generator still 149).** One
+      choice, *Course difficulty* (Beginner, Casual, Standard, Tough,
+      Championship; the owner's names), first in the studio's Course
+      menu after the landscape, and in the Builder's Generate door (it
+      draws every schema field). `src/difficulty.js` scales the existing
+      sliders (fairway width, green size, green slopes, bunkers per hole,
+      pond frequency, woods setback, trees close to greens) and three
+      constants (bunker depth, `POND_KEEP`, the carry's score), turns the
+      rough border on for the two easy steps, and offers no carry pond
+      short of a green on them. Standard hands the settings back
+      untouched: the fingerprint is silent. Every factor PLACED
+      (RESEARCH, *Course difficulty*). Random rolls, challenges, tour
+      events and the starting course stay Standard. **Seen by the
+      session (11 December):** the control in the built game's Course
+      studio, below the landscape picker, its five names, Tough chosen
+      and shown; Classic Parkland FAIRWAY from above at Beginner,
+      Standard and Championship. **Not seen:** a course grown from the
+      studio's own button on a step; a round on any step but Standard;
+      a save resumed on a step; the control in the Builder's Generate
+      door. **The gate for part 4's step 8 and part 5, on this tree:**
+      the whole test run, 2,490 tests in 311 files, 1 red (the known
+      desert lawn test); the whole smoke run, 56 of 56; the wait, 18
+      holes at Standard: Classic Parkland 10.40 s, Desert Mountain 12.18
+      s, Mountain 10.54 s (7.85, 10.02 and 8.59 before part 4); no
+      drawing file changed, no frames job. **Open, put to the owner
+      (work page, `q-p6-difficulty-holes`): each step of one seed is a
+      different course.** The hole finder reads the fairway width and
+      green size, so the holes are found afresh on every step (the
+      pictures show three unlike layouts); and so the ladder is not
+      monotone on every lever on one seed (RESEARCH, the ladder):
+      Championship has no more bunkers than Tough, ponds are lumpy.
+      Built as it is on the session's recommendation; the option not
+      taken is to find the holes once, at Standard, and only then apply
+      the step.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the
