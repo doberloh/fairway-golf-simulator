@@ -3254,6 +3254,43 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
         at 60%; a count, not a rule; cause not traced). Of the five old
         failures only "no end stops just past a junction or a crossing"
         is left. Owed: a play. RESEARCH, *Part 4 ...: ponds in low ground (steps 5 and 6)*.
+    - **Step 7, the debts (10 December 2026; generator 148).** Of the
+        held reds, settled: green-form (a grown green's bend eased, a
+        fault), lowcountry-marsh (no pond with water under the beach band
+        on a sea's landscape), ragged-edges (no rock read on a pond's own
+        cut bank), par3-fairway (fixture moved to Classic Parkland S3),
+        solid-colliders (launched over the house's base), ai-adapt (the
+        mean of four rounds). Step 7b (uncommitted at writing): paths
+        (a sub-3 m scrap dropped; the last stitch passes over a link
+        under 8 m or beside a loose end), carpet-wiring (Hawaiian Resort
+        and Southern Pines re-pinned, ponds become grass, shown against
+        the 146 tree; Desert Mountain held on seed CARPET-W3, as its
+        colonies grew only where a pond was; the session's to
+        overrule). **Still open, before the part's gate:** smooth-edges'
+        desert lawn, traced: the rag's own bulge (34.1 to 36.9 m out over
+        3 m, the twin level) whose top falls in the test's 2 m shaped
+        band; `lawnMeet` does not reach it; the session to judge.
+        `landingTipsToWater` not traced. Not seen in the game. RESEARCH, *Part 4: the debts
+        (step 7, generator 148)*.
+    - [ ] **Part 4's gate, run by the session on generator 148 (10 to 11
+      December 2026), and what it leaves open.** The whole test run:
+      2,484 tests in 310 files, 1 red (tests/smooth-edges' desert lawn,
+      above: open, the owner's to judge; the test is not changed). The
+      whole smoke run: 56 of 56 (pull-push failed beside the others and
+      passed alone). The wait against the build before the part's shape
+      steps (18 holes, median of 3): Classic Parkland 9.73 s against 7.85
+      (+24%), Desert Mountain 11.92 against 10.02 (+19%), Mountain 10.26
+      against 8.59 (+19%); inside the owner's 30 seconds. **Frames, one
+      direct job against that build: Classic Parkland level on every
+      tier; DESERT MOUNTAIN SLOWER, +11.9% on Ultra and +7.0% on Phone on
+      the best-load line, past the 10% PLACED as massive.** Put to the
+      owner (work page, `q-p6-desert-frames`); not traced beyond the
+      steps' own readings (about half at generator 145, the green's
+      metric distance, and half at 146, the shaped bunkers; ground.js
+      :988 picks the green's function by a ternary a card may work both
+      arms of). No drawing code is added until the owner answers; an
+      optimisation pass on the ground shader's green and bunker branches
+      is the session's recommendation, before any merge. Not played.
     - **Step 11, the old path removed (9 December 2026; no ground
       moved):** routing.js's
       `routeHoles` (the packing of a course's holes on a flat sheet, the

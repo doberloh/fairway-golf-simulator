@@ -206,6 +206,13 @@ RULES_HISTORY.md, *The 1.0 work*.
     TODO and the work page, when later steps of the part move the same
     ground again. It is made green before the part's gate. A fault that
     belongs to the step itself is fixed in the step.
+  - **The owner's two answers of 11 December 2026, on the work page.** Of
+    what waits if usage runs short: "A: The drawing screen waits for the
+    next round of work; everything else is finished first". Of the ponds
+    sited in low ground, which came out smaller and by the green: "C:
+    Bring back some large ponds along fairways as well": a course has
+    both, the small ponds in low ground by a green and some large ponds
+    lying along a fairway.
 - **A hole does not cut the natural ground back, at default settings**
   (the owner, 7 December 2026, on the work page: "C: Tees right; take that
   band away, wild ground right up to the mown grass (harder to play)"; the

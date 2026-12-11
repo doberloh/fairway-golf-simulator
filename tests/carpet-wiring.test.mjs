@@ -192,8 +192,15 @@ test('Parkland\'s native stand is tipped against the native ground', () => {
 test('each landscape\'s colonies grow in their own families\' looks', () => {
  // (Redwood has no long grass: no colonies.)
  const LAND = ['seaside', 'parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast', 'prairie', 'badlands', 'dmountain', 'dresort'];
+ // Desert Mountain is held on seed CARPET-W3 since generator 147 (piece 6, part 4, steps 5 and 6:
+ // ponds in low ground, thinned). CARPET-W had one pond and 226 clumps at generator 146; at 147 it
+ // has no pond and no colony (its ground is hardpan, rock and waste, which grow no grass, and lawn,
+ // mostly inside the 20 m `near` band of a hole). The seven seeds counted at 148 (CARPET-W2, -W3,
+ // overhaul, FAIRWAY, 2, x and CARPET-W) grew colonies exactly where they had a pond; CARPET-W3 has
+ // two ponds and 383 clumps. Counted, not proven, that a pond is what makes the room. The check
+ // itself is unchanged; the seed is the session's to overrule.
  for (const biome of LAND) {
-  const {view} = build({seed: 'CARPET-W', holes: 9, biome}), bio = BIOMES[biome], lg = bio.longGrass;
+  const {view} = build({seed: biome === 'dmountain' ? 'CARPET-W3' : 'CARPET-W', holes: 9, biome}), bio = BIOMES[biome], lg = bio.longGrass;
   const meshes = named(view, 'Long grass').children.filter(m => m.isInstancedMesh), carpet = carpetOf(bio);
   const families = new Set(meshes.map(m => m.geometry.userData.kind));
   // Its families' kinds for this tier and landscape (floor.js colonyKindFor:
@@ -413,7 +420,17 @@ test('the colonies on Low and Phone send no more triangles than before the nativ
  // grass with them (not traced further). The other five read under their pins: Florida Palms
  // 197,714, Lowcountry 330,750, Classic Parkland 107,038, Southern Pines 88,772, Mountain 212,916
  // (the builder's count). What the extra costs a frame is the part's frame job.
- const HEAD_LOW = {flpalms: 198308, hiresort: 383958, lowgulf: 374004, parkland: 107966, southpines: 90208, mountains: 219732};
+ // Generator 147 (piece 6, part 4, steps 5 and 6: ponds in low ground, thinned): Hawaiian Resort
+ // rose to 387,138 on Low (was pinned 383,958; +0.8%), re-pinned there. Traced: the frozen 146
+ // tree (bench/ab/6-146-src) counts 383,578 on this course with three ponds and 115,100 m2 of
+ // water; at 147 it has one pond and 95,396 m2, and the ground that was water is rough (+17,052 m2)
+ // and native ground (+2,568 m2), where the tall grass grows. The colony code is unchanged.
+ // Southern Pines the same way: 91,594 on Low (was pinned 90,208; the 146 tree counts 88,772, so
+ // +3.2% on it), re-pinned there; three ponds and 31,316 m2 of water at 146, two and 2,392 m2 at
+ // 147, the rough +20,376 m2. The other four read under their pins at 148 (the frozen tree's count
+ // in brackets): Florida Palms 197,098 (197,274), Lowcountry 347,350 (332,356), Classic Parkland
+ // 107,398 (107,038), Mountain 210,804 (208,916).
+ const HEAD_LOW = {flpalms: 198308, hiresort: 387138, lowgulf: 374004, parkland: 107966, southpines: 91594, mountains: 219732};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

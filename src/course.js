@@ -1136,9 +1136,7 @@ export function generateCourse(settings={},hole=0,found){
  const form=s.range?{...line,greenTurn:undefined,greenFront:undefined,greenKind:undefined}:greenForm({par,yards:planned.yards,length,center,skeleton:line,
   slider:s.greenShape,scale:s.greenScale,areaFactor:greenAreaFactors(plan.holes)[hole%s.holes],
   mix:bio.greens,rand:random(s.seed+':green-shape:'+hole)});
- const {greenSize:drawnGreen,greenAspect,greenWave2,greenWave3,greenWave5,phase,greenTurn,greenFront,greenKind,greenWave4,greenArc,greenBayAngle,greenBayDepth}=form;
- // Step 3b's terms (outline.js): one object for every check below that asks for the green's shape.
- const greenFormFields={greenKind,greenWave4,greenArc,greenBayAngle,greenBayDepth};
+ const {greenSize:drawnGreen,greenAspect,greenWave2,greenWave3,greenWave5,phase,greenTurn,greenFront,greenKind,greenWave4,greenArc:drawnArc,greenBayAngle,greenBayDepth}=form;
  // Each edge is an independent, smooth random field. No outline/profile catalogue.
  const widthTrend=(rng()-.5)*1.8;
  const makeEdge=()=>{const count=4+Math.floor(rng()*5),knots=[0,...Array.from({length:count-2},(_,i)=>(i+1+(rng()-.5)*.65)/(count-1)),1],trend=widthTrend+(rng()-.5)*.65,base=.85+rng()*.35,values=knots.map(u=>clamp(base+trend*(u-.5)+(rng()-.5)*1.05,.42,1.85));return{knots,values};};
@@ -1174,6 +1172,12 @@ export function generateCourse(settings={},hole=0,found){
   if(par3Mow==='none'){if(found.noBigGreen)par3Mow='apron';else greenGrow=P3_MOW.green;}
  }
  const greenSize=drawnGreen*greenGrow;
+ // The bend is 1/m, so a green grown by `greenGrow` takes its bend eased by the same factor, or the
+ // grown green is not the fitted one made bigger and its tightest bend falls under its floor (step 7,
+ // generator 148: Desert Resort FORM hole 6, a boomerang at 3.86 m against 4.39 m).
+ const greenArc=drawnArc&&drawnArc/greenGrow;
+ // Step 3b's terms (outline.js): one object for every check below that asks for the green's shape.
+ const greenFormFields={greenKind,greenWave4,greenArc,greenBayAngle,greenBayDepth};
  const apronStart=Math.max(frontTee+22,length*.55,length-(greenSize+38));
  let par3Start=apronStart;
  if(par3Mow==='half'||par3Mow==='full'){
@@ -2790,7 +2794,7 @@ export function* generateWorldSteps(settings={},options={}){
  // site that happens to be flat. Targets are read off the base landform, and the
  // green/tee modifiers below still override this where they overlap, so a pond
  // can never flatten a green complex.
- const pondSites=[],tooSteep=new Set();
+ const pondSites=[],tooSteep=new Set(),seaPonds=!!biomeOf(s.biome).sea;
  // Shrink a pond toward ground it can actually sit on before giving up on it.
  // Levelling a shelf for a pond on a hillside means a deep cut, and cutting one
  // per pond flattened half the course; a smaller pond needs a smaller shelf.
@@ -2816,6 +2820,10 @@ export function* generateWorldSteps(settings={},options={}){
    // could shrink to a third of its size and still be judged over nearly the
    // same footprint, so the rise never fell and steep biomes lost every pond.
    const target=ring[Math.floor(ring.length*.3)],innerM=Math.max(11,Math.min(34,reach*.6));
+   // On a sea's landscape, water that would stand under the beach band is no site (step 7,
+   // generator 148; the fit's backstop, NO POND'S LIP IN THE BEACH BAND, is below): refused here,
+   // before its shelf is cut, so no dry bench is left where it was.
+   if(seaPonds&&target-WATER_FREEBOARD<waterLevel+BEACH_RISE){tooSteep.add(p);break;}
    // How far the ground stands above the shelf, across the rim and outward.
    // Margins run out from the pond's own outline, never from a circle around its
    // longest axis: circling a long thin pond levelled a disc many times its size.
@@ -3647,7 +3655,13 @@ export function* generateWorldSteps(settings={},options={}){
  let basins=[];
  const rockIdx=landFirst&&!FORMATION_FLAT.has(s.biome)?['a','b','c'].map((ch,i)=>HARD_GROUND.has(landform.kinds?.[ch])?i:-1).filter(i=>i>=0):[];
  const rawRockAt=(x,z)=>{const E=1.5,sl=landform.needsSlope?Math.sqrt((shapedLand(x+E,z)-shapedLand(x-E,z))**2+(shapedLand(x,z+E)-shapedLand(x,z-E))**2)/(2*E):0,r=landform.raw(x,z,landform.needsHeight?shapedLand(x,z):undefined,sl,shapedLand);return Math.max(0,...rockIdx.map(i=>r[i]??0));};
- for(const h of holes){h.ponds=h.ponds.filter(p=>{const basin=fitPondBasin(h,p,shapedLand);if(basin)basins.push(basin);return !!basin;});
+ // NO POND'S LIP IN THE BEACH BAND (piece 6, part 4, step 7; generator 148): on a landscape with a
+ // sea, a pond whose water stands under BEACH_RISE is dropped. Its cut bank runs from its water up to
+ // its rim, and the mown ground down that bank then lies where the sea's sand band reads (Lowcountry
+ // W02, 18 holes: a carry pond sited in the low ground at generator 147, water at 0.82 m, semi-rough
+ // on its lip at 0.86 m; tests/lowcountry-marsh). Most such ponds are refused at their site, before
+ // the shelf is cut (`seaPonds`, above); this catches one whose ground fell lower than its shelf.
+ for(const h of holes){h.ponds=h.ponds.filter(p=>{const basin=fitPondBasin(h,p,shapedLand);if(basin&&seaPonds&&p.level<waterLevel+BEACH_RISE)return false;if(basin)basins.push(basin);return !!basin;});
  // NO BUNKER ON A FORMATION'S ROCK (piece 6, part 4, step 4; generator 146): on a landscape whose
  // rock is formations (not FORMATION_FLAT), a bunker whose sand, or its centre, stands where the
  // recipe raises rock (its hard channels at FORMATION_CUT or more, read on the ground before any
@@ -4005,6 +4019,24 @@ export function* generateWorldSteps(settings={},options={}){
  // THE ROCK'S OWN FIELD BEFORE ITS GATE'S RAG (generator 136; `formationCut`, below): on a record
  // whose rock is gated, its bytes are copied before the rag is baked into them, so the formation's
  // foot is read where the rock stands, not where its gate lets it show.
+ // NO ROCK ON A POND'S OWN BANK (piece 6, part 4, step 7; generator 148): the recipe reads rock off
+ // the slope, and a pond's cut bank (its freeboard over WATER_LIP) is steep enough to read as a
+ // formation's face, so a carry pond sited beside play at 147 laid rock under its mown semi-rough
+ // (Mountain FAIRWAY hole index 8: 0.55 on the far bank, 26 m out; tests/ragged-edges). Every hard
+ // channel is cleared out to twice WATER_LIP past the water's edge (in the outline's own measure,
+ // from its shorter half-axis; PLACED), before the rock's field is copied or read, on the twin too.
+ if(landFirst&&wild&&!FORMATION_FLAT.has(s.biome)){
+  const hardChs=['a','b','c'].filter(ch=>wild[ch]&&HARD_GROUND.has(landform.kinds?.[ch]));
+  if(hardChs.length)for(const h of holes)for(const p of h.ponds){
+   const c=h.toWorld(p),R=Math.max(p.reachX||p.rx,p.rz)+WATER_LIP*2+3,lim=1+WATER_LIP*2/Math.min(p.rx,p.rz);
+   const i0=Math.max(0,Math.floor(((c.x-R)/wild.ex+1)*.5*wild.Sx)),i1=Math.min(wild.Sx-1,Math.ceil(((c.x+R)/wild.ex+1)*.5*wild.Sx));
+   const j0=Math.max(0,Math.floor(((c.z-R)/wild.ez+1)*.5*wild.Sz)),j1=Math.min(wild.Sz-1,Math.ceil(((c.z+R)/wild.ez+1)*.5*wild.Sz));
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+    const q=h.toLocal({x:((i+.5)/wild.Sx*2-1)*wild.ex,z:((j+.5)/wild.Sz*2-1)*wild.ez});
+    if(hazardMetric(q.x,q.z,p)<=lim)for(const ch of hardChs)wild[ch][j*wild.Sx+i]=0;
+   }
+  }
+ }
  const rockChs=landFirst&&wild&&!s.ragOff&&!FORMATION_FLAT.has(s.biome)?['a','b','c'].filter(ch=>wild[ch]&&HARD_GROUND.has(landform.kinds?.[ch])):[];
  const rockRaw=rockChs.length?{Sx:wild.Sx,Sz:wild.Sz,ex:wild.ex,ez:wild.ez,...Object.fromEntries(rockChs.map(ch=>[ch,bio.carry?.standing?wild[ch]:wild[ch].slice()]))}:null;
  // THE FORMATION WINS (generator 133, the fairway too since 135; `formationCut`, at the top of the

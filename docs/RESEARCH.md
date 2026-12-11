@@ -34488,6 +34488,127 @@ shader and texture rows; no drawing code changed.
   - **Held for step 7:** `landingTipsToWater` 1 on landAll at 60% (a
     count, not a rule; not traced; not read at the default).
 
+#### Part 4: the debts (step 7, generator 148)
+
+Built 10 December 2026. Each test held red at steps 3b to 6, its cause and
+what was done (a fault fixed, a figure re-recorded, or a fixture moved; no
+bound widened):
+
+- **green-form** (Desert Resort FORM hole 6, bend 3.86 m against 4.39 m):
+  a fault. A par 3 drawn 'none' grows its green by `P3_MOW.green`, but
+  `greenArc` is 1/m and was not eased, so the grown green was not the
+  fitted one made bigger. course.js now divides the bend by `greenGrow`.
+  It passed while the hole had a pond because the pond kept the bigger
+  green from fitting.
+- **lowcountry-marsh** (W02 18, semi-rough at 0.86 m): a fault. A carry
+  pond sited in low ground at 147 had its water at 0.82 m, and its cut
+  bank laid mown ground in the sand band. On a landscape with a sea, a
+  pond whose water would stand under BEACH_RISE is now refused at its
+  site, before its shelf is cut, with a backstop at the fit.
+- **ragged-edges** (Mountain FAIRWAY hole index 8, mown 26 m out on the
+  rock): a fault. The recipe reads rock off the slope, and a pond's cut
+  bank (1.1 m over 2.4 m) read as a formation's face: rock 0.55 under the
+  semi-rough on the far bank of a carry pond. Hard channels are now
+  cleared to twice WATER_LIP past every pond's water on formation
+  landscapes (PLACED), on the twin too. A rule dropping ponds on the rock
+  read before the water was tried first and changed nothing: the rock
+  was the bank's own.
+- **par3-fairway** ("a none ... built as an apron"): a fixture. Seaside
+  BIRDIE's third now fits its grown green; no par 3 of the test's six
+  seeds is refused any more. Moved to Classic Parkland S3, hole index 5,
+  the first refused 'none' found on S3 to S10; the same two asserts.
+- **solid-colliders** (3 of 78 shots past a wall): a fixture. Two houses
+  on hole 8 and one on hole 2 of HOMES-QA stand 1.1 to 3.5 m above the
+  ground 10 m off their corner, so the shot launched 2 m above that ground
+  flew into the footing. It now launches 2 m above the house's base where
+  that is higher; the 97% is unchanged. One shot left is a landing bounce.
+- **ai-adapt** (the 30's opponent at 13): a single round's draw. The 30
+  finished 4, 2 and left the opponent at 13; three more rounds of the
+  same golfer left it at 17 each. The test now reads the mean of four
+  rounds, the old one among them, each round still held to the bound.
+- **smooth-edges** (Desert Mountain seed 2, hole index 2, side 1, 33.2
+  degrees at 432 m): not cured, still red. The test already records a rag
+  kink of 56.8 degrees at 429 m on this hole as the rag's own; at 432 m
+  the row falls within the step's 2 m "shaped" band near the green
+  (since generator 145's green shapes), so the same kink is now held to
+  30 degrees. Traced at step 7b, still red, left for the session: it is
+  the rag's own bulge. The lawn's edge, read every half metre out from the hole's line,
+  reads 34.1 m at z 429.0, 34.8 at 429.5, 35.4 at 430, 36.0 at 431, 36.6
+  at 431.5 and 36.9 from 432 to 433; the twin with the rag off stays at
+  33.3 to 33.4 throughout, so the rise is the rag's. The cap is 37.5 m
+  there (38.5 less the 1 m gap), so the bulge's own top, from 431.5 m,
+  comes within the test's 2 m "shaped" band and is held to 30 degrees,
+  while its foot at 429 m (56.8 degrees) is not. `lawnMeet` does not act
+  on it: its disc engages only within 1 m of the cap (`meet.near`), and
+  the edge stays 0.6 m and more short of that. The 33.2 degrees at 432 m
+  is the bulge levelling off, 3 m from the excused kink.
+- **paths** (piece 19 on Classic Parkland, a 2 m jog; an end running 2.0
+  m past a path it crosses): two faults, fixed at step 7b in paths.js
+  `shape`, both on PA-2 (18 holes, `facilities` on; the biome
+  fingerprint is silent, as generated courses lay no paths). (1) A 1.95
+  m two-point piece, cut back at both ends by the ends' settling, kept
+  one end on a path and one loose; the last `stitch` hung a 16.3 m link
+  from its loose end, so it became a jog and, read from its far end, a
+  2 m run past the path it met. It was there at 146 as well. A piece
+  shorter than CELL / 2 (3 m, PLACED) is now dropped whatever its joins.
+  (2) Masked behind it, new since 146: the last `stitch` joined two parts
+  by a 2.68 m link 7.67 m from a teardrop's loose end (an end stopping
+  between 0.05 and 8 m from a path) and, being under 8 m, read as a run
+  on past a crossing. The last stitch (only; the first, before shaping,
+  is unchanged) now passes over a link under 8 m or one passing within 8
+  m of a loose end other than its own start, trying up to eight spots
+  30 m apart, and lays the first one passed over if all eight are, so
+  the network stays one. A first try without that fallback left PA-4 in
+  two parts.
+- **carpet-wiring** (Hawaiian Resort's tall grass on Low, 387,138
+  triangles against 383,958; a landscape with no colony meshes on
+  CARPET-W): two figures re-recorded and one fixture moved (step 7b).
+  The cause is water become grass, shown against the frozen 146 tree
+  (`bench/ab/6-146-src`) on seed overhaul: Hawaiian Resort had three
+  ponds and 115,100 m2 of water there and 383,578 triangles on Low; at
+  148 one pond and 95,396 m2, the rough +17,052 m2 and native ground
+  +2,568 m2, 387,138 triangles (+0.9%). Southern Pines, masked behind
+  it in the test's loop, the same way: three ponds and 31,316 m2 of
+  water to two and 2,392 m2, the rough +20,376 m2, 88,772 to 91,594
+  (+3.2%; pinned 90,208). Both re-pinned; the other four read under
+  their pins. The landscape with no colonies is Desert Mountain:
+  CARPET-W had one pond (3,968 m2) and 226 clumps at 146, none of
+  either at 147. On the seven seeds counted at 148 its colonies grew
+  exactly where there was a pond (the rest is hardpan, rock and waste,
+  and lawn mostly within the 20 m `near` band of a hole); counted, not
+  proven. The test now holds Desert Mountain on CARPET-W3 (two ponds,
+  383 clumps), the check unchanged; the session's to overrule.
+- **The part's gate (the session, 10 December 11:28 pm to 11 December
+  12:40 am, on this tree, no game on the card).**
+  - **The whole test run** (`npm test -- --jobs 8`): 2,484 tests in 310
+    files, 2,482 pass, 1 fail, tests/smooth-edges' desert lawn test
+    (above).
+  - **The whole smoke run** (`tools/smoke-shards.mjs`): 56 of 56;
+    pull-push failed beside the others and passed alone.
+  - **The wait** (`tools/gen-time.mjs`, 18 holes, median of 3, against
+    the frozen tree before the part's shape steps, generator 143):
+    Classic Parkland 9.73 s against 7.85 (+24%), Desert Mountain 11.92
+    against 10.02 (+19%), Mountain 10.26 against 8.59 (+19%).
+  - **Frames, one direct job** (`tools/frame-ab.mjs`, `bench/ab/6-p4s2`
+    against `bench/ab/6-148`, three loads, 400 frames, tees 1, 4, 7 and
+    the view from above), best-load line with the whole frame in
+    brackets: Classic Parkland Ultra -0.7% (-3.1), High -1.2% (-1.4),
+    Medium -0.6% (-6.6), Low +0.8% (-1.9), Phone +2.1% (-4.1): level.
+    **Desert Mountain Ultra +11.9% (+10.1), Phone +7.0% (+6.3): slower,
+    and on Ultra past the 10% PLACED as massive.** The steps' own
+    readings there were +0.3% (144), +4.6% (145, the green's metric
+    distance) and +4.9% (146, the shaped bunkers; waste bunkers are the
+    largest shaped slots), with 147 and 148 not measured. On Classic
+    Parkland the steps read +3.4% and +2.0% and the direct job reads
+    level: the two builds are different courses from the same tees
+    (Parkland has less water in view since 147), so a step's reading and
+    the direct one need not add up. **Not traced further.** Leads:
+    ground.js :988 picks the green's distance function by a ternary on
+    the pin texel's z, and a card may work out both arms for every ground
+    pixel; the form's distance is two passes of the outline; a shaped
+    bunker costs a texel, a turn and a sine more in reach. Put to the
+    owner as the terms ask; no drawing code is added meanwhile.
+
 ### Tee complexes
 
 **Types on real courses.**

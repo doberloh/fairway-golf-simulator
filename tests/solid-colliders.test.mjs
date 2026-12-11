@@ -44,8 +44,13 @@ test('a ball passing just outside a house\'s wall does not touch it',()=>{
    // standing: since houses may stand on prairie (generator 37) the rows are
    // denser, and eight of nine "hits" were the next house down the street,
    // which the shot along the wall line simply flew into.
+   // Launched 2 m above the house's own base, or the ground under the start if that is higher
+   // (piece 6, part 4, step 7, generator 148): on HOMES-QA two houses on hole 8 and one on hole 2
+   // stand 1.1 to 3.5 m above the ground 10 m off their corner, so a shot 2 m above that ground
+   // flew into the house's footing, a solid the collider is right to hit -- the ground again.
    const others=world.homes.splice(0,world.homes.length,home);
-   const z=sz*(home.depth/2+.6),r=fire(hole,at(-home.width/2-10,z),at(home.width/2+10,z),2,{},4);
+   const z=sz*(home.depth/2+.6),from=at(-home.width/2-10,z),lift=Math.max(2,home.y+2-world.height(from.x,from.z));
+   const r=fire(hole,from,at(home.width/2+10,z),lift,{},4);
    world.homes.splice(0,1,...others);
    n++;if(r.homeHits===0)clear++;
   }}

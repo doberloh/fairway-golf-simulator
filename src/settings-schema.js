@@ -1021,7 +1021,15 @@ export const SCHEMA_VERSION=52;
 //     along the land's steeper fall; drawn from ':pond-site:' (the main stream keeps its draws).
 //     A pond whose shelf stands over 3 m above its own landing patch's plane within 40 m is
 //     dropped. Same outline (banks), shader and texture rows; the radius table is left out.
-export const GENERATOR_VERSION=147;
+// 148 -- piece 6, part 4, step 7 (the debts): a par 3's grown green ('none') takes its bend eased
+//     by the growth (greenArc is 1/m), so it is the fitted green made bigger and keeps its bend
+//     floor; on a landscape with a sea, a pond whose water would stand under BEACH_RISE is refused
+//     at its site (its mown bank lay in the sand band); on a formation landscape no rock is read on
+//     a pond's own cut bank (cleared to twice WATER_LIP past the water). Step 7b, the same number:
+//     the cart paths' shape pass drops a piece under 3 m and its last stitch skips a link under
+//     8 m or one passing within 8 m of a loose end (paths.js): paths are not in the fingerprint,
+//     and a course with paths can lay them differently.
+export const GENERATOR_VERSION=148;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

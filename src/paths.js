@@ -544,7 +544,13 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
  // rest: straight where the ground is open, else by the router, and
  // that part's next-nearest point if that fails. No join where the router has
  // none, which is water or a wall: tests/paths.test.mjs.
- const stitch = paths => {
+ // `tidy` (the last stitch, after the ends are settled, only): a link shorter than 8 m, or one
+ // passing within 8 m of a loose end (bar the end it starts from), is passed over for the next
+ // spot (generator 148: Classic
+ // Parkland PA-2's 18 holes were stitched by a 2.7 m link 7.7 m from a teardrop's loose end, which
+ // the ends' settling, run before it, never saw).
+ const looseEnds = paths => { const out = []; for (const p of paths) for (const e of [p.points[0], p.points[p.points.length - 1]]) { let d = Infinity; for (const o of paths) if (o !== p) for (let m = 1; m < o.points.length; m++) d = Math.min(d, closestOn(e, o.points[m - 1], o.points[m]).d); if (d >= .05) out.push(e); } return out; };
+ const stitch = (paths, tidy = false) => {
   for (let round = 0; round < 12; round++) {
    const parts = partsOf(paths);
    if (parts.length < 2) return;
@@ -559,18 +565,23 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
     }
     near.sort((x, y) => x.d - y.d);
     // The four nearest, spaced apart, so one blocked spot does not end it.
+    // (Under `tidy`, eight; and where all eight are passed over, the first of them is laid after all:
+    // one network comes first.)
     const tried = [];
+    let spare = null;
     for (const n of near) {
-     if (tried.length >= 4) break;
+     if (tried.length >= (tidy ? 8 : 4)) break;
      if (tried.some(t => Math.hypot(t.x - n.a.x, t.z - n.a.z) < 30)) continue;
      tried.push(n.a);
      let line = fits([n.a, n.q]) ? [n.a, n.q] : null;
      if (!line) { const cells = grid.route(n.a, n.q); if (cells?.length) { const mid = lineOf(grid, cells).slice(1, -1); if (mid.length) line = [n.a, ...mid, n.q]; } }
      if (!line) continue;
+     if (tidy) { const ends = looseEnds(paths), len = line.reduce((s, p, k) => s + (k ? Math.hypot(p.x - line[k - 1].x, p.z - line[k - 1].z) : 0), 0); if (len < 8 || ends.some(e => e !== n.a && line.some((p, k) => k && closestOn(e, line[k - 1], p).d < 8))) { spare ??= line; continue; } }
      paths.push({points: line, width, kind, link: true});
      joined = true;
      break;
     }
+    if (!joined && spare) { paths.push({points: spare, width, kind, link: true}); joined = true; }
     if (joined) break;
    }
    if (!joined) return;
@@ -789,11 +800,16 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
    // (18 holes) left one, 46 m from hole 16's green, once the greens moved.
    if (pts.length < 2) { paths.splice(i, 1); continue; }
    let len = 0; for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z);
+   // Nor is a scrap shorter than half a cell, whichever of its ends are joined: cut back at both
+   // ends it is a stub to nowhere or, once `stitch` (below) links its loose end, a jog. Generator
+   // 148: Classic Parkland PA-2 (18 holes) kept a 1.95 m piece with one end on a path and the other
+   // loose, and the stitch hung a 16 m link from it. PLACED at CELL / 2 (3 m).
+   if (len < CELL / 2) { paths.splice(i, 1); continue; }
    const a = nearestOn(pts[0], p), b = nearestOn(pts[pts.length - 1], p);
    if (len < SPUR && a && b && a.d < .05 && b.d < .05 && !isLink(paths, i, q => q.points)) paths.splice(i, 1);
    else if (len < SPUR && a && b && a.d < .05 && b.d < .05) p.link = true;
   }
-  stitch(paths);
+  stitch(paths, true);
  };
  // A building's ground closed to the router, `pad` metres round it, with
  // the cell-wide dear margin everything blocked has (the owner, 31 October
