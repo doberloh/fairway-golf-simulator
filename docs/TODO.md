@@ -1763,8 +1763,20 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       `randomSettings` still throws its draw away (the pinned rolls hold),
       src/footprints.js and the studio's shape tiles are gone, and the
       studio and the Builder's door show no control for the drawing yet.
-      Generator 150 holds. Owed: smoke `studio` and builder-smoke (the
-      session's), the finder steer (step 2), the canvas (step 3), a line a
+      Generator 150 holds. **Step 2, the finder steer, built (11 December
+      2026), not seen in the game** (no screen draws yet): the hole finder
+      follows a drawing as a cost (hole-finder.js `drawTargets`; each hole's
+      `drawMiss`, the course's `drawFollow`); over tools/draw-follow.mjs's 64
+      cases the drawn holes miss their shares by .44 of what the same seeds'
+      undrawn holes do (target at most .5: go), the walk 4.5% longer, fewer
+      holes by a fallback rung, the wait for an 18 level (RESEARCH.md, *The
+      layout drawing*); tests/hole-finder-drawing.test.mjs. Not run for it:
+      `tools/layout-engines.mjs` with a drawing (the steer is quantised as
+      the finder is; no drawn case is in its set). Step 4 still owes, for a
+      line a hole, the later holes' tee search centred on their own line and
+      the bend's shape bonus (a TODO in hole-finder.js `drawTargets`). Owed:
+      smoke `studio` and builder-smoke (the
+      session's), the canvas (step 3), the rest of a line a
       hole (step 4), the door (step 5), and a retake of BUILDER_GUIDE's
       Generate door pictures if the shape control showed in them. The
       built page's version tag reads schema 54: once released and the

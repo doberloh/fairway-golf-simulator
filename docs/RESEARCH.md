@@ -35381,7 +35381,43 @@ not published:
   come from strangers. A line of no length (every point the same) is refused.
 - The continuous line is shared among the holes in order by length along it,
   equal shares by default or weighted by the planned lengths (`holeShare`); the
-  finder's use of it is step 2's and not built.
+  finder weights it by the plan's yards (step 2, below).
+
+**Step 2: the finder follows it (11 December 2026, generator still 150; no
+drawing, the same course to the byte, fingerprint silent).** hole-finder.js
+`drawTargets` maps each hole's share onto the box as searched (drawing x along
+world +x; drawing y down the screen, world +z up it, as course-picture.js draws
+an unturned course). One cost term (`drawCost`), in place of `W_HOME`/`W_NEAR`
+on a drawn hole: **W_DRAW 2.5** a metre of the hole's midpoint from its share's
+midpoint, plus **DRAW_ENDS .6** of that a metre of its tee from the share's
+start and of its green from the share's end (**DRAW_ENDS_H 1** on a line a
+hole); the first tee is sought within the usual reach of the line's start. A
+hole is named as strayed past **DRAW_STRAY .75** of the box's half-size. All
+PLACED. The line is an order-and-area guide, not a centre line: an 18's route
+is about 5.9 km on a plot about 1.1 km across, so a share is about a third of a
+hole and the ends cannot be met.
+
+The measure (`node tools/draw-follow.mjs`, the finder's own geometry,
+`followOf`): 4 drawings (a loop, an S, an out-and-back, an L) x Seaside,
+Mountain, Desert Mountain, Classic Parkland x seeds FAIRWAY and S2 x 9 and 18
+holes, 64 cases, each laid with the drawing and without it on the same seed and
+both measured against the drawing's shares. **The PLACED target: the drawn
+mean miss at most half the undrawn.** Swept:
+
+| W_DRAW / DRAW_ENDS | mean miss / half-box, drawn (undrawn .966) | ratio | order (rank corr., undrawn -.12) | walk, m (undrawn 100,911) | holes by a rung (undrawn 128) |
+|---|---|---|---|---|---|
+| 1.5 / .6 | .450 | .47 | .69 | 102,733 | 98 |
+| **2.5 / .6 (kept)** | **.429** | **.44** | **.71** | **105,477** | **92** |
+| 4 / .6 | .412 | .43 | .74 | 98,982 | 105 |
+
+(the undrawn rung count is each undrawn course counted once a drawing, four
+times.) On the 9-hole subset (one seed, 16 cases), 1.5/.25 gave .41, 3/.25 .38
+with 28 holes by a rung against 12, .8/.25 .48. The target is met: **go**. The
+worst cases are where the land refuses: Mountain S2 at 9 holes (every drawing
+.76 to .92 of the half-box, against .85 to 1.33 undrawn), Desert Mountain's
+loops (about .5 to .6). The walk is up 4.5% over the set; no course failed to
+lay out. The wait for an 18 (tools/gen-time.mjs, Classic Parkland, three seeds,
+the whole world) was 9.38 s without a drawing and 9.41 s with the S: level.
 
 ### Sources read and rejected, and not fetched
 

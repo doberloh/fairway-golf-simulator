@@ -2410,7 +2410,9 @@ export function layoutCourse(settings={}){
  }
  const model=moved(out.model,shift);
  layTeeComplexes(holes,s,bio,model);
- return {holes,halfX:out.halfX,halfZ:out.halfZ,footprint:null,shift,model,found:out.found,placed:out.placed};
+ // A drawn course carries the finder's summary of how it followed the drawing (`drawFollow`,
+ // hole-finder.js; each found hole its `drawMiss`); absent with no drawing.
+ return {holes,halfX:out.halfX,halfZ:out.halfZ,footprint:null,shift,model,found:out.found,placed:out.placed,...(out.drawFollow?{drawFollow:out.drawFollow}:{})};
 }
 // TEE COMPLEXES ON THE HOLES (piece 6, part 3, step 2; generator 138; tee-complex.js). Laid here,
 // after every hole is placed and its par 3 green settled and before anything reads a pad (the turf
