@@ -35360,6 +35360,29 @@ checked); the Builder's Generate door.
   and 18th greens near the start; no line across another hole's landing zone;
   par 3s not all one way.
 
+### The layout drawing (piece 6, part 6, step 1; schema 54, generator still 150)
+
+The `layoutDrawing` setting (src/layout-drawing.js), in place of the 14 ready-made
+shapes, which laid no hole since generator 128. Every number here is **PLACED**,
+not published:
+- **A 64-step grid** each way on the plot box (coordinates 0 to 63, one URL-safe
+  base64 digit each, two a point). On an 18-hole box (1.13 to 1.34 km a side) a
+  step is about 18 to 21 m: enough for a rough layout, which is all a hand line
+  over the land can mean; 8 bits (about 5 m) would double the string for no
+  gain the finder can use.
+- **Points: 2 to 48** for one continuous line, **2 to 6 a hole** for a line a
+  hole (tee, up to four turns, green), **at most 18 holes**. A raw stroke is cut
+  to the cap by Douglas-Peucker taken top-down to a point budget
+  (`simplifyStroke`), stopping once no point is half a grid step off.
+- **The string is capped at 256 characters**; the largest legal drawing is 234
+  (18 holes of 6 points and 17 separators). In a course code it rides in the
+  JSON and is base64'd again, about 4/3: at most about 315 characters more.
+- A drawing that does not parse is stored as none, never refused: course codes
+  come from strangers. A line of no length (every point the same) is refused.
+- The continuous line is shared among the holes in order by length along it,
+  equal shares by default or weighted by the planned lengths (`holeShare`); the
+  finder's use of it is step 2's and not built.
+
 ### Sources read and rejected, and not fetched
 
 - **Rejected:** gravitee.io's "bunker style identification" (marketing, maybe

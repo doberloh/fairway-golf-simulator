@@ -12,7 +12,14 @@
 //                     rather than applied behind their back.
 //   (ARCHITECT_VERSION, the Architect designer's own number, went with the
 //   designer on 2 November 2026: the owner. Its history is kept below.)
-export const SCHEMA_VERSION=53;
+import {normaliseDrawing,DRAWING_MAX_LENGTH} from './layout-drawing.js';// pure, and imports nothing itself
+export const SCHEMA_VERSION=54;
+// 54: `layoutDrawing`, the course layout drawing (piece 6, part 6, step 1), in place of `footprint`,
+//     the ready-made shape, which no generator code had read since generator 128 (every landscape
+//     land first). A drawing is a short string, '' (none) by default (layout-drawing.js); a bad one
+//     is stored as ''. A save or code from before drops `footprint` (MIGRATIONS[53]) and builds the
+//     same course. `randomSettings` still takes and throws away the shape's draw, so every roll
+//     stays as it was. No GENERATOR_VERSION moved: the finder does not read the drawing yet.
 // 53: `difficulty`, Course difficulty, five steps (piece 6, part 5; the owner's names): Beginner,
 //     Casual, Standard (the default), Tough, Championship. Standard is today's course to the bit
 //     (difficulty.js hands its settings back untouched), so no GENERATOR_VERSION moved. A save from
@@ -1221,14 +1228,13 @@ export const BIOME_KEYS=['redwood',
  'mountains',
  // Prairie and Sand Hills, 8 November 2026 (SCHEMA 45).
  'prairie'];
-export const FOOTPRINT_KEYS=['organic','oval','crescent','ribbon','square','figure8','butterfly','clover','spiral','horseshoe','triangle','diamond','coast','archipelago'];
 // How turf is mown (26 November 2026): one pass in stripes, or two passes
 // crossing -- square to the line (checkerboard) or at 45 degrees (diamonds).
 // Their order is the shader's code (ground.js `mowStyle`): 0, 1, 2.
 export const MOW_STYLES=['stripes','checker','diamonds'];
 export const MOW_NAMES={stripes:'Stripes',checker:'Checkerboard',diamonds:'Diamonds'};
 // COURSE DIFFICULTY (schema 53; piece 6, part 5): the owner's five names. The factors each step
-// applies are difficulty.js's; kept here so this module still imports nothing.
+// applies are difficulty.js's; kept here so this module imports nothing but layout-drawing.js.
 export const DIFFICULTY_KEYS=['beginner','casual','standard','tough','championship'];
 export const DIFFICULTY_NAMES={beginner:'Beginner',casual:'Casual',standard:'Standard',tough:'Tough',championship:'Championship'};
 
@@ -1270,7 +1276,10 @@ export const SETTINGS=[
  // band of plain rough kept, each landscape along its holes as at generator 122.
  {key:'roughBorder',category:'landscape',kind:'toggle',def:false,label:'Rough border along holes',short:'Rough border',tip:'Off: each landscape\'s natural ground (native grass, heather, sand, marsh) comes right up to the mown grass -- round the tees, in front of and beside the fairways, round the greens -- wherever it grows; bare rock grows up to the tees but stays back from the fairways and greens, as a ball on rock bounces hard (the Badlands\' formations and Mountain\'s cliffs are rock right down to their foot). On: a band of plain rough is kept along every hole, which is easier to play. The desert landscapes keep their lawns either way.'},
 
- {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee. It does nothing for now: the land is made first and the holes are found on it.'},
+ // THE LAYOUT DRAWING (schema 54; piece 6, part 6), where the ready-made shape (`footprint`) sat.
+ // Never rolled: `randomSettings` throws away the shape's old draw in its place. No control yet
+ // (kind `drawing` is skipped by the studio and the Builder's door until the drawing screen).
+ {key:'layoutDrawing',category:'landscape',kind:'drawing',def:'',max:DRAWING_MAX_LENGTH,label:'Course layout drawing',tip:'A rough layout drawn by hand: one line for the whole course, or one line for each hole. The holes are still found on the land, which is made first, so the drawing is a guide rather than a guarantee. It does nothing yet: drawing comes in a later update.'},
  {key:'spacing',category:'landscape',kind:'range',min:8,max:65,step:1,unit:' m',def:18,label:'Space between hole corridors',tip:'Clearance the hole finder keeps between neighbouring corridors.'},
  {key:'doglegs',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Dogleg frequency',tip:'How many par 4s and 5s should bend. It is a lean, not an exact share: the holes are laid where the land suits them, so at 0 most holes run straight but some still bend. Par 3s are always straight. Left and right turns are balanced across the course.'},
  {key:'doglegAngle',category:'landscape',kind:'range',min:0,max:70,step:1,unit:'°',def:45,label:'Maximum dogleg turn',tip:'The largest turn a dogleg may take.'},
@@ -1362,7 +1371,8 @@ export const STEADY_WIND=Object.freeze({wind:4,windDirection:65});
 export const isWindMph=v=>Number.isFinite(v)&&v>=0&&v<=25;
 export const isWindBearing=v=>Number.isFinite(v)&&v>=0&&v<=359;
 // THE ROUND'S SEASON (schema 50): spring or autumn as chosen, anything else
-// summer. Written out rather than imported so this module imports nothing;
+// summer. Written out rather than imported so this module imports nothing (but
+// the pure layout-drawing.js);
 // held equal to seasons.js `roundSeason` (without its tropical rule) by
 // tests/settings-schema.test.mjs.
 export const roundSeasonChoice=v=>v==='spring'||v==='autumn'?v:'summer';
@@ -1380,7 +1390,7 @@ const CONSTRAINTS=[
 // A surprise course. Fields carry their own `vary` band because the extremes of
 // several sliders make courses nobody wants to play; `holes` deliberately has
 // none, so a surprise round is always a nine and never a ten-second wait.
-const VARY={biome:true,footprint:true,homes:true,
+const VARY={biome:true,homes:true,
  courseYards:s=>[s.holes*300,s.holes*400],landform:[25,95],elevation:[10,75],spacing:[12,40],
  doglegs:[30,90],doglegAngle:[25,60],doglegPosition:[40,70],width:[28,50],fringe:[1,4],semiRough:[3,10],
  greenDifficulty:[15,70],raisedGreens:[0,50],sunkenGreens:[0,25],falseFronts:[0,40],bunkerCount:[2,7],fairwayBunkers:[10,70],bunkerGap:[0,6],
@@ -1392,6 +1402,10 @@ export function randomSettings(rng=Math.random,overrides={}){
  const s={...DEFAULT_COURSE};
  s.seed=SEED_WORDS[Math.floor(rng()*SEED_WORDS.length)]+'-'+Math.floor(1000+rng()*9000);
  for(const f of SETTINGS){
+  // THE SHAPE'S DRAW, STILL TAKEN AND THROWN AWAY (schema 54): `footprint` stood here and took one
+  // roll; the drawing in its place is never rolled. Dropping the draw would move every later roll,
+  // every Endless hole with them (as the wind's two below). tests/round-wind.test.mjs pins them.
+  if(f.key==='layoutDrawing'){rng();continue;}
   const vary=VARY[f.key];
   if(!vary)continue;
   if(f.kind==='choice'){s[f.key]=f.options[Math.floor(rng()*f.options.length)];continue;}
@@ -1418,6 +1432,9 @@ export function validateSettings(input={}){
   if(f.kind==='text'){if(typeof v!=='string'||!v.trim().length||v.length>f.max)throw Error(`${f.label} must be 1–${f.max} characters.`);continue;}
   if(f.kind==='toggle'){if(typeof v!=='boolean')throw Error(`${f.label} must be on or off.`);continue;}
   if(f.kind==='choice'){if(!f.options.includes(v))throw Error(`${f.label} is not a recognised option.`);continue;}
+  // A drawing is set right, never refused: a course code from a stranger with a broken one loads
+  // with none (layout-drawing.js `normaliseDrawing`).
+  if(f.kind==='drawing'){s[f.key]=normaliseDrawing(v);continue;}
   const lo=bound(f.min,s),hi=bound(f.max,s);
   if(!Number.isFinite(v)||v<lo||v>hi)throw Error(`${f.label} must be between ${lo} and ${hi}${f.unit||''}.`);
   if(f.kind==='int'&&!Number.isInteger(v))throw Error(`${f.label} must be a whole number.`);
@@ -1635,6 +1652,10 @@ const MIGRATIONS={
  51:s=>({...s,woodsSetback:s.woodsSetback??25}),
  // 52 -> 53: `difficulty` is new (piece 6, part 5); an old save takes Standard, the course it was.
  52:s=>({...s,difficulty:s.difficulty??'standard'}),
+ // 53 -> 54: `footprint`, the ready-made shape, is gone (it laid no hole on any landscape since
+ // generator 128), so it is dropped and the course is the same; `layoutDrawing` takes its default,
+ // none (tests/settings-schema.test.mjs).
+ 53:s=>{const {footprint,...rest}=s;return rest;},
 };
 
 // Play-scope keys (turf, club yardages, art style) ride along in

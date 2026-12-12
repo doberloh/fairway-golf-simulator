@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SCHEMA_VERSION,GENERATOR_VERSION,SETTINGS,FIELD,CATEGORIES,BIOME_KEYS,FOOTPRINT_KEYS,DEFAULT_COURSE,bound,validateSettings,migrateSettings,generationKeys,PLAY_KEYS,playScope} from '../src/settings-schema.js';
+import {SCHEMA_VERSION,GENERATOR_VERSION,SETTINGS,FIELD,CATEGORIES,BIOME_KEYS,DEFAULT_COURSE,bound,validateSettings,migrateSettings,generationKeys,PLAY_KEYS,playScope} from '../src/settings-schema.js';
 import {randomSettings,surpriseSettings,STARTING_CHOICES,STARTING_COURSE} from '../src/settings-schema.js';
 import {BIOMES,generateCourse,random} from '../src/course.js';
-import {FOOTPRINTS} from '../src/footprints.js';
 
 test('the schema is the single source of defaults, and every entry is complete',()=>{
  assert(Number.isInteger(SCHEMA_VERSION)&&SCHEMA_VERSION>=1);
@@ -14,7 +13,8 @@ test('the schema is the single source of defaults, and every entry is complete',
   assert(categories.has(f.category),`${f.key} sits in an unknown category`);
   // `hand`: the Architect's hand-shaped features, a list the studio's Hand
   // tools edit (hand-tools.js; the owner's review).
-  assert(['range','int','choice','toggle','text','hand'].includes(f.kind),`${f.key} has an unknown kind`);
+  // `drawing`: the course layout drawing, a short string (layout-drawing.js; schema 54).
+  assert(['range','int','choice','toggle','text','hand','drawing'].includes(f.kind),`${f.key} has an unknown kind`);
   assert(f.def!==undefined,`${f.key} needs a default`);
  }
  assert.equal(new Set(SETTINGS.map(f=>f.key)).size,SETTINGS.length,'duplicate setting key');
@@ -44,7 +44,6 @@ test('every setting belongs to exactly one rendered category, in a sensible orde
 
 test('the schema key lists stay in step with the modules that own them',()=>{
  assert.deepEqual(BIOME_KEYS.slice().sort(),Object.keys(BIOMES).sort());
- assert.deepEqual(FOOTPRINT_KEYS.slice().sort(),Object.keys(FOOTPRINTS).sort());
 });
 
 test('validation rejects out-of-range, wrong-typed and contradictory settings',()=>{
@@ -52,7 +51,6 @@ test('validation rejects out-of-range, wrong-typed and contradictory settings',(
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,lakes:1.5}),/whole number/);
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,homes:'yes'}),/on or off/);
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,biome:'tundra'}),/not a recognised option/);
- assert.throws(()=>validateSettings({...DEFAULT_COURSE,footprint:'zigzag'}),/not a recognised option/);
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,seed:''}),/Course seed/);
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,seed:'x'.repeat(51)}),/Course seed/);
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,waterMin:4,waterMax:2}),/cannot exceed/);
@@ -200,7 +198,8 @@ test('a schema 51 save loads with the woods set back 25 m; the setting round-tri
 // not Standard, and round-trips; the random rolls stay at Standard.
 test('a schema 52 save loads at Standard difficulty; the step round-trips in a course code',async()=>{
  const {exportCourse,importCourse}=await import('../src/course-library.js');
- assert.equal(SCHEMA_VERSION,53);
+ // (Pinned at 53 until schema 54 took the shapes away, below.)
+ assert.ok(SCHEMA_VERSION>=53);
  const f=FIELD.difficulty;
  assert.equal(f.kind,'choice');assert.equal(f.category,'course');assert.equal(f.def,'standard');
  assert.deepEqual(f.options,['beginner','casual','standard','tough','championship']);
@@ -217,6 +216,59 @@ test('a schema 52 save loads at Standard difficulty; the step round-trips in a c
  }
  for(let i=0;i<20;i++){let n=i*7919;const r=()=>((n=(n*16807+11)%2147483647)/2147483647);assert.equal(randomSettings(r).difficulty,'standard');}
  assert.throws(()=>validateSettings({...DEFAULT_COURSE,difficulty:'easy'}),/Course difficulty/);
+});
+
+// 53 -> 54 (11 December 2026): the ready-made shapes (`footprint`) are gone and the layout drawing
+// (`layoutDrawing`, layout-drawing.js) is in their place (piece 6, part 6, step 1). A save or a code
+// naming a shape loads, and grows the SAME course as the seed without it; a drawing round-trips in
+// a code, and a broken one loads as none.
+// A real schema 53 code, printed by the build before this step (ad6908d3): `exportCourse` of
+// {...DEFAULT_COURSE, seed:'OLDSHAPE', footprint:'figure8'}, named 'Old shape'.
+const CODE_53_FIGURE8='FW1.eyJ2Ijo1MywiZyI6MTUwLCJuIjoiT2xkIHNoYXBlIiwiZCI6eyJzZWVkIjoiT0xEU0hBUEUiLCJmb290cHJpbnQiOiJmaWd1cmU4In19.lgs2iz';
+test('a schema 53 save or code naming a shape loads without it; a drawing round-trips, a broken one loads as none',async()=>{
+ const {exportCourse,importCourse,checksum}=await import('../src/course-library.js');
+ assert.equal(SCHEMA_VERSION,54);
+ assert.equal(FIELD.footprint,undefined,'the shape is gone');
+ const f=FIELD.layoutDrawing;
+ assert.equal(f.kind,'drawing');assert.equal(f.category,'landscape');assert.equal(f.def,'');
+ assert.ok(generationKeys().includes('layoutDrawing'));
+ // A schema 53 save with a shape.
+ const old={...DEFAULT_COURSE,seed:'OLDSHAPE',footprint:'figure8'};delete old.layoutDrawing;
+ const s=validateSettings(migrateSettings(old,53));
+ assert.ok(!('footprint' in s));
+ assert.equal(s.layoutDrawing,'');
+ assert.deepEqual(s,validateSettings({...DEFAULT_COURSE,seed:'OLDSHAPE'}));
+ // The real old code.
+ const rec=importCourse(CODE_53_FIGURE8);
+ assert.equal(rec.name,'Old shape');assert.equal(rec.generator,150);
+ assert.ok(!('footprint' in rec.settings));
+ assert.deepEqual(validateSettings(rec.settings),validateSettings({...DEFAULT_COURSE,seed:'OLDSHAPE'}));
+ // A drawing round-trips; none is never written into a code.
+ for(const d of ['cAA__','cAAgg_A__','hAAgg.ggzz','h.AAzz..zzAA']){
+  const code=exportCourse({name:'Drawn',settings:{...DEFAULT_COURSE,seed:'DRAWN',layoutDrawing:d}});
+  assert.equal(importCourse(code).settings.layoutDrawing,d,d);
+ }
+ const bareBody=exportCourse({name:'Bare',settings:{...DEFAULT_COURSE}}).split('.')[1];
+ assert.ok(!('layoutDrawing' in JSON.parse(Buffer.from(bareBody,'base64url').toString()).d));
+ // A stranger's code with a broken drawing loads, with none.
+ for(const bad of ['c','cA','x12','c!!@@','hAA','c'+'AB'.repeat(200),42,null,{}]){
+  const body=Buffer.from(JSON.stringify({v:54,g:150,n:'Broken',d:{seed:'BROKEN',layoutDrawing:bad}})).toString('base64url');
+  const rec2=importCourse(`FW1.${body}.${checksum(body)}`);
+  assert.equal(rec2.settings.layoutDrawing,'',JSON.stringify(bad));
+  assert.equal(validateSettings({...DEFAULT_COURSE,layoutDrawing:bad}).layoutDrawing,'');
+ }
+ // Never rolled.
+ for(let i=0;i<20;i++){let n=i*7919;const r=()=>((n=(n*16807+11)%2147483647)/2147483647);const rolled=randomSettings(r);assert.equal(rolled.layoutDrawing,'');assert.ok(!('footprint' in rolled));}
+});
+
+// The same course to the hole: an object that still carries a shape (a profile's Replay record
+// skips migration) grows the very course the seed grows without it.
+test('a shape left in the settings grows the same course as without it',async()=>{
+ const {generateWorld}=await import('../src/course.js');
+ const sig=w=>JSON.stringify({halfX:w.halfX,halfZ:w.halfZ,holes:w.holes.map(h=>[h.par,h.yards,h.worldTee,h.worldGreen])});
+ const clean=generateWorld({...DEFAULT_COURSE,seed:'OLDSHAPE',holes:9});
+ const shaped=generateWorld({...DEFAULT_COURSE,seed:'OLDSHAPE',holes:9,footprint:'figure8'});
+ assert.equal(sig(shaped),sig(clean));
 });
 
 // 49 -> 50 (5 December 2026): the season is the round's, and only spring,
@@ -390,6 +442,9 @@ test('every setting can be rendered and read back by the studio', () => {
  // quietly parked at the midpoint of their range.
  const kinds = new Set(['range', 'int', 'choice', 'toggle', 'text']);
  for (const f of SETTINGS) {
+  // The layout drawing (schema 54) has no control until the drawing screen (piece 6, part 6,
+  // step 3): the studio and the Builder's door skip kind `drawing` rather than draw a slider.
+  if (f.kind === 'drawing') { assert.equal(DEFAULT_COURSE[f.key], ''); continue; }
   assert.ok(kinds.has(f.kind), `${f.key} has an unrenderable kind: ${f.kind}`);
   assert.notEqual(f.def, undefined, `${f.key} has no default`);
   assert.notEqual(DEFAULT_COURSE[f.key], undefined, `${f.key} is missing from DEFAULT_COURSE`);

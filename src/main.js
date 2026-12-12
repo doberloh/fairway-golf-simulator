@@ -10,7 +10,6 @@ import {roundSeason,SEASONS} from './seasons.js';
 import {quietRightClick} from './quiet-right-click.js';
 import {graphicsLost} from './graphics-lost.js';
 import {LANDSCAPES,currentKey} from './regions.js';
-import {FOOTPRINTS,footprintIcon} from './footprints.js';
 import {REPLAY_HOLD_SECONDS,SHOT_HOLD_SECONDS,HOLED_HOLD_SECONDS,REVIEW_HOLD_SECONDS,HOLE_REVEAL_MS,replayFinished,shotSettled,shotDistance} from './presentation.js';
 import {planShotCamera,planReview} from './tv-camera.js';
 import {aimTarget,localWind} from './shot-visuals.js';
@@ -6259,7 +6258,6 @@ function studioChanges(){
  add('courseHoles','Holes',settings.holes,Number($('courseHoles').value));
  if($('seed'))add('seed','Seed',settings.seed,$('seed').value.trim()||'EVERGREEN');
  if(studioBiome)add('biome','Landscape',BIOMES[settings.biome]?.name||settings.biome,BIOMES[studioBiome]?.name||studioBiome);
- if($('footprint'))add('footprint','Footprint',settings.footprint,$('footprint').value);
  studioChangeList=list;
  return list;
 }
@@ -6341,7 +6339,6 @@ function applyStudioSettings(){
   const next={...settings};
   for(const f of SETTINGS)if(f.kind==='range'||f.kind==='int'){const el=$(f.key);if(el)next[f.key]=Number(el.value);}
   if($('courseHoles'))next.holes=Number($('courseHoles').value);
-  if($('footprint'))next.footprint=$('footprint').value;
   for(const f of SETTINGS)if(f.kind==='choice'){const el=$(f.key);if(el)next[f.key]=el.value;}
   for(const f of SETTINGS)if(f.kind==='toggle'){const el=$(f.key);if(el)next[f.key]=el.checked;}
   if($('seed'))next.seed=$('seed').value.trim()||'EVERGREEN';
@@ -8197,6 +8194,7 @@ function renderPanel(name,content){
   // out of its box and it goes back to saying what it is.
   const control=(k,short)=>{const f=FIELD[k],text=short&&f.short?f.short:f.label;
    if(f.kind==='toggle')return `<label class="toggle"><input id="${k}" type="checkbox" ${settings[k]?'checked':''}> ${named(text,k)}</label>`;
+   if(f.kind==='drawing')return '';// no control yet (the drawing screen is step 3)
    // A choice is a list, not a slider. Without this branch a choice field with no
    // bespoke renderer above fell through to the range control below and came out
    // as a slider with no min, no max and a word where its value should be.
@@ -8223,7 +8221,6 @@ function renderPanel(name,content){
    </div>`,
    seed:()=>`<label class="field">${named(FIELD.seed.label,'seed')}<input id="seed" maxlength="50" value="${escape(settings.seed)}"></label><button class="secondary field-action" id="randomSeed"><i data-lucide="shuffle"></i> Surprise me</button>`,
    biome:()=>`<p class="control-label">${named(FIELD.biome.label,'biome')}</p><div class="option-grid">${seasonalBiomes(studioBiome).map(([key,b])=>`<button class="option ${studioBiome===key?'active':''}" data-biome="${key}"><span class="swatch" style="--swatch:${b.rough}"></span>${b.name}</button>`).join('')}</div>`,
-   footprint:()=>`<label class="field">${named(FIELD.footprint.label,'footprint')}<select id="footprint">${Object.entries(FOOTPRINTS).map(([v,label])=>`<option value="${v}" ${settings.footprint===v?'selected':''}>${label}</option>`).join('')}</select></label><div class="footprint-icons">${Object.entries(FOOTPRINTS).map(([key,label])=>`<button type="button" data-footprint="${key}" aria-label="${label} layout" aria-pressed="${settings.footprint===key}" title="${label}">${footprintIcon(key)}<span>${label}</span></button>`).join('')}</div>`,
   };
   // FIELDS THAT ARE ONE DECISION GO IN ONE BOX. The panel renders a card per
   // schema entry, which is right for most of them and wrong wherever a control
@@ -8284,6 +8281,9 @@ function renderPanel(name,content){
    const members=SETTINGS.filter(f=>f.category===key).sort((a,b)=>rank(a.key)-rank(b.key));
    const main=[],more=[];
    for(const f of members){
+    // The layout drawing (schema 54) has no control until the drawing screen
+    // (piece 6, part 6, step 3): skipped, so it is not drawn as a slider.
+    if(f.kind==='drawing')continue;
     let html;
     if(!taken.has(f.key))html=one(f.key);
     else{
@@ -8400,8 +8400,6 @@ function renderPanel(name,content){
   $('seed').addEventListener('input',()=>previewPlan());previewPlan();
   for(const id of ['waterMin','waterMax'])$(id)?.addEventListener('input',()=>{if(Number($('waterMin').value)>Number($('waterMax').value)){const other=id==='waterMin'?'waterMax':'waterMin';$(other).value=$(id).value;$(other+'Value').textContent=$(other).value+' m';}});
   $('randomSeed').onclick=()=>{$('seed').value=['WANDER','HORIZON','WILDFLOWER','SOLSTICE'][Math.floor(Math.random()*4)]+'-'+Math.floor(Math.random()*9999);markStudioDirty();previewPlan();};
-  document.querySelectorAll('[data-footprint]').forEach(b=>b.onclick=()=>{$('footprint').value=b.dataset.footprint;$('footprint').dispatchEvent(new Event('change'));markStudioDirty();});
-  if($('footprint'))$('footprint').onchange=()=>document.querySelectorAll('[data-footprint]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.footprint===$('footprint').value)));
 }else if(name==='round'&&challengeSetup){
   renderChallengeSetup(content);
  // The friend's challenge, the course of the week and Endless had setup
@@ -9081,12 +9079,12 @@ function renderPanel(name,content){
 // on the panel with no box of any kind around it. Both selectors appear
 // exactly once in this file and only there.
 const CONTROL='label.check,label.field,.control-group,p.control-label';
-// `.footprint-icons` and `.field-action` are parts of a control that are not
-// inside its label: the layout picker's grid of shapes, and the button beside
-// the seed box. Both sat outside the card their control had been given, which
-// showed most once descriptions moved INSIDE that card -- the card then looked
-// complete with a piece of its own control stranded underneath it.
-const ATTACHED='P.note,.research-label,.field-error,.course-plan,.option-grid,.footprint-icons,.field-action';
+// `.field-action` is part of a control that is not inside its label: the
+// button beside the seed box (the layout picker's grid of shapes was another,
+// until the shapes went at schema 54). It sat outside the card its control had
+// been given, which showed most once descriptions moved INSIDE that card -- the
+// card then looked complete with a piece of its own control stranded under it.
+const ATTACHED='P.note,.research-label,.field-error,.course-plan,.option-grid,.field-action';
 // .rh-results: Round complete holds the card itself and drops the status line,
 // so without it the section had nothing wide and flowed into columns.
 const WIDE='.score-table-wrap,.course-list,.players-list,.help-shortcuts,.match-status,.rh-results,textarea';

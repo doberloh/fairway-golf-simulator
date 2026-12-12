@@ -163,8 +163,8 @@ their own.
 **Round 1 (built; seen in the audit's pictures at sixteen sizes, not played
 by hand).** Five menus: **Course** (the
 landscape as pictures first, then holes, length, seed, and wind in a box of
-its own), **Land & routing** (landform, elevation, blind tees, footprint,
-spacing, doglegs), **Fairways, greens & bunkers** (all fourteen), **Water**,
+its own), **Land & routing** (landform, elevation, blind tees, footprint
+until schema 54, spacing, doglegs), **Fairways, greens & bunkers** (all fourteen), **Water**,
 **Trees & scenery**. Only the schema's `category` fields and the panel's
 order changed: no setting was renamed, removed or re-ranged, so the saved
 settings' shape is the same (no `SCHEMA_VERSION` bump) and the fingerprint is

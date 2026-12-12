@@ -80,7 +80,9 @@ export function open(start = null) {
  const set = (k, v) => { try { s = validateSettings({...s, [k]: v}); } catch (e) { facts.textContent = e.message; } world = null; take.disabled = true; render(); };
  function render() {
   const groups = CATEGORIES.map(([cat, title, note]) => {
-   const fs = SETTINGS.filter(f => f.category === cat);
+   // The layout drawing (schema 54) has no control here yet (piece 6, part 6, step 5): left out,
+   // so it is not drawn as a slider; a course opened into the door keeps its drawing.
+   const fs = SETTINGS.filter(f => f.category === cat && f.kind !== 'drawing');
    if (!fs.length) return null;
    return el('section', {}, el('h3', {}, title), note ? el('p', {class: 'cb-note', style: 'text-align:left'}, note) : null, el('div', {class: 'cb-grid'}, fs.map(f => field(f, s, v => set(f.key, v)))));
   });

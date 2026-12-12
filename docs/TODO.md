@@ -60,7 +60,7 @@ to 5, was released as 0.9.27 on 11 December 2026 from this branch, not
 merged: `main` stays at 0.9.26** (DONE.md, *Release 0.9.27*; the owner:
 "Let's build and release a new patch version from this branch and also
 update the live website demo from this branch as well. Let's not merge back
-to main yet."); its part 6, the drawing screen, waits (its entry below). Pieces 3 to 5 are not to be raised
+to main yet."); its part 6, the drawing screen, is begun: step 1, the drawing as a setting (schema 54), is built, not yet seen in the game (its entry below). Pieces 3 to 5 are not to be raised
 until the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
@@ -1751,13 +1751,25 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       Yes. The tees step up the hill, as on real climbing holes"); every
       landscape is switched since generator 128, so the old rule holds on
       the driving range only.
-    - **The Course footprint choice is not read on any landscape** (since
-      generator 128; PLAYING.md says so, and its help ends "It does
-      nothing for now: the land is made first and the holes are found on
-      it": the owner, 6 December 2026, "A: Leave it, with a line in its
-      help text saying where it does nothing"). It stays in the schema
-      for its draw in `randomSettings` and old course codes. Drawing the
-      layout replaces the ready-made shapes in a later part.
+    - **Part 6, the drawing screen: step 1 built (11 December 2026), not
+      yet seen in the game.** The Course footprint choice, read on no
+      landscape since generator 128 (kept until now with a help line
+      saying so, at the owner's answer of 6 December 2026: "A: Leave it,
+      with a line in its help text saying where it does nothing"), is
+      removed at schema 54: the
+      `layoutDrawing` setting takes its place (src/layout-drawing.js, the
+      string, parse, encode, simplify and the finder's share of the line;
+      tests/layout-drawing.test.mjs), `MIGRATIONS[53]` drops `footprint`,
+      `randomSettings` still throws its draw away (the pinned rolls hold),
+      src/footprints.js and the studio's shape tiles are gone, and the
+      studio and the Builder's door show no control for the drawing yet.
+      Generator 150 holds. Owed: smoke `studio` and builder-smoke (the
+      session's), the finder steer (step 2), the canvas (step 3), a line a
+      hole (step 4), the door (step 5), and a retake of BUILDER_GUIDE's
+      Generate door pictures if the shape control showed in them. The
+      built page's version tag reads schema 54: once released and the
+      website redeployed, its sample course code is `v:54`, which 0.9.27
+      and older refuse (tell the owner then).
     - **Safari on a real iPhone or Mac has not laid a course** (the
       cross-engine check used Playwright's WebKit on Windows; Chromium
       and WebKit match Node in 36 of 36 cases, Firefox would not start on
@@ -3390,7 +3402,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       foreshore and the tee-siting arms for a hole without a land model.
       **Kept on purpose:** the `footprint` setting (its draw in
       `randomSettings` feeds every Endless hole and Surprise me roll, and
-      course codes name it; part 6 removes it with a migration), the
+      course codes name it; removed by part 6, step 1, at schema 54, its
+      draw still thrown away in its place), the
       `landFirst` field on the fifteen records (landscape-edge.js reads
       it). Proved by tests/old-path-pin.test.mjs (the range on seven
       settings, two 18s and an Endless hole, recorded before) and the

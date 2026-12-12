@@ -28,7 +28,6 @@
 
 .pin-readout select{font-size:11px;border:0;background:transparent;color:#35523f;padding:3px;max-width:95px}.pin-readout{flex-wrap:wrap}
 
-.footprint-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 16px}.footprint-icons button{padding:6px 3px;border:1px solid #d4ddcc;border-radius:0;display:flex;align-items:center;flex-direction:column;gap:3px;background:var(--field);color:var(--ink)}.footprint-icons button[aria-pressed=true]{background:#d8e5c8;border-color:#658655;color:#294d33}.footprint-icons svg{width:43px;height:43px}.footprint-icons span{font-size:9px}
 
 /* Keep full offline license notices readable on narrow screens. */
 .license-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.6;padding:12px;background:rgba(35,77,58,.05)}

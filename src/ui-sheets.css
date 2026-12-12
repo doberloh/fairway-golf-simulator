@@ -511,9 +511,9 @@
  #drawer .sd-help .sd-k{color:var(--hot)}
  #drawer .sd-help-v{font-family:var(--font-ui);font-size:14px;font-weight:600;line-height:1.35;color:#fff}
  /* ROUND 13 (frame c-studio-set): one screen from the menu and in the studio.
-    Surroundings as pictures three to a row, the footprints as slanted tiles
-    (their drop-down hidden: the tiles set it), the course plan and the seed
-    as rows like the rest. */
+    Surroundings as pictures three to a row, the course plan and the seed as
+    rows like the rest. (The footprints' slanted tiles went with the shapes,
+    schema 54.) */
  #drawer .sd-root .option-grid.sd-lands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
  #drawer .sd-root .sd-lands>.option{display:grid;gap:4px;height:auto;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font:800 italic 14px/1 "Saira Condensed",var(--font-ui),sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:left;cursor:pointer}
  #drawer .sd-root .sd-lands>.option>.swatch{display:none}
@@ -548,15 +548,6 @@
  #drawer .lmap-mark{fill:#ff5a4f;stroke:#fff;stroke-width:2;pointer-events:none}
  #drawer .globe-corner{position:absolute;right:4px;bottom:4px;z-index:1;line-height:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));pointer-events:none}
  #drawer .sd-root .control-label{margin:6px 0 2px;font:700 14px/1.2 "Saira Condensed",var(--font-ui),sans-serif;letter-spacing:.14em;color:var(--soft);text-transform:uppercase}
- #drawer .sd-root label.field:has(>select#footprint){display:none}
- #drawer .sd-root .footprint-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 10px}
- #drawer .sd-root .footprint-icons button{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:0;border-radius:0;background:none;color:#fff;font:700 12px/1.1 "Saira Condensed",var(--font-ui),sans-serif;letter-spacing:.08em;text-transform:uppercase}
- #drawer .sd-root .footprint-icons button::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.06);transform:none}
- #drawer .sd-root .footprint-icons button[aria-pressed=true]{color:var(--on-hot)}
- #drawer .sd-root .footprint-icons button[aria-pressed=true]::before{background:linear-gradient(135deg,var(--a1),var(--a2-text,var(--a2)))}
- #drawer .sd-root .footprint-icons button svg{stroke:currentColor}
- #drawer .sd-root .footprint-icons button:focus-visible{outline:none}
- #drawer .sd-root .footprint-icons button:focus-visible::before{box-shadow:inset 0 0 0 3px var(--cursor)}
  #drawer .sd-root .course-plan{align-items:stretch;padding:10px 24px 10px 30px;border:0;border-radius:0;background:none;color:#fff}
  #drawer .sd-root .course-plan .plan-summary{font:800 italic 18px "Saira Condensed",var(--font-ui),sans-serif}
  #drawer .sd-root .course-plan .plan-summary :is(em,small,span){font-style:normal;font-size:13px;letter-spacing:.1em;color:var(--soft)}
@@ -1212,7 +1203,7 @@
  body:has(#app[data-mode]) #drawer .sx-golfers #playerRows{grid-template-columns:minmax(0,1fr);padding:0}
  body:has(#app[data-mode]) #drawer .sx-golfers .seat{min-height:0}
  /* Tiles two to a row. */
- body:has(#app[data-mode]) #drawer :is(.sx-formats,.sx-lands,.wk-facts,.wk-weeks,.ph-tiles,.ph-rounds,.stat-grid,.profile-bag,.lib-shelf,.chal-cards,.wk-rules,.achievement-list,.lm-buttons,.sd-lands,.footprint-icons){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body:has(#app[data-mode]) #drawer :is(.sx-formats,.sx-lands,.wk-facts,.wk-weeks,.ph-tiles,.ph-rounds,.stat-grid,.profile-bag,.lib-shelf,.chal-cards,.wk-rules,.achievement-list,.lm-buttons,.sd-lands){grid-template-columns:repeat(2,minmax(0,1fr))!important}
  body:has(#app[data-mode]) #drawer .sx-saved .course-list{grid-template-columns:minmax(0,1fr)}
  body:has(#app[data-mode]) #drawer .sx-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
  body:has(#app[data-mode]) #drawer :is(.sx-page,.sx-scroll,.sx-pages){min-width:0;max-width:100%}
@@ -1335,7 +1326,7 @@
    panels and read 9-11 px even at 1080p: the studio's hole table header, its
    group labels (Wind), its course shapes and Course length, and My profile's
    locked looks and small units. 14 px, the kit's label size. */
-#drawer :is(.plan-card tr.plan-head td,.control-group>.group-label,.plan-slider>.field-name,.sd-root .footprint-icons button span,.look-item small,.ph :is(h3,strong)>small){font-size:14px}
+#drawer :is(.plan-card tr.plan-head td,.control-group>.group-label,.plan-slider>.field-name,.look-item small,.ph :is(h3,strong)>small){font-size:14px}
 
 /* TOUCH TARGETS 44 PX AS DRAWN, ON A PHONE (the 1.0 polish, T1; WCAG 2.5.8,
    web.dev's 48). A phone's sheet is zoomed by --sheet-z / 0.7, so a size
