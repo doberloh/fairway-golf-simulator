@@ -235,6 +235,21 @@ that time. A merge of piece 6 is still theirs to ask for.
     optimisation pass. The session's reading, the owner's to overrule: it
     covers that reading on that landscape, and a later slowdown past the
     line is still put to them.
+  - **The drawing screen (part 6) was built that week after all** (the
+    owner, 11 December 2026, in chat, in place of the page answer that it
+    waits: "I would like to start the drawing screen work in a new session
+    only if we can finish it this week."). Their four answers on the work
+    page the same evening, each built first on the session's recommendation
+    and then kept: of which way of drawing came first, "A: One line for the
+    whole course first, then a line per hole if usage is left" (both are
+    built); of how closely one line is followed, "A: The line says where
+    the holes go and in what order; the land shapes each hole"; of a drawn
+    hole's length, "A: No: the drawing gives each hole its place, direction
+    and bend; par and length stay with the course maker's own plan" (the
+    other way is in IDEAS.md, *Turned down*, and is not raised again); of
+    which way up, "A: Keep it: the drawing matches the in-round course
+    map". The ready-made shapes are gone (schema 54); a course with no
+    drawing is laid out as before (DONE.md, *Fairway 1.0, piece 6, part 6*).
 - **A hole does not cut the natural ground back, at default settings**
   (the owner, 7 December 2026, on the work page: "C: Tees right; take that
   band away, wild ground right up to the mown grass (harder to play)"; the

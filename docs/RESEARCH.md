@@ -35475,8 +35475,9 @@ every number **PLACED**:
 - **Not length or par.** The line is scaled about its start to the planned
   hole's length (yards) before its ends and middle are priced, so a short
   stroke still aims a long hole; par and yards stay with the plan (the
-  owner's open question of 11 December 2026: IDEAS.md, *A drawn hole's length
-  sets its par and yards*).
+  owner, on the work page, 11 December 2026: "A: No: the drawing gives each
+  hole its place, direction and bend; par and length stay with the course
+  maker's own plan"; the other way is in IDEAS.md, *Turned down*).
 - Rung 3's template prices a drawn hole by its position term only (no heading
   or shape term), and rung 5 ignores the drawing, as before.
 
@@ -35507,6 +35508,21 @@ the land's own terms often outbid the shape (a straight line on Classic
 Parkland's FAIRWAY came out a bearing off, or with a corner, in most of the
 nine places tried). A term linear in the angle, and a chain that re-centres
 the next line on the green actually laid, are the next things to try.
+
+**Pictures (step 5, 11 December 2026; `tools/draw-follow.mjs --sheet <dir>`,
+the finder's own lines, seed FAIRWAY).** One line, 18 holes, the miss over the
+half-box and the order along the line, drawn against undrawn: Parkland loop
+.27/.68 against 1.06/-.44, S .38/.89 against 1.01/.02, L .43/.96 against
+1.15/-.14; Seaside loop .31/.94 against 1.12/.12, S .21/1.00 against .95/-.39,
+L .56/.74 against .98/.01; Desert Mountain loop .26/1.00 against 1.05/.19, S
+.54/.76 against 1.02/-.53, L .49/.99 against .94/-.18. A fan of nine lines on
+Parkland, 9 holes: middle miss .74 against .86, heading 48 degrees off
+against 93 -- the fan's rays crowd the box's corner, and holes 5 to 9 go
+where the land has room, away from their rays. Seen in the sheets: with one line the holes take
+the line's order and its area, but a hole seldom lies along the stroke
+itself (on Parkland's S the holes fill the S's two bays rather than tracing
+it), as designed (a hole is priced at its share's middle, not bent to the
+line).
 
 ### Sources read and rejected, and not fetched
 

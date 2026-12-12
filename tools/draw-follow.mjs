@@ -10,6 +10,16 @@
 //                                                 seeds and hole counts; --W_HEAD, --W_SHAPE,
 //                                                 --DRAW_TEE_R, --DRAW_WALK_CAP set the finder's
 //                                                 numbers for the run (runH, at the end)
+//   node tools/draw-follow.mjs --sheet <dir>      pictures, not totals (part 6, step 5): for
+//                                                 the loop, the S and the L (18 holes) on
+//                                                 Parkland, Seaside and Desert Mountain, and a
+//                                                 fan of nine lines (9 holes) on Parkland, seed
+//                                                 FAIRWAY, an SVG a case of two panels (drawn,
+//                                                 not drawn): the search box, the drawing in
+//                                                 white, each hole's centre line in yellow with
+//                                                 its number at the tee, the same way up as the
+//                                                 drawing screen; and a PNG a landscape of its
+//                                                 cases, through Playwright (makeSheets, at the end)
 //
 // For each case the course is laid twice on the same seed, with the drawing
 // and without it, and both are measured against the drawing's shares the same
@@ -76,6 +86,8 @@ const measure = (out, drawing) => {
  };
 };
 
+const sheetDir = opt('--sheet', null);
+if (sheetDir) { await makeSheets(sheetDir); process.exit(0); }
 if (modeH) { await runH(); process.exit(0); }
 
 const undrawn = new Map(), rows = [];
@@ -213,4 +225,70 @@ async function runH() {
  console.log(`  holes by a rung:        drawn ${D.rungs}, undrawn ${P.rungs}`);
  console.log(`  whole run ${((performance.now() - t0h) / 1000).toFixed(0)} s`);
  if (json) fs.writeFileSync(json, JSON.stringify({mode: 'h', rows: rowsH}, null, 1));
+}
+
+// ---------------------------------------------------------------- pictures (--sheet)
+// Each laid hole's centre line in the world, from the finder's own line and
+// placement (the same transform as followOf's midpoint): tee first.
+function centreLines(out) {
+ return out.placed.map((p, i) => {
+  const line = out.lines[i], c = Math.cos(p.rot), sn = Math.sin(p.rot), pts = [];
+  for (let k = 0; k <= 16; k++) { const z = line.L * k / 16, x = line.center(z); pts.push({x: p.origin.x + x * c + z * sn, z: p.origin.z - x * sn + z * c}); }
+  return pts;
+ });
+}
+// One panel: drawing units (0..1 of the box, x across, y down, as the drawing
+// screen shows them; world to drawing as hole-finder.js drawTargets, reversed).
+function panelSvg(out, drawing, title, ox, oy, S, view) {
+ const box = out.read.box, W = box.x1 - box.x0, D = box.z1 - box.z0;
+ const uv = p => ({u: (box.x1 - p.x) / W, v: (box.z1 - p.z) / D});
+ const px = q => `${(ox + (q.u - view.u0) / view.span * S).toFixed(1)},${(oy + (q.v - view.v0) / view.span * S).toFixed(1)}`;
+ const bx0 = px({u: 0, v: 0}).split(','), bx1 = px({u: 1, v: 1}).split(',');
+ let s = `<rect x="${ox}" y="${oy}" width="${S}" height="${S}" fill="#17322c"/>`;
+ s += `<rect x="${bx0[0]}" y="${bx0[1]}" width="${(bx1[0] - bx0[0]).toFixed(1)}" height="${(bx1[1] - bx0[1]).toFixed(1)}" fill="#1f4a3c" stroke="#5eead4" stroke-dasharray="6 4" stroke-width="1.5"/>`;
+ if (drawing) for (const line of parseDrawing(drawing).lines) if (line.length > 1) s += `<polyline points="${line.map(p => px({u: p.x, v: p.y})).join(' ')}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`;
+ centreLines(out).forEach((pts, i) => {
+  const q = pts.map(uv), t = px(q[0]).split(','), g = px(q[q.length - 1]).split(',');
+  s += `<polyline points="${q.map(px).join(' ')}" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s += `<circle cx="${g[0]}" cy="${g[1]}" r="3.5" fill="#facc15"/><circle cx="${t[0]}" cy="${t[1]}" r="9" fill="#111" stroke="#facc15" stroke-width="1.5"/>`;
+  s += `<text x="${t[0]}" y="${(+t[1] + 4).toFixed(1)}" font-size="11" font-family="sans-serif" font-weight="bold" fill="#facc15" text-anchor="middle">${i + 1}</text>`;
+ });
+ s += `<text x="${ox + 8}" y="${oy + 20}" font-size="15" font-family="sans-serif" fill="#fff">${title}</text>`;
+ return s;
+}
+async function makeSheets(dir) {
+ fs.mkdirSync(dir, {recursive: true});
+ const NAMES = {parkland: 'Parkland', seaside: 'Seaside', dmountain: 'Desert Mountain'}, cases = [];
+ for (const land of ['parkland', 'seaside', 'dmountain']) for (const name of ['loop', 'S', 'L']) cases.push({land, name, holes: 18, drawing: DRAWINGS[name]});
+ cases.push({land: 'parkland', name: 'fan', holes: 9, drawing: drawingsH(9).fan});
+ const plainOf = new Map(), byLand = new Map();
+ for (const c of cases) {
+  const bio = biomeOf(c.land), key = c.land + c.holes;
+  if (!plainOf.has(key)) plainOf.set(key, layoutHoles(bio, {seed: 'FAIRWAY', biome: c.land, holes: c.holes}));
+  const plain = plainOf.get(key), drawn = layoutHoles(bio, {seed: 'FAIRWAY', biome: c.land, holes: c.holes, layoutDrawing: c.drawing});
+  // One view for both panels: the box and every laid line, with a margin.
+  const box = drawn.read.box, W = box.x1 - box.x0, D = box.z1 - box.z0;
+  let u0 = 0, u1 = 1, v0 = 0, v1 = 1;
+  for (const o of [drawn, plain]) for (const pts of centreLines(o)) for (const p of pts) { const u = (box.x1 - p.x) / W, v = (box.z1 - p.z) / D; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+  const span = Math.max(u1 - u0, v1 - v0) * 1.08, view = {u0: (u0 + u1 - span) / 2, v0: (v0 + v1 - span) / 2, span};
+  const fig = o => c.name === 'fan' ? (() => { const m = measureH(o, c.drawing, bio.spread || 1); return `middle miss ${(m.mid / m.n).toFixed(2)}, heading off ${(m.head / m.n).toFixed(0)} deg`; })() : `miss ${measure(o, c.drawing).frac.toFixed(2)}, order ${measure(o, c.drawing).order.toFixed(2)}`;
+  const S = 520, label = `${NAMES[c.land]}, FAIRWAY, ${c.holes} holes, ${c.name === 'fan' ? 'a fan of nine lines (a line a hole)' : 'the ' + c.name}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${2 * S + 30}" height="${S + 50}" viewBox="0 0 ${2 * S + 30} ${S + 50}"><rect width="100%" height="100%" fill="#0b1a17"/>`
+   + `<text x="10" y="22" font-size="17" font-family="sans-serif" fill="#fff">${label}</text>`
+   + panelSvg(drawn, c.drawing, `Drawn: ${fig(drawn)}`, 10, 40, S, view)
+   + panelSvg(plain, c.drawing, `Not drawn: ${fig(plain)}`, S + 20, 40, S, view) + '</svg>';
+  const file = `${dir}/follow-${c.land}-${c.name}-${c.holes}.svg`;
+  fs.writeFileSync(file, svg);
+  if (!byLand.has(c.land + (c.name === 'fan' ? '-fan' : ''))) byLand.set(c.land + (c.name === 'fan' ? '-fan' : ''), []);
+  byLand.get(c.land + (c.name === 'fan' ? '-fan' : '')).push(svg);
+  console.log(`${file}: drawn ${fig(drawn)}; not drawn ${fig(plain)}`);
+ }
+ const {chromium} = await import('playwright');
+ const browser = await chromium.launch(), page = await browser.newPage({viewport: {width: 1100, height: 600}});
+ for (const [name, svgs] of byLand) {
+  await page.setContent(`<body style="margin:0;background:#0b1a17">${svgs.map(s => `<div>${s}</div>`).join('')}</body>`);
+  await page.screenshot({path: `${dir}/follow-${name}.png`, fullPage: true});
+  console.log(`${dir}/follow-${name}.png`);
+ }
+ await browser.close();
 }

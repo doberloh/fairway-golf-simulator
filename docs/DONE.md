@@ -25,6 +25,97 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Fairway 1.0, piece 6, part 6: the drawing screen (branch `fairway-1-0`, 11 December 2026)
+
+Was in TODO's *Fairway 1.0*, piece 6, as *Part 6, the drawing screen*: piece
+5's layout drawing, moved into piece 6 by the owner on 6 December 2026 ("we
+should pull in piece 5 course layout drawing too. That should replace our
+pre built shapes"), first held for the next round of work (11 December: "A:
+The drawing screen waits for the next round of work; everything else is
+finished first") and then built the same day once parts 1 to 5 were out as
+0.9.27. Five steps, commits e08259c9, 3ac22d55, 2d8a92f7, 0ad50efe and the
+pictures and documents of step 5. **Nobody has played it**: what to play is
+under TODO's *Play the current build by hand*.
+
+**What was built.**
+- **The drawing as a setting (step 1, schema 54).** `layoutDrawing`
+  (src/layout-drawing.js: the string, parse, encode, simplify, and each
+  hole's share of the line) replaces the Course footprint choice;
+  `MIGRATIONS[53]` drops `footprint`; src/footprints.js and the studio's
+  shape tiles are gone. `randomSettings` still draws the old footprint roll
+  and throws it away, so every pinned Surprise me and Endless roll holds. A
+  course with no drawing is unchanged (generator 150, fingerprint silent).
+- **The hole finder follows a drawing (steps 2 and 4).** hole-finder.js
+  `drawTargets` turns the drawing into a target a hole (start, middle, end);
+  `drawCost` prices a candidate's miss; each hole keeps its `drawMiss` and
+  the course its `drawFollow`; `followOf` measures any laid course against
+  a drawing the finder's own way (tools/draw-follow.mjs). **One line**
+  (mode `c`): the line is shared out along its length by the holes' planned
+  yards. **A line a hole** (mode `h`): each hole's tee search starts near its
+  own line's start (the walk widened for that hole up to 400 m, PLACED),
+  the heading is priced (`W_HEAD` 1200) and the shape nearest the line's
+  bend gets a bonus (`W_SHAPE` 300, `bendOf`); the line is scaled about its
+  start to the planned hole's length. A fault found on the way: a drawn
+  first hole starting on rock found tee spots but no hole that fitted, fell
+  to rung 3 at the box's middle and dragged the course off the line (Desert
+  Mountain's S, worse than no drawing); from rung 1 the middle's spots are
+  offered too.
+- **The drawing screen (step 3).** src/layout-draw-ui.js: one square canvas
+  of the plot from above, One line or A line a hole, Undo, Clear, Cancel,
+  Done; Escape cancels; it fits 390x844 and 844x390. The Course studio's
+  *Course layout* row under Land & routing (a thumbnail, Draw layout, Clear,
+  and after a drawn course is grown one line saying how closely it followed,
+  `followSummary`), the same row in the Builder's Generate door; smoke
+  `draw-layout`. **A fault fixed in the step:** R pressed with the screen
+  open on the studio closed the settings and began a grow -- the game's own
+  captured key listener (main.js) heard it first; it and the Builder menu's
+  now do nothing while `#layoutDrawSheet` is open (smoke asserts R, F,
+  Space and Enter; the Builder's guard is not smoke-tested).
+- **Pictures and documents (step 5).** `tools/draw-follow.mjs --sheet <dir>`
+  draws a case's search box, the drawing and the laid holes' centre lines
+  beside the same seed undrawn (`bench/shots/part6-drawing/`, local).
+
+**The figures** (RESEARCH.md, *The layout drawing*). One line, 64 cases (4
+drawings, 4 landscapes, 2 seeds, 9 and 18 holes): the holes' middles miss
+their shares by 0.461 of the box's half-size against 0.943 undrawn, ratio
+0.49 (PLACED target at most 0.50); order along the line 0.68 (rank
+correlation); walks 97.3 km against 100.9 km; worst Mountain S2, 18 holes,
+the S, 0.633 against 0.486 (the land refusing). A line a hole, 64 cases, 760
+drawn holes, none failed: green miss 0.518 against 1.065; heading 41 degrees
+off against 92; bent lines bent the drawn way 58% against 24%; straight lines
+straight 64% against 44%; walks 152 km against 101 km; a quarter of drawn
+starts lie past the walk's cap from the last green, and those holes are about
+62 degrees off their line. The wait for an 18 with one line drawn was level
+at step 2; a line a hole's wait was not measured apart.
+
+**Decided, and what was turned down.**
+- **The ready-made shapes went, not kept beside the drawing**: the owner's
+  word, and they did nothing -- the footprint was read on no landscape since
+  generator 128 (every landscape land first), kept only with a help line
+  saying so.
+- **A drawing never sets par or length.** A line a hole is scaled to the
+  planned hole, so it sets place, direction and bend. The owner, on the work
+  page, 11 December 2026: "A: No: the drawing gives each hole its place,
+  direction and bend; par and length stay with the course maker's own plan";
+  a drawn length setting par and yards is in IDEAS.md, *Turned down*.
+- **One line guides order and area, not each hole's centre line** (the owner,
+  the same answers: "A: The line says where the holes go and in what order;
+  the land shapes each hole"; and of which mode came first, "A: One line for
+  the whole course first, then a line per hole if usage is left"): it is
+  shared out by yards and priced at each share's middle (and lightly its
+  ends); a hole is not bent to lie on the stroke. Matching each hole's line
+  is what *A line a hole* is for.
+- **The drawing's way up is the round's course map's** (the owner, the same
+  answers: "A: Keep it: the drawing matches the in-round course map";
+  course-map.js `mapPoint`, +x to the left): `drawTargets` reads the drawing's left edge as
+  the box's x1. Two pictures still disagree and were left: the studio's
+  course picture is the map mirrored in x, and the Builder door's preview
+  has +z down (the drawing turned half round); turning them the same way is
+  in IDEAS.md, with the drawing shown faintly over the course picture and a
+  preview of the routing before growing.
+- **Course codes carry the drawing**, so a code from this version names
+  schema 54, which 0.9.27 and older refuse.
+
 ## Fairway 1.0, piece 6, part 4, step 1: the figures before (branch `fairway-1-0`, 10 December 2026)
 
 Was in TODO's *Fairway 1.0*, piece 6, *Then part 4: bunker, pond and green

@@ -60,7 +60,11 @@ to 5, was released as 0.9.27 on 11 December 2026 from this branch, not
 merged: `main` stays at 0.9.26** (DONE.md, *Release 0.9.27*; the owner:
 "Let's build and release a new patch version from this branch and also
 update the live website demo from this branch as well. Let's not merge back
-to main yet."); its part 6, the drawing screen, is begun: steps 1 to 3 (the drawing as a setting, schema 54; the finder's steer; the drawing screen) are built, the screen seen only by smoke (its entry below). Pieces 3 to 5 are not to be raised
+to main yet."); its part 6, the drawing screen, is built (11 December 2026: the drawing
+as a setting, schema 54; the finder following it, one line or a line a
+hole; the screen in the Course studio and the Builder's Generate door),
+seen only by smoke and pictures, not played (DONE.md, *Fairway 1.0, piece
+6, part 6*). Pieces 3 to 5 are not to be raised
 until the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
@@ -1751,75 +1755,19 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       Yes. The tees step up the hill, as on real climbing holes"); every
       landscape is switched since generator 128, so the old rule holds on
       the driving range only.
-    - **Part 6, the drawing screen: step 1 built (11 December 2026), not
-      yet seen in the game.** The Course footprint choice, read on no
-      landscape since generator 128 (kept until now with a help line
-      saying so, at the owner's answer of 6 December 2026: "A: Leave it,
-      with a line in its help text saying where it does nothing"), is
-      removed at schema 54: the
-      `layoutDrawing` setting takes its place (src/layout-drawing.js, the
-      string, parse, encode, simplify and the finder's share of the line;
-      tests/layout-drawing.test.mjs), `MIGRATIONS[53]` drops `footprint`,
-      `randomSettings` still throws its draw away (the pinned rolls hold),
-      src/footprints.js and the studio's shape tiles are gone (the drawing's
-      control came at step 3, below).
-      Generator 150 holds. **Step 2, the finder steer, built (11 December
-      2026), not seen in the game**: the hole finder
-      follows a drawing as a cost (hole-finder.js `drawTargets`; each hole's
-      `drawMiss`, the course's `drawFollow`); over tools/draw-follow.mjs's 64
-      cases the drawn holes miss their shares by .44 of what the same seeds'
-      undrawn holes do (target at most .5: go), the walk 4.5% longer, fewer
-      holes by a fallback rung, the wait for an 18 level (RESEARCH.md, *The
-      layout drawing*); tests/hole-finder-drawing.test.mjs. Not run for it:
-      `tools/layout-engines.mjs` with a drawing (the steer is quantised as
-      the finder is; no drawn case is in its set).
-      **Step 4, a line a hole, built (11 December 2026), not seen in the
-      game**: each drawn hole's tee search centred on its own line's start
-      (the walk widened up to 400 m for that hole), its heading priced, the
-      shape nearest its bend preferred, the line scaled to the planned
-      length (place, direction and bend, not length or par). Over
-      `tools/draw-follow.mjs --mode h` (64 cases, 760 drawn holes) the drawn
-      holes' middles miss their lines by .47 of the half-box against 1.02
-      undrawn, the heading is 41 degrees off against 92, 58% of bent lines
-      came out bent the drawn way against 24%; **weak points**: a quarter of
-      starts lie past the walk's cap from where the last green landed, the
-      walk is half as long again, more holes fall to a fallback rung (243
-      against 128); RESEARCH.md, *The layout drawing*. A fault in the first
-      tee's search fixed on the way (Desert Mountain's S, worse than no
-      drawing, now better): mode `c` moved where a drawn first hole needs
-      rung 1, over the set .49 of the undrawn (was .50). Not run for it:
-      `tools/layout-engines.mjs` with a drawing, smoke.
-      **Step 3, the drawing screen, built (11 December 2026), seen only by
-      smoke until the session looks**: src/layout-draw-ui.js (one canvas,
-      One line or A line a hole, Undo, Clear, Cancel, Done, Escape cancels;
-      fits 390x844 and 844x390), the Course studio's "Course layout" row
-      under Land & routing (thumbnail, Draw layout, Clear, and after a drawn
-      course is grown one line from the world's `drawFollow`,
-      layout-drawing.js `followSummary`), the same row in the Builder's
-      Generate door, smoke `draw-layout` (passes; `studio` passes). **The
-      drawing's x was flipped** (`drawTargets`: its left edge is the box's
-      x1) so it lies the way up the round's course map shows the course
-      (course-map.js `mapPoint`: +x to the left); step 2's figures above
-      were measured the other way round; re-run by the session (.468 drawn,
-      ratio .50; step 4's figures above). Two pictures disagree with the map and were left:
-      course-picture.js is the map mirrored in x, and the Builder door's
-      preview has +z down (the drawing turned half round). Not seen: the
-      Builder's door (builder-smoke not run), a coast landscape's sea edge.
-      **A fault found and fixed in the step:** R pressed with the screen open
-      on the studio's setup closed the settings and began a grow. The game's
-      own key listener (main.js, a captured window listener added at start)
-      heard the key before the screen's; it and the Builder menu's now do
-      nothing while `#layoutDrawSheet` is open, and smoke `draw-layout`
-      asserts it (R, F, Space, Enter leave the screen and the settings open;
-      Escape closes only the screen). The canvas takes focus on a press, so
-      Space or Enter after a drag no longer presses Done. The Builder menu's
-      guard is built and not seen: builder-smoke presses no key there.
-      The row is plainer than the slider cards beside it.
-      Owed: a retake of BUILDER_GUIDE's Generate door pictures (the row
-      shows there now). The
-      built page's version tag reads schema 54: once released and the
-      website redeployed, its sample course code is `v:54`, which 0.9.27
-      and older refuse (tell the owner then).
+    - **Part 6, the drawing screen: built (11 December 2026, five steps),
+      moved to DONE.md, *Fairway 1.0, piece 6, part 6: the drawing screen*,
+      once the session's gate passes.** Nobody has played it (*Play the
+      current build by hand*). Left open from it: the drawn holes' weak
+      points in a line a hole (a quarter of starts lie past the walk's cap
+      from the last green, the walk half as long again, 243 holes by a
+      fallback rung against 128; RESEARCH.md, *The layout drawing*);
+      `tools/layout-engines.mjs` not run with a drawing; the Builder menu's
+      key guard not smoke-tested (builder-smoke presses no key there); a
+      coast landscape's sea edge on the screen not seen. The built page's
+      version tag reads schema 54: once released and the website
+      redeployed, its sample course code is `v:54`, which 0.9.27 and older
+      refuse (tell the owner then).
     - **Safari on a real iPhone or Mac has not laid a course** (the
       cross-engine check used Playwright's WebKit on Windows; Chromium
       and WebKit match Node in 36 of 36 cases, Firefox would not start on
@@ -3979,6 +3927,14 @@ here is a claim of support until it is done.
     - The Course Builder's Generate door with the difficulty control.
     - A round saved in 0.9.26 on a generated course, showing the version
       notice when continued.
+    Built on the branch since 0.9.27 (piece 6, part 6, the drawing screen;
+    seen only by smoke and pictures):
+    - Course studio, Land & routing, Course layout, Draw layout: a line drawn
+      by hand in each mode (One line, A line a hole), Undo, Clear, Cancel,
+      Done; then grow the course and read the line under the thumbnail.
+    - The same screen with a finger on the iPhone, upright and on its side.
+    - The Builder's Generate door: the Course layout row, a drawing, Grow.
+    - A drawn course played, and its course code opened again.
     Still unplayed from 0.9.26 (tried by the owner before its merge: "all
     the other changes look great."; "It has been tested by me and runs
     well"):

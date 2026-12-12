@@ -60,8 +60,8 @@ function field(f, s, onChange) {
   return el('div', {class: 'cb-field', title: f.tip || ''}, el('label', {}, f.label),
    has ? thumb : el('small', {}, 'Not drawn: the land decides'),
    el('div', {class: 'cb-row'},
-    el('button', {class: 'cb-btn', type: 'button', id: id + '-draw', onclick: () => openLayoutDrawing({value: v || '', holes: s.holes === 18 ? 18 : 9, coast, onDone: next => onChange(next)})}, 'Draw layout'),
-    el('button', {class: 'cb-btn', type: 'button', id: id + '-clear', disabled: !v, onclick: () => onChange('')}, 'Clear')),
+    el('button', {class: 'cb-btn', type: 'button', id: id + '-draw', title: 'Draw where the holes go: one line for the whole course, or a line a hole', onclick: () => openLayoutDrawing({value: v || '', holes: s.holes === 18 ? 18 : 9, coast, onDone: next => onChange(next)})}, 'Draw layout'),
+    el('button', {class: 'cb-btn', type: 'button', id: id + '-clear', title: 'Remove the drawing: the land decides the layout', disabled: !v, onclick: () => onChange('')}, 'Clear')),
    el('small', {}, 'The game follows your drawing as well as the land allows.'));
  }
  let input;

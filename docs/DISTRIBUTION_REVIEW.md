@@ -2548,3 +2548,14 @@ journeys again on the release build itself.
 was measured against the part before it; RESEARCH). Nobody has played
 piece 6 by hand: TODO, *Play the current build by hand*.
 
+## Addendum, 11 December 2026: the course layout drawing (branch `fairway-1-0`, not released)
+
+Piece 6, part 6: the layout drawing replaces the footprint shapes (schema
+54), with its drawing screen in the game and the Builder. Still one offline
+file, no request of its own (smoke `draw-layout`). The game's page is
+61,119,283 bytes against 0.9.27's 61,098,025 (21 KB more: the screen, the
+finder's steer; src/footprints.js and the shape tiles went); the builder's
+56,596,634 against 56,578,973; the Builder guide 2,239,390 with its three
+new pictures of the Generate door. No dependency changed. A course code made
+by this build names schema 54, which 0.9.27 and older refuse.
+

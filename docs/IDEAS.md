@@ -254,19 +254,28 @@ open list before the 11 November 2026 prune*.
 
 ## Under the hood
 
-- **A drawn hole's length sets its par and yards.** In *A line a hole* the
-  line sets where a hole lies, which way it runs and how it bends; its length
-  is thrown away (the line is scaled to the planned hole). Letting a long line
-  make a par 5 and a short one a par 3 would let a player draw the round's
-  shape and its mix of holes in one go. Why not yet: the plan's pars and yards
-  come before any hole is found (course-plan.js `planCourse`), the course's
-  total length and par are settings, and a drawing on a 64-step grid is about
-  20 m a step, so a drawn length is rough. Medium: the plan would read the
-  drawn lengths (scaled to the course's Length setting) before the finder
-  runs, and the scorecard and the difficulty steps would follow. course-plan.js,
-  hole-finder.js `drawTargets`. (The owner's open question on the work page,
-  11 December 2026; built the session's recommended way, length not set, at
-  piece 6 part 6 step 4; not built)
+- **The drawing shown faintly over the course picture.** After a drawn course
+  is grown, the Course studio's course picture (and the Builder door's
+  preview) could carry the drawing as a faint line, so a player sees at once
+  where the holes followed it and where the land said no. Small, once the
+  pictures are the drawing's way up (next). course-picture.js,
+  src/builder/door-generate.js, layout-drawing.js `parseDrawing`. (Trimmed
+  from piece 6 part 6, 11 December 2026, on the week's usage; not built.)
+- **The course picture and the Builder door's preview turned the drawing's
+  way.** The drawing screen is the round's course map's way up
+  (course-map.js `mapPoint`); course-picture.js is that map mirrored in x
+  and the Builder door's preview has +z down (the drawing turned half
+  round), so a drawn S reads differently on each. Small: flip the two
+  pictures, and retake the Builder guide's pictures and the studio's card
+  pictures that show them. (Trimmed from piece 6 part 6, 11 December 2026;
+  not built.)
+- **A preview of the routing before growing.** The drawing screen could show
+  where the holes would go (the hole finder's targets, or a quick lay of the
+  holes on the land) before the whole course is grown, so a player can
+  redraw without waiting. Medium: the land must be made first (seconds),
+  and the finder's run is most of the wait; a worker would keep the screen
+  live. hole-finder.js `drawTargets`, `layoutHoles`; layout-draw-ui.js.
+  (Trimmed from piece 6 part 6, 11 December 2026; not built.)
 - **The rough border switched on by an easier difficulty step.** Generator 123
   took away the band of plain rough between the semi-rough and the landscape's
   own ground along fairways and round greens (the owner: "harder to play"),
@@ -517,6 +526,7 @@ pack again, with its credit put back in ATTRIBUTION.md.
 
 One line each: the idea, when, and the owner's reason.
 
+- **A drawn hole's length sets its par and yards** (in *A line a hole*, a long line making a par 5 and a short one a par 3; the plan would read the drawn lengths before the finder runs: course-plan.js `planCourse`, hole-finder.js `drawTargets`) (11 December 2026): asked on the work page whether a drawn hole's length should set its par, "A: No: the drawing gives each hole its place, direction and bend; par and length stay with the course maker's own plan".
 - **The same holes on every Course difficulty step** (find the holes once, at Standard's fairway width and green size, and apply the step after; RESEARCH, *Course difficulty*) (11 December 2026): asked on the work page whether each step of one seed should stay a different course, "A: Keep it: each step is its own course".
 - **Rings on the water in a shower** (W2, piece 2's weather, a later option after the rain streaks; RESEARCH, *Weather (piece 2)*) (5 December 2026): "dont do any of the 'not built, none of it asked for'".
 
