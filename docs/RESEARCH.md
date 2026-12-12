@@ -35432,6 +35432,81 @@ they are owed a re-run on the flipped map (not run here). Two pictures still
 disagree with the map and were left as they are: course-picture.js (mirrored)
 and the Builder door's preview (+z down: the map turned half round).
 tests/layout-draw-ui.test.mjs checks the orientation through `mapPoint`.
+Re-run on the flipped map by the session: drawn .468, undrawn .943, **ratio
+.50**, order .66, walk 99,010 m against 100,911 m, holes by a rung 98 against
+128; the worst case Desert Mountain, FAIRWAY, 9 holes, the S, **1.088 drawn
+against .780 undrawn**.
+
+**That worst case, and a fault in the first tee (step 4, 11 December 2026).**
+The S starts top left of the screen, and on Desert Mountain (FAIRWAY) a band
+of the ranges covers that corner and most of the S's first leg. The first
+tee's search, centred on the start, found tee sites just off the rock but no
+line that fitted from them, and fell back to the box's centre only when no
+site at all lay there (as its comment meant it to for a start on rock). So
+hole 1 fell to rung 3's template, laid near the centre, and every later hole,
+held to the walk from the last green, stayed displaced (misses 81 to 997 m).
+Fixed: from rung 1 a drawn first hole is offered the box's centre's sites
+beside the start's. Desert Mountain's S then laid hole 1 at rung 1 and the
+back of the course on its line (mean miss about .54 of the half-box against
+.78 undrawn). This moves mode `c` only where a drawn first hole needs rung 1
+or more; the two pinned courses (tests/hole-finder-drawing.test.mjs) did not
+move. Over the set: **drawn .461, undrawn .943, ratio .49**, order .68, walk
+97,332 m, holes by a rung 95. The worst case is now Mountain, S2, 18 holes,
+the S: .633 drawn against .486 undrawn, where the land refuses (not chased).
+
+**A line per hole (step 4, 11 December 2026; generator still 150, no drawing
+the same course to the byte).** The owner: "In individual hole mode each hole
+would just be a line that would determine the hole shape." What a line does,
+every number **PLACED**:
+- **Place.** Each drawn hole's tee search is centred on its own line's start:
+  sites within **DRAW_TEE_R 60 m** of it, the walk from the last green still
+  between 25 m and the walk's limit (120 m, 200 m from rung 1, times the
+  landscape's spread). A start further than the walk allows widens that
+  hole's walk up to **DRAW_WALK_CAP 400 m**; one further still, or no site
+  there, is searched the ordinary way, the cost term still on. From rung 1
+  the ordinary sites are offered beside the drawn ones.
+- **Direction.** The line's heading (start to end) prices the hole's chord:
+  **W_HEAD** for (1 - the cosine between them).
+- **Bend.** The line's bend is how far its middle (half way along it) sits off
+  its chord, a share of the chord, signed (`bendOf`); each of the hole's shapes
+  has its own (its centre line's offset half way along over its chord), and
+  the nearest earns **W_SHAPE** off (ties to the straight shape). A drawn bend
+  under **DRAW_BENT .08** counts as straight in the measure.
+- **Not length or par.** The line is scaled about its start to the planned
+  hole's length (yards) before its ends and middle are priced, so a short
+  stroke still aims a long hole; par and yards stay with the plan (the
+  owner's open question of 11 December 2026: IDEAS.md, *A drawn hole's length
+  sets its par and yards*).
+- Rung 3's template prices a drawn hole by its position term only (no heading
+  or shape term), and rung 5 ignores the drawing, as before.
+
+The measure (`node tools/draw-follow.mjs --mode h`): four per-hole drawings
+made by rule, each line about a hole long on the box (.4 of it on a nine, .3
+on an 18) and starting near the last one's end: a fan out and back from one
+corner, loops of nine, a zigzag snake, and that zigzag with every other hole
+undrawn; some lines bent a quarter or .15 of their chord either way; on the
+same 4 landscapes x 2 seeds x 9 and 18 holes, 64 cases, 760 drawn holes, each
+course laid with and without the drawing. (A first set of strokes .65 to .76
+of the box left every start hundreds of metres from the last green once
+scaled: a test of the walk's cap, not of following; dropped.) Tuned once:
+
+| W_HEAD / W_SHAPE | tee miss / half-box (undrawn 1.080) | middle (1.016) | green (1.065) | heading error, deg (91.9) | bent the drawn way (undrawn 24%) | straight when drawn so (44%) | walk, km (100.9) | holes by a rung (128) |
+|---|---|---|---|---|---|---|---|---|
+| 400 / 150 | .456 | .467 | .515 | 46.4 | 52% | 57% | 150.4 | 190 |
+| **1200 / 300 (kept)** | **.452** | **.469** | **.518** | **41.1** | **58%** | **64%** | **152.3** | **243** |
+
+No course failed. By drawing (kept weights), the middle's miss: the zigzag .36,
+the loops .40, the half-drawn zigzag .45, the fan .65 (its rays crowd the
+corner). **Honestly poor:** a quarter of drawn starts (190 of 760) lie past the
+walk's cap from where the last green actually landed (a par 3 is shorter than
+its line, so the chain drifts), and those holes are about 62 degrees off
+their line against 34 for the rest; the heading term, a cosine, is flat near
+its line (15 degrees costs 41, against site scores of about 300), so a hole
+often settles one 15-degree bearing off; the walk is half as long again; and
+the land's own terms often outbid the shape (a straight line on Classic
+Parkland's FAIRWAY came out a bearing off, or with a corner, in most of the
+nine places tried). A term linear in the angle, and a chain that re-centres
+the next line on the green actually laid, are the next things to try.
 
 ### Sources read and rejected, and not fetched
 

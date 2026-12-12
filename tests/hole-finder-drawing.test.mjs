@@ -7,6 +7,7 @@
 // holes; every hole count lays out under a hostile drawing; a drawn course
 // records each hole's miss and a summary, an undrawn one neither.
 // tools/draw-follow.mjs is the whole measurement.
+import crypto from 'node:crypto';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {biomeOf} from '../src/biomes.js';
@@ -67,6 +68,61 @@ test('a line per hole is priced too, and an undrawn hole is free', () => {
  assert.ok(!('drawMiss' in r.found[1]) && !('drawMiss' in r.found[5]));
  assert.equal(r.drawFollow.mode, 'h');
  assert.equal(r.drawFollow.holes, 2);
+});
+
+// A LINE PER HOLE (part 6, step 4): each drawn hole's tee search centred on
+// its own line's start, its heading priced and its bend asking for a shape;
+// the line scaled to the planned length.
+const hash = r => crypto.createHash('sha1').update(routing(r)).digest('hex').slice(0, 12);
+test('a continuous drawing lays the holes it laid before step 4 (pinned)', () => {
+ // Pinned before step 4 was built. Step 4 changed one mode c path: a drawn
+ // first hole that needs rung 1 or more is now also offered the box's
+ // centre's sites (Desert Mountain's S moved; these two did not).
+ assert.equal(hash(lay('parkland', 9, S)), '828808a232b6');
+ assert.equal(hash(lay('seaside', 9, LOOP)), '77b425a51622');
+});
+
+// One hole drawn, the rest free: hole `k` (from 0) a line of `pts`.
+const one = (k, pts) => encodeDrawing({mode: 'h', lines: [...new Array(k).fill([]), pts]});
+const headErr = (r, k) => {
+ const t = followOf(r, r.drawingUsed).targets[k], tee = r.found[k].tee, g = r.placed[k].green, hx = g.x - tee.x, hz = g.z - tee.z;
+ return Math.acos((hx * t.head.x + hz * t.head.z) / Math.sqrt(hx * hx + hz * hz)) * 180 / Math.PI;
+};
+const layH = (biome, holes, d) => Object.assign(lay(biome, holes, d), {drawingUsed: d});
+
+test('a straight line per hole: the hole heads along it', () => {
+ // Screen-up on the drawing is world +z (hole-finder.js drawTargets). An
+ // easy case (seaside, open ground there): the bound is half the finder's
+ // bearing step of 15 degrees, so the nearest bearing and the straight shape.
+ // PLACED. On harder ground a straight line can still come out a bearing off
+ // or bent where the land asks (tools/draw-follow.mjs --mode h).
+ const d = one(0, [{x: .7, y: .8}, {x: .7, y: .35}]), r = layH('seaside', 9, d);
+ const e = headErr(r, 0);
+ console.log(`  seaside, hole 1 straight up the screen: heading error ${e.toFixed(1)} deg, ${r.found[0].shape.corners.length} corners`);
+ assert.ok(e < 7.5, `${e}`);
+ assert.equal(r.found[0].shape.corners.length, 0);
+});
+
+test('a line bent left gives a dogleg left', () => {
+ // Drawn up the screen, bulging to the screen's left: the course map's left
+ // is world +x (course-map.js mapPoint), so walking the hole toward +z the
+ // corner lies toward +x. Checked in the world, not through bendOf.
+ const k = lay('parkland', 9).plan.holes.findIndex(h => h.par !== 3);
+ const d = one(k, [{x: .55, y: .85}, {x: .4, y: .6}, {x: .55, y: .35}]), r = layH('parkland', 9, d);
+ const tee = r.found[k].tee, g = r.placed[k].green, m = followOf(r, d).mids[k];
+ const side = m.x - (tee.x + g.x) / 2;
+ console.log(`  parkland, hole ${k + 1} bent left: heading error ${headErr(r, k).toFixed(1)} deg, middle ${side.toFixed(1)} m toward +x, green ${(g.z - tee.z).toFixed(0)} m up`);
+ assert.ok(g.z - tee.z > 100, 'the hole runs up the screen');
+ assert.ok(side > 10, `the middle sits ${side} m toward +x`);
+});
+
+for (const holes of [9, 18]) test(`${holes} holes, every other hole drawn: every hole laid`, () => {
+ const lines = [];
+ for (let k = 0; k < holes; k++) lines.push(k % 2 ? [] : [{x: .2 + .6 * (k % 4 === 0 ? 0 : 1), y: .1 + .8 * k / holes}, {x: .2 + .6 * (k % 4 === 0 ? 1 : 0), y: .15 + .8 * k / holes}]);
+ const d = encodeDrawing({mode: 'h', lines}), r = lay('parkland', holes, d);
+ assert.equal(r.placed.length, holes);
+ assert.equal(r.drawFollow.holes, Math.ceil(holes / 2));
+ assert.ok(r.found.every((f, k) => k % 2 ? !('drawMiss' in f) : Number.isFinite(f.drawMiss)));
 });
 
 // Hostile: a short line in one corner, and a tight scribble.

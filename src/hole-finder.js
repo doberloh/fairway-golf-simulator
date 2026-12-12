@@ -182,6 +182,25 @@ export const FIND = {
  // the undrawn miss; 1.5/.6 on the whole set .47, 2.5/.6 .44, 4/.6 .43 with
  // more fallback holes; 2.5/.6 kept (docs/RESEARCH.md, *The layout drawing*).
  W_DRAW: 2.5, DRAW_ENDS: .6, DRAW_ENDS_H: 1, DRAW_STRAY: .75,
+ // A LINE PER HOLE (part 6, step 4; mode 'h' only, a continuous line never
+ // reads these). Each drawn hole's tee search is centred on its own line's
+ // start: tee sites within DRAW_TEE_R of it, still within the walk from the
+ // last green; a start further than the walk allows widens that hole's walk
+ // up to DRAW_WALK_CAP (times `spread`), and one further still is searched
+ // the ordinary way (the cost term stays on). The line's heading (start to
+ // end) prices the hole's chord, W_HEAD for (1 - the cosine between them),
+ // and the nearest of the hole's shapes to the line's bend (how far its
+ // middle sits off its chord, a share of the chord, signed) earns W_SHAPE
+ // off. The drawn line is scaled about its start to the planned hole's
+ // length, so a stroke sets place, direction and bend, never length. A drawn
+ // bend under DRAW_BENT of the chord is "straight" to tools/draw-follow.mjs.
+ // PLACED, all five (docs/RESEARCH.md, *The layout drawing*).
+ // Tuned once with tools/draw-follow.mjs --mode h (11 December 2026, 64
+ // cases): W_HEAD 400 / W_SHAPE 150 gave a heading error of 46 degrees and 52%
+ // of bent holes bent the drawn way; 1200/300 41 degrees and 58%, the misses
+ // level (middle .47 of the half-box against 1.02 undrawn), more holes by a
+ // fallback rung (243 against 190); 1200/300 kept.
+ DRAW_TEE_R: 60, DRAW_WALK_CAP: 400, W_HEAD: 1200, W_SHAPE: 300, DRAW_BENT: .08,
 };
 
 // ---------------------------------------------------------------- the layout drawing
@@ -193,10 +212,13 @@ export const FIND = {
 // A continuous line's shares are weighted by the plan's yards. A per-hole
 // line ('h') is priced through the same term, its ends weighted DRAW_ENDS_H,
 // and its first hole's tee search centred on its start; an undrawn hole keeps
-// the W_HOME/W_NEAR pull. TODO (part 6, step 4): a later drawn hole's tee
-// search centred on its own line's start (today it is the walk from the last
-// green), and a bonus to the nearest of `shapesFor`'s eight shapes from the
-// line's bend.
+// the W_HOME/W_NEAR pull. A per-hole line (part 6, step 4) is first scaled
+// about its start to the planned hole's length (yards; the drawing sets
+// place, direction and bend, not length), and its entry also carries `head`,
+// the unit heading start to end, and `bend`, its middle's signed offset from
+// its chord as a share of the chord (positive: the hole frame's +x side, the
+// sign `shapedCenter`'s offsets have; `bendOf`). Every drawn hole's tee search
+// is centred on its own start (`teeSites`).
 // Where a rung drops the steer: rungs 1-3 keep it (rung 3 prices its template
 // placements by it), rung 4 keeps it on the grown box, rung 5 (`aside`)
 // ignores it; every hole's miss is recorded whatever laid it.
@@ -219,9 +241,38 @@ export function drawTargets(drawing, plan, box) {
  const out = [];
  for (let i = 0; i < n; i++) {
   const sh = holeShare(d, i, n, w);
-  out.push(sh ? {start: toW(sh.start), mid: toW(sh.mid), end: toW(sh.end), mode: d.mode} : null);
+  if (!sh) { out.push(null); continue; }
+  if (d.mode !== 'h') { out.push({start: toW(sh.start), mid: toW(sh.mid), end: toW(sh.end), mode: d.mode}); continue; }
+  // A line per hole: in the world, scaled about its start to the planned length.
+  const pw = sh.line.map(toW), s0 = pw[0];
+  let Lw = 0; for (let k = 1; k < pw.length; k++) Lw += len(pw[k].x - pw[k - 1].x, pw[k].z - pw[k - 1].z);
+  const kS = Lw > 0 ? plan.holes[i].yards * YARD / Lw : 1;
+  const ps = pw.map(p => ({x: qL(s0.x + (p.x - s0.x) * kS), z: qL(s0.z + (p.z - s0.z) * kS)}));
+  const end = ps[ps.length - 1], mid = alongW(ps, .5), cx = end.x - s0.x, cz = end.z - s0.z, cl = len(cx, cz) || 1;
+  out.push({start: s0, mid, end, mode: 'h', head: {x: qL(cx / cl), z: qL(cz / cl)}, bend: bendOf(s0, mid, end)});
  }
  return out.some(Boolean) ? out : null;
+}
+// The point a share t of the way along a world polyline by length (quantised).
+function alongW(ps, t) {
+ let total = 0; for (let k = 1; k < ps.length; k++) total += len(ps[k].x - ps[k - 1].x, ps[k].z - ps[k - 1].z);
+ const want = t * total; let run = 0;
+ for (let k = 1; k < ps.length; k++) {
+  const l = len(ps[k].x - ps[k - 1].x, ps[k].z - ps[k - 1].z);
+  if (l > 0 && run + l >= want) { const f = (want - run) / l; return {x: qL(ps[k - 1].x + (ps[k].x - ps[k - 1].x) * f), z: qL(ps[k - 1].z + (ps[k].z - ps[k - 1].z) * f)}; }
+  run += l;
+ }
+ return {x: ps[ps.length - 1].x, z: ps[ps.length - 1].z};
+}
+// How far `mid` sits off the chord from `a` to `b`, as a share of the chord,
+// signed: positive on the side a hole frame's +x lies when the hole runs from
+// a to b (findHoles' `world` is a rotation, so a shape's `center(L/2) / L` is
+// the same number for the same bend). 0 for a chord of no length.
+export function bendOf(a, mid, b) {
+ const ux = b.x - a.x, uz = b.z - a.z, l2 = ux * ux + uz * uz;
+ if (!(l2 > 0)) return 0;
+ const ox = mid.x - (a.x + b.x) / 2, oz = mid.z - (a.z + b.z) / 2;
+ return qL((uz * ox - ux * oz) / l2);
 }
 // How a laid course (layoutHoles' result, drawn or not) lies against a
 // drawing: each hole's midpoint (as the finder measures it), its miss from
@@ -366,6 +417,17 @@ export function findHoles(ctx, opts = {}) {
  const blindQuota = Math.floor((s.blindTees ?? 0) / 100 * n);
  const dogShare = (s.doglegs ?? 65) / 100;
  const lines = plan.holes.map(p => shapesFor(p.par, s).map(sh => lineFor(p, sh, s, bio)));
+ // A line per hole: the hole's shape nearest its drawn bend (a shape's own
+ // bend, its middle's offset over its chord, as `bendOf` reads the drawing;
+ // a tie goes to the earlier shape, so a straight line asks for the straight
+ // one); -1 where nothing is drawn or the drawing is continuous.
+ const drawShape = draw ? plan.holes.map((p, i) => {
+  const dt = draw[i];
+  if (!dt || dt.mode !== 'h') return -1;
+  let best = 0, bd = Infinity;
+  lines[i].forEach((l, k) => { const d = Math.abs(qL(l.center(l.L / 2) / l.L) - dt.bend); if (d < bd) { bd = d; best = k; } });
+  return best;
+ }) : null;
  const H = read.height, hAt = (x, z) => sampleGrid(read, H, x, z);
  // THE TEE CHECK of one candidate, cheapest first (above, FIND): every tee
  // set's height against its landing (a par 3's against its green base, as
@@ -492,8 +554,15 @@ export function findHoles(ctx, opts = {}) {
   const end = pts[pts.length - 1];
   // A drawn hole is pulled to its share of the drawing instead (FIND.W_DRAW).
   const dt = draw ? draw[i] : null;
-  if (dt) cost += drawCost(dt, T, at(line.center(line.L / 2), line.L / 2), end);
-  else cost += i >= nineEnd(i) - 2 && st.first ? FIND.W_HOME * len(end.x - st.first.x, end.z - st.first.z) : FIND.W_NEAR * len(end.x - cx, end.z - cz);
+  if (dt) {
+   cost += drawCost(dt, T, at(line.center(line.L / 2), line.L / 2), end);
+   // A line per hole also prices its heading and asks for its bend's shape.
+   if (dt.mode === 'h') {
+    const hx = end.x - T.x, hz = end.z - T.z, hl = len(hx, hz) || 1;
+    cost += FIND.W_HEAD * (1 - (hx * dt.head.x + hz * dt.head.z) / hl);
+    if (line === lines[i][drawShape[i]]) cost -= FIND.W_SHAPE;
+   }
+  } else cost += i >= nineEnd(i) - 2 && st.first ? FIND.W_HOME * len(end.x - st.first.x, end.z - st.first.z) : FIND.W_NEAR * len(end.x - cx, end.z - cz);
   if (planned.par !== 3) {
    const c0 = st.long, b0 = st.bent, c1 = c0 + 1, b1 = b0 + (line.bent ? 1 : 0);
    cost += FIND.W_DOG * (Math.abs(b1 - dogShare * c1) - Math.abs(b0 - dogShare * c0));
@@ -537,11 +606,49 @@ export function findHoles(ctx, opts = {}) {
  // walk, SITE_GAP apart, off the laid holes; ties by index.
  // A drawn first hole's search is centred on the drawing's start (its
  // target's tee), and on the box's centre again if no site lies there (the
- // start in the sea, on rock or in a corner).
- const teeSites = (st, K, walkMax) => {
-  const start = !st.last && draw?.[0] ? draw[0].start : null;
-  if (start) { const got = teeSitesAt(st, K, walkMax, start); if (got.length) return got; }
-  return teeSitesAt(st, K, walkMax, null);
+ // start in the sea, on rock or in a corner). From rung 1 the box's centre's
+ // sites are offered beside the start's (part 6, step 4: a start on Desert
+ // Mountain's rock found sites just off it where no line fitted, so the
+ // first hole fell to rung 3's template and the whole course was displaced).
+ // A line per hole: every drawn hole's search is centred on its own start
+ // (FIND.DRAW_TEE_R, DRAW_WALK_CAP), the walk's own sites added from rung 1.
+ const merge = (a, b) => { const out = [...a]; for (const p of b) if (!out.some(o => len(o.x - p.x, o.z - p.z) < FIND.SITE_GAP)) out.push(p); return out; };
+ const teeSites = (i, st, K, walkMax, rung) => {
+  const dt = draw ? draw[i] : null;
+  if (dt && !st.last) {
+   const got = teeSitesAt(st, K, walkMax, dt.start);
+   if (!got.length) return teeSitesAt(st, K, walkMax, null);
+   return rung >= 1 ? merge(got, teeSitesAt(st, K, walkMax, null)) : got;
+  }
+  if (!dt || dt.mode !== 'h') return teeSitesAt(st, K, walkMax, null);
+  const d0 = len(dt.start.x - st.last.x, dt.start.z - st.last.z), allowed = walkMax * spread;
+  const cap = d0 <= allowed + FIND.DRAW_TEE_R ? allowed : FIND.DRAW_WALK_CAP * spread;
+  const got = d0 <= cap + FIND.DRAW_TEE_R ? drawnSites(st, K, dt.start, cap) : [];
+  if (!got.length) return teeSitesAt(st, K, walkMax, null);
+  return rung >= 1 ? merge(got, teeSitesAt(st, K, walkMax, null)) : got;
+ };
+ // Tee sites within DRAW_TEE_R of a drawn start, the walk from the last green
+ // between WALK[0] and `cap`, off the laid holes; best tee score first.
+ const drawnSites = (st, K, c0, cap) => {
+  const r = FIND.DRAW_TEE_R;
+  const i0 = Math.max(0, Math.floor((c0.x - r - x0) / cell)), i1 = Math.min(nx - 1, Math.ceil((c0.x + r - x0) / cell));
+  const j0 = Math.max(0, Math.floor((c0.z - r - z0) / cell)), j1 = Math.min(nz - 1, Math.ceil((c0.z + r - z0) / cell));
+  const cand = [];
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+   const x = x0 + i * cell, z = z0 + j * cell, k = j * nx + i, w = len(x - st.last.x, z - st.last.z);
+   if (len(x - c0.x, z - c0.z) > r || w > cap || w < FIND.WALK[0] || x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1) continue;
+   if (st.M[k] + slack > -FIND.TEE_R) continue;
+   cand.push(k);
+  }
+  cand.sort((a, b) => (read.teeSite[b] - read.teeSite[a]) || (a - b));
+  const out = [];
+  for (const k of cand) {
+   const x = x0 + (k % nx) * cell, z = z0 + Math.floor(k / nx) * cell;
+   if (out.some(p => len(p.x - x, p.z - z) < FIND.SITE_GAP)) continue;
+   out.push({x, z});
+   if (out.length >= K) break;
+  }
+  return out;
  };
  const teeSitesAt = (st, K, walkMax, centre) => {
   const c0 = st.last ?? centre ?? {x: cx, z: cz}, rMax = st.last ? walkMax * spread : FIND.FIRST_REACH * R, rMin = st.last ? FIND.WALK[0] : 0;
@@ -625,7 +732,7 @@ export function findHoles(ctx, opts = {}) {
   const K = rung >= 1 ? FIND.K_WIDE : st.last ? FIND.K : FIND.K_FIRST, walkMax = rung >= 1 ? FIND.WALK_WIDE : FIND.WALK[1];
   const climbCap = FIND.CLIMB * (rung >= 2 ? FIND.CLIMB_RELAX : 1);
   const pairs = [];
-  for (const T of teeSites(st, K, walkMax)) for (let b = 0; b < FIND.B; b++) pairs.push({T, b: b * 2 * Math.PI / FIND.B});
+  for (const T of teeSites(i, st, K, walkMax, rung)) for (let b = 0; b < FIND.B; b++) pairs.push({T, b: b * 2 * Math.PI / FIND.B});
   const nSites = pairs.length;
   for (const p of besideTees(i, st)) pairs.push(p);
   const cands = [];

@@ -1772,9 +1772,23 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       holes by a fallback rung, the wait for an 18 level (RESEARCH.md, *The
       layout drawing*); tests/hole-finder-drawing.test.mjs. Not run for it:
       `tools/layout-engines.mjs` with a drawing (the steer is quantised as
-      the finder is; no drawn case is in its set). Step 4 still owes, for a
-      line a hole, the later holes' tee search centred on their own line and
-      the bend's shape bonus (a TODO in hole-finder.js `drawTargets`).
+      the finder is; no drawn case is in its set).
+      **Step 4, a line a hole, built (11 December 2026), not seen in the
+      game**: each drawn hole's tee search centred on its own line's start
+      (the walk widened up to 400 m for that hole), its heading priced, the
+      shape nearest its bend preferred, the line scaled to the planned
+      length (place, direction and bend, not length or par). Over
+      `tools/draw-follow.mjs --mode h` (64 cases, 760 drawn holes) the drawn
+      holes' middles miss their lines by .47 of the half-box against 1.02
+      undrawn, the heading is 41 degrees off against 92, 58% of bent lines
+      came out bent the drawn way against 24%; **weak points**: a quarter of
+      starts lie past the walk's cap from where the last green landed, the
+      walk is half as long again, more holes fall to a fallback rung (243
+      against 128); RESEARCH.md, *The layout drawing*. A fault in the first
+      tee's search fixed on the way (Desert Mountain's S, worse than no
+      drawing, now better): mode `c` moved where a drawn first hole needs
+      rung 1, over the set .49 of the undrawn (was .50). Not run for it:
+      `tools/layout-engines.mjs` with a drawing, smoke.
       **Step 3, the drawing screen, built (11 December 2026), seen only by
       smoke until the session looks**: src/layout-draw-ui.js (one canvas,
       One line or A line a hole, Undo, Clear, Cancel, Done, Escape cancels;
@@ -1786,8 +1800,8 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       drawing's x was flipped** (`drawTargets`: its left edge is the box's
       x1) so it lies the way up the round's course map shows the course
       (course-map.js `mapPoint`: +x to the left); step 2's figures above
-      were measured the other way round: re-run tools/draw-follow.mjs (the
-      session's). Two pictures disagree with the map and were left:
+      were measured the other way round; re-run by the session (.468 drawn,
+      ratio .50; step 4's figures above). Two pictures disagree with the map and were left:
       course-picture.js is the map mirrored in x, and the Builder door's
       preview has +z down (the drawing turned half round). Not seen: the
       Builder's door (builder-smoke not run), a coast landscape's sea edge.
@@ -1801,8 +1815,7 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       Space or Enter after a drag no longer presses Done. The Builder menu's
       guard is built and not seen: builder-smoke presses no key there.
       The row is plainer than the slider cards beside it.
-      Owed: the rest of a line a hole (step
-      4), and a retake of BUILDER_GUIDE's Generate door pictures (the row
+      Owed: a retake of BUILDER_GUIDE's Generate door pictures (the row
       shows there now). The
       built page's version tag reads schema 54: once released and the
       website redeployed, its sample course code is `v:54`, which 0.9.27
