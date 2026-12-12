@@ -1767,7 +1767,19 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       coast landscape's sea edge on the screen not seen. The built page's
       version tag reads schema 54: once released and the website
       redeployed, its sample course code is `v:54`, which 0.9.27 and older
-      refuse (tell the owner then).
+      refuse (tell the owner then). Found at the gate and fixed: two
+      floating ferns on Mountain S2 under a drawn S (on a drawn course the
+      cover seat test is asked everywhere now, not only on a creek's bank;
+      RESEARCH.md, *The layout drawing*). **Still open from it:** the same
+      fault is latent on a course with no drawing (none of the bench's 70
+      shows it) and was left there so that no undrawn course changes at
+      generator 150: at the next `GENERATOR_VERSION` bump that moves
+      planting, ask the test of every course (course.js `floats`, drop the
+      `drawnCourse` gate). **Found at the
+      gate, open:** the undrawn full bench (`node tools/bench.mjs --tier
+      full`) breaks `ponds.overlappingBodies` once, on Hawaii Resort S3, at
+      the tip 27bcfb1d as well (checked with the fern fix taken out), so
+      not from the drawing or the fern fix; not yet traced to its step.
     - **Safari on a real iPhone or Mac has not laid a course** (the
       cross-engine check used Playwright's WebKit on Windows; Chromium
       and WebKit match Node in 36 of 36 cases, Firefox would not start on

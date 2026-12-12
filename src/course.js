@@ -4748,10 +4748,20 @@ export function* generateWorldSteps(settings={},options={}){
  // And on a creek's cut bank, none that would float: a shrub 0.4 m from a
  // Wine Country creek's water stood on the cut's drop, which the centred
  // slopes above average away, and its capped seat left it 6 cm proud
- // (generator 81). Asked only on a cut bank -- refusing every cover there
- // moved every landscape's planting for one shrub.
- const floatsOnCut=(x,z,r,kind,h)=>{const st=streams.at(x,z);return !!st&&st.edge<cutFor(st.width).lip+r&&gapAt({x,z,y:height(x,z),h,r,kind},height,coverRadius({r})).worst>FLOAT_TOLERANCE;};
- const coverTooSteep=(x,z,r,kind,h)=>{const d=Math.max(.5,r*.6);return Math.max(slopeOver(x,z,d),slopeOver(x,z,Math.max(.3,d/2)))>COVER_STEEPEST||(kind!==undefined&&floatsOnCut(x,z,r,kind,h));};
+ // (generator 81). Asked only on a cut bank on a course with no layout
+ // drawing -- refusing every cover there moved every landscape's planting
+ // for one shrub then. On a DRAWN course (piece 6, part 6) it is asked of
+ // every cover, anywhere: on a drawn S on Mountain S2 two understorey
+ // ferns stood 4.5 and 41 cm proud at the lip of a steep step in the
+ // ground that fell away diagonally (no creek there), which the centred
+ // slopes average away just as they did the creek's cut. The fault is
+ // latent on undrawn courses too (none of the bench's 70 holds one); it
+ // is kept to drawn courses so that no course without a drawing changes
+ // at GENERATOR_VERSION 150. At the next bump that moves planting, ask it
+ // of every course (TODO.md, piece 6 part 6, still open).
+ const drawnCourse=!!laid?.drawFollow;
+ const floats=(x,z,r,kind,h)=>{if(!drawnCourse){const st=streams.at(x,z);if(!st||!(st.edge<cutFor(st.width).lip+r))return false;}return gapAt({x,z,y:height(x,z),h,r,kind},height,coverRadius({r})).worst>FLOAT_TOLERANCE;};
+ const coverTooSteep=(x,z,r,kind,h)=>{const d=Math.max(.5,r*.6);return Math.max(slopeOver(x,z,d),slopeOver(x,z,Math.max(.3,d/2)))>COVER_STEEPEST||(kind!==undefined&&floats(x,z,r,kind,h));};
  // A drop under the foot of more than 15% of the tree's height, or 2 m at
  // most (generator 76: a magnolia stood over a 2.5 m creek bank).
  const onLip=t=>{if(GROUND_PLANTS.has(t.kind))return false;const R=Math.min(2.5,Math.max(1,t.h*.1));let low=Infinity;for(let k=0;k<8;k++){const a=k*Math.PI/4;low=Math.min(low,height(t.x+Math.cos(a)*R,t.z+Math.sin(a)*R));}return t.y-low>Math.min(t.h*.15,2);};

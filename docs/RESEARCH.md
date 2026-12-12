@@ -35524,6 +35524,30 @@ itself (on Parkland's S the holes fill the S's two bays rather than tracing
 it), as designed (a hole is priced at its share's middle, not bent to the
 line).
 
+**Two floating ferns, found at the gate (11 December 2026).** `bench.mjs
+--tier full --set layoutDrawing=cKK2K2gKgK222` (an S as one line) broke
+`seated.floatingPlant` twice, both on Mountain S2: understorey ferns of holes 2
+and 8 (0.82 and 0.87 m tall), 41 and 4.5 cm proud, each at the lip of a steep
+step in the ground (about 0.6 m in 0.3 m) that fell away diagonally under its
+foot, no creek near. Not the drawing's fault: the land-first ground differs
+by 12 to 22 m there from the undrawn course's, so the drawing only put a stand
+on such a step; an undrawn course can reach it the same way. The generator's
+cover gate (course.js `coverTooSteep`) takes centred slopes along x and z,
+which a diagonal drop averages away (0.43 against a limit of 0.84), and the
+seat test that would have caught it (`floats`, seat-core.js `gapAt`, the
+bench's own check) was asked only on a creek's cut bank since generator 81. **On
+a drawn course it is asked of every cover now; on a course with no drawing it
+is still asked only on a cut bank** (the session's change to the builder's fix,
+which asked it everywhere: an undrawn seed outside the checked sets that held
+such a fern would have lost it with no GENERATOR_VERSION bump, and a course
+with no drawing must come out exactly as at generator 150). So the latent
+fault stays on undrawn courses, where none of the bench's 70 shows it: at the
+next bump that moves planting, ask the test of every course. Only a cover
+that would float is refused and the sites are drawn before the test, so
+nothing else moves; the fingerprint is silent and GENERATOR_VERSION stays 150.
+tests/cover-float.test.mjs pins a made-up corner step (fast) and this course
+(about five seconds).
+
 ### Sources read and rejected, and not fetched
 
 - **Rejected:** gravitee.io's "bunker style identification" (marketing, maybe
