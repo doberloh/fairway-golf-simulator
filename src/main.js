@@ -91,6 +91,8 @@ import {makeWindow} from './ui-windows.js';
 import {createColourLab} from './ui-colour-lab.js';
 import './ui-colour-lab.css';
 import {settingsChanges,studioHud,paintStudioHud,buildStudioSheet} from './ui-studio.js';
+import {openLayoutDrawing,drawingThumb} from './layout-draw-ui.js';
+import {followSummary} from './layout-drawing.js';
 import {nextFocus,dirOfKey,dirOfPad} from './ui-focus.js';
 import {framedForBall,shotBearing} from './camera.js';
 import {buildLabel,buildStamp,deviceFacts,webglFacts,frameMeter,errorLog,diagnosticReport} from './diagnostic.js';
@@ -6341,6 +6343,7 @@ function applyStudioSettings(){
   if($('courseHoles'))next.holes=Number($('courseHoles').value);
   for(const f of SETTINGS)if(f.kind==='choice'){const el=$(f.key);if(el)next[f.key]=el.value;}
   for(const f of SETTINGS)if(f.kind==='toggle'){const el=$(f.key);if(el)next[f.key]=el.checked;}
+  for(const f of SETTINGS)if(f.kind==='drawing'){const el=$(f.key);if(el)next[f.key]=el.value;}
   if($('seed'))next.seed=$('seed').value.trim()||'EVERGREEN';
   if(studioBiome)next.biome=studioBiome;
   settings={...settings,...validateSettings(next)};
@@ -8194,7 +8197,13 @@ function renderPanel(name,content){
   // out of its box and it goes back to saying what it is.
   const control=(k,short)=>{const f=FIELD[k],text=short&&f.short?f.short:f.label;
    if(f.kind==='toggle')return `<label class="toggle"><input id="${k}" type="checkbox" ${settings[k]?'checked':''}> ${named(text,k)}</label>`;
-   if(f.kind==='drawing')return '';// no control yet (the drawing screen is step 3)
+   // THE COURSE LAYOUT (piece 6, part 6, step 3): the drawing kept in a hidden input, so the
+   // change list and applyStudioSettings read it as they read every control; a thumbnail or
+   // "Not drawn"; Draw layout opens the drawing screen (layout-draw-ui.js), Clear empties it. Under
+   // them, once a drawn course is grown, how it followed the drawing (layout-drawing.js
+   // `followSummary`, from the world's `drawFollow`).
+   if(f.kind==='drawing'){const v=settings[k]||'',w=course?.world,said=v&&w?.drawFollow&&w.settings?.layoutDrawing===v?followSummary(w.drawFollow):'';
+    return `<div class="field layout-draw-field">${named(text,k)}<input type="hidden" id="${k}" value="${escape(v)}"><canvas class="layout-thumb" id="${k}Thumb" width="160" height="160" style="width:80px;height:80px;display:block;margin:4px 0" ${v?'':'hidden'}></canvas><p class="choice-note" id="${k}None" ${v?'hidden':''}>Not drawn: the land decides</p><div class="split"><button type="button" class="secondary" id="${k}Draw">Draw layout</button><button type="button" class="secondary" id="${k}Clear">Clear</button></div><p class="choice-note" id="${k}Follow" aria-live="polite" ${said?'':'hidden'}>${escape(said)}</p></div>`;}
    // A choice is a list, not a slider. Without this branch a choice field with no
    // bespoke renderer above fell through to the range control below and came out
    // as a slider with no min, no max and a word where its value should be.
@@ -8281,9 +8290,6 @@ function renderPanel(name,content){
    const members=SETTINGS.filter(f=>f.category===key).sort((a,b)=>rank(a.key)-rank(b.key));
    const main=[],more=[];
    for(const f of members){
-    // The layout drawing (schema 54) has no control until the drawing screen
-    // (piece 6, part 6, step 3): skipped, so it is not drawn as a slider.
-    if(f.kind==='drawing')continue;
     let html;
     if(!taken.has(f.key))html=one(f.key);
     else{
@@ -8400,6 +8406,18 @@ function renderPanel(name,content){
   $('seed').addEventListener('input',()=>previewPlan());previewPlan();
   for(const id of ['waterMin','waterMax'])$(id)?.addEventListener('input',()=>{if(Number($('waterMin').value)>Number($('waterMax').value)){const other=id==='waterMin'?'waterMax':'waterMin';$(other).value=$(id).value;$(other+'Value').textContent=$(other).value+' m';}});
   $('randomSeed').onclick=()=>{$('seed').value=['WANDER','HORIZON','WILDFLOWER','SOLSTICE'][Math.floor(Math.random()*4)]+'-'+Math.floor(Math.random()*9999);markStudioDirty();previewPlan();};
+  // The course layout drawing (piece 6, part 6, step 3). A change is written into the hidden
+  // input and announced as a `change`, so it marks the studio stale like any other control; the
+  // course regrows, saves and travels in course codes through the ordinary path.
+  const layoutIn=$('layoutDrawing');
+  if(layoutIn){
+   const coast=()=>{const b=BIOMES[studioBiome||settings.biome];return !!(b?.edgeCoast&&!b?.coastal);};
+   const thumb=()=>{const has=drawingThumb($('layoutDrawingThumb'),layoutIn.value,{coast:coast()});$('layoutDrawingThumb').hidden=!has;$('layoutDrawingNone').hidden=has;};
+   const put=v=>{if(v===layoutIn.value)return;layoutIn.value=v;thumb();$('layoutDrawingFollow').hidden=true;layoutIn.dispatchEvent(new Event('change',{bubbles:true}));};
+   thumb();
+   $('layoutDrawingDraw').onclick=()=>openLayoutDrawing({value:layoutIn.value,holes:Number($('courseHoles').value)===18?18:9,coast:coast(),onDone:put,onCancel:()=>{}});
+   $('layoutDrawingClear').onclick=()=>put('');
+  }
 }else if(name==='round'&&challengeSetup){
   renderChallengeSetup(content);
  // The friend's challenge, the course of the week and Endless had setup
@@ -10287,6 +10305,11 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
  if(e.code==='Escape'&&panel){stopTour();if(dropState)cancelDrop();panelBack();return;}
  if(e.code==='Escape'&&!$('keysHelp').hidden){toggleKeysHelp(false);return;}if(e.code==='Escape'&&$('app').classList.contains('hud-hidden')){toggleHud(false);return;}if(e.code==='Escape'&&popups?.closeTop())return;if(e.code==='Escape'&&$('app').classList.contains('rh-paused')){setPause(false);gameAudio?.ui?.('back');return;}if(e.code==='Escape'&&appMode==='studio'&&!panel){toggleStudioPause();return;}if(e.code==='Escape'&&hud1&&appMode==='play'&&!tour&&!dropState&&!panel){setPause(true);gameAudio?.ui?.('select');return;}if(e.code==='Escape'){stopTour();if(dropState)cancelDrop();if(panel)gameAudio?.ui?.('back');closePanel();return;}if($('app').classList.contains('rh-paused'))return;if(dropState||panel||['TEXTAREA','SELECT'].includes(document.activeElement.tagName)||(document.activeElement.tagName==='INPUT'&&document.activeElement.type!=='range'))return;if(document.activeElement.type==='range'&&e.code.startsWith('Arrow'))return;if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.code))e.preventDefault();keys.add(e.code);tapped.add(e.code);if(view.config.mode==='free'){if(appMode!=='play')return;if(e.code==='KeyV'||e.code==='KeyC')cameraMode('player');return;}if(appMode!=='play')return;if(e.repeat)return;if(e.code==='Tab'){e.preventDefault();if(hud1){allNumbers=!allNumbers;drawRoundHud();}else toggleKeysHelp();return;}if(e.code==='Slash'&&hud1){toggleKeysHelp();return;}if(e.code==='Enter'){if(!$('nextHoleBar').hidden)$('nextHoleBar').click();else finishShot();}if(e.code==='KeyQ'||e.code==='KeyI')cycleClub(-1);if(e.code==='KeyE'||e.code==='KeyK')cycleClub(1);if(e.code==='KeyA')resetAim();if(e.code==='KeyT'&&!flight)openToolsBox();if(e.code==='KeyG')stepTargetCamera();if(e.code==='KeyR'&&rangeMode&&hud1)toggleRangeBox();if(e.code==='KeyH')toggleHud();if(e.code==='KeyV')cameraMode('free');if(e.code==='KeyM'&&!flight&&!tour)setAimView(!aimViewOpen);if(e.code==='KeyC')cameraMode(view.config.mode==='overview'?'player':'overview');});
  window.addEventListener('keydown',e=>{const dir=dirOfKey(e.code);
+  // THE DRAWING SCREEN IS MODAL (layout-draw-ui.js): none of these keys while it
+  // is up. This listener is captured on the window and added at start, so it
+  // hears a key before the screen's own (added later, same place): R here grew
+  // the landscape under the screen and shut the settings (11 December 2026).
+  if(document.getElementById('layoutDrawSheet'))return;
   // R on the studio's settings grows the landscape (round 13), unless a word is
   // being typed (the seed). Flying, R stays up: the flying keys say so.
   if(e.code==='KeyR'&&panel==='course'&&!e.repeat&&$('growStudio')&&!$('drawer').hidden){const t=document.activeElement;if(!(t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!['range','checkbox','radio'].includes(t.type))))){e.preventDefault();e.stopPropagation();$('growStudio').click();return;}}

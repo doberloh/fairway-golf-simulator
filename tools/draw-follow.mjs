@@ -41,7 +41,8 @@ const HOLES = quick ? [9] : [9, 18];
 
 // Where a point (world) lies along the drawn line, 0..1 by length.
 const along = (line, box, p) => {
- const u = (p.x - box.x0) / (box.x1 - box.x0), v = (box.z1 - p.z) / (box.z1 - box.z0);
+ // The drawing's x runs from the box's x1 (left of the screen) to x0 (hole-finder.js drawTargets).
+ const u = (box.x1 - p.x) / (box.x1 - box.x0), v = (box.z1 - p.z) / (box.z1 - box.z0);
  let best = Infinity, at = 0, run = 0, total = 0;
  for (let k = 1; k < line.length; k++) total += Math.hypot(line[k].x - line[k - 1].x, line[k].y - line[k - 1].y);
  for (let k = 1; k < line.length; k++) {

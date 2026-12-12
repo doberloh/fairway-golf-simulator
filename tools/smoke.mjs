@@ -2261,6 +2261,141 @@ const JOURNEYS = [
   },
  },
 
+ // THE COURSE LAYOUT DRAWN (piece 6, part 6, step 3; layout-draw-ui.js): the Course studio's
+ // drawing screen opened, a line dragged across it with real pointer events, Done; the setting
+ // holds a drawing and the thumbnail shows; the screen reachable on a phone held both ways, and
+ // Escape closes it alone; the course grown, the studio says how it followed the drawing; saved
+ // with the drawing, played from Saved courses, one shot.
+ {
+  name: 'draw-layout',
+  what: 'Course studio: a layout drawn on the drawing screen, grown, saved and played',
+  async run(t) {
+   await menuReady(t);
+   const sheetUp = () => t.page.evaluate(() => !!document.getElementById('layoutDrawSheet'));
+   await t.step('Course studio → Draw layout, a line dragged, Done', async () => {
+    await fromMenu(t, 'Course studio');
+    await t.until(() => t.drawerOpen(), 'the studio setup', 5 * SLOW);
+    await t.page.selectOption('#courseHoles', '9', {force: true});
+    // The drawing is under Land & routing (its schema category).
+    await t.page.locator('#drawer').getByText('Land & routing').first().click();
+    await t.page.evaluate(() => document.getElementById('layoutDrawingDraw').scrollIntoView({block: 'center'}));
+    await t.page.click('#layoutDrawingDraw');
+    await t.until(sheetUp, 'the drawing screen', 5 * SLOW);
+    await t.page.waitForTimeout(300 * SLOW);
+    const box = await t.page.locator('#layoutDrawCanvas').boundingBox();
+    if (!box || box.width < 100) throw new Error(`the canvas is ${box ? Math.round(box.width) : 0} px across`);
+    // An S across the plot: real pointer events, a mouse pressed, moved in steps, let go.
+    const at = (u, v) => [box.x + u * box.width, box.y + v * box.height];
+    await t.page.mouse.move(...at(.15, .2));
+    await t.page.mouse.down();
+    for (let k = 1; k <= 40; k++) { const s = k / 40; await t.page.mouse.move(...at(.15 + .7 * s, .2 + .6 * s + .15 * Math.sin(s * Math.PI * 2))); }
+    await t.page.mouse.up();
+    const count = await t.page.textContent('#layoutDrawCount');
+    if (!/One line/.test(count)) throw new Error(`after the drag the screen says "${count}"`);
+    await t.page.screenshot({path: path.join(SHOTS, 'draw-layout-screen.png')});
+    await t.page.click('#layoutDrawDone');
+    await t.until(async () => !(await sheetUp()), 'the drawing screen to close', 5 * SLOW);
+    const row = await t.page.evaluate(() => ({value: document.getElementById('layoutDrawing')?.value || '',
+     thumb: !document.getElementById('layoutDrawingThumb')?.hidden, none: !document.getElementById('layoutDrawingNone')?.hidden}));
+    if (!/^c[A-Za-z0-9_-]{4,}$/.test(row.value)) throw new Error(`the setting holds "${row.value}"`);
+    if (!row.thumb || row.none) throw new Error('the thumbnail does not show');
+   });
+   await t.step('a line a hole: the switch asks first, two holes drawn, Undo, Cancel keeps the line', async () => {
+    const before = await t.page.inputValue('#layoutDrawing');
+    await t.page.click('#layoutDrawingDraw');
+    await t.until(sheetUp, 'the drawing screen', 5 * SLOW);
+    await t.page.click('#layoutDrawModeH');
+    if (!/Press again/.test(await t.page.textContent('#layoutDrawNote'))) throw new Error('switching with a line drawn did not ask first');
+    await t.page.click('#layoutDrawModeH');
+    const box = await t.page.locator('#layoutDrawCanvas').boundingBox();
+    const drag = async (a, b) => {
+     await t.page.mouse.move(box.x + a[0] * box.width, box.y + a[1] * box.height); await t.page.mouse.down();
+     for (let k = 1; k <= 12; k++) await t.page.mouse.move(box.x + (a[0] + (b[0] - a[0]) * k / 12) * box.width, box.y + (a[1] + (b[1] - a[1]) * k / 12) * box.height);
+     await t.page.mouse.up();
+    };
+    await drag([.2, .8], [.25, .3]); await drag([.3, .25], [.7, .3]);
+    const two = await t.page.textContent('#layoutDrawCount');
+    await t.page.click('#layoutDrawUndo');
+    const one = await t.page.textContent('#layoutDrawCount');
+    if (!/Hole 3 of 9/.test(two) || !/Hole 2 of 9/.test(one)) throw new Error(`the counter said "${two}", then after Undo "${one}"`);
+    await t.page.click('#layoutDrawCancel');
+    await t.until(async () => !(await sheetUp()), 'Cancel to close the drawing screen', 5 * SLOW);
+    if (await t.page.inputValue('#layoutDrawing') !== before) throw new Error('Cancel changed the drawing');
+   });
+   await t.step('the screen on a phone, both ways: Done reachable; Escape closes it alone', async () => {
+    const was = t.page.viewportSize(), problems = [];
+    for (const [w, h] of [[390, 844], [844, 390]]) {
+     await t.page.setViewportSize({width: w, height: h});
+     await t.page.waitForTimeout(300 * SLOW);
+     await t.page.evaluate(() => document.getElementById('layoutDrawingDraw').scrollIntoView({block: 'center'}));
+     await t.page.click('#layoutDrawingDraw');
+     await t.until(sheetUp, 'the drawing screen', 5 * SLOW);
+     await t.page.waitForTimeout(300 * SLOW);
+     const bad = await t.page.evaluate(unreachableControls, '#layoutDrawSheet button, #layoutDrawCanvas');
+     const side = await t.page.evaluate(() => document.getElementById('layoutDrawCanvas').getBoundingClientRect().width);
+     console.log(`     ${`${w}x${h}`.padEnd(10)} canvas ${Math.round(side)} px; ${bad.length ? bad.join('; ') : 'every control reachable'}`);
+     if (bad.length || side < 150) problems.push(`${w}x${h}`);
+     if (w === 390) await t.page.screenshot({path: path.join(SHOTS, 'draw-layout-phone.png')});
+     // THE SCREEN IS MODAL: no game key under it. R grew the landscape and shut the settings
+     // (11 December 2026): main.js's menu-key listener is captured on the window and added at
+     // start, so it heard R before the screen's own (added later, same place). And focus stayed on
+     // Done through a drag, so Space pressed Done. Each key pressed with focus on the canvas
+     // (pressed, not blurred: t.key blurs first), and a grow caught at its button.
+     await t.page.evaluate(() => { window.__grew = 0; document.getElementById('growStudio').addEventListener('click', () => { window.__grew++; }, {capture: true}); });
+     await t.page.click('#layoutDrawCanvas', {position: {x: 4, y: 4}});
+     const focused = await t.page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+     if (focused !== 'layoutDrawCanvas') throw new Error(`a press on the canvas left focus on ${focused}`);
+     for (const code of ['KeyR', 'KeyF', 'Space', 'Enter']) {
+      await t.page.keyboard.press(code);
+      await t.page.waitForTimeout(150 * SLOW);
+      const s = await t.page.evaluate(() => ({sheet: !!document.getElementById('layoutDrawSheet'), drawer: !document.getElementById('drawer').hidden,
+       grew: window.__grew, generating: document.getElementById('generating')?.hidden === false}));
+      if (!s.sheet || !s.drawer || s.grew || s.generating) throw new Error(`${code} under the drawing screen: ${JSON.stringify(s)}`);
+     }
+     await t.key('Escape');
+     await t.until(async () => !(await sheetUp()), 'Escape to close the drawing screen', 5 * SLOW);
+     if (!await t.drawerOpen()) throw new Error('Escape closed the settings under the drawing screen too');
+    }
+    if (was) await t.page.setViewportSize(was);
+    if (problems.length) throw new Error(`the drawing screen does not fit at ${problems.join(', ')}`);
+   });
+   await t.step('grown: the studio says how it followed the drawing', async () => {
+    await t.press('Grow this landscape');
+    await t.until(() => t.page.evaluate(() => document.getElementById('world')?.dataset.mode === 'studio'
+     && document.getElementById('generating')?.hidden !== false), 'the studio landscape', 120 * SLOW);
+    await t.page.click('#studioSettings');
+    await t.until(() => t.drawerOpen(), 'the settings panel', 5 * SLOW);
+    await t.page.locator('#drawer').getByText('Land & routing').first().click();
+    await t.page.evaluate(() => document.getElementById('layoutDrawingDraw').scrollIntoView({block: 'center'}));
+    await t.page.waitForTimeout(300 * SLOW);
+    await t.page.screenshot({path: path.join(SHOTS, 'draw-layout-row.png')});
+    const said = await t.page.evaluate(() => { const p = document.getElementById('layoutDrawingFollow'); return p && !p.hidden ? p.textContent : ''; });
+    console.log(`     ${said || '(nothing said)'}`);
+    if (!/^Followed your drawing: \d+ of 9 holes close to it\./.test(said)) throw new Error(`the studio says "${said}"`);
+    await t.closeDrawer();
+   });
+   let id = '';
+   await t.step('saved with its drawing, played from Saved courses: one shot', async () => {
+    await t.page.click('#studioSave');
+    await t.until(() => t.page.locator('#leaveNotice').isVisible(), 'the name box', 5 * SLOW);
+    const name = await t.page.inputValue('#leaveName');
+    await t.page.click('#leaveSave');
+    await t.until(async () => !await t.page.locator('#leaveNotice').isVisible(), 'the name box to close', 5 * SLOW);
+    const saved = await t.page.evaluate(n => (JSON.parse(localStorage.getItem('fairway-courses-v1') || '{}').courses || []).find(c => c.name === n), name);
+    if (!saved?.settings?.layoutDrawing) throw new Error(`"${name}" was saved without its drawing`);
+    id = saved.id;
+    await t.page.click('#studioExit');
+    await t.until(async () => (await t.mode()) === 'menu', 'the menu', 10 * SLOW);
+    await fromMenu(t, 'Saved courses');
+    await t.until(() => t.drawerOpen(), 'Saved courses', 5 * SLOW);
+    await t.page.click(`[data-play="${id}"]`);
+    await t.inPlay(150 * SLOW);
+    await t.shot();
+    await reliefFirst(t);
+   });
+  },
+ },
+
  // THE MAP OF THE LANDSCAPES (the US landscapes goal, 2 November 2026;
  // ui-map.js): Course studio's landscapes have the map over them and a globe
  // on every picture; a region pressed on the map picks its landscape (every

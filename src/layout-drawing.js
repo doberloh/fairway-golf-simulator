@@ -199,6 +199,20 @@ function stretch(line, from, to) {
   return pts;
 }
 
+// Holes as words: [4] "Hole 4", [4, 11, 12] "Holes 4, 11 and 12".
+const holeList = hs => hs.length === 1 ? `Hole ${hs[0]}` : `Holes ${hs.slice(0, -1).join(', ')} and ${hs[hs.length - 1]}`;
+
+// The one plain line the Course studio shows after a drawn course is grown, from the world's
+// `drawFollow` (hole-finder.js: {mode, holes, strayed, ...}); '' when there is none (no drawing).
+// "Close to it" is a drawn hole whose middle ended within the finder's `limit` of its share's.
+export function followSummary(follow) {
+  if (!follow || !(follow.holes >= 1)) return '';
+  const strayed = Array.isArray(follow.strayed) ? follow.strayed : [];
+  const close = follow.holes - strayed.length, drawn = follow.mode === 'h' ? ' drawn' : '';
+  const head = `Followed your drawing: ${close} of ${follow.holes}${drawn} hole${follow.holes === 1 ? '' : 's'} close to it.`;
+  return strayed.length ? `${head} ${holeList(strayed)} went where the land allowed.` : head;
+}
+
 // What hole `holeIndex` of `holeCount` is given by the drawing (a parsed drawing, or a string):
 //   continuous: its stretch of the one line, the shares equal or weighted by `weights` (one
 //     positive number a hole, e.g. the planned lengths; anything else means equal shares):

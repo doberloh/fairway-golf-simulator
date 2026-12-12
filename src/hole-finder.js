@@ -200,16 +200,22 @@ export const FIND = {
 // Where a rung drops the steer: rungs 1-3 keep it (rung 3 prices its template
 // placements by it), rung 4 keeps it on the grown box, rung 5 (`aside`)
 // ignores it; every hole's miss is recorded whatever laid it.
-// THE ORIENTATION (the canvas must draw the box this way): the drawing's x
-// runs along world +x (box.x0 at its left edge); its y grows DOWN the screen
-// and world +z runs UP it (box.z1 at its top edge), as course-picture.js
-// draws an unturned course. Points are k/63 exactly; the box's edges come
-// through sqrt only; the result is quantised (`qL`) anyway.
+// THE ORIENTATION (part 6, step 3): the drawing screen is the plot the way up
+// the round's own course map shows it (course-map.js `mapPoint`: world +x to
+// the screen's LEFT, +z UP; the true view from above, turned 180 degrees).
+// So the drawing's left edge (x = 0) is the box's x1 and its right edge x0,
+// and its top (y = 0) is z1: a line drawn toward the top of the screen makes
+// holes toward the top of the course map. A sea side (+x) is the screen's
+// left edge, and the screen says so. (course-picture.js's unturned picture
+// is this mirrored in x; step 2 mapped x the picture's way.) Tested in
+// tests/layout-draw-ui.test.mjs through `mapPoint` itself. Points are k/63
+// exactly; the box's edges come through sqrt only; the result is quantised
+// (`qL`) anyway.
 export function drawTargets(drawing, plan, box) {
  const d = typeof drawing === 'string' ? parseDrawing(drawing) : drawing;
  if (!d || !plan?.holes?.length) return null;
  const n = plan.holes.length, w = plan.holes.map(h => h.yards), W = box.x1 - box.x0, D = box.z1 - box.z0;
- const toW = p => ({x: qL(box.x0 + p.x * W), z: qL(box.z1 - p.y * D)});
+ const toW = p => ({x: qL(box.x1 - p.x * W), z: qL(box.z1 - p.y * D)});
  const out = [];
  for (let i = 0; i < n; i++) {
   const sh = holeShare(d, i, n, w);

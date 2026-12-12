@@ -28,6 +28,15 @@ const KINDS = new Set(['range', 'int', 'choice', 'toggle']);
 export function settingsChanges(fields, applied, read) {
  const out = [];
  for (const f of fields) {
+  if (f.kind === 'drawing') {
+   // The course layout drawing (piece 6, part 6, step 3): the strings compared, the change said
+   // in words, never as the string itself.
+   const raw = read(f.key);
+   if (raw === undefined) continue;
+   const to = String(raw || ''), from = String(applied[f.key] || '');
+   if (to !== from) out.push({key: f.key, label: f.label, from: from ? 'drawn' : 'not drawn', to: to ? (from ? 'redrawn' : 'drawn') : 'not drawn', unit: ''});
+   continue;
+  }
   if (!KINDS.has(f.kind)) continue;
   const raw = read(f.key);
   if (raw === undefined) continue;

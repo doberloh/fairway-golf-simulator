@@ -21,6 +21,15 @@ offline; it goes online only when you ask it for something from the internet
   lake and plenty of trees -- and every one of them can be moved. **Course
   difficulty**, just after the landscape, moves several of them together in
   five steps from Beginner to Championship (Standard is the starting one).
+  Under Land & routing, **Course layout** lets you draw the course's rough
+  shape first: **Draw layout** opens a screen of the plot from above, where
+  you draw one line for the whole course, or a line for each hole (tee to
+  green, in order); **Done** keeps it and **Clear** removes it. The land is
+  made first, so the holes follow your drawing as well as the land allows,
+  and after growing the line under the picture says how closely they did.
+  The screen is the same way up as the course map in a round, so the
+  picture here, which has the course the other way up, shows it turned
+  half round.
 - **Generate a real life course** -- a real course, from its survey, its
   photograph and its map. Find it by name, box it on the map, then press
   **Build automatically** -- or **Search for LIDAR** to do each step yourself.

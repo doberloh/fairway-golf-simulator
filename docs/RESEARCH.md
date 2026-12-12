@@ -35419,6 +35419,20 @@ loops (about .5 to .6). The walk is up 4.5% over the set; no course failed to
 lay out. The wait for an 18 (tools/gen-time.mjs, Classic Parkland, three seeds,
 the whole world) was 9.38 s without a drawing and 9.41 s with the S: level.
 
+**Which way up (step 3, 11 December 2026).** The figures above were measured
+with the drawing's left edge on the box's -x side, the way course-picture.js
+draws an unturned course. The round's own course map (course-map.js
+`mapPoint`) draws +x to the LEFT and +z up (the true view from above, turned
+half round), so the picture is that map mirrored in x, and a line drawn on the
+left would have made holes on the map's right. The drawing screen follows the
+map: `drawTargets` now puts the drawing's left edge on the box's x1 (the sea
+side, which the screen marks), and tools/draw-follow.mjs reads it the same
+way. The drawings in the set are near-symmetric, so the figures should hold;
+they are owed a re-run on the flipped map (not run here). Two pictures still
+disagree with the map and were left as they are: course-picture.js (mirrored)
+and the Builder door's preview (+z down: the map turned half round).
+tests/layout-draw-ui.test.mjs checks the orientation through `mapPoint`.
+
 ### Sources read and rejected, and not fetched
 
 - **Rejected:** gravitee.io's "bunker style identification" (marketing, maybe

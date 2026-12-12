@@ -60,7 +60,7 @@ to 5, was released as 0.9.27 on 11 December 2026 from this branch, not
 merged: `main` stays at 0.9.26** (DONE.md, *Release 0.9.27*; the owner:
 "Let's build and release a new patch version from this branch and also
 update the live website demo from this branch as well. Let's not merge back
-to main yet."); its part 6, the drawing screen, is begun: step 1, the drawing as a setting (schema 54), is built, not yet seen in the game (its entry below). Pieces 3 to 5 are not to be raised
+to main yet."); its part 6, the drawing screen, is begun: steps 1 to 3 (the drawing as a setting, schema 54; the finder's steer; the drawing screen) are built, the screen seen only by smoke (its entry below). Pieces 3 to 5 are not to be raised
 until the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
@@ -1761,10 +1761,10 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       string, parse, encode, simplify and the finder's share of the line;
       tests/layout-drawing.test.mjs), `MIGRATIONS[53]` drops `footprint`,
       `randomSettings` still throws its draw away (the pinned rolls hold),
-      src/footprints.js and the studio's shape tiles are gone, and the
-      studio and the Builder's door show no control for the drawing yet.
+      src/footprints.js and the studio's shape tiles are gone (the drawing's
+      control came at step 3, below).
       Generator 150 holds. **Step 2, the finder steer, built (11 December
-      2026), not seen in the game** (no screen draws yet): the hole finder
+      2026), not seen in the game**: the hole finder
       follows a drawing as a cost (hole-finder.js `drawTargets`; each hole's
       `drawMiss`, the course's `drawFollow`); over tools/draw-follow.mjs's 64
       cases the drawn holes miss their shares by .44 of what the same seeds'
@@ -1774,11 +1774,36 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       `tools/layout-engines.mjs` with a drawing (the steer is quantised as
       the finder is; no drawn case is in its set). Step 4 still owes, for a
       line a hole, the later holes' tee search centred on their own line and
-      the bend's shape bonus (a TODO in hole-finder.js `drawTargets`). Owed:
-      smoke `studio` and builder-smoke (the
-      session's), the canvas (step 3), the rest of a line a
-      hole (step 4), the door (step 5), and a retake of BUILDER_GUIDE's
-      Generate door pictures if the shape control showed in them. The
+      the bend's shape bonus (a TODO in hole-finder.js `drawTargets`).
+      **Step 3, the drawing screen, built (11 December 2026), seen only by
+      smoke until the session looks**: src/layout-draw-ui.js (one canvas,
+      One line or A line a hole, Undo, Clear, Cancel, Done, Escape cancels;
+      fits 390x844 and 844x390), the Course studio's "Course layout" row
+      under Land & routing (thumbnail, Draw layout, Clear, and after a drawn
+      course is grown one line from the world's `drawFollow`,
+      layout-drawing.js `followSummary`), the same row in the Builder's
+      Generate door, smoke `draw-layout` (passes; `studio` passes). **The
+      drawing's x was flipped** (`drawTargets`: its left edge is the box's
+      x1) so it lies the way up the round's course map shows the course
+      (course-map.js `mapPoint`: +x to the left); step 2's figures above
+      were measured the other way round: re-run tools/draw-follow.mjs (the
+      session's). Two pictures disagree with the map and were left:
+      course-picture.js is the map mirrored in x, and the Builder door's
+      preview has +z down (the drawing turned half round). Not seen: the
+      Builder's door (builder-smoke not run), a coast landscape's sea edge.
+      **A fault found and fixed in the step:** R pressed with the screen open
+      on the studio's setup closed the settings and began a grow. The game's
+      own key listener (main.js, a captured window listener added at start)
+      heard the key before the screen's; it and the Builder menu's now do
+      nothing while `#layoutDrawSheet` is open, and smoke `draw-layout`
+      asserts it (R, F, Space, Enter leave the screen and the settings open;
+      Escape closes only the screen). The canvas takes focus on a press, so
+      Space or Enter after a drag no longer presses Done. The Builder menu's
+      guard is built and not seen: builder-smoke presses no key there.
+      The row is plainer than the slider cards beside it.
+      Owed: the rest of a line a hole (step
+      4), and a retake of BUILDER_GUIDE's Generate door pictures (the row
+      shows there now). The
       built page's version tag reads schema 54: once released and the
       website redeployed, its sample course code is `v:54`, which 0.9.27
       and older refuse (tell the owner then).

@@ -53,6 +53,9 @@ document.addEventListener('click', () => { if (openName) { openName = null; draw
 
 // Every command's key, from anywhere; a text box keeps its own typing.
 window.addEventListener('keydown', e => {
+ // The drawing screen (layout-draw-ui.js) is modal: no command under it. This listener is
+ // captured on the window and added first, so it would hear a key before the screen's own.
+ if (document.getElementById('layoutDrawSheet')) return;
  if (e.key === 'Escape' && openName) { openName = null; draw(); return; }
  if (e.key === 'Escape' && !sheet.hidden) { sheet.hidden = true; return; }
  const tag = document.activeElement?.tagName || '', typing = /INPUT|SELECT|TEXTAREA/.test(tag) && !/range|checkbox|radio/.test(document.activeElement?.type || '');

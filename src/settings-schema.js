@@ -1277,9 +1277,10 @@ export const SETTINGS=[
  {key:'roughBorder',category:'landscape',kind:'toggle',def:false,label:'Rough border along holes',short:'Rough border',tip:'Off: each landscape\'s natural ground (native grass, heather, sand, marsh) comes right up to the mown grass -- round the tees, in front of and beside the fairways, round the greens -- wherever it grows; bare rock grows up to the tees but stays back from the fairways and greens, as a ball on rock bounces hard (the Badlands\' formations and Mountain\'s cliffs are rock right down to their foot). On: a band of plain rough is kept along every hole, which is easier to play. The desert landscapes keep their lawns either way.'},
 
  // THE LAYOUT DRAWING (schema 54; piece 6, part 6), where the ready-made shape (`footprint`) sat.
- // Never rolled: `randomSettings` throws away the shape's old draw in its place. No control yet
- // (kind `drawing` is skipped by the studio and the Builder's door until the drawing screen).
- {key:'layoutDrawing',category:'landscape',kind:'drawing',def:'',max:DRAWING_MAX_LENGTH,label:'Course layout drawing',tip:'A rough layout drawn by hand: one line for the whole course, or one line for each hole. The holes are still found on the land, which is made first, so the drawing is a guide rather than a guarantee. It does nothing yet: drawing comes in a later update.'},
+ // Never rolled: `randomSettings` throws away the shape's old draw in its place. Its control is
+ // the drawing screen (layout-draw-ui.js), in the Course studio and the Builder's Generate door
+ // (part 6, step 3).
+ {key:'layoutDrawing',category:'landscape',kind:'drawing',def:'',max:DRAWING_MAX_LENGTH,label:'Course layout',tip:'Draw a rough layout by hand: one line for the whole course, or one line for each hole. Hole 1 starts where the line starts. The land is made first and the holes are found on it, so the game follows your drawing as well as the land allows: a hole may go round a hill, a cliff or the sea. Not drawn, the land decides.'},
  {key:'spacing',category:'landscape',kind:'range',min:8,max:65,step:1,unit:' m',def:18,label:'Space between hole corridors',tip:'Clearance the hole finder keeps between neighbouring corridors.'},
  {key:'doglegs',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Dogleg frequency',tip:'How many par 4s and 5s should bend. It is a lean, not an exact share: the holes are laid where the land suits them, so at 0 most holes run straight but some still bend. Par 3s are always straight. Left and right turns are balanced across the course.'},
  {key:'doglegAngle',category:'landscape',kind:'range',min:0,max:70,step:1,unit:'°',def:45,label:'Maximum dogleg turn',tip:'The largest turn a dogleg may take.'},
