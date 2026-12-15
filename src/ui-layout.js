@@ -25,7 +25,7 @@
 //     and the columns at about 74.6.
 //
 // Pure arithmetic, no DOM, so tests/ui-layout.test.mjs can hold every screen
-// shape to the rule. The kit (ui-kit.js) places boxes with `span`.
+// shape to the rule. Boxes are placed with `span`.
 
 export const TILT_DEG = 12;
 export const TILT = Math.tan(TILT_DEG * Math.PI / 180);

@@ -11,7 +11,7 @@
 //   - everywhere else (main menu, profile, settings...): this week's course of
 //     the week, so the menus change colour every Monday, the same on every copy.
 //
-// Pure: no DOM. The kit (ui-kit.js) turns a palette into CSS custom properties.
+// Pure: no DOM. A caller turns a palette into CSS custom properties.
 
 import {BIOMES, biomeOf} from './biomes.js';
 import {weeklyBiome} from './weekly.js';

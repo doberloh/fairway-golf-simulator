@@ -1,8 +1,10 @@
-/* THE 1.0 INTERFACE KIT (phase 0: foundations; nothing uses it yet).
+/* THE 1.0 INTERFACE KIT (phase 0: foundations).
 
-   The typeface and the building blocks every rebuilt screen is made of. The
-   rules are in src/ui-layout.js and PROJECT_HANDOFF *The 1.0 interface: layout
-   rules*; the builders are src/ui-kit.js.
+   The typeface, which the game and the Builder load from here, and the kit's
+   building blocks. The rules are in src/ui-layout.js and PROJECT_HANDOFF *The
+   1.0 interface: layout rules*. No screen uses the `.uk` blocks: their
+   builders (src/ui-kit.js) were removed unused on 14 December 2026, and the
+   rules below them are kept only until someone decides to drop them too.
 
    EVERY RULE HERE IS SCOPED TO `.uk` AND EVERY CLASS STARTS `uk-`. The mockups
    lost an afternoon to a short shared class name (`hl`) that silently restyled
