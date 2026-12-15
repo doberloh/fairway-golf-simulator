@@ -221,8 +221,70 @@ open list before the 11 November 2026 prune*.
   owner's two colours, 1 December 2026 (RESEARCH, *Mountain's meadow and
   Hawaii's native grass*).
 
+- **More green shapes, left out of piece 6 to fit the week's usage.** Three
+  things the part 4 plan held and the session trimmed on 10 December 2026
+  (the owner: "try to finish this piece with the usage we have left for the
+  week"; shown to the owner on the work page, theirs to put back). (1)
+  Ribbon greens: a long thin green, aspect about 2.5; the bend floor of
+  generator 144 (a quarter of the mean radius) only just allows one. (2)
+  Template greens: Biarritz (a swale across), redan (falling away to the
+  back corner), thumbprint (a hollow), as contours in course-plan.js
+  `greenContour`, a few a course. (3) The false front laid on the shot's
+  own heading, not the green's turned frame: built and taken out the same
+  day, because the drop has no end down the approach and turning it moved
+  the ground 30 m short of the green (course-plan.js keeps the arithmetic
+  behind `greenFront`; give the drop an end first). Cost: each a builder
+  step with a generator number; (1) and (2) need the shader's shapes block
+  that step 3b lays. RESEARCH, *Part 4 ...: greens turned and the first
+  kinds (step 3a)*.
+- **More bunker and pond shapes, left out of piece 6 to fit the week's
+  usage.** Trimmed by the session on 10 December 2026 from the part 4
+  plan (`docs/studies/fairway-1-0/part-4-plan.md`, local), the owner's to
+  put back. **Bunkers** (step 4 built kinds, turn, bend and depth only):
+  clusters and cape-and-bay groups, fairway bunkers sited by the landing
+  finder, bunkers shared by two holes, Builder stamps of the new shapes.
+  Where: bunker-form.js, course.js's bunker block. **Ponds** (the plan's
+  step 5): every body of water held as a 512-radius table round its
+  centre in place of banks, so a shore can take the shape of the land it
+  floods, with bays and points; it changes the shader's water branch and
+  the pond rows of the hole atlas, so it owes a frame measurement. Where:
+  course.js (`shrinkPond`, `fitPondBasin`), lakes.js, renderer.js,
+  ground.js, outline.js. Cost: about a builder's step each. Who and when:
+  the session, 10 December 2026.
+
 ## Under the hood
 
+- **The drawing shown faintly over the course picture.** After a drawn course
+  is grown, the Course studio's course picture (and the Builder door's
+  preview) could carry the drawing as a faint line, so a player sees at once
+  where the holes followed it and where the land said no. Small, once the
+  pictures are the drawing's way up (next). course-picture.js,
+  src/builder/door-generate.js, layout-drawing.js `parseDrawing`. (Trimmed
+  from piece 6 part 6, 11 December 2026, on the week's usage; not built.)
+- **The course picture and the Builder door's preview turned the drawing's
+  way.** The drawing screen is the round's course map's way up
+  (course-map.js `mapPoint`); course-picture.js is that map mirrored in x
+  and the Builder door's preview has +z down (the drawing turned half
+  round), so a drawn S reads differently on each. Small: flip the two
+  pictures, and retake the Builder guide's pictures and the studio's card
+  pictures that show them. (Trimmed from piece 6 part 6, 11 December 2026;
+  not built.)
+- **A preview of the routing before growing.** The drawing screen could show
+  where the holes would go (the hole finder's targets, or a quick lay of the
+  holes on the land) before the whole course is grown, so a player can
+  redraw without waiting. Medium: the land must be made first (seconds),
+  and the finder's run is most of the wait; a worker would keep the screen
+  live. hole-finder.js `drawTargets`, `layoutHoles`; layout-draw-ui.js.
+  (Trimmed from piece 6 part 6, 11 December 2026; not built.)
+- **The rough border switched on by an easier difficulty step.** Generator 123
+  took away the band of plain rough between the semi-rough and the landscape's
+  own ground along fairways and round greens (the owner: "harder to play"),
+  and the Rough border setting (`roughBorder`, schema 51, off by default)
+  brings it back. An easier step of the coming difficulty control (Beginner,
+  Casual) could switch it on by itself, so the native grass, heather and waste
+  start off the short grass again there. Small: the difficulty step sets the
+  one setting; no GENERATOR bump (the setting already moves the ground).
+  (piece 6, 7 December 2026, amended the night of 7 to 8 December; not built)
 - **Near shadows cast by a tree's middle version.** In the nearest shadow
   map a tree drawn whole is cast whole; its middle version would cast for a
   third of the triangles (7.5 of 34 million at a large-screen tee). The
@@ -396,6 +458,26 @@ landscape: `--device weak-laptop` for a weak machine, whose figures are an estim
 Expect a modest gain outside the folders above. **Who and when:** the owner, 5 November
 2026, to be decided later.
 
+### Fewer calls to the card a frame on High and Ultra
+
+**What.** Hand the card its position data for the things drawn in fewer, larger pieces
+(one shared block a frame for the camera and the light's shadow positions, in place of a
+call a program), so a frame makes far fewer `uniformMatrix4fv` calls.
+
+**Why.** A load of the game runs in a fast or a slow state on this desktop (RESEARCH, *A
+load's two states, looked into*, 8 December 2026). In the slow state those calls take six
+times as long (1.43 against 0.24 ms a frame at one tee of Seaside Links on Ultra) and the
+frame is up to 1.75 times as long with the card a third idle. What sets the state was not
+found, so the remedy within reach is to make fewer of the calls. Not known: whether a
+player's own browser has the slow state (only the tools' headless browser was measured),
+which should be found out first; and how many of the calls are the game's to remove
+rather than three.js's.
+
+**Rough cost.** Unknown until the calls are counted by caller: a day to count and to try
+it on one landscape. **Where:** renderer.js, ground.js, vegetation.js, the three.js
+materials' shared uniforms. **Who and when:** the session, 8 December 2026, out of the
+Seaside frame reading; not picked.
+
 ## New biomes (9 October)
 
 Sixteen landscapes the owner and Claude drew up together, with what each would
@@ -444,6 +526,8 @@ pack again, with its credit put back in ATTRIBUTION.md.
 
 One line each: the idea, when, and the owner's reason.
 
+- **A drawn hole's length sets its par and yards** (in *A line a hole*, a long line making a par 5 and a short one a par 3; the plan would read the drawn lengths before the finder runs: course-plan.js `planCourse`, hole-finder.js `drawTargets`) (11 December 2026): asked on the work page whether a drawn hole's length should set its par, "A: No: the drawing gives each hole its place, direction and bend; par and length stay with the course maker's own plan".
+- **The same holes on every Course difficulty step** (find the holes once, at Standard's fairway width and green size, and apply the step after; RESEARCH, *Course difficulty*) (11 December 2026): asked on the work page whether each step of one seed should stay a different course, "A: Keep it: each step is its own course".
 - **Rings on the water in a shower** (W2, piece 2's weather, a later option after the rain streaks; RESEARCH, *Weather (piece 2)*) (5 December 2026): "dont do any of the 'not built, none of it asked for'".
 
 - **An online guest's lobby showing the host's weather before the round starts** (piece 2's weather screens) (5 December 2026): "dont do any of the 'not built, none of it asked for'". A guest sees the host's weather once the round starts.

@@ -86,7 +86,7 @@ export function costGrid({holes, s, surface, streams, height, ravines = [], bloc
  const greens = [], tees = [];
  for (const h of holes) {
   const g = h.worldGreen ?? h.toWorld(h.green);
-  greens.push({x: g.x, z: g.z, r: (h.greenSize ?? 15) * (h.greenAspect ?? 1.1) + (s.fringe ?? 2) + (s.semiRough ?? 6)});
+  greens.push({x: g.x, z: g.z, r: (h.greenSize ?? 15) * Math.max(1, h.greenAspect ?? 1.1) +(s.fringe ?? 2) + (s.semiRough ?? 6)});
   for (const t of Object.values(h.tees)) { const w = h.toWorld(t); tees.push(w); }
   for (const p of [g, ...tees.slice(-3)]) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
  }
@@ -255,7 +255,7 @@ function waypoints(h, s) {
  const side = h.design?.preferred === 'left' ? -1 : 1, semi = s.semiRough ?? 6;
  const tees = Object.values(h.tees), zt = tees.reduce((a, t) => a + t.z, 0) / tees.length;
  const half = Math.max(h.leftWidth(Math.max(0, zt)), h.rightWidth(Math.max(0, zt)), 12);
- const gr = (h.greenSize ?? 15) * (h.greenAspect ?? 1.1) + (s.fringe ?? 2) + semi;
+ const gr = (h.greenSize ?? 15) * Math.max(1, h.greenAspect ?? 1.1) +(s.fringe ?? 2) + semi;
  return {
   tee: h.toWorld({x: h.center(Math.max(0, zt)) + side * (half * .6 + 16), z: zt}),
   green: h.toWorld({x: h.green.x + side * (gr + 18), z: h.green.z - gr * .4}),
@@ -534,7 +534,7 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
  //             clubhouse's door) stays
  // tests/paths.test.mjs and the bench (`pathSharp`, `pathDeadEnd`) hold it.
  // Open ground, and the router's 10 m berth round every green kept.
- const berth = holes.map(h => ({g: h.worldGreen ?? h.toWorld(h.green), r: (h.greenSize ?? 15) * (h.greenAspect ?? 1.1) + 10.5}));
+ const berth = holes.map(h => ({g: h.worldGreen ?? h.toWorld(h.green), r: (h.greenSize ?? 15) * Math.max(1, h.greenAspect ?? 1.1) + 10.5}));
  // The steepest 2 m step between two points, as `open` samples it.
  const gradeOf = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(d / 2)); let g = 0, prev = grid.heightAt(a.x, a.z); for (let t = 1; t <= n; t++) { const h = grid.heightAt(a.x + (b.x - a.x) * t / n, a.z + (b.z - a.z) * t / n); g = Math.max(g, Math.abs(h - prev) / (d / n || 1)); prev = h; } return g; };
  const fits = (pts, limit = JOIN_GRADE) => pts.every((p, i) => Number.isFinite(grid.costAt(p.x, p.z)) && !berth.some(b => Math.hypot(p.x - b.g.x, p.z - b.g.z) < b.r) && (i === 0 || open(pts[i - 1], p, limit)));
@@ -544,7 +544,13 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
  // rest: straight where the ground is open, else by the router, and
  // that part's next-nearest point if that fails. No join where the router has
  // none, which is water or a wall: tests/paths.test.mjs.
- const stitch = paths => {
+ // `tidy` (the last stitch, after the ends are settled, only): a link shorter than 8 m, or one
+ // passing within 8 m of a loose end (bar the end it starts from), is passed over for the next
+ // spot (generator 148: Classic
+ // Parkland PA-2's 18 holes were stitched by a 2.7 m link 7.7 m from a teardrop's loose end, which
+ // the ends' settling, run before it, never saw).
+ const looseEnds = paths => { const out = []; for (const p of paths) for (const e of [p.points[0], p.points[p.points.length - 1]]) { let d = Infinity; for (const o of paths) if (o !== p) for (let m = 1; m < o.points.length; m++) d = Math.min(d, closestOn(e, o.points[m - 1], o.points[m]).d); if (d >= .05) out.push(e); } return out; };
+ const stitch = (paths, tidy = false) => {
   for (let round = 0; round < 12; round++) {
    const parts = partsOf(paths);
    if (parts.length < 2) return;
@@ -559,18 +565,23 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
     }
     near.sort((x, y) => x.d - y.d);
     // The four nearest, spaced apart, so one blocked spot does not end it.
+    // (Under `tidy`, eight; and where all eight are passed over, the first of them is laid after all:
+    // one network comes first.)
     const tried = [];
+    let spare = null;
     for (const n of near) {
-     if (tried.length >= 4) break;
+     if (tried.length >= (tidy ? 8 : 4)) break;
      if (tried.some(t => Math.hypot(t.x - n.a.x, t.z - n.a.z) < 30)) continue;
      tried.push(n.a);
      let line = fits([n.a, n.q]) ? [n.a, n.q] : null;
      if (!line) { const cells = grid.route(n.a, n.q); if (cells?.length) { const mid = lineOf(grid, cells).slice(1, -1); if (mid.length) line = [n.a, ...mid, n.q]; } }
      if (!line) continue;
+     if (tidy) { const ends = looseEnds(paths), len = line.reduce((s, p, k) => s + (k ? Math.hypot(p.x - line[k - 1].x, p.z - line[k - 1].z) : 0), 0); if (len < 8 || ends.some(e => e !== n.a && line.some((p, k) => k && closestOn(e, line[k - 1], p).d < 8))) { spare ??= line; continue; } }
      paths.push({points: line, width, kind, link: true});
      joined = true;
      break;
     }
+    if (!joined && spare) { paths.push({points: spare, width, kind, link: true}); joined = true; }
     if (joined) break;
    }
    if (!joined) return;
@@ -783,13 +794,22 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
   // (as the router's own rule).
   for (let i = paths.length - 1; i >= 0; i--) {
    const p = paths[i], pts = p.points;
-   if (p.door || pts.length < 2) continue;
+   if (p.door) continue;
+   // A piece cut back to a single point (above) is no path at all: nothing of it
+   // is drawn and nothing can be walked. Generator 144: Classic Parkland PA-4
+   // (18 holes) left one, 46 m from hole 16's green, once the greens moved.
+   if (pts.length < 2) { paths.splice(i, 1); continue; }
    let len = 0; for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z);
+   // Nor is a scrap shorter than half a cell, whichever of its ends are joined: cut back at both
+   // ends it is a stub to nowhere or, once `stitch` (below) links its loose end, a jog. Generator
+   // 148: Classic Parkland PA-2 (18 holes) kept a 1.95 m piece with one end on a path and the other
+   // loose, and the stitch hung a 16 m link from it. PLACED at CELL / 2 (3 m).
+   if (len < CELL / 2) { paths.splice(i, 1); continue; }
    const a = nearestOn(pts[0], p), b = nearestOn(pts[pts.length - 1], p);
    if (len < SPUR && a && b && a.d < .05 && b.d < .05 && !isLink(paths, i, q => q.points)) paths.splice(i, 1);
    else if (len < SPUR && a && b && a.d < .05 && b.d < .05) p.link = true;
   }
-  stitch(paths);
+  stitch(paths, true);
  };
  // A building's ground closed to the router, `pad` metres round it, with
  // the cell-wide dear margin everything blocked has (the owner, 31 October

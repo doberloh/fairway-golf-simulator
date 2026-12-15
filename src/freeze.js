@@ -26,8 +26,10 @@
 //    walls, cart-path furniture, markings, life. Boulders were solid, so a
 //    frozen course plays without them; said when an Architect course is
 //    taken over.
-import {greenPoint, greenRadius, ovalRadius, teePad, TEE_PAD, TEE_ROUND, TEE_APRON, TEE_APRON_SCALE, fairwayWidth} from './course.js';
+import {greenPoint, greenRadius, ovalRadius, teePad, TEE_PAD, TEE_ROUND, TEE_APRON, TEE_APRON_SCALE, collarOf, fairwayWidth} from './course.js';
 import {trunkRadius} from './physics.js';
+import {playerSettings} from './difficulty.js';
+import {hazardHasShape, outlineReach, outlineMetric} from './outline.js';
 import {GROUND_PLANTS} from './species.js';
 import {GROUND_KINDS} from './grounds.js';
 import {maskRings, simplify} from './contour.js';
@@ -51,7 +53,7 @@ function teeRing(h, t, p, hx, hz, r) {
  for (const [cx, cz, q] of corners) for (let k = 0; k <= 6; k++) {
   const a = q * Math.PI / 2 + k / 6 * Math.PI / 2, across = cx + Math.cos(a) * r, along = cz + Math.sin(a) * r;
   const dx = across * p.uz + along * p.ux, dz = -across * p.ux + along * p.uz;
-  const w = h.toWorld({x: t.x + dx, z: p.z + dz});
+  const w = h.toWorld({x: p.x + dx, z: p.z + dz});
   pts.push([r2(w.x), r2(w.z)]);
  }
  return pts;
@@ -111,7 +113,7 @@ export function freezeWorld(w, {name = 'Frozen course', onStep = () => {}} = {})
  for (const h of w.holes) {
   surfaces.green.push([greenRing(h)]);
   const gw = h.worldGreen ?? h.toWorld(h.green ?? h.pin);
-  patchAt(gw.x, gw.z, (h.greenSize ?? 15) * (h.greenAspect ?? 1) * 1.45 + s.fringe + 4);
+  patchAt(gw.x, gw.z, (h.greenSize ?? 15) * Math.max(1, h.greenAspect ?? 1) * 1.45 + s.fringe + 4);
   // The green's semi collar: the ground within fringe + semi-rough of it.
   surfaces.semi.push([greenRing(h, s.fringe + s.semiRough)]);
   const mow = h.mowStart ?? h.fairwayStart ?? 0;
@@ -119,14 +121,17 @@ export function freezeWorld(w, {name = 'Frozen course', onStep = () => {}} = {})
   const sr = corridor(h, s.semiRough, mow - s.semiRough, h.length + 8 + s.semiRough); if (sr) surfaces.semi.push(sr);
   for (const t of Object.values(h.tees)) {
    const p = teePad(t); if (!p) continue;
-   surfaces.tee.push([teeRing(h, t, p, TEE_PAD.x, p.rz, TEE_ROUND)]);
-   surfaces.semi.push([teeRing(h, t, p, TEE_APRON.x, p.rz * TEE_APRON_SCALE, TEE_ROUND * TEE_APRON_SCALE)]);
-   const tw = h.toWorld({x: t.x, z: p.z}); patchAt(tw.x, tw.z, Math.max(TEE_APRON.x, p.rz * TEE_APRON_SCALE) + 3);
+   // A tee complex's pad (generator 138) by its own half-width and corner (`teePad`).
+   surfaces.tee.push([teeRing(h, t, p, p.own ? p.hx : TEE_PAD.x, p.rz, p.own ? p.r : TEE_ROUND)]);
+   // (Its collar by `collarOf`: TEE_COLLAR m round a complex's pad since generator 140.)
+   const k = collarOf(p);
+   surfaces.semi.push([teeRing(h, t, p, p.own ? k.hx : TEE_APRON.x, k.rz, p.own ? k.r : TEE_ROUND * TEE_APRON_SCALE)]);
+   const tw = h.toWorld({x: p.x, z: p.z}); patchAt(tw.x, tw.z, Math.max(p.own ? k.hx : TEE_APRON.x, k.rz) + 3);
   }
   // A bunker's lip and face are sharper than the 1 m land holds, so each gets
   // a 0.25 m patch too (the virtual golfer took about a stroke more per
   // bunker on a frozen Midwest before they had one).
-  for (const b of h.bunkers) { surfaces.sand.push([ovalRing(h, b)]); const bw = h.toWorld(b); patchAt(bw.x, bw.z, Math.max(b.rx, b.rz) * 1.35 + 4); }
+  for (const b of h.bunkers) { surfaces.sand.push([ovalRing(h, b)]); const bw = h.toWorld(b); patchAt(bw.x, bw.z, (hazardHasShape(b) ? outlineReach(b) : Math.max(b.rx, b.rz)) * 1.35 + 4); }
   for (const c of h.collections || []) surfaces.fairway.push([ovalRing(h, c)]);
   for (const p of h.ponds) water.push({rings: [ovalRing(h, p, 128)], level: p.level, kind: p.large ? 'lake' : 'pond'});
   const tees = Object.entries(h.tees).map(([set, t]) => { const q = h.toWorld(t); return {x: r2(q.x), z: r2(q.z), set: {blue: 'back', white: 'middle', red: 'front'}[set] || set}; });
@@ -153,7 +158,7 @@ export function freezeWorld(w, {name = 'Frozen course', onStep = () => {}} = {})
    const x = x0 + i * R, z = z0 + j * R, k = w.surface(x, z);
    const g = GROUND_KINDS.indexOf(k);
    if (g >= 0 && k !== 'path' && k !== 'road') kinds[j * rx + i] = g + 1;
-   else if (k === 'sand') { const n = w.nearest(x, z); if (!n.h.bunkers.some(b => { const v = n.p; const d = Math.hypot((v.x - b.x) / (b.rx + 1.5), (v.z - b.z) / (b.rz + 1.5)); return d < 1.6; })) kinds[j * rx + i] = SAND; }
+   else if (k === 'sand') { const n = w.nearest(x, z); if (!n.h.bunkers.some(b => { const v = n.p; if (hazardHasShape(b)) return outlineMetric(b, v.x, v.z, 1.5) < 1.6; const d = Math.hypot((v.x - b.x) / (b.rx + 1.5), (v.z - b.z) / (b.rz + 1.5)); return d < 1.6; })) kinds[j * rx + i] = SAND; }
   }
   if (j % 64 === 0) onStep('The landscape\'s ground', .4 + .4 * j / rz);
  }
@@ -175,7 +180,7 @@ export function freezeWorld(w, {name = 'Frozen course', onStep = () => {}} = {})
  return {type: 'built', name, landscape: s.biome, designer: 'classic', halfX: w.halfX, halfZ: w.halfZ,
   fringe: s.fringe, semiRough: s.semiRough, sea: w.bio.sea ? {level: w.waterLevel} : null,
   land, patches, surfaces, water, creeks, holes, trees: new Float32Array(trees), treeKinds: kindsOf,
-  credits: [], source: {kind: 'generated'}, from: {seed: s.seed, settings: {...s}, generator: w.settings.generator ?? null}, picture: null,
+  credits: [], source: {kind: 'generated'}, from: {seed: s.seed, settings: {...playerSettings(s)}, generator: w.settings.generator ?? null}, picture: null,
   // Its mowing (26 November 2026), only where it is not every course's:
   // a course mown as the defaults is the file it was before.
   ...(mownAs(s) ? {mowing: mownAs(s)} : {})};

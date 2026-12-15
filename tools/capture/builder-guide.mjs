@@ -12,6 +12,9 @@
 // (bench/courses/worthington-builder.fairway-draft, made by Build it for me on
 // Worthington Country Club: bench/shots/build-for-me.mjs with BFM_DRAFT set);
 // `--draft <file>` names another. It goes online for nothing.
+//
+//   node tools/capture/builder-guide.mjs --only generate-draw,generate,generate-layout
+//                                         one screen or a few (names as the files are)
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +24,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const OUT = path.join(ROOT, 'docs', 'builder-guide');
 const argv = process.argv.slice(2), opt = n => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : null; };
 const DRAFT = path.resolve(ROOT, opt('draft') ?? 'bench/courses/worthington-builder.fairway-draft');
+// `--only home,generate` retakes the named screens alone (the others are not
+// written); asked only for the start and door 1's screens, it stops before door 2.
+const ONLY = opt('only')?.split(',') ?? null;
 if (!fs.existsSync(path.join(ROOT, 'dist', 'builder.html'))) throw Error('No dist/builder.html: npm run build first.');
 if (!fs.existsSync(DRAFT)) throw Error(`No draft at ${DRAFT}: make one with bench/shots/build-for-me.mjs (BFM_DRAFT), or pass --draft.`);
 fs.mkdirSync(OUT, {recursive: true});
@@ -47,6 +53,7 @@ page.on('dialog', d => d.accept());
 const idle = () => page.waitForFunction(() => document.querySelector('.cb-busy')?.hidden !== false, null, {timeout: 300000});
 // A screenshot as a WebP (quality .82), through a canvas in a second page.
 async function shot(name, clip = null) {
+ if (ONLY && !ONLY.includes(name)) return;
  await page.waitForTimeout(500);
  const png = await page.screenshot(clip ? {clip} : {});
  const webp = await conv.evaluate(async b64 => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); return c.toDataURL('image/webp', .82).split(',')[1]; }, png.toString('base64'));
@@ -57,6 +64,41 @@ async function shot(name, clip = null) {
 await page.goto(pathToFileURL(path.join(ROOT, 'dist', 'builder.html')).href);
 await page.getByRole('button', {name: /Generate a real life course/}).waitFor();
 await shot('home');
+// Door 1, Generate and modify (piece 6, part 6, 11 December 2026): the
+// drawing screen with an S drawn through the whole course (`generate-draw`),
+// the course grown from it with the line saying how closely it followed
+// (`generate`), and the Course layout row with the drawing's thumbnail
+// (`generate-layout`). Then back to the start for door 2.
+await page.getByRole('button', {name: /Generate and modify a course/}).click();
+{
+ const draw = page.locator('button[id$="-draw"]').first();
+ await draw.scrollIntoViewIfNeeded(); await draw.click();
+ const cv = page.locator('#layoutDrawCanvas'); await cv.waitFor();
+ const b = await cv.boundingBox(), P = [[.15, .15], [.85, .15], [.85, .5], [.15, .5], [.15, .85], [.85, .85]];
+ await page.mouse.move(b.x + P[0][0] * b.width, b.y + P[0][1] * b.height); await page.mouse.down();
+ for (const [x, y] of P.slice(1)) await page.mouse.move(b.x + x * b.width, b.y + y * b.height, {steps: 14});
+ await page.mouse.up();
+ await shot('generate-draw');
+ await page.locator('#layoutDrawSheet').getByRole('button', {name: 'Done', exact: true}).click();
+ await page.locator('.cb-sheet .cb-row').first().getByRole('button', {name: 'Generate course'}).click();
+ await page.waitForFunction(() => { const r = document.querySelector('.cb-sheet .cb-row'); return r && !r.children[1].disabled; }, null, {timeout: 300000}); await idle();
+ // A taller page for this one, so the line under the picture shows.
+ await page.setViewportSize({width: 1440, height: 1240});
+ await page.evaluate(() => window.scrollTo(0, 0)); await page.locator('.cb-sheet').evaluate(e => { e.scrollTop = 0; });
+ await shot('generate');
+ await page.setViewportSize({width: 1440, height: 900});
+ const row = page.locator('.cb-field', {has: page.locator('button[id$="-draw"]')}).first();
+ await row.scrollIntoViewIfNeeded();
+ const r = await row.boundingBox();
+ await shot('generate-layout', {x: Math.max(0, r.x - 24), y: Math.max(0, r.y - 60), width: Math.min(720, 1440 - Math.max(0, r.x - 24)), height: Math.min(360, 900 - Math.max(0, r.y - 60))});
+}
+if (ONLY && ONLY.every(n => ['home', 'generate-draw', 'generate', 'generate-layout'].includes(n))) {
+ await browser.close();
+ if (errors.length) { console.error('errors:', errors.join(' | ')); process.exit(1); }
+ console.log('done (--only): docs/builder-guide/'); process.exit(0);
+}
+await page.goto(pathToFileURL(path.join(ROOT, 'dist', 'builder.html')).href);
+await page.getByRole('button', {name: /Generate a real life course/}).waitFor();
 // Door 2, its first step: the course found by name (a golf course is taken
 // at once), the map round it, a box dragged round the course; then Build it
 // for me and its warning.

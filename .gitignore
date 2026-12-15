@@ -33,6 +33,8 @@ bench/lidar/
 # other people's data, for testing only.
 bench/courses/
 bench/meshy/
+# Hillshades and site-score heat maps of the land model, from tools/land-map.mjs.
+bench/land-map/
 
 # Reports, studies and saved sources are made for the owner and stay on this
 # machine (AGENTS.md, *What stays local*). They were

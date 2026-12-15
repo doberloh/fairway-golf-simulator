@@ -25,7 +25,7 @@ import {generateWorld} from '../src/course.js';
 import * as G from '../src/ground.js';
 
 const {FAR_SHADOW, FAR_SHADOW_PICK, REACH_FADE, EYE_LIFT, easeKeep, reachKeep, liftFor, farShadowFrame, farKeep,
- farShadowsIn, farShadowKey, CSM_SUN_LINE, EASE_TERM, farShadowPars, cascadeLines, farLightsText} = F;
+ farShadowsIn, farShadowKey, CSM_SUN_LINE, EASE_TERM, STEEP_TERM, STEEP_EDGES, farShadowPars, cascadeLines, farLightsText} = F;
 const worlds = {};
 const world = key => worlds[key] ??= generateWorld({seed: 'FAR-SHADOWS', biome: key, holes: 9});
 
@@ -40,6 +40,26 @@ test('the switches: one tap on, the ease on at A (the owner, 4 December 2026), t
  assert.deepEqual({...FAR_SHADOW.B}, {start: 200, end: 800, keep: .7, reach: 1});
  assert.equal(REACH_FADE, .8);
  assert.equal(EYE_LIFT, 4);
+ // The steep-face fade (piece 6, 9 December 2026: the Badlands' striped faces).
+ assert.equal(F.STEEP_FACE_FADE, true);
+ assert.deepEqual([...STEEP_EDGES], [.6, .85]);
+});
+
+// ---- The steep-face fade ----
+
+test('the steep-face fade: its exact text, no sun in it, whole on ground flatter than about 32 degrees, none on a wall', () => {
+ assert.equal(STEEP_TERM, ' * smoothstep( 0.60, 0.85, normalize( groundNormal ).y )');
+ assert.ok(!/directLight|geometryNormal|uniform/.test(STEEP_TERM), 'the slope alone: no sun, no new uniform');
+ // The factor as the shader works it, for a slope in degrees.
+ const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+ const factor = deg => ss(STEEP_EDGES[0], STEEP_EDGES[1], Math.cos(deg * Math.PI / 180));
+ // Flat and gentle ground (where the tree shadows lie): exactly 1.
+ for (let deg = 0; deg <= 31.5; deg += .25) assert.equal(factor(deg), 1, `slope ${deg}`);
+ // A formation's wall: no middle or far cascade shadow at all.
+ for (let deg = 53.2; deg <= 90; deg += .5) assert.equal(factor(deg), 0, `slope ${deg}`);
+ // Between, monotone.
+ let was = 1;
+ for (let deg = 31.5; deg <= 53.2; deg += .1) { const f = factor(deg); assert.ok(f <= was + 1e-12); was = f; }
 });
 
 // ---- The curves ----
@@ -122,7 +142,7 @@ test('the one gap in "near is untouched": the nearest cascade is cut by view dep
 
 const stock = T.ShaderChunk.lights_fragment_begin, csm = CSMShader.lights_fragment_begin, csmSkip = skipDarkPointLights(csm);
 const COMBOS = [];
-for (const ease of [false, true]) for (const tap of [false, true]) for (const from of [1, 2]) if (ease || tap) if (tap || from === 1) COMBOS.push({ease, tap, from});
+for (const ease of [false, true]) for (const tap of [false, true]) for (const from of [1, 2]) for (const steep of [false, true]) if (ease || tap || steep) if (tap || from === 1) COMBOS.push({ease, tap, from, steep});
 const count = (t, a) => t.split(a).length - 1;
 
 // A tiny preprocessor for the block B4 writes: which line each unrolled
@@ -145,15 +165,15 @@ test('CSM\'s sun line is there once in its real chunk, with and without the dark
  assert.equal(count(csm, CSM_SUN_LINE), 1);
  assert.equal(count(csmSkip, CSM_SUN_LINE), 1);
  assert.equal(count(stock, CSM_SUN_LINE), 0);
- for (const c of COMBOS) assert.throws(() => farLightsText(stock, c.ease, c.tap, c.from), /not found once/);
+ for (const c of COMBOS) assert.throws(() => farLightsText(stock, c.ease, c.tap, c.from, c.steep), /not found once/);
  assert.throws(() => farLightsText(csm + csm, true, false, 1), /not found once/);
- assert.equal(farLightsText(csm, false, false, 1), csm, 'both off: the chunk as it was');
+ assert.equal(farLightsText(csm, false, false, 1, false), csm, 'all off: the chunk as it was');
  assert.equal(farShadowPars(false, false), '');
 });
 
 test('every combination: the nearest cascade keeps three\'s line verbatim, nothing else in the chunk moves, the floodlights untouched', () => {
  for (const chunk of [csm, csmSkip]) for (const c of COMBOS) {
-  const name = JSON.stringify(c), out = farLightsText(chunk, c.ease, c.tap, c.from), want = cascadeLines(c.ease, c.tap, c.from);
+  const name = JSON.stringify(c), out = farLightsText(chunk, c.ease, c.tap, c.from, c.steep), want = cascadeLines(c.ease, c.tap, c.from, c.steep);
   // Which line each cascade runs.
   const start = out.indexOf('\n#if ( UNROLLED_LOOP_INDEX'), end = out.indexOf('#endif\n', start) + 7;
   assert.ok(start > 0 && end > start, `${name}: the block`);
@@ -162,6 +182,9 @@ test('every combination: the nearest cascade keeps three\'s line verbatim, nothi
   assert.equal(want[1].includes('sunOneTap('), c.tap && c.from === 1, `${name}: the middle cascade's taps`);
   assert.equal(want[2].includes('sunOneTap('), c.tap, `${name}: the far cascade's taps`);
   for (const l of want.slice(1)) assert.equal(l.includes(EASE_TERM), c.ease, `${name}: the ease`);
+  // The steep-face fade: in the middle and far cascades' lines when on, never in the nearest's.
+  assert.ok(!want[0].includes('groundNormal'), `${name}: the nearest cascade has no steep fade`);
+  for (const l of want.slice(1)) assert.equal(l.includes(STEEP_TERM), c.steep, `${name}: the steep fade`);
   // Undo the block: the chunk as it was, to the character.
   assert.equal(out.slice(0, start) + CSM_SUN_LINE + out.slice(end), chunk, `${name}: more than the one line moved`);
   // The spot lights' (floodlights') lines and the light-skip marker are untouched.
@@ -172,6 +195,7 @@ test('every combination: the nearest cascade keeps three\'s line verbatim, nothi
   const copies = new Set(want).size, thin = thinGroundShadow(out);
   assert.equal(count(thin, SHADOW_TOKEN + '*groundKeep'), 2 + copies, `${name}: B3's scaling`);
   if (c.ease) assert.ok(thin.includes(SHADOW_TOKEN + '*groundKeep' + EASE_TERM), `${name}: the two multiply`);
+  if (c.steep) assert.ok(thin.includes(SHADOW_TOKEN + '*groundKeep' + (c.ease ? EASE_TERM : '') + STEEP_TERM), `${name}: B3's token, the ease, then the steep fade`);
  }
 });
 
@@ -196,15 +220,17 @@ test('the declarations: after three\'s shadow chunk, three\'s getShadow never re
 test('the program key and the gate: only with cascades and a switch on', () => {
  assert.equal(farShadowsIn({USE_CSM: 1}), true, 'committed: one tap on');
  assert.equal(farShadowsIn({}), false, 'committed: nothing without cascades');
- assert.equal(farShadowsIn({USE_CSM: 1}, false, false), false, 'both off: nothing');
- assert.equal(farShadowKey(), '-farET1', 'the committed suffix');
- assert.equal(farShadowsIn({USE_CSM: 1}, true, false), true);
- assert.equal(farShadowsIn({USE_CSM: 1}, false, true), true);
- assert.equal(farShadowsIn({}, true, true), false);
- assert.equal(farShadowsIn(undefined, true, true), false);
- assert.equal(farShadowKey(true, false, 1), '-farE');
- assert.equal(farShadowKey(true, true, 1), '-farET1');
- assert.equal(farShadowKey(false, true, 2), '-farT2');
+ assert.equal(farShadowsIn({USE_CSM: 1}, false, false, false), false, 'all off: nothing');
+ assert.equal(farShadowKey(), '-farET1S', 'the committed suffix');
+ assert.equal(farShadowsIn({USE_CSM: 1}, true, false, false), true);
+ assert.equal(farShadowsIn({USE_CSM: 1}, false, true, false), true);
+ assert.equal(farShadowsIn({USE_CSM: 1}, false, false, true), true, 'the steep fade alone');
+ assert.equal(farShadowsIn({}, true, true, true), false);
+ assert.equal(farShadowsIn(undefined, true, true, true), false);
+ assert.equal(farShadowKey(true, false, 1, false), '-farE');
+ assert.equal(farShadowKey(true, true, 1, false), '-farET1');
+ assert.equal(farShadowKey(false, true, 2, false), '-farT2');
+ assert.equal(farShadowKey(false, false, 1, true), '-farS');
 });
 
 // ---- The ground program, every combination ----
@@ -212,7 +238,7 @@ test('the program key and the gate: only with cascades and a switch on', () => {
 const SRC = new URL('../src/', import.meta.url);
 // ground.js with GREENS_LIT_CODE as asked, importing a copy of far-shadows.js
 // with its switches as asked (tests/switched-off.mjs's way, two files).
-async function groundWith({ease = false, tap = false, from = 1, lit = false}) {
+async function groundWith({ease = false, tap = false, from = 1, steep = false, lit = false}) {
  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fairway-far-'));
  const flip = (text, a, b) => { assert.equal(text.split(a).length, 2, `"${a}" not once`); return text.replace(a, b); };
  // Each constant set from whatever its committed value is.
@@ -221,6 +247,7 @@ async function groundWith({ease = false, tap = false, from = 1, lit = false}) {
  far = set(far, /^export const FAR_SHADOW_EASE = (true|false);$/, `export const FAR_SHADOW_EASE = ${ease};`);
  far = set(far, /^export const FAR_CASCADE_ONE_TAP = (true|false);$/, `export const FAR_CASCADE_ONE_TAP = ${tap};`);
  far = set(far, /^export const ONE_TAP_FROM = \d;$/, `export const ONE_TAP_FROM = ${from};`);
+ far = set(far, /^export const STEEP_FACE_FADE = (true|false);$/, `export const STEEP_FACE_FADE = ${steep};`);
  const farAt = path.join(dir, 'far-shadows.js'); fs.writeFileSync(farAt, far);
  let g = fs.readFileSync(new URL('ground.js', SRC), 'utf8');
  g = flip(g, "from './far-shadows.js'", `from '${pathToFileURL(farAt).href}'`);
@@ -266,8 +293,8 @@ test('the ground: without cascades every combination is the build before\'s text
    // High, Ultra: the lights block, the declarations, the uniform, the key.
    const on = programOf(mod, w, {csm: true});
    assert.equal(on.s.vertexShader, offCsm.s.vertexShader, `${name}: the vertex moved`);
-   assert.equal(on.key, offCsm.key + farShadowKey(c.ease, c.tap, c.from), `${name}: the key`);
-   let lights = farLightsText(csmSkip, c.ease, c.tap, c.from);
+   assert.equal(on.key, offCsm.key + farShadowKey(c.ease, c.tap, c.from, c.steep), `${name}: the key`);
+   let lights = farLightsText(csmSkip, c.ease, c.tap, c.from, c.steep);
    if (lit) lights = thinGroundShadow(lights);
    const offLights = lit ? thinGroundShadow(csmSkip) : '#include <lights_fragment_begin>';
    let back = on.s.fragmentShader;
@@ -299,7 +326,15 @@ test('the real ground.js as committed (B3 on, one tap on, the ease on at A): no 
   assert.deepEqual(m.userData.farShadow.value.toArray(), farShadowFrame({pick: 'off'}));
  }
  const {m, s, key} = programOf(G, w, {csm: true});
- assert.equal(key, 'continuous-cartoon-ground-v89-farET1');
+ assert.equal(key, 'continuous-cartoon-ground-v89-farET1S');
+ // The steep fade's one name is in scope: ground.js's varying, declared before main.
+ const fs0 = s.fragmentShader, main0 = fs0.indexOf('void main()');
+ assert.ok(/varying vec3 groundPoint;varying vec3 groundNormal;/.test(fs0.slice(0, main0)), 'groundNormal declared at global scope');
+ const block = fs0.slice(fs0.indexOf('\n#if ( UNROLLED_LOOP_INDEX'));
+ // Cascades 1 and 2 only.
+ const end = block.indexOf('#endif\n') + 7;
+ assert.ok(!liveLine(block.slice(0, end), 0)[0].includes(STEEP_TERM), 'the nearest cascade: no steep fade');
+ for (const i of [1, 2]) assert.ok(liveLine(block.slice(0, end), i)[0].includes(STEEP_TERM), `cascade ${i}: the steep fade`);
  assert.equal(s.uniforms.sunFarEase, m.userData.farShadow, 'the ease uniform is the one renderer.js writes');
  assert.deepEqual(m.userData.farShadow.value.toArray(), farShadowFrame({pick: 'off'}), 'whole until the first frame writes it');
  assert.ok(s.fragmentShader.includes('float sunOneTap(') && s.fragmentShader.includes('sunFarKeep'));

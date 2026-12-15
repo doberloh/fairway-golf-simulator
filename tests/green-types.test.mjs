@@ -41,18 +41,43 @@ test('at 0% no green is raised or sunk, and the putting surface is untouched eit
  }
 });
 
-test('a false front falls away toward the fairway, and only at the front', () => {
+test('a false front falls away toward the fairway, and only at the front', t => {
  const on = generateWorld({...BASE, raisedGreens: 0, sunkenGreens: 0, falseFronts: 100, greenDifficulty: 50});
  const off = generateWorld({...BASE, raisedGreens: 0, sunkenGreens: 0, falseFronts: 0, greenDifficulty: 50});
+ const atEdge = [];
+ t.after(() => t.diagnostic(`the drop at the green's own front edge, by hole (not held): ${atEdge.join(' ')}`));
  for (let i = 0; i < on.holes.length; i++) {
   const h = on.holes[i], o = off.holes[i], reach = h.greenSize ?? 17;
-  // The very front of the green is lower with the false front than without it.
-  const front = {x: h.green.x, z: h.green.z - reach * .92};
-  if (greenDistance(h, front.x, front.z) > 0) continue;
-  const drop = greenContour(o, front.x, front.z) - greenContour(h, front.x, front.z);
-  assert.ok(drop > .2, `hole ${i + 1}: the front drops only ${drop.toFixed(2)} m`);
+  // The front lies on the green's own front (generator 144: every generated green
+  // is turned to its approach, a short one's up to 30 degrees off it, and the
+  // false front is laid in that turned frame; laying it on the approach's own
+  // heading, `greenFront`, is step 3b's and the line below reads it when set;
+  // course-plan.js greenContour). Read along that heading from the green's centre out to 8 m
+  // past its edge: the drop never falls back, never goes negative, and comes to
+  // more than 0.2 m. Until 144 one point, a fixed 92% of greenSize down the hole,
+  // was held to 0.2 m, and was off the green (so skipped) on 7 of these 9 holes at
+  // 143; the 2 it read passed by 0.05 and 0.03. The false front starts 74% of the
+  // way to the front and falls over 3.2 to 4.8 m, so on a small green it is about
+  // half done at the green's own edge: that figure is printed, not held.
+  const f = h.greenFront ?? h.greenTurn ?? 0, ux = Math.sin(f), uz = -Math.cos(f), c = h.green;
+  const drop = p => greenContour(o, p.x, p.z) - greenContour(h, p.x, p.z);
+  let a = 0, b = 60;
+  for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (greenDistance(h, c.x + ux * m, c.z + uz * m) < 0) a = m; else b = m; }
+  atEdge.push(`${i + 1}:${drop({x: c.x + ux * a, z: c.z + uz * a}).toFixed(2)}`);
+  let prev = 0, most = 0;
+  for (let r = 0; r <= a + 8; r += .25) {
+   const d = drop({x: c.x + ux * r, z: c.z + uz * r});
+   assert.ok(d >= -1e-9 && d >= prev - 1e-9, `hole ${i + 1}: the drop falls back at ${r} m (${d.toFixed(3)} after ${prev.toFixed(3)})`);
+   prev = d; most = Math.max(most, d);
+  }
+  assert.ok(most > .2, `hole ${i + 1}: the front drops only ${most.toFixed(2)} m`);
+  // Laid on the heading: two points mirrored across it read the same drop.
+  for (const s of [2, 4]) {
+   const p = {x: c.x + ux * a - uz * s, z: c.z + uz * a + ux * s}, q = {x: c.x + ux * a + uz * s, z: c.z + uz * a - ux * s};
+   assert.ok(Math.abs(drop(p) - drop(q)) < 1e-6, `hole ${i + 1}: the front is not laid on the approach (${drop(p).toFixed(3)} against ${drop(q).toFixed(3)} ${s} m either side)`);
+  }
   // The back of the green is not touched.
-  const back = {x: h.green.x, z: h.green.z + reach * .5};
+  const back = {x: c.x - ux * reach * .5, z: c.z - uz * reach * .5};
   assert.ok(Math.abs(greenContour(o, back.x, back.z) - greenContour(h, back.x, back.z)) < 1e-9);
  }
 });

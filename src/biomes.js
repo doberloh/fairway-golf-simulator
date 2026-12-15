@@ -1,5 +1,6 @@
 import {LANDSCAPES, REGIONS, currentKey} from './regions.js';
 import {turfLadder, FAIRWAY_LIGHT} from './turf-ladder.js';
+import {CARRY_REACH, CARRY_FWD_MAX} from './carry-ground.js';
 
 // EVERY BIOME IS ONE RECORD.
 //
@@ -55,8 +56,6 @@ const DEFAULTS = {
  ringMesas: false,
  // Far islets out of the sea (landscape-edge.js `isles`): how many; none unless asked.
  ringIslands: 0,
- // How far the router hops between holes on its long walk.
- hop: 58,
  // Scenery counts. Grass is blades, tufts are the near-field clumps.
  // `rockScale` and the blade fields are how big the scatter reads, not how
  // much of it there is. `bladeTint` null means take the biome's rough colour.
@@ -294,8 +293,10 @@ const TRAITS = {
   dust: true, spray: '#ead9a7', arid: true, treeDensity: 1.1, edgeCoast: true,
   cover: 'prairie', waterMurk: .8,
   // Marram on rumpled dune crests, heather on the settled ground behind.
-  // The Old Course and Chambers Bay: fairways 1.3 times as wide, holes routed
-  // out and back side by side (routing.js), and fairways that meet where
+  // The Old Course and Chambers Bay: fairways 1.3 times as wide, holes laid
+  // out and back side by side (the hole finder's pull toward a pair,
+  // `routeParallel`, hole-finder.js; routing.js until step 11 of piece 6),
+  // and fairways that meet where
   // they do (course.js shareFairways): a pair joined only where their
   // fairways run alongside for two thirds of their length (the far-landscape
   // goal), so a double fairway, never a crossbar. PLACED, all of it.
@@ -330,7 +331,7 @@ const TRAITS = {
  florida: {light: {shade: '#6fa0bf'},
   longGrass: {families: [['grassplume', 1, 1.3]], count: 1800, near: 20, leaf: '#5d8f45', accent: '#efe4c4'},
   farForest: {cover: .8, size: 10, colors: ['#3f7a35', '#4d8a3a', '#62983f']},
-  bank: '#aaad7a', ringLift: 0, ringFace: null, ringIslands: 5, hop: 155, shoreSand: true, mapWater: '#6eb8c0',
+  bank: '#aaad7a', ringLift: 0, ringFace: null, ringIslands: 5, shoreSand: true, mapWater: '#6eb8c0',
   coastal: true, sea: true, inlandWater: false, litter: false,
   // Teeth of the Dog: coral ironshore just above the beach.
   landform: {type: 'coral', low: 1.0, high: 3.4, kinds: {a: 'coral'}, gates: {a: {near: 3, ramp: 4}}},
@@ -816,12 +817,21 @@ const LAND = {
   rough: '#9a9868', rock: '#c8b8a4', sky: '#bed6ec', altitude: 750, temperature: 22, sun: 45, treeKind: 'pine',
   rockStyle: 'badlands', rockMoss: '#c8a050', treeDensity: .5, hills: {base: 30, severity: 60, reach: 80},
   ringLift: 34, ringFace: 'rock',
+  // FEWER FORMATIONS (generator 125; the owner, 8 December 2026, from pictures of three densities:
+  // "A-mid: fewer"): the landform's `from`/`to` .56/.64 (were .46/.54), so on land first the holes
+  // play the prairie between long ridges of formation -- about a third of a property, two thirds on
+  // seed FAIRWAY before -- and none has its search run again in a wider box (the finder's rung 4)
+  // on FAIRWAY or S1-S5, 9 or 18 holes; on W01-W40 8 courses of 80 do (the other land-first
+  // landscapes: 0 to 3), none with a hole pushed aside. .56/.64 is the density the owner was
+  // shown; .58/.66 does no better (10 of 80) and only .60/.68, the sparsest pictured, does (3):
+  // RESEARCH.md, generator 125. PLACED. The far ring (`ringCarve`) is its own record and keeps its
+  // density.
   // The far country is the same carving ten times coarser (landscape-edge.js
   // `ringRelief`), for the ring's rows to draw: tables with fluted scarps,
   // the White River's Wall, standing out of the prairie. PLACED.
   ringCarve: {tile: 7000, grid: 350, scale: 1300, from: .44, to: .5, spine: 900, slope: 1.2, concavity: .5, wander: 14, blur: 1,
    peakFrom: 90, peak: 1.3, cap: 110, capAt: .52, capScale: 1200, near: 140, far: 700},
-  landform: {type: 'badlands', tile: 1500, grid: 750, scale: 300, from: .46, to: .54, spine: 260, slope: 1.9, concavity: .5, wander: 14, blur: 1,
+  landform: {type: 'badlands', tile: 1500, grid: 750, scale: 300, from: .56, to: .64, spine: 260, slope: 1.9, concavity: .5, wander: 14, blur: 1,
    peakFrom: 44, peak: 1.7, cap: 50, capAt: .42, capScale: 320, sink: 12, routed: true, ledges: 2.2, ledge: .22, swale: 3, reach: 30,
    kinds: {a: 'rock', b: 'hardpan'}, gates: {a: {near: 14, ramp: 18}, b: {near: 10, ramp: 16}}},
   groundTints: {hardpan: '#c8b8a0', rock: '#c4b4a0'},
@@ -874,7 +884,10 @@ const LAND = {
   // so the far paint moves no more than floor.js NATIVE_CAP toward the leaf
   // (tests/carpet-wiring.test.mjs). PLACED.
   carpet: {rough: 'lawn', native: {kind: 'fescue', family: 'grasstallfescue', far: .4}, colonyShapes: 2},
-  stands: {...TRAITS.northeast.stands, edge: 95, wobble: 30, patch: .05, near: 70, spacing: 13, share: .8,
+  // `fill` (generator 131, stands.js STAND_FIELD): the woods set by the land come nearer play here
+  // than the rim did (95 m), where the dense open scatter leaves a broad crown less room, so 15% of
+  // the sites the rim would have planted were refused; asked for 18% more to hold the count. PLACED.
+  stands: {...TRAITS.northeast.stands, edge: 95, wobble: 30, patch: .05, near: 70, spacing: 13, share: .8, fill: 1.18,
    plants: [['whiteoak', .4], ['pinoak', .24], ['parkmaple', .24], ['parkpoplar', .05], ['norwayspruce', .03], ['parkelm', .04]]},
   plants: [['whiteoak', .3], ['pinoak', .2], ['parkmaple', .24], ['parkpoplar', .09], ['parkelm', .07], ['norwayspruce', .06], ['shrub', .04]],
   ui: {panel: 'rgba(14,32,20,.88)', a1: '#bbf7d0', a2: '#166534', hot: '#fde68a', soft: '#b6d4bc', onHot: '#0a1f10'},
@@ -1041,7 +1054,9 @@ const LAND = {
  // (the owner's photographs). Monterey's ground, sea and stacks. Planted from Meshy, the low
  // plants hand-built. Density and colours PLACED.
  calcoast: {cloudBanks: {cover: .18, size: .9, streaks: .2}, sea: true, edgeCoast: true, coastSeek: true, shoreSand: false, hills: {base: 16, severity: 45, reach: 50}, treeDensity: 1.6,
-  // Sandstone cliffs at the sea, the coast line just outside the eastern holes (course.js `cliffCoast`).
+  // Sandstone cliffs at the sea (course.js `cliffCoast`). Routed (old path; a range world), the coast
+  // line just outside the eastern holes (`coastSeek`, `offset`); land first since generator 126, a
+  // fixed line on the property's +x side with the same width, coves and flutes (land-shape.js).
   cliffCoast: {offset: 46, width: 11, cove: 24, flute: 3.5, ribs: 0},
   // Native: a dry gold between its rough and its long grass's accent, for the terraces'
   // bunchgrass (30 November 2026). PLACED.
@@ -1246,13 +1261,88 @@ const TERRAIN = {
  // stand behind them as the ring; the gorges and rock this had before put a
  // canyon under every hole.
  redwood: {landform: {type: 'steps', scale: 420, height: 7, steps: 2, riser: .16, from: .3, to: .85, ledge: 0, reach: 70,
-  kinds: {a: 'rock'}, gates: {a: gate(12, 12)}}, hills: {base: 22, severity: 26, reach: 75}},
+  kinds: {a: 'rock'}, gates: {a: gate(12, 12)}}, hills: {base: 22, severity: 26, reach: 75},
+  // LAND FIRST (piece 6, part 1, step 10, batch (a); generator 114; see
+  // Classic Parkland below). One broad river valley, not a network of draws:
+  // the widest spacing of the four and the broadest, softest floors (floor .25,
+  // blur 4), never a gorge; the strongest shelves (mix .6), the river's
+  // terraces being the landscape; no kettles on a floodplain. Every number
+  // PLACED, from the brief's first round and tools/land-map.mjs's hillshades
+  // (seed FAIRWAY, 18 holes), kept as drawn.
+  landFirst: true,
+  // The rumple off mown ground, all of it (Classic Parkland's). PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 11, spacing: 400, cell: 20, wander: 4, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .25, blur: 4, stretch: 1.6, along: 'z'},
+   shelves: {steps: 2, riser: .3, mix: .6},
+   hollows: null,
+   hills: .5, roll: .5,
+  }},
  // Hummocky moraine, kettles holding bog, an esker, granite breaking through.
  northwoods: {landform: {type: 'glacial', hummock: 7, cell: 160, chance: .5, radius: [25, 55], size: [4, 9], esker: 220, eskerHeight: 6, reach: 70,
-  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(10, 10), b: gate(10, 12)}}, groundTints: {native: '#8a8a50'}},
+  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(10, 10), b: gate(10, 12)}}, groundTints: {native: '#8a8a50'},
+  // LAND FIRST (generator 114; see Classic Parkland below). Moraine is chaotic
+  // more than valleyed: valleys shallower than Parkland's (10 m) and tighter
+  // (260 m), meltwater channels winding most of the four (wander 7), light
+  // shelves. Kettles are its character, but the recipe already scatters its
+  // own (chance .5 on a 160 m cell): the brief's hollows (chance .45, 2-4 m)
+  // pocked the hillshade with small round pits and 2.5% of the box held water,
+  // so they are fewer, broader and shallower (chance .3, 30-55 m, 1.5-3 m:
+  // 1.4% closed). Every number PLACED.
+  landFirst: true,
+  turfEase: 1,
+  relief: {
+   valley: {depth: 10, spacing: 260, cell: 20, wander: 7, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .12, blur: 3, stretch: 1, along: null},
+   shelves: {steps: 2, riser: .35, mix: .2},
+   hollows: {cell: 200, chance: .3, radius: [30, 55], size: [1.5, 3]},
+   hills: .5, roll: .5,
+  }},
  parkland: {landform: {type: 'glacial', hummock: 4, cell: 200, chance: .3, radius: [25, 50], size: [3, 6], esker: 260, eskerHeight: 3, reach: 70,
-  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 10), b: gate(12, 12)}}},
- southpines: {landform: {type: 'sandridges', scale: 240, height: 9, bare: .84, reach: 60, kinds: {a: 'waste'}, gates: {a: gate(12, 12)}}},
+  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 10), b: gate(12, 12)}},
+  // LAND FIRST (piece 6, part 1, step 6; generator 106): the land is made
+  // before any hole (land-shape.js `landModel`, from `relief` below) and the
+  // holes are found on it (hole-finder.js), course.js `layoutCourse`.
+  // `relief` is the landscape's feature layer, moved here from land-shape.js's
+  // table unchanged; its fields are explained there (*relief records*).
+  // Classic Parkland: broad connected valleys 6-12 m deep about 300 m apart,
+  // gentle two-step shelves on their sides, the recipe's kettles kept. Every
+  // number PLACED, tuned on tools/land-map.mjs's hillshades.
+  landFirst: true,
+  // How much of the land's small rumple (land-shape.js `micro`) is taken off
+  // where the grass is mown (course.js `turfMask`, generator 109): 1 is all of
+  // it, the broad shape kept, as a greenkeeper's fairway. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 11, spacing: 300, cell: 20, wander: 6, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .12, blur: 3, stretch: 1, along: null},
+   shelves: {steps: 2, riser: .35, mix: .45},
+   hollows: {cell: 260, chance: .35, radius: [30, 55], size: [1.5, 3]},
+   // At 1 the roll spread 19 m across the box against the valleys' 10 and hid
+   // them (first round 5); at .6, 12 m, beside them (first round 6); at .3 it
+   // sat well under them, and the course measured flatter than before land
+   // first (9.7 m between its low and high ground, tests/terrain-true, against
+   // 16.5 m; 11.3 m once the strip went, step 7). At .5 (generator 107): 12.5 m,
+   // the valleys still connected in the hillshade, 0.8% of the box closed.
+   hills: .5, roll: .5,
+  }},
+ southpines: {landform: {type: 'sandridges', scale: 240, height: 9, bare: .84, reach: 60, kinds: {a: 'waste'}, gates: {a: gate(12, 12)}},
+  // LAND FIRST (generator 114; see Classic Parkland above). The Sandhills roll
+  // more than they valley: the shallowest valleys of the four (9 m), barely a
+  // shelf (sand does not hold a terrace), no kettles. The brief's first round
+  // (floor .18, blur 3, roll .5) drew round knobs on wide flat floors, 63% of
+  // the box under 5% slope and 1.9% a good green site; with narrower, softer
+  // floors (.08, blur 4) and more of the base roll (.75) the floors roll, 60%
+  // and 2.6%. A round changing several together (spacing 260, floor .1,
+  // stretch 1.8 along z, hills .5, roll .6) was flatter still (77%, 0.9%).
+  // Every number PLACED.
+  landFirst: true,
+  // Pinehurst's fairways are mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 9, spacing: 280, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .08, blur: 4, stretch: 1, along: null},
+   shelves: {steps: 2, riser: .35, mix: .15},
+   hollows: null,
+   hills: .6, roll: .75,
+  }},
  // Desert Mountain: long, wide, joined granite ranges (`range`) with boulder-piled upper slopes,
  // the holes in the draws between them, rising close beside the play (reach 26 m); one big
  // mountain shaped on Superstition Mountain past the course (`ringMassif`); a rocky outcrop
@@ -1273,9 +1363,10 @@ const TERRAIN = {
   // "ours are far too grey. Work on color matching the landscapes to the rock props"). Was #8e7d6a.
   groundTints: {rock: '#b07a50'},
   hills: {base: 8, severity: 22, reach: 80}, ringLift: 900, ringMesas: false,
-  // The land rising toward the big mountain, and no bench round the holes (course.js `tilt`,
-  // `wideFade`; the owner, round 6). PLACED.
-  tilt: {height: 38, over: 1400}, wideFade: 130, pondShare: .37,
+  // The land rising toward the big mountain (`tilt`, the land model's since land first; the owner,
+  // round 6). PLACED. (`wideFade`, 130 m, eased the old path's bench round the holes; it went with
+  // the old path at step 11, 9 December 2026, as did every landscape's `hop`, the router's walk.)
+  tilt: {height: 38, over: 1400}, pondShare: .37,
   ringMassif: {at: 2200, length: 9000, face: 1400, back: 3500},
   // The big mountain is bare rock from its apron up (round 11 of the
   // surroundings rework; the owner, 13 November 2026, of scrub standing along
@@ -1284,7 +1375,26 @@ const TERRAIN = {
   // 270, the top of the talus. PLACED.
   farLine: 250,
   // About 1.5 holes in 18 tee off a rock outcrop (course.js, *Tees up on the rock*).
-  rockTees: .083},
+  rockTees: .083,
+  // LAND FIRST (generator 106; see Classic Parkland above). The ranges kept,
+  // broad washes as its valleys, draws running down the bajada (the tilt).
+  // Every number PLACED.
+  landFirst: true,
+  // The rumple off mown ground, all of it (see Classic Parkland). PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 10, spacing: 340, cell: 20, wander: 5, low: 0, line: .035, trunk: 1.3, h0: 1.3, floor: .15, blur: 3, stretch: 2.6, along: 'tilt'},
+   shelves: {steps: 2, riser: .3, mix: .3},
+   hollows: null,
+   // Broad washes (width .25): the fan between two is convex, so it reads as
+   // a rise a tee can stand on. At .12 their sides were too steep for a pad
+   // and only 5% of the land was a good tee site; stronger three-step shelves
+   // did not help (follow-up rounds 1-2).
+   wash: {scale: 260, width: .25, depth: 5},
+   // The roll and hills at half and .6, so the draws read against the tilt.
+   hills: .6, roll: .5,
+   rock: [.04, .2],
+  }},
  // Desert Resort: nearly flat, built ground -- a rare low knob, no washes, and the desert's pale
  // cobble starting short and hard where the watering stops. Grey limestone ranges behind (Earth
  // Magazine; RESEARCH). The first Desert Resort's recipe, a little broader (PLACED); it left at
@@ -1300,7 +1410,24 @@ const TERRAIN = {
   // And the range bare from 320 m over the course, as Desert Mountain's is
   // from 250 (round 11). PLACED.
   farLine: 320,
-  farPlants: [['creosote', .5], ['brittlebush', .2], ['dtmesquite', .3]]},
+  farPlants: [['creosote', .5], ['brittlebush', .2], ['dtmesquite', .3]],
+  // LAND FIRST (piece 6, part 1, step 10, batch (c); generator 116; see Classic Parkland above).
+  // Shallow broad draws standing for TPC Summerlin's barrancas, Desert Mountain's network numbers
+  // made shallower; no wash record (the recipe has no washes), no shelves or kettles on built
+  // ground. Its desert rules come with the switch by themselves: `CARRY.dresort` below (the nose:
+  // no lawn round the tees, the rough a rounded nose short of the fairway). Every number PLACED,
+  // from the brief's in-memory rounds: the first (hills .6, roll .5) read 6.1-10.3 m between the
+  // property's low and high ground against today's 14-17, so hills and roll went to 1 (12.3-16.8
+  // m, no worse in routing).
+  landFirst: true,
+  // A watered parkland on the desert floor, mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 7, spacing: 340, cell: 20, wander: 5, low: 0, line: .035, trunk: 1.3, h0: 1.3, floor: .2, blur: 3, stretch: 1, along: null},
+   shelves: null,
+   hollows: null,
+   hills: 1, roll: 1,
+  }},
  // Florida Palms: low and flat behind the beach, wet hollows for its lakes. The Florida
  // Flatwoods' lowland recipe, a little broader (PLACED); the Flatwoods left at the sign-off.
  // Pacific Northwest: Puget Sound's glacial ground, its hummocks a metre taller (PLACED, so the two
@@ -1331,36 +1458,242 @@ const TERRAIN = {
   // circles 9.4%). NOT CHOSEN, A: {link: 14, min: 4, reach: 13, level: .3, wobble: .5}, 5.4% -- one
   // patch a grove too, but the tree lines along the holes lost nearly all their native grass.
   groves: {link: 18, min: 3, reach: 14, level: .45, wobble: .4, scale: 18, fill: 900},
-  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 12), b: gate(2, 6)}}, hills: {base: 26, severity: 40, reach: 70}},
+  kinds: {a: 'rock', b: 'native'}, gates: {a: gate(12, 12), b: gate(2, 6)}}, hills: {base: 26, severity: 40, reach: 70},
+  // LAND FIRST (piece 6, part 1, step 10, batch (a)'s second sub-step; generator 115; see Classic
+  // Parkland above). The default landscape and the Challenge Course's. Drumlin fields drain in long
+  // parallel troughs, so the valleys are the deepest of batch (a) (14 m, toward this recipe's taller
+  // hills) and drawn long along z with the drumlins' grain (`hummockZ` 800 against `hummockX` 170),
+  // so cross valleys survive; outwash terraces as soft shelves; kettles a little deeper than
+  // Parkland's. Every number PLACED, from the brief's first round and tools/land-map.mjs's
+  // hillshades (seed FAIRWAY, 18 holes, and S1, 9 holes). Changed by eye and by the finder: the
+  // brief's stretch of 2 drew the troughs well, but S1's 9 lay in one broad trough 150 m across
+  // with drumlin ridges either side, no clean place for its holes, and the whole course needed its
+  // search box grown (rung 4); 1.1% of FAIRWAY's box closed. At 1.6 the grain still reads, no
+  // course on FAIRWAY or S1-S5 at 9 or 18 holes needs rung 4, at most one hole of a course rung 3,
+  // and 0.3% is closed. (Floor .1 and .12 with it, and stretch 1.8, ran through the finder with up
+  // to two rung-3 holes a course; spacing 260, h0 1.5, line .02 and a softer floor were only drawn:
+  // the flat valley floors barely moved.)
+  landFirst: true,
+  // A parkland fairway, mown smooth (Classic Parkland's). PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 14, spacing: 300, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .15, blur: 3, stretch: 1.6, along: 'z'},
+   shelves: {steps: 2, riser: .35, mix: .3},
+   hollows: {cell: 260, chance: .3, radius: [30, 60], size: [2, 4]},
+   hills: .5, roll: .5,
+  }},
  // California Coast: Monterey's marine terraces, a metre taller (PLACED, so the two differ while
  // both stand).
  // Seaside Links: the links region's dunes, a little broader (PLACED, so it differs from Scottish
  // Links while both stand).
  // Round 2 (the owner: "too smooth"; Bandon's and Chambers Bay's rough between holes, the owner's
  // photographs): taller dunes, smaller hummocks, a sharp rumple over all of it, more marram.
- seaside: {landform: {...TRAITS.links.landform, scale: 160, hummock: 22, height: 8, rugged: 1.6, marram: .38}},
+ seaside: {landform: {...TRAITS.links.landform, scale: 160, hummock: 22, height: 8, rugged: 1.6, marram: .38},
+  // LAND FIRST (generator 106; see Classic Parkland above). Dune ridges along
+  // the coast, slacks between them as the valleys, 4-10 m; hollows are more
+  // slacks. Every number PLACED.
+  landFirst: true,
+  // The rumple off mown ground at 0.6, not all of it (see Classic Parkland):
+  // a links fairway keeps some of its ripple. PLACED.
+  turfEase: .6,
+  relief: {
+   valley: {depth: 8, spacing: 220, cell: 20, wander: 4, low: 0, line: .035, trunk: 1.2, h0: 1.3, floor: .15, blur: 3, stretch: 2.6, along: 'z'},
+   hills: .4, roll: .35,
+   // A links lies low: the ground's base -2 m before the roll, hills, dunes
+   // and valleys stand on it (today 12, biomes.js `baseHeight` default), so
+   // most of it is 3-12 m above the sea; falling to the sea over 160 m.
+   baseHeight: -2, shore: 160,
+   shelves: {steps: 2, riser: .4, mix: .25},
+   // Stretched 2.6 along the coast with the valleys, so fewer (chance .2).
+   hollows: {cell: 200, chance: .2, radius: [25, 45], size: [1.5, 3]},
+   turn: Math.PI / 2,
+  }},
  calcoast: {landform: {type: 'steps', scale: 380, height: 13, steps: 3, riser: .18, from: .3, to: .85, ledge: .3, reach: 60,
   // Broad drifts of bunchgrass on the terraces (the owner, 30 November 2026, of Southern Pines, Mountain
   // and California Coast: "add to all three"): the recipe's channel b drift, a 110 m noise, its scattered
   // trees thinned in it (landforms.js `steps`); 4.0% of the property (NATIVE-ON-THREE.md section 2).
   // PLACED: .65, the gate (Parkland's channel b gate).
-  drift: .65, kinds: {a: 'rock', b: 'native'}, gates: {a: gate(10, 10), b: gate(12, 12)}}},
- // Mountain: the Rockies' crags, a little lower and gentler round the holes (PLACED, and apart from the
- // Rockies' own while both stand).
- mountains: {landform: {type: 'crags', scale: 320, height: 62, steps: 4, from: .45, cluster: .42, scree: true, reach: 120, jag: .55,
+  drift: .65, kinds: {a: 'rock', b: 'native'}, gates: {a: gate(10, 10), b: gate(12, 12)}},
+  // LAND FIRST (piece 6, part 1, step 10, batch (d); generator 126; see Classic Parkland above; the
+  // owner, 8 December 2026: "A: Yes: a fixed cliff line, holes drawn to it"). The sea and its cliff
+  // are the land model's coast on the box's +x side (land-shape.js, the cliff branch: the routed
+  // cliff's width, coves and flutes on a fixed line), not a line following the eastern holes
+  // (`coastSeek`, old path only); the finder's W_SHORE draws holes to run along it. Marine terraces:
+  // the recipe's own three 13 m steps carry the relief, so the valleys are moderate (9 m) with broad
+  // treads (floor .2) and soft wave-cut benches (shelves mix .4); no grain (the gulches run to the
+  // sea, along x, which the model cannot stretch, as Hawaiian Resort); no hollows; hills and roll at
+  // batch (a)'s half. `setback`: metres the hole finder's keep-off line stands inside the cliff's top,
+  // so every corridor disc ends 24 m short of it and the face, painted rock, keeps rock's gate from
+  // play. Every number PLACED (RESEARCH.md, generator 126).
+  landFirst: true,
+  // THE VIEW TO THE SEA (generator 129; the owner, 8 December 2026: "A: Yes: holes closer to the edge
+  // and no trees between a coast hole and the cliff"): a hole any point of which comes within
+  // `seaView` m of the cliff's top is a coast hole, and nothing above low cover stands between it and
+  // the edge along its whole length, wherever it is within 150 m of the top (generator 130;
+  // course.js). PLACED.
+  seaView: 60,
+  // A links-like cliff-top course mown smooth (Pebble Beach's). PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 9, spacing: 340, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .2, blur: 3, stretch: 1, along: null},
+   shelves: {steps: 2, riser: .3, mix: .4},
+   hollows: null,
+   hills: .5, roll: .5,
+   // Generator 129 (the owner: "holes closer to the edge"): `setback` 0 (was 10), so a corridor
+   // may come within 14 m of the cliff's top (the finder's keep-off line, `25 - width + setback`);
+   // and a bench along the top (`bench`: the relief taken away within 40 m of the top, back by
+   // 200 m; land-shape.js) that the finder's scoring likes. PLACED (RESEARCH.md, generator 129).
+   setback: 0, coastIn: 200, bench: [40, 200],
+  }},
+ // Mountain: the Rockies' crags, a little lower than the Rockies' own (PLACED, and apart from them
+ // while both stand); routed, they were gentler round the holes, faded within `reach`.
+ mountains: {landform: {type: 'crags', scale: 320, height: 62, steps: 4, from: .45, cluster: .46, scree: true, reach: 120, jag: .55,
   // MEADOWS ON THE THIRD GROUND SLOT, rock and scree kept (the owner, 30 November 2026: "add to all
   // three", then "add the third slot, keep the scree"): native grass where a 110 m noise passes
   // `meadow`, where the slope eases and off the crags (landforms.js `crags`; LANDSCAPE_RESEARCH:
   // "meadow where the slope eases"); 3.3% of the property (NATIVE-ON-THREE.md section 8). PLACED:
   // .6, the gate (Parkland's native gate).
   meadow: .6,
-  kinds: {a: 'rock', b: 'scree', c: 'native'}, gates: {a: gate(14, 18), b: gate(10, 14), c: gate(12, 12)}}, hills: {base: 60, severity: 150, reach: 90}},
+  // THE CRAG WALLS ARE THE HOLE FINDER'S NO-GO FIELD (generator 128, land first; landforms.js
+  // `cragWallOf`): the crags' lift from 2 m, all of it by 12 m (the Badlands' formations' numbers).
+  // PLACED. And the crags a little sparser (`cluster` .46, was .42). With the walls read with room
+  // (`wallReach`, below) every density from .42 searched none of FAIRWAY and S1-S5 twice (the
+  // finder's rung 4), but at .42 two of those boxes were 64-70% wall; .46 keeps them under 63% and
+  // searches 9 of 80 fresh courses twice (.42: 11; .50: 5) (RESEARCH.md, generator 128). PLACED.
+  walls: [2, 12],
+  // The walls' foot read with room: the tallest lift within 24 m (landforms.js `cragWallOf`), so a
+  // hole's corridor (its line kept off the field) stays off the first riser. PLACED.
+  wallReach: 24,
+  kinds: {a: 'rock', b: 'scree', c: 'native'}, gates: {a: gate(14, 18), b: gate(10, 14), c: gate(12, 12)}}, hills: {base: 60, severity: 150, reach: 90},
+  // LAND FIRST (piece 6, part 1, step 10, batch (d), the last; generator 128; see Classic Parkland
+  // above; the owner, 8 December 2026: "A: Yes: full cliffs, holes on the valley floors along their
+  // feet"). On the old path the crags were faded flat within `reach` 120 m of every corridor; here
+  // they stand at full height everywhere and the finder keeps the holes on the valley floors between
+  // them (their wall share, `walls`, through `rangeShareOf`), most along their feet (its hug). The
+  // hills are cut hard (.14: the region's hills at full strength rise 79 m, against the finder's 10
+  // m climb cap), so the relief is the crag walls and the valley network: Badlands' 11 m valleys 260
+  // m apart with broad floors, no shelves (the crags carry their own terraces), no hollows. Every
+  // number PLACED (RESEARCH.md, generator 128).
+  landFirst: true,
+  // A mountain course's fairways mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 11, spacing: 260, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .25, blur: 3, stretch: 1, along: null},
+   shelves: null,
+   hollows: null,
+   hills: .14, roll: .3,
+   rock: [.04, .2],
+  }},
  // Prairie and Sand Hills: the Sand Hills' dunes, a touch broader and lower (PLACED, and apart from
  // the Sand Hills' own while both stand).
  prairie: {landform: {type: 'dunes', scale: 260, hummock: 50, height: 13, marram: .5, heather: 0,
-  kinds: {a: 'native'}, gates: {a: gate(9, 14)}}, hills: {base: 24, severity: 18, reach: 70}},
+  kinds: {a: 'native'}, gates: {a: gate(9, 14)}}, hills: {base: 24, severity: 18, reach: 70},
+  // LAND FIRST (generator 114; see Classic Parkland above). Seaside Links'
+  // network, deeper (the Sand Hills stand taller than a links), the interdune
+  // swales running WITH the dune crests: the recipe draws its crests along x
+  // (landforms.js `dunes`), so the recipe is turned a quarter (`turn`) and the
+  // valleys stretched along z with it. No shelves (dunes have none); a few
+  // blowout and wet-meadow hollows, Seaside's slacks a little more. The roll
+  // between Parkland's and Seaside's: the dunes carry the relief, but this is
+  // inland ground at the usual base height. Every number PLACED.
+  landFirst: true,
+  // A Sand Hills fairway keeps some of its ripple, as Seaside Links' does
+  // (Seaside's value, the owner's pick kept there). PLACED.
+  turfEase: .6,
+  relief: {
+   valley: {depth: 12, spacing: 240, cell: 20, wander: 4, low: 0, line: .035, trunk: 1.2, h0: 1.3, floor: .15, blur: 3, stretch: 2, along: 'z'},
+   shelves: null,
+   hollows: {cell: 220, chance: .25, radius: [25, 45], size: [1.5, 3]},
+   hills: .5, roll: .4,
+   turn: Math.PI / 2,
+  }},
  flpalms: {landform: {type: 'lowland', scale: 380, levee: 1, hollow: 1.2, swamp: .5, reach: 50, kinds: {a: 'native'}, gates: {a: gate(12, 12)}},
-  hills: {base: 5, severity: 6, reach: 60}, baseRoll: .25},
+  hills: {base: 5, severity: 6, reach: 60}, baseRoll: .25,
+  // LAND FIRST (piece 6, part 1, step 10, batch (b); generator 116; see Classic Parkland above).
+  // Dead flat behind the beach (the recipe's USDA MLRA 131A, about 5 m of local relief at the
+  // most, is the ceiling): shallow broad sloughs for valleys, no shelves, broad wet hollows under a
+  // metre and a half for its lakes. The sea on one side comes from the record (`edgeCoast`, not
+  // `coastal`: land-shape.js lays the coast, the hole finder keeps holes off its fall). Every
+  // number PLACED, from the brief's in-memory rounds: valley depths 3 and 2.5 routed no better and
+  // spread more; hills and roll HALVED from batch (a)'s 1 (inland of the coast's fall the land
+  // model read 3.5-5.8 m at 1, 2.2-3.7 m at .5, against Classic Parkland's 6.1-13.9 m). Near play
+  // the coast's fall and the holes' own shaping count for more than the roll.
+  landFirst: true,
+  // Sawgrass and Seminole are mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 1.5, spacing: 360, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .3, blur: 4, stretch: 1, along: null},
+   shelves: null,
+   hollows: {cell: 240, chance: .35, radius: [30, 70], size: [.5, 1.2]},
+   hills: .5, roll: .5,
+  }},
+ // Hawaiian Resort: no recipe of its own (TRAITS.midwest's prairie under TRAITS.hawaii's hills);
+ // this entry carries only its land-first record. LAND FIRST (piece 6, part 1, step 10, batch (c);
+ // generator 116; see Classic Parkland above): Kapalua's green slopes cut by gulches -- deep valleys
+ // with narrow floors and soft benches on their sides (Classic Parkland's steps at the Pacific
+ // Northwest's mix). No grain: the gulches run toward the sea in life, along x, which the land
+ // model cannot stretch valleys along (land-shape.js `along`: 'z' or 'tilt' only). Every number
+ // PLACED, from the brief's in-memory rounds: valley depth 12 left two or three holes of three
+ // 18-hole courses on the finder's rung 3, depth 10 one; hills .4 routed worse and .65 sent S5's 18
+ // holes to three rung-3 holes, so batch (a)'s .5 stands. At generator 116 (roll .5 too) the land
+ // came out at about 0.6 of the routed course's spread (13-24 m against 27-32 m).
+ // BOLDER (generator 118; the owner, 7 December 2026, on the work page: "B: Bolder: raise it toward
+ // the old height, and show me again"). The routed course's height came from the base roll and the
+ // hills at full strength; land first had halved both. The roll adds height with the least climb
+ // inside one hole (its fastest wave rises 8.4 m in 262 m at 1, against the hills' 16 m in 127 m
+ // that sent .65 to rung 3), and deeper valleys hold their holes when they lie further apart. So
+ // `roll` 1 (the routed course's), the valleys 12 m deep and 420 m apart (were 10 and 320); hills
+ // and shelves kept. Fourteen records were tried in memory (RESEARCH, *Hawaiian Resort bolder
+ // (generator 118)*: roll .75 to 1.3, hills .55 and .65, valleys 10-13 m deep 320-480 m apart,
+ // shelves .3 and .45) against the session's rule of 7 December 2026 (PLACED): a median at least
+ // about 24.5 m at 9 holes and 22 at 18 on FAIRWAY and S1-S5; no rung 4 on those 12; on 80 fresh
+ // courses (W01-W40 at 9 and 18 holes) rung 4 on no more than 116's 3, two rung-3 holes on about 20
+ // at most; then the fewest blind and high tees. This one: 20.3-27.8 m (medians 24.7 at 9 holes,
+ // 22.7 at 18, against 116's 20.8 and 17.7); rung 4 on 3 of the 80, two rung-3 on 17 (116: 3 and
+ // 11); 26 blind or high tee shots on the 12 (116: 31). THE OLD HEIGHT IS NOT REACHED (the routed
+ // 27-32 m): the hole finder lets a hole climb at most 10 m above its tee, and bolder land spent
+ // that cap in more fallback holes and more blind and high tees. PLACED.
+ hiresort: {
+  landFirst: true,
+  // A resort fairway, mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 12, spacing: 420, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .15, blur: 3, stretch: 1, along: null},
+   shelves: {steps: 2, riser: .35, mix: .3},
+   hollows: null,
+   hills: .5, roll: 1,
+  }},
+ // The Badlands: its recipe lives in its LAND record (`landform` 'badlands', above); this entry
+ // carries only its land-first record. LAND FIRST (piece 6, part 1, step 10, batch (d); generator
+ // 125; see Classic Parkland above). On the old path the holes were routed round the formations
+ // (routing.js, `formationShareOf`) and the formations sunk into the prairie near each hole
+ // (`sinks`). Here the land model stands them at full height everywhere, and the hole finder keeps
+ // the holes off them through the field it already reads (landforms.js `rangeShareOf`, now the
+ // formations' share), so the holes play the prairie between and most run along their feet; the
+ // model hands course.js the recipe without `sinks` (land-shape.js). The prairie tables are gentle
+ // ground: the relief is the formations', so the draws between are broad-floored (the White
+ // River's), no shelves (the formations carry their own ledges), no kettles; hills and roll at .3,
+ // under batch (a)'s half, so the draws read against the roll. `rock` is the default threshold on
+ // the share (the carving about 3 m high to 5 m), written out. Every number PLACED, from in-memory
+ // rounds on FAIRWAY and S1-S5 at 9 and 18 holes (8 December 2026; RESEARCH.md, generator 125):
+ // the first guess (valleys 8 m deep 340 m apart, hills and roll .5) and every relief tried left
+ // the hole finder about where it was -- 12 to 17 rung-3 holes over six 18-hole courses and
+ // FAIRWAY's 18 on rung 4 -- because the formations close about two thirds of the box on that
+ // seed; the relief cannot open it. So fewer formations stand (the LAND record's `from`/`to`, the
+ // owner's pick "A-mid: fewer", 8 December 2026), and with them this record (valleys 11 m, 260 m
+ // apart) leaves none of those twelve courses searched twice (rung 4). Hills .2 with roll .3 sent
+ // S4's 18 to it.
+ badlands: {
+  landFirst: true,
+  // The prairie fairway mown smooth (Classic Parkland's). PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 11, spacing: 260, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .2, blur: 3, stretch: 1, along: null},
+   shelves: null,
+   hollows: null,
+   hills: .3, roll: .3,
+   rock: [.04, .2],
+  }},
  // Napa's valley floor between the Mayacamas and the Vaca ranges: alluvial
  // and gentle, the ranges standing 600-800 m over it at the horizon (the
  // Napa Valley Vintners' guide: 30 mi by up to 5 mi, Atlas Peak 2,663 ft).
@@ -1372,8 +1705,62 @@ const TERRAIN = {
  // not a bluff. The marsh platform stands 1.9 m up -- above the beach band
  // (course.js BEACH_RISE and its fade), or every marsh would read as sand --
  // where the real one floods at every high tide. PLACED.
- lowgulf: {landform: {type: 'lowland', scale: 300, levee: 1, hollow: 1, swamp: .46, reach: 50, kinds: {a: 'native'}, gates: {a: gate(12, 12)},
-  tide: {marsh: 1.9, bed: -2, scale: 260, width: .028}},
+ // THE MARSH, LAND FIRST (generator 117; piece 6, part 1, step 10): `tide.from`/`tide.to` are the
+ // marsh's own thresholds on the swamp's noise (landforms.js `tideMarshOf`), one field for the level,
+ // the paint, the creeks and the trees, and the hole finder's ground no hole may take
+ // (`rangeShareOf`): the holes keep out of the marsh and many run along its edge (the default of the
+ // owner's open question; no hole plays over marsh). `tide.core`: the share of the marsh from which
+ // a creek may be cut, so creek water stands back from the marsh's edge. PLACED, tuned on this field
+ // (seeds FAIRWAY, S1-S5 and LC-a at 9 and 18 holes, 7 December 2026) toward the brief's targets:
+ // ground closed to holes a fifth to two fifths of the search box (21.6-38.3%), the marsh at least 8%
+ // of the property (at the tide line, 1.5-2.3 m: 7.6-16.5%; tests/terrain-true's seed LC-a 9.6%), no
+ // hole on fallback rung 4, nothing in play under 0.9 m. Six settings were tried (RESEARCH.md,
+ // generator 117): .6/.7 left LC-a's marsh at 7.9%; .6/.66 and .58/.66, and .6/.7 with core .7, each
+ // sent one course to rung 4 (a knife edge: the finder is that sensitive to the marsh's rim);
+ // .59/.69 left a play point under 0.3 m; .6/.68 with core .5 two under 0.9 m. .6/.68 with core .7
+ // met every target.
+ // GENERATOR 119 (the owner on the pictures, 7 December 2026: "More marsh among the holes, closer to
+ // play", and of the creeks: "rougher edges and be less circular"). Three record changes, every
+ // number PLACED (RESEARCH.md, generator 119, has the trials):
+ //  - `gates.a` 12 + 12 -> 0 + 4: the cordgrass now comes up to the hole's corridor (from its edge,
+ //    full 4 m out) instead of 12-24 m short of it, where the marsh is;
+ //  - `tide.paint` .5: the high marsh, the cordgrass on the ground just above the marsh (the same
+ //    noise from .5 where the marsh starts at .6), not laid level and not closed to the holes, so
+ //    it reaches in among them and no hole moves for it;
+ //  - `tide.creeks`: tidal creeks that wander, break into open runs narrowing to their heads, carry
+ //    rough banks and hang branches off their trunks (landforms.js `lowland`), in place of the 117
+ //    contour lines.
+ // The marsh itself (from, to, core) is 117's: a finer noise for fingers of marsh, and lower
+ // thresholds, sent more courses to the finder's rung 4.
+ // GENERATOR 120 (the owner on the 119 pictures, 7 December 2026: "The "main sections" of the creeks
+ // look good without all of the whispy off shoots. There are still some sharp edges on the shore in
+ // some of the pictures. Smooth those out slightly"). The trunks (scale, width, warp, breaks) are
+ // 119's; PLACED (RESEARCH.md, generator 120):
+ //  - no branches (`reach` 0; `branchScale`/`branchWidth` gone);
+ //  - a run ends blunt at its own width (`endCut` .03) instead of tapering to a thread, and water
+ //    narrower than `minWidth` .014 is not drawn: thin water removed, never widened;
+ //  - the banks a little smoother: `bank` .35 -> .3 over 12 m (was 8), and a longer, gentler bank
+ //    (`profile` .3, was .45), so the waterline the ground's grid draws lies on a slope.
+ lowgulf: {landform: {type: 'lowland', scale: 300, levee: 1, hollow: 1, swamp: .46, reach: 50, kinds: {a: 'native'}, gates: {a: gate(0, 4)},
+  tide: {marsh: 1.9, bed: -2, scale: 260, width: .028, from: .6, to: .68, core: .7, paint: .5,
+   creeks: {scale: 150, width: .03, warp: .18, warpScale: 40, breakScale: 240, breakAt: .33, taper: .25, bank: .3, bankScale: 12, reach: 0, endCut: .03, minWidth: .014, profile: .3,
+    inland: {scale: 300, at: .3, valley: [1.5, 4], clear: [8, 4]}}}},
+  // LAND FIRST (piece 6, part 1, step 10; generator 117; see Classic Parkland above). The hammock
+  // ground between the marsh is nearly flat and must stay shallow: it stands only 4 m up
+  // (`baseHeight`), and on a `sea` landscape anything under 0 is sea and under 0.9 m reads as sand,
+  // which the finder cannot see; with valleys 2 m deep the land's low ground stays the marsh platform
+  // (the brief's proxy). No shelves, no hollows (the marsh is the low ground); hills and roll at 1,
+  // the land's spread already about today's. No rivers or creeks of its own (no `inlandWater`): the
+  // tidal creeks are the recipe's. Every number PLACED, from the brief's in-memory rounds.
+  landFirst: true,
+  // Harbour Town's fairways are mown smooth. PLACED.
+  turfEase: 1,
+  relief: {
+   valley: {depth: 2, spacing: 340, cell: 20, wander: 5, low: 0, line: .03, trunk: 1.4, h0: 1.3, floor: .3, blur: 4, stretch: 1, along: null},
+   shelves: null,
+   hollows: null,
+   hills: 1, roll: 1,
+  },
   // The bed 2 m down, about the coast's tidal range. The sea shader paints
   // shallow sea as a pale sandy shelf (renderer.js WATER_EDGES), and in the
   // first pictures the creeks read as sand: `seaShelf` turns it toward dark
@@ -1383,6 +1770,132 @@ const TERRAIN = {
   // ground shader's beach band). PLACED.
   hills: {base: 3, severity: 4, reach: 60}, baseRoll: .2, baseHeight: 4, sea: true, lakeWaves: true, seaShelf: [.2, .26, .2, .55], beachTint: '#4f4838'},
 };
+// THE GROUND BETWEEN THE TEES AND THE FAIRWAY (piece 6, part 1, step 9;
+// generator 111; carry-ground.js). The owner, 6 December 2026: "on desert
+// biomes, in between the tee boxes and fairway, we dont need rough to be there.
+// it should be desert. Make sure other biomes are consistent, we might not
+// always want rough to fill up the whole area between tee and fairway."
+// Read only on a land-first landscape (`landFirst`); the rest carry theirs from
+// the day they are switched. `kinds`: which of the landscape's own ground kinds
+// (its landform's channels) may lie in the strip; `fill`: one of them laid in
+// the strip, baked into its channel -- since generator 121 as a seeded outline
+// with uneven edges and rounded ends (carry-ground.js carryOutline), not the
+// strip's straight sides and square ends (none: they come in patches where
+// their fields put them, rough between); `side: 'gates'`: a floor that is
+// everywhere off the turf, read as a nose since generator 113 (carry-ground.js
+// carryBonus: the whole tee block desert, the rough a rounded nose short of the
+// turf, every gate of its kinds read further out); `reach`: how often rough reaches back from the
+// fairway (carry-ground.js CARRY_REACH); `cap`: the most of it the forward tee
+// faces, metres (CARRY_FWD_MAX). `side: 'tees'` (generator 121; the owner, 7
+// December 2026: "We should just let whatever land type that is trying to grow
+// there to grow around the tee boxes"): a nose as the deserts' over every kind
+// of the landscape's own ground, so round the tees, from behind the back tee to
+// the nose's tip (where the strip ended, at least 15 m past the forward pad),
+// each kind grows where its own field puts it and the corridor bites nothing;
+// the reach and the cap still set the tip (carry-ground.js holeCarry). On every
+// land-first landscape but the deserts. Every choice PLACED.
+const OPEN = {reach: CARRY_REACH, cap: CARRY_FWD_MAX};
+const TEES = {...OPEN, side: 'tees'};
+// `side: 'open'` (generator 123; the owner, the work page, 7 December 2026, 4:50 pm: "C: Tees
+// right; take that band away, wild ground right up to the mown grass (harder to play)"; and the
+// night of 7 to 8 December 2026: "for all BIOMES we let the natural land come up against the semi
+// rough and green if it wants to"; "we should not interrupt it at default settings"): every gate
+// open the whole hole long (carry-ground.js openCarry), so every kind of the landscape's own ground
+// -- native grass, heather, waste sand, the Lowcountry's cordgrass -- grows right up to the
+// mown surfaces (tee collars, the semi-rough, the green's collar) wherever its field puts it. Since
+// generator 124 bare rock stays back from the fairways and greens (the owner, the work page, 8
+// December 2026: "B: Right, and bare rock should stay back from the fairways (a ball on rock bounces
+// hard)"; carry-ground.js HARD_GROUND, carryGates): rock and coral keep their 122 gates along the
+// hole and open round the tees only. The generation setting `roughBorder` (off by default) keeps the
+// band as at generator 122. On every landscape but the two deserts (the owner, the work page, 8
+// December 2026: "A: Yes, the deserts keep their lawns"; a desert's floor would replace all the
+// rough, and their lawns are the owner's ruling of 1 December 2026). PLACED.
+const ALONG = {...TEES, side: 'open'};
+const CARRY = {
+ // The desert floor (hardpan, with the rock and waste its fields put there) on
+ // every hole, to the fairway or a no-fairway par 3's green: hardpan plays
+ // like a fairway, so no cap and no rough reaching back. Since generator 113 a
+ // 'gates' record reads a nose (carry-ground.js carryBonus): no lawn round the
+ // tees at all, the rough a rounded nose from 10 m short of the turf.
+ dmountain: {kinds: ['hardpan', 'waste', 'rock'], side: 'gates'},
+ dresort: {kinds: ['hardpan', 'waste', 'rock'], side: 'gates'},
+ // Native grass laid in the strip (an outline since generator 121), rough reaching back on some holes.
+ seaside: {kinds: ['native'], fill: 'native', ...ALONG},
+ prairie: {kinds: ['native'], fill: 'native', ...ALONG},
+ // Pinehurst's sandy waste laid in it (an outline since generator 121: "like natural sandy waste").
+ southpines: {kinds: ['waste'], fill: 'waste', ...ALONG},
+ // The landscape's own native grass (or the Badlands' hardpan) where its
+ // field puts it, rough between: open only. Since generator 121 ('tees') every
+ // kind of its own ground, round the tees and to the nose; since 123 ('open') along the hole too.
+ parkland: {kinds: ['native'], ...ALONG},
+ pacnw: {kinds: ['native'], ...ALONG},
+ // The Redwood Coast's only ground of its own is rock: since generator 121 its
+ // rock where its field puts it round the tees, and since 123 along the hole.
+ redwood: {kinds: [], ...ALONG},
+ northwoods: {kinds: ['native'], ...ALONG},
+ hiresort: {kinds: ['native'], ...ALONG},
+ // The Lowcountry's native ground is the tidal marsh's cordgrass: since 123 it too comes up to the
+ // mown grass (the owner, the night of 7 to 8 December 2026: "for all BIOMES").
+ lowgulf: {kinds: ['native'], ...ALONG},
+ flpalms: {kinds: ['native'], ...ALONG},
+ // Land first since generator 128: its meadow grass and scree up to the mown grass; and its rock
+ // `standing` as the Badlands' (generator 127; the owner of the Badlands, "Just need to make sure the
+ // rough ends at the base of the formation", read by the session as asked of Mountain's cliffs too):
+ // the crag walls the finder keeps the holes off are rock from their foot up, not rough-painted.
+ mountains: {kinds: ['native'], ...ALONG, standing: true},
+ // Land first since generator 126: its bunchgrass up to the mown grass, its rock (the cliff face
+ // and the terraces' risers) kept back along the holes (124's rule).
+ calcoast: {kinds: ['native'], ...ALONG},
+ // Land first since generator 125: its hardpan (the wash at the formations' feet) comes up to the
+ // mown grass. At 125 its bare clay faces, rock (HARD_GROUND), kept their gates along the holes (the
+ // owner, 8 December 2026: "A: Only rock stays back; scree and hardpan come up to the grass like
+ // other natural ground"), and a formation standing beside a hole was painted rough 30 m and more
+ // up its face. SINCE GENERATOR 127 `standing` (carry-ground.js carryRule; the owner, the same
+ // night, of a picture of hole 1: "The rough is going WAY too far up onto the rock formations. We
+ // need to prevent that from happening while keeping the fairways able to be close to the rocks";
+ // "Just need to make sure the rough ends at the base of the formation"): its rock is the
+ // formations the hole finder keeps the holes off, so it is not held back -- clay from the
+ // formation's foot up, and to the mown grass where a fairway touches one.
+ badlands: {kinds: ['hardpan'], ...ALONG, standing: true},
+};
+// THE TEE COMPLEXES' MIX (piece 6, part 3, step 2; generator 138; tee-complex.js): `flat`, the
+// kinds' weights on a hole that is not steep; `par3`, a par 3's; `tiered`, the share of holes whose
+// land rises or falls more than 2 m over the tee end that are tiered; `size`, the pad area's
+// scale. The plan's recommendation (docs/studies, part 3's plan, section 7, choice 2): par 3s
+// mostly one long runway tee; holes on a slope tiered with the land; flat holes separate or
+// combined; Seaside Links and the Prairie free-form and low (the owner, 7 December 2026: "A: Leave
+// Seaside's tees open, as a links has them"); the two deserts separate pads, each on its own mown
+// collar standing in the desert (the owner, 6 December 2026: "There should just be no rough at all
+// around the tees"), and Desert Mountain's rock tees with them. Every weight PLACED.
+const TEE_MIX_PARK = {flat: {separate: .6, combined: .4}, par3: {runway: .75, separate: .25}, tiered: .8, size: 1};
+const TEE_MIX_DESERT = {flat: {separate: 1}, par3: {separate: 1}, tiered: 0, size: 1};
+const TEE_MIX_OPEN = {flat: {freeform: 1}, par3: {freeform: .6, runway: .4}, tiered: 0, size: 1};
+const TEE_MIX = {dmountain: TEE_MIX_DESERT, dresort: TEE_MIX_DESERT, seaside: TEE_MIX_OPEN, prairie: TEE_MIX_OPEN};
+// A LANDSCAPE'S GREENS (piece 6, part 4, step 3a; green-form.js): the weights of the green kinds a
+// generated hole draws, weights only. Ovals everywhere and commonest; peanuts on long approaches,
+// a little more on the classic parkland and pines courses; three-lobed greens on short shots, a
+// little more on the resorts; fewest kinds on the open links and prairie. Every weight PLACED.
+// Step 3b adds kidneys (most on the classic parkland and pines courses, the plan's table), boomerangs
+// on short shots (most on the resorts) and squared greens (a few, the classic courses; none on the
+// open links and prairie).
+const GREEN_MIX_PARK = {oval: 6, peanut: 2, threeLobe: 2, kidney: 1, boomerang: 1, squared: 1};
+const GREEN_MIX_CLASSIC = {oval: 5, peanut: 3, threeLobe: 2, kidney: 2, boomerang: 1, squared: 1.5};
+const GREEN_MIX_RESORT = {oval: 5, peanut: 2, threeLobe: 3, kidney: 1, boomerang: 2, squared: .5};
+const GREEN_MIX_OPEN = {oval: 7, peanut: 2, threeLobe: 1, kidney: .5, boomerang: 1, squared: 0};
+const GREEN_MIX = {parkland: GREEN_MIX_CLASSIC, southpines: GREEN_MIX_CLASSIC, northwoods: GREEN_MIX_CLASSIC,
+ hiresort: GREEN_MIX_RESORT, flpalms: GREEN_MIX_RESORT, dresort: GREEN_MIX_RESORT, lowgulf: GREEN_MIX_RESORT,
+ seaside: GREEN_MIX_OPEN, prairie: GREEN_MIX_OPEN};
+// A LANDSCAPE'S BUNKERS (piece 6, part 4, step 4; bunker-form.js): the weights of the bunker kinds
+// a generated bunker draws, weights only (a fairway bunker's crescent weight goes to the oval).
+// Pots on the links and the prairie, crescents and fingers on the parkland courses, waste bunkers on
+// the deserts and the sandhills (Southern Pines). Every weight PLACED.
+const BUNKER_MIX_PARK = {oval: 4, crescent: 3, finger: 2};
+const BUNKER_MIX_CLASSIC = {oval: 3, crescent: 3, finger: 4};
+const BUNKER_MIX = {parkland: BUNKER_MIX_CLASSIC, northwoods: BUNKER_MIX_CLASSIC,
+ seaside: {pot: 5, oval: 3, crescent: 1},
+ prairie: {pot: 3, oval: 3, finger: 2, crescent: 1, waste: 1},
+ dmountain: {waste: 5, oval: 2, crescent: 2, finger: 1}, dresort: {waste: 5, oval: 2, crescent: 2, finger: 1},
+ southpines: {waste: 4, finger: 2, oval: 2, crescent: 2}};
 export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) => {
  const place = LANDSCAPES[key], region = place.region;
  const {ui, world, ...rest} = own;
@@ -1393,6 +1906,10 @@ export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) =
   Object.assign(rest, t);
   if (groundTints) rest.groundTints = {...(merged.groundTints || {}), ...groundTints};
  }
+ rest.carry = CARRY[key] ?? null;
+ rest.tees = TEE_MIX[key] ?? TEE_MIX_PARK;
+ rest.greens = GREEN_MIX[key] ?? GREEN_MIX_PARK;
+ rest.bunkers = BUNKER_MIX[key] ?? BUNKER_MIX_PARK;
  const rec = {...DEFAULTS, ...PALETTES[region], ...(TRAITS[region] || {}), ...rest};
  return [key, {...rec,
   // ONE HUE FOR THE PLAYING TURF (turf-ladder.js; 26 November 2026): the

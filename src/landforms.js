@@ -9,10 +9,10 @@
 //
 //  RELIEF (`lift`): crags with stepped cliff bands on a mountainside, sandstone
 //  mesas and dry washes in the desert, hummocky dunes on a links. Metres added
-//  to the raw landform. course.js `land` eases it, with the hills, into the
-//  long shape of the country near the playing corridors (generator 85,
-//  country.js) -- so the holes are never touched by a crag, and the ground
-//  beside them rises and falls rather than only rising.
+//  to the raw landform. On a land-first course the land model lays it
+//  (land-shape.js) before the holes are found on it; the old path eased it
+//  into the long shape of the country near the corridors (generator 85,
+//  country.js) until step 11 removed both.
 //
 //  GROUND (`raw`): two channels, A and B, of 0..1, each naming a ground type
 //  (grounds.js) -- rock on the cliff faces and scree below them, a wash's
@@ -72,7 +72,7 @@ export function saltOf(seed, what) {
 // A stepped profile: flat treads and steep risers, `steps` of them across
 // 0..1. The riser is the last `riser` share of each step. Returns the height
 // share and where in its step the point is (0 tread start, 1 riser top).
-function terrace(t, steps, riser = .26) {
+export function terrace(t, steps, riser = .26) {
  const s = Math.max(0, Math.min(1, t)) * steps, k = Math.min(steps - 1, Math.floor(s)), f = s - k;
  return {h: (k + smooth(1 - riser, 1, f)) / steps, f};
 }
@@ -87,7 +87,7 @@ function terrace(t, steps, riser = .26) {
 // 0.65 to 1.35 times `stretch` times it, turned to a seeded heading within 50 degrees either side
 // of the landscape's own, so the ridges roughly run together as a range does;
 // `o.tip` below 2 points the ends (2 is an ellipse). None by default.
-function scatter(o, seed, what) {
+export function scatter(o, seed, what) {
  const s = saltOf(seed, what), cell = o.cell, k = o.stretch || 1, tip = o.tip ?? 2;
  const span = k > 1 ? Math.max(1, Math.ceil(o.radius[1] * k * 1.35 * 1.15 / cell)) : 1, trend = hash(7, 11, s + 6) * Math.PI;
  const at = (ci, cj) => {
@@ -225,6 +225,15 @@ export function carvedField(o, seed, what) {
  CARVED.set(key, field);
  return field;
 }
+// THE SAME DRAINAGE CARVING FOR THE LAND MODEL'S VALLEYS (piece 6, part 1;
+// land-shape.js): `carve` itself, unchanged and uncached, so the land model
+// can run it coarse with outlets and uplift of its own. `outlet(x, z) <= 0`
+// marks an outlet cell, as `cluster` does above. The caller passes a seed
+// string of its own (the carving's streams are salted from it), so nothing
+// here draws from any stream the Badlands use.
+export function carvedValleys(o, seed, outlet, uplift) {
+ return carve(o, seed, outlet, uplift);
+}
 
 // ---------------------------------------------------------------- recipes
 //
@@ -243,8 +252,12 @@ const RECIPES = {
   // course. A broad mask, two and a half times the crag scale, gathers them
   // into clusters with open country between; `cluster` is where that mask
   // starts, so it sets how much of the course is crag.
-  const massif = (x, z) => smooth(o.from ?? .42, o.to ?? .92, ridged(x / scale, z / scale, s1))
-   * smooth(o.cluster ?? .45, (o.cluster ?? .45) + .16, fbm(x / (scale * 2.5), z / (scale * 2.5), s3, 2));
+  // (The cluster mask first: where it is 0 the product is 0 whatever the ridged field, so that is
+  // not read -- the same value, faster; generator 128's wait.)
+  const massif = (x, z) => {
+   const c = smooth(o.cluster ?? .45, (o.cluster ?? .45) + .16, fbm(x / (scale * 2.5), z / (scale * 2.5), s3, 2));
+   return c > 0 ? smooth(o.from ?? .42, o.to ?? .92, ridged(x / scale, z / scale, s1)) * c : 0;
+  };
   // Round 2: the bands followed the noise's contours too faithfully and the
   // slopes came out banded like agate, so the terrace is read through a
   // little noise of its own and the risers wander.
@@ -278,9 +291,24 @@ const RECIPES = {
   const sm = saltOf(seed, 'meadow');
   const meadowNoise = (x, z) => smooth(o.meadow, o.meadow + .2, fbm(x / 110, z / 110, sm, 2));
   const meadow = (x, z, m, slope) => meadowNoise(x, z) * (1 - smooth(.15, .3, slope)) * (1 - smooth(.25, .6, m));
+  // THE LIFT, THE SAME NUMBERS FASTER (generator 128's wait; every value as before, so no crags
+  // landscape moves): the massif read once, not once by the band and again by the rough; and where
+  // the massif is so low that the terrace cannot leave its first tread -- the band's input at most
+  // m + the spurs' most (jag * .65 * the band's fade) + the noise's .07, under the first riser's
+  // start (terrace's default riser .26: (1 - .26) / steps) -- and the rough's fade is 0 (m <= .1),
+  // the lift is exactly 0 and nothing else is read.
+  const flat = .74 / steps;
+  const liftAt = (x, z) => {
+   const m = massif(x, z);
+   if (m <= .1 && m + .07 + (jag ? jag * .65 * smooth(.05, .5, m) : 0) <= flat) return 0;
+   const bend = jag ? jag * (spur(x, z) - .35) * smooth(.05, .5, m) : 0;
+   const h = terrace(Math.max(0, Math.min(1, m + bend + .07 * (fbm(x / 47, z / 47, s2 + 9, 2) - .5) * 2)), steps).h;
+   const r = jag ? jag * (.2 * (ridged(x / 23, z / 23, s4 + 5, 2) - .4) + .08 * (ridged(x / 9, z / 9, s4 + 6, 2) - .4)) * smooth(.1, .6, m) : 0;
+   return o.height * (h + r);
+  };
   return {
    needsSlope: true,
-   lift: (x, z) => o.height * (band(x, z).h + rough(x, z)),
+   lift: liftAt,
    // ROCK IS WHERE THE GROUND IS ACTUALLY STEEP (round 2). Read off the
    // recipe's own bands alone, rock was painted wherever a cliff WOULD have
    // been -- including where the corridor fade had squashed the crag flat,
@@ -341,6 +369,10 @@ const RECIPES = {
  // Bare clay faces are rock (A) where the finished ground is steep; hardpan
  // (B) is the shallower wash at their feet. Every number PLACED from the study's pictures
  // (subs/plains/plains.badlands.md, local).
+ // LAND FIRST SINCE GENERATOR 125: the land model asks `lift` with no fade (full height
+ // everywhere) and hands course.js this recipe without `sinks`; the hole finder keeps the holes
+ // off the formations instead (`rangeShareOf`). The fade served only the old path, removed at
+ // step 11 (9 December 2026); `routed` still gates `formationShareOf`, which the finder reads.
  badlands(o, seed) {
   const sc = saltOf(seed, 'badl-cluster'), sf = saltOf(seed, 'badl-floor');
   const {height: carved, cluster} = carvedField(o, seed, 'near');
@@ -581,7 +613,7 @@ const RECIPES = {
  // bigger mountains look much more natural") and ridges laid along each hole
  // ("in natural mountain formations ... placed after the holes").
  knobs(o, seed) {
-  // (The ranges' field is `rangeShareOf`, below the recipes: routing.js reads it too.)
+  // (The ranges' field is `rangeShareOf`, below the recipes: the hole finder reads it too.)
   const sw = saltOf(seed, 'knob-wash'), sb = saltOf(seed, 'boulder'), near = scatter(o, seed, 'knob');
   // The tallest of the round caps over (x, z) on a jittered grid `b` metres a cell; 0 to about .9.
   const caps = (x, z, b, salt) => {
@@ -742,29 +774,91 @@ const RECIPES = {
   // platform at about mean high water, cut by meandering creeks that hold
   // water at every tide and join one another (USDA MLRA 153B, the Atlantic
   // coast flatwoods' tidal marshes; SC DNR's ACE Basin). The marsh drifts are
-  // laid down to `tide.marsh` metres above the sea (course.js `level`, after
-  // every other relief), and the creeks cut through them to `tide.bed`, below
-  // the sea, so the sea plane fills them. Only in the marsh's core, so no
-  // creek reaches upland or play. Heights, widths and spacing PLACED.
+  // laid down to `tide.marsh` metres above the sea (`level`), and the creeks
+  // cut through them to `tide.bed`, below the sea, so the sea plane fills
+  // them. Only in the marsh's core, so no creek reaches upland or play.
+  // Heights, widths and spacing PLACED.
+  // ONE MARSH FIELD (generator 117; piece 6, part 1, step 10): since the
+  // Lowcountry is land first its marsh is placed before the holes and the
+  // holes are found round it (land-shape.js applies `level`; the hole finder
+  // reads the same field through `rangeShareOf`, below, as ground no hole may
+  // take). The level's mask, the paint (channel a), the creeks' core and
+  // `treeKeep` all read `tideMarshOf` -- the swamp's own noise with its own
+  // thresholds `tide.from`/`tide.to` -- so the four cannot disagree. Until
+  // 116 they read the swamp at `o.swamp` (.46), faded from play by course.js;
+  // with nothing to fade it that made most of the land marsh.
   const t = o.tide, s3 = saltOf(seed, 'tidecreek'), s4 = saltOf(seed, 'tidebranch');
-  const core = (x, z) => smooth(o.swamp + .04, o.swamp + .16, fbm(x / 180, z / 180, s2, 3));
+  const marsh = tideMarshOf(o, seed);
+  // The creeks' core: from `tide.core` of the marsh's share to all of it, so
+  // a creek lies only inside the marsh, never at its edge. PLACED.
+  const core0 = t.core ?? .5;
+  const coreOf = m => smooth(core0, 1, m);
   const channel = (x, z, scale, half, salt) => {
    const wx = fbm(x / (scale * 2.2), z / (scale * 2.2), salt + 2, 2) - .5;
    const d = Math.abs(fbm(x / scale + wx * 2, z / scale, salt, 2) - .5);
    const w = half * (.7 + .6 * fbm(x / 500, z / 500, salt + 5, 2));
    return 1 - smooth(w * .45, w, d);
   };
-  const creek = (x, z) => Math.max(channel(x, z, t.scale, t.width, s3), .85 * channel(x, z, t.scale * .42, t.width * .6, s4));
+  let creek = (x, z) => Math.max(channel(x, z, t.scale, t.width, s3), .85 * channel(x, z, t.scale * .42, t.width * .6, s4));
+  // TIDAL CREEKS THAT READ AS CREEKS FROM ABOVE (`tide.creeks`, optional; the owner, 7 December
+  // 2026: the "swoopy/swirly" water "need to have rougher edges and be less circular"). The 117
+  // creeks are contour lines of a smooth noise, so they close into rings and run at an even
+  // width. With `creeks` set:
+  //  - the trunk is its own line (`scale` m, `width` in noise units, as `tide.scale`/`width`),
+  //    warped again at a finer scale (`warp`, in noise units, over `warpScale` m), so it
+  //    wanders instead of sweeping;
+  //  - it runs only where a third noise passes `breakAt` (over `breakScale` m), widening over
+  //    `taper` of that noise, so a ring is broken into open runs, each narrowing to its head;
+  //  - its width follows how deep into the marsh it lies (`coreOf`: narrow toward the marsh's
+  //    edge, widest in its middle), and its banks are rough (`bank`, a share of the width, over
+  //    `bankScale` m);
+  //  - branches (`branchScale` and `branchWidth`, shares of the trunk's) run only within `reach`
+  //    (noise units) of a trunk, so they hang off it as tributaries rather than lying loose.
+  // One function, read by the level (heights, so water, paint and the lie) and the trees, as
+  // before. Absent: the creeks are exactly 117's. Every number PLACED where set.
+  const K = t.creeks;
+  // The creeks' shape, shared with the inland creeks course.js lays after the holes (generator 122,
+  // `tideInlandOf`, below the recipes).
+  const kit = K ? tideCreeksOf(o, seed) : null;
+  if (K) {
+   const {line} = kit;
+   creek = (x, z, mk = marsh(x, z), k = coreOf(mk)) => {
+    // GENERATOR 120 (the owner: "The "main sections" of the creeks look good without all of the
+    // whispy off shoots ... some sharp edges on the shore ... Smooth those out slightly"): the
+    // trunk's `endCut`, `minWidth` and `profile`, in `tideCreeksOf` (below the recipes).
+    const p = kit.parts(x, z, k);
+    if (!p) return 0;
+    const trunk = (1 - smooth(p.w * (K.profile ?? .45), p.w, p.dT)) * p.cut * p.keep;
+    if (!(K.reach > 0)) return trunk;
+    const near = 1 - smooth(K.reach * .5, K.reach, p.dT);
+    if (near <= 0) return trunk;
+    const wb = p.w * K.branchWidth * near, dB = line(x, z, K.scale * K.branchScale, s4);
+    return Math.max(trunk, .85 * (1 - smooth(wb * .45, wb, dB)));
+   };
+  }
+  // Affine in `y` (y times a factor plus a constant), so land-shape.js can
+  // level `macro` and `full` alike and keep macro + micro = full.
   out.level = (x, z, y, fade) => {
-   const m = swamp(x, z) * fade;
+   const mk = marsh(x, z), m = mk * fade;
    if (m <= 0) return y;
    const flat = y + (t.marsh + .3 * (fbm(x / 60, z / 60, s3 + 7, 2) - .5) - y) * m;
-   const c = creek(x, z) * core(x, z) * fade;
+   const k = coreOf(mk);
+   const c = k > 0 ? creek(x, z, mk, k) * k * fade : 0;
    return c > 0 ? flat + (t.bed - flat) * c : flat;
   };
+  // The marsh's cordgrass is the native paint (channel a). THE HIGH MARSH (`tide.paint`, optional;
+  // the owner, 7 December 2026: "More marsh among the holes, closer to play"): the cordgrass also
+  // on the ground just above the marsh, from the lower threshold `paint` of the same noise -- not
+  // laid level, not closed to the holes (the finder reads `rangeShareOf`, the marsh alone), so it
+  // reaches in among the holes without moving one. Absent: the paint is the marsh, as at 117.
+  // PLACED where set.
+  const high = t.paint != null ? tideMarshOf(o, seed, t.paint) : null;
+  out.raw = high ? (x, z) => [high(x, z), 0] : (x, z) => [marsh(x, z), 0];
   // No trees on the marsh: cordgrass to the creeks, the live oaks on the
-  // hammocks above it (the first pictures stood the creeks in woods).
-  out.treeKeep = (x, z) => 1 - Math.max(creek(x, z), .9) * core(x, z);
+  // hammocks above it (the first pictures stood the creeks in woods). Until
+  // 116 only the marsh's core was kept clear; now the whole marsh, as the
+  // holes keep off all of it.
+  out.treeKeep = (x, z) => { const mk = marsh(x, z); return mk <= 0 ? 1 : 1 - Math.max(creek(x, z, mk), .9) * mk; };
   return out;
  },
  // PLAYAS: the Llano Estacado -- a tableland so flat the roll is a few
@@ -883,20 +977,160 @@ export const fallenAt = (field, x, z) => Math.abs(x) < field.ex && Math.abs(z) <
 // toward it, from the seed. landscape-edge.js stands the mountain there and course.js tilts the
 // land up toward it (`tilt`), so the two must read the same number.
 // THE RANGES' FIELD (`knobs` `range`): their share of full height at (x, z), 0 on the floor. Its own
-// function because the routing reads it before any ground exists (routing.js, Desert Mountain round
-// 6: holes routed along the floor between the ranges, so they wrap round them).
+// function because the holes are placed by it before any ground exists (first routing.js, Desert
+// Mountain round 6: holes routed along the floor between the ranges, so they wrap round them; since
+// the old path went at step 11, the hole finder alone).
 // THE BADLANDS' FORMATIONS FOR THE ROUTING (`routed`; the owner, 8 November 2026: "Let's do the same
 // kind of desert routing work while still keeping the badlands look"): where the carving stands over
 // 2 m, rising to 1 by 12 m, from the same field the landform draws (`carvedField` 'near'), so
 // routing.js treats the formations as Desert Mountain's ranges -- no hole on them, most holes up
-// against them. Null for a recipe without it. PLACED.
+// against them. Null for a recipe without it. PLACED. Since generator 125 (the Badlands land
+// first) the hole finder reads it too, through `rangeShareOf`, below.
 export function formationShareOf(o, seed) {
  if (o?.type !== 'badlands' || !o.routed) return null;
  const {height} = carvedField(o, seed, 'near');
  return (x, z) => smooth(2, 12, height(x, z));
 }
 
+// MOUNTAIN'S CRAG WALLS FOR THE HOLE FINDER (generator 128; the owner, 8 December 2026: "A: Yes: full
+// cliffs, holes on the valley floors along their feet"): the crags' own lift, from `walls[0]` metres
+// up to all of it by `walls[1]` (PLACED), the same field the land model stands at full height, so
+// the finder keeps the holes on the valley floors and most along the walls' feet, as the Badlands'
+// formations. Only a `crags` record with `walls`: the Redwood Coast, the Pacific Northwest and the
+// northeast region carry crags too and get null, as before.
+// THE WALLS' FOOT, WITH ROOM (`wallReach`, metres; PLACED). The finder keeps only a hole's
+// centre line off the field (hole-finder.js MOUNT_CLEAR), and a crag's first riser rises 15 m
+// inside a few metres, so a corridor disc 20-25 m wide reached up it: on seed FAIRWAY's nine a
+// fairway rode over a crag's foot and folded (0.72 against tests/corridor-seam's 0.3). So the field
+// at a point is the tallest lift within `wallReach` of it (the point and 8 bearings at half and all
+// of the reach), and a centre line stays that far from the foot of every wall.
+export function cragWallOf(o, seed) {
+ if (o?.type !== 'crags' || !o.walls) return null;
+ const r = RECIPES.crags(o, seed), [a, b] = o.walls, R = o.wallReach || 0;
+ // Literal bearings, not Math.cos: the same offsets in every engine (hole-finder.js, SAME HOLES).
+ const D = [[1, 0], [.7071, .7071], [0, 1], [-.7071, .7071], [-1, 0], [-.7071, -.7071], [0, -1], [.7071, -.7071]];
+ const ring = R ? [.5, 1].flatMap(f => D.map(([u, v]) => [u * R * f, v * R * f])) : [];
+ return (x, z) => {
+  let h = r.lift(x, z);
+  for (const [dx, dz] of ring) { if (h >= b) break; const v = r.lift(x + dx, z + dz); if (v > h) h = v; }
+  return smooth(a, b, h);
+ };
+}
+
+// THE LOWCOUNTRY'S MARSH (generator 117; `lowland` with `tide`): 0..1, the
+// swamp's own noise (stream 'swamp', 180 m, as the recipe's `swamp`) from
+// `tide.from` to `tide.to` (PLACED; a record without them falls back to the
+// swamp's own thresholds). Null for any other recipe. Read by the recipe
+// (level, paint, creeks, trees) and, through `rangeShareOf`, by the hole
+// finder and the land reader.
+export function tideMarshOf(o, seed, lower) {
+ const t = o?.tide;
+ if (o?.type !== 'lowland' || !t) return null;
+ // `lower` (the recipe's high marsh, `tide.paint`, generator 119): the same noise from a lower
+ // threshold. (A finer noise added for fingers and pockets of marsh among the holes was tried for
+ // 119 and not kept: it sent more courses to the finder's rung 4 and put no more marsh inside the
+ // holes' hull; RESEARCH.md, generator 119.)
+ const s2 = saltOf(seed, 'swamp'), from = lower ?? t.from ?? o.swamp, to = t.to ?? o.swamp + .1;
+ return (x, z) => smooth(from, to, fbm(x / 180, z / 180, s2, 3));
+}
+
+// THE CREEKS' SHAPE (generator 120's `tide.creeks`), one function for the recipe, the hole finder
+// and course.js's cut, so the three cannot disagree. `parts(x, z, k)`: the trunk at (x, z) for a
+// region share k (0..1: the marsh's core, or the inland region) -- its half-width `w` and distance
+// `dT` from its line (noise units), its blunt end `cut` and thin-water `keep` -- or null where no
+// creek can be. The computation is 120's, unchanged.
+export function tideCreeksOf(o, seed) {
+ const t = o?.tide, K = t?.creeks;
+ if (o?.type !== 'lowland' || !K) return null;
+ const s3 = saltOf(seed, 'tidecreek'), sw = saltOf(seed, 'tidewarp'), sb = saltOf(seed, 'tidebank'), sk = saltOf(seed, 'tidebreak');
+ const line = (x, z, scale, salt) => {
+  const wx = (fbm(x / (scale * 2.2), z / (scale * 2.2), salt + 2, 2) - .5) * 2 + K.warp * (fbm(x / K.warpScale, z / K.warpScale, sw + salt, 2) - .5);
+  const wz = K.warp * (fbm(x / K.warpScale + 7.3, z / K.warpScale - 3.1, sw + salt + 1, 2) - .5);
+  return Math.abs(fbm(x / scale + wx, z / scale + wz, salt, 2) - .5);
+ };
+ // `dT0`: the line's distance when a caller has it already (the inland creeks', below); the same
+ // number `line` gives.
+ const parts = (x, z, k, dT0) => {
+  if (k <= 0) return null;
+  const nb = fbm(x / K.breakScale, z / K.breakScale, sk, 2);
+  const run = smooth(K.breakAt, K.breakAt + K.taper, nb);
+  if (run <= 0) return null;
+  const rough = 1 + K.bank * 2 * (fbm(x / K.bankScale, z / K.bankScale, sb, 2) - .5);
+  const cut = K.endCut ? smooth(K.breakAt, K.breakAt + K.endCut, nb) : 1;
+  const w = K.width * (.7 + .6 * fbm(x / 500, z / 500, s3 + 5, 2)) * rough * (K.endCut ? 1 : run) * (.35 + .65 * k);
+  const keep = K.minWidth ? smooth(K.minWidth, K.minWidth * 1.15, w) : 1;
+  if (cut * keep <= 0) return null;
+  return {w, dT: dT0 ?? line(x, z, K.scale, s3), cut, keep};
+ };
+ return {line, parts, s3};
+}
+
+// INLAND CREEKS, LAID AFTER THE HOLES (generator 122, `creeks.inland`, optional; the owner, 7
+// December 2026: "I would like that water to be brought in amongst the holes instead of being out
+// of play. we can also add more of them"). The marsh's creeks lie in its core, which the hole
+// finder keeps the holes out of, so they are only ever seen from a distance. These are the same
+// trunks (`tideCreeksOf`, 120's shape: endCut, minWidth, profile, bank), run on the hammock ground
+// wherever a noise of `inland.scale` m passes `inland.at` (over `inland.ramp`), and laid by
+// course.js `land` AFTER the holes are found, `open` (0..1) the gate from play course.js reads off
+// the corridors: they are not in the land model, so the finder, the holes and the heights the holes
+// were found on do not move. Out of the marsh a creek would cut from the hammock, 4 m and more up,
+// straight down to `tide.bed`; so the ground beside it is first laid down to the marsh's platform
+// over `inland.valley` [inner, outer] times the creek's half-width, a strip of low marsh, and the
+// creek cut from that as in the marsh. `level(x, z, y, open)` returns the height; `reach(x, z)` is
+// true where an inland creek or its strip may lie, so course.js asks the corridors only there.
+// Null without `creeks.inland`. Every number PLACED.
+export function tideInlandOf(o, seed) {
+ const t = o?.tide, I = t?.creeks?.inland;
+ if (o?.type !== 'lowland' || !I) return null;
+ const kit = tideCreeksOf(o, seed), K = t.creeks, si = saltOf(seed, 'tideinland'), s3 = saltOf(seed, 'tidecreek');
+ const inland = (x, z) => smooth(I.at, I.at + (I.ramp ?? .05), fbm(x / I.scale, z / I.scale, si, 2));
+ const [v0, v1] = I.valley;
+ // THE CHEAP TEST FIRST (the wait, 7 December 2026): a point is in a creek's strip only if its
+ // distance from the trunk's line is under the widest the strip can be -- `width` at its widest
+ // noise (1.3), roughest bank (1 + `bank`) and the region's full share -- times `valley[1]`; fbm
+ // lies in [0, 1), so the bound is exact. Only then are the break, bank and width noises read.
+ // The result is the same as reading them all (the fingerprint unchanged).
+ const wTop = K.width * 1.3 * (1 + K.bank);
+ // `at(x, z)`: null where no creek or strip may lie, else what `apply` needs -- one evaluation of
+ // the noises for both questions.
+ const at = (x, z) => {
+  const inl = inland(x, z);
+  if (inl <= 0) return null;
+  const dT = kit.line(x, z, K.scale, kit.s3);
+  if (dT >= wTop * (.35 + .65 * inl) * v1) return null;
+  const p = kit.parts(x, z, inl, dT);
+  return p && p.dT < p.w * v1 ? {inl, p} : null;
+ };
+ const apply = (a, x, z, y, open) => {
+  if (!(open > 0)) return y;
+  const {inl, p} = a, g = inl * open;
+  const v = (1 - smooth(p.w * v0, p.w * v1, p.dT)) * smooth(0, .5, p.cut * p.keep) * g;
+  if (v <= 0) return y;
+  const flat = y + (t.marsh + .3 * (fbm(x / 60, z / 60, s3 + 7, 2) - .5) - y) * v;
+  const c = (1 - smooth(p.w * (K.profile ?? .45), p.w, p.dT)) * p.cut * p.keep * g;
+  return c > 0 ? flat + (t.bed - flat) * c : flat;
+ };
+ return {
+  at, apply,
+  reach: (x, z) => !!at(x, z),
+  level: (x, z, y, open) => { if (!(open > 0)) return y; const a = at(x, z); return a ? apply(a, x, z, y, open) : y; },
+ };
+}
+
+// WHERE NO HOLE MAY GO is this field: Desert Mountain's ranges and, since
+// generator 117, the Lowcountry's marsh (`tideMarshOf`: the finder keeps hole
+// centres where it is under its MOUNT_CLEAR, pulls most holes along its edge,
+// and grows the box for it; land-shape.js reads it as `rock`, ground the land
+// reader counts as closed). The finder itself is unchanged (hole-finder.js is
+// frozen): the marsh reaches it only through this function.
+// And since generator 125 the Badlands' formations (`formationShareOf`, above: a routed `badlands`
+// recipe), so on a land-first Badlands the finder keeps the holes off them and most run along their
+// feet, as routing.js did round them, and the land model reads them as `rock`. (routing.js asked
+// `rangeShareOf(...) ?? formationShareOf(...)` until the old path went at step 11.)
 export function rangeShareOf(o, seed) {
+ if (o?.type === 'lowland' && o.tide) return tideMarshOf(o, seed);
+ if (o?.type === 'badlands') return formationShareOf(o, seed);
+ if (o?.type === 'crags') return cragWallOf(o, seed);
  const R = o?.range;
  if (!R) return null;
  const sr = saltOf(seed, 'range'), ra = hash(3, 5, sr) * Math.PI, rc = Math.cos(ra), rs = Math.sin(ra);
@@ -931,15 +1165,22 @@ export function wildGate(d, gate) {
 // Inside the field's own extent only, as the shader asks. `open` (0 to 1) opens
 // every gate that far whatever `d` says: a rock tee's outcrop (course.js,
 // *Tees up on the rock*) is wild ground though it stands in the corridor.
-export function wildGround(field, recipe, x, z, d, open = 0) {
+// `carry` (0 to 1) opens the gates of the kinds in `carryKinds` (a Set) that far:
+// the ground between a land-first hole's tees and its fairway (carry-ground.js).
+// `bonus` (metres, generator 113) is a desert's nose instead: added to `d` before
+// each of `carryKinds` reads its own gate (carry-ground.js carryBonus). 0 leaves
+// every gate exactly as it was.
+export function wildGround(field, recipe, x, z, d, open = 0, carry = 0, carryKinds = null, bonus = 0) {
  const {kinds, gates} = recipe;
  if (!field || Math.abs(x) >= field.ex || Math.abs(z) >= field.ez) return null;
- const g = q => Math.max(wildGate(d, q), q ? open : 0);
- if (kinds.a && wildAt(field, 'a', x, z) * g(gates.a) >= .5) return kinds.a;
- if (kinds.b && wildAt(field, 'b', x, z) * g(gates.b) >= .5) return kinds.b;
+ const g = (q, k) => Math.max(wildGate(bonus > 0 && carryKinds?.has(k) ? d + bonus : d, q), q ? open : 0, q && carry > 0 && carryKinds?.has(k) ? carry : 0);
+ if (kinds.a && wildAt(field, 'a', x, z) * g(gates.a, kinds.a) >= .5) return kinds.a;
+ if (kinds.b && wildAt(field, 'b', x, z) * g(gates.b, kinds.b) >= .5) return kinds.b;
  // The third slot after b, so a and b keep every point they hold (Mountain's
  // rock and scree) and c takes only what would have been rough or straw.
- if (kinds.c && field.c && wildAt(field, 'c', x, z) * g(gates.c) >= .5) return kinds.c;
- if (kinds.floor && g(gates.floor) >= .5) return kinds.floor;
+ if (kinds.c && field.c && wildAt(field, 'c', x, z) * g(gates.c, kinds.c) >= .5) return kinds.c;
+ // The floor's own byte (`field.f`, generator 133: course.js ROCK_RAG, its ragged lawn edge on the
+ // deserts), read as the shader reads it in the third layer's field; none: 1, as before.
+ if (kinds.floor && (field.f ? wildAt(field, 'f', x, z) : 1) * g(gates.floor, kinds.floor) >= .5) return kinds.floor;
  return null;
 }

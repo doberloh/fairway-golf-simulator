@@ -14,6 +14,8 @@ import {generateWorldSteps} from '../course.js';
 import {freezeWorld} from '../freeze.js';
 import {GROUNDS} from '../grounds.js';
 import {openEditor} from './editor.js';
+import {openLayoutDrawing, drawingThumb} from '../layout-draw-ui.js';
+import {followSummary} from '../layout-drawing.js';
 
 const {el} = ui;
 const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
@@ -49,6 +51,19 @@ function picture(w, size = 900) {
 
 function field(f, s, onChange) {
  const v = s[f.key], id = 'set-' + f.key;
+ // The course layout drawing (piece 6, part 6, step 3): the game's own drawing screen
+ // (layout-draw-ui.js), a thumbnail or "Not drawn", Draw layout and Clear.
+ if (f.kind === 'drawing') {
+  const b = BIOMES[s.biome], coast = !!(b?.edgeCoast && !b?.coastal);
+  const thumb = el('canvas', {id: id + '-thumb', width: 160, height: 160, style: 'width:80px;height:80px;display:block;border:1px solid var(--line)'});
+  const has = drawingThumb(thumb, v || '', {coast});
+  return el('div', {class: 'cb-field', title: f.tip || ''}, el('label', {}, f.label),
+   has ? thumb : el('small', {}, 'Not drawn: the land decides'),
+   el('div', {class: 'cb-row'},
+    el('button', {class: 'cb-btn', type: 'button', id: id + '-draw', title: 'Draw where the holes go: one line for the whole course, or a line a hole', onclick: () => openLayoutDrawing({value: v || '', holes: s.holes === 18 ? 18 : 9, coast, onDone: next => onChange(next)})}, 'Draw layout'),
+    el('button', {class: 'cb-btn', type: 'button', id: id + '-clear', title: 'Remove the drawing: the land decides the layout', disabled: !v, onclick: () => onChange('')}, 'Clear')),
+   el('small', {}, 'The game follows your drawing as well as the land allows.'));
+ }
  let input;
  if (f.kind === 'choice') input = el('select', {id, onchange: e => onChange(f.options.find(o => String(o) === e.target.value))}, f.options.map(o => el('option', {value: o, selected: o === v}, f.names?.[o] ?? (f.key === 'biome' ? BIOMES[o].name : o))));
  else if (f.kind === 'toggle') input = el('input', {id, type: 'checkbox', checked: !!v, onchange: e => onChange(e.target.checked)});
@@ -80,6 +95,7 @@ export function open(start = null) {
  const set = (k, v) => { try { s = validateSettings({...s, [k]: v}); } catch (e) { facts.textContent = e.message; } world = null; take.disabled = true; render(); };
  function render() {
   const groups = CATEGORIES.map(([cat, title, note]) => {
+   // The layout drawing has its own field (`field`, kind `drawing`; part 6, step 3).
    const fs = SETTINGS.filter(f => f.category === cat);
    if (!fs.length) return null;
    return el('section', {}, el('h3', {}, title), note ? el('p', {class: 'cb-note', style: 'text-align:left'}, note) : null, el('div', {class: 'cb-grid'}, fs.map(f => field(f, s, v => set(f.key, v)))));
@@ -92,7 +108,7 @@ export function open(start = null) {
    await frame();
    world = await grow({...s}, f => f != null && setBusy(`Growing the course… ${Math.round(f * 100)}%`));
    preview.replaceChildren(picture(world));
-   facts.textContent = `${BIOMES[s.biome].name} · ${world.holes.length} holes · par ${world.holes.reduce((a, h) => a + h.par, 0)} · ${Math.round(world.holes.reduce((a, h) => a + h.tees.blue.yards, 0))} yards from the back · seed ${s.seed}. Grow again with other settings, or take it over to change anything.`;
+   facts.textContent = `${BIOMES[s.biome].name} · ${world.holes.length} holes · par ${world.holes.reduce((a, h) => a + h.par, 0)} · ${Math.round(world.holes.reduce((a, h) => a + h.tees.blue.yards, 0))} yards from the back · seed ${s.seed}. ${world.drawFollow ? followSummary(world.drawFollow) + ' ' : ''}Grow again with other settings, or take it over to change anything.`;
    take.disabled = false;
   } catch (e) { facts.textContent = 'Could not grow this course: ' + e.message; }
   finally { setBusy(''); }

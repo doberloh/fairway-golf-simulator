@@ -16,7 +16,12 @@ import {greenHeatTile} from './green-map.js';
 import {createGreenReading} from './green-reading.js';
 import {greenGradient} from './course-plan.js';
 import {TEE_COLOURS} from './tees.js';
+import {SHORT_TEE_COLOUR} from './short-tees.js';
+// The par 3 tees' markers stand this many metres either side of the place (PLACED: inside the
+// 2.5 m of fairway short-tees.js asks of the place on each side).
+const SHORT_MARKER_HALF=2;
 import {greenDistance} from './course.js';
+import {greenHasForm,hazardHasShape} from './outline.js';
 import {worldOf,biomeOf} from './biomes.js';
 import {clubhouseModel} from './clubhouse.js';
 import {roundSeason,seasonPalette} from './seasons.js';
@@ -65,14 +70,14 @@ import * as T from 'three';
 import {fountainDrops,dropAt,ringAt,jetAt} from './fountain.js';
 
 import {solarState,hemiSky,defaultHour,advance,loadDaylight,saveDaylight,localHour,starRotation,STAR_AXIS,mistAmount} from './daylight.js';
-import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf} from './course.js';
+import {random,greenRadius,greenPoint,fairwayWidth,ovalRadius,hazardProfile,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_MARKER_INSET,PIN_FLAGS,pinBandOf,teePad,collarOf} from './course.js';
 import {addVegetation,farWoodGeometry} from './vegetation.js';
 import {makeWaterMirror} from './water-mirror.js';
 import {buildGroundLod, select as selectGround, nodeBox as groundNodeBox, GROUND_LOD} from './ground-lod.js';
 import {BAKE, levelCenter, courseSquare, pickRepaint, bakeFragment, encodeTurf, BAKE_DECODE_ONCE} from './ground-bake.js';
 import {holePath} from './low-trees.js';
 import {cullInstances} from './instance-cull.js';
-import {playerCameraPose,flightCameraPose,followPose,framedForBall,puttAimPose,stepOrbit,orbitEye,chasePose,puttChasePose} from './camera.js';
+import {playerCameraPose,flightCameraPose,followPose,framedForBall,puttAimPose,stepOrbit,orbitEye,chasePose,puttChasePose,summaryOrbitPose,holeOffset,GREEN_VIEW_OFFSET} from './camera.js';
 import {R,CUP_RADIUS,YARD,clamp,FLAGSTICK_HEIGHT,FLAGSTICK_TOP_R,FLAGSTICK_BASE_R} from './physics.js';
 import {puttingRings,litRing,RING_INSIDE,RING_WIDTH} from './putting.js';
 // The aim line and its landing circle (see where the aim line is made).
@@ -1802,16 +1807,29 @@ export class GolfView{
   // four textures, and each texture is a sampler in every fragment of the
   // ground: packed, it frees three of the sixteen WebGL guarantees, which is
   // what lets the floodlights cast shadows at all.
+  // The shapes block (HOLE_ATLAS.shapes, a texel a hazard slot and one for the
+  // green): the hazard slots are left as the zeroed array has it until the
+  // steps that fill them. The green's texel, its last (piece 6, part 4, step
+  // 3b), is [bend, w4, bay angle, bay depth] for a green with a kind
+  // (outline.js greenHasForm), marked by -1 in the pin texel's third channel
+  // (which is the range's count of extra greens, never negative), so a plain
+  // oval with every term zero is still drawn by the metric distance. The
+  // range and a built hole write neither and draw exactly as before.
   const rows=this.world.holes.length,W=HOLE_ATLAS.width,holeData=new Float32Array(W*rows*4);
   const put=(hole,col,v)=>holeData.set(v,(hole*W+col)*4);
   for(const h of this.world.holes){
    if(h.greens)writeRangeGreens(h,(col,v)=>put(h.hole,col,v),{cups:HOLE_ATLAS.cups,greens:HOLE_ATLAS.greens,max:RANGE_GREENS});
-   else{const g=h.green??h.pin;put(h.hole,HOLE_ATLAS.cups,[g.x,g.z,h.greenSize,h.greenAspect]);put(h.hole,HOLE_ATLAS.cups+1,[h.pin.x,h.pin.z,0,h.greenTurn||0]);}
+   else{const g=h.green??h.pin,form=greenHasForm(h);put(h.hole,HOLE_ATLAS.cups,[g.x,g.z,h.greenSize,h.greenAspect]);put(h.hole,HOLE_ATLAS.cups+1,[h.pin.x,h.pin.z,form?-1:0,h.greenTurn||0]);
+    if(form)put(h.hole,HOLE_ATLAS.shapes+12,[h.greenArc??0,h.greenWave4??0,h.greenBayAngle??0,h.greenBayDepth??0]);}
    // An Architect hole's collection areas first (marked -1; architect.js), so a
    // bunker over one is painted after it and stays sand.
    // A bunker past the slots (`field`, surface-field.js) is painted from the
    // surface field instead.
-   [...(h.collections||[]),...h.bunkers.filter(b=>!b.field),...h.ponds].slice(0,12).forEach((b,j)=>{put(h.hole,HOLE_ATLAS.hazards+j*2,[b.x,b.z,b.rx,b.rz]);put(h.hole,HOLE_ATLAS.hazards+j*2+1,[b.phase,b.collection?-1:h.ponds.includes(b)?h.ponds.indexOf(b)+1:0,b.wave2??0,b.wave3??.07]);});
+   // A shaped bunker (outline.js hazardHasShape; piece 6, part 4, step 4) is
+   // marked .25 in the type channel and its slot's shapes texel holds
+   // [cos turn, sin turn, bend, wave4]; a plain one writes 0 and no texel.
+   [...(h.collections||[]),...h.bunkers.filter(b=>!b.field),...h.ponds].slice(0,12).forEach((b,j)=>{const shaped=!b.collection&&hazardHasShape(b);put(h.hole,HOLE_ATLAS.hazards+j*2,[b.x,b.z,b.rx,b.rz]);put(h.hole,HOLE_ATLAS.hazards+j*2+1,[b.phase,b.collection?-1:h.ponds.includes(b)?h.ponds.indexOf(b)+1:shaped?.25:0,b.wave2??0,b.wave3??.07]);
+    if(shaped)put(h.hole,HOLE_ATLAS.shapes+j,[Math.cos(b.turn||0),Math.sin(b.turn||0),b.bend??0,b.wave4??0]);});
   }
   // Plain arrays: the ground packs them, with its curves and streams, into one
   // texture (ground.js packTables) -- a sampler each was three too many.
@@ -2839,6 +2857,51 @@ export class GolfView{
   mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
   this.group.add(mesh);this.resources.push(g,mat);
  }
+ // THE PAR 3 TEES' MARKERS (short-tees.js; piece 6, part 3, step 5; the owner, 9 December 2026:
+ // "A: Markers only, on mown ground (nothing shows when off)"). Drawn only for a round with them
+ // on: a pair at each hole's par 3 place, squared to the green, SHORT_MARKER_HALF m either side of
+ // it, in orange (SHORT_TEE_COLOUR). Their own group -- one instanced mesh a model part and one for
+ // its ink, as flushFurniture draws furniture (a ball where the build has no model) -- made when
+ // switched on and taken away when off. The batched furniture is flushed once at build and a world
+ // is kept across rounds, so this is asked at every hole's start (main.js loadCourse) rather than
+ // built with the course. Nothing else on the course changes, on or off.
+ setShortTees(world,on){
+  const have=this.shortTeeMarks;
+  if(have&&(!on||have.world!==world||have.group.parent!==this.group)){
+   have.group.parent?.remove(have.group);
+   have.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
+   for(const r of have.own)r.dispose();
+   this.shortTeeMarks=null;
+  }
+  if(!on||this.shortTeeMarks||!world?.holes)return;
+  const at=[];
+  for(const h of world.holes){
+   const p=h.shortTee;if(!p||!h.toWorld||!h.height)continue;
+   const g=h.green??h.pin,dx=g.x-p.x,dz=g.z-p.z,len=Math.sqrt(dx*dx+dz*dz)||1,ux=dx/len,uz=dz/len;
+   for(const side of [-1,1]){const x=p.x+uz*side*SHORT_MARKER_HALF,z=p.z-ux*side*SHORT_MARKER_HALF,q=h.toWorld({x,z});at.push({x:q.x,y:h.height(x,z),z:q.z});}
+  }
+  if(!at.length)return;
+  const group=new T.Group(),own=[],o=new T.Object3D();
+  const place=(geometry,material,height,lift)=>{
+   const m=new T.InstancedMesh(geometry,material,at.length);
+   at.forEach((p,i)=>{o.position.set(p.x,p.y+lift,p.z);o.scale.setScalar(height);o.updateMatrix();m.setMatrixAt(i,o.matrix);});
+   m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();return m;
+  };
+  const parts=this.style==='cartoon'&&modelParts('Blender_TeeMarker_1');
+  const colours={accent:SHORT_TEE_COLOUR,bark:'#4f4a44'};
+  if(parts)for(const p of parts){
+   const mat=this.surfaceMaterial(colours[p.role]??'#ffffff',{vertexColors:p.painted});own.push(mat);
+   const m=place(p.geometry,mat,.11,0),ink=place(p.geometry,this.inkMaterial(.11),.11,0);
+   m.castShadow=m.receiveShadow=true;ink.castShadow=ink.receiveShadow=false;group.add(m,ink);
+  }else{
+   const geo=new T.SphereGeometry(.085,12,8),mat=this.surfaceMaterial(SHORT_TEE_COLOUR);own.push(geo,mat);
+   const m=place(geo,mat,1,.085);m.castShadow=m.receiveShadow=true;group.add(m);
+  }
+  this.group.add(group);this.shortTeeMarks={world,group,own};
+  // Their materials take the cascades, the mist and the cloud shade as everything built with the
+  // course did (idempotent for what is already registered).
+  this.registerCascadeMaterials();
+ }
  addHoleDetails(h){
   const group=this.group;
   // Kept so the range's green can be moved without rebuilding the world. Every
@@ -2851,9 +2914,13 @@ export class GolfView{
   // where the fairway begins -- not to the pin. On a dogleg the two differ by
   // more than ten degrees, so markers squared to the green aim at trees.
   const teeList=Object.entries(h.tees);
+  // The pad a marker stands on: its own, or (a tee complex's rider, generator 138) the set's it
+  // names. A complex's markers face the way their pad does and stand in from ITS edges.
+  const padOf=t=>teePad(t)??(t.on&&h.tees[t.on]?teePad(h.tees[t.on]):null);
   teeList.forEach(([name,t],k)=>{
+   const pad=padOf(t),own=!!pad?.own;
    const target=teeAim(h,t);
-   const dx=target.x-t.x,dz=target.z-t.z,len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len;
+   const dx=target.x-t.x,dz=target.z-t.z,len=Math.hypot(dx,dz)||1,ux=own?pad.ux:dx/len,uz=own?pad.uz:dz/len;
    // ON THE TEE, SIX INCHES IN FROM ITS EDGE.
    //
    // They stood at 4 m either side of a pad whose half-width is 3, so both
@@ -2865,7 +2932,7 @@ export class GolfView{
    // hole with fewer boxes than the course has sets) stand side by side, each
    // pair 40 cm inside the one before, not all on one spot (PLACED).
    const shared=teeList.slice(0,k).filter(([,u])=>Math.abs(u.x-t.x)<.01&&Math.abs(u.z-t.z)<.01).length;
-   const inset=Math.max(.3,TEE_PAD.x-TEE_MARKER_INSET-shared*.4);
+   const inset=Math.max(.3,(own?pad.hx:TEE_PAD.x)-TEE_MARKER_INSET-shared*.4);
    for(const sideSign of [-1,1]){
     // Perpendicular to the line of play, set a metre back from the tee centre.
     // ON A BUILT TEE, INSIDE ITS BOX (the owner, 10 November 2026: "Our tee
@@ -2911,7 +2978,7 @@ export class GolfView{
    const bt=teeAim(h,backTee),bdx=bt.x-backTee.x,bdz=bt.z-backTee.z,blen=Math.hypot(bdx,bdz)||1;
    const bux=bdx/blen,buz=bdz/blen;
    // Clear of the mown collar by a stride, and level with the markers.
-   const side=-(TEE_APRON.x+1.4);
+   const bpad=padOf(backTee),side=-((bpad?.own?collarOf(bpad).hx:TEE_APRON.x)+1.4);
    const lx=backTee.x+buz*side,lz=backTee.z-bux*side;
    const q=h.toWorld({x:lx,z:lz}),ground=h.height(lx,lz);
    // The furniture's sign: two timber posts and a gable cap round the board,
@@ -3738,11 +3805,11 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
  }
  summaryOrbit(seconds){
   const h=this.course;if(!h)return;
-  const mid={x:h.center(h.length*.5),z:h.length*.5};
-  const c=h.toWorld(mid),ground=h.height(mid.x,mid.z);
-  const angle=Math.PI+seconds*.055,radius=Math.max(115,h.length*.62);
-  this.targetPos.set(c.x+Math.sin(angle)*radius,ground+Math.max(62,h.length*.34),c.z+Math.cos(angle)*radius);
-  this.targetLook.set(c.x,ground+4,c.z);
+  // Behind the tee down the hole's own bearing (camera.js `summaryOrbitPose`):
+  // it started from world -z, which only a hole along world +z is behind.
+  const q=summaryOrbitPose(h,seconds);
+  this.targetPos.set(q.eye.x,q.eye.y,q.eye.z);
+  this.targetLook.set(q.look.x,q.look.y,q.look.z);
   this.trackingBall=false;
  }
  hitEffects(p,aim,lie,speed){this.effects.hit(p,aim,lie,speed);}
@@ -3751,7 +3818,10 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   if(c.mode==='free'){if(!this.wasFree){this.targetPos.copy(this.camera.position);this.freeYaw=Math.atan2(this.look.x-this.camera.position.x,this.look.z-this.camera.position.z);this.freePitch=Math.asin(T.MathUtils.clamp((this.look.y-this.camera.position.y)/Math.max(.001,this.look.distanceTo(this.camera.position)),-1,1));this.wasFree=true;}this.updateFreeLook();return;}
   this.wasFree=false;
   if(c.mode==='overview'){this.targetPos.set(-this.world.halfX*.4,Math.max(this.world.halfX/Math.min(1,this.camera.aspect),this.world.halfZ)*2.8,-this.world.halfZ*1.1);this.targetLook.set(0,0,40);}
-  else if(c.mode==='green'){const q=h.worldPin;this.aimOrbit({x:q.x,y:h.height(h.pin.x,h.pin.z),z:q.z},{x:28,y:21,z:34});}
+  // Beyond the green and to its right, in the HOLE's frame (camera.js
+  // `holeOffset`): written as a world offset, it stood there only on a hole
+  // along world +z, and on a land-first hole looked from any side.
+  else if(c.mode==='green'){const q=h.worldPin;this.aimOrbit({x:q.x,y:h.height(h.pin.x,h.pin.z),z:q.z},holeOffset(h,GREEN_VIEW_OFFSET));}
   // THE AIM POINT VIEW (G, 10 October 2026): the landing area, looked down on
   // from short of it along the line from the ball, the way GSPro's F3 shows
   // where a shot is going. Placed numbers: 34 m back, 22 m up. With no aim ring
@@ -4726,7 +4796,8 @@ function mapOnScreen(canvas){
  if(!mapsWatched.has(canvas)){mapsWatched.add(canvas);new IntersectionObserver(es=>{for(const e of es)canvas.mapOnScreen=e.isIntersecting;}).observe(canvas);}
  return canvas.mapOnScreen;
 }
-export function drawMap(canvas,course,position,candidates=[],full=false,camera=null,aimPoint=null,time=0){
+// `shortTees`: the round plays the par 3 tees (short-tees.js), so each hole's par 3 tee is drawn.
+export function drawMap(canvas,course,position,candidates=[],full=false,camera=null,aimPoint=null,time=0,shortTees=false){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,world=course.world;
  // THE BASE COAT IS WHAT YOU SEE AROUND THE HOLE, so it has to be ground.
  // `mapWater` is the colour BEYOND the generated land -- sea on the island,
@@ -4866,6 +4937,9 @@ export function drawMap(canvas,course,position,candidates=[],full=false,camera=n
   for(const p of hole.ponds){ctx.fillStyle='#70a6aa';ctx.beginPath();for(let i=0;i<64;i++){const v=ovalRadius(p,i/64*TAU),q=to(p.x+v.x,p.z+v.z,hole);i?ctx.lineTo(...q):ctx.moveTo(...q);}ctx.closePath();ctx.fill();}
   for(const p of hole.bunkers){ctx.fillStyle='#efe0b9';ctx.beginPath();for(let i=0;i<64;i++){const v=ovalRadius(p,i/64*TAU),q=to(p.x+v.x,p.z+v.z,hole);i?ctx.lineTo(...q):ctx.moveTo(...q);}ctx.closePath();ctx.fill();}
   for(const[name,t]of Object.entries(hole.tees)){const q=to(t.x,t.z,hole);ctx.fillStyle=TEE_COLOURS[name];ctx.beginPath();ctx.arc(...q,full?1.8:3,0,TAU);ctx.fill();}
+  // The par 3 tee (short-tees.js), only for a round that has them on: an orange dot, a little
+  // larger, so the tee the group plays from stands out.
+  if(shortTees&&hole.shortTee){const q=to(hole.shortTee.x,hole.shortTee.z,hole);ctx.fillStyle=SHORT_TEE_COLOUR;ctx.beginPath();ctx.arc(...q,full?2.4:4,0,TAU);ctx.fill();}
   // The disc is the green, so it is drawn around the green's centre; the number
   // that labels the hole goes with it.
   const centre=hole.green??hole.pin;

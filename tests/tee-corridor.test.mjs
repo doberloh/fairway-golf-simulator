@@ -101,8 +101,14 @@ test('the corridor rejects candidates without thinning the forest', () => {
  // corridor for the ocean.
  // (The Keys, the island, left for Florida Palms on 7 November 2026; Florida Palms is mainland.)
  const SEA_LIMITED = {};
+ // RE-KEYED AT GENERATOR 123 (8 December 2026), not loosened: with the rough border off (the
+ // default since 123) a tree the open scatter placed is dropped afterwards where the natural ground
+ // now comes up to the hole and refuses trees (bare rock on the Redwood Coast: 2,212 of 2,223
+ // here). That is the ground's doing, not the corridor's, and tests/band-open holds it (the plants
+ // at 123 are 122's less those the real ground refuses). This test is about the corridor, so it
+ // reads the course with the border on, where no tree is dropped and the count is the target.
  for (const biome of CASES) {
-  const w = world({holes: 9, biome, seed: 'corridor-' + biome, fairwayFeature: 0});
+  const w = world({holes: 9, biome, seed: 'corridor-' + biome, fairwayFeature: 0, roughBorder: true});
   const {trees: perHole, holes} = w.settings;
   const target = Math.round(perHole * holes * w.bio.treeDensity);
   const floor = SEA_LIMITED[biome];
@@ -163,6 +169,36 @@ test('trees encroach on a tee instead of standing back from it in a ring', () =>
   assert.ok(mean < 1.6,
    `${biome}: tee surrounds average ${(mean * 100).toFixed(0)}% (${show}) -- that is a thicket, not a frame`);
  }
+});
+
+// THE TEE FRAME (piece 6, step 9; the owner, 6 December 2026: "B: Too bare.
+// Plant closer around the tees", and from the outline: "nothing stands in a tee
+// shot's path or blocks the way into a green"). Trees are planted closer round
+// a land-first tee, so the rules that keep its shot open are asked again here
+// of every trunked tree, by the generator's own functions: none in a tee's
+// launch corridor or its fan, and no crown over a pad or its apron. Ground
+// cover has only the view rule (the next tests). Features are off, as in the
+// first test: a specimen tree stands on the line on purpose.
+test('on a land-first course, the trees closer round a tee keep out of its shot and off its pad', async () => {
+ const {crowdsTee, teeFans, inTeeFan} = await import('../src/course.js');
+ const {GROUND_PLANTS, crownRadius} = await import('../src/species.js');
+ const bad = [];
+ let near = 0;
+ for (const biome of ['parkland', 'seaside', 'dmountain']) for (const seed of ['frame-1', 'frame-2']) {
+  const w = world({holes: 9, biome, seed, fairwayFeature: 0});
+  assert.ok(w.bio.landFirst, `${biome} is not land first -- this test is about land-first courses`);
+  const corr = launchCorridors(w.holes, w.height), fans = teeFans(w.holes);
+  for (const t of w.trees) {
+   if (GROUND_PLANTS.has(t.kind)) continue;
+   const r = trunkRadius(t), at = `${biome} ${seed} ${t.kind} at ${t.x.toFixed(1)},${t.z.toFixed(1)}`;
+   if (blocksLaunch(corr, t.x, t.z, t.y, t.y + t.h, r + 1.2)) bad.push(`${at}: in a tee's launch corridor`);
+   if (inTeeFan(fans, t.x, t.z, r)) bad.push(`${at}: in a tee's fan`);
+   if (crowdsTee(corr, t.x, t.z, crownRadius(t))) bad.push(`${at}: crown over a tee's pad or apron`);
+   if (corr.some(c => Math.hypot(c.x - t.x, c.z - t.z) < 20)) near++;
+  }
+ }
+ assert.deepEqual(bad, [], `trees in a tee's way:\n  ${bad.join('\n  ')}`);
+ assert.ok(near > 0, 'no tree stands within 20 m of any tee -- the check above proved nothing');
 });
 
 // THE VIEW FROM THE TEE (12 October 2026). A bush is under the ball and a house

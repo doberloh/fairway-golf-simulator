@@ -5,6 +5,7 @@
 //   node tools/biome-fingerprint.mjs            print the hash per biome
 //   node tools/biome-fingerprint.mjs --save     store them
 //   node tools/biome-fingerprint.mjs --check    compare against the stored set
+//   ... --no-short                              leave the par 3 tees' places out (generator 142)
 //
 // WHY THIS EXISTS. Moving a biome's behaviour out of scattered conditionals and
 // into one record is a refactor with no visible intent: every existing biome
@@ -74,9 +75,29 @@ function fingerprint(biome) {
    for (let z = -900; z <= 900; z += 29) h.update(n(w.height(x, z)) + w.surface(x, z) + ';');
   for (const hole of w.holes) {
    h.update(`H${hole.hole},${n(hole.length)},${n(hole.par)},${n(hole.greenSize)};`);
+   // THE GREEN'S SHAPE (generator 144; piece 6, part 4, step 3a): its aspect, three waves, phase,
+   // turn and kind, so a turn alone cannot pass unseen between the 29 m grid points. Every hash
+   // moved once for this line.
+   h.update(`G${n(hole.greenAspect)},${n(hole.greenWave2)},${n(hole.greenWave3)},${n(hole.greenWave5)},${n(hole.phase)},${n(hole.greenTurn)},${hole.greenKind ?? ''};`);
+   // Step 3b (generator 145): the fourth wave, the bend and the bay.
+   h.update(`g${n(hole.greenWave4 ?? 0)},${n(hole.greenArc ?? 0)},${n(hole.greenBayAngle ?? 0)},${n(hole.greenBayDepth ?? 0)};`);
    for (const t of Object.values(hole.tees)) h.update(`t${n(t.x)},${n(t.z)},${n(t.yards)};`);
+   // THE PAR 3 TEE'S PLACE (generator 142; short-tees.js): data only, but a round with the par 3
+   // tees on plays from it, so a place that moves is ground that moved for that round.
+   // `--no-short` leaves it out, so `--check --no-short` against a set saved before generator
+   // 142 proves the place moved nothing else.
+   if (hole.shortTee && !argv.includes('--no-short')) h.update(`s${n(hole.shortTee.x)},${n(hole.shortTee.z)},${n(hole.shortTee.yards)},${hole.shortTee.rule};`);
+   // LAND FIRST (generator 106): what the hole finder chose -- where the hole is placed, its bends,
+   // the fallback rungs it was forced down and the site heights it read. Only a land-first hole
+   // carries `teeBase` (course.js `generateCourse` with `found`), so no other landscape's hash moves.
+   if (hole.teeBase !== undefined) {
+    h.update(`F${n(hole.origin?.x)},${n(hole.origin?.z)},${n(hole.rotation)},${n(hole.teeBase)},${n(hole.greenBase)},${(hole.forced || []).join('.')};`);
+    for (const c of hole.turns || []) h.update(`c${n(c.at)},${n(c.turn)};`);
+   }
    for (const p of hole.ponds) h.update(`p${n(p.x)},${n(p.z)},${n(p.rx)},${n(p.rz)},${n(p.level)};`);
-   for (const b of hole.bunkers) h.update(`b${n(b.x)},${n(b.z)},${n(b.rx)};`);
+   // Since generator 146 (part 4, step 4) a bunker's form too: kind, turn, bend, waves and depth,
+   // each only when set, so a plain bunker's line is unchanged.
+   for (const b of hole.bunkers) h.update(`b${n(b.x)},${n(b.z)},${n(b.rx)};` + (b.kind ? `k${b.kind},${n(b.rz)},${n(b.turn)},${n(b.bend ?? 0)},${n(b.wave2)},${n(b.wave3)},${n(b.wave4 ?? 0)},${n(b.depth ?? b.dig)};` : ''));
    for (const t of hole.trees || []) h.update(`T${n(t.x)},${n(t.z)},${n(t.h)},${n(t.r)};`);
   }
   // Scenery and water are where a biome's own rules live.

@@ -11,9 +11,10 @@ import {FAMILY_OF,familyModels,modelRadius,modelExtents,instanceModels,modelPart
 import {onShoreBank} from './streams.js';
 import {EVERGREEN,GROUND_PLANTS,SPREAD_SIZED} from './species.js';
 import {plantPose} from './tree-seat.js';
+import {rockSeat,rockBase} from './rock-seat.js';
 import {allows} from './grounds.js';
 import {wildAt,wildGate} from './landforms.js';
-import {launchCorridors,blocksLaunch,BEACH_RISE,teePad,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND} from './course.js';
+import {launchCorridors,blocksLaunch,BEACH_RISE,teePad,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND,collarOf} from './course.js';
 import {windMaterial,toonRamp,rimLit,turfGrade} from './textures.js';
 import {biomeOf} from './biomes.js';
 import {regionOf} from './regions.js';
@@ -537,7 +538,9 @@ function addDeadfall(view) {
   } else {
    x = (rng() - .5) * world.halfX * 2; z = (rng() - .5) * world.halfZ * 2;
   }
-  if (!allows(world.surface(x, z), 'trees') || world.nearest(x, z).d < 8) continue;
+  // Decided on the surface as at generator 122 (course.js plantSurface), so the stream draws as at
+  // 122 when the band along the holes is taken away (generator 123); refused by the real ground below.
+  if (!allows((world.plantSurface ?? world.surface)(x, z), 'trees') || world.nearest(x, z).d < 8) continue;
   // Deadfall is knee height, so this only ever bites close to a tee -- which
   // is the one place a log in the shot path is worth removing.
   if (blocksLaunch(launch, x, z, world.height(x, z), world.height(x, z) + 1.6)) continue;
@@ -568,6 +571,9 @@ function addDeadfall(view) {
   const accent = family === 'mossrock' ? green : cut.clone().offsetHSL(0, 0, (rng() - .5) * .12);
   // As the view clears it: a log lies about three times as long as it is thick.
   const owner = viewBlocker(x, world.height(x, z), z, size * (family === 'log' ? 3 : 1.2), size);
+  // Generator 123: a piece the REAL ground now refuses (rock or sand right up to the holes) is
+  // dropped here, after all of its draws, so no other piece moves.
+  if (world.plantSurface && !allows(world.surface(x, z), 'trees')) continue;
   entries.push({model, owner, matrix: dummy.matrix.clone(),
    color: {bark: wood, leaf: green, stone: stone.clone().multiplyScalar(.8 + rng() * .35), dirt, accent}});
  }
@@ -690,16 +696,21 @@ export function teeFade(world) {
  for (const h of world.holes) for (const t of Object.values(h.tees || {})) {
   const p = teePad(t);
   if (!p) continue;
-  tees.push({h, x: t.x, z: p.z, ux: p.ux, uz: p.uz, hz: p.rz * TEE_APRON_SCALE, w: h.toWorld({x: t.x, z: p.z})});
+  // A tee complex's pad (generator 138) by its own centre, half-width and corner.
+  // (Its collar by `collarOf`: TEE_COLLAR m round a complex's pad since generator 140.)
+  const k = collarOf(p);
+  tees.push({h, x: p.x, z: p.z, ux: p.ux, uz: p.uz, hz: k.rz, w: h.toWorld({x: p.x, z: p.z}),
+   hx: p.own ? k.hx : TEE_APRON.x, r: p.own ? k.r : TEE_ROUND * TEE_APRON_SCALE,
+   far: p.own ? Math.sqrt(k.hx * k.hx + k.rz * k.rz) : 12});
  }
- const hx = TEE_APRON.x, r = TEE_ROUND * TEE_APRON_SCALE, reach = TEE_FADE.clear + TEE_FADE.span;
+ const reach = TEE_FADE.clear + TEE_FADE.span;
  return (x, z) => {
   let d = Infinity;
   for (const t of tees) {
-   if ((t.w.x - x) ** 2 + (t.w.z - z) ** 2 > (reach + 12) ** 2) continue;
+   if ((t.w.x - x) ** 2 + (t.w.z - z) ** 2 > (reach + Math.max(12, t.far)) ** 2) continue;
    const l = t.h.toLocal({x, z}), dx = l.x - t.x, dz = l.z - t.z;
-   const qa = Math.abs(dx * t.uz - dz * t.ux) - hx + r, qb = Math.abs(dx * t.ux + dz * t.uz) - t.hz + r;
-   d = Math.min(d, Math.hypot(Math.max(qa, 0), Math.max(qb, 0)) + Math.min(Math.max(qa, qb), 0) - r);
+   const qa = Math.abs(dx * t.uz - dz * t.ux) - t.hx + t.r, qb = Math.abs(dx * t.ux + dz * t.uz) - t.hz + t.r;
+   d = Math.min(d, Math.hypot(Math.max(qa, 0), Math.max(qb, 0)) + Math.min(Math.max(qa, qb), 0) - t.r);
   }
   if (d === Infinity) return 1;
   const f = Math.min(1, Math.max(0, (d - TEE_FADE.clear) / TEE_FADE.span));
@@ -808,7 +819,9 @@ function carpetPainter(view){
  const native=new T.Color(gt.native).multiplyScalar(.946);
  const relief=w.groundGrid?localReliefField(w.groundGrid):null,occBake=view.groundOcclusion,occ=occBake&&{...occBake,occ:occBake.all??occBake.occ};
  // The native ground's channel of the wild field (landforms.js), and its gate.
- const lf=w.landform,wild=w.wild,ch=lf&&wild?['a','b','c'].find(k=>lf.kinds?.[k]==='native'&&wild[k]):null,gate=ch?lf.gates?.[ch]:null;
+ // The gates are the world's (course.js `wildGates`: since generator 124 an open record's soft kinds
+ // open at any distance), else the landform's own.
+ const lf=w.landform,wild=w.wild,lfGates=w.wildGates??lf?.gates,ch=lf&&wild?['a','b','c'].find(k=>lf.kinds?.[k]==='native'&&wild[k]):null,gate=ch?lfGates?.[ch]:null;
  // THE GATE'S DISTANCE, FROM A COARSE GRID (G, 30 November 2026): the
  // distance to the nearest hole's corridor, asked per blade, was 2
  // microseconds a call -- 1.4 s of Seaside's load on High, whose native
@@ -824,21 +837,38 @@ function carpetPainter(view){
  // five's third grounds read it too, groundShareAt. Filled lazily, so a
  // landscape that asks nothing pays nothing.)
  const DGRID=4,gx=wild?Math.ceil(2*wild.ex/DGRID)+2:0,gz=wild?Math.ceil(2*wild.ez/DGRID)+2:0,dgrid=wild?new Float32Array(gx*gz).fill(NaN):null;
- const dCorner=(i,j)=>{const k=j*gx+i;let d=dgrid[k];if(d!==d){d=dgrid[k]=w.nearest(i*DGRID-wild.ex,j*DGRID-wild.ez).d;}return d;};
+ // THE GATES' OTHER OPENINGS, ON THE SAME CORNERS (piece 6, part 1, step 9): a rock tee's outcrop
+ // (`perchOpen`, every kind; the carpet missed it until generator 111, so the outcrop's paint and
+ // lie were rock and its blades rough's) and a land-first hole's carry (`carryOpen`, the record's
+ // kinds; carry-ground.js), asked with the corner's distance from one `nearest` and read between
+ // corners as the distance is. Null where a course has neither, and then nothing is asked.
+ // A desert's nose (generator 113, `carryBonus`): metres added to the distance for the record's
+ // kinds, kept on the same corners and read between them as the distance is (`bgrid`, `openB`).
+ const opens=wild&&(w.perchOpen||w.carryOpen||w.carryBonus),pgrid=opens?new Float32Array(gx*gz):null,cgrid=opens?new Float32Array(gx*gz):null,bgrid=opens?new Float32Array(gx*gz):null;
+ const dCorner=(i,j)=>{const k=j*gx+i;let d=dgrid[k];if(d!==d){const x=i*DGRID-wild.ex,z=j*DGRID-wild.ez,n=w.nearest(x,z);d=dgrid[k]=n.d;
+  if(opens){pgrid[k]=w.perchOpen?w.perchOpen(x,z):0;cgrid[k]=w.carryOpen?w.carryOpen(x,z,n):0;bgrid[k]=w.carryBonus?w.carryBonus(x,z,n):0;}}return d;};
+ const lerp4=(g,i,j,tx,tz)=>(g[j*gx+i]*(1-tx)+g[j*gx+i+1]*tx)*(1-tz)+(g[(j+1)*gx+i]*(1-tx)+g[(j+1)*gx+i+1]*tx)*tz;
+ let openP=0,openC=0,openB=0;
  const dAt=(x,z)=>{const fx=(x+wild.ex)/DGRID,fz=(z+wild.ez)/DGRID,i=Math.max(0,Math.min(gx-2,Math.floor(fx))),j=Math.max(0,Math.min(gz-2,Math.floor(fz))),tx=fx-i,tz=fz-j;
-  return (dCorner(i,j)*(1-tx)+dCorner(i+1,j)*tx)*(1-tz)+(dCorner(i,j+1)*(1-tx)+dCorner(i+1,j+1)*tx)*tz;};
+  const d=(dCorner(i,j)*(1-tx)+dCorner(i+1,j)*tx)*(1-tz)+(dCorner(i,j+1)*(1-tx)+dCorner(i+1,j+1)*tx)*tz;
+  if(opens){openP=lerp4(pgrid,i,j,tx,tz);openC=lerp4(cgrid,i,j,tx,tz);openB=lerp4(bgrid,i,j,tx,tz);}
+  return d;};
+ // The gate on `kind`'s channel at a distance `d`, opened as course.js surface opens it: by the
+ // values dAt (or `exactOpen`) last left in openP, openC and openB.
+ const exactOpen=(x,z)=>{if(!opens)return;const n=w.nearest(x,z);openP=w.perchOpen?w.perchOpen(x,z):0;openC=w.carryOpen?w.carryOpen(x,z,n):0;openB=w.carryBonus?w.carryBonus(x,z,n):0;return n.d;};
+ const gateOf=(d,g,kind)=>{if(!opens||!g)return wildGate(d,g);const mine=w.carryKinds?.has(kind);return Math.max(wildGate(mine&&openB>0?d+openB:d,g),openP,mine?openC:0);};
  const shareAt=(x,z,surface,exact=false)=>{
   if(surface!=='rough'&&surface!=='native')return 0;
   const lie=surface==='native'?1:0;
   if(!ch||Math.abs(x)>=wild.ex||Math.abs(z)>=wild.ez)return lie;
   const v=wildAt(wild,ch,x,z);
   if(v<=.34)return lie;
-  const raw=v*wildGate(exact?w.nearest(x,z).d:dAt(x,z),gate);
+  const raw=v*gateOf(exact?(opens?exactOpen(x,z):w.nearest(x,z).d):dAt(x,z),gate,'native');
   // Rough although its field says native: held rough by water, as the
   // ground's paint is (WILD_WATER), so painted rough -- asked exactly, as the
   // grid's distance can carry a spot just inside the line over it. Native
   // ground is at least half native, whatever the grid says.
-  if(!lie&&raw>=.5){if(exact)return 0;const e=v*wildGate(w.nearest(x,z).d,gate);return e>=.5?0:wildSoft(e);}
+  if(!lie&&raw>=.5){if(exact)return 0;const e=v*gateOf(opens?exactOpen(x,z):w.nearest(x,z).d,gate,'native');return e>=.5?0:wildSoft(e);}
   return lie?Math.max(.5,wildSoft(raw)):wildSoft(raw);
  };
  // A third ground's share of the paint at a spot (the last five), as the
@@ -851,9 +881,10 @@ function carpetPainter(view){
  const groundShareAt=(x,z,ground,surface)=>{
   const lie=surface===ground?1:0,c=chOf(ground);
   if(!c||!wild||Math.abs(x)>=wild.ex||Math.abs(z)>=wild.ez||(surface!=='rough'&&surface!==ground))return lie;
-  const gate3=lf.gates?.[c],v=c==='floor'?1:wildAt(wild,c,x,z);
+  // The floor's own byte where it has one (`wild.f`, generator 133: the deserts' ragged lawn edge).
+  const gate3=lfGates?.[c],v=c==='floor'?(wild.f?wildAt(wild,'f',x,z):1):wildAt(wild,c,x,z);
   if(v<=.34&&c!=='floor')return lie;
-  const s=wildSoft(v*wildGate(dAt(x,z),gate3));
+  const s=wildSoft(v*gateOf(dAt(x,z),gate3,ground));
   return lie?Math.max(.5,s):Math.min(.49,s);
  };
  const field=(x,z)=>{
@@ -1090,20 +1121,17 @@ function addLongGrass(view){
  const looks=familyLooks(view);
  const kinds=rec.families.map(([family,weight,height])=>({family,models:familyModels(family),weight,height,look:looks.get(family)})).filter(k=>k.models.length);
  if(!kinds.length)return;
- const total=kinds.reduce((n,k)=>n+k.weight,0),pickKind=()=>{let r=rng()*total;for(const k of kinds){r-=k.weight;if(r<=0)return k;}return kinds[kinds.length-1];};
+ const total=kinds.reduce((n,k)=>n+k.weight,0),pickKind=(R=rng)=>{let r=R()*total;for(const k of kinds){r-=k.weight;if(r<=0)return k;}return kinds[kinds.length-1];};
  const entries=[];
  // The landscape's bloom in the heads, colony by colony, so it lies in drifts
  // and reads from far off (no new mesh: the same tufts, painted).
  const bloom=bloomIn(biomeOf(world.settings.biome).key,seasonOfView(view));
  const colonies=Math.round(rec.count*(view.quality?.grass??1)),spots=view.longGrassSpots;
- for(let tries=0,made=0;made<colonies&&tries<colonies*6;tries++){
-  const cx=(rng()-.5)*world.halfX*2,cz=(rng()-.5)*world.halfZ*2;
-  // Drifts: a broad wave the colonies gather in, so the long grass lies in
-  // swathes with open ground between, as it does in life.
-  const drift=.5+.5*Math.sin(cx/53+Math.sin(cz/71)*1.7)*Math.cos(cz/47-Math.sin(cx/89));
-  if(rng()>drift*drift)continue;
-  if(world.nearest(cx,cz).d<rec.near)continue;
-  const kind=pickKind(),n=8+Math.floor(rng()*7);
+ // ONE COLONY at (cx, cz), its draws from `R`; `own` (a Set of ground kinds, or null): each clump
+ // must stand on one of them (generator 123, below).
+ const colonyAt=(cx,cz,R,own)=>{
+  const rng=R;
+  const kind=pickKind(R),n=8+Math.floor(rng()*7);
   const head=bloom&&spotHash(cx,cz)<bloom.amount*BLOOM_HEADS?new T.Color(bloom.colours[Math.floor(spotHash(cz,cx)*bloom.colours.length)]):kind.look.accent;
   // The same choice for a carpet colony's heads, as a number its shader reads
   // (floor.js PACK): 0 the family's accent, else 1 + the bloom colour's index.
@@ -1113,6 +1141,7 @@ function addLongGrass(view){
   const planted=entries.length+(colony?colonyCount():0);
   for(let k=0;k<n;k++){
    const a=rng()*6.28,r=Math.sqrt(rng())*COLONY.spread,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r,at=world.surface(x,z);
+   if(own&&!own.has(at))continue;
    if(!allows(at,'grass')||offDrive(x,z)||onShoreBank(world,x,z,false))continue;
    // By a tee: thinner and shorter toward its mown edge, none at it.
    // And out of a tee's carry (carryFade).
@@ -1177,8 +1206,27 @@ function addLongGrass(view){
    entries.push({model,owner:null,matrix:dummy.matrix.clone(),color:{leaf:tint,accent}});
   }
   if(entries.length+(colony?colonyCount():0)-planted>=4)spots.push({x:cx,z:cz});
+ };
+ // THE TALL GRASS FOLLOWS THE GROUND (generator 123; the owner, the night of 7 to 8 December 2026:
+ // "for all BIOMES we let the natural land come up against the semi rough and green if it wants
+ // to"). Colonies are kept `rec.near` metres outside every corridor; where the band along the holes
+ // is taken away (an 'open' carry, the setting `roughBorder` off) a centre inside that distance
+ // standing on the landscape's own ground is kept instead, and each of its clumps must stand on that
+ // ground too. Those centres are drawn exactly as before (the main stream's draws are unchanged, so
+ // every colony of generator 122 stands where it stood) and planted afterwards from a stream of
+ // their own (':longgrass-near').
+ const nearOwn=world.holes.some(h=>h.carry?.open)?new Set(Object.values(world.landform?.kinds||{})):null,nearSpots=[];
+ for(let tries=0,made=0;made<colonies&&tries<colonies*6;tries++){
+  const cx=(rng()-.5)*world.halfX*2,cz=(rng()-.5)*world.halfZ*2;
+  // Drifts: a broad wave the colonies gather in, so the long grass lies in
+  // swathes with open ground between, as it does in life.
+  const drift=.5+.5*Math.sin(cx/53+Math.sin(cz/71)*1.7)*Math.cos(cz/47-Math.sin(cx/89));
+  if(rng()>drift*drift)continue;
+  if(world.nearest(cx,cz).d<rec.near){if(nearOwn&&nearOwn.has(world.surface(cx,cz)))nearSpots.push([cx,cz]);continue;}
+  colonyAt(cx,cz,rng,null);
   made++;
  }
+ if(nearSpots.length){const nearRng=random(world.seed+':longgrass-near');for(const [cx,cz] of nearSpots)colonyAt(cx,cz,nearRng,nearOwn);}
  const reach=view.quality?.longGrassReach??0;
  if(colony){
   // A mesh a shape, culled and sunk at the tier's reach as the models were
@@ -1398,9 +1446,10 @@ function addGroundCover(view){
    // variety) and the downhill edge goes into the ground rather than above it.
    // The collider is the generator's and does not move; on a slope the drawn
    // stone now leans inside it rather than matching its level base.
-   const e=1.5,gx=(world.height(r.x+e,r.z)-world.height(r.x-e,r.z))/(2*e),gz=(world.height(r.x,r.z+e)-world.height(r.x,r.z-e))/(2*e);
-   const slope=Math.min(Math.hypot(gx,gz),Math.tan(22*Math.PI/180)),dir=Math.atan2(gz,gx),across=Math.max(r.sx,r.sz);
-   dummy.position.set(r.x,r.y+r.scale*.25-r.sy-across*slope,r.z);
+   // The seat is rock-seat.js's, the same numbers the ball's collider takes
+   // its floor from (physics.js): the picture and the ball agree.
+   const seatOf=rockSeat(r,world.height),{slope,dir}=seatOf;
+   dummy.position.set(r.x,rockBase(r,seatOf),r.z);
    dummy.rotation.set((r.rot[0]-.5)*.12,r.rot[1],(r.rot[2]-.5)*.12);
    tilt.setFromUnitVectors(UP,seat.set(-Math.cos(dir)*slope,1,-Math.sin(dir)*slope).normalize());
    dummy.quaternion.premultiply(tilt);

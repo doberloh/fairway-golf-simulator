@@ -2,13 +2,15 @@ import {ownerAtlasSize,ownerRows,strawChannel,builtMowOwners} from './owner-atla
 import {BANK_COLORS} from './streams.js';
 import {toonRamp} from './textures.js';
 import * as T from 'three';
-import {fairwayWidth,teePad,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND,BEACH_RISE,BEACH_FADE,GREEN_RAMP,BAND_ROUND} from './course.js';
+import {fairwayWidth,teePad,TEE_PAD,TEE_APRON,TEE_APRON_SCALE,TEE_ROUND,TEE_COLLAR,BEACH_RISE,BEACH_FADE,GREEN_RAMP,BAND_ROUND} from './course.js';
 import {CUP_RADIUS} from './physics.js';
 import {biomeOf} from './biomes.js';
 import {nativeStreak} from './floor.js';
 import {occlusionAtlas} from './occlusion.js';
 import {BLOWOUT_NEAR,BLOWOUT_RAMP,BLOWOUT_WATER} from './blowouts.js';
 import {WILD_WATER} from './landforms.js';
+import {CARRY_GLSL,carryPair} from './carry-ground.js';
+import {OUTLINE_GLSL,HAZARD_SHAPE} from './outline.js';
 import {TURF_DETAIL} from './turf-detail.js';
 import {FIELD_RANGE} from './surface-field.js';
 import {BUILT_FIELD,BUILT_CHANNELS,builtFieldAt,builtGroundAt} from './built-world.js';
@@ -127,7 +129,9 @@ export function groundTints(bio) {
 // starts and how far it ramps (landforms.js wildGate), and the colours.
 const c3 = c => new T.Color(c ?? '#ffffff');
 function wildUniforms(w, hasWild, hasFallen) {
- const r = w.landform || {kinds: {}, gates: {}}, kinds = r.kinds || {}, gates = r.gates || {};
+ // The gates the world's wild ground reads (course.js `wildGates`, carry-ground.js carryGates; since
+ // generator 124 an open record's soft kinds open at any distance), else the landform's own.
+ const r = w.landform || {kinds: {}, gates: {}}, kinds = r.kinds || {}, gates = w.wildGates || r.gates || {};
  const code = k => GROUND_CODE[k] || 0, gate = g => new T.Vector2(g?.near ?? 0, g?.ramp ?? 1);
  const tints = groundTints({...biomeOf(w.settings.biome), ...(w.bio || {})}); // w.bio: the round's season (seasons.js)
  return {
@@ -148,6 +152,13 @@ function wildUniforms(w, hasWild, hasFallen) {
   ringFaceFrom: {value: biomeOf(w.settings.biome).ringCarve ? .9 : biomeOf(w.settings.biome).ringMesas ? .86 : .74},
   ...farFaceUniforms(biomeOf(w.settings.biome)),
   wildGateA: {value: gate(gates.a)}, wildGateB: {value: gate(gates.b)}, wildGateF: {value: gate(gates.c ?? gates.floor)},
+  // Which of the three places the carry opens (carry-ground.js; course.js `carryKinds`), and its
+  // across fade (`carrySide`); all 0 where there is no carry, as the table's z0 and z1 are.
+  carryKinds: {value: new T.Vector3(...[kinds.a, kinds.b, kinds.c ?? kinds.floor].map(k => k && w.carryKinds?.has(k) ? 1 : 0))},
+  carrySide: {value: new T.Vector2(...(w.carrySide ?? [0, 1]))},
+  // A desert's nose (generator 113; course.js `carryBonus`, `carryLawn`): x 1 where the table's two
+  // numbers are a nose's tip and base, y the floor gate's middle the lawn's half-width adds.
+  carryNose: {value: new T.Vector2(w.carryBonus ? 1 : 0, w.carryLawn ?? 0)},
   // Up to two rock-tee outcrops (course.js, *Tees up on the rock*): centre and long axis, then
   // half-length, half-width and whether it is there.
   ...Object.fromEntries([0, 1].flatMap(i => { const p = w.perches?.[i]; return [['perch' + i + 'A', {value: p ? new T.Vector4(p.cx, p.cz, p.ux, p.uz) : new T.Vector4()}], ['perch' + i + 'B', {value: new T.Vector4(p?.L ?? 1, p?.r ?? 1, p ? 1 : 0, 0)}]]; })),
@@ -275,7 +286,13 @@ export function groundGeometry(g){
 // range.js greenTexels. The pin texel's fourth channel is an Architect
 // green's turn (course.js greenDistance), zero everywhere else.
 export const RANGE_GREENS = 8;
-export const HOLE_ATLAS = {route: 0, tees: 3, cups: 9, hazards: 11, greens: 35, width: 35 + 3 * RANGE_GREENS};
+// THE SHAPES BLOCK (piece 6, part 4, step 2) rides after the range's greens:
+// one texel a hazard slot (12; surface-field.js HAZARD_SLOTS) and one for the
+// green, for the outline's later fields (outline.js; the plan's section 3.1:
+// a hazard's turn, bend, w4, w5, the green's bend, w4 and bay). Written zero
+// by makeHazardAtlas (its table starts zeroed) and read by nothing yet, so
+// nothing drawn changes.
+export const HOLE_ATLAS = {route: 0, tees: 3, cups: 9, hazards: 11, greens: 35, shapes: 35 + 3 * RANGE_GREENS, width: 35 + 3 * RANGE_GREENS + 12 + 1};
 // The painted forest on the far hills (biomes.js `farForest`; the shader says
 // how it is drawn). Off where a biome has none.
 // OPEN COUNTRY AMONG THE WOODS (the owner, 13 November 2026: "I dont think we
@@ -372,7 +389,18 @@ export function groundMaterial(view,palette){
   // slot of the first was already the pad's half-length; the direction needed
   // somewhere of its own.
   Object.values(h.tees).forEach((t,i)=>{const p=teePad(t);
-   holeData.set(p?[t.x,p.z,1,p.rz,p.ux,p.uz,0,0]:[0,0,0,0,0,0,0,0],(h.hole*HW+HOLE_ATLAS.tees)*4+i*8);});for(let j=0;j<512;j++){const z=j/511*span-32;curves.set([h.center(z),fairwayWidth(h,z,0,-1),fairwayWidth(h,z,0,1),h.width(z)],(h.hole*1024+j)*4);curves.set([fairwayWidth(h,z,w.settings.semiRough,-1),fairwayWidth(h,z,w.settings.semiRough,1),0,0],(h.hole*1024+512+j)*4);}}
+   // A complex's pad (generator 138) writes its own centre, half-width and corner into the second
+   // texel's spare channels; an old pad writes 0 there and the shader reads TEE_PAD.x and TEE_ROUND.
+   holeData.set(p?[p.x,p.z,1,p.rz,p.ux,p.uz,p.own?p.hx:0,p.own?p.r:0]:[0,0,0,0,0,0,0,0],(h.hole*HW+HOLE_ATLAS.tees)*4+i*8);});for(let j=0;j<512;j++){const z=j/511*span-32;curves.set([h.center(z),fairwayWidth(h,z,0,-1),fairwayWidth(h,z,0,1),h.width(z)],(h.hole*1024+j)*4);curves.set([fairwayWidth(h,z,w.settings.semiRough,-1),fairwayWidth(h,z,w.settings.semiRough,1),...carryPair(h.carry)],(h.hole*1024+512+j)*4);}}
+ // THE CARRY'S TWO NUMBERS (carry-ground.js; generator 111) ride in the semi-rough half's spare
+ // z and w, the same in every texel of the row, so the linear filter returns them exactly and the
+ // shader's carryOpen is the closed form course.js reads (outerAt is fetched for every pixel
+ // anyway). 0 and 0 on a hole with none: carryOpen returns 0. On a desert (generator 113) they
+ // are the nose's tip and base (`carryPair`), read by carryBonus, the uniform `carryNose` saying which.
+ // At generator 123 an 'open' carry handed the shader a pair far past any hole, so the nose's closed
+ // form gave the full bonus on every row: every gate open the whole hole long. Since generator 124
+ // (the hard ground kept back) every nose hands its own tip and base, which the hard kinds read as at
+ // 122, and the soft kinds' gate uniforms are open at any distance (`wildGates`, wildUniforms above).
  const streamCount=Math.max(1,w.streams.segments.length),streamData=new Float32Array(streamCount*8);for(const q of w.streams.segments)streamData.set([q.a.x,q.a.z,q.b.x,q.b.z,q.a.width,q.b.width,q.stream+1,q.bank],q.id*8);
  const tables=packTables({curves,holes:holeData,banks:view.bankAtlas.image.data,streams:streamData,rows:N,streamCount});
  const tableTex=new T.DataTexture(tables.data,TABLE_WIDTH,tables.rows,T.RGBAFormat,T.FloatType);tableTex.minFilter=tableTex.magFilter=T.LinearFilter;tableTex.needsUpdate=true;view.resources.push(tableTex);tables.texture=tableTex;
@@ -482,9 +510,13 @@ export function groundMaterial(view,palette){
  const built=w.builtField||null;
  // THE THIRD GROUND SLOT (`wild.c`, Mountain's meadow) in its green byte, a
  // copy (the surface field's own bytes are the lie's): above, at the top.
- const wildC=!built&&!!wild?.c;
+ // Or the floor's own byte in the same place (`wild.f`, generator 133: course.js ROCK_RAG, the
+ // deserts' ragged lawn edge; a record names c or a floor, never both, landforms.js landformOf):
+ // the shader's third layer already multiplies its gate by this byte when `wildFieldC` is on, so
+ // the program's text is unchanged and a desert's wild fragments take that one fetch.
+ const wildC=!built&&!!(wild?.c||wild?.f);
  let fieldBytes=built?built.a:sandField?sandField.data:null;
- if(wildC){const c=wild.c,f=new Uint8Array(Sx*Sz*4);if(fieldBytes)f.set(fieldBytes);for(let k=0;k<Sx*Sz;k++)f[k*4+1]=c[k];fieldBytes=f;}
+ if(wildC){const c=wild.c||wild.f,f=new Uint8Array(Sx*Sz*4);if(fieldBytes)f.set(fieldBytes);for(let k=0;k<Sx*Sz;k++)f[k*4+1]=c[k];fieldBytes=f;}
  const fieldWide=built||sandField||wildC;
  const fieldTex=new T.DataTexture(fieldBytes??new Uint8Array(4),built?built.Sx:fieldWide?Sx:1,built?built.Sz:fieldWide?Sz:1,T.RGBAFormat,T.UnsignedByteType);
  fieldTex.minFilter=fieldTex.magFilter=T.LinearFilter;fieldTex.needsUpdate=true;view.resources.push(fieldTex);
@@ -584,11 +616,11 @@ uniform sampler2D builtC;
 // 31 October 2026). The row passed is the hole's texel centre, hole + .5.
 vec4 holeTexel(float col,float row){return texelFetch(tables,ivec2(int(col),int(rows)+int(row)),0);}uniform vec2 extent;uniform float streamCount;uniform float curveSpan;uniform float speckleRock,altitudeRock,litterAmount,seaBeach,seaAt,blowoutOn,beachOwn;uniform vec3 beachTint;
 vec4 curveAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curveSpan*511.,0.,511.)+.5)/1024.,row/tableRows));}
-vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curveSpan*511.,0.,511.)+512.5)/1024.,row/tableRows)).xy;}
+vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curveSpan*511.,0.,511.)+512.5)/1024.,row/tableRows));}
  uniform vec3 bankTint;
  uniform vec3 tint_rough,tint_semi,tint_fairway,tint_fringe,tint_green,tint_sand,rock;
  // The overhaul's ground types (GROUND_CODE above; landforms.js).
- uniform float wildOn,fallenOn,ringFloor,ringFace,ringFaceFrom;uniform vec4 wildKinds;uniform vec2 wildGateA,wildGateB,wildGateF;uniform vec4 perch0A,perch0B,perch1A,perch1B;
+ uniform float wildOn,fallenOn,ringFloor,ringFace,ringFaceFrom;uniform vec4 wildKinds;uniform vec2 wildGateA,wildGateB,wildGateF,carrySide,carryNose;uniform vec3 carryKinds;uniform vec4 perch0A,perch0B,perch1A,perch1B;
  uniform float heightBase;uniform float litterVary;uniform float nativeStreak;uniform vec3 nativeUnder,nativeFarTint;uniform vec4 nativeFarFade;uniform vec2 nativeFarFocus;uniform vec3 gt_rock,gt_coral,gt_scree,gt_hardpan,gt_waste,gt_pinestraw,gt_litter,gt_heather,gt_native;
  uniform float bloomOn;uniform vec3 bloomA,bloomB;
  uniform float strataOn,strataSpacing;uniform vec4 strataShares;uniform vec3 st_a,st_b,st_c,st_d;
@@ -754,6 +786,12 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // A rock tee's outcrop opens the wild gates on its flanks (course.js perchOpen, the same numbers).
  float perchOpen1(vec2 p,vec4 a,vec4 b){if(b.z<.5)return 0.;vec2 d=p-a.xy;float u=abs(dot(d,a.zw))/b.x,v=(d.y*a.z-d.x*a.w)/b.y,dd=sqrt(pow(u,1.4)+v*v);return 1.-smoothstep(.9,1.05,dd);}
  float perchOpen(vec2 p){return max(perchOpen1(p,perch0A,perch0B),perchOpen1(p,perch1A,perch1B));}
+ // The ground between a land-first hole's tees and its fairway opens the gates of its record's
+ // kinds (carry-ground.js carryOpen, written the same; course.js surface asks it).
+ ${CARRY_GLSL}
+ // A green's and a hazard's outline (outline.js OUTLINE_GLSL, held to the CPU
+ // by tests/outline.test.mjs).
+ ${OUTLINE_GLSL}
  // (An Architect course's native grass took a mower's crisp edge here until the
  // designer was removed, 2 November 2026; every ground type keeps the soft
  // edge above.)
@@ -941,15 +979,20 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // A green turned to its approach (course.js greenDistance, the same branch):
  // the turn rides in the pin texel's fourth channel, zero on Classic, whose
  // greens skip it and draw exactly as before.
- vec2 gu=p-cup;float greenTurn=holeTexel(10.,row).w;if(greenTurn!=0.){float gcs=cos(greenTurn),gsn=sin(greenTurn);gu=vec2(gu.x*gcs+gu.y*gsn,-gu.x*gsn+gu.y*gcs);}
- vec2 gd=vec2(gu.x/cupInfo.w,gu.y);float angle=atan(gd.y,gd.x);float greenD=length(gd)-cupInfo.z*(1.+outline.y*sin(angle*2.+info.y)+outline.z*sin(angle*3.+info.y)+outline.w*cos(angle*5.));
+ // The arithmetic is outline.js's (OUTLINE_GLSL greenDistG, the CPU's
+ // greenOutlineDistance).
+ // A green with a kind (piece 6, part 4, step 3b; renderer.js writes -1 in the pin texel's third
+ // channel for one): measured in metres all round, with its fourth wave, bay and bend from its
+ // texel at the end of the shapes block (OUTLINE_GLSL greenFormDistG, the CPU's greenFormDistance).
+ // Every other green (the range's, a built hole's) takes the old call, untouched.
+ float greenD=holeTexel(10.,row).z<0.?greenFormDistG(p-cup,holeTexel(10.,row).w,cupInfo.z,cupInfo.w,info.y,outline.yzw,holeTexel(${HOLE_ATLAS.shapes+12}.,row)):greenDistG(p-cup,holeTexel(10.,row).w,cupInfo.z,cupInfo.w,info.y,outline.yzw);
  // The range's other greens (HOLE_ATLAS.greens): nearest edge wins, the same
  // rule as greenDistance on the CPU, and the nearest cup is the one cut.
  vec2 cupAt=pin;float extraGreens=holeTexel(10.,row).z;
- for(int gi=0;gi<${RANGE_GREENS};gi++){if(float(gi)>=extraGreens)break;float c0=${HOLE_ATLAS.greens}.+float(gi)*3.;vec4 ga=holeTexel(c0,row),gb=holeTexel(c0+1.,row);vec2 gc=holeTexel(c0+2.,row).xy;vec2 gq=vec2((p.x-ga.x)/ga.w,p.y-ga.y);float gang=atan(gq.y,gq.x);greenD=min(greenD,length(gq)-ga.z*(1.+gb.x*sin(gang*2.+gb.w)+gb.y*sin(gang*3.+gb.w)+gb.z*cos(gang*5.)));if(distance(p,gc)<distance(p,cupAt))cupAt=gc;}
+ for(int gi=0;gi<${RANGE_GREENS};gi++){if(float(gi)>=extraGreens)break;float c0=${HOLE_ATLAS.greens}.+float(gi)*3.;vec4 ga=holeTexel(c0,row),gb=holeTexel(c0+1.,row);vec2 gc=holeTexel(c0+2.,row).xy;greenD=min(greenD,greenDistG(p-ga.xy,0.,ga.z,ga.w,gb.w,gb.xyz));if(distance(p,gc)<distance(p,cupAt))cupAt=gc;}
  float width=p.x<curve.x?curve.y:curve.z;float fw=abs(p.x-curve.x)-width;float margin=info.w;
  float mowStart=holeTexel(2.,row).x;float start=mowStart-margin,end=info.x+8.+margin;
- vec2 outerCurve=outerAt(p.y,row);float outerWidth=p.x<curve.x?outerCurve.x:outerCurve.y;
+ vec4 outerRow=outerAt(p.y,row);vec2 outerCurve=outerRow.xy,carryZ=outerRow.zw;float outerWidth=p.x<curve.x?outerCurve.x:outerCurve.y;
  float kind=0.;vec3 turf=tint_rough;float stripeFade=1.;float wildTop=0.;
  if(altitudeRock>.5){turf=mix(turf,rock,smoothstep(50.,160.,groundPoint.y-heightBase)*.65);turf=mix(turf,vec3(.84,.9,.94),smoothstep(550.,750.,groundPoint.y-heightBase));}
  if(speckleRock>.5)turf=mix(turf,rock,.18+.1*sin(wp.x*.015)*sin(wp.y*.02));
@@ -996,9 +1039,13 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // this paints exactly what localSurface classifies. The collar only claims
  // ground that is still rough, so a fairway or green beside a tee keeps it.
  float teeGround=0.;
+ // A tee complex's own mown ground, pad and collar (generator 140): its slope is not tinted dry
+ // (below, SLOPE DRIES OUT), so the short bank between two tiers stays the tee's green. An old pad
+ // (the range, a built course's tees) is left as it was.
+ float teeOwn=0.;
  // The pad a fragment lies on, for its mowing (the polish goal): its signed
  // edge distance (negative inside) and the point in the pad's own frame.
- float teePadD=1e3,teeBuilt=0.;vec2 teeF=vec2(0.),teeAxis=vec2(0.,1.),teeHalf=vec2(1.);
+ float teePadD=1e3,teeBuilt=0.,teeRR=${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)};vec2 teeF=vec2(0.),teeAxis=vec2(0.,1.),teeHalf=vec2(1.);
  // A painted fringe's signed edge distance (negative inside), for its lap;
  // how far into a painted approach a point is (0 to 1, over 15 cm), for its
  // narrower bands.
@@ -1016,15 +1063,24 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
   vec4 teeDir=holeTexel(4.+float(ti)*2.,row);
   // Into the pad's own frame: across the line of play, then along it.
   vec2 td=p-tee.xy,tf=vec2(td.x*teeDir.y-td.y*teeDir.x,td.x*teeDir.x+td.y*teeDir.y);
-  float apronD=tee.z>.5?teeBox(tf,vec2(${TEE_APRON.x.toFixed(2)},tee.w*${TEE_APRON_SCALE.toFixed(4)}),${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)}):1e3;
+  // A tee complex's pad (generator 138) carries its half-width and corner in the direction
+  // texel's spare channels; 0 there (the range, a built course's tees) is the old pad's.
+  // (The old pad's numbers stay the literals they were, so it paints to the bit as before.)
+  bool padOwn=teeDir.z>0.;
+  float padHX=padOwn?teeDir.z:${TEE_PAD.x.toFixed(2)},padR=padOwn?teeDir.w:${TEE_ROUND.toFixed(2)};
+  // A complex's collar is TEE_COLLAR m all round its pad since generator 140 (course.js collarOf).
+  float apronHX=padOwn?padHX+${TEE_COLLAR.toFixed(2)}:${TEE_APRON.x.toFixed(2)},apronR=padOwn?padR+${TEE_COLLAR.toFixed(2)}:${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)};
+  float apronHZ=padOwn?tee.w+${TEE_COLLAR.toFixed(2)}:tee.w*${TEE_APRON_SCALE.toFixed(4)};
+  float apronD=tee.z>.5?teeBox(tf,vec2(apronHX,apronHZ),apronR):1e3;
   // (Eased in over the rough as every turf edge is, edgeIn; 26 November 2026.)
+  if(padOwn&&apronD<0.&&kind<1.5)teeOwn=1.;
   if(kind<.5){turf=mix(turf,teeTurf,edgeIn(apronD));if(apronD<0.){kind=1.;teeGround=1.;}}
-  float padD=tee.z>.5?teeBox(tf,vec2(${TEE_PAD.x.toFixed(2)},tee.w),${TEE_ROUND.toFixed(2)}):1e3;
+  float padD=tee.z>.5?teeBox(tf,vec2(padHX,tee.w),padR):1e3;
   turf=mix(turf,teeTurf,edgeIn(padD));if(padD<0.){kind=1.;teeGround=1.;}
   // The mowing reads the whole mown tee -- the pad and its collar, one colour
   // and one mown shape on screen (round 2: striping the pad alone stopped the
   // bands partway in and drew the lap as a frame inside the green).
-  if(teeGround>.5&&kind==1.&&apronD<teePadD){teePadD=apronD;teeF=tf;teeAxis=teeDir.xy;teeHalf=vec2(${TEE_APRON.x.toFixed(2)},tee.w*${TEE_APRON_SCALE.toFixed(4)});}}
+  if(teeGround>.5&&kind==1.&&apronD<teePadD){teePadD=apronD;teeF=tf;teeAxis=teeDir.xy;teeHalf=vec2(apronHX,apronHZ);teeRR=apronR;}}
  // THE BEACH, AND IT CLAIMS ROUGH ONLY -- AFTER THE TEES, NOT BEFORE.
  //
  // Ordering is the whole of it. Run before the tee block, the beach turned low
@@ -1071,12 +1127,25 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  // past R + 1 m nothing it does can reach the pixel, and its trigonometry is
  // skipped. Water (meta.y > .5) follows its banks and is never skipped.
  // tests/phone-tier.test.mjs holds the bound. Exact: not a pixel changes.
- if(meta.y<=.5&&hz.z>0.&&length(p-hz.xy)>max(hz.z,hz.w)*(1.+abs(meta.z)+abs(meta.w))+1.)continue;
+ // A SHAPED BUNKER (piece 6, part 4, step 4; meta.y .25, renderer.js): its
+ // fourth wave and its bend's sag are capped (outline.js HAZARD_SHAPE), so its
+ // bound adds their caps and is still read from these two texels alone.
+ if(meta.y<=.5&&hz.z>0.&&length(p-hz.xy)>max(hz.z,hz.w)*(1.+abs(meta.z)+abs(meta.w)+(meta.y>.1?${(HAZARD_SHAPE.w4max+HAZARD_SHAPE.sagmax).toFixed(2)}:0.))+1.)continue;
 #endif
 #ifdef GROUND_NO_HAZARDS
  continue;
 #endif
- if(hz.z>0.){vec2 q=(p-hz.xy)/hz.zw;if(meta.y>.5){float bj=floor(owner.r+.5)*4.+meta.y-1.,br=floor(bj*.5);vec2 bank=texture2D(tables,vec2((bj-br*2.)*.5+(clamp(q.y*.5+.5,0.,1.)*511.+.5)/1024.,(rows*2.+br+.5)/tableRows)).xy;q.x=(p.x-bank.x)/bank.y;}float edge=1.+meta.z*sin(atan(q.y,q.x)*2.+meta.x)+meta.w*sin(atan(q.y,q.x)*3.+meta.x);if(meta.y>.5)edge=1.;float hd=(length(q)-edge)*length(p-hz.xy)/max(length(q),.0001);
+ // A shaped bunker (step 4) reads its shapes texel, the slot's own in the
+ // shapes block, under an if: a plain slot reads nothing more and takes the
+ // old arithmetic, operation for operation.
+ if(hz.z>0.&&meta.y>.1&&meta.y<.5){vec4 sh=holeTexel(${HOLE_ATLAS.shapes}.+float(i),row);vec2 u=hazardFrameG(p-hz.xy,hz.z,abs(meta.z)+abs(meta.w)+abs(sh.w),sh),q=u/hz.zw;float hd=hazardDistG(q,hazardEdge4G(q,meta.x,meta.z,meta.w,sh.w),length(u));
+#ifdef GROUND_HAZARD_REACH
+ turf=mix(turf,tint_sand,max(edgeInFoot(hd),.2*edgeInFoot(hd-.35)));if(hd<0.)kind=5.;
+#else
+ turf=mix(turf,tint_sand,max(edgeIn(hd),.2*edgeIn(hd-.35)));if(hd<0.)kind=5.;
+#endif
+ }
+ else if(hz.z>0.){vec2 q=(p-hz.xy)/hz.zw;if(meta.y>.5){float bj=floor(owner.r+.5)*4.+meta.y-1.,br=floor(bj*.5);vec2 bank=texture2D(tables,vec2((bj-br*2.)*.5+(clamp(q.y*.5+.5,0.,1.)*511.+.5)/1024.,(rows*2.+br+.5)/tableRows)).xy;q.x=(p.x-bank.x)/bank.y;}float edge=1.;if(meta.y<=.5)edge=hazardEdgeG(q,meta.x,meta.z,meta.w);float hd=hazardDistG(q,edge,length(p-hz.xy));
  // Ponds and lakes take the same shoreline as a channel instead of a sand bed
  // and sand collar. Their band is capped tighter than a channel's because the
  // owner atlas stops carrying this hole's hazards a short way outside them.
@@ -1283,11 +1352,14 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  vec4 paintCode=vec4(0.),paintShare=vec4(0.);float ringGrain=-1.;
  if((wildOn>.5||fallenOn>.5)&&kind<.5&&waterNear>=${WILD_WATER.toFixed(1)}&&streamNear>=${WILD_WATER.toFixed(1)}&&abs(wp.x)<extent.x&&abs(wp.y)<extent.y){
   vec4 cv=texture2D(cover,(wp/extent+1.)*.5);
-  float hd=holeDistance(owner.r,wp),po=perchOpen(wp);
+  // A desert's nose (generator 113): the carry is metres added to hd for the record's kinds
+  // (carryBonus, course.js carryBonusAt), the lawn's half-width the corridor's plus the floor
+  // gate's middle; elsewhere the share as before, cb 0.
+  float hd=holeDistance(owner.r,wp),po=perchOpen(wp),co=carryNose.x>.5?0.:carryOpen(p.y,hd,carryZ,carrySide),cb=carryNose.x>.5?carryBonus(p.y,carryZ,curve.w+info.w+carryNose.y):0.;
   float ff=fallenOn>.5&&wildKinds.w>.5?cv.g:0.;
-  float fz=wildOn>.5&&wildKinds.z>.5?(wildFieldC>.5?texture2D(field,(wp/extent+1.)*.5).g:1.)*max(smoothstep(wildGateF.x,wildGateF.x+wildGateF.y,hd),po):0.;
-  float fy=wildOn>.5&&wildKinds.y>.5?cv.b*max(smoothstep(wildGateB.x,wildGateB.x+wildGateB.y,hd),po):0.;
-  float fx=wildOn>.5&&wildKinds.x>.5?cv.a*max(smoothstep(wildGateA.x,wildGateA.x+wildGateA.y,hd),po):0.;
+  float fz=wildOn>.5&&wildKinds.z>.5?(wildFieldC>.5?texture2D(field,(wp/extent+1.)*.5).g:1.)*max(smoothstep(wildGateF.x,wildGateF.x+wildGateF.y,hd+cb*carryKinds.z),max(po,co*carryKinds.z)):0.;
+  float fy=wildOn>.5&&wildKinds.y>.5?cv.b*max(smoothstep(wildGateB.x,wildGateB.x+wildGateB.y,hd+cb*carryKinds.y),max(po,co*carryKinds.y)):0.;
+  float fx=wildOn>.5&&wildKinds.x>.5?cv.a*max(smoothstep(wildGateA.x,wildGateA.x+wildGateA.y,hd+cb*carryKinds.x),max(po,co*carryKinds.x)):0.;
   paintCode=vec4(wildKinds.w,wildKinds.z,wildKinds.y,wildKinds.x);
   // The field's cells are metres wide, so at .5 a patch's outline showed them as corners. The
   // paint reads an average of five samples broken by noise; the lie below keeps ff itself.
@@ -1554,7 +1626,7 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
   // you light, toward you dark -- turning smoothly as the mower goes round,
   // never in steps: the lap's direction of travel (along the pad's outline)
   // against the view, in the pad's own frame.
-  float re=.05,rr=${(TEE_ROUND*TEE_APRON_SCALE).toFixed(3)};
+  float re=.05,rr=teeRR;
   vec2 tg=vec2(teeBox(teeF+vec2(re,0.),teeHalf,rr)-teeBox(teeF-vec2(re,0.),teeHalf,rr),teeBox(teeF+vec2(0.,re),teeHalf,rr)-teeBox(teeF-vec2(0.,re),teeHalf,rr));
   // A built tee has no box: its outline's way is the edge distance's slope over
   // the ground (as the green's lap reads it), turned into the hole's frame.
@@ -1736,7 +1808,8 @@ vec2 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
    // a fringe most of the way; a fairway a quarter less than the rough
    // (25 November 2026, was all of it: once the drying could be seen, Alpine's
    // steep approaches went one dull olive close up; PLACED).
-   float dryGain=kind==4.?.25:kind==3.?.5:kind==2.?.75:1.;
+   // (None on a tee complex's own mown ground, generator 140: teeOwn.)
+   float dryGain=kind==4.?.25:kind==3.?.5:kind==2.?.75:teeOwn>.5&&kind==1.?0.:1.;
    // The mown turf in its own hue, and at a little over half the strength
    // (26 November 2026: the turn toward straw drew an orange band round every
    // raised green on the one-hue turf); the rough as before.

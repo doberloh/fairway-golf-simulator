@@ -58,9 +58,11 @@ test('an old saved course and its code read back the same course', () => {
  assert.equal(back.name, stored.name);
  // The wind was the course's then and is a round's since schema 49 (piece 2,
  // step C6): the old course's two numbers are dropped, by design. So is its
- // season, a round's since schema 50.
- for (const [k, v] of Object.entries(stored.settings)) if (k !== 'wind' && k !== 'windDirection' && k !== 'season') assert.deepEqual(back.settings[k], v, `setting ${k}`);
- assert.ok(!('wind' in back.settings) && !('windDirection' in back.settings) && !('season' in back.settings));
+ // season, a round's since schema 50. And its shape (`footprint`), gone since
+ // schema 54: no hole was laid by it, so the course is the same without it.
+ const dropped = new Set(['wind', 'windDirection', 'season', 'footprint']);
+ for (const [k, v] of Object.entries(stored.settings)) if (!dropped.has(k)) assert.deepEqual(back.settings[k], v, `setting ${k}`);
+ for (const k of dropped) assert.ok(!(k in back.settings), k);
 });
 
 test('an old friend\'s challenge code reads with its card and shots', () => {

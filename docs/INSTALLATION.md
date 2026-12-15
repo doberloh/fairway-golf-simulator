@@ -361,7 +361,13 @@ the website's gallery, feature pictures and background clips among them.
 `node tools/capture/build-hooked.mjs` builds the game with three capture handles
 added while bundling (src/ is not edited), into `bench/shots/dist-exp/`
 (`OUT` names another folder; `SWAP="src/<file>=<path>"` builds it with another
-version of a source file, for a before/after). Then
+version of a source file, for a before/after; several are joined with `;`).
+The swap is given to the page and to the ground workers, which vite bundles
+apart, and the line the tool prints names the bundles that took each file
+("page and workers" for a file both import). Until 7 December 2026 it
+reached the page alone, and a swapped generation file (`biomes.js`,
+`course.js`) gave a picture of two courses mixed: RESEARCH.md, *The swap
+that missed the ground workers*. Then
 `tools/capture/gallery.mjs`, `clips.mjs` and `features.mjs` retake the gallery,
 the background clips and the feature screenshots, each by name or all at once,
 into `bench/shots/media/` (not committed; set `MEDIA_OUT` to save elsewhere).

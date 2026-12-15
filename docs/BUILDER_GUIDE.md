@@ -18,7 +18,25 @@ offline; it goes online only when you ask it for something from the internet
   one: there is nothing to download, and every tool is there to try. Its
   sliders open on Fairway's starting course -- the settings the course of the
   week is grown with: wide fairways, a few doglegs, large shaped greens, a
-  lake and plenty of trees -- and every one of them can be moved.
+  lake and plenty of trees -- and every one of them can be moved. **Course
+  difficulty**, just after the landscape, moves several of them together in
+  five steps from Beginner to Championship (Standard is the starting one).
+  Under Land & routing, **Course layout** lets you draw the course's rough
+  shape first: **Draw layout** opens a screen of the plot from above, where
+  you draw one line for the whole course, or a line for each hole (tee to
+  green, in order); **Done** keeps it and **Clear** removes it. The land is
+  made first, so the holes follow your drawing as well as the land allows,
+  and after growing the line under the picture says how closely they did.
+  The screen is the same way up as the course map in a round, so the
+  picture here, which has the course the other way up, shows it turned
+  half round.
+
+![Draw layout: one line through a nine, numbered where each hole falls on it](builder-guide/generate-draw.webp)
+
+![The nine grown from that line: the picture is the drawing turned half round, hole 1 at the bottom right](builder-guide/generate.webp)
+
+![The Course layout row with the drawing kept: Draw layout to change it, Clear to remove it](builder-guide/generate-layout.webp)
+
 - **Generate a real life course** -- a real course, from its survey, its
   photograph and its map. Find it by name, box it on the map, then press
   **Build automatically** -- or **Search for LIDAR** to do each step yourself.

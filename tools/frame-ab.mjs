@@ -8,6 +8,7 @@
 //   ... --device iphone-13      that device's screen and processor, its graphics scaled
 //   ... --shots                 a screenshot per spot, compared A against B
 //   ... --homes 45              the course with fairway homes at that density (its streets)
+//   ... --round '<json>'        the round's rules (lab.course's group), e.g. the par 3 tees on
 //   ... --scene                 after each spot, what the scene holds by group
 //                               (lab.scene: triangles built, instances held in view)
 //   ... --built <x.fairway>     a BUILT course from its file instead of a seeded one
@@ -62,6 +63,10 @@ if (!['spring', 'summer', 'autumn'].includes(SEASON)) throw Error(`--season is s
 const ROUNDS = Number(flag('rounds', 2)), FRAMES = Number(flag('frames', 150)), SETTLE = Number(flag('settle', 40));
 const HOMES = flag('homes', null), SHOTS = !!flag('shots', false), LABEL = flag('label', new Date().toISOString().replace(/[:.]/g, '-'));
 const PREFS = JSON.parse(flag('prefs', '{}'));
+// `--round '{"players":[...],"mode":"stroke","tee":"blue","shortTees":true}'`: the round's own
+// rules, handed to lab.course as its group (the par 3 tees' markers are drawn only for a round
+// set up with them on). A build from before a rule existed ignores it. None: the lab's own group.
+const ROUND_RULES = JSON.parse(flag('round', 'null'));
 // A built course's file, served beside the page and fetched by it: a 99 MB
 // course as a JSON array of numbers through page.evaluate (the profiler's way)
 // would be gigabytes of text.
@@ -89,6 +94,16 @@ const SPOTS = {
  tee1: {camera: {hole: 0, along: -4, height: 1.8, look: 'pin'}},
  tee5: {camera: {hole: 4, along: -4, height: 1.8, look: 'pin'}},
  tee9: {camera: {hole: 8, along: -4, height: 1.8, look: 'pin'}},
+ // EVERY TEE OF THE FRONT NINE (Fairway 1.0, piece 6, 7 December 2026): when
+ // the two builds lay out different holes for one seed (land first does), one
+ // tee is a different view on each side and three tees say little. All nine,
+ // and their mean, compare the courses.
+ tee2: {camera: {hole: 1, along: -4, height: 1.8, look: 'pin'}},
+ tee3: {camera: {hole: 2, along: -4, height: 1.8, look: 'pin'}},
+ tee4: {camera: {hole: 3, along: -4, height: 1.8, look: 'pin'}},
+ tee6: {camera: {hole: 5, along: -4, height: 1.8, look: 'pin'}},
+ tee7: {camera: {hole: 6, along: -4, height: 1.8, look: 'pin'}},
+ tee8: {camera: {hole: 7, along: -4, height: 1.8, look: 'pin'}},
  sun: {camera: {hole: 0, along: 60, height: 3, look: 'sun', pitch: 'sun'}},
  overview: {view: 'overview'},
  // FREE FLIGHT (the owner, 9 November 2026: "when in fly cam we need to have a
@@ -128,6 +143,9 @@ const SPOTS = {
  studio: {menu: 'menuStudio'},
 };
 const spotNames = String(flag('spots', 'tee1,tee5,tee9')).split(',');
+// `tee2~2`, `tee2~3`: the same spot timed again in the same load, under its own name (for watching
+// one load over minutes: does it change between its fast and slow modes without a reload?).
+for (const s of spotNames) if (!SPOTS[s] && SPOTS[s.split('~')[0]]) SPOTS[s] = SPOTS[s.split('~')[0]];
 for (const s of spotNames) if (!SPOTS[s]) throw Error(`No spot ${s}; one of ${Object.keys(SPOTS).join(', ')}`);
 // The menus are measured before any course is out, over a backdrop that
 // borrows its own hour: --hour cannot reach them.
@@ -171,7 +189,11 @@ const setHour = (page, hour) => page.evaluate(h => {
 const PACED = !!flag('paced', false);
 const GPU_ARGS = ['--use-angle=default', '--enable-gpu', '--ignore-gpu-blocklist',
  ...(PACED ? [] : ['--disable-gpu-vsync', '--disable-frame-rate-limit']), '--disable-background-timer-throttling',
- '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
+ '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
+ // `--chrome "<switch> <switch>"`: extra browser switches for BOTH builds, written WITHOUT their two
+ // dashes (the option reader takes a word starting with two dashes as the next option), for asking
+ // what puts a load into its slow mode (the same build as A and B, many rounds, one switch at a time).
+ ...String(flag('chrome', '') || '').split(' ').filter(Boolean).map(s => '--' + s)];
 const PROBE = fs.readFileSync(path.join(ROOT, 'tools', 'profile-probe.js'), 'utf8');
 const OUT = path.join(ROOT, 'bench', 'ab');
 
@@ -310,7 +332,7 @@ async function measureBuild(file, tag, round) {
   if (spotNames.every(n => 'menu' in SPOTS[n])) { out.errors = errors; return out; }
   const loadFrom = await page.evaluate(() => performance.now());
   const built = BUILT ? await page.evaluate(async () => window.lab.built(new Uint8Array(await (await fetch('/built.fairway')).arrayBuffer()))) : null;
-  await page.evaluate(o => window.lab.course(o), {biome: BIOME, holes: HOLES, seed: SEED, season: SEASON, ...(HOMES ? {homes: true, homeDensity: Number(HOMES)} : {}), ...(built ? {built} : {})});
+  await page.evaluate(([o, g]) => window.lab.course(o, g || undefined), [{biome: BIOME, holes: HOLES, seed: SEED, season: SEASON, ...(HOMES ? {homes: true, homeDensity: Number(HOMES)} : {}), ...(built ? {built} : {})}, ROUND_RULES]);
   await frames(page, 2);
   out.loadMs = await page.evaluate(t0 => performance.now() - t0, loadFrom);
   if (HOUR != null) {

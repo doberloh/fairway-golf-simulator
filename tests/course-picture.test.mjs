@@ -1,6 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {courseLayout, layoutFor, fitLayout, drawCoursePicture} from '../src/course-picture.js';
+import {courseLayout, layoutFor, fitLayout, drawCoursePicture, keyOf} from '../src/course-picture.js';
+import {DEFAULT_COURSE, generationKeys} from '../src/settings-schema.js';
+
+// The picture cache is keyed by every generation setting, the schema's own
+// list, so a setting that moves the holes gets its own picture.
+test('the picture cache keys on every generation setting and nothing else', () => {
+ const base = {...DEFAULT_COURSE, seed: 'KEYED', holes: 9, biome: 'parkland'};
+ for (const k of ['width', 'doglegAngle', 'doglegPosition', 'elevation', 'landform', 'semiRough', 'spacing']) {
+  assert.ok(generationKeys().includes(k), `${k} is a schema setting`);
+  const v = base[k], other = typeof v === 'number' ? v + 1 : !v;
+  assert.notEqual(keyOf({...base, [k]: other}), keyOf(base), `${k} changes the key`);
+ }
+ // Play settings and keys that are not settings at all do not.
+ assert.equal(keyOf({...base, season: 'autumn', wind: 9, fairwayWidth: 40, par3s: 2}), keyOf(base));
+ // Two courses that differ only in fairway width are two pictures.
+ const narrow = layoutFor({seed: 'KEYED', holes: 9, biome: 'heartland', width: 30}), wide = layoutFor({seed: 'KEYED', holes: 9, biome: 'heartland', width: 50});
+ assert.notEqual(narrow, wide);
+});
 
 // Course pictures are drawn from the course's own routing: the holes the
 // generator makes, placed as generateWorld places them.

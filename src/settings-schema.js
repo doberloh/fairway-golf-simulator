@@ -12,7 +12,28 @@
 //                     rather than applied behind their back.
 //   (ARCHITECT_VERSION, the Architect designer's own number, went with the
 //   designer on 2 November 2026: the owner. Its history is kept below.)
-export const SCHEMA_VERSION=50;
+import {normaliseDrawing,DRAWING_MAX_LENGTH} from './layout-drawing.js';// pure, and imports nothing itself
+export const SCHEMA_VERSION=54;
+// 54: `layoutDrawing`, the course layout drawing (piece 6, part 6, step 1), in place of `footprint`,
+//     the ready-made shape, which no generator code had read since generator 128 (every landscape
+//     land first). A drawing is a short string, '' (none) by default (layout-drawing.js); a bad one
+//     is stored as ''. A save or code from before drops `footprint` (MIGRATIONS[53]) and builds the
+//     same course. `randomSettings` still takes and throws away the shape's draw, so every roll
+//     stays as it was. No GENERATOR_VERSION moved: the finder does not read the drawing yet.
+// 53: `difficulty`, Course difficulty, five steps (piece 6, part 5; the owner's names): Beginner,
+//     Casual, Standard (the default), Tough, Championship. Standard is today's course to the bit
+//     (difficulty.js hands its settings back untouched), so no GENERATOR_VERSION moved. A save from
+//     before takes Standard (MIGRATIONS[52]; tests/settings-schema.test.mjs loads one).
+// 52: `woodsSetback`, how near the woods set by the land may come to a hole (piece 6, part 2; the
+//     owner asked for a generation setting for it, 9 December 2026). The nearest an uncut stand
+//     tree may stand to play, 25 m by default, which is stands.js `STAND_FIELD.clearMin`, so a
+//     course at the default is generator 131's to the tree. Bounds 15 to 80 m, step 5: PLACED. A
+//     save from before takes the default (MIGRATIONS[51]; tests/settings-schema.test.mjs loads one).
+// 51: `roughBorder`, a generation switch, off by default (piece 6; the owner, the night of 7 to 8
+//     December 2026: "Maybe it would be best if we also gave it a setting in the generator"; "we
+//     should not interrupt it at default settings"): on keeps a band of plain rough along every
+//     hole, as at generator 122. A save from before takes the default, off (MIGRATIONS[50];
+//     tests/settings-schema.test.mjs loads one).
 // 50: `season` leaves the course and becomes the ROUND'S, and winter and
 //     'today' (the date's season) go (piece 2; the owner, 5 December 2026:
 //     "please make the default season summer for everything. Not 'current
@@ -573,7 +594,469 @@ export const SCHEMA_VERSION=50;
 //     biomes.js TERRAIN.pacnw `groves`): 3 or more rough trees chained within 18 m, a lone tree or an
 //     isolated pair on plain rough; about 9.5% of the property native (9.4% under 104). Moved the Pacific
 //     Northwest only.
-export const GENERATOR_VERSION=105;
+// 106: Land first (piece 6, part 1, step 6; the owner, 6 December 2026: "I think it should change every
+//     course"): on Classic Parkland, Seaside Links and Desert Mountain (biomes.js `landFirst`) the land is
+//     made before any hole -- valleys, shelves, hollows, washes (land-shape.js, each landscape's `relief`)
+//     -- and the holes are found on it (hole-finder.js; course.js `layoutCourse`), each hole's line with up
+//     to two bends, in place of holes built flat and routed blind (routing.js). The land is still eased
+//     under each hole (course.js `land`'s floor and fade, kept for this step), Seaside's coast is the land
+//     model's, and a tee re-sited keeps within 12 m of its line. Moved those three only.
+// 107: Land first, the smoothed strip goes (piece 6, part 1, step 7): on Classic Parkland, Seaside Links
+//     and Desert Mountain the ground is the land model's own (course.js `land`), with no per-corridor
+//     easing, no long shape under the holes and no Desert Mountain `wideFade`; each hole's landing areas
+//     are blended toward a plane no steeper than 5% (`shapedNoTees`, landing patches), greens stand on the
+//     finder's site height (`greenBase`) and a tee keeps to the finder's rise (`teeBase`); Classic
+//     Parkland's broad roll and hills raised from .3 to .5 of the generic (biomes.js `relief`), as it
+//     measured flatter than before land first. With the easing gone the tees came out high and blind,
+//     so in the same step: a landing patch is tilted to face its tee, the tee order rule raises a tee at
+//     most 1 m (the tees step up a climbing hole; the owner, 6 December 2026), a pond shelf lowers a
+//     landing patch at most 1.5 m, and the hole finder refuses a tee more than 7 m above its landing or
+//     green, checks every tee set, and lays the same holes in every browser engine (no Math.hypot,
+//     decisions on rounded values; hole-finder.js). Moved those three only.
+// 108: Land first, a pond kept clear of the landing (piece 6, part 1): on Classic Parkland, Seaside Links
+//     and Desert Mountain a pond was sited with its water inside a hole's landing patches, and the pond's
+//     shore shelf tipped the landing fairway 20 to 32% toward the water (a good drive rolled in;
+//     tests/challenge-virtual's Sudden death). A pond on a land-first hole is now moved out from the hole
+//     until its water is at least 20 m outside every landing patch's core (course.js `generateCourse`,
+//     `POND_CLEAR`, `landingCore`); the holes found are unchanged. Most ponds beside a landing moved out
+//     about 20 m and lost their bite into the fairway; some then fell on a neighbour's ground and were
+//     dropped (18 holes, S1-S5: 90 ordinary ponds to 68). In the same step a pond shelf may no longer
+//     RAISE a landing patch more than 1.5 m above its plane either (`shapedNoTees`, POND_IN_PATCH both
+//     ways: a pushed pond up a valley side lifted a landing to 31%), and a channel whose hollow lies at
+//     its head (graded the other way) gets no terminal pond (streams.js; one on Seaside S3, 9 holes,
+//     had its basin filled by the channel's bed). Moved those three only.
+// 109: Land first, the turf's rumple eased on mown ground (piece 6, part 1): on Classic Parkland, Seaside
+//     Links and Desert Mountain the land's small bumps (land-shape.js `micro`) stood under the fairways
+//     at full size once the smoothed strip went (107), and hid the landing from the tee: 25 blind tee
+//     shots of 810 at 18 holes against the released game's 4. Where the grass is mown the rumple is
+//     now taken off (course.js `land`, `turfMask`, `turfEased`): K x mask of it, saturated smoothly at
+//     3 m so a small bump goes whole and a Desert Mountain wash stays a wash; the mask 1 on a hole's
+//     fairway as drawn and on an 8 m strip from the plan's tees to the turf, falling to 0 over 15 m;
+//     K (biomes.js `turfEase`) 1 on Classic Parkland and Desert Mountain, 0.6 on Seaside Links. The
+//     holes found are unchanged; tees are sited, landing patches fitted and ponds kept on the eased
+//     ground. In the same step a tee pad whose sites were all refused falls back no further forward
+//     than the pad in front allows (it stood at its home beside a pad that had slid back past it,
+//     collars overlapping: the bench's `teeCollarTilted`), on land-first courses only (not the range,
+//     whose mats stand side by side). Moved those three only.
+// 110: Land first, par 3s of four kinds (piece 6, part 1, step 9; the owner, 6 December 2026: par 3s
+//     "just look like little nubs ... many times they have full length fairways", and "we can also
+//     have no fairway at all with a bigger green"): on Classic Parkland, Seaside Links and Desert
+//     Mountain each par 3 draws, from its own stream (':par3:'), no fairway and a green 1.3 times
+//     as big each way (20%), the old apron (25%), a fairway from midway (25%) or one from just
+//     ahead of the forward tee (30%) (course.js `P3_MOW`, `bigGreenFits`); a half or full fairway is
+//     cut at 0.8 of the fairway width. A bigger green that would not fit among the placed holes, and
+//     a half or full start that gains under 10 m on the apron, are built as an apron. The holes
+//     found are unchanged; the ground moves under the new turf (the mask) and with it the trees, tee
+//     sites and rock tees. Moved those three only.
+// 111: Land first, the ground between the tees and the fairway (piece 6, part 1, step 9; the owner,
+//     6 December 2026: "on desert biomes, in between the tee boxes and fairway, we dont need rough
+//     to be there. it should be desert. Make sure other biomes are consistent"): each hole's carry
+//     (carry-ground.js, biomes.js `carry`) opens its landscape's own ground kinds from 4 m past the
+//     forward-most pad toward the fairway. Desert Mountain: the desert floor (hardpan, with its
+//     rock and waste) to the fairway on every hole. Seaside Links: native grass laid over the strip
+//     (baked into its channel), rough reaching back part or all of the way on a seeded share of
+//     holes (':carry:'), the forward tee facing at most 40 m of it. Classic Parkland: its native
+//     grass only where its field already puts it, the same reach and cap. Surfaces and planting
+//     move; the land, the holes found and the tee sites do not. The fingerprint moved Desert
+//     Mountain and Seaside Links only (Classic Parkland's native field lies off its strips).
+// 112: Land first, trees closer round the tees (piece 6, part 1, step 9; the owner, 6 December
+//     2026: "B: Too bare. Plant closer around the tees"). The tee frame (course.js `TEE_FRAME`):
+//     beside each candidate of the open scatter, two more trees offered 6.8-20 m from a tee, from
+//     their own stream, by every rule a tree obeys, counted toward the same target, so trees move
+//     to the tees rather than multiply; and no crown over a tee's pad or apron (`crowdsTee`).
+//     Planting moves only; the land, the holes found and the tee sites do not.
+// 113: Land first, the desert's carry corrected (piece 6, part 1, step 9; the owner, 6 December
+//     2026, 11:44 pm: "There should just be no rough at all around the tees and then the rough
+//     should be smooth around the start of the fairway"). On a desert record (`side: 'gates'`:
+//     Desert Mountain now) the carry is a nose (carry-ground.js `carryBonus`): no lawn round the
+//     tees -- the whole tee block is the desert floor, its rock and waste -- and the rough begins
+//     10 m short of the turf's start (at least 15 m past the forward pad) as a rounded nose that
+//     widens to the lawn's full width. Surfaces and planting move on Desert Mountain only; the land,
+//     the holes found and the tee sites do not; Seaside Links and Classic Parkland keep 111's form.
+// 114: Land first on four more landscapes (piece 6, part 1, step 10, batch (a)): Northern Woods,
+//     the Redwood Coast, Southern Pines and Prairie & Sand Hills, each with a `relief` record and
+//     `turfEase` in biomes.js (every number PLACED, tuned on tools/land-map.mjs's hillshades). Their
+//     land is made before any hole and the holes are found on it, so every course on them changes:
+//     the land, the routing, the holes, and with them generators 107-113's rules (landing patches,
+//     ponds clear of the landing, the eased rumple, par 3s of four kinds, the carry ground, the tee
+//     frame). The fingerprint moved those four only; the Pacific Northwest is switched alone later.
+// 115: Land first on the Pacific Northwest (piece 6, part 1, step 10, batch (a)'s second
+//     sub-step), the default landscape and the Challenge Course's: a `relief` record and
+//     `turfEase` in biomes.js (every number PLACED). Every course on it changes -- the starting
+//     course, the Challenge Course, Surprise me's base -- as 114's did on its four. The fingerprint
+//     moved the Pacific Northwest only.
+// 116: Land first on three more landscapes (piece 6, part 1, step 10, batches (b) and (c)):
+//     Florida Palms, Desert Resort and Hawaiian Resort, each with a `relief` record and `turfEase`
+//     in biomes.js (Hawaiian Resort in a new TERRAIN entry of its own; every number PLACED).
+//     Records only: Florida Palms' and Hawaiian Resort's sea comes from their `edgeCoast`, Desert
+//     Resort's desert nose round the tees from its carry record, both already written. Every
+//     course on them changes -- the land, the routing, the holes, and generators 107-113's rules
+//     -- as 114's did on its four. The fingerprint moved those three only; Lowcountry and Gulf,
+//     whose marsh needs new code, is switched alone later.
+// 117: Land first on Lowcountry and Gulf (piece 6, part 1, step 10), its `relief` record and
+//     `turfEase` in biomes.js (every number PLACED). Its tidal marsh is placed before the holes:
+//     one marsh field (landforms.js `tideMarshOf`, new PLACED thresholds `tide.from`/`tide.to`,
+//     and `tide.core` for where creeks may be cut) feeds the marsh's level, its paint, its creeks
+//     and its trees, and the hole finder keeps the holes off it through the field it already
+//     reads (`rangeShareOf`), so they stay out of the marsh and many run along its edge. The
+//     level is laid in the land model (land-shape.js), macro + micro = full kept. Every course on
+//     it changes, as 114's did on its four. And the marsh wins over the mown ground (course.js
+//     `marshCut`): where the marsh's share is .5 or more no fairway or semi-rough of a hole's
+//     corridor is mown, its width capped there after the tees are sited and the ground baked, so
+//     the layout and the heights do not move. The fingerprint moved Lowcountry and Gulf only.
+// 118: Hawaiian Resort bolder (piece 6, part 1; the owner, 7 December 2026: "B: Bolder: raise it
+//     toward the old height, and show me again"): its `relief` record's base roll from .5 to 1 and
+//     its valleys from 10 m deep, 320 m apart to 12 m, 420 m (biomes.js, PLACED), the land between
+//     its low and high ground about 4-5 m more (medians 24.7 m at 9 holes and 22.7 at 18, against
+//     20.8 and 17.7), chosen from fourteen records by the session's rule (RESEARCH, *Hawaiian
+//     Resort bolder (generator 118)*). The routed 27-32 m is not reached: the hole finder's 10 m
+//     climb cap. Every Hawaiian Resort course changes: the land, the holes found on it and
+//     everything built on them. The fingerprint moved Hawaiian Resort only.
+// 119: Lowcountry and Gulf, more marsh among the holes and creeks that read as creeks (the owner,
+//     7 December 2026, on the pictures: "More marsh among the holes, closer to play"; the creeks
+//     "need to have rougher edges and be less circular"). Its record (biomes.js, every number
+//     PLACED): the cordgrass's gate from 12 + 12 m to 0 + 4 m, so it comes up to the corridors;
+//     a high marsh of cordgrass just above the marsh (`tide.paint`), not levelled and not closed to
+//     the holes; and tidal creeks that wander, break into open runs narrowing to their heads, with
+//     rough banks and branches off the trunks (`tide.creeks`, landforms.js `lowland`), in place of
+//     contour lines. The marsh's thresholds are 117's. The creeks move the land the holes are found
+//     on, so every Lowcountry course changes. New record fields only: a record without them builds
+//     as at 118 (the fingerprint, with the code in and the record untouched, was clean). The
+//     fingerprint moved Lowcountry and Gulf only.
+// 120: Lowcountry and Gulf, the creeks cleaned up (the owner, 7 December 2026, on the 119 pictures:
+//     "The "main sections" of the creeks look good without all of the whispy off shoots. There
+//     are still some sharp edges on the shore ... Smooth those out slightly"). Its `tide.creeks`
+//     (biomes.js, PLACED): no branches; a run ends blunt at its own width instead of tapering to a
+//     thread (`endCut`), and water narrower than `minWidth` is not drawn; the banks a little
+//     smoother (`bank` .3 over 12 m, a gentler bank `profile` .3). The trunks, the marsh and the
+//     cordgrass are 119's. The creeks move the land the holes are found on, so every Lowcountry
+//     course changes. The new fields do nothing when absent (the 119 record read through the new
+//     code: identical at every point compared). The fingerprint moved Lowcountry and Gulf only.
+// 121: The ground round the tees and between them and the fairway (the owner, 7 December 2026, of
+//     Southern Pines: "A: Soften it: uneven edges and rounded ends, like natural sandy waste"; and
+//     the same day, of every landscape: "We should just let whatever land type that is trying to
+//     grow there to grow around the tee boxes"). On every land-first landscape but the two deserts
+//     the carry is a nose (biomes.js `side: 'tees'`, carry-ground.js): behind its tip -- where the
+//     strip ended, at least 15 m past the forward pad -- every kind of the landscape's own ground
+//     grows where its field puts it, as if no corridor were there, so the corridor no longer bites
+//     it round the tees; toward the fairway it closes on the nose's quarter ellipse. On Southern
+//     Pines, Seaside Links and Prairie the filled strip is a seeded outline per hole
+//     (`carryOutline`, its own stream ':carry-shape:'), baked into the fill's channel where it is
+//     higher than the field's own. All PLACED. Ground types move; the land, the holes and the tees
+//     do not; the deserts do not move. The fingerprint is to move the ten land-first landscapes
+//     with ground of their own round the tees and no other.
+// 122: Lowcountry and Gulf, creek water in among the holes and more of it (the owner, 7 December
+//     2026: "I would like that water to be brought in amongst the holes instead of being out of
+//     play. we can also add more of them"). Inland creeks (biomes.js `tide.creeks.inland`, PLACED;
+//     landforms.js `tideInlandOf`): the 120 creeks' own trunks and shape, run on the hammock ground
+//     where a 300 m noise passes .3, each with a strip of low marsh at the marsh's platform beside
+//     it, laid by course.js `land` AFTER the holes are found and opening from 8 m outside a
+//     corridor's envelope over 4 m -- so the finder, the holes and their heights do not move, and
+//     no creek lies on or across a hole. The land beside play changes on every Lowcountry course;
+//     the layout does not. The new field does nothing when absent (the 121 record through the new
+//     code: identical at every point compared). The fingerprint moved Lowcountry and Gulf only.
+// 123: The band of plain rough along the fairways and round the greens taken away (the owner, the
+//     work page, 7 December 2026, 4:50 pm: "C: Tees right; take that band away, wild ground right
+//     up to the mown grass (harder to play)"; and the night of 7 to 8 December 2026: "for all BIOMES
+//     we let the natural land come up against the semi rough and green if it wants to"). On the ten
+//     land-first landscapes but the deserts (biomes.js `side: 'open'`) each hole's carry opens
+//     every gate the whole hole long (carry-ground.js openCarry; "we should not interrupt it at
+//     default settings"), so every kind of the landscape's own ground -- native grass, heather,
+//     waste sand, rock, the Lowcountry's cordgrass -- grows right up to the mown surfaces (the tee
+//     collars, the semi-rough, the green's collar), in front of the tees and round the greens
+//     too. Plants are decided on the 122 surface (course.js plantSurface) and those the real
+//     ground then refuses are dropped; none moves or is added. The long grass's colonies follow the
+//     ground (vegetation.js; drawing only). A new setting, `roughBorder` (schema 51), keeps the band
+//     as at 122. The land, holes and tees do not move; the deserts do not move. All PLACED.
+// 124: Bare rock kept back from the fairways (the owner, the work page, 8 December 2026: "B: Right,
+//     and bare rock should stay back from the fairways (a ball on rock bounces hard)"). On an open
+//     record the HARD kinds (carry-ground.js HARD_GROUND: the natural grounds the ball's table plays
+//     as hard, rock and coral rock) keep their gates along the holes and round the greens as at
+//     122; round the tees they still open (the nose, 121). Every other kind stays open as at 123,
+//     now through its gate (carry-ground.js carryGates) rather than a bonus; the shader's program
+//     is unchanged. Redwood Coast, whose only kind is rock, is not opened at all. Plants the 123
+//     rock refused stand again. The fingerprint moved Redwood Coast and Northern Woods only; Classic
+//     Parkland and Cedar Hollow have rock too, but rarely beside a hole past the tees, and none of
+//     the fingerprint's samples (surface on a 29 m grid, every plant) moved there; their lie can
+//     still move where rock lies by a hole. The land, holes and tees do not move. PLACED.
+// 125: Land first on the Badlands (piece 6, part 1, step 10, batch (d); the owner's piece 6
+//     direction, 6 December 2026), a `relief` record and `turfEase` in a new TERRAIN entry in
+//     biomes.js (every number PLACED). The formations are no longer sunk near the holes: the land
+//     model stands them at full height everywhere, and the hole finder keeps the holes off them
+//     through the field it reads (landforms.js `rangeShareOf`, now the formations' share, as
+//     routing.js read it), so the holes play the prairie between and most run along their feet;
+//     the recipe handed on has no `sinks` (land-shape.js). The far ring takes off the world's own
+//     moved carving (landscape-edge.js), and the clay faces' rock reads the ground's bend where it
+//     is (land-shape.js `moved`). Its hardpan comes up to the mown grass and its rock keeps its
+//     gates along the holes (its carry record, written at 123). FEWER FORMATIONS (the owner, 8
+//     December 2026, from pictures of three densities: "A-mid: fewer"): the recipe's `from`/`to`
+//     .46/.54 -> .56/.64, so about a third of a property is formation (was about two thirds on
+//     seed FAIRWAY), in long ridges between the holes; the density the owner was shown, at which no course on
+//     FAIRWAY or S1-S5, 9 or 18 holes, has its search run again in a wider box (the finder's rung
+//     4); on W01-W40 8 courses of 80 do, none with a hole pushed aside. The relief: valleys
+//     11 m deep 260 m apart, hills and roll .3. Every Badlands course changes, as 114's did on its
+//     four. The fingerprint moved the Badlands only.
+// 126: Land first on the California Coast (piece 6, part 1, step 10, batch (d); the owner, 8
+//     December 2026: "A: Yes: a fixed cliff line, holes drawn to it"), a `relief` record and
+//     `turfEase` in biomes.js (every number PLACED). The sea and its sandstone cliff are the land
+//     model's coast (land-shape.js, a branch for `cliffCoast`): a fixed line on the property's +x
+//     side with the routed cliff's width, coves and flutes, deep water at its foot and no beach,
+//     instead of a line following the eastern holes (`coastSeek`, old path only); the hole finder
+//     keeps every corridor `setback` (10 m) plus 14 m short of the cliff's top and draws holes to run
+//     along it (its W_SHORE, as on Seaside Links). Every California Coast course changes, as 114's
+//     did on its four. The fingerprint moved the California Coast only.
+// 127: On the Badlands the rough ends at the base of a formation (the owner, 8 December 2026, of
+//     125's pictures: "The rough is going WAY too far up onto the rock formations. We need to
+//     prevent that from happening while keeping the fairways able to be close to the rocks"). 124's
+//     rule held the clay faces (rock) back behind their gate, 32 m and more from a corridor, so a
+//     formation beside a hole was rough up its face. A carry record marked `standing`
+//     (biomes.js CARRY, carry-ground.js carryRule: rock that is formations the hole finder keeps
+//     the holes off) opens its hard kinds like the rest: clay from the foot up, and beside the
+//     mown grass where a fairway touches a formation (a ball there bounces as on rock). Only the
+//     Badlands is marked; bare rock stays back on every other landscape. The fingerprint is to
+//     move the Badlands only.
+// 128: Land first on Mountain, the last of the fifteen (piece 6, part 1, step 10, batch (d); the
+//     owner, 8 December 2026: "A: Yes: full cliffs, holes on the valley floors along their feet"),
+//     a `relief` record and `turfEase` in biomes.js (every number PLACED). The crags are no longer
+//     faded flat near the holes: they stand at full height everywhere and the hole finder keeps the
+//     holes off their walls (landforms.js `cragWallOf`, the crags' lift from 2 m to 12 m, through
+//     `rangeShareOf`; only a record with `walls`, so the other `crags` landscapes do not move), so
+//     the holes play the valley floors and most run along the walls' feet. Its carry record is
+//     `standing` (127's rule): the crag rock is rock from its foot up. Every Mountain course
+//     changes, as 114's did on its four. The fingerprint is to move Mountain only.
+// 129: California Coast, holes nearer the cliff and the view to the sea open (the owner, 8 December
+//     2026, on the work page: "A: Yes: holes closer to the edge and no trees between a coast hole
+//     and the cliff"). Its record (biomes.js, PLACED): `setback` 0 (was 10), so the hole finder's
+//     keep-off line stands 14 m short of the cliff's top (was 24); a bench along the top (`bench`
+//     [40, 200]: the land's relief taken away within 40 m of the top, back by 200 m; land-shape.js)
+//     that the finder's scoring likes; and `seaView` 60: where a hole's corridor comes within 60 m
+//     of the top, no tree or plant above 1.2 m stands between its seaward edge and the top
+//     (course.js, dropped after planting, so no stream moves). The finder is unchanged. Every
+//     California Coast course changes. The fingerprint is to move the California Coast only.
+// 130: California Coast, the strip clear the whole length of a coast hole (the owner's sentence of
+//     129, "no trees between a coast hole and the cliff", which 129 met only beside the stretches
+//     within 60 m: a clump stood where a seaward fairway bent inland, another beyond its green).
+//     A hole is a coast hole when any point of it (its corridor's seaward edge, a ring round its
+//     green, a ring round each tee) comes within `seaView` 60 m of the cliff's top; then every point
+//     of it within 150 m of the top (PLACED: the hole finder's own reach of the coast) is cleared
+//     from, the green and tee rings carrying the 8 m reach along the coast past both ends (course.js,
+//     after planting, so no stream moves). Trees only: on the eight 18-hole courses of 129, 0-68
+//     dropped a course (was 0-22). The fingerprint is to move the California Coast only.
+// 131: piece 6, part 2, step 1: the woods are set by the land, not by the distance to a hole (the
+//     owner, 6 December 2026: the hole corridors "need to go away entirely"). The stands' rim, 45 to
+//     95 m outside every hole and parallel to it, no longer says where a wood stands: a stand site
+//     is a wood where the country's cover (surround.js `coverField`), broad drifts, finer clumps,
+//     the land's hollows, its `treeKeep` and a lean toward the property line score it highest, outside a
+//     clearance from play that wanders from 25 m to wide open on a 140 m noise (stands.js
+//     `landStandField`, `STAND_FIELD`; PLACED). As many sites are planted as the rim would have
+//     planted on the same course (`standCut`). The understory and the groves follow the new field.
+//     Every landscape's planting moves; the range and built courses do not.
+// 132: piece 6, part 2, step 3: the first cut's uneven width. The semi-rough beside a fairway no
+//     longer keeps one even width the length of every hole: on each side of each land-first hole it
+//     wanders from 0.4 to 1.0 of `semiRough` on a 55 m noise (course.js `semiCutOf`, `SEMI_CUT`,
+//     read by `fairwayWidth`'s margin; PLACED). Never wider than today, so the corridor envelope and
+//     every gate measured from it (rock held back, desert lawns, `roughBorder`) stay; the freed
+//     ground is the landscape's own ground or plain rough. Fairways, greens, tees, bunkers and water
+//     do not move. Every landscape's ground moves; the range and built courses do not. (Taken out
+//     at 135, at the owner's word.)
+// 133: piece 6, part 2, step 4: ragged rock and lawn edges, and the formation wins over the first
+//     cut. Every wild gate still closed along the holes (bare rock and coral rock on the open
+//     records and the Redwood Coast; the deserts' rock, waste and floor) reads the gate at
+//     `d - 14 m x r`, r a 70 m noise (course.js `ROCK_RAG`, PLACED), baked into the kind's byte (the
+//     desert floor into a new byte, `wild.f`, the shader's third-layer field): rock only steps back,
+//     a desert lawn only widens, nothing round the tees moves. On the Badlands and Mountain
+//     (`standing`) the semi-rough stops where the formation's rock begins (`formationCut`,
+//     `h.rockLimit`, owner's answer of 9 December 2026); the fairway never narrows (until 135). Fairways, greens,
+//     tees, bunkers and water do not move; planting follows the new bytes. The range and built
+//     courses do not move.
+// 134: piece 6, part 2, the owner's answer B of 9 December 2026 ("Let the edge move in as well as
+//     out"): on the two deserts the floor's gate (the lawn's edge; waste and rock keep theirs) is
+//     lowered by its room past the corridor envelope (Desert Mountain 2 m, Desert Resort 8 m;
+//     course.js `DESERT_LAWN`, PLACED) where every reader takes it, and the rag's bake steps back
+//     from the lowered gate through a rational bias, so the lawn's edge moves in and out about the
+//     132 line with about its area. Rock, fairways, greens, tees, bunkers and water do not move; no
+//     rough is added round the tees (a texel of desert may pass a nose's tip); planting reads the
+//     old gates, and a plant the new ground refuses is dropped. Every other landscape, the range
+//     and built courses do not move.
+// 135: piece 6, part 2, the owner's answer C of 9 December 2026 ("Put it back to one even width";
+//     "Natural ground should not cut into the semi rough ... the semi rough and fairway should
+//     conform to the foot of that rock face"): 132's uneven semi-rough is taken out (`SEMI_CUT`,
+//     `semiCutOf`, `h.semiCut`), so the semi-rough is `semiRough` wide the length of every hole
+//     again; and on the Badlands and Mountain (`standing`) the fairway too stops at a formation's
+//     foot (`h.rockLimit` on the fairway's width in `fairwayWidth`), never under 0.6 of its width
+//     there (course.js `FORMATION_FLOOR`, PLACED). Measured over 3 seeds: only the Badlands has
+//     fairway on a formation (4 holes of 27 at 9 holes, 4 of 54 at 18); Mountain has none; the
+//     deserts' rock is held back by its gate and is not cut. Every landscape's ground moves (the
+//     semi-rough beside its fairways); rock, greens, tees, bunkers, water and the deserts' lawn edges
+//     do not. The range and built courses do not move.
+// 136: piece 6, part 2, the owner on the work page, 9 December 2026 ("when a rock formation (on any
+//     biome) meets semi rough, smoothly contour the semi rough for the hole to the foot of the rock
+//     formation."): `formationCut` runs on every landscape with a hard kind but those whose rock is
+//     flat outcrop or cliff top (course.js FORMATION_FLAT: Redwood Coast, Classic Parkland, Pacific
+//     Northwest, California Coast, Northwoods), so on the Badlands, Mountain and the two deserts; the
+//     rock read from its own field before the gate's rag, and its limit is a smooth line (a cone of
+//     slope FORMATION_SLOPE 1, then the least and the mean over FORMATION_SPAN 12 m along the hole)
+//     that never lies on the rock. The semi-rough and the fairway (floor .6 as at 135) beside a
+//     formation move on the landscapes where a hole meets one; rock's bytes and gates, greens, tees,
+//     bunkers, water and the deserts' lawn edges do not. The range and built courses do not move.
+// 137: piece 6, part 2, the owner on the work page, 9 December 2026 ("B: On the deserts too, let a
+//     formation's rock come down to the semi-rough's curved edge", "but also rough needs to countour
+//     the rock the same way semi rough does"; "B: Always keep a thin band of semi-rough round the
+//     fairway; the fairway narrows more", "the edges of rough and semi rough can be "squiggly" but they
+//     should always be smooth, no sharp edges"): the formation's line is found 30 m past the semi-rough
+//     (FORMATION_REACH) and found before the rag's bake; the fairway stops FORMATION_BAND 2 m short of
+//     it, a band of semi-rough always round it, every join a smooth min or max over FORMATION_EASE 6 m;
+//     the landscape's soft ground (FORMATION_FOOT: hardpan, scree, the desert floor) is laid between
+//     the line and the rock (FOOT); on the two deserts the rock's and the floor's gates are baked whole
+//     into their bytes (the readers' gates open), the rock opened past the line, the floor joined by a
+//     soft max to the strip, the rock and the waste, the nose's kept bytes blended out over
+//     ROCK_RAG.blend 10 texels (the hook at a nose's end), the nose's rounded front read through its
+//     slope (no texel teeth). The Badlands, Mountain and the two deserts move; no other landscape's
+//     ground does (a 3 m surface hash of seed FAIRWAY). The range and built courses do not move.
+// 138: piece 6, part 3, step 2, tee complexes (the owner, 6 December 2026: "real courses have things
+//     like combined tees tiered tees. Etc. ... I think they need a complete re work"; on the work page,
+//     9 December 2026: "A: Real size, about three times today's"): every hole of every landscape gets
+//     one of five kinds of teeing ground from tee-complex.js (separate, combined, one long runway,
+//     tiered, free-form), its own stream (':tee-complex:<hole>'), laid in `layoutCourse` after the
+//     holes are placed; about 400 m2 of pad a par 4 or 5 and 500 to 600 m2 a par 3 (was about 127),
+//     each pad its own centre, half-width and corner, the markers on its centre line. The siting keeps
+//     each pad's own gap to the pad in front, samples a long collar along its length, counts sites
+//     refused for another hole's ground, and makes a pad with no site smaller rather than leave it
+//     across ground it may not use. The tees, their collars, the earthwork round them, the turf mask's
+//     tee end, the trees kept off them, the rock-tee outcrops' clear ground and every mown edge near a
+//     tee move on every landscape. The hole finder's holes, the plan's yardage draws, fairways, greens,
+//     hazards, the range and built courses do not move.
+// 139: piece 6, part 2, the two edges 137 left (the owner's "no sharp edges", 9 December 2026). (A)
+//     `fairwayWidth` cuts the fairway and the semi-rough at a formation's line BEFORE their rounded
+//     ends (`formationWidth`), so a rounded start or end beside a formation turns as a curve, not a
+//     corner, and the band's lower bound exists on every row of the semi-rough. (B) On the Badlands and
+//     Mountain the soft ground (hardpan, scree) is laid round the rock at both ends of every hole too,
+//     from the back tee to the mown start and past the green, within FOOT.depth of the corridor
+//     envelope, so the rough meets it there in a smooth line, not at the rock's texel edge. The
+//     fingerprint's GROUND moved on the Badlands and Mountain only; Desert Mountain's mown edges move
+//     beside a formation (57 one-metre rows at FAIRWAY 9 holes, a rounded end a little narrower,
+//     missed by the fingerprint's 29 m grid), Desert Resort's on a seed whose holes meet one; no
+//     other landscape has a hole with a line (FAIRWAY 9 and 18), so none moves. The range and built
+//     courses do not move.
+// 140: piece 6, part 3, step 3, tees set into the land (the owner, 6 December 2026: "our tees can
+//     also sometimes end up on massive hills"; on the work page, 9 December 2026: "C: Tier only the
+//     back two; the forward tee keeps its own place further up the hole" and "B: A fixed narrow
+//     collar all round every tee"). A complex's mown collar is TEE_COLLAR (2.5 m) round its pad, not
+//     1.45 times it (`collarOf`); a tiered complex tiers the back two sets, their collars meeting, the
+//     forward tier `step` above the back one on a climbing hole and below it on a falling one, the
+//     pair levelled as one with a short mown bank between them (`padShape`), and the forward set a
+//     separate pad at its own place; a complex's pad is benched at its collar's median ground,
+//     falling 1% the way the land falls, its lift capped at 1.2 m (none on a free-form pad), no order
+//     raise and no merge, its banks 1 in 4 (1 in 3 in front, 1 in 6 round a free-form pad). The tees,
+//     their collars and earthwork, the mown edges, planting and rock-tee outcrops' clear ground near a
+//     tee move on every landscape. The hole finder's holes, fairways, greens, hazards, the range and
+//     built courses do not move.
+// 141: piece 6, part 2, the desert lawn beside a formation (the owner, 10 December 2026, in chat,
+//     circling Desert Mountain's hole 6: "the rough should surround the hole properly where it can
+//     ... keep the semi rough an equal width around the entire hole"). On the two deserts only
+//     (course.js DESERT_FOOT): the formation's line is read only where its rock is shown; the
+//     semi-rough and the fairway are their even widths but where shown rock stands inside the
+//     semi-rough's even edge (`desertCutOf`, `desertWidth`); the strip at the foot is not laid; the
+//     lawn is capped by a smooth line read from the rock as baked (`lawnLimit`), DESERT_FOOT.gap short
+//     of it, and kept DESERT_FOOT.lawn wide from the cut edge along the mown length where the room
+//     allows. Desert Mountain's lawn, rock opening and mown edges move beside a formation (FAIRWAY 9
+//     holes: hole index 5), Desert Resort's on a seed whose holes meet one; the Badlands' and
+//     Mountain's wild bytes and widths are byte-identical (hashed). The range and built courses do
+//     not move.
+// 142: piece 6, part 3, step 4, the par 3 tees' places (the owner, 6 December 2026: "Make the par
+//     three tees a toggle when setting up a round. They should not render of not turned on"; on
+//     the work page, 9 December 2026: "A: Markers only, on mown ground (nothing shows when off)").
+//     Every generated hole gets `h.shortTee` (short-tees.js `shortTeePlace`, its own stream
+//     ':par3-tees:<hole>'), chosen on the finished course: data only, no ground, paint, planting or
+//     other draw moves. Bumped because a round with the par 3 tees on plays from it, and the
+//     fingerprint now hashes it (every landscape's fingerprint moves for that line alone). The
+//     range and built courses have none and do not move.
+// 143: piece 6, part 3, a small sight lift for the free-form tees (the work page's open question,
+//     its recommended option B built first, the owner's standing "Yes, build first": "Give the low
+//     oval tees on Seaside and Prairie a small lift (up to about half a metre) where it buys a
+//     view"). A free-form complex's pad (Seaside Links, Prairie & Sand Hills) whose tee shot
+//     `landingView` finds blind is lifted by the least of sightline's lift and the 0.3 m steps up to
+//     0.5 m (tee-complex.js TEE_FREE_LIFT, PLACED; `liftCap`, `leastLift`) that lets it see, and not
+//     at all where 0.5 m does not; none from 140 to 142. The siting prices a free-form site with
+//     that 0.5 m (`mayLift`), as it prices the other kinds' with 1.2 m, so a site the small lift
+//     lets see may be chosen. The free-form tees' sites, levels and banks and what stands on or
+//     beside them move on those two landscapes (the fingerprint: Seaside and the Prairie only);
+//     every other kind keeps TEE_LIFT_CAP 1.2 m and its 0.3 m steps, to the bit. The range and
+//     built courses do not move.
+// 144: piece 6, part 4, step 3a: greens turned to the approach, deep or wide, sized by the shot in
+//     and of a kind (green-form.js). Every generated green is turned so its depth runs down the
+//     line of the approach (the centre line's last 60 m, a par 3's from the back tee), up to 30
+//     degrees off for a short approach; deeper than wide over 150 yd in, wider under; its area
+//     by the approach with the course's mean kept; and an oval, a peanut or a three-lobed green,
+//     drawn from its own stream (`<seed>:green-shape:<hole>`) by the landscape's `greens` weights,
+//     all ovals at Green shape 0. Every edge's bend is held at or over a quarter of the green's
+//     own mean radius, never under 2.5 m at the default Green size, both scaled with it (waves
+//     eased first, then the length; green-form.js `greenBendFloor`) and the aspect to 1.25 either way (the collar's evenness). The greenside
+//     bunkers and the ponds now keep their gaps off the turned outline; the layout's green checks
+//     (`greenGap`, `bigGreenFits`, the corridor ring) read it turned; the refined half-metre
+//     ground round a green grows past the old 38 m disc where the outline's reach needs it
+//     (`greenRefineReach`); a reach bound read as `greenSize*greenAspect` is
+//     `greenSize*Math.max(1,greenAspect)`; the neck and a par three's apron read the turned
+//     green's half-width across the line (outline.js `greenHalfAcross`); the false front is laid
+//     in the green's own turned frame (on the approach's own heading, `greenFront`, is step 3b's:
+//     built and taken out, it cost a desert lawn its rough beside a formation); a path piece cut
+//     back to one point is dropped (paths.js); and on the deserts the lawn's edge is rounded where it meets
+//     the rock's cap (course.js `lawnMeet`, a 10 m disc, after the bake). The fingerprint now hashes the green's shape fields
+//     (aspect, waves, phase, turn, kind), so every hash moves once for that line as well as for
+//     the ground. No skeleton draw moves. The range and built courses do not move, to the bit.
+// 145: piece 6, part 4, step 3b: a green of a kind is measured in metres all round, and three more
+//     kinds. Its distance (outline.js `greenFormDistance`, the shader's `greenFormDistG`) is the
+//     outline's value over its gradient, taken twice, so the fringe, the collar, the pin's margin
+//     and the bunker's gap are one width round the long axis and the short (within 5%; it was
+//     up to 25% at the old 1.25 cap); so the aspect cap is lifted to 1.7, the skeleton's own draw
+//     (.95 to 1.33) unclamped and the long kinds drawn longer. Kidney (a bend with a dent on its
+//     inside), boomerang (a strong bend on a long frame, short shots) and squared (a fourth wave)
+//     join oval, peanut and three-lobe, by the landscape's `greens` weights; two more draws from
+//     the green's own stream. The bend floor holds every kind, and the fit also keeps every
+//     outline star-shaped. The fingerprint hashes the fourth wave, the bend and the bay. The
+//     range and built courses do not move, to the bit (no kind: the old arithmetic).
+// 146: piece 6, part 4, step 4: bunkers of a kind (bunker-form.js): pot, oval, crescent, finger
+//     and waste, weighted by the landscape's `bunkers` record, from the hole's own ':bunker-shape:'
+//     stream (the main stream's draws keep their order and number); turned to play (a fairway
+//     bunker along the hole, a greenside one along the green's edge, a crescent bent round it),
+//     a fourth wave on fingers and waste, dug by kind (pots 1.5 to 2 m, waste 0.3 to 0.5 m, the
+//     rest 1.05), every edge's tightest bend at 2.05 m or more; seam pots 4.4 to 5.4 m across;
+//     a bunker standing on a formation's rock is dropped. The outline (turn, bend, wave4) is
+//     outline.js's for every reader, and its shader twin reads the slot's shapes texel. A plain
+//     bunker (built courses, the range) keeps the old arithmetic, to the bit.
+// 147 -- piece 6, part 4, step 6 (ponds in low ground): on a land-first course a pond is sited from
+//     the land read (`found.site`, handed in by layoutCourse with the hole's placement): beside
+//     the approach, at a dogleg's corner (its inside) or against a par 3's green, the candidate
+//     scoring lowest on the read (`pond` x2 less `tpi40`), moved out from the landing cores, the
+//     green and the tees, passed over where nearer another hole's corridor, its long half-axis
+//     along the land's steeper fall; drawn from ':pond-site:' (the main stream keeps its draws).
+//     A pond whose shelf stands over 3 m above its own landing patch's plane within 40 m is
+//     dropped. Same outline (banks), shader and texture rows; the radius table is left out.
+// 148 -- piece 6, part 4, step 7 (the debts): a par 3's grown green ('none') takes its bend eased
+//     by the growth (greenArc is 1/m), so it is the fitted green made bigger and keeps its bend
+//     floor; on a landscape with a sea, a pond whose water would stand under BEACH_RISE is refused
+//     at its site (its mown bank lay in the sand band); on a formation landscape no rock is read on
+//     a pond's own cut bank (cleared to twice WATER_LIP past the water). Step 7b, the same number:
+//     the cart paths' shape pass drops a piece under 3 m and its last stitch skips a link under
+//     8 m or one passing within 8 m of a loose end (paths.js): paths are not in the fingerprint,
+//     and a course with paths can lay them differently.
+// 149 -- piece 6, part 4, step 8 (the owner, 11 December 2026: "C: Bring back some large ponds
+//     along fairways as well"): on a land-first course a hole's sited pond is, on a ':pond-kind:'
+//     draw (POND_LARGE 0.65; never a par 3 or a carry to the green), the large lateral kind (the
+//     old lens and banks outside the semi-rough, at the main stream's size, not capped at 30 m),
+//     tried at the drawn station and 35, 50 and 65% along on both sides, kept to the sited pond's
+//     keep-outs and scored lowest-lying on the read; none fits, the sited pond stands. 64 of 190
+//     hole ponds on the land tier at the default water; the main stream's draws are unchanged.
+//     Step 8b, the same number (nothing saved at 149 yet): on the Badlands and Mountain the strip at
+//     a formation's foot is joined to the landscape's own patches of its ground and then rounded
+//     in metres (course.js FOOT.fillet: the byte blended toward its box blur within the strip's
+//     reach), so a patch ending a metre inside the strip's line no longer turns the rough's edge
+//     at a corner (seed FAIRWAY, Badlands hole index 8, 40 m past the green: 84 degrees in a metre).
+// 150 -- piece 6, part 4, step 9: on the two deserts the lawn's edge is rounded where it comes
+//     within 2 m of its cap, not 1 (course.js DESERT_FOOT.meet.near), so a rag's steep rise that
+//     the cap flattens 1.3 to 1.5 m short of it turns as a curve (Desert Mountain seed 2, 9 holes,
+//     hole index 2, side 1, 432.5 m: 33.2 degrees in a metre at 149, 22.6 at most now).
+export const GENERATOR_VERSION=150;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:
@@ -745,12 +1228,15 @@ export const BIOME_KEYS=['redwood',
  'mountains',
  // Prairie and Sand Hills, 8 November 2026 (SCHEMA 45).
  'prairie'];
-export const FOOTPRINT_KEYS=['organic','oval','crescent','ribbon','square','figure8','butterfly','clover','spiral','horseshoe','triangle','diamond','coast','archipelago'];
 // How turf is mown (26 November 2026): one pass in stripes, or two passes
 // crossing -- square to the line (checkerboard) or at 45 degrees (diamonds).
 // Their order is the shader's code (ground.js `mowStyle`): 0, 1, 2.
 export const MOW_STYLES=['stripes','checker','diamonds'];
 export const MOW_NAMES={stripes:'Stripes',checker:'Checkerboard',diamonds:'Diamonds'};
+// COURSE DIFFICULTY (schema 53; piece 6, part 5): the owner's five names. The factors each step
+// applies are difficulty.js's; kept here so this module imports nothing but layout-drawing.js.
+export const DIFFICULTY_KEYS=['beginner','casual','standard','tough','championship'];
+export const DIFFICULTY_NAMES={beginner:'Beginner',casual:'Casual',standard:'Standard',tough:'Tough',championship:'Championship'};
 
 // Third entry is a note for the group, used where the context belongs to the
 // whole category rather than to any one control.
@@ -771,19 +1257,32 @@ export const CATEGORIES=[
 // field that lives in a LABELLED group in main.js's FIELD_GROUPS; anywhere
 // else it is ignored.
 export const SETTINGS=[
+ // COURSE DIFFICULTY (schema 53; piece 6, part 5; the owner: "options that make a course easier or
+ // harder", the five names theirs). One choice that moves the sliders below together
+ // (difficulty.js `applyDifficulty`); Standard is the course every setting makes on its own.
+ {key:'difficulty',category:'course',kind:'choice',options:DIFFICULTY_KEYS,names:DIFFICULTY_NAMES,def:'standard',label:'Course difficulty',tip:'How hard the holes play, in five steps. Standard is the course your other settings make. Easier steps widen the fairways, grow the greens and flatten their slopes, put fewer and shallower bunkers and less water in play, keep the woods further back and bring back a band of plain rough beside the holes; Beginner and Casual do not cut a pond into the fairway short of a green. Tough and Championship do the opposite. The land itself is the same on every step. The sliders below still fine-tune the course: a step scales what they are set to.'},
  {key:'holes',category:'course',kind:'choice',options:[9,18],def:9,label:'Holes',tip:'How many holes the course contains. A saved course is fixed at this length.'},
  {key:'seed',category:'course',kind:'text',max:50,def:'EVERGREEN',label:'Course seed',tip:'The same seed and settings rebuild the same course, within one generator version.'},
  {key:'courseYards',category:'course',kind:'range',min:s=>s.holes*110,max:s=>s.holes*470,step:10,unit:' yd',def:3240,label:'Course length',tip:'Target total yardage from the blue tees; all three tee sets are built, and each golfer picks theirs when playing. Par stays within 68–72 for eighteen holes or 34–36 for nine; past those limits the holes keep changing length while par holds.'},
 
  {key:'biome',category:'course',kind:'choice',options:BIOME_KEYS,def:'pacnw',label:'Landscape',tip:'Regional planting, ground colours, light, temperature and altitude.'},
  // `season` was here until schema 50: the round's now (PLAY_KEYS, seasons.js).
- {key:'landform',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:70,label:'Landscape character',tip:'How much the country around the holes stands out: its mountains, dunes, mesas or island channels. The land rises and falls on both sides of a hole.'},
- {key:'elevation',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Elevation severity',tip:'Height change along the playing corridors, taken from the land they lie on. At 0 every hole is level; at the top end a hole climbs or falls tens of metres, while tees and greens keep gentle surfaces.'},
+ {key:'landform',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:70,label:'Landscape character',tip:'How much the country around the holes stands out: its mountains, dunes, mesas or island channels. The land rises and falls on both sides of a hole. With Elevation severity also at 0 the land is flat.'},
+ {key:'elevation',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Elevation severity',tip:'Height change along the playing corridors, taken from the land they lie on. The land is made first and the holes are found on it, so 0 keeps the landscape\'s own shape, gentler, and 0 with Landscape character also at 0 is flat land. At the top end a hole climbs or falls tens of metres, while tees and greens keep gentle surfaces.'},
  {key:'blindTees',category:'landscape',kind:'range',min:0,max:100,step:5,unit:'%',def:0,label:'Blind tee shots',tip:'How often a tee shot is left blind. A tee complex is normally raised until the shot clears the ground in front of it; this is the share of holes allowed to keep the hidden landing area instead. Only holes the land makes blind are affected, so the true rate tops out around one in five.'},
+ // THE ROUGH BORDER (schema 51, generator 123; the owner, the night of 7 to 8 December 2026: "Maybe
+ // it would be best if we also gave it a setting in the generator"; "we should not interrupt it at
+ // default settings"). Off: the band along the holes taken away (carry-ground.js openCarry); on: the
+ // band of plain rough kept, each landscape along its holes as at generator 122.
+ {key:'roughBorder',category:'landscape',kind:'toggle',def:false,label:'Rough border along holes',short:'Rough border',tip:'Off: each landscape\'s natural ground (native grass, heather, sand, marsh) comes right up to the mown grass -- round the tees, in front of and beside the fairways, round the greens -- wherever it grows; bare rock grows up to the tees but stays back from the fairways and greens, as a ball on rock bounces hard (the Badlands\' formations and Mountain\'s cliffs are rock right down to their foot). On: a band of plain rough is kept along every hole, which is easier to play. The desert landscapes keep their lawns either way.'},
 
- {key:'footprint',category:'landscape',kind:'choice',options:FOOTPRINT_KEYS,def:'organic',label:'Course footprint',tip:'A guiding shape for the whole routing. It steers land use; individual holes stay procedural, so the silhouette is an intention rather than a guarantee.'},
- {key:'spacing',category:'landscape',kind:'range',min:8,max:65,step:1,unit:' m',def:18,label:'Space between hole corridors',tip:'Clearance kept between neighbouring corridors when packing the routing.'},
- {key:'doglegs',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Dogleg frequency',tip:'Share of par 4s and 5s that bend. Par 3s are always straight. Left and right turns are balanced across the course.'},
+ // THE LAYOUT DRAWING (schema 54; piece 6, part 6), where the ready-made shape (`footprint`) sat.
+ // Never rolled: `randomSettings` throws away the shape's old draw in its place. Its control is
+ // the drawing screen (layout-draw-ui.js), in the Course studio and the Builder's Generate door
+ // (part 6, step 3).
+ {key:'layoutDrawing',category:'landscape',kind:'drawing',def:'',max:DRAWING_MAX_LENGTH,label:'Course layout',tip:'Draw a rough layout by hand: one line for the whole course, or one line for each hole. Hole 1 starts where the line starts. The land is made first and the holes are found on it, so the game follows your drawing as well as the land allows: a hole may go round a hill, a cliff or the sea. Not drawn, the land decides.'},
+ {key:'spacing',category:'landscape',kind:'range',min:8,max:65,step:1,unit:' m',def:18,label:'Space between hole corridors',tip:'Clearance the hole finder keeps between neighbouring corridors.'},
+ {key:'doglegs',category:'landscape',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Dogleg frequency',tip:'How many par 4s and 5s should bend. It is a lean, not an exact share: the holes are laid where the land suits them, so at 0 most holes run straight but some still bend. Par 3s are always straight. Left and right turns are balanced across the course.'},
  {key:'doglegAngle',category:'landscape',kind:'range',min:0,max:70,step:1,unit:'°',def:45,label:'Maximum dogleg turn',tip:'The largest turn a dogleg may take.'},
  {key:'doglegPosition',category:'landscape',kind:'range',min:30,max:75,step:1,unit:'% along hole',def:55,label:'Dogleg turning point',tip:'Where the bend sits along the hole. Each hole varies up to 22 points either side of this.'},
 
@@ -798,9 +1297,9 @@ export const SETTINGS=[
  {key:'mowGreen',category:'turf',kind:'choice',options:MOW_STYLES,names:MOW_NAMES,def:'diamonds',label:'Green mowing',tip:'How the greens are cut: straight stripes, a checkerboard or diamonds. Looks only; the ball rolls the same.'},
  {key:'fringe',category:'turf',kind:'range',min:0,max:6,step:.25,unit:' m',def:2,label:'Green fringe width',tip:'The closely mown collar around each green.'},
  {key:'semiRough',category:'turf',kind:'range',min:0,max:15,step:.5,unit:' m',def:6,label:'Semi-rough width',tip:'The intermediate cut between fairway and rough.'},
- {key:'greenShape',category:'turf',kind:'range',min:0,max:100,step:5,unit:'%',def:30,label:'Green shape',short:'Irregularity',tip:'How far a green departs from an oval. Low is the rounded shape a green has always had here; high gives lobes, a pinched waist and an irregular edge. Raising it also EVENS OUT the waves that make the outline, so no single one takes over — letting one dominate is what turns a green into a clean three-lobed flower rather than a golf green.'},
+ {key:'greenShape',category:'turf',kind:'range',min:0,max:100,step:5,unit:'%',def:30,label:'Green shape',short:'Irregularity',tip:'How far a green departs from an oval. At 0 every green is an oval, turned to face the shot in. From the default up, some greens take other kinds: a peanut with a pinched waist on a long approach, three soft lobes or a bent boomerang on a short one, a kidney curled round a dent, now and then a squared green; higher, more of them, and every outline more irregular. Raising it also EVENS OUT the waves that make the outline, so no single one takes over — letting one dominate is what turns a green into a clean three-lobed flower rather than a golf green. Edges stay gently curved at any setting.'},
  {key:'greenScale',category:'turf',kind:'range',min:60,max:160,step:5,unit:'%',def:100,label:'Green size',short:'Size',tip:'How big the putting surfaces are. At 100% a typical green is about 6,000 square feet, the size of an average American green; at 160% about 14,000, the sprawling greens of a links; at 60% about 2,000, as small as the smallest famous greens. The slopes on a green grow and shrink with it, so a bigger green is not a steeper one.'},
- {key:'bunkerShape',category:'turf',kind:'range',min:0,max:100,step:5,unit:'%',def:30,label:'Bunker shape',short:'Irregularity',tip:'How ragged the outline of a bunker is. Low is a smooth oval; high gives waisted and lobed sand. Green-side bunkers are re-fitted to the green after shaping, so they keep the gap they are told to leave whatever this is set to.'},
+ {key:'bunkerShape',category:'turf',kind:'range',min:0,max:100,step:5,unit:'%',def:30,label:'Bunker shape',short:'Irregularity',tip:'How ragged the outline of a bunker is. Low is a smooth oval; high gives waisted and lobed sand. Each landscape has its own kinds of bunker (pots on the links, crescents and fingers on parkland courses, wide waste bunkers in the desert), all turned to the play; at 0 every bunker is a smooth oval, still turned. Green-side bunkers are re-fitted to the green after shaping, so they keep the gap they are told to leave whatever this is set to.'},
  {key:'greenDifficulty',category:'turf',kind:'range',min:0,max:100,step:1,unit:'%',def:35,label:'Green slope & difficulty',tip:'Slope and contour on the putting surfaces. At 0 greens are level; higher settings add tilts, rolls, ridges, tiers and bowls, each green with a character of its own. The top of the range is severe: championship relief, with tier faces well past ten per cent.',
   // NOT A SETTING, a caution the studio shows: past `above` the slider turns red,
   // this note stays under it and a toast says so once as it is crossed. 75 is
@@ -833,6 +1332,10 @@ export const SETTINGS=[
 
  {key:'trees',category:'scenery',kind:'range',min:0,max:100,step:1,unit:'%',def:65,label:'Tree density',tip:'Planting density outside the playing corridors. Trunks collide with the ball; foliage does not.'},
  {key:'greenTrees',category:'scenery',kind:'range',min:0,max:100,step:5,unit:'%',def:40,label:'Trees close to greens',short:'Closeness',tip:'How far planting comes in around a green. The APPROACH stays open at every setting — the side your shot comes in from is kept clear so there is always somewhere to land — and this moves the trees behind and to the sides. At 0 they stand well back, as they used to; at 100 they close right in on the collar.'},
+ // THE WOODS' SETBACK (schema 52; stands.js `landStandField`, course.js): the nearest the woods set
+ // by the land may stand to play. The default is `STAND_FIELD.clearMin`, held equal to it by
+ // tests/stands.test.mjs, so a course at the default plants generator 131's woods. 15 to 80 m PLACED.
+ {key:'woodsSetback',category:'scenery',kind:'range',min:15,max:80,step:5,unit:' m',def:25,label:'Woods setback from holes',short:'Setback from holes',tip:'The nearest the uncut woods may come to a hole. The woods stand where the land puts them and wander back from play, close in places and far in others; this sets how close the closest of them may come. Lower brings the trees in tighter, which is harder to play; higher keeps them well back. Single trees in the open and the trees round the greens have their own settings.'},
  {key:'fairwayFeature',category:'scenery',kind:'range',min:0,max:100,step:5,unit:'%',def:20,label:'Feature tree or rocks in a fairway',short:'Occurrence',tip:'How often a hole gets a specimen tree or a cluster of stones standing in its own short grass, the way a famous hole often does. Placed so it is never on your tee shot and never seals the hole off: there is always a playable route past it, on at least one side.'},
  {key:'homes',category:'scenery',kind:'toggle',def:false,label:'Line fairways with houses',short:'Line the fairways',tip:'Houses on dry, gently sloping rough away from greens and tees. They are scenery: balls pass through them.'},
  {key:'homeDensity',category:'scenery',kind:'range',min:0,max:100,step:1,unit:'%',def:45,label:'House occurrence',short:'Occurrence',tip:'How often a suitable site is built on.'},
@@ -869,7 +1372,8 @@ export const STEADY_WIND=Object.freeze({wind:4,windDirection:65});
 export const isWindMph=v=>Number.isFinite(v)&&v>=0&&v<=25;
 export const isWindBearing=v=>Number.isFinite(v)&&v>=0&&v<=359;
 // THE ROUND'S SEASON (schema 50): spring or autumn as chosen, anything else
-// summer. Written out rather than imported so this module imports nothing;
+// summer. Written out rather than imported so this module imports nothing (but
+// the pure layout-drawing.js);
 // held equal to seasons.js `roundSeason` (without its tropical rule) by
 // tests/settings-schema.test.mjs.
 export const roundSeasonChoice=v=>v==='spring'||v==='autumn'?v:'summer';
@@ -887,7 +1391,7 @@ const CONSTRAINTS=[
 // A surprise course. Fields carry their own `vary` band because the extremes of
 // several sliders make courses nobody wants to play; `holes` deliberately has
 // none, so a surprise round is always a nine and never a ten-second wait.
-const VARY={biome:true,footprint:true,homes:true,
+const VARY={biome:true,homes:true,
  courseYards:s=>[s.holes*300,s.holes*400],landform:[25,95],elevation:[10,75],spacing:[12,40],
  doglegs:[30,90],doglegAngle:[25,60],doglegPosition:[40,70],width:[28,50],fringe:[1,4],semiRough:[3,10],
  greenDifficulty:[15,70],raisedGreens:[0,50],sunkenGreens:[0,25],falseFronts:[0,40],bunkerCount:[2,7],fairwayBunkers:[10,70],bunkerGap:[0,6],
@@ -899,6 +1403,10 @@ export function randomSettings(rng=Math.random,overrides={}){
  const s={...DEFAULT_COURSE};
  s.seed=SEED_WORDS[Math.floor(rng()*SEED_WORDS.length)]+'-'+Math.floor(1000+rng()*9000);
  for(const f of SETTINGS){
+  // THE SHAPE'S DRAW, STILL TAKEN AND THROWN AWAY (schema 54): `footprint` stood here and took one
+  // roll; the drawing in its place is never rolled. Dropping the draw would move every later roll,
+  // every Endless hole with them (as the wind's two below). tests/round-wind.test.mjs pins them.
+  if(f.key==='layoutDrawing'){rng();continue;}
   const vary=VARY[f.key];
   if(!vary)continue;
   if(f.kind==='choice'){s[f.key]=f.options[Math.floor(rng()*f.options.length)];continue;}
@@ -925,6 +1433,9 @@ export function validateSettings(input={}){
   if(f.kind==='text'){if(typeof v!=='string'||!v.trim().length||v.length>f.max)throw Error(`${f.label} must be 1–${f.max} characters.`);continue;}
   if(f.kind==='toggle'){if(typeof v!=='boolean')throw Error(`${f.label} must be on or off.`);continue;}
   if(f.kind==='choice'){if(!f.options.includes(v))throw Error(`${f.label} is not a recognised option.`);continue;}
+  // A drawing is set right, never refused: a course code from a stranger with a broken one loads
+  // with none (layout-drawing.js `normaliseDrawing`).
+  if(f.kind==='drawing'){s[f.key]=normaliseDrawing(v);continue;}
   const lo=bound(f.min,s),hi=bound(f.max,s);
   if(!Number.isFinite(v)||v<lo||v>hi)throw Error(`${f.label} must be between ${lo} and ${hi}${f.unit||''}.`);
   if(f.kind==='int'&&!Number.isInteger(v))throw Error(`${f.label} must be a whole number.`);
@@ -1134,6 +1645,18 @@ const MIGRATIONS={
  // code from before loads. A course or a code drops it (course-library.js
  // `courseSettings`) (tests/settings-schema.test.mjs).
  49:s=>({...s,season:roundSeasonChoice(s.season)}),
+ // 50 -> 51: `roughBorder` is new; an old save takes the default, off (the natural ground right up
+ // to the mown grass, generator 123's default) (tests/settings-schema.test.mjs).
+ 50:s=>({...s,roughBorder:s.roughBorder??false}),
+ // 51 -> 52: `woodsSetback` is new; an old save takes the default, 25 m, the clearance every course
+ // was planted with at generator 131 (tests/settings-schema.test.mjs).
+ 51:s=>({...s,woodsSetback:s.woodsSetback??25}),
+ // 52 -> 53: `difficulty` is new (piece 6, part 5); an old save takes Standard, the course it was.
+ 52:s=>({...s,difficulty:s.difficulty??'standard'}),
+ // 53 -> 54: `footprint`, the ready-made shape, is gone (it laid no hole on any landscape since
+ // generator 128), so it is dropped and the course is the same; `layoutDrawing` takes its default,
+ // none (tests/settings-schema.test.mjs).
+ 53:s=>{const {footprint,...rest}=s;return rest;},
 };
 
 // Play-scope keys (turf, club yardages, art style) ride along in

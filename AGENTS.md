@@ -37,10 +37,23 @@ more varied bunker and pond shapes, drawing a generated course's layout,
 the shot's moments, and hole introductions (TODO.md, *Fairway 1.0*); and a
 sixth added the same night, bolder land ("I want a procedural course to
 come out looking much closer to what a well built course builder course
-looks like. Put it in the doc for now with basic ideas"), which is basic
-ideas only until its turn. The owner also said a default course is
-"agreeable on purpose ... that shouldnt change"; how that fits piece 6 is
-its plan's first question. **The order is the owner's**, one piece at a time, and **the
+looks like. Put it in the doc for now with basic ideas"). **On 6 December
+2026 the owner widened piece 6 and moved two of piece 5's parts into it**
+(TODO.md, *Fairway 1.0*, piece 6, has every quote): it changes every
+generated course ("I think it should change every course"; the night
+before they had said a default course is "agreeable on purpose ... that
+shouldnt change"; asked on the work page how hard a default course then
+plays, they picked "A little harder than today, with easier one step
+down", and allowed two easier steps below the default); players get
+options that make a course easier or harder; **"All
+previous decisions in have made in any document are up for review and
+overturning related to generation and landscapes"**; the Builder is
+updated where the work needs it; the visible hole corridors go
+"entirely"; tees get "a complete re work"; piece 5's bunker and pond
+shapes come in, with green shapes added; and piece 5's layout drawing
+comes in and replaces the ready-made shapes. Piece 5 keeps the shot's
+moments and hole introductions (the wind's look was finished inside
+piece 2). **The order is the owner's**, one piece at a time, and **the
 branch is merged a piece at a time and kept**: piece 1, the ground, was
 merged into `main` and released as 0.9.25 on 2 December 2026, and the owner
 sent the work back here ("merge, create patch release ... then go back onto
@@ -51,14 +64,291 @@ into `main` and released as 0.9.26 on 6 December 2026, at the owner's word
 of the night before**, its frame measurements waived for that merge alone ("do not worry
 about measuring framerate for this final merge. It has been tested by me
 and runs well"; what was built: DONE.md, *Fairway 1.0*). **Piece 6, bolder
-land, is next, and it starts as a conversation** ("Then next i want to
-build piece 6. So lets go back and forth on that once piece 2 work is out
-merged, released, and pushed"): nothing of it is built until the owner has
-agreed a plan. Pieces 3 to 5 wait for the owner's word and are not raised. A
+land, was built at the owner's word of 6 December 2026** ("I like b
+for the names. And go ahead and get started."), from an outline they read
+first ("I want to review an outline of what you are going to change first
+so please don't start till I say so"; the outline is on the work page and
+its content in TODO.md, *Fairway 1.0*, piece 6), **and merged into `main`
+and released as 0.9.28 on 14 December 2026** ("Merge this code back into
+main. Build and release a new patch version to github as well as to the
+live website demo."). **A change the outline
+does not cover is built on the session's recommendation and shown to the
+owner, who may overrule it** (the owner, 8 December 2026, asked "When a
+design choice comes up, may I build my recommended option first and show
+you?": "Yes, build first"; until then it was put to them before it was
+built, and Badlands waited two hours on a pick). The choice, the options
+not taken and the recommendation's reason go on the work page with the
+pictures, as a question that is open but blocks nothing; it is committed
+on the branch, never merged, pushed or released on that footing. **The owner read
+the outline on 6
+December and answered on the work page ("I think you kind of nailed it
+without needing a part zero so maybe we shouldn't do that?"): its part 0,
+a measuring study first, is dropped; generated courses keep three tee sets
+and the Builder its six, with par 3 tees as a fourth, switched on when a
+round is set up and not drawn otherwise (first "toggled at course
+generation", changed in the chat the same day: "Make the par three tees a
+toggle when setting up a round. They should not render of not turned
+on"). The difficulty control's five steps are named Beginner, Casual,
+Standard, Tough and Championship (the owner's pick), Standard the
+default.** **On a land-first course the tees step up a hole that climbs**
+(the owner, on the work page, 6 December 2026, asked "On a hole that
+climbs, may the back tee stand lower than the forward tees?": "A: Yes. The
+tees step up the hill, as on real climbing holes"): the old rule that no
+tee sits below the tee in front of it holds only on landscapes not yet
+switched. **The tees are real size, in complexes, and the par 3 tees are
+markers only** (the owner, on the work page, 9 December 2026, asked how
+big: "A: Real size, about three times today's"; of how the par 3 tees
+look: "A: Markers only, on mown ground (nothing shows when off)"; of who
+plays them: "A: The whole round: everyone plays the par 3 tees, par 3 on
+every hole"; of a tiered tee: "C: Tier only the back two; the forward tee
+keeps its own place further up the hole"; of the mown collar, which had
+grown with the tee: "B: A fixed narrow collar all round every tee").
+**The low free-form tees take a small sight lift, the par 3 tees are orange
+at 80 to 150 yards, and a par 3 round stays out of the handicap index** (the
+owner, on the work page, 10 December 2026, each built first on the session's
+recommendation and then kept: of the blind tee shots, "B: Give the low oval
+tees on Seaside and Prairie a small lift (up to about half a metre) where it
+buys a view"; of the par 3 tees' place and colour, "A: Keep it: orange
+markers, 80 to 150 yards"; of the handicap, "A: Keep it: in the history, not
+in the handicap index").
+Pieces 3
+to 5 wait for the owner's word and are not raised. A
 merge of one piece is still the owner's to ask for, each time. These terms
 are the branch's and hold while it carries the remaining pieces.
 RULES_HISTORY.md, *The 1.0 work*.
 
+**0.9.27 was released from this branch, not from `main`, and `main` was
+left at 0.9.26** (the owner, 11 December 2026, having looked at piece 6's
+pictures: "Let's build and release a new patch version from this branch
+and also update the live website demo from this branch as well. Let's not
+merge back to main yet."). It carries piece 6's parts 1 to 5. It is a
+one-time exception to *Release from `main` after a merge the owner asked
+for* (below), at their word: the tag `v0.9.27` sits on a `fairway-1-0`
+commit, and the branch was pushed for it and is public. **The exception
+is over**: piece 6 was merged into `main` and released from it as 0.9.28
+on 14 December 2026, at the owner's word ("Merge this code back into
+main. Build and release a new patch version to github as well as to the
+live website demo."), so `main` carries everything. Releases are from
+`main` again unless the owner says so that time.
+
+- **Piece 6 is tested efficiently, and its slowdowns are noted, not chased**
+  (the owner, 6 December 2026, saying start: "Since this is such a big
+  piece. Please test efficiently so we aren't spending all our time running
+  full test suites. Also. If course generation is a bit slower that's fine.
+  And as long as we don't have massive slowdowns. Let's save optimization
+  passes for the end oof we need them. Just note what the total slowdowns
+  are so I can review."). For piece 6 only:
+  - **A step is checked by the test files for what it changed**
+    (`npm run test:changed`, or the files named), the fingerprint and the
+    bench tier that covers it. **The whole test run and the whole smoke run
+    are made at the gates, not at every step:** since 8 December 2026 once
+    a part, when it is finished, and before any merge (*done at speed*,
+    below; until then they were also run for each batch of landscapes
+    whose pictures went to the owner, which was most steps). Nothing is called working or seen that was not
+    run or looked at.
+  - **The wait when a course is made may grow.** It is measured
+    (`tools/gen-time.mjs`) and written on the work page as a running total
+    against the build before piece 6; it is not optimised step by step.
+  - **Frame rate, as the session reads the same words** (the owner named
+    generation; "massive slowdowns" is read as covering frames too, and
+    that reading was told to the owner): a piece 6 step that draws is
+    still measured, its figures go into the same running total, and a
+    reading that is slower but not massive does not stop the work or need
+    a question each time. Optimisation passes come at the end of the
+    piece, if the owner asks for them after reading the total. A massive
+    slowdown, on any tier, stops the step and is put to the owner.
+    "Massive" is not defined by the owner for frames; PLACED at 10% on the
+    best-load line, until they say. **For the wait the owner has said**
+    (9 December 2026, on the work page, of Mountain and the Lowcountry at
+    about 6 seconds, half as long again as before piece 6: "C: Leave it: 6
+    seconds is fine"; "Up to 30 seconds for generation is fine."): a wait
+    of up to 30 seconds for an 18-hole course on this desktop is fine and
+    is not put to them; it is still measured and written in the running
+    total. (Until then the line was PLACED at half as long again.)
+- **The rest of the 1.0 work is done at speed** (the owner, 8 December
+  2026: "please alter whatever processes you need to to ensure that you are
+  efficient with time in finishing up the rest of these pieces. Make changes
+  to speed up iteration time if you need, Less pictures are ok if that
+  speeds things up. I feel like work is at a crawl. So many full test runs.
+  Do we need that many?"). It holds for the rest of piece 6 and every piece
+  still to come on this branch, and replaces the terms above where they
+  differ. RULES_HISTORY.md, *Work at a crawl*.
+  - **The whole test run and the whole smoke run are made once a part** (a
+    piece without parts: once a piece): when the part is finished, before
+    its pictures go to the owner as a whole, and before any merge. Not for
+    each landscape, each generator number or each commit.
+  - **A step is committed on** the test files for what it changed
+    (`npm run test:changed`, or the files named), the fingerprint, the
+    bench tier that covers it, and the one or two smoke journeys it
+    touches. What the whole runs would have caught is then caught at the
+    part's end, and found by search if it is not plain which step did it.
+  - **Frames and the wait: one job a part**, at its end, over every
+    landscape and tier the part changed. A step that changes drawing code
+    (a shader, a material, `renderer.js`, `graphics.js`, how something is
+    batched) is still measured at that step. A massive slowdown found at
+    the end is traced then.
+  - **Pictures: three a landscape or look** (from above, from a tee, one
+    close view), one course, every one looked at by the session before it
+    is sent. A sheet of options only where a question needs the owner's
+    eye. They still go on the looks page.
+  - **The work page is published once a committed step**, and the chat
+    says what changed, what is not checked, and any question: no more.
+  - **The next step is mapped while the last is checked**: a read-only
+    agent plans the next landscape or part while the builder's change is
+    in its tests. Two agents still never write the same files.
+  - **Unchanged:** nothing is called working, seen or faster that was not
+    run, looked at or measured; documents in the same pass; the version
+    numbers; one job at a time beside a game; merges, pushes and
+    releases only at the owner's word.
+  - **A design choice does not wait** (the same evening: "Yes, build
+    first"): the recommended option is built and shown, the others named
+    (*A change the outline does not cover*, above).
+- **Piece 6 is to be finished inside the week's usage** (the owner, 10
+  December 2026, with about a quarter of the week's allowance left: "Can
+  you please try to finish this piece with the usage we have left for the
+  week?"). Until the allowance resets (15 December 2026), and as the
+  session reads it, the owner's to overrule:
+  - **One builder a step, on a fixed budget** (150 tool calls) and a short
+    brief; a builder that stops short is followed by a fresh one, never
+    resumed. The session reads the report, runs the checks and the
+    pictures, and does not re-derive what the builder measured.
+  - **Scope is trimmed on the session's recommendation and shown**: what
+    is left out goes to IDEAS.md and is named on the work page, the
+    owner's to put back. The order is the rest of part 4, then part 5
+    (the difficulty steps), then part 6 (the drawing screen) only if
+    usage is left.
+  - **A test that goes red only because a step moved the ground under a
+    fixture** (an edge's turn a few degrees past its bound, a path stub,
+    a bounce) **is held for the part's last step**, named in the commit,
+    TODO and the work page, when later steps of the part move the same
+    ground again. It is made green before the part's gate. A fault that
+    belongs to the step itself is fixed in the step.
+  - **The owner's two answers of 11 December 2026, on the work page.** Of
+    what waits if usage runs short: "A: The drawing screen waits for the
+    next round of work; everything else is finished first". Of the ponds
+    sited in low ground, which came out smaller and by the green: "C:
+    Bring back some large ponds along fairways as well": a course has
+    both, the small ponds in low ground by a green and some large ponds
+    lying along a fairway.
+  - **Two more, the same day, on the work page.** Of the difficulty
+    control, where each step of one seed lays out a different course (the
+    step changes fairway width and green size before the holes are
+    found): "A: Keep it: each step is its own course". The same holes on
+    every step is turned down (IDEAS.md, *Turned down*) and is not raised
+    again. Of Desert Mountain drawing about 12% slower on Ultra than
+    before part 4's shapes: "C: It is fine as it is: more to look at costs
+    more to draw". That slowdown is accepted and is not listed for an
+    optimisation pass. The session's reading, the owner's to overrule: it
+    covers that reading on that landscape, and a later slowdown past the
+    line is still put to them.
+  - **The drawing screen (part 6) was built that week after all** (the
+    owner, 11 December 2026, in chat, in place of the page answer that it
+    waits: "I would like to start the drawing screen work in a new session
+    only if we can finish it this week."). Their four answers on the work
+    page the same evening, each built first on the session's recommendation
+    and then kept: of which way of drawing came first, "A: One line for the
+    whole course first, then a line per hole if usage is left" (both are
+    built); of how closely one line is followed, "A: The line says where
+    the holes go and in what order; the land shapes each hole"; of a drawn
+    hole's length, "A: No: the drawing gives each hole its place, direction
+    and bend; par and length stay with the course maker's own plan" (the
+    other way is in IDEAS.md, *Turned down*, and is not raised again); of
+    which way up, "A: Keep it: the drawing matches the in-round course
+    map". The ready-made shapes are gone (schema 54); a course with no
+    drawing is laid out as before (DONE.md, *Fairway 1.0, piece 6, part 6*).
+- **A hole does not cut the natural ground back, at default settings**
+  (the owner, 7 December 2026, on the work page: "C: Tees right; take that
+  band away, wild ground right up to the mown grass (harder to play)"; the
+  same night in chat: "for all BIOMES we let the natural land come up
+  against the semi rough and green if it wants to. Maybe it would be best
+  if we also gave it a setting in the generator"; "by "green" i mean the
+  mowed grass around the green also, not right up against the green
+  surface"; "i don't want natural land replacing ALL rough, but we should
+  not interrupt it at default settings"). Each landscape's own ground
+  (native grass, heather, sand, marsh) grows wherever its own
+  pattern puts it, up to the first cut beside a fairway and the mown
+  collar round a green; plain rough fills where it does not grow; a
+  generator setting brings the band of rough back. **Bare rock stays
+  back from the fairways** (the owner, 8 December 2026, on the work page,
+  asked whether the look was right: "B: Right, and bare rock should stay
+  back from the fairways (a ball on rock bounces hard)"): it keeps the
+  distance it had before the band went. **The two deserts keep their
+  lawns** (the same day, on the page: "A: Yes, the deserts keep their
+  lawns"; there the desert floor would replace all the rough). **The
+  lawn's outer edge moves in as well as out** (9 December 2026, on the
+  page, asked whether the desert lawn should only ever grow: "B: Let the
+  edge move in as well as out (less lawn in places and more desert; a
+  stronger effect, about the same grass as before)"): the lawn stays, with
+  a strip of rough always between the semi-rough and the desert, and
+  about as much of it as before; rock still never comes nearer (both but
+  at a rock formation's foot, since the owner's answers of the same
+  evening, below: there the formation and the soft ground at its foot
+  come down to the semi-rough's edge). **The
+  forward tee's longer carry over natural ground is left** (the same
+  day: "A: Leave it: the natural ground is not interrupted, as I
+  asked"), and is not raised again. **Only rock is held back** (the same
+  day, on the page, asked whether loose scree and baked hardpan should
+  stay back too on Mountain and Badlands: "A: Only rock stays back;
+  scree and hardpan come up to the grass like other natural ground");
+  in the code that is rock and coral rock, the grounds the ball's table
+  marks hard. **Rock formations are rock down to their base** (the same
+  night, in chat, of the Badlands land first: "The rough is going WAY too
+  far up onto the rock formations. We need to prevent that from happening
+  while keeping the fairways able to be close to the rocks"; "Just need
+  to make sure the rough ends at the base of the formation"): where rock
+  is formations standing at full height that the holes are kept off, it
+  is not held back, and a fairway may run beside it. The session's
+  reading: this is asked of Mountain's cliffs too when they stand beside
+  holes. **The semi-rough is one even width, and the fairway too follows
+  a rock face's foot** (the owner, 9 December 2026, on the work page,
+  answering "C: Put it back to one even width": "Natural ground should
+  not cut into the semi rough. It should always stay out. But on places
+  where the semi rough may be going up a rock face like a mountain on
+  badlands or desert the semi rough and fairway should conform to the
+  foot of that rock face."): the semi-rough is the setting's width the
+  length of every hole and natural ground never grows into it; where a
+  rock face stands, the semi-rough and the fairway follow its foot.
+  **And smoothly, on any landscape** (the owner, 9 December 2026, on the
+  work page: "when a rock formation (on any biome) meets semi rough,
+  smoothly contour the semi rough for the hole to the foot of the rock
+  formation."): on every landscape whose rock is formations (not flat
+  outcrop or cliff top), the mown edge is a smooth line along the hole
+  at or short of the formation's foot, not a step at every jag; rock
+  elsewhere still stays back where it is gated, but **on the deserts a
+  formation's rock comes down to that line too** (the owner, 9 December
+  2026, on the work page: "B: On the deserts too, let a formation's rock
+  come down to the semi-rough's curved edge", with "but also rough needs
+  to countour the rock the same way semi rough does"): beside a hole the
+  gate no longer holds a desert's formation back, and the rough's own edge
+  is a smooth line along the formation's foot, with the landscape's own
+  soft ground between the line and the rock's jagged edge on every
+  formation landscape (the owner, the same evening, asked what ground
+  should lie there: "A: Keep it: the landscape's soft ground between the
+  smooth line and the rock"). **A thin band of semi-rough always wraps the
+  fairway** (the same answers: "B: Always keep a thin band of semi-rough
+  round the fairway; the fairway narrows more"): the fairway stops short
+  of the line so the band is always mown, and where the fairway cannot
+  narrow further the band is mown over the rock's foot. **No sharp
+  edges** (the same note: "the edges of rough and semi rough can be
+  "squiggly" but they should always be smooth, no sharp edges"): every
+  rough and semi-rough edge may wave but never turns at a corner, step,
+  hook or notch. **On the deserts the rough still surrounds the hole on a
+  formation's side** (the owner, 10 December 2026, in chat, circling
+  Desert Mountain's hole 6, where the lawn ended in a hook and was missing
+  all down the formation's side: "the rough should surround the hole
+  properly where it can. The right side of the fairway should still have
+  rough, but it looks like its been dropped entirely and there is still
+  this weird hook formation. the rough shouldnt go over the foot of the
+  rock, but it certainly should not be left out entirely on the right side
+  of the fairway. Make the fix so that there is still a smooth line once
+  the rough is placed, and as discussed before, keep the semi rough an
+  equal width around the entire hole."): the lawn keeps its rough beside a
+  formation wherever there is room short of the rock's foot, its edge
+  there is a smooth line, and the semi-rough is one equal width all round
+  the hole. The
+  session's readings, the owner's to overrule: trees are
+  not moved closer; rock stays back from the green as from the fairway,
+  and round the tees stays as the owner accepted on 7 December.
 - **Spend the session's own tokens sparingly, and delegate as much as can
   be** (the owner, 29 November 2026: "I'm very concerned about not finishing
   this work with the tokens i have while using fable ... delegate as much as
@@ -90,8 +380,18 @@ RULES_HISTORY.md, *The 1.0 work*.
   slower is still asked. The desert lawns (1 December 2026: "option a. there
   was no grass before, it makes sense. please do carry over any
   optimizations from other landscapes though"): Desert Resort and Desert
-  Mountain keep their full green lawns although 0.9.24 drew almost no
-  grass there, and get every saving the other landscapes get. The camera
+  Mountain keep their green lawns although 0.9.24 drew almost no grass
+  there, and get every saving the other landscapes get, **except the
+  ground between the tees and the fairway, which is desert since 6
+  December 2026** ("on desert biomes, in between the tee boxes and
+  fairway, we dont need rough to be there. it should be desert";
+  generator 111, on Desert Mountain, and on Desert Resort since it was
+  switched to land first at generator 116), **and the tees have no lawn round them at
+  all on a desert landscape** (the same night: "There should just be no
+  rough at all around the tees and then the rough should be smooth
+  around the start of the fairway"; generator 113: the pads keep their
+  mown collars, and the rough starts as a rounded nose short of the
+  fairway). The camera
   pointed straight up at the sky (3 December 2026, of that view reading
   0.01 to 0.07 ms slower once the sky was drawn after the course: "for
   the staring straight up at the sky, just leave that. Its ok."): that
@@ -110,7 +410,9 @@ RULES_HISTORY.md, *The 1.0 work*.
     step before are in flight it may not** (they read `src/`, and smoke
     refuses a build older than it): it designs, and drafts outside `src/`
     and `tests/`, until they finish.
-  - **One measurement job a change, designed before it starts**: the tiers
+  - **One measurement job a change, designed before it starts** (since 8
+    December 2026 one a part where a step changes no drawing code; *done
+    at speed*, above): the tiers
     whose program or per-frame code the change touches (a tier a test
     proves unchanged to the character is reported as that, not measured),
     three repeats of the spots that matter inside the one job, the change
@@ -119,9 +421,10 @@ RULES_HISTORY.md, *The 1.0 work*.
     best-load line at one spot, and under that it is written as level.
   - **A step that draws nothing gets no frame measurement** (a pure
     module, a rule, a menu).
-  - **Smoke: the journeys touched while a step is worked on, the whole run
-    once a step** (`node tools/smoke-shards.mjs`, several journeys at a
-    time, with no game on the card), with nothing else running beside it.
+  - **Smoke: the journeys touched for a step, the whole run once a part**
+    (`node tools/smoke-shards.mjs`, several journeys at a time, with no
+    game on the card), with nothing else running beside it. (Once a step
+    until 8 December 2026; *done at speed*, above.)
   - None of this drops a check another rule asks for, or lets anything be
     called faster, working or seen that was not measured or looked at.
 - **Beside a game, a job is low and memory aware**: permanent since 2
@@ -309,6 +612,31 @@ merges. RULES_HISTORY.md, *A work page for every branch*.
 - **An answer from the owner is written onto it at once**, and a question
   that has been answered is marked answered or folded away, so the page
   never shows a settled question as open.
+- **A journey that changes how the game looks also has a looks page, kept
+  current with its pictures** (the owner, 6 December 2026: "can we please
+  keep the looks page updated as well with all of the pictures? amend the
+  agents rule about the work doc to also make sure we have a 'looks' or
+  'screenshot' doc if there are actual looks changes. Old pictures would
+  move into collapsed sections as work proceeds."). RULES_HISTORY.md, *A
+  looks page beside the work page*.
+  - **Made the first time a step changes a look**, beside the work page:
+    its source under `docs/studies/<branch>/` (local, never committed),
+    published as an Artifact, the link on the work page and in the
+    journey's memory note. A journey that changes no look has none.
+  - **Every picture made for the owner goes onto it**: each step's
+    captures, the before beside the after where there is a before, and the
+    sheets a question is asked from. A picture sent in chat is also put on
+    the page, in the same pass.
+  - **It shows the current look; older pictures are folded away.** When a
+    step replaces a look, its new pictures take the top and the ones they
+    replace move into a collapsed section under the step they came from.
+    Nothing is deleted from it.
+  - **Each picture says what it is**: the landscape, the seed, the view,
+    the build it came from and the time (from `date`); and whether the
+    owner has seen it, picked it or not yet looked.
+  - **Published again whenever pictures are added**, before the reply that
+    reports them. The work page's own rules hold for it (private to the
+    owner; an answer on it permits nothing that cannot be undone).
 - Every time on the page comes from `date`, never typed.
 - **When a journey merges, its page stays as the record of it**: a last
   update saying what merged and when, then no more. The next journey gets

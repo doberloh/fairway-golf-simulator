@@ -22,7 +22,7 @@ working*).
 | | |
 | --- | --- |
 | **The program** | `Fairway Builder.html`, a second single-file page beside `Fairway.html` in each of the four zips, built from the same source by `vite.builder.config.js`. Offline: it reads the files a player brings and writes `.fairway` files; it fetches nothing |
-| **Door 1: Generate and modify a course** | Any landscape, every studio setting (Architect too until it was removed, 2 November 2026); grow it as often as wanted, then *take it over*: the world is frozen into a course document and every tool works on it |
+| **Door 1: Generate and modify a course** | Any landscape, every studio setting (Architect too until it was removed, 2 November 2026; the Course layout drawing since schema 54, the game's own drawing screen, src/layout-draw-ui.js); grow it as often as wanted, then *take it over*: the world is frozen into a course document and every tool works on it |
 | **Door 2: Generate a real life course** | LIDAR of a real place (every open form) and an aerial picture; the property chosen; tees and greens marked by hand; an auto trace that tries the LIDAR first and falls back on the picture; any landscape for the look |
 | **Door 3: Open a course file** | A built file continues in the editor; a seeded file opens in door 1 with its settings filled in |
 | **The editor** | Real-time ground shaping, surface paint and outlines, holes, water, trees, checks, a test round, save |

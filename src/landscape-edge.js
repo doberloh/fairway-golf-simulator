@@ -217,7 +217,12 @@ export function ringRelief(w){
  // land is 4 m detail, which the ring's rows would only alias into jags, so
  // over its first few hundred metres the ring trades it for the same carving
  // at a tenth the resolution. Scenery only. PLACED.
- const carved=bio.ringCarve?carvedField(bio.ringCarve,w.settings.seed,'far'):null,fine=carved&&!w.settings.range&&!w.built?landformOf(bio,w.settings.seed):null;
+ // What is taken off is the course's own carving as the course laid it. On a land-first world
+ // (generator 125) that is the world's recipe (`w.landform`: the land model's, moved by the
+ // course's shift, land-shape.js `moved`), so the near carving comes off where it stands. The old
+ // path keeps its fresh, unmoved recipe as before, though course.js moved a routed course's
+ // formations by its shift (left as it is, so a routed course does not move).
+ const carved=bio.ringCarve?carvedField(bio.ringCarve,w.settings.seed,'far'):null,fine=carved&&!w.settings.range&&!w.built?(bio.landFirst&&w.landform?w.landform:landformOf(bio,w.settings.seed)):null;
  const carvedAt=(x,z,distance)=>{if(!carved)return 0;const t=T.MathUtils.smoothstep(distance,carved.o.near,carved.o.far);return t?t*(carved.height(x,z)-(fine?fine.lift(x,z,1):0)):0;};
  // ONE MOUNTAIN (`ringMassif`, Desert Mountain; the owner, 7 November 2026: "Let's just draw one
  // big mountain (look at the shape of superstition mountain. That should be the shape of it. and

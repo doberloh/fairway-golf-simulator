@@ -585,7 +585,7 @@ export function streamIndex(){
 }
 export function generateStreams(s,holes,halfX,halfZ,height,random,isSea=()=>false,corridor=()=>({d:Infinity,ux:0,uz:0}),onSink=null){
  const rng=random(s.seed+':streams'),specs=[...Array(s.rivers||0).fill('river'),...Array(s.creeks||0).fill('creek')],streams=[],index=streamIndex(),segments=index.segments,reach=Math.hypot(halfX,halfZ)+210;
- const protect=holes.flatMap(h=>[{...(h.worldGreen??h.worldPin),r:h.greenSize*h.greenAspect+s.fringe+30,keep:h.greenSize*h.greenAspect+s.fringe+8},...Object.values(h.tees).map(t=>({...h.toWorld(t),r:18,flat:14,keep:16})),...h.ponds.map(p=>({...h.toWorld(p),pond:true,r:Math.max(p.reachX||p.rx,p.rz)+(p.shoreWidth||14)+12,keep:Math.max(p.reachX||p.rx,p.rz)+(p.shoreWidth||14)+12}))]);
+ const protect=holes.flatMap(h=>[{...(h.worldGreen??h.worldPin),r:h.greenSize*Math.max(1,h.greenAspect)+s.fringe+30,keep:h.greenSize*Math.max(1,h.greenAspect)+s.fringe+8},...Object.values(h.tees).map(t=>({...h.toWorld(t),r:18,flat:14,keep:16})),...h.ponds.map(p=>({...h.toWorld(p),pond:true,r:Math.max(p.reachX||p.rx,p.rz)+(p.shoreWidth||14)+12,keep:Math.max(p.reachX||p.rx,p.rz)+(p.shoreWidth||14)+12}))]);
  // Bunkers are excavated dry hazards: a channel crossing one would leave water
  // standing in sand. They are avoided too, and are dropped only when a course is
  // so tight that no route exists around them.
@@ -673,8 +673,15 @@ export function generateStreams(s,holes,halfX,halfZ,height,random,isSea=()=>fals
   // station, and both the existing levels and the ramp fraction fall toward the
   // mouth, so the profile stays monotone -- which is the one property the whole
   // routing rewrite rests on.
+  // ONLY A CHANNEL THAT RUNS DOWN INTO ITS HOLLOW ENDS IN A POND THERE (6 December 2026, generator
+  // 108). `downhillProfile` grades a route whichever way costs less, so a route classified as ending
+  // in a sink can come back with the sink at its HEAD and its water falling away from it (Seaside S3,
+  // 9 holes: 4.36 m at the hollow, 3.43 m 304 m off). A pond put there sat under the channel's first
+  // stations, which the trim below (from the mouth) never reached, so `carve` filled its basin. Such a
+  // channel gets no terminal pond. A square root, not Math.hypot: a decision.
+  const toSink=q=>Math.sqrt((q.x-(sink?.x??0))**2+(q.z-(sink?.z??0))**2);
   let basin=null;
-  if(end==='sink'&&sink&&onSink&&(basin=onSink({sink,kind,width,points:path}))){
+  if(end==='sink'&&sink&&onSink&&toSink(path[path.length-1])<=toSink(path[0])&&(basin=onSink({sink,kind,width,points:path}))){
    if(basin.protect)protect.push(basin.protect);
    let cut=path.length;
    while(cut>1&&basin.inside(path[cut-1].x,path[cut-1].z))cut--;

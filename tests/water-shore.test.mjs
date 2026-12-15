@@ -42,8 +42,20 @@ test('a fairway stops behind semi-rough where it meets water', () => {
  let fairwayTouching = 0, semiTouching = 0;
  // Enough seeds that the band being measured actually turns up. The invariant
  // under test is `fairwayTouching === 0`, which more courses only strengthen.
- for (const seed of ['A', 'B', 'C', 'D', 'E', 'F']) {
-  const w = buildWorld({seed, biome: 'pacnw', holes: 9, water: 100, rivers: 1, creeks: 2});
+ // AND A ROUTED LANDSCAPE BESIDE IT (generator 115). The Pacific Northwest is land first since then,
+ // and on these six courses (rivers and creeks on) no fairway or semi point of this lattice lies
+ // within 6 m of water: measured 7 December 2026, the nearest water 6, 12, 13.5, 18, 19.5 and 21 m
+ // by course, so 0 band points and the invariant held trivially. Which rules keep them apart was not
+ // traced (ponds sited POND_CLEAR m clear of every landing core, generator 108, is one). California
+ // Coast, then routed, had water that reaches play, so the band is measured there; the invariant is
+ // held over both. California Coast is land first since generator 126 and the band still turns up
+ // on these six courses (the check passed at 126). Every landscape is land first since generator 128.
+ // Since generator 129 (California Coast's holes nearer the cliff, laid elsewhere) its six courses
+ // have no band point either, so Seaside Links joins: 51 semi-rough points touching water on the
+ // same six seeds, none fairway (measured 9 December 2026; its holes are kept 25 m and more off
+ // the sea by the hole finder, so the water there is its ponds and creeks).
+ for (const biome of ['pacnw', 'calcoast', 'seaside']) for (const seed of ['A', 'B', 'C', 'D', 'E', 'F']) {
+  const w = buildWorld({seed, biome, holes: 9, water: 100, rivers: 1, creeks: 2});
   for (const h of w.holes) for (let z = 10; z < h.length - 10; z += 3) {
    const half = h.width(z);
    for (let x = -half; x <= half; x += 2) {
@@ -89,19 +101,29 @@ test('the band sits outside the painted shore, and scales with the setting', () 
  for (const semiRough of [2, 6, 10, 15]) {
   const w = buildWorld({seed: 'A', biome: 'pacnw', holes: 9, water: 100, semiRough});
   const reach = shoreBands(10, true, 16).outer + semiRough;
-  let widest = 0;
+  // A pond in low ground beside its hole (generator 147) can stand one band's
+  // width from the fairway's own semi-rough, and the run outward then carries
+  // on across it: that run is the two joined, not a wider band. Such runs are
+  // set aside by their length and counted; they must be the fewer. A band that
+  // was really too wide would put every run over, and fail on the count.
+  let widest = 0, joined = 0, runs = 0;
   for (const h of w.holes) for (const p of h.ponds) for (const dir of [-1, 1]) {
    let run = 0, started = false;
-   for (let d = 0; d < 40; d += .25) {
+   for (let d = 0; d < 60; d += .25) {
     const surface = h.surface(p.x + dir * (p.rx + d), p.z);
     if (surface === 'semi') { started = true; run += .25; }
     else if (started) break;
    }
-   widest = Math.max(widest, run);
+   if (!started) continue;
+   runs++;
+   if (run >= reach + 1.5) joined++;
+   else widest = Math.max(widest, run);
   }
   // The run outward from the water covers the shore band and then the semi.
   assert.ok(Math.abs(widest - reach) < 1.5,
    `semiRough ${semiRough}: band ran ${widest.toFixed(2)} m against ${reach.toFixed(2)} expected`);
+  assert.ok(joined * 2 < runs,
+   `semiRough ${semiRough}: ${joined} of ${runs} runs carried on past the band`);
  }
 });
 

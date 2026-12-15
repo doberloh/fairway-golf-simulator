@@ -25,6 +25,197 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Release 0.9.28 (14 December 2026)
+
+The owner, 14 December 2026: "Merge this code back into main. Build and
+release a new patch version to github as well as to the live website demo.
+Then switch back onto this branch and lets discuss the next piece we
+build." `fairway-1-0` was merged into `main` (`--no-ff`, the merge commit is the one
+the tag `v0.9.28` sits on, the branch kept) and 0.9.28 released from
+`main`, which ends 0.9.27's one-time release from the branch: `main` now
+carries all of piece 6 of the 1.0 work, bolder land, parts 1 to 6. Over
+0.9.27 it adds part 6, the course-drawing screen (*Fairway 1.0, piece 6,
+part 6*, below; schema 54, generator 150 unchanged). The website's demo was
+redeployed from it. Notes in docs/releases/v0.9.28.md, checks in
+DISTRIBUTION_REVIEW's addendum. Nobody has played piece 6, drawn a course
+by hand or played a drawn course (TODO, *Play the current build by hand*).
+The release's line in TODO's *Play the
+current build by hand* replaced 0.9.27's, which was (its unplayed items
+carried into the new line):
+
+- **Release 0.9.27** (11 December 2026, from the branch `fairway-1-0`, not
+  from `main`, which was then at 0.9.26: piece 6 of the 1.0 work, bolder
+  land, parts 1 to 5 -- the land first, no visible corridors, real-size
+  tees and the par 3 tees, the new green, bunker and pond shapes, Course
+  difficulty). The whole suite and the smoke journeys on the release build
+  are in DISTRIBUTION_REVIEW's addendum. Nobody had played piece 6, and no
+  frame reading of the whole piece against 0.9.26 existed. To play, by
+  hand: a round on a few landscapes at Standard; each difficulty step on
+  one seed; the par 3 tees; a round saved on a step other than Standard,
+  resumed; the Builder's Generate door with the difficulty control; a
+  round saved in 0.9.26 showing the version notice. Beside it, built on the
+  branch after the release: the drawing screen in each mode, on the
+  iPhone, in the Builder's door, and a drawn course played.
+
+## Fairway 1.0, piece 6, part 6: the drawing screen (branch `fairway-1-0`, 11 December 2026)
+
+Was in TODO's *Fairway 1.0*, piece 6, as *Part 6, the drawing screen*: piece
+5's layout drawing, moved into piece 6 by the owner on 6 December 2026 ("we
+should pull in piece 5 course layout drawing too. That should replace our
+pre built shapes"), first held for the next round of work (11 December: "A:
+The drawing screen waits for the next round of work; everything else is
+finished first") and then built the same day once parts 1 to 5 were out as
+0.9.27. Five steps, commits e08259c9, 3ac22d55, 2d8a92f7, 0ad50efe and the
+pictures and documents of step 5. **Nobody has played it**: what to play is
+under TODO's *Play the current build by hand*.
+
+**What was built.**
+- **The drawing as a setting (step 1, schema 54).** `layoutDrawing`
+  (src/layout-drawing.js: the string, parse, encode, simplify, and each
+  hole's share of the line) replaces the Course footprint choice;
+  `MIGRATIONS[53]` drops `footprint`; src/footprints.js and the studio's
+  shape tiles are gone. `randomSettings` still draws the old footprint roll
+  and throws it away, so every pinned Surprise me and Endless roll holds. A
+  course with no drawing is unchanged (generator 150, fingerprint silent).
+- **The hole finder follows a drawing (steps 2 and 4).** hole-finder.js
+  `drawTargets` turns the drawing into a target a hole (start, middle, end);
+  `drawCost` prices a candidate's miss; each hole keeps its `drawMiss` and
+  the course its `drawFollow`; `followOf` measures any laid course against
+  a drawing the finder's own way (tools/draw-follow.mjs). **One line**
+  (mode `c`): the line is shared out along its length by the holes' planned
+  yards. **A line a hole** (mode `h`): each hole's tee search starts near its
+  own line's start (the walk widened for that hole up to 400 m, PLACED),
+  the heading is priced (`W_HEAD` 1200) and the shape nearest the line's
+  bend gets a bonus (`W_SHAPE` 300, `bendOf`); the line is scaled about its
+  start to the planned hole's length. A fault found on the way: a drawn
+  first hole starting on rock found tee spots but no hole that fitted, fell
+  to rung 3 at the box's middle and dragged the course off the line (Desert
+  Mountain's S, worse than no drawing); from rung 1 the middle's spots are
+  offered too.
+- **The drawing screen (step 3).** src/layout-draw-ui.js: one square canvas
+  of the plot from above, One line or A line a hole, Undo, Clear, Cancel,
+  Done; Escape cancels; it fits 390x844 and 844x390. The Course studio's
+  *Course layout* row under Land & routing (a thumbnail, Draw layout, Clear,
+  and after a drawn course is grown one line saying how closely it followed,
+  `followSummary`), the same row in the Builder's Generate door; smoke
+  `draw-layout`. **A fault fixed in the step:** R pressed with the screen
+  open on the studio closed the settings and began a grow -- the game's own
+  captured key listener (main.js) heard it first; it and the Builder menu's
+  now do nothing while `#layoutDrawSheet` is open (smoke asserts R, F,
+  Space and Enter; the Builder's guard is not smoke-tested).
+- **Pictures and documents (step 5).** `tools/draw-follow.mjs --sheet <dir>`
+  draws a case's search box, the drawing and the laid holes' centre lines
+  beside the same seed undrawn (`bench/shots/part6-drawing/`, local).
+
+**The figures** (RESEARCH.md, *The layout drawing*). One line, 64 cases (4
+drawings, 4 landscapes, 2 seeds, 9 and 18 holes): the holes' middles miss
+their shares by 0.461 of the box's half-size against 0.943 undrawn, ratio
+0.49 (PLACED target at most 0.50); order along the line 0.68 (rank
+correlation); walks 97.3 km against 100.9 km; worst Mountain S2, 18 holes,
+the S, 0.633 against 0.486 (the land refusing). A line a hole, 64 cases, 760
+drawn holes, none failed: green miss 0.518 against 1.065; heading 41 degrees
+off against 92; bent lines bent the drawn way 58% against 24%; straight lines
+straight 64% against 44%; walks 152 km against 101 km; a quarter of drawn
+starts lie past the walk's cap from the last green, and those holes are about
+62 degrees off their line. The wait for an 18 with one line drawn was level
+at step 2; a line a hole's wait was not measured apart.
+
+**Decided, and what was turned down.**
+- **The ready-made shapes went, not kept beside the drawing**: the owner's
+  word, and they did nothing -- the footprint was read on no landscape since
+  generator 128 (every landscape land first), kept only with a help line
+  saying so.
+- **A drawing never sets par or length.** A line a hole is scaled to the
+  planned hole, so it sets place, direction and bend. The owner, on the work
+  page, 11 December 2026: "A: No: the drawing gives each hole its place,
+  direction and bend; par and length stay with the course maker's own plan";
+  a drawn length setting par and yards is in IDEAS.md, *Turned down*.
+- **One line guides order and area, not each hole's centre line** (the owner,
+  the same answers: "A: The line says where the holes go and in what order;
+  the land shapes each hole"; and of which mode came first, "A: One line for
+  the whole course first, then a line per hole if usage is left"): it is
+  shared out by yards and priced at each share's middle (and lightly its
+  ends); a hole is not bent to lie on the stroke. Matching each hole's line
+  is what *A line a hole* is for.
+- **The drawing's way up is the round's course map's** (the owner, the same
+  answers: "A: Keep it: the drawing matches the in-round course map";
+  course-map.js `mapPoint`, +x to the left): `drawTargets` reads the drawing's left edge as
+  the box's x1. Two pictures still disagree and were left: the studio's
+  course picture is the map mirrored in x, and the Builder door's preview
+  has +z down (the drawing turned half round); turning them the same way is
+  in IDEAS.md, with the drawing shown faintly over the course picture and a
+  preview of the routing before growing.
+- **Course codes carry the drawing**, so a code from this version names
+  schema 54, which 0.9.27 and older refuse.
+
+## Fairway 1.0, piece 6, part 4, step 1: the figures before (branch `fairway-1-0`, 10 December 2026)
+
+Was in TODO's *Fairway 1.0*, piece 6, *Then part 4: bunker, pond and green
+shapes*, as its first step. Nothing under `src/` changed and no ground moved.
+
+**What was built:** the bench's `shapes` group and `overwater` measure
+(tools/metrics.mjs) and a `challenge` tier (tools/fixtures.mjs), so the
+part's later steps are judged against what courses had before it. Every
+outline is the game's own (`greenPoint`, `greenRadius`, `ovalRadius`).
+
+**What it found** (the fifteen landscapes, seeds S1 to S5; RESEARCH, *Part 4,
+bunker, pond and green shapes: the figures before*): greens 551 m2 on
+average at 9 holes and 592 at 18 (real courses 511 to 530), none turned, the
+median green's long axis about 70 degrees off the approach; 2.2 to 2.4
+bunkers a hole and 490 to 526 m2 of sand a hole (about 530 real), every
+bunker one shape and 1.05 m deep; bodies of water held 20 m from the landing
+areas, none crossing or beside an approach; at most 7 hazards on a hole
+against 12 slots; *Over the water* hosted on 0 of 40 Challenge seeds.
+
+**Left out, and why:** bunkers dropped for another hole's ground and bunkers
+washed out by a channel are one number (49 at 9 holes, 111 at 18), since the
+game records neither and telling them apart would mean copying its tests
+into the bench; a pond's rim against the nearest landing plane is not
+counted. The 9-hole run was made again by the session; the 18-hole and
+Challenge figures are the builder's.
+
+## Fairway 1.0, piece 6: Dogleg frequency 0 does not make straight holes on a land-first landscape (branch `fairway-1-0`, answered 7 December 2026)
+
+Was in TODO's *Fairway 1.0*, piece 6, step 10's open items: on a
+land-first landscape the hole finder takes Dogleg frequency as a share it
+is drawn toward (hole-finder.js `W_DOG`, a cost on the bent holes so far
+against `doglegs` of the long ones), not an exact share, so at 0 two to
+four of nine holes still bent (up to 79 m off the line) on the Pacific
+Northwest and Classic Parkland, while the help text said "Share of par 4s
+and 5s that bend". **The owner, 7 December 2026, on the work page: "B:
+Leave it a lean everywhere, and reword the help text to say so."** Done in
+the generator 117 step: the help (settings-schema.js `doglegs` `tip`) now
+says that where the land is made first it is a lean, not an exact share,
+and at 0 most holes run straight but some still bend; on Mountain,
+Badlands and California Coast (course-plan.js: `round(eligible *
+doglegs)` holes bend) it is the share. PLAYING.md says the same. No
+course changes; help text only, so no `SCHEMA_VERSION` bump.
+hole-finder.js untouched.
+
+## Release 0.9.27 (11 December 2026)
+
+The owner, 11 December 2026: "Let's build and release a new patch version
+from this branch and also update the live website demo from this branch as
+well. Let's not merge back to main yet." It carries piece 6 of the 1.0 work,
+bolder land, parts 1 to 5 (TODO's *Fairway 1.0*, piece 6), and is the first
+release built from `fairway-1-0` rather than `main`, which stays at 0.9.26.
+Notes in docs/releases/v0.9.27.md, checks in DISTRIBUTION_REVIEW's addendum.
+The release's line in TODO's *Play the current build by hand* replaced
+0.9.26's, which was (its unplayed items carried into the new line):
+
+- **Release 0.9.26** (6 December 2026: piece 2 of the 1.0 work -- sky and
+  light by the hour, weather, trees that sway and glow, three seasons
+  picked with the weather, Tools & settings as one window). The whole
+  suite and every smoke journey on the release build are in
+  DISTRIBUTION_REVIEW's addendum; frame measurements were waived by the
+  owner for this merge. **Tried by the owner before the merge** ("all
+  the other changes look great."; "It has been tested by me and runs
+  well"). To play, by hand: an evening and a night round; a round with
+  Weather set to Changing; the wind levels and the week's weather; trees
+  swaying and crowns glowing at a low sun; the three seasons; Tools &
+  settings as one window; the big map on a forest landscape; a computer
+  golfer's word; the "graphics stopped" box.
+
 ## Release 0.9.26 (5 December 2026)
 
 The owner, 5 December 2026, about 10:35 pm: "get the final tests moving (do
@@ -48,6 +239,34 @@ which was (its unplayed items carried into the new line):
   (ten shots by script), the tree warnings in a round, Course studio's fly
   pad on the iPhone, the dotted lines across the rough on the iPhone, and
   the six landscapes on the looks page the owner has not passed.
+
+## Known wrong: a course's rating by the computer golfers was kept without the generator's version (branch `fairway-1-0`, 6 December 2026)
+
+Found on 6 December 2026 by reading the code while piece 6 was mapped;
+never reproduced in a played round. `ratingKey` in src/tour-store.js was
+the course's built name, seed, landscape, holes, length and tee, and
+nothing else, so a rating stored before a `GENERATOR_VERSION` change was
+read back for a course whose ground had since moved (0.9.25 moved three
+landscapes).
+
+**Fixed the same day, ahead of piece 6's first ground-moving step:** the
+key now ends with the course's stamp (`generatorFor(settings)`: the
+generator's version, or `BUILT_STAMP + BUILT_VERSION` on a built course).
+A rating stored under an older stamp, or under the old key with no stamp,
+is never asked for again; it stays in the store until the cap of 200
+ratings pushes it out, oldest first, and is not cleaned otherwise (simple
+on purpose). The key is also the rating's seed (main.js
+`rateCourseSteps`), so a course is rated afresh once for each stamp.
+`tests/tour-store.test.mjs`. Not seen in the game: no tour round was
+played after the change.
+
+**With it, the course pictures' cache key** (src/course-picture.js
+`keyOf`) was a hand-written list that had gone wrong: it named
+`fairwayWidth` and `par3s`, which are not settings, and lacked `width`,
+`doglegAngle`, `doglegPosition`, `semiRough`, `greenScale`, `elevation`
+and `landform`, so two courses that differed only in those shared one
+picture. It is now the schema's own list, `generationKeys()`.
+`tests/course-picture.test.mjs`.
 
 ## Fairway 1.0, piece 2: the owner's evening look (branch `fairway-1-0`, 5 December 2026)
 

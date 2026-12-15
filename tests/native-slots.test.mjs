@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {generateWorld, BIOMES} from '../src/course.js';
 import {landformOf, wildField, wildAt} from '../src/landforms.js';
-import {standsOf} from '../src/stands.js';
 import {GROUND_PLANTS} from '../src/species.js';
 import {groveClusters} from '../src/groves.js';
 import {groundMaterial, HOLE_ATLAS} from '../src/ground.js';
@@ -24,7 +23,11 @@ import {groundMaterial, HOLE_ATLAS} from '../src/ground.js';
 
 const gate = (near, ramp) => ({near, ramp});
 const NO_MEADOW = lf => ({...lf, meadow: undefined, kinds: {a: lf.kinds.a, b: lf.kinds.b}, gates: {a: lf.gates.a, b: lf.gates.b}});
-const NO_DRIFT = lf => ({...lf, drift: undefined, kinds: {a: lf.kinds.a}, gates: {a: lf.gates.a}});
+// The drift alone taken away (generator 129): its channel b and gate are kept, so only the drift
+// differs. Until then the trial also dropped channel b, and with it b's gate from the carry nose's
+// width round the tees (carry-ground.js carryRule's `lawn`): once a California Coast tee stood by
+// the cliff's rock (generator 129, the holes nearer the cliff) that moved one rock point (N1).
+const NO_DRIFT = lf => ({...lf, drift: undefined});
 const NO_UNDER = lf => ({...lf, groves: undefined, gates: {...lf.gates, b: gate(8, 10)}}); // the Northwest's gate before generator 104
 function trial(key, change, fn) {
  const was = BIOMES[key].landform;
@@ -84,8 +87,10 @@ test('Mountain\'s meadow on the third slot keeps every point of rock and scree a
    if (after[k] === 'native') assert.ok(before[k] === 'rough' || before[k] === 'pinestraw', `${seed}: native over ${before[k]}`);
   }
   assert.ok(share(after, 'native') > 0, `${seed}: no meadow`);
-  for (let x = -w.halfX; x < w.halfX; x += 13) for (let z = -w.halfZ; z < w.halfZ; z += 13)
-   if (w.surface(x, z) === 'native') assert.ok(w.nearest(x, z).d >= 12, `${seed}: native ${w.nearest(x, z).d.toFixed(1)} m out`);
+  // (Until generator 128 the meadow also kept its 12 m gate from every hole: Mountain was routed. It
+  // is land first since then, and on a land-first landscape the natural ground comes up to the mown
+  // grass at default settings, the owner's rule of generator 123 -- tests/band-open holds that
+  // instead -- so the distance is no longer this test's claim.)
   console.log(`mountains ${seed} (9 holes): rock ${pc(share(before, 'rock'))} -> ${pc(share(after, 'rock'))}, scree ${pc(share(before, 'scree'))} -> ${pc(share(after, 'scree'))}, native ${pc(share(after, 'native'))}, pine straw ${pc(share(before, 'pinestraw'))} -> ${pc(share(after, 'pinestraw'))}`);
  }
 });
@@ -125,7 +130,8 @@ test('the Pacific Northwest: native grass under the rough\'s groves, straw under
  };
  const before = trial('pacnw', NO_UNDER, () => generateWorld(settings)), haBefore = near(before);
  const w = generateWorld(settings), haAfter = near(w);
- const stands = standsOf(w.bio, w.seed), fallen = new Set(w.bio.fallen.from);
+ // The course's own stand (generator 131: the woods set by the land, `w.stands`), not the record's rim.
+ const stands = w.stands, fallen = new Set(w.bio.fallen.from);
  const big = w.trees.filter(t => !t.feature && !GROUND_PLANTS.has(t.kind));
  const inRough = big.filter(t => stands.at(t.x, t.z, w.nearest(t.x, t.z).d) < .5);
  const onNative = inRough.filter(t => w.surface(t.x, t.z) === 'native');

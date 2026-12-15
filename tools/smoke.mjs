@@ -445,8 +445,11 @@ class Trip {
  // twelve, seconds; with no GPU it can take longer, and the 0.6 and 0.6.1
  // merges failed on GitHub by putting again on a hole already holed ("Space to
  // start a shot (the game refused it)", the screenshot one under par and the
- // next hole growing). undefined from a build whose lab cannot say.
- holed() { return this.page.evaluate(() => window.lab?.state?.().holeComplete); }
+ // next hole growing). undefined from a build whose lab cannot say. The flag
+ // is the round's, under `turn` (lab.state); read at the top level, as it was
+ // until 9 December 2026, it was always undefined, and every caller took
+ // "cannot say" for every putt.
+ holed() { return this.page.evaluate(() => window.lab?.state?.().turn?.holeComplete); }
 
  async shot() {
   await this.until(async () => !(await this.inFlight()), 'the previous shot to finish', 30 * SLOW);
@@ -2258,6 +2261,141 @@ const JOURNEYS = [
   },
  },
 
+ // THE COURSE LAYOUT DRAWN (piece 6, part 6, step 3; layout-draw-ui.js): the Course studio's
+ // drawing screen opened, a line dragged across it with real pointer events, Done; the setting
+ // holds a drawing and the thumbnail shows; the screen reachable on a phone held both ways, and
+ // Escape closes it alone; the course grown, the studio says how it followed the drawing; saved
+ // with the drawing, played from Saved courses, one shot.
+ {
+  name: 'draw-layout',
+  what: 'Course studio: a layout drawn on the drawing screen, grown, saved and played',
+  async run(t) {
+   await menuReady(t);
+   const sheetUp = () => t.page.evaluate(() => !!document.getElementById('layoutDrawSheet'));
+   await t.step('Course studio → Draw layout, a line dragged, Done', async () => {
+    await fromMenu(t, 'Course studio');
+    await t.until(() => t.drawerOpen(), 'the studio setup', 5 * SLOW);
+    await t.page.selectOption('#courseHoles', '9', {force: true});
+    // The drawing is under Land & routing (its schema category).
+    await t.page.locator('#drawer').getByText('Land & routing').first().click();
+    await t.page.evaluate(() => document.getElementById('layoutDrawingDraw').scrollIntoView({block: 'center'}));
+    await t.page.click('#layoutDrawingDraw');
+    await t.until(sheetUp, 'the drawing screen', 5 * SLOW);
+    await t.page.waitForTimeout(300 * SLOW);
+    const box = await t.page.locator('#layoutDrawCanvas').boundingBox();
+    if (!box || box.width < 100) throw new Error(`the canvas is ${box ? Math.round(box.width) : 0} px across`);
+    // An S across the plot: real pointer events, a mouse pressed, moved in steps, let go.
+    const at = (u, v) => [box.x + u * box.width, box.y + v * box.height];
+    await t.page.mouse.move(...at(.15, .2));
+    await t.page.mouse.down();
+    for (let k = 1; k <= 40; k++) { const s = k / 40; await t.page.mouse.move(...at(.15 + .7 * s, .2 + .6 * s + .15 * Math.sin(s * Math.PI * 2))); }
+    await t.page.mouse.up();
+    const count = await t.page.textContent('#layoutDrawCount');
+    if (!/One line/.test(count)) throw new Error(`after the drag the screen says "${count}"`);
+    await t.page.screenshot({path: path.join(SHOTS, 'draw-layout-screen.png')});
+    await t.page.click('#layoutDrawDone');
+    await t.until(async () => !(await sheetUp()), 'the drawing screen to close', 5 * SLOW);
+    const row = await t.page.evaluate(() => ({value: document.getElementById('layoutDrawing')?.value || '',
+     thumb: !document.getElementById('layoutDrawingThumb')?.hidden, none: !document.getElementById('layoutDrawingNone')?.hidden}));
+    if (!/^c[A-Za-z0-9_-]{4,}$/.test(row.value)) throw new Error(`the setting holds "${row.value}"`);
+    if (!row.thumb || row.none) throw new Error('the thumbnail does not show');
+   });
+   await t.step('a line a hole: the switch asks first, two holes drawn, Undo, Cancel keeps the line', async () => {
+    const before = await t.page.inputValue('#layoutDrawing');
+    await t.page.click('#layoutDrawingDraw');
+    await t.until(sheetUp, 'the drawing screen', 5 * SLOW);
+    await t.page.click('#layoutDrawModeH');
+    if (!/Press again/.test(await t.page.textContent('#layoutDrawNote'))) throw new Error('switching with a line drawn did not ask first');
+    await t.page.click('#layoutDrawModeH');
+    const box = await t.page.locator('#layoutDrawCanvas').boundingBox();
+    const drag = async (a, b) => {
+     await t.page.mouse.move(box.x + a[0] * box.width, box.y + a[1] * box.height); await t.page.mouse.down();
+     for (let k = 1; k <= 12; k++) await t.page.mouse.move(box.x + (a[0] + (b[0] - a[0]) * k / 12) * box.width, box.y + (a[1] + (b[1] - a[1]) * k / 12) * box.height);
+     await t.page.mouse.up();
+    };
+    await drag([.2, .8], [.25, .3]); await drag([.3, .25], [.7, .3]);
+    const two = await t.page.textContent('#layoutDrawCount');
+    await t.page.click('#layoutDrawUndo');
+    const one = await t.page.textContent('#layoutDrawCount');
+    if (!/Hole 3 of 9/.test(two) || !/Hole 2 of 9/.test(one)) throw new Error(`the counter said "${two}", then after Undo "${one}"`);
+    await t.page.click('#layoutDrawCancel');
+    await t.until(async () => !(await sheetUp()), 'Cancel to close the drawing screen', 5 * SLOW);
+    if (await t.page.inputValue('#layoutDrawing') !== before) throw new Error('Cancel changed the drawing');
+   });
+   await t.step('the screen on a phone, both ways: Done reachable; Escape closes it alone', async () => {
+    const was = t.page.viewportSize(), problems = [];
+    for (const [w, h] of [[390, 844], [844, 390]]) {
+     await t.page.setViewportSize({width: w, height: h});
+     await t.page.waitForTimeout(300 * SLOW);
+     await t.page.evaluate(() => document.getElementById('layoutDrawingDraw').scrollIntoView({block: 'center'}));
+     await t.page.click('#layoutDrawingDraw');
+     await t.until(sheetUp, 'the drawing screen', 5 * SLOW);
+     await t.page.waitForTimeout(300 * SLOW);
+     const bad = await t.page.evaluate(unreachableControls, '#layoutDrawSheet button, #layoutDrawCanvas');
+     const side = await t.page.evaluate(() => document.getElementById('layoutDrawCanvas').getBoundingClientRect().width);
+     console.log(`     ${`${w}x${h}`.padEnd(10)} canvas ${Math.round(side)} px; ${bad.length ? bad.join('; ') : 'every control reachable'}`);
+     if (bad.length || side < 150) problems.push(`${w}x${h}`);
+     if (w === 390) await t.page.screenshot({path: path.join(SHOTS, 'draw-layout-phone.png')});
+     // THE SCREEN IS MODAL: no game key under it. R grew the landscape and shut the settings
+     // (11 December 2026): main.js's menu-key listener is captured on the window and added at
+     // start, so it heard R before the screen's own (added later, same place). And focus stayed on
+     // Done through a drag, so Space pressed Done. Each key pressed with focus on the canvas
+     // (pressed, not blurred: t.key blurs first), and a grow caught at its button.
+     await t.page.evaluate(() => { window.__grew = 0; document.getElementById('growStudio').addEventListener('click', () => { window.__grew++; }, {capture: true}); });
+     await t.page.click('#layoutDrawCanvas', {position: {x: 4, y: 4}});
+     const focused = await t.page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+     if (focused !== 'layoutDrawCanvas') throw new Error(`a press on the canvas left focus on ${focused}`);
+     for (const code of ['KeyR', 'KeyF', 'Space', 'Enter']) {
+      await t.page.keyboard.press(code);
+      await t.page.waitForTimeout(150 * SLOW);
+      const s = await t.page.evaluate(() => ({sheet: !!document.getElementById('layoutDrawSheet'), drawer: !document.getElementById('drawer').hidden,
+       grew: window.__grew, generating: document.getElementById('generating')?.hidden === false}));
+      if (!s.sheet || !s.drawer || s.grew || s.generating) throw new Error(`${code} under the drawing screen: ${JSON.stringify(s)}`);
+     }
+     await t.key('Escape');
+     await t.until(async () => !(await sheetUp()), 'Escape to close the drawing screen', 5 * SLOW);
+     if (!await t.drawerOpen()) throw new Error('Escape closed the settings under the drawing screen too');
+    }
+    if (was) await t.page.setViewportSize(was);
+    if (problems.length) throw new Error(`the drawing screen does not fit at ${problems.join(', ')}`);
+   });
+   await t.step('grown: the studio says how it followed the drawing', async () => {
+    await t.press('Grow this landscape');
+    await t.until(() => t.page.evaluate(() => document.getElementById('world')?.dataset.mode === 'studio'
+     && document.getElementById('generating')?.hidden !== false), 'the studio landscape', 120 * SLOW);
+    await t.page.click('#studioSettings');
+    await t.until(() => t.drawerOpen(), 'the settings panel', 5 * SLOW);
+    await t.page.locator('#drawer').getByText('Land & routing').first().click();
+    await t.page.evaluate(() => document.getElementById('layoutDrawingDraw').scrollIntoView({block: 'center'}));
+    await t.page.waitForTimeout(300 * SLOW);
+    await t.page.screenshot({path: path.join(SHOTS, 'draw-layout-row.png')});
+    const said = await t.page.evaluate(() => { const p = document.getElementById('layoutDrawingFollow'); return p && !p.hidden ? p.textContent : ''; });
+    console.log(`     ${said || '(nothing said)'}`);
+    if (!/^Followed your drawing: \d+ of 9 holes close to it\./.test(said)) throw new Error(`the studio says "${said}"`);
+    await t.closeDrawer();
+   });
+   let id = '';
+   await t.step('saved with its drawing, played from Saved courses: one shot', async () => {
+    await t.page.click('#studioSave');
+    await t.until(() => t.page.locator('#leaveNotice').isVisible(), 'the name box', 5 * SLOW);
+    const name = await t.page.inputValue('#leaveName');
+    await t.page.click('#leaveSave');
+    await t.until(async () => !await t.page.locator('#leaveNotice').isVisible(), 'the name box to close', 5 * SLOW);
+    const saved = await t.page.evaluate(n => (JSON.parse(localStorage.getItem('fairway-courses-v1') || '{}').courses || []).find(c => c.name === n), name);
+    if (!saved?.settings?.layoutDrawing) throw new Error(`"${name}" was saved without its drawing`);
+    id = saved.id;
+    await t.page.click('#studioExit');
+    await t.until(async () => (await t.mode()) === 'menu', 'the menu', 10 * SLOW);
+    await fromMenu(t, 'Saved courses');
+    await t.until(() => t.drawerOpen(), 'Saved courses', 5 * SLOW);
+    await t.page.click(`[data-play="${id}"]`);
+    await t.inPlay(150 * SLOW);
+    await t.shot();
+    await reliefFirst(t);
+   });
+  },
+ },
+
  // THE MAP OF THE LANDSCAPES (the US landscapes goal, 2 November 2026;
  // ui-map.js): Course studio's landscapes have the map over them and a globe
  // on every picture; a region pressed on the map picks its landscape (every
@@ -3123,6 +3261,44 @@ const JOURNEYS = [
    });
   },
  },
+ // THE PAR 3 TEES (short-tees.js; piece 6, part 3, step 5): Play's house rules offer them; a round
+ // with them on starts every golfer on the hole's par 3 place with the hole a par 3 and their
+ // markers drawn, and a shot is played from there.
+ {
+  name: 'short-tees-round',
+  what: 'Play offers the par 3 tees as a house rule; a round with them on starts on the par 3 place, par 3, its markers drawn; a shot plays from there',
+  context: {viewport: {width: 1366, height: 768}},
+  async run(t) {
+   await menuReady(t);
+   await t.step('Play → Endless: a Par 3 tees choice, Full course and Par 3 tees', async () => {
+    // Play opens on the course of the week, which does not offer them; Endless does (and grows
+    // nothing until it is started).
+    await fromMenu(t, 'Endless');
+    await t.page.waitForSelector('#roundShortTees', {state: 'attached', timeout: 10000 * SLOW});
+    const opts = await t.page.evaluate(() => [...(document.getElementById('roundShortTees')?.options || [])].map(o => o.value));
+    if (opts.join() !== 'off,on') throw new Error(`the Par 3 tees choice offers ${JSON.stringify(opts)}`);
+   });
+   await t.step('a round with the par 3 tees starts on the par 3 place, par 3, its markers drawn', async () => {
+    await t.page.evaluate(() => window.lab.course({holes: 9}, {players: [{name: 'Ann', team: 'A', hand: 'RH'}, {name: 'Ben', team: 'A', hand: 'RH', tee: 'red'}], mode: 'stroke', tee: 'blue', shortTees: true}));
+    await t.inPlay(120 * SLOW);
+    const saved = await t.page.evaluate(() => JSON.parse(localStorage.getItem('fairway-round-v1') || 'null')?.round);
+    if (saved?.shortTees !== true) throw new Error(`the saved round's par 3 tees: ${saved?.shortTees}`);
+    if (saved.pars?.[0] !== 3) throw new Error(`the saved round's first par is ${saved.pars?.[0]}`);
+    const s = await t.page.evaluate(() => window.lab.state());
+    if (s.par !== 3) throw new Error(`the hole's par is ${s.par}`);
+    if (!s.shortTee || Math.abs(s.ballAt.x - s.shortTee.x) > 1e-6 || Math.abs(s.ballAt.z - s.shortTee.z) > 1e-6) throw new Error(`the ball is at ${JSON.stringify(s.ballAt)}, the par 3 tee at ${JSON.stringify(s.shortTee)}`);
+    if (!s.shortMarks) throw new Error('the par 3 tees\' markers are not drawn');
+    const hud = await t.page.evaluate(() => document.getElementById('holePar')?.textContent);
+    if (hud !== '3') throw new Error(`the HUD's par reads ${hud}`);
+    await t.page.screenshot({path: path.join(SHOTS, 'short-tees-round.png')});
+   });
+   await t.step('a shot from the par 3 tee', async () => {
+    await t.shot();
+    const s = await t.page.evaluate(() => window.lab.state());
+    if (s.par !== 3) throw new Error(`after the shot the par is ${s.par}`);
+   });
+  },
+ },
  // THE TOUR EDITOR AND A TOUR FILE (the fairway-tour goal): a tour built in
  // the editor and saved; shared as a .fairway-tour; opened again, its
  // contents shown before Add tour, and added.
@@ -3826,8 +4002,17 @@ const JOURNEYS = [
     if (!/frame-turn/.test(anim)) throw new Error(`the Flames frame does not move (animation "${anim}")`);
     await t.page.click('[data-look-tab="flourish"]');
     await t.page.click('[data-flourish-preview="fireworks-eagle"]');
-    await t.page.waitForTimeout(700);
-    const drawn = await t.page.evaluate(() => { const c = document.getElementById('flourishPreview'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) n += d[i] > 0; return n; });
+    // The most it draws in its first two seconds, not one reading at 0.7 s:
+    // the preview is 190 px tall with the cup 18 px off its foot, and a
+    // firework bursts 150-260 px above the cup (flourishes.js), so at 0.7 s
+    // whether a burst is inside the canvas is chance -- 28 and 25 pixels
+    // against 30 failed it (docs/TODO.md). The sparks fall back into view.
+    let drawn = 0;
+    for (let k = 0; k < 10; k++) {
+     await t.page.waitForTimeout(200);
+     drawn = Math.max(drawn, await t.page.evaluate(() => { const c = document.getElementById('flourishPreview'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) n += d[i] > 0; return n; }));
+     if (drawn >= 30) break;
+    }
     await t.page.locator('#drawerContent').screenshot({path: 'bench/shots/smoke/look-flourish.png'}).catch(() => {});
     if (drawn < 30) throw new Error(`the flourish preview drew ${drawn} pixels`);
    });
@@ -3847,26 +4032,53 @@ const JOURNEYS = [
    });
    // THE FLOURISH (Phase 6): level 50 has gold confetti on every hole-out, at
    // the least, drawn on the overlay over the cup.
+   // A FLOURISH IS FOR PAR OR BETTER (rewards.js `flourishFor`), and this
+   // step's own strokes -- a tee shot, a sim drop two yards from the pin,
+   // putts -- can finish a hole above par: three putts on a par 3. Until 9
+   // December 2026 the step looked for the flourish for 3 s and only then for
+   // the hole-out banner, which a bogey's quiet banner had left after 1.7 s;
+   // it putted on into the next hole's tee and failed "six putts ... never
+   // dropped" with the ball holed (docs/TODO.md). Now holed is asked of the
+   // game after every putt, a hole holed above par is said and the next is
+   // played, and the step fails "never dropped" only when the ball was not.
+   // The cup must also be ON the screen when the flourish plays: the
+   // hole-out overview once faced a fixed compass direction and put it off
+   // the edge on a third of land-first holes (camera.js `summaryOrbitPose`).
    await t.step('holing out plays a flourish over the cup', async () => {
-    await t.shot();
-    await reliefFirst(t);
-    await t.tool('simDrop');
-    await t.page.click('#dropAtGreen');
-    await t.page.click('#confirmDrop');
-    await t.until(() => t.page.evaluate(() => document.getElementById('dropBar')?.hidden !== false), 'the drop to be confirmed', 5 * SLOW);
-    await t.closeTools();
-    for (let putt = 1; putt <= 6; putt++) {
-     await t.putt();
-     if (await t.page.waitForSelector('#flourish:not([hidden])', {timeout: 3000}).then(() => true, () => false)) {
-      await t.page.waitForTimeout(700);
-      const drawn = await t.page.evaluate(() => { const c = document.getElementById('flourish'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) n += d[i] > 0; return n; });
-      await t.page.screenshot({path: 'bench/shots/smoke/flourish.png'}).catch(() => {});
-      if (drawn < 50) throw new Error(`the flourish drew ${drawn} pixels (${await t.page.evaluate(() => { const c = document.getElementById('flourish'); return `cup at ${c.dataset.at} on ${c.dataset.size}, ${c.dataset.parts} particles alive`; })})`);
-      return;
+    for (let hole = 1; hole <= 3; hole++) {
+     const index = await t.page.evaluate(() => window.lab.state().turn.hole);
+     await t.shot();
+     await reliefFirst(t);
+     await t.tool('simDrop');
+     await t.page.click('#dropAtGreen');
+     await t.page.click('#confirmDrop');
+     await t.until(() => t.page.evaluate(() => document.getElementById('dropBar')?.hidden !== false), 'the drop to be confirmed', 5 * SLOW);
+     await t.closeTools();
+     let holed = false;
+     for (let putt = 1; putt <= 6 && !holed; putt++) {
+      await t.putt();
+      holed = await t.holed();
+      if (holed === undefined) throw new Error('the lab cannot say whether the ball is holed');
      }
-     if (await t.page.evaluate(() => !document.getElementById('holeOut').hidden)) throw new Error('holed out with no flourish');
+     if (!holed) throw new Error('six putts from two yards and the ball never dropped');
+     const card = await t.page.evaluate(i => ({score: window.lab.state().turn.cards[0][i], par: Number(document.getElementById('holePar')?.textContent?.trim())}), index);
+     if (!(card.score <= card.par)) {
+      console.log(`       (hole ${index + 1} holed in ${card.score} on a par ${card.par}: above par plays no flourish, so the next hole)`);
+      await t.until(async () => (await t.page.evaluate(() => window.lab.state().turn.hole)) !== index, 'the next hole', 40 * SLOW);
+      await t.inPlay(120 * SLOW);
+      continue;
+     }
+     if (!(await t.page.waitForSelector('#flourish:not([hidden])', {timeout: 3000 * SLOW}).then(() => true, () => false)))
+      throw new Error(`holed in ${card.score} on a par ${card.par} and no flourish played`);
+     await t.page.waitForTimeout(700);
+     const f = await t.page.evaluate(() => { const c = document.getElementById('flourish'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) n += d[i] > 0; return {drawn: n, at: c.dataset.at || '', size: c.dataset.size || '', parts: c.dataset.parts}; });
+     await t.page.screenshot({path: 'bench/shots/smoke/flourish.png'}).catch(() => {});
+     const [x, y] = f.at.split(',').map(Number), [w, h] = f.size.split('x').map(Number);
+     if (!(x >= 0 && x <= w && y >= 0 && y <= h)) throw new Error(`the cup is off the screen as the flourish plays (cup at ${f.at} on ${f.size})`);
+     if (f.drawn < 50) throw new Error(`the flourish drew ${f.drawn} pixels (cup at ${f.at} on ${f.size}, ${f.parts} particles alive)`);
+     return;
     }
-    throw new Error('six putts from two yards and the ball never dropped');
+    throw new Error('three holes, and none holed at par or better');
    });
   },
  },

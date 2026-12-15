@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {simulateShot, trunkRadius, POLE_RADIUS} from '../src/physics.js';
+import {simulateShot, trunkRadius, POLE_RADIUS, rockSolidsOf} from '../src/physics.js';
+import {rockSeat, rockBase, rockLow, SEAT_TILT_MAX} from '../src/rock-seat.js';
 import {world} from './worlds.mjs';
 
 // Rolling a ball straight at a thing and seeing whether it comes out the far
@@ -38,6 +39,30 @@ test('a ball rolled into a boulder does not pass through it', () => {
  }
  assert.ok(tested >= 12, `only ${tested} boulders were testable`);
  assert.equal(through, 0, `${through} of ${tested} rolls went straight through a boulder`);
+});
+
+// THE COLLIDER STANDS WHERE THE DRAWN STONE DOES (9 December 2026). The roll
+// test above went red when Mountain's holes were laid among full-height crags
+// (generator 128): two stones 22 m across on a cliff face, drawn seated 10 to
+// 12 m below the ground at their centres, with a collider that began at that
+// centre's ground. src/rock-seat.js is the one seat for both.
+test('a boulder\'s collider reaches down to the drawn stone\'s lowest edge', () => {
+ const w = world({holes: 9, biome: 'mountains', seed: 'rocks'});
+ const solids = rockSolidsOf(w);
+ assert.equal(solids.length, w.rocks.length);
+ let steep = 0, deepest = 0;
+ for (const [i, r] of w.rocks.entries()) {
+  const s = solids[i], seat = rockSeat(r, w.height), low = rockLow(r, w.height);
+  assert.ok(s.y <= r.y, 'a collider floor above the ground at the stone\'s centre');
+  assert.equal(s.y, low, 'the collider floor is not the drawn stone\'s low edge');
+  assert.ok(Math.abs(s.y + s.h - r.top) < 1e-9, 'the collider\'s top is not the stone\'s crown');
+  // The drawn base at the centre, less the fall across the half-width again: the tilted base's downhill edge.
+  assert.ok(Math.abs(low - Math.min(r.y, rockBase(r, seat) - seat.across * seat.slope)) < 1e-9);
+  assert.ok(seat.slope <= SEAT_TILT_MAX + 1e-12, 'a stone tilted past the cap');
+  if (Math.hypot(seat.gx, seat.gz) > .4) { steep++; deepest = Math.max(deepest, r.y - s.y); }
+ }
+ assert.ok(steep > 20, `only ${steep} stones on steep ground: the course no longer tests this`);
+ assert.ok(deepest > 5, `the deepest seat is ${deepest.toFixed(1)} m: no stone reaches well below its centre's ground`);
 });
 
 test('rocks carry the reach and crown height physics needs', () => {

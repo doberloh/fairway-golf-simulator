@@ -3,8 +3,8 @@
 A golf simulator that runs in a browser, offline, from a single file.
 
 Open `dist/index.html` and you are on a tee. No installer, no account, no
-network. Every course is generated from a seed: nine or eighteen holes routed
-through one continuous landscape, with its own terrain, water, weather,
+network. Every course is generated from a seed: one continuous landscape made
+first and nine or eighteen holes found on it, with its own terrain, water, weather,
 vegetation and light. Ball flight is integrated from real launch numbers, and
 a launch monitor can drive it through `run_fairway_server`, the program in
 each platform's download -- nothing to install. Play alone, with up to three

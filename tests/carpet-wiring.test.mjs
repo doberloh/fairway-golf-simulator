@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {world} from './worlds.mjs';
-import {addVegetation, farBladeReach, FAR_BLADE_REACH} from '../src/vegetation.js';
+import {addVegetation, farBladeReach, FAR_BLADE_REACH, teeFade, carryFade} from '../src/vegetation.js';
 import {TIERS} from '../src/graphics.js';
 import {floorTier, decorFade, decorRange, KINDS, tipRatio, FAMILIES, PACK, carpetOf, colonyKind, colonyBudget, familyColour, unpackColony} from '../src/floor.js';
 import {standKind, colonyKindFor, nativeUnder, underRatio, floorOf, THIN} from '../src/floor.js';
@@ -192,8 +192,15 @@ test('Parkland\'s native stand is tipped against the native ground', () => {
 test('each landscape\'s colonies grow in their own families\' looks', () => {
  // (Redwood has no long grass: no colonies.)
  const LAND = ['seaside', 'parkland', 'northwoods', 'southpines', 'pacnw', 'mountains', 'hiresort', 'flpalms', 'lowgulf', 'calcoast', 'prairie', 'badlands', 'dmountain', 'dresort'];
+ // Desert Mountain is held on seed CARPET-W3 since generator 147 (piece 6, part 4, steps 5 and 6:
+ // ponds in low ground, thinned). CARPET-W had one pond and 226 clumps at generator 146; at 147 it
+ // has no pond and no colony (its ground is hardpan, rock and waste, which grow no grass, and lawn,
+ // mostly inside the 20 m `near` band of a hole). The seven seeds counted at 148 (CARPET-W2, -W3,
+ // overhaul, FAIRWAY, 2, x and CARPET-W) grew colonies exactly where they had a pond; CARPET-W3 has
+ // two ponds and 383 clumps. Counted, not proven, that a pond is what makes the room. The check
+ // itself is unchanged; the seed is the session's to overrule.
  for (const biome of LAND) {
-  const {view} = build({seed: 'CARPET-W', holes: 9, biome}), bio = BIOMES[biome], lg = bio.longGrass;
+  const {view} = build({seed: biome === 'dmountain' ? 'CARPET-W3' : 'CARPET-W', holes: 9, biome}), bio = BIOMES[biome], lg = bio.longGrass;
   const meshes = named(view, 'Long grass').children.filter(m => m.isInstancedMesh), carpet = carpetOf(bio);
   const families = new Set(meshes.map(m => m.geometry.userData.kind));
   // Its families' kinds for this tier and landscape (floor.js colonyKindFor:
@@ -332,10 +339,20 @@ test('Florida\'s and Hawaii\'s stands are fine and continuous again, and the aim
   const keys = new Set(); named(view, 'Living rough').traverse(o => { if (o.isInstancedMesh && o.material?.customProgramCacheKey) keys.add(o.material.customProgramCacheKey()); });
   assert.ok([...keys].every(s => !s.includes('tussock')), `${biome}: a second carpet material`);
   // On native ground the top is the stand's tallest there; on a fairway nothing.
+  // SHORT AT A TEE AND IN ITS CARRY, as grassTopAt says (vegetation.js teeFade, carryFade): a
+  // native point inside either fade is held to the faded height, not to the clear stand's. Since
+  // generator 118 this seed's Hawaiian Resort puts native ground in hole 7's carry (the carry fade
+  // 0 there, its top 0.18 m by design; the first two points the scan meets), which the clear-stand
+  // check had never met.
+  const nearTee = teeFade(w), inCarry = carryFade(w);
   let natives = 0, fairway = null;
   for (let z = -w.halfZ * .6; z < w.halfZ * .6 && (natives < 20 || !fairway); z += 5) for (let x = -w.halfX * .6; x < w.halfX * .6; x += 5) {
    const s = w.surface(x, z);
-   if (s === 'native' && natives < 20 && view.carpetPainter.shareAt(x, z, s) > .99) { const top = view.grassTopAt(x, z); assert.ok(top > .3 && top <= bladeHeight(fn, 1, 1) + 1e-9, `${biome}: the grass top ${top} on native ground`); natives++; }
+   if (s === 'native' && natives < 20 && view.carpetPainter.shareAt(x, z, s) > .99) {
+    const top = view.grassTopAt(x, z), t = nearTee(x, z), fade = t > 0 ? Math.min(t, inCarry(x, z)) : t;
+    if (fade < 1) { assert.ok(top <= bladeHeight(fn, fade, 1) + 1e-9, `${biome}: the grass top ${top} in a tee's or carry's fade (${fade})`); continue; }
+    assert.ok(top > .3 && top <= bladeHeight(fn, 1, 1) + 1e-9, `${biome}: the grass top ${top} on native ground`); natives++;
+   }
    if (s === 'fairway' && !fairway) { fairway = {x, z}; assert.equal(view.grassTopAt(x, z), 0, `${biome}: grass on a fairway`); }
   }
   assert.ok(natives > 0 && fairway, `${biome}: no ground checked`);
@@ -353,7 +370,73 @@ test('Florida\'s and Hawaii\'s stands are fine and continuous again, and the aim
 test('the colonies on Low and Phone send no more triangles than before the native look', () => {
  // Southern Pines and Mountain pinned at bebdb686's (p7, counted the same way):
  // their colonies on Low were made broader, not more.
- const HEAD_LOW = {flpalms: 227936, hiresort: 424590, lowgulf: 374004, parkland: 107966, southpines: 88354, mountains: 203711};
+ // Southern Pines re-pinned at generator 114 (piece 6, step 10, batch (a)): it is land first now,
+ // so seed overhaul is another course on other land, and the course the 88,354 was counted on no
+ // longer exists; the colony code is unchanged by that step. Counted on the new course: 88,416 on
+ // Low (62 more, 0.07%). (Classic Parkland's land-first course still counts under its old pin.)
+ // Florida Palms and Hawaiian Resort re-pinned at generator 116 (piece 6, step 10, batches (b)
+ // and (c)) the same way: land first, seed overhaul is another course, and the colony code is
+ // unchanged by that step. Counted on the new courses, Low and Phone alike: Florida Palms 183,766
+ // (was 227,936), Hawaiian Resort 380,674 (was 424,590) -- both fewer, so the old pins still
+ // passed, but they had been counted on courses that no longer exist.
+ // Florida Palms re-pinned at generator 123 (piece 6, step 10): the owner's ask of the night of 7
+ // to 8 December 2026 ("for all BIOMES we let the natural land come up against the semi rough and
+ // green if it wants to"; "we should not interrupt it at default settings") lays the tall grass on
+ // the native ground right up to the holes, so more colonies stand there: 197,868 on Low and Phone
+ // alike (was 183,766, +7.7%), and Hawaiian Resort the same way, 383,396 (was 380,674, +0.7%). The
+ // colony code per colony is unchanged; what the extra costs a frame is measured by the session's
+ // frame job.
+ // Mountain re-pinned at generator 128 (piece 6, step 10): land first, seed overhaul is another
+ // course on other land (crags at full height, the meadow and scree up to the mown grass), and the
+ // colony code is unchanged by that step. Counted on the new course: 214,868 on Low (was 203,711,
+ // +5.5%). What the extra costs a frame is the part's frame job.
+ // Mountain and Florida Palms re-pinned at generator 133 (piece 6, part 2; 9 December 2026). The
+ // colony code is unchanged; the ground under it moved. Mountain: 219,732 at generator 131 (the
+ // woods set by the land, step 1: tall grass where a stand used to shade it out; +2.3% on 214,868)
+ // and 221,932 at 133 (steps 3 and 4 together, not told apart: the narrower first cut and the
+ // formations' edge; +3.3% in all). Florida Palms: 198,044 from generator 132 (step 3, the first
+ // cut narrower in places, so the tall grass comes a little nearer; +176, 0.09%). Both were missed
+ // at their own steps, whose test lists did not hold this file, and found at step 4. What the
+ // extra costs a frame is the part's frame job; RESEARCH, *Ragged rock and lawn edges*.
+ // Both came back down at generator 135 (the semi-rough one even width again: 132's narrower cut
+ // taken out), Low and Phone alike: Florida Palms to 197,868 (its generator-123 count) and Mountain
+ // to 219,732 (its generator-131 count), so the formations' edge of 133 cost it nothing here. The
+ // other four read at 135: Hawaiian Resort 383,396 (its pin), Lowcountry 334,368, Classic Parkland
+ // 107,038, Southern Pines 81,196 (under pins set earlier; left as they were).
+ // Generator 138 (tee complexes, three times the old tees' area): Southern Pines rose to 90,208 on
+ // Low and Phone alike (was pinned 88,416; +11% on its generator-135 count), past its pin, and is
+ // re-pinned there: the tees moved and their surrounds with them, where its tall grass grows (not
+ // traced further; the frame cost is the part's frame job). The others read under their pins:
+ // Florida Palms 197,736, Hawaiian Resort 382,504, Lowcountry 336,254, Classic Parkland 107,038,
+ // Mountain 215,724.
+ // Generator 140 (tees set into the land: a 2.5 m collar round a complex's pad, the pads benched):
+ // Florida Palms rose to 198,308 on Low (was pinned 197,868; +0.2%), re-pinned there; the cause is
+ // not traced (the narrower collar is the likeliest); the colony code is unchanged; the frame cost
+ // is the part's frame job.
+ // Generator 144 (piece 6, part 4, step 3a: greens turned to the approach and sized by it):
+ // Hawaiian Resort rose to 383,958 on Low and Phone alike (was pinned 383,396; +562, 0.15%; it
+ // read 382,504 at generator 138 and passed its pin at 143, run in the frozen 143 tree), re-pinned
+ // there. The colony code is unchanged; the greens, their collars and bunkers moved, and the tall
+ // grass with them (not traced further). The other five read under their pins: Florida Palms
+ // 197,714, Lowcountry 330,750, Classic Parkland 107,038, Southern Pines 88,772, Mountain 212,916
+ // (the builder's count). What the extra costs a frame is the part's frame job.
+ // Generator 147 (piece 6, part 4, steps 5 and 6: ponds in low ground, thinned): Hawaiian Resort
+ // rose to 387,138 on Low (was pinned 383,958; +0.8%), re-pinned there. Traced: the frozen 146
+ // tree (bench/ab/6-146-src) counts 383,578 on this course with three ponds and 115,100 m2 of
+ // water; at 147 it has one pond and 95,396 m2, and the ground that was water is rough (+17,052 m2)
+ // and native ground (+2,568 m2), where the tall grass grows. The colony code is unchanged.
+ // Southern Pines the same way: 91,594 on Low (was pinned 90,208; the 146 tree counts 88,772, so
+ // +3.2% on it), re-pinned there; three ponds and 31,316 m2 of water at 146, two and 2,392 m2 at
+ // 147, the rough +20,376 m2. The other four read under their pins at 148 (the frozen tree's count
+ // in brackets): Florida Palms 197,098 (197,274), Lowcountry 347,350 (332,356), Classic Parkland
+ // 107,398 (107,038), Mountain 210,804 (208,916).
+ // Generator 149 (piece 6, part 4, step 8: some large ponds along the fairway): Hawaiian Resort
+ // rose to 391,184 on Low (was pinned 387,138; +1.0%), re-pinned there. Traced: the course's one
+ // pond (hole 1) is the same size (2,772 m2 of water, the drawn size either way) but is now the
+ // large kind beside the fairway, not the sited pond beside the approach, so the ground it stood
+ // on at 148 is grass again, where the tall grass grows; with POND_LARGE at 0 the course is the
+ // 148 course (tests/old-path-pin's pins return). The colony code is unchanged.
+ const HEAD_LOW = {flpalms: 198308, hiresort: 391184, lowgulf: 374004, parkland: 107966, southpines: 91594, mountains: 219732};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

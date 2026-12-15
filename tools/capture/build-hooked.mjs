@@ -34,14 +34,28 @@ const SWAP = new Map((process.env.SWAP || '').split(';').filter(Boolean).map(pai
  return [norm(target), path.resolve(from)];
 }));
 const used = new Set();
-const hook = {
- name: 'fairway-capture-hooks',
+// THE SWAP REACHES THE GROUND WORKERS TOO (7 December 2026). gen-pool.js
+// imports gen-worker.js as an inline worker, which vite bundles apart from
+// the page with its own plugin list (`worker.plugins`): a plugin given only
+// to the page never sees the worker's modules. Until this was two plugins, a
+// swapped generation file (biomes.js, course.js, land-shape.js) changed the
+// page's course and left the workers building the ground and the ownership
+// atlas of the UNSWAPPED one, and the picture was a mix of two courses: the
+// committed land with one stray strip of fairway and no greens. `loads` counts
+// each bundle that took the swap, and the line printed at the end says so.
+const loads = new Map();
+const swap = where => ({
+ name: `fairway-capture-swap-${where}`,
  load(id) {
   const from = SWAP.get(norm(id.split('?')[0]));
   if (!from) return null;
   used.add(from);
+  loads.set(from, new Set([...(loads.get(from) || []), where]));
   return fs.readFileSync(from, 'utf8');
  },
+});
+const hook = {
+ name: 'fairway-capture-hooks',
  transform(code, id) {
   // THE MODEL A TREE IS DRAWN WITH, CHOSEN (tools/capture/landscape-models.mjs,
   // 8 November 2026): a tree carrying `model` is drawn with that one of its
@@ -60,9 +74,9 @@ const hook = {
 };
 // MINIFY=0 keeps function names, so a processor profile of the build
 // (tools/frame-variants.mjs --cpuprofile) names what it measured.
-await build({configFile: 'vite.config.js', plugins: [hook], logLevel: 'warn',
+await build({configFile: 'vite.config.js', plugins: [swap('page'), hook], worker: {plugins: () => [swap('workers')]}, logLevel: 'warn',
  build: {outDir: OUT, emptyOutDir: true, ...(process.env.MINIFY === '0' ? {minify: false} : {})}});
 // A swap that never matched a module would build the unchanged game and call it
 // the "after" -- the one mistake a before/after cannot afford.
 if (used.size !== SWAP.size) throw Error(`build-hooked: a SWAP target was never loaded: ${[...SWAP.values()].filter(f => !used.has(f)).join(', ')}`);
-console.log(`${OUT}/index.html: the game with capture hooks${SWAP.size ? `, ${SWAP.size} file(s) swapped` : ''}.`);
+console.log(`${OUT}/index.html: the game with capture hooks${SWAP.size ? `, ${SWAP.size} file(s) swapped (${[...loads].map(([f, w]) => `${path.basename(f)}: ${[...w].sort().join(' and ')}`).join('; ')})` : ''}.`);

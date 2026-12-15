@@ -6,7 +6,15 @@ import {ringMesh, ringRelief, normaliseSurround, waterSide, SURROUND_KINDS, SURR
 // WHAT STANDS ON EACH SIDE, WHEN THE COURSE SAYS (the surroundings rework;
 // landscape-edge.js `sidedRelief`): a world's `surround` record names a kind
 // for each of its four sides, and the far ring is raised by it.
-const world = generateWorld({seed: 'SIDES', biome: 'parkland', holes: 9});
+// THE BASE WORLD IS THE PACIFIC NORTHWEST (6 December 2026, piece 6 step 6,
+// generator 106; was Classic Parkland). This file is about a BUILT course's
+// lake and sea sides and only borrows a generated world as land. Classic
+// Parkland's land-first ground gave a 180 m run of beach out from one corner
+// ({n: lake, w: range}, corner -1,-1; 60 m before). The Pacific Northwest was
+// not land-first then (60 m at most). It is since generator 115 (step 10), and
+// every test here passed unchanged on its land-first ground (7 December 2026);
+// a fixture of its own is owed only if one of them fails on later ground.
+const world = generateWorld({seed: 'SIDES', biome: 'pacnw', holes: 9});
 // The ring's mean and highest ground past one side, between two distances.
 const past = (w, side, from, to, detail = {grow: 1.08}) => {
  const {positions: P} = ringMesh(w, detail), gx = w.groundGrid.halfX, gz = w.groundGrid.halfZ;

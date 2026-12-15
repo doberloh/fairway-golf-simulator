@@ -7,6 +7,9 @@ import {skins, decidedHoles, skinsWinner} from '../src/skins.js';
 import {goalStatus} from '../src/round-goals.js';
 import {recordWeekly} from '../src/weekly.js';
 import {compareCards, compareText} from '../src/rival.js';
+import {teesOf, parOf, SHORT_PAR} from '../src/short-tees.js';
+import {relativeToPar} from '../src/scoring.js';
+import {pointsTotal} from '../src/stableford.js';
 
 // EVERY FORMAT, EVERY GROUP. The other round suites each pin one behaviour with
 // a hand-written card; this one plays whole rounds of every format with every
@@ -30,6 +33,12 @@ import {compareCards, compareText} from '../src/rival.js';
 
 const PIN = {x: 0, z: 320};
 const TEES = {blue: {x: 0, z: 0}, white: {x: 0, z: 15}, red: {x: 0, z: 35}};
+// THE PAR 3 TEES (short-tees.js; piece 6, part 3, step 5): the stand-in hole a round reads its
+// tees and par through, as main.js and the computer golfers do (`teesOf`, `parOf`). With the
+// switch off it hands back TEES itself and the hole's own par, so every round below plays as it
+// always did; with it on, every golfer stands on the par 3 place and the hole is a par 3.
+const SHORT = {x: 1.5, z: 215, yards: 115, rule: 'line'};
+const HOLE = {par: 4, tees: TEES, shortTee: SHORT};
 const NAMES = ['Alex', 'Bo', 'Cy', 'Di', 'Ed', 'Flo', 'Gus', 'Hal'];
 const cent = v => Math.round(v * 100) / 100;
 const far = p => Math.hypot(p.x - PIN.x, p.z - PIN.z);
@@ -210,7 +219,11 @@ function saveAndRestore(r, why) {
 
 function playHole(r, ref, rand, cfg, why) {
  const hole = r.hole;
- r.placeTee(TEES);
+ r.placeTee(teesOf(HOLE, r));
+ // With the par 3 tees on, every golfer starts the hole on the par 3 place, whatever set they
+ // carry, and the round's own tee stays one of the six sets.
+ if (r.shortTees) r.positions.forEach((p, i) => assert.deepEqual(p, {x: SHORT.x, z: SHORT.z}, `${why}: golfer ${i + 1} on the par 3 tee, hole ${hole + 1}`));
+ else r.positions.forEach((p, i) => assert.ok(Object.values(TEES).some(t => t.x === p.x && t.z === p.z), `${why}: golfer ${i + 1} on a tee, hole ${hole + 1}`));
  beginHole(ref, hole);
  assert.deepEqual(r.order.map(id => ref.golfers[id]), ref.order, `${why}: honours decide the order`);
  assert.equal(ref.golfers[r.active], ref.order[0], `${why}: the first in the order tees off`);
@@ -306,10 +319,12 @@ function changeGroup(r, ref, rand, why) {
  } else return;
  const teams = next.map(x => x.g.team);
  if (!allowed(r.mode, teams, r.endless)) {
-  assert.throws(() => r.setPlayers(next.map(x => ({name: x.g.name, team: x.g.team, seat: x.seat})), TEES), `${why}: a group the format cannot take is refused`);
+  assert.throws(() => r.setPlayers(next.map(x => ({name: x.g.name, team: x.g.team, seat: x.seat})), teesOf(HOLE, r)), `${why}: a group the format cannot take is refused`);
   return;
  }
- r.setPlayers(next.map(x => ({name: x.g.name, team: x.g.team, ...(x.seat >= 0 ? {seat: x.seat} : {})})), TEES);
+ r.setPlayers(next.map(x => ({name: x.g.name, team: x.g.team, ...(x.seat >= 0 ? {seat: x.seat} : {})})), teesOf(HOLE, r));
+ // A golfer who joins a par 3 tee round starts on the par 3 place.
+ if (r.shortTees) next.forEach((x, i) => { if (x.seat < 0) assert.deepEqual(r.positions[i], {x: SHORT.x, z: SHORT.z}, `${why}: ${x.g.name} joins on the par 3 tee`); });
  const left = ref.golfers.filter(g => !next.some(x => x.g === g));
  ref.golfers = next.map(x => x.g);
  ref.order = [...ref.order.filter(g => !left.includes(g)), ...ref.golfers.filter(g => !ref.order.includes(g))];
@@ -335,7 +350,8 @@ function playRound(cfg, seed) {
  // computer seat is the same golfer to the rules; nothing may score it
  // differently.
  const players = cfg.teams.map((team, i) => cfg.cpu?.[i] ? {name: NAMES[i], team, input: 'cpu', cpu: {handicap: 4 + 6 * i, id: `g00${i + 1}`}} : {name: NAMES[i], team});
- let r = new Round({players, mode: cfg.mode, holes: cfg.holes, gimme: 0, putting: {mode: cfg.putting}, endless: cfg.endless, outOfBounds: cfg.outOfBounds, playOrder: cfg.playOrder || 'holeOut', goal: cfg.goal || '', weekly: cfg.weekly || '', rival: cfg.rival || ''});
+ let r = new Round({players, mode: cfg.mode, holes: cfg.holes, gimme: 0, putting: {mode: cfg.putting}, endless: cfg.endless, outOfBounds: cfg.outOfBounds, playOrder: cfg.playOrder || 'holeOut', goal: cfg.goal || '', weekly: cfg.weekly || '', rival: cfg.rival || '', shortTees: !!cfg.shortTees});
+ assert.equal(r.shortTees, !!cfg.shortTees && !cfg.weekly && !cfg.goal, 'the par 3 tees as the round was set up (never on a course of the week or with a goal)');
  const ref = scorer(r);
  const why = `${cfg.mode}${cfg.endless ? ' (endless)' : ''}, ${cfg.teams.join('')}, ${cfg.holes} holes, ${cfg.putting} putting, ${cfg.playOrder || 'holeOut'} order, seed ${seed}`;
  const holes = cfg.endless ? cfg.holes + 2 : cfg.holes;
@@ -344,6 +360,8 @@ function playRound(cfg, seed) {
   if (cfg.goal) r.pars[r.hole] = 4;
   // On a real course (the generated-course test below): its own par.
   if (cfg.pars) r.pars[r.hole] = cfg.pars[r.hole % cfg.pars.length];
+  // The par 3 tees: the hole's par read through `parOf`, as main.js records it.
+  if (cfg.shortTees) r.pars[r.hole] = parOf(cfg.pars ? {...HOLE, par: cfg.pars[r.hole % cfg.pars.length]} : HOLE, r);
   r = playHole(r, ref, rand, cfg, why);
   if (cfg.goal) checkGoal(r, why, h);
   cfg.onHole?.(r, h, why);
@@ -615,5 +633,80 @@ test('every format plays a round on a generated course', async () => {
     }
    }
   }
+ }
+});
+
+// THE PAR 3 TEES (short-tees.js; the owner, 9 December 2026: "A: The whole round: everyone plays
+// the par 3 tees, par 3 on every hole"). Every format with every group of one to four, nine and
+// eighteen holes and endless, golfers joining and leaving: each hole starts with every golfer on
+// the par 3 place (checked in playHole above), the par is 3 on every hole, the switch rides
+// through every save, and to par and Stableford points are counted against the 3s by hand.
+function checkShort(r, why) {
+ assert.equal(r.shortTees, true, `${why}: the round keeps its par 3 tees`);
+ assert.equal(Round.restore(JSON.parse(JSON.stringify(r))).shortTees, true, `${why}: through a save`);
+ // The holes played (a match can end early): each had its par recorded at its start.
+ const n = r.pars.length;
+ assert.ok(n > 0 && r.pars.every(p => p === SHORT_PAR),`${why}: par 3 on every hole (${r.pars.slice(0, n).join(',')})`);
+ for (const [i] of r.players.entries()) {
+  const card = (r.mode === 'scramble' ? r.teamCards[r.players[i].team] : r.cards[i]).slice(0, n);
+  const {rel} = relativeToPar(card, r.pars.slice(0, n));
+  assert.equal(rel, cent(card.reduce((s, v) => s + (Number.isFinite(v) ? v - SHORT_PAR : 0), 0)), `${why}: golfer ${i + 1} to par against the 3s`);
+  if (r.mode === 'stableford') {
+   const byHand = card.reduce((s, v) => s + (Number.isFinite(v) ? Math.max(0, 2 + SHORT_PAR - v) : 0), 0);
+   assert.equal(pointsTotal(card, r.pars.slice(0, n)), byHand, `${why}: golfer ${i + 1}'s Stableford points against the 3s`);
+  }
+ }
+}
+
+for (const mode of PLAYED_FORMATS) {
+ test(`par 3 tees, ${mode}: every group size and team split plays whole rounds from the par 3 place`, () => {
+  const list = configs().filter(c => c.mode === mode && c.putting === 'holeout');
+  assert.ok(list.length > 0);
+  for (const cfg of list) for (const seed of SEEDS) {
+   const r = playRound({...cfg, shortTees: true}, 40 + seed);
+   checkShort(r, `par 3 tees, ${mode} ${cfg.teams.join('')}${cfg.endless ? ' endless' : ''}, seed ${seed}`);
+  }
+ });
+}
+
+test('par 3 tees: nine and eighteen holes in every format with four golfers, golfers joining and leaving', () => {
+ for (const holes of [9, 18])
+  for (const cfg of configs({holes, changes: true}).filter(c => c.teams.length === 4 && !c.endless && c.putting === 'decimal')) {
+   const r = playRound({...cfg, shortTees: true}, 51);
+   checkShort(r, `par 3 tees, ${cfg.mode} ${cfg.teams.join('')}, ${holes} holes`);
+  }
+});
+
+test('par 3 tees: golfers come and go in every format and group size, and computer golfers play from the place', () => {
+ for (const cfg of configs({holes: 9, changes: true}).filter(c => c.putting === 'dartboard')) {
+  const r = playRound({...cfg, shortTees: true}, 61);
+  checkShort(r, `par 3 tees, ${cfg.mode} ${cfg.teams.join('')}, joining and leaving`);
+ }
+ for (const cfg of configs().filter(c => c.putting === 'holeout' && c.teams.length > 1)) {
+  const cpu = cfg.teams.map((_, i) => i % 2 === 1);
+  const r = playRound({...cfg, cpu, shortTees: true}, 71);
+  checkShort(r, `par 3 tees, ${cfg.mode} ${cfg.teams.join('')} with computer golfers`);
+ }
+});
+
+test('par 3 tees: never on a course of the week; off by default and for a save from before them', () => {
+ const week = playRound({mode: 'stroke', teams: ['A', 'A'], endless: false, putting: 'holeout', holes: 18, changes: false, outOfBounds: 'stroke', weekly: 'WEEK-2026-43@g1', shortTees: true}, 81);
+ assert.equal(week.shortTees, false, 'the course of the week plays its full course');
+ assert.ok(week.pars.every(p => p === undefined || p === null || p === 4), 'and its own pars');
+ const off = playRound({mode: 'stroke', teams: ['A'], endless: false, putting: 'holeout', holes: 9, changes: false, outOfBounds: 'stroke'}, 82);
+ assert.equal(off.shortTees, false);
+ const {shortTees: _, ...old} = JSON.parse(JSON.stringify(off));
+ assert.equal(Round.restore(old).shortTees, false, 'a save without the switch loads with it off');
+});
+
+test('par 3 tees on a generated course: every hole has its place and plays as a par 3 in every format', async () => {
+ const {world} = await import('./worlds.mjs');
+ const w = world({seed: 'MATRIX-1', holes: 9, biome: 'heartland'});
+ assert.ok(w.holes.every(h => h.shortTee && Number.isFinite(h.shortTee.x) && Number.isFinite(h.shortTee.z)), 'every hole has a par 3 place');
+ for (const cfg of configs({holes: 9}).filter(c => !c.endless && c.putting === 'holeout')) {
+  const r = playRound({...cfg, pars: w.holes.map(h => h.par), shortTees: true}, 91);
+  checkShort(r, `generated nine, ${cfg.mode} ${cfg.teams.join('')}`);
+  // And each hole's own tees, read through the rule, are the place.
+  for (const h of w.holes) for (const t of Object.values(teesOf(h, r))) assert.deepEqual({x: t.x, z: t.z}, {x: h.shortTee.x, z: h.shortTee.z});
  }
 });

@@ -18,6 +18,9 @@ test('mountains and dunes grow between holes, and every biome has mixed vegetati
   // shallows of a pond (generator 72).
   assert(w.trees.filter(t=>!t.feature).every(t=>allows(w.surface(t.x,t.z),'trees')||(w.bio.inWater?.includes(t.kind)&&w.surface(t.x,t.z)==='water')));
   assert(w.trees.some(t=>!t.feature),'no scatter trees at all -- the assertion above is vacuous');
-  if(['mountains','seaside'].includes(biome)){let peak=0;for(let x=-w.halfX;x<w.halfX;x+=40)for(let z=-w.halfZ;z<w.halfZ;z+=40)peak=Math.max(peak,w.height(x,z));assert(peak>(biome==='mountains'?80:30));}
+  // SEASIDE OVER 25 M, WAS 30 (6 December 2026, piece 6 step 6, generator 106): the land-first
+  // links are laid low on purpose (dunes 4 to 10 m over a base near the sea, biomes.js `relief`);
+  // the highest point measured 29.1 m here, 79.5 m before.
+  if(['mountains','seaside'].includes(biome)){let peak=0;for(let x=-w.halfX;x<w.halfX;x+=40)for(let z=-w.halfZ;z<w.halfZ;z+=40)peak=Math.max(peak,w.height(x,z));assert(peak>(biome==='mountains'?80:25),`${biome}: the highest point is ${peak.toFixed(1)} m`);}
  }
 });

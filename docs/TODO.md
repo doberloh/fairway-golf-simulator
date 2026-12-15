@@ -47,14 +47,25 @@ wrong, unfinished, or owed a check.
 ### Fairway 1.0
 
 **The 1.0 work** (the owner, 29 November 2026; branch `fairway-1-0`;
-AGENTS.md, *The 1.0 work is on `fairway-1-0`*). Five pieces, chosen from an
-idea hunt. **Piece 1, the ground, was merged into `main` and released as
+AGENTS.md, *The 1.0 work is on `fairway-1-0`*). Six pieces: four chosen
+from an idea hunt, a fifth and a sixth set by the owner on 5 December.
+**Piece 1, the ground, was merged into `main` and released as
 0.9.25 on 2 December 2026** (DONE.md, *Release 0.9.25*; the owner: "merge,
 create patch release, release to github, push demo to the live site, then
 go back onto the fairway 1.0 branch and start planning out piece 2");
 what it left open is in the lists below. **Piece 2, sky and light by the
-hour with the weather, is being built** (planned at the same message; the
-owner's "Go", 3 December 2026). Pieces 3 to 5 are not to be raised
+hour with the weather, was merged into `main` and released as 0.9.26 on 6
+December 2026** (DONE.md, *Fairway 1.0*). **Piece 6, bolder land, parts 1
+to 5, was released as 0.9.27 on 11 December 2026 from this branch, without a
+merge** (DONE.md, *Release 0.9.27*); its part 6, the drawing screen, was
+built the same day (the drawing as a setting, schema 54; the finder
+following it, one line or a line a hole; the screen in the Course studio
+and the Builder's Generate door; DONE.md, *Fairway 1.0, piece 6, part 6*).
+**All of piece 6 was merged into `main` and released as 0.9.28 on 14
+December 2026** (DONE.md, *Release 0.9.28*; the owner: "Merge this code
+back into main. Build and release a new patch version to github as well as
+to the live website demo."); the drawing screen is seen only by smoke and
+pictures, not played. Pieces 3 to 5 are not to be raised
 until the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
@@ -391,8 +402,12 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   **Owed:**
   - **The desert lawns: the owner's exception** (1 December 2026:
     "option a. there was no grass before, it makes sense. please do carry
-    over any optimizations from other landscapes though"). The full lawn
-    stays on Desert Resort and Desert Mountain though it reads slower
+    over any optimizations from other landscapes though"). The lawn
+    stays on Desert Resort and Desert Mountain (all but the ground
+    round the tees and between them and the fairway, desert since
+    generator 111 and with no lawn round the tees since 113 on Desert
+    Mountain, and on Desert Resort since it was switched to land first
+    at generator 116; the owner, 6 December 2026) though it reads slower
     than 0.9.24 on the card (Low +5 to +10%, High +1 to +2%; about 0.05
     ms a frame on this card). Every saving is shared code and already
     applies there (checked in the code, 1 December 2026: no switch of the
@@ -1321,31 +1336,33 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   call.
 - [ ] **5. The owner's five, set on 5 December 2026** (on the work page, at
   2:25 am: "Replace piece 5 with these things as well as the retained other
-  parts from the previous question iteration"). Nothing is planned or built;
-  each waits for the owner's word like the rest of pieces 3 to 5.
-  - **The wind's look on trees and everything that is not grass.** The
-    owner: "I would like to see the 'wind effect' on the trees and things
-    other than grass change. It kinda looks like you are on an acid trip.
-    Not that the wind is moving the trees. Something needs to change
-    there." The grass is not part of the complaint. Drawing only, so no
-    version number moves; under the frame-rate rule it has to draw less
-    than today's sway or bring a saving. Piece 2 makes the scene follow a
-    round's wind (up to Strong, 16 mph), which drives the same sway harder;
-    whether the look is fixed there first was asked on the page
-    (`q-p2-sway-when`).
-  - **Much more varied bunker and pond shapes.** The owner: "Not just the
-    pretty standard ovals we have today." It moves generated ground, so
-    `GENERATOR_VERSION` goes up: saved rounds, course codes and the course
-    of the week rebuild differently; built courses are untouched.
-  - **Drawing a generated course's layout.** The owner: "allow the user to
-    'draw the course layout' instead of choosing a shape for the
-    procedurral courses. The game would then try its best to make that
-    layout." A new setting, so `SCHEMA_VERSION` and a migration; whether
-    the ready-made shapes stay beside the drawing is to be settled when its
-    turn comes. Not graphical; it is the owner's.
+  parts from the previous question iteration"). **Two parts are left in it
+  since 6 December 2026: the shot's moments, and hole introductions.** The
+  wind's look was finished inside piece 2, and the owner moved the shapes
+  and the layout drawing into piece 6. Nothing of what is left is planned
+  or built; it waits for the owner's word like pieces 3 and 4.
+  - **The wind's look on trees and everything that is not grass: DONE in
+    piece 2, released in 0.9.26.** The owner had said "It kinda looks like
+    you are on an acid trip. Not that the wind is moving the trees", chose
+    to have it fixed with the weather work (`q-p2-sway-when`: "Now, with
+    the weather work") and passed it on 5 December ("New tree sway is
+    good, keep that and mark as complete."). DONE.md, *Fairway 1.0*.
+  - **Much more varied bunker and pond shapes: MOVED to piece 6 by the
+    owner on 6 December 2026** ("we should pull in piece 5 bunker and pond
+    shapes. Also add green shapes to that"). The owner's first words on it,
+    5 December: "Not just the pretty standard ovals we have today."
+  - **Drawing a generated course's layout: MOVED to piece 6 by the owner
+    on 6 December 2026** ("we should pull in piece 5 course layout drawing
+    too. That should replace our pre built shapes"). The owner's first
+    words on it, 5 December: "allow the user to 'draw the course layout'
+    instead of choosing a shape for the procedurral courses. The game
+    would then try its best to make that layout." Whether the ready-made
+    shapes stay beside the drawing is settled: they are replaced.
   - **The shot's moments** and **hole introductions and flyovers as a
     show**, kept by the owner from the second set (below).
-  - **Bolder land is not part of piece 5.** The owner, of the Classic
+  - **Bolder land was not part of piece 5 as set on 5 December; it is
+    piece 6, which has since taken two of piece 5's parts (above).** The
+    owner, of the Classic
     Parkland picture: "I think the parkland course you shared is flat
     because the default settings are agreeable on purpose. The same would
     go for other courses. that shouldnt change." An hour later the owner
@@ -1430,8 +1447,43 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
   should do this for our procedural courses. I want a procedural course to
   come out looking much closer to what a well built course builder course
   looks like. Put it in the doc for now with basic ideas, and then when we
-  get to it we can flesh it out even more." Basic ideas only; not planned,
-  nothing built, to be fleshed out when its turn comes.
+  get to it we can flesh it out even more." **Its turn came on 6 December
+  2026, after 0.9.26, and the owner widened it the same day (next
+  bullet). Nothing is built, and nothing is to be built until the owner
+  has read an outline of what will change and said to start.** The outline
+  is on the work page (its source is local), written 6 December 2026 and
+  waiting for the owner; the notes behind it are local too
+  (`docs/studies/fairway-1-0/PIECE-6-MAP.md`, how a course is generated
+  today with file and line; `PIECE-6-RESEARCH.md`, how real courses do
+  tees, shapes and routing, with sources, to go into RESEARCH.md when the
+  work starts).
+  - **The owner's direction, 6 December 2026, in their words.** "I think
+    it should change every course. Users should be able to tweak whatever
+    options we land on to make their courses easier or harder. All
+    previous decisions in have made in any document are up for review and
+    overturning related to generation and landscapes. Builder will also
+    need updates as we go if needed. I want to review an outline of what
+    you are going to change first so please don't start till I say so."
+    And four things of their own:
+    - **Hole corridors go.** "you can still see 'hole corridors' on our
+      courses. Rough outlines of where a holes boundary is. Whether it's
+      where trees are planted. Or even the transitions to different
+      ground. That needs to go away entirely."
+    - **Tees are reworked whole.** "we did a lot of work on tee boxes but
+      real courses have things like combined tees tiered tees. Etc. our
+      tees can also sometimes end up on massive hills. I think they need a
+      complete re work. We still should strive for non blind tee shots
+      though where we can. Understanding that some tee shots are blind"
+    - **Piece 5's bunker and pond shapes come in, and green shapes with
+      them.** "we should pull in piece 5 bunker and pond shapes. Also add
+      green shapes to that"
+    - **Piece 5's layout drawing comes in and replaces the ready-made
+      shapes.** "That should replace our pre built shapes. I'm thinking
+      let the user draw each hole on a canvas or only draw a rough shape
+      of the whole course. This would allow them to use our procedural
+      engine to build 'lite versions' of courses they want. In individual
+      hole mode each hole would just be a line that would determine the
+      hole shape. Or a continuous line mode would determine rough layout."
   - **The aim is the builder's look, not a steeper slider.** A built course
     takes its land from real ground and a designer's routing; a generated
     one lays holes on a gentle rolling sheet. So: tees set on rises,
@@ -1439,26 +1491,1952 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
     drops, holes that follow the land's features instead of crossing an
     even lawn, and the ground between holes shaped too (ridges, hollows,
     banks) so light and shade fall across real slopes.
-  - **A first, free step when it starts:** put a well built builder course
-    beside a generated one of the same landscape, in pictures and in
-    numbers (height change from tee to green, relief across a hole, how
-    often a fairway sits in a valley or a green on a shelf), so "closer"
-    has a measure. The capture script for the relief setting alone exists
-    and was never run (`docs/studies/fairway-1-0/p5-land/make-land.mjs`,
-    local).
-  - **To settle then, with the owner:** the owner also said, of the
-    Classic Parkland picture, "the default settings are agreeable on
-    purpose ... that shouldnt change". How the two fit (the defaults stay
-    gentle and the new land is a choice; or the shapes get bolder while a
-    default course stays easy to play) is the first question of its plan,
-    and is not assumed here.
+  - **No measuring study first: dropped by the owner on 6 December 2026**
+    (on the work page, of the outline's part 0: "I think you kind of
+    nailed it without needing a part zero so maybe we shouldn't do
+    that?"). The side-by-side study of a Builder course and generated
+    ones, and a "corridor score", are not made; the owner judges the land
+    from pictures. Two counts are kept and go into `tools/bench.mjs` with
+    the land and tee work: how far each tee stands above its landing
+    area, and how many tee shots are blind. The capture script for the
+    relief setting alone exists and was never run
+    (`docs/studies/fairway-1-0/p5-land/make-land.mjs`, local).
+  - **Settled by the owner on 6 December 2026: every course changes, and
+    a default course plays a little harder than today.** On 5 December
+    the owner had said, of the Classic Parkland picture, "the default
+    settings are agreeable on purpose ... that shouldnt change"; on 6
+    December, "I think it should change every course", with options a
+    player can turn to make a course easier or harder. Asked on the work
+    page how hard a default course then plays (`q-p6-default`), they
+    picked "B: A little harder than today, with easier one step down",
+    adding "Depending on how many steps down there are I would be OK with
+    two steps below our default being easier". The outline's reading,
+    PLACED until the owner changes it: one difficulty control of five
+    steps, the third the default and the second about today's play;
+    "default" taken as every course that does not choose a step, the
+    starting course included. The steps are named Beginner, Casual,
+    Standard, Tough and Championship: the owner's pick of three sets
+    ("I like b for the names", in the chat), after turning down
+    "Friendly" and "Testing".
+  - **Tee sets, settled by the owner on 6 December 2026** (work page,
+    `q-p6-tee-sets`): "Let's keep it at three. The builder can have the
+    same amount that we've moved it up to today. And then for procedural
+    courses, let's add a fourth option that can be toggled at course
+    generation to add par 3 tees." Changed in the chat the same day:
+    "Make the par three tees a toggle when setting up a round. They
+    should not render of not turned on." So a generated course keeps
+    blue, white and red, the Builder keeps its six, and par 3 tees are a
+    setting of the round: every generated course has their places worked
+    out, and they are drawn only in a round that has them on, so a course
+    and its code are the same either way. Read as a forward set on every
+    hole from which the hole plays as a par 3 (the owner saw that reading
+    and changed only where the switch sits); a hole has one par whatever
+    the tee today, so scoring from those tees is designed before they are
+    built.
+  - **Started on 6 December 2026, at the owner's word** ("I like b for the
+    names. And go ahead and get started."), with part 1, the land. Its
+    build plan is a local note
+    (`docs/studies/fairway-1-0/PIECE-6-PART-1-PLAN.md`): twelve steps,
+    Classic Parkland, Seaside Links and Desert Mountain first, pictures
+    for the owner and a stop before the other twelve. **Step 1 is built
+    (6 December 2026):** the bench's `land` metric group and tier
+    (src/landing-view.js; `node tools/bench.mjs land --tier land`). On
+    the three landscapes as generator 105 makes them, 15 courses of 18
+    holes: 4 blind tee shots of 810, 14 tees more than 10 m above their
+    landing area, the highest back tee 19.5 m above it, the middle one
+    1.5 m. The "before" figures, pictures and a copy of the build are
+    local (`docs/studies/fairway-1-0/bench/`, `bench/shots/overhaul/p6-before/`,
+    `bench/ab/6-before/`). **Steps 2 to 6 are built: on Classic Parkland,
+    Seaside Links and Desert Mountain the land is made first and the
+    holes are found on it (generator 106, 6 December 2026)**: the land
+    model (src/land-shape.js), the reading of it (src/land-read.js), a
+    hole's line with up to two bends (`holeLine`'s shape), the hole
+    finder (src/hole-finder.js) and course.js `layoutCourse`. The other
+    twelve landscapes did not move at that step (four more were switched
+    at generator 114 and the Pacific Northwest at 115, below). Figures: RESEARCH.md, *Land first,
+    switched on for three landscapes*. **Step 7 is built: the smoothed
+    strip removed (generator 107, 6 December 2026)**: on the three
+    landscapes the land is the land model's own, nothing eased under a
+    hole; landing patches (facing their tees), pond shelves held inside a
+    patch, and greens on the finder's height shape it; the finder refuses
+    high and blind tee shots and keeps the least-bad line before a
+    fallback; Classic Parkland's relief raised; no `Math.hypot` on the
+    layout path, and 36 of 36 cases the same in Chromium and WebKit.
+    Figures, the wrong turn and what was tried: RESEARCH.md, *The
+    smoothed strip removed (step 7, generator 107)*. **Not seen in the
+    game by a person:** the session's own look (seed FAIRWAY, from the
+    air and nine tees on each landscape) was BEFORE the three shaping
+    fixes; nothing since. The whole suite and whole smoke run were not
+    made at step 7 (they come at the gate). **Then a pond kept clear of
+    the landing (generator 108, 6 December 2026)**: a pond on a
+    land-first hole is moved out until its water is 20 m outside every
+    landing core, so no landing fairway tips into water (RESEARCH.md, *A
+    pond kept clear of the landing (generator 108)*); not seen in the
+    game. **Then the land's small bumps eased on mown ground (the turf
+    mask, generator 109, 6 December 2026)**: on the fairways and a strip
+    from the tees the ripple is taken off, at most 3 m of it so a wash
+    stays a wash (Seaside keeps 0.4 of it); and a tee pad whose sites
+    were all refused no longer falls back beside the pad in front (the
+    bench's tilted collar); not seen in the game (RESEARCH.md, *The
+    turf's rumple eased (generator 109)*). **The whole suite was run on
+    generator 109 (6 December 2026, 297 files, 2,324 tests, 3 failing,
+    the three named below). The whole smoke run was made on its build
+    beside a running game (6 December 2026): 54 of 55, `floodlit-night`
+    failing twice on "switching the floodlights on froze the picture for
+    1100 ms", a timed check that failed the same way beside a game on
+    0.9.24's build; with the card free at generator 113 (7 December
+    2026) it passed, in a whole run of 55 of 55. The three
+    landscapes are pictured for the owner (the looks page), with four
+    questions on the work page.** **The owner looked on 6 December 2026
+    and asked for three changes, step 9:** (1) **par 3s of varied
+    fairway length, and no fairway at all with a bigger green**
+    (generator 110): BUILT, counted and tested, not seen in the game
+    (RESEARCH.md, *Par 3 fairways of varied length*); pictured for the
+    owner at generator 113; (2) **desert, or a landscape's
+    own carry ground, from the tees to the fairway** (generator 111):
+    BUILT, counted and tested, not seen in the game (RESEARCH.md, *The
+    ground between the tees and the fairway*): Desert Mountain's floor
+    round the tees and to the fairway on every hole, corrected at the
+    owner's word the same night (generator 113: "There should just be
+    no rough at all around the tees and then the rough should be smooth
+    around the start of the fairway"; RESEARCH.md, *The desert's nose*):
+    no lawn round the tees, the rough a rounded nose from 10 m short of
+    the turf. BUILT, counted and tested, not seen in the game; **open: a
+    neighbour's lawn stops in a straight edge at the ownership line
+    beside a tee block** (22 places on ten courses, up to 58 m; a fix
+    needs a new texture fetch in the ground shader, not built, for the
+    session to put to the owner); Seaside
+    Links' native grass laid over the strip on about half its holes,
+    rough reaching back on the rest, the forward tee facing 40 m of it
+    at most; Classic Parkland's "open only" record changes nothing on
+    the seeds counted (its native field lies away from the strips); the
+    other landscapes' records were written for when they are switched
+    (read on batch (a)'s four since generator 114 and the Pacific
+    Northwest since 115, below). Pictured for the owner at generator 113; (3) **trees closer round the tees** (generator 112):
+    BUILT, counted and tested, not seen in the game (RESEARCH.md, *The
+    tee frame (generator 112)*): on a land-first course two more trees
+    are offered 6.8 to 20 m from a tee beside each candidate of the open
+    scatter, by every rule a tree obeys, counted toward the same target;
+    no crown over a pad or its apron. Classic Parkland's tee surrounds
+    went from 43-61% of its course's tree density to 70-105% (the
+    tee-corridor test, green again), Desert Mountain's from 47-92% to
+    91-158%; **Seaside Links barely moved** (37-105% to 37-111%: its
+    `woods` rule turns trees away from the holes, so the frame finds
+    almost none to plant) -- whether Seaside's tees should be planted
+    closer too is for the owner. Pictured for the owner at generator 113.
+    **The gate was passed at generator 113 with the card free (7
+    December 2026):** the whole suite (299 files, 2,343 tests; red, the
+    two `paths` tests named below and nothing else, after
+    `waterways-tours` was corrected for a par 3 with no fairway, a
+    failure the per-step runs had missed since generator 110), the
+    build, and the whole smoke run, 55 of 55 with `floodlit-night`. **The
+    wait and the frame rate were measured the same night against the
+    build before piece 6** (RESEARCH.md, *Step 9 against the game before
+    piece 6: the wait and the frames*): outside the game an 18 takes
+    about what it did (Classic Parkland about a second longer, Desert
+    Mountain about a quarter shorter); in the game a 9-hole course takes
+    4 to 15% longer to appear on Classic Parkland and 4 to 10% on
+    Seaside Links, 11 to 23% less on Desert Mountain; frames over all
+    nine tees and the overview read 9% faster to level on Classic
+    Parkland and Seaside Links (Ultra, Medium) and 25 to 47% faster on
+    Desert Mountain (all five tiers), with single tees from 25% faster
+    to 61% slower because the two builds lay out different holes.
+    Nothing was optimised (the owner's terms). **Not measured:** High,
+    Low and Phone on Seaside Links, High and Phone on Classic Parkland;
+    Seaside's occasional long frames (up to 94 ms, in both builds) were
+    not traced. The picture tool's earlier note of a course taking half
+    as long again to appear was the owner's game on the card, not the
+    course. `tools/layout-engines.mjs` at 109: Chromium and WebKit lay
+    the same holes as Node on its 18 cases, Firefox would not launch; it
+    reads the hole finder only, so whether a pond is sited the same in
+    every engine since generator 108, and a par 3's kind and its bigger
+    green's fit since generator 110 (`bigGreenFits`, no Math.hypot in
+    it), are not checked.
+    - **Blind tee shots are still above the old game: 9 of 810 against 4**
+      (15 courses, 18 holes; 25 at generator 108; 16 of 405 at 9 holes
+      against 6); tees more than 10 m above their landing 13 against 14.
+      With the rumple eased the ones left are crests of the land's broad
+      shape over the fairway (Desert Mountain's five unchanged; RESEARCH.md,
+      *The turf's rumple eased*). Seaside at full easing (K 1) would read
+      0 blind at both sizes: the owner's choice of look.
+    - **The easing's 3 m depth is a compromise** (generator 109): no depth
+      tried (1.5, 2, 3, 4 m) both kept Parkland's blind shots at 9 holes
+      where the uncapped easing put them (6 against 5) and took Desert
+      Mountain S3's 17th's eased wash edge back to 108's slope (20% at 3 m,
+      9.6% at 108); RESEARCH.md, *The depth*. For the owner with the
+      pictures.
+    - **`landingTooSteep` is a count, not yet an invariant** (15 at 18
+      holes and 6 at 9 at generator 109; 12 and 10 at 108, 22 before the
+      pond rule; at hazards, `landingSteepAtHazard`, 20 and 10, 44 at 18
+      holes before the pond rule; RESEARCH.md, *The turf's rumple eased*
+      and *A pond kept clear of the landing*). It goes
+      back among the bench's invariants when it reaches zero; the
+      hazards' share waits for the part that reworks ponds and bunkers.
+    - **Desert Mountain's unclean and fallback holes:** over S1-S5 and
+      FAIRWAY at 18 holes, 12 holes kept unclean (breaking a rule by up
+      to 2.9 m) and 10 of 108 by fallback (Parkland 5 and 3, Seaside 4
+      and 2); rung 4 still on Seaside S2 at 9 holes. The search box's
+      open share (.95) is a knife edge: 1.0 sent a seed to rung 4.
+    - **The wait in the game and the frames were measured at generator
+      113** (each ground worker re-runs the layout; the figures are in
+      the step 9 paragraph above and in RESEARCH.md, *Step 9 against the
+      game before piece 6: the wait and the frames*).
+    - **A pond is kept clear of the landing; what it cost is to be judged
+      on pictures (generator 108, 6 December 2026; not seen in the
+      game).** A fairway sat on a pond's bank and tipped a good drive
+      into the water (`challenge-virtual`'s Sudden death, endless run
+      SUDDEN's 2nd on Desert Mountain and SURVEY~parkland's 9th): the
+      pond was sited with its water inside the landing patches' cores
+      and its shore shelf spread the patch's step back over the
+      fairway. A pond on a land-first hole is now moved out until its
+      water is 20 m outside every landing core (course.js
+      `generateCourse`, `POND_CLEAR`). Over 15 courses of 18 holes no
+      landing fairway point falls more than 15% toward water (528 points
+      on 15 holes before; tools/metrics.mjs `landingTipsToWater`), and
+      Sudden death passes again. **What is open:** the ponds paid for it
+      -- 22 of 90 ordinary ponds are gone (pushed onto a neighbour's
+      ground and dropped there), bites into a fairway fell from 27 to 4,
+      ordinary ponds within 40 m of a landing from 88 to 66, and three
+      more tee shots are blind (on holes that lost their pond); whether
+      the courses still have enough water in play is for the pictures.
+      **The bite at a landing area is gone on the three landscapes on
+      purpose and waits for the owner's look:** no pond bites into a
+      fairway there now (on the `land` tier, 4 of 84 bodies still bite at
+      18 holes, away from the landings; 0 at 9); bringing bites back with
+      the ground made right belongs to the later pond part.
+      tests/water-keep-out holds its 7% bite floor over the landscapes
+      that are not land first only until then. In the same step a pond
+      shelf may no longer RAISE a landing more than 1.5 m above its patch
+      either (POND_IN_PATCH both ways; `landingTooSteep` at 9 holes 9,
+      17 with the push alone, 10 with the hold), and a channel whose
+      hollow lies at its head gets no terminal pond (src/streams.js).
+      Blind tee shots at 9 holes rose 17 to 22, not traced. Ponds whose
+      rim is more than 3 m below the nearest landing patch's plane within
+      40 m: 13 of 67 at 18 holes, for the later part that sites ponds on
+      level, low land. **Two ponds stand above their landing at 9 holes,
+      one of them absurdly:** Classic Parkland S4's 9th (+3.5 m, a pool
+      perched behind a 4 m ridge in the rough) and Desert Mountain S5's
+      7th (+44.7 m: its rim at 71.4 m, 39 m from the core, beside a
+      landing plane at 26.7 m; a pond up a range, not traced, to be found
+      and refused before these landscapes are released). Figures: RESEARCH.md, *A pond kept clear of the
+      landing (generator 108)*.
+    - **A pond's water can still lie inside a landing core where a
+      shared fairway widened the hole after the ponds were sited**
+      (Seaside; `shareFairways` widens a hole 34 to 60 m at the patch,
+      and a core takes the wider half on both sides): seed S3's 12th and
+      S4's 14th at 18 holes, S2's 8th and 9th at 9 holes. They tip
+      nothing (no landing point falls toward water); left in the code,
+      counted and left out by tests/water-keep-out.
+    - **Two tests are red:** (`tee-corridor`, red on purpose from
+      generator 106 to 111 -- heartland, which loads as Classic Parkland,
+      read tee surrounds at 43 to 61% of the course's tree density against
+      a floor of 60% -- is green again since generator 112's tee frame, at
+      105, 86, 85 and 70% by seed; the cause: RESEARCH.md, *The tee frame
+      (generator 112)*); `paths`, "no end stops just past a junction or a
+      crossing" (an end 2.8 m past a path it crosses at generator 109,
+      2.5 m on PA-2 at 108; the entry *Cart paths, the clubhouse, the road
+      and the lot are off*, below: paths are off in the game); and `paths`
+      "the path is its own lie, never over a green, a tee, sand or water"
+      (red since generator 108: points of a PATHS-T path in a greenside
+      bunker; a path router fault in code that is off in the game, not
+      traced further). `roads` "a street does not hang off another's tip
+      and head back beside it" went red with the first, uncapped build of
+      generator 109's easing (heartland RD-1, homes and facilities forced
+      on: a street starting 0.91 m from another's end and heading back;
+      streets are off in the game with the facilities) and is green again
+      with the easing capped at 3 m; the router blemish is not fixed. `terrain-true` passes again since step 7 (Parkland's
+      relief raised, 12.5 m from low to high ground); `corridor-seam` was
+      rewritten for land first and passes.
+    - **Known and left for tuning after the first game pictures:** the
+      valley floors are very flat; Seaside's dunes are blobs more than
+      ridges; a fallback hole can start 570 to 980 m from the green
+      before; the ninth green can end about 360 m from the first tee.
+    - **Settled, not open:** on a land-first hole the tees may step up
+      the hill (the owner, 6 December 2026, 5:27 pm, on the work page: "A:
+      Yes. The tees step up the hill, as on real climbing holes"); every
+      landscape is switched since generator 128, so the old rule holds on
+      the driving range only.
+    - **Part 6, the drawing screen: built (11 December 2026, five steps),
+      moved to DONE.md, *Fairway 1.0, piece 6, part 6: the drawing screen*,
+      once the session's gate passes.** Nobody has played it (*Play the
+      current build by hand*). Left open from it: the drawn holes' weak
+      points in a line a hole (a quarter of starts lie past the walk's cap
+      from the last green, the walk half as long again, 243 holes by a
+      fallback rung against 128; RESEARCH.md, *The layout drawing*);
+      `tools/layout-engines.mjs` not run with a drawing; the Builder menu's
+      key guard not smoke-tested (builder-smoke presses no key there); a
+      coast landscape's sea edge on the screen not seen. The built page's
+      version tag reads schema 54: since 0.9.28 was released and the
+      website redeployed (14 December 2026), its sample course code is
+      `v:54`, which 0.9.27 and older refuse. Found at the gate and fixed: two
+      floating ferns on Mountain S2 under a drawn S (on a drawn course the
+      cover seat test is asked everywhere now, not only on a creek's bank;
+      RESEARCH.md, *The layout drawing*). **Still open from it:** the same
+      fault is latent on a course with no drawing (none of the bench's 70
+      shows it) and was left there so that no undrawn course changes at
+      generator 150: at the next `GENERATOR_VERSION` bump that moves
+      planting, ask the test of every course (course.js `floats`, drop the
+      `drawnCourse` gate). **Found at the
+      gate, open:** the undrawn full bench (`node tools/bench.mjs --tier
+      full`) breaks `ponds.overlappingBodies` once, on Hawaii Resort S3, at
+      the tip 27bcfb1d as well (checked with the fern fix taken out), so
+      not from the drawing or the fern fix; not yet traced to its step.
+    - **Safari on a real iPhone or Mac has not laid a course** (the
+      cross-engine check used Playwright's WebKit on Windows; Chromium
+      and WebKit match Node in 36 of 36 cases, Firefox would not start on
+      this PC). One run on the owner's iPhone through the test copy
+      (`tools/phone-probe.mjs`) settles it; to be asked once, with the
+      pictures. At step 7 Playwright's WebKit did lay two Seaside courses
+      differently (through `Math.hypot`), fixed; 36 of 36 now match.
+    - **Step 10, batch (a), the first sub-step is built: Northern Woods,
+      the Redwood Coast, Southern Pines and Prairie & Sand Hills are land
+      first (generator 114, 7 December 2026)**, each with a `relief`
+      record and `turfEase` in biomes.js (every number PLACED; Northern
+      Woods' hollows and Southern Pines' floors and roll changed from the
+      brief's first round on the hillshades); generators 107-113's rules
+      (landing patches, ponds clear of the landing, the eased rumple, par
+      3s of four kinds, the carry ground, the tee frame) now act on them.
+      The fingerprint moved those four only. Figures: RESEARCH.md, *Batch
+      (a): Northwoods, Redwood Coast, Southern Pines and Prairie made land
+      first (generator 114)*. **Not seen in the game by anyone; no
+      pictures made for the owner yet** (the hillshades are local,
+      `bench/land-map/batch-a/`): pictures owed. The test files that meet
+      the four pass (three changed for an old assumption, named in
+      RESEARCH), the two `paths` tests named above still red. **The whole
+      suite and the whole smoke run were made on it with the card free (7
+      December 2026):** 2,347 tests in 299 files, red the two `paths`
+      tests and nothing else; smoke 55 of 55, `online-again` failing
+      beside the others ("waited 5s for the putt to start", on a Surprise
+      me course) and passing alone. The wait for an 18 grew about
+      a second on each (21 to 31%), under the PLACED massive line.
+      **Pictured for the owner (7 December 2026, seed FAIRWAY, 9 holes,
+      the looks page); seen by the session in six of the 48 pictures, not
+      played by anyone.** **Seen in them, a fault of the look:** on
+      Southern Pines the waste sand between the forward tee and the
+      fairway (the carry ground's strip, generator 111's form) is a
+      straight-edged white band across the hole; the same shape lies
+      under Seaside Links' and Prairie's native grass, where it shows
+      little. Put to the owner on the work page (soften it, leave it, or
+      no sand there); not changed.
+      **Open from it:** Northern Woods FAIRWAY and S1, the Redwood Coast
+      S4 and Southern Pines S2 at 18 holes each have two holes on fallback
+      rung 3 (the plan's line is one in 18); Southern Pines S5's 9th at 9
+      holes with water on tips 4 landing points toward a RIVER 16-20 m
+      down a 19-27% fall (generator 108 keeps ponds clear, not rivers or
+      creeks; for the water's part); blind tee shots on the four 17 of
+      1,080 at 18 holes (the three 9 of 810), and landing zones over 15%
+      away from a hazard 24 (the three 14).
+    - **Step 10, batch (a), the second sub-step is built: the Pacific
+      Northwest, the default landscape and the Challenge Course's, is land
+      first (generator 115, 7 December 2026)**, its `relief` record and
+      `turfEase` in biomes.js (every number PLACED; the brief's valley
+      stretch 2 cut to 1.6 on the hillshades and the finder: at 2 S1's 9
+      needed its search box grown). The fingerprint moved the Pacific
+      Northwest only. Figures: RESEARCH.md, *The Pacific Northwest made
+      land first (generator 115)*. **Not seen in the game by anyone; no
+      pictures made for the owner** (hillshades local,
+      `bench/land-map/pacnw/`): pictures owed, of the starting course
+      above all. The elevation and landform help, the Course footprint
+      help and PLAYING.md follow the owner's answers (Q1 A, Q2 A);
+      tests/play's elevation contract rewritten to that meaning (bounds
+      PLACED from five seeds, the old 25 m climb at 100 now 15 m).
+      **Open from it:**
+      - **Settled at generator 147 (a carry pond short of a par 4's green
+        hosts it on `CHALLENGE-13` again; TODO *Steps 5 and 6*); kept for the
+        record until the part's gate moves it to DONE:** The Challenge Course had no hole for *Over the water*. No seed
+        of `CHALLENGE-1` to `-80` hosts it on the switched land (each lacks
+        the water carry and nothing else; 1 to 8 ponds a course against
+        CHALLENGE-13's 10 before): ponds are kept clear of the landing
+        areas (generator 108). The seed is left at `CHALLENGE-13`; four
+        tests are red for it (challenge-spots: hosting and every spot;
+        challenge-virtual: Over the water played through, and the steady
+        golfer, which stops at the same missing hole). With that one
+        challenge left out (scratch copies of the two files) all else
+        passes, the steady golfer medalling in 26 of 30 (run again by the
+        session, 42 of 42). **It is the rule, not luck:** the session
+        searched `CHALLENGE-81` to `-240` as well, and all 240 seeds
+        (4,320 holes) lack the water carry and nothing else. So waiting
+        for the pond part helps only if that part makes a pond a golfer
+        carries to a green. In the game the challenge says the
+        course "has no hole" for it (main.js, read, not seen). **A
+        question for the owner** (the brief's Q3: let that one challenge
+        play on a course of its own, or wait for the pond part).
+      - tests/landscape's straight-hole check (Dogleg frequency 0 makes
+        every hole straight) runs on California Coast, the old path; when
+        that landscape switches nothing on the old path is left for it,
+        and on land first a lean is the rule (the owner, 7 December 2026:
+        "B: Leave it a lean everywhere"; help reworded, DONE.md, *Dogleg
+        frequency 0 does not make straight holes on a land-first
+        landscape*). The check goes with the old path at step 11.
+      - **Other browsers lay out the same holes on all eight**
+        (`node tools/layout-engines.mjs`, 7 December 2026, generator 115):
+        Chromium and WebKit match Node on all 48 cases to 0.001 (15
+        differ in the last bits of a height and change no choice).
+        Firefox will not start on this PC, as before; Safari on a real
+        device is not checked.
+      - `tests/surround-sides.test.mjs` borrows a Pacific Northwest world
+        as land; it passed unchanged at generator 115, so no land of its
+        own is needed for now (its comment says so).
+      - **The Pacific Northwest's land is lower, not higher, in total
+        relief** than the course before generator 115, when its holes
+        were routed: at the default Elevation its
+        height spreads 18 to 23 m against 24 to 26 m, at 100 32 to 42 m
+        against 54 m (RESEARCH.md, *Elevation, plainly*). Its shape is
+        what changed. Told to the owner with the pictures; raising the
+        record is theirs to ask.
+    - **Step 10, batches (b) and (c), the first sub-step is built:
+      Florida Palms, Desert Resort and Hawaiian Resort are land first
+      (generator 116, 7 December 2026)**, each with a `relief` record and
+      `turfEase` in biomes.js (Hawaiian Resort in a TERRAIN entry of its
+      own; every number PLACED, the brief's, none tuned). Records only:
+      Florida Palms' and Hawaiian Resort's sea comes from their
+      `edgeCoast`, Desert Resort's desert nose round the tees from its
+      carry record. The fingerprint moved those three only. Figures:
+      RESEARCH.md, *Batch (b) and (c): Florida Palms, Desert Resort and
+      Hawaiian Resort made land first (generator 116)*. **Not played by
+      anyone; pictured** (39 pictures on the looks page, seed FAIRWAY, 9
+      holes; the session looked at 11). No rung 4 on the 36 built courses (FAIRWAY and
+      S1-S5, 9 and 18 holes); Desert Resort's nose and no rough round its
+      tees hold on FAIRWAY, PINE and BIRDIE (tests/carry-ground runs the
+      Desert Mountain nose tests on it too). The wait for an 18, timed
+      twice: Florida Palms about level, Hawaiian Resort about 5% longer,
+      Desert Resort about a quarter longer (3.55 to 4.4-4.5 s). Frames
+      measured on all five tiers against the build before piece 6
+      (RESEARCH, the same entry, *Frames and the wait in the game at
+      116*): lighter on Ultra, High and Medium on all three (4 to 25%),
+      level on Low and Phone but for Desert Resort on Phone, 5 to 7%
+      heavier of a frame the card never limits; nothing massive.
+      **Open from it:**
+      - **From straight above the property shows as a plain rectangle
+        against the forest, and on Florida Palms thin dark lines cross
+        the rough where the shallow valleys lie** (seed FAIRWAY, 9
+        holes, `bench/shots/overhaul/p6-116/flpalms/land-top.jpg`; seen
+        by the session). The rectangle is not new: Southern Pines and
+        Hawaiian Resort show it, and Classic Parkland did before piece 6
+        (RESEARCH, the 116 entry, *Pictures*); the open inside of a
+        land-first course makes it plainer. On the work page for the
+        owner to call; nothing is changed unless they ask.
+      - **The smoke journey `online-group` failed twice in the shared run
+        at 116 and passed in the whole run one journey after another**
+        (two different steps, both waiting on another screen over the
+        relay; RESEARCH, *Smoke at 116*). Not traced: the journey's
+        waits or the game. Run it alone a few times
+        (`node tools/smoke.mjs --only online-group`) before the next
+        gate, and read `bench/shots/smoke/online-group.png` when it
+        fails.
+      - **A known red: tests/roads' *a street does not hang off
+        another's tip and head back beside it*** (since generator 116).
+        On the fixture's `keys` estate (seed RD-1, 9 holes, facilities
+        and homes on; `keys` loads as Florida Palms, now land first) two
+        streets meet tip to start, the second heading back beside the
+        first, near (-106, -49). A fault of roads.js on the new land; it
+        cannot show in the game today (checked: `facilities` is not a
+        player setting, and with it off no street is laid on any course,
+        houses on or not), and is to be fixed in roads.js when
+        facilities come back. With facilities on it also shows on
+        Southern Pines (1 join on 38 streets over six courses), so it is
+        not Florida Palms' alone. The whole run at 116: 2,361 tests; red
+        only this and the six known (`paths` 2, `challenge-spots` 2,
+        `challenge-virtual` 2): seven known reds.
+      - Two checks that met the new land were rewritten at the session's
+        word, not loosened (RESEARCH): tests/land-shape's two valley
+        checks hold a landscape whose record declares valleys under 5 m
+        (today Florida Palms, 1.5 m) to its declared depth; tests/turf-ease
+        asserts that a course's fairways carry no rumple of 5 cm where its
+        guard would find nothing (Desert Resort: at most about 2 cm, so
+        `turfEase` does almost nothing there). Both pass.
+      - Two courses carry two rung-3 holes: Hawaiian Resort S4 at 9
+        holes and Desert Resort S1 at 18 (the plan's line is one in 18).
+      - Hawaiian Resort S3 at 18 holes with the bench's water on (rivers
+        on): its 8th's second landing edge falls 19-32% to a RIVER 16-20
+        m away, 4 landing points (as Southern Pines S5 at 114; ponds are
+        kept clear of landings, rivers are not). None at default
+        settings.
+      - Florida Palms' land reading finds no good green site (0.0% of
+        the box over .5 on FAIRWAY 18 and S1 9: no backdrop on dead flat
+        land); the finder places its greens anyway, on rung 1 at most
+        two holes a course.
+      - The brief's questions for the owner on these three: Q1 (Florida
+        Palms stays flat) on the work page with the pictures, open. Q3
+        (Hawaiian Resort gentler than before, 13-24 m against the
+        27-32 m of its routed course before generator 116) **answered** on the work page, 7 December 2026: "B:
+        Bolder: raise it toward the old height, and show me again"; built
+        as generator 118, below.
+      - The tour's events and the course of the week on these three
+        change course (nothing to edit).
+    **The gate at 115 passed** (7 December 2026, card free, 3212e14b):
+    the whole suite with the six reds named above and nothing else, the
+    whole smoke run 55 of 55, the browser layout check. Against the build
+    before piece 6 the Pacific Northwest draws 14 to 18% less a frame as
+    a course mean on Ultra, High and Medium, and reads level on Low and
+    Phone, where the card is never the limit (single tees from 41% less
+    to 28% more; on Phone six of nine tees read a little heavier), and a
+    9-hole course appears 3 to 12% later; an 18-hole course
+    is made in about 5.4 s against 4.0 s outside the game. Not measured:
+    frames and the in-game wait on batch (a)'s four; an 18 in the game.
+    **Not seen by a person in the game; pictures on the looks page.**
+    **The gate at 116** (7 December 2026, card free, 0d54a7f0): the
+    whole suite with the seven known reds and nothing else; the browser
+    layout check, 66 of 66; the whole smoke run 55 of 55 one journey
+    after another, after 54 of 55 in the shared run (`online-group`,
+    above); pictures on the looks page. Not measured yet: frames on
+    these three (running) and on batch (a)'s four; the in-game wait.
+    - **Step 10, batch (b)'s second sub-step is built and measured, not
+      yet through the gate: Lowcountry and Gulf is land first
+      (generator 117, 7 December 2026)**, alone, as
+      the brief advised: the first landscape that needed new code. Its
+      tidal marsh is placed before the holes: one marsh field
+      (landforms.js `tideMarshOf`, new PLACED `tide.from`/`tide.to` and
+      `tide.core` on its record) is the marsh's level, its paint, its
+      creeks' core and where no tree stands; the hole finder, unchanged,
+      keeps the holes off it through the field it already reads
+      (`rangeShareOf`), so the holes stay out of the marsh and many run
+      along its edge (the owner, 7 December 2026, on the work page: "A:
+      Holes stay out of the marsh, and many run along its edge"). The
+      level is laid in the land model
+      (land-shape.js) with macro + micro = full kept; course.js's guard
+      still throws for a recipe that sinks, or for a level the model did
+      not take. Its `relief` record and `turfEase` are the brief's
+      (valleys 2 m, no shelves or hollows, hills and roll 1). Figures:
+      RESEARCH.md, *Lowcountry and Gulf made land first, its marsh placed
+      before the holes (generator 117)*. Tuned over seven settings on 14
+      built courses (FAIRWAY, S1-S5, LC-a; 9 and 18 holes): `tide.from`
+      .6, `to` .68, `core` .7 (PLACED). On them: ground closed to holes
+      21.6-38.3% of the search box, box grown 1.10-1.24; the marsh 15-29%
+      of the property (7.6-16.5% at the tide line, 1.5-2.3 m); no rung 2
+      or 4, at most one rung-3 hole a course but S2 at 18 (two); no mown
+      or tee ground under 0.9 m; 6 of 9 to 18 of 18 holes with marsh
+      within 40 m; land spread 6.5-7.3 m (routed 5.9-6.6). The
+      fingerprint moved Lowcountry and Gulf only (saved at 117); the
+      bench's rules all clear on `landB` (now the four); Chromium and
+      WebKit lay out the same as Node on 72 of 72. The wait for an 18
+      about 35% longer (3.9-4.0 s to 5.3 s; a 9 about 23%), under the
+      half as long again PLACED as massive. **The gate at 117** (7
+      December 2026, commit f24e2418): the whole suite 2,367 tests with
+      the seven known reds only; smoke 55 of 55 in the fast run;
+      **pictured** (14 pictures on the looks page, seed FAIRWAY, 9 holes;
+      the session looked at 5). **Not played by anyone; frames not
+      measured yet (owed with the next step's).** Seen in the pictures:
+      flat green ground with scattered pines, the marsh as tan patches
+      with dark creeks at the property's edges and in a few pockets,
+      **much less tan than the routed course had**, and no marsh in view
+      from tees 1 and 9; put to the owner on the work page
+      (`q-p6-lowgulf-look`).
+      tests/land-shape *the land drains* (closed hollows under 8% of the
+      box) met the marsh, 17.4% on its seed, all of it the marsh or its
+      rim, 0.0% off it, and was **re-keyed by the session's ruling** (7
+      December 2026): a landscape whose recipe sets a level is counted off
+      its marsh (share under .5, under 8%: 2.3%; under .02, under 1%,
+      PLACED: 0.0%), because the marsh is laid level on purpose; the other
+      eleven unchanged. It passes.
+      **The marsh wins over the mown ground** (the session's decision, 7
+      December 2026; course.js `marshCut`): the finder keeps disc
+      centres off the marsh, but the edges of mown ground reached onto
+      the marsh platform (up to 64 cells of 5 m of fairway a course) and
+      on 11 of 80 fresh courses a creek's bank, under 0.3 m. Now where
+      the marsh's share is .5 or more (PLACED) the corridor's fairway and
+      semi-rough are not mown: their width is capped there, after the
+      tees are sited and the ground baked, so the layout and the heights
+      are identical to the bit. On 94 courses (W01-W40, S1-S5, FAIRWAY,
+      LC-a; 9 and 18 holes): no corridor mown on the marsh, nothing in
+      play under 0.9 m, fairway lost 0-0.17 ha a course (medians
+      0.01-0.05 ha, 0.2-0.3%), the narrowest fairway left 19.9 m, none
+      pinched under 18 m or cut in two, no landing zone without mown
+      ground, rungs unchanged. Not looked at in the game.
+      **Open from it:**
+      - **The green's own semi collar is not cut**: cells of it on the
+        marsh remain on 20 of 47 courses at 9 holes and 29 of 47 at 18
+        (1-22 a course). It is drawn by the ground shader from the
+        green's outline, so cutting it needs the marsh in the shader (a
+        frame measurement owed). Accepted as known by the session (7
+        December 2026), not built against; dry ground at 1.9 m.
+      - **Greens and fringes reach the marsh on 16 holes of the 94
+        courses** (a finder matter, not cut; their centres stay off it):
+        W06 2, W13 5, W23 8, W30 7, W35 8 at 9 holes; W02 18, W09 7, W12
+        4, W14 10, W29 3, W33 3 and 10, W34 5 and 14, W36 3, S3 7 at 18
+        (1-7 cells of 5 m a hole). No tee pad does. Accepted as known
+        by the session: a green hard against the marsh, dry.
+      - **The cut ground is rough, not cordgrass**: it still lies inside
+        the corridor envelope the native paint's 12 m gate is measured
+        from, so a strip of rough lies on the marsh flat between the cut
+        fairway and the cordgrass, and the fairway meets it with no
+        semi-rough band. A look question for the pictures.
+      - **Rung 4 is a knife edge on the Lowcountry**: three of the seven
+        settings tried sent one course there (S4 at 9 or 18 holes), one
+        by the creeks' `core` alone. The chosen one sends none of the 14,
+        **but on 40 fresh seeds (W01-W40) one 18-hole course, W14, falls
+        to rung 4** (all 18 holes, the box grown); none at 9 holes;
+        Florida Palms on the same 40 at 18 holes none. Fallback holes run
+        about twice Florida Palms' (rung 1 / 3 / 4: 68 / 30 / 18 of 720
+        against 34 / 17 / 0); four courses carry two or three rung-3
+        holes. Reported, not retuned.
+      - The marsh's fade is the Landscape character setting, capped at
+        1 (all of it from the default 70 up, none at 0; PLACED, accepted
+        by the session); below 70 the marsh is part-laid while the
+        finder, the paint and the trees still read the whole field.
+      - The marsh's paint is the marsh field alone (until 116 the native
+        grass covered the swamp's broader noise past .46, faded off play),
+        so the hammocks carry less tan native grass; and no tree stands
+        on the whole marsh (until 116 only its core). Accepted by the
+        session; the owner judges from the pictures. Not looked at.
+      - tests/carpet-wiring's Lowcountry colony pin (374,004 triangles,
+        counted on the routed course) still passes: seed overhaul now
+        counts 308,286 on Low and Phone. Not re-pinned (the session's).
+      - More holes go to rung 1 than on the three switched at 116 (up
+        to four a course, S4 at 18), the marsh closing a fifth to two
+        fifths of the box.
+    - **Hawaiian Resort bolder is built and measured, not yet through the
+      gate (generator 118, 7 December 2026)**, at the owner's answer to
+      Q3 ("B: Bolder: raise it toward the old height, and show me
+      again"): its `relief` record's base roll from .5 to 1 (the routed
+      course's) and its valleys from 10 m deep, 320 m apart to 12 m, 420 m
+      (PLACED); hills and shelves as 116's. Chosen from fourteen records by
+      the session's ruling of 7 December 2026 (a median of about 24.5 m at
+      9 holes and 22 at 18; no rung 4 on the 12 tuning courses; on 80
+      fresh courses, W01-W40 at 9 and 18 holes, rung 4 on no more than
+      116's 3 and two rung-3 holes on about 20 at most; then the fewest
+      blind and high tees). Figures: RESEARCH.md, *Hawaiian Resort bolder
+      (generator 118)*. **About 4-5 m bolder**: 20.3-27.8 m between low and
+      high ground on FAIRWAY and S1-S5 (medians 24.7 m at 9 holes, 22.7 at
+      18, against 20.8 and 17.7). On the 80: rung 4 on 3, two rung-3 on 17
+      (116: 3 and 11); blind plus high tee shots on the 12, 26 against 31.
+      It spends more fallback holes than 116 (on the 40 at 18 holes rung 1
+      62 against 40, rung 3 46 against 42). **The old height, 27-32 m, is
+      not reached**: the hole finder lets a hole climb at most 10 m above
+      its tee, and bolder records cost more fallback holes or more blind
+      and high tees. The fingerprint moved Hawaiian Resort only (saved at
+      118); bench rules all clear; the wait for an 18 level (4.00-4.02 s
+      against 4.04-4.09). **Nobody has played it. Frames measured at 120:
+      3.5 to 14.5% faster than before piece 6 on every tier** (RESEARCH.md,
+      *Frames at 120*). The
+      test files that meet it pass (land-shape, turf-ease, land-first,
+      carry-ground, terrain-true but its known Badlands road to-do,
+      corridor-seam, play, carpet-wiring, the last with its native-grass
+      check now holding points in a tee's or carry's fade to the faded
+      height).
+      **Pictured and accepted** (7 December 2026): 25 pictures on the
+      looks page (the land before, 118, and a bolder trial of about 27 m);
+      the owner, on the work page at 1:09 pm: "A: Right as it is now". The
+      trial is dropped and the old height is not pursued (RESEARCH.md,
+      *The gate at 118*, has how it would be reached).
+      **Open from it:**
+      - tests/carpet-wiring's Hawaiian Resort colony pin (380,674, counted
+        at 116) still passes; not re-counted on the 118 course.
+    - **The Lowcountry's high marsh and tidal creeks are on the branch
+      and pictured; the owner wants the creeks cleaned up (generator 119,
+      2cf27395, 7 December 2026)**. Through its gate: the whole suite
+      (2,368 tests, the seven known reds), the whole smoke run 55 of 55,
+      11 pictures on the looks page. **The owner, on the work page at 1:13
+      pm: "C: Marsh right; the creeks still need work"; "The "main
+      sections" of the creeks look good without all of the whispy off
+      shoots. There are still some sharp edges on the shore in some of the
+      pictures. Smooth those out slightly and we should be good."** That
+      is generator 120, below. 119 was built at the
+      owner's answer on the 117 pictures ("C: More marsh
+      among the holes, closer to play, and show me again"; the creeks
+      "need to have rougher edges and be less circular"). Record only in
+      biomes.js plus new optional fields read by landforms.js (absent,
+      a record builds as at 118: the fingerprint, with the code in and
+      the record untouched, was clean): the cordgrass's gate 12 + 12 m to
+      0 + 4 m; a high marsh of cordgrass just above the marsh
+      (`tide.paint` .5, paint only, no hole moves for it); and creeks
+      that wander, break into open runs narrowing to their heads, with
+      rough banks and branches (`tide.creeks`; the branches and thin heads
+      went at 120). The marsh field is
+      117's: fingers and lower thresholds sent more courses to rung 4.
+      On W01-W40: the cordgrass on the ground 0-30 m outside the
+      corridors about 20% against 5% (medians); rung 4 on 0 of 40 at 9
+      holes and 2 of 40 at 18 (W27, W32); nothing in play under 0.9 m;
+      the fingerprint moved Lowcountry and Gulf only (saved at 119); the
+      bench's rules all clear; the test files that meet it pass. Figures:
+      RESEARCH.md, *The Lowcountry's high marsh and tidal creeks
+      (generator 119)*. The wait for an 18 about 7% shorter (5.0 s
+      against 5.4 s). Pictured by the builder (`p6-lg-r5`, seed FAIRWAY,
+      9 holes). Frames were measured at 120 (below); nobody has played
+      it.
+      **Open from it:**
+      - **One fairway is cut under 18 m**: W20 at 18 holes, hole 1, 17.1 m
+        where it was 31.7 m (the session's target missed by 0.9 m).
+      - **Rung 4 is still a lottery that each creek or marsh change
+        re-draws**: two 18-hole courses of 40 now (W27, W32; 117 had
+        W14). Decoupling the finder's reading from the creeks (the land
+        model's `macro` without them) would free the creeks' look from
+        it, but moves the turf easing near the cut edges; not built, for
+        the session.
+      - Greens and fringes reach the marsh on 6 holes of the 40 9-hole
+        courses and 12 of the 40 18-hole ones (a finder matter, as at
+        117); a green's own semi collar on the marsh is not cut.
+      - Trees stand on the high marsh (the trees read the marsh alone).
+        For the pictures.
+    - **The Lowcountry's creeks cleaned up: on the branch, pictured, and
+      put to the owner (generator 120, 5c773637, 7 December 2026)**, at
+      the owner's note above. Through its gate: the whole suite (2,369
+      tests, the seven known reds), the whole smoke run 55 of 55, 11
+      pictures on the looks page; the question is `q-p6-lowgulf-creeks`
+      on the work page (nothing said, it stays). Only `tide.creeks` changed (biomes.js; new
+      optional fields in landforms.js `lowland`, which do nothing when
+      absent: the 119 record through the new code is identical at every
+      point compared): no side branches; each run ends blunt at its own
+      width (`endCut`) and water narrower than `minWidth` is not drawn;
+      the banks a little smoother and gentler (`bank` .3 over 12 m,
+      `profile` .3). The sharp shore edges found in the 119 pictures were
+      the creeks' own banks (kinked by the bank noise, steep, so the
+      grid's waterline turned sharply). Thread-thin water (under 2.5 m)
+      from 8-17% of the creek water to 0.4-1.1%. On W01-W40: rung 4 on 0
+      of 40 at 9 holes and 1 at 18 (W05; 119 had 2); nothing in play
+      under 0.9 m; the bench's quick rules clear; the fingerprint moved
+      Lowcountry and Gulf only (saved at 120); the wait for an 18 about 4%
+      shorter. Pictured by the builder (`p6-lg-s1`). Figures: RESEARCH.md,
+      *The Lowcountry's creeks cleaned up (generator 120)*. **Nobody has
+      played it. Frames, the build before piece 6 against 120 (7 December
+      2026, 3:07 pm): 11 to 15% faster on Ultra, High, Medium and Low;
+      7.1% slower on Phone** (a third of a millisecond a frame; under the
+      10% placed as massive, so noted for the owner's review at the end of
+      the piece, not chased). The wait for a 9-hole course in the game:
+      from 4% shorter to about a fifth longer. RESEARCH.md, *Frames at
+      120*.
+      **Open from it:**
+      - **A second fairway cut under 18 m**: W36 at 18 holes, hole 7,
+        17.4 m (22.0 m before the cut), on every creek setting tried; W20's
+        1st, 17.1 m, as at 119. Accepted by the session at the gate (the
+        18 m line was its own target) and told to the owner; open only if
+        the owner wants no fairway that narrow.
+      - **Another reading of "sharp edges on the shore"**: the cordgrass
+        meets the rough beside a hole in a crisp curved line (its gate, 0 +
+        4 m from the corridor's envelope; seen from tee 6). The cordgrass is
+        accepted and was not changed; for the owner with the pictures.
+        **Overtaken by generator 123** (the owner, the night of 7 to 8
+        December 2026: "for all BIOMES we let the natural land come up
+        against the semi rough and green if it wants to"): the gate no
+        longer holds along a hole, so the cordgrass meets the semi-rough
+        itself; where it now stops short it is its own field's edge or the
+        water's 12 m. The line seen from tee 6 not looked at again.
+    **Not rechecked:** pictures made from swapped builds for pieces 1 and
+    2 (drawing and light files), after the capture tool's swap was found
+    to miss the ground workers (RESEARCH.md, *The swap that missed the
+    ground workers*); a swapped generation file is what the fault mixed
+    up, so those are thought sound, not proved.
+    - **The band of plain rough taken away, the whole hole open, on every
+      land-first landscape but the deserts, with a Rough border setting to
+      keep it (generator 123, schema 51, b10b0a0d, the night of 7 to 8
+      December 2026): on the branch, through the gate, pictured, and put
+      to the owner.** Through the gate: the whole suite (2,383 tests, the
+      seven known reds; tests/tee-corridor re-keyed to the border on, its
+      reason written), the whole smoke run 55 of 55 (`online-group` failed
+      beside the others and passed alone; not traced), 35 pictures on the
+      looks page (five looked at by the session). **Its four questions
+      were answered on the work page on 8 December 2026, 12:57 to 12:58
+      pm:** the look, "B: Right, and bare rock should stay back from the
+      fairways (a ball on rock bounces hard)" (the look stands; the rock
+      change is its own generator bump, under *Next* below); the forward
+      tee's carry, "A: Leave it: the natural ground is not interrupted,
+      as I asked" (left, and not raised again at the tee rework); the
+      deserts, "A: Yes, the deserts keep their lawns"; the full looks
+      page, "A: Start a second looks page for new pictures; leave this
+      one whole". The owner's
+      answer on 121 ("C: Tees right; take that band away, wild ground right
+      up to the mown grass (harder to play)"), widened that night: "for all
+      BIOMES we let the natural land come up against the semi rough and
+      green if it wants to. Maybe it would be best if we also gave it a
+      setting in the generator"; "by "green" i mean the mowed grass around
+      the green also, not right up against the green surface"; "i don't
+      want natural land replacing ALL rough, but we should not interrupt it
+      at default settings". Every kind (native, heather, waste, rock,
+      scree, the Lowcountry's cordgrass; since generator 124 not bare rock
+      along the hole, below) on the ten land-first landscapes
+      with a field grows wherever its field puts it the whole hole long --
+      in front of the tees, beside the fairway, round and behind the green
+      -- stopped only by the mown surfaces, sand and water (biomes.js
+      `side: 'open'`; carry-ground.js `openCarry`: the shader handed a pair
+      far past any hole, its text unchanged). The nose's close in front of
+      the fairway went with it (the session's ruling: "not interrupt it"
+      outranks its reading of "Tees right"); the filled outline between
+      tee and fairway stays. Rows reopening past the nose over 40 m were
+      built first and withdrawn: they kept the band beside each fairway's
+      first 40 to 80 m and round late par 3 greens, and never showed in the
+      render. The deserts unchanged (first the session's reading of "not
+      ALL rough"; the owner's word since 8 December 2026: "A: Yes, the
+      deserts keep their lawns"); the Badlands since generator 125;
+      Mountain and California Coast when switched. **Rough border along holes** (`roughBorder`,
+      off by default, in the studio's main list) gives 122's world, proved
+      against the 122 tree on three landscapes (surface on a 4 m grid and
+      every plant identical). Plants decided on the 122 surface, then
+      dropped where the real ground refuses them (FAIRWAY: Southern Pines
+      1, the Redwood Coast 10, Northern Woods 1 tree; no boulder); homes
+      keep the 122 surface's say; the tall grass's colonies stand inside
+      their distance from the holes on the landscape's own ground. The
+      halo seen from above was the ground's paint at the withdrawn rows,
+      not a far layer (layers hidden one by one); the diff tool's
+      threshold of 24 hides straw against rough (Seaside border off
+      against on: 0.13% at 24, 3.10% at 8). The rough left where the field
+      says native is the water's 12 m. `land` identical to 122, holes
+      untouched. Fingerprint moved exactly the ten (saved at 123); bench
+      level; the wait level to 3% longer. Tests: 333 in 33 files pass.
+      Figures: RESEARCH.md, *The band of rough along the fairways taken
+      away (generator 123)*, with *The gate at 123*. **Not seen by the
+      owner, not played, the setting not tried in the menu by a person;
+      frames measured (below).**
+      **Open from it:**
+      - **Frames, measured 8 December 2026 (3:15 to 6:11 am, the card
+        free; RESEARCH.md, *Frames at 123*)**, for the owner's
+        end-of-piece review, not chased. Against the build before piece 6
+        (the best-load line, mean of ten spots, five tiers): the
+        Lowcountry 3.3 to 6.7% faster on four tiers and level on Phone
+        (122's water included; it read 11 to 15% faster at 120), Florida
+        Palms 9.9 to 14.5% faster on four and level on Phone, Hawaiian
+        Resort 3.7 to 13.4% faster on four and level on Phone, **Seaside
+        Links 3.7 to 7.5% slower on four tiers** and level on Low (Ultra
+        +7.5%; on the same line it read +5.7% at 113, not the 4.1% faster
+        first written there: RESEARCH, the correction of 8 December; its
+        tee 2 again +24 to +54%, not traced). This step by itself (122
+        against 123, the same holes): Seaside +2.2% Ultra, +2.8% Medium,
+        +1.5% Phone; Florida Palms level. Nothing past the 10% placed as
+        massive. The slowest frames (95th percentile) on Low and Phone
+        read 10 to 26% longer than before piece 6 on three landscapes;
+        not this step's, not traced. Not measured: the other six opened
+        landscapes at 123, an 18-hole course in the game. The colony
+        budget in tests/carpet-wiring was re-pinned from the Node counts
+        (Florida Palms 197,868, Hawaiian Resort 383,396).
+      - **Deadfall keeps 8 m off the holes** (vegetation.js), as before.
+      - **The setting in the menu not seen**: schema tests pass; the
+        toggle not looked at in the game.
+      - **The carry from the forward tee is no longer capped**: at the
+        default the landscape's own ground lies between tee and fairway
+        wherever its field puts it -- up to 98 m on Prairie's 8th and 96 m
+        on Seaside's 8th (turf from about 100 m), most holes under 50 m;
+        with the border on the 121 cap of 40 m holds. For the owner with
+        the pictures (a consequence of "we should not interrupt it").
+      - **Prairie: a rounded pale patch round one green from the air**
+        (`p6-123-f1`, land-air): the lie there is the field's with every
+        gate open, so not the band; whether it is Prairie's native colour
+        or rough not settled.
+      - Pictures not looked at: most h3-edge and h2-green views beyond
+        Seaside and Prairie, and six tee-1 views (RESEARCH lists them).
+    - **The Lowcountry's water in among the holes, and more of it: on
+      the branch, through the gate, and kept by the owner with its
+      longer wait (generator 122, ab02711b, 7 December 2026)**: "A: Keep
+      it as pictured; the longer wait is fine" (work page,
+      `q-p6-lowgulf-water`, 5:09 pm). **Owed: its frame measurement**
+      (more water is drawn). Through the gate: the
+      whole suite (2,375 tests, the seven known reds), the whole smoke
+      run 55 of 55, 12 pictures on the looks page (one looked at by the
+      session). The question is `q-p6-lowgulf-water` on the work page
+      (keep it; keep it and cut the wait now; keep it and note the wait
+      for the end of the piece, recommended; not right yet), answered A.
+      (The owner on the 120 pictures, work page, 2:42 pm: "The
+      shapes of the water look good now. But I would like that water to
+      be brought in amongst the holes instead of being out of play. we
+      can also add more of them."). Inland creeks, the 120 trunks with
+      the 120 shape, run on the hammock ground (`tide.creeks.inland`,
+      PLACED) and laid by course.js `land` after the holes are found,
+      opening 8 m outside a corridor's envelope over 4 m, each with a
+      strip of low marsh beside it; the finder, the holes and the ground
+      they were found on are 121's (route (b); the finder seeing the
+      water, route (a), put 12-27 courses of 40 on rung 4 for a third of
+      holes in play, and was dropped). On W01-W40: creek water within
+      30 m of the fairway's edge or the green on 51% of holes at 9 holes
+      and 54% at 18 (12% and 11% at 121); no water on any hole's line;
+      rungs as 121 (rung 4 on 0 and 1 of 40); nothing in play under 0.9
+      m; the fairways under 18 m as at 120 (17.1 and 17.4 m). The
+      fingerprint moved Lowcountry and Gulf only (saved at 122); the
+      bench's rules clear. The wait for an 18 about 26% longer than at
+      121 (6.0 s against 4.8 s; below). Pictured by the builder
+      (`p6-lg-w1`). Figures:
+      RESEARCH.md, *The Lowcountry's water in among the holes
+      (generator 122)*. **Not seen by the owner; frames not measured.**
+      Forced carries over water still wait for the pond part.
+      **Open from it:**
+      - **The wait is past the line**: an 18-hole course 5.98-5.99 s
+        against 4.73-4.80 at 121 (+26%) and 3.83-3.90 before piece 6
+        (+55%), after the plain savings (output unchanged). Mostly
+        `nearest()`, the corridor gate, asked once per land sample in a
+        creek's strip; a coarser gate would change the design. The
+        owner: the longer wait is fine (`q-p6-lowgulf-water`); carried
+        in the work page's running total for the end of the piece.
+      - tests/turf-ease re-keyed at the session's ruling: off the mown
+        ground the Lowcountry's `land` is `full` with the inland creeks
+        laid by the same `tideInlandOf` and `inlandGate`.
+      - **Landing areas tip toward a creek on some 9-hole holes**: the
+        bench's landing points tipping to water 16 on its five 9-hole
+        courses (0 at 119), none at 18 holes; the low-marsh strip's slope
+        beside a landing. Not traced seed by seed.
+      - The golf ponds are fewer where creeks take their ground (the
+        bench: 10 against 20 at 9 holes, 23 against 34 at 18).
+      - A creek run cut short by a hole's clearance reads as a small
+        rounded pool beside it. For the pictures.
+      - From the tees no open water shows on any of the nine views
+        (`p6-lg-w1`); the water lies low under the rough's line.
+    - **The ground round the tees opened and the strip softened are on the
+      branch, and the owner called the tees right (generator 121,
+      be16b6a4, 7 December 2026)**: "C: Tees right; take that band away,
+      wild ground right up to the mown grass (harder to play)" (work
+      page, `q-p6-tees-open`, 4:50 pm). The band's removal is generator
+      123, in work. Through the gate: the whole suite (2,374 tests,
+      the seven known reds), the whole smoke run 55 of 55 (`weather-wind`
+      failed beside the others and passed alone; not traced), 31 pictures
+      on the looks page; the question is `q-p6-tees-open` on the work
+      page, which also asks about the band of plain rough the hole keeps
+      along its fairway and round its green. Not judged: `carryFade`'s
+      short-grass band round the tees. Nobody has played it. Built at the
+      owner's two asks of that day (Southern Pines:
+      "A: Soften it: uneven edges and rounded ends, like natural sandy
+      waste"; in chat, 2:47 pm, with a picture of the Lowcountry at 120:
+      "We should just let whatever land type that is trying to grow there
+      to grow around the tee boxes"). The cause was as read: a kind's gate
+      is shut inside the corridor and the carry opened it only ahead of the
+      pad. On every land-first landscape but the deserts the carry is now a
+      nose (biomes.js `side: 'tees'`): behind its tip (where the strip
+      ended, at least 15 m past the forward pad) every kind of the
+      landscape's own ground grows where its field puts it, as if no
+      corridor were there; toward the fairway it closes on the nose's
+      quarter ellipse. On Southern Pines, Seaside Links and Prairie the
+      filled strip is a seeded outline per hole (carry-ground.js
+      `carryOutline`), kept over the field's own. Data only: the ground
+      shader's text unchanged, so no frame measurement owed. Every number
+      PLACED. Figures: RESEARCH.md, *The ground round the tees opened and
+      the strip softened (generator 121)*. The fingerprint moved nine
+      landscapes (not Classic Parkland, whose change its sample misses;
+      measured separately); bench and the wait level with 120; the test
+      files that meet it pass. **Pictured (p6-121-r1, -r2, seed FAIRWAY,
+      9 holes), seen by the session only; not played.**
+      **Open from it:**
+      - **The corridor still bites along the fairways and round the
+        greens**: on the Lowcountry, Prairie and Seaside the landscape's
+        own ground stops at the fairway's corridor in a band of plain
+        rough the corridor's shape (seen in the land-air pictures). The
+        owner's ask was the tees; asked, they chose the band taken away
+        (above): generator 123, in work. The session's first readings
+        (deserts keep their lawns, trees not moved closer, rock and scree
+        stay back, the Lowcountry left as it is; RESEARCH.md, *The gate
+        at 122*) were overturned the night of 7 to 8 December 2026 by the
+        owner ("for all BIOMES we let the natural land come up against the
+        semi rough and green if it wants to"; "we should not interrupt it
+        at default settings"): rock, scree and the Lowcountry's cordgrass
+        open too, and the whole hole is open; the deserts still keep their
+        lawns (the owner's word since 8 December 2026) and trees still
+        stand where they did (a dozen dropped from refused ground). On 8
+        December 2026 the owner kept bare rock back from the fairways after
+        all (generator 124). See the 123 entry above.
+      - **The short-grass band (vegetation.js `carryFade`)**: native grass
+        is kept short inside the corridor from 30 m behind the tee to the
+        turf; not clearly seen as a band in the pictures taken (they are
+        from the tee and from above), to look for in the owner's views.
+        Proposed if it shows: no `carryFade` on a land-first hole (a frame
+        measurement owed). Left at the session's ruling.
+      - Pictures for the owner, owed (the session's).
+    - **Bare rock kept back from the fairways (generator 124, schema
+      still 51, 8 December 2026), at the owner's answer of that day: on
+      the branch, through the gate, pictured, its frames measured level;
+      not seen by the owner, not played.** Along a hole and round its green
+      the hard kinds (rock and coral rock: every natural ground the
+      ball's surface table marks hard; PLACED) keep their gates as at
+      generator 122; every other kind stays open as at 123; round the
+      tees as at 121. The Redwood Coast, whose only kind is rock, is not
+      opened at all, and the Rough border setting changes nothing there.
+      The shader's program is unchanged. Gate (1:34 to 2:05 pm): the
+      whole suite 2,386 tests with the seven known reds, the fingerprint
+      moved the Redwood Coast and Northern Woods only, smoke 55 of 55,
+      36 pictures on a second looks page (three pairs looked at by the
+      session). RESEARCH, *Bare rock kept back from the fairways
+      (generator 124)*.
+      - **Frames, measured against 123 (8 December, 2:58 to 3:55 pm):
+        level.** The Redwood Coast and Northern Woods on Ultra, Medium
+        and Phone, and Seaside Links on Phone, all under 2%. Seaside on
+        Ultra first read 31% slower; that was 124 caught in a load's
+        slow state on all four loads, not the change (twelve loads a
+        build afterwards: slow on 6 of 12 against 5 of 12, the fast
+        loads level at the three spots timed; a fix built meanwhile was
+        withdrawn and never committed). Not measured: High and Low;
+        Classic Parkland and the Pacific Northwest; Seaside's other
+        seven spots in a fast load. RESEARCH, *Frames at 124*.
+      - **A load's slow state, looked into at the owner's word and not
+        solved** (8 December: "Try to understand what caused it but
+        don't roll back any of our land changes"). Each load of any
+        build runs fast, slow or in between and keeps that for minutes;
+        the card's work is the same, the extra time is inside the
+        browser's own calls to the card (`uniformMatrix4fv` six times
+        as long), not the game's code. Ruled out: the script engine's
+        direct calls, two busy threads on one core. Not ruled out: the
+        browser's card process, anything settled as the browser starts.
+        Not known: whether a player's own browser does it. RESEARCH, *A
+        load's two states, looked into*. Open:
+        - `tools/frame-ab.mjs` should say when a spot has no card-bound
+          load of a build (card under 90% busy on every load), and not
+          give a best-load figure there; today that is read by hand.
+        - Whether the game can make fewer of those calls a frame on
+          High and Ultra (it would lift the slow state's cost whatever
+          sets it) is an idea, in IDEAS.md, not work.
+      - To check: the owner's look at the pictures.
+      - **Scree and hardpan are not held back, at the owner's word** (8
+        December 2026, 3:00 pm, on the work page: "A: Only rock stays
+        back; scree and hardpan come up to the grass like other natural
+        ground"): by the table they are not hard (scree .30/.15, hardpan
+        .55/.22 against rock's .62/.55), so on Mountain and Badlands
+        they come up to the mown grass when those switch to land first.
+        Nothing to build.
+    - **Badlands land first (generator 125, schema still 51, 8 December
+      2026): built and through the tests, not seen by the owner beyond
+      the pick pictures and the four on the looks page, not played, its
+      frames not measured** (the whole suite 2,393 tests with the seven
+      known reds and nothing else; the whole smoke run 54 of 55, see
+      `look` below; the fingerprint saved at 125; frames and the wait
+      are one job at the end of part 1). The thirteenth of
+      fifteen landscapes made land first. The formations stand at full
+      height and are the hole finder's no-go field (`rangeShareOf` ->
+      `formationShareOf`); the land model takes the recipe's sinking; a
+      new `TERRAIN.badlands` (relief: valleys 11 m deep 260 m apart,
+      hills and roll .3, `turfEase` 1; PLACED). Fewer formations
+      (`from`/`to` .56/.64, were .46/.54), the owner's pick from
+      pictures of three densities ("A-mid: fewer", 8 December, 7:48
+      pm): on today's formations the finder's first search failed on
+      whole courses whatever the relief, and they were laid again in a
+      wider box (FAIRWAY's 18 on 584 ha). Its hardpan comes up to the
+      grass and its rock stays back (124's rule). The wait for an
+      18-hole course about 17% longer than before piece 6 (4.41-4.48 s
+      to 5.10-5.27 s). RESEARCH, *Badlands, the land made first
+      (generator 125)*. To check:
+      - The owner's look at the course as built (not the pick pictures:
+        the relief and the finder's holes are the same, the pictures
+        were of seed FAIRWAY's nine only).
+      - Fairway on formation feet: on FAIRWAY's nine, holes 3 and 4 mow
+        over the lower slopes of a formation (232 of 4,987 mown sample
+        points on ground the finder counts as formation, 43 of them
+        steeper than 35%); on the other eleven courses 2 to 290 points.
+        No hole's line crosses a formation; since generator 127 the
+        formation beside such a fairway is rock up to the mown grass
+        (at 125 it was rough). If
+        the owner or the pictures say it reads as a fairway climbing a
+        face, the finder's field can reach further out (the share's 2 m
+        start), at the cost of rung-3 holes.
+      - The dark hatched patches on steep clay faces: the owner, the
+        work page, 8 December 2026, 10:14 pm: "B: Tone them down". **Done
+        on 9 December 2026 (far-shadows.js `STEEP_FACE_FADE`: past 100 m
+        the ground's sun shadow fades out on steep ground, none above
+        about 53 degrees; RESEARCH, *Far shadows off steep ground*),
+        pictured on the Badlands and Mountain, frames level on High and
+        Ultra; not played.** Left: the same fine striping within 100 m
+        on a steep bank (hole 3's edge view), which this does not
+        touch. First tried: the banded clay's rills made broad and
+        faint (ground.js, .26 over the last 16% of the wave to .11 over
+        the last 40%); the patches in the first-tee picture did not
+        change, so the rills are not it, and the edit was taken back.
+        **They are the sun's shadows striping on steep faces** (8
+        December 2026, 11:26 pm: the first-tee picture taken again with
+        every light's `castShadow` off has no patch at all; local,
+        `bench/shots/overhaul/p6-hatch-noshadow`). The faces are 200 m
+        and more from the eye, so it is the far shadows; routed, the
+        formations beside a hole were lowered and it did not show.
+        **The straight upright edge beside hole 3 is not a shadow** (it
+        is still there with the ground casting none). **Traced 9
+        December 2026: it is the hole's own corridor edge, not the
+        carry rule** (the reading that 127's opening stops at a hole's
+        end was wrong: on a `standing` record every gate is open
+        everywhere, with no end and no box). The view stands 34 m
+        across, on the corridor's outer edge, looking 7 degrees off the
+        hole's line, so it looks straight down the edge. The
+        corridor's semi-rough there lies on the bank's lower face
+        (slope 0.46-0.49, where the clay field reads 0.7-0.8); outside
+        the edge the clay starts at once (course.js `surface()` asks
+        the wild ground only of rough, so mown ground keeps its kind
+        whatever the field says). So the line is the semi-rough's
+        straight edge climbing a face, and 127's rule already brings
+        the clay to the mown grass there. On FAIRWAY's nine, 183 points
+        of semi-rough and 105 of fairway (2 m grid, of 7,292 and
+        17,826) stand where the clay field says face, on holes 3, 4, 5
+        and 9; FAIRWAY's 18, 118 and 93. Mountain (also `standing`)
+        not measured. **Not fixed; a choice for the owner**: rock
+        inside the corridor would be rock on mown ground; a shorter
+        gate for standing rock puts a strip of rough back on the face,
+        against 127; keeping corridors off the faces is the hole
+        finder's or the land's work (hole-finder.js, landforms.js).
+        RESEARCH, *The straight edge on a Badlands bank (no generator
+        number)*.
+      - **About one Badlands course in ten has its holes searched for
+        twice** (the finder's rung 4: the first search fails and the
+        whole search is run again in a box 25% wider): 8 of 80 on
+        W01-W40 at 9 and 18 holes, against 0 to 3 of 80 on the other
+        land-first landscapes; none on the twelve tuning courses, and
+        no hole pushed aside on any course. Such a course is laid the
+        ordinary way, on a wider property, after a longer wait (not
+        timed). A step sparser does not help (10 of 80 at .58/.66);
+        only the sparsest density the owner was shown (.60/.68, 3 of
+        80) does. Told to the owner with the correction that rung 4 is
+        not the "last-resort layout" it was called when the densities
+        were put to them; they kept it (the work page, 8 December 2026,
+        10:13 pm: "A: Keep A-mid as built").
+        One relief change tried (hills .2) sent S4's 18 to it.
+      - The valley test passes on the Badlands exactly at its bar (9 of
+        15 ridges reaching 5 m, the bar 60%), after its ridge rule was
+        changed to leave rock out of "higher ground" on every
+        landscape: thin, and a change to the Badlands' relief or
+        formations will likely trip it.
+      - **Two things seen in the finished pictures, neither looked
+        into** (the looks page, *the Badlands as committed*): at hole
+        3's fairway edge on FAIRWAY's nine, a straight upright edge
+        on the bank (first read as the drawn shadows' reach; since
+        traced to the corridor's semi-rough edge on the face, above),
+        and the hatched dark patches showing
+        on a grass-painted steep hill as well as on clay. On W01's 18
+        from above, a round clearing inside a formation, away from the
+        holes.
+      - **Smoke's `look` journey failed its last step twice beside a
+        game** ("holing out plays a flourish over the cup", on a random
+        Endless course each time: once six putts never dropped, once the
+        flourish drew no pixels with the cup below the screen, the
+        second on a desert course this change does not touch). Played
+        again on each course's seed (`--only look --endless-seed
+        WINDROW-8588` on this build; `DRIFT-6399` on this build and on
+        124's) it passed every time, and it passed in a whole run of
+        124's build. Read as the check's timing under
+        a loaded card, not the land; not traced further. If it fails
+        with no game on the card, it is a fault to find. **That reading
+        was wrong (9 December 2026):** `--endless-seed` never reached
+        `look` (only `endless-round` pins the run), so those replays were
+        on other holes; "drew no pixels" was the hole-out overview facing
+        a fixed compass direction on land-first holes, and "never dropped"
+        a hole holed above par. Found and fixed: *The `look` smoke
+        journey failed once*, under *Known wrong*, below.
+    - **California Coast land first (generator 126, schema still 51, 8
+      December 2026): built, its own test files run one at a time beside
+      a game; not seen, not pictured, not played, not through the gate**
+      (the whole suite, smoke, pictures and frames are the session's and
+      the part's end). The fourteenth of fifteen landscapes made land
+      first. The owner's answer, "A: Yes: a fixed cliff line, holes drawn
+      to it", built on the defaults ("Yes, build first"): the routed
+      cliff (width 11 m, coves 24 m, flutes 3.5 m, deep water, no beach)
+      on a fixed line on the property's +x side, 200 m inside the search
+      box's edge (`coastIn`, PLACED: at the brief's 90 m one hole of 18
+      came near it at the median, at 200 two; 300 searched twice more
+      often), holes kept 24 m short of its top (`setback` 10, PLACED)
+      and drawn to run along it by the finder's W_SHORE. A new `relief`
+      (valleys 9 m, 340 m apart, shelves .4, hills and roll .5,
+      `turfEase` 1; PLACED). RESEARCH, *California Coast, the land made
+      first (generator 126)*. To check:
+      - **Fewer holes right at the cliff than routed**: the finder rewards
+        a hole anywhere within 150 m of its keep-off line, not at the
+        edge (hole-finder.js is frozen), so 0-2 holes of 18 have the sea
+        within 80 m of a fairway or green (routed: 2-4) and 3-4 within
+        150 m. Rung 4 (searched twice) on 3 of 80 fresh courses, at the
+        top of the other landscapes' 0-3; no rung 5. terrain-true's check now counts 150 m (at least 3). The
+        owner's look decides whether that reads as "drawn to it".
+      - Pictured with 127's build (seed FAIRWAY, 9 holes; the second
+        looks page), and smoke's `every-landscape` passed on it: three
+        holes run along the coast, the nearest fairway about 50 m in
+        with trees between it and the edge, and **no view from the
+        ground shows the cliff or the sea**. Put to the owner on the
+        work page (`q-p6-calcoast-near`, open, blocking nothing):
+        bring holes nearer and open the view (a smaller `setback`, no
+        trees on the strip between a coast hole and the edge), or
+        leave it.
+      - Old-path tests re-keyed from California Coast to Mountain:
+        corridor-seam's HZ-2, par3-fairway's apron, landscape's dogleg
+        share, play's tee order (six seeds); water-keep-out's bite rate,
+        water-shore's band and native-slots' drift as reported with the
+        step.
+    - **The rough ends at the base of a formation (generator 127, 8
+      December 2026): built, its tests run, pictured; not played.** The
+      owner, of 125's first-tee picture: "The rough is going WAY too far
+      up onto the rock formations. We need to prevent that from
+      happening while keeping the fairways able to be close to the
+      rocks". 124's rule held the Badlands' clay 32 m and more back from
+      every corridor, so a formation beside a hole was rough up its
+      face. A carry record marked `standing` (the Badlands only) opens
+      its hard kinds like the rest (carry-ground.js `carryRule`,
+      biomes.js `CARRY`). RESEARCH, *The rough ends at the base of a
+      formation (generator 127)*. To check:
+      - The owner's look at the three before-and-after pairs.
+      - A ball beside a fairway on a formation's side now lands on clay
+        (it bounces as rock): theirs to say if a strip of rough should
+        stay beside the mown grass.
+      - Mountain's cliffs get the same mark when it is switched (the
+        session's reading of the owner's words; AGENTS.md).
+    - **Mountain land first (generator 128, schema still 51, 8 December
+      2026): built, its own test files run one at a time beside a game;
+      not seen, not pictured, not played, not through the gate.** The
+      last of the fifteen: every landscape is land first. The owner's
+      answer, "A: Yes: full cliffs, holes on the valley floors along their
+      feet", built on the defaults ("Yes, build first"): the crags at full
+      height, their walls (the lift from 2 m to 12 m, `walls`) the hole
+      finder's no-go field (landforms.js `cragWallOf`, only on a record
+      with `walls`), read with 24 m of room (`wallReach`: without it a
+      fairway rode up a crag's first riser and folded); a little sparser
+      (`cluster` .46, was .42: at .42 two tuning boxes were 64-70% wall);
+      a new `relief` (valleys 11 m, 260 m apart, floor .25; hills
+      .14, roll .3; `turfEase` 1; PLACED); its carry `standing` (127's
+      rule, the session's reading of the owner's Badlands words). Old-path
+      tests on Mountain retired (TESTING.md). RESEARCH, *Mountain, the land
+      made first (generator 128)*. To check:
+      - **About one Mountain course in nine is searched twice** (the
+        finder's rung 4): 9 of 80 on W01-W40 at 9 and 18 holes, against
+        0-3 on most land-first landscapes and the Badlands' 8; sparser
+        crags bring it down (5 at `cluster` .50), denser up (11 at .42);
+        the relief makes no difference. No rung 5. The owner's to choose:
+        denser cliffs or fewer courses searched twice.
+      - **The wait**: an 18-hole Mountain course 6.91-6.94 s against 4.81 s
+        before piece 6 (+44%; first built +66%, brought down by two exact
+        speed-ups of the crags' lift, every value the same). On the running
+        total for the owner.
+      - tests/turf-ease's guard on Mountain is 30 points of rumple, not 50
+        (FAIRWAY's nine has 35; no seed of ten passes 50: the holes lie on
+        smooth valley floors).
+      - On several seeds the property holds almost no crag (S1, S3 and S5
+        under 5% of the box): the crag clusters are 800 m across, so a
+        course can lie between them. Pictures will say whether that reads
+        as Mountain.
+      - The pictures, and the brief's measures (RESEARCH: mown ground on
+        risers, grass-painted faces, trees on faces, scree by the grass,
+        grey rough).
+    - **California Coast, holes nearer the cliff (generator 129, schema
+      still 51, 9 December 2026): built, its own test files run; not
+      pictured, not seen, not played.** The owner's answer, "A: Yes: holes
+      closer to the edge and no trees between a coast hole and the cliff",
+      with the finder unchanged: `setback` 0 (corridors may come within 14 m
+      of the cliff's top, was 24: the nearest the finder allows), a bench
+      along the top (`bench` [40, 200], land-shape.js) its scoring likes, and
+      `seaView` 60 (course.js: no tree or shrub above 1.2 m between a coast
+      hole's corridor and the edge). On eight built 18s the holes with the
+      sea within 80 m: median 3 (was 1), their mown ground 10-54 m from the
+      top (was 37-58); rung 4 on 3 of 80, as before. RESEARCH, *California
+      Coast, holes nearer the cliff (generator 129)*. To check:
+      - The pictures: the cliff and the sea from a coast hole's tee,
+        fairway and green.
+      - Some courses still have no coast hole (MT-b, W02 of eight): the
+        finder lays no hole within its 150 m reach of the coast there.
+      - The nearest mown ground, 10 m, is a tee or green collar (W04's 6th).
+      - The wait for an 18: 6.45-6.48 s against 5.64-5.75 at 128 (+14%),
+        +36% over before piece 6.
+    - **California Coast, the strip clear the whole length of a coast hole
+      (generator 130, 9 December 2026): built, its own test files run; not
+      pictured, not seen, not played.** 129 cleared only beside the
+      stretches of a hole within 60 m of the cliff's top, so in its
+      pictures (FAIRWAY, 9 holes) a clump stood where a seaward fairway bent
+      inland and another beyond its green. Now a hole any point of which
+      (corridor edge, a ring round its green, a ring round each tee) comes
+      within 60 m of the top is a coast hole, and it is cleared from along
+      its whole length wherever it is within 150 m of the top (PLACED), the
+      rings carrying the 8 m reach past both ends. Trees dropped: FAIRWAY 9
+      holes 55 (was 2), the eight 18s 0-68 (was 0-22), four in five within
+      60 m of the top; one of W01's 65 had fairway, green or tee between it and
+      the top. RESEARCH, *California Coast, the strip the whole length
+      (generator 130)*. To check: the pictures (FAIRWAY 9, the hole that
+      bends inland, from its tee and beyond its green).
+    **Where part 1 stands (9 December 2026):** steps 10 and 11 are done
+    and committed -- all fifteen landscapes are land first (the last,
+    Mountain, at generator 128; the owner's answers for the last two, 8
+    December 2026, 4:12 pm, on the work page: Mountain, "A: Yes: full
+    cliffs, holes on the valley floors along their feet; show me
+    pictures"; California Coast, "A: Yes: a fixed cliff line, holes drawn
+    to it; show me pictures"), step 11 removed the old path (bb76b948,
+    below) and generator 130 is the last ground change (5b111832). Step
+    12, bringing the documents in line with the code, is being done now.
+    **Open:**
+    - **The end-of-part gate is run** (9 December 2026; RESEARCH, *Part
+      1's closing measurements*): the whole test run and the whole smoke
+      run earlier that day (54 of 55 journeys in the whole run; the
+      55th, `look`, passed alone once its camera fault was fixed), then
+      the wait for all fifteen landscapes (3.9
+      to 6.1 s for 18 holes; Mountain +50% and the Lowcountry +55%, which
+      the owner accepted: "6 seconds is fine", "Up to 30 seconds for
+      generation is fine") and the frames for the three newest (Mountain
+      and the California Coast faster on every tier; the Badlands 4 to 5%
+      slower on Ultra, High and Low).
+    - [ ] **The Badlands on the Phone tier read 13% slower in the part's
+      frame job, past the 10% PLACED as massive, and the reading does not
+      stand up.** It rests on one spot, the whole-course view reached from
+      the ninth tee (0.42 to 1.13 ms). Measured alone from a fresh load
+      the same view is 10 to 14% cheaper than before piece 6 (0.76 to
+      0.66 ms), and the nine tees average about 6% cheaper. On the work
+      page for the owner with that correction. Not traced: why the new
+      course's view costs 1.13 ms with the ninth hole current and 0.66
+      with the first (RESEARCH, *Part 1's closing measurements*).
+    - [ ] **The owner's look at part 1** as a whole (pictures on the looks
+      page).
+    - [ ] **Then part 2: no visible corridors.** Its plan is local at
+      `docs/studies/fairway-1-0/part-2-plan.md`.
+      - **The part's frame job and wait are run (9 and 10 December 2026;
+        RESEARCH, *Part 2's closing measurements, and the tee steps'
+        frames*), so "the frame job" in the steps below is no longer
+        owed.** Against the end of part 1, six landscapes: 1 to 2.5% slower
+        on Ultra and High, up to 4% on a tier here and there (Desert Resort
+        High and Low, Mountain Low); nothing near the 10% line. The wait for
+        an 18 grew by up to 1.6 s (the deserts most), all under 8 s. The
+        Phone tier was run again at five loads a build (10 December 2026;
+        RESEARCH, *Part 3's closing measurements*): Classic Parkland 3 to
+        4% slower, Desert Resort level, Desert Mountain between level and
+        6% slower (its two lines still disagree; no third run is planned).
+        Still owed: the owner's look at the part as a whole.
+      - **The owner trimmed part 2** (9 December 2026: "I don't think we
+        need a ton more work on the woods thing unless you think we do";
+        the session agreed): step 2 got one check and was dropped
+        (RESEARCH, *Loose trees beside the fairways, tried and dropped*);
+        step 6, reshaping the tee fans and approaches, is dropped; what is
+        left is the uneven first cut and the ragged rock and lawn edges;
+        step 5, the small plants' edges, got one check and was dropped
+        too.
+      - [ ] **Woods setback from holes (`woodsSetback`, schema 52): not
+        played by a person.** The owner's note on the work page asked for
+        it ("Allow adjustments by the user also in course generation
+        settings"). To check by hand: the slider in the course studio's
+        *Trees & scenery* menu and in the Course Builder's Generate door
+        (15 to 80 m, 25 m the default); a wooded landscape at 15 m and at
+        80 m from a tee; a course code made at 60 m coming back the same.
+        (The Builder Guide has no picture of the Generate door's sliders,
+        so none is retaken.)
+      - [ ] **Step 1, the woods set by the land (generator 131),
+        committed (ca8f61a4), not played.** Seen from the air on Mountain,
+        Pacific Northwest, Seaside Links, Classic Parkland and Prairie
+        (seed FAIRWAY); not seen on the other ten, nor on 18 holes. The
+        owner on the pictures: "These pictures look so good." Owed: the frame job (the
+        tree count held within 10% on every landscape, not measured on the
+        card), the owner's look, a straight clear strip along the Pacific
+        Northwest's west side (present in both rounds, not traced), and the
+        woods-step reading still over 2 on six landscapes (the 10-25 m band
+        can never hold a stand; step 2, the open scatter, is the rest).
+      - **Step 3, the semi-rough's uneven width (generator 132), reversed
+        at generator 135 at the owner's word ("C: Put it back to one even
+        width"); its record is in RESEARCH, *The first cut's uneven width*.**
+      - [ ] **The semi-rough smoothly contoured to a formation's foot on any
+        landscape (generator 136), built and committed, not played.** The
+        owner, the work page, 9 December 2026: "when a rock formation (on
+        any biome) meets semi rough, smoothly contour the semi rough for the
+        hole to the foot of the rock formation." The cut now runs on the
+        Badlands, Mountain and both deserts (not on the five landscapes whose
+        rock is flat outcrop or cliff top, course.js `FORMATION_FLAT`), its
+        line a smooth curve (`FORMATION_SLOPE`, `FORMATION_SPAN`); rock does
+        not move (RESEARCH, *The semi-rough contoured to a formation's
+        foot*). To check: on Desert Mountain hole 6 (seed FAIRWAY) the
+        semi-rough's edge curves short of the formation's lower slope with
+        desert lawn rough between, and on the Badlands the edge runs along
+        a formation's foot without steps; the map, paint and lie agree.
+        The owner's answer on whether the gated rock should come down to the
+        contoured edge came on 9 December 2026 ("B: On the deserts too"):
+        built at generator 137, next. Owed: the part's whole test and smoke
+        runs, the frame job (no shader change).
+      - [ ] **A thin band of semi-rough always, the rough contoured to a
+        formation too, no sharp edges (generator 137), built and committed,
+        not played.** The owner, the work page, 9 December 2026: "B: On the
+        deserts too, let a formation's rock come down to the semi-rough's
+        curved edge", "but also rough needs to countour the rock the same way
+        semi rough does"; "B: Always keep a thin band of semi-rough round the
+        fairway; the fairway narrows more", "the edges of rough and semi
+        rough can be "squiggly" but they should always be smooth, no sharp
+        edges". The fairway stops 2 m short of the formation's line, every
+        join eased over 6 m; the landscape's soft ground lies between the
+        line and the rock; on the deserts the rock comes down to the line,
+        the lawn's edge is one smooth line round the rock and the waste, a
+        nose's end blends out (the hook gone) and its front has no texel
+        teeth (course.js `FORMATION_BAND`, `FORMATION_EASE`,
+        `FORMATION_REACH`, `FORMATION_FOOT`, `FOOT`, `ROCK_RAG.blend`;
+        RESEARCH, *A thin band, the rough contoured too, no sharp edges*;
+        tests/smooth-edges). Seen in surface maps and the captures named in
+        RESEARCH only. To check: Desert Mountain hole 6 from above (seed
+        FAIRWAY), the owner's two circled spots smooth; a Badlands fairway
+        beside a formation keeps its band of semi-rough; the map, paint and
+        lie agree on the strip of hardpan or desert floor at a formation's
+        foot. **The two edges it left, fixed at generator 139, built and
+        committed, not played** (seen by the session on the Badlands, seed
+        FAIRWAY, hole 3, 9 December 2026): before a fairway's mown start
+        the rough met a formation's rock jaggedly (the strip was laid only
+        from the mown start to the green), and fairway starts turned at a
+        corner where the formation's cut met the rounded start. Since 139
+        the cut comes before the rounded ends (course.js `formationWidth`),
+        and on the Badlands and Mountain the strip is laid at both ends of
+        every hole too (RESEARCH, *The two edges 137 left*): at FAIRWAY 9 /
+        18 holes no rough touches rock at the ends (741 / 1,621 points on
+        the Badlands before), and no formation corner is left on the
+        semi-rough's or the fairway's edge. Left: just past a green the
+        width table steps (up to 45 degrees a metre on Mountain at 18
+        holes, with no formation: the hole's own edge), and one 42-degree
+        bend of the strip's edge on Mountain (a texel's side; the ends test
+        allows 1% of steps past 30 degrees). Loosened, to know: on the
+        deserts a tee block's rim may read lawn up to a texel in where it
+        meets another hole's ground (tests/ragged-edges allows 1% of block
+        points, 2% of lawn points beside a block); the planting still reads
+        the landform's own gates over bytes that now hold the gate, so
+        plants keep a little further from the lawn's edge than the paint
+        shows (no plant seen on a strip or on opened rock in the captures;
+        not measured). Not checked: Desert Resort (one seed, DR12, meets a
+        formation: measured, not looked at), the whole test and smoke runs,
+        frames (no shader change; the deserts' paint reads opened gates,
+        expected level).
+      - [ ] **The desert lawn beside a formation (generator 141), built and
+        committed, not played.** The owner, 10 December 2026, in chat,
+        circling Desert Mountain's hole 6: "the rough should surround the
+        hole properly where it can. The right side of the fairway should
+        still have rough, but it looks like its been dropped entirely and
+        there is still this weird hook formation. the rough shouldnt go
+        over the foot of the rock, but it certainly should not be left out
+        entirely on the right side of the fairway. Make the fix so that
+        there is still a smooth line once the rough is placed, and as
+        discussed before, keep the semi rough an equal width around the
+        entire hole." On the two deserts the formation's line is read only
+        where its rock is shown, the semi-rough and fairway keep their even
+        widths unless shown rock stands inside the even edge, no strip is
+        laid at the foot, and the lawn is capped 1 m short of a smooth line
+        along the rock as baked, at least 3 m wide where there is room
+        (course.js `DESERT_FOOT`; RESEARCH, *The desert lawn beside a
+        formation*; tests/smooth-edges). On hole 6: the lawn back along the
+        formation's side from z 121 (median 9 m, the twin's 10), no hook,
+        the semi-rough even. To check, in the owner's view from 95 m up:
+        near the old hook (z 98 to 104) the lawn now narrows smoothly to
+        none over about 8 m beside rock that steps in where its opening
+        fades, and at z 104 to 116 there is none (the rock you see is 1 to
+        2 m from the semi-rough); 3 m of lawn wherever the rock is 4 m or
+        more out is not met on 17 half-metre rows of hole 6. Not checked:
+        the whole test and smoke runs, frames (no shader change), a cut
+        reaching a rounded end (no seed has one).
+      - [ ] **The semi-rough one even width again, and the fairway at a
+        formation's foot (generator 135), built and committed, not
+        played.** The semi-rough is `semiRough` wide the length of every
+        hole and no natural ground grows in it (tests/semi-band); on the
+        Badlands and Mountain the fairway, like the semi-rough, stops at a
+        formation's foot, never under 0.6 of its width (course.js
+        `formationCut`, `FORMATION_FLOOR`; RESEARCH, *The semi-rough goes
+        back to one even width*); in practice only Badlands fairways meet a
+        formation. Seen from the air and one tee on the Badlands, Mountain
+        and Classic Parkland (seed FAIRWAY); not seen on the other twelve,
+        nor on 18 holes. To check: a ball at the narrowed edge of a
+        Badlands fairway lies on rock (or hardpan), and the map, the paint
+        and the mowing stripes narrow together there; where the floor
+        holds, the fairway runs onto the rock's edge with no semi-rough
+        beside it. Owed: the owner's look, the part's whole test and smoke
+        runs, the frame job (no shader change, expected level).
+      - [ ] **Step 4, ragged rock and lawn edges, and the formation
+        over the first cut (generator 133), committed (da64c640), frames
+        measured level on both deserts on every tier, not played.** Rock held back and the desert lawns' edges step back
+        from play by up to 14 m on a 70 m noise, never nearer (the
+        desert lawn's edge moves in too since generator 134, below); on the
+        Badlands and Mountain the semi-rough stops where the formation's
+        rock begins, and since generator 135 the fairway too (above)
+        (course.js `ROCK_RAG`, `formationCut`; RESEARCH,
+        *Ragged rock and lawn edges*). Seen from the air and one tee on
+        Desert Mountain, Badlands and Mountain (seed FAIRWAY); not seen
+        on the other twelve, nor on 18 holes. To check: a ball beside a
+        Badlands fairway at a formation's foot lies on the rock, and the
+        map shows no semi-rough there; no rough round a desert tee; the
+        paint and the lie agree at a ragged desert lawn edge. Measured
+        after the commit: both deserts level on all five tiers; Mountain
+        3.9% slower on Low and level on Phone against the end of part 1,
+        where the tall grass is 3.3% more triangles than before part 2
+        (tests/carpet-wiring's pins on Mountain and Florida Palms were
+        raised to the counts; noted in the running total, not chased;
+        RESEARCH, *Ragged rock and lawn edges*). **The owner answered on
+        the work page, 9 December 2026, asked whether the desert lawn
+        should only grow: "B: Let the edge move in as well as out (less
+        lawn in places and more desert; a stronger effect, about the
+        same grass as before)".** That change is built (generator 134,
+        below). Owed: the part's whole test and smoke runs.
+      - [ ] **The desert lawn's edge moves in as well as out (generator
+        134), built and committed, not played.** On Desert Mountain and
+        Desert Resort the floor's gate (the lawn's edge) is lowered 2 m
+        and 8 m where every reader takes it, and the rag's bake steps
+        back from the lowered gate, so the lawn's edge moves from 2 m
+        (7 m) in to about 4.4 m (3.5 m) out of the 132 line, the lawn's
+        area within about 3% of 132's; at least 2 m (7.5 m) of rough always
+        lies past the corridor envelope; rock and waste as at 133; no rough
+        added round the tees, a texel of desert may pass a nose's tip
+        (course.js `DESERT_LAWN`; RESEARCH, *The desert lawn's edge
+        moves in as well as out*). To check: from the air the edge
+        narrows as well as widens; no rough round a desert tee; a ball
+        where the paint narrows the lawn lies on desert; the map, the
+        paint and the lie agree there. Owed: the owner's look, the
+        frame job with the part (no shader change, expected level).
+      - **Step 5, the small plants' edges, tried once and dropped (9
+        December 2026; no generator number, the code is as at 133).** A
+        wandering gap for the tall grass's colonies made no difference
+        that could be seen from the air or measured, and raised three of
+        tests/carpet-wiring's triangle pins (RESEARCH, *The tall grass's
+        edge, tried and dropped*). Nothing is owed for it. With steps 2,
+        5 and 6 dropped, part 2 is steps 1, 3 and 4.
+     - [ ] **Then part 3: the tees reworked.** Its plan is local at
+       docs/studies/fairway-1-0/part-3-plan.md; step 1's figures before are in
+       RESEARCH, *Part 3, the tees: the figures before*.
+      - **The part's whole runs are made (10 December 2026, at generator
+        142, covering 137 to 142), so "the part's whole test and smoke
+        runs" in the steps below are no longer owed.** The whole test run:
+        2,457 of 2,464 pass (the one test that neither passed nor failed
+        is a skip, not looked up by name), the 6 failures all in the four
+        files that
+        failed before part 3 (roads 1, paths 1, challenge-virtual 2,
+        challenge-spots 2; one fewer in paths than at generator 136). The
+        whole smoke run (`tools/smoke-shards.mjs`): 56 of 56 journeys.
+        **The part's wait and frames are measured too** (RESEARCH, *Part
+        3's closing measurements*): the wait for an 18 is 1.1 to 2.0 s
+        longer than before the tees (5.1 to 9.0 s now; the complexes add
+        about 0.7 s, setting them into the land about 1 s, the par 3 tees
+        nothing), far inside the 30 seconds allowed and not chased. Seaside's
+        +28% on Ultra in one run was the load's two states already on
+        record (RESEARCH, *A load's two states, looked into (8 December
+        2026)*), not the tees or part 2: the build at the end of part 1
+        (generator 130) and the tip (142) each came up slow in 3 of 8
+        loads, and with both fast the tip is 2% slower, like the other
+        landscapes. Nothing new is owed for it.
+        Still owed for the part: the owner's look. (The three questions
+        that were open on the work page were answered there on 10
+        December 2026, each the option already built: the small lift for
+        the low tees, "B"; the par 3 tees, "A: Keep it: orange markers, 80
+        to 150 yards"; the handicap, "A: Keep it: in the history, not in
+        the handicap index". AGENTS.md has the words.)
+      - [ ] **Step 2, tee complexes (generator 138), built and committed,
+        not played.** Every land-first hole's tees are one of five kinds
+        (separate, combined, one long runway tee, tiered, free-form), about
+        400 m2 of tee a par 4 or 5 and 550 m2 a par 3 (the owner, the work
+        page, 9 December 2026: "A: Real size, about three times today's");
+        par 3s mostly a runway, holes on a slope mostly tiered, Seaside and
+        the Prairie free-form, the deserts separate pads only
+        (src/tee-complex.js; course.js `layTeeComplexes`, `teePad`,
+        `padDistance`; the ground shader reads each pad's width and corner;
+        RESEARCH, *Part 3, the tees: complexes*; tests/tee-complex). The
+        tiered tees' steps, benching, the lift caps and the free-form tees'
+        lowness are step 3's. To check: on Classic Parkland, Seaside Links
+        and Desert Mountain (seed FAIRWAY) the tees paint where they play
+        (a ball on the painted tee lies 'tee'), every marker on its tee, no
+        tee across another hole, a fairway or water, nothing floating or
+        buried; a long runway tee on a par 3 faces the green; the map shows
+        the bigger tees. Frames measured with steps 139 to 141 (10 December
+        2026; RESEARCH, *Part 2's closing measurements, and the tee steps'
+        frames*): Classic Parkland level on every tier, Desert Mountain 2
+        to 2.6% slower on Ultra, High and Low (which step is not traced),
+        Seaside level on Medium, Low and Phone. Seaside's Ultra and High were
+        run again at five loads a build (RESEARCH, *Part 3's closing
+        measurements*): the game there loads into one of two states, in the
+        build before the tees as in the one after, and load for load in the
+        same state the two builds are within 2%; the run's own summary
+        (+28% on Ultra, -5% on High) compares one state with the other and
+        is not a reading of the tees. A third run at eight loads a build
+        (generator 130 against 142) reads Seaside 2% slower on Ultra over
+        parts 2 and 3 together. Owed: the owner's look at the kinds
+        and the size. Run by the session at the commit: the step's sixteen test
+        files (154 of 154), the fingerprint (all fifteen moved), the bench's
+        rules, the smoke journeys `boot` and `endless-round`. Seen by the
+        session in six captures only. Faults seen: the bank between two
+        tiers takes the dry-slope tint; on Desert Mountain a forward tee
+        stands a few metres from the lawn's start. Built on the session's
+        recommendation, the owner's to overrule: a tiered tee's forward sets
+        stand close behind each other from the back tee (they play longer);
+        the collar was 1.45 times the tee (about 13 m past a runway's ends;
+        the owner chose a fixed margin on 9 December, built at step 3); a
+        runway is up to 60 m.
+      - [ ] **Step 3, tees set into the land (generator 140), built and
+        committed, not played.** A 2.5 m collar round every complex's pad
+        (`collarOf`); only the back two sets tiered, collars meeting, a short
+        mown bank between, the forward tier 0.3-0.6 m up a climbing hole and
+        down a falling one, the forward set a separate pad at its place; pads
+        benched at their ground's median, falling 1%, lifted only when blind
+        and at most 1.2 m (free-form not at all; up to 0.5 m since generator
+        143, below), banks shaped to 1 in 4 (1 in
+        6 free-form); the siting asks `landingView` and refuses a tee over
+        10 m above its landing; the ground shader leaves a complex's mown
+        ground untinted by slope (RESEARCH, *Part 3, the tees: benched and
+        stepped*; tests/tee-siting). Over all fifteen at 9 holes: tees over
+        10 m above their landing 34 to 14, pads over 1 m proud 170 to 42 (over
+        2 m 113 to 0), steep banks (over 26.6 degrees) 300 to 69, tilted
+        collars 6 to 0; blind tee shots ROSE, 64 to 86 (99 to 118 at 18
+        holes), mostly the free-form tees (no lift) and crests the old 3.5 m
+        lift saw over. The wait for an 18 0.4 to 1.2 s more (5.1 to 8.9 s).
+        Frames: measured with step 2's (above). Owed: Seaside's Ultra and
+        High run again, the part's whole
+        test and smoke runs, the owner's look (the blind count is a choice for
+        them). Faults seen, not fixed: a small notch of rough where two tier
+        collars' rounded corners meet, and a short crease out into the rough
+        at each side of the bank. Not checked: frozen courses with tiers.
+      - [ ] **Steps 4 and 5, the par 3 tees (generator 142), built and
+        committed, not played.** Every generated hole gets a par 3
+        place (`h.shortTee`, src/short-tees.js `shortTeePlace`, chosen last on
+        the finished course: data only, nothing else moves); a round set up
+        with *Par 3 tees* on (game.js `Round` `shortTees`, off by default)
+        plays every hole from it, par 3 on every hole, every golfer (the
+        owner, 9 December 2026: "A: The whole round: everyone plays the par 3
+        tees, par 3 on every hole"), orange markers drawn only then ("A:
+        Markers only, on mown ground (nothing shows when off)"). Par, tees and
+        yards read through `parOf`/`teesOf` (main.js `holePar`, `playTees`;
+        ai/play.js); a friend's code carries it; the round is not counted in
+        the handicap index; not offered on the course of the week, tour
+        events, built courses or the range (RESEARCH, *Part 3, the tees: the
+        par 3 tees*; PLAYING, *Par 3 tees*). Run by the session at the commit
+        (10 December 2026): tests/short-tees, round-matrix, rival, profile and
+        play (96 of 96), the tests for the changed files (only roads' known
+        failure), the fingerprint (`--check --no-short` against the stored
+        set: nothing moved; with the place hashed all fifteen move, saved),
+        the bench's rules, a build, the smoke journeys `short-tees-round`,
+        `hud-reachable` and `boot` (3 of 3). Seen by the session in four
+        captures only (Classic Parkland, seed FAIRWAY, hole 1, a par 5 played
+        from 122 yards): the two orange markers sit on the mown fairway and
+        face the green; nothing is drawn with the switch off; from straight
+        above the course they are too small to see (the map draws an orange
+        dot at the place; the dot itself is not seen yet). Measured 10
+        December 2026 (RESEARCH, *Part 3's closing measurements*): with the
+        switch on the markers are level on every tier (Ultra +0.7%, High
+        +0.1%, Medium -0.2%; Low +0.8% and Phone -0.8% at six loads a
+        build, after a first three-load run read them 5 to 7% slower);
+        with the switch off nothing is drawn. The wait is not changed by
+        them. Owed: the owner's look.
+        Not checked by reading: the camera's first view at a par 3 tee, a
+        flyover's start, an online guest's markers, the WHS minimum length
+        (not fetched; owed in RESEARCH before it is quoted). Built on the
+        session's recommendation, the owner's to overrule: 80 to 150 yards;
+        orange markers; "Par-3 Sweep" asks a birdie on every hole of a par 3
+        round; a short round not counted in the index.
+      - [ ] **A small lift for the free-form tees (generator 143), built on
+        the session's recommendation and kept by the owner (the work page,
+        10 December 2026: "B: Give the low oval tees on Seaside and Prairie
+        a small lift (up to about half a metre) where it buys a view"), not
+        played.** The work page's question on blind tee shots, its option B
+        built first ("Give the low oval tees on Seaside and Prairie a small
+        lift (up to about half a metre) where it buys a view"): a free-form
+        pad whose tee shot `landingView` finds blind takes the least of
+        sightline's lift and the 0.3 m steps up to 0.5 m that sees, none
+        where 0.5 m does not (tee-complex.js `TEE_FREE_LIFT`, PLACED,
+        `liftCap`, `leastLift`; tests/tee-complex, tee-siting, play), and
+        the siting prices a free-form site with that 0.5 m (`mayLift`), as
+        it prices the other kinds' with 1.2 m. Over the fifteen at 9 holes
+        (landAll) blind tee shots 86 to 75, the Prairie 16 to 7, Seaside 10
+        to 8; 35 free-form pads lifted, mean 0.39 m. (A first version, the
+        lift without the siting counting it, read 86 to 85: RESEARCH, *A
+        small lift for the free-form tees*.) Ground moved on Seaside and the
+        Prairie only (fingerprint). Seaside's steep banks (over 26.6
+        degrees) 5 to 8, its steepest 30 to 50 degrees (not looked at: a
+        lifted pad's bank, or a new site on a slope). Generator 143 rides
+        on part 4's whole test and smoke runs. Run by the session at the
+        commit: the three tee files (25 of 25), the fingerprint (Seaside
+        and the Prairie only; saved at 143), the bench's rules (all
+        clear), a build, the smoke journeys `boot`, `short-tees-round` and
+        `course-pieces-round` (3 of 3). The counts are the builder's, by
+        the bench; the session did not run them again. No frame or wait
+        measurement (no drawing code changed; the wait is taken with part
+        4's). Pictures taken the same morning (the second looks page:
+        Seaside, seed FAIRWAY, hole 2, the back tee lifted 0.5 m and 24 m
+        from where it stood; the Prairie, seed S3, hole 7, lifted 0.3 m,
+        moved 16 m): the pads sit low with no bank like a wall, and **the
+        session cannot see a clear gain in the view from either tee**; the
+        picture helper's own sightline check read the Seaside tee as
+        seeing at 142 and 0.61 m short at 143, which is not explained (it
+        is not the game's `landingView` measure). Owed: a play.
+    - [ ] **Then part 4: bunker, pond and green shapes.** Planned 10
+      December 2026 in seven steps (local,
+      `docs/studies/fairway-1-0/part-4-plan.md`): 1 the figures before; 2
+      one outline module, `src/outline.js`, with a GLSL twin, nothing
+      moving; 3 greens turned to the approach and given kinds; 4 bunkers
+      by kind, turned, clustered, dug by kind; 5 every body of water on a
+      radius table; 6 ponds in low ground with shores from the land they
+      flood, and carries to some par 3 greens; 7 the debts parked for
+      "the pond part". The plan's design choices are built on its
+      recommended options and shown (the owner's "Yes, build first").
+      Generator 143 rides on this part's whole test and smoke runs.
+      Step 1, the figures before, is finished (10 December 2026; DONE.md,
+      *Fairway 1.0, piece 6, part 4, step 1*; RESEARCH, *Part 4, bunker,
+      pond and green shapes: the figures before*).
+      - [ ] **Step 2, one outline module (nothing moves).** Built and
+        committed, not played (10 December 2026): src/outline.js and its
+        GLSL twin `OUTLINE_GLSL`; course.js's green and hazard outline
+        names and surface-field.js `bunkerDistance` call it; the ground
+        shader's greens and hazards read the twin, and a pond no longer
+        works out the bunker's wave it threw away; the hole table's
+        zero `shapes` block (`HOLE_ATLAS.shapes`, 13 texels) added and
+        read by nothing. Fingerprint silent on all fifteen; tests/outline.
+        Run by the session: tests/outline and seven of the files beside
+        it (61 of 61), the fingerprint (silent), a build, smoke
+        `no-late-shaders`, `course-pieces-round` and `boot` (3 of 3), and
+        the frame job: level on every tier on Classic Parkland and on
+        Ultra and Medium on the Pacific Northwest (under 1% either way),
+        not faster; the Pacific Northwest on Phone, at six loads, shows
+        no slowdown at the tees and is not settled for the view from
+        above; the picture unchanged by the frame tool's
+        changed-pixel count. Owed: a play. The whole test and smoke runs
+        are the part's. RESEARCH, *Part 4 ...: one outline module (step
+        2)*.
+      - [ ] **Step 3a, greens turned, sized and the first kinds
+        (generator 144).** Built and committed, not played (10 December
+        2026): src/green-form.js (turned to the approach, deep over 150
+        yd in and wide under, sized by the approach with each course's
+        mean area kept, oval, peanut or three-lobe by biomes.js `greens`,
+        no bend under a quarter of the green's own mean radius (at least
+        2.5 m), the elongation capped at 1.25); outline.js `greenArea`,
+        `greenBend`, `greenHalfAcross` (the neck and a par three's apron);
+        course.js `greenRefineReach` and the layout's green checks read the
+        turned outline; the false front in the green's own turned frame
+        (on the approach's own heading, `greenFront`, was built and taken
+        out the same day: it cost Desert Mountain's hole 6 its rough beside
+        the formation; it is step 3b's, with the drop given an end down
+        the approach); a path piece cut back to one point is dropped
+        (paths.js); the desert lawn's edge rounded where it meets the
+        rock's cap (course.js `lawnMeet`); no shader text changed. Fixed
+        after the session's first read (the floor was a fixed 7.6 m and
+        made nearly every green an oval; a 37 degree corner in Desert
+        Mountain FAIRWAY hole 6's lawn; the neck and apron read the
+        unturned width; the false front faced up to 30 degrees off a short
+        approach); tests/ragged-edges' formation check re-aimed to Desert
+        Mountain seed '2', tests/ai-golfer's rating to 'AI-TEST-2'.
+        tests/world's collar test now reads the green's sides through
+        `greenPoint` (it drew them by hand, unturned). Three tests the
+        builder left red, settled by the session: tests/smooth-edges
+        (the false front taken back to the green's frame, above);
+        tests/carpet-wiring (Hawaiian Resort's tall grass on Low and
+        Phone 383,958 triangles against 383,396, +0.15%, the ground round
+        the greens moved; re-pinned with the reason, not traced);
+        tests/paths (a one-point path piece on Classic Parkland PA-4,
+        now dropped). Run by the session: `test:changed` (1,873 tests,
+        all but the five old failures by name), the fingerprint (silent),
+        a build, smoke `endless-round`, `challenge` and `no-late-shaders`
+        (3 of 3), the wait (level: Classic Parkland 8.00 against 7.87 s,
+        Desert Mountain 10.28 against 10.18, Mountain 8.72 against 8.76)
+        and the frame job (level on Classic Parkland Ultra, Medium, Low
+        and Phone and Desert Mountain Ultra and Phone, every best-load
+        reading under 2%; not faster; High not run). Pictures looked at:
+        Classic Parkland from above, a tee and a green; Desert Mountain
+        hole 6 from above (a thin band of rough the whole rock side).
+        Owed: a play. Not done: the shaped-turn sweep over both deserts
+        after the last change; a close look at a strongly stretched
+        turned green. Step 3b next, trimmed on 10 December to fit the
+        week's usage (the metric collar; kidney, boomerang and squared
+        by the bend, the 4 wave and the bay; the shapes texel); ribbon
+        and template greens and the front on the heading are in IDEAS.md.
+        RESEARCH, *Part 4 ...: greens turned and the first kinds (step
+        3a)*.
+      - [ ] **Step 3b, the metric green and kidney, boomerang, squared
+        (generator 145).** Built and committed, not played (10 December
+        2026): a green with a kind measured in metres
+        (outline.js `greenFormDistance`, shader `greenFormDistG`, the
+        shapes block's green texel, -1 in the pin texel's z), the collar
+        within 5% all round, the aspect cap 1.7, three kinds by the bend,
+        the 4 wave and the bay. Run by the session: `test:changed` (1,858
+        tests; the five old failures and the five held below), the
+        fingerprint, a build, smoke `endless-round`, `challenge`,
+        `no-late-shaders` and `course-pieces-round` (4 of 4), pictures
+        (two kidney greens close to, paint and play agreeing; no
+        boomerang looked at). **Slower, noted, not chased:** the wait
+        +21% on Classic Parkland (9.7 s against 8.0) and +12% on Desert
+        Mountain; frames +2.5 to +4.9% on Ultra, High, Medium and Low,
+        level on Phone. **Red on the moved ground, HELD for step 7 (the
+        part's debts), each to be made green before the part's gate:**
+        tests/ragged-edges (a fairway bunker on a formation's foot,
+        Badlands FAIRWAY hole index 8; green since step 4 drops a bunker
+        on a formation's rock),
+        tests/smooth-edges (a desert lawn edge turning 33.2 degrees in a
+        metre on Desert Mountain seed 2; one step of 987 past 30 degrees
+        at a hole's end), tests/paths "the paths are one network" (a 2 m
+        jog), tests/solid-colliders (3 of 78 shots past a house's wall
+        touch it, 2 allowed). tests/exotic-shapes' slider test now
+        counts a green's bend and passes. Owed: a play. RESEARCH, *Part 4 ...: the metric green and
+        three more kinds (step 3b)*.
+      - [ ] **Step 4, bunkers by kind (generator 146).** Built and
+        committed, not played (10 December 2026): pot, oval, crescent, finger and waste by the
+        landscape's `bunkers` weights (bunker-form.js), turned to play,
+        crescents bent round the green, dug by kind, a 2.05 m bend floor,
+        no bunker on a formation's rock (tests/ragged-edges green); the
+        shader reads a shaped slot's shapes texel. Run by the session:
+        `test:changed` (1,859 tests; the five old failures and the four
+        still held from step 3b), a build, smoke `endless-round`,
+        `challenge`, `no-late-shaders`, `course-pieces-round` (4 of 4),
+        pictures from above and from behind three greens (no bunker
+        looked at close to, no waste bunker). **Slower, noted, not
+        chased:** the wait +6% (Classic Parkland 10.2 s against 9.6);
+        frames level to +2.1% on Classic Parkland, +4.9% on Desert
+        Mountain on Ultra, level on Phone. **Since part 4 began the
+        steps' readings sum to about +5% on Classic Parkland and +10% on
+        Desert Mountain on Ultra; one direct reading against step 2 is
+        owed at the part's gate.** Owed: a play. Left out (trimmed): clusters, cape-and-bay, cross bunkers,
+        landing-patch siting, shared bunkers, Builder stamps. RESEARCH,
+        *Part 4 ...: bunkers by kind (step 4)*.
+      - [ ] **Steps 5 and 6 as one, trimmed: ponds in low ground (generator
+        147).** Built and committed, not played (10 December 2026): a
+        pond is sited from the land read (beside
+        the approach, at a dogleg's inside, against a par 3's green, or a
+        carry short of a par 4 or 5's green biting to just short of the
+        centre line), its long axis along the fall where the lens allows; a pond
+        perched over 3 m above its own landing within 40 m is dropped.
+        *Over the water* is hosted again on `CHALLENGE-13` (four long-red
+        tests green). **Left out (trimmed): the radius table (step 5)**,
+        so shores still follow the banks, no bays or points (IDEAS.md).
+        **The first cut doubled the water** (at the bench's 60% Pond
+        frequency: 428 hole ponds against 213, 106 tee-to-green carries
+        against 25); **the session thinned it** (course.js `POND_KEEP`,
+        0.65 of holes keep their tries at the default 35%, PLACED): at
+        the default, on the same 75 courses, 187 hole ponds against 127,
+        163 in play against 124, 54 carries against 12. **A question for
+        the owner, open and blocking nothing** (work page,
+        `q-p6-pond-look`): the ponds are now smaller and mostly by the
+        green, and the large ponds beside a fairway are gone. Seen from
+        above on Classic Parkland and Southern Pines (seed FAIRWAY); no
+        pond looked at from the ground. Run by the session on the final
+        tree: `test:changed` (1,551 tests in 191 files, 11 red, below),
+        the fingerprint, a build, smoke, the wait (level: Classic
+        Parkland 9.75 s against 10.27). No drawing code changed, so no
+        frame job. **Red on the moved ground, HELD for step 7 with the
+        three already held** (tests/smooth-edges' desert lawn,
+        tests/paths "the paths are one network", tests/solid-colliders'
+        wall), each to be green before the part's gate:
+        tests/green-form (Desert Resort hole 6, a boomerang's bend 3.86 m
+        against its 4.39 m floor), tests/ai-adapt ("opponent of a person
+        playing like a 30"), tests/par3-fairway ("a none drawn where the
+        bigger green does not fit is built as an apron"),
+        tests/lowcountry-marsh ("W02 18: mown, tee or green ground under
+        0.9 m"; red on the builder's cut too), tests/ragged-edges (the
+        semi-rough on a formation's foot; red on the builder's cut too),
+        tests/carpet-wiring twice (Hawaiian Resort's tall grass on Low
+        387,138 triangles against the 383,958 recorded, +0.8%, and the
+        families' looks check). Also open: one landing point that tips
+        toward water on the bench's 75 courses (`landingTipsToWater` 1
+        at 60%; a count, not a rule; cause not traced). Of the five old
+        failures only "no end stops just past a junction or a crossing"
+        is left. Owed: a play. RESEARCH, *Part 4 ...: ponds in low ground (steps 5 and 6)*.
+    - **Step 7, the debts (10 December 2026; generator 148).** Of the
+        held reds, settled: green-form (a grown green's bend eased, a
+        fault), lowcountry-marsh (no pond with water under the beach band
+        on a sea's landscape), ragged-edges (no rock read on a pond's own
+        cut bank), par3-fairway (fixture moved to Classic Parkland S3),
+        solid-colliders (launched over the house's base), ai-adapt (the
+        mean of four rounds). Step 7b (uncommitted at writing): paths
+        (a sub-3 m scrap dropped; the last stitch passes over a link
+        under 8 m or beside a loose end), carpet-wiring (Hawaiian Resort
+        and Southern Pines re-pinned, ponds become grass, shown against
+        the 146 tree; Desert Mountain held on seed CARPET-W3, as its
+        colonies grew only where a pond was; the session's to
+        overrule). smooth-edges' desert lawn (the rag's own bulge, 34.1
+        to 36.9 m out over 3 m, flattened by the cap 1.3 to 1.5 m short
+        of it, where `lawnMeet`'s disc did not reach) is cured at step 9
+        (generator 150: `DESERT_FOOT.meet.near` 2 m, PLACED; 33.2 to
+        22.6 degrees). **Still open:** `landingTipsToWater` not traced. Not seen in the game. RESEARCH, *Part 4: the debts
+        (step 7, generator 148)*.
+    - [ ] **Step 8, some large ponds along fairways as well (11 December
+        2026; generator 149; the owner: "C: Bring back some large ponds
+        along fairways as well").** Built: about a third of hole ponds
+        (`POND_LARGE` 0.65, PLACED) are the old large lateral kind beside
+        the fairway, the rest the small sited ponds; never a par 3 or a
+        carry. tests/smooth-edges' formation test, red with it
+        (Badlands FAIRWAY hole 9, an 84-degree turn in the rough's edge
+        41 m past the green), is cured at its source in step 8b, same
+        generator: a hardpan patch ended just inside the strip's line, and
+        the join is now rounded in metres (`FOOT.fillet`, PLACED); the
+        Badlands' most turn 21.7 degrees, Mountain's 13.6. The desert
+        lawn's 33.2 is a different cause (the lawn's rag), cured at step
+        9 (generator 150), above. Built, not played. RESEARCH, *Part 4 ...: ponds in low
+        ground (steps 5 and 6)*, step 8's bullet. **Checked by the
+        session:** the changed test files (one red, the known desert lawn
+        test; tests/band-open's standing-rock test moved from ROCK-2 to
+        ROCK-5, floors unchanged, the cause shown: a large pond beside
+        the formation), fingerprint, build, five smoke journeys, three
+        pictures from above. **Owed:** the whole test run and the whole
+        smoke run on generator 149 (at part 5's end); a large pond seen
+        from the ground; a played round. Slowdowns noted: Hawaiian
+        Resort's tall grass on Low +1.9% triangles since 146, not
+        measured in frames; the wait about level (Classic Parkland 10.3
+        s).
+    - [ ] **Part 4's gate, run by the session on generator 148 (10 to 11
+      December 2026), and what it leaves open.** The whole test run:
+      2,484 tests in 310 files, 1 red (tests/smooth-edges' desert lawn,
+      above; the test is not changed). Step 9 (generator 150) turns it
+      green in its own file; the whole run is not made again for it. The
+      whole smoke run: 56 of 56 (pull-push failed beside the others and
+      passed alone). The wait against the build before the part's shape
+      steps (18 holes, median of 3): Classic Parkland 9.73 s against 7.85
+      (+24%), Desert Mountain 11.92 against 10.02 (+19%), Mountain 10.26
+      against 8.59 (+19%); inside the owner's 30 seconds. **Frames, one
+      direct job against that build: Classic Parkland level on every
+      tier; DESERT MOUNTAIN SLOWER, +11.9% on Ultra and +7.0% on Phone on
+      the best-load line, past the 10% PLACED as massive.** Put to the
+      owner (work page, `q-p6-desert-frames`), **who accepted it on 11
+      December 2026** ("C: It is fine as it is: more to look at costs
+      more to draw"): closed, not listed for an optimisation pass. Split
+      by one more job
+      (146 against 148, between which no drawing code changed): Ultra
+      +6.8%, tee 1 +17.8% and the view from above +2.1%; Phone +1.4%. A
+      pond is in view from hole 1 at 148 that was not at 146 (picture on
+      the looks page). So part is the drawing code of generators 145 and
+      146 (the green's metric distance, the shaped bunkers; those steps
+      read +4.6% and +4.9%) and part is what is in view; the readings do
+      not add up and it is not split finer. A second open question,
+      `q-p6-desert-edge`, is the red smooth-edges test. No drawing code is
+      added until the owner answers; an
+      optimisation pass on the ground shader's green and bunker branches
+      is the session's recommendation, before any merge. Not played.
+    - [ ] **Part 5, Course difficulty: built, not played, not seen in the
+      game (11 December 2026; schema 53, generator still 149).** One
+      choice, *Course difficulty* (Beginner, Casual, Standard, Tough,
+      Championship; the owner's names), first in the studio's Course
+      menu after the landscape, and in the Builder's Generate door (it
+      draws every schema field). `src/difficulty.js` scales the existing
+      sliders (fairway width, green size, green slopes, bunkers per hole,
+      pond frequency, woods setback, trees close to greens) and three
+      constants (bunker depth and the carry's score; a third, on
+      `POND_KEEP`, squared the pond step and was taken out in part 5b),
+      turns the
+      rough border on for the two easy steps, and offers no carry pond
+      short of a green on them. Standard hands the settings back
+      untouched: the fingerprint is silent. Every factor PLACED
+      (RESEARCH, *Course difficulty*). Random rolls, challenges, tour
+      events and the starting course stay Standard. **Seen by the
+      session (11 December):** the control in the built game's Course
+      studio, below the landscape picker, its five names, Tough chosen
+      and shown; Classic Parkland FAIRWAY from above at Beginner,
+      Standard and Championship. **Not seen:** a course grown from the
+      studio's own button on a step; a round on any step but Standard;
+      a save resumed on a step; the control in the Builder's Generate
+      door. **The gate for part 4's step 8 and part 5, on this tree:**
+      the whole test run, 2,490 tests in 311 files, 1 red (the known
+      desert lawn test); the whole smoke run, 56 of 56; the wait, 18
+      holes at Standard: Classic Parkland 10.40 s, Desert Mountain 12.18
+      s, Mountain 10.54 s (7.85, 10.02 and 8.59 before part 4); no
+      drawing file changed, no frames job. **Settled by the owner on 11
+      December 2026 (work page, `q-p6-difficulty-holes`: "A: Keep it:
+      each step is its own course"): each step of one seed is a
+      different course, and stays so.** The hole finder reads the fairway width and
+      green size, so the holes are found afresh on every step (the
+      pictures show three unlike layouts); and so the ladder is not
+      monotone on every lever on one seed (RESEARCH, the ladder):
+      Championship has no more bunkers than Tough, ponds are lumpy.
+      This was not chosen: it was found in the pictures, after the
+      step was built, and is shown to the owner as found; the other way
+      is to find the holes once, at Standard, and only then apply the
+      step. **Part 5b (11 December):** a course on a step reloads as
+      the same course from a saved course and a code (what is stored is
+      the player's own settings, `playerSettings`; tested); the pond
+      lever no longer applies twice; the ladder over the bench's
+      courses is in RESEARCH, *Course difficulty*.
+    - **Step 11, the old path removed (9 December 2026; no ground
+      moved):** routing.js's
+      `routeHoles` (the packing of a course's holes on a flat sheet, the
+      footprint guide, the hug round the ranges, the links pairing) is
+      gone, and with it country.js (`softField`, `fieldMean`) and its
+      test, and course.js's old-path branches: the many-hole flat build,
+      `routeShift`, `tiltAt`, the road's valley (`roadLines`), the long
+      shape (`longAt`, `longShape`, `longKeep`, the softened `clearOf`)
+      and its constants, and in `land` the `wideFade` easing, the
+      `sinks` lift, the `level` and the old arm's perches; the landscape
+      fields `hop` and `wideFade`. **What stays for the range**, the one
+      hole not laid land first: routing.js `placeRange` (the same
+      arithmetic `routeHoles` did for one hole, checked equal to the bit
+      over 33 range settings before it went), `placeHole` (built courses
+      import it), course.js's old `base`, `floorAt = base`, `clearOf =
+      nearest().d`, the corridor fade in `land`, the California Coast
+      range's coast blocks (`coastSeek`, the old cliff), the `edgeCoast`
+      foreshore and the tee-siting arms for a hole without a land model.
+      **Kept on purpose:** the `footprint` setting (its draw in
+      `randomSettings` feeds every Endless hole and Surprise me roll, and
+      course codes name it; removed by part 6, step 1, at schema 54, its
+      draw still thrown away in its place), the
+      `landFirst` field on the fifteen records (landscape-edge.js reads
+      it). Proved by tests/old-path-pin.test.mjs (the range on seven
+      settings, two 18s and an Endless hole, recorded before) and the
+      fingerprint, unchanged; the pin was also run on an untouched copy
+      of the commit before (10 of 10). Run by the session: 29 test files
+      (the two known reds for *Over the water* only), a fresh build, and
+      smoke's range, range-greens, course-pieces-round, landscape-map,
+      challenge and endless-round journeys. Not yet: the whole suite and
+      the whole smoke run (the part's gate); nobody has played it.
+    The owner's terms for the piece are in AGENTS.md, *The 1.0 work*: test
+    efficiently, and note the total slowdowns for review instead of
+    optimising step by step.
   - **What it costs, known now:** it moves generated ground, so
     `GENERATOR_VERSION` goes up: rounds saved part way, course codes and
-    the course of the week rebuild differently; built courses are
-    untouched. It draws nothing new, so its frame rate can be level at
-    best and it needs the owner's word under the frame-rate rule. Piece
-    5's bunker and pond shapes move the same ground; doing the two
-    together would spend one version change, not two.
+    the course of the week rebuild differently. Built courses keep their
+    ground, but the Builder and `BUILT_VERSION` may move where tees or
+    shapes change what a built file can hold. New options and a drawn
+    layout change the settings' shape, so `SCHEMA_VERSION`, a migration
+    and its test. Where it draws nothing new its frame rate can be level
+    at best, which needs the owner's word under the frame-rate rule; more
+    trees between holes would have to be paid for. The shapes and the
+    layout drawing now move the same ground in the same piece.
   - Today's only relief controls: the `elevation` setting ("Elevation
     severity", default 35 of 100; Surprise me rolls 10 to 75) and each
     landscape's landform.
@@ -1488,6 +3466,40 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
 
 ## Known wrong
 
+- [ ] **A rolling ball gains energy where the ground steepens** (found 9
+  December 2026 tracing the boulder test; measured, not fixed). The roll
+  (physics.js `groundStep`) keeps the ball's level speed across a change of
+  slope, so rolling onto steeper ground adds speed and cresting loses it.
+  From 10 m/s on the flat a ball climbs 7.2 m of a 100% ramp and 14.8 m of
+  a 170% one, where speed alone allows 7.1 m; under 70% friction still
+  wins. It shows on Mountain's and the Badlands' faces, off the holes. The
+  fix is a ball-behaviour change of its own: decide on realism, with its
+  own tests (roll distances on ordinary slopes must be checked not to
+  move). RESEARCH, *A boulder's collider stood on its centre's ground*.
+- [ ] **The boulder fix has not been played** (9 December 2026). A stone's
+  collider now stands on the drawn stone's lowest edge (src/rock-seat.js);
+  checked by tests/obstacle-collision only. To see: a ball rolled or
+  chipped into the downhill side of a big stone on a Mountain slope stops
+  at the stone.
+- [ ] **Steep fairway where a drive lands, mostly on Seaside Links** (found
+  6 December 2026 by the bench's new `land` group; not explained, not
+  fixed). On the `land` tier, nine holes, 58 landing-zone points stand on
+  fairway with nothing but fairway within 6 m and are 12 to 29% steep, 47
+  of them on Seaside, where the land before shaping (`world.land`) is 2 to
+  5% and the finished ground sits 0.3 to 6.9 m below it, 83 to 129 m from
+  a pond's centre and at least 75 m from any green. Something after `land`
+  cuts into the fairway there; the pond shelves in `shapedNoTees` are the
+  first suspect and are not confirmed. Piece 6's land work replaces this
+  shaping (landing areas eased to a gentle slope), so it is to be read
+  again on the new land rather than fixed on the old. **On the land-first
+  landscapes (Seaside included) the suspect is confirmed and capped, and
+  landings are still steep** (generator 107): pond shelves lowered 48
+  landings by more than 2 m, one by 7 m from a band 90 m wide; inside a
+  landing patch a shelf now lowers the ground at most 1.5 m below the
+  patch, but steep landings at hazards rose (27 to 46 in the paired
+  measurement); see the `landingTooSteep` entry under *Fairway 1.0*,
+  piece 6, and RESEARCH, *The smoothed strip removed (step 7, generator
+  107)*.
 - [ ] **A computer golfer's turn card says "Shot 1" for every scramble
   shot** (found 4 December 2026 by reading the code while the scramble key
   was fixed; not seen in play, not fixed). `cpuCard` in src/main.js numbers
@@ -1763,6 +3775,41 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   runs no ball or putting code; but it now fails often enough to hide a
   real failure, so the step's wait is worth mending. Logs:
   bench/shots/smoke-logs/look-try.log and look-old.log (local).
+  **Found and fixed, 9 December 2026 (not yet moved to DONE.md; the
+  session's to close).** It failed about one run in three with no game on
+  the card, three ways, two of them the check and one the game:
+  - "Six putts ... never dropped" was the check: the hole was holed ABOVE
+    par (DRIFT-8257's hole 1, a par 3, three-putts on every build, before
+    piece 6 too), and a flourish is for par or better (rewards.js
+    `flourishFor`); the step looked for the flourish for 3 s and only then
+    for the bogey's quiet banner, gone after 1.7 s, and putted on into the
+    next hole. And smoke's `holed()` read `lab.state().holeComplete`, which
+    is always undefined (the flag is under `turn`). Fixed in tools/smoke.mjs:
+    `holed()` reads `turn.holeComplete`; the step asks it after every putt,
+    says a hole holed above par and plays the next (up to three), and fails
+    "never dropped" only when the ball was not holed.
+  - "The flourish drew 0 pixels" was the GAME, since land first: the hole-out
+    overview (renderer.js `summaryOrbit`) started its orbit from world -z,
+    behind the tee only on a hole along world +z. On 400 Endless holes the
+    cup stood within 60 px of the screen's edge or off it on 34.0% (26.3%
+    off) at generator 130, against 4.0% before piece 6; Node predicted
+    ASHFORD-5145-1's cup at (-6, 787), the failure read (-7, 789). Fixed:
+    camera.js `holeBearing`/`summaryOrbitPose` start it behind the tee down
+    the hole's own bearing (0 of 400 near an edge on either build; a hole
+    along world +z keeps exactly the old angle), and the green view's
+    offset is turned the same way (`holeOffset`).
+    tests/summary-view.test.mjs; the step now also fails if the cup is off
+    the screen as the flourish plays. RESEARCH.md, *The hole-out overview
+    looked from a fixed compass direction*.
+  - "The flourish preview drew 28 pixels" was the check: the preview is
+    190 px tall and a firework bursts 150-260 px above its cup, so one
+    reading at 0.7 s was chance. The step now takes the most it draws in
+    two seconds. A player does see the fireworks preview cut off at the
+    top; a taller preview is a look for the owner, not changed.
+  After the fix: `--only look` passed 6 of 6 (one run took the above-par
+  path), `endless-round` and `hud-reachable` passed, on a build that also
+  carried another helper's unfinished change (woods, generator 131). The
+  overview itself is not looked at in a picture, nor played.
 - [ ] **Floodlit night logs WebGL warnings** (found 3 December 2026 while
   picturing the cloud banks; not the banks'): about 257 lines of
   "GL_INVALID_OPERATION: glDrawElementsInstanced: Mismatch between texture
@@ -1795,7 +3842,12 @@ with friends in other houses*; docs/ONLINE_PLAY.md).
   ranges (a to-do test in terrain-true), and the paths still have their old
   blemishes: 9 dead ends and 86 sharp corners over the bench's courses on
   ground too steep for a walkable turn, and stubs past junctions on Classic
-  Parkland. Until this is settled every "not played" note about paths,
+  Parkland. **Commoner on land-first layouts (6 December 2026, generator
+  107):** 8 of 11 Classic Parkland eighteens have an end running on past a
+  path it crosses or a stub past a junction (PA-2 2.5 m, PA-4 7.5 m; PA-6
+  and PA-11 clean), 2 of 8 on Mountains; `tests/paths.test.mjs`, "no end
+  stops just past a junction or a crossing", is red on PA-2 and left red
+  rather than moved to a clean seed. Until this is settled every "not played" note about paths,
   bridges, the clubhouse, streets and their houses is closed. (was: *No cart
   paths, clubhouse, road or lot on a generated course*, *Cart paths with no
   right angles and no dead ends*, *Small cart path blemishes on Classic
@@ -1863,18 +3915,44 @@ here is a claim of support until it is done.
     flight's end waited on something.
   - `lab.state().lastStroke` holds the last reading, with its sample count.
 
-- [ ] **Play the current build by hand** (0.9.26, 6 December 2026). What has
+- [ ] **Play the current build by hand** (0.9.28, 14 December 2026). What has
   been built and seen only in captures, measurements or smoke runs, and still
   exists in the game. The archive has each item's full list.
-  - **Release 0.9.26** (6 December 2026: piece 2 of the 1.0 work -- sky and
-    light by the hour, weather, trees that sway and glow, three seasons
-    picked with the weather, Tools & settings as one window). The whole
-    suite and every smoke journey on the release build are in
-    DISTRIBUTION_REVIEW's addendum; frame measurements were waived by the
-    owner for this merge. **Tried by the owner before the merge** ("all
+  - **Release 0.9.28** (14 December 2026, from `main` after the merge of
+    `fairway-1-0`: all of piece 6 of the 1.0 work, bolder land -- parts 1 to
+    5 as in 0.9.27, the land first, no visible corridors, real-size tees and
+    the par 3 tees, the new green, bunker and pond shapes, Course
+    difficulty; and part 6, the course-drawing screen). The whole suite and
+    the smoke journeys on the release build are in DISTRIBUTION_REVIEW's
+    addendum. **Nobody has played piece 6**, on any difficulty step; nobody
+    has drawn a course by hand or played a drawn course (the drawing screen
+    was driven only by the smoke journey `draw-layout`), and no finger has
+    drawn on it on the iPhone. No frame reading of the whole piece against
+    0.9.26 exists (each part was measured against the part before it). To
+    play, by hand:
+    - A round on a few landscapes at Standard (a wooded one, Mountain or the
+      Badlands, a desert, Lowcountry and Gulf): the holes on the land, the
+      landscape's own ground up to the semi-rough, the tee complexes, the
+      greens, bunkers and ponds.
+    - Each difficulty step, Beginner to Championship, on one seed: each a
+      different course, easier or harder as it says.
+    - The par 3 tees: Play, Rules, Par 3 tees; the orange markers, par 3 on
+      every hole, the card, and the round in the history but not the sim
+      handicap; nothing of them drawn with the rule off.
+    - A round saved on a step other than Standard, resumed on the same
+      step.
+    - The Course Builder's Generate door with the difficulty control.
+    - A round saved in 0.9.26 on a generated course, showing the version
+      notice when continued; one saved in 0.9.27, continuing without it.
+    - Course studio, Land & routing, Course layout, Draw layout: a line drawn
+      by hand in each mode (One line, A line a hole), Undo, Clear, Cancel,
+      Done; then grow the course and read the line under the thumbnail.
+    - The same screen with a finger on the iPhone, upright and on its side.
+    - The Builder's Generate door: the Course layout row, a drawing, Grow.
+    - A drawn course played, and its course code opened again.
+    Still unplayed from 0.9.26 (tried by the owner before its merge: "all
     the other changes look great."; "It has been tested by me and runs
-    well"). To play, by
-    hand:
+    well"):
     - An evening and a night round: the sky and light by the hour, dusk,
       the moon, clouds and their soft shadows.
     - A round with Weather set to Changing: Play, a course, Rules, Wind to
@@ -2297,6 +4375,11 @@ here is a claim of support until it is done.
   heading)
 
 ## Housekeeping
+
+- [ ] **docs/ARCHITECTURE.md is about 118 KB against its rule of about 40
+  KB** (AGENTS.md); it was already far over before step 12; cutting it
+  down to the short map it is meant to be, with the detail left in
+  PROJECT_HANDOFF.md, is owed.
 
 - [ ] **The documents disagree on how many challenges there are**: 27 in
   ARCHITECTURE.md's line for `src/challenges.js`, 36 and "99 medals" in

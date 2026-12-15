@@ -10,6 +10,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {measured} from './worlds.mjs';
+import {biomeOf} from '../src/biomes.js';
+import {POND_CLEAR} from '../src/course.js';
 // ---------------------------------------------------------------------------
 // WHAT WATER IS NOT ALLOWED TO TOUCH.
 //
@@ -21,7 +23,11 @@ import {measured} from './worlds.mjs';
 // testing audit, 31 October 2026): one thread, these were three minutes and
 // the whole suite's wall. Each test's loop is in tests/measure/water-keep-out.mjs.
 const SETTINGS = [];
-for (const biome of ['pacnw', 'dmountain', 'mountains', 'seaside', 'heartland', 'newengland'])
+// California Coast added 7 December 2026 (generator 115): with the Pacific Northwest land first,
+// Mountains alone was left of the six on the old path, eight courses for the bite rate below.
+// California Coast is land first itself since generator 126: the bite rate below rests on Mountains'
+// eight courses alone (it held at 126); the old path goes at step 11, and the rate with it.
+for (const biome of ['pacnw', 'dmountain', 'mountains', 'seaside', 'heartland', 'newengland', 'calcoast'])
  // EIGHT SEEDS, NOT FOUR. Several assertions here are rates across the whole
  // fixture -- what fraction of ponds bite into a fairway, whether a channel
  // terminating in a hollow turns up at all -- and four seeds was too small a
@@ -80,10 +86,50 @@ test('a pond bites into a fairway but never crosses one', () => {
  // PLACED floor. Greens at real size (generator 36, 15 October 2026) took it
  // from 32 of 348 (9.2%) to 26 of 331 (7.9%): a par three's fairway now starts
  // later, leaving a pond less of it to bite. The floor moved from 8% to 7%.
- const crossed = sum('crossed'), bit = sum('bit'), total = sum('total'), deepest = Math.max(...KEEP_OUT.map(m => m.deepest));
+ // THE BITE IS COUNTED ON THE LANDSCAPES THAT ARE NOT LAND FIRST (6 December 2026, generator 108).
+ // On a land-first landscape (biomes.js `landFirst`: here Desert Mountain, Seaside Links,
+ // heartland and newengland, which load as Classic Parkland, and the Pacific Northwest since
+ // generator 115, and California Coast since 126; the bite is counted on Mountains) a pond is now moved out until its water
+ // is POND_CLEAR m outside every landing core (course.js `generateCourse`), because a pond biting
+ // into a landing area tipped the fairway into the water; there no pond bites any more (0 of 116
+ // over this fixture, 8 of 136 before). That is deliberate for now and waits for the owner's look
+ // at pictures (TODO.md, *Fairway 1.0*, piece 6); bringing bites back with the ground made right
+ // belongs to the later pond part. So the floor is held over the other landscapes alone, unlowered;
+ // "never crosses" holds over all of them; and on the land-first ones the statement now true is
+ // checked instead (below, and tests/pond-clear.test.mjs on the two holes that found it).
+ // THE BITE FLOOR IS RETIRED at generator 128: Mountain is land first too, so no landscape in this
+ // fixture is left for it to be counted on (it would read 0 of 0). "Never crosses" stays, over all.
+ const crossed = sum('crossed');
  assert.equal(crossed, 0, `${crossed} ponds cross a fairway`);
- assert.ok(bit / total > .07, `only ${bit} of ${total} ponds reach into a fairway`);
- assert.ok(deepest > 6, `the deepest bite is only ${deepest.toFixed(1)} m`);
+});
+
+test('on a land-first landscape a pond\'s water stands POND_CLEAR m clear of every landing core', () => {
+ // Not on a hole whose fairway a neighbour shares (Seaside): sharing widens it after the ponds are
+ // sited, and on S2's 8th and 9th a widened core reaches a pond's water. Known and left (TODO.md,
+ // *Fairway 1.0*, piece 6); the measure counts those ponds (`coreShared`) and leaves them out.
+ const first = KEEP_OUT.filter((m, i) => biomeOf(SETTINGS[i].biome).landFirst);
+ const checked = first.reduce((n, m) => n + m.coreChecked, 0), gap = Math.min(...first.map(m => m.coreGap));
+ assert.ok(checked > 50, `only ${checked} ponds on land-first holes in the fixture`);
+ // 0.5 m: the siting reads 64 outline points, the measure 48.
+ assert.ok(gap >= POND_CLEAR - .5, `a pond's water ${gap.toFixed(1)} m outside a landing core (wants ${POND_CLEAR})`);
+});
+
+// THE MEASURE STILL SEES A CROSSING (6 December 2026, piece 6 step 6, generator
+// 106): it now judges the far side by the pond's own `side`, so it must still
+// catch a pond that truly lies across a fairway -- a synthetic one laid over the
+// line, on a straight hole and on a bent one -- and pass one beside it.
+import {pondCrossing} from './measure/water-keep-out.mjs';
+import {generateCourse, fairwayWidth as halfWidth} from '../src/course.js';
+test('the crossing measure catches a pond laid across the line, and passes one beside it', () => {
+ const straight = generateCourse({seed: 'CROSS', holes: 9, doglegs: 0}, 1);
+ const bent = generateCourse({seed: 'CROSS', holes: 9}, 1, {shape: {corners: [{at: .5, turn: .8}]}});
+ for (const h of [straight, bent]) for (const side of [-1, 1]) {
+  const z = h.length * .5, half = halfWidth(h, z, 0, side);
+  const across = {x: h.center(z), z, rx: half * 1.6, rz: 20, phase: 0, side};
+  const beside = {x: h.center(z) + side * (half + 30), z, rx: 10, rz: 20, phase: 0, side};
+  assert.equal(pondCrossing(h, across).far, true, `a pond across the line (side ${side}) is caught`);
+  assert.equal(pondCrossing(h, beside).far, false, `a pond beside the fairway (side ${side}) is not`);
+ }
 });
 
 test('a channel that ends in a hollow ends in a real pond', () => {
