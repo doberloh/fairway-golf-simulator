@@ -25,6 +25,10 @@ bench/shots/
 bench/probe/
 # Builds compared, results and the GPU run log of tools/frame-ab.mjs.
 bench/ab/
+# Old built game files kept when their folders were deleted (the owner, 15
+# December 2026: "keep any index.html builds from them in an archive folder
+# (not committed)").
+bench/archive/
 # Real courses' LIDAR surveys, one folder a course (the owner, 1 November
 # 2026: "put the lidar files into the repo (not committed)"). Gigabytes of
 # other people's data: tools/lidar-home.mjs names the folders.

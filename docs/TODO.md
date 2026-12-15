@@ -54,10 +54,51 @@ follows it on a page whose source is
   *Turned down*.
 
 - [ ] **5. The shot's moments, and hole introductions and flyovers as a
-  show. The last piece, and next.** Nothing of it is planned or built.
-  - **The shot's moments:** sand, splash, landing puff, divot, pitch mark
-    (as offered on 5 December 2026; no saving of its own).
-  - **Hole introductions and flyovers as a show.**
+  show. The last piece, in work.** Outlined on 15 December 2026 (the work
+  page); the owner: "answered. and yes, start the work." Five parts, each
+  built, shown and committed on its own:
+  - [ ] **Part 1, sand and water:** sand thrown by a bunker shot, a spray
+    where a ball lands in sand, a splash and spreading rings on water, and
+    the camera staying on a splash for 1.4 s before the whole-shot view.
+    Built 15 December 2026; the numbers, the pictures looked at and the
+    frame readings are in RESEARCH.md, *The shot's moments: sand and water*.
+    Open until the owner has picked it from the pictures and clips (the
+    looks page); until then its frame rate is "level, look not yet picked".
+    - **Not seen by anyone:** the moments on Low and Phone, in a replay, in a
+      shot watched online, on a stream or the sea; the shot card showing at
+      once while the camera holds on a splash.
+    - **The camera's 1.4 s hold on a splash is the session's choice**, built
+      to be shown (the work page's question; the other ways: no hold, or no
+      whole-shot view after a ball in the water). While it holds, the line
+      under the picture still reads "BALL IN FLIGHT" with no countdown.
+    - **At night the drops and rings are bright white** (unlit, as the
+      fountain's rings are; the fountain's drops are dimmed). Dawn mist does
+      not tint them. Dim them with the light if the owner asks.
+    - **From a real bunker shot's own camera the blast is modest**; from
+      120 m a splash is a few specks.
+    - The reflection probes do not hide the moments, so a probe retaken
+      mid-moment would photograph them (not seen to happen).
+  - [ ] **Part 2, turf, pitch marks and the cup:** a landing puff by
+    ground, a flying divot and its scar, a pitch mark, the ball seen to
+    drop and the flag's shake.
+  - [ ] **Part 3, hole introductions:** a card (number, name, par, yards)
+    and a designed sweep from tee to green, always skippable.
+  - [ ] **Part 4, the menu's designed pass, and Flyover opening with the
+    sweep.**
+  - [ ] **Part 5, the closing checks.**
+  - **The owner's answers (the work page, 15 December 2026):**
+    - Frame rate: "A: Yes, once I have picked them from the clips: level
+      with the ball at rest, and the moment itself measured and reported".
+      Until a moment is picked from its clips it is reported as "level,
+      look not yet picked".
+    - Introductions: "D: On every new hole, with a switch in the camera
+      settings to turn it off".
+    - Marks: "A: For the hole: they go when the group moves to the next
+      tee".
+    - Sounds: "A: No new sounds; today's are enough".
+    - Start: "A: Yes, start with part 1, sand and water".
+  - The build before the piece is `bench/ab/5-before/` (local, the
+    clean-up build of 877f3d5a).
   - The owner kept these two from the second set of candidates ("give me a
     new set of piece 5 graphics options while keeping option G and C", 5
     December 2026), then again from the third ("the other options you added
@@ -65,7 +106,8 @@ follows it on a page whose source is
     beautiful. keep 1 and 2 still."). So the session read the bar for
     anything added as large, graphical and about beauty. Neither makes a
     frame faster (they add no cost in ordinary play), so under the
-    frame-rate rule each needs the owner's word or a paired saving. The other parts once in piece 5 are done (the
+    frame-rate rule each needed the owner's word or a paired saving (the
+    word was given on 15 December, above). The other parts once in piece 5 are done (the
     wind's look, in piece 2) or moved into piece 6 (bunker, pond and green
     shapes; the layout drawing). How the piece got there: the archive's
     *Fairway 1.0*, piece 5; the candidates not taken: IDEAS.md.

@@ -35578,3 +35578,158 @@ tests/cover-float.test.mjs pins a made-up corner step (fast) and this course
   print versions found on msu.edu where possible); ASGCA's *Forward Tee* PDF
   (over the 10 MB limit). The rating manual and R35 were re-extracted as UTF-8
   and every fraction and ± figure checked against that text.
+
+## The shot's moments: sand and water (15 December 2026, the fairway-1-0 branch, piece 5 part 1)
+
+What sand and water throw up when a ball strikes out of them or meets them
+(`src/shot-moments.js`, table `MOMENTS`; drawn by `src/shot-visuals.js`). No
+outside source was used: **every number below is PLACED**, a starting value
+the session tunes after seeing pictures. Not yet seen by the owner.
+
+The owner's two answers of 15 December 2026:
+
+- On frame rate: the moments may measure level "once I have picked them from
+  the clips: level with the ball at rest, and the moment itself measured and
+  reported".
+- On sound: "No new sounds; today's are enough". None was added or changed.
+
+The numbers below are the session's RETUNE of the same day, after the first
+pictures (the splash worked but was small; the sand barely showed, sand-coloured
+grains on sand with a real bunker shot's camera well behind the ball; and the
+camera cut away from a ball landing in water at once, so the splash was seen
+for about 0.3 s). Seven of the session's numbers were moved again by the
+builder after its own pictures, each within 30%, said where they are: the
+dust's count (14 to 10), drift top (1.8 to 2.3 m/s), rise top (1.1 to 1.4
+m/s), opacity (0.5 to 0.35), dot size (0.55 to 0.42 m) and whiteness (60% to
+45%), and the dark grain shade (0.72 to 0.55).
+
+**Sand blast** (a strike from a sand lie that is not a putt; replaces the
+strike's 48 square sand specks; the strike's flat ring stays): 90 grains in a
+fan of plus or minus 28 degrees about the aim, launched 40 to 72 degrees above
+level at 3 m/s plus up to min(5.5, ball speed x 0.16) m/s, the fastest grain
+never under 6.5 m/s (PLACED by the session on 15 December 2026 from the
+pictures of a 20 m greenside shot, whose blast at ball speed alone topped out
+at 4.9 m/s and showed as a speck from the shot's camera; a greenside splash
+shot throws the most sand of any); each lives until it
+is back at the level it left, 1.5 s at most, fading over its last 0.3 s. Plus
+10 dust dots drifting with the wind direction read once from the course's
+settings at load (the strike's drifting motes' wind) at 0.6 to 2.3 m/s
+(within about plus or minus 17 degrees of it; any direction with no wind),
+rising 0.4 to 1.4 m/s, for 1.8 s, opacity 0.35 down to 0. PLACED. (The
+session's brief said 14 dust dots, drift to 1.8, rise to 1.1, opacity 0.5:
+in the builder's pictures, close at 0.15 to 0.5 s, the dust started as one
+solid white ball at the strike, a blot. Fewer dots, faster apart, fainter:
+now a puff of separate discs.)
+
+**Sand landing** (a contact with sand at 3 m/s or more): grains = clamp(10 +
+speed x 2, 16, 48), thrown all round, 45 to 78 degrees up, at 1.5 to min(6,
+1.5 + speed x 0.25) m/s, 0.9 s at most, fading over the last 0.3 s; 6 dust
+dots as the blast's. PLACED.
+
+**Grain shades, so sand shows against sand**: each grain of the blast and the
+landing draws one more random number for its shade: under 0.4 dark (the sand
+colour times 0.55), under 0.7 the sand colour itself, else light (the sand
+colour mixed half way to white). Mixed in three's linear colour space. The
+session's brief said dark 0.72; in the pictures the grains still read white
+or grey on the pale redwood sand, so 0.55. Drops keep one colour. PLACED.
+
+**Splash** (a contact with water at 4 m/s or more): drops = clamp(24 + speed
+x 2.2, 32, 80), launched 62 to 88 degrees up at 2.5 to min(9.5, 2.5 + speed x
+0.3) m/s, until back at the surface, 1.9 s at most, fading over the last 0.3
+s. Three rings starting 0.28 s apart, each growing from 0.25 m to min(6, 2.6 +
+speed x 0.1) m radius over 2.6 s (eased out: the radius goes as 1 - (1 - u)²
+of the way, u the fraction of its life), opacity 0.6 down to 0. PLACED.
+
+**Rings thin as they grow**: a ring's band is 0.10 m + 0.02 x its radius wide
+(0.105 m at 0.25 m, 0.22 m at 6 m). The first rings were one mesh scaled up,
+so the band grew with the ring and ended as a fat white band; now each pooled
+ring has its own one-band ring geometry, scaled to the radius, and its inner
+row of vertices is moved each frame it is alive. PLACED.
+
+**Plop** (water under 4 m/s, a ball rolling in): 10 drops at 55 to 80 degrees
+and 0.8 to 2.0 m/s, 0.6 s at most, fading over the last 0.2 s; one ring from
+0.15 m to 1.8 m over 1.6 s, opacity 0.5 down to 0. PLACED.
+
+**The camera stays for the splash**: when the flight's last contact is water
+at 4 m/s or more, the whole-shot view and the end-of-shot hold wait 1.4 real
+seconds (presentation.js `momentHold`); the shot card shows at once. Own
+shots, replays and shots watched online alike; never a putt. PLACED.
+
+**Low and Phone graphics**: half the grains, drops and dust (rounded up), and
+two rings for a splash (a plop keeps its one). PLACED.
+
+**Sizes and the far rule**: a sand grain is drawn 0.085 m across, a drop 0.09
+m, a dust dot 0.42 m (`DOT_METRES`; the session's brief said 0.55 for dust,
+moved for the same blot as the dust above). Far from the camera a dot grows
+so it is never under 2.5 drawn pixels, capped at 12 times its own size (so a
+grain at most 1.02 m, a drop 1.08 m): on a 1080-pixel-tall picture with the
+play camera's 53-degree view, a grain starts growing at about 37 m and a drop
+at about 39 m, and they reach the cap at about 440 to 470 m. PLACED. Gravity
+9.81 m/s², with no air drag.
+
+**Colours** (flat, no gradient, no texture; each dot's own vertex colour, the
+material white): grains in the three shades above of the landscape's sand
+colour (`bio.sand`); dust that colour 45% of the way to white (the brief said
+60%; in the pictures that was plain white); drops near-white (#f6fbff) 12% of
+the way to the landscape's water colour; rings white 18% of the way to it.
+PLACED.
+
+**The pool**: three dot bursts of 96 slots, two dust bursts of 16, six rings;
+when all are busy the oldest is reused. PLACED.
+
+**Seen in the built game** (builder's look at the retuned numbers, Ultra,
+redwood seed "overhaul" hole 1, 15 December 2026,
+`bench/shots/p5-part1/after-2/`, not shown to the owner): close (8 m), the
+blast is a fan of dark, sand-coloured and light grains with a puff of
+separate dust discs; the splash's rings stay thin bands as they grow; in a
+real tee shot into the pond the camera is still on the pond 1.2 s after the
+landing and has flown to the whole-shot view by 2.0 s (the hold is bracketed
+by those two frames, not timed). From a real bunker shot's own camera, well
+behind the ball, the blast is still small: a little white puff with a few
+grains over the ball. At night the drops and rings, unlit, are bright white
+on the dark water. (The first numbers' look, on Lakeshore Dunes, is what the
+retune answered, above.)
+
+**Seen by the session** (the same course, 15 December 2026, full frames of
+`after-2/` and, for the real shots after the blast's floor of 6.5 m/s,
+`after-3/`): the close blast at 0.30 s is a fan of dots in three shades with a
+pale puff, clear against sunlit and shaded sand; the real bunker shot at
+0.50 s shows the grains rising about as high as the flag's lower half along
+the tracer, visible but modest from that camera; the real pond shot at
+land+0.80 s has the camera on the pond with the drops and three thin rings
+beside the pond's own fountain. Not seen by anyone: Low and Phone, a replay,
+a shot watched online, a stream or the sea.
+
+**Frame rate** (`tools/frame-ab.mjs`, the build before the piece
+`bench/ab/5-before/` against this one, Classic Parkland, three rounds, 400
+frames a spot, best-load line, ms a frame, before > after):
+
+| Setting | tee 1 | tee 4 | tee 7 | from above |
+|---|---|---|---|---|
+| Ultra, ball at rest | 1.96 > 1.96 | 1.84 > 1.82 | 1.90 > 1.89 | 3.23 > 3.23 |
+| High, at rest | 1.61 > 1.62 | 1.54 > 1.54 | 1.51 > 1.52 | 2.89 > 2.90 |
+| Medium, at rest | 0.93 > 0.93 | 0.90 > 0.90 | 0.91 > 0.92 | 1.95 > 1.95 |
+| Low, at rest | 0.48 > 0.48 | 0.42 > 0.42 | 0.41 > 0.41 | 1.19 > 1.19 |
+| Phone, at rest | 0.26 > 0.26 | 0.25 > 0.25 | 0.26 > 0.26 | 0.83 > 0.66 |
+| Ultra, a splash playing | 1.94 > 1.96 | 1.83 > 1.86 | 1.92 > 1.89 | |
+| Ultra, a sand blast playing | 1.98 > 1.95 | 1.86 > 1.85 | 1.89 > 1.90 | |
+| Low, a splash playing | 0.48 > 0.48 | 0.42 > 0.43 | 0.41 > 0.42 | |
+| Low, a sand blast playing | 0.48 > 0.48 | 0.42 > 0.42 | 0.41 > 0.42 | |
+| Phone, a splash playing | 0.26 > 0.26 | 0.25 > 0.25 | 0.26 > 0.26 | |
+| Phone, a sand blast playing | 0.25 > 0.26 | 0.25 > 0.25 | 0.26 > 0.26 | |
+
+At rest every spot is inside the runs' 2% scatter on every setting: **level**
+(the look not yet picked by the owner, so reported as "level, look not yet
+picked"). Phone's view from above read 21% faster with the card never the
+limit on either build and nothing in that view changed: scatter, not a gain.
+With a moment playing (the "after" build fires it through `lab.moment` 15 m
+in front of the camera, again every 1.2 s; the "before" build has no moment
+and is timed with the ball at rest, so the difference is the moment's whole
+cost) Ultra and Phone are inside the scatter, and Low reads 0.41 > 0.42 ms at
+tee 7 for both moments (2.7 and 2.8%; a second run of the splash read 3.0%),
+one hundredth of a millisecond, the smallest step the reading has, on a
+setting the card does not limit. Medium and High were not measured with a
+moment playing (they draw the same dots as Ultra). The timed frames are a
+spot's first 400, about 0.8 s on Ultra and 0.1 to 0.2 s on Low and Phone, so
+they hold a moment's start, when the most dots are alive, and not a splash's
+last rings.

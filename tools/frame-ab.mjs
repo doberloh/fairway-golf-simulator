@@ -23,6 +23,12 @@
 //                               night: tools/capture/capture.mjs hourFor, a sun
 //                               HEIGHT for --biome); without it the round's own
 //                               clock, which starts at 12:00 and runs in real time
+//   ... --moment splash         the shot's moment on screen while the frames are
+//                               timed (piece 5, part 1): sand-blast, sand-land or
+//                               splash, fired through lab.moment about 15 m in
+//                               front of the camera, again every 1.2 s; tee and
+//                               play spots only. A build with no lab.moment is
+//                               measured with nothing fired, and its line says so
 //
 // WHY NOT tools/profile.mjs. The profiler measures ONE build against a saved
 // baseline from another day, and on this card that comparison is mostly noise:
@@ -151,6 +157,44 @@ for (const s of spotNames) if (!SPOTS[s]) throw Error(`No spot ${s}; one of ${Ob
 // borrows its own hour: --hour cannot reach them.
 if (HOUR != null && spotNames.some(n => 'menu' in SPOTS[n])) throw Error('--hour applies to a course; the menu spots (menu, lobby, courses, studio) show the backdrop at its own hour');
 
+// THE SHOT'S MOMENT, ON SCREEN WHILE IT IS TIMED (Fairway 1.0, piece 5, part 1:
+// the sand blast, a ball landing in sand, the splash). The moment is fired
+// through the game's own test hook, `lab.moment(kind, {x, z})` in the hole's
+// local frame, about 15 m in front of the camera on the line to the pin, once
+// before the settling frames and then every 1.2 s by a timer in the page (a
+// timer in Node could not fire inside the one evaluate that waits out the
+// frames), so every timed frame holds one. A tee spot first goes to its own
+// hole (`lab.hole`), because the hook's frame is the hole in play; a play spot
+// is there already. Only tee and play spots: a flight, overview, native or
+// menu spot has no hole-local "in front" to fire at. A build without the hook
+// is measured with nothing fired, and its line in the report says so; a build
+// WITH the hook whose every firing came back null stops the run (a figure
+// measured with nothing on screen, labelled as the moment, is the worst this
+// could give). Without --moment nothing below runs.
+const MOMENT_KINDS = ['sand-blast', 'sand-land', 'splash'];
+const MOMENT = flag('moment', null);
+if (MOMENT === true) throw Error(`--moment needs a kind: ${MOMENT_KINDS.join(', ')}`);
+if (MOMENT != null && !MOMENT_KINDS.includes(MOMENT)) throw Error(`--moment ${MOMENT}: one of ${MOMENT_KINDS.join(', ')}`);
+if (MOMENT != null) {
+ const bad = spotNames.filter(n => { const s = SPOTS[n]; return !(s.view === 'player' && s.hole !== undefined) && !(s.camera && s.camera.hole !== undefined && s.camera.along === -4); });
+ if (bad.length) throw Error(`--moment: tee and play spots only (the moment is fired in front of the camera on its hole), not ${bad.join(', ')}`);
+}
+// Where the moment is fired, worked out in the page once the spot's camera is
+// placed: from the tee camera (across 0, along -4 on its hole) or, for a play
+// spot, from the ball, `ahead` metres toward the pin, in the hole's frame.
+const momentStart = (page, kind, cam) => page.evaluate(([kind, cam]) => {
+ const lab = window.lab, st = lab.state(), from = cam || st.ballAt, pin = st.pinAt;
+ const has = typeof lab.moment === 'function';
+ const dx = pin.x - from.x, dz = pin.z - from.z, l = Math.hypot(dx, dz) || 1, ahead = cam ? 15 : 12;
+ const at = {x: from.x + dx / l * ahead, z: from.z + dz / l * ahead};
+ const f = window.__momentFire = {kind, has, at: {x: +at.x.toFixed(1), z: +at.z.toFixed(1)}, fired: 0, drawn: 0, error: null};
+ const fire = () => { if (!has) return; f.fired++; try { if (lab.moment(kind, {x: at.x, z: at.z})) f.drawn++; } catch (e) { f.error = String(e.message).split('\n')[0]; } };
+ fire();
+ window.__momentTimer = setInterval(fire, 1200);
+ return {has, at: f.at};
+}, [kind, cam]);
+const momentStop = page => page.evaluate(() => { clearInterval(window.__momentTimer); const f = window.__momentFire; window.__momentFire = null; return f && {has: f.has, at: f.at, fired: f.fired, drawn: f.drawn, error: f.error}; });
+
 // THE HOUR IS SET AS A PLAYER SETS IT, through the Time popover (main.js
 // buildClockPop: the hour slider and the Frozen chip), because that is the one
 // way in every build has: the capture tools' `__view.daylight` exists only in a
@@ -273,7 +317,10 @@ async function measureBuild(file, tag, round) {
    const m = Object.fromEntries((await perf.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));
    return Object.fromEntries(Object.entries(PARTS).map(([k, n]) => [k, (m[n] ?? 0) * 1000]));
   };
-  const measure = async name => {
+  // `moment`: --moment's camera point for this spot ({x, z} in the hole's
+  // frame, or null for a play spot: the ball), undefined without --moment.
+  const measure = async (name, moment) => {
+   if (moment !== undefined) await momentStart(page, MOMENT, moment);
    await frames(page, SETTLE);
    await page.evaluate(() => window.__profStart());
    const b0 = await busy();
@@ -322,6 +369,10 @@ async function measureBuild(file, tag, round) {
     for (const [g, e] of groups.slice(0, 10)) console.log(`      ${g.padEnd(24)} ${Math.round(e.triangles).toLocaleString('en').padStart(14)} built  ${e.meshes} meshes  ${e.instances} instances  ${e.held} held`);
     for (const m of sc.drawn ?? sc.heaviest.slice(0, 12)) console.log(`        ${m.name.padEnd(44)} ${String(m.perInstance ?? '').padStart(6)} each  x${m.instances} (${m.held ?? '?'} held, ${(((m.held ?? 0) * (m.perInstance ?? 0)) / 1e6).toFixed(1)} M)  ${m.shadow ? 'shadow' : ''}`);
    }
+   if (moment !== undefined) {
+    const m = out[name].moment = await momentStop(page);
+    if (m?.has && !m.drawn) throw Error(`--moment ${MOMENT}: this build has lab.moment, but none of its ${m.fired} firings at ${name} drew anything${m.error ? ` (${m.error})` : ''}`);
+   }
   };
   for (const name of spotNames.filter(n => 'menu' in SPOTS[n])) {
    const id = SPOTS[name].menu;
@@ -357,6 +408,8 @@ async function measureBuild(file, tag, round) {
   for (const name of spotNames.filter(n => !('menu' in SPOTS[n]))) {
    const s = SPOTS[name];
    if (s.hole !== undefined) await page.evaluate(n => window.lab.hole(n), s.hole);
+   // --moment: the hook's frame is the hole in play, so a tee spot goes there.
+   if (MOMENT != null && s.camera) await page.evaluate(n => window.lab.hole(n), s.camera.hole);
    if (s.view) await page.evaluate(v => window.lab.view(v), s.view);
    if (s.camera) await page.evaluate(o => window.lab.camera(o), s.camera);
    if (s.ground) {
@@ -375,7 +428,7 @@ async function measureBuild(file, tag, round) {
     const pose = await page.evaluate(o => window.lab.camera(o), {x: at.x, z: at.z, height: 1.8, yaw: at.yaw, pitch: -6});
     out.poses = {...(out.poses ?? {}), [name]: pose ?? at};
    }
-   await measure(name);
+   await measure(name, MOMENT == null ? undefined : s.camera ? {x: s.camera.across ?? 0, z: s.camera.along} : null);
   }
   out.errors = errors;
  } finally {
@@ -403,18 +456,26 @@ try {
   process.stdout.write(`  ${tag} round ${round + 1} (${path.basename(file)}) ... `);
   const r = await measureBuild(file, tag, round);
   results[tag].push(r);
-  console.log(spotNames.map(n => `${n} ${r[n].median?.toFixed(2)}/${r[n].gpuMedian?.toFixed(2)}` + (r[n].card ? ` @${Math.round(r[n].card.clock)} MHz ${Math.round(r[n].card.watts)} W ${Math.round(r[n].card.busy)}%` : '')).join('  ') + (r.errors.length ? `  ERRORS ${r.errors.length}` : ''));
+  console.log(spotNames.map(n => `${n} ${r[n].median?.toFixed(2)}/${r[n].gpuMedian?.toFixed(2)}` + (r[n].card ? ` @${Math.round(r[n].card.clock)} MHz ${Math.round(r[n].card.watts)} W ${Math.round(r[n].card.busy)}%` : '')).join('  ') + (r.errors.length ? `  ERRORS ${r.errors.length}` : '')
+   + (MOMENT != null ? (r[spotNames[0]].moment?.has ? `  ${MOMENT} fired ${spotNames.reduce((t, n) => t + r[n].moment.fired, 0)}x` : '  NO lab.moment: nothing fired') : ''));
  }
 } catch (e) { failed = String(e.message).split('\n')[0]; console.log(`FAILED ${failed}`); }
 const after = (() => { try { return readCard(); } catch { return null; } })();
-logRun({goal, run: gate.run, tool: 'frame-ab', label: LABEL, tier: TIER, device: flag('device', 'desktop'), spots: spotNames, ...(PACED ? {paced: true} : {}), ...(HOUR != null ? {hour: HOUR} : {}),
+logRun({goal, run: gate.run, tool: 'frame-ab', label: LABEL, tier: TIER, device: flag('device', 'desktop'), spots: spotNames, ...(PACED ? {paced: true} : {}), ...(HOUR != null ? {hour: HOUR} : {}), ...(MOMENT != null ? {moment: MOMENT} : {}),
  a: A, b: B, before: {util: gate.util, temp: gate.temp}, after, seconds: Math.round((Date.now() - started) / 1000), failed});
 if (failed) process.exit(1);
 
 // ------------------------------------------------------------------ report
 const scale = gpuScale(DEVICE);
-console.log(`\n${TIER} · ${BUILT ? path.basename(BUILT) : BIOME + " " + SEED}${HOUR != null ? ` · hour ${HOUR.toFixed(2)}${Number.isFinite(Number(HOUR_ARG)) ? '' : ` (${HOUR_ARG})`}, clock ${results.A[0]?.clock?.label ?? '?'} frozen` : ''} · ${DEVICE.label} · ${DEVICE.viewport.join('x')} @${DEVICE.dpr}` +
+console.log(`\n${TIER} · ${BUILT ? path.basename(BUILT) : BIOME + " " + SEED}${HOUR != null ? ` · hour ${HOUR.toFixed(2)}${Number.isFinite(Number(HOUR_ARG)) ? '' : ` (${HOUR_ARG})`}, clock ${results.A[0]?.clock?.label ?? '?'} frozen` : ''}${MOMENT != null ? ` · moment ${MOMENT} every 1.2 s` : ''} · ${DEVICE.label} · ${DEVICE.viewport.join('x')} @${DEVICE.dpr}` +
  (scale > 1.01 ? ` · CPU throttled ${cpuThrottle(DEVICE).toFixed(1)}x, GPU estimate = card ms x ${scale.toFixed(0)}` : ''));
+// --moment: what each build had on screen while it was timed, on its own line.
+if (MOMENT != null) for (const [tag, file] of builds) {
+ const ms = results[tag].flatMap(r => spotNames.map(n => r[n].moment)).filter(Boolean);
+ console.log(`  moment ${tag} (${path.basename(path.dirname(file))}/${path.basename(file)}): ` + (ms.length && ms.every(m => m.has)
+  ? `${MOMENT} fired ${ms.reduce((t, m) => t + m.fired, 0)} times over the timed spots, ${ms.reduce((t, m) => t + m.drawn, 0)} drawn`
+  : ms.some(m => m.has) ? 'MIXED: some loads had lab.moment and some did not' : `this build has no lab.moment: measured with NOTHING fired (the ball at rest)`));
+}
 console.log('  spot      build   CPU ms   GPU ms   draws   triangles   page ms' + (scale > 1.01 ? '   est. device GPU ms' : ''));
 const summary = {};
 for (const name of spotNames) {
@@ -489,5 +550,5 @@ if (errs.length) console.log(`\n  page errors: ${[...new Set(errs)].slice(0, 5).
 fs.mkdirSync(OUT, {recursive: true});
 fs.writeFileSync(path.join(OUT, `${LABEL}.json`), JSON.stringify({label: LABEL, tier: TIER, device: DEVICE, biome: BIOME, seed: SEED,
  // hour: null is the round's own clock (12:00, running in real time).
- a: A, b: B, ...(PACED ? {paced: true} : {}), hour: HOUR, ...(HOUR != null && !Number.isFinite(Number(HOUR_ARG)) ? {hourName: String(HOUR_ARG)} : {}), summary, results}, null, 1));
+ a: A, b: B, ...(PACED ? {paced: true} : {}), ...(MOMENT != null ? {moment: MOMENT} : {}), hour: HOUR, ...(HOUR != null && !Number.isFinite(Number(HOUR_ARG)) ? {hourName: String(HOUR_ARG)} : {}), summary, results}, null, 1));
 console.log(`\n  ${((Date.now() - started) / 1000).toFixed(0)} s on the card; saved bench/ab/${LABEL}.json`);

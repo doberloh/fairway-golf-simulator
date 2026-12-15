@@ -1170,7 +1170,7 @@ const JOURNEYS = [
  // general check rather than the one PNW course the freeze was found on.
  {
   name: 'no-late-shaders',
-  what: 'an Ultra course builds every shader behind the loading screen, none after it appears, even turning to face the sun',
+  what: 'an Ultra course builds every shader behind the loading screen, none after it appears, even turning to face the sun or for the sand and water moments',
   gpuOnly: true,
   async prepare(page) {
    await page.addInitScript(() => {
@@ -1262,6 +1262,43 @@ const JOURNEYS = [
     }
     const late = await t.page.evaluate(() => window.__lateAny);
     if (late.length) throw new Error(`${late.length} shader(s) built after the course appeared: ${late.map(l => `${l.type} at ${l.after} ms${l.marks ? ' [' + l.marks + ']' : ''}${l.who ? ' -- drawn for ' + l.who : ''}`).join(', ')}`);
+   });
+   // THE SHOT'S MOMENTS (Fairway 1.0, piece 5, part 1): sand thrown from a
+   // bunker, a ball landing in sand, a splash with its rings, a plop. The
+   // Surprise me course and the one tee shot above meet a bunker or water
+   // only by chance, so each is fired through the game's test hook,
+   // `lab.moment` (the same code a real shot runs), at the ball, with the
+   // camera 8 m off and looking at it: a moment fired where the camera is
+   // not looking is never drawn, its program never used, and the check would
+   // pass on nothing. Any program built for them now is a frozen frame the
+   // first time a player's ball finds sand or water. A build from before the
+   // moments (no `lab.moment`) passes this step as it is, saying so.
+   await t.step('the sand blast, a landing in sand, a splash and a plop build no shader', async () => {
+    const has = await t.page.evaluate(() => typeof window.lab?.moment === 'function');
+    if (!has) { console.log('       (this build has no lab.moment: no moments to fire)'); return; }
+    // Where the ball is (the hole's frame), and the camera 8 m back toward
+    // the tee and 2.5 m up, turned to it: lab.camera's hole form gives both
+    // points in the world, and the world form then aims along them.
+    const pose = await t.page.evaluate(() => {
+     const lab = window.lab, st = lab.state(), hole = st.turn?.hole ?? 0, ball = st.ballAt, pin = st.pinAt;
+     const dx = pin.x - ball.x, dz = pin.z - ball.z, l = Math.hypot(dx, dz) || 1;
+     const at = lab.camera({hole, across: ball.x, along: ball.z, height: .3});
+     const from = lab.camera({hole, across: ball.x - dx / l * 8, along: ball.z - dz / l * 8, height: 2.5});
+     const yaw = Math.atan2(at.x - from.x, at.z - from.z) * 180 / Math.PI, pitch = Math.atan2(at.y - from.y, Math.hypot(at.x - from.x, at.z - from.z)) * 180 / Math.PI;
+     return lab.camera({x: from.x, z: from.z, height: 2.5, yaw, pitch});
+    });
+    const fired = [];
+    for (const kind of ['sand-blast', 'sand-land', 'splash', 'plop']) {
+     const r = await t.page.evaluate(k => ({got: window.lab.moment(k), alive: window.lab.moments?.().alive ?? null}), kind);
+     if (!r.got) throw new Error(`lab.moment('${kind}') fired nothing (null), so nothing was tested`);
+     if (!(r.alive > 0)) throw new Error(`lab.moment('${kind}') returned ${JSON.stringify(r.got)} but lab.moments() says ${r.alive} playing`);
+     fired.push(kind);
+     await t.page.waitForTimeout(700);
+    }
+    // Long enough for every one to play out (a splash's rings, about 2.5 s).
+    await t.page.waitForTimeout(3000);
+    const late = await t.page.evaluate(() => window.__lateAny);
+    if (late.length) throw new Error(`${late.length} shader(s) built for the moments (${fired.join(', ')}, camera at ${JSON.stringify(pose)}): ${late.map(l => `${l.type} at ${l.after} ms${l.marks ? ' [' + l.marks + ']' : ''}${l.who ? ' -- drawn for ' + l.who : ''}`).join(', ')}`);
    });
   },
  },

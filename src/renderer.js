@@ -3317,6 +3317,10 @@ export class GolfView{
   // any of them lands mid-shot. Compiling an already-compiled scene is a cache
   // lookup, so the repeat costs nothing.
   if(this.warmedHole!==index){this.warmedHole=index;queueMicrotask(()=>this.warmUp(0));}
+  // The shot's moments still playing are put away at a new hole -- only a
+  // new one: a replay's end sets the same hole again, and its last splash
+  // plays on.
+  if(this.momentsHole!==index){this.momentsHole=index;this.effects?.clear?.();}
 for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=0;flag.visible=true;}this.course=this.world.holes[index];if(this.rangeProps)this.refreshRangeGreens();this.readingHeading=null;this.setBall(this.course.tee);this.setAim(0,180);this.setTrail([]);this.setCamera(this.course.tee,0,instant);this.setGreenGrid(this.config.greenGrid);}
  setGreenGrid(enabled){this.config.greenGrid=!!enabled;this.setGreenReading();}
  setGreenReading(){
@@ -3814,7 +3818,27 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   this.targetLook.set(q.look.x,q.look.y,q.look.z);
   this.trackingBall=false;
  }
- hitEffects(p,aim,lie,speed){this.effects.hit(p,aim,lie,speed);}
+ // THE STRIKE'S burst and ring (shot-visuals.js), and from sand the sand
+ // blast (shot-moments.js); `putt` is the putter, so a putt from sand keeps
+ // the old specks. Returns what the blast threw, or null.
+ hitEffects(p,aim,lie,speed,putt=false){return this.effects.hit(p,aim,lie,speed,putt);}
+ // A CONTACT the drawn ball has reached (main.js showFlightMoments): sand or
+ // water may throw something up. Returns what it threw, or null.
+ contactMoment(c){return this.effects?.contact(c)??null;}
+ // THE WATER'S DRAWN SURFACE at a world (x, z), for a splash's rings: a
+ // channel's own level where the point is in one (streams.js `at`, as the
+ // stream's surface is drawn), otherwise the top of the flat water body under
+ // it (ponds, built water, the sea), found by one ray straight down. Null on
+ // dry ground. Asked once per splash, never per frame.
+ waterSurfaceAt(x,z){
+  const st=this.world?.streams?.at?.(x,z);
+  if(st&&st.edge<=0&&Number.isFinite(st.level))return st.level+.015;
+  const flat=[];for(const b of this.waterBodies||[])if(!b.stream)flat.push(b.mesh);
+  if(!flat.length)return null;
+  this.waterRay??=new T.Raycaster();this.waterRay.set(new T.Vector3(x,1e4,z),new T.Vector3(0,-1,0));
+  const hit=this.waterRay.intersectObjects(flat,false)[0];
+  return hit?hit.point.y:null;
+ }
  setCamera(p,aim,instant=false){
   this.camFlight=null;this.tv=null;this.trackingBall=false;this.orbitAt=null;const c=this.config,h=this.course;
   if(c.mode==='free'){if(!this.wasFree){this.targetPos.copy(this.camera.position);this.freeYaw=Math.atan2(this.look.x-this.camera.position.x,this.look.z-this.camera.position.z);this.freePitch=Math.asin(T.MathUtils.clamp((this.look.y-this.camera.position.y)/Math.max(.001,this.look.distanceTo(this.camera.position)),-1,1));this.wasFree=true;}this.updateFreeLook();return;}

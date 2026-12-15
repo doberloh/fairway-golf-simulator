@@ -1,3 +1,4 @@
+import {MOMENTS} from './shot-moments.js';
 export const REPLAY_HOLD_SECONDS=3;
 // The camera stays on the ball after it stops, before the game resets to the
 // next address. Without it the view cut away the instant the ball settled, which
@@ -17,3 +18,15 @@ export const HOLED_HOLD_SECONDS=1.2;
 export function replayFinished(shotTime,duration,hold){return shotTime>=duration&&hold>=REPLAY_HOLD_SECONDS;}
 export function shotSettled(shotTime,duration,hold,need=SHOT_HOLD_SECONDS){return shotTime>=duration&&hold>=need;}
 export function shotDistance(origin,p){return Math.hypot(p.x-origin.x,p.z-origin.z);}
+// THE CAMERA STAYS FOR THE SPLASH (piece 5, part 1). A ball that ends in water
+// at splash speed ended the flight the instant it touched, and the whole-shot
+// view flew up at once: the splash was seen for about 0.3 s. For this long,
+// in real seconds, the whole-shot view and the end-of-shot hold wait (the
+// shot card still shows at once). Only when the flight's LAST contact is
+// water at the splash's own speed (shot-moments.js), never for a putt. PLACED.
+export const SPLASH_HOLD_SECONDS=1.4;
+export function momentHold(result){
+ if(!result||result.puttStroke)return 0;
+ let last=null;for(const c of result.contacts||[])if(!last||c.t>=last.t)last=c;
+ return last?.what==='water'&&(last.speed||0)>=MOMENTS.splash.minSpeed?SPLASH_HOLD_SECONDS:0;
+}
