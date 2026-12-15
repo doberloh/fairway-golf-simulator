@@ -2389,11 +2389,13 @@ export class GolfView{
   // drive the place's own country surface. Drawing only. PLACED from the
   // catalogue's lists (RESEARCH, *Each landscape's road surface*).
   const roadKey=w.bio?.key||w.settings?.biome;
-  const PUBLIC={bluebonnet:'concrete',gulfcoast:'concrete',flatwoods:'concrete',sandhills:'gravel'};
-  const DRIVE={puget:'gravel',pacnw:'gravel',redwood:'gravel',cascades:'gravel',sierra:'gravel',rockies:'gravel',mountains:'gravel',ponderosa:'dirt',sagebrush:'dirt',redrock:'dirt',chihuahuan:'dirt',
-   winecountry:'gravel',heartland:'gravel',sandhills:'gravel',prairie:'gravel',highplains:'gravel',crosstimbers:'dirt',badlands:'gravel',hillcountry:'dirt',longleaf:'redclay',lowcountry:'shell',lowgulf:'shell',
-   bayou:'gravel',blueridge:'gravel',ozarks:'gravel',newengland:'gravel',oldnortheast:'brick',parkland:'brick',southpines:'gravel',pinebarrens:'shell',northwoods:'gravel',lakedunes:'gravel',oregondunes:'gravel',seaside:'gravel',
-   alaska:'gravel',palms:'cobble',desertresort:'concrete',dresort:'concrete',bluebonnet:'concrete',gulfcoast:'concrete',flatwoods:'concrete'};
+  // (The public road's own surface was only ever another landscape's than
+  // these fifteen: concrete in Texas and Florida, gravel in the Sand Hills.
+  // Those left on 6 to 8 November 2026, and with them the table.)
+  const DRIVE={pacnw:'gravel',redwood:'gravel',mountains:'gravel',
+   prairie:'gravel',badlands:'gravel',lowgulf:'shell',
+   parkland:'brick',southpines:'gravel',northwoods:'gravel',seaside:'gravel',
+   dresort:'concrete'};
   // ONE MESH A SURFACE (the owner's review, measured: a mesh a piece was
   // twenty-odd draws on a course whose paths are many short pieces).
   const byKind=new Map();
@@ -2402,7 +2404,7 @@ export class GolfView{
   // A street is the public road's surface where that is not asphalt, else a
   // street's own; a house's lane is the drive it runs on from. A road lies a
   // finger above the paths and lanes, so a crossing does not shimmer.
-  const roadKind=r=>r.kind==='drive'?DRIVE[roadKey]||'road':r.kind==='lane'?'concrete':PUBLIC[roadKey]||(r.kind==='street'?'street':'road');
+  const roadKind=r=>r.kind==='drive'?DRIVE[roadKey]||'road':r.kind==='lane'?'concrete':(r.kind==='street'?'street':'road');
   for(const path of [...(w.paths||[]).map(q=>({...q,kind:q.kind==='boardwalk'?'boardwalk':'cartpath'})),...(w.roads||[]).map(r=>({points:r.points,width:r.width,kind:roadKind(r),lift:r.kind==='lane'?.035:.05}))]){
    // ON THE GROUND ALL THE WAY (the owner, 31 October 2026, Links: a path
    // "clipping through hills"): a straightened run's corners can be a hundred

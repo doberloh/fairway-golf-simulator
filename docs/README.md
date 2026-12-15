@@ -99,13 +99,12 @@ the change that made it stale, not a follow-up.
 - **[ARCHITECTURE.md](ARCHITECTURE.md)** — read first: the product, where
   every file lives, units and coordinates, the generation pipeline in seven
   steps, and the traps, one line each with the PROJECT_HANDOFF section to
-  search for. About 4 thousand tokens.
+  search for. Kept under about 40 KB.
 - **[PROJECT_HANDOFF.md](PROJECT_HANDOFF.md)** — the architecture with no
   conversation history assumed: modes, data flow, units, the generation
   pipeline, the file map, and the invariants that break things quietly when
-  violated. The single most useful document in the repository, and about 80
-  thousand tokens: search it for the section you need rather than reading it
-  whole.
+  violated. The single most useful document in the repository, and nearly a
+  megabyte: search it for the section you need, never read it whole.
 - **[PROCEDURAL_GENERATION.md](PROCEDURAL_GENERATION.md)** — what the
   generator produces, in what order, and which stage owns which decision.
 - **[BALL_PHYSICS.md](BALL_PHYSICS.md)** — the ball model in full, as rebuilt

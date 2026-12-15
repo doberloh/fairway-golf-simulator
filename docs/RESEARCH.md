@@ -10038,7 +10038,9 @@ fragments a few rows wide (`bench/shots/overhaul/ring/desert-mesa1.png`,
 CPU hillshade). All PLACED by eye against Monument Valley's buttes (about
 300 m) and the Colorado Plateau's stepped mesas.
 
-Round 3: Island's islets (`ringIslands: 5`): centres 2.5-6 km past the
+Round 3: Island's islets (`ringIslands: 5`; the field went on 14 December
+2026, and the islets now come only from a built course's *Sea and islands*
+side, five of them, the same numbers): centres 2.5-6 km past the
 ground's edge at a seeded bearing, radius 260-780 m, a beach skirt 3.5 m
 high out to 1.25 radii and a hill 24-70 m high inside 0.95 radii, the
 outline varied by a 260 m noise (+/-12.5%). Haunted Hollow's near crowns:
@@ -13163,7 +13165,9 @@ vegetation.js `grassLook`), drawn 55% of the way from the landscape's to
 its own: straight, they read as teal clumps under candy-pink heads on the
 warm rough (PLACED by eye). The bluebonnets keep their blue heads
 (`bloomHeads`), and the older families beside them in those three
-landscapes take the Old Northeast's tan (`GRASS_TINT`, PLACED).
+landscapes take the Old Northeast's tan (`GRASS_TINT`, PLACED; removed on
+14 December 2026 with the retired landscapes' long-grass entries, as none
+of the three is a landscape now).
 `Blender_TallFescue_2` lay six metres across at 0.9 m tall, its radius 3.3
 times its height: squeezed to 1.6 times (`GRASS_WIDEST`, PLACED, just past
 the widest clump that read right). Triangles a clump, averaged over a
@@ -13207,7 +13211,8 @@ pictures unless a figure is quoted.
   OFR 2016-1110](https://pubs.usgs.gov/publication/ofr20161110): the
   peninsula is "largely low marine terraces" on granitic bedrock, level
   wave-cut platforms with bluffs between. No bluff height found.
-- **Bluegrass -- karst** (`karst`: a roll of 8 m, sinkholes 12-30 m across
+- **Bluegrass -- karst** (`karst`, removed from landforms.js on 14 December
+  2026: a roll of 8 m, sinkholes 12-30 m across
   and 2-6 m deep in about half of 140 m cells). [KGS RI-07-11](https://kgs.uky.edu/kgsweb/olops/pub/kgs/ri07_11.pdf):
   local relief generally under 150 ft (50 m), sinkholes seldom over 100 ft
   (30 m) deep and many too shallow to map; [USGS PP 1151-H](https://pubs.usgs.gov/pp/p1151h/physiography.html):
@@ -13466,7 +13471,11 @@ lists a country surface beside asphalt, the club's drive takes it (gravel,
 dirt, red clay, shell, brick, cobble or concrete; renderer.js addPaths
 `DRIVE`), and the public road stays asphalt unless the place lists concrete
 and no asphalt (Bluebonnet Prairie, the Gulf Coast, Florida Flatwoods) or
-only gravel and dirt (the Sand Hills). Which of a landscape's listed
+only gravel and dirt (the Sand Hills). All four of those left the game on
+6 to 8 November 2026, so every public road and street keeps its own
+asphalt now, and the table
+of their public road surfaces (`PUBLIC`) and the retired landscapes' drives
+were removed on 14 December 2026. Which of a landscape's listed
 surfaces goes where is PLACED. Colours PLACED: dirt #9c8466, red clay
 #a5583a, brick #9a4e3c, cobble #8a8478.
 
@@ -14748,8 +14757,8 @@ and SCHEMA 31, because a saved course on one now opens on Southern Pines' ground
 in OLD_KEYS and their weeks in `retired`, and the map's three areas redraw as Southern Pines, so
 the New Jersey pines are Southern Pines on the map; the three reference courses stand for it
 (Augusta National, Pinehurst, Pine Valley). The old tree models stay: built courses name trees
-by species. No landscape wears the karst recipe now; it stays in landforms.js until the end
-cleanup, and tests/terrain-true.test.mjs holds the Bluegrass's old recipe to keep it honest.
+by species. No landscape wears the karst recipe now; it was removed from landforms.js, with the
+lines of tests/terrain-true.test.mjs that held the Bluegrass's old recipe, on 14 December 2026.
 
 **The first full test run on the branch (7 November 2026).** 1,482 tests, 10 failing at first: nine
 named a retired landscape on purpose, one was the ground shader test, which pinned the fallen
@@ -15111,7 +15120,8 @@ green from late May, the old year's stems still standing tan among them; so the 
 straw. `springNative` .55 takes Prairie & Sand Hills' wild ground that share of the way to the rough's
 rich green in spring (#79924e against the Sand Hills' #ac9c6e) and adds it to its tall grass's greening
 (PLACED; general knowledge of the Sand Hills' grasses, no source fetched -- worth checking against a
-range-management source). The Badlands trial (`upInto`, landforms.js, off): near a hole the ground is a
+range-management source). The Badlands trial (`upInto`, landforms.js, off; removed on 14 December 2026,
+set by no landscape): near a hole the ground is a
 smooth bench rising up to 28 m over several hundred metres, the carving back at full height over 20 m
 (`reach`; 80 in the game). The carving itself under the fairway gave half the fairway steeper than 25%;
 the formations' own edge as the bench a third over 15%; the broad bench 1.5% (FAIRWAY) and 16%
@@ -22031,7 +22041,8 @@ variant, then distance. The dome was `renderOrder` 0 and one of the first
 materials made, so it was drawn first and shaded nearly the whole screen --
 its noise clouds, stars and glow -- before the ground (`renderOrder` 1), the
 trees and everything else painted over most of it. The plan's unproven
-premise (TODO, piece 2: "that the sky dome is drawn before the course
+premise (piece 2's plan, now in DONE.md, *Moved from TODO.md in the
+clean-up of 14 December 2026*: "that the sky dome is drawn before the course
 today") is true.
 
 **Why `renderOrder = 2` alone would have been wrong.** Drawn last with the
@@ -28813,9 +28824,13 @@ nothing else** (1 to 9 ponds a course, most often 4). The challenge
 wants water on the straight line from a fairway spot 100 to 170 yards
 out to the pin (challenge-spots.js, `water`), and a land-first pond is
 moved clear of the landing area that spot stands in: the lack comes from
-the rule, not from the seeds tried. The question is the owner's (TODO.md,
-piece 6). In the game the challenge's start says the course "has no
-hole" for it (main.js; read, not seen). The 18-hole pars on CHALLENGE-13
+the rule, not from the seeds tried. Generator 147 (10 December 2026) closed
+it: ponds sited in low ground include a carry short of a par 4's green,
+and *Over the water* is hosted again on CHALLENGE-13 (challenges.js, above
+`CHALLENGE_SEED`; tests/challenge-spots). No release shipped without it:
+0.9.26 was generator 105 and 0.9.27 generator 150. Between the two, on the
+branch, the challenge's start said the course "has no hole" for it
+(main.js; read, not seen). The 18-hole pars on CHALLENGE-13
 are 444344435445344444, as the brief measured.
 
 **Tests that met the Pacific Northwest** and were changed because their

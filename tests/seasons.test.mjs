@@ -91,7 +91,7 @@ test('every landscape with a spring has a bloom, its months real and its colours
 test('a bloom falls in the spring it falls in, and only there', async () => {
  const {bloomIn} = await import('../src/seasons.js');
  assert.equal(bloomIn('dmountain', 'spring').amount, 1);
- assert.equal(bloomIn('newengland', 'spring').amount, .5, 'half of it is in June');
+ assert.equal(bloomIn('northwoods', 'spring').amount, .5, 'half of it is in June');
  assert.equal(bloomIn('mountains', 'spring'), null, 'the Rockies bloom in summer');
  assert.equal(bloomIn('mountains', 'spring'), null);
  assert.equal(bloomIn('keys', 'spring'), null, 'the tropics have no spring');

@@ -54,8 +54,6 @@ const DEFAULTS = {
  ringRound: 0, ringCrags: .24,
  // Far land as mesas and buttes (landscape-edge.js `mesas`): off unless asked.
  ringMesas: false,
- // Far islets out of the sea (landscape-edge.js `isles`): how many; none unless asked.
- ringIslands: 0,
  // Scenery counts. Grass is blades, tufts are the near-field clumps.
  // `rockScale` and the blade fields are how big the scatter reads, not how
  // much of it there is. `bladeTint` null means take the biome's rough colour.
@@ -331,7 +329,7 @@ const TRAITS = {
  florida: {light: {shade: '#6fa0bf'},
   longGrass: {families: [['grassplume', 1, 1.3]], count: 1800, near: 20, leaf: '#5d8f45', accent: '#efe4c4'},
   farForest: {cover: .8, size: 10, colors: ['#3f7a35', '#4d8a3a', '#62983f']},
-  bank: '#aaad7a', ringLift: 0, ringFace: null, ringIslands: 5, shoreSand: true, mapWater: '#6eb8c0',
+  bank: '#aaad7a', ringLift: 0, ringFace: null, shoreSand: true, mapWater: '#6eb8c0',
   coastal: true, sea: true, inlandWater: false, litter: false,
   // Teeth of the Dog: coral ironshore just above the beach.
   landform: {type: 'coral', low: 1.0, high: 3.4, kinds: {a: 'coral'}, gates: {a: {near: 3, ramp: 4}}},
@@ -1168,7 +1166,7 @@ const LAND = {
  // Mainland, not an island: the Atlantic along one side with its beach (Seminole), flat
  // ground and lakes inland (TPC Sawgrass). The first capture took the Keys' ring island,
  // which read as the Keys.
- flpalms: {cloudBanks: {cover: .3, size: 1, streaks: .3}, sea: true, coastal: false, edgeCoast: true, inlandWater: true, shoreSand: true, ringIslands: 0, crownShare: .9, treeDensity: .7, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8cb973', roughTint: '#8aa45a',
+ flpalms: {cloudBanks: {cover: .3, size: 1, streaks: .3}, sea: true, coastal: false, edgeCoast: true, inlandWater: true, shoreSand: true, crownShare: .9, treeDensity: .7, rough: '#6d8a46', semi: '#5a8c48', fairway: '#689a58', fringe: '#8cb973', roughTint: '#8aa45a',
   title: 'Palm Coast', tag: 'Tall palms, live oaks, white sand and blue water.',
   // THE CARPET (step 2, stage B): a mown rough as lawn; the lowland's native
   // ground as its plume grass's understory (stage C): the family's green
@@ -1228,23 +1226,12 @@ export const worldOf = key => {
 // switchgrass the tall- and mixed-grass prairie, blue grama the shortgrass
 // and the south-west's uplands. Shares and heights PLACED within the specs.
 // Drawing only (vegetation.js addLongGrass): no ground moves. A family of the
-// prairie pack wears its own colours (season-tints.js); `GRASS_TINT` is for
-// the older families beside it where the region's are New England's autumn:
-// orange long grass in a Kentucky July (seen 3 November 2026). PLACED, the
-// Old Northeast's.
-const GRASS_TINT = Object.fromEntries(['bluegrass', 'ozarks', 'blueridge'].map(k => [k, {leaf: '#7a8a46', accent: '#a07a3e'}]));
+// prairie pack wears its own colours (season-tints.js). (The retired
+// landscapes' entries, and `GRASS_TINT`, which only they used, left on 14
+// December 2026: this table is read only for the fifteen keys of LAND.)
 const GRASSES = {
- blueridge: [['grasstallfescue', 2, .9], ['grassfescue', 2, .8]],
  parkland: [['grasstallfescue', 2, .9], ['grassfescue', 2, .8], ['grassbluestem', 1, 1.1]],
- sandhills: [['grasslittlebluestem', 3, 1.0], ['grassswitch', 1, 1.4], ['grassbluestem', 1, 1.1], ['grassfescue', 1, .7]],
- hillcountry: [['grasslittlebluestem', 3, 1.0], ['grassindian', 2, 1.6], ['grassbunch', 1, .8]],
- bluebonnet: [['grasslittlebluestem', 2, 1.0], ['grassindian', 2, 1.7], ['grassswitch', 1, 1.5], ['grassbluestem', 1, 1.2]],
- lakedunes: [['grassmarram', 2, 1], ['grasslittlebluestem', 1, .9], ['grassfescue', 1, .7]],
- highplains: [['grassgrama', 3, .35], ['grasswheat', 2, .7], ['grasslittlebluestem', 1, .9]],
  southpines: [['grassbluestem', 1, 1.2], ['grassfescue', 2, .8]],
- ponderosa: [['grassgrama', 2, .35], ['grassalpine', 2, .4], ['grassfescue', 1, .6]],
- chihuahuan: [['grassgrama', 2, .35], ['grassbunch', 1, .8]],
- redrock: [['grassbunch', 2, .7], ['grassgrama', 1, .35]],
 };
 // TERRAIN TRUE TO PLACE (the owner, 3 November 2026: "make sure that the
 // terrain is also lifelike to the regions where the courses are built").
@@ -1900,7 +1887,7 @@ export const BIOMES = Object.fromEntries(Object.entries(LAND).map(([key, own]) =
  const place = LANDSCAPES[key], region = place.region;
  const {ui, world, ...rest} = own;
  const merged = {...DEFAULTS, ...PALETTES[region], ...(TRAITS[region] || {}), ...rest};
- if (GRASSES[key]) rest.longGrass = {...merged.longGrass, families: GRASSES[key], ...GRASS_TINT[key]};
+ if (GRASSES[key]) rest.longGrass = {...merged.longGrass, families: GRASSES[key]};
  if (TERRAIN[key]) {
   const {groundTints, ...t} = TERRAIN[key];
   Object.assign(rest, t);

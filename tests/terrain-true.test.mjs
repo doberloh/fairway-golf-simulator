@@ -47,16 +47,9 @@ test('every recipe is finite, seeded and repeatable', () => {
  }
 });
 
-test('the recipes make their shapes: sinkholes, steps, cones, hollows, flats', () => {
+test('the recipes make their shapes: steps, cones, hollows, flats', () => {
  const lifts = k => sample(landformOf(BIOMES[k], 'SHAPE').lift);
- // Karst: shallow sinkholes -- some ground well below its roll, none deep. The Bluegrass, which
- // wore this recipe, left for Classic Parkland (6 November 2026), so the test holds it here.
- const karst = landformOf({landform: {type: 'karst', roll: 8, cell: 140, chance: .55, radius: [12, 30], size: [2, 6], reach: 60,
-  kinds: {a: 'rock'}, gates: {a: {near: 12, ramp: 10}}}}, 'SHAPE');
- const ground = sample((x, z) => karst.lift(x, z));
- const sinks = ground.filter(y => y < -3).length;
- assert.ok(sinks > 50, `karst has sinkholes (${sinks} samples in one)`);
- assert.ok(Math.min(...ground) > -16, 'and none deeper than its roll and its deepest sink');
+ // (The karst recipe, held here after the Bluegrass left, went from landforms.js on 14 December 2026.)
  // Stepped hills: the heights bunch at the treads (the Hill Country's recipe, held here since it left
  // for Prairie & Sand Hills, 8 November 2026).
  const hill = {type: 'steps', scale: 260, height: 26, steps: 6, riser: .35, from: .3, to: .78, ledge: .25, reach: 80, kinds: {a: 'rock'}, gates: {a: {near: 10, ramp: 12}}};
@@ -64,7 +57,7 @@ test('the recipes make their shapes: sinkholes, steps, cones, hollows, flats', (
  const onTread = steps.filter(y => { const f = (y / H) * n; return Math.abs(f - Math.round(f)) < .12; }).length / steps.length;
  assert.ok(onTread > .45, `the Hill Country stands on its treads (${(onTread * 100).toFixed(0)}%)`);
  // Volcanic and channels: Ponderosa's and the Blue Ridge's recipes, held here since they left for the
- // Mountain (8 November 2026), as the karst is above.
+ // Mountain (8 November 2026), as the stepped hills are above.
  const recipe = landform => sample(landformOf({landform}, 'SHAPE').lift);
  const gate = (near, ramp) => ({near, ramp});
  assert.ok(Math.max(...recipe({type: 'volcanic', cell: 300, chance: .45, radius: [50, 110], size: [25, 60], flows: .62, flowHeight: 2.5, roll: 5, reach: 90,

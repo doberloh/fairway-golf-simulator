@@ -12,7 +12,7 @@ test('dogleg controls produce straight, left, right, and late-turning holes',()=
  // W_DOG), not a rule, and a hole bends where the land asks. Measured 7 December 2026: at Dogleg
  // frequency 0, 2-4 of 9 holes still bend (up to 79 m off the line) on the Pacific Northwest and on
  // Classic Parkland (land first since 106), seeds default, D1, D2; at 100, 6 and 11 of 13 long holes
- // on DOGLEG swing over 30 m at their middle. Put to the session as a finding (TODO.md, piece 6), not
+ // on DOGLEG swing over 30 m at their middle. Put to the session as a finding (DONE.md, *Dogleg frequency 0*), not
  // changed here (hole-finder.js is frozen). California Coast kept this test of the routed holes until
  // it was made land first (generator 126); Mountain, the last routed landscape, kept it until it too
  // was made land first (generator 128). The two world checks (straight holes at 0, every long hole
