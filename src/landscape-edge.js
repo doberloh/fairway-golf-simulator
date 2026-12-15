@@ -255,12 +255,14 @@ export function ringRelief(w){
    return rise*crest*(1-ss(u,.72,1.15));
   };})():null;
  const ridgeAt=(x,z,cell)=>massif?massif(x,z):peaks?peaks(x,z,cell):mesas?mesas(x,z):Math.abs(Math.sin(x/520+Math.sin(z/430)))*.55+Math.abs(Math.sin(z/680+x/810))*.3+Math.abs(Math.sin(x/173-z/230))*.15;
- // FAR ISLANDS (the far-landscape goal, round 3): a landscape with
- // `ringIslands` (Island: sea to every horizon) raises a few islets out of its
- // far sea -- each a low hill with a beach skirt, its outline wandering, from
- // 2.5 to 6 km out (inside the sea's 7 km plane). Seeded; scenery only, the
- // far woods plant them as they plant any far land. PLACED.
- const isleCount=bio.ringIslands||(wants('islands')?5:0);
+ // FAR ISLANDS (the far-landscape goal, round 3): a built course's *Sea and
+ // islands* side raises a few islets out of its far sea -- each a low hill
+ // with a beach skirt, its outline wandering, from 2.5 to 6 km out (inside
+ // the sea's 7 km plane). Seeded; scenery only, the far woods plant them as
+ // they plant any far land. PLACED. (A landscape's own `ringIslands`, the
+ // Island's sea to every horizon, left on 14 December 2026: no landscape had
+ // set it since the Keys left.)
+ const isleCount=wants('islands')?5:0;
  const isles=isleCount?(()=>{const s=saltOf(w.settings.seed,'islands'),r=k=>{const v=Math.sin((s+k*7919)*12.9898)*43758.5453;return v-Math.floor(v);},ss=T.MathUtils.smoothstep;
   const list=Array.from({length:isleCount},(_,i)=>{const a=r(i*3)*6.2832,d=2500+r(i*3+1)*3500,R=260+r(i*3+2)*520;return {x:Math.cos(a)*(w.halfX+d),z:Math.sin(a)*(w.halfZ+d),R,H:24+r(i*5+4)*46};});
   return (x,z)=>{let h=0;for(const q of list){const dd=Math.hypot(x-q.x,z-q.z)/q.R*(1+.25*(fbm(x/260,z/260,s+11,2)-.5));if(dd<1.3)h=Math.max(h,(1-ss(dd,.85,1.25))*3.5+(1-ss(dd,.2,.95))*q.H);}return h;};})():null;

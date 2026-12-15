@@ -446,11 +446,10 @@ piece 6)*.)
   back, or take the code out. To bring them back: the public road must bend
   round the Badlands' formations and Desert Mountain's ranges (a to-do test
   in terrain-true); the paths have dead ends, sharp corners and stubs past
-  junctions, commoner on land-first layouts; roads.js joins two streets tip
-  to start on the `keys` estate (seed RD-1) and on Southern Pines. (Status
-  unclear, 14 December 2026: part 4's gate had one red test in the whole
-  run, not these, while TESTING.md still names `roads`' blunt-join check a
-  known red.) Until this is settled every "not played" note about paths,
+  junctions, commoner on land-first layouts; roads.js joined two streets tip
+  to start on the `keys` estate (seed RD-1) and on Southern Pines (its test
+  passes again: tests/roads.test.mjs, 12 of 12 on 14 December 2026; nobody
+  has looked at those estates since). Until this is settled every "not played" note about paths,
   bridges, the clubhouse, streets and their houses is closed.
 - [ ] **Small calls on the round screen and the look.** The skins value of
   the hole being played is not shown on the round screen. The typed aim
@@ -780,14 +779,31 @@ here is a claim of support until it is done.
   `src/golfer-table.js`, made with the old ball (it moves generated
   markings: a `GENERATOR_VERSION` bump with its own reason).
 - [ ] **Clean up after the retired landscapes** (42 pared to 15, 6 to 8
-  November 2026). Unused: their entries in course-names, crest, hole-names,
-  renderer, seasons and the palettes; models no landscape plants (kept:
-  built courses name trees by species); `ringIslands` (landscape-edge.js
-  `isles` stays, for a built course's *Sea and islands*); the karst recipe
-  and the `upInto` trial in landforms.js; pine needles (`fallen`) on a
-  landscape that plants no conifer. Check whether `h.trees` in
-  `generateCourse` is dead, and Classic Parkland's eight weekly slots and
-  Southern Pines' four. Every landscape at once; run the fingerprint.
+  November 2026). The provably dead part went on 14 December 2026 (DONE.md,
+  same heading). Left, each for a reason:
+  - **Tables read with the raw `settings.biome`**: course-names
+    `NAME_WORDS`, hole-names `LAND` and its `'keys'` and `'rockies'` water
+    words, seasons `GREEN` (`roughGreen`, vegetation.js) and crest's
+    `'keys'` outline test. Every player path validates the landscape
+    first, but `window.lab.course` and a direct `generateWorld` do not,
+    and the profile, gallery, features, golfer-table, shaping and
+    ui-movable-check tools still pass retired keys (`heartland`,
+    `newengland`, `keys`) that way. Moving those tools to live keys first
+    would free the tables.
+  - **Region records in biomes.js** (`TRAITS`, `PALETTES`): live
+    landscapes are built over them by spread; not checked entry by entry.
+  - **Models no landscape plants**: built courses name trees by species.
+  - **Pine needles (`fallen`)** on a landscape that plants no conifer:
+    changes what is drawn, so not dead code.
+  - **`h.trees` in `generateCourse`**: overwritten in every world
+    (course.js, where the world's trees are handed to each hole;
+    built-world.js), but
+    tests/hole-shape.test.mjs hashes it into its pinned digests, so
+    removing it means re-pinning.
+  - **Classic Parkland's eight weekly slots and Southern Pines' four**:
+    changing them changes which course a week gets.
+  - **The volcanic and channels recipes** in landforms.js: no landscape
+    wears them; tests/terrain-true.test.mjs holds them.
 - [ ] **Upgrade `vite-plugin-singlefile` 2.3.3 to 2.3.4.** It clears three
   high-severity advisories in the build tools (build-time only). It means a
   build, a size check, the attribution files and a smoke run. The owner's

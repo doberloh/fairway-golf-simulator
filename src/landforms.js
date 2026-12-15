@@ -376,14 +376,10 @@ const RECIPES = {
  badlands(o, seed) {
   const sc = saltOf(seed, 'badl-cluster'), sf = saltOf(seed, 'badl-floor');
   const {height: carved, cluster} = carvedField(o, seed, 'near');
-  // UP INTO THE BADLANDS (`upInto`, metres; the owner, 8 November 2026, a preview: "what it would look
-  // like if the course actually went up into the mountains ... little to no extra room on the sides of
-  // the fairway"): near a hole the ground is a smooth bench rising with the formations (their `cluster`
-  // field's broad rise, up to `upInto` metres over several hundred) instead of the prairie, and the carving returns at full height over
-  // the recipe's `reach` -- so a hole climbs onto the tables with the gullies and spires close beside.
-  // Off by default. PLACED.
+  // (UP INTO THE BADLANDS, `upInto`, the owner's preview of 8 November 2026 of a course climbing onto
+  // the tables, was off by default and set by no landscape; it left on 14 December 2026.)
   const shape = (x, z, fade) => {
-   let t = o.upInto ? o.upInto * smooth(.35, .65, fbm(x / 900, z / 900, sc + 7, 2)) * (1 - fade) + carved(x, z) * fade : carved(x, z) - (1 - fade) * o.sink;
+   let t = carved(x, z) - (1 - fade) * o.sink;
    if (t <= 0) return 0;
    // The foot rounds into the grass over a couple of metres.
    t = t * t / (t + 2);
@@ -545,24 +541,9 @@ const RECIPES = {
    treeKeep: o.drift ? (x, z) => 1 - .6 * smooth(o.drift, o.drift + .12, fbm(x / 110, z / 110, s2 + 3, 2)) : () => 1,
   };
  },
- // KARST: the Inner Bluegrass -- a gently rolling upland, local relief under
- // about 50 m, pocked with shallow sinkholes, many too shallow to map, and
- // sparse outcrops (KGS RI-07-11; USGS PP 1151-H).
- karst(o, seed) {
-  const s1 = saltOf(seed, 'karst'), s2 = saltOf(seed, 'karst-rock'), near = scatter(o, seed, 'sink');
-  return {
-   needsSlope: true,
-   lift: (x, z) => {
-    const roll = o.roll * (fbm(x / 240, z / 240, s1, 2) - .5) * 2;
-    const {d, m} = near(x, z);
-    const sink = m ? -m.size * Math.pow(Math.max(0, 1 - d * d), 2) : 0;
-    return roll + sink;
-   },
-   // A little grey limestone where the ground breaks steep, as at a sink's lip.
-   raw: (x, z, y, slope = 0) => [smooth(.35, .55, slope) * smooth(.55, .7, fbm(x / 29, z / 29, s2, 2)), 0],
-   treeKeep: () => 1,
-  };
- },
+ // (KARST, the Inner Bluegrass's rolling upland pocked with sinkholes, left
+ // on 14 December 2026: no landscape had worn it since the Bluegrass became
+ // Classic Parkland, 6 November 2026.)
  // GLACIAL: the North Woods -- hummocky moraine, "hills and hollows", kettles
  // where stranded ice melted, poorly drained hollows of bog, a sinuous esker
  // tracing an old stream under the ice, boulders strewn (WGNHS; USDA ESD

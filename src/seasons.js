@@ -183,18 +183,17 @@ function seasonColours(bio, season, region) {
 // Rockies' does not begin until June, so a Rockies spring has none. Months
 // anchored on a source are in RESEARCH; the rest, and every colour, PLACED.
 // The tropics have no spring (roundSeason), so no entry.
+// (The retired landscapes' blooms left on 14 December 2026: both readers
+// ask by the landscape an old key reads as, biomes.js `biomeOf`.)
 export const BLOOM = {
- puget: [4, 5, '#6a6ad0', '#f2efe0'], pacnw: [4, 5, '#6a6ad0', '#f2efe0'], redwood: [3, 5, '#f2efe0', '#e0a0b8', '#8a6ac8'],
- cascades: [7, 8, '#f2efe0', '#6a5ac8'], sierra: [6, 8, '#e8c030', '#6a5ac8'], rockies: [6, 8, '#6a5ac8', '#e8c030'], mountains: [6, 8, '#6a5ac8', '#e8c030'], ponderosa: [5, 7, '#d8402e', '#e8c030'],
- sagebrush: [4, 5, '#e8c030', '#6a5ac8'], redrock: [4, 5, '#e0782e', '#d8402e'],
- sonoran: [3, 4, '#f0a020', '#6a5ac8', '#c85aa0'], dmountain: [3, 4, '#f0a020', '#6a5ac8', '#c85aa0'], mojave: [3, 5, '#f0d040', '#b85ab0'], desertresort: [3, 5, '#f0d040', '#b85ab0'], dresort: [3, 5, '#f0d040', '#b85ab0'], palms: [2, 4, '#b85ab0', '#f2efe0'], chihuahuan: [3, 5, '#3a5ac8', '#f0c020'],
- monterey: [3, 5, '#f08a20', '#6a5ac8'], calcoast: [3, 5, '#f08a20', '#6a5ac8'], socal: [3, 4, '#f08a20', '#6a7ad0'], winecountry: [3, 4, '#e8d030', '#f08a20'],
- heartland: [4, 5, '#f2efe0', '#e8c850', '#a080d0'], sandhills: [5, 7, '#8a7ad0', '#f0d040'], prairie: [5, 7, '#8a7ad0', '#f0d040'], highplains: [5, 6, '#e8b040', '#b05aa8'], crosstimbers: [4, 5, '#d8502e', '#f0c020'], badlands: [5, 6, '#b090d0', '#f0e040'],
- hillcountry: [3, 4, '#3a5ac8', '#d8502e'], bluebonnet: [3, 4, '#3a5ac8', '#d8502e'], gulfcoast: [3, 4, '#e8a0c0', '#3a5ac8'],
- longleaf: [3, 5, '#e8c840', '#f0d8e0'], southpines: [3, 4, '#f2efe0', '#e070a0'], piedmont: [3, 4, '#f2efe0', '#e070a0'], lowcountry: [3, 4, '#e070a0', '#f2efe0'], lowgulf: [3, 4, '#9fb05c', '#f2efe0'], bayou: [3, 4, '#6a4ac0', '#e8c840'], flatwoods: [3, 5, '#f0e040', '#f2efe0'],
- blueridge: [4, 5, '#f2efe0', '#8a7ad0'], ozarks: [4, 5, '#f2efe0', '#9a7ad0'], bluegrass: [4, 5, '#f0e040', '#f2efe0'],
- newengland: [5, 6, '#f2efe0', '#f0d040', '#e0a0c8'], oldnortheast: [4, 5, '#f0d040', '#a080d0'], parkland: [4, 5, '#f0d040', '#a080d0'], pinebarrens: [5, 6, '#f2efe0', '#e0a0c8'],
- northwoods: [5, 6, '#f2efe0', '#e0a0c8'], lakedunes: [5, 6, '#f0d040', '#a080d0'], oregondunes: [4, 6, '#f0c020', '#e0a0c8'], seaside: [4, 6, '#f0c020', '#e0a0c8'], alaska: [6, 7, '#6a5ac8', '#c8288a'], links: [5, 6, '#e0a0c8', '#f0d040'],
+ pacnw: [4, 5, '#6a6ad0', '#f2efe0'], redwood: [3, 5, '#f2efe0', '#e0a0b8', '#8a6ac8'],
+ mountains: [6, 8, '#6a5ac8', '#e8c030'],
+ dmountain: [3, 4, '#f0a020', '#6a5ac8', '#c85aa0'], dresort: [3, 5, '#f0d040', '#b85ab0'],
+ calcoast: [3, 5, '#f08a20', '#6a5ac8'],
+ prairie: [5, 7, '#8a7ad0', '#f0d040'], badlands: [5, 6, '#b090d0', '#f0e040'],
+ southpines: [3, 4, '#f2efe0', '#e070a0'], lowgulf: [3, 4, '#9fb05c', '#f2efe0'],
+ parkland: [4, 5, '#f0d040', '#a080d0'],
+ northwoods: [5, 6, '#f2efe0', '#e0a0c8'], seaside: [4, 6, '#f0c020', '#e0a0c8'],
 };
 // A landscape's bloom in a season: how much of it falls in the spring months
 // (`amount`, 0-1) and its colours; null out of spring, or when none of it

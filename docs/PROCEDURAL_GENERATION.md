@@ -18,7 +18,8 @@ govern the generator: read this section before any generation change.**
 Where a later section has the detail, it is named, and the quote there is
 the same. Most answers were given on the work page; those marked chat were
 said in chat; the scope quotes and the two desert tee quotes were recorded
-without saying where (TODO.md, *Fairway 1.0*, piece 6, has every quote).
+without saying where (DONE.md, *Moved from TODO.md in the clean-up of 14
+December 2026*, piece 6, has every quote).
 The story is in RULES_HISTORY.md, *The 1.0 work*.
 
 **Scope (6 December 2026).**
@@ -746,7 +747,8 @@ from what lies between the holes on real courses of its kind
   November 2026): eighteen landscapes have their own recipe from their
   geology (biomes.js `TERRAIN`; RESEARCH *Terrain true to place*): **steps**
   (the Hill Country's limestone staircases, Monterey's marine terraces),
-  **karst** (the Bluegrass's shallow sinkholes), **glacial** (the North
+  **karst** (the Bluegrass's shallow sinkholes; the recipe was removed on
+  14 December 2026, unworn since the Bluegrass left), **glacial** (the North
   Woods' and Old Northeast's hummocks, kettles and eskers), **knobs**
   (granite knobs and washes in the Mojave; Desert Mountain's knobs off and long joined ranges in their place (`range`, their upper
   slopes piled with boulders), laid

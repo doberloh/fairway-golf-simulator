@@ -6,7 +6,7 @@ keep their reasoning, including the dead ends, because knowing what was ruled
 out and why is worth more than a tidy list. An entry marked RESOLVED, FIXED or
 SUPERSEDED stays so the next reader does not repeat the work.
 
-**Never read this file whole** -- it is about 165 thousand tokens. List its
+**Never read this file whole**: it is over a megabyte. List its
 sections (`grep -n "^## " docs/DONE.md`), search it
 (`grep -n -i "<subject>" docs/DONE.md`), and read only what matches.
 
@@ -27,6 +27,43 @@ entry.
 
 ## Moved from TODO.md in the clean-up of 14 December 2026
 
+### Clean up after the retired landscapes (the dead part, 14 December 2026)
+
+The owner asked the same day for old code no longer used to go. Only what
+no code path can reach was removed; what is left is in TODO.md under the
+same heading, with why.
+
+- **renderer.js, the road surfaces**: `PUBLIC` (four entries, all retired
+  landscapes) and its read in `roadKind`, and 30 retired entries of
+  `DRIVE`. The table is asked by `w.bio.key`, and a world's `bio` is
+  always `biomeOf(...)` (course.js, built-world.js), which maps an old key
+  to a live one first, so only the fifteen live keys can ask.
+- **crest.js `MOTIFS`**: 32 retired motifs. Read only as
+  `MOTIFS[biomeOf(settings.biome).key]`.
+- **seasons.js `BLOOM`**: 37 retired entries. Both readers (vegetation.js
+  twice, seasons.js once) ask by `biomeOf(...).key` or a record's `key`.
+  tests/seasons.test.mjs asked `bloomIn('newengland')` for a bloom half in
+  June; it asks Northern Woods now, the same months (5 to 6), the same .5.
+- **biomes.js**: `GRASS_TINT` (only Bluegrass, Ozarks and Blue Ridge) and
+  nine retired entries of `GRASSES`. Both are read only inside the loop
+  that builds `BIOMES` from the fifteen keys of `LAND`.
+- **`ringIslands`**: its read in landscape-edge.js (`isles` stays, for a
+  built course's *Sea and islands*) and the field in biomes.js (the
+  defaults' 0, the Florida region's 5, Florida Palms' 0). Every live record
+  read 0, and nothing else sets it; `recordHash` does not hash it.
+- **landforms.js**: the karst recipe (no live record's `landform.type` is
+  karst, and the Builder reads only a landform's `kinds`), with the eight
+  lines of tests/terrain-true.test.mjs that held the Bluegrass's old
+  recipe; and the `upInto` arm of the Badlands' `shape` (no record sets
+  it), its `carved - (1 - fade) * sink` arm kept exactly.
+
+Proved by reading every reader of each table and the probe of the fifteen
+records, then the fingerprint (`--check`) before and after: every one of
+the fifteen landscapes' GROUND and RECORD hashes the same, "every existing
+biome is unchanged". `npm run test:changed -- --jobs 8`: 203 files, 1,785
+tests, 1,784 pass, 0 fail (the one left is the Badlands' public-road test,
+a known todo). The build's `dist/index.html` went from 61,119,372 to
+61,111,215 bytes. No version number moved.
 The owner asked on 14 December 2026 for the documents to be cleaned of
 cruft that costs context ("clean up any unnecessary extra rules or outdated
 info in our MD files"). TODO.md was 303 KB and about 4,400 lines, most of it
