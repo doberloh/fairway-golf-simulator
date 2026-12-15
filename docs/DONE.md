@@ -27,6 +27,43 @@ entry.
 
 ## Moved from TODO.md in the clean-up of 14 December 2026
 
+### The clean-up itself (14 and 15 December 2026)
+
+The owner, 14 December 2026: "I want a full review of cruft on the repo to
+help keep things efficient, As I think things have slowed down massively
+... When done, merge from this branch into main and push to github, but no
+release for this one." Four commits on `fairway-1-0` (e9d591d2, fa9ba0d1,
+b4aacaf5, 877f3d5a), merged into `main` as 5fe872b9 on 15 December and
+pushed. No release, no tag, no website deploy; 0.9.28 stays the newest.
+
+- **AGENTS.md** from 68 KB to 24 KB: standing rules only. Piece 6's
+  decisions went to PROCEDURAL_GENERATION.md, the stories to
+  RULES_HISTORY.md (*The clean-up of 14 December 2026*). Pieces 3 and 4 of
+  the 1.0 work removed at the owner's word (IDEAS.md, *Turned down*).
+- **TODO.md** from 303 KB to 53 KB; the old list is below, word for word.
+- **docs/ARCHITECTURE.md is about 118 KB against its rule of about 40 KB**
+  (the Housekeeping entry, closed): cut to 39.7 KB. What lived only there
+  is in PROJECT_HANDOFF.md, *Moved from ARCHITECTURE.md in the clean-up of
+  14 December 2026*, word for word.
+- **Code no longer used.** A read-only map of the import graph found every
+  `src` file reached but one. Removed: `src/ui-kit.js` (the 1.0 interface
+  kit's builders, used by no screen; `src/ui-kit.css` stays for the
+  typeface, its unused `.uk` rules an open TODO entry) with the tests that
+  called it; `tools/capture/contrast-long.mjs`,
+  `tools/landing-report/lip-charts.mjs` and `rim-study.mjs`; ten
+  `tools/variants` files from the October and November frame-rate goals
+  (cpu, ground-tolerance, low-weak, lower-tiers, overhaul, overhaul-ground,
+  overhaul-low, ultra-draw, ultra-gpu, ultra-last). The retired landscapes'
+  part is the next entry.
+- **Local, outside git:** 45,085 pictures and clips deleted from the
+  owner's computer (37.8 GB), a timeline of 63 kept in
+  `docs/studies/timeline/`; the sessions' memory notes cut from 92 files to
+  18.
+- **Checked on 877f3d5a:** the whole Node suite, 2,519 tests, 0 failing
+  (315 files); smoke 57 of 57 (`online-again` failed beside the others and
+  passed alone); builder smoke 10 of 10; fingerprints silent. No frame
+  measurement: no drawing code changed what is drawn.
+
 ### Clean up after the retired landscapes (the dead part, 14 December 2026)
 
 The owner asked the same day for old code no longer used to go. Only what

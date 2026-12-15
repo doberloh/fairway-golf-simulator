@@ -295,6 +295,14 @@ piece 6)*.)
 
 ## Known wrong
 
+- [ ] **`biomeOf` falls back to a landscape that no longer exists** (found
+  14 December 2026 in the clean-up; not fixed). biomes.js: `BIOMES[
+  currentKey(key)] || BIOMES.puget`, and `puget` left `BIOMES` when it
+  became `pacnw`, so a key that is neither live nor in regions.js
+  `OLD_KEYS` gets `undefined` and the caller throws on `.key`. Every
+  player path validates the landscape first (`validateSettings`); a tool
+  or `window.lab.course` passing an unknown key does not. Point the
+  fallback at `pacnw` and add a test.
 - [ ] **A rolling ball gains energy where the ground steepens** (found 9
   December 2026; measured, not fixed). physics.js `groundStep` keeps the
   ball's level speed across a change of slope: from 10 m/s a ball climbs
