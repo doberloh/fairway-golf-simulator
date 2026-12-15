@@ -64,11 +64,14 @@ into `main` and released as 0.9.26 on 6 December 2026, at the owner's word
 of the night before**, its frame measurements waived for that merge alone ("do not worry
 about measuring framerate for this final merge. It has been tested by me
 and runs well"; what was built: DONE.md, *Fairway 1.0*). **Piece 6, bolder
-land, is being built, at the owner's word of 6 December 2026** ("I like b
+land, was built at the owner's word of 6 December 2026** ("I like b
 for the names. And go ahead and get started."), from an outline they read
 first ("I want to review an outline of what you are going to change first
 so please don't start till I say so"; the outline is on the work page and
-its content in TODO.md, *Fairway 1.0*, piece 6). **A change the outline
+its content in TODO.md, *Fairway 1.0*, piece 6), **and merged into `main`
+and released as 0.9.28 on 14 December 2026** ("Merge this code back into
+main. Build and release a new patch version to github as well as to the
+live website demo."). **A change the outline
 does not cover is built on the session's recommendation and shown to the
 owner, who may overrule it** (the owner, 8 December 2026, asked "When a
 design choice comes up, may I build my recommended option first and show
@@ -121,9 +124,12 @@ and also update the live website demo from this branch as well. Let's not
 merge back to main yet."). It carries piece 6's parts 1 to 5. It is a
 one-time exception to *Release from `main` after a merge the owner asked
 for* (below), at their word: the tag `v0.9.27` sits on a `fairway-1-0`
-commit, the branch was pushed for it and is public, and nothing was
-merged. The next release is from `main` again unless the owner says so
-that time. A merge of piece 6 is still theirs to ask for.
+commit, and the branch was pushed for it and is public. **The exception
+is over**: piece 6 was merged into `main` and released from it as 0.9.28
+on 14 December 2026, at the owner's word ("Merge this code back into
+main. Build and release a new patch version to github as well as to the
+live website demo."), so `main` carries everything. Releases are from
+`main` again unless the owner says so that time.
 
 - **Piece 6 is tested efficiently, and its slowdowns are noted, not chased**
   (the owner, 6 December 2026, saying start: "Since this is such a big

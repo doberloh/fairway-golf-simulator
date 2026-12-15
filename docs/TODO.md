@@ -56,15 +56,16 @@ go back onto the fairway 1.0 branch and start planning out piece 2");
 what it left open is in the lists below. **Piece 2, sky and light by the
 hour with the weather, was merged into `main` and released as 0.9.26 on 6
 December 2026** (DONE.md, *Fairway 1.0*). **Piece 6, bolder land, parts 1
-to 5, was released as 0.9.27 on 11 December 2026 from this branch, not
-merged: `main` stays at 0.9.26** (DONE.md, *Release 0.9.27*; the owner:
-"Let's build and release a new patch version from this branch and also
-update the live website demo from this branch as well. Let's not merge back
-to main yet."); its part 6, the drawing screen, is built (11 December 2026: the drawing
-as a setting, schema 54; the finder following it, one line or a line a
-hole; the screen in the Course studio and the Builder's Generate door),
-seen only by smoke and pictures, not played (DONE.md, *Fairway 1.0, piece
-6, part 6*). Pieces 3 to 5 are not to be raised
+to 5, was released as 0.9.27 on 11 December 2026 from this branch, without a
+merge** (DONE.md, *Release 0.9.27*); its part 6, the drawing screen, was
+built the same day (the drawing as a setting, schema 54; the finder
+following it, one line or a line a hole; the screen in the Course studio
+and the Builder's Generate door; DONE.md, *Fairway 1.0, piece 6, part 6*).
+**All of piece 6 was merged into `main` and released as 0.9.28 on 14
+December 2026** (DONE.md, *Release 0.9.28*; the owner: "Merge this code
+back into main. Build and release a new patch version to github as well as
+to the live website demo."); the drawing screen is seen only by smoke and
+pictures, not played. Pieces 3 to 5 are not to be raised
 until the owner raises them. The owner follows it on a page whose
 source is
 `docs/studies/fairway-1-0/fairway-1-0-work.html` (local). The other ideas
@@ -1765,9 +1766,9 @@ from the hunt are in IDEAS.md, marked 29 November 2026.
       `tools/layout-engines.mjs` not run with a drawing; the Builder menu's
       key guard not smoke-tested (builder-smoke presses no key there); a
       coast landscape's sea edge on the screen not seen. The built page's
-      version tag reads schema 54: once released and the website
-      redeployed, its sample course code is `v:54`, which 0.9.27 and older
-      refuse (tell the owner then). Found at the gate and fixed: two
+      version tag reads schema 54: since 0.9.28 was released and the
+      website redeployed (14 December 2026), its sample course code is
+      `v:54`, which 0.9.27 and older refuse. Found at the gate and fixed: two
       floating ferns on Mountain S2 under a drawn S (on a drawn course the
       cover seat test is asked everywhere now, not only on a creek's bank;
       RESEARCH.md, *The layout drawing*). **Still open from it:** the same
@@ -3914,17 +3915,21 @@ here is a claim of support until it is done.
     flight's end waited on something.
   - `lab.state().lastStroke` holds the last reading, with its sample count.
 
-- [ ] **Play the current build by hand** (0.9.27, 11 December 2026). What has
+- [ ] **Play the current build by hand** (0.9.28, 14 December 2026). What has
   been built and seen only in captures, measurements or smoke runs, and still
   exists in the game. The archive has each item's full list.
-  - **Release 0.9.27** (11 December 2026, from the branch `fairway-1-0`, not
-    from `main`, which stays at 0.9.26: piece 6 of the 1.0 work, bolder land,
-    parts 1 to 5 -- the land first, no visible corridors, real-size tees and
+  - **Release 0.9.28** (14 December 2026, from `main` after the merge of
+    `fairway-1-0`: all of piece 6 of the 1.0 work, bolder land -- parts 1 to
+    5 as in 0.9.27, the land first, no visible corridors, real-size tees and
     the par 3 tees, the new green, bunker and pond shapes, Course
-    difficulty). The whole suite and the smoke journeys on the release build
-    are in DISTRIBUTION_REVIEW's addendum. **Nobody has played piece 6**, and
-    no frame reading of the whole piece against 0.9.26 exists. To play, by
-    hand:
+    difficulty; and part 6, the course-drawing screen). The whole suite and
+    the smoke journeys on the release build are in DISTRIBUTION_REVIEW's
+    addendum. **Nobody has played piece 6**, on any difficulty step; nobody
+    has drawn a course by hand or played a drawn course (the drawing screen
+    was driven only by the smoke journey `draw-layout`), and no finger has
+    drawn on it on the iPhone. No frame reading of the whole piece against
+    0.9.26 exists (each part was measured against the part before it). To
+    play, by hand:
     - A round on a few landscapes at Standard (a wooded one, Mountain or the
       Badlands, a desert, Lowcountry and Gulf): the holes on the land, the
       landscape's own ground up to the semi-rough, the tee complexes, the
@@ -3938,9 +3943,7 @@ here is a claim of support until it is done.
       step.
     - The Course Builder's Generate door with the difficulty control.
     - A round saved in 0.9.26 on a generated course, showing the version
-      notice when continued.
-    Built on the branch since 0.9.27 (piece 6, part 6, the drawing screen;
-    seen only by smoke and pictures):
+      notice when continued; one saved in 0.9.27, continuing without it.
     - Course studio, Land & routing, Course layout, Draw layout: a line drawn
       by hand in each mode (One line, A line a hole), Undo, Clear, Cancel,
       Done; then grow the course and read the line under the thumbnail.

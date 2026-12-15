@@ -25,6 +25,38 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Release 0.9.28 (14 December 2026)
+
+The owner, 14 December 2026: "Merge this code back into main. Build and
+release a new patch version to github as well as to the live website demo.
+Then switch back onto this branch and lets discuss the next piece we
+build." `fairway-1-0` was merged into `main` (`--no-ff`, the merge commit is the one
+the tag `v0.9.28` sits on, the branch kept) and 0.9.28 released from
+`main`, which ends 0.9.27's one-time release from the branch: `main` now
+carries all of piece 6 of the 1.0 work, bolder land, parts 1 to 6. Over
+0.9.27 it adds part 6, the course-drawing screen (*Fairway 1.0, piece 6,
+part 6*, below; schema 54, generator 150 unchanged). The website's demo was
+redeployed from it. Notes in docs/releases/v0.9.28.md, checks in
+DISTRIBUTION_REVIEW's addendum. Nobody has played piece 6, drawn a course
+by hand or played a drawn course (TODO, *Play the current build by hand*).
+The release's line in TODO's *Play the
+current build by hand* replaced 0.9.27's, which was (its unplayed items
+carried into the new line):
+
+- **Release 0.9.27** (11 December 2026, from the branch `fairway-1-0`, not
+  from `main`, which was then at 0.9.26: piece 6 of the 1.0 work, bolder
+  land, parts 1 to 5 -- the land first, no visible corridors, real-size
+  tees and the par 3 tees, the new green, bunker and pond shapes, Course
+  difficulty). The whole suite and the smoke journeys on the release build
+  are in DISTRIBUTION_REVIEW's addendum. Nobody had played piece 6, and no
+  frame reading of the whole piece against 0.9.26 existed. To play, by
+  hand: a round on a few landscapes at Standard; each difficulty step on
+  one seed; the par 3 tees; a round saved on a step other than Standard,
+  resumed; the Builder's Generate door with the difficulty control; a
+  round saved in 0.9.26 showing the version notice. Beside it, built on the
+  branch after the release: the drawing screen in each mode, on the
+  iPhone, in the Builder's door, and a drawn course played.
+
 ## Fairway 1.0, piece 6, part 6: the drawing screen (branch `fairway-1-0`, 11 December 2026)
 
 Was in TODO's *Fairway 1.0*, piece 6, as *Part 6, the drawing screen*: piece

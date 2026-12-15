@@ -2559,3 +2559,51 @@ finder's steer; src/footprints.js and the shape tiles went); the builder's
 new pictures of the Generate door. No dependency changed. A course code made
 by this build names schema 54, which 0.9.27 and older refuse.
 
+## Addendum, 14 December 2026: v0.9.28
+
+**v0.9.28** is published at the owner's request ("Merge this code back into
+main. Build and release a new patch version to github as well as to the
+live website demo."), as "Fairway 0.9.28 (beta)", tag `v0.9.28`, not a
+pre-release, the same six files, notes in `docs/releases/v0.9.28.md`.
+**It is released from `main`, after the merge of `fairway-1-0` into `main`
+the owner asked for** (`--no-ff`, the merge commit is the one the tag
+`v0.9.28` sits on, the branch kept), which ends the one-time exception of 0.9.27 (addendum
+above): `main` carries all of piece 6 of the 1.0 work, bolder land, parts 1
+to 6. The website's demo is redeployed from the same release, at the
+owner's word above. Content over 0.9.27: piece 6's part 6, the course
+layout drawing (addendum above): one line for the whole course or a line a
+hole, drawn in Course studio's Land & routing or the Builder's Generate
+door; the land still shapes each hole, and par and length stay with the
+course's plan; the ready-made footprint shapes removed. **Schema 54** (53
+in 0.9.27: the drawing replaces the footprint, a silent migration);
+**generator 150 and built 3 unchanged**, so a course with no drawing and a
+Course Builder file give the same ground as in 0.9.27, and a round saved on
+a generated course in 0.9.27 continues without the version notice. A course
+code made by this build names schema 54, which 0.9.27 and older refuse;
+older saves and codes still load. Online play code is unchanged since
+0.9.26; the build stamp keeps two versions apart online and in a friend's
+challenge. **Still one offline file**, no request of its own (every smoke
+journey checks; the one connection is Play online's relay, in a room). The
+game's page is 61,119,372 bytes against 0.9.27's
+61,098,025; the builder's 56,596,823 against
+56,578,973; the Builder guide 2,239,390. No
+dependency changed.
+
+Checked, on 14 December 2026, on the branch's tip (5dbc3838) with the
+version number raised, which is the tree the merge gives `main`: the
+whole Node suite (2,523 tests, 2,522 pass, 1 skipped, 0 fail; 315 files);
+the game's smoke journeys, 57 of 57, `draw-layout` among them
+(`floodlit-night` failed beside the others and passed alone, twice); the
+builder's journeys, 10 of 10; the fingerprints silent. The documents of
+this release were written while that run was in flight. The release build
+is made from the merge commit after `main`'s tree is checked equal to the
+tested one, and a short set of journeys is run on it before it is
+published.
+
+**Not run or not seen:** nobody has drawn a course by hand or played a
+drawn course (the drawing screen was driven only by the smoke journey
+`draw-layout`), and no finger has drawn on it on an iPhone. Nobody has
+played piece 6 on any difficulty step. There is no frame reading of the
+whole piece against 0.9.26 (each part was measured against the part before
+it; RESEARCH). TODO, *Play the current build by hand*.
+
