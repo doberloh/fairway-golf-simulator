@@ -759,9 +759,6 @@ here is a claim of support until it is done.
 
 ## Housekeeping
 
-- [ ] **docs/ARCHITECTURE.md is about 118 KB against its rule of about 40
-  KB** (AGENTS.md). Cut it to the short map, with the detail left in
-  PROJECT_HANDOFF.md.
 - [ ] **The `.uk` rules in `src/ui-kit.css` style nothing** (14 December
   2026). Their builders, `src/ui-kit.js`, were removed unused in the
   clean-up; the stylesheet stays because the game and the Builder load the
