@@ -814,6 +814,103 @@ cost where 0.9.24 already drew something. The same message set the order:
 weather pieces to piece 2"; pieces 3 to 5 are not to be raised until the
 owner does.
 
+**The sky view, the frame rule's other exception (3 December 2026).** With
+the sky drawn after the course, the camera pointed straight up at the sky
+read 0.01 to 0.07 ms slower. The owner: "for the staring straight up at the
+sky, just leave that. Its ok." That all-sky view is still measured and
+reported with each step, and is not held to the rule. With the desert lawns
+(above) and a look the owner picked that measures level (*Six hours behind
+the card*, below) it makes three exceptions, and nothing else is excused.
+The desert lawns' exception does not cover the ground between the tees and
+the fairway, which is desert since 6 December 2026, nor any lawn round a
+desert's tees (PROCEDURAL_GENERATION.md, *The owner's decisions on
+generated courses*).
+
+**The pieces, as they were set (moved from AGENTS.md on 14 December 2026).**
+The first four pieces came from the idea hunt: the ground you stand on, sky
+and light by the hour, built courses in their real place, Game Night. On 5
+December 2026 the owner set a fifth in place of the Combine and Coach ("Im
+not a huge fan of piece 5"; then, after four sets of candidates, "Replace
+piece 5 with these things as well as the retained other parts from the
+previous question iteration"): the wind's look on trees and everything that
+is not grass, more varied bunker and pond shapes, drawing a generated
+course's layout, the shot's moments, and hole introductions. A sixth was
+added the same night, bolder land ("I want a procedural course to come out
+looking much closer to what a well built course builder course looks like.
+Put it in the doc for now with basic ideas"). On 6 December the owner
+widened piece 6 and moved piece 5's bunker and pond shapes (with green
+shapes added) and its layout drawing into it; piece 5 kept the shot's
+moments and hole introductions, and the wind's look was finished inside
+piece 2. Piece 6's own decisions are in PROCEDURAL_GENERATION.md, *The
+owner's decisions on generated courses (1.0, piece 6)*.
+
+**The merges.** Piece 1, the ground, was merged into `main` and released as
+0.9.25 on 2 December 2026, and the owner sent the work back to the branch
+("merge, create patch release ... then go back onto the fairway 1.0 branch
+and start planning out piece 2"; "1.0 will come at some point once we get
+more pieces done"). Piece 2, sky and light with weather, was merged and
+released as 0.9.26 on 6 December 2026, its frame measurements waived for
+that merge alone ("do not worry about measuring framerate for this final
+merge. It has been tested by me and runs well"). Piece 6 was begun at the
+owner's word of 6 December ("I like b for the names. And go ahead and get
+started."), from an outline they asked to read first ("I want to review an
+outline of what you are going to change first so please don't start till I
+say so").
+
+**0.9.27, released from the branch (11 December 2026).** Having looked at
+piece 6's pictures, the owner: "Let's build and release a new patch version
+from this branch and also update the live website demo from this branch as
+well. Let's not merge back to main yet." It carried piece 6's parts 1 to 5.
+It was a one-time exception to *Release from `main` after a merge the owner
+asked for*: the tag `v0.9.27` sits on a `fairway-1-0` commit, and the branch
+was pushed for it and is public. The exception ended on 14 December 2026,
+when piece 6 was merged into `main` and released from it as 0.9.28 ("Merge
+this code back into main. Build and release a new patch version to github as
+well as to the live website demo.").
+
+**Piece 6's testing terms (6 December 2026).** Saying start, the owner:
+"Since this is such a big piece. Please test efficiently so we aren't
+spending all our time running full test suites. Also. If course generation
+is a bit slower that's fine. And as long as we don't have massive
+slowdowns. Let's save optimization passes for the end oof we need them. Just
+note what the total slowdowns are so I can review." For piece 6 a step was
+checked by its own test files, the fingerprint and its bench tier; the whole
+runs were made at the gates (*Work at a crawl*, below, narrowed those to
+once a part). The wait when a course is made was measured
+(`tools/gen-time.mjs`) and kept as a running total on the work page, not
+optimised step by step. The session read "massive slowdowns" as covering
+frames too, and told the owner so: a step that drew was still measured, a
+slower reading that was not massive did not stop the work, and a massive one
+on any tier was put to the owner. "Massive" was PLACED at 10% on the
+best-load line for frames, and at half as long again for the wait until the
+owner set 30 seconds on 9 December.
+
+**Inside the week's usage (10 to 15 December 2026).** With about a quarter
+of the week's allowance left, the owner: "Can you please try to finish this
+piece with the usage we have left for the week?" Until the allowance reset
+on 15 December, as the session read it: one builder a step on a fixed
+budget (150 tool calls) and a short brief, a builder that stopped short
+followed by a fresh one, never resumed; scope trimmed on the session's
+recommendation, what was left out going to IDEAS.md and named on the work
+page; and a test that went red only because a step moved the ground under a
+fixture (an edge's turn a few degrees past its bound, a path stub, a bounce)
+held for the part's last step, named in the commit, TODO and the work page,
+when later steps of the part moved the same ground again, and made green
+before the part's gate (a fault belonging to the step itself was fixed in
+the step). On 11 December the owner answered on the page that the drawing
+screen would wait ("A: The drawing screen waits for the next round of work;
+everything else is finished first"), then in chat started it anyway ("I
+would like to start the drawing screen work in a new session only if we can
+finish it this week."); it was built that week. These terms ended with the
+reset.
+
+**Pieces 3 and 4 removed (14 December 2026).** Offered the three pieces
+left (A: piece 5, the shot's moments and hole introductions; B: piece 4,
+Game Night; C: piece 3, built courses in their real place), the owner:
+"Once back on this branch lets move on to piece A. I do not want to do any
+other pieces at all so you can remove them." Piece 5 is the last piece of
+the 1.0 work; pieces 3 and 4 went to IDEAS.md, *Turned down*.
+
 ## The owner's three devices (2 December 2026)
 
 Asked what was left on the 1.0 work's first piece, the session listed among
@@ -992,3 +1089,36 @@ build my recommended option first and show you?", the owner answered "Yes,
 build first". So the recommendation is built and shown, the options not
 taken are named on the work page, and the owner overrules afterwards if
 they wish.
+
+## The clean-up of 14 December 2026
+
+AGENTS.md is loaded with every message and had grown to 68 KB (67,773
+bytes), most of it the 1.0 branch's running record: piece 6's decisions
+with every quote, terms that had expired, and stories of how each rule
+came about. The owner: "I want a full review of cruft on the repo to help
+keep things efficient, As I think things have slowed down massively. ...
+clean up any unnecessary extra rules or outdated info in our MD files that
+add un needed context. ... Whatever else can save context space as well as
+clean up for other agents to use. I've noticed things slowing down
+massively and i think we have added so much good, but there may be leftover
+cruft."
+
+AGENTS.md was rewritten to standing rules only, about 24 KB (23,974
+bytes), with a new rule, *Keep what is loaded small*. What still governs
+work stayed or moved; what was dropped was story, expired terms or small
+tool detail found in the tools themselves (the `--only` profile group
+names, `tools/gpu-run.mjs`, the relay's address, which is in
+`src/online/relay-address.js`). It moved:
+
+- Piece 6's design decisions, with the owner's words and dates, to
+  PROCEDURAL_GENERATION.md, *The owner's decisions on generated courses
+  (1.0, piece 6)*. AGENTS.md keeps one line: a generation change reads it
+  first.
+- The 1.0 pieces as they were set, the merges, the 0.9.27 exception,
+  piece 6's testing terms and the week's usage terms, to *The 1.0 work*
+  above.
+- The longer wording of each standing rule: its story was already here
+  under its own heading; the rule itself stays in AGENTS.md, shorter.
+
+The same day the owner chose piece 5 as the last piece of the 1.0 work and
+removed pieces 3 and 4 (*The 1.0 work*, above).

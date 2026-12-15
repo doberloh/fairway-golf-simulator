@@ -9,6 +9,175 @@ in Fairway Course Builder instead), and docs/ARCHITECT_COURSES.md, in git
 history, is its record. What it built round the holes stayed and is part of
 every generated course: *The world round the holes*, at the end of this file.
 
+## The owner's decisions on generated courses (1.0, piece 6)
+
+Piece 6 of the 1.0 work (bolder land) was built from 6 to 11 December 2026
+and merged and released as 0.9.28 on 14 December 2026. These are the owner's
+decisions from it, moved here from AGENTS.md on 14 December 2026. **They
+govern the generator: read this section before any generation change.**
+Where a later section has the detail, it is named, and the quote there is
+the same. Most answers were given on the work page; those marked chat were
+said in chat; the scope quotes and the two desert tee quotes were recorded
+without saying where (TODO.md, *Fairway 1.0*, piece 6, has every quote).
+The story is in RULES_HISTORY.md, *The 1.0 work*.
+
+**Scope (6 December 2026).**
+- Piece 6 changes every generated course: "I think it should change every
+  course". The night before, the owner had said a default course is
+  "agreeable on purpose ... that shouldnt change"; this overturned it.
+- Every earlier decision on generation is open to review: "All previous
+  decisions in have made in any document are up for review and overturning
+  related to generation and landscapes".
+- The visible hole corridors go "entirely"; the tees get "a complete re
+  work"; bunker, pond and green shapes and the layout drawing came in from
+  piece 5. The Builder is updated where the work needs it.
+- The outline's part 0, a measuring study first, was dropped: "I think you
+  kind of nailed it without needing a part zero so maybe we shouldn't do
+  that?"
+
+**Difficulty.**
+- A default course plays "A little harder than today, with easier one step
+  down", with two easier steps below the default. The five steps are named
+  Beginner, Casual, Standard, Tough and Championship (the owner's pick),
+  Standard the default (*What is generated*).
+- Each step of one seed lays out a different course, because the step
+  changes fairway width and green size before the holes are found (11
+  December): "A: Keep it: each step is its own course". The same holes on
+  every step is turned down (IDEAS.md, *Turned down*) and is not raised
+  again.
+
+**Tees.**
+- Generated courses keep three tee sets and the Builder its six, with par 3
+  tees as a fourth, switched on when a round is set up and not drawn
+  otherwise (chat, 6 December: "Make the par three tees a toggle when
+  setting up a round. They should not render of not turned on"; first it
+  was "toggled at course generation").
+- On a land-first course the tees step up a hole that climbs (6 December,
+  asked "On a hole that climbs, may the back tee stand lower than the
+  forward tees?": "A: Yes. The tees step up the hill, as on real climbing
+  holes"). The old rule that no tee sits below the tee in front holds only
+  on the range and a built course (*Land first*, item 7).
+- Real size, in complexes (9 December): "A: Real size, about three times
+  today's". A tiered tee: "C: Tier only the back two; the forward tee keeps
+  its own place further up the hole". The collar: "B: A fixed narrow collar
+  all round every tee" (*Tee complexes*).
+- The par 3 tees (9 December): "A: Markers only, on mown ground (nothing
+  shows when off)"; who plays them: "A: The whole round: everyone plays the
+  par 3 tees, par 3 on every hole". Their place and colour (10 December):
+  "A: Keep it: orange markers, 80 to 150 yards". The handicap (10
+  December): "A: Keep it: in the history, not in the handicap index" (*The
+  par 3 tees' places*).
+- The low free-form tees on Seaside and the Prairie take a small sight lift
+  (10 December): "B: Give the low oval tees on Seaside and Prairie a small
+  lift (up to about half a metre) where it buys a view" (*Tee complexes*).
+- On a desert landscape the ground between the tees and the fairway is
+  desert (6 December: "on desert biomes, in between the tee boxes and
+  fairway, we dont need rough to be there. it should be desert"; generator
+  111 on Desert Mountain, Desert Resort since 116), and there is no lawn
+  round the tees at all (the same night: "There should just be no rough at
+  all around the tees and then the rough should be smooth around the start
+  of the fairway"; generator 113: the pads keep their mown collars, and the
+  rough starts as a rounded nose short of the fairway). *Land first*, item 8.
+- The forward tee's longer carry over natural ground is left (8 December):
+  "A: Leave it: the natural ground is not interrupted, as I asked". It is
+  not raised again.
+
+**Natural ground, rough and semi-rough.**
+- A hole does not cut the natural ground back, at default settings (7
+  December): "C: Tees right; take that band away, wild ground right up to
+  the mown grass (harder to play)"; the same night in chat: "for all BIOMES
+  we let the natural land come up against the semi rough and green if it
+  wants to. Maybe it would be best if we also gave it a setting in the
+  generator"; "by "green" i mean the mowed grass around the green also, not
+  right up against the green surface"; "i don't want natural land replacing
+  ALL rough, but we should not interrupt it at default settings". Each
+  landscape's own ground grows wherever its pattern puts it, up to the
+  semi-rough beside a fairway and the mown collar round a green; plain rough
+  fills where it does not; a generator setting brings the band of rough
+  back. *Land first*, item 8.
+- Bare rock stays back from the fairways (8 December): "B: Right, and bare
+  rock should stay back from the fairways (a ball on rock bounces hard)". It
+  keeps the distance it had before the band went. Only rock is held back
+  (the same day): "A: Only rock stays back; scree and hardpan come up to the
+  grass like other natural ground". In the code that is rock and coral rock,
+  the grounds the ball's table marks hard.
+- Rock formations are rock down to their base (chat, 8 December, of the
+  Badlands): "The rough is going WAY too far up onto the rock formations. We
+  need to prevent that from happening while keeping the fairways able to be
+  close to the rocks"; "Just need to make sure the rough ends at the base of
+  the formation". Standing formations the holes are kept off are not held
+  back, and a fairway may run beside them. The session's reading, the
+  owner's to overrule: the same is asked of Mountain's cliffs beside holes.
+- The deserts keep their lawns (8 December): "A: Yes, the deserts keep
+  their lawns". The lawn's outer edge moves in as well as out (9 December):
+  "B: Let the edge move in as well as out (less lawn in places and more
+  desert; a stronger effect, about the same grass as before)". A strip of
+  rough always lies between the semi-rough and the desert, with about as
+  much lawn as before; rock never comes nearer, except at a formation's foot
+  (below).
+- The semi-rough is one even width the length of every hole, and natural
+  ground never grows into it (9 December, answering "C: Put it back to one
+  even width": "Natural ground should not cut into the semi rough. It should
+  always stay out. But on places where the semi rough may be going up a rock
+  face like a mountain on badlands or desert the semi rough and fairway
+  should conform to the foot of that rock face."). *Uncleared stands*.
+- On every landscape whose rock is formations, the mown edge is a smooth
+  line at or short of the formation's foot (9 December): "when a rock
+  formation (on any biome) meets semi rough, smoothly contour the semi rough
+  for the hole to the foot of the rock formation." On the deserts a
+  formation's rock comes down to that line too: "B: On the deserts too, let
+  a formation's rock come down to the semi-rough's curved edge", with "but
+  also rough needs to countour the rock the same way semi rough does". The
+  ground between the smooth line and the rock's jagged edge: "A: Keep it:
+  the landscape's soft ground between the smooth line and the rock".
+- A thin band of semi-rough always wraps the fairway (9 December): "B:
+  Always keep a thin band of semi-rough round the fairway; the fairway
+  narrows more". Where the fairway cannot narrow further, the band is mown
+  over the rock's foot.
+- No sharp edges (9 December): "the edges of rough and semi rough can be
+  "squiggly" but they should always be smooth, no sharp edges". An edge may
+  wave but never turns at a corner, step, hook or notch.
+- On the deserts the rough still surrounds the hole on a formation's side
+  (chat, 10 December, of Desert Mountain's hole 6): "the rough should
+  surround the hole properly where it can. The right side of the fairway
+  should still have rough, but it looks like its been dropped entirely and
+  there is still this weird hook formation. the rough shouldnt go over the
+  foot of the rock, but it certainly should not be left out entirely on the
+  right side of the fairway. Make the fix so that there is still a smooth
+  line once the rough is placed, and as discussed before, keep the semi
+  rough an equal width around the entire hole."
+- The session's readings, the owner's to overrule: trees are not moved
+  closer; rock stays back from the green as from the fairway, and round the
+  tees stays as the owner accepted on 7 December.
+
+**Ponds (11 December).** Ponds sited in low ground came out smaller and by
+the green: "C: Bring back some large ponds along fairways as well". A course
+has both.
+
+**The drawing screen (11 December).** Four answers, each built first on the
+session's recommendation and then kept. Which way first: "A: One line for
+the whole course first, then a line per hole if usage is left" (both are
+built). How closely one line is followed: "A: The line says where the holes
+go and in what order; the land shapes each hole". A drawn hole's length:
+"A: No: the drawing gives each hole its place, direction and bend; par and
+length stay with the course maker's own plan" (the other way is in
+IDEAS.md, *Turned down*, and is not raised again). Which way up: "A: Keep
+it: the drawing matches the in-round course map". The ready-made shapes are
+gone (schema 54); a course with no drawing is laid out as before (*The old
+path*, below).
+
+**The wait and the frames.**
+- The wait when a course is made (9 December, of Mountain and the
+  Lowcountry at about 6 seconds): "C: Leave it: 6 seconds is fine"; "Up to
+  30 seconds for generation is fine." A wait up to 30 seconds for an 18-hole
+  course on the owner's desktop is not put to them; it is still measured
+  (`tools/gen-time.mjs`) and written on the work page.
+- Desert Mountain draws about 12% slower on Ultra than before part 4's
+  shapes (11 December): "C: It is fine as it is: more to look at costs more
+  to draw". That reading on that landscape is accepted and not listed for an
+  optimisation pass; a later slowdown past the line is still put to the
+  owner (the session's reading).
+
 ## What is generated
 
 **Course difficulty comes first** (schema 53; src/difficulty.js): before
