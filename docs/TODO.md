@@ -105,13 +105,9 @@ follows it on a page whose source is
         straw, fairway, rough and green were looked at close). A replay of
         a shot watched online has no club code, so a wood sent as "iron"
         keeps the old specks there.
-      - **The ball's drop into the cup is not seen on a putt from the
-        green**: the putt camera stands 6.5 m behind the ball and stops
-        following 2 m from the cup (0.9.19), so the ball is a few pixels at
-        the hole; only a putt from the fringe, on the close follow camera,
-        shows it. The outline promised "the ball seen to drop": a camera
-        that eases in along the same line is the session's recommendation,
-        to be built as its own step and shown (the work page's question).
+      - **The ball's drop into the cup was not seen on a putt from the
+        green** (the camera stood 6.5 m behind and stopped following 2 m
+        from the cup): changed in part 2d, below.
     - [ ] **2b, built 15 December 2026:** the marks that stay for the hole,
       a divot's scar (an iron or wedge from short grass) and a pitch mark
       where a full approach lands on a green at 9 m/s or more. They go when
@@ -143,7 +139,9 @@ follows it on a page whose source is
       Numbers, pictures and the frame reading: RESEARCH.md, *The shot's
       moments: three looks made bolder*. Frame rate "level, look not yet
       picked" (Ultra at rest; Ultra, Low and Phone with a puff playing and
-      with 24 marks laid).
+      with 24 marks laid; Low with a puff first read about 5% slower on the
+      middle of three rounds, which the commit passed over, and read level
+      on six rounds run again alone).
       - **Landing puffs** (`q-p5-turf-look`): more bits, larger, a shade
         lighter than the ground. Plain from 8 m on fairway, rough and
         green; a small pale cluster from a real wedge's own camera. Pine
@@ -152,7 +150,10 @@ follows it on a page whose source is
         0.275 by 0.55 m, pitch mark 0.175 by 0.2 m; twice was still a
         speck). The pitch mark is found from the putting camera. **The
         scar is still not found from the tee's camera**, and from 1.5 m it
-        reads as a bare patch more than a divot: the owner's to judge.
+        reads as a bare patch more than a divot: the owner's to judge. A
+        real 7 iron's scar at this size, from the next shot's own camera on
+        the fairway, is a faint dull-red dot about 8 pixels wide beside the
+        aim line: there if looked for, not noticed otherwise.
       - **The flagstick's top goes round** (`q-p5-stick-sway`;
         `stickShake.round`, amplitudes up by half). On a real chip the
         measured lean swings side to side about every sixth of a second,
@@ -162,6 +163,39 @@ follows it on a page whose source is
         missed the ball); the larger marks at night, on Low or Phone, or on
         a slope; the sway as a moving picture; a pin-in hole-out; any of it
         in a replay or online. Nobody has played it.
+    - [ ] **2d, built 15 December 2026:** the putt camera eases in so the
+      ball is seen to drop (`q-p5-putt-camera`, option A, the work page's
+      stated default; the owner's to pick). On a putt from the green the
+      camera closes from 6.5 m to 2.6 m behind the ball and from 2.2 m to
+      1.2 m up as the ball nears the cup, on the aim line, and rests; a
+      putt longer than 4 m starts exactly as before; `PUTT_RIG.easeIn:
+      false` is the old camera. Numbers, tables and pictures: RESEARCH.md,
+      *The shot's moments: the putt camera eases in*. No frame reading (it
+      draws nothing).
+      - **Seen in pictures (Redwood, hole 1, Ultra):** a 5 m putt's ball and
+        cup plain at the drop from 3.3 m (before: a speck from 9 m); a
+        1.5 m putt's camera arrives before the drop; a 5 m miss rests 1.4 m
+        past, and a firmer one 2.15 m past, with cup and ball both in view.
+      - **The look follows a ball that rolls away from the cup** (added
+        before the commit: at rest the first version looked only at the
+        cup, and a ball rolling 2.5 m back toward the camera or 3 m
+        sideways left the picture). Held by a test, not seen: **no picture
+        shows a ball rolling back toward the resting camera**, the case it
+        is for. **Not held:** after a 1.5 m putt, a ball rolling more than
+        2.75 m straight back passes under the camera (the camera never
+        backs off).
+      - **The camera's distance to the ball rises 0.25 m at the end** of
+        the 5 m putt, as the ball rolls its last half metre away from the
+        resting camera: accepted, the owner's to judge from the clip.
+      - **Not seen by anyone:** the clip watched; a replay; a putt watched
+        online; a computer golfer's quick putt (simulated in a test only);
+        a putt with a big break or on a steep green; any landscape but
+        Redwood. Nobody has played it.
+      - **The capture tool can sit after its last file is written** and
+        has to be stopped by hand (`moments.mjs --only cup --clips`, twice
+        on 15 December; the pictures and JSON were complete each time). The
+        page not answering after a holed putt is the same on the old
+        camera's build. Neither is explained.
   - [ ] **Part 3, hole introductions:** a card (number, name, par, yards)
     and a designed sweep from tee to green, always skippable.
   - [ ] **Part 4, the menu's designed pass, and Flyover opening with the

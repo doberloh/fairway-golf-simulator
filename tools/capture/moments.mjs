@@ -49,9 +49,27 @@
 //               capture build only (build-hooked.mjs), where it is struck
 //               with exact launch numbers (`--chip-by pad` for the pad);
 //               see THE CHIP MEETS THE STICK below.
+//               `--cups` picks the cup's shots (default putt-1.5m,putt-6m,
+//               chip-stick-in); part 2d added `putt-5m` (5 m, green 0.75 m
+//               round the ball, the game's lie checked to be green) and
+//               `putt-5m-miss` (the same spot, one try, 5 taps right and 6
+//               further: a putt that misses and runs past); part 2d's fix
+//               added `putt-5m-long` (the same, `--long-reach` taps further,
+//               default 9: a putt that passes the cup and ends well beyond,
+//               for the look that follows a ball rolling away). On a capture
+//               build each putt prints THE PUTT CAMERA TABLE (every 0.1 s:
+//               ball to cup, camera to ball, the camera's target to ball,
+//               camera over the ground) and keeps the kept try's launch and
+//               taps in the JSON (`replay`).
+//   --putts-from <json>   the putts struck again exactly (part 2d's before
+//               beside after): each putt named in that run's JSON is one try
+//               with its taps and launch through `__takeShot` (a capture
+//               build; the before build is one made with SWAP).
 //   --clips     each real shot again, recorded as a 5 s clip (1280x720 WebM,
 //               30 fps, the page as shown, record.mjs `recordPage`); in
-//               `cup`, the chip that met the stick (a capture build).
+//               `cup`, the chip that met the stick (a capture build), and
+//               a holed `putt-5m` struck again with its launch (6 s from
+//               the strike).
 //
 // THE FAR VIEW (15 December 2026: the old one stood 120 m straight back
 // toward the tee, which on a dogleg is in the trees with no sight of the
@@ -321,6 +339,18 @@ function findCup(sp) {
   a.sort((p, q) => p.y - q.y);
   if (a[0]) out[name] = {x: +b2(a[0].x), z: +b2(a[0].z), metres: r, rise: +(h.height(P.x, P.z) - a[0].y).toFixed(3)};
  }
+ // THE 5 M PUTT TRULY ON THE GREEN (part 2d). The 6 m spot above, its line
+ // all green, was taken where the green is lowest, which is at its edge: the
+ // ball was read as on the fringe there (part 2's run, as the session read
+ // it, 15 December 2026), and a putt from the fringe gets the approach camera, not the
+ // putt's. So this one also wants green 0.75 m round the ball every way
+ // (`ringIs`), the lowest of those; the run checks the game's own lie too.
+ {
+  const r = 5, a = [];
+  for (let k = 0; k < 72; k++) { const t = k * Math.PI / 36, p = {x: P.x + Math.sin(t) * r, z: P.z + Math.cos(t) * r}; if (lineIs(P, p, 'green') && ringIs(h, p.x, p.z, .75, 'green')) a.push({...p, y: h.height(p.x, p.z)}); }
+  a.sort((p, q) => p.y - q.y);
+  if (a[0]) out.putt5 = {x: +b2(a[0].x), z: +b2(a[0].z), metres: r, rise: +(h.height(P.x, P.z) - a[0].y).toFixed(3)};
+ }
  // The chip: the bearings by how low the ground is 4 m out, the first whose
  // line leaves the green onto fringe, semi or rough within 25 m (and no sand
  // or water between); the ball 1.5 m past the green's edge.
@@ -552,6 +582,17 @@ function cupSnap() {
     const tw = new V(0, bb.max.y, 0).applyMatrix4(pole.matrixWorld), len = Math.hypot(tw.x - b.x, tw.y - b.y, tw.z - b.z) || h;
     const top = px(tw), foot = px(new V(b.x, b.y, b.z)), upright = px(new V(b.x, b.y + len, b.z));
     return {foot, top, upright, cam: {x: +cam.position.x.toFixed(3), y: +cam.position.y.toFixed(3), z: +cam.position.z.toFixed(3)}};
+   })(),
+   // THE PUTT CAMERA (part 2d's table), a capture build only: the ball's
+   // distance to the cup, the camera's to the ball (3D, and the target the
+   // camera is easing toward, `aimBall`), the camera's height over the ground
+   // under it, and its place.
+   putt: (() => {
+    const v = window.__view, b = v?.ball?.position, c = v?.camera?.position, tp = v?.targetPos, h = v?.course;
+    if (!b || !c || !tp || !h?.pin || !v.world?.height) return null;
+    const cup = h.toWorld({x: h.pin.x, z: h.pin.z, y: 0}), r3 = n => +n.toFixed(3);
+    return {toCup: r3(Math.hypot(b.x - cup.x, b.z - cup.z)), camBall: r3(Math.hypot(c.x - b.x, c.y - b.y, c.z - b.z)), aimBall: r3(Math.hypot(tp.x - b.x, tp.y - b.y, tp.z - b.z)),
+     camUp: r3(c.y - v.world.height(c.x, c.z)), cam: {x: r3(c.x), y: r3(c.y), z: r3(c.z)}};
    })(),
    // How many moments are playing (lab.moments, part 1 on; the shake is
    // not one of them).
@@ -1023,31 +1064,41 @@ try {
   const CHIP_BY = String(flag('chip-by', 'auto'));
   // How long after a stick contact the frames go on (the shake's life).
   const STICK_AFTER = 2.5;
-  for (const v of [{name: 'putt-1.5m', at: CUP.putt1, club: 'putter', reach: 1}, {name: 'putt-6m', at: CUP.putt6, club: 'putter', reach: 2}, {name: 'chip-stick-in', at: CUP.chip, club: 'wedge', reach: 0}].filter(v => CUPS.includes(v.name))) {
+  // --putts-from: the putts of an earlier run, struck again exactly.
+  const PUTTS_FROM = flag('putts-from', null);
+  const FROM = PUTTS_FROM && PUTTS_FROM !== true ? new Map((JSON.parse(fs.readFileSync(PUTTS_FROM, 'utf8')).cupRuns || []).filter(r => r.replay).map(r => [r.name, r.replay])) : null;
+  if (PUTTS_FROM && !FROM) throw Error('--putts-from needs the JSON of an earlier run');
+  for (const v of [{name: 'putt-1.5m', at: CUP.putt1, club: 'putter', reach: 1}, {name: 'putt-6m', at: CUP.putt6, club: 'putter', reach: 2}, {name: 'putt-5m', at: CUP.putt5, club: 'putter', reach: 1}, {name: 'putt-5m-miss', at: CUP.putt5, club: 'putter', reach: 6, side: 5, miss: true}, {name: 'putt-5m-long', at: CUP.putt5, club: 'putter', reach: Number(flag('long-reach', 9)), side: 5, miss: true}, {name: 'chip-stick-in', at: CUP.chip, club: 'wedge', reach: 0}].filter(v => CUPS.includes(v.name))) {
    if (!v.at) { skip(`cup ${v.name}: no spot found round the pin`); continue; }
    const runRec = {name: v.name, spot: v.at, club: v.club, tries: [], noShot: []};
    let cp = null;
    try {
    cp = (await openPage(false)).page;
    const hooks = await cp.evaluate(() => ({lastShot: typeof window.__lastShot === 'function', takeShot: typeof window.__takeShot === 'function', view: !!window.__view}));
-   const chip = v.club !== 'putter', monitor = chip && hooks.takeShot && hooks.lastShot && CHIP_BY !== 'pad';
-   runRec.hooks = hooks; runRec.by = monitor ? 'launch numbers (__takeShot)' : 'swing pad';
+   const again = v.club === 'putter' && FROM ? FROM.get(v.name) : null;
+   if (v.club === 'putter' && FROM && !again) throw Error(`--putts-from has no launch for ${v.name}`);
+   if (again && !hooks.takeShot) throw Error('--putts-from needs a capture build (__takeShot)');
+   const chip = v.club !== 'putter', monitor = (chip && hooks.takeShot && hooks.lastShot && CHIP_BY !== 'pad') || !!again;
+   runRec.hooks = hooks; runRec.by = again ? `launch numbers again (__takeShot, from ${PUTTS_FROM})` : monitor ? 'launch numbers (__takeShot)' : 'swing pad';
    if (chip) console.log(`  cup ${v.name}: struck by ${runRec.by}; ${hooks.lastShot ? 'the flight\'s contacts read from __lastShot' : 'NO contacts on this build (not a capture build): only a holed chip counts'}${hooks.view ? ', the shake from __view' : ''}`);
-   let side = 0, reach = v.reach, share = null, best = null, holed = null, stick = null, lost = 0;
+   let side = again ? again.side : v.side ?? 0, reach = again ? again.reach : v.reach, share = null, best = null, holed = null, stick = null, lost = 0;
    const L = Math.hypot(spots.pin.x - v.at.x, spots.pin.z - v.at.z), ux = (spots.pin.x - v.at.x) / L, uz = (spots.pin.z - v.at.z) / L;
    // The chip's search: pace (speed, or the pad's pull) between the last
    // short (`lo`) and the last long (`hi`); the line (hla, or taps) between
    // the last miss to +x (`plus`, the player's left) and to -x (`minus`).
    const S = {pace: monitor ? CHIP.speed : null, line: 0, lo: null, hi: null, plus: null, minus: null};
-   const MAX = v.club === 'putter' ? 8 : 10;
+   const MAX = again || v.miss ? 1 : v.club === 'putter' ? 8 : 10;
    for (let attempt = 1; attempt <= MAX && !holed && !stick; attempt++) {
     await cp.evaluate(() => window.lab.view('player'));
     await hud(cp, true);
     const d = await simDrop(cp, v.at, true);
     if (d.error || !d.placed) throw Error(`cup ${v.name}: the drop: ${d.error ?? d.summary}`);
+    // A putt is a putt only from the green (main.js `puttStroke`): the game's own lie.
+    if (v.club === 'putter' && d.surface !== 'green') throw Error(`cup ${v.name}: the ball's lie is ${d.surface} (${d.summary}), not the green`);
+    runRec.lie = d.surface;
     if (!await club(cp, v.club)) throw Error(`cup ${v.name}: no ${v.club}`);
     await cp.waitForTimeout(400);
-    const aimed = await aimPad(cp, monitor ? 0 : side, monitor ? 0 : reach);
+    const aimed = await aimPad(cp, monitor && !again ? 0 : side, monitor && !again ? 0 : reach);
     if (aimed.error) throw Error(`cup ${v.name}: ${aimed.error}`);
     // The player camera again, and time for it to come to the dropped ball:
     // the first try on a page was struck from wherever the arrival left the
@@ -1057,7 +1108,8 @@ try {
     const ready = monitor || await cp.evaluate(() => window.lab.state().canSwing);
     await watchStrike(cp);
     let how = null;
-    if (monitor) {
+    if (again) how = {launch: again.launch, taken: await cp.evaluate(dd => !!window.__takeShot(dd), again.launch), share: null};
+    else if (monitor) {
      const launch = {speed: +S.pace.toFixed(2), vla: CHIP.vla, hla: +S.line.toFixed(2), spin: CHIP.spin, spinAxis: 0};
      how = {launch, taken: await cp.evaluate(dd => !!window.__takeShot(dd), launch), share: null};
     } else if (ready) how = await stroke(cp, share, {chip});
@@ -1078,7 +1130,10 @@ try {
     const shot = hooks.lastShot ? await cp.evaluate(() => {
      const s = window.__lastShot?.(), r3 = n => Number.isFinite(n) ? +n.toFixed(3) : null;
      return s ? {contacts: (s.result?.contacts || []).map(c => ({t: r3(c.t), what: c.what, speed: r3(c.speed), x: r3(c.x), y: r3(c.y), z: r3(c.z)})), pinOut: !!s.pinOut, holed: !!s.result?.holed,
-      launch: {speed: r3(s.shot?.speed), vla: r3(s.shot?.vla), hla: r3(s.shot?.hla), spin: r3(s.shot?.spin), aim: r3(s.shot?.aim)}, origin: s.shot?.origin ?? null} : null;
+      launch: {speed: r3(s.shot?.speed), vla: r3(s.shot?.vla), hla: r3(s.shot?.hla), spin: r3(s.shot?.spin), aim: r3(s.shot?.aim)}, origin: s.shot?.origin ?? null,
+      // The whole shot as flown (on the grid already), less where it was
+      // struck from and its lie: what `--putts-from` strikes again.
+      flown: s.shot ? Object.fromEntries(Object.entries(s.shot).filter(([k]) => !['origin', 'lie'].includes(k))) : null} : null;
     }) : null;
     const meets = shot ? shot.contacts.find(c => c.what === 'flagstick' || (c.what === 'cup' && !shot.pinOut)) : null;
     await hud(cp, true, true);
@@ -1113,13 +1168,13 @@ try {
      for (const a of AFTER) {
       const steps = Math.round((drop + a - t) * FPS);
       if (steps > 0) {
-       const got = await cp.evaluate(([n, t0]) => { const out = []; let last = null; for (let i = 1; i <= n; i++) { window.__vclock.advance(1000 / 60); const s = window.__cupSnap(); const k = JSON.stringify({...s, shake: s.shake ? 1 : 0, alive: null, stickPx: null}); if (k !== last) { out.push({t: t0 + i / 60, ...s}); last = k; } } return out; }, [steps, t]).catch(() => null);
+       const got = await cp.evaluate(([n, t0]) => { const out = []; let last = null; for (let i = 1; i <= n; i++) { window.__vclock.advance(1000 / 60); const s = window.__cupSnap(); const k = JSON.stringify({...s, shake: s.shake ? 1 : 0, alive: null, stickPx: null, putt: null}); if (k !== last) { out.push({t: t0 + i / 60, ...s}); last = k; } } return out; }, [steps, t]).catch(() => null);
        if (got) log.push(...got); else { await advance(cp, steps / FPS); log.push({t: t + steps / FPS, ...await snap(cp)}); }
        t += steps / FPS;
       }
       later.push({t, label: `drop+${a.toFixed(1)}s`, buf: await shoot(cp)});
      }
-     holed = {attempt, drop, by: below ? 'the ball below the green' : `the hold's start (${HOLED_HOLD} s before the shot ended)`, end, frames, later, log, how, aimed, side, reach};
+     holed = {attempt, drop, by: below ? 'the ball below the green' : `the hold's start (${HOLED_HOLD} s before the shot ended)`, end, frames, later, log, how, aimed, side, reach, flown: shot?.flown ?? null};
     } else {
      const ball = await cp.evaluate(() => window.lab.state().ballAt);
      const along = (ball.x - v.at.x) * ux + (ball.z - v.at.z) * uz, across = (ball.x - v.at.x) * uz - (ball.z - v.at.z) * ux, miss = Math.hypot(ball.x - spots.pin.x, ball.z - spots.pin.z);
@@ -1127,7 +1182,7 @@ try {
      // `across` is +x, the player's LEFT (the log's words kept as before).
      console.log(`  cup ${v.name} try ${attempt}: not in, ${miss.toFixed(2)} m from the pin (${(along - L).toFixed(2)} m ${along > L ? 'long' : 'short'}, ${Math.abs(across).toFixed(2)} m ${across > 0 ? 'right' : 'left'}); ${struck}`);
      Object.assign(runRec.tries.at(-1), {miss: +miss.toFixed(2), longBy: +(along - L).toFixed(2), across: +across.toFixed(2)});
-     if (!best || miss < best.miss) best = {attempt, miss, frames, log, how, side, reach, end};
+     if (!best || miss < best.miss) best = {attempt, miss, frames, log, how, side, reach, end, flown: shot?.flown ?? null};
      const longBy = along - L;
      if (v.club === 'putter') {
       // The aim: the ball's bearing off the line, in half-degree taps. A
@@ -1273,7 +1328,7 @@ try {
     const all = path.join(OUT, 'frames', `${name}-every`); fs.rmSync(all, {recursive: true, force: true}); fs.mkdirSync(all, {recursive: true});
     holed.frames.forEach(f => fs.writeFileSync(path.join(all, `t${f.t.toFixed(2).padStart(5, '0')}s${Math.abs(f.t - holed.drop) < .026 ? '-DROP' : ''}.jpg`), f.buf));
     const changes = []; let prev = null;
-    for (const e of holed.log) { const k = JSON.stringify({...e, t: 0, lift: e.lift != null ? Math.round(e.lift) : null, ballY: null, shake: e.shake ? 1 : 0, alive: null, stickPx: null}); if (k !== prev) { changes.push({...e, t: +(e.t - holed.drop).toFixed(2)}); prev = k; } }
+    for (const e of holed.log) { const k = JSON.stringify({...e, t: 0, lift: e.lift != null ? Math.round(e.lift) : null, ballY: null, shake: e.shake ? 1 : 0, alive: null, stickPx: null, putt: null}); if (k !== prev) { changes.push({...e, t: +(e.t - holed.drop).toFixed(2)}); prev = k; } }
     Object.assign(runRec, {holed: true, attempt: holed.attempt, dropAfterStrike: +holed.drop.toFixed(2), taps: {side: holed.side, reach: holed.reach}, pull: holed.how.share, launch: holed.how.launch ?? null, timeline: changes});
     written.push({file: `${name}-strip.jpg`, what: `${v.name}: holed on try ${holed.attempt}, frames 0.4 s before the drop to 1.6 s after (every 0.1 s)`, note: `the drop ${holed.drop.toFixed(2)} s after the strike (by ${holed.by}; the shot ended at ${holed.end.toFixed(2)} s); ${holed.how.launch ? `launch ${JSON.stringify(holed.how.launch)}` : `pull ${holed.how.share}, aim taps side ${holed.side} reach ${holed.reach}`}; every frame under frames/${name}-every/`});
     written.push({file: `${name}-after-strip.jpg`, what: `${v.name}: what follows, at ${AFTER.join(', ')} s after the drop`, note: ''});
@@ -1281,16 +1336,81 @@ try {
     for (const c of changes) console.log(`    ${String(c.t).padStart(6)}  ${c.flying ? 'in flight' : 'shot over'}${c.done ? ', hole over' : ''} · camera ${c.mode} · banner ${c.banner ?? '-'} · sheet ${c.sheet ?? '-'} · next-hole bar ${c.next ? 'shown' : '-'} · hole ${c.hole + 1}${c.lift != null ? ` · shadow ${c.shadow ? 'on' : 'off'} lift ${Math.round(c.lift)} cm` : ''}${hooks.view ? ` · stick ${c.shake ? 'shaking' : 'still'}` : ''}`);
    } else if (best && !stick) {
     const name = `${base}-cup-${v.name}-NOT-HOLED-${NAME}`;
-    const pick = best.frames.filter((f, i) => i % 2 === 1);
+    const pick = best.frames.filter((f, i) => i % 2 === 1).map(f => ({...f, label: f.label ?? `t${f.t.toFixed(1)}s`}));
     saveFrames(name, pick, 10);
     Object.assign(runRec, {holed: false, nearest: {attempt: best.attempt, miss: +best.miss.toFixed(2), pull: best.how?.share ?? null, launch: best.how?.launch ?? null, taps: {side: best.side, reach: best.reach}}});
     written.push({file: `${name}-strip.jpg`, what: `${v.name}: NOT holed${chip && hooks.lastShot ? ' and the stick not met' : ''} in ${MAX} tries; the nearest (try ${best.attempt}, ${best.miss.toFixed(2)} m from the pin), every 0.1 s from the strike`, note: hooks.lastShot ? 'no try had a flagstick contact or a cup contact with the stick in (read from the flight)' : 'look for the ball meeting the stick in these frames: this build shows no contacts'});
+   }
+   // THE PUTT CAMERA (part 2d): the kept putt's launch and taps for
+   // `--putts-from`, and on a capture build THE PUTT CAMERA TABLE, every
+   // 0.1 s from the strike while the shot is in flight: the ball to the
+   // cup, the camera to the ball, the camera's target to the ball (where it
+   // is easing to), the camera over the ground under it; a step over 0.5 m
+   // in the camera's distance, and any rise of it, marked.
+   const kept = v.club === 'putter' ? holed || best : null;
+   if (kept) {
+    runRec.replay = kept.flown ? {side: kept.side, reach: kept.reach, launch: kept.flown} : null;
+    // While the shot is in flight: from the frame it is over the hole-out's
+    // own camera flies off (part 2d's first run: 100 m up within a second).
+    const rows = kept.log.filter(e => e.putt && e.flying && Math.abs(e.t * 10 - Math.round(e.t * 10)) < 1e-4)
+     .map(e => ({t: +e.t.toFixed(1), ...e.putt, flying: e.flying, done: e.done}));
+    if (rows.length) {
+     const dropAt = holed ? +holed.drop.toFixed(2) : null;
+     console.log(`  THE PUTT CAMERA TABLE (${v.name}, ${NAME}; m; the drop at ${dropAt ?? '-'} s, the shot over at ${kept.end ?? '-'} s):`);
+     console.log(`    ${'t'.padStart(5)} ${'toCup'.padStart(7)} ${'camBall'.padStart(8)} ${'aimBall'.padStart(8)} ${'camUp'.padStart(6)}`);
+     let prev = null;
+     for (const r of rows) {
+      const d = prev ? r.camBall - prev.camBall : 0;
+      r.step = +d.toFixed(3);
+      console.log(`    ${r.t.toFixed(1).padStart(5)} ${r.toCup.toFixed(2).padStart(7)} ${r.camBall.toFixed(2).padStart(8)} ${r.aimBall.toFixed(2).padStart(8)} ${r.camUp.toFixed(2).padStart(6)}${Math.abs(d) > .5 ? '  STEP OVER 0.5 m' : ''}${d > .005 ? '  rises' : ''}${dropAt != null && Math.abs(r.t - dropAt) < .051 ? '  DROP' : ''}`);
+      prev = r;
+     }
+     runRec.puttTable = rows;
+    }
+    // --clips: putt (a), struck again with its launch on a fresh page and
+    // recorded from the game's own camera with the interface shown, from
+    // the strike to 2.5 s after the drop.
+    if (CLIPS && holed && v.name === 'putt-5m' && hooks.takeShot && holed.flown) {
+     // Each step said and timed out (part 2d's first run stood still here
+     // for ten minutes with nothing printed).
+     const stage = (what, p, s = 120) => { console.log(`  cup ${v.name} clip: ${what}`); return within(p, `the clip: ${what}`, s); };
+     try {
+      // The old page may not answer (part 2d: the clock's stop never came
+      // back after the holed putt's frames to 12.5 s): it is closed anyway.
+      await within(cp.evaluate(() => window.__vclock.stop()), 'the clock stop', 10).catch(() => console.log(`  cup ${v.name} clip: the old page did not answer; closing it`));
+      await stage('closing the page', cp.context().close(), 60); cp = null;
+      cp = (await stage('a fresh page', openPage(false), 300)).page;
+      await cp.evaluate(() => window.lab.view('player'));
+      await hud(cp, true);
+      const d = await stage('the drop', simDrop(cp, v.at, true));
+      if (d.error || !d.placed || d.surface !== 'green') throw Error(`the drop: ${d.error ?? d.summary}`);
+      if (!await club(cp, v.club)) throw Error(`no ${v.club}`);
+      await cp.waitForTimeout(400);
+      const aimed = await aimPad(cp, holed.side, holed.reach);
+      if (aimed.error) throw Error(aimed.error);
+      await cp.evaluate(() => window.lab.view('player'));
+      await cp.waitForTimeout(3000);
+      await watchStrike(cp);
+      const taken = await stage('the strike', cp.evaluate(dd => !!window.__takeShot(dd), holed.flown));
+      if (!taken || !await waitStrike(cp)) throw Error(`the putt started no shot (__takeShot answered ${taken})`);
+      const inAgain = await cp.evaluate(() => !!window.__lastShot?.()?.result?.holed);
+      await hud(cp, true, true);
+      const seconds = Math.min(10, Math.ceil(holed.drop + 2.5));
+      const file = path.join(OUT, `${base}-cup-${v.name}-clip-${NAME}.webm`);
+      await stage(`recording ${seconds} s`, recordPage(cp, {seconds, fps: 30, outputs: [{kind: 'webm', codec: 'vp09.00.40.08', width: 1280, height: 720, bitrate: 6e6}], files: [file]}), 600);
+      written.push({file: path.basename(file), what: `clip of ${v.name}, from the game's own camera, ${seconds} s from the strike`, note: inAgain ? 'the replay holed again' : 'the replay did NOT hole'});
+      runRec.clip = {file: path.basename(file), holed: inAgain};
+      console.log(`  cup ${v.name}: ${written.at(-1).what}; ${written.at(-1).note}`);
+      console.log('  ' + (await checkVideos(browser, [file])).join('\n  '));
+     } catch (e) { missed.push(`cup ${v.name}: the clip: ${String(e.message).split('\n')[0]}`); console.log(`  cup ${v.name}: the clip FAILED: ${e.message}`); }
+    }
    }
    // What was wanted and not found: a printed note now, a failing exit at the end.
    // On a capture build a chip that holed without meeting the stick (a
    // gentle drop has only the game's 'made' cup sound, which never shakes
    // it) is still a miss: the stick is what is wanted.
-   if (chip && hooks.lastShot ? !stick : !holed) missed.push(`cup ${v.name}: ${chip ? (hooks.lastShot ? `no try met the stick${holed ? ` (try ${holed.attempt} holed without touching it, which ends the search)` : ''}` : 'no try holed (this build shows no contacts: a stick hit cannot be read)') : 'not holed'} in ${MAX} tries`);
+   if (v.miss) { if (holed) missed.push(`cup ${v.name}: the putt meant to miss dropped`); }
+   else if (chip && hooks.lastShot ? !stick : !holed) missed.push(`cup ${v.name}: ${chip ? (hooks.lastShot ? `no try met the stick${holed ? ` (try ${holed.attempt} holed without touching it, which ends the search)` : ''}` : 'no try holed (this build shows no contacts: a stick hit cannot be read)') : 'not holed'} in ${MAX} tries`);
    if (cp.errors.length) console.log(`  page errors (cup ${v.name}): ${[...new Set(cp.errors)].slice(0, 5).join(' | ')}`);
    } catch (e) {
     // One cup shot's failure is its own: noted, and the run goes on.

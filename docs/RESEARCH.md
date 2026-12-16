@@ -17729,10 +17729,14 @@ hole". The chase keeps its old numbers (24 m back and 11 m up, closing to
 degrees off the shoulder; held 1.5 s after the strike) and trails one
 bearing fixed at the strike, strike to rest, instead of the line to the
 hole. The putt follow is the aim view moved with the ball -- 6.5 m back,
-2.2 m up, looking 2.5 m past the cup (6-30 m ahead) -- and stops 2 m from
-the cup. **PLACED:** the fixed bearing being strike-to-rest rather than the
+2.2 m up, looking 2.5 m past the cup (6-30 m ahead) -- and first stopped
+2 m from the cup; since piece 5 part 2d (15 December 2026) it eases in
+along the same line instead and rests close to the hole, because from the
+2 m stop the ball was a few pixels as it dropped (*The shot's moments: the
+putt camera eases in*, below; the 2 m stop is kept behind
+`PUTT_RIG.easeIn` false). **PLACED:** the fixed bearing being strike-to-rest rather than the
 first metres of flight (a slice then shows as the ball crossing the frame);
-the 2 m stop (inside it a putt is watched from where it was aimed); the
+the 2 m stop (inside it a putt was watched from where it was aimed); the
 review fly-up kept after a followed shot (it was the television camera's,
 and is its own setting). The frame-rate figures above were taken with the
 television camera; none were retaken.
@@ -35982,7 +35986,8 @@ within 2 m of the cup (`PUTT_STOP`, camera.js line 270; renderer.js
 -- and by the same rule a longer putt from the green ends watched from about
 8.5 m (read from camera.js, not captured: no longer green putt was run).
 Not changed: how close a putt on the green should be watched from is a
-camera design choice, not a few lines.
+camera design choice, not a few lines. (Since changed: *The shot's
+moments: the putt camera eases in*, part 2d.)
 
 ## The shot's moments: the marks that stay (15 December 2026, the fairway-1-0 branch, piece 5 part 2b)
 
@@ -36230,6 +36235,15 @@ sway is real and slight there. The clip was not watched. The
 `ball-on-pitch` picture shows neither ball nor mark (the script's fault),
 so a ball lying on a larger mark is not seen.
 
+**A real 7 iron's scar from the next shot's camera, retaken at this size**
+(15 December, 10:14 pm, the capture build of part 2d's source, the scratch
+script of part 2b's real-shot run; Redwood, seed overhaul, hole 1, Ultra,
+1600x900): the scar the game laid was 0.27 by 0.54 m. From 3 m to the side
+it is a plain brown oval about 135 pixels wide. From the next shot's own
+address camera on the fairway it is a dull-red dot about 8 pixels wide
+just left of the aim line, found when looked for and not otherwise. This is
+the view that failed at life size in part 2b; it is better, not solved.
+
 **The full checks** (the session's, 15 December, 7:48 to 8:27 pm, the card
 free): the fingerprint unchanged; the whole suite 2,608 tests, 2,607 pass,
 0 fail (1 to-do), 324 files; smoke 57 of 57 journeys (`look` among them);
@@ -36242,12 +36256,173 @@ beside it, Classic Parkland, three rounds, best load, part 2b's build
 tee 1, tee 4, tee 7). At rest, Ultra: 1.98/1.95, 1.86/1.83, 1.89/1.91,
 overview 3.22/3.24. With a landing puff fired in front of the camera
 (`--moment turf-land`): Ultra 1.93/1.95, 1.85/1.84, 1.91/1.90; Low
-0.48/0.48 (the averages 0.48/0.50, +1.7%), 0.42/0.42, 0.41/0.41; Phone
+0.48/0.48, 0.42/0.42, 0.41/0.41 on the best load, **but the middle of
+those three rounds read 0.475/0.498, 0.422/0.442 and 0.410/0.431 (+4.7 to
++5.2%)**, B slower in two rounds of three at every spot, which part 2c's
+commit (eb6d0663) and the work page's first update wrongly passed over as
+"largest difference 1.7%" (the best-load figure). Run again alone with six
+rounds (10:04 to 10:11 pm, `part2c-parkland-low-turf-land-6`): the rounds'
+middles at tee 1 were A 0.477 0.478 0.500 0.480 0.477 0.477 against B
+0.478 0.477 0.479 0.503 0.502 0.479 (the middle of six 0.478/0.479, their
+mean +1.0%), tee 4 0.424/0.425 (+0.9%), tee 7 0.412/0.413 (+0.9%), best
+load 0.0%, +0.2%, -0.2%. Each build reads about 0.02 ms higher in some
+rounds, so by the rule (best load, and the middle of six) this is level.
+**Not explained:** over the two runs B was in the higher state in 4 rounds
+of 9 (2 of 3, then 2 of 6) and A in 1 of 9 (0 of 3, then 1 of 6); nine
+rounds cannot say whether that is chance. Phone
 0.25/0.26, 0.25/0.25, 0.26/0.26. With 24 marks laid on hole 1 by each build
 (`--marks 24`; A at life size, B at two and a half times; in view from tee
 1 only): Ultra 1.96/1.94, 1.86/1.83, 1.89/1.87; Low 0.48/0.48, 0.42/0.42,
 0.41/0.41; Phone 0.26/0.25, 0.25/0.25, 0.26/0.26. Everything inside the 2%
-a run scatters; Low and Phone never had the card as their limit. Medium
+a run scatters on the best load, and on the rounds' middles too once Low's
+puff was run again (above); Low and Phone never had the card as their limit. Medium
 and High, and a shaking stick, not measured (the stick's turn is one
 quaternion a frame while it shakes). Reported as "level, look not yet
 picked".
+
+## The shot's moments: the putt camera eases in (15 December 2026, the fairway-1-0 branch, piece 5 part 2d)
+
+Piece 5 promised "the ball seen to drop"; from the putt camera (6.5 m back,
+2.2 m up, stopping 2 m from the cup with the eye frozen where it was) the
+ball was a few pixels when it dropped. The work page's `q-p5-putt-camera`,
+option A, the stated default: "Ease the camera closer along the same line
+as the ball nears the hole, with no circling". Built; not seen by the
+owner. No outside source: **every number here is PLACED**.
+
+**How it keeps the owner's 19 November words** ("follow once the ball
+starts moving at a comfortable viewing distance from behind the ball and
+then stop once its close the hole"; "stop circling around the ball"): the
+strike frame is the aim view exactly, the eye is always straight behind the
+ball on the aim line (the heading never changes), and the camera still
+comes to rest near the hole, only closer.
+
+**The numbers** (camera.js `PUTT_RIG`, `PUTT_EASE`, `puttCloseness`): a
+closeness `k` from the NEAREST the ball has been to the cup this putt
+(renderer.js `puttNearest`, only ever shrinking, so a lip-out that rolls
+away never backs the camera off). `start` = min(4 m, the strike's distance
+to the cup), `end` = start / 8, `k` = smoothstep((start - nearest) /
+(start - end)): 0 on the first frame of every putt, and a putt longer than
+4 m starts exactly as before. Distance behind the ball 6.5 to 2.6 m, height
+2.2 to 1.2 m, as `k` goes 0 to 1; the look slides from the line's point past
+the cup onto the cup. Once `nearest` is within `end`, or the ball has begun
+the ease and is 5 cm further from the cup than its nearest (`recede`: it
+has passed the hole), the eye's TARGET is fixed where the pose then puts it
+and the camera's spring (1 - exp(-4 dt)) eases on to it. Without `recede` a
+putt passing 0.7 m wide of the hole never came within `end` and was
+followed on from behind with the look on the cup, which turned up to 150
+degrees off the line (38 at 1.5 m wide); with it, 16 at most (a test). `PUTT_RIG.easeIn` false gives the old camera exactly (a
+test). Two choices where the brief was silent or crossed itself:
+- **Height 1.2 m, not about 1.0**: the eye is never under `PUTT_RIG.clear`
+  (1.2 m) over the ground beneath it, which the brief also asked to keep and
+  which the aim view uses, so on a level green 1.2 m is the floor.
+- **`end` an eighth, not the brief's quarter**: with a quarter a 5 m putt's
+  camera came to rest with the ball 1 m out, was 3.79 m from the ball as it
+  dropped (the cup about 28 px across at 1600x900, the ball about 10), and
+  the camera's distance rose 0.58 m over the last metre; with an eighth it
+  rests with the ball 0.5 m out, 3.32 m from it at the drop, rising 0.25 m.
+
+**A ball that rolls away from the resting camera** (found by the session
+before commit; the fix is `puttChasePose`'s look). Once the camera rested
+(about 3.1 m short of the cup, 1.2 m up, the look on the cup) the look no
+longer followed the ball, so a lip-out rolling back down a slope, or off to
+the side, left the picture; the old camera's look follows the ball and kept
+every case well inside. The rule now: the look is pulled toward the ball by
+w = lookMost x smoothstep((away - lookFrom) / (lookFull - lookFrom)), where
+away = the ball's distance to the cup minus its nearest, so it is 0 on a
+putt that only ever approaches (the two holed putts captured below and
+every first frame are unchanged; the existing tests pass unchanged; the
+5 m miss, 0.31 m from the cup at its nearest and resting 1.37 m out, is
+changed by design: at rest its look is about 0.4 of the way from the cup
+to the ball, the pictures below taken before the fix); and the look is
+kept at least `lookAhead` in front of the eye along the aim line, so it
+never turns straight down at the camera's feet, where the picture would
+turn over. PLACED: lookFrom 0.2 m, lookFull 2 m, lookMost 0.85, lookAhead
+0.5 m (the look at most 67 degrees down). Tried first: the brief's 0.4 m and
+1.6 m with the look fully on the ball, which held the ball but turned the
+look 2.0 to 2.4 degrees for a 5 cm move near the camera (the ball's own
+motion seen from 1.2 m above is 2.4 degrees) and looked straight down at a
+ball under the camera; no full pull and span tried (0.1 to 0.5 m, 1.6 to
+3 m) stayed under 2 degrees on the 1.5 m putt. Measured on a flat green,
+5 m putt, the spring-settled camera, 53 degree frame at 16:9 (half-frames
+26.5 up or down, 41.6 to the side; degrees of the ball off the middle):
+
+| ball, from the cup | before up/down | before side | after up/down | after side |
+|---|---|---|---|---|
+| 2 m back toward the camera | 26.2 (edge) | 0 | 6.8 | 0 |
+| 2.5 m back | 42.5 (out) | 0 | 12.3 | 0 |
+| 3 m back | 64.8 (out) | 0 | 19.9 | 0 |
+| 3 m sideways | 6.0 | 44.2 (out) | 1.4 | 4.6 |
+| 4 m sideways | 8.1 | 52.4 (out) | 1.5 | 4.6 |
+| 2 m back and side | 7.0 | 39.8 (edge) | 0.1 | 8.1 |
+| 3 m back and side | 5.7 | 65.0 (out) | 1.6 | 10.9 |
+
+The test (tests/chase-camera.test.mjs, a 5 m and a 1.5 m putt, the ball
+walked out 5 cm at a time back 0.1 to 3 m, sideways to 4 m, back-and-side
+to 3 m): the ball at most 13.3 degrees to the side and 21.2 up or down
+(the limit 85% of the half-frame: 35 and 22.5), the cup in the picture
+while the ball is within 1.5 m of it (at most 15.9 and 8.7), the look's
+largest turn 1.79 degrees for 5 cm. **Not held**: the 1.5 m putt's camera
+rests 2.78 m short of the cup, so a ball rolling more than 2.75 m straight
+back has gone under or behind it; it is in the picture to 2.85 m and out
+by 3 m (33 degrees down). The eye never backs off, so the look alone
+cannot hold it there. **One real case captured** (the capture build of the
+fix, the same 5 m spot, `moments.mjs --cups putt-5m-long`, 9 taps further
+and 5 right): the putt passed 0.32 m from the cup and ran on uphill to
+2.15 m beyond it; at rest (5.5 s) ball and cup are both plainly in the
+picture, the ball a little above the middle, the cup below. That case is a
+ball running PAST, which the eased camera already held; a ball rolling
+back toward the camera has only the test's figures, not a picture.
+
+**What was run** (Redwood Coast, seed overhaul, hole 1, Ultra, 1600x900,
+afternoon frozen; pictures local under `bench/shots/p5-part2d/`, each
+opened at full size): `tools/capture/moments.mjs --only cup --cups
+putt-5m,putt-1.5m,putt-5m-miss --clips` on a capture build of the change;
+then the same with `--putts-from` (the same three putts struck again with
+their exact taps and launch) on a capture build of the 2c source (SWAP of
+the old camera.js and renderer.js), all three ending as before (holed,
+holed, missed 1.27 m long); and once more on the final source (the
+`recede` rule added after) with `--putts-from --clips`, the same three
+putts and the same numbers to the centimetre. The 6 m spot of part 2 reads "fringe" in the
+game; the new 5 m spot wants green 0.75 m round the ball and the run checks
+Sim drop's reading is "green" (it was, for all three).
+- **(a) 5 m putt, holed** (drop 3.5 s after the strike): before, the camera
+  was 9.21 m from the ball at the drop, the ball a dot under the lifted
+  stick; after, 3.32 m, ball and cup in the middle of the picture at the
+  drop and 0.3 s before, both plainly seen though still small.
+- **(b) 1.5 m putt, holed** (drop 1.85 s): before 8.30 m, the ball a dot;
+  after 3.12 m, the cup plain in the centre.
+- **(c) 5 m putt missed**, running 1.27 m past: after, the ball is seen
+  passing beside the cup and coming to rest beyond it with the cup in the
+  picture (camera 4.44 m from the ball at rest; before 10.5 m).
+- **The table for (a)** (every 0.1 s: time; ball to cup; camera to ball;
+  camera over the ground, m): 0.1 4.58 7.15 2.24 · 0.4 3.83 7.33 2.24 ·
+  0.6 3.39 7.25 2.21 · 1.0 2.60 6.49 2.03 · 1.5 1.77 5.07 1.69 · 2.0 1.12
+  3.89 1.41 · 2.5 0.61 3.25 1.26 · 2.8 0.38 3.12 1.24 · 3.2 0.14 3.21 1.22 ·
+  3.5 0.03 3.32 1.22 (the drop) · 3.6 to 5.2 3.37 settling to 3.33. The
+  largest step between rows 0.29 m. **It rises twice**: 0.18 m in the first
+  0.4 s (the spring lags a fast ball, as it did before: the old camera on
+  the same putt went 7.16, 7.26, 7.31, 7.33, 7.35 m over its first 0.5 s;
+  the strike is ruled untouchable) and 0.25 m from 2.8 s to just after the drop (the camera at rest, the
+  ball rolling its last half metre to the cup). The brief's "never rise" is
+  not met there; nothing hides it.
+- **A clip** of (a), struck again from its launch: 6 s, 1280x720 WebM,
+  checked to decode, the replay holed again; not watched frame by frame.
+
+**Not seen**: a computer golfer's quick putt (`flight.rate` 3) in the game.
+Simulated (tests/chase-camera.test.mjs, `PUTT_SIM=1`, a ball slowing at
+0.9 m/s/s, the renderer's spring): no jump and no move backwards, the ball
+always in the picture, settled within a second of the rest point; the most
+the camera moves in 0.1 s is 0.74 m for a 0.5 m tap-in, 0.58 m for 1.5 m
+and 0.53 m for 5 m at the game's speed, and 1.14, 1.09 and 1.22 m at rate 3
+(a quick dolly in, at about the speed the ball itself runs at rate 3; not
+looked at). Also not seen: replays and putts watched
+online (same code path, not run); a breaking putt; any landscape but
+Redwood. No frame measurement (nothing drawn; per-frame work one distance
+and a few multiplies a putt frame).
+
+**Capture note**: after a holed putt the page stops answering for a while
+(the hole-out's work), so `moments.mjs` gives the old page 10 s and closes
+it before the clip's fresh page. It is not the new camera: the same clip
+step run on the old camera's capture build (`bench/shots/p5-part2d/
+dist-before/`, the 5 m putt struck again with `--putts-from`) printed the
+same "the old page did not answer; closing it", then recorded its clip.

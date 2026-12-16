@@ -79,7 +79,7 @@ import {buildGroundLod, select as selectGround, nodeBox as groundNodeBox, GROUND
 import {BAKE, levelCenter, courseSquare, pickRepaint, bakeFragment, encodeTurf, BAKE_DECODE_ONCE} from './ground-bake.js';
 import {holePath} from './low-trees.js';
 import {cullInstances} from './instance-cull.js';
-import {playerCameraPose,flightCameraPose,followPose,framedForBall,puttAimPose,stepOrbit,orbitEye,chasePose,puttChasePose,summaryOrbitPose,holeOffset,GREEN_VIEW_OFFSET} from './camera.js';
+import {playerCameraPose,flightCameraPose,followPose,framedForBall,puttAimPose,stepOrbit,orbitEye,chasePose,puttChasePose,PUTT_RIG,summaryOrbitPose,holeOffset,GREEN_VIEW_OFFSET} from './camera.js';
 import {R,CUP_RADIUS,YARD,clamp,FLAGSTICK_HEIGHT,FLAGSTICK_TOP_R,FLAGSTICK_BASE_R} from './physics.js';
 import {puttingRings,litRing,RING_INSIDE,RING_WIDTH} from './putting.js';
 // The aim line and its landing circle (see where the aim line is made).
@@ -4587,13 +4587,24 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
   this.camFlight=null;this.tv=null;
   const pose=chasePose(this.course,p,bearing);this.targetPos.set(pose.eye.x,pose.eye.y,pose.eye.z);this.targetLook.set(pose.target.x,pose.target.y,pose.target.z);this.trackingBall=true;}
  // A PUTT FOLLOWED FROM BEHIND (camera.js puttChasePose). `fresh` on the
- // putt's first frame forgets the last putt's stop. Once the ball is near the
- // cup the camera stops WHERE IT IS -- not where it was heading, which it
- // would otherwise go on easing toward -- and only turns after that.
- puttChase(p,bearing,fresh=false){if(!this.config.follow||['overview','free'].includes(this.config.mode))return;
-  this.camFlight=null;this.tv=null;if(fresh)this.puttStopAt=null;
-  const pose=puttChasePose(this.course,p,bearing,this.puttStopAt);
-  if(pose.stopped&&!this.puttStopAt)this.puttStopAt={x:this.camera.position.x,y:this.camera.position.y,z:this.camera.position.z};
+ // putt's first frame forgets the last putt's stop and takes the strike's
+ // distance to the cup; `puttNearest` is the nearest the ball has been to
+ // the cup since, only ever shrinking (the ease-in's closeness). With
+ // PUTT_RIG.easeIn the eye's TARGET is fixed once the ball has come close
+ // (`stopped`) and the camera eases on to it and rests there. Without it the
+ // camera stops WHERE IT IS -- not where it was heading, which it would
+ // otherwise go on easing toward -- and only turns after that.
+ puttChase(p,bearing,fresh=false){
+  // Reset before the early return, so a putt begun in the overview does not
+  // carry the last putt's numbers into a view changed back mid-roll.
+  const toCup=this.course?.pin?Math.hypot(this.course.pin.x-p.x,this.course.pin.z-p.z):null;
+  if(fresh){this.puttStopAt=null;this.puttStrike=toCup;this.puttNearest=toCup;}
+  else if(toCup!=null&&this.puttNearest!=null)this.puttNearest=Math.min(this.puttNearest,toCup);
+  if(!this.config.follow||['overview','free'].includes(this.config.mode))return;
+  this.camFlight=null;this.tv=null;
+  const ease=PUTT_RIG.easeIn&&this.puttStrike!=null?{strike:this.puttStrike,nearest:this.puttNearest}:null;
+  const pose=puttChasePose(this.course,p,bearing,this.puttStopAt,ease);
+  if(pose.stopped&&!this.puttStopAt)this.puttStopAt=ease?{...pose.eye}:{x:this.camera.position.x,y:this.camera.position.y,z:this.camera.position.z};
   const eye=this.puttStopAt||pose.eye;
   this.targetPos.set(eye.x,eye.y,eye.z);this.targetLook.set(pose.target.x,pose.target.y,pose.target.z);this.trackingBall=true;}
 

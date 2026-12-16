@@ -972,8 +972,24 @@ the courses several suites share, and builds many at once on worker threads
   shown for a compile; the aim line bright to the tree and dimmed past it);
   `camera-flight`, `approach-camera`, `tv-camera`, `chase-camera` (follow
   the flight on a bearing fixed at the strike: the camera's angle to the ball
-  never changes; a putt's first frame is the aim view's, it stops inside 2 m;
-  the `shotCamera` setting),
+  never changes; a putt's first frame is the aim view's for a 0.5, 1.5, 5
+  and 15 m putt; since piece 5 part 2d it eases in by the nearest the ball
+  has been (`puttCloseness`: 0 until within min(4 m, the strike), 1 at an
+  eighth of that), never backing off, always on the aim line, resting at
+  2.6 m back; a ball that rolls away again keeps the closeness; the look
+  turns onto the cup; a putt running 0.7 or 1.5 m wide past the hole rests
+  the camera, the look within 30 degrees of the line and the ball in the
+  picture; the renderer's spring simulated for 0.5, 1.5 and 5 m putts at the
+  game's speed and at a quick putt's (rate 3) settles within a second of the
+  rest point, never moves back, keeps the ball in the picture and moves at
+  most 1.5 m in 0.1 s (`PUTT_SIM=1` prints the figures); at rest after a 5 m
+  and a 1.5 m putt, a ball walked out from the cup 5 cm at a time (back to
+  3 m, sideways to 4 m, back-and-side to 3 m) stays within 85% of the
+  half-frame, the cup in the picture while the ball is within 1.5 m, the look
+  never under the camera and turning at most 2 degrees a step (the 1.5 m
+  putt's ball more than 2.75 m back, under or behind the camera, only
+  reported); `PUTT_RIG.easeIn` false gives the old numbers, the stop
+  inside 2 m included; the `shotCamera` setting),
   `camera-orbit` (the drag round the green and aim point views: no turn
   leaves the view as it was, a turn keeps distance and height, the tilt stops
   at 5 and 85 degrees and turns back at once, the wheel stops at a third and
