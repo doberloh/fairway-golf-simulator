@@ -222,9 +222,13 @@ follows it on a page whose source is
       5) ends about 50 m up looking steeply down at the green, because the
       sweep clears every crown by 8 m; the flag is small. The owner's to
       judge.
-    - **Not seen by anyone:** the sweep in motion (two clips exist; the
-      session looked at stills); a computer golfer waiting and being
-      released; an online room; a real launch monitor's ball during it
+    - **A computer golfer first on the tee** waits for the introduction
+      and swings 1.5 to 1.7 s after it, played out or skipped, its aim
+      line never drawn (smoke `hole-intro-cpu`, run by the session; a
+      journey, not a person watching).
+    - **Not seen by anyone:** the sweep in motion (four clips exist; the
+      session looked at stills); an online room; a real launch monitor's
+      ball during it
       (smoke fires one through the bridge); a controller; the forecast
       card handing over to it; the switch clicked off in the panel; Menu
       then Continue on an unplayed tee; a hidden page. Nobody has played
@@ -238,9 +242,17 @@ follows it on a page whose source is
       card sits and when it leaves; the computer golfer waiting.
     - **Frame rate: level, look not yet picked** (Classic Parkland, Ultra,
       Low and Phone, at rest and with the sweep frozen half way, three
-      rounds; RESEARCH.md, *Hole introductions*). Not explained: on Ultra at
-      rest one tee spot read about 1.5% higher on part 3 in both runs, under
-      the 2% line.
+      rounds; RESEARCH.md, *Hole introductions*). The moving sweep is not
+      measured. The one Ultra tee that read 1.5% higher was the frame tool
+      timing the turn flash on the new build only; the tool now waits it
+      out and that tee reads level.
+    - **Owed in part 5, not part 3's:** on Ultra the view from above has
+      frames of about 48 ms in roughly half its rounds, on the build before
+      part 3 as after (`tools/frame-spikes.mjs` on the overview).
+    - **Owed a check, a lab path no player reaches:** `lab.course` called
+      inside a round just after a computer golfer's drive hung the page
+      for 872 s and then crashed it with an audio-device error (the
+      helper's first `hole-intro-cpu`; seen once, not repeated).
   - [ ] **Part 4, the menu's designed pass, and Flyover opening with the
     sweep.**
   - [ ] **Part 5, the closing checks.**

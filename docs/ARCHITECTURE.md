@@ -40,8 +40,8 @@ repository*).
 
 ## Where the work stands
 
-- The 1.0 work is on `fairway-1-0`. Pieces 1, 2 and 6 are released (0.9.28,
-  14 December 2026). Piece 5, the last, is under way. TODO.md, *Fairway 1.0*.
+- The 1.0 work is on `fairway-1-0`. Pieces 1, 2 and 6 are released
+  (0.9.28). Piece 5, the last, is open. TODO.md, *Fairway 1.0*.
 - Versions (src/settings-schema.js): schema 54, generator 150, built 3.
 
 ## Building and checking

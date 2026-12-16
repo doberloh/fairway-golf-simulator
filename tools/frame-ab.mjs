@@ -54,7 +54,8 @@
 // started from (camera-tours.js holeEstablishingPose): the same flight as
 // before part 3. Seeded off, it would start from wherever the last spot left
 // the camera. (The turn flash, held back while an introduction plays, comes
-// up when lab.camera or lab.view ends it.)
+// up when lab.camera or lab.view ends it, and is waited out before the spot
+// is timed: quietSpot, below.)
 //
 // WHY NOT tools/profile.mjs. The profiler measures ONE build against a saved
 // baseline from another day, and on this card that comparison is mostly noise:
@@ -375,6 +376,41 @@ const frames = (page, n) => page.evaluate(n => new Promise(done => {
  let i = 0; const step = () => (++i < n ? requestAnimationFrame(step) : done()); requestAnimationFrame(step);
 }), n);
 
+// AN ORDINARY SPOT IS TIMED WITH NOTHING ON TOP (16 December 2026). Its
+// camera ends the hole's introduction (see THE INTRODUCTION IS LEFT ON,
+// above), and that end brings up the turn flash (main.js afterIntro ->
+// flashTurn, #turnFlash, 1.9 s) -- on a build with introductions only, so it
+// could be on screen while one build's frames were timed and not the other's.
+// Waited out here: the introduction idle (lab.introState, where the build has
+// it) and the flash gone (absent, hidden, or faded to nothing with no
+// animation running), at most QUIET_CAP_MS. A build with neither (no
+// lab.introState, no flash showing) waits not at all and draws no extra
+// frame: as before. A flash showing on an older build is waited out too, so
+// both arms are timed without it. Returns null when nothing was waited for,
+// else {ms, from, capped} (capped: the wait ran out, the spot timed anyway).
+const QUIET_CAP_MS = 5000;
+async function quietSpot(page) {
+ const t0 = Date.now();
+ // The introduction is ended in the frame after the camera is set
+ // (stepIntro), and only then does the flash come up: two frames first.
+ if (await page.evaluate(() => typeof window.lab?.introState === 'function')) await frames(page, 2);
+ const look = () => page.evaluate(() => {
+  const intro = typeof window.lab?.introState === 'function' ? window.lab.introState().state : 'idle';
+  const f = document.getElementById('turnFlash');
+  const flash = !!f && !f.hidden && f.checkVisibility() && !(getComputedStyle(f).opacity === '0' && f.getAnimations().every(a => a.playState !== 'running'));
+  return {intro, flash};
+ });
+ const from = await look();
+ let now = from;
+ if (now.intro === 'idle' && !now.flash) return null;
+ while (Date.now() - t0 < QUIET_CAP_MS) {
+  await page.waitForTimeout(100);
+  now = await look();
+  if (now.intro === 'idle' && !now.flash) break;
+ }
+ return {ms: Date.now() - t0, from, capped: now.intro !== 'idle' || now.flash};
+}
+
 // THE CARD'S CLOCK WHILE THE FRAMES ARE TIMED (13 November 2026). This card
 // picks its clock from how hard it is pushed: over these runs it sat at 800 to
 // 1,350 MHz of 3,105, and a build that asked less of it got a slower card and
@@ -574,6 +610,12 @@ async function measureBuild(file, tag, round, {posesOnly = false} = {}) {
     if (at.error) throw Error(`spot ${name}: ${at.error}`);
     const pose = await page.evaluate(o => window.lab.camera(o), {x: at.x, z: at.z, height: 1.8, yaw: at.yaw, pitch: -6});
     out.poses = {...(out.poses ?? {}), [name]: pose ?? at};
+   }
+   // Nothing on top of the spot while it is timed (quietSpot, above).
+   const quiet = await quietSpot(page);
+   if (quiet) {
+    out.quiet = {...(out.quiet ?? {}), [name]: quiet};
+    if (quiet.capped) console.log(`\n  ${tag} ${name}: still ${quiet.from.intro !== 'idle' ? `an introduction (${quiet.from.intro})` : 'the turn flash'} after ${QUIET_CAP_MS / 1000} s; timed anyway (results' quiet.${name}.capped)`);
    }
    await measure(name, MOMENT == null ? undefined : s.camera ? {x: s.camera.across ?? 0, z: s.camera.along} : null);
   }

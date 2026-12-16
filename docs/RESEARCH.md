@@ -36476,7 +36476,7 @@ holes 1, 5 (the first par 3) and 7 (the sharpest dogleg, 40.8 degrees),
 Classic Parkland hole 1 and Desert Mountain hole 1, each at 0, 0.25, 0.5,
 0.75 and 1 of the sweep and in the address view after it; hole 1 at a
 phone's size both ways up; the view half a second after a key skipped it
-(the card gone 4 ms after the key). Eye heights over the ground on Redwood
+(the card gone 3.4 ms after the key, the next frame drawn 16 ms after it). Eye heights over the ground on Redwood
 hole 1: 100, 95, 61, 25 and 22 m, ending 72 m from the pin; on the par 3,
 under tall redwoods, 74, 79, 76, 58 and 50 m, ending 74 m from the pin and
 looking steeply down (the weakest picture: the canopy floor holds it up).
@@ -36501,13 +36501,40 @@ frame on the best-load line, A then B):
 | Phone | tee 1, 4, 7 | 0.25 / 0.25, 0.25 / 0.25, 0.26 / 0.26 | 0.29 / 0.29, 0.27 / 0.28, 0.28 / 0.29 |
 | Phone | overview | 0.71 / 0.74 (+4.0% on the best round; the three rounds' mean 0.80 / 0.76) | |
 
-Level everywhere by the rule (no spot's mean of three passes 2%). **Not
-explained:** on Ultra at rest tee 4 read 0.02 to 0.04 ms higher on part 3
-in all six rounds of the two runs (about 1.5%), with the same draws and
-triangles; Low and Phone show nothing there. The first Ultra at-rest run's
-heavy tail (p95 3.20 / 5.22 ms, p99 6.7 / 20.5 ms) did not repeat (again:
-p95 3.20 / 2.80, p99 48.5 / 47.0): the tails scatter run to run. With the
-sweep up on Ultra p95 read 2.57 / 2.93 ms once. On Low and Phone the card
+Level everywhere by the rule (no spot's mean of three passes 2%).
+
+**The Ultra tee that read 1.5% higher, and its cause.** On Ultra at rest
+tee 4 read 0.02 to 0.04 ms higher on part 3 in all six rounds of the first
+two runs, with the same draws and triangles. `frame-ab.mjs` is not seeded
+with the introduction off: setting a spot's camera ends the introduction,
+which brings up the turn flash (`#turnFlash`, 1.9 s) on the new build only,
+so it could be on screen while that build's frames were timed. The tool
+now waits it out (`quietSpot`: the introduction idle and the flash gone,
+5 s at most, the wait recorded as `quiet` in the results). A third run
+with that wait: tee 1 1.97 / 1.96 (-0.4%), tee 4 1.84 / 1.84 (+0.2%), tee 7
+1.88 / 1.91 (+1.3%), overview 3.22 / 3.23 (+0.3%). Tee 4 is level; tee 7's
+three runs read +0.3%, +1.2%, +1.3%, under the line.
+
+**The slowest frames are the overview's, on both builds.** The summary
+p99 scattered wildly (A 6.7, 48.5, 7.2 ms; B 20.5, 47.0, 48.9 ms over the
+three Ultra at-rest runs). By spot and round it is one thing: at the three
+tees p99 is 2.6 to 3.4 ms in all 54 readings, both builds; at the overview
+a round's p99 is either about 7 ms or about 48 ms (once 20.5), heavy in 4
+of 9 rounds on the build before and 6 of 9 on part 3. So Ultra's view from
+above has frames of about 48 ms in roughly half its rounds, before part 3
+as after. Not explained and not part 3's; nine rounds cannot say whether 6
+against 4 is chance. Owed in part 5: `tools/frame-spikes.mjs` on the
+overview. With the sweep up on Ultra p95 read 2.57 / 2.93 ms once.
+
+**The moving sweep is not measured**: `--intro 0.5` is one frozen picture.
+
+**A computer golfer during an introduction** (smoke `hole-intro-cpu`, 16
+December 2026; PLACED in the journey: swings within 15 s of the
+introduction ending, the aim counted as drawn at 150 or more pixels of its
+orange in a picture of the scene alone): with a computer golfer first on
+the tee it struck nothing while the introduction ran, swung 1.5 to 1.7 s
+after it ended (played out and skipped with a key), its aim line measured
+0 pixels on its turns and 406 on the person's turn after. On Low and Phone the card
 was never the limit in these runs (35% to 74% busy), which the tool flags.
 **How the sweep is compared:** the old build has no introduction, so it is
 put at the same eye and look with the free camera (`lab.camera`), no card;

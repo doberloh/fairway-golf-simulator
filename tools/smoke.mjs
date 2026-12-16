@@ -727,6 +727,31 @@ const introCardFits = () => {
  return {ok, text: el.textContent.replace(/\s+/g, ' ').trim(), rect: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], window: [W, H], spill};
 };
 
+// IS THE AIM LINE DRAWN? (`hole-intro-cpu`.) The shipped build has no reading
+// of it: `window.__view` is there only in a capture build
+// (tools/capture/build-hooked.mjs), and then the line and the ring are read
+// exactly. Otherwise the course alone is photographed -- every other element
+// made invisible for the picture -- and the aim's own orange (renderer.js
+// AIM_COLOUR, #ff5a14) counted: the line is called drawn at AIM_PX pixels or
+// more. Pixels cannot tell the line from its ring, so `ring` is false there;
+// the person's turn, where the line must show, proves the count in the same run.
+const AIM_PX = 150;
+async function aimDrawn(t) {
+ const exact = await t.page.evaluate(() => { const v = window.__view; return v?.aimLine ? {by: 'view', line: !!v.aimLine.visible, ring: !!v.aimRing?.visible} : null; });
+ if (exact) return exact;
+ const png = await t.page.screenshot({style: '*{visibility:hidden!important}#scene{visibility:visible!important}'});
+ const px = await t.page.evaluate(async b64 => {
+  const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  let n = 0;
+  for (let i = 0; i < d.length; i += 4) { const r = d[i], gr = d[i + 1], b = d[i + 2]; if (r >= 200 && gr >= 40 && gr <= 150 && b <= 90 && r - gr >= 90) n++; }
+  return n;
+ }, png.toString('base64'));
+ return {by: 'pixels', px, line: px >= AIM_PX, ring: false};
+}
+
 // A BALL IN THE AIR CLEARS THE SCREEN. Checked while a flight is running: the
 // shot controls, the camera strip and the aim pad have stepped aside at every
 // size, the map and the wind are still there, and the shot panel says a ball
@@ -3299,6 +3324,123 @@ const JOURNEYS = [
    });
   },
  })),
+ // A COMPUTER GOLFER WITH THE HONOUR AND THE INTRODUCTION ON (piece 5, part
+ // 3): the one path where a fault is a stuck round. cpuMayPlay waits for the
+ // introduction and afterIntro asks the golfer again; the introduction puts
+ // back at its settle (or a skip) the aim line it hid, which must not bring a
+ // computer golfer's aim back (main.js hideComputerAim). Twice: the
+ // introduction left to play out (a round made in the seat editor), then
+ // skipped by a key a second in (a fresh round from lab.course), played on to
+ // the person's turn, whose aim line is drawn.
+ {
+  name: 'hole-intro-cpu',
+  what: 'a computer golfer with the honour and the introduction on: it waits for the introduction (played out, then skipped by a key), swings within 15 s of its end, its aim is not drawn, and the turn comes to the person with the aim line drawn',
+  intro: true,
+  gpuOnly: true,
+  context: {viewport: {width: 1366, height: 768}},
+  async run(t) {
+   // One sample: the introduction and the turn read together, so "busy and
+   // nothing struck" is one moment.
+   const look = () => t.page.evaluate(() => { const s = window.lab.state(); return {intro: window.lab.introState(), turn: s.turn, inFlight: s.inFlight, canSwing: s.canSwing}; });
+   const struck = l => l.inFlight || (l.turn?.strokes?.[0] ?? 0) > 0;
+   const BOUND = 15 * SLOW;
+   const samples = [];
+   const forecastAway = () => t.page.evaluate(() => { const f = document.getElementById('forecastCard'); if (f && !f.hidden) f.click(); });
+   // The computer golfer's turn from the end of the introduction to its swing:
+   // sampled every poll, the aim read each time (aimDrawn). Returns seconds.
+   const toSwing = async (from, label) => {
+    let seen = 0;
+    while (true) {
+     const l = await look();
+     if (struck(l)) break;
+     if ((Date.now() - from) / 1000 > BOUND) throw new Error(`the computer golfer did not swing within ${BOUND} s of the introduction's end (${JSON.stringify({intro: l.intro.state, turn: l.turn})})`);
+     if (!l.turn?.computer) throw new Error(`the turn left the computer golfer before it swung: ${JSON.stringify(l.turn)}`);
+     const a = await aimDrawn(t);
+     // Read again: a screenshot takes a moment, and the swing may have come in it.
+     if (struck(await look())) break;
+     seen++; samples.push({label, ...a});
+     if (a.line || a.ring) { await t.page.screenshot({path: path.join(SHOTS, `hole-intro-cpu-aim-${label}.png`)}).catch(() => {}); throw new Error(`the aim is drawn on the computer golfer's turn (${label}): ${JSON.stringify(a)}; bench/shots/smoke/hole-intro-cpu-aim-${label}.png`); }
+     await t.page.waitForTimeout(100);
+    }
+    if (!seen) throw new Error(`the computer golfer swung before its aim could be looked at once (${label})`);
+    return (Date.now() - from) / 1000;
+   };
+   const startGroup = async () => {
+    await fromMenu(t, 'Endless');
+    await t.press('Golfers');
+    await t.page.selectOption('#who0', '__cpu');
+    await t.until(() => t.page.locator('#level0').count().then(n => n > 0), 'the computer golfer\'s level', 5 * SLOW);
+    if (!(await t.page.locator('#name1').count())) await t.press('Add player');
+    if (await t.page.locator('#name1').count()) await t.page.fill('#name1', 'Person');
+    await t.pressToPlay('Start an endless run');
+    await forecastAway();
+   };
+   await menuReady(t);
+   await t.step('a group of two: a computer golfer first, then a person; an endless run', startGroup);
+   await t.step('hole 1 played out untouched: the computer golfer does not swing while it is up', async () => {
+    const seen = new Set();
+    let card = false, from = null, idleAt = null;
+    const end = Date.now() + 30000 * SLOW;
+    while (Date.now() < end) {
+     const l = await look();
+     if (!l.turn?.computer || l.turn.active !== 0) throw new Error(`the first turn is not the computer golfer's: ${JSON.stringify(l.turn)}`);
+     const st = l.intro.state;
+     if (st !== 'idle') {
+      if (from === null) from = Date.now();
+      seen.add(st);
+      if (st === 'playing' && l.intro.card) card = true;
+      if (struck(l)) throw new Error(`the computer golfer swung with the introduction ${st} (strokes ${JSON.stringify(l.turn.strokes)}, in flight ${l.inFlight})`);
+      // The settle puts back the aim it hid (introShowAim): looked at from there.
+      if (st === 'ending') { const a = await aimDrawn(t); samples.push({label: 'ending', ...a}); if (a.line || a.ring) { await t.page.screenshot({path: path.join(SHOTS, 'hole-intro-cpu-aim-ending.png')}).catch(() => {}); throw new Error(`the aim is drawn on the computer golfer's turn in the settle: ${JSON.stringify(a)}; bench/shots/smoke/hole-intro-cpu-aim-ending.png`); } }
+     } else if (from !== null) { idleAt = Date.now(); break; }
+     else if (struck(l)) throw new Error('the computer golfer swung before the introduction was ever seen');
+     await t.page.waitForTimeout(100);
+    }
+    if (!seen.has('playing') || !seen.has('ending') || !card) throw new Error(`the introduction did not play out: states ${[...seen].join(', ') || 'none'}, card ${card}`);
+    if (idleAt === null) throw new Error('the introduction did not end in 30 s');
+    this.idleAt = idleAt;
+    console.log(`       (played out in ${((idleAt - from) / 1000).toFixed(1)} s; nothing struck while it was up)`);
+   });
+   await t.step(`the computer golfer swings within ${BOUND} s of its end, its aim not drawn`, async () => {
+    const s = await toSwing(this.idleAt, 'played-out');
+    console.log(`       (swung ${s.toFixed(1)} s after the introduction ended; aim looked at ${samples.length} times, by ${samples[0]?.by})`);
+   });
+   // A fresh page: the game opened again with no round saved, and the same
+   // group made again. (A first cut started it with lab.course in the middle
+   // of the computer golfer's hole; the page hung for minutes and crashed,
+   // 16 December 2026 -- a lab path no player has, reported apart.)
+   await t.step('a fresh round: the game opened again, the computer golfer first again', async () => {
+    await t.until(async () => !(await t.inFlight()), 'the drive to finish', PLAYED_OUT * SLOW);
+    await t.page.evaluate(() => localStorage.removeItem('fairway-round-v1'));
+    await t.page.reload();
+    await t.until(() => t.page.evaluate(() => !!window.lab && !document.getElementById('mainMenu')?.hidden && !document.getElementById('splash')), 'the main menu', 60 * SLOW);
+    await startGroup();
+   });
+   await t.step('a key a second into the sweep skips it; nothing struck before', async () => {
+    await t.until(async () => {
+     const l = await look();
+     if (struck(l)) throw new Error(`the computer golfer swung with the introduction ${l.intro.state}`);
+     if (!l.turn?.computer || l.turn.active !== 0 || (l.turn.strokes || []).some(n => n)) throw new Error(`not a fresh round with the computer golfer up: ${JSON.stringify(l.turn)}`);
+     return l.intro.state === 'playing' && l.intro.t >= 1;
+    }, 'the introduction to be a second in', 15 * SLOW);
+    await t.key('KeyM');
+    await t.until(async () => { const l = await look(); return l.intro.state === 'idle' && !l.intro.card; }, 'the skip to end it', 1 * SLOW);
+    this.idleAt = Date.now();
+   });
+   await t.step(`the computer golfer swings within ${BOUND} s of the skip, its aim not drawn`, async () => {
+    const s = await toSwing(this.idleAt, 'skipped');
+    console.log(`       (swung ${s.toFixed(1)} s after the skip)`);
+   });
+   await t.step('it plays the hole out and the turn comes to the person, with the aim line drawn', async () => {
+    await t.until(async () => { const l = await look(); return l.turn && l.turn.active === 1 && !l.turn.computer && !l.inFlight && l.canSwing; }, 'the person\'s turn', 240 * SLOW);
+    // The camera flies to the person's ball: looked at until the line shows.
+    let a = null;
+    await t.until(async () => { a = await aimDrawn(t); return a.line; }, 'the aim line on the person\'s turn', 10 * SLOW).catch(e => { throw new Error(`${e.message} (${JSON.stringify(a)}; bench/shots/smoke/hole-intro-cpu-person.png)`); }).finally(() => t.page.screenshot({path: path.join(SHOTS, 'hole-intro-cpu-person.png')}).catch(() => {}));
+    const most = Math.max(0, ...samples.map(x => x.px ?? 0));
+    console.log(`       (the person's aim: ${JSON.stringify(a)}; the computer golfer's turns at most ${a.by === 'pixels' ? `${most} px` : 'hidden'} over ${samples.length} looks)`);
+   });
+  },
+ },
  // A LAUNCH MONITOR FROM A PHONE, the way it actually works: the game loaded
  // FROM the bridge over the home network (plain http -- a secure hosted copy
  // cannot reach the bridge at all; RESEARCH.md has why), on a phone's screen.
