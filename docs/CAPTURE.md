@@ -221,11 +221,24 @@ frozen copy (no capture build). Give `--out` (the default folder is part 1's).
   first chip try whose flight has a `'flagstick'` contact, or a `'cup'`
   contact with the stick in, is kept: `<base>-cup-chip-struck-stick-<name>`
   (or `-holed-stick-in-`, `-lipped-stick-in-`), a strip from 0.3 s before the
-  contact to 1.5 s after every 0.1 s, `frames/<strip>-every/` at 0.05 s with
+  contact to 2.5 s after every 0.1 s, `frames/<strip>-every/` at 0.05 s with
   the contact's frame marked `-CONTACT`, and in the JSON (`cupRuns[].stick`)
   the contact (time, speed, place), the launch, and the shake frame by frame
-  (`__view.stickShaking`: age, amp, hz, life) with `lab.moments().alive`. The
-  frames run on past the end of the shot to 1.5 s after the contact. **The
+  (`__view.stickShaking`: age, amp, hz, life, round) with
+  `lab.moments().alive`. The frames run on past the end of the shot to 2.5 s
+  after the contact (the shake's whole life; first 1.5 s). **The sway table**
+  (part 2c; printed, and `stick.sway` in the JSON): each 0.05 s frame's
+  stick top less its foot on screen in pixels (`dx`, `dy`, projected through
+  `__view.camera`), the same for the top stood upright (`ux`: the camera's
+  own share), the lean across the screen (`dx - ux`), how far the camera
+  moved since the row before, and each REVERSAL of the lean's change; the
+  reversals and their gaps are counted only once the camera has stopped
+  (under 2 cm a row), since a camera still swinging makes a steady drift
+  that is not a sway. With `--clips` the same chip is struck again with the
+  same launch numbers on a fresh page and recorded from the game's own
+  camera, interface shown, 5 s from 1 s before the contact
+  (`<base>-cup-chip-stick-clip-<name>.webm`); whether that replay met the
+  stick again is said. **The
   contacts and the shake need a capture build** (`build-hooked.mjs`:
   `__lastShot`, `__view`): `dist/` and frozen copies expose neither through
   `lab`, so there only a holed chip counts, said so, and each chip try's

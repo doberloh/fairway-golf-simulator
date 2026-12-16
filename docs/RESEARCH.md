@@ -35745,13 +35745,17 @@ pictures (each move said where it is). Not yet seen by the owner. No sound
 added or changed.
 
 **A turf landing** (a flight contact on fairway, tee, fringe or semi at 5 m/s
-or more): bits = clamp(6 + speed x 0.7, 8, 28), thrown all round 45 to 80
+or more): first bits = clamp(6 + speed x 0.7, 8, 28), thrown all round 45 to 80
 degrees up at 0.8 to min(4.5, 0.8 + speed x 0.14) m/s, until back at the
-ground, 1.1 s at most, fading over the last 0.3 s; no dust. Rough, native and
-heather: 1.25 times the bits (rounded), the colour times 0.6 (the brief said
-"darker"; 0.72 read pale in the first pictures). The green: clamp(4 + speed x
-0.25, 6, 10) bits at 0.6 to min(2.2, 0.6 + speed x 0.08) m/s; the pitch mark
-it may leave is part 2b's (*The shot's moments: the marks that stay*). Hardpan, pine straw and leaves: the grass numbers in the
+ground, 1.1 s at most, fading over the last 0.3 s; no dust; now part 2c's
+bolder numbers (*The shot's moments: three looks made bolder*), because from
+8 m and from a wedge's own landing camera the first puff was hardly seen.
+Rough, native and heather: 1.25 times the bits (rounded), first the colour
+times 0.6 (the brief said "darker"; 0.72 read pale in the first pictures);
+since part 2c their landing puff is not darkened (their torn grass still
+is). The green: first clamp(4 + speed x 0.25, 6, 10) bits at 0.6 to min(2.2,
+0.6 + speed x 0.08) m/s, now part 2c's; the pitch mark
+it may leave is part 2b's (*The shot's moments: the marks that stay*). Hardpan, pine straw and leaves: part 2a's grass numbers above (kept by part 2c, `looseLand`) in the
 ground's tint plus 4 dust dots (the sand blast's dust, but only 12% of the
 way to white, `looseLand.dustMix`: at sand's 45% the session saw a white blob
 on brown pine straw from 8 m, 0.15 and 0.30 s after the landing). Sandy waste: the sand
@@ -35807,7 +35811,9 @@ shades as the sand grains are"; sand's light shade, half way to white, and
 then 28% and 12% to white, all read pale grey or pink on grass in the
 pictures, because the mix is in three's linear colour; brightening keeps the
 hue). A bit is drawn 0.11 m across (first 0.08), never under 5 drawn pixels
-far away (sand's 2.5; first 4), capped at 12 times. The pelt, lit, grows when
+far away (sand's 2.5; first 4), capped at 12 times; since part 2c a grass,
+deep-ground or green LANDING's bits are their own colour and size (part 2c's
+section), the divot's, torn grass's and the loose grounds' as here. The pelt, lit, grows when
 far so it is never under 9 pixels, at most 2.5 times. PLACED.
 
 **One lit program, warmed.** The bits are the round-dot program; the pelts
@@ -35884,10 +35890,14 @@ every number PLACED, no source gives a cartoon flagstick's wobble). A
 `'flagstick'` contact (the ball strikes the stick) tips it 2.4 degrees plus
 0.5 degrees per m/s of the contact's speed, at most 8 degrees; a `'cup'`
 contact while the stick is in (a hole-out with the pin in: the ball rattles
-down beside it) a flat 3 degrees. A 3 Hz wobble about the stick's foot,
+down beside it) a flat 3 degrees -- now 3.6, 0.75, 12 and 4.5 (part 2c,
+raised half again so the round sway still reads when a chip's camera
+arrives). A 3 Hz wobble about the stick's foot,
 first AWAY from the ball (from the contact to the pin; on the pin's centre,
 from where the shot was struck), under an envelope (1 - t/2.5)^2, so it is
-gone in 2.5 s and ends exactly upright. (First built at 1.2, 0.25, 4, 1.5
+gone in 2.5 s and ends exactly upright. First to and fro along that line;
+since part 2c ROUND the foot (*The shot's moments: three looks made
+bolder*), because from behind a chip the to-and-fro was seen end-on. (First built at 1.2, 0.25, 4, 1.5
 degrees, 5 Hz and 0.8 s. Two corrections by the session, both before
 anything was shown. One: the lab's drop on three frames from 3 m moved the
 top of the stick 10 pixels one way at 0.05 s, upright at 0.10 s, 10 the
@@ -35938,9 +35948,9 @@ would reverse every 0.17 s. The cause is the shake's heading: from the
 contact to the pin, which a camera behind the ball sees almost end-on (the
 3 m view the amplitude was tuned on is side-on, the best case). The commit
 that added the shake (2e36fa06) said here that the first two of those frames
-showed it; that was the camera, corrected in the next commit. Open, the
-owner's (the work page, `q-p5-stick-sway`): a wobble that goes round, so it
-shows from every side. NOT SEEN: the shake on any real shot from the game's
+showed it; that was the camera, corrected in the next commit. The owner's
+question (`q-p5-stick-sway`), a wobble that goes round so it shows from
+every side, was built in part 2c (its section). Of part 2a's run, NOT SEEN: the shake on any real shot from the game's
 own camera; a ball holing out with the stick in (the search met the stick
 before it found a holed chip, and stops at the first); the shake as a moving
 picture (no clip was made of it); a replay; an online shot. Frame rate: the
@@ -35985,13 +35995,16 @@ the owner. No sound.
 
 **The rules.** A scar where the strike's moment is the `divot` (an iron or
 wedge from fairway, tee, fringe or semi at 20 m/s or more, shot-moments
-`strikeMoment`): 0.11 m across by 0.22 m along the aim, its centre 0.07 m
-past the ball, turned up to 6 degrees off the aim and sized up to 15% either
+`strikeMoment`): first 0.11 m across by 0.22 m along the aim, its centre 0.07 m
+past the ball, now 0.275 by 0.55 m with its centre 0.235 m past (part 2c,
+because from the next shot's address camera it could not be found);
+turned up to 6 degrees off the aim and sized up to 15% either
 way by a seed of its id. A pitch mark where a flight contact on the GREEN is
 9 m/s or more and at least `MOMENTS.cupNear` (0.26 m) from the pin, never a
-'cup' contact, the made-up drop or a putt: 0.07 by 0.08 m (first 0.06 by
-0.075; moved because from the putt's own camera, about 6.5 m behind the
-ball, it was a 4 or 5 pixel speck), any turn, 15% size either way. At most 24
+'cup' contact, the made-up drop or a putt: first 0.06 by
+0.075, then 0.07 by 0.08 (because from the putt's own camera, about 6.5 m behind the
+ball, it was a 4 or 5 pixel speck), now 0.175 by 0.2 m (part 2c: still not
+told apart from the putting camera), any turn, 15% size either way. At most 24
 of each on a hole, the oldest going first. Drawn 0.004 m above the ground
 with the wear's polygon offset (-3, -3): under the 0.02135 m ball's radius,
 so a ball lying on one never shows a slice. Colours: the scar `MOMENTS.soil`
@@ -36103,5 +36116,138 @@ a tree's shade) and from the putting camera with a pitch mark 3 m ahead,
 0.5 m off the line, the picture with the mark could not be told from the
 one without at full size. A ball placed on a pitch mark shows a dark ring
 round it and no cut. At 10 PM under the lights the scar stands out more
-than by day. Low as Ultra. Open, the owner's (the work page,
-`q-p5-marks-size`): draw them about twice as large.
+than by day. Low as Ultra. The owner's question (`q-p5-marks-size`), draw
+them about twice as large, was built in part 2c (next section).
+
+## The shot's moments: three looks made bolder (15 December 2026, the fairway-1-0 branch, piece 5 part 2c)
+
+Three looks of parts 2a and 2b could not be seen from the game's own
+cameras; each was an open question to the owner whose stated default was
+"built and shown beside what is there now", so all three were built, each
+its own table entry so one can be turned back alone. No outside source:
+**every number here is PLACED** (the builder's, from pictures). Not seen by
+the owner. No sound, no new mesh, material, program, pool or per-frame work;
+`node tools/biome-fingerprint.mjs --check`: every existing biome unchanged.
+Redwood Coast, seed overhaul, hole 1, Ultra, 1600x900, afternoon; pictures
+local under `bench/shots/p5-part2c/`, each opened at full size.
+
+**1. Bolder landing puffs** (`q-p5-turf-look`, option B; shot-moments.js
+`turfLand`, `greenLand`, `puffShades`, `bitColour`'s 'puff' tone).
+Grass, tee, fringe, semi, rough, native and heather: bits clamp(10 + 1 x
+speed, 12, 40) (first 6 + 0.7 x speed, 8 to 28), at 1.6 to min(5.5, 1.6 +
+0.2 x speed) m/s (first 0.8 to 4.5, 0.14), 45 to 80 degrees up, 1.2 s at
+most (first 1.1), fading over the last 0.15 s (first 0.3). Why the speeds:
+at 0.15 s after the lab's 15 m/s landing the first puff's slowest bits had
+already come down and most of the rest were fading; now the slowest is
+alive and the middle ones whole. The green: clamp(6 + 0.3 x speed, 8, 14)
+(first 4 + 0.25, 6 to 10) at 1.3 to min(3, 1.3 + 0.1 x speed) m/s (first
+0.6 to 2.2, 0.08), still the smallest in every number. Drawn 0.15 m across
+(the green 0.13; first 0.11, which the divot keeps), never under 7 pixels
+far off (the green 6; first 5). Colour: the ground's own, mixed 0.2 of the
+way to a pale straw #d8e29a in three's linear colour, then shades: under
+0.15 dark (times 0.8), under 0.65 that colour, else brightened 1.3 times;
+the deep grounds' puff is no longer darkened (0.6; their torn grass still
+is), since the puff is to be lighter than the ground. Tried first: #e2dc9c
+at 0.35 -- from 8 m a cream cluster that read as sand, not grass. Hardpan,
+pine straw and leaves keep part 2a's numbers (`looseLand`). The most bits
+(50, the deep grounds at 40 m/s) fit the 96 slots of a dot burst. Seen
+(`tools/capture/moments.mjs --only turf`, 8 m, t 0.15 s; `after-r2/`): on
+fairway, rough and green the puff is plainly seen, a pale green cluster of
+round bits, the green's the smallest (first build at 0.35: a cream one,
+`after/`). Part 2b's picture of the same frame: a few dark bits, faint. From
+a real wedge's own landing camera (`--only turf-real`, land+0.15 s, the
+fairway landing about 20 m off): a small pale cluster at the ball, where
+part 2b's frame shows one dark speck; told apart at full size, though
+small. Pine straw now looks weaker than the grass puffs (a few orange bits
+and its dust) and was left as the brief said, noted here.
+
+**2. Marks larger** (`q-p5-marks-size`, option B; shot-marks.js `MARKS`).
+Scar 0.275 by 0.55 m (first 0.11 by 0.22), its centre 0.235 m past the
+ball (first 0.07), so its back edge stays 0.04 m behind the ball (the brief
+did not say; the builder's choice). Pitch mark 0.175 by 0.2 m (first 0.07
+by 0.08). Two and a half times, the brief's ceiling: at twice
+(`pairs-x2/`) the pitch mark from the putting camera was a dark dash about
+14 by 3 pixels, the scar from the tee's address camera a speck about 7 by 4.
+Shape, colour, lift 0.004 m, the cap of 24, the rules and the ledger
+unchanged. Pairs with and without from one camera (the session's
+`marks-pairs.mjs` copied, the capture build, `pairs/`): the pitch mark from
+the putting camera, 3 m ahead and 0.5 m off the line, is a dark dash about
+19 by 4 pixels, told apart at full size; the scar from the address camera,
+3 m ahead in sunlight, is a brown speck about 9 by 5 pixels, the size of
+the tee's own worn patches beside it -- found only by differencing the two
+pictures, so NOT MET there (the camera stands far behind a driver on the
+tee). From 1.5 m and from above both are plain. NOT SEEN at the new sizes:
+a ball lying on a mark (the script's ball picture missed the ball), a scar
+on a slope, night, Low and Phone.
+
+**3. The flagstick goes round** (`q-p5-stick-sway`, option A; shot-moments
+`stickLeanAt`, `MOMENTS.stickShake.round`; renderer `updateStickShake` turns
+toward the lean's way). The lean's way turns at 3 Hz from the heading
+(contact to pin) under the same (1 - t/2.5)^2 envelope, so the top traces a
+shrinking circle and from any side the lean across the view swings left and
+right every sixth of a second; for its first quarter turn the lean grows as
+the old one did (amp x u^2 x sin), so it starts upright and never jumps
+(the builder's choice; a circle at full lean at once would jump up to 8
+degrees). `round: false` is the old to-and-fro exactly. The amplitudes
+raised half again: 3.6 degrees plus 0.75 a m/s, at most 12; a pin-in drop
+4.5 (first 2.4, 0.5, 8, 3). Run: `moments.mjs --only cup --cups
+chip-stick-in --clips` on the capture build, the same chip as part 2a (8
+m/s, 24 degrees, hla 0.39, met the stick 1.171 s after the strike at 2.49
+m/s, a 5.5 degree shake), with the new sway table: the stick's top less
+its foot on screen every 0.05 s, beside the top stood upright (the
+camera's own share). At round 1 (the first amplitudes, `chip-r1/`) the lean
+with the camera's share removed reversed every 0.15 to 0.2 s through the
+whole shake, but the raw offset once the camera had stopped reversed only
+unevenly (the camera reaches its place about 1.5 s after the contact, with
+a sixth of the lean left), hence the raise. Round 2 (`chip/`): once the
+camera arrived (1.48 s after the contact; it moved under 6 cm a 0.05 s row
+from there) the top-less-foot offset reverses at 1.48, 1.58, 1.83, 1.93 and
+2.13 s (gaps 0.10, 0.25, 0.10, 0.20 s: about every 0.17 s, uneven against
+the camera's last drift), and with the camera's share removed at 0.23,
+0.43, 0.58, 0.78, 0.93, 1.13, 1.28, 1.43, 1.63, 1.78, 1.93, 2.13, 2.28 and
+2.43 s (every 0.15 to 0.2 s). Before the camera moves (the first 0.3 s, the
+view still from behind the ball) the top swings 5 pixels either way. A
+5 s clip of the same chip struck again (it met the stick again at 1.175 s)
+from the game's own camera, 1280x720: `chip/...-cup-chip-stick-clip-after.webm`,
+decoded at its size and length, NOT watched (no player here). Caution: once
+the camera has arrived it stands so close that the stick's top is off the
+top of the picture (the table's top is projected, about 1600 pixels above
+its foot); what a player sees sway is the pole's lower part. NOT SEEN: the
+sway in a moving picture by eye, a pin-in hole-out, any other camera.
+
+**The session's look at the pictures** (each opened at full size): the
+puff is plainly better from 8 m on fairway, rough and green, and from the
+wedge's own camera a small pale cluster where part 2a's frame has one dark
+speck. The pitch mark is found from the putting camera without help (a
+short dark dash right of the line). The scar is NOT found from the tee's
+camera; from a real 7 iron's own camera half a second after the strike it
+is a small brown dot under the tracer's foot; from 1.5 m it is a large
+brown oval that reads as a bare patch more than a divot. The chip: 0.7 s
+after the contact the whole stick is in view and leaning; between the
+frames at 1.55 and 1.70 s after it the lower pole's lean changes by about
+12 pixels over the 470 on screen while the camera still drifts, so the
+sway is real and slight there. The clip was not watched. The
+`ball-on-pitch` picture shows neither ball nor mark (the script's fault),
+so a ball lying on a larger mark is not seen.
+
+**The full checks** (the session's, 15 December, 7:48 to 8:27 pm, the card
+free): the fingerprint unchanged; the whole suite 2,608 tests, 2,607 pass,
+0 fail (1 to-do), 324 files; smoke 57 of 57 journeys (`look` among them);
+`no-late-shaders` on Ultra, Low and Phone; floodlit-night; the Builder's
+10 of 10.
+
+**Frame rate: level** (`tools/frame-ab.mjs`, 8:28 to 8:57 pm, nothing
+beside it, Classic Parkland, three rounds, best load, part 2b's build
+`bench/ab/5-p2b` as A against this step's `5-p2c` as B, ms a frame A/B at
+tee 1, tee 4, tee 7). At rest, Ultra: 1.98/1.95, 1.86/1.83, 1.89/1.91,
+overview 3.22/3.24. With a landing puff fired in front of the camera
+(`--moment turf-land`): Ultra 1.93/1.95, 1.85/1.84, 1.91/1.90; Low
+0.48/0.48 (the averages 0.48/0.50, +1.7%), 0.42/0.42, 0.41/0.41; Phone
+0.25/0.26, 0.25/0.25, 0.26/0.26. With 24 marks laid on hole 1 by each build
+(`--marks 24`; A at life size, B at two and a half times; in view from tee
+1 only): Ultra 1.96/1.94, 1.86/1.83, 1.89/1.87; Low 0.48/0.48, 0.42/0.42,
+0.41/0.41; Phone 0.26/0.25, 0.25/0.25, 0.26/0.26. Everything inside the 2%
+a run scatters; Low and Phone never had the card as their limit. Medium
+and High, and a shaking stick, not measured (the stick's turn is one
+quaternion a frame while it shakes). Reported as "level, look not yet
+picked".

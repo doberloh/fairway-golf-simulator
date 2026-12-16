@@ -50,7 +50,8 @@
 //               with exact launch numbers (`--chip-by pad` for the pad);
 //               see THE CHIP MEETS THE STICK below.
 //   --clips     each real shot again, recorded as a 5 s clip (1280x720 WebM,
-//               30 fps, the page as shown, record.mjs `recordPage`).
+//               30 fps, the page as shown, record.mjs `recordPage`); in
+//               `cup`, the chip that met the stick (a capture build).
 //
 // THE FAR VIEW (15 December 2026: the old one stood 120 m straight back
 // toward the tee, which on a dogleg is in the trees with no sight of the
@@ -535,7 +536,23 @@ function cupSnap() {
    next: nb ? !nb.hidden : null, lift: s.ballShadow?.liftCm ?? null, shadow: s.ballShadow?.visible ?? null, ballY: s.tracer?.ballY ?? null,
    // The flagstick's shake (renderer `stickShaking`), on a capture build only
    // (`window.__view`, tools/capture/build-hooked.mjs); null on dist/.
-   shake: (k => k ? {age: +k.age.toFixed(3), amp: k.plan?.amp ?? null, hz: k.plan?.hz ?? null, life: k.plan?.life ?? null} : null)(window.__view?.stickShaking),
+   shake: (k => k ? {age: +k.age.toFixed(3), amp: k.plan?.amp ?? null, hz: k.plan?.hz ?? null, life: k.plan?.life ?? null, round: k.plan?.round ?? null} : null)(window.__view?.stickShaking),
+   // THE STICK ON SCREEN (part 2c's sway table), a capture build only: the
+   // shaking stick's foot, its drawn top and where the top would be upright,
+   // in screen pixels; `cam` the camera's place, so a camera still moving can
+   // be told from the stick swaying. The stick is the last one seen shaking.
+   stickPx: (() => {
+    const v = window.__view, k = v?.stickShaking; if (k) window.__snapStick = k.stick;
+    const a = window.__snapStick, pole = a?.userData?.pole, cam = v?.camera, el = v?.renderer?.domElement;
+    if (!pole || !cam || !el) return null;
+    const V = pole.position.constructor, b = a.userData.base;
+    pole.updateWorldMatrix(true, false); pole.geometry.computeBoundingBox();
+    const bb = pole.geometry.boundingBox, h = bb.max.y - bb.min.y, w = el.clientWidth, ht = el.clientHeight;
+    const px = p => { const q = p.clone().project(cam); return {x: +((q.x + 1) / 2 * w).toFixed(2), y: +((1 - q.y) / 2 * ht).toFixed(2)}; };
+    const tw = new V(0, bb.max.y, 0).applyMatrix4(pole.matrixWorld), len = Math.hypot(tw.x - b.x, tw.y - b.y, tw.z - b.z) || h;
+    const top = px(tw), foot = px(new V(b.x, b.y, b.z)), upright = px(new V(b.x, b.y + len, b.z));
+    return {foot, top, upright, cam: {x: +cam.position.x.toFixed(3), y: +cam.position.y.toFixed(3), z: +cam.position.z.toFixed(3)}};
+   })(),
    // How many moments are playing (lab.moments, part 1 on; the shake is
    // not one of them).
    alive: window.lab.moments?.()?.alive ?? null};
@@ -979,7 +996,11 @@ try {
  // a 'flagstick' contact, or a 'cup' contact with the stick in, is kept (its
  // own strip, `-chip-struck-stick-`, `-chip-holed-stick-in-` or
  // `-chip-lipped-stick-in-`, and an `-every` folder at 0.05 s from 0.3 s
- // before the contact to 1.5 s after, the contact's frame marked). The
+ // before the contact to 2.5 s after, the contact's frame marked; first
+ // 1.5 s), THE SWAY TABLE printed and in the JSON (part 2c: the stick's top
+ // less its foot on screen, frame by frame, beside the camera's own share
+ // and movement, reversals marked), and with --clips a clip of the same
+ // chip struck again from the game's own camera. The
  // contacts and the shake are read only on a CAPTURE BUILD
  // (tools/capture/build-hooked.mjs: `__lastShot().result.contacts`,
  // `__view.stickShaking`); dist/ and frozen copies show neither, and there
@@ -1000,6 +1021,8 @@ try {
   // first guess for 6 to 8 m and bisected from there.
   const CHIP = {speed: 5, vla: 24, spin: 3500, slow: 1.5, fast: 25};
   const CHIP_BY = String(flag('chip-by', 'auto'));
+  // How long after a stick contact the frames go on (the shake's life).
+  const STICK_AFTER = 2.5;
   for (const v of [{name: 'putt-1.5m', at: CUP.putt1, club: 'putter', reach: 1}, {name: 'putt-6m', at: CUP.putt6, club: 'putter', reach: 2}, {name: 'chip-stick-in', at: CUP.chip, club: 'wedge', reach: 0}].filter(v => CUPS.includes(v.name))) {
    if (!v.at) { skip(`cup ${v.name}: no spot found round the pin`); continue; }
    const runRec = {name: v.name, spot: v.at, club: v.club, tries: [], noShot: []};
@@ -1060,9 +1083,10 @@ try {
     const meets = shot ? shot.contacts.find(c => c.what === 'flagstick' || (c.what === 'cup' && !shot.pinOut)) : null;
     await hud(cp, true, true);
     const frames = [], log = []; let t = 0, end = null;
-    // On past the end of the shot to 1.5 s after a stick contact, so the
-    // shake is seen whole.
-    const until = meets && Number.isFinite(meets.t) ? meets.t + 1.55 : 0;
+    // On past the end of the shot to the shake's whole life (2.5 s) after a
+    // stick contact (first 1.5 s: part 2c's sway table wants the swings after
+    // the chip's camera arrives, about 0.8 s after the contact).
+    const until = meets && Number.isFinite(meets.t) ? meets.t + STICK_AFTER + .05 : 0;
     for (let i = 0; t < 30; i++) {
      await advance(cp, .05); t = Math.round((i + 1) * .05 * FPS) / FPS;
      const s = await snap(cp);
@@ -1089,7 +1113,7 @@ try {
      for (const a of AFTER) {
       const steps = Math.round((drop + a - t) * FPS);
       if (steps > 0) {
-       const got = await cp.evaluate(([n, t0]) => { const out = []; let last = null; for (let i = 1; i <= n; i++) { window.__vclock.advance(1000 / 60); const s = window.__cupSnap(); const k = JSON.stringify({...s, shake: s.shake ? 1 : 0, alive: null}); if (k !== last) { out.push({t: t0 + i / 60, ...s}); last = k; } } return out; }, [steps, t]).catch(() => null);
+       const got = await cp.evaluate(([n, t0]) => { const out = []; let last = null; for (let i = 1; i <= n; i++) { window.__vclock.advance(1000 / 60); const s = window.__cupSnap(); const k = JSON.stringify({...s, shake: s.shake ? 1 : 0, alive: null, stickPx: null}); if (k !== last) { out.push({t: t0 + i / 60, ...s}); last = k; } } return out; }, [steps, t]).catch(() => null);
        if (got) log.push(...got); else { await advance(cp, steps / FPS); log.push({t: t + steps / FPS, ...await snap(cp)}); }
        t += steps / FPS;
       }
@@ -1154,19 +1178,89 @@ try {
     // seen in flight, contact times from the strike: at most a frame apart.
     const c = stick.contact, kind = c.what === 'flagstick' ? 'struck-stick' : stick.holed ? 'holed-stick-in' : 'lipped-stick-in';
     const name = `${base}-cup-chip-${kind}-${NAME}`;
-    const want = []; for (let w = -.3; w <= 1.5001; w += .1) want.push(+w.toFixed(2));
+    const want = []; for (let w = -.3; w <= STICK_AFTER + .0001; w += .1) want.push(+w.toFixed(2));
     saveFrames(name, want.map(w => ({...nearest(stick.frames, [c.t + w])[0], label: `contact${w >= 0 ? '+' : ''}${w.toFixed(1)}s`})), 7);
     const all = path.join(OUT, 'frames', `${name}-every`); fs.rmSync(all, {recursive: true, force: true}); fs.mkdirSync(all, {recursive: true});
-    for (const f of stick.frames) if (f.t >= c.t - .326 && f.t <= c.t + 1.526) fs.writeFileSync(path.join(all, `t${f.t.toFixed(2).padStart(5, '0')}s${Math.abs(f.t - c.t) < .026 ? '-CONTACT' : ''}.jpg`), f.buf);
+    for (const f of stick.frames) if (f.t >= c.t - .326 && f.t <= c.t + STICK_AFTER + .026) fs.writeFileSync(path.join(all, `t${f.t.toFixed(2).padStart(5, '0')}s${Math.abs(f.t - c.t) < .026 ? '-CONTACT' : ''}.jpg`), f.buf);
     // The shake as the page had it, frame by frame round the contact (null
     // throughout on a build without `__view`).
-    const shakeLog = stick.log.filter(e => e.t >= c.t - .1 && e.t <= c.t + 1.55).map(e => ({t: +(e.t - c.t).toFixed(2), shake: e.shake ?? null, alive: e.alive ?? null}));
+    const shakeLog = stick.log.filter(e => e.t >= c.t - .1 && e.t <= c.t + STICK_AFTER + .05).map(e => ({t: +(e.t - c.t).toFixed(2), shake: e.shake ?? null, alive: e.alive ?? null, stickPx: e.stickPx ?? null}));
     const shaking = shakeLog.filter(e => e.shake);
+    // THE SWAY TABLE (part 2c): every 0.05 s from the contact, the stick's
+    // drawn top less its foot on screen (`dx`, `dy` px), the same for the top
+    // stood upright (`ux`, `uy`: the camera's own share), the lean across the
+    // screen (`lean` = dx - ux), how far the camera moved since the last row
+    // (`camMove` m), and a REVERSAL where the lean's change turns the other
+    // way. A steady drift of dx one way with ux beside it is the camera.
+    const sway = []; let prevRow = null;
+    for (const e of shakeLog) {
+     const s = e.stickPx; if (!s || e.t < 0) continue;
+     const row = {t: e.t, dx: +(s.top.x - s.foot.x).toFixed(2), dy: +(s.top.y - s.foot.y).toFixed(2), ux: +(s.upright.x - s.foot.x).toFixed(2), uy: +(s.upright.y - s.foot.y).toFixed(2), shaking: !!e.shake, cam: s.cam};
+     row.lean = +(row.dx - row.ux).toFixed(2);
+     row.camMove = prevRow ? +Math.hypot(s.cam.x - prevRow.cam.x, s.cam.y - prevRow.cam.y, s.cam.z - prevRow.cam.z).toFixed(3) : null;
+     row.step = prevRow ? +(row.lean - prevRow.lean).toFixed(2) : null;
+     row.dxStep = prevRow ? +(row.dx - prevRow.dx).toFixed(2) : null;
+     const turned = (a, b) => !!(a != null && b != null && Math.sign(a) && Math.sign(b) && Math.sign(a) !== Math.sign(b));
+     // `reversal`: the raw dx (top less foot, the camera's share in it)
+     // turning; `leanReversal`: the lean with the camera's share taken out.
+     row.reversal = turned(prevRow?.dxStep, row.dxStep);
+     row.leanReversal = turned(prevRow?.step, row.step);
+     sway.push(row); prevRow = row;
+    }
+    // THE CAMERA HAS ARRIVED after the last row it moved 6 cm or more
+    // (PLACED: a chip's camera, still behind the ball for the first 0.3 s,
+    // moves 4 m a row on its way to the stick); reversals are counted from
+    // there while the stick shakes.
+    const lastMove = sway.reduce((k, r, i) => r.camMove != null && r.camMove >= .06 ? i : k, -1);
+    const settled = sway.slice(lastMove + 1).filter(r => r.shaking);
+    const revs = settled.filter(r => r.reversal).map(r => r.t), gaps = revs.slice(1).map((t, i) => +(t - revs[i]).toFixed(2));
+    const leanRevs = sway.filter(r => r.shaking && r.leanReversal).map(r => r.t), leanGaps = leanRevs.slice(1).map((t, i) => +(t - leanRevs[i]).toFixed(2));
+    if (sway.length) {
+     console.log(`  THE SWAY TABLE (chip, try ${stick.attempt}; px, top less foot; the camera arrived at ${settled[0]?.t ?? '-'} s after the contact):`);
+     console.log(`    ${'t'.padStart(5)} ${'dx'.padStart(8)} ${'dxStep'.padStart(7)} ${'dy'.padStart(8)} ${'ux'.padStart(8)} ${'lean'.padStart(7)} ${'camMove'.padStart(8)}  shaking`);
+     for (const r of sway) console.log(`    ${r.t.toFixed(2).padStart(5)} ${r.dx.toFixed(2).padStart(8)} ${(r.dxStep ?? 0).toFixed(2).padStart(7)} ${r.dy.toFixed(2).padStart(8)} ${r.ux.toFixed(2).padStart(8)} ${r.lean.toFixed(2).padStart(7)} ${(r.camMove ?? 0).toFixed(3).padStart(8)}  ${r.shaking ? 'yes' : '-'}${r.reversal ? '  DX REVERSES' : ''}${r.leanReversal ? '  lean reverses' : ''}`);
+     console.log(`    dx reversals once the camera arrived: ${revs.join(', ') || 'none'}; gaps ${gaps.join(', ') || '-'} s`);
+     console.log(`    lean reversals (the camera's share taken out), the whole shake: ${leanRevs.join(', ') || 'none'}; gaps ${leanGaps.join(', ') || '-'} s`);
+    }
     runRec.stick = {attempt: stick.attempt, contact: c, holed: stick.holed, pinOut: stick.shot.pinOut, launch: stick.shot.launch, how: stick.how,
-     shakeSeen: hooks.view ? shaking.length > 0 : null, shakeFirst: shaking[0] ?? null, shakeLast: shaking.at(-1) ?? null, shakeLog};
-    written.push({file: `${name}-strip.jpg`, what: `chip: the ball ${kind === 'struck-stick' ? 'struck the flagstick' : kind === 'holed-stick-in' ? 'dropped in with the stick in' : 'went over the cup with the stick in'} on try ${stick.attempt}; 0.3 s before the contact to 1.5 s after (every 0.1 s)`,
+     shakeSeen: hooks.view ? shaking.length > 0 : null, shakeFirst: shaking[0] ?? null, shakeLast: shaking.at(-1) ?? null, shakeLog, sway, swayArrived: settled[0]?.t ?? null, swayReversals: revs, swayGaps: gaps, leanReversals: leanRevs, leanGaps};
+    written.push({file: `${name}-strip.jpg`, what: `chip: the ball ${kind === 'struck-stick' ? 'struck the flagstick' : kind === 'holed-stick-in' ? 'dropped in with the stick in' : 'went over the cup with the stick in'} on try ${stick.attempt}; 0.3 s before the contact to ${STICK_AFTER} s after (every 0.1 s)`,
      note: `contact '${c.what}' ${c.t} s after the strike at ${c.speed} m/s; ${runRec.by}${stick.how?.launch ? ` (${JSON.stringify(stick.how.launch)})` : ''}; the shake ${hooks.view ? (shaking.length ? `seen in the page from ${shaking[0].t} s to ${shaking.at(-1).t} s (amp ${shaking[0].shake.amp}, ${shaking[0].shake.hz} Hz, life ${shaking[0].shake.life} s)` : 'NOT seen in the page') : 'not readable on this build'}; every frame under frames/${name}-every/`});
     console.log(`  cup ${v.name}: the stick met on try ${stick.attempt} (${kind}); ${written.at(-1).note}`);
+    // --clips (part 2c): the same chip struck again with the same launch
+    // numbers on a fresh page, recorded from the game's own camera with the
+    // interface shown: 5 s (1280x720 WebM, 30 fps) from 1 s before the
+    // contact. Whether the replay met the stick again is read and said.
+    if (CLIPS && monitor && stick.how?.launch) {
+     try {
+      await cp.evaluate(() => window.__vclock.stop()).catch(() => {});
+      await cp.context().close(); cp = null;
+      cp = (await openPage(false)).page;
+      await cp.evaluate(() => window.lab.view('player'));
+      await hud(cp, true);
+      const d = await simDrop(cp, v.at, true);
+      if (d.error || !d.placed) throw Error(`the drop: ${d.error ?? d.summary}`);
+      if (!await club(cp, v.club)) throw Error(`no ${v.club}`);
+      await cp.waitForTimeout(400);
+      const aimed = await aimPad(cp, 0, 0);
+      if (aimed.error) throw Error(aimed.error);
+      await cp.evaluate(() => window.lab.view('player'));
+      await cp.waitForTimeout(3000);
+      await watchStrike(cp);
+      const taken = await cp.evaluate(dd => !!window.__takeShot(dd), stick.how.launch);
+      if (!taken || !await waitStrike(cp)) throw Error(`the chip started no shot (__takeShot answered ${taken})`);
+      const again = await cp.evaluate(() => { const s = window.__lastShot?.(); const c = (s?.result?.contacts || []).find(c => c.what === 'flagstick' || (c.what === 'cup' && !s.pinOut)); return c ? {t: +c.t.toFixed(3), what: c.what, speed: +c.speed.toFixed(3)} : null; });
+      await hud(cp, true, true);
+      const lead = Math.max(0, (again?.t ?? c.t) - 1);
+      if (lead) await advance(cp, lead);
+      const file = path.join(OUT, `${base}-cup-chip-stick-clip-${NAME}.webm`);
+      await recordPage(cp, {seconds: 5, fps: 30, outputs: [{kind: 'webm', codec: 'vp09.00.40.08', width: 1280, height: 720, bitrate: 6e6}], files: [file]});
+      written.push({file: path.basename(file), what: `clip of the chip that met the stick, from the game's own camera, 5 s from ${lead.toFixed(1)} s after the strike`, note: again ? `the replay met the stick again ('${again.what}' at ${again.t} s, ${again.speed} m/s)` : 'the replay did NOT meet the stick (no flagstick or pin-in cup contact)'});
+      runRec.stick.clip = {file: path.basename(file), again};
+      console.log(`  cup ${v.name}: ${written.at(-1).what}; ${written.at(-1).note}`);
+      console.log('  ' + (await checkVideos(browser, [file])).join('\n  '));
+     } catch (e) { missed.push(`cup ${v.name}: the clip: ${String(e.message).split('\n')[0]}`); console.log(`  cup ${v.name}: the clip FAILED: ${e.message}`); }
+    }
    }
    if (holed) {
     // The strip: 0.4 s before the drop to 1.6 s after, every 0.1 s.
@@ -1179,7 +1273,7 @@ try {
     const all = path.join(OUT, 'frames', `${name}-every`); fs.rmSync(all, {recursive: true, force: true}); fs.mkdirSync(all, {recursive: true});
     holed.frames.forEach(f => fs.writeFileSync(path.join(all, `t${f.t.toFixed(2).padStart(5, '0')}s${Math.abs(f.t - holed.drop) < .026 ? '-DROP' : ''}.jpg`), f.buf));
     const changes = []; let prev = null;
-    for (const e of holed.log) { const k = JSON.stringify({...e, t: 0, lift: e.lift != null ? Math.round(e.lift) : null, ballY: null, shake: e.shake ? 1 : 0, alive: null}); if (k !== prev) { changes.push({...e, t: +(e.t - holed.drop).toFixed(2)}); prev = k; } }
+    for (const e of holed.log) { const k = JSON.stringify({...e, t: 0, lift: e.lift != null ? Math.round(e.lift) : null, ballY: null, shake: e.shake ? 1 : 0, alive: null, stickPx: null}); if (k !== prev) { changes.push({...e, t: +(e.t - holed.drop).toFixed(2)}); prev = k; } }
     Object.assign(runRec, {holed: true, attempt: holed.attempt, dropAfterStrike: +holed.drop.toFixed(2), taps: {side: holed.side, reach: holed.reach}, pull: holed.how.share, launch: holed.how.launch ?? null, timeline: changes});
     written.push({file: `${name}-strip.jpg`, what: `${v.name}: holed on try ${holed.attempt}, frames 0.4 s before the drop to 1.6 s after (every 0.1 s)`, note: `the drop ${holed.drop.toFixed(2)} s after the strike (by ${holed.by}; the shot ended at ${holed.end.toFixed(2)} s); ${holed.how.launch ? `launch ${JSON.stringify(holed.how.launch)}` : `pull ${holed.how.share}, aim taps side ${holed.side} reach ${holed.reach}`}; every frame under frames/${name}-every/`});
     written.push({file: `${name}-after-strip.jpg`, what: `${v.name}: what follows, at ${AFTER.join(', ')} s after the drop`, note: ''});

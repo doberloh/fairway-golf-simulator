@@ -26,13 +26,22 @@ export const MARKS = {
  // A divot's scar: bare soil, `w` across by `len` along the aim, its centre
  // `ahead` metres past the ball (a divot starts at the ball and runs on),
  // turned up to `turn` degrees off the aim, sized up to `jitter` either way.
- scar: {w: .11, len: .22, ahead: .07, turn: 6, jitter: .15},
+ // Two and a half times part 2b's .11 by .22 (part 2c, the owner's question
+ // q-p5-marks-size, option B): from the game's address camera 3 m short of
+ // it, the picture with the scar could not be told from the one without;
+ // at twice it was a speck of about 7 by 4 pixels there. `ahead` is half
+ // its length less .04 (first .07), so its back edge stays .04 m behind the
+ // ball.
+ scar: {w: .275, len: .55, ahead: .235, turn: 6, jitter: .15},
  // A pitch mark: a green landing at `minSpeed` m/s or more (a full approach,
  // not a chip's first bounce) leaves a dent about 5 cm across, drawn `w` by
- // `len` (a little larger than life, so it is seen), in any turn. First
- // .06 by .075: from the putt's own camera 4 m back that was a 4 or 5 pixel
- // speck (the session's builder, 15 December 2026), so a little larger.
- pitch: {minSpeed: 9, w: .07, len: .08, jitter: .15},
+ // `len` (larger than life, so it is seen), in any turn. First .06 by .075:
+ // from the putt's own camera, about 6.5 m behind the ball (camera.js
+ // PUTT_RIG), a 4 or 5 pixel speck (the session's builder, 15 December
+ // 2026); then .07 by .08, still not told apart from the putting camera with
+ // the mark 3 m ahead; now two and a half times that (part 2c,
+ // q-p5-marks-size, option B; at twice, a dash of about 14 by 3 pixels).
+ pitch: {minSpeed: 9, w: .175, len: .2, jitter: .15},
  // At most this many of each kind on a hole; the oldest goes first.
  cap: 24,
  // How far above the ground a mark is drawn (metres): under the bottom of a

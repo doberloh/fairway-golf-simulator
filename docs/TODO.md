@@ -93,15 +93,11 @@ follows it on a page whose source is
         small cluster by the ball, a wedge's landing a few green bits, and
         from 120 m the divot was not found in the picture. The owner's to
         judge (the work page's question).
-      - **The stick's sway cannot be made out on a real chip:** it sways
-        from the contact toward the pin, which the camera behind the ball
-        sees almost end-on (and that camera reaches the stick 0.8 s after
-        the ball does). Plain from the side at 3 m. Open, the owner's (the
-        work page, `q-p5-stick-sway`): a wobble that goes round, so it shows
-        from every side; built and shown with a clip if nothing is said.
-      - **The landing puffs on grass are faint** even from 8 m (the
-        ground's own colour). Open, the owner's (`q-p5-turf-look`): bolder
-        puffs, built and shown beside these if nothing is said.
+      - **The stick's sway could not be made out on a real chip** (it
+        swayed from the contact toward the pin, end-on to the camera behind
+        the ball) and **the landing puffs on grass were faint** even from
+        8 m: both changed in part 2c, below, and still the owner's to pick
+        (`q-p5-stick-sway`, `q-p5-turf-look`).
       - **Not seen by anyone:** a ball holing out with the stick in; the
         sway as a moving picture; any of 2a on Phone, in a replay or in a
         shot watched online; a divot from the tee, semi-rough or fringe;
@@ -124,12 +120,9 @@ follows it on a page whose source is
       shot's moments: the marks that stay*. Open until the owner has picked
       it from the looks page; its frame rate is "level, look not yet
       picked" (Ultra, Low and Phone, at rest and with 24 and 24 laid).
-      - **Close to invisible from the game's own cameras:** both are plain
-        from 1.5 to 3 m, and from the next shot's address camera and the
-        putting camera the picture with a mark could not be told from the
-        one without. They are about life size. Open, the owner's (the work
-        page, `q-p5-marks-size`): about twice as large, built and shown
-        beside these with the bolder puffs if nothing is said.
+      - **Close to invisible from the game's own cameras at life size**
+        (plain from 1.5 to 3 m only): made larger in part 2c, below, and
+        still the owner's to pick (`q-p5-marks-size`).
       - **Marks are not kept through a reload** of the page mid-hole, are
         not saved with a round and are not sent online (each machine lays
         them from the shot it flies).
@@ -144,6 +137,31 @@ follows it on a page whose source is
       - **One capture run stalled, unexplained:** the page answered nothing
         for 30 s on a camera call after a Sim drop onto a mark (the same
         step passed in two other runs and in the real-shot run).
+    - [ ] **2c, built 15 December 2026:** three looks of 2a and 2b made
+      bolder, each its own table entry (one can be turned back alone), by
+      the work page's stated defaults; all three still the owner's to pick.
+      Numbers, pictures and the frame reading: RESEARCH.md, *The shot's
+      moments: three looks made bolder*. Frame rate "level, look not yet
+      picked" (Ultra at rest; Ultra, Low and Phone with a puff playing and
+      with 24 marks laid).
+      - **Landing puffs** (`q-p5-turf-look`): more bits, larger, a shade
+        lighter than the ground. Plain from 8 m on fairway, rough and
+        green; a small pale cluster from a real wedge's own camera. Pine
+        straw's puff now looks weaker than grass and was left.
+      - **Marks two and a half times life size** (`q-p5-marks-size`; scar
+        0.275 by 0.55 m, pitch mark 0.175 by 0.2 m; twice was still a
+        speck). The pitch mark is found from the putting camera. **The
+        scar is still not found from the tee's camera**, and from 1.5 m it
+        reads as a bare patch more than a divot: the owner's to judge.
+      - **The flagstick's top goes round** (`q-p5-stick-sway`;
+        `stickShake.round`, amplitudes up by half). On a real chip the
+        measured lean swings side to side about every sixth of a second,
+        but once the camera has arrived only the lower pole is on screen
+        and the swing is a few pixels. A clip exists; nobody has watched it.
+      - **Not seen by anyone:** a ball lying on a larger mark (the picture
+        missed the ball); the larger marks at night, on Low or Phone, or on
+        a slope; the sway as a moving picture; a pin-in hole-out; any of it
+        in a replay or online. Nobody has played it.
   - [ ] **Part 3, hole introductions:** a card (number, name, par, yards)
     and a designed sweep from tee to green, always skippable.
   - [ ] **Part 4, the menu's designed pass, and Flyover opening with the

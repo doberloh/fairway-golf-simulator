@@ -1163,10 +1163,14 @@ the courses several suites share, and builds many at once on worker threads
   its chip that meets the flagstick is read only on a capture build
   (`tools/capture/build-hooked.mjs`), since the built game exposes neither
   the contacts nor the shake.
-  **Turf and the divot** (piece 5 part 2a): `turf-moments` (15 tests, under
+  **Turf and the divot** (piece 5 part 2a): `turf-moments` (16 tests, under
   a second) holds the turf half of the table -- a grass landing only with
-  the pin given and at 5 m/s, its counts, angles, speeds and life; the deep
-  grounds' extra bits, the green's tiny puff, the loose grounds' dust, sandy
+  the pin given and at 5 m/s, its counts, angles, speeds, life and fade,
+  its bits still alive at 0.15 s and drawn 0.15 m across (part 2c's bolder
+  puff); the deep grounds' extra bits, the green's tiny puff (smaller than
+  grass's in every count, speed and size), the loose grounds' part 2a
+  numbers and dust, the puff's colour (the ground mixed toward a pale straw,
+  lighter in every channel and never white), sandy
   waste as sand in its tint; nothing from a path, rock, the cup or the
   flagstick; 640 real cup.js `cupSim` runs started as physics.js starts them
   (a step short of the hole; dunks, lip-outs, flagstick in and out) whose
@@ -1175,7 +1179,9 @@ the courses several suites share, and builds many at once on worker threads
   the divot's lies, speed floor, fan, soil share and pelt (distance,
   side, arc, flight time, a whole number of half turns so it lies flat, its
   lie and shrink); torn grass and loose strikes; Low and Phone's halves with
-  the pelt kept; bit colours. `turf-moments-wiring` (10 tests): main.js
+  the pelt kept; bit colours. `turf-moments-wiring` (11 tests; one: a grass
+  landing's dots drawn larger than the divot's and lighter than the ground,
+  the loose grounds' at the divot's size): main.js
   passes the club's kind to `hitEffects` for a shot and a replay, renderer.js
   hands it on, the lab's `divot` and `turf-land` read the ground at the spot
   (text); and shot-visuals.js on a stand-in view -- two pelts and a stand-in
@@ -1185,25 +1191,31 @@ the courses several suites share, and builds many at once on worker threads
   the far pelt growing to 9 pixels at most 2.5 times, the pin handed to the
   contacts, Low's halves, the pool's slots, nothing written while nothing is
   alive. `shot-moments-wiring` now counts three stand-ins.
-  **The flagstick shakes** (piece 5 part 2a): `stick-shake` (8 tests; one
+  **The flagstick shakes** (piece 5 part 2a): `stick-shake` (10 tests; one
   runs 120 real cup.js `cupSim` runs with the stick in, every stick or cup
   contact beside the pin and shaking it, every holed ball with a real cup
   contact, so the made-up drop never shaking costs none) holds
-  `MOMENTS.stickShake` -- a strike's 2.4 degrees plus 0.5 a m/s capped at
-  8, a pin-in drop's flat 3, nothing with the pin out, for the made-up
+  `MOMENTS.stickShake` -- a strike's 3.6 degrees plus 0.75 a m/s capped at
+  12, a pin-in drop's flat 4.5 (part 2c; first 2.4, 0.5, 8 and 3), nothing with the pin out, for the made-up
   drop or any other contact; the first tip away from the ball (or from the
   strike when on the pin's centre); the wobble starting and ending exactly
-  upright, damped, never past its amplitude; a restart at the larger
+  upright, damped, never past its amplitude; part 2c's round lean
+  (`stickLeanAt`: from upright toward the heading with no jump, then round
+  at 3 Hz under the same envelope, and seen from four sides the lean
+  across the view reversing every sixth of a second), and the switch off
+  giving the old to-and-fro exactly; a restart at the larger
   amplitude, never the sum. `stick-shake-wiring` (8 tests): main.js walks
   stick and cup contacts to `shakeStick` with the attended pin's own rule,
   marks the made-up drop, the lab's `cup-drop` (text); the frame loop's one
   check after `holdFlagsticks`; and GolfView's own methods on a stand-in
-  view -- the pole and cloth turned about the foot toward the heading,
-  exactly upright after, the cloth's vertices untouched, a lifted, hidden or
+  view -- the pole and cloth turned about the foot toward the heading, then
+  round into every quarter about it, exactly upright after, the cloth's vertices untouched, a lifted, hidden or
   removed stick ending it, a far contact shaking nothing, a restart.
   **The marks that stay for the hole** (piece 5 part 2b): `shot-marks` (9
-  tests) holds shot-marks.js -- the numbers (a scar 0.11 by 0.22 m of
-  `MOMENTS.soil`, a pitch mark from 9 m/s, 24 of each, 4 mm up); scars only
+  tests) holds shot-marks.js -- the numbers (a scar 0.275 by 0.55 m of
+  `MOMENTS.soil` starting 0.04 m behind the ball, a pitch mark 0.175 by
+  0.2 m from 9 m/s, 24 of each, 4 mm up; part 2c made both two and a half
+  times part 2b's); scars only
   from the strike's `divot` (not torn turf, loose ground, sand or nothing),
   just past the ball along the aim; pitch marks only on the green, at speed,
   never within `MOMENTS.cupNear` of the pin, never a 'cup' contact, the

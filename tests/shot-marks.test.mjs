@@ -13,8 +13,10 @@ const shot = (o = {}) => shotKey({hole: HOLE, seat: 0, stroke: 2, who: 'Alex', .
 const pitch = (o = {}, c = {}) => pitchOf({what: 'green', speed: 15, x: 0, z: 290, ...c}, {hole: HOLE, shot: shot(), pin: PIN, ...o});
 const scar = (o = {}) => scarOf({kind: 'divot'}, {hole: HOLE, shot: shot(), at: {x: 1, z: 150}, aim: 10, ...o});
 
-test('the numbers: a scar 0.11 by 0.22 m of soil, a pitch mark from 9 m/s, 24 of each, 4 mm up', () => {
- assert.deepEqual([MARKS.scar.w, MARKS.scar.len, MARKS.pitch.minSpeed, MARKS.cap, MARKS.lift], [.11, .22, 9, 24, .004]);
+test('the numbers: a scar 0.275 by 0.55 m of soil starting 0.04 m behind the ball, a pitch mark 0.175 by 0.2 m from 9 m/s, 24 of each, 4 mm up', () => {
+ // Part 2c: two and a half times part 2b's 0.11 by 0.22 and 0.07 by 0.08.
+ assert.deepEqual([MARKS.scar.w, MARKS.scar.len, MARKS.scar.ahead, MARKS.pitch.w, MARKS.pitch.len, MARKS.pitch.minSpeed, MARKS.cap, MARKS.lift], [.275, .55, .235, .175, .2, 9, 24, .004]);
+ assert.ok(Math.abs(MARKS.scar.len / 2 - MARKS.scar.ahead - .04) < 1e-9, 'its back edge 0.04 m behind the ball');
  assert.equal(SCAR_COLOUR, MOMENTS.soil);
  // Never as high as the bottom of a ball lying on it would reach through it.
  assert.ok(MARKS.lift < .02135 / 4);

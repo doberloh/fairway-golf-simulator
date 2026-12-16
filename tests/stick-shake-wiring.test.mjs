@@ -6,8 +6,9 @@
 //   the made-up drop is marked; the lab's 'cup-drop' (main.js cannot run in
 //   Node, so its text is read);
 // - renderer.js (GolfView's own methods on a stand-in view): the stick's pole
-//   and cloth turn about its foot, first away from the ball, and stand exactly
-//   upright after; a lifted stick never shakes and a lift ends a shake; the
+//   and cloth turn about its foot, first away from the ball, then round it
+//   (part 2c), and stand exactly upright after; a lifted stick never shakes
+//   and a lift ends a shake; the
 //   frame loop does one check when nothing shakes; the cloth's vertices are
 //   never touched (the no-wind skip stands); a contact far from every stick
 //   shakes nothing.
@@ -73,16 +74,20 @@ test('a ball striking the stick: it tips about its foot, first away from the bal
  const restPole = pole.position.clone(), restCloth = cloth.position.clone(), restClothQ = cloth.quaternion.clone(), clothVerts = [...cloth.geometry.attributes.position.array];
  // The ball on the stick's -z side, so it tips toward +z.
  const r = v.shakeStick({what: 'flagstick', speed: 4, x: 10, y: .5, z: 19.97}, {pinIn: true});
- assert.deepEqual(r, {kind: 'stick-shake', grains: 0, dust: 0, rings: 0, life: 2.5, pelt: false, surface: 'flagstick', shake: {amp: 4.4, hz: 3, life: 2.5}});
+ assert.deepEqual(r, {kind: 'stick-shake', grains: 0, dust: 0, rings: 0, life: 2.5, pelt: false, surface: 'flagstick', shake: {amp: 6.6, hz: 3, life: 2.5}});
  frame(v, .02);
  const top = topOf(pole), foot = new T.Vector3(0, -FLAGSTICK_HEIGHT / 2, 0).applyQuaternion(pole.quaternion).add(pole.position);
  assert.ok(top.z > 20 + 1e-4, `the top tips toward +z (${top.z})`);
- assert.ok(Math.abs(top.x - 10) < 1e-9, 'and not sideways');
+ // Round (part 2c): 0.02 s in its way has turned 0.38 radians (3 Hz) from +z.
+ const turned = 2 * Math.PI * 3 * .02;
+ assert.ok(Math.abs(Math.atan2(top.x - 10, top.z - 20) - turned) < 1e-6, `and a little round from it (${Math.atan2(top.x - 10, top.z - 20)})`);
  assert.ok(foot.distanceTo(new T.Vector3(10, 0, 20)) < 1e-9, 'about its foot');
  assert.ok(cloth.position.z > restCloth.z, 'the cloth goes with it');
- let most = 0;
- for (let i = 0; i < 170 && v.stickShaking; i++) { frame(v); most = Math.max(most, Math.abs(topOf(pole).z - 20)); }
- assert.ok(most <= FLAGSTICK_HEIGHT * Math.sin(4.4 * Math.PI / 180) + 1e-9, `never past its amplitude (${most})`);
+ // Round: the top's lean goes to every side of the foot.
+ let most = 0; const sides = new Set();
+ for (let i = 0; i < 170 && v.stickShaking; i++) { frame(v); const t = topOf(pole); most = Math.max(most, Math.hypot(t.x - 10, t.z - 20)); if (Math.hypot(t.x - 10, t.z - 20) > .01) sides.add(`${Math.sign(t.x - 10)},${Math.sign(t.z - 20)}`); }
+ assert.ok(most <= FLAGSTICK_HEIGHT * Math.sin(6.6 * Math.PI / 180) + 1e-9, `never past its amplitude (${most})`);
+ assert.equal(sides.size, 4, 'round: the top leans into every quarter about the foot');
  assert.equal(v.stickShaking, null, 'over within its 2.5 s');
  frame(v);
  assert.ok(pole.position.distanceTo(restPole) < 1e-12 && pole.quaternion.angleTo(new T.Quaternion()) < 1e-12, 'the pole exactly upright');
@@ -118,7 +123,7 @@ test('a cup contact shakes only with the stick in; the made-up drop never; far f
  assert.equal(v.shakeStick({what: 'flagstick', speed: 4, x: 30, z: 20}), null, 'another stick\'s contact, none standing there');
  assert.equal(v.shakeStick({what: 'green', speed: 4, x: 10, z: 20}), null);
  const r = v.shakeStick({what: 'cup', speed: 1.5, x: 10, z: 20}, {pinIn: true, from: {x: 0, z: 20}});
- assert.equal(r.surface, 'cup'); assert.deepEqual(r.shake, {amp: 3, hz: 3, life: 2.5});
+ assert.equal(r.surface, 'cup'); assert.deepEqual(r.shake, {amp: 4.5, hz: 3, life: 2.5});
  // From the -x side: tips toward +x.
  frame(v, .02); assert.ok(topOf(v.flagsticks[0].userData.pole).x > 10 + 1e-4);
 });
@@ -128,7 +133,7 @@ test('a second contact while it shakes restarts it at the larger amplitude', () 
  v.shakeStick({what: 'flagstick', speed: 8, x: 10, z: 19.97}, {pinIn: true});
  for (let i = 0; i < 12; i++) frame(v);
  const r = v.shakeStick({what: 'cup', speed: 1, x: 10.02, z: 20}, {pinIn: true});
- assert.equal(r.shake.amp, 6.4);
+ assert.equal(r.shake.amp, 9.6);
  assert.equal(v.stickShaking.age, 0);
 });
 

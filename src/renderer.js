@@ -8,7 +8,7 @@ import {polesFor,orderPoles,POLE_REACH,lampBudget} from './floodlights.js';
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {aimTarget,createShotEffects} from './shot-visuals.js';
-import {stickShake,restartShake,stickShakeAt,MOMENTS} from './shot-moments.js';
+import {stickShake,restartShake,stickLeanAt,MOMENTS} from './shot-moments.js';
 import {MARKS,SCAR_COLOUR} from './shot-marks.js';
 import {makeCameraFlight,holeEstablishingPose,FLIGHT_FLOOR,ARRIVE_HOLD} from './camera-tours.js';
 import {mapLayout,mapPoint,mapPosition,tilePlacement} from './course-map.js';
@@ -3893,8 +3893,10 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
  updateStickShake(dt){
   const s=this.stickShaking,a=s.stick;s.age+=dt;
   if(s.age>=s.plan.life||a.userData.lift||!a.visible||!this.flagsticks?.includes(a)){this.endStickShake();return;}
-  const deg=stickShakeAt(s.plan,s.age),q=this.shakeTurn??=new T.Quaternion(),axis=this.shakeAxis??=new T.Vector3(),foot=this.shakeFoot??=new T.Vector3(),hd=s.plan.heading,b=a.userData.base;
-  // About up x (the heading): a positive turn tips the top toward the heading.
+  // The lean (shot-moments stickLeanAt): `deg` toward `dir`, which goes round
+  // with MOMENTS.stickShake.round (part 2c), along the heading without.
+  const {deg,dir:hd}=stickLeanAt(s.plan,s.age),q=this.shakeTurn??=new T.Quaternion(),axis=this.shakeAxis??=new T.Vector3(),foot=this.shakeFoot??=new T.Vector3(),b=a.userData.base;
+  // About up x (the way): a positive turn tips the top toward it.
   q.setFromAxisAngle(axis.set(Math.cos(hd),0,-Math.sin(hd)),deg*Math.PI/180);foot.set(b.x,b.y,b.z);
   const {pole,cloth}=a.userData;
   for(const o of [pole,cloth])o.position.sub(foot).applyQuaternion(q).add(foot);

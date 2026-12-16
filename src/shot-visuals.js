@@ -73,7 +73,8 @@ export function createShotEffects(view){
  // grasses and the green from turfPalette (the rough toward its tint), the
  // wild grounds from groundTints (ground.js), the tee as the fairway. Made
  // when a moment first asks for it, then kept.
- const fullBio={...biomeOf(view.world.settings.biome),...bio2},tints=new Map(),soil=new T.Color(MOMENTS.soil);
+ // `straw`: the pale tint a landing puff's bits are mixed toward (part 2c).
+ const fullBio={...biomeOf(view.world.settings.biome),...bio2},tints=new Map(),soil=new T.Color(MOMENTS.soil),straw=new T.Color(MOMENTS.turfLand.straw);
  let turfs=null,wild=null;
  function tintOf(k){
   if(!tints.has(k)){let c;
@@ -89,7 +90,7 @@ export function createShotEffects(view){
  function colourFor(plan){
   if(plan.material==='water')return colours.water;
   const base=tintOf(plan.tint||'sand');
-  if(plan.material==='turf')return p=>asColour(bitColour(base,soil,p,plan.deep));
+  if(plan.material==='turf')return p=>asColour(bitColour(base,soil,p,plan.deep,straw));
   if(base===sandColour)return p=>colours.shades[p.shade]||colours.sand;
   return p=>asColour(shadeColour(base,p.shade));
  }
@@ -159,11 +160,12 @@ export function createShotEffects(view){
   return true;
  }
  // A moment, started at a world place: what it threw, for the lab. `at`: the
- // strike's place in the hole's frame and its aim, for a pelt.
+ // strike's place in the hole's frame and its aim, for a pelt. A plan's own
+ // `dot` and `seenPx` (a landing puff, part 2c) win over the material's.
  function fire(plan,origin,at=null){
   if(!plan)return null;
   const water=plan.material==='water',turf=plan.material==='turf';
-  startDots(dots,plan.grains,origin,water?DOT_METRES.water:turf?DOT_METRES.turf:DOT_METRES.sand,colourFor(plan),turf?MOMENTS.turfSeenPx:MOMENTS.seenPx);
+  startDots(dots,plan.grains,origin,plan.dot??(water?DOT_METRES.water:turf?DOT_METRES.turf:DOT_METRES.sand),colourFor(plan),plan.seenPx??(turf?MOMENTS.turfSeenPx:MOMENTS.seenPx));
   startDots(dusts,plan.dust,origin,DOT_METRES.dust,dustColour(plan));
   // Rings lie on the surface: a little above the water's drawn level, drawn
   // after it (renderOrder 2, as the fountains' rings).

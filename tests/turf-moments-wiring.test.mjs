@@ -155,6 +155,32 @@ test('a turf landing gets the hole\'s pin: a fairway landing puffs, the cup\'s o
  fx.clear();
 });
 
+test('part 2c: a grass landing\'s bits drawn larger than the divot\'s and lighter than the ground; the loose grounds keep the divot\'s size', () => {
+ // The camera a few metres off, so the far rule leaves each dot its own size.
+ const sizeOf = (fire, count) => {
+  const view = fakeView(); view.camera.position.set(0, 3, 15);
+  const fx = createShotEffects(view); fire(fx); fx.update(1 / 60, 0);
+  const e = dotsOf(fx).find(o => o.visible && o.geometry.drawRange.count === count);
+  assert.ok(e, `a burst of ${count}`);
+  return {size: e.material.size, col: e.geometry.attributes.color};
+ };
+ const land = sizeOf(fx => fx.contact({what: 'fairway', speed: 15, x: 0, y: 0, z: 20}), 25);
+ const divot = sizeOf(fx => fx.hit({x: 0, z: 20}, 0, 'fairway', 30, false, 'iron7'), 36);
+ const loose = sizeOf(fx => fx.contact({what: 'hardpan', speed: 15, x: 0, y: 0, z: 20}), 17);
+ assert.ok(Math.abs(land.size / divot.size - .15 / .11) < 1e-6, `${land.size} against ${divot.size}`);
+ assert.ok(Math.abs(loose.size - divot.size) < 1e-9, 'the loose grounds keep the turf dot');
+ // The divot's plain grass bits are the fairway's own colour; every landing
+ // bit is lighter than the darkest of those, and its plainest ones lighter
+ // than the fairway itself.
+ const sum = (c, i) => c.getX(i) + c.getY(i) + c.getZ(i), sums = c => Array.from({length: c.count}, (_, i) => sum(c, i)).filter(Number.isFinite);
+ const divotGrass = []; for (let i = 0; i < 36; i++) if (divot.col.getY(i) >= divot.col.getX(i)) divotGrass.push(sum(divot.col, i));
+ const ground = [...new Set(divotGrass.map(v => v.toFixed(5)))].map(Number).sort((a, b) => a - b)[1];
+ const lands = sums(land.col).slice(0, 25);
+ assert.ok(lands.every(v => v > ground * .8), 'none darker than the ground\'s dark shade');
+ assert.ok(lands.filter(v => v > ground).length >= 20, `most lighter than the ground (${lands.filter(v => v > ground).length} of 25)`);
+ assert.ok(lands.every(v => v < 2.7), 'none white');
+});
+
 test('Low and Phone: half the divot\'s bits, the pelt stays', () => {
  const fx = createShotEffects(fakeView({lightTier: () => true}));
  const d = fx.hit({x: 0, z: 20}, 0, 'tee', 30, false, 'gap');

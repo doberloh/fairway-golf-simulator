@@ -62,18 +62,37 @@ export const MOMENTS = {
  // PART 2a. A ball landing on grass (5 m/s or more): bits of that grass all
  // round, no dust. The deep grounds (rough, native, heather) throw `deepMore`
  // times as many, darker (the colour times `deepDark`).
+ // PART 2c, BOLDER (the owner's question q-p5-turf-look, option B): first
+ // 6 + 0.7 a m/s bits (8 to 28) at 0.8 to 4.5 m/s fading over 0.3 s, in the
+ // ground's own colour, 0.11 m across -- faint from 8 m, and from a wedge's
+ // own landing camera hardly there; at 0.15 s the slowest had already gone
+ // and most of the rest were fading. Now more bits, thrown faster (so higher
+ // and alive at 0.15 s), fading over their last `fade` s, `dot` metres across
+ // and never under `seenPx` pixels, each a 'puff' bit: its ground's colour
+ // mixed `strawMix` of the way to `straw` (a pale dry-grass tint: lighter,
+ // never white) in the shades of `puffShades` -- the deep grounds' no longer
+ // darkened by `deepDark` (it stays for their torn grass). Grass, the deep grounds and
+ // the green only; hardpan, pine straw and leaves keep the first look.
+ // (Tried first: '#e2dc9c' at .35, which from 8 m read as a cream cluster,
+ // sand rather than grass.)
  turfLand: {
-  minSpeed: 5, bitsBase: 6, bitsPerSpeed: .7, bitsMin: 8, bitsMax: 28,
-  upMin: 45, upMax: 80, speedMin: .8, speedShare: .14, speedMax: 4.5,
-  life: 1.1, fade: .3, deepMore: 1.25, deepDark: .6,
+  minSpeed: 5, bitsBase: 10, bitsPerSpeed: 1, bitsMin: 12, bitsMax: 40,
+  upMin: 45, upMax: 80, speedMin: 1.6, speedShare: .2, speedMax: 5.5,
+  life: 1.2, fade: .15, deepMore: 1.25, deepDark: .6,
+  dot: .15, seenPx: 7, straw: '#d8e29a', strawMix: .2,
  },
- // A ball landing on the green: a very small puff.
- greenLand: {bitsBase: 4, bitsPerSpeed: .25, bitsMin: 6, bitsMax: 10, speedMin: .6, speedShare: .08, speedMax: 2.2},
+ // The puff bits' shades: few dark, most the mixed colour, the rest lighter
+ // still (brightened, same hue, as grassShades).
+ puffShades: {darkShare: .15, sandShare: .5, dark: .8, light: 0, lightMul: 1.3, dust: .4},
+ // A ball landing on the green: a very small puff, still the smallest (first
+ // 4 + 0.25 a m/s bits, 6 to 10, at 0.6 to 2.2 m/s, the grass's 0.11 m).
+ greenLand: {bitsBase: 6, bitsPerSpeed: .3, bitsMin: 8, bitsMax: 14, speedMin: 1.3, speedShare: .1, speedMax: 3, dot: .13, seenPx: 6},
  // Hardpan, pine straw, leaves: the grass landing's bits in the ground's
  // tint and a small dust puff of it. `dustMix`: how far the dust goes toward
  // white (sand's own is `shades.dust`, .45, which on brown pine straw drew a
- // white blob from 8 m).
- looseLand: {dust: 4, dustMix: .12},
+ // white blob from 8 m). They keep part 2a's numbers (`bitsBase` to
+ // `fade`): they read already.
+ looseLand: {dust: 4, dustMix: .12, bitsBase: 6, bitsPerSpeed: .7, bitsMin: 8, bitsMax: 28, speedMin: .8, speedShare: .14, speedMax: 4.5, life: 1.1, fade: .3},
  // A green contact this near the pin (horizontally, metres) may be the cup's
  // own: no puff. cup.js runs from the ball's place one physics step (1/240 s)
  // before it reaches the hole, so that far out at the ball's speed, and hands
@@ -117,7 +136,16 @@ export const MOMENTS = {
  // (5 Hz for 1 s to 3 Hz for 2.5 s): on a real chip the camera is still far
  // back when the ball meets the stick and arrives 0.8 s later, when a 1 s
  // shake was over.
- stickShake: {amp: 2.4, perSpeed: .5, cap: 8, cupAmp: 3, hz: 3, life: 2.5, near: .5},
+ // `round` (part 2c, the owner's question q-p5-stick-sway, option A): the
+ // top goes ROUND its foot (stickLeanAt) instead of to and fro along the
+ // line from the ball to the pin -- a chip's camera behind the ball saw that
+ // end-on, and in stills of a real chip the sway could not be made out.
+ // False is the old to-and-fro (stickShakeAt). The amplitudes then raised
+ // half again (from 2.4, .5, 8, 3): on a real chip the camera arrives about
+ // 1.5 s after the contact, with a sixth of the lean left, and the stick's
+ // top on screen turned back and forth only unevenly under the camera's own
+ // drift.
+ stickShake: {amp: 3.6, perSpeed: .75, cap: 12, cupAmp: 4.5, hz: 3, life: 2.5, near: .5, round: true},
 };
 // The grounds. GRASS throws a landing puff and, struck with an iron, a divot;
 // DEEP a darker, larger puff and torn grass; LOOSE bits and dust (and LOOSE_STRIKE
@@ -176,8 +204,18 @@ export function shadeColour({r, g, b}, shade, table = MOMENTS.shades) {
 }
 // A turf bit's colour {r, g, b}: `ground` (the ground's own colour) or `soil`
 // by its tone, the deep grounds' ground darkened by `deepDark`, then its
-// shade in the grass's table.
-export function bitColour(ground, soil, {tone, shade} = {}, deep = false) {
+// shade in the grass's table. A 'puff' bit (a landing on grass, the deep
+// grounds or the green; part 2c) is the ground's own colour -- never
+// darkened, the deep grounds' too, since the puff is to be lighter than the
+// ground -- mixed turfLand.strawMix of the way to `straw` (turfLand.straw as
+// the caller draws colours: three's linear colour in shot-visuals), shaded
+// in puffShades; with no `straw` given, unmixed.
+export function bitColour(ground, soil, {tone, shade} = {}, deep = false, straw = null) {
+ if (tone === 'puff') {
+  const t = straw ? MOMENTS.turfLand.strawMix : 0;
+  const mixed = straw ? {r: lerp(ground.r, straw.r, t), g: lerp(ground.g, straw.g, t), b: lerp(ground.b, straw.b, t)} : ground;
+  return shadeColour(mixed, shade, MOMENTS.puffShades);
+ }
  const k = MOMENTS.turfLand.deepDark, base = tone === 'soil' ? soil : deep ? {r: ground.r * k, g: ground.g * k, b: ground.b * k} : ground;
  return shadeColour(base, shade, MOMENTS.grassShades);
 }
@@ -200,7 +238,7 @@ function dustOf(n, wind, rng) {
 
 // A bit of turf: its tone ('ground', the ground's own colour, or 'soil') then
 // its shade in the grass's table, one draw each, after its launch draws.
-const toned = (bit, tone, rng) => { bit.tone = tone; bit.shade = shadeOf(rng(), MOMENTS.grassShades); return bit; };
+const toned = (bit, tone, rng, table = MOMENTS.grassShades) => { bit.tone = tone; bit.shade = shadeOf(rng(), table); return bit; };
 // `n` bits in a fan of `fan` degrees about `heading`; `soilShare` of them soil.
 function fanBits(n, heading, m, rng, soilShare = 0) {
  const out = [];
@@ -293,14 +331,20 @@ export function contactMoment(contact, {tier = 'high', rng = Math.random, wind =
   const m = MOMENTS.turfLand;
   if (!pin || speed < m.minSpeed) return null;
   if (green && Math.hypot((contact.x ?? 0) - pin.x, (contact.z ?? 0) - pin.z) < MOMENTS.cupNear) return null;
-  const g = green ? MOMENTS.greenLand : m;
+  // The green's own counts and speeds; the loose grounds part 2a's; grass and
+  // the deep grounds turfLand's. Only the loose grounds' bits keep the
+  // ground's own tone; the rest are 'puff' bits (bitColour), drawn `dot`
+  // metres across, never under `seenPx` pixels.
+  const g = green ? MOMENTS.greenLand : loose ? MOMENTS.looseLand : m, life = loose ? g.life : m.life, fade = loose ? g.fade : m.fade;
   let n = clamp(Math.round(g.bitsBase + speed * g.bitsPerSpeed), g.bitsMin, g.bitsMax);
   if (deep) n = Math.round(n * m.deepMore);
   n = half(n, tier);
   const top = Math.min(g.speedMax, g.speedMin + speed * g.speedShare), grains = [];
-  for (let i = 0; i < n; i++) grains.push(toned(launched(rng() * Math.PI * 2, lerp(m.upMin, m.upMax, rng()), lerp(g.speedMin, top, rng()), m.life, m.fade), 'ground', rng));
+  for (let i = 0; i < n; i++) grains.push(toned(launched(rng() * Math.PI * 2, lerp(m.upMin, m.upMax, rng()), lerp(g.speedMin, top, rng()), life, fade), loose ? 'ground' : 'puff', rng, loose ? MOMENTS.grassShades : MOMENTS.puffShades));
   const dust = loose ? dustOf(half(MOMENTS.looseLand.dust, tier), wind, rng) : [];
-  return {kind: 'turf-land', material: 'turf', tint: what, surface: what, deep, grains, dust, rings: [], pelt: null, life: lifeOf(grains, dust, [])};
+  const plan = {kind: 'turf-land', material: 'turf', tint: what, surface: what, deep, grains, dust, rings: [], pelt: null, life: lifeOf(grains, dust, [])};
+  if (!loose) Object.assign(plan, {dot: g.dot, seenPx: g.seenPx});
+  return plan;
  }
  if (what === 'water') {
   if (speed >= MOMENTS.splash.minSpeed) {
@@ -340,7 +384,7 @@ export function stickShake(contact, {pinIn = false, pin = null, from = null} = {
   if (Math.hypot(dx, dz) > 1e-3) heading = Math.atan2(dx, dz);
   else if (from && Math.hypot(pin.x - from.x, pin.z - from.z) > 1e-3) heading = Math.atan2(pin.x - from.x, pin.z - from.z);
  }
- return {amp, hz: m.hz, life: m.life, heading};
+ return {amp, hz: m.hz, life: m.life, heading, round: !!m.round};
 }
 // A second contact while the stick still shakes: the new one's shake, started
 // again, at the larger of the two amplitudes (never their sum).
@@ -356,6 +400,20 @@ export function stickShakeAt(shake, age) {
  if (!shake || !(age > 0) || age >= shake.life) return 0;
  const u = 1 - age / shake.life;
  return shake.amp * u * u * Math.sin(2 * Math.PI * shake.hz * age);
+}
+// THE STICK'S LEAN at `age`: {deg, dir} -- tipped `deg` degrees toward the
+// way `dir` (radians, x = sin, z = cos). The old to-and-fro (`round` false):
+// stickShakeAt along the heading. ROUND (part 2c): the way turns at `hz`
+// turns a second, starting along the heading, so the top traces a circle
+// about the upright under the same envelope (u squared, nothing at `life`),
+// and from any side the lean seen swings left and right at `hz`. Its first
+// quarter turn the lean grows as the old one did (amp u^2 sin), so the stick
+// starts from upright, toward the heading, and never jumps.
+export function stickLeanAt(shake, age) {
+ if (!shake || !(age > 0) || age >= shake.life) return {deg: 0, dir: shake?.heading ?? 0};
+ if (!shake.round) return {deg: stickShakeAt(shake, age), dir: shake.heading};
+ const u = 1 - age / shake.life, w = 2 * Math.PI * shake.hz * age;
+ return {deg: shake.amp * u * u * (w < Math.PI / 2 ? Math.sin(w) : 1), dir: shake.heading + w};
 }
 
 // How long the whole moment plays: its longest-lived part.

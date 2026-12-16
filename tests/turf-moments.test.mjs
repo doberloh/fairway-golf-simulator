@@ -18,50 +18,69 @@ const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} vs ${b}`)
 const PIN = {x: 0, z: 100};
 const land = (what, speed, o = {}) => contactMoment({what, speed, x: 5, z: 80, ...o.at}, {rng: mid, pin: PIN, ...o});
 
-test('a grass landing: 5 m/s or more, clamp(6 + 0.7 x speed, 8, 28) bits all round, no dust, only with the pin given', () => {
+test('a grass landing: 5 m/s or more, clamp(10 + 1 x speed, 12, 40) bits all round, no dust, only with the pin given', () => {
  for (const what of GRASS) {
   assert.equal(contactMoment({what, speed: 30, x: 5, z: 80}), null, `${what} with no pin: nothing (the cup cannot be ruled out)`);
   assert.equal(land(what, 4.99), null);
   const m = land(what, 10);
   assert.equal(m.kind, 'turf-land'); assert.equal(m.surface, what); assert.equal(m.tint, what);
-  assert.equal(m.deep, false); assert.equal(m.dust.length, 0); assert.equal(m.pelt, null); assert.equal(m.grains.length, 13);
+  assert.equal(m.deep, false); assert.equal(m.dust.length, 0); assert.equal(m.pelt, null); assert.equal(m.grains.length, 20);
+  // Part 2c: drawn larger than the divot's bits (shot-visuals DOT_METRES.turf, 0.11 m).
+  assert.equal(m.dot, .15); assert.equal(m.seenPx, 7);
  }
- for (const [speed, n] of [[5, 10], [2.9, null], [3, null], [1, null], [40, 28], [60, 28]]) {
+ for (const [speed, n] of [[5, 15], [2.9, null], [3, null], [1, null], [30, 40], [60, 40]]) {
   const m = land('fairway', speed);
   assert.equal(m ? m.grains.length : null, n, `speed ${speed}`);
  }
- // The clamp's lower end, 8: above the 5 m/s threshold the formula already
- // gives 10, so it is held as written rather than reached.
- assert.equal(MOMENTS.turfLand.bitsMin, 8);
+ // The clamp's lower end, 12: above the 5 m/s threshold the formula already
+ // gives 15, so it is held as written rather than reached.
+ assert.equal(MOMENTS.turfLand.bitsMin, 12);
 });
 
-test('a grass landing\'s bits: 45 to 80 degrees up, 0.8 to min(4.5, 0.8 + 0.14 x speed) m/s, 1.1 s at most, the ground\'s own tone', () => {
+test('a grass landing\'s bits: 45 to 80 degrees up, 1.6 to min(5.5, 1.6 + 0.2 x speed) m/s, 1.2 s at most, fading over 0.15 s, puff bits', () => {
  const lo = land('fairway', 10, {rng: low}).grains[0];
- near(upOf(lo), 45, 1e-6); near(speedOf(lo), .8, 1e-9);
+ near(upOf(lo), 45, 1e-6); near(speedOf(lo), 1.6, 1e-9);
  const hi = land('fairway', 10, {rng: top}).grains[0];
- near(upOf(hi), 80, 1e-6); near(speedOf(hi), .8 + 10 * .14, 1e-6);
- near(speedOf(land('fairway', 40, {rng: top}).grains[0]), 4.5, 1e-6);
- for (const g of land('fairway', 40, {rng: top}).grains) { assert.ok(g.life <= 1.1); assert.equal(g.tone, 'ground'); assert.ok(g.shade); }
+ near(upOf(hi), 80, 1e-6); near(speedOf(hi), 1.6 + 10 * .2, 1e-6);
+ near(speedOf(land('fairway', 40, {rng: top}).grains[0]), 5.5, 1e-6);
+ for (const g of land('fairway', 40, {rng: top}).grains) { assert.ok(g.life <= 1.2); assert.equal(g.fade, .15); assert.equal(g.tone, 'puff'); assert.ok(g.shade); }
+ // Why (part 2c): at 0.15 s after the lab's 15 m/s landing, with the bits
+ // at the middle of their draws, every bit is still in the air and whole.
+ const mids = land('fairway', 15).grains;
+ for (const g of mids) { assert.ok(g.life > .3, `alive past 0.15 s with its fade (${g.life})`); }
+ // The slowest, lowest bit (the floor of both draws) is still alive at 0.15 s.
+ assert.ok(land('fairway', 15, {rng: low}).grains[0].life > .15);
 });
 
-test('rough, native and heather: a quarter more bits, darker; the green a very small puff of 6 to 10', () => {
+test('rough, native and heather: a quarter more bits (part 2c: no longer darker); the green a very small puff of 8 to 14, the smallest', () => {
  for (const what of DEEP) {
   const m = land(what, 10);
-  assert.equal(m.deep, true); assert.equal(m.grains.length, Math.round(13 * 1.25));
+  assert.equal(m.deep, true); assert.equal(m.grains.length, 25); assert.equal(m.dot, .15);
  }
- assert.equal(land('rough', 40).grains.length, 35);
- assert.equal(land('green', 5).grains.length, 6);
- assert.equal(land('green', 20).grains.length, 9);
- assert.equal(land('green', 40).grains.length, 10);
- near(speedOf(land('green', 40, {rng: top}).grains[0]), 2.2, 1e-6);
+ assert.equal(land('rough', 40).grains.length, 50);
+ assert.equal(land('green', 5).grains.length, 8);
+ assert.equal(land('green', 20).grains.length, 12);
+ assert.equal(land('green', 40).grains.length, 14);
+ near(speedOf(land('green', 40, {rng: top}).grains[0]), 3, 1e-6);
+ near(speedOf(land('green', 40, {rng: low}).grains[0]), 1.3, 1e-9);
  assert.equal(land('green', 4.9), null);
+ // Still the smallest of the grass puffs: fewer, slower, smaller bits.
+ const g = MOMENTS.greenLand, f = MOMENTS.turfLand;
+ for (const k of ['bitsBase', 'bitsPerSpeed', 'bitsMin', 'bitsMax', 'speedMin', 'speedShare', 'speedMax', 'dot', 'seenPx']) assert.ok(g[k] < f[k], k);
+ assert.equal(land('green', 15).dot, .13);
+ assert.ok(land('green', 15).grains.every(b => b.tone === 'puff'));
 });
 
-test('hardpan, pine straw and leaves: the grass landing\'s bits in their tint and a small dust puff', () => {
+test('hardpan, pine straw and leaves: part 2a\'s bits in their own tint and a small dust puff, not the puff\'s', () => {
  for (const what of LOOSE) {
   const m = land(what, 10);
   assert.equal(m.kind, 'turf-land'); assert.equal(m.tint, what); assert.equal(m.grains.length, 13); assert.equal(m.dust.length, 4);
   for (const d of m.dust) assert.ok(d.floats);
+  assert.equal(m.dot, undefined); assert.equal(m.seenPx, undefined);
+  for (const g of m.grains) { assert.equal(g.tone, 'ground'); assert.ok(g.life <= 1.1); assert.equal(g.fade, .3); }
+  near(speedOf(land(what, 10, {rng: low}).grains[0]), .8, 1e-9);
+  near(speedOf(land(what, 40, {rng: top}).grains[0]), 4.5, 1e-6);
+  assert.equal(land(what, 40).grains.length, 28);
  }
 });
 
@@ -200,9 +219,9 @@ test('Low and Phone: half the bits and dust (rounded up); the pelt stays', () =>
   assert.equal(strikeMoment({lie: 'rough', speed: 30, club: 'iron7'}, {tier, rng: mid}).grains.length, 20);
   const l = strikeMoment({lie: 'hardpan', speed: 30, club: 'iron7'}, {tier, rng: mid});
   assert.equal(l.grains.length, 12); assert.equal(l.dust.length, 3);
-  assert.equal(land('fairway', 10, {tier}).grains.length, 7);
-  assert.equal(land('rough', 10, {tier}).grains.length, 8);
-  assert.equal(land('green', 5, {tier}).grains.length, 3);
+  assert.equal(land('fairway', 10, {tier}).grains.length, 10);
+  assert.equal(land('rough', 10, {tier}).grains.length, 13);
+  assert.equal(land('green', 5, {tier}).grains.length, 4);
   assert.equal(land('hardpan', 10, {tier}).dust.length, 2);
  }
  for (const tier of ['medium', 'high', 'ultra']) assert.equal(strikeMoment({lie: 'fairway', speed: 30, club: 'iron7'}, {tier, rng: mid}).grains.length, 36);
@@ -224,4 +243,27 @@ test('a bit\'s colour: the ground\'s own or the soil, the deep grounds darker, g
  // The grass table's shares; sand's own are untouched (part 1).
  assert.equal(shadeOf(.34, MOMENTS.grassShades), 'dark'); assert.equal(shadeOf(.74, MOMENTS.grassShades), 'sand'); assert.equal(shadeOf(.76, MOMENTS.grassShades), 'light');
  near(shadeColour({r: .8, g: .6, b: .4}, 'light').r, .9);
+});
+
+test('a landing puff\'s colour (part 2c): the ground mixed 0.2 of the way to a pale straw, then the puff\'s shades; lighter, never white', () => {
+ const grass = {r: .1, g: .3, b: .05}, soil = {r: .2, g: .15, b: .08}, straw = {r: .69, g: .76, b: .32};
+ assert.equal(MOMENTS.turfLand.straw, '#d8e29a'); assert.equal(MOMENTS.turfLand.strawMix, .2);
+ const k = MOMENTS.turfLand.strawMix;
+ const own = bitColour(grass, soil, {tone: 'puff', shade: 'sand'}, false, straw);
+ near(own.r, .1 + (.69 - .1) * k); near(own.g, .3 + (.76 - .3) * k); near(own.b, .05 + (.32 - .05) * k);
+ // The deep grounds' puff is NOT darkened: the same as any ground's.
+ assert.deepEqual(bitColour(grass, soil, {tone: 'puff', shade: 'sand'}, true, straw), own);
+ // Every shade of it lighter than the ground in every channel, and none white.
+ for (const shade of ['dark', 'sand', 'light']) for (const d of [false, true]) {
+  const c = bitColour(grass, soil, {tone: 'puff', shade}, d, straw);
+  for (const ch of ['r', 'g', 'b']) { assert.ok(c[ch] > grass[ch], `${shade} ${d ? 'deep' : ''} ${ch}`); assert.ok(c[ch] < .95, `${shade} ${ch} not white`); }
+ }
+ // The puff's shades: few dark.
+ const s = MOMENTS.puffShades;
+ assert.equal(shadeOf(.14, s), 'dark'); assert.equal(shadeOf(.64, s), 'sand'); assert.equal(shadeOf(.66, s), 'light');
+ near(bitColour(grass, soil, {tone: 'puff', shade: 'dark'}, false, straw).g, own.g * .8);
+ // With no straw given: unmixed, the puff's shades only.
+ assert.deepEqual(bitColour(grass, soil, {tone: 'puff', shade: 'sand'}), grass);
+ // The divot's and loose ground's bits are not touched.
+ assert.deepEqual(bitColour(grass, soil, {tone: 'ground', shade: 'sand'}, false, straw), grass);
 });
