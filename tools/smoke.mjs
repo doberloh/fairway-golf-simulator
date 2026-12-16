@@ -1312,8 +1312,8 @@ const JOURNEYS = [
    });
    // PART 2's MOMENTS (Fairway 1.0, piece 5, part 2): a ball landing on
    // fairway, rough and green (`turf-land`, a puff the colour of the ground
-   // there), an iron's divot on the fairway, and -- reserved for the part's
-   // later steps -- a pitch mark and marks laid on the green (`lab.layMarks`)
+   // there), an iron's divot on the fairway, a pitch mark on the green and a
+   // dozen marks laid through the ledger (part 2b: `lab.layMarks`)
    // and the cup's own moment (`cup-drop`). The ground is found on the Surprise
    // course by Sim drop's own reading (the drop bar's summary names the
    // surface under the candidate ball), along the line from the ball to the

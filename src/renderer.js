@@ -9,6 +9,7 @@ import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {aimTarget,createShotEffects} from './shot-visuals.js';
 import {stickShake,restartShake,stickShakeAt,MOMENTS} from './shot-moments.js';
+import {MARKS,SCAR_COLOUR} from './shot-marks.js';
 import {makeCameraFlight,holeEstablishingPose,FLIGHT_FLOOR,ARRIVE_HOLD} from './camera-tours.js';
 import {mapLayout,mapPoint,mapPosition,tilePlacement} from './course-map.js';
 import {GROUNDS} from './grounds.js';
@@ -1350,7 +1351,7 @@ export class GolfView{
    // point too (it used to hide them; see `takeDueProbes`).
    this.probeDue=this.group.children.length;
    this.setReflections(this.waterReflectsCourse!==false);}
-  addVegetation(this);addHomes(this);this.addPaths(this.world);this.addMarkings(this.world);this.addWaterworks(this.world);this.addStory(this.world);this.life=this.addLife(this.world);this.addBuildings(this.world);this.addSeaStacks(this.world);this.addBackdrop(this.world);this.addWear(this.world);
+  addVegetation(this);addHomes(this);this.addPaths(this.world);this.addMarkings(this.world);this.addWaterworks(this.world);this.addStory(this.world);this.life=this.addLife(this.world);this.addBuildings(this.world);this.addSeaStacks(this.world);this.addBackdrop(this.world);this.addWear(this.world);this.addMarks(palette);
   // TREES IN STILL WATER (water-mirror.js; the far-landscape goal): on the
   // tiers that draw it (graphics.js `mirrorTwins`), Cartoon only.
   if(this.waterBodies.length&&this.quality.mirrorTwins&&this.style==='cartoon'){
@@ -2860,6 +2861,43 @@ export class GolfView{
   mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
   this.group.add(mesh);this.resources.push(g,mat);
  }
+ // THE MARKS THAT STAY FOR THE HOLE (piece 5, part 2b; shot-marks.js): a
+ // divot's scar and a pitch mark on a green, two instanced meshes of flat
+ // discs on the wear's pattern -- the props' toon material with the wear's
+ // polygon offset, a shadow taken, none cast, no instance colour, no map --
+ // so both are one program (the wear's own where a course has wear). Built
+ // empty and HIDDEN (count 0 and visible=false: nothing drawn or culled while
+ // a hole has none); a one-instance stand-in far below the ground has the
+ // program built behind the loading screen, wear or none. The matrices are
+ // written by setMarks only, never in the frame loop.
+ addMarks(palette){
+  const g=new T.CircleGeometry(1,12);g.rotateX(-Math.PI/2);
+  const opts={polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3};
+  const scarMat=this.surfaceMaterial(SCAR_COLOUR,opts),pitchMat=this.surfaceMaterial(new T.Color(palette?.green||'#86b35c').multiplyScalar(MARKS.pitchDark),opts);
+  const mesh=(mat,name,n)=>{const m=new T.InstancedMesh(g,mat,n);m.name=name;m.count=0;m.visible=false;m.receiveShadow=true;m.castShadow=false;m.userData.noCull=true;m.userData.noSunMask=true;this.group.add(m);return m;};
+  this.markMeshes={scar:mesh(scarMat,'scar marks',MARKS.cap),pitch:mesh(pitchMat,'pitch marks',MARKS.cap)};
+  const s=mesh(scarMat,'marks stand-in',1);s.count=1;s.frustumCulled=false;s.setMatrixAt(0,new T.Matrix4().makeTranslation(0,-1e4,0));s.instanceMatrix.needsUpdate=true;this.standIns.push(s);
+  this.resources.push(g,scarMat,pitchMat);
+ }
+ // The hole's marks (shot-marks.js, the hole's own frame) drawn on world
+ // hole `holeIndex`: each tilted to the ground's slope there (the course's
+ // height either side), its long axis along its turn, MARKS.lift above the
+ // ground. Past the meshes' room the rest wait (the ledger caps them first).
+ // Returns the counts drawn.
+ setMarks(list=[],holeIndex=0){
+  const M=this.markMeshes,w=this.world,h=w?.holes?.[holeIndex];if(!M)return {scars:0,pitch:0};
+  const m4=new T.Matrix4(),q=new T.Quaternion(),tilt=new T.Quaternion(),yaw=new T.Quaternion(),up=new T.Vector3(0,1,0),n=new T.Vector3(),pos=new T.Vector3(),sc=new T.Vector3(),at={scar:0,pitch:0},e=.12;
+  if(h)for(const k of list){const mesh=M[k.kind];if(!mesh||at[k.kind]>=mesh.instanceMatrix.count)continue;
+   const p=h.toWorld(k),f=h.toWorld({x:k.x+Math.sin(k.rot),z:k.z+Math.cos(k.rot)});
+   n.set(w.height(p.x-e,p.z)-w.height(p.x+e,p.z),2*e,w.height(p.x,p.z-e)-w.height(p.x,p.z+e)).normalize();
+   yaw.setFromAxisAngle(up,Math.atan2(-(f.z-p.z),f.x-p.x));tilt.setFromUnitVectors(up,n);q.multiplyQuaternions(tilt,yaw);
+   pos.set(p.x,w.height(p.x,p.z)+MARKS.lift,p.z);sc.set(k.len/2,1,k.w/2);
+   mesh.setMatrixAt(at[k.kind]++,m4.compose(pos,q,sc));}
+  for(const [kind,mesh] of Object.entries(M)){mesh.count=at[kind];mesh.visible=at[kind]>0;mesh.instanceMatrix.needsUpdate=true;if(at[kind])mesh.computeBoundingSphere();}
+  return {scars:at.scar,pitch:at.pitch};
+ }
+ // What is drawn now: the lab's `marks()`.
+ marksDrawn(){const M=this.markMeshes;return {scars:M?.scar.visible?M.scar.count:0,pitch:M?.pitch.visible?M.pitch.count:0};}
  // THE PAR 3 TEES' MARKERS (short-tees.js; piece 6, part 3, step 5; the owner, 9 December 2026:
  // "A: Markers only, on mown ground (nothing shows when off)"). Drawn only for a round with them
  // on: a pair at each hole's par 3 place, squared to the green, SHORT_MARKER_HALF m either side of

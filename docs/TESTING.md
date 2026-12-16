@@ -1201,6 +1201,39 @@ the courses several suites share, and builds many at once on worker threads
   view -- the pole and cloth turned about the foot toward the heading,
   exactly upright after, the cloth's vertices untouched, a lifted, hidden or
   removed stick ending it, a far contact shaking nothing, a restart.
+  **The marks that stay for the hole** (piece 5 part 2b): `shot-marks` (9
+  tests) holds shot-marks.js -- the numbers (a scar 0.11 by 0.22 m of
+  `MOMENTS.soil`, a pitch mark from 9 m/s, 24 of each, 4 mm up); scars only
+  from the strike's `divot` (not torn turf, loose ground, sand or nothing),
+  just past the ball along the aim; pitch marks only on the green, at speed,
+  never within `MOMENTS.cupNear` of the pin, never a 'cup' contact, the
+  made-up drop or a putt; the seeded turn and size the same every run and
+  without Math.random; a whole shot's pitch marks by contact index, the
+  walk's own ids; the ledger -- one mark an id (a finish after the walk, a
+  second machine), an earlier hole's add refused, scramble teammates two
+  marks, 24 a kind oldest first, the same hole kept and the next one
+  cleared, a mulligan's shot removed and laid again, a new round another
+  hole, the range none. `shot-marks-wiring` (6 tests): main.js lays the scar
+  at the strike, pitch marks in the walk (not a replay) and from the result
+  at the finish before the online guest's return, none on the range or in a
+  challenge; clears in `loadCourse` and never in the view's `setHole`; the
+  mulligan's removal keyed from the round put back; the graphics rebuild
+  draws them again; the lab's `pitch-mark`, `layMarks` and `marks` (text);
+  renderer.js builds them at every course, and only addMarks, setMarks and
+  marksDrawn touch the meshes (text); and GolfView's own `addMarks` and
+  `setMarks` on a stand-in view -- two instanced meshes and a stand-in, one
+  geometry and the same toon options (the stand-in on the scar's material;
+  two materials because the two colours are not instance colours), hidden
+  and count 0 when empty, a mark on a sloping world at its place, lifted 4 mm
+  and its up the ground's normal, its long axis along its turn, room for 24.
+  `no-late-shaders` fires `pitch-mark` and `lab.layMarks(12)` (above); a
+  world with no wear (the range: every generated course has some, by the
+  code and five generated) was proved by hand on the capture build
+  (RESEARCH, *the marks that stay*). Marks from real struck shots (a
+  driver, a 7 iron, a wedge onto the green, a skipped flight, a mulligan, a
+  putt, replays, the move to the next hole, the range) were run once by hand
+  on a capture build and their counts read (RESEARCH, the same section);
+  no automated journey strikes a shot and counts its marks.
   The kit is on no screen yet; the round screen is (in play, off a phone), and
   the smoke journeys reach the top bar's controls through `t.chrome()` /
   `t.menuItem()`, which open the Esc list where the round screen hides the bar

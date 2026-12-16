@@ -28,7 +28,7 @@
 //   turf-real   part 2's real shots from the game's own camera: a 7 iron from
 //               the fairway (the strike, 0 to 2 s), a wedge landing on the green
 //               and a wedge landing on the fairway (around the landing).
-//   marks       RESERVED kinds (part 2's later steps): a `pitch-mark` strip on
+//   marks       The marks that stay (built in part 2b): a `pitch-mark` strip on
 //               the green with a frame 5 s after it is made, a close view of a
 //               ball lying on and beside the mark, a frame of the mark's place
 //               after the group goes to the next tee (`lab.hole`), the counts
@@ -76,7 +76,7 @@
 // A BUILD WITHOUT THE MOMENTS (no `lab.moment`, the game before part 1) is
 // said so and the run carries on: the same views at the same times with
 // nothing fired, and the same real shots, are the "before" of part 1. A KIND
-// THE BUILD DOES NOT HAVE (part 2's and the reserved kinds: `lab.moment(kind)`
+// THE BUILD DOES NOT HAVE (part 2's kinds on an older build: `lab.moment(kind)`
 // answers null, or no `lab.moment` at all) is one printed line and skipped;
 // so is `lab.marks` missing. A part 1 kind answering null is an error.
 //
@@ -735,7 +735,7 @@ try {
   await close('divot', s, `afternoon ${clock}`, {note: {spot: 'fairway'}, times: DIVOT_TIMES});
   await far('divot', s, s.far, `afternoon ${clock}`, {note: {spot: 'fairway'}, times: DIVOT_TIMES});
  }
- // RESERVED: the pitch mark and its life, and the cup's own moment.
+ // The pitch mark and its life (part 2b), and the cup's own moment.
  if (ONLY.includes('marks')) {
   const g = TURF.spots.green;
   const hasMarks = await page.evaluate(() => typeof window.lab.marks === 'function');

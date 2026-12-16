@@ -194,7 +194,8 @@ frozen copy (no capture build). Give `--out` (the default folder is part 1's).
   finishes on the green or fringe); a wedge aimed on the map at fairway 85 m
   ahead (until it finishes on fairway or semi). A last miss is named
   `-MISSED`. `--clips` adds a 5 s clip of each.
-- **`marks`** (reserved for the part's later steps): `pitch-mark` on the green
+- **`marks`** (built since part 2b; `lab.markList()` gives where each mark is,
+  for a capture that wants to look at one): `pitch-mark` on the green
   spot with frames to 5 s, a ball dropped on and beside the mark seen from
   2 m, the mark's place after `lab.hole` takes the group to the next tee, the
   counts from `lab.marks()` at each; `cup-drop` at the pin from 3 m (the

@@ -35750,8 +35750,8 @@ degrees up at 0.8 to min(4.5, 0.8 + speed x 0.14) m/s, until back at the
 ground, 1.1 s at most, fading over the last 0.3 s; no dust. Rough, native and
 heather: 1.25 times the bits (rounded), the colour times 0.6 (the brief said
 "darker"; 0.72 read pale in the first pictures). The green: clamp(4 + speed x
-0.25, 6, 10) bits at 0.6 to min(2.2, 0.6 + speed x 0.08) m/s; no mark (marks
-are part 2b). Hardpan, pine straw and leaves: the grass numbers in the
+0.25, 6, 10) bits at 0.6 to min(2.2, 0.6 + speed x 0.08) m/s; the pitch mark
+it may leave is part 2b's (*The shot's moments: the marks that stay*). Hardpan, pine straw and leaves: the grass numbers in the
 ground's tint plus 4 dust dots (the sand blast's dust, but only 12% of the
 way to white, `looseLand.dustMix`: at sand's 45% the session saw a white blob
 on brown pine straw from 8 m, 0.15 and 0.30 s after the landing). Sandy waste: the sand
@@ -35896,7 +35896,8 @@ doubled. Two: on a real chip that struck the stick at 2.49 m/s, the game's
 camera was still at the ball, the stick about 150 pixels tall and half
 behind the tracer, when the ball met it, and arrived at the stick 0.8 s
 later, when a 1 s shake was over; hence 3 Hz for 2.5 s, which leaves almost
-half the lean when the camera arrives.) A second contact while it shakes
+half the lean when the camera arrives -- though from behind the ball it
+still cannot be made out, below.) A second contact while it shakes
 restarts it at the larger of the two amplitudes, never their sum. A stick
 within 0.5 m of the contact is the one it met (another hole's stick too). The
 `'cup'` contact main.js `soundsOf` makes up for a ball too gentle to make one
@@ -35921,7 +35922,7 @@ to 20 pixels across at 1600x900), and stand upright at 1.00 s (frames 0.05,
 builder thought the tip at 0.15 s larger than at 0.05 s; measured by the
 session on the frames it is the same 10 pixels each way, as the curve says.
 
-**Seen by the session on a real shot** (15 December, a capture build of the
+**A real shot: the shake plays, and cannot be made out** (15 December, a capture build of the
 same source, `tools/capture/build-hooked.mjs`, because the built game does
 not expose a flight's contacts; `tools/capture/moments.mjs --only cup --cups
 chip-stick-in`, struck by launch numbers: 8 m/s, 24 degrees up, 0.39 degrees
@@ -35929,11 +35930,18 @@ across, from the fringe 6.8 m out, the stick in). The ball met the stick
 1.171 s after the strike at 2.49 m/s (a 3.64 degree shake) and stopped 1.19 m
 past. From the game's own camera: at the contact the view is still from
 behind the ball and nothing can be seen of the shake; the camera reaches the
-foot of the stick about 0.8 s later, and between the frames 0.93 and 1.08 s
-after the contact the stick's lean changes by about 2.4 degrees (19 pixels
-over the 460 pixels of stick in view), which is the wobble the curve gives
-there. So it shows as a slow sway of the stick once the camera is there.
-NOT SEEN: a ball holing out with the stick in (the search met the stick
+foot of the stick about 0.8 s later, while the tool reads the shake as still
+playing. It cannot be made out in the frames: the top of the stick stands 28,
+47, 60 and 75 pixels left of its foot at 0.93, 1.08, 1.23 and 1.38 s after
+the contact, a steady drift as the camera swings round, where a 3 Hz wobble
+would reverse every 0.17 s. The cause is the shake's heading: from the
+contact to the pin, which a camera behind the ball sees almost end-on (the
+3 m view the amplitude was tuned on is side-on, the best case). The commit
+that added the shake (2e36fa06) said here that the first two of those frames
+showed it; that was the camera, corrected in the next commit. Open, the
+owner's (the work page, `q-p5-stick-sway`): a wobble that goes round, so it
+shows from every side. NOT SEEN: the shake on any real shot from the game's
+own camera; a ball holing out with the stick in (the search met the stick
 before it found a holed chip, and stops at the first); the shake as a moving
 picture (no clip was made of it); a replay; an online shot. Frame rate: the
 shake itself not measured (two objects turned for 2.5 s).
@@ -35965,3 +35973,132 @@ within 2 m of the cup (`PUTT_STOP`, camera.js line 270; renderer.js
 8.5 m (read from camera.js, not captured: no longer green putt was run).
 Not changed: how close a putt on the green should be watched from is a
 camera design choice, not a few lines.
+
+## The shot's moments: the marks that stay (15 December 2026, the fairway-1-0 branch, piece 5 part 2b)
+
+The owner, 15 December 2026: "A: For the hole: they go when the group moves
+to the next tee". A divot's scar and a green's pitch mark
+(`src/shot-marks.js`, table `MARKS`; drawn by renderer.js `addMarks` and
+`setMarks`). No outside source was used: **every number below is PLACED**,
+the session's design and the builder's tuning from pictures. Not yet seen by
+the owner. No sound.
+
+**The rules.** A scar where the strike's moment is the `divot` (an iron or
+wedge from fairway, tee, fringe or semi at 20 m/s or more, shot-moments
+`strikeMoment`): 0.11 m across by 0.22 m along the aim, its centre 0.07 m
+past the ball, turned up to 6 degrees off the aim and sized up to 15% either
+way by a seed of its id. A pitch mark where a flight contact on the GREEN is
+9 m/s or more and at least `MOMENTS.cupNear` (0.26 m) from the pin, never a
+'cup' contact, the made-up drop or a putt: 0.07 by 0.08 m (first 0.06 by
+0.075; moved because from the putt's own camera, about 6.5 m behind the
+ball, it was a 4 or 5 pixel speck), any turn, 15% size either way. At most 24
+of each on a hole, the oldest going first. Drawn 0.004 m above the ground
+with the wear's polygon offset (-3, -3): under the 0.02135 m ball's radius,
+so a ball lying on one never shows a slice. Colours: the scar `MOMENTS.soil`
+(#6a5638, the wear's), the pitch mark the landscape's green (`turfPalette`)
+times 0.62. Each disc is tilted to the ground's normal from the course's
+height 0.12 m either side.
+
+**When they go.** At a change of the round or its hole (main.js
+`loadCourse`), never at the view's `setHole`; a mulligan takes its shot's
+marks back; a replay, the range and a challenge lay none (a challenge's
+balls leave `round.stroke` where it was, so they would share ids). Not saved,
+not sent: a reload mid-hole starts it clean.
+
+**What was run and seen** (Redwood Coast, seed overhaul, hole 1, the built
+`dist/`; pictures in `bench/shots/p5-part2b/builder/`, local).
+`tools/capture/moments.mjs --only marks` (round 1, Ultra, 4:11 PM): the pitch
+mark from 8 m is a dark speck beside the pin; from 2 m a dark oval beside
+the ball, reading much like a ball's shadow; with the ball on it only a thin
+dark rim shows round the ball, no slice; after `lab.hole` to the next tee
+and back, gone (`lab.marks()` 0 and 0). A scratch script (rounds 2 and 5,
+Ultra, Low and Phone, 3 PM and floodlit 10 PM): a pitch mark from 3 m is a
+clear dark oval; from the putting camera the marks are small specks (one
+under the aim line is hidden by it); a scar from 5 m is a small brown oval,
+from 1.2 m a clear one along its aim; on the steepest scar found (a rise of
+0.10 to 0.14 m over 1 m) seen from 1.5 m to its side at 0.35 m eye height
+it lies on the slope, neither floating nor cut; a ball 3 cm off a pitch
+mark's centre and one on it show no slice on any tier; under the floodlights
+both read, the pitch mark lighter with the lit green. Low and Phone look as
+Ultra; in a tree's shade a scar is barely seen. `--only turf-real` (round 4,
+Ultra): from the shot's own camera after a real 7 iron, where the scar
+would be is covered by the strike ring, the tracer's foot and the divot's
+bits, and the camera has left by the time they clear; a real wedge's
+landing on the green could not be picked out from its landing camera (the
+tracer over it, about 20 m off). Every mark in those runs was laid by
+`lab.moment('pitch-mark')` or `lab.layMarks`.
+
+**Real struck shots** (the session's run, 15 December about 6 PM: a scratch
+script on a capture build of the same source, Ultra, every shot through the
+game's own `takeShot`, `lab.marks()` and `lab.markList()` printed after
+each, no page error). A fresh round: none. A driver from the tee: none. A
+full 7 iron from the fairway (aim -17.3 degrees, struck at 19.942, 218.327):
+one scar at 19.921, 218.394, which is 0.07 m ahead along the aim, turned
+4.25 degrees. A wedge (38.1 m/s, 26 degrees up) whose contacts on the green
+were 22.66, 3.24, 1.26 and 0.65 m/s: one pitch mark, at the 22.66 m/s
+contact exactly, and the wedge's own scar. The same wedge with its flight
+skipped at once: one scar and one pitch mark, there straight after the skip
+(the finish lays them). A mulligan of it: the list as it was before that
+shot. A 20.8 m putt and replays of the wedge and of the putt: the list
+unchanged, during and after. Holed out and the game's own move to hole 2:
+none, and none while replaying hole 1's last shot from there or on going
+back with `lab.hole`. A 7 iron on the range: none, though the strike there
+is a divot. Pictures (`bench/shots/p5-part2b/real/`, local, each opened): the
+scar from 3 m to the side is a small red-brown oval, plain; from the next
+shot's own address camera 2.5 m behind it, it could not be found; the pitch
+mark from 3 m is a small dark oval just short of the ball, under the
+putting grid. NOT TESTED BY A REAL SHOT: the 0.26 m rule at the cup (no
+contact came near; the rules test holds it), a second pitch mark from one
+approach. Not seen either: a putt rolling
+over a mark (balls were placed on and beside them), a pitch mark on a sloping
+green (only scars were looked at on slopes), scramble, online, Medium and
+High. One approach may leave more than one pitch mark: every green contact
+at 9 m/s or more lays one. A `--only turf-real,marks` run (round 3) stopped when the
+page answered nothing for 30 s on the camera call after a Sim drop onto the
+mark; the same step passed in rounds 1 and 5. Not explained.
+
+**No program after the loading screen.** `node tools/smoke.mjs --only
+no-late-shaders` passed on Ultra, Low and Phone (`pitch-mark` on the green
+and `lab.layMarks(12)`: 6 scars and 7 pitch marks drawn; the builder's run
+was before `layMarks` was seeded from the course rather than the round, and
+the session ran all three again after it, in the part's full checks at
+about 6:30 PM: passed, the same counts). Every generated course has wear by the code (`placeWear` always
+marks the tees; five nine-hole courses generated in Node, Redwood Coast,
+links, desert, mountains and Florida Palms, had 270 to 300 each), so there
+the wear's program could be standing in for the marks'; on the driving range (no wear) the capture build's `__view.setMarks`
+laid a scar and a pitch mark in front of the camera and
+`renderer.info.programs` stayed 89, 76 and 81 (Ultra, Low, Phone) -- the
+stand-in builds the program.
+
+**Frame rate: level** (`tools/frame-ab.mjs`, 15 December 6:38 to 7:06 PM,
+the card free, Classic Parkland, three rounds, best load, part 2a's frozen
+build against part 2b's; ms a frame, 2a then 2b). At rest with no mark
+(tee 1, 4, 7 and the overview): Ultra 1.96/1.95, 1.82/1.82, 1.89/1.90,
+3.23/3.24; Low 0.48/0.48, 0.42/0.42, 0.41/0.41, 1.17/1.18; Phone 0.25/0.25,
+0.25/0.25, 0.26/0.26, and the overview 0.80/0.54, a stray reading of the
+older build's and no gain (that spot scatters on Phone; part 2a's run saw
+the same). With `--marks 24` on 2b (12 scars and 12 pitch marks at the
+first spot, the cap of 24 and 24 by the last) against 2a with none, at the
+three tees: Ultra 1.96/1.95, 1.83/1.85 (+1.3%), 1.89/1.90; Low 0.48/0.48,
+0.42/0.42, 0.41/0.41; Phone 0.26/0.25, 0.25/0.25, 0.26/0.26. Everything
+within the 2% a run scatters. Medium and High not measured (the same two
+meshes and no tier branch). Reported as level, the look not yet picked.
+
+**The full checks on the part** (15 December, 5:55 to 6:38 PM): no biome's
+fingerprint moved; the whole suite 2,604 tests, 2,603 pass, 0 fail (one
+to-do), 324 files; smoke 56 of 57, the `look` journey failing twice beside
+other browsers and passing 3 of 3 alone on this build and 3 of 3 on part
+2a's (TODO.md, *Known wrong*); floodlit-night passed; the builder's ten
+passed.
+
+**Pictures with and without a mark from one camera** (a helper's script on
+the capture build, about 6:25 PM, `bench/shots/p5-part2b/pairs/`, local,
+each opened by the session). From 1.5 to 2 m both are plain: the scar a
+flat orange-brown oval, the pitch mark a dark oval. From 10 m straight up
+each is a speck. From the game's own address camera 3 m short of a scar (in
+a tree's shade) and from the putting camera with a pitch mark 3 m ahead,
+0.5 m off the line, the picture with the mark could not be told from the
+one without at full size. A ball placed on a pitch mark shows a dark ring
+round it and no cut. At 10 PM under the lights the scar stands out more
+than by day. Low as Ultra. Open, the owner's (the work page,
+`q-p5-marks-size`): draw them about twice as large.

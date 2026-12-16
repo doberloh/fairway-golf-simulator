@@ -93,9 +93,15 @@ follows it on a page whose source is
         small cluster by the ball, a wedge's landing a few green bits, and
         from 120 m the divot was not found in the picture. The owner's to
         judge (the work page's question).
-      - **The stick's sway is seen only once the camera arrives:** on a chip
-        the camera is at the ball when the ball meets the stick, and reaches
-        the stick 0.8 s later.
+      - **The stick's sway cannot be made out on a real chip:** it sways
+        from the contact toward the pin, which the camera behind the ball
+        sees almost end-on (and that camera reaches the stick 0.8 s after
+        the ball does). Plain from the side at 3 m. Open, the owner's (the
+        work page, `q-p5-stick-sway`): a wobble that goes round, so it shows
+        from every side; built and shown with a clip if nothing is said.
+      - **The landing puffs on grass are faint** even from 8 m (the
+        ground's own colour). Open, the owner's (`q-p5-turf-look`): bolder
+        puffs, built and shown beside these if nothing is said.
       - **Not seen by anyone:** a ball holing out with the stick in; the
         sway as a moving picture; any of 2a on Phone, in a replay or in a
         shot watched online; a divot from the tee, semi-rough or fringe;
@@ -110,8 +116,34 @@ follows it on a page whose source is
         shows it. The outline promised "the ball seen to drop": a camera
         that eases in along the same line is the session's recommendation,
         to be built as its own step and shown (the work page's question).
-    - [ ] **2b, not started:** the marks that stay for the hole, a divot's
-      scar and a pitch mark on a green.
+    - [ ] **2b, built 15 December 2026:** the marks that stay for the hole,
+      a divot's scar (an iron or wedge from short grass) and a pitch mark
+      where a full approach lands on a green at 9 m/s or more. They go when
+      the group moves to the next tee; a mulligan takes its shot's marks
+      back. Numbers, the real-shot run and pictures: RESEARCH.md, *The
+      shot's moments: the marks that stay*. Open until the owner has picked
+      it from the looks page; its frame rate is "level, look not yet
+      picked" (Ultra, Low and Phone, at rest and with 24 and 24 laid).
+      - **Close to invisible from the game's own cameras:** both are plain
+        from 1.5 to 3 m, and from the next shot's address camera and the
+        putting camera the picture with a mark could not be told from the
+        one without. They are about life size. Open, the owner's (the work
+        page, `q-p5-marks-size`): about twice as large, built and shown
+        beside these with the bolder puffs if nothing is said.
+      - **Marks are not kept through a reload** of the page mid-hole, are
+        not saved with a round and are not sent online (each machine lays
+        them from the shot it flies).
+      - **None in a challenge** (the builder's choice: a challenge's balls
+        do not move the round's stroke, so their marks would share one id)
+        and none on the range.
+      - **One approach can leave more than one pitch mark** (every green
+        contact at 9 m/s or more); not seen happen.
+      - **Not seen by anyone:** a putt rolling over a mark; a pitch mark on
+        a sloping green; marks in a scramble or online; Medium and High;
+        the rule that none is laid within 0.26 m of the cup, on a real shot.
+      - **One capture run stalled, unexplained:** the page answered nothing
+        for 30 s on a camera call after a Sim drop onto a mark (the same
+        step passed in two other runs and in the real-shot run).
   - [ ] **Part 3, hole introductions:** a card (number, name, par, yards)
     and a designed sweep from tee to green, always skippable.
   - [ ] **Part 4, the menu's designed pass, and Flyover opening with the
@@ -368,6 +400,17 @@ piece 6)*.)
 
 ## Known wrong
 
+- [ ] **The `look` journey can fail "six putts from two yards and the ball
+  never dropped" beside other browsers** (found 15 December 2026 in piece 5
+  part 2b's full checks; not fixed, not the game's change: it then passed 3
+  of 3 alone on that build and 3 of 3 on the build before). It failed in its
+  share and again in the "alone" rerun, while a capture was using a second
+  browser. It plays a different Surprise course every run; the picture of
+  the second failure (Sundown Lake Oasis, BRAMBLE-6057-1) shows the 2 yard
+  putt ended in the water beside a steep green and the relief panel up,
+  which the six-putt loop does not answer. Not known: whether the putt was
+  struck too hard under load or the green alone did it. Give the loop the
+  relief answer (`reliefFirst`) after each putt, or a fixed seed.
 - [ ] **`biomeOf` falls back to a landscape that no longer exists** (found
   14 December 2026 in the clean-up; not fixed). biomes.js: `BIOMES[
   currentKey(key)] || BIOMES.puget`, and `puget` left `BIOMES` when it

@@ -102,6 +102,7 @@ import {gridShot,recordShot,takeBackShot,normaliseShots,shotFrom,rulesOf,describ
 import {weatherChoice,roundRains,forecastOf} from './weather.js';
 import {forecastWords} from './forecast.js';
 import {wetTurf,holeWetness} from './wet-play.js';
+import {createMarks,scarOf,pitchOf,pitchesOf,shotKey as markShotKey,seededRandom} from './shot-marks.js';
 import {roundWeatherSeed,weatherOn,strokeKey,resumedSettings,strokeWind,messageKey,roundWind,keptWind,windOf,RANGE_WIND,roundAir,fixedAirLine,airWords,WEATHER_NAMES,roundForecast,holeSky} from './stroke-wind.js';
 import {relativeToPar,parText,parSide,parTint,holeScoreName,holeOutLabel} from './scoring.js';
 import {endlessHole,newRunSeed,endlessSettings,landscapeSeed} from './endless.js';
@@ -188,6 +189,27 @@ let holeTrails=[],holeSummary=0,summaryCamera=null;
 // to it by its uid, so a log from another round is never sent under this one.
 let shotLog={uid:'',list:[]};
 const roundShots=()=>shotLog.uid===round.uid?shotLog.list:[];
+// THE MARKS THAT STAY FOR THE HOLE (piece 5, part 2b; shot-marks.js): a
+// divot's scar and pitch marks, held for the group's hole -- a change of
+// round or hole in loadCourse drops them (never view.setHole: a replay of an
+// earlier hole sets that hole and must neither wipe these nor lay there).
+// Laid as the shot plays (takeShot's strike, showFlightMoments' walk) and
+// again from the result at its finish (idempotent ids). Never saved, never
+// sent online, none on the range; a replay lays none.
+const shotMarks=createMarks();let labMarkN=0;
+const marksHole=()=>`${round.uid}:${round.hole}`;
+const drawMarks=()=>view?.setMarks?.(appMode==='play'&&!rangeMode&&shotMarks.current()===marksHole()?shotMarks.list():[],worldHole(round.hole));
+const marksShot=r=>markShotKey({hole:`${round.uid}:${r?.hole??round.hole}`,seat:r?.key?.seat??round.active,stroke:r?.key?.stroke??round.stroke,who:r?.player??''});
+// None in a challenge either: its balls are played without the round's
+// strokes moving, so they would share one key.
+function addMark(m){if(m&&!rangeMode&&!challenge&&shotMarks.add(m))drawMarks();}
+// Every pitch mark a flight leaves, from its contacts (soundsOf's list, the
+// walk's own indexes), for a flight the walk did not finish.
+function layShotMarks(f){
+ if(!f||f.replay||rangeMode||!f.record?.key)return;
+ const shot=marksShot(f.record),hole=`${round.uid}:${f.record.hole}`;
+ for(const m of pitchesOf(soundsOf(f.result,view.course),{hole,shot,pin:course.pin,putt:!!f.record.putting}))addMark(m);
+}
 // The version a challenge is made and played on (vite.config.js): package.json's
 // version and the build's commit. The commit is what tells two releases apart
 // for certain -- package.json's version has not been bumped at every release --
@@ -1475,6 +1497,9 @@ function loadCourse(){
  // the range and a practice challenge build none, as before.
  view.rainAhead=roundRainsNow();
  if(view.world!==world||view.style!==settings.style){view.build(world,settings.style,worldHole(round.hole));}else view.setHole(worldHole(round.hole));
+ // The marks go when the group leaves the hole (a new round or hole; the
+ // range has none) and are drawn again either way: a build drops the meshes.
+ shotMarks.at(rangeMode?null:marksHole());drawMarks();
  // Every computer golfer in the group made now, under the loading screen:
  // making one (its bag's carries, flown) is 110-135 ms on the owner's PC,
  // which at its first turn was the round's longest frame (18 November 2026).
@@ -3752,7 +3777,7 @@ function takeShot(data=null,struck=null){
  const key=remote?.key??strokeKey(round);
  const pre=struck?.flown,ahead=pre?.result&&pre.course===course&&pre.floodlit===!!view.floodlit&&JSON.stringify(pre.shot)===JSON.stringify(shot)&&(!weatherHere()||JSON.stringify(pre.key)===JSON.stringify(key));
  const result=ahead?pre.result:flyShot(shot,lie,c,key);result.puttStroke=lie==='green';if(struck?.cpu)cpuFlownAhead[ahead?0:1]++;
- latest={shot,result,player:round.player.name,typed:!!data};priorShot=lastShot;lastShot={...latest,hole:round.hole,key,flownWind:(w=>({wind:w.wind,windDirection:w.windDirection}))(windFor(key)),putting:lie==='green',aim,club:c.label,kind:c.kind,aimAt:aimPoint?{x:aimPoint.x,z:aimPoint.z}:null,aimDist:aimRange};shotInputs.set(`${round.uid}:${round.hole}:${round.active}`,data||remote?.typed?'monitor':'meter');setTreeWay(null);flight={result,elapsed:0,index:0,origin:shot.origin,record:lastShot,tv:ahead&&pre.tv?pre.tv:shotCameraPlan(result,course)};view.hitEffects(shot.origin,aim,lie,shot.speed,c.kind==='putter'||c.code==='PT',c.kind,c.code);gameAudio?.strike({kind:c.kind,ballMs:shot.speed,monitor:!!data});lastShot.pinOut=lie==='green'||c.code==='PT';lastShot.poles=!!view.floodlit;showLiveResult();view.setTrail([]);view.aimLine.visible=false;view.aimRing.visible=false;updateHUD();
+ latest={shot,result,player:round.player.name,typed:!!data};priorShot=lastShot;lastShot={...latest,hole:round.hole,key,flownWind:(w=>({wind:w.wind,windDirection:w.windDirection}))(windFor(key)),putting:lie==='green',aim,club:c.label,kind:c.kind,aimAt:aimPoint?{x:aimPoint.x,z:aimPoint.z}:null,aimDist:aimRange};shotInputs.set(`${round.uid}:${round.hole}:${round.active}`,data||remote?.typed?'monitor':'meter');setTreeWay(null);flight={result,elapsed:0,index:0,origin:shot.origin,record:lastShot,tv:ahead&&pre.tv?pre.tv:shotCameraPlan(result,course)};const struckWhat=view.hitEffects(shot.origin,aim,lie,shot.speed,c.kind==='putter'||c.code==='PT',c.kind,c.code);addMark(scarOf(struckWhat,{hole:marksHole(),shot:marksShot(lastShot),at:shot.origin,aim}));gameAudio?.strike({kind:c.kind,ballMs:shot.speed,monitor:!!data});lastShot.pinOut=lie==='green'||c.code==='PT';lastShot.poles=!!view.floodlit;showLiveResult();view.setTrail([]);view.aimLine.visible=false;view.aimRing.visible=false;updateHUD();
  onlineStruck({shot,club:c,typed:!!data||!!remote?.typed,remote});
  return true;
 }
@@ -3768,6 +3793,8 @@ function finishShot(){
  // Leaving the whole-shot view, the camera FLIES on to the next shot rather than
  // cutting there: the owner asked for the review to come and go smoothly.
  const fromReview=flight.reviewed?{eye:view.camera.position.clone(),look:view.look.clone()}:null;
+ // The pitch marks a skipped flight's walk never reached (the same ids).
+ layShotMarks(flight);
  const result=flight.result;flight=null;drawPanelState();drawStrokeReport();
  if(cpuShooting)afterComputerShot(result);
  // The tracer has had the whole flight and the settle hold to be looked at. It
@@ -3914,7 +3941,9 @@ function showFlightMoments(f,from){
  const list=soundsOf(f.result,view.course);
  if(f.elapsed-from>.5){f.seen=list.findIndex(c=>c.t>f.elapsed);if(f.seen<0)f.seen=list.length;return;}
  f.seen??=0;
- while(f.seen<list.length&&list[f.seen].t<=f.elapsed){const c=list[f.seen++];if(c.t<from-.05)continue;view.contactMoment(c);if(c.what==='flagstick'||c.what==='cup')view.shakeStick?.(c,{pinIn:!pinOutOf(f.record),from:f.origin});}
+ while(f.seen<list.length&&list[f.seen].t<=f.elapsed){const n=f.seen,c=list[f.seen++];if(c.t<from-.05)continue;view.contactMoment(c);if(c.what==='flagstick'||c.what==='cup')view.shakeStick?.(c,{pinIn:!pinOutOf(f.record),from:f.origin});
+  // A full approach landing on the green leaves its pitch mark (part 2b).
+  if(!f.replay&&f.record?.key)addMark(pitchOf(c,{hole:`${round.uid}:${f.record.hole}`,shot:marksShot(f.record),n,pin:course.pin,putt:!!f.record.putting}));}
 }
 // The place: biome, wind, temperature, night, and how near the ball is to
 // water -- the ball when there is one in play, the camera otherwise.
@@ -8751,7 +8780,7 @@ function renderPanel(name,content){
    view.applyQuality(graphics.quality);note();
    // Grass and canopy density are baked into the scene graph, so those tiers
    // need the course redrawn. The world itself is untouched either way.
-   if(rebuild&&world)view.build(world,'cartoon',round.hole);
+   if(rebuild&&world){view.build(world,'cartoon',round.hole);drawMarks();}
    toast(`Graphics set to ${next}.`);
   };
   // A float write into uniforms the ground material already holds: no rebuild,
@@ -9517,6 +9546,10 @@ function bind(){
   cancelAdvance();
   const keptTrails=holeTrails.slice(0,-1),keptShots=Math.max(0,practiceShots-1);
   if(!round.mulligan())return;
+  // Its marks go back with it (part 2b), keyed from the round put back --
+  // whoever is up again, at the stroke taken back (never `lastShot`, stale
+  // after a second mulligan in a row). The re-hit's ids are the same ones.
+  shotMarks.removeShot(marksShot({hole:round.hole,key:strokeKey(round),player:round.player.name}));
   // The shot's record for a friend's challenge goes back with it.
   if(shotLog.uid===round.uid&&shotLog.list.at(-1)?.hole===round.hole)takeBackShot(shotLog.list);
   // The ball taken back belongs to whoever is up again now.
@@ -9699,6 +9732,9 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
    if(kind==='sand-blast')return view.hitEffects({x,y:course.height(x,z),z},o.aim??aim,'sand',o.speed??30,false);
    if(kind==='divot')return view.hitEffects({x,y:course.height(x,z),z},o.aim??aim,course.surface(x,z),o.speed??30,false,'iron7');
    if(kind==='turf-land')return view.contactMoment({t:0,what:course.surface(x,z),speed:o.speed??15,x,y:course.height(x,z)+.02135,z});
+   // Part 2b: a ball landing (as 'turf-land') that also leaves its pitch mark
+   // where the rules give one (the green, 9 m/s or more, clear of the cup).
+   if(kind==='pitch-mark'){const c={t:0,what:course.surface(x,z),speed:o.speed??20,x,y:course.height(x,z)+.02135,z},got=view.contactMoment(c);addMark(pitchOf(c,{hole:marksHole(),shot:`lab|${++labMarkN}`,pin:course.pin}));return got;}
    if(kind==='cup-drop'){const p=course.pin;return view.shakeStick?.({t:0,what:'cup',speed:o.speed??1.5,x:p.x,y:course.height(p.x,p.z),z:p.z},{pinIn:true,from:o.from??at})??null;}
    const what=kind==='sand-land'?'sand':kind==='splash'||kind==='plop'?'water':null;
    if(!what)return null;
@@ -9707,6 +9743,29 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
   },
   // How many moments are playing, and the pool they come from.
   moments:()=>({alive:view.effects?.alive?.()??0,pool:view.effects?.pool?.()??null}),
+  // THE MARKS (part 2b). `layMarks(n)`: n marks through the ledger, half
+  // scars and half pitch marks, in a seeded scatter -- pitch marks on the
+  // green round the pin, scars on the fairway from the tee toward it; the
+  // number laid. `marks()`: the counts drawn now and the hole.
+  layMarks:(n=12)=>{
+   if(appMode!=='play'||rangeMode||!course)return 0;
+   // Seeded by the course and the call, never the round's random uid, so a
+   // measurement (frame-ab --marks) lays the same marks on every load.
+   const r=seededRandom(`layMarks|${settings.biome}|${settings.seed}|${round.hole}|${++labMarkN}`),pin=course.pin,tee=round.position??course.tee,hole=marksHole();let laid=0;
+   for(let i=0;i<n;i++){const pitch=i%2===0;
+    for(let tries=0;tries<40;tries++){
+     let x,z,a=r()*Math.PI*2;
+     if(pitch){const d=1+r()*9;x=pin.x+Math.sin(a)*d;z=pin.z+Math.cos(a)*d;if(course.surface(x,z)!=='green')continue;}
+     else{const u=r(),s=(r()*2-1)*12;x=tee.x+(pin.x-tee.x)*u+s;z=tee.z+(pin.z-tee.z)*u;if(!['fairway','tee','semi','fringe'].includes(course.surface(x,z)))continue;a=Math.atan2(pin.x-x,pin.z-z);}
+     const shot=`lab|${labMarkN}|${i}`,m=pitch?pitchOf({what:'green',speed:20,x,z},{hole,shot,pin}):scarOf({kind:'divot'},{hole,shot,at:{x,z},aim:a*180/Math.PI});
+     if(m&&shotMarks.add(m)){laid++;break;}
+    }
+   }
+   drawMarks();return laid;
+  },
+  marks:()=>({...(view.marksDrawn?.()??{scars:0,pitch:0}),hole:round.hole}),
+  // Where they are (the hole's frame), for a capture to look at one.
+  markList:()=>shotMarks.list().map(({kind,x,z,rot,w,len})=>({kind,x,z,rot,w,len})),
   stimp:value=>labStimp(value),
   // `green` already means "build the bench and report its slope", so the
   // distance setter gets its own name rather than overloading one that answers a
