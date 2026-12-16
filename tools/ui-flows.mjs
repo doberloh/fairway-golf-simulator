@@ -133,6 +133,9 @@ async function open(browser, seed) {
  const page = await (await browser.newContext({viewport: {width: 1280, height: 720}})).newPage();
  await page.addInitScript(() => localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: 'low', autoResolution: false, frameCap: 0, textSize: 100})));
  await page.addInitScript(() => { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 3, main: 'pa', profiles: [{id: 'pa', name: 'Alex', created: Date.now(), xp: 9400, counters: {}, bests: {}, rounds: []}]})); });
+ // No hole introduction (piece 5, part 3): a path arriving in a round would
+ // meet its card. Merged into the camera settings.
+ await page.addInitScript(() => { try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {} });
  if (seed) await page.addInitScript(SEED[seed]);
  if (WHICH === 'before') await page.addInitScript(() => { window.__flowsOldFilter = true; });
  page.errors = [];

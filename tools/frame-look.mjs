@@ -68,6 +68,8 @@ async function shoot(file, tag, tier) {
    try { localStorage.setItem('fairway-graphics-v1', JSON.stringify(p)); } catch {}
    try { localStorage.removeItem('fairway-round-v1'); } catch {}
    try { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 2, main: 'pprof', profiles: [{id: 'pprof', name: 'Profiler', created: Date.now(), counters: {}, bests: {}, rounds: []}]})); } catch {}
+   // No hole introduction (piece 5, part 3): the play spot would be mid-sweep.
+   try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
   }, {quality: tier, frameCap: 0, autoResolution: false});
   page.on('pageerror', e => out.errors.push(String(e.message).split('\n')[0]));
   page.on('console', m => { if (m.type() === 'error') out.errors.push(m.text().split('\n')[0]); });

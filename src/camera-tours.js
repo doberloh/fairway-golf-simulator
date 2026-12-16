@@ -235,6 +235,8 @@ export function canopyTop(trees, x, z) {
 // passed through rather than climbed over: the one the camera is inside is
 // hidden (vegetation.js, clearCameraTrees), as it always was for any camera.
 // The ground is still cleared. All three numbers are placed.
+// (Since piece 5, part 3 no new hole uses `arrival`: hole introductions, the
+// sweep below, replaced the descent. The option and its test are kept.)
 const ARRIVE_SPEED = 40, ARRIVE_MIN = 3.5, ARRIVE_MAX = 5.5;
 // `throughTrees`: fly straight through the canopy rather than over it -- the
 // shot review going out and the flight back to the next shot (the owner, 15
@@ -312,10 +314,8 @@ export function makeCameraFlight(from, to, world, {hold = 0, arrival = false, th
 const ARRIVE_BACK = 62, ARRIVE_LIFT = .26, ARRIVE_MIN_LIFT = 46;
 // Held above whatever is standing at the pose, on top of the lift above ground.
 const ARRIVE_CANOPY_CLEAR = 14;
-// How long the camera holds up here before it comes down. Long enough to read
-// the shape of the hole and where the trouble is, short enough that it is not
-// in the way on the fiftieth hole of an endless run.
-export const ARRIVE_HOLD = 2.6;
+// (The arrival held here 2.6 s, ARRIVE_HOLD, then came down; since piece 5,
+// part 3 this pose is where a hole's sweep starts, makeHoleSweep below.)
 
 export function holeEstablishingPose(h) {
  const lift = Math.max(ARRIVE_MIN_LIFT, h.length * ARRIVE_LIFT);
@@ -333,4 +333,120 @@ export function holeEstablishingPose(h) {
   eye: new T.Vector3(eye.x, y, eye.z),
   look: new T.Vector3(look.x, h.height(aim.x, aim.z) + 8, look.z),
  };
+}
+
+// THE HOLE'S SWEEP (Fairway 1.0, piece 5, part 3: hole introductions; the pure
+// rule and times are hole-intro.js). From the establishing pose above and
+// behind the tee, along the hole's own line -- `center(z)`, so through a
+// dogleg's corner, never across it -- descending, to a point short of the
+// green looking at the pin. Clear of the ground and of the canopy the whole
+// way (canopyTop: NEVER ASSUME A CANOPY HEIGHT), eased at both ends, with no
+// step between frames. Part 4 opens the Flyover with this same path, so it
+// takes only the hole and its world and returns the `{pose(t), duration}`
+// shape camFlight and the Flyover's loop both drive (`look` and `target` are
+// the same point).
+//
+// Every number PLACED (RESEARCH.md, *Hole introductions*): it ends
+// SWEEP_SHORT metres short of the pin, SWEEP_END_LIFT above the ground there;
+// on the way it stays SWEEP_GROUND over the ground (sampled SWEEP_SIDE to each
+// side) and SWEEP_CANOPY over any crown, and never climbs or drops steeper
+// than SWEEP_SLOPE (rise over ground covered).
+export const SWEEP_SHORT = 55, SWEEP_END_LIFT = 22, SWEEP_GROUND = 12, SWEEP_SIDE = 12, SWEEP_CANOPY = 8, SWEEP_SLOPE = .35;
+const SWEEP_SAMPLES = 96;
+export function makeHoleSweep(h, world = h.world, {seconds = 6} = {}) {
+ const L = h.length, start = holeEstablishingPose(h);
+ const clampZ = z => Math.max(0, Math.min(L, z));
+ const pin = h.pin || {x: h.center(L), z: L};
+ const z0 = -ARRIVE_BACK, z1 = Math.max(L * .4, Math.min(L, pin.z) - SWEEP_SHORT);
+ const terrain = world?.height ? (x, z) => world.height(x, z) : (x, z) => 0;
+ // The line, sampled evenly in z and walked by its own length, so the eye
+ // moves at an even pace round a bend.
+ const pts = Array.from({length: SWEEP_SAMPLES + 1}, (_, i) => {
+  const z = z0 + (z1 - z0) * i / SWEEP_SAMPLES;
+  return h.toWorld({x: h.center(clampZ(z)), z});
+ });
+ const arc = [0];
+ for (let i = 1; i < pts.length; i++) arc.push(arc[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
+ const total = arc[arc.length - 1] || 1;
+ // Only the trees near the line are asked (a stand puts thousands on a course).
+ let lo = {x: Infinity, z: Infinity}, hi = {x: -Infinity, z: -Infinity};
+ for (const p of pts) {lo = {x: Math.min(lo.x, p.x), z: Math.min(lo.z, p.z)}; hi = {x: Math.max(hi.x, p.x), z: Math.max(hi.z, p.z)};}
+ const PAD = 60;
+ const near = (world?.trees || []).filter(t => t.x > lo.x - PAD && t.x < hi.x + PAD && t.z > lo.z - PAD && t.z < hi.z + PAD);
+ const endGround = terrain(pts[SWEEP_SAMPLES].x, pts[SWEEP_SAMPLES].z);
+ const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+ const yStart = start.eye.y, yEnd = endGround + SWEEP_END_LIFT;
+ let prof = pts.map((p, i) => {
+  const u = arc[i] / total;
+  let ground = -Infinity, crowns = -Infinity;
+  for (const o of [-SWEEP_SIDE, 0, SWEEP_SIDE])
+   for (const q of [{x: p.x + o, z: p.z}, {x: p.x, z: p.z + o}]) {
+    ground = Math.max(ground, terrain(q.x, q.z));
+    if (near.length) crowns = Math.max(crowns, canopyTop(near, q.x, q.z));
+   }
+  const floor = Math.max(ground + SWEEP_GROUND, crowns + SWEEP_CANOPY);
+  return Math.max(yStart + (yEnd - yStart) * ease(u), floor);
+ });
+ // No climb or drop steeper than SWEEP_SLOPE (rise over the ground covered):
+ // a redwood stand by the green would otherwise lift the camera a hundred
+ // metres in a few frames. Only ever raised, so the floor holds.
+ for (let i = 1; i < prof.length; i++) prof[i] = Math.max(prof[i], prof[i - 1] - SWEEP_SLOPE * (arc[i] - arc[i - 1]));
+ for (let i = prof.length - 2; i >= 0; i--) prof[i] = Math.max(prof[i], prof[i + 1] - SWEEP_SLOPE * (arc[i + 1] - arc[i]));
+ // Smoothed but never below what the ground or a crown demands (the flyover's
+ // rule): the camera rises to meet a ridge before it and settles after it.
+ for (let pass = 0; pass < 16; pass++)
+  prof = prof.map((v, i) => Math.max(v, (prof[Math.max(0, i - 1)] + v * 2 + prof[Math.min(prof.length - 1, i + 1)]) / 4));
+ // Where along the samples the eye is at a share of the line's length. A
+ // Catmull-Rom curve through the samples, not straight pieces between them:
+ // a corner at every sample is a change of pace the eye sees.
+ const cr = (a, b, c, d, f) => .5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f);
+ const at = s => {
+  const want = Math.max(0, Math.min(1, s)) * total;
+  let i = 0;
+  while (i < SWEEP_SAMPLES - 1 && arc[i + 1] < want) i++;
+  const f = Math.max(0, Math.min(1, (want - arc[i]) / ((arc[i + 1] - arc[i]) || 1)));
+  const i0 = Math.max(0, i - 1), i3 = Math.min(SWEEP_SAMPLES, i + 2);
+  return {x: cr(pts[i0].x, pts[i].x, pts[i + 1].x, pts[i3].x, f), z: cr(pts[i0].z, pts[i].z, pts[i + 1].z, pts[i3].z, f), y: cr(prof[i0], prof[i], prof[i + 1], prof[i3], f)};
+ };
+ // The look runs from the establishing pose's (the middle of the hole, 8 m
+ // up) to the pin itself, along the line, sliding across to the pin's side
+ // of it as it goes, so the flag is in the middle of the last picture.
+ const midZ = L * .5, pinZ = pin.z, pinOff = pin.x - h.center(clampZ(pinZ));
+ const yMid = h.height(h.center(midZ), midZ) + 8, yPin = h.height(pin.x, pin.z) + 1;
+ const lookAt = u => {
+  const z = midZ + (pinZ - midZ) * u, local = {x: h.center(clampZ(z)) + pinOff * u, z};
+  const w = h.toWorld(local);
+  return {x: w.x, y: yMid + (yPin - yMid) * u, z: w.z};
+ };
+ const duration = Math.max(.1, seconds);
+ function pose(t) {
+  const u = ease(Math.max(0, t) / duration), e = at(u), l = lookAt(u);
+  const look = new T.Vector3(l.x, l.y, l.z);
+  return {eye: new T.Vector3(e.x, e.y, e.z), look, target: look, done: t >= duration};
+ }
+ return {pose, duration, start, pin: h.toWorld(pin)};
+}
+
+// THE INTRODUCTION'S WHOLE PATH: the sweep, then the settle -- a CUT to
+// SETTLE_BACK metres behind and SETTLE_UP above the address view (`address`,
+// resolved by the renderer's own setCamera) and an ease down into it over
+// `settle` seconds. The cut is deliberate: a long flight back from the green
+// to the tee would be the arrival's slow descent again. PLACED.
+export const SETTLE_BACK = 8, SETTLE_UP = 4;
+export function makeIntroPath(sweep, address, world, {settle = 1} = {}) {
+ const a = address.eye, l = address.look;
+ let bx = a.x - l.x, bz = a.z - l.z;
+ const bl = Math.hypot(bx, bz) || 1; bx /= bl; bz /= bl;
+ const sx = a.x + bx * SETTLE_BACK, sz = a.z + bz * SETTLE_BACK;
+ const ground = world?.height ? world.height(sx, sz) : -Infinity;
+ const from = {x: sx, y: Math.max(a.y + SETTLE_UP, ground + 2), z: sz};
+ const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+ const sweepSeconds = sweep.duration, settleSeconds = Math.max(.05, settle), duration = sweepSeconds + settleSeconds;
+ function pose(t) {
+  if (t < sweepSeconds) {const q = sweep.pose(t); return {...q, done: false};}
+  const u = ease((t - sweepSeconds) / settleSeconds);
+  const look = new T.Vector3(l.x, l.y, l.z);
+  return {eye: new T.Vector3(from.x + (a.x - from.x) * u, from.y + (a.y - from.y) * u, from.z + (a.z - from.z) * u), look, target: look, done: t >= duration};
+ }
+ return {pose, duration, sweepSeconds, settleSeconds, sweep, settleFrom: from};
 }

@@ -5,7 +5,8 @@ import projectLicense from '../LICENSE?raw';
 // Fairway.html carries its own licences: moving either file without fixing
 // this line does not fail a test, it fails the build.
 import thirdPartyNotices from '../docs/THIRD_PARTY_NOTICES.txt?raw';
-import {fairwayAim,makeHoleTour} from './camera-tours.js';
+import {fairwayAim,makeHoleTour,makeHoleSweep,makeIntroPath} from './camera-tours.js';
+import {introWanted,introTimes,introCard,introCardUp,introKey,createIntro} from './hole-intro.js';
 import {roundSeason,SEASONS} from './seasons.js';
 import {quietRightClick} from './quiet-right-click.js';
 import {graphicsLost} from './graphics-lost.js';
@@ -1481,7 +1482,7 @@ async function prepareWorld(onProgress){
 // threw on every frame after and left the round unplayable (6 October).
 const worldHole=n=>round.endless?0:n;
 function loadCourse(){
- stopTour();cancelAdvance();endHoleSummary();resetTrails();resetMapNav();view.clearShotHistory?.();if(round.hole===0&&!round.teePlaced){lastShot=null;priorShot=null;}
+ stopTour();endIntro('load',false);cancelAdvance();endHoleSummary();resetTrails();resetMapNav();view.clearShotHistory?.();if(round.hole===0&&!round.teePlaced){lastShot=null;priorShot=null;}
  const key=settleSettings();
  if(!world||key!==worldKey){lastShot=null;priorShot=null;world=worldNow(settings);worldKey=key;}
  // THE SCENE'S WIND IS THE ROUND'S (piece 2, step C6, build step 2): the
@@ -1676,8 +1677,9 @@ function cpuGolferFor(seat){
  return cpuGolfers.get(key);
 }
 // Nothing a person must see first: a panel, the relief or pick bars, a
-// hole-out banner, the lab, a flight, a challenge.
-const cpuMayPlay=()=>!graphicsDown&&appMode==='play'&&!rangeMode&&!challenge&&!flight&&!dropState&&!panel&&!round.holeComplete&&!round.finished&&!round.scrambleSelection&&$('versionNotice').hidden&&$('generating')?.hidden!==false&&view.config.mode!=='free';
+// hole-out banner, the lab, a flight, a challenge, a hole's introduction (a
+// person's skip releases it; afterIntro asks it again).
+const cpuMayPlay=()=>!graphicsDown&&!intro.busy()&&appMode==='play'&&!rangeMode&&!challenge&&!flight&&!dropState&&!panel&&!round.holeComplete&&!round.finished&&!round.scrambleSelection&&$('versionNotice').hidden&&$('generating')?.hidden!==false&&view.config.mode!=='free';
 function cancelComputerTurn(){clearTimeout(cpuTimer);cpuTimer=0;cpuTurnKey='';}
 function planComputerTurn(tries=0){
  cancelComputerTurn();
@@ -1707,6 +1709,7 @@ function planComputerTurn(tries=0){
    if(clubs[s.club])$('club').value=s.club;aim=s.aim;
    const toPin=Math.hypot(course.pin.x-from.x,course.pin.z-from.z),how=showShot(cpuWatch,{putt:s.kind==='putter',toPinMetres:toPin});
    cpuShooting={seat,from,before:toPin,putt:s.kind==='putter',key:shotKey(round,seat,round.uid)};
+   endIntro('shot');
    const ok=takeShot(null,{shot:s.launch,before:s.before,cpu:true,flown});
    if(!ok){cpuShooting=null;return;}
    if(flight){flight.rate=how==='quick'?3:1;if(how==='skip')finishShot();}
@@ -2131,6 +2134,7 @@ function onlineStruck({shot,club,typed,remote}){
 // A GUEST'S SHOT, ruled on (online/referee.js) and played.
 function onlineHostShot(m,who){
  if(online?.phase!=='playing')return;
+ endIntro('shot');
  let why=appMode!=='play'?'The host is not on the course.':shotProblem(round,m,{busy:!!flight&&!flight.replay});
  if(!why){
   if(flight?.replay)finishShot();
@@ -2200,6 +2204,7 @@ async function onlineGuestStart(m){
 // A BALL STRUCK ON ANOTHER MACHINE, flown here.
 function onlineWatch(f){
  if(appMode!=='play'||!course||round.hole!==f.hole){online.follower.landed();return;}
+ endIntro('shot');
  if(flight?.replay)finishShot();
  if(dropState)cancelDrop();
  if(view.config.mode==='free')cameraMode('player');
@@ -2841,6 +2846,8 @@ function strokeScale(ctx){
 // Begin a stroke with the thumb (or stick) landing at (x, y) in the pad's
 // drawing area at time t.
 function beginStroke(t,x,y,{pointer=null,pointerType='',pad=false}={}){
+ // A swing ends a hole's introduction and is played (never swallowed).
+ if(!swing)endIntro('shot');
  if(swing||!canSwing()||!padGeo)return false;
  closePanel();setAimView(false);
  const ctx=swingContext(),putt=ctx.club.code==='PT',g=padGeo;
@@ -3118,8 +3125,9 @@ function markCoached(){try{localStorage.setItem(COACH_KEY,'1');}catch{}const c=$
 function drawCoach(){
  const c=$('swingCoach');if(!c)return;
  // Only on the shot itself: not in free flight or another view, not under the
- // key list or the Tab numbers.
- const on=hud1&&appMode==='play'&&!menuBackdrop&&!armed&&!coachSeen()&&!swing&&!$('swingMeter').hidden&&!flight&&!panel&&view.config.mode==='player'&&!allNumbers&&$('keysHelp').hidden;
+ // key list or the Tab numbers. Nor over a hole's introduction (its card is
+ // the one card then).
+ const on=hud1&&appMode==='play'&&!menuBackdrop&&!armed&&!coachSeen()&&!swing&&!intro.busy()&&!$('swingMeter').hidden&&!flight&&!panel&&view.config.mode==='player'&&!allNumbers&&$('keysHelp').hidden;
  if(on&&!c.innerHTML)c.innerHTML=`<strong>YOUR FIRST SWING</strong><ol>${COACH_STEPS.map(t=>`<li>${escape(t)}</li>`).join('')}</ol><small>A finger, the mouse, or a controller's right stick · <kbd>?</kbd> every key</small>`;
  if(c.hidden===on)c.hidden=!on;
 }
@@ -3727,6 +3735,9 @@ function preflyComputerShot(s,key){
  return pre;
 }
 function takeShot(data=null,struck=null){
+ // A hole's introduction never holds a shot up: it ends first, cutting to the
+ // address view (hole-intro.js).
+ endIntro('shot');
  if(appMode!=='play'||tour||flight||dropState||view.config.mode==='free'||round.holeComplete||round.scrambleSelection||round.relief||round.finished||!$('versionNotice').hidden)return false;
  // A swing puts the forecast card away (the pause screen keeps it).
  hideForecast();
@@ -4120,10 +4131,160 @@ function takePathRelief(result){
  round.positions[i]={...round.positions[i],x:r.spot.x,z:r.spot.z};
  toast('On the cart path: free relief, dropped beside it (no penalty).');
 }
+// A NEW HOLE IS INTRODUCED (piece 5, part 3; hole-intro.js): its card and a
+// sweep from tee to green (camera-tours.js makeHoleSweep), then a 1 s settle
+// into the address view. It replaced the arrival. Off in the camera settings,
+// already introduced in this run of the game, or not a fresh hole: the plain
+// short fly to the ball.
 function arriveAtHole(){
- if(freshHole())view.arriveAtHole(round.position,aim);
- else view.flyCamera(round.position,aim);
+ if(freshHole()&&requestIntro())return;
+ view.flyCamera(round.position,aim);
 }
+// THE INTRODUCTION, WIRED. It rides the renderer's camFlight (never `tour`,
+// which makes takeShot refuse): A SHOT IS NEVER LOST OR DELAYED. Every shot
+// path calls endIntro('shot') first -- takeShot's first line, the monitor's
+// socket, onlineWatch, onlineHostShot, the swing pad's stroke, a computer
+// golfer's swing -- which cuts to the address view, so the shot plays exactly
+// as if no introduction had run. Anything else that takes the camera (a
+// setCamera, a shot's follow) is seen in the frame (stepIntro) and the card
+// goes in the same frame. `waiting` holds the sweep's first picture behind
+// the loading cover and the forecast card; the sweep starts when both are
+// gone. The set of holes introduced lives only in memory: Menu then Continue
+// does not replay one; a cold start on an unplayed tee plays it once.
+const introSeen=new Set(),intro=createIntro();
+let introFlight=null,introHold=null,introEatClick=0,introEatKey='';
+function introCardData(){
+ return introCard(holeSlab({hole:round.hole,par:holePar(course),yards:teeOn(playTees(course),round.teeOf(round.active))?.yards??course.routeLength/YARD,course:playingCourseName(),title:holeNameOf(round.hole)}));
+}
+function requestIntro(force=false){
+ if(!course||!view||appMode==='menu')return false;
+ const key=introKey(round.uid,round.hole);
+ // Asked again for the same hole (a guest's start asks twice): already under way.
+ if(intro.busy()&&intro.key===key)return true;
+ if(document.hidden&&!force)return false;
+ if(!force&&!introWanted({fresh:freshHole(),range:rangeMode||!!settings.range,challenge:!!challenge||challengeStarting,prefs:view.config,seenKey:key,seen:introSeen}))return false;
+ endIntro('again',false);
+ const times=introTimes(course.length,holePar(course));
+ const f=view.introduceHole(round.position,aim,(h,w,address)=>makeIntroPath(makeHoleSweep(h,w,{seconds:times.sweep}),address,w,{settle:times.settle}));
+ if(!f)return false;
+ f.frozen=true;introFlight=f;introSeen.add(key);intro.request(key,times.sweep,performance.now());
+ // The turn flash fired in setUpTurn, before this: it comes back when the
+ // introduction ends (afterIntro). One centred card at a time.
+ const tf=$('turnFlash');if(tf)tf.hidden=true;clearTimeout(flashTurn.timer);lastTurn='';
+ return true;
+}
+function showIntroCard(){
+ const el=$('holeIntro');if(!el)return;
+ const c=introCardData();
+ el.innerHTML=`<div class="hi-n">${escape(c.hole)}</div><div class="hi-f">${c.name?`<div class="hi-name">${escape(c.name)}</div>`:''}<div class="hi-line"><span>${escape(c.par)}</span><i>·</i><span>${escape(c.yards)}</span></div></div>`;
+ el.classList.remove('leaving');el.hidden=false;
+}
+function hideIntroCard(now=true){const el=$('holeIntro');if(!el)return;if(now){el.hidden=true;el.classList.remove('leaving');}else el.classList.add('leaving');}
+// Ends it, whatever state it is in. `cut`: the camera cuts to the address view
+// (a skip, a shot); otherwise only our own flight is stopped (the course is
+// being replaced, or something else already has the camera).
+function endIntro(reason='skip',cut=true){
+ if(!intro.busy())return false;
+ const f=introFlight;intro.skip(reason);introFlight=null;introHold=null;
+ hideIntroCard(true);introShowAim(reason!=='load'&&reason!=='mode');
+ if(f&&view.camFlight===f){if(cut&&appMode==='play'&&course)view.setCamera(round.position,aim,true);else view.cancelFlight();}
+ afterIntro(reason);
+ return true;
+}
+// What waited for it: the turn flash, and a computer golfer with the honour
+// (cpuMayPlay waits for it; its retries may have run out during a long wait
+// behind the forecast card, so it is asked again).
+function afterIntro(reason){
+ // A shot path ended it, but the shot may still be refused (a monitor ball on
+ // a computer golfer's turn, another seat's online): a frame later, with no
+ // ball in the air and no stroke under way, what waited is put back.
+ if(reason==='shot'){requestAnimationFrame(()=>{if(!flight&&!swing&&!intro.busy())afterIntro('refused');});return;}
+ if(reason==='load'||reason==='mode'||appMode!=='play'||!course)return;
+ flashTurn();
+ if(!flight&&!round.holeComplete&&!round.finished&&isComputer(round.player)&&online?.role!=='guest')planComputerTurn();
+}
+// The sweep may start: in play, the loading cover, the forecast card and the
+// version notice gone, no panel or pause screen.
+function introClear(){
+ return appMode==='play'&&!view.readying&&$('generating')?.hidden!==false&&$('forecastCard')?.hidden!==false&&$('versionNotice').hidden&&!panel&&!menuBackdrop&&!$('app').classList.contains('rh-paused');
+}
+// Once a frame, before the frame is drawn.
+function stepIntro(now){
+ if(!intro.busy())return;
+ const f=introFlight;
+ // Anything else took the camera (or the flight finished): the card goes now.
+ if(!f||view.camFlight!==f){endIntro('cut',false);return;}
+ if(introSweeping())introHideAim();
+ if(intro.state==='waiting'){
+  if(intro.waitedTooLong(now)){endIntro('wait');return;}
+  // A practice challenge is set only after its round is built.
+  if(challenge){endIntro('challenge');return;}
+  if(introClear()){intro.begin();f.frozen=introHold!=null;showIntroCard();}
+  return;
+ }
+ const sweep=f.path.sweepSeconds;
+ if(introHold!=null){f.frozen=true;f.elapsed=Math.min(introHold*sweep,sweep-1e-3);}
+ // The card leaves before the green fills the picture (hole-intro.js
+ // `cardShare`), and comes back if the lab's hook steps the sweep back.
+ if(intro.state==='playing'){
+  const el=$('holeIntro'),up=introCardUp(f.elapsed,sweep);
+  if(el&&!el.hidden&&up===el.classList.contains('leaving')){if(up)showIntroCard();else hideIntroCard(false);}
+ }
+ if(intro.state==='playing'&&f.elapsed>=sweep){intro.settle();hideIntroCard(false);introShowAim(true);}
+}
+// THE AIM LINE AND ITS RING ARE NOT DRAWN DURING THE SWEEP (the line ran from
+// the tee up through the card, seen in the first pictures; 16 December 2026),
+// and neither is the green's reading (the frame loop's setReadingHidden).
+// Hidden each frame of the sweep, because a turn being set up can switch them
+// back on; what was showing is put back at the settle's cut or when the
+// introduction ends, before a shot path hides them again for the flight.
+let introAim=null;
+function introHideAim(){
+ if(!view?.aimLine||!(view.aimLine.visible||view.aimRing.visible))return;
+ introAim=introAim||{line:false,ring:false};
+ introAim.line=introAim.line||view.aimLine.visible;introAim.ring=introAim.ring||view.aimRing.visible;
+ view.aimLine.visible=view.aimRing.visible=false;
+}
+function introShowAim(restore=true){
+ const a=introAim;introAim=null;
+ if(!a||!restore||!view?.aimLine)return;
+ if(a.line)view.aimLine.visible=true;
+ if(a.ring)view.aimRing.visible=true;
+}
+// The Phone tier's lighter far trees while the sweep is up (main.js `flyingView`).
+const introSweeping=()=>intro.state==='waiting'||intro.state==='playing';
+// SKIPPED AT ONCE by any key, click, tap, wheel or controller button, which
+// is then NOT acted on (no aim change, no button press) -- except Escape and
+// the Menu button, which skip and do what they do, and a press on the swing
+// pad, which starts the swing (a shot is never swallowed). Captured on the
+// window ahead of every other listener (these are added as the module loads).
+const INTRO_PASS_KEYS=new Set(['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight','CapsLock','NumLock']);
+addEventListener('keydown',e=>{
+ if(!intro.skippable()||e.repeat||INTRO_PASS_KEYS.has(e.code))return;
+ endIntro('key');
+ // Escape skips and pauses; the browser's own keys (F1-F12, anything with
+ // Ctrl, Alt or the Windows/Command key) skip and still reach the browser.
+ if(e.code==='Escape'||/^F[0-9]+$/.test(e.code)||e.ctrlKey||e.altKey||e.metaKey)return;
+ introEatKey=e.code;e.preventDefault();e.stopImmediatePropagation();
+},true);
+addEventListener('keyup',e=>{if(introEatKey&&e.code===introEatKey){introEatKey='';e.preventDefault();e.stopImmediatePropagation();}},true);
+addEventListener('pointerdown',e=>{
+ if(!intro.skippable())return;
+ const t=e.target,swingPress=!!t?.closest?.('#swingArea'),menu=!!t?.closest?.('#rhMenu');
+ endIntro(swingPress?'shot':'tap');
+ if(swingPress||menu)return;
+ introEatClick=performance.now();e.preventDefault();e.stopImmediatePropagation();
+},true);
+for(const type of ['pointerup','click'])addEventListener(type,e=>{
+ if(!introEatClick)return;
+ if(performance.now()-introEatClick>1500){introEatClick=0;return;}
+ if(type==='click')introEatClick=0;
+ e.preventDefault();e.stopImmediatePropagation();
+},true);
+addEventListener('wheel',e=>{if(!intro.skippable())return;endIntro('wheel');e.preventDefault();e.stopImmediatePropagation();},{capture:true,passive:false});
+// A hidden page draws no frames, so the sweep would stand still and hold a
+// computer golfer (and a room) with it: hidden, it ends.
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endIntro('hidden');});
 // THE HOLE'S NAMES (architect-courses, phase 2; hole-names.js). Names are read
 // from the built holes, once a world; an endless run grows one hole at a time
 // and has none. (An Architect hole's note, said as the hole was arrived at,
@@ -5687,7 +5848,7 @@ function setMode(mode){
   // played yet arrives instead -- see freshHole.
   arriveAtHole();
  }
- if(mode!=='play')cancelAdvance();
+ if(mode!=='play'){cancelAdvance();endIntro('mode',false);}
  syncNav();updateStudioState();updateHUD();updateExplorer();
 }
 const XP_NEW_TEXT='From now on every round earns XP toward levels, badges and rewards. Your stats and history are kept; levels start at 1 for everyone.';
@@ -7122,6 +7283,8 @@ let lastTurn='';
 function flashTurn(tries=0){
  // Not in a challenge either: its bar under the hole says whose ball it is (UI/UX pass V2).
  const el=$('turnFlash');if(!el||menuBackdrop||rangeMode||challenge)return;
+ // Not over a hole's introduction: its end flashes the turn (afterIntro).
+ if(intro.busy())return;
  // A round's first turn is set up behind the loading screen: wait for it to
  // go (up to about 15 s) rather than flash where nobody can see.
  if(appMode!=='play'||$('generating')?.hidden===false){if(tries<50)setTimeout(()=>flashTurn(tries+1),300);return;}
@@ -8865,6 +9028,8 @@ function renderPanel(name,content){
   <label class="check"><input id="cameraFollow" type="checkbox" ${c.follow?'checked':''}> Follow the ball in flight</label>
   <label class="field">Shot camera<select id="cameraShot"><option value="follow" ${c.shotCamera!=='tv'?'selected':''}>Follow the flight · the camera trails the ball</option><option value="tv" ${c.shotCamera==='tv'?'selected':''}>Television · a still camera, then one where it lands</option></select></label>
   <label class="check"><input id="cameraReview" type="checkbox" ${c.review!==false?'checked':''}> Show the whole shot when the ball stops</label>
+  <label class="check"><input id="cameraHoleIntro" type="checkbox" ${c.holeIntro!==false?'checked':''}> Hole introductions</label>
+  <p class="note">Each new hole opens with its card and a sweep from the tee to the green; any key, click or tap skips it, and a shot is never held up by it.</p>
   <p class="note">The camera follows each shot along the line it was struck on and never circles the ball. A putt is followed from behind and the camera stops two metres short of the cup, then only turns to watch the ball in.</p>
   ${slider('freeSpeed','Free-flight speed',c.freeSpeed||45,5,180,' m/s')}
   <p class="note">Free flight: drag to look; W/A/S/D to move; R/F to rise or descend; Shift to move faster. Arrow keys look around. The on-screen controls work with touch.</p>
@@ -8890,7 +9055,7 @@ function renderPanel(name,content){
    }
   };
   const apply=()=>{
-   Object.assign(c,{freeSpeed:Number($('freeSpeed').value),follow:$('cameraFollow').checked,review:$('cameraReview').checked,shotCamera:$('cameraShot')?.value==='tv'?'tv':'follow'});
+   Object.assign(c,{freeSpeed:Number($('freeSpeed').value),follow:$('cameraFollow').checked,review:$('cameraReview').checked,holeIntro:$('cameraHoleIntro')?.checked!==false,shotCamera:$('cameraShot')?.value==='tv'?'tv':'follow'});
    if(c.sim)Object.assign(c,{eyeHeight:Number($('eyeHeight').value),ballAhead:Number($('ballAhead').value),
     screenWidth:Number($('screenWidth').value)||c.screenWidth,screenHeight:Number($('screenHeight').value)||c.screenHeight,standFeet:Number($('standFeet').value),standSide:Number($('standSide').value)});
    else Object.assign(c,{height:Number($('cameraHeight').value),offset:Number($('cameraOffset').value),
@@ -9402,7 +9567,7 @@ function connectBridge(url){
  try{const parsed=new URL(url);if(!['ws:','wss:'].includes(parsed.protocol))throw Error('Use a ws:// or wss:// bridge address.');ws=new WebSocket(url);const socket=ws;const timer=setTimeout(()=>{if(socket.readyState===0){socket.close();toast('Bridge timed out. Start the local bridge, then reconnect.');}},6000);
  ws.onopen=()=>{clearTimeout(timer);seenShots.clear();try{localStorage.setItem(BRIDGE_KEY,url);}catch{}setConnection(true);sendPlayer();if(panel==='monitor')openPanel('monitor');toast('Bridge connected. Arm the monitor when you are ready.');};
  ws.onclose=()=>{clearTimeout(timer);if(ws===socket){ws=null;setConnection(false);if(panel==='monitor')openPanel('monitor');}};ws.onerror=()=>toast('Could not reach the bridge. Check that it is running on this computer.');
- ws.onmessage=e=>{let msg;try{msg=JSON.parse(e.data);if(msg.type==='status'){monitorDevice=msg.deviceConnected?(msg.device??{ready:false,ballDetected:false}):null;updateHUD();if(panel==='monitor'){$('monitorStatus').textContent=msg.deviceConnected?'Launch-monitor connector connected.':'Bridge connected; waiting for a device connector.';monitorSetup?.paint();}return;}if(msg.type==='shot'){const d=parseLaunchMessage(msg.payload),key=d?.device+':'+d?.id;let accepted=false,reason='Monitor is not armed.';if(!d)reason='No ball data.';else if(seenShots.has(key))reason='Duplicate shot.';else if(armed){accepted=takeShot(d);reason=accepted?'Shot accepted.':'Simulator busy; retry after current shot or hole.';if(accepted){seenShots.add(key);if(seenShots.size>1000)seenShots.delete(seenShots.values().next().value);}}socket.send(JSON.stringify({type:'ack',requestId:msg.requestId,accepted,reason}));if(!accepted)toast(reason);sendPlayer();}}catch(error){if(msg?.requestId)socket.send(JSON.stringify({type:'ack',requestId:msg.requestId,accepted:false,reason:error.message}));toast('Invalid monitor message: '+error.message);}};
+ ws.onmessage=e=>{let msg;try{msg=JSON.parse(e.data);if(msg.type==='status'){monitorDevice=msg.deviceConnected?(msg.device??{ready:false,ballDetected:false}):null;updateHUD();if(panel==='monitor'){$('monitorStatus').textContent=msg.deviceConnected?'Launch-monitor connector connected.':'Bridge connected; waiting for a device connector.';monitorSetup?.paint();}return;}if(msg.type==='shot'){const d=parseLaunchMessage(msg.payload),key=d?.device+':'+d?.id;let accepted=false,reason='Monitor is not armed.';if(!d)reason='No ball data.';else if(seenShots.has(key))reason='Duplicate shot.';else if(armed){endIntro('shot');accepted=takeShot(d);reason=accepted?'Shot accepted.':'Simulator busy; retry after current shot or hole.';if(accepted){seenShots.add(key);if(seenShots.size>1000)seenShots.delete(seenShots.values().next().value);}}socket.send(JSON.stringify({type:'ack',requestId:msg.requestId,accepted,reason}));if(!accepted)toast(reason);sendPlayer();}}catch(error){if(msg?.requestId)socket.send(JSON.stringify({type:'ack',requestId:msg.requestId,accepted:false,reason:error.message}));toast('Invalid monitor message: '+error.message);}};
  }catch(e){toast(e.message);ws=null;}
 }
 function followClub(){
@@ -9414,7 +9579,7 @@ function followClub(){
  aimRange=c.code==='PT'?Math.max(.1,distance()):Math.min(c.carry*YARD,Math.max(1,distance()));
 }
 function cycleClub(delta){if(swing)return;const list=Object.keys(clubs);$('club').value=list[(list.indexOf($('club').value)+delta+list.length)%list.length];followClub();updateAim();updateHUD();sendPlayer();}
-function startTour(){if(flight||dropState)return;cancelAdvance();closePanel();tour={path:makeHoleTour(course),elapsed:0,camera:{...view.config},orbit:false,puttingRings:view.puttingRings?.visible};if(view.puttingRings)view.puttingRings.visible=false;Object.assign(view.config,{mode:'free',greenGrid:false,greenFlow:false,greenHeat:false});view.setGreenReading();view.aimLine.visible=view.aimRing.visible=false;view.wasFree=true;updateExplorer();drawRoundHud();toast('Hole flyover · Escape or the flyover button returns to your ball.');}
+function startTour(){if(flight||dropState)return;endIntro('tour',false);cancelAdvance();closePanel();tour={path:makeHoleTour(course),elapsed:0,camera:{...view.config},orbit:false,puttingRings:view.puttingRings?.visible};if(view.puttingRings)view.puttingRings.visible=false;Object.assign(view.config,{mode:'free',greenGrid:false,greenFlow:false,greenHeat:false});view.setGreenReading();view.aimLine.visible=view.aimRing.visible=false;view.wasFree=true;updateExplorer();drawRoundHud();toast('Hole flyover · Escape or the flyover button returns to your ball.');}
 function stopTour(){if(!tour)return;const camera=tour.camera;if(view.puttingRings)view.puttingRings.visible=tour.puttingRings;tour=null;Object.assign(view.config,camera);view.config.mode=playCameraMode('player',course,round.position);view.setGreenReading();view.setBall(round.position);view.flyCamera(round.position,aim);updateAim();updateExplorer();drawRoundHud();}
 function cameraMode(mode){if(flight)return;stopTour();if(view.config.mode!==mode)view.resetOrbit?.();view.config.mode=playCameraMode(mode,course,round.position);view.flyCamera(round.position,aim);updateExplorer();drawRoundHud();save();}
 function bind(){
@@ -9684,6 +9849,25 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
   camera:(o={})=>placePose(o),
   // Straight to a hole's tee (0-based), for measuring from more than the first.
   hole:(n)=>{if(flight||round.endless||!world?.holes[n])return round.hole;round.hole=n;loadCourse();return round.hole;},
+  // A HOLE'S INTRODUCTION for captures and frame measurements (piece 5,
+  // part 3): `intro({at})` starts it on the current hole (fresh or not, the
+  // switch on or off) and holds it at `at`, 0 to 1 of the sweep, until
+  // `intro(null)` lets it run on. `introState()` is {state, t (seconds into
+  // the sweep), seconds (the sweep's length), card (shown)}.
+  intro:(o)=>{
+   if(o===null){introHold=null;if(introFlight&&intro.state!=='waiting')introFlight.frozen=false;return window.lab.introState();}
+   if(!intro.busy()&&!requestIntro(true))return window.lab.introState();
+   introHold=Math.max(0,Math.min(1,Number(o?.at)||0));
+   return window.lab.introState();
+  },
+  // (`fromBall`, the camera's distance from the ball in metres, is smoke's
+  // check that a skip lands on the address view. `eye` and `look`, world
+  // metres, as last drawn: tools/capture/intro.mjs writes them down and
+  // tools/frame-ab.mjs --intro puts a build without the introduction at the
+  // same picture.)
+  introState:()=>({state:intro.state,t:introFlight?Math.min(introFlight.elapsed,introFlight.path.sweepSeconds):0,seconds:introFlight?.path.sweepSeconds??0,card:$('holeIntro')?.hidden===false,
+   fromBall:view?.camera&&course?(p=>Math.hypot(view.camera.position.x-p.x,view.camera.position.z-p.z))(course.toWorld(round.position)):null,
+   eye:view?.camera?(p=>({x:+p.x.toFixed(3),y:+p.y.toFixed(3),z:+p.z.toFixed(3)}))(view.camera.position):null,look:view?.look?(p=>({x:+p.x.toFixed(3),y:+p.y.toFixed(3),z:+p.z.toFixed(3)}))(view.look):null}),
   // null on any field hands it back to the previous value.
   launch:(over={})=>{labLaunch={...labLaunch,...over};syncLabTool();return {...labLaunch};},
   strike:(over={})=>labStrike(over),
@@ -10585,6 +10769,9 @@ function tick(now){
  const pad=navigator.getGamepads?.()?.find?.(p=>p&&p.mapping==='standard');
  if(!!pad!==gamepadActive)gamepadActive=!!pad;
  const pressed=i=>pad?.buttons[i]?.pressed&&!gamepadLast[i];
+ // A controller button skips a hole's introduction and is not acted on --
+ // except Start, which skips and pauses (the Menu button's part).
+ if(pad&&intro.skippable()&&pad.buttons.some((b,i)=>b.pressed&&!gamepadLast[i])){const start=pressed(9);endIntro('pad');gamepadLast=pad.buttons.map(b=>b.pressed);if(start)gamepadLast[9]=false;}
  if(pad&&focusScope()){menuPad(pad,pressed,now);gamepadLast=pad.buttons.map(b=>b.pressed);}
  else if(pad){if(pressed(9)&&hud1&&appMode==='play'&&!panel){setPause(true);gamepadLast=pad.buttons.map(b=>b.pressed);}if(pressed(1)){if(panel)closePanel();else finishShot();}if(!panel&&!dropState){if(pressed(14))nudgeDot(-.25,0);if(pressed(15))nudgeDot(.25,0);if(pressed(12))nudgeDot(0,-.25);if(pressed(13))nudgeDot(0,.25);if(pressed(2))setDot({x:0,y:0});if(pressed(4))cycleClub(-1);if(pressed(5))cycleClub(1);if(pressed(3))cameraMode(view.config.mode==='overview'?'player':'overview');}gamepadLast=pad.buttons.map(b=>b.pressed);}else gamepadLast=[];
  if(appMode==='menu'&&menuBackdrop)orbitBackdrop();
@@ -10665,7 +10852,7 @@ function tick(now){
  // finishes several ways -- struck, replayed, skipped, settled -- and a flag set
  // at each of them is one that eventually gets missed at one of them. It did,
  // when this lived in updateExplorer, which does not run per shot.
- view.setReadingHidden(!!flight);
+ view.setReadingHidden(!!flight||introSweeping());
  // Not while the graphics card is preparing a new course (GolfView.ready):
  // a frame drawn then uses programs the driver has not finished, and blocks
  // the page until it has -- the loading screen froze during a wait that is
@@ -10673,7 +10860,10 @@ function tick(now){
  // drawn by `ready` itself as soon as the programs are done.
  // The Phone tier's flight rule (renderer.js `cullFlying`): the flyover, or
 // the player's own free flight -- never the benchmark's placed camera.
-view.flyingView=!!tour||view.config.mode==='free'&&!benchProbe&&watchPhase!=='above';
+// A hole's introduction: ended now if anything else took the camera, so its
+// card never outlives its flight by a frame; the sweep counts as flying.
+stepIntro(now);
+view.flyingView=!!tour||introSweeping()||view.config.mode==='free'&&!benchProbe&&watchPhase!=='above';
 if(!view.readying){if(benchProbe)benchFrame(now,dt);else{const r0=performance.now();view.render(dt);lastRenderMs=performance.now()-r0;lastFrameTris=view.renderer.info.render.triangles;if(watchProbe){const done=watchProbe;watchProbe=null;done(view.probeDevice());}}}
  setWindArrow();
  // Not over a finished hole: "0.0 FEET TO HOLE" read on after the ball dropped.
@@ -10737,7 +10927,7 @@ if(!view.readying){if(benchProbe)benchFrame(now,dt);else{const r0=performance.no
   const holeKey=`${round.uid}:${round.hole}`;
   if(holeQuietKey!==holeKey){holeQuietKey=holeKey;holeQuietFrom=null;}
   if(holeQuietFrom===null&&appMode==='play'&&$('generating')?.hidden!==false)holeQuietFrom=now;
-  const quiet=!rangeMode&&!tour&&(holeQuietFrom===null||!$('turnFlash')?.hidden||(turnFlashHole!==holeKey&&now-holeQuietFrom<HOLE_QUIET_WAIT));
+  const quiet=!rangeMode&&!tour&&(holeQuietFrom===null||intro.busy()||!$('turnFlash')?.hidden||(turnFlashHole!==holeKey&&now-holeQuietFrom<HOLE_QUIET_WAIT));
   const recent=now-aimTouchedAt<AIM_LABEL_HOLD;
   const show=!!a&&worldLabels&&(!nearPin||recent)&&!dropState&&!quiet;
   setHidden($('aimLabel'),!show);

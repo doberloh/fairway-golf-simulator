@@ -36426,3 +36426,92 @@ it before the clip's fresh page. It is not the new camera: the same clip
 step run on the old camera's capture build (`bench/shots/p5-part2d/
 dist-before/`, the 5 m putt struck again with `--putts-from`) printed the
 same "the old page did not answer; closing it", then recorded its clip.
+
+## Hole introductions (16 December 2026, the fairway-1-0 branch, piece 5 part 3)
+
+The owner's outline: "a card with the hole's name, par and yards, and a
+camera sweep from tee to green that can always be skipped"; 15 December:
+"On every new hole, with a switch in the camera settings to turn it off".
+No outside source was used. Every number below is **PLACED**; the tests
+that hold them are tests/hole-intro.test.mjs and tests/hole-sweep.test.mjs.
+
+| What | Number | Where | Why |
+|---|---|---|---|
+| Sweep, shortest | 4.5 s at 130 m and under | hole-intro.js `INTRO.minSweep`, `short` | long enough to read a par 3 |
+| Sweep, longest | 7 s at 520 m and over, straight between | `INTRO.maxSweep`, `long` | the old arrival was 6 to 8 s in all; with the settle a round gets no slower |
+| A par 3 | 5 s at most | `INTRO.par3Sweep` | a long par 3 is still one look |
+| Settle | 1 s | `INTRO.settle` | a cut to near the ball and a short ease, not a long flight back |
+| In all | 8 s at most | `INTRO.maxTotal` | today's arrival's upper end |
+| Wait cap | 120 s of wall clock | `INTRO.maxWait` | behind a forecast card left up, a computer golfer is not held for ever |
+| Start | the establishing pose (62 m behind the tee, lift max(46 m, 0.26 x length), 14 m over the crowns there) | camera-tours.js `holeEstablishingPose` | unchanged from the arrival |
+| End | 55 m short of the pin, 22 m over the ground there, looking at the pin itself | `SWEEP_SHORT`, `SWEEP_END_LIFT` | the green and flag fill the middle of the picture, an upright phone's too |
+| Floor | 12 m over the ground (sampled 12 m to each side), 8 m over any crown (`canopyTop`) | `SWEEP_GROUND`, `SWEEP_SIDE`, `SWEEP_CANOPY` | NEVER ASSUME A CANOPY HEIGHT |
+| Steepest climb or drop | 0.35 of the ground covered | `SWEEP_SLOPE` | without it a redwood stand by a green lifted the eye 3.9 m in one frame at 60 a second (the first test run) |
+| Path | 96 samples along the hole's line, walked by length, a Catmull-Rom curve through them; 16 smoothing passes | `makeHoleSweep` | straight pieces between samples changed the eye's pace by up to 0.47 m between frames at a sample (first run); the curve passes at under 0.25 |
+| Ease | smoothstep on time | `makeHoleSweep` | leaves and arrives at rest |
+| Settle start | 8 m behind and 4 m above the address view (2 m over the ground at least) | `SETTLE_BACK`, `SETTLE_UP` | close enough to read as the same view coming down |
+| Card | lower third: 66% down (58% on a phone), centred | round-hud.css, round-phone.css `.hole-intro` | clear of the top-left slab, the turn flash at 30% and the forecast card in the middle |
+| Card fades | in 0.6 s; out over 0.45 s at seven tenths of the sweep's time (3.15 s of card on the shortest sweep, 4.9 s on the longest) | round-hud.css; hole-intro.js `INTRO.cardShare`, `introCardUp` | as first built it stayed to the settle and lay over the green and its front bunker in the sweep's last pictures (seen 16 December 2026, Redwood holes 1 and 5, Classic Parkland hole 1) |
+| Not drawn in the sweep | the aim line, its ring, the green's reading | main.js `introHideAim`, `setReadingHidden` | the line ran from the tee up through the card and the grid lay on the green in the first pictures |
+| Smoke's skip check | the card gone within 1 s of a key | tools/smoke.mjs `hole-intro` | the brief's "within a second" |
+| Smoke's play-out check | 9.5 s at most from the first sight of it, on a GPU | `hole-intro` | 8 s and the polling |
+
+**Departures where the brief was silent** (PLACED, decided by the build):
+the skip cuts straight to the address view rather than settling (the shot
+path must cut, and one behaviour for both reads simpler); a fourth state,
+`waiting`, holds the sweep's first picture behind the loading cover and the
+forecast card; a hidden page ends it; which holes of a round have been
+introduced is remembered only while the game is open.
+
+**What the tests measured** (16 December 2026, 81 holes, three seeds each of
+Redwood Coast, Classic Parkland and Desert Mountain): every sweep at least
+3 m over the ground and over every crown at every tenth of a second, on the
+hole's line within 4 m, the pin within 8 degrees of the picture's middle at
+the end, no frame step over 3 m and no change of pace over 0.25 m between
+frames at 60 a second.
+
+**Seen in pictures by the session** (16 December 2026, `tools/capture/intro.mjs`
+on the build as committed, Ultra, 1600x900, seed `overhaul`): Redwood Coast
+holes 1, 5 (the first par 3) and 7 (the sharpest dogleg, 40.8 degrees),
+Classic Parkland hole 1 and Desert Mountain hole 1, each at 0, 0.25, 0.5,
+0.75 and 1 of the sweep and in the address view after it; hole 1 at a
+phone's size both ways up; the view half a second after a key skipped it
+(the card gone 4 ms after the key). Eye heights over the ground on Redwood
+hole 1: 100, 95, 61, 25 and 22 m, ending 72 m from the pin; on the par 3,
+under tall redwoods, 74, 79, 76, 58 and 50 m, ending 74 m from the pin and
+looking steeply down (the weakest picture: the canopy floor holds it up).
+Three flaws in the first pictures were fixed before the commit (the aim
+line through the card, the green's grid on the green, the card over the
+green at the end): the table's two rows above. Four clips exist (Redwood 1
+and 7, Parkland 1, Desert Mountain 1); nobody has watched one.
+
+**Frame rate** (16 December 2026, `tools/frame-ab.mjs`, the build before
+part 3, `bench/ab/5-p2d`, against part 3, `bench/ab/5-p3`; Classic Parkland
+seed PROFILE, three rounds of 400 frames, alone on the card; GPU ms a
+frame on the best-load line, A then B):
+
+| Tier | Spot | At rest | The sweep frozen half way (`--intro 0.5`) |
+|---|---|---|---|
+| Ultra | tee 1 | 1.94 / 1.94 (+0.3%); again 1.94 / 1.96 (+0.8%) | 1.93 / 1.92 (-0.3%) |
+| Ultra | tee 4 | 1.83 / 1.86 (+1.5%); again 1.83 / 1.86 (+1.6%) | 1.86 / 1.86 (+0.2%) |
+| Ultra | tee 7 | 1.89 / 1.90 (+0.3%); again 1.88 / 1.90 (+1.2%) | 1.85 / 1.86 (+0.4%) |
+| Ultra | overview | 3.23 / 3.24 (+0.3%); again 3.24 / 3.24 (-0.1%) | |
+| Low | tee 1, 4, 7 | 0.48 / 0.48, 0.42 / 0.42, 0.41 / 0.41 | 0.42 / 0.42, 0.44 / 0.43, 0.39 / 0.39 |
+| Low | overview | 1.18 / 1.18 | |
+| Phone | tee 1, 4, 7 | 0.25 / 0.25, 0.25 / 0.25, 0.26 / 0.26 | 0.29 / 0.29, 0.27 / 0.28, 0.28 / 0.29 |
+| Phone | overview | 0.71 / 0.74 (+4.0% on the best round; the three rounds' mean 0.80 / 0.76) | |
+
+Level everywhere by the rule (no spot's mean of three passes 2%). **Not
+explained:** on Ultra at rest tee 4 read 0.02 to 0.04 ms higher on part 3
+in all six rounds of the two runs (about 1.5%), with the same draws and
+triangles; Low and Phone show nothing there. The first Ultra at-rest run's
+heavy tail (p95 3.20 / 5.22 ms, p99 6.7 / 20.5 ms) did not repeat (again:
+p95 3.20 / 2.80, p99 48.5 / 47.0): the tails scatter run to run. With the
+sweep up on Ultra p95 read 2.57 / 2.93 ms once. On Low and Phone the card
+was never the limit in these runs (35% to 74% busy), which the tool flags.
+**How the sweep is compared:** the old build has no introduction, so it is
+put at the same eye and look with the free camera (`lab.camera`), no card;
+the page's CPU column is therefore not comparable (the free camera redraws
+the minimap each frame). The look is not yet picked by the owner: reported
+as level, look not yet picked. Course load read the same within its own
+scatter (15 to 18 s medians both ways).

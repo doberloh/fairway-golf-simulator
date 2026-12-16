@@ -37,6 +37,8 @@ const frames = (page, n) => page.evaluate(n => new Promise(done => { let i = 0; 
 try {
  const page = await browser.newPage({viewport: {width: 1600, height: 900}, deviceScaleFactor: 1});
  await page.addInitScript(p => { try { localStorage.setItem('fairway-graphics-v1', JSON.stringify(p)); localStorage.removeItem('fairway-round-v1'); } catch {} }, {quality: TIER, frameCap: 0, autoResolution: false});
+ // No hole introduction (piece 5, part 3). Merged into the camera settings.
+ await page.addInitScript(() => { try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {} });
  await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil: 'load'});
  await page.waitForFunction(() => window.lab && window.lab.course, null, {timeout: 60000});
  await page.evaluate(o => window.lab.course(o), {biome: BIOME, holes: 9, seed: 'PROFILE'});

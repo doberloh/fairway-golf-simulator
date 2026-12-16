@@ -10,7 +10,7 @@ import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {aimTarget,createShotEffects} from './shot-visuals.js';
 import {stickShake,restartShake,stickLeanAt,MOMENTS} from './shot-moments.js';
 import {MARKS,SCAR_COLOUR} from './shot-marks.js';
-import {makeCameraFlight,holeEstablishingPose,FLIGHT_FLOOR,ARRIVE_HOLD} from './camera-tours.js';
+import {makeCameraFlight,FLIGHT_FLOOR} from './camera-tours.js';
 import {mapLayout,mapPoint,mapPosition,tilePlacement} from './course-map.js';
 import {GROUNDS} from './grounds.js';
 import {clubColour} from './dispersion.js';
@@ -3970,16 +3970,23 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
   // Back from the shot review (`from`), straight through the trees.
   this.camFlight={path:makeCameraFlight({eye,look},to,this.world,{hold:opts.hold||0,arrival:!!opts.arrival,throughTrees:!!opts.from}),elapsed:0};
  }
- // THE ARRIVAL. Cut to a pose above and behind the tee, hold there long enough
- // to read the hole, then fly down onto the ball.
- //
- // The cut is deliberate and is the one place one is right: it lands on a hole
- // that did not exist a moment ago, straight out of the generating overlay, so
- // there is no continuous space to fly through. Flying from the old hole's green
- // would be crossing a landscape that has already been replaced.
- arriveAtHole(p,aim,hold=ARRIVE_HOLD){
-  if(!this.course||this.config.mode==='free')return this.flyCamera(p,aim);
-  this.flyCamera(p,aim,{from:holeEstablishingPose(this.course),hold,arrival:true});
+ // A HOLE'S INTRODUCTION (piece 5, part 3; hole-intro.js, camera-tours.js
+ // makeHoleSweep). It replaced the arrival (the establishing pose, a hold and
+ // a descent). `build(course, world, address)` makes the whole path from the
+ // address view this camera would take (resolved by setCamera itself, as
+ // flyCamera does); the camera CUTS to its first picture -- the one place a
+ // cut is right: the hole did not exist a moment ago. Returns the flight, so
+ // main.js can tell when anything else has taken the camera (a setCamera, a
+ // shot's follow) and take the card down in the same frame; `frozen` holds
+ // it on its picture (the wait behind the forecast card, the lab's capture
+ // hook). Free flight gets the plain fly, as the arrival did.
+ introduceHole(p,aim,build){
+  if(!this.course||this.config.mode==='free'){this.flyCamera(p,aim);return null;}
+  this.setCamera(p,aim,true);
+  const path=build(this.course,this.world,{eye:this.targetPos.clone(),look:this.targetLook.clone()});
+  const q=path.pose(0);this.camera.position.copy(q.eye);this.look.copy(q.look);this.camera.lookAt(this.look);
+  this.camFlight={path,elapsed:0,intro:true,frozen:false};
+  return this.camFlight;
  }
  cancelFlight(){this.camFlight=null;}
  updateFreeLook(){this.targetLook.copy(this.targetPos).add(new T.Vector3(Math.sin(this.freeYaw)*Math.cos(this.freePitch),Math.sin(this.freePitch),Math.cos(this.freeYaw)*Math.cos(this.freePitch)).multiplyScalar(100));}
@@ -4685,7 +4692,7 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
    if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();if(this.stickShaking)this.updateStickShake(dt);this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;{const now=this.windNow(),vec=windVecOf(now.windDirection);this.breeze.value=breezeOf(now.wind);this.bodySway.value.fromArray(bodySwayOf(now.wind));this.windVec.value.set(vec[0],vec[1]);}{const {speed,amp}=flagMotion(this.windNow().wind),n=this.flags?.length??0,flat=amp===0&&this.flagsFlat===this.flags&&this.flagsFlatN===n;this.flagsFlat=amp===0?this.flags:null;this.flagsFlatN=n;if(!flat)for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
   // A flight drives the camera outright. The damping below is a spring toward
   // a target; running both would fight the path and round off its ends.
-  this.camFlight.elapsed+=dt;
+  if(!this.camFlight.frozen)this.camFlight.elapsed+=dt;
   const q=this.camFlight.path.pose(this.camFlight.elapsed);
   this.targetPos.copy(q.eye);this.targetLook.copy(q.look);
   this.camera.position.copy(q.eye);this.look.copy(q.look);

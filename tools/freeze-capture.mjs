@@ -53,6 +53,9 @@ try {
  await page.addInitScript(q => {
   localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: q, autoResolution: false, frameCap: 0, textSize: 100}));
   if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 3, main: 'pcap', profiles: [{id: 'pcap', name: 'Capture', created: 1, xp: 0}]}));
+  // No hole introduction (piece 5, part 3): the poses are placed on a round
+  // that has just started. Merged into the camera settings.
+  try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
  }, quality);
  await page.goto(pathToFileURL(path.join(ROOT, 'dist', 'index.html')).href);
  await page.waitForFunction(() => window.lab && !document.getElementById('splash'), null, {timeout: 120000});

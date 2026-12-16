@@ -34,6 +34,27 @@
 //   ... --marks 40              lab.layMarks(40) once before timing at each spot
 //                               (pitch marks on the greens); a build without it
 //                               is timed with none laid, and says so
+//   ... --intro 0.5             the HOLE'S INTRODUCTION on screen (piece 5, part
+//                               3): at each tee spot the page is put in the
+//                               introduction of that hole frozen at that share of
+//                               its sweep (lab.intro({at}), the card showing) and
+//                               timed there; tee spots only. A build with no
+//                               lab.intro is timed at the SAME eye and look, read
+//                               first from the build that has it (see INTRO below)
+//                               and set with lab.camera. The label ends `-intro<at>`.
+//
+// THE INTRODUCTION IS LEFT ON here, unlike the other tools that start a
+// round (16 December 2026). Every ordinary spot sets its camera after the
+// course is out, and that ends any introduction under way: a tee, flight or
+// native spot by lab.camera (the free camera, `camFlight` dropped), a play or
+// overview spot by lab.view, which flies the camera afresh; main.js stepIntro
+// then takes the card down in the next frame, before the settling frames. So
+// no ordinary spot times the sweep. Left on, a play spot's flight starts from
+// the sweep's first picture, which is the establishing pose the old arrival
+// started from (camera-tours.js holeEstablishingPose): the same flight as
+// before part 3. Seeded off, it would start from wherever the last spot left
+// the camera. (The turn flash, held back while an introduction plays, comes
+// up when lab.camera or lab.view ends it.)
 //
 // WHY NOT tools/profile.mjs. The profiler measures ONE build against a saved
 // baseline from another day, and on this card that comparison is mostly noise:
@@ -72,7 +93,12 @@ const TIER = flag('tier', DEVICE.tier);
 const BIOME = flag('biome', 'redwood'), HOLES = Number(flag('holes', 9)), SEED = flag('seed', 'PROFILE'), SEASON = flag('season', 'summer');
 if (!['spring', 'summer', 'autumn'].includes(SEASON)) throw Error(`--season is spring, summer or autumn (winter went at schema 50), not ${SEASON}`);
 const ROUNDS = Number(flag('rounds', 2)), FRAMES = Number(flag('frames', 150)), SETTLE = Number(flag('settle', 40));
-const HOMES = flag('homes', null), SHOTS = !!flag('shots', false), LABEL = flag('label', new Date().toISOString().replace(/[:.]/g, '-'));
+const HOMES = flag('homes', null), SHOTS = !!flag('shots', false);
+// --intro <at>: the share of the sweep (0 to 1) the tee spots are timed at.
+const INTRO_ARG = flag('intro', null);
+if (INTRO_ARG === true || (INTRO_ARG != null && !(Number(INTRO_ARG) >= 0 && Number(INTRO_ARG) <= 1))) throw Error('--intro needs a share of the sweep from 0 to 1, e.g. --intro 0.5');
+const INTRO = INTRO_ARG == null ? null : Number(INTRO_ARG);
+const LABEL = (l => INTRO == null || l.includes(`intro${INTRO}`) ? l : `${l}-intro${INTRO}`)(String(flag('label', new Date().toISOString().replace(/[:.]/g, '-'))));
 const PREFS = JSON.parse(flag('prefs', '{}'));
 // `--round '{"players":[...],"mode":"stroke","tee":"blue","shortTees":true}'`: the round's own
 // rules, handed to lab.course as its group (the par 3 tees' markers are drawn only for a round
@@ -224,6 +250,69 @@ const marksLay = (page, n) => page.evaluate(n => {
  return {has: true, asked: n, laid, error, counts: typeof lab.marks === 'function' ? lab.marks() : null};
 }, Number(n));
 
+// --intro <at> (piece 5, part 3: hole introductions). At a tee spot the page
+// goes to that hole (lab.hole) and the introduction is started and frozen at
+// `at` of its sweep (lab.intro({at}): the card up, the camera on the sweep);
+// the frames are timed once it is playing and the card has faded in. A build
+// with no lab.intro (the "before") cannot show the sweep, so its camera is put
+// at the SAME picture: the eye and the look are read first, in a short page
+// run of the build that has lab.intro (B, else A; `introPoses`, from
+// `lab.introState()`'s `eye` and `look`), and set with the free camera's world
+// form, lab.camera({x, z, height, yaw, pitch}) -- the same call the tee spots
+// use. lab.camera's height is over the ground there and it returns the y it
+// used to 0.1 m, so the ground is read with one call at height 0 and the eye
+// set with a second: the eye lands within 5 cm of the sweep's. The free camera
+// and the sweep share the camera, its field of view, its near plane (set from
+// the height) and the lighter far trees of a moving view (main.js flyingView:
+// the free camera and the sweep both have them); the card is the "after"'s
+// alone. A build WITH lab.intro whose frozen eye is more than 5 cm from the one
+// read first stops the run (the sweep is not where it was).
+const INTRO_TEE = s => s.camera && s.camera.hole !== undefined && s.camera.along === -4;
+if (INTRO != null) {
+ const bad = spotNames.filter(n => !INTRO_TEE(SPOTS[n]));
+ if (bad.length) throw Error(`--intro: tee spots only (the introduction is the hole's), not ${bad.join(', ')}`);
+ if (MOMENT != null) throw Error('--intro and --moment together: one thing on screen at a time');
+ // ON A PHONE-SHAPED SCREEN the sweep's picture is lifted (phone-view.js
+ // phoneLift: a play camera mode, the image slid up) and the free camera's is
+ // not (liftsView), so the two builds would not draw the same picture. The
+ // Phone tier is measured on the desktop screen: --tier phone, no --device.
+ const [vw, vh] = DEVICE.viewport;
+ if ((vh <= 500 && vw > vh) || (vw <= 560 && vh > 500)) throw Error(`--intro on a phone-shaped screen (${vw}x${vh}, --device ${flag('device')}): the sweep's picture is lifted there and the free camera's is not, so the builds would differ. Use --tier phone without --device`);
+}
+// The forecast card holds the sweep at its first picture (main.js introClear):
+// put away as a tap does, if it is up.
+const dismissForecast = page => page.evaluate(() => { const f = document.getElementById('forecastCard'); if (f && !f.hidden) { f.click(); return true; } return false; });
+// The introduction started on the hole in play and frozen at `at`; resolves
+// with lab.introState() once it is playing with its card up and the card's
+// fade (0.6 s, round-hud.css hole-intro-in) is over. null: no lab.intro.
+async function introAt(page, at) {
+ if (!await page.evaluate(() => typeof window.lab.intro === 'function' && typeof window.lab.introState === 'function')) return null;
+ await dismissForecast(page);
+ await page.evaluate(a => window.lab.intro({at: a}), at);
+ const until = Date.now() + 30000;
+ for (;;) {
+  const s = await page.evaluate(() => window.lab.introState());
+  if (s.state === 'playing' && s.card && s.eye) break;
+  if (Date.now() > until) throw Error(`--intro: the introduction did not start playing with its card in 30 s (${JSON.stringify(s)})`);
+  await dismissForecast(page);
+  await page.waitForTimeout(100);
+ }
+ await page.waitForTimeout(800);
+ await frames(page, 2);
+ const s = await page.evaluate(() => window.lab.introState());
+ if (!s.eye || !s.look) throw Error('--intro: lab.introState() has no eye and look (a part 3 build from before they were added)');
+ return s;
+}
+// The free camera at a world eye looking at a world point (see above).
+async function placeAt(page, eye, look) {
+ const dx = look.x - eye.x, dy = look.y - eye.y, dz = look.z - eye.z;
+ const yaw = Math.atan2(dx, dz) * 180 / Math.PI, pitch = Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI;
+ const ground = await page.evaluate(o => window.lab.camera(o), {x: eye.x, z: eye.z, height: 0, yaw, pitch});
+ const height = eye.y - ground.y;
+ const pose = await page.evaluate(o => window.lab.camera(o), {x: eye.x, z: eye.z, height, yaw, pitch});
+ return {...pose, height: +height.toFixed(2)};
+}
+
 // THE HOUR IS SET AS A PLAYER SETS IT, through the Time popover (main.js
 // buildClockPop: the hour slider and the Frozen chip), because that is the one
 // way in every build has: the capture tools' `__view.daylight` exists only in a
@@ -308,7 +397,7 @@ function cardDuring() {
   return {clock: mean(0), clockMax: rows[0][1], watts: mean(2), busy: mean(3), n: rows.length}; }};
 }
 
-async function measureBuild(file, tag, round) {
+async function measureBuild(file, tag, round, {posesOnly = false} = {}) {
  const {server, port} = await serve(file);
  const browser = await chromium.launch({headless: true, args: GPU_ARGS});
  const out = {};
@@ -440,6 +529,31 @@ async function measureBuild(file, tag, round) {
   }
   for (const name of spotNames.filter(n => !('menu' in SPOTS[n]))) {
    const s = SPOTS[name];
+   // --intro: the hole, then the introduction frozen (or, in a build without
+   // it, the free camera at the picture read first), instead of the spot's
+   // own camera. `posesOnly`: the short run that reads those pictures.
+   if (INTRO != null) {
+    await page.evaluate(n => window.lab.hole(n), s.camera.hole);
+    await frames(page, 30);
+    const st = await introAt(page, INTRO);
+    const want = poses?.[name];
+    if (posesOnly) {
+     if (!st) return {noIntro: true};
+     out[name] = {eye: st.eye, look: st.look, t: st.t, seconds: st.seconds};
+     continue;
+    }
+    if (st) {
+     const off = Math.hypot(st.eye.x - want.eye.x, st.eye.y - want.eye.y, st.eye.z - want.eye.z);
+     if (off > .05) throw Error(`--intro: ${name}'s frozen eye is ${off.toFixed(2)} m from the one read first (${JSON.stringify(st.eye)} against ${JSON.stringify(want.eye)})`);
+     out.intro = {...(out.intro ?? {}), [name]: {by: 'lab.intro', at: INTRO, t: st.t, seconds: st.seconds, eye: st.eye, look: st.look, card: st.card}};
+    } else {
+     const pose = await placeAt(page, want.eye, want.look);
+     await frames(page, 2);
+     out.intro = {...(out.intro ?? {}), [name]: {by: 'lab.camera', at: INTRO, eye: want.eye, look: want.look, pose}};
+    }
+    await measure(name);
+    continue;
+   }
    if (s.hole !== undefined) await page.evaluate(n => window.lab.hole(n), s.hole);
    // --moment: the hook's frame is the hole in play, so a tee spot goes there.
    if (MOMENT != null && s.camera) await page.evaluate(n => window.lab.hole(n), s.camera.hole);
@@ -484,24 +598,39 @@ const gate = gpuGate({goal, cap: Number(flag('cap', Infinity)), utilMax: Number(
 const results = {A: [], B: []};
 const started = Date.now();
 let failed = null;
+// --intro: the pictures to time, read first from the build that has the
+// introduction (B, else A), in one short page run of it.
+let poses = null, posesFrom = null;
 try {
+ if (INTRO != null) {
+  for (const [tag, file] of [...builds].reverse()) {
+   process.stdout.write(`  --intro ${INTRO}: reading the sweep's eye and look from ${tag} (${path.basename(path.dirname(file))}/${path.basename(file)}) ... `);
+   const r = await measureBuild(file, tag, -1, {posesOnly: true});
+   if (r.noIntro) { console.log('no lab.intro in this build'); continue; }
+   poses = Object.fromEntries(spotNames.map(n => [n, r[n]])); posesFrom = file;
+   console.log(spotNames.map(n => `${n} eye ${['x', 'y', 'z'].map(k => r[n].eye[k].toFixed(1)).join(',')} look ${['x', 'y', 'z'].map(k => r[n].look[k].toFixed(1)).join(',')} (${r[n].t.toFixed(2)} of ${r[n].seconds.toFixed(2)} s)`).join('  '));
+   break;
+  }
+  if (!poses) throw Error('--intro: neither build has lab.intro (the introduction): nothing to read the picture from');
+ }
  for (const [tag, file, round] of order) {
   process.stdout.write(`  ${tag} round ${round + 1} (${path.basename(file)}) ... `);
   const r = await measureBuild(file, tag, round);
   results[tag].push(r);
   console.log(spotNames.map(n => `${n} ${r[n].median?.toFixed(2)}/${r[n].gpuMedian?.toFixed(2)}` + (r[n].card ? ` @${Math.round(r[n].card.clock)} MHz ${Math.round(r[n].card.watts)} W ${Math.round(r[n].card.busy)}%` : '')).join('  ') + (r.errors.length ? `  ERRORS ${r.errors.length}` : '')
    + (MOMENT != null ? (r[spotNames[0]].moment?.has ? `  ${MOMENT} fired ${spotNames.reduce((t, n) => t + r[n].moment.fired, 0)}x` : r[spotNames[0]].moment?.absent ? `  NO ${MOMENT} in this build: nothing fired` : '  NO lab.moment: nothing fired') : '')
-   + (MARKS != null ? (r[spotNames[0]].marks?.has ? `  marks ${JSON.stringify(r[spotNames[0]].marks.counts ?? r[spotNames[0]].marks.laid)}` : '  NO lab.layMarks: none laid') : ''));
+   + (MARKS != null ? (r[spotNames[0]].marks?.has ? `  marks ${JSON.stringify(r[spotNames[0]].marks.counts ?? r[spotNames[0]].marks.laid)}` : '  NO lab.layMarks: none laid') : '')
+   + (INTRO != null ? `  intro ${INTRO} by ${r.intro?.[spotNames[0]]?.by}` : ''));
  }
 } catch (e) { failed = String(e.message).split('\n')[0]; console.log(`FAILED ${failed}`); }
 const after = (() => { try { return readCard(); } catch { return null; } })();
-logRun({goal, run: gate.run, tool: 'frame-ab', label: LABEL, tier: TIER, device: flag('device', 'desktop'), spots: spotNames, ...(PACED ? {paced: true} : {}), ...(HOUR != null ? {hour: HOUR} : {}), ...(MOMENT != null ? {moment: MOMENT} : {}), ...(MARKS != null ? {marks: Number(MARKS)} : {}),
+logRun({goal, run: gate.run, tool: 'frame-ab', label: LABEL, tier: TIER, device: flag('device', 'desktop'), spots: spotNames, ...(PACED ? {paced: true} : {}), ...(HOUR != null ? {hour: HOUR} : {}), ...(MOMENT != null ? {moment: MOMENT} : {}), ...(MARKS != null ? {marks: Number(MARKS)} : {}), ...(INTRO != null ? {intro: INTRO} : {}),
  a: A, b: B, before: {util: gate.util, temp: gate.temp}, after, seconds: Math.round((Date.now() - started) / 1000), failed});
 if (failed) process.exit(1);
 
 // ------------------------------------------------------------------ report
 const scale = gpuScale(DEVICE);
-console.log(`\n${TIER} · ${BUILT ? path.basename(BUILT) : BIOME + " " + SEED}${HOUR != null ? ` · hour ${HOUR.toFixed(2)}${Number.isFinite(Number(HOUR_ARG)) ? '' : ` (${HOUR_ARG})`}, clock ${results.A[0]?.clock?.label ?? '?'} frozen` : ''}${MOMENT != null ? ` · moment ${MOMENT} every 1.2 s` : ''}${MARKS != null ? ` · ${MARKS} marks laid at each spot` : ''} · ${DEVICE.label} · ${DEVICE.viewport.join('x')} @${DEVICE.dpr}` +
+console.log(`\n${TIER} · ${BUILT ? path.basename(BUILT) : BIOME + " " + SEED}${INTRO != null ? ` · intro ${INTRO}` : ''}${HOUR != null ? ` · hour ${HOUR.toFixed(2)}${Number.isFinite(Number(HOUR_ARG)) ? '' : ` (${HOUR_ARG})`}, clock ${results.A[0]?.clock?.label ?? '?'} frozen` : ''}${MOMENT != null ? ` · moment ${MOMENT} every 1.2 s` : ''}${MARKS != null ? ` · ${MARKS} marks laid at each spot` : ''} · ${DEVICE.label} · ${DEVICE.viewport.join('x')} @${DEVICE.dpr}` +
  (scale > 1.01 ? ` · CPU throttled ${cpuThrottle(DEVICE).toFixed(1)}x, GPU estimate = card ms x ${scale.toFixed(0)}` : ''));
 // --moment: what each build had on screen while it was timed, on its own line.
 if (MOMENT != null) for (const [tag, file] of builds) {
@@ -511,6 +640,15 @@ if (MOMENT != null) for (const [tag, file] of builds) {
   : ms.some(m => m.has) ? 'MIXED: some loads had the moment and some did not'
   : ms.some(m => m.absent) ? `this build's lab.moment has no ${MOMENT} (every firing answered null): measured with NOTHING fired`
   : `this build has no lab.moment: measured with NOTHING fired (the ball at rest)`));
+}
+// --intro: how each build was put in the introduction's picture.
+if (INTRO != null) {
+ console.log(`  intro: the sweep frozen at ${INTRO} of its length; its eye and look read from ${path.basename(path.dirname(posesFrom))}/${path.basename(posesFrom)}`);
+ for (const [tag, file] of builds) {
+  const by = [...new Set(results[tag].flatMap(r => spotNames.map(n => r.intro?.[n]?.by)))];
+  console.log(`  intro ${tag} (${path.basename(path.dirname(file))}/${path.basename(file)}): ` + (by.length === 1 && by[0] === 'lab.intro' ? 'the introduction itself (lab.intro), the card up'
+   : by.length === 1 && by[0] === 'lab.camera' ? 'NO lab.intro: the free camera at the same eye and look (lab.camera), no card' : `MIXED: ${by.join(', ')}`));
+ }
 }
 // --marks: what each build had laid while it was timed.
 if (MARKS != null) for (const [tag, file] of builds) {
@@ -593,5 +731,5 @@ if (errs.length) console.log(`\n  page errors: ${[...new Set(errs)].slice(0, 5).
 fs.mkdirSync(OUT, {recursive: true});
 fs.writeFileSync(path.join(OUT, `${LABEL}.json`), JSON.stringify({label: LABEL, tier: TIER, device: DEVICE, biome: BIOME, seed: SEED,
  // hour: null is the round's own clock (12:00, running in real time).
- a: A, b: B, ...(PACED ? {paced: true} : {}), ...(MOMENT != null ? {moment: MOMENT} : {}), ...(MARKS != null ? {marks: Number(MARKS)} : {}), hour: HOUR, ...(HOUR != null && !Number.isFinite(Number(HOUR_ARG)) ? {hourName: String(HOUR_ARG)} : {}), summary, results}, null, 1));
+ a: A, b: B, ...(PACED ? {paced: true} : {}), ...(MOMENT != null ? {moment: MOMENT} : {}), ...(MARKS != null ? {marks: Number(MARKS)} : {}), ...(INTRO != null ? {intro: INTRO, introPoses: poses, introPosesFrom: posesFrom} : {}), hour: HOUR, ...(HOUR != null && !Number.isFinite(Number(HOUR_ARG)) ? {hourName: String(HOUR_ARG)} : {}), summary, results}, null, 1));
 console.log(`\n  ${((Date.now() - started) / 1000).toFixed(0)} s on the card; saved bench/ab/${LABEL}.json`);

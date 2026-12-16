@@ -660,6 +660,10 @@ async function openPage(check) {
   localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: q, autoResolution: false, frameCap: 0, textSize: 100}));
   localStorage.setItem('fairway-coach-v1', '1');
   localStorage.removeItem('fairway-round-v1');
+  // No hole introduction (piece 5, part 3): the 4 s wait below is for the
+  // old arrival; the sweep would be in the first pictures and its skip
+  // would take the first click. Merged into the camera settings.
+  try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
   if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 3, main: 'pfair', profiles: [{id: 'pfair', name: 'Alex', created: Date.now(), xp: 9400, counters: {}, bests: {}, rounds: []}]}));
  }, TIER);
  await page.goto(pathToFileURL(BUILD_FILE).href);

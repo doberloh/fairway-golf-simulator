@@ -23,6 +23,9 @@ try {
  const page = await browser.newPage({viewport: {width: 1600, height: 900}});
  await page.addInitScript(p => {
   try { localStorage.setItem('fairway-graphics-v1', JSON.stringify(p)); localStorage.removeItem('fairway-round-v1'); } catch {}
+  // No hole introduction (piece 5, part 3), so the programs counted are the
+  // ones they were before it. Merged into the camera settings.
+  try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
   const P = WebGL2RenderingContext.prototype, create = P.createProgram, shaderSource = P.shaderSource, attach = P.attachShader, param = P.getProgramParameter;
   const src = new WeakMap(), parts = new WeakMap(), waited = new WeakSet();
   window.__phase = 'menu'; window.__programs = [];

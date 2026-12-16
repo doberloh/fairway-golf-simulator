@@ -713,6 +713,20 @@ async function touchAiming(t) {
 const monitorStatus = state => JSON.stringify(state === 'red' ? {type: 'status', deviceConnected: false}
  : {type: 'status', deviceConnected: true, device: {ready: true, ballDetected: state === 'green'}});
 
+// A HOLE'S INTRODUCTION CARD FITS (piece 5, part 3): inside the window, and
+// its lines inside the card. Run in the page.
+const introCardFits = () => {
+ const el = document.getElementById('holeIntro');
+ if (!el || el.hidden) return {ok: false, why: 'no card'};
+ const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+ // A long name may end in an ellipsis, as the hole slab's does on a phone;
+ // the number and the par and yards may not be cut.
+ const lines = [...el.querySelectorAll('.hi-n,.hi-line')].map(e => ({w: e.scrollWidth, shown: e.clientWidth}));
+ const spill = lines.filter(l => l.w > l.shown + 1 && l.shown > 0);
+ const ok = r.width > 0 && r.left >= -1 && r.right <= W + 1 && r.top >= -1 && r.bottom <= H + 1 && !spill.length;
+ return {ok, text: el.textContent.replace(/\s+/g, ' ').trim(), rect: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], window: [W, H], spill};
+};
+
 // A BALL IN THE AIR CLEARS THE SCREEN. Checked while a flight is running: the
 // shot controls, the camera strip and the aim pad have stepped aside at every
 // size, the map and the wind are still there, and the shot panel says a ball
@@ -1182,6 +1196,9 @@ const JOURNEYS = [
   name: 'no-late-shaders',
   what: `a course on ${SHADER_TIER} builds every shader behind the loading screen, none after it appears, even turning to face the sun or for the sand, water and turf moments`,
   gpuOnly: true,
+  // Hole 1's introduction plays (piece 5, part 3): its sweep to the green and
+  // the far woods is exactly what a late shader would show up in.
+  intro: true,
   async prepare(page) {
    await page.addInitScript(q => {
     try { localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: q, frameCap: 0})); } catch {}
@@ -1225,10 +1242,18 @@ const JOURNEYS = [
     await t.press('Tee off on the surprise course');
     await t.inPlay(120 * SLOW);
    });
-   await t.step('no lit shader is built during the arrival', async () => {
-    // The arrival is about three seconds: the hold, then the descent that
-    // brings the camera down to where the grass and the forest floor are.
-    await t.page.waitForTimeout(5000);
+   await t.step('no lit shader is built during the hole\'s introduction', async () => {
+    // The introduction (piece 5, part 3): a sweep of 4.5 to 7 s from above
+    // the tee to short of the green, then a 1 s settle down to the ball,
+    // where the grass and the forest floor are. Watched to its end, not
+    // skipped: a press would cut it short.
+    // A round in weather opens on its forecast card; the sweep waits for it.
+    await t.page.evaluate(() => { const f = document.getElementById('forecastCard'); if (f && !f.hidden) f.click(); });
+    await t.page.waitForTimeout(1000);
+    const started = await t.page.evaluate(() => window.lab.introState().state);
+    if (started === 'idle') throw new Error('hole 1 had no introduction to watch');
+    await t.until(() => t.page.evaluate(() => window.lab.introState().state === 'idle'), 'the introduction to end', 15 * SLOW);
+    await t.page.waitForTimeout(500);
     const late = await t.page.evaluate(() => window.__lateLit);
     if (late.length) throw new Error(`${late.length} lit shader(s) built after the course appeared: ${late.map(l => `${l.type} at ${l.after} ms${l.marks ? ' [' + l.marks + ']' : ''}`).join(', ')}`);
    });
@@ -3128,6 +3153,152 @@ const JOURNEYS = [
    });
   },
  },
+ // A NEW HOLE IS INTRODUCED (piece 5, part 3): its card and a sweep from tee
+ // to green. Skipped by a key that is then not acted on; left to play out on
+ // the next hole; and a launch-monitor ball arriving mid-introduction is
+ // played and counted, never lost (the tightest rule). At text size 150%, so
+ // the card is seen to fit; `hole-intro-phone` checks it on a phone.
+ {
+  name: 'hole-intro',
+  what: 'a new hole\'s card and sweep: skipped by a key, played out on the next hole, and a monitor ball mid-introduction played and counted',
+  intro: true,
+  // The sweep advances by frames: a second a frame on the software renderer
+  // would make it minutes long.
+  gpuOnly: true,
+  async prepare(page) {
+   await page.addInitScript(() => { try { localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: 'low', frameCap: 0, textSize: 150})); } catch {} });
+   this.acks = [];
+   await page.routeWebSocket('ws://127.0.0.1:1922/', ws => {
+    this.bridge = ws;
+    ws.onMessage(m => { try { const d = JSON.parse(m); if (d.type === 'ack') this.acks.push(d); } catch {} });
+    ws.send(monitorStatus('green'));
+   });
+  },
+  async run(t) {
+   const acks = this.acks;
+   const state = () => t.page.evaluate(() => window.lab.introState());
+   await menuReady(t);
+   await t.step('Endless → Start an endless run', async () => {
+    await fromMenu(t, 'Endless');
+    await t.pressToPlay('Start an endless run');
+    await t.page.evaluate(() => { const f = document.getElementById('forecastCard'); if (f && !f.hidden) f.click(); });
+   });
+   await t.step('hole 1: the card is up, it fits, and the sweep is moving', async () => {
+    await t.until(async () => (await state()).state === 'playing', 'the introduction to start', 10 * SLOW);
+    await t.until(async () => (await state()).card, 'the card to show', 3 * SLOW);
+    const fit = await t.page.evaluate(introCardFits);
+    if (!fit.ok) throw new Error(`the card does not fit: ${JSON.stringify(fit)}`);
+    if (!/HOLE 1/.test(fit.text) || !/PAR [3-5]/.test(fit.text) || !/YDS/.test(fit.text)) throw new Error(`the card reads "${fit.text}"`);
+    await t.page.screenshot({path: 'bench/shots/smoke/hole-intro-desktop-150.png'}).catch(() => {});
+    const a = (await state()).t;
+    await t.page.waitForTimeout(400);
+    const b = await state();
+    if (b.state === 'playing' && !(b.t > a)) throw new Error(`the sweep stood still (${a} then ${b.t})`);
+    if (await t.page.evaluate(() => !document.getElementById('turnFlash').hidden)) throw new Error('the turn flash is up beside the card');
+   });
+   await t.step('a key skips it at once, and is not acted on (M does not open the big map)', async () => {
+    const at = Date.now();
+    await t.key('KeyM');
+    await t.until(async () => { const s = await state(); return s.state === 'idle' && !s.card; }, 'the card to go and the address view to come', 1 * SLOW);
+    const ms = Date.now() - at;
+    if (await t.page.evaluate(() => document.getElementById('world').classList.contains('aim-view'))) throw new Error('the skipping key also opened the big map');
+    const near = await t.page.evaluate(() => window.lab.introState().fromBall);
+    if (!(near < 60)) throw new Error(`the camera is ${near} m from the ball after the skip`);
+    console.log(`       (skipped in ${ms} ms; the camera ${near.toFixed(1)} m from the ball)`);
+   });
+   await t.step('connect the bridge (not armed yet)', async () => {
+    await t.settings('monitor');
+    await t.press('Connect bridge');
+    await t.leaveMonitor();
+   });
+   const puttOut = async () => {
+    await reliefFirst(t);
+    await t.tool('simDrop');
+    await t.page.click('#dropAtGreen');
+    await t.page.click('#confirmDrop');
+    await t.until(() => t.page.evaluate(() => document.getElementById('dropBar')?.hidden !== false), 'the drop to be confirmed', 5 * SLOW);
+    await t.closeTools();
+    for (let putt = 1; putt <= 6; putt++) {
+     await t.putt();
+     if (await t.holed()) return;
+    }
+    throw new Error('six putts from two yards and the ball never dropped');
+   };
+   await t.step('hole 1 putted out', puttOut);
+   await t.step('the next hole', () => t.nextHole(() => t.page.click('#nextHoleScore', {timeout: 30000 * SLOW})));
+   await t.step('hole 2: the introduction plays out by itself, card first, then the settle, in 8 s or less', async () => {
+    const seen = new Set();
+    let card = false, from = null;
+    const end = Date.now() + 20000 * SLOW;
+    while (Date.now() < end) {
+     const s = await state();
+     if (s.state !== 'idle' && from === null) from = Date.now();
+     seen.add(s.state);
+     if (s.state === 'playing' && s.card) card = true;
+     if (from !== null && s.state === 'idle') break;
+     await t.page.waitForTimeout(100);
+    }
+    const took = from === null ? null : (Date.now() - from) / 1000;
+    if (!seen.has('playing') || !seen.has('ending')) throw new Error(`the states seen were ${[...seen].join(', ')}`);
+    if (!card) throw new Error('the card never showed');
+    if ((await state()).state !== 'idle' || (await state()).card) throw new Error('it did not end, or the card stayed');
+    console.log(`       (played out in ${took?.toFixed(1)} s from the first sight of it)`);
+    if (!SOFTWARE && took > 9.5) throw new Error(`it took ${took.toFixed(1)} s`);
+   });
+   await t.step('arm the monitor', async () => {
+    await t.page.click('#monArmHand');
+    await t.until(() => t.page.evaluate(() => document.getElementById('monitorPanel') && !document.getElementById('monitorPanel').closest('[hidden]')), 'the launch monitor window', 5 * SLOW);
+   });
+   // A third introduction, started by the lab on hole 2's tee (a third hole
+   // would need hole 2 played out by monitor balls, which no fixed ball holes).
+   await t.step('a monitor ball mid-introduction is played and counted', async () => {
+    const before = await t.page.evaluate(() => window.lab.state().turn.strokes.reduce((a, b) => a + b, 0));
+    await t.page.evaluate(() => { window.lab.intro({at: .3}); window.lab.intro(null); });
+    await t.until(async () => (await state()).state === 'playing', 'the introduction to play', 5 * SLOW);
+    this.bridge.send(JSON.stringify({type: 'shot', requestId: 'intro-1', payload: {DeviceID: 'Smoke', Units: 'Yards', ShotNumber: 1, APIversion: '1',
+     BallData: {Speed: 120, VLA: 16, HLA: 0, TotalSpin: 4200, SpinAxis: 0}, ShotDataOptions: {ContainsBallData: true, ContainsClubData: false}}}));
+    await t.until(() => t.inFlight(), 'the monitor ball to fly', 5 * SLOW);
+    const s = await state();
+    if (s.state !== 'idle' || s.card) throw new Error(`the introduction is still ${s.state} with the ball in the air`);
+    await t.key('Enter');
+    await t.until(async () => !(await t.inFlight()), 'the shot to finish', 30 * SLOW);
+    if (!acks.some(a => a.requestId === 'intro-1' && a.accepted)) throw new Error(`the ball was not accepted: ${JSON.stringify(acks)}`);
+    const after = await t.page.evaluate(() => window.lab.state().turn.strokes.reduce((a, b) => a + b, 0));
+    if (after !== before + 1) throw new Error(`strokes went from ${before} to ${after}`);
+   });
+  },
+ },
+ ...['portrait', 'landscape'].map(way => ({
+  name: `hole-intro-phone-${way}`,
+  what: `a new hole's card fits a phone held ${way === 'portrait' ? 'upright' : 'sideways'}, and a tap skips it`,
+  intro: true,
+  gpuOnly: true,
+  context: {viewport: way === 'portrait' ? {width: 390, height: 844} : {width: 844, height: 390}, hasTouch: true, isMobile: true, deviceScaleFactor: 2},
+  async run(t) {
+   const state = () => t.page.evaluate(() => window.lab.introState());
+   await menuReady(t);
+   await t.step('Endless → Start an endless run', async () => {
+    await fromMenu(t, 'Endless');
+    await t.pressToPlay('Start an endless run');
+    await t.page.evaluate(() => { const f = document.getElementById('forecastCard'); if (f && !f.hidden) f.click(); });
+   });
+   await t.step('the card is up and fits the phone', async () => {
+    await t.until(async () => { const s = await state(); return s.state === 'playing' && s.card; }, 'the introduction and its card', 10 * SLOW);
+    const fit = await t.page.evaluate(introCardFits);
+    if (!fit.ok) throw new Error(`the card does not fit: ${JSON.stringify(fit)}`);
+    // For a look: the card mid-sweep, and the sweep's last picture held.
+    await t.page.screenshot({path: `bench/shots/smoke/hole-intro-${way}.png`}).catch(() => {});
+    await t.page.evaluate(() => window.lab.intro({at: 1}));
+    await t.page.waitForTimeout(400);
+    await t.page.screenshot({path: `bench/shots/smoke/hole-intro-${way}-end.png`}).catch(() => {});
+    await t.page.evaluate(() => window.lab.intro(null));
+   });
+   await t.step('a tap on the course skips it', async () => {
+    await t.page.touchscreen.tap(way === 'portrait' ? 195 : 422, way === 'portrait' ? 300 : 150);
+    await t.until(async () => { const s = await state(); return s.state === 'idle' && !s.card; }, 'the card to go', 1.5 * SLOW);
+   });
+  },
+ })),
  // A LAUNCH MONITOR FROM A PHONE, the way it actually works: the game loaded
  // FROM the bridge over the home network (plain http -- a secure hosted copy
  // cannot reach the bridge at all; RESEARCH.md has why), on a phone's screen.
@@ -4242,6 +4413,8 @@ const JOURNEYS = [
    const gctx = await t.page.context().browser().newContext({viewport: {width: 1440, height: 900}});
    await gctx.addInitScript(() => {
     try { localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: 'low', frameCap: 0})); } catch {}
+    // No hole introductions, as every journey's own context (see the run's setup).
+    try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
     try { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 2, main: 'pguest', profiles: [{id: 'pguest', name: 'Guest', created: Date.now(), counters: {}, bests: {}, rounds: []}]})); } catch {}
    });
    const gpage = await gctx.newPage();
@@ -4565,6 +4738,8 @@ const JOURNEYS = [
    const gctx = await t.page.context().browser().newContext({viewport: {width: 1440, height: 900}});
    await gctx.addInitScript(() => {
     try { localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: 'low', frameCap: 0})); } catch {}
+    // No hole introductions, as every journey's own context (see the run's setup).
+    try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
     // The guest watches computer golfers' shots as results only.
     try { localStorage.setItem('fairway-rules-v1', JSON.stringify({cpuWatch: 'results'})); } catch {}
     try { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 2, main: 'pguest', profiles: [{id: 'pguest', name: 'Guest', created: Date.now(), counters: {}, bests: {}, rounds: []}]})); } catch {}
@@ -4929,6 +5104,8 @@ async function onlineGuest(t, name, id, extra = {}) {
  const ctx = await engine.newContext({viewport: {width: 1280, height: 800}});
  await ctx.addInitScript(([name, id, extra]) => {
   try { localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: 'low', frameCap: 0})); } catch {}
+  // No hole introductions, as every journey's own context (see the run's setup).
+  try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
   try { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 2, main: id, profiles: [{id, name, created: Date.now(), counters: {}, bests: {}, rounds: [], ...extra}]})); } catch {}
  }, [name, id, extra]);
  const page = await ctx.newPage();
@@ -5075,6 +5252,15 @@ for (const journey of chosen) {
  // than on shadows. What is being tested is wiring, not pictures.
  await context.addInitScript(() => {
   try { localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: 'low', frameCap: 0})); } catch {}
+ });
+ // NO HOLE INTRODUCTIONS unless a journey asks for them (`intro: true`;
+ // piece 5, part 3). Every round starts with hole 1's, which a first click
+ // or key skips and does not act on, and a computer golfer waits for: the
+ // journeys that do not test it would lose their first press and up to 8 s
+ // a hole. Merged into whatever camera is stored, so a journey that saves
+ // its camera and reloads keeps it.
+ if (!journey.intro) await context.addInitScript(() => {
+  try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
  });
  // A PLAYER WHO HAS ALREADY SAID WHO THEY ARE. With no profile the game opens
  // on the welcome, over the menu every other journey starts from. Only when

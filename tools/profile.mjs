@@ -180,6 +180,10 @@ async function newPage(browser, prefs, dpr = 2) {
   try { localStorage.removeItem('fairway-round-v1'); } catch {}
   // A named player, so the first-visit welcome is not over the frame being timed.
   try { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 2, main: 'pprof', profiles: [{id: 'pprof', name: 'Profiler', created: Date.now(), counters: {}, bests: {}, rounds: []}]})); } catch {}
+  // No hole introduction (piece 5, part 3): the warm-up and the samples
+  // would fall mid-sweep. Merged into the camera settings; a build from
+  // before part 3 ignores the key.
+  try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
  }, prefs);
  return page;
 }

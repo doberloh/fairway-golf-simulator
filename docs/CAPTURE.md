@@ -17,7 +17,7 @@ week).
 
 ## The scripts
 
-All of them except `contact-sheet.mjs`, `compare-rounds.mjs`, `overhaul-showcase.mjs`, `frame-grab.mjs`, `motion.mjs` and `moments.mjs` need the capture
+All of them except `contact-sheet.mjs`, `compare-rounds.mjs`, `overhaul-showcase.mjs`, `frame-grab.mjs`, `motion.mjs`, `moments.mjs` and `intro.mjs` need the capture
 build first: `node tools/capture/build-hooked.mjs` writes
 `bench/shots/dist-exp/index.html`, the real game plus three handles the scripts
 drive it through (`__view`, `__takeShot`, `__play`), added while bundling so
@@ -47,6 +47,7 @@ tables, for `landscape-models.mjs`. Rebuild it after any change to the game.
 | `us-showcase.mjs take [--again] [key…]` / `doc` | **The showcase of every landscape** (the US landscapes goal, step 10): each landscape's generated nine (seed SHOW-<key>) in summer from three views and in spring and autumn from one (the tropics summer only; winter until 5 December 2026), a fresh page a season; then `docs/reports/us-landscapes-showcase.html` (local) by region, linking the pictures; a click opens one full size (arrow keys step, Escape closes), and each is a plain link without script. Batches resume where they stopped; `--again` takes the named landscapes afresh when their ground has moved (the capture build of the same source first), and a worktree's pictures are copied to the main checkout's `bench/shots/showcase-us/<key>/`, where the document links them | 1600x900 JPEG under `bench/shots/showcase-us/`; about a minute a landscape a season |
 | `landscape-models.mjs [biome…] [--label r1] [--season summer]` | **Every model a landscape draws, one picture each** (the status page, 8 November 2026: "a picture of every model from each landscape ... grass, bushes, flowers, textures"): its nine on seed FAIRWAY in the afternoon; the course's own trees taken away and one of every species and every model it is drawn from stood alone on the fairways at the course's median size for that species, framed from its measured box with the sun behind the camera; then a look down at every surface and ground type, the long grass at eye height, the largest rock and each building. The camera-clearing of near plants is switched off, or a portrait taken close loses its plant. `bench/shots/landscape-models/<label>/<biome>/` with `index.json`; one landscape is about four minutes (Redwood Coast, 35 pictures, about eight) | 900x900 at Ultra, JPEG |
 | `moments.mjs --build <index.html> [--name n] [--out dir] [--clips] [--only hook,far,real,conditions,turf,turf-real,marks,cup] [--cups putt-1.5m,putt-6m,putt-5m,putt-5m-miss,putt-5m-long,chip-stick-in] [--long-reach 9] [--putts-from <json>] [--chip-by pad] [--biome redwood --seed overhaul --hole 1] [--tier ultra]` | **The shot's moments** (Fairway 1.0, piece 5, parts 1 and 2, 15 December 2026). Part 2's additions are under *The shot's moments, part 2* below; the FAR view replaced the old PLAY view described here (see there). Part 1: **Needs no capture build**: it drives `window.lab` and the page as a player does, so it runs on `dist/index.html` and on frozen copies (`bench/ab/5-before/`); a build without `lab.moment` is said so and gives the "before" (same views and times, nothing fired). The course: redwood, seed overhaul, hole 1, found in Node from the generator (the nearest greenside bunker with sand 1.5 m round its middle; a pond in play with water 3 m round, the spot moved from its middle toward the tee because the pond holds a fountain), then checked in the game (the pin where the generator put it, and Sim drop's own reading of the ground at both spots, "sand" and "water"); a build whose course differs stops. It writes (1) strips by the hook: sand blast and landing in sand in the bunker, splash on the pond, CLOSE (8 m toward the tee, 2.5 m up) and FAR (on the hole's line of play, up to 120 m back, 3 m up, nearer until it sees the spot: below), frames 0.05, 0.15, 0.3, 0.5, 0.8, 1.2 and 2.0 s after firing, at the afternoon hour frozen; (2) two real shots from the game's player camera: the ball dropped in the bunker with Sim drop and struck with the sand wedge on the swing pad (frames from the strike, 0 to 2 s), and a tee shot aimed by a click on the map at the pond (frames 0.3 s before to 2 s after the landing; a miss is struck again up to three times, harder or softer by how far it went, and a last miss is named `-MISSED`); (3) the splash and blast CLOSE strips at floodlit night (22:00, `lab.floodlights(true)`) and at dawn in the morning mist (there is no fog weather; the mist is the game's fog); (4) `--clips`, each real shot again as a 5 s 1280x720 30 fps WebM (`record.mjs recordPage`, checked to play). Time is `record.mjs`'s stepped clock, started the frame a shot shows in flight, so "0 s" is the strike plus at most one frame. File names: `<biome>-<seed>-h<hole>-<view>-<kind>-<name>-strip.jpg`, frames under `frames/<strip>/`; out `bench/shots/p5-part1/<name>/`. A table of what was written is printed. Through the gate (`whileGaming: 'alone'`) and logged | 1600x900 at density 1 (screen size), JPEG 88 |
+| `intro.mjs [--build <index.html>] [--name n] [--out dir] [--biome redwood --seed overhaul] [--holes 1,4] [--tier ultra] [--clips] [--phone] [--skip-check]` | **A hole's introduction** (Fairway 1.0, piece 5, part 3, 16 December 2026): the card and the sweep, with the introduction ON (the one capture tool that does). Needs no capture build (`lab.intro`, `lab.introState`); default `dist/index.html`, out `bench/shots/p5-part3/`. Details under *The hole introduction* below | 1600x900 at density 1, JPEG 90; clips 1280x720 WebM, 30 fps |
 | `contact-sheet.mjs <folder> [columns]` | Every picture in a folder as one image (`_contact.jpg`), to look a set over | -- |
 | `overhaul-showcase.mjs [--after latest]` | The cartoon overhaul's showcase page in docs/reports/ (local), from what the other tools left under bench/shots/overhaul/ | -- |
 | `rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5]` | **The ball in the rough** (Fairway 1.0, piece 1; 30 November 2026): the ball put through `__play` on the rough-eye view's spot (rough 8 m all round, near hole 1's pin) with the aim line showing -- the play camera as a round shows it (`ball-play`), the same with the clouds' shadows off (`ball-clear`: is a dark patch a cloud?), the ball moved to the middle of the nearest long-grass colony from the view's `longGrassSpots` and shown by the play camera (`ball-colony`, then put back), from 3 m to the side at knee height (`ball-side`), and that view twice `--gap` seconds apart (`wind-1`, `wind-2`; the view's clock read back into meta.json, with where the play camera stood). `--ground native` puts the ball where a player meets native ground (`tools/capture/native-spot.mjs`): 10 m or more inside the property line, with native ground 8 m all round, nearest a hole's centre line, and a fairway in sight within 160 m. It prefers the open and says in `meta.json` (`spot.open`) when a tree's crown is over the spot; the shot and the play camera are aimed at that fairway. A landscape with no such spot gets no stills and `spot.found: false` with the reason (until 30 November 2026 the spot was the nearest native ground to hole 1's pin at any bearing, which on the Pacific Northwest lay 5 m outside the property, where no grass is grown: the owner was shown bare ground). `--ground edge` puts it on rough with native ground 6 to 20 m ahead; `rough` and `edge` keep their spots near hole 1's pin, 10 m or more inside the property line; `--build <index.html>` another capture build; `--seed` and `--hole` another course or the spot found from another hole's pin; `--size WxH` the picture's size (1600x900 by default; 2560x1440 for pictures the owner will look at: "can we at least take 1440p screenshots?", 30 November 2026); `--colony-at x,z` puts the colony still's ball at a given spot, so two builds picture the same one. Through the gate as a picture job (`whileGaming: 'alone'`) | 1600x900 |
@@ -308,7 +309,91 @@ frozen copy (no capture build). Give `--out` (the default folder is part 1's).
   with its contacts on a capture build) and timelines, the stick shot, what
   was skipped, what was not found (`missed`) and what stopped the run.
 
+## The hole introduction (`intro.mjs`, and `frame-ab.mjs --intro`)
+
+Piece 5, part 3 (16 December 2026). `tools/capture/intro.mjs` drives
+`window.lab` only, so any build with `lab.intro` will do (`dist/`, a frozen
+copy); the course is generated in Node too and the pin checked in the page.
+
+- **The holes**: hole 1, the first par 3, and the sharpest dogleg (the par 4
+  or 5 whose centre line, the line the sweep flies, turns most: the largest
+  angle between tee-to-corner and corner-to-green over corners from 20% to
+  80% of the way); or `--holes 1,4`. Which, and why, is printed and in the JSON.
+- **Each hole**: five stills with the interface on, the sweep frozen with
+  `lab.intro({at})` at 0, 0.25, 0.5, 0.75 and 1, each once the card has
+  settled (fully in; fully gone from 0.7 on, where it leaves); then `lab.intro(null)` and a sixth still 1.5 s after the
+  introduction ends (the address view). A strip of the six
+  (`<biome>-<seed>-h<n>-intro-<name>-strip.jpg`, frames under `frames/`).
+- **The JSON** (`intro-<name>-<biome>-<seed>.json`): per hole its length,
+  par and sweep seconds; per still the eye and look (from
+  `lab.introState()`), the eye's height over the ground under it (the
+  generator's ground), the distance to the pin along the ground and
+  straight, and any tree the eye stands inside (`inTree`).
+- **`--clips`**: hole 1's and the dogleg's introduction from its start to
+  1.5 s after the address view is reached, on the stepped clock
+  (`recordPage`, 1280x720 WebM, 30 fps). The card's fade is a CSS
+  animation on the real clock, so each step holds the card's animations at
+  the stepped time (`cardOnClock`): the fade is in step with the sweep.
+- **`--phone`**: the at-0.5 still again on a phone held upright (375x812)
+  and sideways (812x375), touch, density 2, with where the card sits.
+- **`--skip-check`** (alone): a round started, M pressed 1 s into hole 1's
+  sweep, a still 0.5 s later; prints the time from the key to the card
+  hidden and to the next frame drawn (the key's moment is caught by a
+  listener installed before the game's own), the state, the camera's
+  distance from the ball and whether the key opened the big map.
+
+**`frame-ab.mjs --intro <at>`** times tee spots with the page in the hole's
+introduction frozen at that share of the sweep (`lab.intro({at})`, the card
+up). A build without `lab.intro` is put at the same picture: a short page run
+of the build that has it (B, else A) reads each spot's `eye` and `look` from
+`lab.introState()`, and the other build's free camera is placed there with
+`lab.camera({x, z, height, yaw, pitch})` (the ground read with one call at
+height 0, the eye set with a second; `lab.camera` returns heights to 0.1 m,
+so the eye lands within 5 cm). Same camera, field of view, near plane and
+flying-view far trees; the card, and the turn flash the old build shows on
+arriving at the tee, are the HUD's differences, and the minimap draws the
+whole course under the free camera (redrawn every frame, frame-ab's own
+note on the play spots) where the sweep's shows the hole: compare the GPU
+ms (graphics card) column, and read the CPU column with that in mind. Give
+it frames: a 60-frame dry run read no GPU time for the intro build (no
+timer query came back usable; why was not looked into), 150 frames read it
+in every round but from only 83 or 84 frames of the 150; `--frames 400`, as
+piece 6's runs used, kept about 330 of 400 there. On a phone-shaped screen
+(`--device` a phone) the sweep's picture is lifted and the free camera's is
+not, so `--intro` refuses it: the Phone tier is `--tier phone` on the
+desktop screen. A build WITH
+`lab.intro` whose frozen eye is over 5 cm from the one read first stops the
+run. Tee spots only, not with `--moment`; the label gains `-intro<at>`; the
+JSON keeps the poses. frame-ab leaves the introduction ON (the one A/B tool
+that does): every ordinary spot sets its camera after the course is out
+(`lab.camera` or `lab.view`, which end the introduction; the card goes the
+next frame), so none times the sweep, and a play spot's flight then starts
+from the sweep's first picture, the establishing pose the old arrival
+started from, as before part 3.
+
 ## Traps found while building them
+
+- **A round's first hole now opens with its introduction** (piece 5, part 3,
+  16 December 2026): up to 8 s of sweep with a card, and a click during it
+  only skips it (the button is not pressed). A script that starts a round
+  and photographs or measures before moving the camera (`lab.camera` or
+  `lab.view` end it; `lab.hole` starts the next hole's) films the sweep:
+  seed `fairway-camera-v1` with `{holeIntro: false}` MERGED into what is
+  stored, or wait for `lab.introState().state === 'idle'`. Every tool that
+  starts a round now seeds it (16 December 2026): `openGame` in capture.mjs
+  (its `holeIntro` option, off by default) covers the capture scripts and
+  landing-report clips; moments, map-shots, programs-probe, tree-view's
+  phone page, profile, frame-round, frame-look, frame-spikes, frame-tris,
+  frame-motion, frame-variants, freeze-capture, play-built, software-crash,
+  ui-audit, ui-flows, ui-movable-check and ui-pad-check seed it in their own
+  init scripts. `late-shaders.mjs` keeps it ON on purpose (its 'arrival'
+  stage is there to catch programs built on arriving at a hole), and so
+  does `frame-ab.mjs` (*The hole introduction* below says why). With the switch off a fresh hole gets the plain short fly to the
+  ball, not the old arrival (the introduction replaced it). An old build
+  ignores the key. To picture the introduction itself, `lab.intro({at})`
+  starts it on the current hole and holds it at `at` (0 to 1 of the sweep)
+  until `lab.intro(null)`; `lab.introState()` is `{state, t, seconds, card,
+  fromBall, eye, look}` (eye and look in world metres, as last drawn).
 
 - **Never build a camera path from what `lab.camera` returns** (found 19 October
   2026, after the owner saw every website flyover shake). It returns the pose

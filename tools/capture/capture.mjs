@@ -52,7 +52,10 @@ export const launch = () => { holdCard(`capture ${path.basename(process.argv[1] 
 // picks a lighter tier for clips that study the ball rather than the scenery.
 // `virtualClock` puts the stepped clock in before the game starts (record.mjs:
 // frame-by-frame clips); `shots` stores pictures for `saveStill`.
-export async function openGame(browser, {width = 1920, height = 1080, density = 2, game = GAME, quality = 'ultra', virtualClock = false} = {}) {
+// `holeIntro`: the hole introduction (piece 5, part 3) is OFF unless asked
+// for, so every capture script sees the round it saw before it (no card, no
+// sweep, no first click swallowed); tools/capture/intro.mjs pictures it.
+export async function openGame(browser, {width = 1920, height = 1080, density = 2, game = GAME, quality = 'ultra', virtualClock = false, holeIntro = false} = {}) {
  if (!fs.existsSync(game)) throw Error(`No capture build at ${game}. Run: node tools/capture/build-hooked.mjs`);
  const page = await (await browser.newContext({viewport: {width, height}, deviceScaleFactor: density})).newPage();
  if (virtualClock) await page.addInitScript((await import('./record.mjs')).virtualClock);
@@ -63,6 +66,9 @@ export async function openGame(browser, {width = 1920, height = 1080, density = 
  // The Swing Meter's first-swing coach, seen: it sat over every picture of a
  // round (8 November 2026, the website's 0.9.8 rework).
  await page.addInitScript(() => localStorage.setItem('fairway-coach-v1', '1'));
+ // Merged into the camera settings, never replacing them; a build from
+ // before part 3 ignores the key.
+ if (!holeIntro) await page.addInitScript(() => { try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {} });
  // A named player, or the first-visit welcome sits over every picture.
  // In the profile store's own current format (3): an older one is upgraded on
  // load and the upgrade announces "New: XP and levels" over every picture

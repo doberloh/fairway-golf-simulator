@@ -196,8 +196,51 @@ follows it on a page whose source is
         on 15 December; the pictures and JSON were complete each time). The
         page not answering after a holed putt is the same on the old
         camera's build. Neither is explained.
-  - [ ] **Part 3, hole introductions:** a card (number, name, par, yards)
-    and a designed sweep from tee to green, always skippable.
+  - [ ] **Part 3, hole introductions, built 16 December 2026; waits for
+    the owner's look.** A new hole opens with a card in the lower third
+    (number, the hole's name, par, yards) and a sweep along the hole's own
+    line from above the tee to in front of the green, then a cut to just
+    behind the ball: 5.5 s in all on a short hole, 8 s on a long par 5 (the
+    arrival it replaced took 6 to 8 s). Any key, click, tap, wheel or
+    controller button skips it and does nothing else; a shot (launch
+    monitor, swing pad, online, a computer golfer) ends it and is played; a
+    computer golfer with the honour waits for it. **Hole introductions** in
+    Camera settings turns it off (a new hole then gets the short flight to
+    the ball). Numbers and what the tests measure: RESEARCH.md, *Hole
+    introductions*; the trap: PROJECT_HANDOFF.md, *A NEW HOLE IS
+    INTRODUCED, AND A SHOT IS NEVER LOST OR DELAYED BY IT*.
+    - **Seen in pictures by the session** (Redwood Coast holes 1, 5 and 7,
+      Classic Parkland hole 1, seed `overhaul`, Ultra; a phone's size
+      upright and sideways): the sweep's start, quarter, half, three
+      quarters and end, the view it settles into, and the view half a
+      second after a key skips it. Three flaws in the first pictures were
+      fixed before the commit: the aim line ran up through the card, the
+      green's grid lay on the green, and the card lay over the green and
+      its front bunker at the end (it now leaves seven tenths of the way
+      through).
+    - **The weakest picture:** a par 3 under tall redwoods (Redwood hole
+      5) ends about 50 m up looking steeply down at the green, because the
+      sweep clears every crown by 8 m; the flag is small. The owner's to
+      judge.
+    - **Not seen by anyone:** the sweep in motion (two clips exist; the
+      session looked at stills); a computer golfer waiting and being
+      released; an online room; a real launch monitor's ball during it
+      (smoke fires one through the bridge); a controller; the forecast
+      card handing over to it; the switch clicked off in the panel; Menu
+      then Continue on an unplayed tee; a hidden page. Nobody has played
+      it.
+    - **Not chased:** on holes the capture tool jumps to with `lab.hole`
+      the lie reads ROUGH, the ball behind the mown tee (hole 1 reads TEE
+      BOX; smoke reaches hole 2 by holing out and passes). Likely the
+      hook's jump, not the introduction.
+    - **Open choices, the owner's** (the work page): what Off means (built:
+      no introduction, the short flight); the sweep's length; where the
+      card sits and when it leaves; the computer golfer waiting.
+    - **Frame rate: level, look not yet picked** (Classic Parkland, Ultra,
+      Low and Phone, at rest and with the sweep frozen half way, three
+      rounds; RESEARCH.md, *Hole introductions*). Not explained: on Ultra at
+      rest one tee spot read about 1.5% higher on part 3 in both runs, under
+      the 2% line.
   - [ ] **Part 4, the menu's designed pass, and Flyover opening with the
     sweep.**
   - [ ] **Part 5, the closing checks.**
