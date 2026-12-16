@@ -36080,7 +36080,10 @@ older build's and no gain (that spot scatters on Phone; part 2a's run saw
 the same). With `--marks 24` on 2b (12 scars and 12 pitch marks at the
 first spot, the cap of 24 and 24 by the last) against 2a with none, at the
 three tees: Ultra 1.96/1.95, 1.83/1.85 (+1.3%), 1.89/1.90; Low 0.48/0.48,
-0.42/0.42, 0.41/0.41; Phone 0.26/0.25, 0.25/0.25, 0.26/0.26. Everything
+0.42/0.42, 0.41/0.41; Phone 0.26/0.25, 0.25/0.25, 0.26/0.26. The marks
+were laid on hole 1 at every spot (the tool reads `"hole":0` each time), so
+only the tee 1 reading has them in front of the camera; tees 4 and 7 time
+the two extra draws with the marks out of view. Everything
 within the 2% a run scatters. Medium and High not measured (the same two
 meshes and no tier branch). Reported as level, the look not yet picked.
 
