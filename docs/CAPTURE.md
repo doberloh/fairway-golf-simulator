@@ -46,7 +46,7 @@ tables, for `landscape-models.mjs`. Rebuild it after any change to the game.
 | `builder-skin.mjs <file.fairway> [--bare] [--game] [--label name]` | **Skin from the land pressed in the real builder** (dist/builder.html): before, after, close on the steepest country, after Undo, after Redo, after an Erase by the mouse; says what it painted and fails if Undo or Redo does not put the layers back. `--bare` takes a built-skinned file's painted ground off first; `--game` opens the skinned course in the capture build and looks at the same spot. Under `bench/shots/builder-skin/<label>/` | 1600x900; about a minute a course |
 | `us-showcase.mjs take [--again] [key…]` / `doc` | **The showcase of every landscape** (the US landscapes goal, step 10): each landscape's generated nine (seed SHOW-<key>) in summer from three views and in spring and autumn from one (the tropics summer only; winter until 5 December 2026), a fresh page a season; then `docs/reports/us-landscapes-showcase.html` (local) by region, linking the pictures; a click opens one full size (arrow keys step, Escape closes), and each is a plain link without script. Batches resume where they stopped; `--again` takes the named landscapes afresh when their ground has moved (the capture build of the same source first), and a worktree's pictures are copied to the main checkout's `bench/shots/showcase-us/<key>/`, where the document links them | 1600x900 JPEG under `bench/shots/showcase-us/`; about a minute a landscape a season |
 | `landscape-models.mjs [biome…] [--label r1] [--season summer]` | **Every model a landscape draws, one picture each** (the status page, 8 November 2026: "a picture of every model from each landscape ... grass, bushes, flowers, textures"): its nine on seed FAIRWAY in the afternoon; the course's own trees taken away and one of every species and every model it is drawn from stood alone on the fairways at the course's median size for that species, framed from its measured box with the sun behind the camera; then a look down at every surface and ground type, the long grass at eye height, the largest rock and each building. The camera-clearing of near plants is switched off, or a portrait taken close loses its plant. `bench/shots/landscape-models/<label>/<biome>/` with `index.json`; one landscape is about four minutes (Redwood Coast, 35 pictures, about eight) | 900x900 at Ultra, JPEG |
-| `moments.mjs --build <index.html> [--name n] [--out dir] [--clips] [--only hook,real,conditions] [--biome redwood --seed overhaul --hole 1] [--tier ultra]` | **The shot's moments** (Fairway 1.0, piece 5, part 1, 15 December 2026). **Needs no capture build**: it drives `window.lab` and the page as a player does, so it runs on `dist/index.html` and on frozen copies (`bench/ab/5-before/`); a build without `lab.moment` is said so and gives the "before" (same views and times, nothing fired). The course: redwood, seed overhaul, hole 1, found in Node from the generator (the nearest greenside bunker with sand 1.5 m round its middle; a pond in play with water 3 m round, the spot moved from its middle toward the tee because the pond holds a fountain), then checked in the game (the pin where the generator put it, and Sim drop's own reading of the ground at both spots, "sand" and "water"); a build whose course differs stops. It writes (1) strips by the hook: sand blast and landing in sand in the bunker, splash on the pond, CLOSE (8 m toward the tee, 2.5 m up) and PLAY (120 m toward the tee, 3 m up: a stand-in for the game's camera on a 120 m shot), frames 0.05, 0.15, 0.3, 0.5, 0.8, 1.2 and 2.0 s after firing, at the afternoon hour frozen; (2) two real shots from the game's player camera: the ball dropped in the bunker with Sim drop and struck with the sand wedge on the swing pad (frames from the strike, 0 to 2 s), and a tee shot aimed by a click on the map at the pond (frames 0.3 s before to 2 s after the landing; a miss is struck again up to three times, harder or softer by how far it went, and a last miss is named `-MISSED`); (3) the splash and blast CLOSE strips at floodlit night (22:00, `lab.floodlights(true)`) and at dawn in the morning mist (there is no fog weather; the mist is the game's fog); (4) `--clips`, each real shot again as a 5 s 1280x720 30 fps WebM (`record.mjs recordPage`, checked to play). Time is `record.mjs`'s stepped clock, started the frame a shot shows in flight, so "0 s" is the strike plus at most one frame. File names: `<biome>-<seed>-h<hole>-<view>-<kind>-<name>-strip.jpg`, frames under `frames/<strip>/`; out `bench/shots/p5-part1/<name>/`. A table of what was written is printed. Through the gate (`whileGaming: 'alone'`) and logged | 1600x900 at density 1 (screen size), JPEG 88 |
+| `moments.mjs --build <index.html> [--name n] [--out dir] [--clips] [--only hook,far,real,conditions,turf,turf-real,marks,cup] [--cups putt-1.5m,putt-6m,chip-stick-in] [--chip-by pad] [--biome redwood --seed overhaul --hole 1] [--tier ultra]` | **The shot's moments** (Fairway 1.0, piece 5, parts 1 and 2, 15 December 2026). Part 2's additions are under *The shot's moments, part 2* below; the FAR view replaced the old PLAY view described here (see there). Part 1: **Needs no capture build**: it drives `window.lab` and the page as a player does, so it runs on `dist/index.html` and on frozen copies (`bench/ab/5-before/`); a build without `lab.moment` is said so and gives the "before" (same views and times, nothing fired). The course: redwood, seed overhaul, hole 1, found in Node from the generator (the nearest greenside bunker with sand 1.5 m round its middle; a pond in play with water 3 m round, the spot moved from its middle toward the tee because the pond holds a fountain), then checked in the game (the pin where the generator put it, and Sim drop's own reading of the ground at both spots, "sand" and "water"); a build whose course differs stops. It writes (1) strips by the hook: sand blast and landing in sand in the bunker, splash on the pond, CLOSE (8 m toward the tee, 2.5 m up) and FAR (on the hole's line of play, up to 120 m back, 3 m up, nearer until it sees the spot: below), frames 0.05, 0.15, 0.3, 0.5, 0.8, 1.2 and 2.0 s after firing, at the afternoon hour frozen; (2) two real shots from the game's player camera: the ball dropped in the bunker with Sim drop and struck with the sand wedge on the swing pad (frames from the strike, 0 to 2 s), and a tee shot aimed by a click on the map at the pond (frames 0.3 s before to 2 s after the landing; a miss is struck again up to three times, harder or softer by how far it went, and a last miss is named `-MISSED`); (3) the splash and blast CLOSE strips at floodlit night (22:00, `lab.floodlights(true)`) and at dawn in the morning mist (there is no fog weather; the mist is the game's fog); (4) `--clips`, each real shot again as a 5 s 1280x720 30 fps WebM (`record.mjs recordPage`, checked to play). Time is `record.mjs`'s stepped clock, started the frame a shot shows in flight, so "0 s" is the strike plus at most one frame. File names: `<biome>-<seed>-h<hole>-<view>-<kind>-<name>-strip.jpg`, frames under `frames/<strip>/`; out `bench/shots/p5-part1/<name>/`. A table of what was written is printed. Through the gate (`whileGaming: 'alone'`) and logged | 1600x900 at density 1 (screen size), JPEG 88 |
 | `contact-sheet.mjs <folder> [columns]` | Every picture in a folder as one image (`_contact.jpg`), to look a set over | -- |
 | `overhaul-showcase.mjs [--after latest]` | The cartoon overhaul's showcase page in docs/reports/ (local), from what the other tools left under bench/shots/overhaul/ | -- |
 | `rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5]` | **The ball in the rough** (Fairway 1.0, piece 1; 30 November 2026): the ball put through `__play` on the rough-eye view's spot (rough 8 m all round, near hole 1's pin) with the aim line showing -- the play camera as a round shows it (`ball-play`), the same with the clouds' shadows off (`ball-clear`: is a dark patch a cloud?), the ball moved to the middle of the nearest long-grass colony from the view's `longGrassSpots` and shown by the play camera (`ball-colony`, then put back), from 3 m to the side at knee height (`ball-side`), and that view twice `--gap` seconds apart (`wind-1`, `wind-2`; the view's clock read back into meta.json, with where the play camera stood). `--ground native` puts the ball where a player meets native ground (`tools/capture/native-spot.mjs`): 10 m or more inside the property line, with native ground 8 m all round, nearest a hole's centre line, and a fairway in sight within 160 m. It prefers the open and says in `meta.json` (`spot.open`) when a tree's crown is over the spot; the shot and the play camera are aimed at that fairway. A landscape with no such spot gets no stills and `spot.found: false` with the reason (until 30 November 2026 the spot was the nearest native ground to hole 1's pin at any bearing, which on the Pacific Northwest lay 5 m outside the property, where no grass is grown: the owner was shown bare ground). `--ground edge` puts it on rough with native ground 6 to 20 m ahead; `rough` and `edge` keep their spots near hole 1's pin, 10 m or more inside the property line; `--build <index.html>` another capture build; `--seed` and `--hole` another course or the spot found from another hole's pin; `--size WxH` the picture's size (1600x900 by default; 2560x1440 for pictures the owner will look at: "can we at least take 1440p screenshots?", 30 November 2026); `--colony-at x,z` puts the colony still's ball at a given spot, so two builds picture the same one. Through the gate as a picture job (`whileGaming: 'alone'`) | 1600x900 |
@@ -165,6 +165,111 @@ do the next retake:
 
 Pages, styles and deploys are that repository's business (its AGENTS.md and
 docs/DEPLOYING.md); nothing of the website is added back here.
+
+## The shot's moments, part 2 (`moments.mjs`)
+
+Added 15 December 2026 for piece 5, part 2. Every part runs on `dist/` or a
+frozen copy (no capture build). Give `--out` (the default folder is part 1's).
+
+- **The far view** (`hook`, and `far` alone): it used to stand 120 m straight
+  back toward the tee, which on redwood's dogleg first hole was in the trees
+  with no sight of the bunker. It now stands on the hole's centre line, back
+  toward the tee, 3 m up, 120 m from the spot and stepped 5 m nearer (down to
+  20 m) until the straight line from the eye to 0.5 m over the spot clears the
+  ground (every 0.5 m) and every tree, rock and building of the course (each a
+  cylinder of its radius and height), worked out in Node from the generator.
+  None clear stops the run, naming the spot and what stood in the way. The
+  distance is in the strip's name (`far95m`) and the run's JSON. The far
+  splash has its own spot in the pond: water 3 m round, a clear far view, and
+  the pond's fountain 10 degrees or more off the line of sight (the close view
+  keeps part 1's spot).
+- **`turf`**: `lab.moment('turf-land', {x, z, speed: 20})` on the hole's
+  fairway, rough and green, and its pine straw or hardpan if it has any (each
+  spot with that ground 2.5 m round, a clear far view, and Sim drop's reading
+  in the game agreeing), CLOSE and FAR; `divot` (`speed: 40`, aimed at the
+  pin) on the fairway, CLOSE and FAR, frames to 3 s.
+- **`turf-real`**: a 7 iron from the fairway 120-155 m out (from the strike,
+  0 to 2 s); a wedge from the fairway 75-95 m out aimed at the pin by the aim
+  pad's flag (around the landing; struck again up to three times until it
+  finishes on the green or fringe); a wedge aimed on the map at fairway 85 m
+  ahead (until it finishes on fairway or semi). A last miss is named
+  `-MISSED`. `--clips` adds a 5 s clip of each.
+- **`marks`** (reserved for the part's later steps): `pitch-mark` on the green
+  spot with frames to 5 s, a ball dropped on and beside the mark seen from
+  2 m, the mark's place after `lab.hole` takes the group to the next tee, the
+  counts from `lab.marks()` at each; `cup-drop` at the pin from 3 m (the
+  flagstick shaking: a frame every 0.05 s for its first second, aimed at the
+  stick's middle, the ball taken as coming from the side so it tips across
+  the picture).
+- **`cup`**: the cup as it is. A fresh page each: a putt from 1.5 m and one
+  from 6 m (the ball put where the green round the pin is lowest, so the putt
+  is straight uphill), and a chip with the wedge from fringe on the fall line
+  (the stick stays in: main.js keeps it in off the green with any club but the
+  putter). Each is struck from the game's own camera with the interface shown,
+  aimed with the aim pad (the flag, then taps; the putts' length by taps
+  further, the chip's by the pull) and struck again until it drops: up to 8
+  putts, 10 chips; a ball's miss to one side moves the aim by its bearing in
+  half-degree taps (a tap right moves the ball toward the hole frame's -x).
+  The drop is the first frame the ball sits under the green (`ballShadow.liftCm`
+  below -1). Writes a strip from 0.4 s before to 1.6 s after (every 0.1 s),
+  every frame of the shot (`frames/<strip>-every/`, the drop's frame marked),
+  frames to 12.5 s after (`-after-strip`), and a printed and JSON timeline of
+  the camera mode, the hole-out banner, the card and the next tee. Not holed:
+  the nearest try, `-NOT-HOLED`. `--cups` picks which.
+- **The chip is for the stick, and need not hole out** (15 December 2026). The
+  first chip try whose flight has a `'flagstick'` contact, or a `'cup'`
+  contact with the stick in, is kept: `<base>-cup-chip-struck-stick-<name>`
+  (or `-holed-stick-in-`, `-lipped-stick-in-`), a strip from 0.3 s before the
+  contact to 1.5 s after every 0.1 s, `frames/<strip>-every/` at 0.05 s with
+  the contact's frame marked `-CONTACT`, and in the JSON (`cupRuns[].stick`)
+  the contact (time, speed, place), the launch, and the shake frame by frame
+  (`__view.stickShaking`: age, amp, hz, life) with `lab.moments().alive`. The
+  frames run on past the end of the shot to 1.5 s after the contact. **The
+  contacts and the shake need a capture build** (`build-hooked.mjs`:
+  `__lastShot`, `__view`): `dist/` and frozen copies expose neither through
+  `lab`, so there only a holed chip counts, said so, and each chip try's
+  frames are kept every 0.1 s (`frames/<base>-cup-chip-stick-in-try<N>-<name>/`)
+  to look through. On a capture build the chip is struck with exact launch
+  numbers through `__takeShot` (the launch monitor's door: 24 degrees, 3500
+  rpm, PLACED), aimed at the pin with the aim pad's flag, the ball speed
+  bisected between the last short and the last long try (0.3 to 2 m past the
+  pin is kept) and `hla` between the last miss to either side;
+  `--chip-by pad` plays it on the swing pad instead (the pull and the taps
+  searched the same way). Ten tries at most.
+- **A stroke that starts no shot is a lost try, not the end** (the sixth
+  chip on 15 December 2026 threw "the stroke did not start a shot" and lost
+  the run's strips and JSON). The likely cause, read from the code and not
+  seen: the pad's push for a pull under about 0.08 went in steps of 1.5 px or
+  less, and the game reads three samples within 3 px over 80 ms as a rest
+  (swing-stroke.js `readStroke`), so the push was read from just under the
+  strike line, came out under `STROKE.minShare`, and no stroke was struck.
+  Such pushes now go in steps of 3.5 px over the same time, and a chip's
+  whenever the old steps were 3 px or less (between 1.75 and 3 px the hold
+  at the top was read as a rest on one count of steps and not the other, so
+  the game read the pull asked or a tenth less: tries 4 and 5, pulls 0.097
+  and 0.086, both went 1.56 m long); the log gives the pull asked and the
+  one the game read (`lastStroke.share`). If a stroke still
+  starts nothing, what the page showed (`canSwing`, the mode, the strokes,
+  the swing, `lastStroke`, open bars and sheets, what lies under the press
+  point) is printed and kept in the JSON (`noShot`), the page is opened
+  afresh and the search goes on (twice at most). One cup shot's failure is
+  noted and the next goes on; the JSON is written after each cup shot; every
+  strip taken is joined even when the run stops; a search that found nothing
+  is printed last as NOT FOUND and the exit fails.
+- **A kind the build has not got** (`lab.moment` answering null for anything
+  but part 1's kinds, or `lab.marks` missing) is one printed line and no strip;
+  the run's JSON lists them under `skipped`. A part 1 kind answering null is
+  still an error.
+- **The page's timers follow the stepped clock** (`virtualTimers`): while the
+  clock is stepped a `setTimeout` waits in stepped time, and on `stop` goes
+  back to the real clock with what it had left. Without it the card and the
+  hole-out banner came early in the frames (a screenshot is about 0.1 s of real
+  time each 0.05 s step). CSS animations still run on the real clock, so a
+  fade can look further on than it would be.
+- The run writes `moments-<name>-<parts>.json`: the spots, the far stands, each
+  moment's summary (`pelt`, `surface` for part 2), the cup's tries (each
+  with its contacts on a capture build) and timelines, the stick shot, what
+  was skipped, what was not found (`missed`) and what stopped the run.
 
 ## Traps found while building them
 

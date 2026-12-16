@@ -140,7 +140,7 @@ All in src/settings-schema.js; AGENTS.md, *Three version numbers*, says when.
 - `src/map-relief.js`, `src/map-ground.js`, `src/green-reading.js`, `src/green-map.js`, `src/course-map.js` -- the maps and green reading
 - `src/camera.js`, `src/camera-tours.js`, `src/camera-prefs.js`, `src/projector.js`, `src/tv-camera.js`, `src/phone-view.js` -- cameras, flyovers, the bay, the phone's lift
 - `src/shot-visuals.js`, `src/auto-resolution.js` -- tracers and effects, automatic resolution
-- `src/shot-moments.js` -- what sand and water throw up at a strike or contact (pure; drawn by shot-visuals.js)
+- `src/shot-moments.js` -- what sand, water, turf and the stick do (pure)
 
 **The interface**
 - `index.html` -- the shell; `src/main.js` -- app state, controls, shots, the frame loop; `src/lab.js` -- the `window.lab` console API
@@ -353,7 +353,7 @@ Each has cost real time. Search PROJECT_HANDOFF for the phrase in brackets.
 - The maps share one ground. [THE MAPS SHARE ONE GROUND], [Relief on the maps]
 - A camera that means "down the hole" asks the hole. [A CAMERA THAT MEANS "DOWN THE HOLE" ASKS THE HOLE]
 - Follow the flight is the default camera. [FOLLOW THE FLIGHT IS THE DEFAULT AGAIN]
-- The shot's moments walk the contacts apart from the sound, from a pool; a splash holds the camera (`momentHold`). [THE SHOT'S MOMENTS HAVE THEIR OWN WALK]
+- Moments: own walk; pool; cup never puffs; stick shakes. [THE SHOT'S MOMENTS HAVE THEIR OWN WALK], [THE CUP'S GREEN IS NOT A LANDING], [THE PELT IS ONE OPAQUE LIT PROGRAM], [THE STICK SHAKES IN ITS POLE AND CLOTH, NOT ITS GROUP]
 
 **Interface and state**
 - The splash lives in `index.html`. [THE SPLASH LIVES]

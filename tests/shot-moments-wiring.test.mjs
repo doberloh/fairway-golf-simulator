@@ -65,11 +65,12 @@ test('the camera stays for a splash: the whole-shot view and the end hold wait m
  assert.ok(/flight\.reviewing=true;flight\.momentWait=0;if\(hud1&&!flight\.replay\)showShotCard\(/.test(before));
 });
 
-test('the pool is built once: three dot bursts, two dust, six rings, two stand-ins with the pool\'s program', () => {
+test('the pool is built once: three dot bursts, two dust, six rings, stand-ins with the pool\'s programs', () => {
  const view = fakeView(), fx = createShotEffects(view);
  assert.equal(dotsOf(fx).length, MOMENT_POOL.dots + MOMENT_POOL.dust);
  assert.equal(ringsOf(fx).length, MOMENT_POOL.rings);
- assert.equal(view.standIns.length, 2);
+ // The dot's and the ring's, then (part 2a) the pelt's: tests/turf-moments-wiring.test.mjs.
+ assert.equal(view.standIns.length, 3);
  const [dot, ring] = view.standIns;
  assert.ok(dot.isPoints && dot.material.customProgramCacheKey() === 'fairway-round-dot-1');
  assert.equal(dot.geometry.attributes.color.itemSize, 4, 'the same attributes as the pool, so the same program');

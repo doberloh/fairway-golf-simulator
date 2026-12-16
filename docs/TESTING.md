@@ -1116,7 +1116,8 @@ the courses several suites share, and builds many at once on worker threads
   `shot-moments` above, which is the shot card's): `sand-water-moments`
   (14 tests, under a second) holds shot-moments.js's whole table -- which
   strikes and contacts have a moment (a full shot from sand; sand at 3 m/s,
-  water at 4 m/s, a plop under it; nothing else), every count, launch angle,
+  water at 4 m/s, a plop under it; nothing else with no pin given, the
+  turf being part 2a's, below), every count, launch angle,
   speed and life at the ends of the random range, the grains' shades (the
   split at fixed draws, near 40/30/30 over many grains, the colours, none on
   drops), the rings' timing, growth and fade, the ring band thinning as it
@@ -1135,7 +1136,8 @@ the courses several suites share, and builds many at once on worker threads
   cursor and never asks for `gameAudio`, sits beside `playFlightSounds` in
   the frame loop, and a shot, an online shot and a replay reach `hitEffects`
   (text); and shot-visuals.js run in Node on a stand-in view -- the fixed
-  pool, two stand-ins with the round-dot program's attributes, nothing
+  pool, its stand-ins (three since part 2a: the dot with the round-dot
+  program's attributes, the ring, the pelt), nothing
   written while nothing is alive, a splash on the water's drawn level (not
   the contact's bed) that ends and leaves nothing hidden, the oldest burst
   reused, `clear`, and the sand blast replacing the old sand specks but not
@@ -1148,6 +1150,57 @@ the courses several suites share, and builds many at once on worker threads
   the moments are fired through the hook, not played. The pictures are
   `tools/capture/moments.mjs` (CAPTURE.md), which also plays one real shot
   from a bunker and one into a pond.
+  `no-late-shaders` also fires part 2's moments: it finds fairway, rough and
+  green on the Surprise course by Sim drop's reading along and across the
+  ball-to-pin line (the drop then cancelled), fires `turf-land` on each,
+  `divot` on the fairway, `pitch-mark` on the green, `cup-drop` at the pin
+  and `lab.layMarks(12)`, each with the camera 8 m off looking at it, and
+  fails on any program built after the loading screen; a kind the build
+  lacks, or ground the course lacks, is a printed note. `--tier low` or
+  `--tier phone` runs this one journey on that graphics setting (Ultra
+  otherwise). The pictures are
+  `tools/capture/moments.mjs --only turf,turf-real,marks,cup` (CAPTURE.md);
+  its chip that meets the flagstick is read only on a capture build
+  (`tools/capture/build-hooked.mjs`), since the built game exposes neither
+  the contacts nor the shake.
+  **Turf and the divot** (piece 5 part 2a): `turf-moments` (15 tests, under
+  a second) holds the turf half of the table -- a grass landing only with
+  the pin given and at 5 m/s, its counts, angles, speeds and life; the deep
+  grounds' extra bits, the green's tiny puff, the loose grounds' dust, sandy
+  waste as sand in its tint; nothing from a path, rock, the cup or the
+  flagstick; 640 real cup.js `cupSim` runs started as physics.js starts them
+  (a step short of the hole; dunks, lip-outs, flagstick in and out) whose
+  every contact throws nothing; which clubs are irons or wedges, and a bare
+  'iron' (main.js's online fallback for a wood or hybrid) only by its code;
+  the divot's lies, speed floor, fan, soil share and pelt (distance,
+  side, arc, flight time, a whole number of half turns so it lies flat, its
+  lie and shrink); torn grass and loose strikes; Low and Phone's halves with
+  the pelt kept; bit colours. `turf-moments-wiring` (10 tests): main.js
+  passes the club's kind to `hitEffects` for a shot and a replay, renderer.js
+  hands it on, the lab's `divot` and `turf-land` read the ground at the spot
+  (text); and shot-visuals.js on a stand-in view -- two pelts and a stand-in
+  on one lit, opaque material, the divot replacing the specks (a driver, a
+  chip or no club keeps them), grass and soil in the vertex colour, a pelt
+  coming down on the course's height where it lands, lying flat, then gone,
+  the far pelt growing to 9 pixels at most 2.5 times, the pin handed to the
+  contacts, Low's halves, the pool's slots, nothing written while nothing is
+  alive. `shot-moments-wiring` now counts three stand-ins.
+  **The flagstick shakes** (piece 5 part 2a): `stick-shake` (8 tests; one
+  runs 120 real cup.js `cupSim` runs with the stick in, every stick or cup
+  contact beside the pin and shaking it, every holed ball with a real cup
+  contact, so the made-up drop never shaking costs none) holds
+  `MOMENTS.stickShake` -- a strike's 2.4 degrees plus 0.5 a m/s capped at
+  8, a pin-in drop's flat 3, nothing with the pin out, for the made-up
+  drop or any other contact; the first tip away from the ball (or from the
+  strike when on the pin's centre); the wobble starting and ending exactly
+  upright, damped, never past its amplitude; a restart at the larger
+  amplitude, never the sum. `stick-shake-wiring` (8 tests): main.js walks
+  stick and cup contacts to `shakeStick` with the attended pin's own rule,
+  marks the made-up drop, the lab's `cup-drop` (text); the frame loop's one
+  check after `holdFlagsticks`; and GolfView's own methods on a stand-in
+  view -- the pole and cloth turned about the foot toward the heading,
+  exactly upright after, the cloth's vertices untouched, a lifted, hidden or
+  removed stick ending it, a far contact shaking nothing, a restart.
   The kit is on no screen yet; the round screen is (in play, off a phone), and
   the smoke journeys reach the top bar's controls through `t.chrome()` /
   `t.menuItem()`, which open the Esc list where the round screen hides the bar

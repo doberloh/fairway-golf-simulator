@@ -8,6 +8,7 @@ import {polesFor,orderPoles,POLE_REACH,lampBudget} from './floodlights.js';
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {aimTarget,createShotEffects} from './shot-visuals.js';
+import {stickShake,restartShake,stickShakeAt,MOMENTS} from './shot-moments.js';
 import {makeCameraFlight,holeEstablishingPose,FLIGHT_FLOOR,ARRIVE_HOLD} from './camera-tours.js';
 import {mapLayout,mapPoint,mapPosition,tilePlacement} from './course-map.js';
 import {GROUNDS} from './grounds.js';
@@ -3321,7 +3322,7 @@ export class GolfView{
   // new one: a replay's end sets the same hole again, and its last splash
   // plays on.
   if(this.momentsHole!==index){this.momentsHole=index;this.effects?.clear?.();}
-for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=0;flag.visible=true;}this.course=this.world.holes[index];if(this.rangeProps)this.refreshRangeGreens();this.readingHeading=null;this.setBall(this.course.tee);this.setAim(0,180);this.setTrail([]);this.setCamera(this.course.tee,0,instant);this.setGreenGrid(this.config.greenGrid);}
+this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=0;flag.visible=true;}this.course=this.world.holes[index];if(this.rangeProps)this.refreshRangeGreens();this.readingHeading=null;this.setBall(this.course.tee);this.setAim(0,180);this.setTrail([]);this.setCamera(this.course.tee,0,instant);this.setGreenGrid(this.config.greenGrid);}
  setGreenGrid(enabled){this.config.greenGrid=!!enabled;this.setGreenReading();}
  setGreenReading(){
   if(this.greenGrid){this.group.remove(this.greenGrid);this.greenGrid.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});}this.greenGrid=null;this.reading=null;
@@ -3422,7 +3423,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    }
   }
  }
- liftFlag(){if(this.flagsticks[this.course.hole])this.flagsticks[this.course.hole].userData.lift=true;}
+ liftFlag(){if(this.flagsticks[this.course.hole]){this.flagsticks[this.course.hole].userData.lift=true;if(this.stickShaking?.stick===this.flagsticks[this.course.hole])this.endStickShake();}}
  // Back into the hole for the next putt (the attended pin: main.js).
  lowerFlag(){if(this.flagsticks?.[this.course?.hole])this.flagsticks[this.course.hole].userData.lift=false;}
  // THE PIN IS PULLED ONCE YOU ARE PUTTING, which is what happens on a real
@@ -3819,12 +3820,51 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   this.trackingBall=false;
  }
  // THE STRIKE'S burst and ring (shot-visuals.js), and from sand the sand
- // blast (shot-moments.js); `putt` is the putter, so a putt from sand keeps
- // the old specks. Returns what the blast threw, or null.
- hitEffects(p,aim,lie,speed,putt=false){return this.effects.hit(p,aim,lie,speed,putt);}
- // A CONTACT the drawn ball has reached (main.js showFlightMoments): sand or
- // water may throw something up. Returns what it threw, or null.
+ // blast, with an iron or wedge from turf the divot (shot-moments.js);
+ // `putt` is the putter, so a putt from sand keeps the old specks; `club` the
+ // club's kind (clubs.js) and `code` its code ('7I'), which a club watched
+ // online needs (shot-moments ironOrWedge). Returns what it threw, or null.
+ hitEffects(p,aim,lie,speed,putt=false,club=null,code=''){return this.effects.hit(p,aim,lie,speed,putt,club,code);}
+ // A CONTACT the drawn ball has reached (main.js showFlightMoments): sand,
+ // water, grass and loose ground may throw something up. Returns what it
+ // threw, or null.
  contactMoment(c){return this.effects?.contact(c)??null;}
+ // THE STICK SHAKES (part 2a; shot-moments.js stickShake): a 'flagstick' or
+ // 'cup' contact (the hole's frame) meeting a standing stick -- the nearest
+ // within MOMENTS.stickShake.near of it, this hole's or another's -- tips the
+ // pole and cloth about its foot. `pinIn`: the shot was played with this
+ // hole's stick in; `from`: where it was struck. A lifted stick never shakes.
+ // Returns {kind, ..., life, surface, shake: {amp, hz, life}}, or null.
+ shakeStick(c,{pinIn=false,from=null}={}){
+  const h=this.course;if(!h||(c?.what!=='flagstick'&&c?.what!=='cup'))return null;
+  const w=h.toWorld(c);let stick=null,best=MOMENTS.stickShake.near;
+  for(const a of this.flagsticks||[]){const b=a?.userData.base;if(!b||!a.visible)continue;const d=Math.hypot(w.x-b.x,w.z-b.z);if(d<best){best=d;stick=a;}}
+  if(!stick||stick.userData.lift)return null;
+  const b=stick.userData.base,f=from?h.toWorld(from):null,plan=stickShake({...c,x:w.x,z:w.z},{pinIn,pin:{x:b.x,z:b.z},from:f});
+  if(!plan)return null;
+  const s=this.stickShaking,same=s?.stick===stick;
+  if(s&&!same)this.endStickShake();
+  this.stickShaking={stick,plan:same?restartShake(s.plan,s.age,plan):plan,age:0};
+  const p=this.stickShaking.plan;
+  return {kind:'stick-shake',grains:0,dust:0,rings:0,life:p.life,pelt:false,surface:c.what,shake:{amp:p.amp,hz:p.hz,life:p.life}};
+ }
+ // Once a frame while a stick shakes (nothing otherwise), straight after
+ // holdFlagsticks has stood its pole and cloth upright from its base: both
+ // turned about the foot. Ends at its life, when the stick lifts, hides or
+ // leaves the list (the range's greens), the pole's own turn put back.
+ updateStickShake(dt){
+  const s=this.stickShaking,a=s.stick;s.age+=dt;
+  if(s.age>=s.plan.life||a.userData.lift||!a.visible||!this.flagsticks?.includes(a)){this.endStickShake();return;}
+  const deg=stickShakeAt(s.plan,s.age),q=this.shakeTurn??=new T.Quaternion(),axis=this.shakeAxis??=new T.Vector3(),foot=this.shakeFoot??=new T.Vector3(),hd=s.plan.heading,b=a.userData.base;
+  // About up x (the heading): a positive turn tips the top toward the heading.
+  q.setFromAxisAngle(axis.set(Math.cos(hd),0,-Math.sin(hd)),deg*Math.PI/180);foot.set(b.x,b.y,b.z);
+  const {pole,cloth}=a.userData;
+  for(const o of [pole,cloth])o.position.sub(foot).applyQuaternion(q).add(foot);
+  pole.quaternion.copy(q);cloth.quaternion.premultiply(q);
+ }
+ // The shake over: the pole's turn back to none (holdFlagsticks puts the
+ // rest back each frame).
+ endStickShake(){const s=this.stickShaking;if(!s)return;this.stickShaking=null;s.stick.userData.pole?.quaternion.identity();}
  // THE WATER'S DRAWN SURFACE at a world (x, z), for a splash's rings: a
  // channel's own level where the point is in one (streams.js `at`, as the
  // stream's surface is drawn), otherwise the top of the flat water body under
@@ -4591,7 +4631,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // DRAWN AFTER EVERYTHING SOLID -- so the shrink is belt and braces now.)
   {const far=Math.max(1500,this.scene.fog.far*1.05);
    if(Math.abs(this.camera.far-far)>1){this.camera.far=far;this.camera.updateProjectionMatrix();}
-   if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;{const now=this.windNow(),vec=windVecOf(now.windDirection);this.breeze.value=breezeOf(now.wind);this.bodySway.value.fromArray(bodySwayOf(now.wind));this.windVec.value.set(vec[0],vec[1]);}{const {speed,amp}=flagMotion(this.windNow().wind),n=this.flags?.length??0,flat=amp===0&&this.flagsFlat===this.flags&&this.flagsFlatN===n;this.flagsFlat=amp===0?this.flags:null;this.flagsFlatN=n;if(!flat)for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
+   if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();if(this.stickShaking)this.updateStickShake(dt);this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;{const now=this.windNow(),vec=windVecOf(now.windDirection);this.breeze.value=breezeOf(now.wind);this.bodySway.value.fromArray(bodySwayOf(now.wind));this.windVec.value.set(vec[0],vec[1]);}{const {speed,amp}=flagMotion(this.windNow().wind),n=this.flags?.length??0,flat=amp===0&&this.flagsFlat===this.flags&&this.flagsFlatN===n;this.flagsFlat=amp===0?this.flags:null;this.flagsFlatN=n;if(!flat)for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
   // A flight drives the camera outright. The damping below is a spring toward
   // a target; running both would fight the path and round off its ends.
   this.camFlight.elapsed+=dt;

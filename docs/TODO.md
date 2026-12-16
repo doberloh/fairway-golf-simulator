@@ -75,12 +75,43 @@ follows it on a page whose source is
       fountain's rings are; the fountain's drops are dimmed). Dawn mist does
       not tint them. Dim them with the light if the owner asks.
     - **From a real bunker shot's own camera the blast is modest**; from
-      120 m a splash is a few specks.
+      115 m down the fairway it is a small pale plume, and from 55 m a
+      splash is a small cluster of drops (both seen by the session; the
+      capture tool's far camera first stood in the trees with no sight of
+      the bunker, and now has a line-of-sight test).
     - The reflection probes do not hide the moments, so a probe retaken
       mid-moment would photograph them (not seen to happen).
-  - [ ] **Part 2, turf, pitch marks and the cup:** a landing puff by
-    ground, a flying divot and its scar, a pitch mark, the ball seen to
-    drop and the flag's shake.
+  - [ ] **Part 2, turf, pitch marks and the cup,** in two halves.
+    - [ ] **2a, built 15 December 2026:** a landing puff in the ground's
+      colour, a divot of bits and one flying piece of turf off an iron or
+      wedge, sandy waste playing as sand, and the flagstick swaying when a
+      ball strikes it or drops in beside it. Numbers, pictures looked at and
+      frame readings: RESEARCH.md, *The shot's moments: turf and the divot*
+      and *the flagstick shakes*. Open until the owner has picked it from
+      the looks page; its frame rate is "level, look not yet picked".
+      - **Small from the game's own cameras:** a real 7 iron's divot is a
+        small cluster by the ball, a wedge's landing a few green bits, and
+        from 120 m the divot was not found in the picture. The owner's to
+        judge (the work page's question).
+      - **The stick's sway is seen only once the camera arrives:** on a chip
+        the camera is at the ball when the ball meets the stick, and reaches
+        the stick 0.8 s later.
+      - **Not seen by anyone:** a ball holing out with the stick in; the
+        sway as a moving picture; any of 2a on Phone, in a replay or in a
+        shot watched online; a divot from the tee, semi-rough or fringe;
+        landings on hardpan, leaves, native, heather and sandy waste (pine
+        straw, fairway, rough and green were looked at close). A replay of
+        a shot watched online has no club code, so a wood sent as "iron"
+        keeps the old specks there.
+      - **The ball's drop into the cup is not seen on a putt from the
+        green**: the putt camera stands 6.5 m behind the ball and stops
+        following 2 m from the cup (0.9.19), so the ball is a few pixels at
+        the hole; only a putt from the fringe, on the close follow camera,
+        shows it. The outline promised "the ball seen to drop": a camera
+        that eases in along the same line is the session's recommendation,
+        to be built as its own step and shown (the work page's question).
+    - [ ] **2b, not started:** the marks that stay for the hole, a divot's
+      scar and a pitch mark on a green.
   - [ ] **Part 3, hole introductions:** a card (number, name, par, yards)
     and a designed sweep from tee to green, always skippable.
   - [ ] **Part 4, the menu's designed pass, and Flyover opening with the

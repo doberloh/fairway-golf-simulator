@@ -1,14 +1,19 @@
 import * as T from 'three';
 import {biomeOf} from './biomes.js';
-import {strikeMoment,contactMoment,particleAt,ringAt,seenSize,pointSizeFor,shadeColour,ringInnerAt} from './shot-moments.js';
-// THE SHOT'S MOMENTS' POOL (piece 5, part 1; shot-moments.js decides what is
-// thrown). Allocated once per course, never grown: three dot bursts (grains or
-// drops), two dust bursts, six rings; when every one is busy the oldest is
-// taken. Nothing alive, nothing shown and no per-frame work.
+import {strikeMoment,contactMoment,particleAt,ringAt,seenSize,pointSizeFor,shadeColour,ringInnerAt,peltAt,bitColour,MOMENTS} from './shot-moments.js';
+import {groundTints} from './ground.js';
+import {turfPalette} from './textures.js';
+// THE SHOT'S MOMENTS' POOL (piece 5, parts 1 and 2a; shot-moments.js decides
+// what is thrown). Allocated once per course, never grown: three dot bursts
+// (grains, drops or turf bits), two dust bursts, six rings, two pelts; when
+// every one is busy the oldest is taken. Nothing alive, nothing shown and no
+// per-frame work.
 export const MOMENT_POOL={dots:3,dust:2,rings:6,dotSlots:96,dustSlots:16};
 // World sizes of a dot, before the far-camera rule (shot-moments seenSize).
 // PLACED, as every moment number is (RESEARCH, *The shot's moments*).
-export const DOT_METRES={sand:.085,water:.09,dust:.42};
+export const DOT_METRES={sand:.085,water:.09,dust:.42,turf:.11};
+// THE PELTS (part 2a): two flying pieces of turf, the oldest reused.
+export const PELT_POOL=2;
 const BALL_R=.02135;
 // ONE PROGRAM FOR EVERY ROUND DOT: a PointsMaterial with per-dot alpha (a
 // four-component colour), round by discarding outside the circle. The same
@@ -64,6 +69,34 @@ export function createShotEffects(view){
  // a splash reuses after sand is written all one colour again at its start.
  const shade=k=>{const c=shadeColour(sandColour,k);return new T.Color(c.r,c.g,c.b);};
  const colours={sand:sandColour,shades:{dark:shade('dark'),sand:shade('sand'),light:shade('light')},dust:shade('dust'),water:new T.Color('#f6fbff').lerp(waterColour,.12),ring:new T.Color('#ffffff').lerp(waterColour,.18)};
+ // PART 2a: each ground's own colour, as the ground is drawn -- the four
+ // grasses and the green from turfPalette (the rough toward its tint), the
+ // wild grounds from groundTints (ground.js), the tee as the fairway. Made
+ // when a moment first asks for it, then kept.
+ const fullBio={...biomeOf(view.world.settings.biome),...bio2},tints=new Map(),soil=new T.Color(MOMENTS.soil);
+ let turfs=null,wild=null;
+ function tintOf(k){
+  if(!tints.has(k)){let c;
+   if(k==='sand')c=sandColour;
+   else if(k==='fairway'||k==='tee'||k==='fringe'||k==='semi'||k==='rough'||k==='green'){turfs??=turfPalette(fullBio);c=new T.Color(turfs[k==='tee'?'fairway':k]);}
+   else{wild??=groundTints(fullBio);c=wild[k]?new T.Color(wild[k]):sandColour;}
+   tints.set(k,c);}
+  return tints.get(k);
+ }
+ const asColour=c=>new T.Color(c.r,c.g,c.b);
+ // A plan's colour for each particle: drops one colour; sand and waste in the
+ // sand's three shades of their own tint; turf by bit (shot-moments bitColour).
+ function colourFor(plan){
+  if(plan.material==='water')return colours.water;
+  const base=tintOf(plan.tint||'sand');
+  if(plan.material==='turf')return p=>asColour(bitColour(base,soil,p,plan.deep));
+  if(base===sandColour)return p=>colours.shades[p.shade]||colours.sand;
+  return p=>asColour(shadeColour(base,p.shade));
+ }
+ // Dust: sand's own; sandy waste's the same mix of its tint; loose ground's
+ // barely lightened (MOMENTS.looseLand.dustMix), so it is the ground's colour.
+ const looseDust={...MOMENTS.shades,dust:MOMENTS.looseLand.dustMix};
+ const dustColour=plan=>plan.tint&&plan.tint!=='sand'?asColour(shadeColour(tintOf(plan.tint),'dust',plan.tint==='waste'?MOMENTS.shades:looseDust)):colours.dust;
  const dotPool=(n,slots)=>Array.from({length:n},()=>{const pts=new T.Points(dotGeometry(slots),dotMaterial('#ffffff'));pts.visible=false;pts.frustumCulled=false;pts.renderOrder=2;group.add(pts);return {pts,parts:null,origin:{x:0,y:0,z:0},base:.05,age:0,life:0,alive:false};});
  const dots=dotPool(MOMENT_POOL.dots,MOMENT_POOL.dotSlots),dusts=dotPool(MOMENT_POOL.dust,MOMENT_POOL.dustSlots),allDots=[...dots,...dusts];
  const ringGeo=new T.RingGeometry(.86,1,64);
@@ -82,24 +115,61 @@ export function createShotEffects(view){
  {const g=dotGeometry(1);g.attributes.position.array[1]=-1e4;g.attributes.color.array[3]=0;g.setDrawRange(0,1);const s=new T.Points(g,dotMaterial('#ffffff'));s.visible=false;s.frustumCulled=false;s.name='moment dot stand-in';group.add(s);
   const r=new T.Mesh(ringGeo,ringMaterial(colours.ring));r.rotation.x=-Math.PI/2;r.position.y=-1e4;r.visible=false;r.frustumCulled=false;r.name='moment ring stand-in';group.add(r);
   view.standIns?.push(s,r);}
+ // THE PELTS: a thin box each (top face grass, the rest soil, by vertex
+ // colour), all three -- two pelts and a stand-in -- on ONE lit material, the
+ // props' toon program (renderer surfaceMaterial) with vertex colours, opaque
+ // (it shrinks away rather than fading, so no second, transparent program),
+ // casting no shadow and taking the ground's. The stand-in, far below the
+ // ground, has it built and first drawn behind the loading screen.
+ const P=MOMENTS.pelt,peltMat=view.surfaceMaterial?.('#ffffff',{vertexColors:true})??new T.MeshToonMaterial({color:'#ffffff',vertexColors:true});
+ const peltGeometry=()=>{const g=new T.BoxGeometry(P.w,P.h,P.len);g.setAttribute('color',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));return g;};
+ const peltMesh=name=>{const m=new T.Mesh(peltGeometry(),peltMat);m.name=name;m.visible=false;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=false;m.rotation.order='YXZ';group.add(m);return m;};
+ const pelts=Array.from({length:PELT_POOL},()=>({mesh:peltMesh('moment pelt'),pelt:null,from:null,to:null,yaw:0,age:0,alive:false}));
+ {const s=peltMesh('moment pelt stand-in');s.position.y=-1e4;view.standIns?.push(s);}
+ // BoxGeometry's faces, four vertices each: +x, -x, +y (the grass), -y, +z, -z.
+ const paintPelt=(geo,top)=>{const c=geo.attributes.color;for(let i=0;i<c.count;i++){const k=i>=8&&i<12?top:soil;c.setXYZ(i,k.r,k.g,k.b);}c.needsUpdate=true;};
  let live=0;
  const oldest=list=>list.find(o=>!o.alive)||list.reduce((a,b)=>b.age>a.age?b:a);
  // `colour`: one T.Color for all, or a function of the particle (the shades).
- const startDots=(list,parts,origin,base,colour)=>{if(!parts.length)return;const o=oldest(list);if(!o.alive)live++;o.alive=true;o.parts=parts;o.origin=origin;o.base=base;o.age=0;o.life=parts.reduce((t,p)=>Math.max(t,p.life),0);
+ const startDots=(list,parts,origin,base,colour,px=MOMENTS.seenPx)=>{if(!parts.length)return;const o=oldest(list);if(!o.alive)live++;o.alive=true;o.parts=parts;o.origin=origin;o.base=base;o.px=px;o.age=0;o.life=parts.reduce((t,p)=>Math.max(t,p.life),0);
   const col=o.pts.geometry.attributes.color,n=Math.min(parts.length,col.count);
   for(let i=0;i<n;i++){const c=typeof colour==='function'?colour(parts[i]):colour;col.setXYZ(i,c.r,c.g,c.b);}col.needsUpdate=true;
   o.pts.geometry.setDrawRange(0,n);o.pts.visible=true;};
  const startRing=(ring,origin)=>{const o=oldest(rings);if(!o.alive)live++;o.alive=true;o.ring=ring;o.age=0;o.mesh.position.set(origin.x,origin.y,origin.z);o.mesh.scale.setScalar(ring.from);o.mesh.material.opacity=0;o.mesh.visible=false;};
- // A moment, started at a world place: what it threw, for the lab.
- function fire(plan,origin){
+ // A PELT's flight, from the strike `local` (the hole's frame) along the aim
+ // `aim` degrees: its landing spot found in the hole's frame (aimTarget) so
+ // the course's height there is the right one, then both ends in the world.
+ function startPelt(pelt,local,aim,tint){
+  const h=view.course,o=oldest(pelts);if(!o.alive)live++;
+  const end=aimTarget(local,aim+pelt.side,pelt.dist),a=h.toWorld(local),b=h.toWorld(end);
+  o.alive=true;o.pelt=pelt;o.age=0;o.from={x:a.x,y:h.height(local.x,local.z),z:a.z};o.to={x:b.x,y:h.height(end.x,end.z),z:b.z};
+  o.yaw=(aim+pelt.side+pelt.twist)*Math.PI/180+h.rotation;
+  paintPelt(o.mesh.geometry,tintOf(tint));o.mesh.scale.setScalar(1);placePelt(o);o.mesh.visible=true;
+ }
+ function placePelt(o){
+  const q=peltAt(o.pelt,o.age);if(!q)return false;
+  const p=o.pelt,f=o.from,t=o.to,u=q.along,x=f.x+(t.x-f.x)*u,z=f.z+(t.z-f.z)*u,cam=view.camera;
+  // Far from the camera it grows (shot-moments peltSeenPx, peltSeenCap).
+  const d=Math.hypot(x-cam.position.x,f.y-cam.position.y,z-cam.position.z),fov=cam.fov||50,height=view.renderer?.domElement?.height||1080;
+  const s=q.scale*seenSize(p.len,d,fov,height,MOMENTS.peltSeenPx,MOMENTS.peltSeenCap)/p.len;
+  // Never into the ground while it turns: its half length when on edge.
+  const lift=(p.h/2+(p.len-p.h)/2*Math.abs(Math.sin(q.roll)))*s+.004;
+  o.mesh.position.set(x,f.y+(t.y-f.y)*u+q.arc+lift,z);
+  o.mesh.rotation.set(q.roll,o.yaw,0);o.mesh.scale.setScalar(Math.max(1e-3,s));
+  return true;
+ }
+ // A moment, started at a world place: what it threw, for the lab. `at`: the
+ // strike's place in the hole's frame and its aim, for a pelt.
+ function fire(plan,origin,at=null){
   if(!plan)return null;
-  const water=plan.material==='water';
-  startDots(dots,plan.grains,origin,water?DOT_METRES.water:DOT_METRES.sand,water?colours.water:p=>colours.shades[p.shade]||colours.sand);
-  startDots(dusts,plan.dust,origin,DOT_METRES.dust,colours.dust);
+  const water=plan.material==='water',turf=plan.material==='turf';
+  startDots(dots,plan.grains,origin,water?DOT_METRES.water:turf?DOT_METRES.turf:DOT_METRES.sand,colourFor(plan),turf?MOMENTS.turfSeenPx:MOMENTS.seenPx);
+  startDots(dusts,plan.dust,origin,DOT_METRES.dust,dustColour(plan));
   // Rings lie on the surface: a little above the water's drawn level, drawn
   // after it (renderOrder 2, as the fountains' rings).
   for(const r of plan.rings)startRing(r,{x:origin.x,y:origin.y+.03,z:origin.z});
-  return {kind:plan.kind,grains:plan.grains.length,dust:plan.dust.length,rings:plan.rings.length,life:plan.life};
+  if(plan.pelt&&at)startPelt(plan.pelt,at.local,at.aim,plan.tint);
+  return {kind:plan.kind,grains:plan.grains.length,dust:plan.dust.length,rings:plan.rings.length,life:plan.life,pelt:!!(plan.pelt&&at),surface:plan.surface??plan.material};
  }
  const windNow=()=>({x:wind.x,z:wind.z});
  // The lighter tiers by `lightTier` (ARCHITECTURE, THE PHONE TIER), the name otherwise.
@@ -108,15 +178,16 @@ export function createShotEffects(view){
  // Sand: from the ground under it. Water: from the water's drawn surface
  // (renderer.js waterSurfaceAt), since the contact's own y is the pond's bed
  // plus the ball's radius; failing that, that y less the radius.
+ // Turf: the hole's pin handed in, so the cup's own contacts throw nothing.
  function contact(c,rng=Math.random){
-  const plan=contactMoment(c,{tier:tier(),rng,wind:windNow()});if(!plan)return null;
+  const plan=contactMoment(c,{tier:tier(),rng,wind:windNow(),pin:view.course?.pin??null});if(!plan)return null;
   const h=view.course,w=h.toWorld(c);let y;
   if(plan.material==='water'){y=view.waterSurfaceAt?.(w.x,w.z);if(!Number.isFinite(y))y=(c.y??h.height(c.x,c.z))-BALL_R;}
   else y=h.height(c.x,c.z)+.02;
   return fire(plan,{x:w.x,y,z:w.z});
  }
  // Everything alive put away: a new hole.
- function clear(){for(const o of allDots){o.alive=false;o.pts.visible=false;o.pts.geometry.setDrawRange(0,0);}for(const o of rings){o.alive=false;o.mesh.visible=false;}live=0;}
+ function clear(){for(const o of allDots){o.alive=false;o.pts.visible=false;o.pts.geometry.setDrawRange(0,0);}for(const o of [...rings,...pelts]){o.alive=false;o.mesh.visible=false;}live=0;}
  const scratch=new T.Vector3();
  function updateMoments(dt){
   const cam=view.camera,fov=cam.fov||50,height=view.renderer?.domElement?.height||1080;
@@ -126,17 +197,23 @@ export function createShotEffects(view){
    for(let i=0;i<n;i++){const q=particleAt(o.parts[i],o.age);p.setXYZ(i,o.origin.x+q.x,o.origin.y+q.y,o.origin.z+q.z);col.setW(i,q.alpha);}
    p.needsUpdate=col.needsUpdate=true;
    const d=scratch.set(o.origin.x,o.origin.y,o.origin.z).distanceTo(cam.position);
-   o.pts.material.size=pointSizeFor(seenSize(o.base,d,fov,height),fov);
+   o.pts.material.size=pointSizeFor(seenSize(o.base,d,fov,height,o.px),fov);
    // Shown again each frame: a warm-up's stand-ins step must not hide it.
    o.pts.visible=true;}
   for(const o of rings){if(!o.alive)continue;o.age+=dt;const r=ringAt(o.ring,o.age);
    if(!r){if(o.age>=o.ring.delay+o.ring.life){o.alive=false;live--;o.mesh.visible=false;}continue;}
    o.mesh.scale.setScalar(r.radius);setInner(o.mesh.geometry,ringInnerAt(r.radius));o.mesh.material.opacity=r.opacity;o.mesh.visible=true;}
+  for(const o of pelts){if(!o.alive)continue;o.age+=dt;
+   if(!placePelt(o)){o.alive=false;live--;o.mesh.visible=false;continue;}
+   o.mesh.visible=true;}
  }
- function hit(local,aim,lie,speed,puttStroke=false){const h=view.course,w=h.toWorld(local),a=(aim*Math.PI/180)+h.rotation;origin={x:w.x,y:h.height(local.x,local.z)+.04,z:w.z};putt=lie==='green';age=0;
-  // A FULL SHOT FROM SAND: the sand blast replaces the strike's sand specks;
-  // the strike's ring stays.
-  const blast=fire(strikeMoment({lie,speed,putt:putt||puttStroke,heading:a,wind:windNow()},{tier:tier()}),{x:w.x,y:origin.y-.02,z:w.z});
+ // `club`: the club's kind (clubs.js) and `code`, for the divot (shot-moments
+ // ironOrWedge); none keeps the specks.
+ function hit(local,aim,lie,speed,puttStroke=false,club=null,code=''){const h=view.course,w=h.toWorld(local),a=(aim*Math.PI/180)+h.rotation;origin={x:w.x,y:h.height(local.x,local.z)+.04,z:w.z};putt=lie==='green';age=0;
+  // A FULL SHOT FROM SAND OR WASTE: the sand blast; A FULL IRON OR WEDGE FROM
+  // TURF: the divot, torn grass, or bits and dust (shot-moments strikeMoment).
+  // Each replaces the strike's specks; the strike's ring stays.
+  const blast=fire(strikeMoment({lie,speed,putt:putt||puttStroke,heading:a,wind:windNow(),club,code},{tier:tier()}),{x:w.x,y:origin.y-.02,z:w.z},{local,aim});
   const count=blast?0:putt?6:lie==='sand'?48:28;burstGeo.setDrawRange(0,count);burstMat.color.set(putt?'#fff4c5':lie==='sand'?view.world.bio.sand:lie==='rough'? '#839752':'#b1bc67');burstMat.size=putt?.025:lie==='sand'?.07:.09;particles=Array.from({length:count},()=>{const heading=a+(rng()-.5)*1.5,velocity=(putt?.15:1.4)+rng()*Math.min(4,speed*.08);return{vx:Math.sin(heading)*velocity,vz:Math.cos(heading)*velocity,vy:putt?.15:rng()*2.5+.8};});ring.position.set(origin.x,origin.y+.02,origin.z);ring.visible=true;burst.visible=count>0;return blast;}
  // Scratch vectors, kept out of the frame loop rather than rebuilt sixty
  // times a second for the life of a round.
@@ -164,5 +241,5 @@ export function createShotEffects(view){
   // The moments: nothing at all while none is alive.
   if(live>0)updateMoments(dt);
  }
- return {group,update,hit,contact,clear,alive:()=>live,pool:()=>({...MOMENT_POOL})};
+ return {group,update,hit,contact,clear,alive:()=>live,pool:()=>({...MOMENT_POOL,pelts:PELT_POOL})};
 }

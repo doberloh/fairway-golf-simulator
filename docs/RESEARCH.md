@@ -35674,7 +35674,8 @@ colour (`bio.sand`); dust that colour 45% of the way to white (the brief said
 the way to the landscape's water colour; rings white 18% of the way to it.
 PLACED.
 
-**The pool**: three dot bursts of 96 slots, two dust bursts of 16, six rings;
+**The pool**: three dot bursts of 96 slots, two dust bursts of 16, six rings
+(and since part 2a two pelts, below);
 when all are busy the oldest is reused. PLACED.
 
 **Seen in the built game** (builder's look at the retuned numbers, Ultra,
@@ -35733,3 +35734,234 @@ moment playing (they draw the same dots as Ultra). The timed frames are a
 spot's first 400, about 0.8 s on Ultra and 0.1 to 0.2 s on Low and Phone, so
 they hold a moment's start, when the most dots are alive, and not a splash's
 last rings.
+
+## The shot's moments: turf and the divot (15 December 2026, the fairway-1-0 branch, piece 5 part 2a)
+
+What grass, the green, the loose grounds and sandy waste throw up, and the
+divot a full iron or wedge takes (`src/shot-moments.js`, table `MOMENTS`;
+drawn by `src/shot-visuals.js`). No outside source was used: **every number
+below is PLACED**, the session's design then the builder's tuning from
+pictures (each move said where it is). Not yet seen by the owner. No sound
+added or changed.
+
+**A turf landing** (a flight contact on fairway, tee, fringe or semi at 5 m/s
+or more): bits = clamp(6 + speed x 0.7, 8, 28), thrown all round 45 to 80
+degrees up at 0.8 to min(4.5, 0.8 + speed x 0.14) m/s, until back at the
+ground, 1.1 s at most, fading over the last 0.3 s; no dust. Rough, native and
+heather: 1.25 times the bits (rounded), the colour times 0.6 (the brief said
+"darker"; 0.72 read pale in the first pictures). The green: clamp(4 + speed x
+0.25, 6, 10) bits at 0.6 to min(2.2, 0.6 + speed x 0.08) m/s; no mark (marks
+are part 2b). Hardpan, pine straw and leaves: the grass numbers in the
+ground's tint plus 4 dust dots (the sand blast's dust, but only 12% of the
+way to white, `looseLand.dustMix`: at sand's 45% the session saw a white blob
+on brown pine straw from 8 m, 0.15 and 0.30 s after the landing). Sandy waste: the sand
+landing and, struck, the sand blast (part 1's numbers) in the waste's tint.
+Path, road, rock, coral and scree: nothing. PLACED.
+
+**The cup's own contacts never puff.** cup.js reports the ball meeting the
+green beside the hole as 'green' (with 'cup' and 'flagstick'), at speeds a
+slam dunk can take past 5 m/s. physics.js starts `cupSim` from the ball's
+place one step (1/240 s) short of the hole, so its first contacts can lie
+that far out at the ball's speed, and it hands the ball back at `CUP.zone`
+(0.110 m from the hole's middle) going away. A green contact nearer the pin
+than `CUP.zone` + 0.15 m (0.26 m) is treated as the cup's (PLACED: it covers
+a ball arriving at up to about 46 m/s along the ground; a real landing that
+close to the hole loses its puff); the turf moments are only thrown when the
+hole's pin is handed in, so a caller that does not know the hole throws
+none. Held by a sweep of 640 real `cupSim` runs started as physics.js starts
+them (0 to 14 m/s down, 0.5 to 40 m/s along, a quarter and a whole step
+short, four lines, flagstick in and out): some green contacts lie past
+`CUP.zone`, and every contact throws nothing.
+
+**The divot** (a strike with an iron or a wedge -- clubs.js kinds `iron3` to
+`iron9`, `wedge`, `gap`, `sand`, `lob`; a bare `iron`, which is what main.js
+`onlineStruck` sends for any kind with a digit in it, woods and hybrids
+included, counts only when the club's code is an iron's or a wedge's, and a
+replay of it, which keeps no code, keeps the specks -- at 20 m/s ball speed or more, never a putt,
+from fairway, tee, semi or fringe): 36 bits in a fan of plus or minus 22
+degrees about the aim, 25 to 55 degrees up, 2.5 to 6 m/s, 1.4 s at most,
+fading over 0.3 s; each a third likely soil (#6a5638), else grass. And one
+pelt: a box 0.09 m across, 0.16 m along the aim and 0.03 m thick (the brief
+said a flat 0.16 by 0.09; 0.022 thick read as nothing lying on the ground,
+so 0.03), landing 2.5 to 4.5 m forward within 8 degrees of the aim, launched
+14 to 24 degrees above the straight line to where it lands (so it comes down
+on the ground there whatever the slope; flight = sqrt(2 x distance x
+tan(angle) / g), about 0.4 to 0.6 s), tumbling forward 3 to 6 half turns so
+it lies flat, grass up or soil up; it lies 1.5 s, then shrinks to nothing
+over 0.3 s. A pool of two. It replaces the strike's 28 square specks; the
+strike's ring stays. PLACED.
+
+**Torn grass and loose strikes**: the same iron or wedge from rough, native or
+heather throws 40 bits, the grass darkened as for a deep landing, no soil, no
+pelt; from hardpan or pine straw, 24 bits of it and 6 dust dots, no pelt
+(leaves are not in the brief's list and keep the specks). PLACED.
+
+**Low and Phone**: half the bits and dust (rounded up); the pelt stays.
+
+**Colours and sizes**: each ground's own colour as the ground is drawn --
+fairway, fringe, semi, rough and green from textures.js `turfPalette` (the
+tee as the fairway), the wild grounds and waste from ground.js `groundTints`.
+Grass shades have their own table: under 0.35 dark (times 0.6), under 0.75 the
+colour, else light, the colour times 1.35 (the session's brief said "three
+shades as the sand grains are"; sand's light shade, half way to white, and
+then 28% and 12% to white, all read pale grey or pink on grass in the
+pictures, because the mix is in three's linear colour; brightening keeps the
+hue). A bit is drawn 0.11 m across (first 0.08), never under 5 drawn pixels
+far away (sand's 2.5; first 4), capped at 12 times. The pelt, lit, grows when
+far so it is never under 9 pixels, at most 2.5 times. PLACED.
+
+**One lit program, warmed.** The bits are the round-dot program; the pelts
+and a stand-in share one material, the props' toon program
+(renderer.js `surfaceMaterial`) with vertex colours, opaque (it shrinks,
+never fades), taking the ground's shadow and casting none. Counted in the
+built game by counting the card's `linkProgram` calls: 0 during a real 7 iron
+shot, a real wedge shot, the five hook moments and a divot at night.
+
+**Seen in the built game** (builder, Ultra, redwood seed "overhaul" hole 1,
+afternoon, 15 December 2026, `bench/shots/p5-part2/builder/round1` to
+`round3`, not shown to the owner): from a real 7 iron's own camera, about 20 m
+behind the ball, the first numbers were invisible (grass-coloured 2-pixel
+dots); after the retune the divot is a small brown-and-green cluster by the
+ball with the pelt a brown fleck in flight, visible but modest, partly behind
+the tracer. Close (4 to 5 m): the divot is a fan of green shades and brown
+soil with the pelt tumbling ahead; lying, it is a small patch, hard to see
+from low; the fairway landing a small green puff; torn grass darker olive on
+the rough. A real wedge landing on the green: the very small puff is barely
+seen. At night (round 1's numbers, a fairway spot outside the floodlights'
+pool) the lying pelt was not picked out in the frame looked at. Round 4
+(`round4-low`, Low, the final numbers): close, half the bits still read as a
+green-and-brown fan; at night under the floodlights, on the fringe by the
+green, the bits show as a fan of muted green and brown, not glaring, and the
+lying pelt is a small brown fleck in the lit turf; 0 programs built on Low
+through five hook moments and the night divot. Not seen: Low,
+Phone, a replay, a shot watched online, hardpan, pine straw, leaves, native,
+heather, sandy waste.
+
+**Seen by the session** (the part's own capture, `bench/shots/p5-part2/after`,
+Ultra, the redwood hole, each frame opened at full size). The real 7 iron
+from the fairway, 0.30 s after the strike: a small cluster of green and
+brown bits by the ball, partly behind the tracer; visible, modest. The real
+wedge landing on the fairway and on the green, 0.15 s after: a few green
+bits at the ball inside the game's own landing ring; subtle. Close (6 m), the
+divot at 0.30 s is a loose cluster of green and brown dots with the pelt
+ahead of it, and at 1.20 s the lying pelt is a small brown fleck. From 120 m
+down the fairway the divot could not be found in the frame at all. A landing
+on pine straw from 8 m drew its dust as a WHITE BLOB at 0.15 and 0.30 s (four
+0.42 m dots at 45% toward white, stacked before they drift); `looseLand.dustMix`
+0.12 is the correction, retaken after it.
+
+**Frame rate** (`tools/frame-ab.mjs`, part 1's build `bench/ab/5-p1` against
+part 2a's `bench/ab/5-p2a`, Classic Parkland, 3 rounds of 400 frames, best-load
+line, ms per frame, 15 December, 11 jobs all exit 0; the build measured is
+the one before the shake's numbers were doubled and the loose dust's colour
+changed, which alter a table value and a colour and no code path). At rest
+(tee 1, tee 4, tee 7, from above):
+
+| Tier | tee 1 | tee 4 | tee 7 | above |
+|---|---|---|---|---|
+| Ultra | 1.96 > 1.94 | 1.84 > 1.83 | 1.89 > 1.89 | 3.23 > 3.24 |
+| High | 1.63 > 1.62 | 1.55 > 1.54 | 1.53 > 1.51 | 2.91 > 2.91 |
+| Medium | 0.93 > 0.93 | 0.90 > 0.90 | 0.91 > 0.91 | 1.96 > 1.95 |
+| Low | 0.48 > 0.48 | 0.42 > 0.42 | 0.41 > 0.41 | 1.18 > 1.19 |
+| Phone | 0.26 > 0.26 | 0.25 > 0.25 | 0.26 > 0.26 | 0.74 > 0.69 |
+
+Every spot is inside the 2% the runs scatter by except Phone from above
+(6.2% faster, on a setting the card never limits: scatter, as in part 1).
+Level at rest. With a moment playing (the old build has no such moment, so
+its side is the same spot with nothing fired): a divot, Ultra 1.95 > 1.97
+(+1.3%), 1.86 > 1.86, 1.89 > 1.88; Low 0.48 > 0.48, 0.42 > 0.42, 0.41 > 0.41;
+Phone 0.26 > 0.26, 0.25 > 0.25 (+1.2%), 0.26 > 0.26. A landing puff, Ultra
+1.95 > 1.95, 1.85 > 1.85, 1.89 > 1.90; Low and Phone unchanged to two
+places. Level with a moment playing. Low and Phone carry the tool's "one
+build never had the card as its limit" flag on every line; Medium and High
+were not measured with a moment playing; the stick's shake was not measured
+(two objects turned for a second).
+
+## The shot's moments: the flagstick shakes, and the short putt's camera (15 December 2026, the fairway-1-0 branch, piece 5 part 2a)
+
+**The rule** (`src/shot-moments.js` `stickShake`, `MOMENTS.stickShake`;
+every number PLACED, no source gives a cartoon flagstick's wobble). A
+`'flagstick'` contact (the ball strikes the stick) tips it 2.4 degrees plus
+0.5 degrees per m/s of the contact's speed, at most 8 degrees; a `'cup'`
+contact while the stick is in (a hole-out with the pin in: the ball rattles
+down beside it) a flat 3 degrees. A 3 Hz wobble about the stick's foot,
+first AWAY from the ball (from the contact to the pin; on the pin's centre,
+from where the shot was struck), under an envelope (1 - t/2.5)^2, so it is
+gone in 2.5 s and ends exactly upright. (First built at 1.2, 0.25, 4, 1.5
+degrees, 5 Hz and 0.8 s. Two corrections by the session, both before
+anything was shown. One: the lab's drop on three frames from 3 m moved the
+top of the stick 10 pixels one way at 0.05 s, upright at 0.10 s, 10 the
+other way at 0.15 s, too little from any real camera, so the amplitudes were
+doubled. Two: on a real chip that struck the stick at 2.49 m/s, the game's
+camera was still at the ball, the stick about 150 pixels tall and half
+behind the tracer, when the ball met it, and arrived at the stick 0.8 s
+later, when a 1 s shake was over; hence 3 Hz for 2.5 s, which leaves almost
+half the lean when the camera arrives.) A second contact while it shakes
+restarts it at the larger of the two amplitudes, never their sum. A stick
+within 0.5 m of the contact is the one it met (another hole's stick too). The
+`'cup'` contact main.js `soundsOf` makes up for a ball too gentle to make one
+is marked `made` and never shakes it (decided where the brief said only "must
+not double it"). No sound made or changed.
+
+**Drawn** (renderer.js `shakeStick`, `updateStickShake`): the pole and cloth
+turned about the foot straight after `holdFlagsticks` stands them up from
+their base each frame -- not the assembly group, whose children sit in world
+co-ordinates (turning it swings the stick about the world's origin) and whose
+`position.y` is the lift's. One `if` a frame when nothing shakes; no shader
+program; the cloth's vertices untouched, so the no-wind `flagsFlat` skip
+still skips. A lifted stick never shakes; a lift, a hidden stick, a new hole
+or the range's greens changing end it.
+
+**Seen** (builder, Ultra, redwood seed "overhaul" hole 1, afternoon,
+`bench/shots/p5-part2/builder-cup/`, not shown to the owner): the lab's
+`cup-drop` from 3 m, a frame every 0.05 s: the stick and cloth tip one way at
+0.05 s, the other at 0.15 s (the stick's top and the cloth move about 15
+to 20 pixels across at 1600x900), and stand upright at 1.00 s (frames 0.05,
+0.10, 0.15 and 1.00 s looked at; that was the first, 5 Hz shake). The
+builder thought the tip at 0.15 s larger than at 0.05 s; measured by the
+session on the frames it is the same 10 pixels each way, as the curve says.
+
+**Seen by the session on a real shot** (15 December, a capture build of the
+same source, `tools/capture/build-hooked.mjs`, because the built game does
+not expose a flight's contacts; `tools/capture/moments.mjs --only cup --cups
+chip-stick-in`, struck by launch numbers: 8 m/s, 24 degrees up, 0.39 degrees
+across, from the fringe 6.8 m out, the stick in). The ball met the stick
+1.171 s after the strike at 2.49 m/s (a 3.64 degree shake) and stopped 1.19 m
+past. From the game's own camera: at the contact the view is still from
+behind the ball and nothing can be seen of the shake; the camera reaches the
+foot of the stick about 0.8 s later, and between the frames 0.93 and 1.08 s
+after the contact the stick's lean changes by about 2.4 degrees (19 pixels
+over the 460 pixels of stick in view), which is the wobble the curve gives
+there. So it shows as a slow sway of the stick once the camera is there.
+NOT SEEN: a ball holing out with the stick in (the search met the stick
+before it found a holed chip, and stops at the first); the shake as a moving
+picture (no clip was made of it); a replay; an online shot. Frame rate: the
+shake itself not measured (two objects turned for 2.5 s).
+
+**The short putt's camera (job C).** The question: is a short putt's drop
+seen in real play, or was the far camera in the Sim drop picture a capture
+quirk? Run (a throwaway script, the built game, Ultra, 1600x900, the same
+hole): Sim drop 6 m from the pin, putted short on purpose (left 1.61 m), the
+game left alone 4 s, then the second putt with no drop before it (missed by
+0.11 m, then tapped in); against Sim drop at 1.5 m struck 0.4 s and 4 s after
+the drop. Found: **the game's camera really stands well back on a short
+putt struck from the green; Sim drop is not the cause.** What decides it is
+the lie, not the length: main.js `takeShot` sets `result.puttStroke` only for
+a ball on the green, and only then does the putt camera (`puttChase`) film
+it; a putt from the fringe is filmed by the ordinary follow camera, low and
+close behind the ball. The 6 m drop spot reads "fringe" in the game, so the
+"6 m putt seen to drop" of the `cup-today` pictures, and this run's first
+putt, were fringe putts on the close follow camera (eye about 0.65 m over
+the ground once following, the ball large on screen). The real second putt and both Sim drops
+started from the same place (eye 21.92, 21.91 and 21.91 m, the green about
+19.7 m; the same framing, the pin about 7.5 m off) and the camera did not
+move during any of them: the ball a few pixels as it reached the hole. The
+cause is the putt camera's design: it stands 6.5 m behind the ball and 2.2 m
+up (camera.js `PUTT_RIG`, line 36) and stops following once the ball is
+within 2 m of the cup (`PUTT_STOP`, camera.js line 270; renderer.js
+`puttChase` keeps the eye where it stopped), so a putt struck from inside
+2 m is watched for its whole roll from the aim view, about 8 m from the cup
+-- and by the same rule a longer putt from the green ends watched from about
+8.5 m (read from camera.js, not captured: no longer green putt was run).
+Not changed: how close a putt on the green should be watched from is a
+camera design choice, not a few lines.

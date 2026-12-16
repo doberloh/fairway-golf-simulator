@@ -3752,7 +3752,7 @@ function takeShot(data=null,struck=null){
  const key=remote?.key??strokeKey(round);
  const pre=struck?.flown,ahead=pre?.result&&pre.course===course&&pre.floodlit===!!view.floodlit&&JSON.stringify(pre.shot)===JSON.stringify(shot)&&(!weatherHere()||JSON.stringify(pre.key)===JSON.stringify(key));
  const result=ahead?pre.result:flyShot(shot,lie,c,key);result.puttStroke=lie==='green';if(struck?.cpu)cpuFlownAhead[ahead?0:1]++;
- latest={shot,result,player:round.player.name,typed:!!data};priorShot=lastShot;lastShot={...latest,hole:round.hole,key,flownWind:(w=>({wind:w.wind,windDirection:w.windDirection}))(windFor(key)),putting:lie==='green',aim,club:c.label,kind:c.kind,aimAt:aimPoint?{x:aimPoint.x,z:aimPoint.z}:null,aimDist:aimRange};shotInputs.set(`${round.uid}:${round.hole}:${round.active}`,data||remote?.typed?'monitor':'meter');setTreeWay(null);flight={result,elapsed:0,index:0,origin:shot.origin,record:lastShot,tv:ahead&&pre.tv?pre.tv:shotCameraPlan(result,course)};view.hitEffects(shot.origin,aim,lie,shot.speed,c.kind==='putter'||c.code==='PT');gameAudio?.strike({kind:c.kind,ballMs:shot.speed,monitor:!!data});lastShot.pinOut=lie==='green'||c.code==='PT';lastShot.poles=!!view.floodlit;showLiveResult();view.setTrail([]);view.aimLine.visible=false;view.aimRing.visible=false;updateHUD();
+ latest={shot,result,player:round.player.name,typed:!!data};priorShot=lastShot;lastShot={...latest,hole:round.hole,key,flownWind:(w=>({wind:w.wind,windDirection:w.windDirection}))(windFor(key)),putting:lie==='green',aim,club:c.label,kind:c.kind,aimAt:aimPoint?{x:aimPoint.x,z:aimPoint.z}:null,aimDist:aimRange};shotInputs.set(`${round.uid}:${round.hole}:${round.active}`,data||remote?.typed?'monitor':'meter');setTreeWay(null);flight={result,elapsed:0,index:0,origin:shot.origin,record:lastShot,tv:ahead&&pre.tv?pre.tv:shotCameraPlan(result,course)};view.hitEffects(shot.origin,aim,lie,shot.speed,c.kind==='putter'||c.code==='PT',c.kind,c.code);gameAudio?.strike({kind:c.kind,ballMs:shot.speed,monitor:!!data});lastShot.pinOut=lie==='green'||c.code==='PT';lastShot.poles=!!view.floodlit;showLiveResult();view.setTrail([]);view.aimLine.visible=false;view.aimRing.visible=false;updateHUD();
  onlineStruck({shot,club:c,typed:!!data||!!remote?.typed,remote});
  return true;
 }
@@ -3841,7 +3841,7 @@ function replayShot(record=lastShot,label='LAST SHOT REPLAY'){
  stopTour();if(!record||flight||dropState)return;
  cancelAdvance();closePanel();closeShotList();const camera={...view.config};
  setTreeWay(null);flight={result:record.result,elapsed:0,index:0,replay:true,camera,aim:record.aim,origin:record.shot.origin,record};
- view.config.follow=true;view.setHole(worldHole(record.hole),true);flight.tv=shotCameraPlan(record.result,view.course);gameAudio?.strike({kind:record.kind,ballMs:record.shot.speed,monitor:!!record.typed});view.setPutting(round.putting);view.setBall(record.shot.origin);view.setCamera(record.shot.origin,record.aim,true);view.setTrail([]);view.hitEffects(record.shot.origin,record.aim,view.course.surface(record.shot.origin.x,record.shot.origin.z),record.shot.speed,record.kind==='putter');view.aimLine.visible=false;view.aimRing.visible=false;view.lowerFlag?.();showLiveResult();$('flightLabel').textContent=label;updateExplorer();updateHUD();
+ view.config.follow=true;view.setHole(worldHole(record.hole),true);flight.tv=shotCameraPlan(record.result,view.course);gameAudio?.strike({kind:record.kind,ballMs:record.shot.speed,monitor:!!record.typed});view.setPutting(round.putting);view.setBall(record.shot.origin);view.setCamera(record.shot.origin,record.aim,true);view.setTrail([]);view.hitEffects(record.shot.origin,record.aim,view.course.surface(record.shot.origin.x,record.shot.origin.z),record.shot.speed,record.kind==='putter',record.kind);view.aimLine.visible=false;view.aimRing.visible=false;view.lowerFlag?.();showLiveResult();$('flightLabel').textContent=label;updateExplorer();updateHUD();
 }
 // The friend's score on this hole, under the golfer's own (rival.js).
 function rivalHoleLine(event){
@@ -3881,8 +3881,9 @@ function soundsOf(r,h){
  if(r._sounds)return r._sounds;
  const list=[...(r.contacts||[]),...canopyContacts(r.points||[],view.world?.trees||[],q=>h.toWorld(q),r.contacts||[])];
  // The cup's own rattle comes from the hole's contacts (cup.js); a ball that
- // slid in too gently to make one still gets the drop.
- if(r.holed&&!list.some(c=>c.what==='cup'))list.push({t:r.time,what:'cup',speed:1,...r.end});
+ // slid in too gently to make one still gets the drop. Marked `made`: it
+ // never shakes the flagstick (shot-moments stickShake).
+ if(r.holed&&!list.some(c=>c.what==='cup'))list.push({t:r.time,what:'cup',speed:1,...r.end,made:true});
  list.sort((a,b)=>a.t-b.t);
  Object.defineProperty(r,'_sounds',{value:list});
  return list;
@@ -3901,15 +3902,19 @@ function playFlightSounds(f,from){
  f.heard??=0;
  while(f.heard<list.length&&list[f.heard].t<=f.elapsed){const c=list[f.heard++];if(c.t>=from-.05)gameAudio.contact(c,heardFrom(c));}
 }
-// THE FLIGHT'S MOMENTS (piece 5, part 1): sand thrown up, a splash, a plop,
-// as the drawn ball reaches each contact. Their OWN walk and cursor (`seen`),
+// THE FLIGHT'S MOMENTS (piece 5, parts 1 and 2a): sand thrown up, a splash, a
+// plop, a puff of grass, as the drawn ball reaches each contact. Their OWN walk and cursor (`seen`),
 // never the sounds': those stop at once with the sound off, and the picture
 // must not. The same jump rule: more than half a second plays nothing.
+// A ball meeting the flagstick, or dropping in with it in, shakes it
+// (renderer shakeStick): the stick is in exactly when the attended pin below
+// (the frame loop's liftFlag) leaves it standing.
+const pinOutOf=r=>r?.pinOut??(r?.putting||r?.shot?.vla===0);
 function showFlightMoments(f,from){
  const list=soundsOf(f.result,view.course);
  if(f.elapsed-from>.5){f.seen=list.findIndex(c=>c.t>f.elapsed);if(f.seen<0)f.seen=list.length;return;}
  f.seen??=0;
- while(f.seen<list.length&&list[f.seen].t<=f.elapsed){const c=list[f.seen++];if(c.t>=from-.05)view.contactMoment(c);}
+ while(f.seen<list.length&&list[f.seen].t<=f.elapsed){const c=list[f.seen++];if(c.t<from-.05)continue;view.contactMoment(c);if(c.what==='flagstick'||c.what==='cup')view.shakeStick?.(c,{pinIn:!pinOutOf(f.record),from:f.origin});}
 }
 // The place: biome, wind, temperature, night, and how near the ball is to
 // water -- the ball when there is one in play, the camera otherwise.
@@ -9680,11 +9685,21 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
   // the ball's place, the current aim, 30 m/s for the blast and 15 for a
   // landing or a splash by default -- and 2 for a plop, which is a ball
   // rolling in under the splash's 4 m/s (a faster one is a splash).
-  // Returns {kind, grains, dust, rings, life}, or null.
+  // Part 2a: 'turf-land' lands a ball (15 m/s) on whatever ground is at x, z
+  // (null where it throws nothing: path, rock, a fast cup contact), 'divot'
+  // strikes a 7 iron (30 m/s) from it. 'cup-drop' shakes the flagstick as a
+  // ball dropping in beside it would (a pin-in 'cup' contact at the hole's
+  // pin, whatever x, z say), tipping first away from `from` ({x, z}; the
+  // ball's place by default), with `shake` {amp, hz, life}; null when the
+  // stick is lifted out.
+  // Returns {kind, grains, dust, rings, life, pelt, surface}, or null.
   moment:(kind,o={})=>{
    if(appMode!=='play'||!course||!view.course)return null;
    const at=round?.position??course.tee,x=o.x??at.x,z=o.z??at.z;
    if(kind==='sand-blast')return view.hitEffects({x,y:course.height(x,z),z},o.aim??aim,'sand',o.speed??30,false);
+   if(kind==='divot')return view.hitEffects({x,y:course.height(x,z),z},o.aim??aim,course.surface(x,z),o.speed??30,false,'iron7');
+   if(kind==='turf-land')return view.contactMoment({t:0,what:course.surface(x,z),speed:o.speed??15,x,y:course.height(x,z)+.02135,z});
+   if(kind==='cup-drop'){const p=course.pin;return view.shakeStick?.({t:0,what:'cup',speed:o.speed??1.5,x:p.x,y:course.height(p.x,p.z),z:p.z},{pinIn:true,from:o.from??at})??null;}
    const what=kind==='sand-land'?'sand':kind==='splash'||kind==='plop'?'water':null;
    if(!what)return null;
    const speed=kind==='plop'?Math.min(o.speed??2,3.9):o.speed??15;
@@ -10561,7 +10576,7 @@ function tick(now){
   // green, or the putter in hand), it stands in the cup until the ball is
   // within PIN_ATTEND_M, then lifts clear before the ball arrives.
   {const r=flight.record,pin=(flight.replay?view.course:course).pin;
-   if((r?.pinOut??(r?.putting||r?.shot?.vla===0))&&Math.hypot(p.x-pin.x,p.z-pin.z)<PIN_ATTEND_M)view.liftFlag();}
+   if(pinOutOf(r)&&Math.hypot(p.x-pin.x,p.z-pin.z)<PIN_ATTEND_M)view.liftFlag();}
   if(now-lastMapFrame>60){lastMapFrame=now;redrawMap();}
   // THE CAMERA DURING A SHOT. A putt keeps its own follow camera; a full shot
   // is filmed by the television pair (tv-camera.js) -- the tee camera turning

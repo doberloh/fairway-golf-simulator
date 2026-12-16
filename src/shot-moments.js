@@ -1,8 +1,9 @@
-// THE SHOT'S MOMENTS: SAND AND WATER (Fairway 1.0, piece 5, part 1).
+// THE SHOT'S MOMENTS: SAND AND WATER (Fairway 1.0, piece 5, part 1), TURF
+// AND THE DIVOT, AND THE FLAGSTICK SHAKING (part 2a).
 //
-// What a strike from the sand or a ball meeting sand or water throws up,
-// decided here and drawn by shot-visuals.js. Pure: no DOM, no three.js, an
-// injected random source, so a Node test can hold every number.
+// What a strike or a ball meeting the ground or water throws up, decided here
+// and drawn by shot-visuals.js. Pure: no DOM, no three.js, an injected random
+// source, so a Node test can hold every number.
 //
 // A moment is a plan: particles with a launch velocity (metres a second, in
 // the world's own axes, x east-ish and z the hole's frame turned by its
@@ -13,7 +14,9 @@
 // EVERY NUMBER IS PLACED (RESEARCH.md, *The shot's moments*): no source gives
 // a cartoon sand blast's grain count. The session tunes them after seeing
 // pictures, so they all live in this one table (tests/sand-water-moments.test.mjs
-// holds them; tests/shot-moments.test.mjs is the shot card's, older).
+// and tests/turf-moments.test.mjs hold them; tests/shot-moments.test.mjs is the
+// shot card's, older).
+import {CUP} from './cup.js';
 export const GRAVITY = 9.81;
 export const MOMENTS = {
  // A strike from a bunker: a fan of sand about the aim, and a little dust.
@@ -56,7 +59,88 @@ export const MOMENTS = {
  // A dot far from the camera is drawn larger so it never falls under this
  // many screen pixels -- up to `seenCap` times its own size.
  seenPx: 2.5, seenCap: 12,
+ // PART 2a. A ball landing on grass (5 m/s or more): bits of that grass all
+ // round, no dust. The deep grounds (rough, native, heather) throw `deepMore`
+ // times as many, darker (the colour times `deepDark`).
+ turfLand: {
+  minSpeed: 5, bitsBase: 6, bitsPerSpeed: .7, bitsMin: 8, bitsMax: 28,
+  upMin: 45, upMax: 80, speedMin: .8, speedShare: .14, speedMax: 4.5,
+  life: 1.1, fade: .3, deepMore: 1.25, deepDark: .6,
+ },
+ // A ball landing on the green: a very small puff.
+ greenLand: {bitsBase: 4, bitsPerSpeed: .25, bitsMin: 6, bitsMax: 10, speedMin: .6, speedShare: .08, speedMax: 2.2},
+ // Hardpan, pine straw, leaves: the grass landing's bits in the ground's
+ // tint and a small dust puff of it. `dustMix`: how far the dust goes toward
+ // white (sand's own is `shades.dust`, .45, which on brown pine straw drew a
+ // white blob from 8 m).
+ looseLand: {dust: 4, dustMix: .12},
+ // A green contact this near the pin (horizontally, metres) may be the cup's
+ // own: no puff. cup.js runs from the ball's place one physics step (1/240 s)
+ // before it reaches the hole, so that far out at the ball's speed, and hands
+ // it back at CUP.zone going away; 0.15 m past CUP.zone (0.26 m in all)
+ // covers a ball arriving at up to about 46 m/s along the ground.
+ cupNear: CUP.zone + .15,
+ // A full iron or wedge from short grass (20 m/s or more): about 36 bits
+ // thrown forward along the aim, a third of them soil, and one flying pelt.
+ divot: {
+  minSpeed: 20, bits: 36, fan: 22, upMin: 25, upMax: 55, speedMin: 2.5, speedMax: 6,
+  life: 1.4, fade: .3, soilShare: 1 / 3,
+ },
+ // The same strike from rough, native or heather: torn grass, darker, no pelt.
+ torn: {bits: 40},
+ // From hardpan or pine straw: bits of it and dust, no pelt.
+ looseStrike: {bits: 24, dust: 6},
+ // THE PELT: a flat piece of turf, `w` across by `len` along the aim and `h`
+ // thick, flying `distMin` to `distMax` metres forward within `side` degrees
+ // of the aim, launched `upMin` to `upMax` degrees above the line to where it
+ // lands, tumbling a whole number of half turns so it lands flat (grass up or
+ // soil up), lying `lie` seconds, then shrinking away over `shrink`.
+ pelt: {w: .09, len: .16, h: .03, distMin: 2.5, distMax: 4.5, side: 8, upMin: 14, upMax: 24, halfTurnsMin: 3, halfTurnsMax: 6, twist: 25, lie: 1.5, shrink: .3},
+ // The soil's colour, and the grass's shades (its own table: sand's light
+ // shade, half way to white, is a pale mint on grass).
+ soil: '#6a5638',
+ // `lightMul`: grass's light shade is its colour brightened, same hue (mixed
+ // toward white, in three's linear colour, even 12% read pale grey-pink).
+ grassShades: {darkShare: .35, sandShare: .4, dark: .6, light: 0, lightMul: 1.35, dust: .4},
+ // Turf is grass-coloured on grass: a far bit is never under `seenPx` pixels
+ // (sand's 2.5 read as nothing from the shot's camera, 20 m back), and a far
+ // pelt grows up to `peltSeenCap` times so it is never under `peltSeenPx`.
+ turfSeenPx: 5, peltSeenPx: 9, peltSeenCap: 2.5,
+ // THE STICK SHAKES (part 2a, the cup's moment): a ball striking the
+ // flagstick tips it `amp` degrees plus `perSpeed` a m/s of the contact's
+ // speed, at most `cap`; a ball rattling into the cup with the stick in, a
+ // flat `cupAmp`. A wobble of `hz` about its foot, gone in `life` seconds.
+ // `near`: a stick within this many metres (horizontally) of the contact is
+ // the one it met. Doubled from the first numbers (1.2, .25, 4, 1.5, .8 s)
+ // once looked at: 1.5 degrees was 10 pixels at the top of the stick from
+ // 3 m, and about 2 from the chip's own camera. Then slowed and lengthened
+ // (5 Hz for 1 s to 3 Hz for 2.5 s): on a real chip the camera is still far
+ // back when the ball meets the stick and arrives 0.8 s later, when a 1 s
+ // shake was over.
+ stickShake: {amp: 2.4, perSpeed: .5, cap: 8, cupAmp: 3, hz: 3, life: 2.5, near: .5},
 };
+// The grounds. GRASS throws a landing puff and, struck with an iron, a divot;
+// DEEP a darker, larger puff and torn grass; LOOSE bits and dust (and LOOSE_STRIKE
+// a strike of bits and dust); WASTE (sandy waste) plays as sand in its own
+// tint. Everything else (path, road, rock, coral, scree, the cup, the
+// flagstick, trees) throws nothing.
+export const GRASS = new Set(['fairway', 'tee', 'fringe', 'semi']);
+export const DEEP = new Set(['rough', 'native', 'heather']);
+export const LOOSE = new Set(['hardpan', 'pinestraw', 'litter']);
+export const LOOSE_STRIKE = new Set(['hardpan', 'pinestraw']);
+export const SANDY = new Set(['sand', 'waste']);
+// An iron or a wedge (clubs.js CLUB_KINDS: `iron3` to `iron9`, `wedge`, `gap`,
+// `sand`, `lob`). The 'sand' KIND is the sand wedge, never the sand lie. A
+// BARE 'iron' is no kind of the bag's: it is main.js onlineStruck's fallback
+// for a kind it will not pass (`/^[a-z]{1,12}$/` turns `wood5` and `hybrid3`
+// into 'iron'), so it counts only when the club's `code` is an iron's ('7I')
+// or a wedge's ('PW', 'GW', 'SW', 'LW'); with no code (a replay's record) it
+// keeps the specks.
+const WEDGES = new Set(['wedge', 'gap', 'sand', 'lob']);
+export function ironOrWedge(kind, code = '') {
+ if (kind === 'iron') return /^([0-9]I|[PGSL]W)$/.test(String(code || ''));
+ return typeof kind === 'string' && (/^iron[0-9]$/.test(kind) || WEDGES.has(kind));
+}
 // The two lighter tiers throw half (rounded up) and a splash has two rings.
 export const LIGHT_TIERS = new Set(['low', 'phone']);
 const light = tier => LIGHT_TIERS.has(tier);
@@ -76,18 +160,26 @@ function launched(heading, up, speed, cap, fade) {
  return {vx: Math.sin(heading) * h, vy, vz: Math.cos(heading) * h, life: flightLife(vy, cap), fade};
 }
 // A grain's shade from one draw `u` in [0, 1): 'dark', 'sand' or 'light'.
-export function shadeOf(u) {
- const s = MOMENTS.shades;
+// `table`: the sand's shades unless given (grass has its own, `grassShades`).
+export function shadeOf(u, table = MOMENTS.shades) {
+ const s = table;
  return u < s.darkShare ? 'dark' : u < s.darkShare + s.sandShare ? 'sand' : 'light';
 }
 // The colour {r, g, b} (0 to 1) a shade draws, from the sand's own colour.
 // 'dust' is the dust's mix. Anything else is the colour unchanged.
-export function shadeColour({r, g, b}, shade) {
- const s = MOMENTS.shades, toWhite = t => ({r: lerp(r, 1, t), g: lerp(g, 1, t), b: lerp(b, 1, t)});
+export function shadeColour({r, g, b}, shade, table = MOMENTS.shades) {
+ const s = table, toWhite = t => ({r: lerp(r, 1, t), g: lerp(g, 1, t), b: lerp(b, 1, t)});
  if (shade === 'dark') return {r: r * s.dark, g: g * s.dark, b: b * s.dark};
- if (shade === 'light') return toWhite(s.light);
+ if (shade === 'light') return s.lightMul ? {r: Math.min(1, r * s.lightMul), g: Math.min(1, g * s.lightMul), b: Math.min(1, b * s.lightMul)} : toWhite(s.light);
  if (shade === 'dust') return toWhite(s.dust);
  return {r, g, b};
+}
+// A turf bit's colour {r, g, b}: `ground` (the ground's own colour) or `soil`
+// by its tone, the deep grounds' ground darkened by `deepDark`, then its
+// shade in the grass's table.
+export function bitColour(ground, soil, {tone, shade} = {}, deep = false) {
+ const k = MOMENTS.turfLand.deepDark, base = tone === 'soil' ? soil : deep ? {r: ground.r * k, g: ground.g * k, b: ground.b * k} : ground;
+ return shadeColour(base, shade, MOMENTS.grassShades);
 }
 // A ring's band width in metres at `radius`.
 export function ringBandAt(radius) { return MOMENTS.ringBand.base + MOMENTS.ringBand.share * Math.max(0, radius); }
@@ -106,35 +198,109 @@ function dustOf(n, wind, rng) {
  return out;
 }
 
-// A STRIKE. Only a full shot from sand has a moment of its own: the sand
-// blast. A putt from sand, and every other lie, keep the strike's own burst.
-// `heading` is the aim in radians in the frame the caller draws in.
-export function strikeMoment({lie, speed = 0, putt = false, heading = 0, wind = null} = {}, {tier = 'high', rng = Math.random} = {}) {
- if (lie !== 'sand' || putt) return null;
- const m = MOMENTS.blast, top = Math.max(m.speedTopMin, m.speedMin + Math.min(m.speedExtraMax, Math.max(0, speed) * m.speedBallShare));
- const grains = [];
- for (let i = 0, n = half(m.grains, tier); i < n; i++) {
-  const h = heading + (rng() * 2 - 1) * m.fan * RAD, up = lerp(m.upMin, m.upMax, rng()), v = lerp(m.speedMin, top, rng());
-  grains.push(shaded(launched(h, up, v, m.life, m.fade), rng));
+// A bit of turf: its tone ('ground', the ground's own colour, or 'soil') then
+// its shade in the grass's table, one draw each, after its launch draws.
+const toned = (bit, tone, rng) => { bit.tone = tone; bit.shade = shadeOf(rng(), MOMENTS.grassShades); return bit; };
+// `n` bits in a fan of `fan` degrees about `heading`; `soilShare` of them soil.
+function fanBits(n, heading, m, rng, soilShare = 0) {
+ const out = [];
+ for (let i = 0; i < n; i++) {
+  const b = launched(heading + (rng() * 2 - 1) * m.fan * RAD, lerp(m.upMin, m.upMax, rng()), lerp(m.speedMin, m.speedMax, rng()), m.life, m.fade);
+  out.push(toned(b, soilShare > 0 && rng() < soilShare ? 'soil' : 'ground', rng));
  }
- const dust = dustOf(half(m.dust, tier), wind, rng);
- return {kind: 'sand-blast', material: 'sand', grains, dust, rings: [], life: lifeOf(grains, dust, [])};
+ return out;
 }
 
-// A CONTACT from the flight ({t, what, speed, x, y, z}). Sand at 3 m/s or
-// more throws a crown; water at 4 m/s or more splashes, slower plops (a ball
-// rolling in). Everything else -- canopy, grass, the cup, the flagstick --
-// has no moment here.
-export function contactMoment(contact, {tier = 'high', rng = Math.random, wind = null} = {}) {
+// THE PELT's flight, decided at the strike (shot-visuals draws it): how far
+// along the aim it lands (`dist` metres, `side` degrees off the aim), how long
+// it flies (`flight` s: a ballistic arc launched `up` degrees above the line
+// to where it lands, so it comes down on the ground there whatever the
+// slope), how many half turns it tumbles and its twist about the vertical.
+export function peltOf(rng = Math.random) {
+ const p = MOMENTS.pelt, dist = lerp(p.distMin, p.distMax, rng()), side = (rng() * 2 - 1) * p.side, up = lerp(p.upMin, p.upMax, rng());
+ const flight = Math.sqrt(2 * dist * Math.tan(up * RAD) / GRAVITY), vy = GRAVITY * flight / 2;
+ const halfTurns = Math.min(p.halfTurnsMax, p.halfTurnsMin + Math.floor(rng() * (p.halfTurnsMax - p.halfTurnsMin + 1)));
+ const twist = (rng() * 2 - 1) * p.twist;
+ return {dist, side, up, flight, vy, halfTurns, twist, lie: p.lie, shrink: p.shrink, life: flight + p.lie + p.shrink, w: p.w, len: p.len, h: p.h};
+}
+// Where the pelt is at `age`: `along` 0 to 1 of the way to where it lands,
+// `arc` metres above the straight line there, `roll` radians tumbled (a whole
+// number of half turns once down, so it lies flat; `soilUp` when an odd
+// number), `scale` 1 until it has lain its time, then to 0. Null past its life.
+export function peltAt(pelt, age) {
+ if (!pelt || age < 0 || age >= pelt.life) return null;
+ const t = Math.min(age, pelt.flight), along = t / pelt.flight;
+ const arc = Math.max(0, pelt.vy * t - .5 * GRAVITY * t * t), gone = pelt.flight + pelt.lie;
+ return {along, arc, roll: pelt.halfTurns * Math.PI * along, scale: age <= gone ? 1 : Math.max(0, 1 - (age - gone) / pelt.shrink), landed: age >= pelt.flight, soilUp: pelt.halfTurns % 2 === 1};
+}
+
+// A STRIKE. A full shot from sand or sandy waste: the sand blast. A full iron
+// or wedge (`club`, a clubs.js kind, and its `code`: ironOrWedge) at 20 m/s or more: from short grass the
+// divot (bits and a pelt), from rough, native or heather torn grass, from
+// hardpan or pine straw bits and dust. A putt, any other club or lie, and a
+// softer strike keep the strike's own burst (null).
+// `heading` is the aim in radians in the frame the caller draws in.
+export function strikeMoment({lie, speed = 0, putt = false, heading = 0, wind = null, club = null, code = ''} = {}, {tier = 'high', rng = Math.random} = {}) {
+ if (putt) return null;
+ if (SANDY.has(lie)) {
+  const m = MOMENTS.blast, top = Math.max(m.speedTopMin, m.speedMin + Math.min(m.speedExtraMax, Math.max(0, speed) * m.speedBallShare));
+  const grains = [];
+  for (let i = 0, n = half(m.grains, tier); i < n; i++) {
+   const h = heading + (rng() * 2 - 1) * m.fan * RAD, up = lerp(m.upMin, m.upMax, rng()), v = lerp(m.speedMin, top, rng());
+   grains.push(shaded(launched(h, up, v, m.life, m.fade), rng));
+  }
+  const dust = dustOf(half(m.dust, tier), wind, rng);
+  return {kind: 'sand-blast', material: 'sand', tint: lie, surface: lie, grains, dust, rings: [], pelt: null, life: lifeOf(grains, dust, [])};
+ }
+ if (!ironOrWedge(club, code) || speed < MOMENTS.divot.minSpeed) return null;
+ const m = MOMENTS.divot;
+ if (GRASS.has(lie)) {
+  const grains = fanBits(half(m.bits, tier), heading, m, rng, m.soilShare), pelt = peltOf(rng);
+  return {kind: 'divot', material: 'turf', tint: lie, surface: lie, deep: false, grains, dust: [], rings: [], pelt, life: Math.max(lifeOf(grains, [], []), pelt.life)};
+ }
+ if (DEEP.has(lie)) {
+  const grains = fanBits(half(MOMENTS.torn.bits, tier), heading, m, rng);
+  return {kind: 'torn-turf', material: 'turf', tint: lie, surface: lie, deep: true, grains, dust: [], rings: [], pelt: null, life: lifeOf(grains, [], [])};
+ }
+ if (LOOSE_STRIKE.has(lie)) {
+  const grains = fanBits(half(MOMENTS.looseStrike.bits, tier), heading, m, rng), dust = dustOf(half(MOMENTS.looseStrike.dust, tier), wind, rng);
+  return {kind: 'loose-strike', material: 'turf', tint: lie, surface: lie, deep: false, grains, dust, rings: [], pelt: null, life: lifeOf(grains, dust, [])};
+ }
+ return null;
+}
+
+// A CONTACT from the flight ({t, what, speed, x, y, z}). Sand or sandy waste
+// at 3 m/s or more throws a crown; water at 4 m/s or more splashes, slower
+// plops (a ball rolling in). Grass, the green and the loose grounds at 5 m/s
+// or more throw a puff -- only when `pin` (the hole's pin, the contact's
+// frame) is given: cup.js reports the ball meeting the green beside the hole
+// as 'green' too, and a green contact within `cupNear` of the pin is the
+// cup's, never a landing. Everything else -- canopy, path, rock, the cup,
+// the flagstick -- has no moment here.
+export function contactMoment(contact, {tier = 'high', rng = Math.random, wind = null, pin = null} = {}) {
  const what = contact?.what, speed = Math.max(0, contact?.speed || 0);
- if (what === 'sand') {
+ if (SANDY.has(what)) {
   const m = MOMENTS.sandLand;
   if (speed < m.minSpeed) return null;
   const n = half(clamp(Math.round(m.grainsBase + speed * m.grainsPerSpeed), m.grainsMin, m.grainsMax), tier);
   const top = Math.min(m.speedMax, m.speedMin + speed * m.speedShare), grains = [];
   for (let i = 0; i < n; i++) grains.push(shaded(launched(rng() * Math.PI * 2, lerp(m.upMin, m.upMax, rng()), lerp(m.speedMin, top, rng()), m.life, m.fade), rng));
   const dust = dustOf(half(m.dust, tier), wind, rng);
-  return {kind: 'sand-land', material: 'sand', grains, dust, rings: [], life: lifeOf(grains, dust, [])};
+  return {kind: 'sand-land', material: 'sand', tint: what, surface: what, grains, dust, rings: [], pelt: null, life: lifeOf(grains, dust, [])};
+ }
+ const green = what === 'green', deep = DEEP.has(what), loose = LOOSE.has(what);
+ if (green || deep || loose || GRASS.has(what)) {
+  const m = MOMENTS.turfLand;
+  if (!pin || speed < m.minSpeed) return null;
+  if (green && Math.hypot((contact.x ?? 0) - pin.x, (contact.z ?? 0) - pin.z) < MOMENTS.cupNear) return null;
+  const g = green ? MOMENTS.greenLand : m;
+  let n = clamp(Math.round(g.bitsBase + speed * g.bitsPerSpeed), g.bitsMin, g.bitsMax);
+  if (deep) n = Math.round(n * m.deepMore);
+  n = half(n, tier);
+  const top = Math.min(g.speedMax, g.speedMin + speed * g.speedShare), grains = [];
+  for (let i = 0; i < n; i++) grains.push(toned(launched(rng() * Math.PI * 2, lerp(m.upMin, m.upMax, rng()), lerp(g.speedMin, top, rng()), m.life, m.fade), 'ground', rng));
+  const dust = loose ? dustOf(half(MOMENTS.looseLand.dust, tier), wind, rng) : [];
+  return {kind: 'turf-land', material: 'turf', tint: what, surface: what, deep, grains, dust, rings: [], pelt: null, life: lifeOf(grains, dust, [])};
  }
  if (what === 'water') {
   if (speed >= MOMENTS.splash.minSpeed) {
@@ -144,15 +310,54 @@ export function contactMoment(contact, {tier = 'high', rng = Math.random, wind =
    for (let i = 0; i < n; i++) grains.push(launched(rng() * Math.PI * 2, lerp(m.upMin, m.upMax, rng()), lerp(m.speedMin, top, rng()), m.life, m.fade));
    const to = Math.min(m.ringToMax, m.ringToBase + speed * m.ringToShare), rings = [];
    for (let i = 0, k = light(tier) ? m.ringsLow : m.rings; i < k; i++) rings.push({delay: i * m.ringGap, from: m.ringFrom, to, life: m.ringLife, opacity: m.ringOpacity});
-   return {kind: 'splash', material: 'water', grains, dust: [], rings, life: lifeOf(grains, [], rings)};
+   return {kind: 'splash', material: 'water', tint: 'water', surface: 'water', grains, dust: [], rings, pelt: null, life: lifeOf(grains, [], rings)};
   }
   const m = MOMENTS.plop, grains = [];
   for (let i = 0, n = half(m.drops, tier); i < n; i++) grains.push(launched(rng() * Math.PI * 2, lerp(m.upMin, m.upMax, rng()), lerp(m.speedMin, m.speedMax, rng()), m.life, m.fade));
   const rings = [{delay: 0, from: m.ringFrom, to: m.ringTo, life: m.ringLife, opacity: m.ringOpacity}];
-  return {kind: 'plop', material: 'water', grains, dust: [], rings, life: lifeOf(grains, [], rings)};
+  return {kind: 'plop', material: 'water', tint: 'water', surface: 'water', grains, dust: [], rings, pelt: null, life: lifeOf(grains, [], rings)};
  }
  return null;
 }
+// THE STICK SHAKES. A contact ({what, speed, x, z, made}) meeting the stick
+// standing at `pin` ({x, z}, the contact's frame): a 'flagstick' contact (the
+// ball strikes it; the flight only has one when the stick is in), or a 'cup'
+// contact while the stick is in (`pinIn`: the ball rattles down beside it).
+// The 'cup' contact soundsOf makes up for a ball that slid in too gently to
+// make one (`made`) never shakes it, so it never doubles a real one. Null
+// otherwise. `heading` (radians, x = sin, z = cos, the contact's frame): the
+// way the stick tips first, AWAY from the ball -- from the contact to the
+// pin; when the ball is on the pin's centre, from `from` (where the shot was
+// struck) to the pin; failing both, 0.
+export function stickShake(contact, {pinIn = false, pin = null, from = null} = {}) {
+ const m = MOMENTS.stickShake, what = contact?.what;
+ if (what !== 'flagstick' && !(what === 'cup' && pinIn && !contact.made)) return null;
+ const speed = Math.max(0, contact.speed || 0);
+ const amp = what === 'cup' ? m.cupAmp : Math.min(m.cap, m.amp + m.perSpeed * speed);
+ let heading = 0;
+ if (pin) {
+  const dx = pin.x - (contact.x ?? pin.x), dz = pin.z - (contact.z ?? pin.z);
+  if (Math.hypot(dx, dz) > 1e-3) heading = Math.atan2(dx, dz);
+  else if (from && Math.hypot(pin.x - from.x, pin.z - from.z) > 1e-3) heading = Math.atan2(pin.x - from.x, pin.z - from.z);
+ }
+ return {amp, hz: m.hz, life: m.life, heading};
+}
+// A second contact while the stick still shakes: the new one's shake, started
+// again, at the larger of the two amplitudes (never their sum).
+export function restartShake(current, age, next) {
+ if (!next) return current;
+ if (!current || age >= current.life) return next;
+ return {...next, amp: Math.max(current.amp, next.amp)};
+}
+// The stick's tip in degrees at `age` (toward `heading` when positive): a
+// sine at `hz` starting toward the heading, under an envelope falling as the
+// square to nothing at `life`, so it ends exactly upright. 0 outside its life.
+export function stickShakeAt(shake, age) {
+ if (!shake || !(age > 0) || age >= shake.life) return 0;
+ const u = 1 - age / shake.life;
+ return shake.amp * u * u * Math.sin(2 * Math.PI * shake.hz * age);
+}
+
 // How long the whole moment plays: its longest-lived part.
 export function lifeOf(grains, dust, rings) {
  let t = 0;

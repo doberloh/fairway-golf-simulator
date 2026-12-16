@@ -10,6 +10,8 @@
 //   node tools/smoke.mjs --file x.html  test some other built file
 //   node tools/smoke.mjs --only endless-round --endless-seed HARROW-4021
 //                                     an Endless run on a seed of your choosing
+//   node tools/smoke.mjs --only no-late-shaders --tier low
+//                                     the shader check on another tier (default ultra)
 //
 // WHY THIS EXISTS. `npm test` covers physics, generation and scoring, and
 // cannot see the interface at all: `main.js` is several thousand lines of
@@ -94,6 +96,10 @@ const ENDLESS_SEED = option('endless-seed');
 // inside a release ZIP, or an older build to prove a check goes red on the bug
 // it was written for. No staleness gate: the file was named on purpose.
 const FILE = option('file');
+// `--tier low|phone|medium|high|ultra`: the graphics tier the no-late-shaders
+// journey plays on (default ultra); no other journey reads it.
+const SHADER_TIER = option('tier') || 'ultra';
+if (!['phone', 'low', 'medium', 'high', 'ultra'].includes(SHADER_TIER)) throw Error(`--tier ${SHADER_TIER}: one of phone, low, medium, high, ultra`);
 
 // Same flags the profiler settled on for each renderer; see tools/profile.mjs.
 // `--enable-unsafe-swiftshader` is new since then: current Chromium refuses to
@@ -1168,13 +1174,17 @@ const JOURNEYS = [
  // rasteriser is minutes a frame, and what is checked is which programs exist,
  // not how fast. Surprise me grows a different course every run, so this is a
  // general check rather than the one PNW course the freeze was found on.
+ // `--tier low` (or phone, medium, high) runs the same journey on that tier,
+ // chosen as tools/frame-ab.mjs `--tier` chooses it: the saved graphics'
+ // `quality` (graphics.js keeps 'phone' from a save on any machine). Only
+ // this journey reads it; Ultra stays the default (15 December 2026).
  {
   name: 'no-late-shaders',
-  what: 'an Ultra course builds every shader behind the loading screen, none after it appears, even turning to face the sun or for the sand and water moments',
+  what: `a course on ${SHADER_TIER} builds every shader behind the loading screen, none after it appears, even turning to face the sun or for the sand, water and turf moments`,
   gpuOnly: true,
   async prepare(page) {
-   await page.addInitScript(() => {
-    try { localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: 'ultra', frameCap: 0})); } catch {}
+   await page.addInitScript(q => {
+    try { localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: q, frameCap: 0})); } catch {}
     const P = WebGL2RenderingContext.prototype, create = P.createProgram, use = P.useProgram;
     const src = new WeakMap(), parts = new WeakMap();
     let late = new WeakSet(), watching = false;
@@ -1206,11 +1216,11 @@ const JOURNEYS = [
       else if (!overlay.hidden) watching = false;
      }).observe(overlay, {attributes: true, attributeFilter: ['hidden']});
     });
-   });
+   }, SHADER_TIER);
   },
   async run(t) {
    await menuReady(t);
-   await t.step('Play → Surprise me → Tee off, on Ultra', async () => {
+   await t.step(`Play → Surprise me → Tee off, on ${SHADER_TIER}`, async () => {
     await fromMenu(t, 'Surprise me');
     await t.press('Tee off on the surprise course');
     await t.inPlay(120 * SLOW);
@@ -1299,6 +1309,74 @@ const JOURNEYS = [
     await t.page.waitForTimeout(3000);
     const late = await t.page.evaluate(() => window.__lateAny);
     if (late.length) throw new Error(`${late.length} shader(s) built for the moments (${fired.join(', ')}, camera at ${JSON.stringify(pose)}): ${late.map(l => `${l.type} at ${l.after} ms${l.marks ? ' [' + l.marks + ']' : ''}${l.who ? ' -- drawn for ' + l.who : ''}`).join(', ')}`);
+   });
+   // PART 2's MOMENTS (Fairway 1.0, piece 5, part 2): a ball landing on
+   // fairway, rough and green (`turf-land`, a puff the colour of the ground
+   // there), an iron's divot on the fairway, and -- reserved for the part's
+   // later steps -- a pitch mark and marks laid on the green (`lab.layMarks`)
+   // and the cup's own moment (`cup-drop`). The ground is found on the Surprise
+   // course by Sim drop's own reading (the drop bar's summary names the
+   // surface under the candidate ball), along the line from the ball to the
+   // pin and across it, then the drop is cancelled. Each is fired with the
+   // camera 8 m off and looking at it. A kind the build lacks (the hook
+   // answers null) or ground the course has not got is a printed note, not a
+   // failure; a program built for any of them is.
+   await t.step('a landing on fairway, rough and green, a divot, a pitch mark and the cup moment build no shader', async () => {
+    const has = await t.page.evaluate(() => typeof window.lab?.moment === 'function');
+    if (!has) { console.log('       (this build has no lab.moment: no moments to fire)'); return; }
+    await t.page.evaluate(() => { const bar = document.getElementById('reliefBar'); if (bar && !bar.hidden) document.getElementById('reliefTake')?.click(); window.lab.view('player'); });
+    await t.page.waitForTimeout(500);
+    const found = await t.page.evaluate(() => {
+     const lab = window.lab, st = lab.state(), ball = st.ballAt, pin = st.pinAt, YD = .9144;
+     const b = document.getElementById('simDrop');
+     if (!b || b.disabled) return {error: 'Sim drop is not available'};
+     b.click();
+     if (document.getElementById('dropBar')?.hidden !== false) return {error: 'the drop bar did not open'};
+     const X = document.getElementById('dropX'), Z = document.getElementById('dropZ');
+     const read = p => { X.value = ((p.x - ball.x) / YD).toFixed(2); X.dispatchEvent(new Event('input', {bubbles: true})); Z.value = ((p.z - ball.z) / YD).toFixed(2); Z.dispatchEvent(new Event('input', {bubbles: true})); return (document.getElementById('dropSummary')?.textContent ?? '').split(' · ')[0].trim(); };
+     const L = Math.hypot(pin.x - ball.x, pin.z - ball.z) || 1, ux = (pin.x - ball.x) / L, uz = (pin.z - ball.z) / L, out = {};
+     // The green first, just short of the pin; then out along the line and across it.
+     for (const back of [2, 4, 6, 9]) { const p = {x: pin.x - ux * back, z: pin.z - uz * back}; if (read(p) === 'green') { out.green = p; break; } }
+     for (let s = 0; s <= L + 60 && !(out.fairway && out.rough); s += 6) for (const side of [0, 6, -6, 12, -12, 20, -20, 30, -30, 42, -42]) {
+      const p = {x: ball.x + ux * s + uz * side, z: ball.z + uz * s - ux * side}, k = read(p);
+      if ((k === 'fairway' || k === 'rough') && !out[k]) out[k] = p;
+     }
+     document.getElementById('cancelDrop').click();
+     return out;
+    });
+    if (found.error) throw new Error(`finding the ground for part 2's moments: ${found.error}`);
+    // The camera 8 m off a spot, toward the ball, 2.5 m up, turned to it.
+    const aimAt = p => t.page.evaluate(at => {
+     const lab = window.lab, st = lab.state(), hole = st.turn?.hole ?? 0, ball = st.ballAt;
+     const dx = at.x - ball.x, dz = at.z - ball.z, l = Math.hypot(dx, dz) || 1, back = Math.min(8, l || 8);
+     const a = lab.camera({hole, across: at.x, along: at.z, height: .3});
+     const from = lab.camera({hole, across: at.x - (l > .5 ? dx / l : 0) * back, along: at.z - (l > .5 ? dz / l : 1) * back, height: 2.5});
+     const yaw = Math.atan2(a.x - from.x, a.z - from.z) * 180 / Math.PI, pitch = Math.atan2(a.y - from.y, Math.hypot(a.x - from.x, a.z - from.z)) * 180 / Math.PI;
+     return lab.camera({x: from.x, z: from.z, height: 2.5, yaw, pitch});
+    }, p);
+    const pin = await t.page.evaluate(() => window.lab.state().pinAt);
+    const plan = [['turf-land', 'fairway'], ['turf-land', 'rough'], ['turf-land', 'green'], ['divot', 'fairway'], ['pitch-mark', 'green'], ['cup-drop', 'pin']];
+    const fired = [], notes = [];
+    for (const [kind, where] of plan) {
+     const at = where === 'pin' ? pin : found[where];
+     if (!at) { notes.push(`${kind}: no ${where} found on this course`); continue; }
+     await aimAt(at);
+     await t.page.waitForTimeout(400);
+     const r = await t.page.evaluate(([k, at, pin]) => ({got: window.lab.moment(k, {x: at.x, z: at.z, ...(k === 'divot' ? {aim: Math.atan2(pin.x - at.x, pin.z - at.z) * 180 / Math.PI} : {})})}), [kind, at, pin]);
+     if (!r.got) { notes.push(`${kind} on ${where}: this build has none (lab.moment answers null)`); continue; }
+     fired.push(`${kind} on ${where}${r.got.surface && r.got.surface !== where ? ` (it read ${r.got.surface})` : ''}`);
+     await t.page.waitForTimeout(kind === 'divot' ? 1800 : 900);
+    }
+    // Marks laid for measuring, seen from beside the green.
+    if (found.green) {
+     const m = await t.page.evaluate(() => typeof window.lab.layMarks === 'function' ? {laid: window.lab.layMarks(12), counts: window.lab.marks?.() ?? null} : null);
+     if (m) { await aimAt(found.green); fired.push(`lab.layMarks(12) ${JSON.stringify(m.counts ?? m.laid)}`); } else notes.push('lab.layMarks: this build has none');
+    }
+    await t.page.waitForTimeout(3000);
+    for (const n of notes) console.log(`       (${n})`);
+    const late = await t.page.evaluate(() => window.__lateAny);
+    if (late.length) throw new Error(`${late.length} shader(s) built for part 2's moments (${fired.join(', ')}): ${late.map(l => `${l.type} at ${l.after} ms${l.marks ? ' [' + l.marks + ']' : ''}${l.who ? ' -- drawn for ' + l.who : ''}`).join(', ')}`);
+    if (fired.length) console.log(`       (fired: ${fired.join(', ')})`);
    });
   },
  },
