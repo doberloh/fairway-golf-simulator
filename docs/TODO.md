@@ -100,13 +100,16 @@ follows it on a page whose source is
     - **Not seen by anyone:** either in motion (nine clips exist; the
       session looked at stills), the menu's fade from the end of a pass to
       its start, and a window opened over the menu during that fade.
-    - **Frame rate, 17 December 2026:** the pass against the old circle is 2%
-      faster on Ultra over nine holes (from 13% faster to 11% slower by
-      hole) and faster on Low and Phone; the Flyover costs about what the
+    - **Frame rate, 17 December 2026:** the pass against the old circle is
+      level on Ultra, the average of nine holes. At 30 m up one Redwood hole
+      read 11% slower, so it was raised to 60 m: that hole is now about
+      level, and Seaside and Mountains read up to 4% slower (their readings
+      are the least certain). Faster on Low and Phone. The Flyover costs about what the
       tee view does, its circle up to a quarter more on Low. Medium and High
       not measured, nor either camera while moving.
     - **The whole test run passed on this code** (2,674 tests, 17 December
-      2026). The whole smoke run passed before the sand and night change.
+      2026). After the menu's camera was raised: 1,072 tests of the
+      changed files and all 62 smoke journeys.
   - [ ] **Part 5, the closing checks.**
   - **The owner's answers (the work page, 15 December 2026):**
     - Frame rate: "A: Yes, once I have picked them from the clips: level

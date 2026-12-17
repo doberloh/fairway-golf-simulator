@@ -57,14 +57,14 @@ for (const settings of COURSES) {
    // At rest at both ends.
    const speed = t => p.pose(t + .01).eye.distanceTo(p.pose(t).eye) / .01;
    assert.ok(speed(0) < cruise * .05 && speed(D - .011) < cruise * .05, `${name}: not at rest at its ends`);
-   // Clear, every quarter second: ground + 20 (the floor is 30 at the
+   // Clear, every quarter second: ground + floor - 10 (the floor holds at the
    // line's samples, sampled 12 m to each side; the curve between samples
    // and the eased height may come within 10 of it) and over every crown by
    // 6 (SWEEP_CANOPY 8 at the samples; 2 m for the curve between them).
    const trees = w.trees.filter(t => Math.hypot(t.x - h.worldGreen.x, t.z - h.worldGreen.z) < h.length + 200);
    for (let t = 0; t <= D; t += .25) {
     const q = p.pose(t).eye, g = w.height(q.x, q.z), c = canopyTop(trees, q.x, q.z);
-    assert.ok(q.y - g >= 20, `${name}: ${(q.y - g).toFixed(1)} m over the ground at ${t.toFixed(2)} s`);
+    assert.ok(q.y - g >= MENU_PASS.floor - 10, `${name}: ${(q.y - g).toFixed(1)} m over the ground at ${t.toFixed(2)} s`);
     assert.ok(q.y - c >= 6, `${name}: ${(q.y - c).toFixed(1)} m over a crown at ${t.toFixed(2)} s`);
    }
    // The hold sits on the last picture.

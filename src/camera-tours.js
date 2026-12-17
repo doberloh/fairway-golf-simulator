@@ -498,7 +498,7 @@ export function makeIntroPath(sweep, address, world, {settle = 1} = {}) {
 // started at the sweep's bearing). One full lap from that bearing, then done.
 //
 // Every number PLACED (RESEARCH.md, *The menu's pass and the Flyover's
-// opening*); not seen by a person, not measured.
+// opening*, with its frame rate).
 // (`spinUp` was briefed as 2 s and `climb` placed at 3: on Redwood Coast the
 // green's own crowns stand 50-60 m over the sweep's end a few seconds round
 // the small circle, and from rest in 2 s the camera could not rise over them
@@ -600,8 +600,9 @@ export function makeFlyover(h, world = h.world, {sweep: withSweep = true, par = 
 // plus `easeSeconds` for the two eased ends, between `minSeconds` and
 // `maxSeconds`); `floor` metres over the ground at least; ends `short`
 // metres short of the pin, `endLift` metres up; fades out over `fadeOut`
-// seconds, holds `hold` seconds dark, fades in over `fadeIn`.
-export const MENU_PASS = Object.freeze({speed: 9, minSeconds: 32, maxSeconds: 60, easeSeconds: 3, floor: 30, endLift: 40, short: 90, fadeOut: .9, fadeIn: .9, hold: .4});
+// seconds, holds `hold` seconds dark, fades in over `fadeIn`. `floor` and
+// `endLift` were 30 and 40: raised on 17 December 2026 for frame rate.
+export const MENU_PASS = Object.freeze({speed: 9, minSeconds: 32, maxSeconds: 60, easeSeconds: 3, floor: 60, endLift: 70, short: 90, fadeOut: .9, fadeIn: .9, hold: .4});
 // The dark over the picture (0 to 1) at `t` seconds into the loop: dark in
 // the hold and fading in from it, clear through the pass, fading out at its
 // end. The loop is the pass's `duration` plus the hold.

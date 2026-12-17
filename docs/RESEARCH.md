@@ -36597,8 +36597,8 @@ scatter (15 to 18 s medians both ways).
 No outside source: every number below is PLACED, chosen for the picture
 and the tests. Seen in pictures on Redwood Coast, Classic Parkland and
 Desert Mountain (seed `overhaul`, hole 1, Ultra), not by a person playing.
-Its frame rate, measured on 17 December, is at the end of this section: 2%
-faster than the old circle on Ultra over nine holes.
+Its frame rate, measured on 17 December, is at the end of this section:
+level with the old circle on Ultra, the average of nine holes.
 
 **The Flyover** (camera-tours.js `FLYOVER`, `makeFlyover`): the
 introduction's sweep (its own seconds, 4.5 to 7), a join, then the circle
@@ -36630,8 +36630,8 @@ a jump at any climb up to 20 m/s (16.8 m at 20); 4 s at 12 m/s still 6.2 m;
 | `speed` | 9 m/s | PLACED | cruise along the line (ground covered) |
 | `minSeconds`, `maxSeconds` | 32, 60 s | PLACED | the pass's clamp: length / speed + `easeSeconds` |
 | `easeSeconds` | 3 s | PLACED | eased from rest and to rest at each end |
-| `floor` | 30 m | PLACED | over the ground (crowns + 8 as the sweep's) |
-| `endLift` | 40 m | PLACED | over the ground where it ends |
+| `floor` | 60 m (30 until 17 December) | PLACED | over the ground (crowns + 8 as the sweep's) |
+| `endLift` | 70 m (40 until 17 December) | PLACED | over the ground where it ends |
 | `short` | 90 m | PLACED | ends this far short of the pin (or 40% of the hole) |
 | `fadeOut`, `fadeIn` | 0.9, 0.9 s | PLACED | to and from the menu's dark (#0a140e) |
 | `hold` | 0.4 s | PLACED | dark between passes |
@@ -36642,7 +36642,7 @@ ends together lose one `easeSeconds`); the 10% pace test is on ground
 covered, not height. The circle it replaced sat 55 m or more up and 150 m
 or more out.
 
-**Frame rate of the pass against the old circle** (17 December 2026, one
+**Frame rate of the pass at 30 m against the old circle** (17 December 2026, one
 build read both ways, `frame-ab.mjs --menu-a circle:<degrees> --menu-b
 at:<share>`, the card's best load, mean of the places read, milliseconds a
 frame; held still, not moving). Ultra, nine holes:
@@ -36658,7 +36658,7 @@ frame; held still, not moving). Ultra, nine holes:
 | Northwoods, `menu-one` | 4 | 2.88 | 2.63 | 9% faster |
 | Seaside, `menu-one` | 4 | 4.11 | 4.28 | 4% slower |
 | Mountains, `menu-one` | 4 | 3.28 | 3.34 | 2% slower |
-| Mean of the nine | | 2.73 | 2.67 | 2% faster |
+| Mean of the nine | | 2.73 | 2.67 | 2% faster: level by the 2% line |
 
 Low and Phone, Redwood and Parkland `overhaul`, three places each, the
 processor's time a frame (the larger there) and the card's: Low Redwood 1.30
@@ -36667,7 +36667,32 @@ Redwood 1.10 to 0.93 and 0.63 to 0.47, Parkland 0.67 to 0.60 and 0.29 to 0.30.
 **Read it over many holes**: the first hole taken was the worst of nine. The
 cost follows the way the camera faces: the circle reads 3.10 at 90 degrees on
 that hole and 2.14 to 2.49 on its far side, and the pass faces one way
-throughout. `MENU_PASS` was left as it was. The seven `menu-` holes are one
+throughout.
+
+**Raised to 60 m over the ground, ending 70 m up** (the same day, because a
+look the owner has not picked may not be slower, and that hole was 11%
+slower). The pass at 60 m against the pass at 30 m, Ultra, four places a hole:
+
+| Hole | 30 m | 60 m | |
+|---|---|---|---|
+| Redwood, `overhaul` | 2.69 | 2.50 | 7% faster |
+| Parkland, `overhaul` | 1.81 | 1.82 | level |
+| Redwood, `menu-one` | 2.13 | 2.07 | 3% faster |
+| Redwood, `menu-two` | 2.29 | 2.30 | level |
+| Redwood, `menu-three` | 2.00 | 1.94 | 3% faster |
+| Pacific Northwest | 2.72 | 2.66 | 2% faster |
+| Northwoods | 2.54 | 2.59 | 2% slower |
+| Seaside | 4.27 | 4.26 | level |
+| Mountains | 3.40 | 3.46 | 2% slower |
+
+So the worst hole is about level with its circle (2.50 against 2.47) and no
+hole reads more than about 4% over its own (Seaside and Mountains, the two
+least certain). 90 m was tried on two holes: Redwood 12% under the 30 m pass,
+Seaside 2% over; not taken, as it flies further from the hole for little more.
+The pictures at 60 m (Redwood, Parkland) differ little from those at 30 m;
+the green and the end of the hole show slightly more. On Low and Phone the pass at 60 m, against the old circle on Redwood and Parkland `overhaul` (three places, two rounds), is faster on average as at 30 m: the card's time Low 1.03 to 0.93 and 0.38 to 0.35, Phone 0.64 to 0.49 and 0.30 to 0.29.
+
+The seven `menu-` holes are one
 round a place (rounds of one place agreed within 2% on the first two); on
 Seaside and Mountains a few readings never had the card at full work, so
 those two are the least certain. Medium and High not measured.
