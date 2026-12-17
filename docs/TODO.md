@@ -86,10 +86,12 @@ follows it on a page whose source is
       it is the generator (building the ground 40 s, planting 20 s), not
       drawing (RESEARCH.md, *The iPhone's second test*). Making generation
       quicker is outside piece 5: the owner's to ask for.
-    - [ ] **Going to a hole took 1.4 to 1.5 s on the iPhone in the test's own
-      jump** (`lab.hole`). Not investigated: how much of that a player waits
-      walking to the next hole in a real round, and what it is made of. A
-      capture here with the processor slowed would say; an estimate.
+    - [ ] **Going to a hole took 1.4 to 1.7 s on the iPhone in the test's own
+      jump** (`lab.hole`). A player's walk to the next hole runs the same
+      `loadCourse()` (main.js `advanceHole`), so a player likely waits it at
+      every hole. Not timed: what it is made of, and whether piece 5 added
+      to it (a capture here with the processor slowed, the build before
+      piece 5 beside this one; an estimate).
     - [ ] **A last whole test run and every smoke journey** on the final
       code, before the piece is called done.
     - [ ] **`src/hole-names.js` is shown nowhere** since 17 December 2026
