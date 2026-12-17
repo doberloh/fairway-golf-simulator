@@ -21,15 +21,23 @@ export const GRAVITY = 9.81;
 export const MOMENTS = {
  // A strike from a bunker: a fan of sand about the aim, and a little dust.
  blast: {
-  grains: 90, fan: 28, upMin: 40, upMax: 72,
+  // More and larger (the owner, 16 December 2026: "throw more sand on a
+  // bunker shot, so it shows better from the shot's own camera"): 90 grains
+  // of .085 m and 10 dust dots of .42 m were lost on pale sand from there.
+  grains: 150, dot: .14, fan: 34, upMin: 40, upMax: 72,
   // The fastest grain is never under `speedTopMin`: a greenside splash shot
   // sends the ball off slowly and throws the most sand of any, so the blast
   // must not shrink with the ball's speed (the session, from the pictures of
   // a 20 m bunker shot, 15 December 2026).
-  speedMin: 3, speedBallShare: .16, speedExtraMax: 5.5, speedTopMin: 6.5,
-  life: 1.5, fade: .3,
-  dust: 10, dustDrift: [.6, 2.3], dustRise: [.4, 1.4], dustLife: 1.8, dustOpacity: .35,
+  speedMin: 3, speedBallShare: .16, speedExtraMax: 7, speedTopMin: 9,
+  life: 1.7, fade: .3,
+  dust: 16, dustDot: .6, dustDrift: [.6, 2.3], dustRise: [.4, 1.4], dustLife: 1.8, dustOpacity: .35,
  },
+ // WATER AT NIGHT (the owner, the same day: "dim the drops and rings at
+ // night"). Drops and rings are flat colour with no light on them, so on the
+ // night's black water they shone white. Their colour is multiplied by this
+ // at full night, by nothing in daylight (`waterTint`).
+ waterNight: '#5f7396',
  // A ball landing in sand: a smaller crown thrown all round.
  sandLand: {
   minSpeed: 3, grainsBase: 10, grainsPerSpeed: 2, grainsMin: 16, grainsMax: 48,
@@ -52,7 +60,10 @@ export const MOMENTS = {
  // GRAIN SHADES, so sand shows against sand: each grain is dark (the sand
  // colour times `dark`), the sand colour itself, or light (mixed `light` of
  // the way to white), in these shares. Dust is the sand mixed `dust` to white.
- shades: {darkShare: .4, sandShare: .3, dark: .55, light: .5, dust: .45},
+ // (Light was .5 and dust .45 until 16 December 2026: with more of both, the
+ // blast read as steam. Flat colour with no light on it already draws paler
+ // than the lit sand under it.)
+ shades: {darkShare: .4, sandShare: .3, dark: .55, light: .25, dust: 0},
  // A ring's band on the water, in metres, thins as it grows: base plus a
  // share of its radius (a mesh simply scaled would end as a fat band).
  ringBand: {base: .1, share: .02},
@@ -89,7 +100,7 @@ export const MOMENTS = {
  greenLand: {bitsBase: 6, bitsPerSpeed: .3, bitsMin: 8, bitsMax: 14, speedMin: 1.3, speedShare: .1, speedMax: 3, dot: .13, seenPx: 6},
  // Hardpan, pine straw, leaves: the grass landing's bits in the ground's
  // tint and a small dust puff of it. `dustMix`: how far the dust goes toward
- // white (sand's own is `shades.dust`, .45, which on brown pine straw drew a
+ // white (sand's own was then .45, which on brown pine straw drew a
  // white blob from 8 m). They keep part 2a's numbers (`bitsBase` to
  // `fade`): they read already.
  looseLand: {dust: 4, dustMix: .12, bitsBase: 6, bitsPerSpeed: .7, bitsMin: 8, bitsMax: 28, speedMin: .8, speedShare: .14, speedMax: 4.5, life: 1.1, fade: .3},
@@ -224,6 +235,12 @@ export function ringBandAt(radius) { return MOMENTS.ringBand.base + MOMENTS.ring
 // The inner edge of a unit ring scaled to `radius`, so its band is
 // ringBandAt(radius) metres wide: never under 0 (a disc while it is tiny).
 export function ringInnerAt(radius) { return radius > 0 ? Math.max(0, 1 - ringBandAt(radius) / radius) : 0; }
+// What a drop's or a ring's colour is multiplied by: white by day (`dayness`
+// 1, daylight.js solarState), `night` (linear r, g, b) when it is 0.
+export function waterTint(dayness, night) {
+ const d = Number.isFinite(dayness) ? Math.min(1, Math.max(0, dayness)) : 1;
+ return {r: lerp(night.r, 1, d), g: lerp(night.g, 1, d), b: lerp(night.b, 1, d)};
+}
 const shaded = (grain, rng) => { grain.shade = shadeOf(rng()); return grain; };
 function dustOf(n, wind, rng) {
  const m = MOMENTS.blast, len = Math.hypot(wind?.x || 0, wind?.z || 0), out = [];
@@ -288,7 +305,7 @@ export function strikeMoment({lie, speed = 0, putt = false, heading = 0, wind = 
    grains.push(shaded(launched(h, up, v, m.life, m.fade), rng));
   }
   const dust = dustOf(half(m.dust, tier), wind, rng);
-  return {kind: 'sand-blast', material: 'sand', tint: lie, surface: lie, grains, dust, rings: [], pelt: null, life: lifeOf(grains, dust, [])};
+  return {kind: 'sand-blast', material: 'sand', tint: lie, surface: lie, grains, dust, dot: m.dot, dustDot: m.dustDot, rings: [], pelt: null, life: lifeOf(grains, dust, [])};
  }
  if (!ironOrWedge(club, code) || speed < MOMENTS.divot.minSpeed) return null;
  const m = MOMENTS.divot;

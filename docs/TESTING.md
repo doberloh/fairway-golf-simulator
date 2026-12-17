@@ -1130,7 +1130,7 @@ the courses several suites share, and builds many at once on worker threads
   (`CHIP_SIGNED_OFF`) is exactly the moments and interface sounds there are.
   **The shot's moments** (piece 5 part 1, 15 December 2026; not the
   `shot-moments` above, which is the shot card's): `sand-water-moments`
-  (14 tests, under a second) holds shot-moments.js's whole table -- which
+  (16 tests, under a second) holds shot-moments.js's whole table -- which
   strikes and contacts have a moment (a full shot from sand; sand at 3 m/s,
   water at 4 m/s, a plop under it; nothing else with no pin given, the
   turf being part 2a's, below), every count, launch angle,
@@ -1138,11 +1138,11 @@ the courses several suites share, and builds many at once on worker threads
   split at fixed draws, near 40/30/30 over many grains, the colours, none on
   drops), the rings' timing, growth and fade, the ring band thinning as it
   grows (0.10 m + 0.02 x radius, never inside out), Low and Phone's halves,
-  and the far-camera size rule. `moment-hold` (4 tests): presentation.js
+  the far-camera size rule, and the drops' and rings' night colour. `moment-hold` (4 tests): presentation.js
   `momentHold` -- 1.4 s when the flight's last contact by time is water at
   4 m/s or more, none for a plop, water not last, no water, or a putt.
-  `shot-moments-wiring` (10 tests; the pool's slots hold the table's largest
-  counts): main.js imports `momentHold` and gates the whole-shot view and
+  `shot-moments-wiring` (11 tests; the pool's slots hold the table's largest
+  counts; a splash at night dimmed and bright again by day): main.js imports `momentHold` and gates the whole-shot view and
   the end hold on it in real seconds while the shot card still comes at once
   (text); each pooled ring has its own geometry and its band, read back from
   the inner row of vertices, is 0.10 m + 0.02 x radius early and late; sand

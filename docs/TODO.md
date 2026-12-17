@@ -57,202 +57,31 @@ follows it on a page whose source is
   show. The last piece, in work.** Outlined on 15 December 2026 (the work
   page); the owner: "answered. and yes, start the work." Five parts, each
   built, shown and committed on its own:
-  - [ ] **Part 1, sand and water:** sand thrown by a bunker shot, a spray
-    where a ball lands in sand, a splash and spreading rings on water, and
-    the camera staying on a splash for 1.4 s before the whole-shot view.
-    Built 15 December 2026; the numbers, the pictures looked at and the
-    frame readings are in RESEARCH.md, *The shot's moments: sand and water*.
-    Open until the owner has picked it from the pictures and clips (the
-    looks page); until then its frame rate is "level, look not yet picked".
-    - **Not seen by anyone:** the moments on Low and Phone, in a replay, in a
-      shot watched online, on a stream or the sea; the shot card showing at
-      once while the camera holds on a splash.
-    - **The camera's 1.4 s hold on a splash is the session's choice**, built
-      to be shown (the work page's question; the other ways: no hold, or no
-      whole-shot view after a ball in the water). While it holds, the line
-      under the picture still reads "BALL IN FLIGHT" with no countdown.
-    - **At night the drops and rings are bright white** (unlit, as the
-      fountain's rings are; the fountain's drops are dimmed). Dawn mist does
-      not tint them. Dim them with the light if the owner asks.
-    - **From a real bunker shot's own camera the blast is modest**; from
-      115 m down the fairway it is a small pale plume, and from 55 m a
-      splash is a small cluster of drops (both seen by the session; the
-      capture tool's far camera first stood in the trees with no sight of
-      the bunker, and now has a line-of-sight test).
-    - The reflection probes do not hide the moments, so a probe retaken
-      mid-moment would photograph them (not seen to happen).
-  - [ ] **Part 2, turf, pitch marks and the cup,** in two halves.
-    - [ ] **2a, built 15 December 2026:** a landing puff in the ground's
-      colour, a divot of bits and one flying piece of turf off an iron or
-      wedge, sandy waste playing as sand, and the flagstick swaying when a
-      ball strikes it or drops in beside it. Numbers, pictures looked at and
-      frame readings: RESEARCH.md, *The shot's moments: turf and the divot*
-      and *the flagstick shakes*. Open until the owner has picked it from
-      the looks page; its frame rate is "level, look not yet picked".
-      - **Small from the game's own cameras:** a real 7 iron's divot is a
-        small cluster by the ball, a wedge's landing a few green bits, and
-        from 120 m the divot was not found in the picture. The owner's to
-        judge (the work page's question).
-      - **The stick's sway could not be made out on a real chip** (it
-        swayed from the contact toward the pin, end-on to the camera behind
-        the ball) and **the landing puffs on grass were faint** even from
-        8 m: both changed in part 2c, below, and still the owner's to pick
-        (`q-p5-stick-sway`, `q-p5-turf-look`).
-      - **Not seen by anyone:** a ball holing out with the stick in; the
-        sway as a moving picture; any of 2a on Phone, in a replay or in a
-        shot watched online; a divot from the tee, semi-rough or fringe;
-        landings on hardpan, leaves, native, heather and sandy waste (pine
-        straw, fairway, rough and green were looked at close). A replay of
-        a shot watched online has no club code, so a wood sent as "iron"
-        keeps the old specks there.
-      - **The ball's drop into the cup was not seen on a putt from the
-        green** (the camera stood 6.5 m behind and stopped following 2 m
-        from the cup): changed in part 2d, below.
-    - [ ] **2b, built 15 December 2026:** the marks that stay for the hole,
-      a divot's scar (an iron or wedge from short grass) and a pitch mark
-      where a full approach lands on a green at 9 m/s or more. They go when
-      the group moves to the next tee; a mulligan takes its shot's marks
-      back. Numbers, the real-shot run and pictures: RESEARCH.md, *The
-      shot's moments: the marks that stay*. Open until the owner has picked
-      it from the looks page; its frame rate is "level, look not yet
-      picked" (Ultra, Low and Phone, at rest and with 24 and 24 laid).
-      - **Close to invisible from the game's own cameras at life size**
-        (plain from 1.5 to 3 m only): made larger in part 2c, below, and
-        still the owner's to pick (`q-p5-marks-size`).
-      - **Marks are not kept through a reload** of the page mid-hole, are
-        not saved with a round and are not sent online (each machine lays
-        them from the shot it flies).
-      - **None in a challenge** (the builder's choice: a challenge's balls
-        do not move the round's stroke, so their marks would share one id)
-        and none on the range.
-      - **One approach can leave more than one pitch mark** (every green
-        contact at 9 m/s or more); not seen happen.
-      - **Not seen by anyone:** a putt rolling over a mark; a pitch mark on
-        a sloping green; marks in a scramble or online; Medium and High;
-        the rule that none is laid within 0.26 m of the cup, on a real shot.
-      - **One capture run stalled, unexplained:** the page answered nothing
-        for 30 s on a camera call after a Sim drop onto a mark (the same
-        step passed in two other runs and in the real-shot run).
-    - [ ] **2c, built 15 December 2026:** three looks of 2a and 2b made
-      bolder, each its own table entry (one can be turned back alone), by
-      the work page's stated defaults; all three still the owner's to pick.
-      Numbers, pictures and the frame reading: RESEARCH.md, *The shot's
-      moments: three looks made bolder*. Frame rate "level, look not yet
-      picked" (Ultra at rest; Ultra, Low and Phone with a puff playing and
-      with 24 marks laid; Low with a puff first read about 5% slower on the
-      middle of three rounds, which the commit passed over, and read level
-      on six rounds run again alone).
-      - **Landing puffs** (`q-p5-turf-look`): more bits, larger, a shade
-        lighter than the ground. Plain from 8 m on fairway, rough and
-        green; a small pale cluster from a real wedge's own camera. Pine
-        straw's puff now looks weaker than grass and was left.
-      - **Marks two and a half times life size** (`q-p5-marks-size`; scar
-        0.275 by 0.55 m, pitch mark 0.175 by 0.2 m; twice was still a
-        speck). The pitch mark is found from the putting camera. **The
-        scar is still not found from the tee's camera**, and from 1.5 m it
-        reads as a bare patch more than a divot: the owner's to judge. A
-        real 7 iron's scar at this size, from the next shot's own camera on
-        the fairway, is a faint dull-red dot about 8 pixels wide beside the
-        aim line: there if looked for, not noticed otherwise.
-      - **The flagstick's top goes round** (`q-p5-stick-sway`;
-        `stickShake.round`, amplitudes up by half). On a real chip the
-        measured lean swings side to side about every sixth of a second,
-        but once the camera has arrived only the lower pole is on screen
-        and the swing is a few pixels. A clip exists; nobody has watched it.
-      - **Not seen by anyone:** a ball lying on a larger mark (the picture
-        missed the ball); the larger marks at night, on Low or Phone, or on
-        a slope; the sway as a moving picture; a pin-in hole-out; any of it
-        in a replay or online. Nobody has played it.
-    - [ ] **2d, built 15 December 2026:** the putt camera eases in so the
-      ball is seen to drop (`q-p5-putt-camera`, option A, the work page's
-      stated default; the owner's to pick). On a putt from the green the
-      camera closes from 6.5 m to 2.6 m behind the ball and from 2.2 m to
-      1.2 m up as the ball nears the cup, on the aim line, and rests; a
-      putt longer than 4 m starts exactly as before; `PUTT_RIG.easeIn:
-      false` is the old camera. Numbers, tables and pictures: RESEARCH.md,
-      *The shot's moments: the putt camera eases in*. No frame reading (it
-      draws nothing).
-      - **Seen in pictures (Redwood, hole 1, Ultra):** a 5 m putt's ball and
-        cup plain at the drop from 3.3 m (before: a speck from 9 m); a
-        1.5 m putt's camera arrives before the drop; a 5 m miss rests 1.4 m
-        past, and a firmer one 2.15 m past, with cup and ball both in view.
-      - **The look follows a ball that rolls away from the cup** (added
-        before the commit: at rest the first version looked only at the
-        cup, and a ball rolling 2.5 m back toward the camera or 3 m
-        sideways left the picture). Held by a test, not seen: **no picture
-        shows a ball rolling back toward the resting camera**, the case it
-        is for. **Not held:** after a 1.5 m putt, a ball rolling more than
-        2.75 m straight back passes under the camera (the camera never
-        backs off).
-      - **The camera's distance to the ball rises 0.25 m at the end** of
-        the 5 m putt, as the ball rolls its last half metre away from the
-        resting camera: accepted, the owner's to judge from the clip.
-      - **Not seen by anyone:** the clip watched; a replay; a putt watched
-        online; a computer golfer's quick putt (simulated in a test only);
-        a putt with a big break or on a steep green; any landscape but
-        Redwood. Nobody has played it.
-      - **The capture tool can sit after its last file is written** and
-        has to be stopped by hand (`moments.mjs --only cup --clips`, twice
-        on 15 December; the pictures and JSON were complete each time). The
-        page not answering after a holed putt is the same on the old
-        camera's build. Neither is explained.
-  - [ ] **Part 3, hole introductions, built 16 December 2026; waits for
-    the owner's look.** A new hole opens with a card in the lower third
-    (number, the hole's name, par, yards) and a sweep along the hole's own
-    line from above the tee to in front of the green, then a cut to just
-    behind the ball: 5.5 s in all on a short hole, 8 s on a long par 5 (the
-    arrival it replaced took 6 to 8 s). Any key, click, tap, wheel or
-    controller button skips it and does nothing else; a shot (launch
-    monitor, swing pad, online, a computer golfer) ends it and is played; a
-    computer golfer with the honour waits for it. **Hole introductions** in
-    Camera settings turns it off (a new hole then gets the short flight to
-    the ball). Numbers and what the tests measure: RESEARCH.md, *Hole
-    introductions*; the trap: PROJECT_HANDOFF.md, *A NEW HOLE IS
-    INTRODUCED, AND A SHOT IS NEVER LOST OR DELAYED BY IT*.
-    - **Seen in pictures by the session** (Redwood Coast holes 1, 5 and 7,
-      Classic Parkland hole 1, seed `overhaul`, Ultra; a phone's size
-      upright and sideways): the sweep's start, quarter, half, three
-      quarters and end, the view it settles into, and the view half a
-      second after a key skips it. Three flaws in the first pictures were
-      fixed before the commit: the aim line ran up through the card, the
-      green's grid lay on the green, and the card lay over the green and
-      its front bunker at the end (it now leaves seven tenths of the way
-      through).
-    - **The weakest picture:** a par 3 under tall redwoods (Redwood hole
-      5) ends about 50 m up looking steeply down at the green, because the
-      sweep clears every crown by 8 m; the flag is small. The owner's to
-      judge.
-    - **A computer golfer first on the tee** waits for the introduction
-      and swings 1.5 to 1.7 s after it, played out or skipped, its aim
-      line never drawn (smoke `hole-intro-cpu`, run by the session; a
-      journey, not a person watching).
-    - **Not seen by anyone:** the sweep in motion (four clips exist; the
-      session looked at stills); an online room; a real launch monitor's
-      ball during it
-      (smoke fires one through the bridge); a controller; the forecast
-      card handing over to it; the switch clicked off in the panel; Menu
-      then Continue on an unplayed tee; a hidden page. Nobody has played
-      it.
-    - **Not chased:** on holes the capture tool jumps to with `lab.hole`
-      the lie reads ROUGH, the ball behind the mown tee (hole 1 reads TEE
-      BOX; smoke reaches hole 2 by holing out and passes). Likely the
-      hook's jump, not the introduction.
-    - **Open choices, the owner's** (the work page): what Off means (built:
-      no introduction, the short flight); the sweep's length; where the
-      card sits and when it leaves; the computer golfer waiting.
-    - **Frame rate: level, look not yet picked** (Classic Parkland, Ultra,
-      Low and Phone, at rest and with the sweep frozen half way, three
-      rounds; RESEARCH.md, *Hole introductions*). The moving sweep is not
-      measured. The one Ultra tee that read 1.5% higher was the frame tool
-      timing the turn flash on the new build only; the tool now waits it
-      out and that tee reads level.
-    - **Owed in part 5, not part 3's:** on Ultra the view from above has
-      frames of about 48 ms in roughly half its rounds, on the build before
-      part 3 as after (`tools/frame-spikes.mjs` on the overview).
-    - **Owed a check, a lab path no player reaches:** `lab.course` called
-      inside a round just after a computer golfer's drive hung the page
-      for 872 s and then crashed it with an audio-device error (the
-      helper's first `hole-intro-cpu`; seen once, not repeated).
+  - **Parts 1 to 3 are built and picked by the owner** (the work page, 16
+    December 2026): sand and water, turf, marks, the flagstick, the putt
+    camera and hole introductions. DONE.md, *Fairway 1.0, piece 5, parts 1
+    to 3*.
+  - [ ] **Left open by parts 1 to 3:**
+    - **More sand on a bunker shot, and dimmer drops and rings at night**
+      (the owner's two changes to part 1): built 16 December 2026, waits for
+      the owner's look. Its frame rate with a blast playing is not measured
+      on Ultra, Low and Phone (a game was on the card). RESEARCH.md, *More
+      sand, and dimmer water at night*.
+    - **A fountain's own rings are still bright white at night**, brighter
+      now than the splash beside them.
+    - **Not seen by anyone:** the moments on Low and Phone, in a replay, or
+      in a shot watched online; a splash in a stream or the sea; a ball
+      lying on a larger mark, and a larger mark on a slope; a ball rolling
+      back toward the resting putt camera; an introduction in an online room
+      or ended by a real launch monitor's ball.
+    - **Unexplained, seen once or twice, in the capture tools:** the page
+      hung and crashed after `lab.course` was called inside a round; a
+      camera call answered nothing for 30 s after a Sim drop onto a mark;
+      `moments.mjs --only cup --clips` sat after its last file.
+    - **The next stage's measurements:** Ultra's view from above has frames
+      of about 48 ms in roughly half its rounds, before part 3 as after
+      (`tools/frame-spikes.mjs`); the introduction's sweep is measured
+      frozen, not moving.
   - [ ] **Part 4, the menu's designed pass, and Flyover opening with the
     sweep.** Built 16 December 2026; waits for the owner's look. Numbers:
     RESEARCH.md, *The menu's pass and the Flyover's opening*.
@@ -282,8 +111,7 @@ follows it on a page whose source is
   - **The owner's answers (the work page, 15 December 2026):**
     - Frame rate: "A: Yes, once I have picked them from the clips: level
       with the ball at rest, and the moment itself measured and reported".
-      Until a moment is picked from its clips it is reported as "level,
-      look not yet picked".
+      All were picked on 16 December, so "level" stands for them.
     - Introductions: "D: On every new hole, with a switch in the camera
       settings to turn it off".
     - Marks: "A: For the hole: they go when the group moves to the next

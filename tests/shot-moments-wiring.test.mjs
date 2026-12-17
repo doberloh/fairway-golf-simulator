@@ -87,7 +87,7 @@ test('the pool\'s slots hold the most any moment throws, so a tuned count is nev
  assert.ok(MOMENT_POOL.dotSlots >= Math.max(m.blast.grains, m.sandLand.grainsMax, m.splash.dropsMax, m.plop.drops));
  assert.ok(MOMENT_POOL.dustSlots >= Math.max(m.blast.dust, m.sandLand.dust));
  assert.ok(MOMENT_POOL.rings >= m.splash.rings);
- assert.equal(MOMENT_POOL.dotSlots, 96); assert.equal(MOMENT_POOL.dustSlots, 16);
+ assert.equal(MOMENT_POOL.dotSlots, 150); assert.equal(MOMENT_POOL.dustSlots, 16);
 });
 
 test('nothing alive: nothing shown and nothing written', () => {
@@ -120,11 +120,11 @@ test('a ring\'s band thins as it grows: its own geometry, the inner row moved wh
 test('sand grains carry their shades in the vertex colour; a splash after sand on the same entry is all one colour', () => {
  const fx = createShotEffects(fakeView());
  fx.hit({x: 0, z: 0}, 0, 'sand', 30);
- const entry = dotsOf(fx).find(o => o.visible && o.geometry.drawRange.count === 90);
- assert.ok(entry, 'the blast\'s 90 grains');
+ const entry = dotsOf(fx).find(o => o.visible && o.geometry.drawRange.count === 150);
+ assert.ok(entry, 'the blast\'s 150 grains');
  assert.deepEqual(entry.material.color.toArray(), [1, 1, 1], 'the material is white; the colour is per dot');
  const col = entry.geometry.attributes.color, reds = new Set();
- for (let i = 0; i < 90; i++) reds.add(col.getX(i).toFixed(5));
+ for (let i = 0; i < 150; i++) reds.add(col.getX(i).toFixed(5));
  assert.equal(reds.size, 3, 'dark, sand and light');
  // Two more bursts fill the pool, then a splash takes the oldest: the blast's.
  fx.contact({what: 'sand', speed: 10, x: 1, y: 0, z: 0}); fx.update(.01, 0);
@@ -134,6 +134,21 @@ test('sand grains carry their shades in the vertex colour; a splash after sand o
  assert.equal(n, 57);
  for (let i = 0; i < n; i++) one.add([col.getX(i), col.getY(i), col.getZ(i)].map(v => v.toFixed(5)).join());
  assert.equal(one.size, 1);
+});
+
+test('a splash at night is dimmed, drops and rings alike, and the same pool is bright again by day', () => {
+ const view = fakeView({waterSurfaceAt: () => 0, solar: {dayness: 1}}), fx = createShotEffects(view);
+ const splash = () => {
+  fx.clear(); fx.contact({what: 'water', speed: 15, x: 0, y: 0, z: 7}); fx.update(.1, 0);
+  const drops = dotsOf(fx).find(o => o.visible), ring = ringsOf(fx).find(r => r.visible);
+  return {drop: drops.geometry.attributes.color.getX(0), ring: ring.material.color.r};
+ };
+ const day = splash();
+ view.solar = {dayness: 0};
+ const night = splash(), share = new T.Color(MOMENTS.waterNight).r;
+ assert.ok(Math.abs(night.drop / day.drop - share) < 1e-5 && Math.abs(night.ring / day.ring - share) < 1e-5);
+ view.solar = {dayness: 1};
+ assert.deepEqual(splash(), day);
 });
 
 test('a splash plays, ends and leaves nothing; the oldest is reused; clear puts all away', () => {
@@ -159,7 +174,7 @@ test('a splash plays, ends and leaves nothing; the oldest is reused; clear puts 
 test('a strike from sand is the blast, in place of the old sand specks; a putt from sand keeps them', () => {
  const fx = createShotEffects(fakeView());
  const blast = fx.hit({x: 0, z: 0}, 0, 'sand', 30);
- assert.equal(blast.kind, 'sand-blast'); assert.equal(blast.grains, 90);
+ assert.equal(blast.kind, 'sand-blast'); assert.equal(blast.grains, 150);
  // The strike's own burst: the one 48-slot buffer.
  const old = fx.group.children.find(o => o.isPoints && o.geometry.attributes.position.count === 48);
  assert.equal(old.visible, false, 'the 48 square specks are not shown');

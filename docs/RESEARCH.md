@@ -35588,7 +35588,10 @@ tests/cover-float.test.mjs pins a made-up corner step (fast) and this course
 What sand and water throw up when a ball strikes out of them or meets them
 (`src/shot-moments.js`, table `MOMENTS`; drawn by `src/shot-visuals.js`). No
 outside source was used: **every number below is PLACED**, a starting value
-the session tunes after seeing pictures. Not yet seen by the owner.
+the session tunes after seeing pictures. The owner picked it on 16 December
+2026 with two changes ("D: Both B and C"), under *More sand, and dimmer
+water at night* below; that section's numbers replace the ones here that it
+names.
 
 The owner's two answers of 15 December 2026:
 
@@ -35738,6 +35741,46 @@ moment playing (they draw the same dots as Ultra). The timed frames are a
 spot's first 400, about 0.8 s on Ultra and 0.1 to 0.2 s on Low and Phone, so
 they hold a moment's start, when the most dots are alive, and not a splash's
 last rings.
+
+### More sand, and dimmer water at night (16 December 2026, the owner's pick)
+
+The owner, on the work page: "throw more sand on a bunker shot, so it shows
+better from the shot's own camera" and "dim the drops and rings at night".
+No outside source; **every number PLACED** by the session from pictures.
+
+| What | Was | Now |
+|---|---|---|
+| grains (Low and Phone half) | 90 | 150 |
+| a grain's size | 0.085 m | 0.14 m (`blast.dot`; a landing's grains keep 0.085) |
+| fan about the aim | 28 degrees | 34 |
+| fastest grain, never under | 6.5 m/s | 9 m/s |
+| extra for ball speed, at most | 5.5 m/s | 7 m/s |
+| a grain's life, at most | 1.5 s | 1.7 s |
+| dust dots, and their size | 10 of 0.42 m | 16 of 0.6 m (`blast.dustDot`) |
+| light grains, of the way to white | 0.5 | 0.25 |
+| dust, of the way to white | 0.45 | 0 (the sand's own colour) |
+| slots in a dot burst | 96 | 150 |
+
+The two colour rows are shared with a ball landing in sand and with sandy
+waste. Tried first and rejected: 150 grains to 7.8 m/s in the old colours.
+From a real bunker shot's own camera the dust was a white ball, like steam,
+and the fan stayed inside the bunker, pale on pale. Flat colour with no light
+on it already draws paler than the lit sand under it. Now the grains rise
+over the bunker's edge and show against the grass behind it.
+
+**Water at night**: a drop's and a ring's colour is multiplied by #5f7396
+(`MOMENTS.waterNight`) at full night and by white by day, between them by
+daylight.js `dayness` (`waterTint`), read once as the moment is thrown.
+#4a5a78 was tried first: the rings were nearly gone by 2 s. Floodlights make
+no difference: they light the holes, and the water stays black under them.
+**The fountain's own rings are still bright white at night** (they are drawn
+elsewhere, with no light on them): not changed.
+
+**Seen by the session** (Redwood seed `overhaul` hole 1, Ultra, full frames,
+`bench/shots/p5-part1b/try2/`): the real bunker shot at 0.5 and 0.8 s, and
+the night splash at 0.8 s beside the fountain's spray, which it now matches.
+**Frame rate not measured** (a game was on the card). At rest nothing new is
+drawn; while a blast plays the same two draws hold more and larger dots.
 
 ## The shot's moments: turf and the divot (15 December 2026, the fairway-1-0 branch, piece 5 part 2a)
 

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {biomeOf} from './biomes.js';
-import {strikeMoment,contactMoment,particleAt,ringAt,seenSize,pointSizeFor,shadeColour,ringInnerAt,peltAt,bitColour,MOMENTS} from './shot-moments.js';
+import {strikeMoment,contactMoment,particleAt,ringAt,seenSize,pointSizeFor,shadeColour,ringInnerAt,peltAt,bitColour,waterTint,MOMENTS} from './shot-moments.js';
 import {groundTints} from './ground.js';
 import {turfPalette} from './textures.js';
 // THE SHOT'S MOMENTS' POOL (piece 5, parts 1 and 2a; shot-moments.js decides
@@ -8,7 +8,7 @@ import {turfPalette} from './textures.js';
 // (grains, drops or turf bits), two dust bursts, six rings, two pelts; when
 // every one is busy the oldest is taken. Nothing alive, nothing shown and no
 // per-frame work.
-export const MOMENT_POOL={dots:3,dust:2,rings:6,dotSlots:96,dustSlots:16};
+export const MOMENT_POOL={dots:3,dust:2,rings:6,dotSlots:150,dustSlots:16};
 // World sizes of a dot, before the far-camera rule (shot-moments seenSize).
 // PLACED, as every moment number is (RESEARCH, *The shot's moments*).
 export const DOT_METRES={sand:.085,water:.09,dust:.42,turf:.11};
@@ -85,10 +85,14 @@ export function createShotEffects(view){
   return tints.get(k);
  }
  const asColour=c=>new T.Color(c.r,c.g,c.b);
+ // The water's drops and rings have no light on them, so the hour is put into
+ // their colour as they are thrown (shot-moments waterTint); a moment lasts
+ // under four seconds, so it is not followed after that.
+ const nightWater=new T.Color(MOMENTS.waterNight),dimmed=c=>asColour(c).multiply(asColour(waterTint(view.solar?.dayness,nightWater)));
  // A plan's colour for each particle: drops one colour; sand and waste in the
  // sand's three shades of their own tint; turf by bit (shot-moments bitColour).
  function colourFor(plan){
-  if(plan.material==='water')return colours.water;
+  if(plan.material==='water')return dimmed(colours.water);
   const base=tintOf(plan.tint||'sand');
   if(plan.material==='turf')return p=>asColour(bitColour(base,soil,p,plan.deep,straw));
   if(base===sandColour)return p=>colours.shades[p.shade]||colours.sand;
@@ -136,7 +140,7 @@ export function createShotEffects(view){
   const col=o.pts.geometry.attributes.color,n=Math.min(parts.length,col.count);
   for(let i=0;i<n;i++){const c=typeof colour==='function'?colour(parts[i]):colour;col.setXYZ(i,c.r,c.g,c.b);}col.needsUpdate=true;
   o.pts.geometry.setDrawRange(0,n);o.pts.visible=true;};
- const startRing=(ring,origin)=>{const o=oldest(rings);if(!o.alive)live++;o.alive=true;o.ring=ring;o.age=0;o.mesh.position.set(origin.x,origin.y,origin.z);o.mesh.scale.setScalar(ring.from);o.mesh.material.opacity=0;o.mesh.visible=false;};
+ const startRing=(ring,origin)=>{const o=oldest(rings);if(!o.alive)live++;o.alive=true;o.ring=ring;o.age=0;o.mesh.position.set(origin.x,origin.y,origin.z);o.mesh.scale.setScalar(ring.from);o.mesh.material.color.copy(dimmed(colours.ring));o.mesh.material.opacity=0;o.mesh.visible=false;};
  // A PELT's flight, from the strike `local` (the hole's frame) along the aim
  // `aim` degrees: its landing spot found in the hole's frame (aimTarget) so
  // the course's height there is the right one, then both ends in the world.
@@ -166,7 +170,7 @@ export function createShotEffects(view){
   if(!plan)return null;
   const water=plan.material==='water',turf=plan.material==='turf';
   startDots(dots,plan.grains,origin,plan.dot??(water?DOT_METRES.water:turf?DOT_METRES.turf:DOT_METRES.sand),colourFor(plan),plan.seenPx??(turf?MOMENTS.turfSeenPx:MOMENTS.seenPx));
-  startDots(dusts,plan.dust,origin,DOT_METRES.dust,dustColour(plan));
+  startDots(dusts,plan.dust,origin,plan.dustDot??DOT_METRES.dust,dustColour(plan));
   // Rings lie on the surface: a little above the water's drawn level, drawn
   // after it (renderOrder 2, as the fountains' rings).
   for(const r of plan.rings)startRing(r,{x:origin.x,y:origin.y+.03,z:origin.z});

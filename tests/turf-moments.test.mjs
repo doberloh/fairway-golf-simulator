@@ -89,7 +89,7 @@ test('sandy waste plays as sand in its own tint: the landing crown and the strik
  assert.equal(l.kind, 'sand-land'); assert.equal(l.tint, 'waste'); assert.equal(l.grains.length, 30); assert.equal(l.dust.length, 6);
  assert.equal(contactMoment({what: 'waste', speed: 2.9}), null);
  const b = strikeMoment({lie: 'waste', speed: 30}, {rng: mid});
- assert.equal(b.kind, 'sand-blast'); assert.equal(b.tint, 'waste'); assert.equal(b.grains.length, 90);
+ assert.equal(b.kind, 'sand-blast'); assert.equal(b.tint, 'waste'); assert.equal(b.grains.length, 150);
  assert.equal(strikeMoment({lie: 'waste', speed: 5, putt: true}), null);
  // The bunker itself is unchanged, and named.
  assert.equal(strikeMoment({lie: 'sand', speed: 30}, {rng: mid}).tint, 'sand');
@@ -242,7 +242,7 @@ test('a bit\'s colour: the ground\'s own or the soil, the deep grounds darker, g
  assert.ok(bitColour({r: .9, g: .9, b: .9}, soil, {tone: 'ground', shade: 'light'}).r <= 1);
  // The grass table's shares; sand's own are untouched (part 1).
  assert.equal(shadeOf(.34, MOMENTS.grassShades), 'dark'); assert.equal(shadeOf(.74, MOMENTS.grassShades), 'sand'); assert.equal(shadeOf(.76, MOMENTS.grassShades), 'light');
- near(shadeColour({r: .8, g: .6, b: .4}, 'light').r, .9);
+ near(shadeColour({r: .8, g: .6, b: .4}, 'light').r, .85);
 });
 
 test('a landing puff\'s colour (part 2c): the ground mixed 0.2 of the way to a pale straw, then the puff\'s shades; lighter, never white', () => {

@@ -6,7 +6,7 @@
 // is a deliberate edit here too.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {strikeMoment, contactMoment, particleAt, ringAt, seenSize, pointSizeFor, flightLife, lifeOf, shadeOf, shadeColour, ringBandAt, ringInnerAt, MOMENTS, GRAVITY} from '../src/shot-moments.js';
+import {strikeMoment, contactMoment, particleAt, ringAt, seenSize, pointSizeFor, flightLife, lifeOf, shadeOf, shadeColour, ringBandAt, ringInnerAt, waterTint, MOMENTS, GRAVITY} from '../src/shot-moments.js';
 
 // A fixed sequence, so every draw is known.
 const seq = (...v) => { let i = 0; return () => v[i++ % v.length]; };
@@ -21,41 +21,41 @@ test('only a full shot from sand has a strike moment', () => {
  assert.equal(strikeMoment({lie: 'sand', speed: 5, putt: true}), null);
  const m = strikeMoment({lie: 'sand', speed: 30}, {rng: mid});
  assert.equal(m.kind, 'sand-blast');
- assert.equal(m.grains.length, 90);
- assert.equal(m.dust.length, 10);
+ assert.equal(m.grains.length, 150); assert.equal(m.dot, .14, 'larger than any other grain');
+ assert.equal(m.dust.length, 16); assert.equal(m.dustDot, .6);
  assert.equal(m.rings.length, 0);
 });
 
-test('the sand blast does not shrink for a soft greenside shot: its fastest grain is never under 6.5 m/s', () => {
+test('the sand blast does not shrink for a soft greenside shot: its fastest grain is never under 9 m/s', () => {
  const top = speed => speedOf(strikeMoment({lie: 'sand', speed, heading: 0}, {rng: () => 1 - 1e-12}).grains[0]);
- near(top(0), 6.5, 1e-6);
- near(top(12), 6.5, 1e-6);
- near(top(21.875), 6.5, 1e-6);
- near(top(30), 7.8, 1e-6);
- near(top(60), 8.5, 1e-6);
+ near(top(0), 9, 1e-6);
+ near(top(12), 9, 1e-6);
+ near(top(37.5), 9, 1e-6);
+ near(top(40), 9.4, 1e-6);
+ near(top(60), 10, 1e-6);
 });
-test('the sand blast: a fan of 28 degrees about the aim, 40 to 72 up, 3 m/s plus up to min(5.5, speed x 0.16)', () => {
+test('the sand blast: a fan of 34 degrees about the aim, 40 to 72 up, 3 m/s plus up to min(7, speed x 0.16)', () => {
  // rng 0: the left edge, the lowest angle and the slowest grain.
  const lo = strikeMoment({lie: 'sand', speed: 30, heading: 0}, {rng: () => 0}).grains[0];
- near(Math.atan2(lo.vx, lo.vz) / RAD, -28, 1e-6);
+ near(Math.atan2(lo.vx, lo.vz) / RAD, -34, 1e-6);
  near(upOf(lo), 40, 1e-6);
  near(speedOf(lo), 3, 1e-9);
  // rng just under 1: the right edge, the steepest and fastest.
- const hi = strikeMoment({lie: 'sand', speed: 30, heading: 0}, {rng: () => 1 - 1e-12}).grains[0];
- near(Math.atan2(hi.vx, hi.vz) / RAD, 28, 1e-6);
+ const hi = strikeMoment({lie: 'sand', speed: 40, heading: 0}, {rng: () => 1 - 1e-12}).grains[0];
+ near(Math.atan2(hi.vx, hi.vz) / RAD, 34, 1e-6);
  near(upOf(hi), 72, 1e-6);
- near(speedOf(hi), 3 + 30 * .16, 1e-6);
- // A hard strike is capped at 5.5 m/s more.
+ near(speedOf(hi), 3 + 40 * .16, 1e-6);
+ // A hard strike is capped at 7 m/s more.
  const capped = strikeMoment({lie: 'sand', speed: 80}, {rng: () => 1 - 1e-12}).grains[0];
- near(speedOf(capped), 8.5, 1e-6);
+ near(speedOf(capped), 10, 1e-6);
  // The fan turns with the aim.
  const turned = strikeMoment({lie: 'sand', speed: 30, heading: Math.PI / 2}, {rng: mid}).grains[0];
  near(Math.atan2(turned.vx, turned.vz), Math.PI / 2, 1e-9);
 });
 
-test('a grain lives until it is back at its level, 1.5 s at most, and fades over its last 0.3 s', () => {
+test('a grain lives until it is back at its level, 1.7 s at most, and fades over its last 0.3 s', () => {
  const m = strikeMoment({lie: 'sand', speed: 30}, {rng: mid});
- for (const g of m.grains) { near(g.life, Math.min(1.5, 2 * g.vy / GRAVITY)); assert.equal(g.fade, .3); }
+ for (const g of m.grains) { near(g.life, Math.min(1.7, 2 * g.vy / GRAVITY)); assert.equal(g.fade, .3); }
  const g = {vx: 1, vy: 9.81, vz: 0, life: 1.4, fade: .3};
  assert.equal(particleAt(g, 0).alpha, 1);
  near(particleAt(g, 1.25).alpha, .5, 1e-9);
@@ -90,9 +90,10 @@ test('grain shades: about 40% dark, 30% the sand, 30% light; drops have none', (
  near(dark.r, .8 * .55); near(dark.g, .6 * .55); near(dark.b, .4 * .55);
  assert.deepEqual(shadeColour(sand, 'sand'), sand);
  const light = shadeColour(sand, 'light');
- near(light.r, .9); near(light.g, .8); near(light.b, .7);
+ near(light.r, .85); near(light.g, .7); near(light.b, .55);
+ // The dust is the sand's own colour: whiter, the larger blast read as steam.
  const dust = shadeColour(sand, 'dust');
- near(dust.r, .8 + .2 * .45); near(dust.b, .4 + .6 * .45);
+ near(dust.r, .8); near(dust.b, .4);
  // The shade is the fourth draw of each grain, after its three launch draws.
  const blast = strikeMoment({lie: 'sand', speed: 30}, {rng: seq(.5, .5, .5, .1, .5, .5, .5, .5, .5, .5, .5, .9)});
  assert.deepEqual(blast.grains.slice(0, 3).map(g => g.shade), ['dark', 'sand', 'light']);
@@ -172,6 +173,17 @@ test('a plop: under 4 m/s, 10 low drops at 0.8 to 2 m/s and one ring to 1.8 m', 
  assert.ok(contactMoment({what: 'water', speed: 0}), 'a ball rolling in at any speed plops');
 });
 
+test('drops and rings take the night: white by day, the night\'s colour at full night, between them at dusk', () => {
+ const night = {r: .1, g: .2, b: .4};
+ assert.deepEqual(waterTint(1, night), {r: 1, g: 1, b: 1});
+ assert.deepEqual(waterTint(0, night), night);
+ const dusk = waterTint(.5, night);
+ near(dusk.r, .55); near(dusk.g, .6); near(dusk.b, .7);
+ // No hour known: as by day, never dark.
+ assert.deepEqual(waterTint(undefined, night), {r: 1, g: 1, b: 1});
+ assert.deepEqual(waterTint(NaN, night), {r: 1, g: 1, b: 1});
+});
+
 test('nothing else has a moment', () => {
  for (const what of ['canopy', 'tree', 'fairway', 'rough', 'green', 'cup', 'flagstick', 'pole', 'home', undefined]) assert.equal(contactMoment({what, speed: 30}), null, what);
  assert.equal(contactMoment(null), null);
@@ -180,7 +192,7 @@ test('nothing else has a moment', () => {
 test('Low and Phone throw half (rounded up) and a splash has two rings', () => {
  for (const tier of ['low', 'phone']) {
   const b = strikeMoment({lie: 'sand', speed: 30}, {tier, rng: mid});
-  assert.equal(b.grains.length, 45); assert.equal(b.dust.length, 5);
+  assert.equal(b.grains.length, 75); assert.equal(b.dust.length, 8);
   const l = contactMoment({what: 'sand', speed: 3}, {tier, rng: mid});
   assert.equal(l.grains.length, 8); assert.equal(l.dust.length, 3);
   const s = contactMoment({what: 'water', speed: 15}, {tier, rng: mid});
