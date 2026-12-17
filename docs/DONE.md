@@ -25,6 +25,49 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Fairway 1.0, piece 5, part 4 (branch `fairway-1-0`, moved from TODO.md 17 December 2026)
+
+**The owner picked it on the work page on 17 December 2026:** the menu's
+camera "A: Yes, as built, and level on average is fine"; the Flyover "C: Only
+the sweep, then back to the ball" (so its climb away and circle, below, are
+gone); more sand and dimmer water at night "A: Yes, both"; the fountain's
+rings "A: Yes, dim them like the splash". The Flyover's end and the fountain
+were built the same day. In the fountain's picture the foam disc at its foot
+was still white with the rings dimmed, so the foam is dimmed as well. Looked
+at by the session: the fountain on Redwood Coast at 14:00 and 22:00, with the
+floodlights off and on, and a clip of the Flyover there, which is back at the
+ball about two and a half seconds after the sweep. Part 4 as it stood:
+
+- **Part 4, the menu's designed pass, and Flyover opening with the
+  sweep.** Built 16 December 2026; waits for the owner's look. Numbers:
+  RESEARCH.md, *The menu's pass and the Flyover's opening*.
+  - **Found on the way: no player could start the Flyover since 21
+    October.** Its row in the pause list has been hidden at every screen
+    size since the six-row pause list. It now starts from **Hole flyover**
+    on the Tools tab (T, under This course). The turn card lay over its
+    first seconds and its bar read FREE FLIGHT; both fixed.
+  - **Seen in pictures by the session** (Redwood Coast, Classic Parkland
+    and Desert Mountain, hole 1, seed `overhaul`, Ultra; the menu also at
+    a phone's size, upright and sideways): the pass at five places from
+    the tee to the green, and the Flyover's sweep, its climb away and its
+    circle, with no turn card and the right label.
+  - **The weakest pictures:** on Redwood Coast the tall trees hide much of
+    the hole for part of the Flyover's circle, as the old circle's did;
+    on a phone the menu's buttons cover most of the hole.
+  - **Not seen by anyone:** either in motion (nine clips exist; the
+    session looked at stills), the menu's fade from the end of a pass to
+    its start, and a window opened over the menu during that fade.
+  - **Frame rate, 17 December 2026:** the pass against the old circle is
+    level on Ultra, the average of nine holes. At 30 m up one Redwood hole
+    read 11% slower, so it was raised to 60 m: that hole is now about
+    level, and Seaside and Mountains read up to 4% slower (their readings
+    are the least certain). Faster on Low and Phone. The Flyover costs about what the
+    tee view does, its circle up to a quarter more on Low. Medium and High
+    not measured, nor either camera while moving.
+  - **The whole test run passed on this code** (2,674 tests, 17 December
+    2026). After the menu's camera was raised: 1,072 tests of the
+    changed files and all 62 smoke journeys.
+
 ## Fairway 1.0, piece 5, parts 1 to 3 (branch `fairway-1-0`, moved from TODO.md 17 December 2026)
 
 Moved as they stood, so a line below saying "open until the owner has picked

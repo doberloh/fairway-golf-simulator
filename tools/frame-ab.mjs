@@ -59,9 +59,11 @@
 //                               `--spots menu` alone times only the main menu (no
 //                               course is loaded, so the software-renderer check,
 //                               which runs after a load, is not made).
-//   ... --spots showsweep,showjoin,showcircle,showlate
-//                               THE HOLE FLYOVER (piece 5, part 4) held still on
-//                               hole 1 at four places along it (lab.flyover)
+//   ... --spots showsweep       THE HOLE FLYOVER (piece 5, part 4) held still on
+//                               hole 1 half way along its sweep (lab.flyover);
+//                               the sweep is all of it since 17 December 2026
+//                               (showjoin, showcircle and showlate, the places
+//                               after it until then, are gone)
 //
 // THE INTRODUCTION IS LEFT ON here, unlike the other tools that start a
 // round (16 December 2026). Every ordinary spot sets its camera after the
@@ -178,14 +180,12 @@ const SPOTS = {
  fly5: {camera: {hole: 4, along: 150, height: 40, look: 'pin'}},
  fly9: {camera: {hole: 8, along: 150, height: 40, look: 'pin'}},
  flyhigh: {camera: {hole: 0, along: -150, height: 250, look: 'pin'}},
- // THE HOLE FLYOVER on hole 1 (piece 5, part 4), held still by lab.flyover:
- // half way along its opening sweep, at the start of its climb away from the
- // green, at the start of its circle and half way through what is left after
- // that. Needs a build with lab.flyover.
+ // THE HOLE FLYOVER on hole 1 (piece 5, part 4), held still by lab.flyover
+ // half way along its sweep, which is the whole Flyover since 17 December
+ // 2026 (the climb away from the green and the circle after it, measured by
+ // showjoin, showcircle and showlate until then, are gone). Needs a build
+ // with lab.flyover; on a build from before, the same second of the sweep.
  showsweep: {camera: {hole: 0, along: -4, height: 1.8, look: 'pin'}, flyover: 'sweep'},
- showjoin: {camera: {hole: 0, along: -4, height: 1.8, look: 'pin'}, flyover: 'join'},
- showcircle: {camera: {hole: 0, along: -4, height: 1.8, look: 'pin'}, flyover: 'circle'},
- showlate: {camera: {hole: 0, along: -4, height: 1.8, look: 'pin'}, flyover: 'late'},
  // THE PLAY CAMERA, behind the ball on the tee: what a round actually draws,
  // HUD and all. The free camera above redraws the map every frame, which play
  // does every 60-80 ms, so the two cost differently on the processor.
@@ -700,8 +700,8 @@ async function measureBuild(file, tag, round, {posesOnly = false} = {}) {
     const st = await page.evaluate(want => {
      if (typeof window.lab.flyover !== 'function') return null;
      window.lab.hole(0);
-     const f = window.lab.flyover({at: 0}), circle = f.sweepSeconds + f.joinSeconds;
-     return window.lab.flyover({at: want === 'sweep' ? f.sweepSeconds / 2 : want === 'late' ? (circle + f.duration) / 2 : want});
+     const f = window.lab.flyover({at: 0});
+     return want === 'sweep' ? window.lab.flyover({at: f.sweepSeconds / 2}) : null;
     }, s.flyover);
     if (!st) throw Error(`${name}: no lab.flyover in ${tag}'s build`);
     if (!st.on) throw Error(`${name}: the Flyover did not start`);

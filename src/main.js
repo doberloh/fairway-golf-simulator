@@ -404,6 +404,7 @@ function frameCause(){
  if(w.paints.length)out.push(`painted ${w.paints.join(', ')} (${Math.round(w.paintMs)} ms)`);
  if(w.rebuilds)out.push(`trees re-sorted (${Math.round(w.cullMs)} ms)`);
  if(w.squares)out.push(`${w.squares} ground square${w.squares>1?'s':''} made`);
+ if(w.pieces)out.push(`${w.pieces} first painted`);
  if(w.tiles)out.push(`${w.tiles} grass tile${w.tiles>1?'s':''} made`);
  // (The draw call's own script is 4 to 6 ms on the iPhone; only a long one is news.)
  if(lastRenderMs>=12)out.push(`draw call ${Math.round(lastRenderMs)} ms, of it the main draw ${Math.round(w.mainMs)} ms`);
@@ -9628,8 +9629,11 @@ function followClub(){
  aimRange=c.code==='PT'?Math.max(.1,distance()):Math.min(c.carry*YARD,Math.max(1,distance()));
 }
 function cycleClub(delta){if(swing)return;const list=Object.keys(clubs);$('club').value=list[(list.indexOf($('club').value)+delta+list.length)%list.length];followClub();updateAim();updateHUD();sendPlayer();}
-// THE FLYOVER (piece 5, part 4): the sweep, the join, the circle
-// (makeFlyover); `sweep:false` is the circle alone. A renderer flight still
+// THE FLYOVER: the hole's sweep alone, then back to the ball (makeFlyover;
+// the owner, 17 December 2026): its pose is `done` at the sweep's end and the
+// frame loop calls stopTour, which flies the camera back to the ball's view
+// as Escape does. `sweep:false` is the old circle alone (the device watch's),
+// which ends the same way after its lap. A renderer flight still
 // running would draw over the Flyover's pose (it steps after this loop), so
 // it is cancelled.
 function startTour(opts={}){if(flight||dropState)return;endIntro('tour',false);cancelAdvance();closePanel();view.cancelFlight();tour={path:makeFlyover(course,course.world||world,{sweep:opts.sweep!==false,par:holePar(course)}),elapsed:0,frozen:null,camera:{...view.config},orbit:false,puttingRings:view.puttingRings?.visible};if(view.puttingRings)view.puttingRings.visible=false;Object.assign(view.config,{mode:'free',greenGrid:false,greenFlow:false,greenHeat:false});view.setGreenReading();view.aimLine.visible=view.aimRing.visible=false;view.wasFree=true;$('turnFlash').hidden=true;updateExplorer();drawRoundHud();toast('Hole flyover · Escape or Return to ball ends it.');}
@@ -9926,19 +9930,21 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
    eye:view?.camera?(p=>({x:+p.x.toFixed(3),y:+p.y.toFixed(3),z:+p.z.toFixed(3)}))(view.camera.position):null,look:view?.look?(p=>({x:+p.x.toFixed(3),y:+p.y.toFixed(3),z:+p.z.toFixed(3)}))(view.look):null}),
   // THE FLYOVER for captures and frame measurements (piece 5, part 4):
   // `flyover({at})` starts it on the current hole (or, already on, holds it
-  // again) frozen at `at` seconds, or at the start of a phase ('join',
-  // 'circle'); `flyover(null)` ends it. `flyoverState()` is {on, t (seconds),
-  // duration, phase, sweepSeconds, joinSeconds, eye, look}.
+  // again) frozen at `at` seconds (0 to its duration, the sweep's seconds;
+  // held, it does not end); `flyover(null)` ends it. `flyoverState()` is {on,
+  // t (seconds), duration, phase ('sweep'; 'circle' for the device watch's),
+  // sweepSeconds, eye, look}. (Until 17 December 2026 `at` could also name
+  // 'join' or 'circle', the phases after the sweep then.)
   flyover:(o)=>{
    if(o===null){if(tour)stopTour();return window.lab.flyoverState();}
    if(!tour&&appMode==='play')startTour();
    if(!tour)return window.lab.flyoverState();
    const p=tour.path,at=o?.at;
-   tour.frozen=tour.elapsed=at==='join'?p.sweepSeconds:at==='circle'?p.sweepSeconds+p.joinSeconds:Math.max(0,Math.min(p.duration,Number(at)||0));
+   tour.frozen=tour.elapsed=Math.max(0,Math.min(p.duration,Number(at)||0));
    return window.lab.flyoverState();
   },
   flyoverState:()=>{const p=tour?.path,q=p?.pose(tour.elapsed),v=q=>q?{x:+q.x.toFixed(3),y:+q.y.toFixed(3),z:+q.z.toFixed(3)}:null;
-   return {on:!!tour,t:tour?tour.elapsed:0,duration:p?.duration??0,phase:q?.phase??null,sweepSeconds:p?.sweepSeconds??0,joinSeconds:p?.joinSeconds??0,eye:v(view?.camera?.position),look:v(view?.look)};},
+   return {on:!!tour,t:tour?tour.elapsed:0,duration:p?.duration??0,phase:q?.phase??null,sweepSeconds:p?.sweepSeconds??0,eye:v(view?.camera?.position),look:v(view?.look)};},
   // THE MENU'S PASS (piece 5, part 4), in the menu only: `menuPass({at})`
   // holds it at `at`, 0 to 1 of the pass, its dark clear; `menuPass({circle:
   // degrees})` puts the camera on the old circle at that angle (its radius,
@@ -10915,8 +10921,8 @@ function tick(now){
  // While the scorecard is up, the hole is on screen behind it: every tracer of
  // it, from a slow orbit that keeps tee and green in the same frame.
  if(summaryCamera&&!flight){holeSummary+=dt;view.summaryOrbit(holeSummary);}
- // The Flyover (camera-tours.js makeFlyover): the hole's sweep, the spiral
- // out from the green, then the circle of the whole hole; the green's
+ // The Flyover (camera-tours.js makeFlyover): the hole's sweep, ended by
+ // stopTour when it is done (the device watch's: the circle); the green's
  // reading stays off throughout (startTour). `frozen`: lab.flyover's held
  // second, which neither advances nor ends.
  if(tour){if(tour.frozen==null)tour.elapsed+=dt;const pose=tour.path.pose(tour.elapsed);setText($('flightAltitude'),pose.phase==='circle'?'Hole flyover · Circling the hole':'Hole flyover · Along the hole');drawMap($('map'),course,round.position,round.candidates,true,pose.eye,null,view.elapsed,!!round?.shortTees);view.targetPos.copy(pose.eye);view.targetLook.copy(pose.target);view.camera.position.copy(pose.eye);view.look.copy(pose.target);if(pose.done&&tour.frozen==null)stopTour();}

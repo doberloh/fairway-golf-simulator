@@ -46,6 +46,19 @@ test('repainting: the unpainted at once, then one at a time, the finest held whi
  assert.equal(pickRepaint([sq(at, at, 32), sq(at, at, 128), sq(at, at, 512), {...sq(at, at, 2600), dirty: true}], {now: 1000, last: 0}), 3);
 });
 
+// In a camera flight the near squares are painted from the coarse ground
+// (17 December 2026, the iPhone's freeze in the hole introduction): such a
+// square is left alone in the air, and repainted once the camera is down.
+test('a square painted coarse in flight is repainted on the ground, not in the air', () => {
+ const at = {x: 0, z: 0}, squares = [32, 128, 512, 2000].map(size => ({painted: at, want: at, size, dirty: false, coarse: false}));
+ squares[1].coarse = true;
+ const ask = more => pickRepaint(squares, {now: 1000, last: 0, ...more});
+ assert.equal(ask({flying: true}), -1);
+ assert.equal(ask({}), 1);
+ squares[1].coarse = false;
+ assert.equal(ask({}), -1);
+});
+
 test('the colour survives eight bits, a little over 1 included', () => {
  for (const c of [0, .02, .18, .5, 1, 1.3, 1.9]) {
   const back = decodeTurf(Math.round(encodeTurf(c) * 255) / 255);

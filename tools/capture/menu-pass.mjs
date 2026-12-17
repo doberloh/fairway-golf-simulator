@@ -1,7 +1,8 @@
 // THE MENU'S PASS AND THE FLYOVER'S OPENING IN PICTURES (Fairway 1.0, piece 5,
 // part 4: the main menu's camera makes a slow pass along its hole and loops
-// through a fade; the Flyover opens with the sweep from tee to green, then
-// spirals out into its circle). For one named build of the game.
+// through a fade; the Flyover opens with the sweep from tee to green -- and
+// since 17 December 2026 is the sweep alone, then back to the ball). For one
+// named build of the game.
 //
 //   node tools/capture/menu-pass.mjs                   dist/index.html, both parts, Ultra
 //   ... --help                 this, and nothing else run
@@ -43,11 +44,13 @@
 // page's pin. Unknown is written as `unknown`, in the JSON and the file names.
 //
 // THE FLYOVER. In a round on --biome/--seed, for each hole: frozen
-// (lab.flyover({at}), at seconds) 0.5 s into the sweep, at its last frame, 2,
-// 6, 12 and 22 s after it (the spiral out into the circle), and 10 s into the
-// circle; a strip of the seven. With --clips: its first 40 s, started the way a
-// player starts it (T for Tools & settings, its Hole flyover) and left to
-// run.
+// (lab.flyover({at}), at seconds) 0.5 s into the sweep, at a quarter, half and
+// three quarters of it, and at its last frame; a strip of the five. With
+// --clips: the sweep and 4 s after it (the flight back to the ball), started
+// the way a player starts it (T for Tools & settings, its Hole flyover) and
+// left to run. (Until 17 December 2026 the Flyover went on into a spiral out
+// and a circle, and this took stills 2 to 22 s after the sweep and 10 s into
+// the circle, and a 40 s clip.)
 //
 // Each part writes, per still, the state the game gave (lab.menuPassState /
 // lab.flyoverState), the eye's height over the ground and any tree it is
@@ -91,10 +94,13 @@ const RANDOM = flag('random', null) == null ? RANDOM_START : Number(flag('random
 if (!Number.isFinite(RANDOM)) throw Error('--random needs a whole number');
 const W = 1600, H = 900;
 const AT = [0, .25, .5, .75, 1];
-// The Flyover's stills: seconds after the sweep's end (the spiral out).
-const AFTER = [2, 6, 12, 22];
-// Into the circle; and the clip's length.
-const IN_CIRCLE = 10, FLYOVER_CLIP = 40;
+// The Flyover's stills between its first half second and its end: shares of
+// the sweep (the whole Flyover since 17 December 2026; until then stills
+// were also taken 2 to 22 s after the sweep and 10 s into the circle).
+const SHARES = [.25, .5, .75];
+// The clip runs this many seconds past the sweep's end: the flight back to
+// the ball, which the Flyover's end starts by itself.
+const CLIP_AFTER = 4;
 // The loop clip: before the pass ends, and into the next.
 const LOOP_BEFORE = 6, LOOP_AFTER = 8, FIRST = 12;
 const r2 = v => +v.toFixed(2);
@@ -305,9 +311,9 @@ try {
    await forecastAway(page);
    const h = WORLD.holes[hole];
    const first = await frozenAt(.5);
-   const S = Number(first.sweepSeconds), J = Number(first.joinSeconds);
-   const rec = {hole: hole + 1, par: h.par, length: r2(h.length), sweepSeconds: r2(S), joinSeconds: r2(J), duration: r2(Number(first.duration)), stills: []};
-   const plan = [['sweep-0.5s', .5], ['sweep-end', Math.max(0, S - 1 / 60)], ...AFTER.map(a => [`after-sweep-${a}s`, S + a]), [`circle-${IN_CIRCLE}s`, S + J + IN_CIRCLE]];
+   const S = Number(first.sweepSeconds);
+   const rec = {hole: hole + 1, par: h.par, length: r2(h.length), sweepSeconds: r2(S), duration: r2(Number(first.duration)), stills: []};
+   const plan = [['sweep-0.5s', .5], ...SHARES.map(f => [`sweep-${f}`, r2(S * f)]), ['sweep-end', Math.max(0, S - 1 / 60)]];
    const frameList = [];
    for (const [label, at] of plan) {
     const s = label === 'sweep-0.5s' ? first : await frozenAt(at);
@@ -318,9 +324,9 @@ try {
    const name = `${BIOME}-${SEED}-h${hole + 1}-flyover-${NAME}`, dir = path.join(OUT, 'frames', name);
    fs.rmSync(dir, {recursive: true, force: true}); fs.mkdirSync(dir, {recursive: true});
    frameList.forEach((f, i) => fs.writeFileSync(path.join(dir, `${name}-${i + 1}-${f.label}.jpg`), f.buf));
-   strips.push({name, dir, cols: 4});
+   strips.push({name, dir, cols: plan.length});
    written.push({file: `${name}-strip.jpg`, what: `hole ${hole + 1}'s Flyover: ${plan.map(p => p[0]).join(', ')} (frames under frames/${name}/)`});
-   console.log(`  hole ${hole + 1} (par ${h.par}, ${Math.round(h.length)} m): sweep ${S.toFixed(2)} s, join ${J.toFixed(2)} s, all ${Number(first.duration).toFixed(1)} s`);
+   console.log(`  hole ${hole + 1} (par ${h.par}, ${Math.round(h.length)} m): sweep ${S.toFixed(2)} s, all ${Number(first.duration).toFixed(1)} s`);
    for (const s of rec.stills) console.log(`    ${s.label.padEnd(18)} ${String(s.state.phase).padEnd(7)} t ${Number(s.state.t).toFixed(2)}  eye ${['x', 'y', 'z'].map(k => s.state.eye[k].toFixed(1)).join(',')}  ${s.overGround.toFixed(1)} m over the ground  ${s.toPinGround.toFixed(0)} m to the pin${s.inTree.length ? `  INSIDE ${s.inTree.join(', ')}` : ''}`);
    // The clip: started as a player starts it, the Tools tab's Hole flyover,
    // the stepped clock started in the same task as the press.
@@ -333,11 +339,12 @@ try {
     if (!c0) throw Error('no Hole flyover on the Tools tab');
     if (!c0.on) throw Error(`the Tools tab's Hole flyover did not start it (${JSON.stringify(c0)})`);
     const file = path.join(OUT, `${BIOME}-${SEED}-h${hole + 1}-flyover-clip-${NAME}.webm`);
-    await recordPage(page, {seconds: FLYOVER_CLIP, fps: 30, outputs: [{kind: 'webm', codec: 'vp09.00.40.08', width: 1280, height: 720, bitrate: 6e6}], files: [file]});
+    const seconds = Math.ceil(S + CLIP_AFTER);
+    await recordPage(page, {seconds, fps: 30, outputs: [{kind: 'webm', codec: 'vp09.00.40.08', width: 1280, height: 720, bitrate: 6e6}], files: [file]});
     const c1 = await fstate();
-    rec.clip = {file: path.basename(file), seconds: FLYOVER_CLIP, startState: c0, endState: c1};
-    written.push({file: path.basename(file), what: `clip of hole ${hole + 1}'s Flyover, its first ${FLYOVER_CLIP} s, started from the Tools tab's Hole flyover`, note: `at the clip's end: ${c1.phase}, t ${Number(c1.t).toFixed(2)}`});
-    await page.evaluate(() => window.lab.flyover(null));
+    rec.clip = {file: path.basename(file), seconds, startState: c0, endState: c1};
+    written.push({file: path.basename(file), what: `clip of hole ${hole + 1}'s Flyover, ${seconds} s: the sweep and the flight back to the ball after it, started from the Tools tab's Hole flyover`, note: `at the clip's end: ${c1.on ? `still on, the ${c1.phase} at t ${Number(c1.t).toFixed(2)}` : 'ended by itself'}`});
+    if (c1.on) await page.evaluate(() => window.lab.flyover(null));
    }
    runInfo.flyover.holes.push(rec);
   }

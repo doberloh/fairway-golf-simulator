@@ -157,7 +157,7 @@ the ground; putting and the cup) are local, in `docs/studies/ball-physics/`.
 
 ## The hole flyover
 
-The flyover's circle is the main menu's old camera put over a hole in play: the same framing, at one and a half times its rate (0.075 → 0.1125 rad/s, a 55.9 s lap). (Since piece 5, part 4 the Flyover opens with the hole's sweep and a spiral into this circle, and the menu makes a pass instead: *The menu's pass and the Flyover's opening*.) It replaced a run up the fairway joined to a tight green orbit, which showed a hole a piece at a time and never its shape in the landscape.
+The flyover's circle is the main menu's old camera put over a hole in play: the same framing, at one and a half times its rate (0.075 → 0.1125 rad/s, a 55.9 s lap). (From piece 5, part 4 the Flyover opened with the hole's sweep and a spiral into this circle; since 17 December 2026 it is the sweep alone and this circle is flown only by Watch this device; the menu makes a pass instead: *The menu's pass and the Flyover's opening*.) It replaced a run up the fairway joined to a tight green orbit, which showed a hole a piece at a time and never its shape in the landscape.
 
 Terrain clearance is solved once per hole rather than clamped per frame. Clamping per frame works and puts a corner in the path wherever the ground crosses it; instead the ring is measured up front at 96 samples, each taking the highest ground across its own arc **and** ten metres to either side of the flight line, then smoothed by passes that may only raise a value. The camera therefore rises to meet a ridge before it arrives and settles after it. Sampling points alone is not enough: at this radius the samples sit about ten metres apart, the ridge between two of them is higher than either, and clearance fell to 19.3 m on mountain terrain — under the 29 m trees this generator grows. With the span sampled and a 34 m clearance, measured across full mountain and full forest, the camera holds 34 m above ground and passes about 10 m over the tallest canopies.
 
@@ -35773,8 +35773,21 @@ over the bunker's edge and show against the grass behind it.
 daylight.js `dayness` (`waterTint`), read once as the moment is thrown.
 #4a5a78 was tried first: the rings were nearly gone by 2 s. Floodlights make
 no difference: they light the holes, and the water stays black under them.
-**The fountain's own rings are still bright white at night** (they are drawn
-elsewhere, with no light on them): not changed.
+
+**A fountain's own rings and foam take the same night** (17 December 2026, the
+owner's choice; renderer.js `addFountains`): until then they stayed bright white,
+drawn elsewhere with no light on them. Their white (#f4fbff) is multiplied by
+the same `waterTint` of the same `MOMENTS.waterNight`, not a copied number.
+A fountain outlives a moving clock, so the colour follows `dayness`,
+rewritten only when it changes: by day not a value moves, and no program or
+draw is added (five colours rewritten at most per change, one number
+compared per update). The rings alone were tried first: in the picture the
+boil, the foam disc at the jet's foot, was then the brightest thing on the
+pond, so it and the skirt of foam take it too. The jet and the drops are lit,
+so the night already darkens them. Tested in Node
+(tests/shot-moments-wiring.test.mjs) and looked at (Redwood `overhaul`, 14:00
+and 22:00, floodlights off and on); not measured (nothing is drawn that was
+not).
 
 **Seen by the session** (Redwood seed `overhaul` hole 1, Ultra, full frames,
 `bench/shots/p5-part1b/try2/`): the real bunker shot at 0.5 and 0.8 s, and
@@ -36600,9 +36613,16 @@ Desert Mountain (seed `overhaul`, hole 1, Ultra), not by a person playing.
 Its frame rate, measured on 17 December, is at the end of this section:
 level with the old circle on Ultra, the average of nine holes.
 
-**The Flyover** (camera-tours.js `FLYOVER`, `makeFlyover`): the
-introduction's sweep (its own seconds, 4.5 to 7), a join, then the circle
-from the sweep's bearing, one lap. In all the sweep plus 57.9 s.
+**The Flyover is the sweep alone since 17 December 2026** (camera-tours.js
+`makeFlyover`; the owner: "Only the sweep, then back to the ball"): the
+introduction's sweep (its own seconds, 4.5 to 7), then the camera flies back
+to the ball's view by itself, as Escape does. No number of its own; the
+sweep's are under *Hole introductions*. The join, the circle after it and
+the `FLYOVER` table below are gone from the code and kept here as history.
+
+**As built in part 4, until 17 December** (camera-tours.js `FLYOVER`): the
+sweep, a join, then the circle from the sweep's bearing, one lap; in all the
+sweep plus 57.9 s.
 
 | Number | Value | PLACED | What it does |
 |---|---|---|---|
@@ -36703,4 +36723,56 @@ along the sweep, 2.23 at the climb away, 2.72 at the circle's start and 2.38
 late on it, against 2.34 at the tee and 4.41 from the overview; Low 0.90,
 0.84, 1.12 and 0.81 against 0.91 and 2.45; Phone 0.42, 0.35, 0.55 and 0.54
 against 0.48 and 0.68. Its circle is the one it always had. Not compared with
-the old Flyover, which nobody could start.
+the old Flyover, which nobody could start. (That was part 4's Flyover; since
+17 December only the place half way along the sweep is left to measure,
+frame-ab's `showsweep`. The sweep alone draws nothing the sweep did not: not
+measured again.)
+
+## The owner's three devices (17 December 2026, piece 5 part 5)
+
+A test copy of commit a8470868 served over the home network
+(`tools/phone-probe.mjs`, a local script): Redwood Coast, seed `overhaul`,
+nine holes, hole 1. Each device is read for itself: they differ in size of
+picture, limit and browser. Frames counted are those the game drew. The menu,
+the introduction's sweep and the sand blast were moving, as a player sees
+them; the benchmark's places are held still. The PC's run was started by the
+session at the owner's word, in a full-size window of the installed Chrome.
+
+| Frames a second | menu | introduction | tee | sand blast | load, s |
+|---|---|---|---|---|---|
+| PC, Ultra (RTX 4090, 3840x2025, 120 limit) | 120 | 114 | 120 | 120 | 14.6 |
+| PC, High | 120 | 116 | 120 | 120 | 14.2 |
+| PC, Medium | 120 | 117 | 120 | 120 | 14.2 |
+| PC, Low | 120 | 119 | 120 | 120 | 8.2 |
+| Mac mini M4, Ultra (1920x958, 60 limit) | 56 | 56 | 52 | 52 | 6.7 |
+| Mac mini, High | 58 | 58 | 56 | 56 | 6.6 |
+| Mac mini, Medium | 60 | 60 | 60 | 60 | 5.9 |
+| Mac mini, Low | 60 | 60 | 60 | 60 | 5.2 |
+| iPhone, Phone tier (770x1564, 30 limit) | 28 | 20 | 29 | 26 | 105.5 |
+
+**The worst single frames:** PC Ultra 133 ms once, 0.15 s into the
+introduction (no other setting passed 17); Mac 68 ms, in the first tenth of a
+second of a part; **iPhone 740 ms, 4.4 s into the introduction.** Why the PC
+loads slower than the Mac was not looked into.
+
+**The iPhone's freeze** came with "painted 128 m 1/8 (688 ms)": the ground's
+pictures (ground-bake.js), one band of the 128 m square. The watch after it
+(the old circling Flyover) showed five more of 330 to 580 ms, the 128 m square
+each time. It is the one square that meets ground at full detail while the
+camera travels: the 32 m one is held past 10 m/s and the 512 m one is painted
+from the coarse ground. **An inference, not shown:** a band that first reaches
+a piece of ground sends that piece's triangles to the chip there and then,
+about 400,000 for one at full detail, and they were sent twice, the painter
+having its own copy. Built after it: the painter shares the drawn ground's
+copy; and in flight the near squares are painted from the coarse ground, then
+again at full detail once the camera is down (`pickRepaint` `flying`,
+`coarse`). Over eight introductions in this PC's phone emulation the
+painter met 1 new piece with the change and 15 without (four holes each). The
+emulation does not freeze that way, so whether the iPhone is cured is not
+known until it runs there. Not taken: holding the near squares through the
+sweep (blurrier ground for six seconds), and smaller bands (November: the cost
+does not go with the band's size).
+
+**The iPhone's 105 s load** has no earlier reading to stand beside, and no
+cause found. Only the ground's grid, its extras and its atlas are shared out
+to workers; the rest runs on the page's own thread.

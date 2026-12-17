@@ -62,12 +62,6 @@ follows it on a page whose source is
     camera and hole introductions. DONE.md, *Fairway 1.0, piece 5, parts 1
     to 3*.
   - [ ] **Left open by parts 1 to 3:**
-    - **More sand on a bunker shot, and dimmer drops and rings at night**
-      (the owner's two changes to part 1): built 16 December 2026, waits for
-      the owner's look. Level on Ultra, Low and Phone with a blast playing.
-      RESEARCH.md, *More sand, and dimmer water at night*.
-    - **A fountain's own rings are still bright white at night**, brighter
-      now than the splash beside them.
     - **Not seen by anyone:** the moments on Low and Phone, in a replay, or
       in a shot watched online; a splash in a stream or the sea; a ball
       lying on a larger mark, and a larger mark on a slope; a ball rolling
@@ -79,38 +73,25 @@ follows it on a page whose source is
       `moments.mjs --only cup --clips` sat after its last file.
     - **The next stage's measurements:** Ultra's view from above has frames
       of about 48 ms in roughly half its rounds, before part 3 as after
-      (`tools/frame-spikes.mjs`); the introduction's sweep is measured
-      frozen, not moving.
-  - [ ] **Part 4, the menu's designed pass, and Flyover opening with the
-    sweep.** Built 16 December 2026; waits for the owner's look. Numbers:
-    RESEARCH.md, *The menu's pass and the Flyover's opening*.
-    - **Found on the way: no player could start the Flyover since 21
-      October.** Its row in the pause list has been hidden at every screen
-      size since the six-row pause list. It now starts from **Hole flyover**
-      on the Tools tab (T, under This course). The turn card lay over its
-      first seconds and its bar read FREE FLIGHT; both fixed.
-    - **Seen in pictures by the session** (Redwood Coast, Classic Parkland
-      and Desert Mountain, hole 1, seed `overhaul`, Ultra; the menu also at
-      a phone's size, upright and sideways): the pass at five places from
-      the tee to the green, and the Flyover's sweep, its climb away and its
-      circle, with no turn card and the right label.
-    - **The weakest pictures:** on Redwood Coast the tall trees hide much of
-      the hole for part of the Flyover's circle, as the old circle's did;
-      on a phone the menu's buttons cover most of the hole.
-    - **Not seen by anyone:** either in motion (nine clips exist; the
-      session looked at stills), the menu's fade from the end of a pass to
-      its start, and a window opened over the menu during that fade.
-    - **Frame rate, 17 December 2026:** the pass against the old circle is
-      level on Ultra, the average of nine holes. At 30 m up one Redwood hole
-      read 11% slower, so it was raised to 60 m: that hole is now about
-      level, and Seaside and Mountains read up to 4% slower (their readings
-      are the least certain). Faster on Low and Phone. The Flyover costs about what the
-      tee view does, its circle up to a quarter more on Low. Medium and High
-      not measured, nor either camera while moving.
-    - **The whole test run passed on this code** (2,674 tests, 17 December
-      2026). After the menu's camera was raised: 1,072 tests of the
-      changed files and all 62 smoke journeys.
-  - [ ] **Part 5, the closing checks.**
+      (`tools/frame-spikes.mjs`).
+  - **Part 4 is built and picked by the owner** (the work page, 17 December
+    2026): the menu's camera, the Flyover, more sand, dimmer water at night.
+    DONE.md, *Fairway 1.0, piece 5, part 4*. Not seen by anyone: the menu's
+    fade from the end of a pass to its start, and a window opened over the
+    menu during that fade.
+  - [ ] **Part 5, the closing checks.** Begun 17 December 2026. The frame
+    rate read on the owner's PC, Mac mini and iPhone: RESEARCH.md, *The
+    owner's three devices*.
+    - [ ] **The iPhone freezes for up to 0.7 s in a hole introduction's
+      sweep.** Built, not yet tried on the phone: squares painted from the
+      coarse ground in flight (renderer.js `groundBakeMeshes`, `flying`).
+      The test is ready (the local `probe-p5b.js`: eight introductions, the
+      change on at odd holes and off at even ones).
+    - [ ] **A nine-hole course took 105 s to load on the iPhone** (this PC's
+      phone emulation: 13). No cause yet, and no earlier reading of it to
+      compare; the same test times each stage.
+    - [ ] **Medium and High**, the menu's camera against the old circle, not
+      measured beside each other.
   - **The owner's answers (the work page, 15 December 2026):**
     - Frame rate: "A: Yes, once I have picked them from the clips: level
       with the ball at rest, and the moment itself measured and reported".

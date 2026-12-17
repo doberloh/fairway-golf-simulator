@@ -8,7 +8,7 @@ import {polesFor,orderPoles,POLE_REACH,lampBudget} from './floodlights.js';
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {aimTarget,createShotEffects} from './shot-visuals.js';
-import {stickShake,restartShake,stickLeanAt,MOMENTS} from './shot-moments.js';
+import {stickShake,restartShake,stickLeanAt,waterTint,MOMENTS} from './shot-moments.js';
 import {MARKS,SCAR_COLOUR} from './shot-marks.js';
 import {makeCameraFlight,FLIGHT_FLOOR} from './camera-tours.js';
 import {mapLayout,mapPoint,mapPosition,tilePlacement} from './course-map.js';
@@ -2560,7 +2560,18 @@ export class GolfView{
    return {f,at,boil,skirt,jet,rings,list:fountainDrops(N,i*7919+Math.round(f.x*13+f.z*7)),phase:i*1.9};
   });
   const m4=new T.Matrix4(),q=new T.Quaternion(),pos=new T.Vector3(),sc=new T.Vector3(),up=new T.Vector3(0,1,0),v=new T.Vector3();
+  // THE RINGS AT NIGHT (17 December 2026), by the splash's rule and number
+  // (shot-moments waterTint and MOMENTS.waterNight; shot-visuals dims a
+  // splash's drops and rings the same way): unlit, they shone white on the
+  // night's black water. A fountain outlives a moving clock, so the colour is
+  // rewritten only when the hour's `dayness` changes -- by day (1, or no
+  // clock) never, so the day's white is untouched. A colour, not a program.
+  // The boil and the skirt with them: left white, the boil was the brightest
+  // thing on the night's pond. The jet and the drops are lit, so already dark.
+  const ringWhite=new T.Color(white),nightWater=new T.Color(MOMENTS.waterNight),ringTint=new T.Color(),foam=each.flatMap(e=>[...e.rings,e.boil,e.skirt]);let ringDay=1;
+  const dimRings=()=>{const s=this.solar?.dayness,d=Number.isFinite(s)?s:1;if(d===ringDay)return;ringDay=d;const w=waterTint(d,nightWater);ringTint.setRGB(w.r,w.g,w.b);for(const r of foam)r.material.color.copy(ringWhite).multiply(ringTint);};
   const place=t=>{
+   dimRings();
    each.forEach((e,i)=>{
     e.list.forEach((d,k)=>{const p=dropAt(d,t);pos.set(e.f.x+p.x,e.f.y+p.y,e.f.z+p.z);v.set(p.vx,p.vy,p.vz);const speed=v.length()||1;q.setFromUnitVectors(up,v.multiplyScalar(1/speed));const s=Math.max(1e-4,p.s);sc.set(s,s*(1+speed*.45),s);drops.setMatrixAt(i*N+k,m4.compose(pos,q,sc));});
     e.jet.scale.set(1,jetAt(t,e.phase),1);
@@ -2573,7 +2584,7 @@ export class GolfView{
   place(0);
   this.group.add(group);
   let since=0;
-  return {group,update:(dt,t)=>{since+=dt;if(this.lightTier()&&since<1/30)return;since=0;place(t);}};
+  return {group,foam,update:(dt,t)=>{since+=dt;if(this.lightTier()&&since<1/30)return;since=0;place(t);}};
  }
  // AN ARCHITECT COURSE'S MARKINGS (architect-courses, phase 2; markings.js,
  // tools/blender/architect_people.py): stakes, yardage posts and rakes, a few
@@ -4035,8 +4046,8 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
  // ground's pictures repainted, the cull's re-sorts, the ground's squares and
  // the grass tiles made for the first time. main.js takes and clears it each
  // frame, and the recorder keeps it beside the second's slowest gap.
- frameWork={paints:[],rebuilds:0,squares:0,tiles:0,paintMs:0,cullMs:0,mainMs:0};
- takeFrameWork(){const w=this.frameWork;this.frameWork={paints:[],rebuilds:0,squares:0,tiles:0,paintMs:0,cullMs:0,mainMs:0};return w;}
+ frameWork={paints:[],rebuilds:0,squares:0,pieces:0,tiles:0,paintMs:0,cullMs:0,mainMs:0};
+ takeFrameWork(){const w=this.frameWork;this.frameWork={paints:[],rebuilds:0,squares:0,pieces:0,tiles:0,paintMs:0,cullMs:0,mainMs:0};return w;}
  // THE GROUND PAINTED ONCE, FOR A PHONE (ground-bake.js; graphics.js
  // `groundBake`, the Phone tier only). Four pictures -- three square ones
  // round the camera and one of the course -- painted by the ground's own
@@ -4118,12 +4129,22 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
  // coarse grid can stand a metre or two off the ground at worst (the
  // squares' `error`); what is painted by height alone (the beach line,
  // banding, contours) can shift that much in the far pictures.
- groundBakeMeshes(s,at,band=null){
+ // A GROUND SQUARE'S TRIANGLES REACH THE CHIP ONCE (17 December 2026): the
+ // meshes here share the drawn squares' own geometry (groundLodMesh). They had
+ // index buffers of their own, so each square's triangles were sent twice --
+ // about 400,000 for one at full detail.
+ // `flying` (pickRepaint): the coarse ground whatever the texels. On the
+ // owner's iPhone the hole introduction's sweep froze for 0.74 s in the frame
+ // that painted a band of the 128 m square, and the old circling Flyover for
+ // 0.33 to 0.58 s five times, always on that square, the one that first meets
+ // ground at full detail. `frameWork.pieces` counts the meshes made, so the
+ // recorder says whether those are the frames.
+ groundBakeMeshes(s,at,band=null,flying=false){
   const B=this.groundBake,G=this.groundLod,texel=s.size/(s.course?BAKE.courseTexels:BAKE.texels);
-  const mesh=index=>{const g=new T.BufferGeometry();for(const [name,a] of Object.entries(G.attrs))g.setAttribute(name,a);g.setIndex(index);const m=new T.Mesh(g,this.terrain.material);m.frustumCulled=false;m.matrixAutoUpdate=false;return m;};
+  const mesh=(node,which)=>{const m=new T.Mesh(this.groundLodMesh(node,which).geometry,this.terrain.material);m.frustumCulled=false;m.matrixAutoUpdate=false;this.frameWork.pieces++;return m;};
   // (Strictly under: the 512 m square's 50 cm texels make 1.5 m, which is
   // where the plain grid begins.)
-  const fine=texel*3<G.grid.dx*.5;
+  const fine=!flying&&texel*3<G.grid.dx*.5;
   // The level: the grid's own triangles where the texels are fine enough for
   // them, else the lowest level whose coarse grid is three texels or more.
   let level=0;
@@ -4136,7 +4157,7 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
    // A band of the square (paintGroundStrip): only the squares that reach it.
    if(band&&(b.z1<band.z0||b.z0>band.z1))continue;
    const key=fine?node:node.coarse;
-   let m=B.meshes.get(key);if(!m){m=mesh(new T.BufferAttribute(fine?node.fine:node.coarse,1));B.meshes.set(key,m);}
+   let m=B.meshes.get(key);if(!m){m=mesh(node,fine?'fine':'coarse');B.meshes.set(key,m);}
    out.push(m);
   }
   return out;
@@ -4153,7 +4174,9 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
  // behind the loading screen) is painted whole at once.
  startGroundPaint(i){
   const B=this.groundBake,s=B.squares[i];
-  B.job={i,at:{...s.want},k:0,n:s.painted?(s.course?BAKE.courseStrips:BAKE.strips):1,target:s.painted&&s.spare?s.spare:s.rt};
+  // (One never painted is painted fine even in flight: that is the first frame,
+  // behind the loading screen.)
+  B.job={i,at:{...s.want},flying:!!this.flyingView&&!!s.painted,k:0,n:s.painted?(s.course?BAKE.courseStrips:BAKE.strips):1,target:s.painted&&s.spare?s.spare:s.rt};
  }
  paintGroundStrip(){
   const p0=performance.now();
@@ -4162,7 +4185,7 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
   // The band's own slice of the square, in metres (v runs along -z: ground-bake.js bakeUV).
   const h=s.size/2,b0=-h+s.size*y0/T0,b1=-h+s.size*(y0+band)/T0;
   B.scene.clear();
-  for(const mesh of this.groundBakeMeshes(s,at,{z0:at.z-b1,z1:at.z-b0}))B.scene.add(mesh);
+  for(const mesh of this.groundBakeMeshes(s,at,{z0:at.z-b1,z1:at.z-b0},job.flying))B.scene.add(mesh);
   const cam=B.camera;cam.left=-h;cam.right=h;cam.bottom=b0;cam.top=b1;cam.position.set(at.x,5000,at.z);cam.lookAt(at.x,0,at.z);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   // The sheen looks at the camera, which here is straight overhead: left out.
   const sheen=cues?.cueSheen?.value;if(cues?.cueSheen)cues.cueSheen.value=0;
@@ -4187,7 +4210,8 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
   if(job.k>=job.n){
    // Done: a near square's spare becomes its picture.
    if(job.target===s.spare){const shown=s.rt;s.rt=s.spare;s.spare=shown;B.uniforms['bake'+job.i].value=s.rt.texture;}
-   s.painted={x:at.x,z:at.z};s.dirty=false;B.rects[job.i].set(at.x,at.z,s.size,1);B.job=null;
+   // `coarse`: painted from coarser ground than it would be at rest (only the 32 and 128 m squares ever are).
+   s.painted={x:at.x,z:at.z};s.dirty=false;s.coarse=job.flying&&!s.course&&s.size/BAKE.texels*3<this.groundLod.grid.dx*.5;B.rects[job.i].set(at.x,at.z,s.size,1);B.job=null;
   }
   this.frameWork.paints.push((s.course?'course':s.size+' m')+(job.n>1?' '+job.k+'/'+job.n:''));this.frameWork.paintMs+=performance.now()-p0;
  }
@@ -4206,7 +4230,7 @@ this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=f
   // once (the first frame); then a new job, its first band now.
   if(B.job)this.paintGroundStrip();
   else for(let n=0;n<B.squares.length;n++){
-   const i=pickRepaint(B.squares,{now,last:B.last,speed});
+   const i=pickRepaint(B.squares,{now,last:B.last,speed,flying:!!this.flyingView});
    if(i<0)break;
    const first=!B.squares[i].painted;
    this.startGroundPaint(i);B.last=now;

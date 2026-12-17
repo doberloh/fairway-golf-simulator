@@ -1141,8 +1141,12 @@ the courses several suites share, and builds many at once on worker threads
   the far-camera size rule, and the drops' and rings' night colour. `moment-hold` (4 tests): presentation.js
   `momentHold` -- 1.4 s when the flight's last contact by time is water at
   4 m/s or more, none for a plop, water not last, no water, or a putt.
-  `shot-moments-wiring` (11 tests; the pool's slots hold the table's largest
-  counts; a splash at night dimmed and bright again by day): main.js imports `momentHold` and gates the whole-shot view and
+  `shot-moments-wiring` (12 tests; the pool's slots hold the table's largest
+  counts; a splash at night dimmed and bright again by day; a fountain's
+  rings and foam, renderer.js `addFountains` on a stand-in view, white exactly with
+  no clock and by day, the white times `MOMENTS.waterNight` at full night,
+  between at dusk, white again by day, nothing else recoloured, and the
+  rule and number imported from shot-moments): main.js imports `momentHold` and gates the whole-shot view and
   the end hold on it in real seconds while the shot card still comes at once
   (text); each pooled ring has its own geometry and its band, read back from
   the inner row of vertices, is 0.10 m + 0.02 x radius early and late; sand
@@ -1286,15 +1290,14 @@ the courses several suites share, and builds many at once on worker threads
   introduction; every other journey (and builder-smoke) seeds
   `holeIntro:false`.
   **The Flyover and the menu's pass** (piece 5 part 4): `flyover` walks
-  makeFlyover on the same 81 holes at 60 frames a second: the phases in
-  order with their times, the introduction's own sweep frame for frame,
-  no jump at either seam (and no lift needed at the first), no frame
-  moving the eye more than 1.5 times the sweep's own fastest, the view
-  turning no faster than 25 degrees a second after the sweep (and no
-  faster than the introduction's in it), the join at ground + 12 and
-  crowns + 8 at each of its samples outside the last 3 s hand-over and
-  within 2 m of that every frame, `done` only at the end; `sweep:false`
-  pose for pose today's circle; a start angle only turns the circle.
+  makeFlyover on the same 81 holes at 60 frames a second: the sweep alone
+  since 17 December 2026 -- phase `sweep` throughout, the introduction's
+  own sweep pose for pose, its length the introduction's sweep seconds (or
+  `seconds`), not `done` before its last second and `done` at it (which
+  sends the camera back to the ball), at rest at its end, nothing after
+  it; `sweep:false` pose for pose today's circle; a start angle only turns
+  the circle. (Until then it walked the join and the circle after the
+  sweep: their seams, turn rates and clearances.)
   `menu-pass`: the table, the fade as a pure function of loop time (clear
   in the pass, dark in the hold, monotone between), the introduction's
   sweep unchanged by the new options at their defaults, and on the 81
@@ -1308,8 +1311,10 @@ the courses several suites share, and builds many at once on worker threads
   trees in the menu, `#menuFade`, the lab hooks, the Tools tab's *Hole
   flyover* (absent on the range), and the turn card held back until the
   Flyover ends. Smoke: `flyover` starts it from that button and watches
-  sweep, spiral and circle in order, a swing refused, Escape back to the
-  ball and a shot; `endless-round` checks `#menuFade` is clear after
+  the sweep alone end by itself near its last second with the camera back
+  at the ball; then starts it again: a swing refused, Escape back to the
+  ball and a shot (until 17 December 2026: sweep, spiral and circle in
+  order, then Escape); `endless-round` checks `#menuFade` is clear after
   Endless adopts the menu's hole.
   The kit is on no screen yet; the round screen is (in play, off a phone), and
   the smoke journeys reach the top bar's controls through `t.chrome()` /
@@ -1321,7 +1326,7 @@ the courses several suites share, and builds many at once on worker threads
   real GPU (17 October 2026, overnight; again on 18 October 2026, in 13 small
   batches, after the hidden old interface was removed).
 - **Outside the game** -- `bridge` (the launch-monitor bridge), `diagnostic`
-  (Report a problem; also whether float textures filter smoothly), `green-flow-speed` (the green reading's downhill markers faster on every steeper slope band, fifteen times from the gentlest to the steepest), `ground-bake` (the Phone tier's painted ground: a point lands in the picture where three's own overhead camera puts it, the squares sit ahead of the camera at about 3 cm a texel, repainting order and pace, the colour's round trip through eight bits), `device-watch` (Watch this device: the recorder's lines a second, its events and its five minutes, what each second's slowest frame did and the most triangles; the script in order with no probe in its first phase, the rests late and put back whatever goes wrong; fast and slow from the probe; the report's play before the tap, a line a probe, a failed probe, the changes of speed), `phone-tier` (a phone is told by what the browser says it is, an iPad is not one; the Phone tier survives a save, is not offered on a desktop, rebuilds the scene, and spends on geometry with a shadow offset of at least a texel, its ground in squares on every course while no other tier's moves; the Phone ground's bunker skip held exact against the shader's own arithmetic over 200,000 random bunkers; its painted ground and its 30 fps cap on no other tier; its harder tree thinning outside the hole keeps every tree Low's rule protects), `device-bench` (Measure this device: the tour's order --
+  (Report a problem; also whether float textures filter smoothly), `green-flow-speed` (the green reading's downhill markers faster on every steeper slope band, fifteen times from the gentlest to the steepest), `ground-bake` (the Phone tier's painted ground: a point lands in the picture where three's own overhead camera puts it, the squares sit ahead of the camera at about 3 cm a texel, repainting order and pace, a square painted coarse in flight left alone in the air and repainted on the ground, the colour's round trip through eight bits), `device-watch` (Watch this device: the recorder's lines a second, its events and its five minutes, what each second's slowest frame did and the most triangles; the script in order with no probe in its first phase, the rests late and put back whatever goes wrong; fast and slow from the probe; the report's play before the tap, a line a probe, a failed probe, the changes of speed), `phone-tier` (a phone is told by what the browser says it is, an iPad is not one; the Phone tier survives a save, is not offered on a desktop, rebuilds the scene, and spends on geometry with a shadow offset of at least a texel, its ground in squares on every course while no other tier's moves; the Phone ground's bunker skip held exact against the shader's own arithmetic over 200,000 random bunkers; its painted ground and its 30 fps cap on no other tier; its harder tree thinning outside the hole keeps every tree Low's rule protects), `device-bench` (Measure this device: the tour's order --
   one part off at a time, a whole frame between every two, the camera put back
   whatever goes wrong -- and its section of the diagnostic: the script column,
   the hold at the tee before anything is switched (rounds of as drawn,
