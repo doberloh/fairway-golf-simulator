@@ -71,9 +71,6 @@ follows it on a page whose source is
       hung and crashed after `lab.course` was called inside a round; a
       camera call answered nothing for 30 s after a Sim drop onto a mark;
       `moments.mjs --only cup --clips` sat after its last file.
-    - **The next stage's measurements:** Ultra's view from above has frames
-      of about 48 ms in roughly half its rounds, before part 3 as after
-      (`tools/frame-spikes.mjs`).
   - **Part 4 is built and picked by the owner** (the work page, 17 December
     2026): the menu's camera, the Flyover, more sand, dimmer water at night.
     DONE.md, *Fairway 1.0, piece 5, part 4*. Not seen by anyone: the menu's
@@ -90,8 +87,6 @@ follows it on a page whose source is
     - [ ] **A nine-hole course took 105 s to load on the iPhone** (this PC's
       phone emulation: 13). No cause yet, and no earlier reading of it to
       compare; the same test times each stage.
-    - [ ] **Medium and High**, the menu's camera against the old circle, not
-      measured beside each other.
   - **The owner's answers (the work page, 15 December 2026):**
     - Frame rate: "A: Yes, once I have picked them from the clips: level
       with the ball at rest, and the moment itself measured and reported".

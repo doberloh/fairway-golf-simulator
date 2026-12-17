@@ -36585,8 +36585,15 @@ a round's p99 is either about 7 ms or about 48 ms (once 20.5), heavy in 4
 of 9 rounds on the build before and 6 of 9 on part 3. So Ultra's view from
 above has frames of about 48 ms in roughly half its rounds, before part 3
 as after. Not explained and not part 3's; nine rounds cannot say whether 6
-against 4 is chance. Owed in part 5: `tools/frame-spikes.mjs` on the
-overview. With the sweep up on Ultra p95 read 2.57 / 2.93 ms once.
+against 4 is chance. **Looked for on 17 December and not found**
+(`tools/frame-spikes.mjs --view overview`, Ultra, the part 5 build): Redwood
+`overhaul` 2,400 frames once arrived and 1,600 from the start of the flight
+up, Classic Parkland PROFILE 3,600; median 3.3 to 5.3 ms, p99 12.5 to 15.3,
+the longest 39, 27 and 20 ms. In those three the game's own part was 3, 12 and
+5 ms and the rest lay outside it (the browser, its clean-up, or the card
+catching up: not told apart), no program was built, and the long one came
+long after the camera had arrived. At a display's own limit the PC's Ultra
+benchmark from 250 m up had no frame over 9 ms. Not followed further. With the sweep up on Ultra p95 read 2.57 / 2.93 ms once.
 
 **The moving sweep is not measured**: `--intro 0.5` is one frozen picture.
 
@@ -36715,7 +36722,11 @@ the green and the end of the hole show slightly more. On Low and Phone the pass 
 The seven `menu-` holes are one
 round a place (rounds of one place agreed within 2% on the first two); on
 Seaside and Mountains a few readings never had the card at full work, so
-those two are the least certain. Medium and High not measured.
+those two are the least certain. Medium and High, measured on 17 December on
+one hole (Redwood `overhaul`, three places, two rounds, the best-load line's
+mean of the three): Medium 1.49 to 1.40, High 2.43 to 2.34. By place High
+runs from 12% faster to 10% slower, the circle's place and the pass's being
+different views; the mean is the reading.
 
 **The Flyover** (Redwood `overhaul` hole 1, held still, three rounds, the
 card's median beside the first tee's and the overview's): Ultra 2.25 half way
@@ -36725,8 +36736,9 @@ late on it, against 2.34 at the tee and 4.41 from the overview; Low 0.90,
 against 0.48 and 0.68. Its circle is the one it always had. Not compared with
 the old Flyover, which nobody could start. (That was part 4's Flyover; since
 17 December only the place half way along the sweep is left to measure,
-frame-ab's `showsweep`. The sweep alone draws nothing the sweep did not: not
-measured again.)
+frame-ab's `showsweep`. Half way along it, held still, two rounds: Medium
+1.50 against 1.53 at the tee and 2.60 from the overview, High 2.07 against
+2.16 and 4.41.)
 
 ## The owner's three devices (17 December 2026, piece 5 part 5)
 

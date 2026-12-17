@@ -4,7 +4,7 @@
 //
 //   node tools/frame-spikes.mjs --goal <name> [--util 30 --temp 80 --rest 1]
 //        [--build bench/shots/dist-exp/index.html] [--tier high] [--biome autumn]
-//        [--frames 600] [--over 20] [--orbit]
+//        [--seed PROFILE] [--frames 600] [--over 20] [--orbit | --view overview]
 //
 // The profiler reports a 99th percentile and a worst frame, and on this card
 // those moved from 12 ms to 270 ms between two runs of the same build -- on
@@ -15,7 +15,10 @@
 // the time between animation frames that was spent OUTSIDE the game's frame
 // (a garbage collection, the page, the harness). Every frame longer than
 // `--over` ms is listed with its parts. `--orbit` turns the camera slowly
-// round the first green, so the cull rebuilds as it does in play.
+// round the first green, so the cull rebuilds as it does in play. `--view`
+// is one of the game's own views (lab.view, as frame-ab's overview spot):
+// the camera flies there and is given `--settle` frames to arrive (default
+// 300; 0 times the flight as well).
 // Goes through the GPU gate like the other frame tools.
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
@@ -28,6 +31,8 @@ const argv = process.argv.slice(2);
 const flag = (name, fallback) => { const i = argv.indexOf('--' + name); return i < 0 ? fallback : argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : true; };
 const BUILD = flag('build', 'bench/shots/dist-exp/index.html'), TIER = flag('tier', 'high'), BIOME = flag('biome', 'newengland');
 const FRAMES = Number(flag('frames', 600)), OVER = Number(flag('over', 20)), ORBIT = !!flag('orbit', false);
+const SEED = flag('seed', 'PROFILE'), VIEW = flag('view', null), SETTLE = Number(flag('settle', 300));
+if (ORBIT && VIEW) throw Error('--orbit and --view are two cameras: give one.');
 const GPU_ARGS = ['--use-angle=default', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit',
  '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
 const html = fs.readFileSync(path.resolve(ROOT, BUILD));
@@ -46,8 +51,13 @@ try {
  await page.addInitScript(() => { try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {} });
  await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil: 'load'});
  await page.waitForFunction(() => window.lab && window.lab.course, null, {timeout: 60000});
- await page.evaluate(o => window.lab.course(o), {biome: BIOME, holes: 9, seed: 'PROFILE'});
+ await page.evaluate(o => window.lab.course(o), {biome: BIOME, holes: 9, seed: SEED});
  await frames(page, 90);
+ if (VIEW) {
+  const at = await page.evaluate(v => window.lab.view(v), VIEW);
+  if (at !== VIEW) throw Error(`--view ${VIEW}: the game says ${at}`);
+  if (SETTLE > 0) await frames(page, SETTLE);
+ }
  const rows = await page.evaluate(async ([n, orbit]) => {
   const v = window.__view, gl = v.renderer, out = [];
   let cur = null;
@@ -82,7 +92,7 @@ try {
   return out;
  }, [FRAMES, ORBIT]);
  const sorted = rows.map(r => r.interval).sort((a, b) => a - b), q = p => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
- console.log(`\n${BIOME}, ${TIER}${ORBIT ? ', orbiting' : ', still'}: ${rows.length} frames, interval median ${q(.5).toFixed(1)} ms, p95 ${q(.95).toFixed(1)}, p99 ${q(.99).toFixed(1)}, worst ${sorted.at(-1).toFixed(1)}`);
+ console.log(`\n${BIOME} ${SEED}, ${TIER}${ORBIT ? ', orbiting' : VIEW ? `, ${VIEW}` : ', still'}: ${rows.length} frames, interval median ${q(.5).toFixed(1)} ms, p95 ${q(.95).toFixed(1)}, p99 ${q(.99).toFixed(1)}, worst ${sorted.at(-1).toFixed(1)}`);
  const rebuilt = rows.at(-1)?.rebuilds - rows[0]?.rebuilds;
  console.log(`cull rebuilds in the run: ${rebuilt}; programs compiled in the run: ${rows.reduce((a, r) => a + (r.programs > 0 ? r.programs : 0), 0)}`);
  const f = x => (x ?? 0).toFixed(1).padStart(6);
@@ -91,5 +101,5 @@ try {
   console.log(`  ${String(r.i).padStart(5)} ${f(r.interval)}  ${f(r.frame)} ${f(r.draws)} ${f(r.cull)} ${f(r.grass)}    ${f(r.daylight)}       ${f(r.camera)}        ${f(r.interval - (r.frame ?? 0) - (r.camera ?? 0))}   ${r.programs || ''}`);
 } catch (e) { result = String(e.message).split('\n')[0]; throw e; } finally {
  await browser.close(); server.close();
- logRun({goal: flag('goal', null), what: `frame-spikes ${BIOME} ${TIER}${ORBIT ? ' orbit' : ''}`, started, before, after: readCard(), result});
+ logRun({goal: flag('goal', null), what: `frame-spikes ${BIOME} ${TIER}${ORBIT ? ' orbit' : VIEW ? ` ${VIEW}` : ''}`, started, before, after: readCard(), result});
 }
