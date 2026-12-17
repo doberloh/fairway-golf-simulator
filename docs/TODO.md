@@ -91,7 +91,9 @@ follows it on a page whose source is
       `loadCourse()` (main.js `advanceHole`), so a player likely waits it at
       every hole. Not timed: what it is made of, and whether piece 5 added
       to it (a capture here with the processor slowed, the build before
-      piece 5 beside this one; an estimate).
+      piece 5 beside this one; an estimate). The owner, asked on 17
+      December 2026 whether to time it next: "Not now". It does not hold
+      piece 5 up; not to be started unasked.
     - [ ] **A last whole test run and every smoke journey** on the final
       code, before the piece is called done.
     - [ ] **`src/hole-names.js` is shown nowhere** since 17 December 2026
