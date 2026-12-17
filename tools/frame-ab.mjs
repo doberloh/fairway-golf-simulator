@@ -59,6 +59,9 @@
 //                               `--spots menu` alone times only the main menu (no
 //                               course is loaded, so the software-renderer check,
 //                               which runs after a load, is not made).
+//   ... --spots showsweep,showjoin,showcircle,showlate
+//                               THE HOLE FLYOVER (piece 5, part 4) held still on
+//                               hole 1 at four places along it (lab.flyover)
 //
 // THE INTRODUCTION IS LEFT ON here, unlike the other tools that start a
 // round (16 December 2026). Every ordinary spot sets its camera after the
@@ -175,6 +178,14 @@ const SPOTS = {
  fly5: {camera: {hole: 4, along: 150, height: 40, look: 'pin'}},
  fly9: {camera: {hole: 8, along: 150, height: 40, look: 'pin'}},
  flyhigh: {camera: {hole: 0, along: -150, height: 250, look: 'pin'}},
+ // THE HOLE FLYOVER on hole 1 (piece 5, part 4), held still by lab.flyover:
+ // half way along its opening sweep, at the start of its climb away from the
+ // green, at the start of its circle and half way through what is left after
+ // that. Needs a build with lab.flyover.
+ showsweep: {camera: {hole: 0, along: -4, height: 1.8, look: 'pin'}, flyover: 'sweep'},
+ showjoin: {camera: {hole: 0, along: -4, height: 1.8, look: 'pin'}, flyover: 'join'},
+ showcircle: {camera: {hole: 0, along: -4, height: 1.8, look: 'pin'}, flyover: 'circle'},
+ showlate: {camera: {hole: 0, along: -4, height: 1.8, look: 'pin'}, flyover: 'late'},
  // THE PLAY CAMERA, behind the ball on the tee: what a round actually draws,
  // HUD and all. The free camera above redraws the map every frame, which play
  // does every 60-80 ms, so the two cost differently on the processor.
@@ -251,6 +262,7 @@ if (MENU_SPEC.B && !B) throw Error('--menu-b with no --b build');
 const MOMENT_KINDS = ['sand-blast', 'sand-land', 'splash', 'turf-land', 'divot'];
 const LATER_KINDS = new Set(['turf-land', 'divot']);
 const MOMENT = flag('moment', null);
+if (spotNames.some(n => SPOTS[n].flyover) && ['moment', 'intro'].some(f => flag(f, null) != null)) throw Error('the Flyover spots are timed on their own: no --moment, no --intro');
 if (MOMENT === true) throw Error(`--moment needs a kind: ${MOMENT_KINDS.join(', ')}`);
 if (MOMENT != null && !MOMENT_KINDS.includes(MOMENT)) throw Error(`--moment ${MOMENT}: one of ${MOMENT_KINDS.join(', ')}`);
 if (MOMENT != null) {
@@ -681,6 +693,27 @@ async function measureBuild(file, tag, round, {posesOnly = false} = {}) {
    if (quiet) {
     out.quiet = {...(out.quiet ?? {}), [name]: quiet};
     if (quiet.capped) console.log(`\n  ${tag} ${name}: still ${quiet.from.intro !== 'idle' ? `an introduction (${quiet.from.intro})` : 'the turn flash'} after ${QUIET_CAP_MS / 1000} s; timed anyway (results' quiet.${name}.capped)`);
+   }
+   // The Flyover, held still where the spot says; its eye is read again after
+   // the timing, so a camera that was not held is an error and not a figure.
+   if (s.flyover) {
+    const st = await page.evaluate(want => {
+     if (typeof window.lab.flyover !== 'function') return null;
+     window.lab.hole(0);
+     const f = window.lab.flyover({at: 0}), circle = f.sweepSeconds + f.joinSeconds;
+     return window.lab.flyover({at: want === 'sweep' ? f.sweepSeconds / 2 : want === 'late' ? (circle + f.duration) / 2 : want});
+    }, s.flyover);
+    if (!st) throw Error(`${name}: no lab.flyover in ${tag}'s build`);
+    if (!st.on) throw Error(`${name}: the Flyover did not start`);
+    await frames(page, 30);
+    const before = await page.evaluate(() => window.lab.flyoverState());
+    await measure(name);
+    const then = await page.evaluate(() => window.lab.flyoverState());
+    const moved = then.eye && before.eye ? Math.hypot(then.eye.x - before.eye.x, then.eye.y - before.eye.y, then.eye.z - before.eye.z) : NaN;
+    if (!then.on || !(moved <= .01)) throw Error(`${name}: the Flyover was not held while it was timed (on ${then.on}, moved ${moved} m)`);
+    out.flyover = {...(out.flyover ?? {}), [name]: {t: before.t, duration: before.duration, phase: before.phase, eye: before.eye, look: before.look}};
+    await page.evaluate(() => window.lab.flyover(null));
+    continue;
    }
    await measure(name, MOMENT == null ? undefined : s.camera ? {x: s.camera.across ?? 0, z: s.camera.along} : null);
   }

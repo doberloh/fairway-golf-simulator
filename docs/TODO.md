@@ -64,9 +64,8 @@ follows it on a page whose source is
   - [ ] **Left open by parts 1 to 3:**
     - **More sand on a bunker shot, and dimmer drops and rings at night**
       (the owner's two changes to part 1): built 16 December 2026, waits for
-      the owner's look. Its frame rate with a blast playing is not measured
-      on Ultra, Low and Phone (a game was on the card). RESEARCH.md, *More
-      sand, and dimmer water at night*.
+      the owner's look. Level on Ultra, Low and Phone with a blast playing.
+      RESEARCH.md, *More sand, and dimmer water at night*.
     - **A fountain's own rings are still bright white at night**, brighter
       now than the splash beside them.
     - **Not seen by anyone:** the moments on Low and Phone, in a replay, or
@@ -101,12 +100,13 @@ follows it on a page whose source is
     - **Not seen by anyone:** either in motion (nine clips exist; the
       session looked at stills), the menu's fade from the end of a pass to
       its start, and a window opened over the menu during that fade.
-    - **Frame rate not measured** (the owner was gaming): the pass against
-      the old circle on Ultra, Low and Phone, and the Flyover's sweep. If
-      the pass reads slower it is raised or asked about, not kept quietly.
-    - **Owed with it:** the whole test run on the final code. It last passed
-      before the button and the turn card's fix; the changed files' tests,
-      the course fingerprint and the play-throughs passed after them.
+    - **Frame rate, 17 December 2026:** the pass against the old circle is 2%
+      faster on Ultra over nine holes (from 13% faster to 11% slower by
+      hole) and faster on Low and Phone; the Flyover costs about what the
+      tee view does, its circle up to a quarter more on Low. Medium and High
+      not measured, nor either camera while moving.
+    - **The whole test run passed on this code** (2,674 tests, 17 December
+      2026). The whole smoke run passed before the sand and night change.
   - [ ] **Part 5, the closing checks.**
   - **The owner's answers (the work page, 15 December 2026):**
     - Frame rate: "A: Yes, once I have picked them from the clips: level

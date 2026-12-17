@@ -35779,8 +35779,14 @@ elsewhere, with no light on them): not changed.
 **Seen by the session** (Redwood seed `overhaul` hole 1, Ultra, full frames,
 `bench/shots/p5-part1b/try2/`): the real bunker shot at 0.5 and 0.8 s, and
 the night splash at 0.8 s beside the fountain's spray, which it now matches.
-**Frame rate not measured** (a game was on the card). At rest nothing new is
-drawn; while a blast plays the same two draws hold more and larger dots.
+**Frame rate, with a blast playing: level** (17 December 2026, part 4's build
+against this one, `frame-ab.mjs --moment sand-blast`, Redwood `overhaul`, tees
+1, 5 and 9, four rounds, the card's best load, milliseconds a frame): Ultra
+2.31 against 2.33, 2.12 against 2.11 and 2.21 against 2.21; Low 0.90 against
+0.90, 0.68 against 0.67 and 0.80 against 0.80; Phone 0.47 against 0.48, 0.39
+against 0.38 and 0.43 against 0.43. At rest nothing new is drawn; while a
+blast plays the same two draws hold more and larger dots. Medium, High and a
+splash at night not measured.
 
 ## The shot's moments: turf and the divot (15 December 2026, the fairway-1-0 branch, piece 5 part 2a)
 
@@ -36591,8 +36597,8 @@ scatter (15 to 18 s medians both ways).
 No outside source: every number below is PLACED, chosen for the picture
 and the tests. Seen in pictures on Redwood Coast, Classic Parkland and
 Desert Mountain (seed `overhaul`, hole 1, Ultra), not by a person playing.
-**Its frame rate is not measured** (a game was on the card): the pass is
-timed against the old circle with `lab.menuPass({circle})` on one build.
+Its frame rate, measured on 17 December, is at the end of this section: 2%
+faster than the old circle on Ultra over nine holes.
 
 **The Flyover** (camera-tours.js `FLYOVER`, `makeFlyover`): the
 introduction's sweep (its own seconds, 4.5 to 7), a join, then the circle
@@ -36634,5 +36640,42 @@ A rule decided where the brief was silent (PLACED): the 9 m/s is the cruise,
 so a pass's time is the line's length over 9 plus one ease (the two eased
 ends together lose one `easeSeconds`); the 10% pace test is on ground
 covered, not height. The circle it replaced sat 55 m or more up and 150 m
-or more out; a pass 30 m over the ground draws more near crowns, which is
-what the session's frame reading will say.
+or more out.
+
+**Frame rate of the pass against the old circle** (17 December 2026, one
+build read both ways, `frame-ab.mjs --menu-a circle:<degrees> --menu-b
+at:<share>`, the card's best load, mean of the places read, milliseconds a
+frame; held still, not moving). Ultra, nine holes:
+
+| Hole (landscape, seed) | Places on each | Circle | Pass | |
+|---|---|---|---|---|
+| Redwood, `overhaul` | 8 | 2.47 | 2.74 | 11% slower |
+| Parkland, `overhaul` | 8 | 1.85 | 1.81 | 2% faster |
+| Redwood, `menu-one` | 4 | 2.10 | 2.10 | level |
+| Redwood, `menu-two` | 4 | 2.49 | 2.31 | 7% faster |
+| Redwood, `menu-three` | 4 | 2.19 | 1.99 | 9% faster |
+| Pacific Northwest, `menu-one` | 4 | 3.20 | 2.79 | 13% faster |
+| Northwoods, `menu-one` | 4 | 2.88 | 2.63 | 9% faster |
+| Seaside, `menu-one` | 4 | 4.11 | 4.28 | 4% slower |
+| Mountains, `menu-one` | 4 | 3.28 | 3.34 | 2% slower |
+| Mean of the nine | | 2.73 | 2.67 | 2% faster |
+
+Low and Phone, Redwood and Parkland `overhaul`, three places each, the
+processor's time a frame (the larger there) and the card's: Low Redwood 1.30
+to 1.17 and 1.02 to 0.93, Parkland 0.93 to 0.80 and 0.38 to 0.35; Phone
+Redwood 1.10 to 0.93 and 0.63 to 0.47, Parkland 0.67 to 0.60 and 0.29 to 0.30.
+**Read it over many holes**: the first hole taken was the worst of nine. The
+cost follows the way the camera faces: the circle reads 3.10 at 90 degrees on
+that hole and 2.14 to 2.49 on its far side, and the pass faces one way
+throughout. `MENU_PASS` was left as it was. The seven `menu-` holes are one
+round a place (rounds of one place agreed within 2% on the first two); on
+Seaside and Mountains a few readings never had the card at full work, so
+those two are the least certain. Medium and High not measured.
+
+**The Flyover** (Redwood `overhaul` hole 1, held still, three rounds, the
+card's median beside the first tee's and the overview's): Ultra 2.25 half way
+along the sweep, 2.23 at the climb away, 2.72 at the circle's start and 2.38
+late on it, against 2.34 at the tee and 4.41 from the overview; Low 0.90,
+0.84, 1.12 and 0.81 against 0.91 and 2.45; Phone 0.42, 0.35, 0.55 and 0.54
+against 0.48 and 0.68. Its circle is the one it always had. Not compared with
+the old Flyover, which nobody could start.

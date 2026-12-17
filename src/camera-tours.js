@@ -595,7 +595,7 @@ export function makeFlyover(h, world = h.world, {sweep: withSweep = true, par = 
 // number is one entry here for the session to retune after measuring it.
 //
 // Every number PLACED (RESEARCH.md, *The menu's pass and the Flyover's
-// opening*); not seen by a person, not measured: `speed` metres a second
+// opening*, with its frame rate against the old circle): `speed` metres a second
 // along the line once under way (the pass takes the line's length over it,
 // plus `easeSeconds` for the two eased ends, between `minSeconds` and
 // `maxSeconds`); `floor` metres over the ground at least; ends `short`

@@ -375,7 +375,8 @@ started from, as before part 3.
 ## The menu's pass and the Flyover (`menu-pass.mjs`, and `frame-ab.mjs --menu-a/--menu-b`)
 
 Piece 5, part 4 (16 December 2026; `menu-pass.mjs` run that day on three
-landscapes, frame-ab's menu arms not yet run). The main menu's camera makes a
+landscapes, frame-ab's menu arms and Flyover spots first run 17 December).
+The main menu's camera makes a
 slow pass along its hole and loops through a fade to dark (`#menuFade`);
 the Flyover opens with the sweep, spirals out from the green and circles.
 The hooks: `lab.menuPass({at})` freezes the pass at a share of its length
@@ -432,7 +433,16 @@ timed on its own moving camera, as before, and its `menu` line says so. No
 spot is timed while `#menuFade` shows; the eye must not move over the timed
 frames; the eye and look of each spot are in the results. A run of only
 menu spots loads no course, so the software-renderer check (made after a
-load) is not.
+load) is not. **Compare the circle and the pass at several places each and by
+their averages**: one place against one reads anything from 14% slower to
+14% faster, because the views differ.
+
+**`frame-ab.mjs`'s Flyover spots** (17 December 2026), on hole 1, held by
+`lab.flyover`: `showsweep` (half the opening sweep), `showjoin` (its climb
+away starts), `showcircle` (its circle starts) and `showlate` (half of what
+is left). Not with `--moment` or `--intro`. A build without the hook, or an
+eye that moved while it was timed, is an error. Where each stood is in the
+results (`flyover`).
 
 **Smoke**: the journey `flyover` drives the Tools tab's Hole flyover and
 reads `lab.flyoverState()` (skipped, and said so, on a build without it);
