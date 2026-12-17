@@ -61,14 +61,18 @@ test('times: 4.5 s for a short hole to 7 s for a long par 5, a par 3 no more tha
  for (const L of [NaN, -5, undefined]) assert.equal(introTimes(L).sweep, INTRO.minSweep);
 });
 
-test('the card says what the hole slab says: number, name when there is one, par, yards', () => {
- const named = introCard(holeSlab({hole: 6, par: 4, yards: 412.4, course: 'Sitka Bluff', title: 'The Long Bend'}));
- assert.deepEqual(named, {hole: 'HOLE 7', name: 'THE LONG BEND', par: 'PAR 4', yards: '412 YDS'});
- const plain = introCard(holeSlab({hole: 0, par: 3, yards: 151, course: 'Endless'}));
+test('the card says what the hole slab says: number, the course, par, yards', () => {
+ const named = introCard(holeSlab({hole: 6, par: 4, yards: 412.4, course: 'Sitka Bluff'}));
+ assert.deepEqual(named, {hole: 'HOLE 7', name: 'SITKA BLUFF', par: 'PAR 4', yards: '412 YDS'});
+ const plain = introCard(holeSlab({hole: 0, par: 3, yards: 151}));
  assert.deepEqual(plain, {hole: 'HOLE 1', name: '', par: 'PAR 3', yards: '151 YDS'});
- // Nothing else: not the course's name, not the pin.
+ // A hole has no name of its own (the owner, 17 December 2026): one handed in
+ // is not shown, on the card or the slab.
+ const old = holeSlab({hole: 6, par: 4, yards: 412, course: 'Sitka Bluff', title: 'Left Turn'});
+ assert.ok(!JSON.stringify([old, introCard(old)]).toUpperCase().includes('LEFT TURN'));
+ // Nothing else: not the pin.
  const withPin = introCard(holeSlab({hole: 2, par: 5, yards: 530, course: 'Sitka Bluff', pin: 'back'}));
- assert.ok(!JSON.stringify(withPin).includes('SITKA') && !JSON.stringify(withPin).includes('PIN'));
+ assert.ok(!JSON.stringify(withPin).includes('PIN'));
  assert.deepEqual(introCard(), {hole: '', name: '', par: '', yards: ''});
 });
 

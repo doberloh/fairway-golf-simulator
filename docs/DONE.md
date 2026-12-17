@@ -25,6 +25,37 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Fairway 1.0, piece 5, part 5 (branch `fairway-1-0`, 17 December 2026; the rest is open in TODO.md)
+
+**Hole names are off the screen.** The owner, 17 December 2026: "when did we
+add hole names?? also there was a hole named left turn that went to the
+right. I dont think we need hole names, lets just put the course name and the
+hole number with the distances on that card." They came on 30 October 2026
+(Architect courses, phase 2; first in 0.9.10) and stood in place of the
+course's name on the hole's panel top left; piece 5 part 3 put them on the
+introduction's card. Now both say the course's name: the card is HOLE 7, the
+course, PAR 4 and the yards (hole-intro.js `introCard`); the panel the number,
+the course and the pin, par and yards (round-hud.js `holeSlab`, which no
+longer takes a `title`). "Left Turn" was a wrong word, not wrong ground:
+hole-names.js called a hole whose first leg heads left and then turns back to
+the green a left turn, which a golfer calls a dogleg right. The module is not
+imported by the game any more; it and its tests remain (TODO.md).
+**Found while looking at it:** on an upright phone the card was fitted into
+the half of the screen right of its centre, so a course's name was cut short
+("CATHEDRAL ..."); `width:max-content` (round-hud.css) lets it use the
+screen's width. Seen in pictures on a desktop and on a phone held upright and
+sideways (Redwood `overhaul`, hole 1; `tools/capture/intro.mjs --phone`); not
+seen on the iPhone itself.
+
+**The iPhone freezes for up to 0.7 s in a hole introduction's sweep** (moved
+from TODO.md). Built in d04bb201: the painter of the ground's pictures shares
+the drawn ground's copy, and in flight the near squares are painted from the
+coarse ground (renderer.js `groundBakeMeshes`, `flying`). The second phone
+test, eight introductions on the owner's iPhone: no freeze, no frame over
+115 ms after the jump to a hole, every paint 0 to 1 ms. The coarse painting
+on or off made no readable difference, so the shared copy is the likelier
+cure: an inference from one run. RESEARCH.md, *The iPhone's second test*.
+
 ## Fairway 1.0, piece 5, part 4 (branch `fairway-1-0`, moved from TODO.md 17 December 2026)
 
 **The owner picked it on the work page on 17 December 2026:** the menu's

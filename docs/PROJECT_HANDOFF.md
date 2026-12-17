@@ -518,7 +518,9 @@ Where the pieces join the shared pipeline:
   `takePathRelief`).
 - Free extras read from built holes and never in the world (so never
   fingerprinted): flags by pin band (course.js `PIN_FLAGS`, `pinBandOf`), hole
-  names (hole-names.js), the crest (crest.js).
+  names (hole-names.js; shown nowhere since 17 December 2026, the owner: "I
+  dont think we need hole names"; the module and its tests remain), the crest
+  (crest.js).
 - The houses' box routine (physics.js) -- a bridge's deck joins it as a box
   with a floor (`deck`: a ball below its underside passes; one above it a
   step ago lands on top, however far in from the edge). A ball at rest on a

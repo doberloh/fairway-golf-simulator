@@ -65,7 +65,6 @@ import {ROUND_KEYS,toolsFor,helpKeys,swingStrip,COACH_STEPS} from './keys.js';
 import {holeSlab,conditions,cameraName,leaveText,clubPanel,golferCards,keyHints,hudScale,compactScale,sheetScale,parScore,standings,xpThisRound,handicapLine,roundResult,treeWayText} from './round-hud.js';
 import {flightOnHole,treeInFlight,treeWayShown} from './flight-trees.js';
 import {leavesFor} from './leaves.js';
-import {holeNames} from './hole-names.js';
 import {crestSvg} from './crest.js';
 import {screenPalette,paletteVars} from './ui-palette.js';
 import {shotDisplay,cardPhase,cardTab,loadChoice,saveChoice,CHOICES,CHOICE_NAMES,CARD_MAIN,CARD_ROW,CARD_FADE_MS} from './shot-display.js';
@@ -4161,7 +4160,7 @@ function arriveAtHole(){
 const introSeen=new Set(),intro=createIntro();
 let introFlight=null,introHold=null,introEatClick=0,introEatKey='';
 function introCardData(){
- return introCard(holeSlab({hole:round.hole,par:holePar(course),yards:teeOn(playTees(course),round.teeOf(round.active))?.yards??course.routeLength/YARD,course:playingCourseName(),title:holeNameOf(round.hole)}));
+ return introCard(holeSlab({hole:round.hole,par:holePar(course),yards:teeOn(playTees(course),round.teeOf(round.active))?.yards??course.routeLength/YARD,course:playingCourseName()}));
 }
 function requestIntro(force=false){
  if(!course||!view||appMode==='menu')return false;
@@ -4293,16 +4292,6 @@ addEventListener('wheel',e=>{if(!intro.skippable())return;endIntro('wheel');e.pr
 // A hidden page draws no frames, so the sweep would stand still and hold a
 // computer golfer (and a room) with it: hidden, it ends.
 document.addEventListener('visibilitychange',()=>{if(document.hidden)endIntro('hidden');});
-// THE HOLE'S NAMES (architect-courses, phase 2; hole-names.js). Names are read
-// from the built holes, once a world; an endless run grows one hole at a time
-// and has none. (An Architect hole's note, said as the hole was arrived at,
-// went with the designer, 2 November 2026.)
-let namedWorld=null,courseHoleNames=[];
-function holeNameOf(hole){
- if(!world||round?.endless||rangeMode)return '';
- if(namedWorld!==world){courseHoleNames=holeNames(world.holes,settings);namedWorld=world;}
- return courseHoleNames[worldHole(hole)]||'';
-}
 function advanceHole(){
  // Online, the host moves the group to the next tee; a guest goes with it
  // when the host's round says so (onlineApply).
@@ -7510,10 +7499,8 @@ function drawRoundHud(){
  const c=clubs[$('club').value],putt=c?.code==='PT'||!!ballOnGreen;
  // The hole slab.
  const s=rangeMode?holeSlab({range:true,yards:distance()/YARD,green:rangeGreenLabel(activeGreen(course))})
-  :holeSlab({hole:round.hole,par:holePar(course),yards:teeOn(playTees(course),round.teeOf(round.active))?.yards??course.routeLength/YARD,course:playingCourseName(),pin:pinBandFor(round.hole),title:holeNameOf(round.hole)});
- // The hole's own name in place of the course's (architect-courses, phase 2);
- // the course's stays as the slab's tooltip.
- setHtml($('rhHole'),`<div class="rh-n"><span>${escape(s.number)}</span></div><div class="rh-f"><div><div class="rh-a" title="${escape(s.name)}">${escape(s.title||s.name)}${s.pin?`<i>${escape(s.pin)}</i>`:''}</div><div class="rh-b">${escape(s.line[0])}<i>/</i>${escape(s.line[1])}</div></div></div>`);
+  :holeSlab({hole:round.hole,par:holePar(course),yards:teeOn(playTees(course),round.teeOf(round.active))?.yards??course.routeLength/YARD,course:playingCourseName(),pin:pinBandFor(round.hole)});
+ setHtml($('rhHole'),`<div class="rh-n"><span>${escape(s.number)}</span></div><div class="rh-f"><div><div class="rh-a" title="${escape(s.name)}">${escape(s.name)}${s.pin?`<i>${escape(s.pin)}</i>`:''}</div><div class="rh-b">${escape(s.line[0])}<i>/</i>${escape(s.line[1])}</div></div></div>`);
  // The big map's header: the hole's line, the aim and the pin (frame c-bigmap).
  setHtml($('mapFacts'),aimViewOpen?escape([...s.line,!flight&&aimPoint?`AIM ${Math.round(aimRange/YARD)}`:'',`PIN ${Math.round(distance()/YARD)}`].filter(Boolean).join(' · ')):'');
  // THE WIND, alone at the top centre (round 13: the hole panel stands alone at

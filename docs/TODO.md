@@ -79,14 +79,23 @@ follows it on a page whose source is
   - [ ] **Part 5, the closing checks.** Begun 17 December 2026. The frame
     rate read on the owner's PC, Mac mini and iPhone: RESEARCH.md, *The
     owner's three devices*.
-    - [ ] **The iPhone freezes for up to 0.7 s in a hole introduction's
-      sweep.** Built, not yet tried on the phone: squares painted from the
-      coarse ground in flight (renderer.js `groundBakeMeshes`, `flying`).
-      The test is ready (the local `probe-p5b.js`: eight introductions, the
-      change on at odd holes and off at even ones).
-    - [ ] **A nine-hole course took 105 s to load on the iPhone** (this PC's
-      phone emulation: 13). No cause yet, and no earlier reading of it to
-      compare; the same test times each stage.
+    The iPhone's freeze in an introduction did not come back in the second
+    phone test (DONE.md, *Fairway 1.0, piece 5, part 5*).
+    - [ ] **A nine-hole course takes 81 to 105 s to load on the iPhone** (the
+      PC at Low: 8; the Mac mini: 5). Located, not fixed: three quarters of
+      it is the generator (building the ground 40 s, planting 20 s), not
+      drawing (RESEARCH.md, *The iPhone's second test*). Making generation
+      quicker is outside piece 5: the owner's to ask for.
+    - [ ] **Going to a hole took 1.4 to 1.5 s on the iPhone in the test's own
+      jump** (`lab.hole`). Not investigated: how much of that a player waits
+      walking to the next hole in a real round, and what it is made of. A
+      capture here with the processor slowed would say; an estimate.
+    - [ ] **A last whole test run and every smoke journey** on the final
+      code, before the piece is called done.
+    - [ ] **`src/hole-names.js` is shown nowhere** since 17 December 2026
+      (below). It and its tests remain, and `landscapes-complete` still asks
+      every landscape for its words: delete them together once the owner is
+      sure names stay gone.
   - **The owner's answers (the work page, 15 December 2026):**
     - Frame rate: "A: Yes, once I have picked them from the clips: level
       with the ball at rest, and the moment itself measured and reported".

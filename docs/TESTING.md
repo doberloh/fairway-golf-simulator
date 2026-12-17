@@ -1269,8 +1269,9 @@ the courses several suites share, and builds many at once on worker threads
   **Hole introductions** (piece 5 part 3): `hole-intro` holds hole-intro.js
   -- the rule (fresh, the switch, an old camera without the key, the range,
   a challenge, once per round and hole), the times (4.5 to 7 s, a par 3 no
-  more than 5, 8 s in all), the card's lines with and without a name and
-  nothing else, the state machine and its wait cap. `hole-sweep` walks the
+  more than 5, 8 s in all), the card's lines (the number, the course, par and
+  yards; a hole's own name, if one is handed in, is not shown, there or on the
+  slab: `round-hud`) and nothing else, the state machine and its wait cap. `hole-sweep` walks the
   sweep on 81 holes (three seeds each of Redwood, Classic Parkland and
   Desert Mountain): 3 m over the ground and over every crown, starting at
   the establishing pose looking down the hole, ending within 8 degrees of

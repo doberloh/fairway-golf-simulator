@@ -36780,11 +36780,75 @@ copy; and in flight the near squares are painted from the coarse ground, then
 again at full detail once the camera is down (`pickRepaint` `flying`,
 `coarse`). Over eight introductions in this PC's phone emulation the
 painter met 1 new piece with the change and 15 without (four holes each). The
-emulation does not freeze that way, so whether the iPhone is cured is not
-known until it runs there. Not taken: holding the near squares through the
+emulation does not freeze that way; the iPhone's own run is below (*The
+iPhone's second test*: no such freeze in eight introductions). Not taken: holding the near squares through the
 sweep (blurrier ground for six seconds), and smaller bands (November: the cost
 does not go with the band's size).
 
-**The iPhone's 105 s load** has no earlier reading to stand beside, and no
-cause found. Only the ground's grid, its extras and its atlas are shared out
-to workers; the rest runs on the page's own thread.
+**The iPhone's 105 s load** has no earlier reading to stand beside. Only the
+ground's grid, its extras and its atlas are shared out to workers; the rest
+runs on the page's own thread. Where the time goes: the second test, below.
+
+### The iPhone's second test (17 December 2026, 3:11 pm)
+
+The owner's iPhone (Safari, iOS 18.7, upright, 4 processors reported), a
+hooked build of commit d04bb201's game code before the fountain's foam
+(`bench/ab/5-p5a`), served by `tools/phone-probe.mjs` with the local script
+`docs/studies/fairway-1-0/probe-p5b.js`; read with `probe-p5b-read.mjs` beside
+it. Redwood `overhaul`, nine holes, the Phone tier. One run.
+
+**The load, 81 s** (the first test read 105.5 s; one run each, so neither is
+called the faster):
+
+| Stage as the loading screen names it | Seconds |
+|---|---:|
+| Before the first stage shows | 8.1 |
+| Shaping the land | 8.9 |
+| Cutting the water | 0.2 |
+| Building the ground | 40.5 |
+| Planting | 19.9 |
+| Preparing the graphics | 3.4 |
+
+The game's own record: 528,740 ground points, 3 workers, the page waited on
+them 22.8 s and 9.4 s, generation 62.0 s in all; shaders 1.4 s, first frame
+0.13 s. So three quarters of the wait is the generator making ground and
+plants, not drawing: on the PC the same course at Low is 8.2 s in all, on the
+Mac mini 5.2 s. Nothing was built for it: making generation quicker is not a
+shot's moment or an introduction, and is the owner's to ask for.
+
+**Eight introductions**, the in-flight coarse painting (`flying`) ON at holes
+1, 3, 5, 7 and OFF at 2, 4, 6, 8. Both arms share the painter's use of the
+drawn ground's own copy; only the coarse painting differs.
+
+| Hole | Coarse painting | Frames a second in the sweep | Half the frames under (ms) | 95 in 100 under (ms) | Longest frame after the jump (ms) | New pieces met | At the tee after it |
+|---|---|---:|---:|---:|---:|---:|---|
+| 1 | on | 18.3 | 45 | 79 | 87 | 0 | 29.8, worst 52 ms |
+| 2 | off | 23.1 | 36 | 68 | 78 | 4 | 30.1, worst 48 |
+| 3 | on | 22.5 | 36 | 68 | 95 | 2 | 29.8, worst 50 |
+| 4 | off | 21.9 | 37 | 72 | 115 | 6 | 29.9, worst 51 |
+| 5 | on | 22.8 | 34 | 67 | 113 | 0 | 30.1, worst 46 |
+| 6 | off | 23.4 | 36 | 63 | 83 | 1 | 29.6, worst 63 |
+| 7 | on | 22.3 | 35 | 72 | 105 | 0 | 30.0, worst 47 |
+| 8 | off | 21.8 | 38 | 72 | 94 | 3 | 29.8, worst 56 |
+
+- **The freeze did not come back.** The first test's 688 ms was a paint of
+  the 128 m square; here every paint took 0 to 1 ms of the page's time, on all
+  eight holes, and no frame after the jump passed 115 ms (the lists of long
+  frames held 20 to 37 entries each, under their limit of 80, so none was cut
+  off). The earlier build showed it six times: once in the first test and
+  five times in the watch after it.
+- **The coarse painting made no difference that can be read**: holes 3, 5, 7
+  against 2, 4, 6, 8 are 22.5 against 22.6 frames a second, 69 against 69 ms
+  at the 95th, though it met 2 new pieces against 14. What both arms share,
+  the painter using the drawn ground's copy, is the likelier cure. **An
+  inference from one run**, with nothing run on the phone with that part
+  taken out. The coarse painting is kept: it does no harm that was measured.
+- **The first entry on every hole, 1.4 to 1.7 s ending 0.03 to 0.11 s after
+  timing began, is not the freeze.** It began before the timing did: it holds
+  the test's own jump to the hole (`lab.hole`), and on hole 1 the end of the
+  load. **Not investigated:** how much of it a player waits when walking to
+  the next hole in a real round, and what it is made of.
+- **The sweep runs at about 22 frames a second against 30 at the tee** (the
+  first test: 20 against 29). Frames of 60 to 87 ms come all through it with
+  nothing painted, so it is the drawing from the high camera, not the
+  painter.

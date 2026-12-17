@@ -66,15 +66,17 @@ export function introTimes(lengthM, par = 4) {
 export const introCardUp = (elapsed, sweep) => elapsed < sweep * INTRO.cardShare;
 
 // The card's lines, from what the top-left hole slab shows (round-hud.js
-// `holeSlab`): "HOLE 7", the hole's own name when there is one, "PAR 4", and
-// the yards from the tee of the golfer who is up. Nothing else.
+// `holeSlab`): "HOLE 7", the course's name, "PAR 4", and the yards from the tee
+// of the golfer who is up. Nothing else. (A hole had a name of its own here and
+// on the slab until 17 December 2026; the owner: "I dont think we need hole
+// names".)
 export function introCard(slab = {}) {
  const number = String(slab.number ?? '').trim();
  const par = (slab.line || [])[0] || '';
  const yards = (slab.line || [])[1] || '';
  return {
   hole: number ? `HOLE ${number}` : '',
-  name: slab.title ? String(slab.title) : '',
+  name: number && slab.name ? String(slab.name) : '',
   par: String(par),
   yards: String(yards),
  };
