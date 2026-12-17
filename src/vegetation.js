@@ -419,9 +419,12 @@ export function addVegetation(view){
   last.copy(view.camera.position);lastLook.copy(look);
   // Trees between the play camera and what it looks at go too -- not in free
   // flight or the overview, where trees are the view -- and so does anything
-  // else in the way (`viewBlockers`). The main menu's circling camera clears
-  // them too (`view.orbiting`, main.js): it sat inside a fir that filled the
-  // frame (audit 2).
+  // else in the way (`viewBlockers`). The main menu's circle cleared them too
+  // (it sat inside a fir that filled the frame, audit 2); since piece 5, part
+  // 4 the menu makes a pass that clears every crown by its own path, so its
+  // trees are drawn whole as in free flight (the owner: "nothing cleared").
+  // Only the old circle, put back for the frame measurement
+  // (lab.menuPass({circle}), `view.circleClears`), still clears its line.
   // ONLY WHAT CAN BE IN THE PICTURE, AND HOW (Fairway 1.0, 30 November 2026;
   // the owner: "Trees off camera are also disappearing with their shadows"):
   // camera-tours.js `viewClearing`, by the picture's own width, says 'inside'
@@ -429,7 +432,7 @@ export function addVegetation(view){
   // looked at); a tree behind the camera or outside the picture is left alone.
   // The answer is a level for the cull (instance-cull.js SEE_LEVEL): a tree
   // is drawn see-through at it, its shadow whole; 1 is the default, the line's.
-  const clearView=(mode&&mode!=='free'&&mode!=='overview')||!!view.orbiting;
+  const clearView=(mode&&mode!=='free'&&mode!=='overview')||!!view.circleClears;
   const halfTan=viewHalfTan(view.camera.fov,view.camera.aspect),ball=view.ball?.visible?view.ball.position:null;
   const level=t=>{const how=viewClearing(view.camera.position,look,ball,t,halfTan,clearView);return how==='inside'?SEE_LEVEL.inside:how?1:0;};
   // ONLY THE TREES THAT COULD BE IN THE WAY (the frame-rate goal, 9 November
@@ -2095,7 +2098,7 @@ function addNearbyGrass(view){
    if(shown)c.set(b.position.x,b.position.y,b.position.z,lane?1:0);else c.set(1e6,0,1e6,0);
    // The ring's centre: the ball in play, else the camera, sliding between
    // (floor.js FOCUS). A play camera's only: not free flight, the overview or
-   // the menu's circling camera; held on the ball out to FOCUS.leave.
+   // the menu's camera (`orbiting`); held on the ball out to FOCUS.leave.
    const play=mode!=='free'&&mode!=='overview'&&!view.orbiting;
    const f=view.floorFocus.value,t=focusTarget(p,b?.position??p,{shown,tracking:!!view.trackingBall,play,onBall:focusOnBall}),n=focusStep({x:f.x,z:f.y},t);f.set(n.x,n.z);focusOnBall=t.onBall;
    // THE PAINT MOVED (a Graphics cue, the colour lab, the sun turned): every

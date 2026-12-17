@@ -42,6 +42,23 @@
 //                               lab.intro is timed at the SAME eye and look, read
 //                               first from the build that has it (see INTRO below)
 //                               and set with lab.camera. The label ends `-intro<at>`.
+//   ... --spots menu --menu-a circle:0 --menu-b at:0.5
+//                               THE MENU'S CAMERA (piece 5, part 4): on a build with
+//                               lab.menuPass the menu spots (menu, lobby, courses,
+//                               studio) are timed with the menu's pass frozen, at
+//                               0.5 of its length unless the arm's spec says
+//                               otherwise: at:<0 to 1> (the pass) or
+//                               circle:<degrees> (the OLD turning circle, on the
+//                               same build). The same build as A and B compares the
+//                               circle against the pass. A spec for a build without
+//                               the hook is an error; without a spec such a build is
+//                               timed on its own moving camera, as before. The label
+//                               ends `-menuA-<spec>-menuB-<spec>` for the specs given.
+//                               `--menu-biome redwood` grows the menu's hole on that
+//                               landscape and --seed first (lab.menuBackdrop).
+//                               `--spots menu` alone times only the main menu (no
+//                               course is loaded, so the software-renderer check,
+//                               which runs after a load, is not made).
 //
 // THE INTRODUCTION IS LEFT ON here, unlike the other tools that start a
 // round (16 December 2026). Every ordinary spot sets its camera after the
@@ -80,6 +97,7 @@ import {DEVICES, gpuScale, cpuThrottle} from './devices.mjs';
 import {diffPng} from './png-diff.mjs';
 import {nativeSpot} from './capture/native-spot.mjs';
 import {execFile} from 'node:child_process';
+import {MENU_PASS_AT, parseMenuPose, menuPoseText, hasMenuPass, holdMenuPass, menuFadeShown, menuFadeClear, menuBackdrop} from './menu-pass-hold.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1'), '..');
 const argv = process.argv.slice(2);
@@ -99,7 +117,12 @@ const HOMES = flag('homes', null), SHOTS = !!flag('shots', false);
 const INTRO_ARG = flag('intro', null);
 if (INTRO_ARG === true || (INTRO_ARG != null && !(Number(INTRO_ARG) >= 0 && Number(INTRO_ARG) <= 1))) throw Error('--intro needs a share of the sweep from 0 to 1, e.g. --intro 0.5');
 const INTRO = INTRO_ARG == null ? null : Number(INTRO_ARG);
-const LABEL = (l => INTRO == null || l.includes(`intro${INTRO}`) ? l : `${l}-intro${INTRO}`)(String(flag('label', new Date().toISOString().replace(/[:.]/g, '-'))));
+// --menu-a / --menu-b <spec> (piece 5, part 4): the menu's camera per arm,
+// at:<fraction> or circle:<degrees> (see MENU below).
+const MENU_SPEC = {A: parseMenuPose(flag('menu-a', null), '--menu-a'), B: parseMenuPose(flag('menu-b', null), '--menu-b')};
+const MENU_TAG = ['A', 'B'].filter(k => MENU_SPEC[k]).map(k => `-menu${k}-${menuPoseText(MENU_SPEC[k])}`).join('');
+const LABEL = (l => (MENU_TAG && !l.includes(MENU_TAG) ? l + MENU_TAG : l))((l => INTRO == null || l.includes(`intro${INTRO}`) ? l : `${l}-intro${INTRO}`)(String(flag('label', new Date().toISOString().replace(/[:.]/g, '-')))));
+const MENU_BIOME = flag('menu-biome', null);
 const PREFS = JSON.parse(flag('prefs', '{}'));
 // `--round '{"players":[...],"mode":"stroke","tee":"blue","shortTees":true}'`: the round's own
 // rules, handed to lab.course as its group (the par 3 tees' markers are drawn only for a round
@@ -188,6 +211,21 @@ for (const s of spotNames) if (!SPOTS[s]) throw Error(`No spot ${s}; one of ${Ob
 // The menus are measured before any course is out, over a backdrop that
 // borrows its own hour: --hour cannot reach them.
 if (HOUR != null && spotNames.some(n => 'menu' in SPOTS[n])) throw Error('--hour applies to a course; the menu spots (menu, lobby, courses, studio) show the backdrop at its own hour');
+// THE MENU'S CAMERA (piece 5, part 4). The menu's camera used to turn on a
+// steady circle; it now makes a slow pass along the hole and loops through a
+// fade to dark (#menuFade), so a menu spot timed "now" would be timed wherever
+// the pass happened to be, or in the fade. On a build with lab.menuPass every
+// menu spot is timed with the pass FROZEN (tools/menu-pass-hold.mjs): at
+// MENU_PASS_AT (0.5) of its length, or at the arm's --menu-a / --menu-b spec
+// -- `at:<0 to 1>` on the pass, or `circle:<degrees>` on the OLD circle, which
+// the hook keeps for exactly this, so one build can be given as A and B and
+// read both ways. The pose is set once before the menu spots and the state
+// read back (`eye`, `look`) before each spot is timed; the eye must not move
+// over the timed frames, and no spot is timed while #menuFade shows at all.
+// A build without the hook: a spec for it is an error; without one it is
+// timed on its own moving camera, as every build was before (results say so).
+if ((MENU_SPEC.A || MENU_SPEC.B) && !spotNames.some(n => 'menu' in SPOTS[n])) throw Error('--menu-a / --menu-b set the menu\'s camera: give a menu spot too (--spots menu, or lobby, courses, studio)');
+if (MENU_SPEC.B && !B) throw Error('--menu-b with no --b build');
 
 // THE SHOT'S MOMENT, ON SCREEN WHILE IT IS TIMED (Fairway 1.0, piece 5, part 1:
 // the sand blast, a ball landing in sand, the splash). The moment is fired
@@ -532,10 +570,37 @@ async function measureBuild(file, tag, round, {posesOnly = false} = {}) {
     if (m?.has && !m.drawn) throw Error(`--moment ${MOMENT}: this build has lab.moment, but none of its ${m.fired} firings at ${name} drew anything${m.error ? ` (${m.error})` : ''}`);
    }
   };
-  for (const name of spotNames.filter(n => 'menu' in SPOTS[n])) {
+  const menuSpots = spotNames.filter(n => 'menu' in SPOTS[n]);
+  // The menu's camera held (THE MENU'S CAMERA, above), once, before the spots.
+  if (menuSpots.length) {
+   const spec = MENU_SPEC[tag];
+   if (await hasMenuPass(page)) {
+    const pose = spec ?? {at: MENU_PASS_AT};
+    // --menu-biome: the menu's hole grown on that landscape (and --seed).
+    const grown = MENU_BIOME ? await menuBackdrop(page, {biome: MENU_BIOME, seed: SEED}) : null;
+    if (MENU_BIOME && grown?.biome !== MENU_BIOME) throw Error(`--menu-biome ${MENU_BIOME}: the menu shows ${grown?.biome ?? 'nothing (no lab.menuBackdrop)'}`);
+    const held = await holdMenuPass(page, pose);
+    out.menuPass = {by: 'lab.menuPass', biome: held.biome ?? null, seed: held.seed ?? null, pose, given: !!spec, held: {t: held.t, duration: held.duration, circle: held.circle ?? null, eye: held.eye, look: held.look, notes: held.notes}, spots: {}};
+    if (held.notes.length) console.log(`\n  ${tag}: the menu's camera held, but ${held.notes.join('; ')}`);
+   } else if (spec) throw Error(`--menu-${tag.toLowerCase()} ${menuPoseText(spec)}: ${path.basename(path.dirname(file))}/${path.basename(file)} has no lab.menuPass (a build from before piece 5, part 4), so its menu camera cannot be put there`);
+   else out.menuPass = {by: null, pose: null, note: 'no lab.menuPass: the build\'s own moving camera, timed wherever it was'};
+  }
+  for (const name of menuSpots) {
    const id = SPOTS[name].menu;
    if (id) await page.evaluate(i => document.getElementById(i).click(), id);
+   // Nothing of the fade on screen while a spot is timed; the held pose read
+   // back here (a sheet opened over the menu must not have moved it).
+   const fade = await menuFadeClear(page);
+   if (fade > 0) throw Error(`${name}: #menuFade still showing (opacity ${fade}) after 5 s: not timed in the fade`);
+   const before = out.menuPass?.by ? await page.evaluate(() => window.lab.menuPassState()) : null;
    await measure(name);
+   if (before) {
+    const after = await page.evaluate(() => window.lab.menuPassState()), fadeAfter = await menuFadeShown(page);
+    const moved = before.eye && after.eye ? Math.hypot(before.eye.x - after.eye.x, before.eye.y - after.eye.y, before.eye.z - after.eye.z) : NaN;
+    out.menuPass.spots[name] = {t: before.t, eye: before.eye, look: before.look, circle: before.circle ?? null, movedWhileTimed: Number.isFinite(moved) ? +moved.toFixed(3) : null, fadeAfter};
+    if (!(moved <= .01)) throw Error(`${name}: the menu's camera moved ${Number.isFinite(moved) ? moved.toFixed(2) + ' m' : '(no eye read)'} while it was timed: not held`);
+    if (fadeAfter > 0) throw Error(`${name}: #menuFade came up (opacity ${fadeAfter}) while it was timed`);
+   }
    for (let i = 0; i < 4 && await page.evaluate(() => document.getElementById('mainMenu').hidden); i++) { await page.keyboard.press('Escape'); await frames(page, 10); }
   }
   if (spotNames.every(n => 'menu' in SPOTS[n])) { out.errors = errors; return out; }
@@ -662,11 +727,12 @@ try {
   console.log(spotNames.map(n => `${n} ${r[n].median?.toFixed(2)}/${r[n].gpuMedian?.toFixed(2)}` + (r[n].card ? ` @${Math.round(r[n].card.clock)} MHz ${Math.round(r[n].card.watts)} W ${Math.round(r[n].card.busy)}%` : '')).join('  ') + (r.errors.length ? `  ERRORS ${r.errors.length}` : '')
    + (MOMENT != null ? (r[spotNames[0]].moment?.has ? `  ${MOMENT} fired ${spotNames.reduce((t, n) => t + r[n].moment.fired, 0)}x` : r[spotNames[0]].moment?.absent ? `  NO ${MOMENT} in this build: nothing fired` : '  NO lab.moment: nothing fired') : '')
    + (MARKS != null ? (r[spotNames[0]].marks?.has ? `  marks ${JSON.stringify(r[spotNames[0]].marks.counts ?? r[spotNames[0]].marks.laid)}` : '  NO lab.layMarks: none laid') : '')
-   + (INTRO != null ? `  intro ${INTRO} by ${r.intro?.[spotNames[0]]?.by}` : ''));
+   + (INTRO != null ? `  intro ${INTRO} by ${r.intro?.[spotNames[0]]?.by}` : '')
+   + (r.menuPass ? (r.menuPass.by ? `  menu held ${menuPoseText(r.menuPass.pose)}` : '  menu NOT held (no lab.menuPass)') : ''));
  }
 } catch (e) { failed = String(e.message).split('\n')[0]; console.log(`FAILED ${failed}`); }
 const after = (() => { try { return readCard(); } catch { return null; } })();
-logRun({goal, run: gate.run, tool: 'frame-ab', label: LABEL, tier: TIER, device: flag('device', 'desktop'), spots: spotNames, ...(PACED ? {paced: true} : {}), ...(HOUR != null ? {hour: HOUR} : {}), ...(MOMENT != null ? {moment: MOMENT} : {}), ...(MARKS != null ? {marks: Number(MARKS)} : {}), ...(INTRO != null ? {intro: INTRO} : {}),
+logRun({goal, run: gate.run, tool: 'frame-ab', label: LABEL, tier: TIER, device: flag('device', 'desktop'), spots: spotNames, ...(PACED ? {paced: true} : {}), ...(HOUR != null ? {hour: HOUR} : {}), ...(MOMENT != null ? {moment: MOMENT} : {}), ...(MARKS != null ? {marks: Number(MARKS)} : {}), ...(INTRO != null ? {intro: INTRO} : {}), ...(MENU_SPEC.A || MENU_SPEC.B ? {menu: {A: MENU_SPEC.A && menuPoseText(MENU_SPEC.A), B: MENU_SPEC.B && menuPoseText(MENU_SPEC.B)}} : {}),
  a: A, b: B, before: {util: gate.util, temp: gate.temp}, after, seconds: Math.round((Date.now() - started) / 1000), failed});
 if (failed) process.exit(1);
 
@@ -691,6 +757,15 @@ if (INTRO != null) {
   console.log(`  intro ${tag} (${path.basename(path.dirname(file))}/${path.basename(file)}): ` + (by.length === 1 && by[0] === 'lab.intro' ? 'the introduction itself (lab.intro), the card up'
    : by.length === 1 && by[0] === 'lab.camera' ? 'NO lab.intro: the free camera at the same eye and look (lab.camera), no card' : `MIXED: ${by.join(', ')}`));
  }
+}
+// The menu's camera: where each build's was while its menu spots were timed.
+if (spotNames.some(n => 'menu' in SPOTS[n])) for (const [tag, file] of builds) {
+ const ms = results[tag].map(r => r.menuPass).filter(Boolean);
+ const by = [...new Set(ms.map(m => m.by ? menuPoseText(m.pose) : 'none'))];
+ const eye = ms.find(m => m.by)?.held?.eye;
+ console.log(`  menu ${tag} (${path.basename(path.dirname(file))}/${path.basename(file)}): ` + (by.length === 1 && by[0] === 'none' ? 'NO lab.menuPass: timed on the build\'s own moving camera, wherever it was'
+  : by.length === 1 ? `the menu's camera held by lab.menuPass at ${by[0]}${MENU_SPEC[tag] ? '' : ' (the default)'}${eye ? `, eye ${['x', 'y', 'z'].map(k => eye[k].toFixed(1)).join(',')}` : ''}` : `MIXED: ${by.join(', ')}`)
+  + ([...new Set(ms.flatMap(m => m.held?.notes ?? []))].length ? `; NOTE ${[...new Set(ms.flatMap(m => m.held?.notes ?? []))].join('; ')}` : ''));
 }
 // --marks: what each build had laid while it was timed.
 if (MARKS != null) for (const [tag, file] of builds) {
@@ -773,5 +848,5 @@ if (errs.length) console.log(`\n  page errors: ${[...new Set(errs)].slice(0, 5).
 fs.mkdirSync(OUT, {recursive: true});
 fs.writeFileSync(path.join(OUT, `${LABEL}.json`), JSON.stringify({label: LABEL, tier: TIER, device: DEVICE, biome: BIOME, seed: SEED,
  // hour: null is the round's own clock (12:00, running in real time).
- a: A, b: B, ...(PACED ? {paced: true} : {}), ...(MOMENT != null ? {moment: MOMENT} : {}), ...(MARKS != null ? {marks: Number(MARKS)} : {}), ...(INTRO != null ? {intro: INTRO, introPoses: poses, introPosesFrom: posesFrom} : {}), hour: HOUR, ...(HOUR != null && !Number.isFinite(Number(HOUR_ARG)) ? {hourName: String(HOUR_ARG)} : {}), summary, results}, null, 1));
+ a: A, b: B, ...(PACED ? {paced: true} : {}), ...(MOMENT != null ? {moment: MOMENT} : {}), ...(MARKS != null ? {marks: Number(MARKS)} : {}), ...(INTRO != null ? {intro: INTRO, introPoses: poses, introPosesFrom: posesFrom} : {}), ...(MENU_SPEC.A || MENU_SPEC.B ? {menuSpecs: {A: MENU_SPEC.A, B: MENU_SPEC.B}} : {}), hour: HOUR, ...(HOUR != null && !Number.isFinite(Number(HOUR_ARG)) ? {hourName: String(HOUR_ARG)} : {}), summary, results}, null, 1));
 console.log(`\n  ${((Date.now() - started) / 1000).toFixed(0)} s on the card; saved bench/ab/${LABEL}.json`);

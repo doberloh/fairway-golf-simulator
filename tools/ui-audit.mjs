@@ -45,6 +45,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {audit, explained, SOFT, RULES} from './ui-audit-rules.mjs';
 import {TEXT_SIZE, maxTextSize} from '../src/ui-scale.js';
+import {holdMenuPass, MENU_PASS_AT} from './menu-pass-hold.mjs';
 
 const argv = process.argv.slice(2);
 const opt = n => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : null; };
@@ -446,6 +447,9 @@ async function openAt(size) {
  await page.addInitScript(() => { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 3, main: 'pa', profiles: [{id: 'pa', name: 'Alex', created: Date.now(), xp: 9400, counters: {}, bests: {}, rounds: []}]})); });
  await page.goto(pathToFileURL(GAME).href);
  await page.waitForFunction(() => window.lab && !document.getElementById('mainMenu').hidden && !document.getElementById('splash'), null, {timeout: 120000});
+ // The menu's camera held half way along its pass (piece 5, part 4), so no
+ // picture lands in its fade; a no-op on a build without lab.menuPass.
+ await holdMenuPass(page, {at: MENU_PASS_AT}, {timeout: 30000});
  await hold(page, 800);
  return page;
 }

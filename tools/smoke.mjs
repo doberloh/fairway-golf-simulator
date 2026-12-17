@@ -68,6 +68,7 @@ import {startRelay} from '../relay/node-relay.mjs';
 import {createLink} from '../src/online/link.js';
 import {GuestSession} from '../src/online/session.js';
 import {readRoomCode} from '../src/online/room-code.js';
+import {menuFadeClear} from './menu-pass-hold.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist', 'index.html');
@@ -606,6 +607,11 @@ function layoutHealth() {
 class JourneyFailed extends Error {
  constructor(step, problem) { super(`${step}: ${problem}`); this.step = step; }
 }
+// A JOURNEY THAT CANNOT RUN ON THIS BUILD, said so (piece 5, part 4): thrown
+// from `run` when the build lacks what the journey drives (`flyover` on a
+// build from before lab.flyoverState). Reported as skipped, with the reason,
+// never as passed or failed.
+class JourneySkipped extends Error {}
 
 // AIMING BY TOUCH: the aim pad, the big map and two-finger zoom, and a thumb's
 // worth of target on every control a round needs. Shared by both phone
@@ -1008,6 +1014,15 @@ const JOURNEYS = [
    // be told from a slow course without it (16 October 2026).
    const where = await whereAmI(t.page);
    console.log(`       (on ${where.course ?? '?'} · seed ${where.seed ?? '?'})`);
+   // THE MENU'S FADE STAYS IN THE MENU (piece 5, part 4): its camera loops
+   // through a fade to dark (#menuFade), and Endless adopts the menu's hole
+   // with no loading screen, so a press that lands in the fade must not carry
+   // the dark into the round. Where the pass was at the press is chance: this
+   // catches it when it lands there. Nothing to see on a build without the fade.
+   await t.step('no menu fade over the round', async () => {
+    const fade = await menuFadeClear(t.page, {timeout: 3000 * SLOW});
+    if (fade > 0) throw new Error(`#menuFade is still over the round at opacity ${fade}`);
+   });
    await t.step('change club with Q and E', async () => {
     const before = await t.page.inputValue('#club');
     await t.key('KeyE'); await t.key('KeyE'); await t.key('KeyQ');
@@ -3441,6 +3456,101 @@ const JOURNEYS = [
    });
   },
  },
+ // THE FLYOVER OPENS WITH THE SWEEP (piece 5, part 4). The pause list's
+ // Flyover row (not V, which is free flight) flies the hole's sweep from tee
+ // to green, then spirals out from the green into the old circle, then
+ // circles. Read with lab.flyoverState(): sweep, join, circle, in that order,
+ // its clock rising and no phase skipped, in real time (about 6 s of sweep and
+ // 22 s of join, so the waits are those plus a margin). A swing is refused
+ // while it flies -- the player asked for it, so shots wait, as before part 4
+ // (lab.state().canSwing, and the Swing button pressed where it shows: no
+ // pad, no ball). Escape brings the camera back to the ball, and a shot is then
+ // played. The introduction is off, as in every journey not about it. A build
+ // without lab.flyoverState skips the journey and says so (JourneySkipped).
+ {
+  name: 'flyover',
+  what: 'the Tools tab\'s Hole flyover: the sweep, the spiral out and the circle in that order; a swing refused while it flies; Escape back to the ball, then a shot',
+  // Its clock advances by capped frames: minutes long on the software renderer.
+  gpuOnly: true,
+  async run(t) {
+   const fly = () => t.page.evaluate(() => window.lab.flyoverState());
+   await menuReady(t);
+   if (!await t.page.evaluate(() => typeof window.lab?.flyoverState === 'function')) throw new JourneySkipped('this build has no lab.flyoverState (a build from before piece 5, part 4)');
+   await t.step('Endless → Start an endless run', async () => {
+    await fromMenu(t, 'Endless');
+    await t.pressToPlay('Start an endless run');
+    await t.page.evaluate(() => { const f = document.getElementById('forecastCard'); if (f && !f.hidden) f.click(); });
+    await t.until(() => t.page.evaluate(() => window.lab.state().canSwing), 'the first tee, ready to swing', 15 * SLOW);
+   });
+   // The phases seen, in order, and the last reading. `sweepSeconds` and
+   // `joinSeconds` from the game once it answers; the brief's 6 and 22 till then.
+   const seen = [], order = ['sweep', 'join', 'circle'];
+   let last = null, S = 6, J = 22;
+   const watch = async (done, what, seconds) => {
+    const end = Date.now() + seconds * 1000;
+    for (;;) {
+     const s = await fly();
+     if (!s.on) throw new Error(`the Flyover stopped by itself${last ? ` after the ${last.phase} at t ${Number(last.t).toFixed(2)}` : ''} (phases seen: ${seen.join(' → ') || 'none'})`);
+     if (last && s.t < last.t - 1e-6) throw new Error(`its clock went back, from ${last.t} to ${s.t}`);
+     if (seen.at(-1) !== s.phase) seen.push(s.phase);
+     if (Number.isFinite(s.sweepSeconds)) S = s.sweepSeconds;
+     if (Number.isFinite(s.joinSeconds)) J = s.joinSeconds;
+     last = s;
+     if (done(s)) return s;
+     if (Date.now() > end) throw new Error(`waited ${seconds} s for ${what} (now the ${s.phase} at t ${Number(s.t).toFixed(2)}; phases seen: ${seen.join(' → ')})`);
+     await t.page.waitForTimeout(150);
+    }
+   };
+   const inOrder = () => { if (!seen.every((p, i) => p === order[i])) throw new Error(`the phases came ${seen.join(' → ')}, not sweep → join → circle`); };
+   await t.step('the Tools tab\'s Hole flyover starts it, on the sweep', async () => {
+    await t.tool('holeFlyover');
+    await t.until(async () => (await fly()).on, 'the Flyover to start', 5 * SLOW);
+    if (await t.page.evaluate(() => document.getElementById('toolsTray')?.hidden === false)) throw new Error('the Tools window stayed open over the Flyover');
+    const s = await watch(() => true, 'a reading', 1);
+    if (s.phase !== 'sweep') throw new Error(`it opened on the ${s.phase}, not the sweep (t ${s.t})`);
+   });
+   await t.step('the sweep runs on into the join, its clock rising', async () => {
+    const from = last.t;
+    await watch(s => s.phase !== 'sweep', 'the sweep to end', (S + 15) * SLOW);
+    inOrder();
+    if (!(last.t > from)) throw new Error(`the clock stood still (${from} then ${last.t})`);
+   });
+   await t.step('a swing is refused while it flies', async () => {
+    const s = await t.page.evaluate(() => ({canSwing: window.lab.state().canSwing, button: !!document.getElementById('shotButton')?.checkVisibility()}));
+    if (s.canSwing) throw new Error('the game would take a swing during the Flyover (lab.state().canSwing)');
+    // As a player tries: the Swing button, where it shows.
+    if (s.button) await t.page.click('#shotButton', {timeout: 2000 * SLOW}).catch(() => {});
+    await t.page.waitForTimeout(400);
+    const after = await t.page.evaluate(() => ({pad: document.getElementById('swingPad')?.hidden === false, inFlight: window.lab.state().inFlight, on: window.lab.flyoverState().on}));
+    if (after.pad) throw new Error('the swing pad opened during the Flyover');
+    if (after.inFlight) throw new Error('a ball is in the air during the Flyover');
+    if (!after.on) throw new Error('pressing Swing ended the Flyover');
+    console.log(`       (no swing taken; ${s.button ? 'the Swing button pressed: no pad' : 'no Swing button on screen'})`);
+   });
+   await t.step('the join runs on into the circle, no phase skipped', async () => {
+    await watch(s => s.phase === 'circle', 'the circle', (J + 20) * SLOW);
+    inOrder();
+    const from = last.t;
+    await t.page.waitForTimeout(600);
+    await watch(() => true, 'a reading', 1);
+    if (!(last.t > from)) throw new Error(`the clock stood still in the circle (${from} then ${last.t})`);
+    if (seen.join() !== order.join()) throw new Error(`the phases came ${seen.join(' → ')}`);
+    console.log(`       (sweep ${Number(S).toFixed(1)} s, join ${Number(J).toFixed(1)} s; ${seen.join(' → ')}; now t ${Number(last.t).toFixed(1)} of ${Number(last.duration).toFixed(1)})`);
+   });
+   await t.step('Escape ends it and the camera comes back to the ball', async () => {
+    await t.key('Escape');
+    await t.until(async () => !(await fly()).on, 'the Flyover to end', 3 * SLOW);
+    if (await t.paused()) throw new Error('Escape opened the pause list instead of only ending the Flyover');
+    await t.until(() => t.page.evaluate(() => window.lab.state().canSwing), 'a swing to be possible again', 10 * SLOW);
+    // The camera's distance from the ball, where the build reports it (part 3's introState).
+    let near = null;
+    await t.until(async () => { near = await t.page.evaluate(() => window.lab.introState?.().fromBall ?? null); return near == null || near < 60; }, 'the camera back at the ball', 10 * SLOW)
+     .catch(e => { throw new Error(`${e.message} (${near} m from it)`); });
+    if (near != null) console.log(`       (the camera ${near.toFixed(1)} m from the ball)`);
+   });
+   await t.step('and a shot is played', () => t.shot());
+  },
+ },
  // A LAUNCH MONITOR FROM A PHONE, the way it actually works: the game loaded
  // FROM the bridge over the home network (plain http -- a secure hosted copy
  // cannot reach the bridge at all; RESEARCH.md has why), on a phone's screen.
@@ -5491,7 +5601,7 @@ for (const journey of chosen) {
  const trip = new Trip(page, journey.name, home);
  trip.bridgePorts = bridgePorts;
  const t0 = Date.now();
- let failure = null;
+ let failure = null, skipped = null;
  try {
   // A journey may set the page up BEFORE it loads. WebSocket routing has to
   // be: Playwright patches the page's WebSocket as the document starts, so a
@@ -5500,7 +5610,11 @@ for (const journey of chosen) {
   await page.goto(home, {waitUntil: 'load'});
   await journey.run(trip);
  } catch (e) {
-  failure = e;
+  if (e instanceof JourneySkipped) skipped = e.message;
+  else failure = e;
+ }
+ if (failure) {
+  const e = failure;
   fs.mkdirSync(SHOTS, {recursive: true});
   const shot = path.join(SHOTS, `${journey.name}.png`);
   await page.screenshot({path: shot}).catch(() => {});
@@ -5517,8 +5631,8 @@ for (const journey of chosen) {
   for (const extra of trip.steps.at(-1)?.extra ?? []) console.log(`       also: ${extra}`);
  }
  const seconds = (Date.now() - t0) / 1000;
- results.push({name: journey.name, ok: !failure, seconds});
- console.log(`   ${failure ? 'FAILED' : 'passed'} in ${seconds.toFixed(1)}s\n`);
+ results.push({name: journey.name, ok: !failure, seconds, skipped});
+ console.log(`   ${failure ? 'FAILED' : skipped ? `skipped: ${skipped}` : 'passed'} in ${seconds.toFixed(1)}s\n`);
  await context.close();
  // The local server goes with its journey: nothing is left listening.
  if (server) await new Promise(done => server.close(done));
@@ -5529,6 +5643,8 @@ await guestBrowser?.close();
 
 const failed = results.filter(r => !r.ok);
 const total = ((Date.now() - started) / 1000).toFixed(0);
-console.log(`${results.length - failed.length} of ${results.length} journeys passed in ${total}s` +
+const skippedOnes = results.filter(r => r.skipped);
+console.log(`${results.length - failed.length - skippedOnes.length} of ${results.length} journeys passed in ${total}s` +
+ (skippedOnes.length ? ` · skipped on this build: ${skippedOnes.map(r => r.name).join(', ')}` : '') +
  (failed.length ? ` · FAILED: ${failed.map(r => r.name).join(', ')}` : ''));
 process.exit(failed.length ? 1 : 0);

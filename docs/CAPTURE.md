@@ -17,7 +17,7 @@ week).
 
 ## The scripts
 
-All of them except `contact-sheet.mjs`, `compare-rounds.mjs`, `overhaul-showcase.mjs`, `frame-grab.mjs`, `motion.mjs`, `moments.mjs` and `intro.mjs` need the capture
+All of them except `contact-sheet.mjs`, `compare-rounds.mjs`, `overhaul-showcase.mjs`, `frame-grab.mjs`, `motion.mjs`, `moments.mjs`, `intro.mjs` and `menu-pass.mjs` need the capture
 build first: `node tools/capture/build-hooked.mjs` writes
 `bench/shots/dist-exp/index.html`, the real game plus three handles the scripts
 drive it through (`__view`, `__takeShot`, `__play`), added while bundling so
@@ -48,6 +48,7 @@ tables, for `landscape-models.mjs`. Rebuild it after any change to the game.
 | `landscape-models.mjs [biome…] [--label r1] [--season summer]` | **Every model a landscape draws, one picture each** (the status page, 8 November 2026: "a picture of every model from each landscape ... grass, bushes, flowers, textures"): its nine on seed FAIRWAY in the afternoon; the course's own trees taken away and one of every species and every model it is drawn from stood alone on the fairways at the course's median size for that species, framed from its measured box with the sun behind the camera; then a look down at every surface and ground type, the long grass at eye height, the largest rock and each building. The camera-clearing of near plants is switched off, or a portrait taken close loses its plant. `bench/shots/landscape-models/<label>/<biome>/` with `index.json`; one landscape is about four minutes (Redwood Coast, 35 pictures, about eight) | 900x900 at Ultra, JPEG |
 | `moments.mjs --build <index.html> [--name n] [--out dir] [--clips] [--only hook,far,real,conditions,turf,turf-real,marks,cup] [--cups putt-1.5m,putt-6m,putt-5m,putt-5m-miss,putt-5m-long,chip-stick-in] [--long-reach 9] [--putts-from <json>] [--chip-by pad] [--biome redwood --seed overhaul --hole 1] [--tier ultra]` | **The shot's moments** (Fairway 1.0, piece 5, parts 1 and 2, 15 December 2026). Part 2's additions are under *The shot's moments, part 2* below; the FAR view replaced the old PLAY view described here (see there). Part 1: **Needs no capture build**: it drives `window.lab` and the page as a player does, so it runs on `dist/index.html` and on frozen copies (`bench/ab/5-before/`); a build without `lab.moment` is said so and gives the "before" (same views and times, nothing fired). The course: redwood, seed overhaul, hole 1, found in Node from the generator (the nearest greenside bunker with sand 1.5 m round its middle; a pond in play with water 3 m round, the spot moved from its middle toward the tee because the pond holds a fountain), then checked in the game (the pin where the generator put it, and Sim drop's own reading of the ground at both spots, "sand" and "water"); a build whose course differs stops. It writes (1) strips by the hook: sand blast and landing in sand in the bunker, splash on the pond, CLOSE (8 m toward the tee, 2.5 m up) and FAR (on the hole's line of play, up to 120 m back, 3 m up, nearer until it sees the spot: below), frames 0.05, 0.15, 0.3, 0.5, 0.8, 1.2 and 2.0 s after firing, at the afternoon hour frozen; (2) two real shots from the game's player camera: the ball dropped in the bunker with Sim drop and struck with the sand wedge on the swing pad (frames from the strike, 0 to 2 s), and a tee shot aimed by a click on the map at the pond (frames 0.3 s before to 2 s after the landing; a miss is struck again up to three times, harder or softer by how far it went, and a last miss is named `-MISSED`); (3) the splash and blast CLOSE strips at floodlit night (22:00, `lab.floodlights(true)`) and at dawn in the morning mist (there is no fog weather; the mist is the game's fog); (4) `--clips`, each real shot again as a 5 s 1280x720 30 fps WebM (`record.mjs recordPage`, checked to play). Time is `record.mjs`'s stepped clock, started the frame a shot shows in flight, so "0 s" is the strike plus at most one frame. File names: `<biome>-<seed>-h<hole>-<view>-<kind>-<name>-strip.jpg`, frames under `frames/<strip>/`; out `bench/shots/p5-part1/<name>/`. A table of what was written is printed. Through the gate (`whileGaming: 'alone'`) and logged | 1600x900 at density 1 (screen size), JPEG 88 |
 | `intro.mjs [--build <index.html>] [--name n] [--out dir] [--biome redwood --seed overhaul] [--holes 1,4] [--tier ultra] [--clips] [--phone] [--skip-check]` | **A hole's introduction** (Fairway 1.0, piece 5, part 3, 16 December 2026): the card and the sweep, with the introduction ON (the one capture tool that does). Needs no capture build (`lab.intro`, `lab.introState`); default `dist/index.html`, out `bench/shots/p5-part3/`. Details under *The hole introduction* below | 1600x900 at density 1, JPEG 90; clips 1280x720 WebM, 30 fps |
+| `menu-pass.mjs [--build <index.html>] [--name n] [--out dir] [--only menu\|flyover] [--tier ultra] [--biome redwood --seed overhaul] [--holes 1,4] [--clips] [--phone] [--random n]`; `--help` | **The menu's pass and the Flyover's opening** (piece 5, part 4, 16 December 2026, not yet run): the main menu's camera frozen along its pass and on the old circle; the Flyover frozen through its sweep, spiral out and circle. Needs `lab.menuPass`/`lab.menuPassState` and `lab.flyover`/`lab.flyoverState`, no capture build (a capture build also names the menu's landscape); default `dist/index.html`, out `bench/shots/p5-part4/`. Details under *The menu's pass and the Flyover* below | 1600x900 at density 1, JPEG 90; clips 1280x720 WebM, 30 fps |
 | `contact-sheet.mjs <folder> [columns]` | Every picture in a folder as one image (`_contact.jpg`), to look a set over | -- |
 | `overhaul-showcase.mjs [--after latest]` | The cartoon overhaul's showcase page in docs/reports/ (local), from what the other tools left under bench/shots/overhaul/ | -- |
 | `rough-ball.mjs <label> <biome> [--tier ultra] [--wind 15] [--gap 0.5]` | **The ball in the rough** (Fairway 1.0, piece 1; 30 November 2026): the ball put through `__play` on the rough-eye view's spot (rough 8 m all round, near hole 1's pin) with the aim line showing -- the play camera as a round shows it (`ball-play`), the same with the clouds' shadows off (`ball-clear`: is a dark patch a cloud?), the ball moved to the middle of the nearest long-grass colony from the view's `longGrassSpots` and shown by the play camera (`ball-colony`, then put back), from 3 m to the side at knee height (`ball-side`), and that view twice `--gap` seconds apart (`wind-1`, `wind-2`; the view's clock read back into meta.json, with where the play camera stood). `--ground native` puts the ball where a player meets native ground (`tools/capture/native-spot.mjs`): 10 m or more inside the property line, with native ground 8 m all round, nearest a hole's centre line, and a fairway in sight within 160 m. It prefers the open and says in `meta.json` (`spot.open`) when a tree's crown is over the spot; the shot and the play camera are aimed at that fairway. A landscape with no such spot gets no stills and `spot.found: false` with the reason (until 30 November 2026 the spot was the nearest native ground to hole 1's pin at any bearing, which on the Pacific Northwest lay 5 m outside the property, where no grass is grown: the owner was shown bare ground). `--ground edge` puts it on rough with native ground 6 to 20 m ahead; `rough` and `edge` keep their spots near hole 1's pin, 10 m or more inside the property line; `--build <index.html>` another capture build; `--seed` and `--hole` another course or the spot found from another hole's pin; `--size WxH` the picture's size (1600x900 by default; 2560x1440 for pictures the owner will look at: "can we at least take 1440p screenshots?", 30 November 2026); `--colony-at x,z` puts the colony still's ball at a given spot, so two builds picture the same one. Through the gate as a picture job (`whileGaming: 'alone'`) | 1600x900 |
@@ -370,6 +371,74 @@ that does): every ordinary spot sets its camera after the course is out
 next frame), so none times the sweep, and a play spot's flight then starts
 from the sweep's first picture, the establishing pose the old arrival
 started from, as before part 3.
+
+## The menu's pass and the Flyover (`menu-pass.mjs`, and `frame-ab.mjs --menu-a/--menu-b`)
+
+Piece 5, part 4 (16 December 2026; `menu-pass.mjs` run that day on three
+landscapes, frame-ab's menu arms not yet run). The main menu's camera makes a
+slow pass along its hole and loops through a fade to dark (`#menuFade`);
+the Flyover opens with the sweep, spirals out from the green and circles.
+The hooks: `lab.menuPass({at})` freezes the pass at a share of its length
+(fade off), `lab.menuPass({circle: degrees})` puts the camera on the OLD
+circle, `lab.menuPass(null)` lets it run, `lab.menuPassState()` is `{on, t,
+duration, fade, eye, look, circle}`; `lab.flyover({at})` starts the Flyover
+and holds it at `at` seconds (or `'join'`, `'circle'`), `lab.flyover(null)`
+stops it, `lab.flyoverState()` is `{on, t, duration, phase, sweepSeconds,
+joinSeconds, eye, look}`.
+
+- **Held, by one helper** (`tools/menu-pass-hold.mjs` `holdMenuPass`): the
+  pose asked for, then held once the eye stays put over three frames (to
+  1 cm) and `#menuFade` reads clear on the page. What the state's `t`,
+  `circle` and `fade` mean was not settled when it was written, so a
+  mismatch with the pose asked for is returned as `notes`, never refused. A
+  build without the hook: nothing done, null back. Every tool that
+  pictures the menu holds it at 0.5: `openGame` (its `menuPass` option;
+  null lets it run), so `screens.mjs`; `programs-probe.mjs`, `ui-audit.mjs`,
+  `ui-flows.mjs`, `ui-motion-check.mjs`, `ui-motion-frames.mjs`.
+- **The menu's hole** is a fresh Endless run's first hole, its seed from
+  `Math.random` (main.js `loadMenuBackdrop`, endless.js `newRunSeed`). The
+  lab hook `lab.menuBackdrop({biome, seed})` grows it on a named landscape,
+  and `menu-pass.mjs` uses it (`--biome`, `--seed`); `frame-ab.mjs` does
+  with `--menu-biome <key>` (and its `--seed`). On a build without that hook
+  the hole is not picked: `menu-pass.mjs` seeds the page's
+  `Math.random` as frame-ab does (a tool's device, not a game hook;
+  `--random <n>` another sequence), so a run shows the same hole as the
+  last, and READS which: the capture build's `__view.world`, else the map's
+  `data-course-seed` (the menu may not have drawn the map), the landscape
+  from the run's seed in Node (`endlessHole`) and checked against the
+  page's pin. Unknown is written `unknown` in the JSON and the file names.
+- **The menu**: stills at 0, 0.25, 0.5, 0.75 and 1 of the pass and one on the
+  old circle at 0 degrees, a strip (`menu-<landscape>-<run>-pass-<name>-strip.jpg`);
+  `--phone` the 0.5 still upright and sideways; `--clips` the loop (from 6 s
+  before the pass ends, started in the page on the first frame its `t`
+  reaches that, through the fade and the hold to 8 s into the next pass)
+  and the pass's first 12 s.
+- **The Flyover**: in a round on `--biome/--seed`, per hole, stills 0.5 s
+  into the sweep, at its last frame, 2, 6, 12 and 22 s after it, and 10 s
+  into the circle; a strip (`<biome>-<seed>-h<n>-flyover-<name>-strip.jpg`);
+  `--clips` its first 40 s, started from the Tools tab's Hole flyover.
+- **The JSON** (`menu-pass-<name>.json`): build, tier, the menu's hole (its
+  landscape, run seed, where it was read from and whether the pin agreed),
+  and per still the state the game gave, the eye's height over the ground
+  and any tree it is inside.
+
+**`frame-ab.mjs`'s menu spots** (`menu`, `lobby`, `courses`, `studio`) are
+timed with the pass frozen at 0.5 on a build with the hook; `--menu-a` and
+`--menu-b` take `at:<0 to 1>` or `circle:<degrees>` per arm, so one build
+given as A and B compares the old circle with the pass (`--spots menu
+--menu-a circle:0 --menu-b at:0.5`; the label gains `-menuA-circle0-menuB-at0.5`).
+A spec for a build without the hook is an error; without one that build is
+timed on its own moving camera, as before, and its `menu` line says so. No
+spot is timed while `#menuFade` shows; the eye must not move over the timed
+frames; the eye and look of each spot are in the results. A run of only
+menu spots loads no course, so the software-renderer check (made after a
+load) is not.
+
+**Smoke**: the journey `flyover` drives the Tools tab's Hole flyover and
+reads `lab.flyoverState()` (skipped, and said so, on a build without it);
+`endless-round` checks `#menuFade` is gone once Endless has adopted the
+menu's hole. No journey holds the pass: `boot` and the journeys that wait on
+the menu leave it running, so smoke still runs the live pass and its fade.
 
 ## Traps found while building them
 

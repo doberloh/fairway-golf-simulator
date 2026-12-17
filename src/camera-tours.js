@@ -4,6 +4,7 @@ import * as T from 'three';
 // this file imports course.js. Re-exported so every existing caller is
 // unaffected and there is still one definition of where a tee points.
 import {fairwayWidth, fairwayMiddle, teeAim, fairwayAim} from './course.js';
+import {introTimes} from './hole-intro.js';
 // `fairwayAim` moved to course.js as well, for the same reason the two above
 // did: the LAUNCH CORRIDOR has to point where the shot actually goes, and
 // course.js cannot import this file -- this file imports course.js.
@@ -106,15 +107,20 @@ export function viewClearing(camera,look,ball,t,halfTan,onLine=true){
  if(treeBlocksPicture(camera,look,look,t,halfTan))return 'line';
  return null;
 }
-// The hole flyover.
+// The hole flyover's circle.
 //
-// This is the main menu's camera, put over a hole you are playing: a wide slow
-// circle of the whole thing, framed off the hole's own length exactly as the
-// backdrop frames its showcase hole. It replaced a run up the fairway followed
-// by a tight orbit of the green -- which showed the hole a piece at a time and
-// never once showed its shape in the landscape around it.
+// A wide slow circle of the whole hole, framed off the hole's own length as
+// the main menu's camera framed its showcase hole until piece 5, part 4. It
+// replaced a run up the fairway followed by a tight orbit of the green --
+// which showed the hole a piece at a time and never once showed its shape in
+// the landscape around it. Since part 4 the Flyover opens with the hole's
+// sweep and spirals out into this circle (makeFlyover below), and the menu
+// makes a slow pass along its hole instead (makeMenuPass); MENU_ORBIT_RATE
+// is the old menu circle's rate, kept because the Flyover's is defined from
+// it and the frame measurement still puts a camera on that circle.
 //
-// Same framing as the menu, at one and a half times its speed.
+// `start` is the angle the circle begins at (0, world +z from the hole's
+// middle, unless given): the Flyover starts it where its spiral joins.
 export const MENU_ORBIT_RATE = .075;
 export const FLYOVER_RATE = MENU_ORBIT_RATE * 1.5;
 // How far above whatever it is passing over the camera stays. A tree on this
@@ -124,7 +130,7 @@ export const FLYOVER_RATE = MENU_ORBIT_RATE * 1.5;
 const CLEARANCE = 34;
 const RING = 96;
 
-export function makeHoleTour(h) {
+export function makeHoleTour(h, world = h.world, {start = 0} = {}) {
  const mid = {x: h.center(h.length * .5), z: h.length * .5};
  const centre = h.toWorld(mid), ground = h.height(mid.x, mid.z);
  const radius = Math.max(150, h.length * .85), lift = Math.max(55, h.length * .3);
@@ -135,7 +141,7 @@ export function makeHoleTour(h) {
  // whole ring is measured once and then smoothed: the camera rises to meet a
  // ridge before it arrives and settles again after it, which is what a
  // helicopter would do anyway.
- const terrain = h.world?.height ? (x, z) => h.world.height(x, z) : () => ground;
+ const terrain = world?.height ? (x, z) => world.height(x, z) : () => ground;
  // Each sample covers an arc, not a point: at this radius the steps are about
  // ten metres apart, and on steep ground the ridge between two samples is higher
  // than either of them. Measuring across the span is what keeps the clearance
@@ -150,7 +156,7 @@ export function makeHoleTour(h) {
  // cartoon overhaul's stands grow taller than the 29 m CLEARANCE was set
  // for, and the test that flies a full forest came within 3.9 m of a crown.
  // Only the trees near the ring are asked -- a stand puts 16,000 on a course.
- const near = (h.world?.trees || []).filter(t => Math.abs(Math.hypot(t.x - centre.x, t.z - centre.z) - radius) < 60);
+ const near = (world?.trees || []).filter(t => Math.abs(Math.hypot(t.x - centre.x, t.z - centre.z) - radius) < 60);
  let ring = Array.from({length: RING}, (_, i) => {
   let high = -Infinity, crowns = -Infinity;
   for (const along of [-.5, -.25, 0, .25, .5])
@@ -175,14 +181,17 @@ export function makeHoleTour(h) {
  };
  const duration = Math.PI * 2 / FLYOVER_RATE;
  function pose(seconds) {
-  const a = FLYOVER_RATE * Math.min(seconds, duration), p = at(a);
+  const a = start + FLYOVER_RATE * Math.min(seconds, duration), p = at(a);
   return {
    eye: new T.Vector3(p.x, heightAt(a), p.z),
    target: new T.Vector3(centre.x, ground + 8, centre.z),
    done: seconds >= duration,
   };
  }
- return {pose, duration, travel: 0, radius, centre, ground};
+ // `eyeAt(a)`: the circle's eye at angle `a`, whatever the time (the
+ // Flyover's spiral blends toward it).
+ const eyeAt = a => {const p = at(a); return {x: p.x, y: heightAt(a), z: p.z};};
+ return {pose, duration, travel: 0, radius, centre, ground, start, eyeAt, look: {x: centre.x, y: ground + 8, z: centre.z}};
 }
 
 // A FLIGHT BETWEEN TWO CAMERA POSES.
@@ -341,10 +350,14 @@ export function holeEstablishingPose(h) {
 // dogleg's corner, never across it -- descending, to a point short of the
 // green looking at the pin. Clear of the ground and of the canopy the whole
 // way (canopyTop: NEVER ASSUME A CANOPY HEIGHT), eased at both ends, with no
-// step between frames. Part 4 opens the Flyover with this same path, so it
-// takes only the hole and its world and returns the `{pose(t), duration}`
+// step between frames. Part 4 opens the Flyover with this same path
+// (makeFlyover) and flies the main menu's camera along it (makeMenuPass), so
+// it takes only the hole and its world and returns the `{pose(t), duration}`
 // shape camFlight and the Flyover's loop both drive (`look` and `target` are
-// the same point).
+// the same point). The menu's pass asks for other numbers through the options
+// (`endLift`, `short`, `floor`, `ease: 'ends'` with `easeSeconds`, and
+// `seconds` as a function of the path's length); their defaults are the
+// introduction's, so its sweep is the same arithmetic as before part 4.
 //
 // Every number PLACED (RESEARCH.md, *Hole introductions*): it ends
 // SWEEP_SHORT metres short of the pin, SWEEP_END_LIFT above the ground there;
@@ -353,11 +366,11 @@ export function holeEstablishingPose(h) {
 // than SWEEP_SLOPE (rise over ground covered).
 export const SWEEP_SHORT = 55, SWEEP_END_LIFT = 22, SWEEP_GROUND = 12, SWEEP_SIDE = 12, SWEEP_CANOPY = 8, SWEEP_SLOPE = .35;
 const SWEEP_SAMPLES = 96;
-export function makeHoleSweep(h, world = h.world, {seconds = 6} = {}) {
+export function makeHoleSweep(h, world = h.world, {seconds = 6, endLift = SWEEP_END_LIFT, short = SWEEP_SHORT, floor: groundClear = SWEEP_GROUND, ease: easing = 'whole', easeSeconds = 3} = {}) {
  const L = h.length, start = holeEstablishingPose(h);
  const clampZ = z => Math.max(0, Math.min(L, z));
  const pin = h.pin || {x: h.center(L), z: L};
- const z0 = -ARRIVE_BACK, z1 = Math.max(L * .4, Math.min(L, pin.z) - SWEEP_SHORT);
+ const z0 = -ARRIVE_BACK, z1 = Math.max(L * .4, Math.min(L, pin.z) - short);
  const terrain = world?.height ? (x, z) => world.height(x, z) : (x, z) => 0;
  // The line, sampled evenly in z and walked by its own length, so the eye
  // moves at an even pace round a bend.
@@ -375,7 +388,7 @@ export function makeHoleSweep(h, world = h.world, {seconds = 6} = {}) {
  const near = (world?.trees || []).filter(t => t.x > lo.x - PAD && t.x < hi.x + PAD && t.z > lo.z - PAD && t.z < hi.z + PAD);
  const endGround = terrain(pts[SWEEP_SAMPLES].x, pts[SWEEP_SAMPLES].z);
  const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
- const yStart = start.eye.y, yEnd = endGround + SWEEP_END_LIFT;
+ const yStart = start.eye.y, yEnd = endGround + endLift;
  let prof = pts.map((p, i) => {
   const u = arc[i] / total;
   let ground = -Infinity, crowns = -Infinity;
@@ -384,7 +397,7 @@ export function makeHoleSweep(h, world = h.world, {seconds = 6} = {}) {
     ground = Math.max(ground, terrain(q.x, q.z));
     if (near.length) crowns = Math.max(crowns, canopyTop(near, q.x, q.z));
    }
-  const floor = Math.max(ground + SWEEP_GROUND, crowns + SWEEP_CANOPY);
+  const floor = Math.max(ground + groundClear, crowns + SWEEP_CANOPY);
   return Math.max(yStart + (yEnd - yStart) * ease(u), floor);
  });
  // No climb or drop steeper than SWEEP_SLOPE (rise over the ground covered):
@@ -418,13 +431,27 @@ export function makeHoleSweep(h, world = h.world, {seconds = 6} = {}) {
   const w = h.toWorld(local);
   return {x: w.x, y: yMid + (yPin - yMid) * u, z: w.z};
  };
- const duration = Math.max(.1, seconds);
+ const duration = Math.max(.1, typeof seconds === 'function' ? seconds(total) : seconds);
+ // How far along the line (0 to 1) the eye is at time t. 'whole' (the
+ // introduction's): one smoothstep over the whole run, at rest at both ends.
+ // 'ends' (the menu's pass): constant speed, eased from rest over the first
+ // `easeSeconds` and to rest over the last -- the speed rising and falling
+ // as a smoothstep, whose integral over a ramp is x^3 - x^4/2.
+ const ramp = Math.min(Math.max(.001, easeSeconds), duration / 2), cruise = duration - ramp;
+ const ramped = x => x * x * x - x * x * x * x / 2;
+ const along = easing === 'ends'
+  ? t => {
+   const s = Math.max(0, Math.min(duration, t));
+   const d = s < ramp ? ramp * ramped(s / ramp) : s <= duration - ramp ? ramp / 2 + (s - ramp) : cruise - ramp * ramped((duration - s) / ramp);
+   return d / cruise;
+  }
+  : t => ease(Math.max(0, t) / duration);
  function pose(t) {
-  const u = ease(Math.max(0, t) / duration), e = at(u), l = lookAt(u);
+  const u = along(t), e = at(u), l = lookAt(u);
   const look = new T.Vector3(l.x, l.y, l.z);
   return {eye: new T.Vector3(e.x, e.y, e.z), look, target: look, done: t >= duration};
  }
- return {pose, duration, start, pin: h.toWorld(pin)};
+ return {pose, duration, start, pin: h.toWorld(pin), length: total};
 }
 
 // THE INTRODUCTION'S WHOLE PATH: the sweep, then the settle -- a CUT to
@@ -449,4 +476,150 @@ export function makeIntroPath(sweep, address, world, {settle = 1} = {}) {
   return {eye: new T.Vector3(from.x + (a.x - from.x) * u, from.y + (a.y - from.y) * u, from.z + (a.z - from.z) * u), look, target: look, done: t >= duration};
  }
  return {pose, duration, sweepSeconds, settleSeconds, sweep, settleFrom: from};
+}
+
+// THE FLYOVER (piece 5, part 4): the hole's sweep, a join, then the circle.
+//
+// The sweep is the introduction's own (makeHoleSweep at introTimes' seconds
+// for the hole, one rule). It ends short of the pin, low, looking at it: a
+// point already on a small circle round the pin. The big circle's nearest
+// point is beyond the green looking back, half a turn and a few hundred
+// metres away, so the join does not fly there. It circles the green from
+// where the sweep stopped, in the big circle's direction and at its rate
+// (eased from rest over `spinUp` seconds), and spirals out and up into the
+// big circle over `blend` seconds: at bearing theta from the pin the eye is
+// the small circle's point blended toward the big circle's point at the same
+// bearing (makeHoleTour's angle), and the look is the pin blended toward the
+// hole's middle by the same weight -- so the eye always looks along -theta
+// and the view turns no faster than the circle does. Clear of the ground and
+// the crowns all the way (`ground`, `canopy`, sampled `side` metres to each
+// side), raised only, the climb and the sink no faster than `climb` metres a
+// second, smoothed. After `blend` the pose IS the circle's (makeHoleTour,
+// started at the sweep's bearing). One full lap from that bearing, then done.
+//
+// Every number PLACED (RESEARCH.md, *The menu's pass and the Flyover's
+// opening*); not seen by a person, not measured.
+// (`spinUp` was briefed as 2 s and `climb` placed at 3: on Redwood Coast the
+// green's own crowns stand 50-60 m over the sweep's end a few seconds round
+// the small circle, and from rest in 2 s the camera could not rise over them
+// without a jump at the seam; 4 s and 15 m a second is the nearest pair that
+// clears every hole tests/flyover.test.mjs walks with no jump, the view
+// turning at most about 12 degrees a second in the join.)
+export const FLYOVER = Object.freeze({blend: 22, spinUp: 4, ground: 12, side: 12, canopy: 8, climb: 15, step: .1, handover: 3});
+export function makeFlyover(h, world = h.world, {sweep: withSweep = true, par = h.par, seconds, table = FLYOVER} = {}) {
+ if (!withSweep) {
+  const circle = makeHoleTour(h, world);
+  const pose = t => {const q = circle.pose(t); return {eye: q.eye, target: q.target, look: q.target, done: q.done, phase: 'circle'};};
+  return {pose, duration: circle.duration, sweepSeconds: 0, joinSeconds: 0, circle};
+ }
+ const sweep = makeHoleSweep(h, world, {seconds: seconds ?? introTimes(h.length, par).sweep});
+ const S = sweep.duration, end = sweep.pose(S), look0 = end.look;
+ // The small circle: round the pin (where the sweep's last look is), at the
+ // radius, bearing and height the sweep ended with.
+ const cx = look0.x, cz = look0.z;
+ const r0 = Math.hypot(end.eye.x - cx, end.eye.z - cz), y0 = end.eye.y;
+ const theta0 = Math.atan2(end.eye.x - cx, end.eye.z - cz);
+ const circle = makeHoleTour(h, world, {start: theta0});
+ const {blend: B, spinUp: E} = table, rate = FLYOVER_RATE;
+ const ramped = x => x * x * x - x * x * x * x / 2;
+ // Seconds of the circle's own clock, s seconds after the sweep: eased from
+ // rest over E seconds (the speed rising as a smoothstep), so it runs E/2
+ // behind thereafter.
+ const clock = s => s <= 0 ? 0 : s < E ? E * ramped(s / E) : s - E / 2;
+ const smooth = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+ const terrain = world?.height ? (x, z) => world.height(x, z) : () => -Infinity;
+ const base = s => {
+  const theta = theta0 + rate * clock(s), w = smooth(s / B), big = circle.eyeAt(theta);
+  const sx = cx + Math.sin(theta) * r0, sz = cz + Math.cos(theta) * r0;
+  return {
+   x: sx + (big.x - sx) * w, y: y0 + (big.y - y0) * w, z: sz + (big.z - sz) * w,
+   lx: look0.x + (circle.look.x - look0.x) * w, ly: look0.y + (circle.look.y - look0.y) * w, lz: look0.z + (circle.look.z - look0.z) * w,
+  };
+ };
+ // The join's lift over its blended height, per `step` seconds.
+ const N = Math.max(2, Math.round(B / table.step)), ds = B / N;
+ const samples = Array.from({length: N + 1}, (_, i) => base(i * ds));
+ let lo = {x: Infinity, z: Infinity}, hi = {x: -Infinity, z: -Infinity};
+ for (const p of samples) {lo = {x: Math.min(lo.x, p.x), z: Math.min(lo.z, p.z)}; hi = {x: Math.max(hi.x, p.x), z: Math.max(hi.z, p.z)};}
+ const PAD = 60;
+ const near = (world?.trees || []).filter(t => t.x > lo.x - PAD && t.x < hi.x + PAD && t.z > lo.z - PAD && t.z < hi.z + PAD);
+ const floorAt = (x, z) => {
+  let ground = -Infinity, crowns = -Infinity;
+  for (const o of [-table.side, 0, table.side])
+   for (const q of [{x: x + o, z}, {x, z: z + o}]) {
+    ground = Math.max(ground, terrain(q.x, q.z));
+    if (near.length) crowns = Math.max(crowns, canopyTop(near, q.x, q.z));
+   }
+  return Math.max(ground + table.ground, crowns + table.canopy);
+ };
+ // Over the last `handover` seconds the circle's own clearance takes over
+ // (its ring is lifted over the ground and the crowns it passes, sampled its
+ // own way), so the lift fades to nothing where the pose becomes the circle's.
+ const handover = s => 1 - smooth((s - (B - table.handover)) / table.handover);
+ const need = samples.map((p, i) => Math.max(0, floorAt(p.x, p.z) - p.y) * handover(i * ds));
+ let lift = need.slice();
+ const step = table.climb * ds;
+ for (let i = N - 1; i >= 0; i--) lift[i] = Math.max(lift[i], lift[i + 1] - step);
+ for (let i = 1; i <= N; i++) lift[i] = Math.max(lift[i], lift[i - 1] - step);
+ for (let pass = 0; pass < 16; pass++)
+  lift = lift.map((v, i) => i === 0 || i === N ? v : Math.max(v, (lift[i - 1] + v * 2 + lift[i + 1]) / 4));
+ const seam = [lift[0], lift[N]];
+ // Both seams are exact: the sweep's last pose cleared this ground by its own
+ // floor, and the circle's is the circle's.
+ lift[0] = 0; lift[N] = 0;
+ const liftAt = s => {
+  const f = Math.max(0, Math.min(N, s / ds)), i = Math.min(N - 1, Math.floor(f)), g = f - i;
+  return lift[i] * (1 - g) + lift[i + 1] * g;
+ };
+ const duration = S + circle.duration + E / 2;
+ function pose(t) {
+  if (t < S) {const q = sweep.pose(t); return {eye: q.eye, target: q.look, look: q.look, done: false, phase: 'sweep'};}
+  const s = t - S;
+  if (s < B) {
+   const b = base(s), look = new T.Vector3(b.lx, b.ly, b.lz);
+   return {eye: new T.Vector3(b.x, b.y + liftAt(s), b.z), target: look, look, done: false, phase: 'join'};
+  }
+  const q = circle.pose(clock(s));
+  return {eye: q.eye, target: q.target, look: q.target, done: t >= duration, phase: 'circle'};
+ }
+ return {pose, duration, sweepSeconds: S, joinSeconds: B, circle, sweep, theta0, lift: Math.max(...lift), need, seam};
+}
+
+// THE MAIN MENU'S PASS (piece 5, part 4): in place of the steady circle the
+// menu turned on its showcase hole, a slow pass along the hole -- the sweep,
+// higher, slower and stopping further short -- that fades to the menu's dark,
+// holds there a moment, and starts again behind the tee. Constant speed in
+// the middle, eased over `easeSeconds` at both ends. It clears every crown
+// and the ground by its own path (makeHoleSweep's floor), so it clears no
+// trees (vegetation.js); the menu draws every frame on every tier, so each
+// number is one entry here for the session to retune after measuring it.
+//
+// Every number PLACED (RESEARCH.md, *The menu's pass and the Flyover's
+// opening*); not seen by a person, not measured: `speed` metres a second
+// along the line once under way (the pass takes the line's length over it,
+// plus `easeSeconds` for the two eased ends, between `minSeconds` and
+// `maxSeconds`); `floor` metres over the ground at least; ends `short`
+// metres short of the pin, `endLift` metres up; fades out over `fadeOut`
+// seconds, holds `hold` seconds dark, fades in over `fadeIn`.
+export const MENU_PASS = Object.freeze({speed: 9, minSeconds: 32, maxSeconds: 60, easeSeconds: 3, floor: 30, endLift: 40, short: 90, fadeOut: .9, fadeIn: .9, hold: .4});
+// The dark over the picture (0 to 1) at `t` seconds into the loop: dark in
+// the hold and fading in from it, clear through the pass, fading out at its
+// end. The loop is the pass's `duration` plus the hold.
+export function menuPassFade(t, duration, table = MENU_PASS) {
+ const loop = duration + table.hold, u = ((t % loop) + loop) % loop;
+ const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+ if (u >= duration) return 1;
+ if (u < table.fadeIn) return 1 - smooth(u / table.fadeIn);
+ if (u > duration - table.fadeOut) return smooth((u - (duration - table.fadeOut)) / table.fadeOut);
+ return 0;
+}
+export function makeMenuPass(h, world = h.world, table = MENU_PASS) {
+ const sweep = makeHoleSweep(h, world, {
+  seconds: length => Math.min(table.maxSeconds, Math.max(table.minSeconds, length / table.speed + table.easeSeconds)),
+  endLift: table.endLift, short: table.short, floor: table.floor, ease: 'ends', easeSeconds: table.easeSeconds,
+ });
+ const duration = sweep.duration, loop = duration + table.hold;
+ // `t`: seconds into the loop; the hold sits on the pass's last pose.
+ const pose = t => sweep.pose(Math.max(0, Math.min(duration, t)));
+ return {pose, duration, loop, fade: t => menuPassFade(t, duration, table), length: sweep.length, sweep};
 }

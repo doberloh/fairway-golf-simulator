@@ -77,7 +77,7 @@ test('the card goes wherever the flight is cleared', () => {
  assert.ok(/introduceHole\(p,aim,build\)\{/.test(renderer));
  assert.ok(/this\.camFlight=\{path,elapsed:0,intro:true,frozen:false\};\s*return this\.camFlight;/.test(renderer));
  // No other centred card beside it.
- assert.ok(/if\(intro\.busy\(\)\)return;/.test(fnText('flashTurn')));
+ assert.ok(/if\(intro\.busy\(\)\|\|tour\)return;/.test(fnText('flashTurn')));
  // The first-swing coach waits too (seen 16 December 2026: it sat over the card).
  assert.ok(/!intro\.busy\(\)&&/.test(fnText('drawCoach')));
  assert.ok(/intro\.busy\(\)\|\|/.test(code.split('\n').find(l => l.includes('const quiet=')) || ''), 'the aim and yards labels wait for it');
@@ -96,7 +96,8 @@ test('the switch, the card, the Phone tier and the lab', () => {
  assert.ok(/<div class="hole-intro" id="holeIntro" role="status" aria-live="polite" hidden><\/div>/.test(html));
  assert.ok(/view\.flyingView=!!tour\|\|introSweeping\(\)\|\|/.test(code));
  // The aim line, its ring and the green's reading are not drawn in the sweep.
- assert.ok(/view\.setReadingHidden\(!!flight\|\|introSweeping\(\)\)/.test(code));
+ // (And, since piece 5, part 4, not in the menu: tests/menu-flyover-wiring.)
+ assert.ok(/view\.setReadingHidden\(!!flight\|\|introSweeping\(\)\|\|appMode==='menu'\)/.test(code));
  assert.ok(/if\(introSweeping\(\)\)introHideAim\(\);/.test(fnText('stepIntro')));
  assert.ok(/intro\.settle\(\);hideIntroCard\(false\);introShowAim\(true\);/.test(fnText('stepIntro')));
  // The card leaves before the green fills the picture.

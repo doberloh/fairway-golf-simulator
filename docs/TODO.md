@@ -254,7 +254,30 @@ follows it on a page whose source is
       for 872 s and then crashed it with an audio-device error (the
       helper's first `hole-intro-cpu`; seen once, not repeated).
   - [ ] **Part 4, the menu's designed pass, and Flyover opening with the
-    sweep.**
+    sweep.** Built 16 December 2026; waits for the owner's look. Numbers:
+    RESEARCH.md, *The menu's pass and the Flyover's opening*.
+    - **Found on the way: no player could start the Flyover since 21
+      October.** Its row in the pause list has been hidden at every screen
+      size since the six-row pause list. It now starts from **Hole flyover**
+      on the Tools tab (T, under This course). The turn card lay over its
+      first seconds and its bar read FREE FLIGHT; both fixed.
+    - **Seen in pictures by the session** (Redwood Coast, Classic Parkland
+      and Desert Mountain, hole 1, seed `overhaul`, Ultra; the menu also at
+      a phone's size, upright and sideways): the pass at five places from
+      the tee to the green, and the Flyover's sweep, its climb away and its
+      circle, with no turn card and the right label.
+    - **The weakest pictures:** on Redwood Coast the tall trees hide much of
+      the hole for part of the Flyover's circle, as the old circle's did;
+      on a phone the menu's buttons cover most of the hole.
+    - **Not seen by anyone:** either in motion (nine clips exist; the
+      session looked at stills), the menu's fade from the end of a pass to
+      its start, and a window opened over the menu during that fade.
+    - **Frame rate not measured** (the owner was gaming): the pass against
+      the old circle on Ultra, Low and Phone, and the Flyover's sweep. If
+      the pass reads slower it is raised or asked about, not kept quietly.
+    - **Owed with it:** the whole test run on the final code. It last passed
+      before the button and the turn card's fix; the changed files' tests,
+      the course fingerprint and the play-throughs passed after them.
   - [ ] **Part 5, the closing checks.**
   - **The owner's answers (the work page, 15 December 2026):**
     - Frame rate: "A: Yes, once I have picked them from the clips: level
@@ -517,7 +540,11 @@ piece 6)*.)
   putt ended in the water beside a steep green and the relief panel up,
   which the six-putt loop does not answer. Not known: whether the putt was
   struck too hard under load or the green alone did it. Give the loop the
-  relief answer (`reliefFirst`) after each putt, or a fixed seed.
+  relief answer (`reliefFirst`) after each putt, or a fixed seed. **A course
+  that repeats it** (16 December 2026): `node tools/smoke.mjs --only
+  endless-round --endless-seed PELICAN-6063` (Kelp Bed Ridge) failed the same
+  way on the build before part 4 as on part 4's; there the next stroke was a
+  sand wedge from the rough, 17 yards out, into the pond.
 - [ ] **`biomeOf` falls back to a landscape that no longer exists** (found
   14 December 2026 in the clean-up; not fixed). biomes.js: `BIOMES[
   currentKey(key)] || BIOMES.puget`, and `puget` left `BIOMES` when it

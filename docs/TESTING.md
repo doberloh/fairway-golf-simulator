@@ -1285,6 +1285,32 @@ the courses several suites share, and builds many at once on worker threads
   computer golfer with the honour; below); `no-late-shaders` watches hole 1's whole
   introduction; every other journey (and builder-smoke) seeds
   `holeIntro:false`.
+  **The Flyover and the menu's pass** (piece 5 part 4): `flyover` walks
+  makeFlyover on the same 81 holes at 60 frames a second: the phases in
+  order with their times, the introduction's own sweep frame for frame,
+  no jump at either seam (and no lift needed at the first), no frame
+  moving the eye more than 1.5 times the sweep's own fastest, the view
+  turning no faster than 25 degrees a second after the sweep (and no
+  faster than the introduction's in it), the join at ground + 12 and
+  crowns + 8 at each of its samples outside the last 3 s hand-over and
+  within 2 m of that every frame, `done` only at the end; `sweep:false`
+  pose for pose today's circle; a start angle only turns the circle.
+  `menu-pass`: the table, the fade as a pure function of loop time (clear
+  in the pass, dark in the hold, monotone between), the introduction's
+  sweep unchanged by the new options at their defaults, and on the 81
+  holes the pass's time by length inside its clamp, its ground speed
+  within 10% of the cruise between the eased ends, ground + 20 and crowns
+  + 6 every quarter second, at rest at both ends. `menu-flyover-wiring`
+  (text): startTour's makeFlyover and its cancelled flight, the two
+  altitude lines and the frozen clock, the watch's `sweep:false`,
+  `passBackdrop` at the call site, `leaveMenuCamera` on every way out
+  (Endless adopting the menu's hole too), no reading, rings or cleared
+  trees in the menu, `#menuFade`, the lab hooks, the Tools tab's *Hole
+  flyover* (absent on the range), and the turn card held back until the
+  Flyover ends. Smoke: `flyover` starts it from that button and watches
+  sweep, spiral and circle in order, a swing refused, Escape back to the
+  ball and a shot; `endless-round` checks `#menuFade` is clear after
+  Endless adopts the menu's hole.
   The kit is on no screen yet; the round screen is (in play, off a phone), and
   the smoke journeys reach the top bar's controls through `t.chrome()` /
   `t.menuItem()`, which open the Esc list where the round screen hides the bar

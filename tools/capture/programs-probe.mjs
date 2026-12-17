@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import path from 'node:path';
+import {holdMenuPass, MENU_PASS_AT} from '../menu-pass-hold.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
@@ -51,6 +52,10 @@ try {
  }, {quality: TIER, frameCap: 0, autoResolution: false});
  await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil: 'load'});
  await page.waitForFunction(() => window.__view && window.lab && window.lab.course && !document.getElementById('splash'), null, {timeout: 120000});
+ // The menu's camera held half way along its pass (piece 5, part 4), so the
+ // menu's programs are counted over the same view each run; a no-op on a
+ // build without lab.menuPass.
+ await holdMenuPass(page, {at: MENU_PASS_AT});
  await page.waitForTimeout(4000);
  const t0 = Date.now();
  await page.evaluate(() => { window.__phase = 'course'; });

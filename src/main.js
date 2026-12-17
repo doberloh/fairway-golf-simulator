@@ -5,7 +5,7 @@ import projectLicense from '../LICENSE?raw';
 // Fairway.html carries its own licences: moving either file without fixing
 // this line does not fail a test, it fails the build.
 import thirdPartyNotices from '../docs/THIRD_PARTY_NOTICES.txt?raw';
-import {fairwayAim,makeHoleTour,makeHoleSweep,makeIntroPath} from './camera-tours.js';
+import {fairwayAim,makeFlyover,makeMenuPass,makeHoleSweep,makeIntroPath} from './camera-tours.js';
 import {introWanted,introTimes,introCard,introCardUp,introKey,createIntro} from './hole-intro.js';
 import {roundSeason,SEASONS} from './seasons.js';
 import {quietRightClick} from './quiet-right-click.js';
@@ -513,9 +513,12 @@ const restoreCourse=()=>{
  else if(settings.range)settings=courseFallback(settings);
 };
 // While the menu is up the scene shows a one-hole showcase with the camera
-// circling it, rather than a real round the player has not asked for yet. Any
-// saved round waits in pendingRound until they choose to continue it.
-let menuBackdrop=false,pendingRound=null,backdropRun=null,playerClock=null;
+// making a slow pass along it (piece 5, part 4: passBackdrop), rather than a
+// real round the player has not asked for yet. Any saved round waits in
+// pendingRound until they choose to continue it. `menuPass`: the pass's path
+// and clock for the backdrop on show; `menuFadeShown`: #menuFade's opacity as
+// last set; `labBackdrop`: the landscape and seed lab.menuBackdrop asked for.
+let menuBackdrop=false,pendingRound=null,backdropRun=null,playerClock=null,menuPass=null,menuFadeShown=0,labBackdrop=null;
 // THE GREEN COLOUR LAB (ui-colour-lab.js; the owner, 26 November 2026): made
 // the first time Settings > Graphics opens it. It follows whatever course is
 // drawn -- generated, built, the range -- and colours only its greens.
@@ -1526,6 +1529,7 @@ function loadCourse(){
 }
 function updateExplorer(){
  const free=view.config.mode==='free';$('world').dataset.artDirection=settings.style;$('map').setAttribute('aria-label',free||view.config.mode==='overview'?'Whole course map; click to fly':'Hole map; click to aim');$('world').classList.toggle('exploring',free);$('rhFly')?.setAttribute('aria-pressed',String(free));$('exploreBar').hidden=!free;
+ setText($('exploreTitle'),tour?'HOLE FLYOVER':'FREE FLIGHT');
  $('mapTitle').textContent=round.endless?`HOLE ${round.hole+1} OVERVIEW`:['free','overview'].includes(view.config.mode)?`${world.holes.length} HOLE COURSE`:`HOLE ${(flight?.replay?view.course.hole:round.hole)+1} OVERVIEW`;
  // The title says when the map is not showing the whole thing. Without it a
  // zoomed map that was left zoomed reads as a generation bug -- half a hole.
@@ -2656,6 +2660,8 @@ $('lieLabel').textContent=surfaceLabel(lie);
  // way back to them once closed -- there was none, so a closed window stayed
  // closed until the range was left and entered again.
  if($('rangeTool'))$('rangeTool').hidden=!rangeMode;
+ // (The range is one field with no hole to show.)
+ if($('holeFlyover'))$('holeFlyover').hidden=rangeMode;
  // (The tray's hidden "Putting options" button, #puttingLabel, went when Tools
  // and Settings became one window, 5 December 2026: putting is the window's
  // PUTTING tab.)
@@ -4200,7 +4206,8 @@ function afterIntro(reason){
  // ball in the air and no stroke under way, what waited is put back.
  if(reason==='shot'){requestAnimationFrame(()=>{if(!flight&&!swing&&!intro.busy())afterIntro('refused');});return;}
  if(reason==='load'||reason==='mode'||appMode!=='play'||!course)return;
- flashTurn();
+ // Ended by the Flyover, which is not yet `tour` here: stopTour flashes it.
+ if(reason!=='tour')flashTurn();
  if(!flight&&!round.holeComplete&&!round.finished&&isComputer(round.player)&&online?.role!=='guest')planComputerTurn();
 }
 // The sweep may start: in play, the loading cover, the forecast card and the
@@ -5478,7 +5485,9 @@ async function buildEndless(group,replaySeed,air=roundAir('endless')){
   // the one the menu put aside, and on a device that never set one its hour is
   // null -- which, with no rebuild to replace it, played the round at midnight.
   // The adopted hole keeps the hour it was shown at instead (roundHour).
-  if(adopt){const shown=view.daylight.hour;menuBackdrop=false;claimClock();lightsOffForRound();clockForRound(shown);}
+  // The menu's camera is let go either way (leaveMenuCamera: it left
+  // `orbiting` set and so the menu's tree rules on for the whole run).
+  if(adopt){const shown=view.daylight.hour;leaveMenuCamera();menuBackdrop=false;claimClock();lightsOffForRound();clockForRound(shown);}
   else{leaveBackdrop();lightsOffForRound();clockForRound();}
   pendingRound=null;staleGenerator=false;
   challenge=null;round=fresh;settings=adopt?{...backdropRun.settings,...playScope(settings)}:endlessFor(seed,0,settings);
@@ -5580,7 +5589,9 @@ async function loadMenuBackdrop(report){
  // showpiece, so choosing Endless can play the hole you are already looking at
  // instead of discarding it and growing another. It is built under the key
  // loadCourse will ask for, which is what lets the world survive the handover.
- const seed=freshRunSeed();
+ // (lab.menuBackdrop names the landscape, and the seed if it likes, through
+ // the run seed's own landscape mark, as Endless's landscape pick does.)
+ const seed=labBackdrop?landscapeSeed(labBackdrop.seed||freshRunSeed(),labBackdrop.biome):freshRunSeed();
  // A picture, not a round: Light, from a bearing of the run's seed (PLACED),
  // so its trees and flag move as a round's would.
  // Always summer (the owner, 5 December 2026), whatever the player picks.
@@ -5601,24 +5612,58 @@ async function loadMenuBackdrop(report){
  // `setWind(null)`: the backdrop flies its own course's wind (`roundWind`
  // above), never the last round's.
  view.rainAhead=false;view.setWind(null);
- view.build(world,'cartoon',0);view.setPutting(round.putting);view.weather={cover:0,wetness:0,rain:0};hideForecast();
+ // No putting rings on the showcase (a picture, not a round): loadCourse
+ // sets the round's own when play starts, the adopted hole included.
+ view.build(world,'cartoon',0);view.setPutting(null);view.weather={cover:0,wetness:0,rain:0};hideForecast();
  view.config.mode='free';view.wasFree=true;
  view.ball.visible=false;view.ballRing.visible=false;view.aimLine.visible=false;view.aimRing.visible=false;
  latest=null;lastShot=null;priorShot=null;
+ // The pass's path, once per backdrop (passBackdrop builds it if missing).
+ menuPass=newMenuPass(course,world);
 }
-function orbitBackdrop(){
+// THE MENU'S PASS (piece 5, part 4; camera-tours.js makeMenuPass): it
+// replaced a steady circle of the hole (orbitBackdrop). Its clock is the
+// frame's capped dt, so a hidden tab pauses it with no jump; at the end it
+// fades to the menu's dark (#menuFade, DOM only), holds, and starts again.
+// It clears every crown by its own path, so it clears no trees: `orbiting`
+// stays set only for what else it means in vegetation.js (a play view's
+// cleared trees are not held, and the ground ring is not a play camera's).
+// `hold` (0 to 1) and `circle` (degrees) are lab.menuPass's: a frozen point
+// of the pass, or the old circle for the frame measurement.
+function newMenuPass(h,w){return h?{path:makeMenuPass(h,w),course:h,t:0,hold:null,circle:null}:null;}
+function setMenuFade(v){
+ v=Math.round(Math.max(0,Math.min(1,v))*100)/100;if(v===menuFadeShown)return;menuFadeShown=v;
+ const el=$('menuFade');if(!el)return;el.style.opacity=String(v);el.hidden=v<=0;
+}
+function passBackdrop(dt){
  const h=view.course;if(!h)return;
- const mid={x:h.center(h.length*.5),z:h.length*.5},c=h.toWorld(mid),ground=h.height(mid.x,mid.z);
- const angle=view.elapsed*.075,radius=Math.max(150,h.length*.85);
- view.targetPos.set(c.x+Math.sin(angle)*radius,ground+Math.max(55,h.length*.3),c.z+Math.cos(angle)*radius);
- view.targetLook.set(c.x,ground+8,c.z);
+ if(!menuPass||menuPass.course!==h)menuPass=newMenuPass(h,view.world||world);
+ const m=menuPass;view.orbiting=true;
+ if(m.circle!==null){
+  // The old circle at a fixed angle, its line clearing on (vegetation.js
+  // `circleClears`): lab.menuPass({circle}), for the frame measurement only.
+  const mid={x:h.center(h.length*.5),z:h.length*.5},c=h.toWorld(mid),ground=h.height(mid.x,mid.z);
+  const angle=m.circle*Math.PI/180,radius=Math.max(150,h.length*.85);
+  view.targetPos.set(c.x+Math.sin(angle)*radius,ground+Math.max(55,h.length*.3),c.z+Math.cos(angle)*radius);
+  view.targetLook.set(c.x,ground+8,c.z);
+  view.circleClears=true;setMenuFade(0);
+ }else{
+  view.circleClears=false;
+  const p=m.path;
+  if(m.hold===null)m.t=(m.t+Math.max(0,dt))%p.loop;else m.t=m.hold*p.duration;
+  const pose=p.pose(m.t);
+  setMenuFade(m.hold===null?p.fade(m.t):0);
+  view.targetPos.copy(pose.eye);view.targetLook.copy(pose.look);
+ }
  view.camera.position.copy(view.targetPos);view.look.copy(view.targetLook);
- // Trees and the rest in the way are cleared for this camera too (vegetation.js).
- view.orbiting=true;
 }
+// THE MENU'S CAMERA LET GO, one place for every way out of the menu (Endless
+// adopting the showcase hole too, which keeps the world and so does not
+// leaveBackdrop): no tree flags, no path, no dark over the picture.
+function leaveMenuCamera(){view.orbiting=false;view.circleClears=false;menuPass=null;setMenuFade(0);}
 // Leaving the menu is the moment the real course gets built, so opening Fairway
 // never grows a course nobody asked for.
-function leaveBackdrop(){view.orbiting=false;if(!menuBackdrop)return;menuBackdrop=false;worldKey='';restoreClock();}
+function leaveBackdrop(){leaveMenuCamera();if(!menuBackdrop)return;menuBackdrop=false;worldKey='';restoreClock();}
 // THE WORDMARK STAYS WHEN A SHEET OPENS OVER THE MENU. Opening Saved courses or
 // Play from the main menu hid the menu outright, wordmark included, so a sheet
 // floated over a landscape with nothing on screen saying whose app this is --
@@ -5841,7 +5886,7 @@ function setMode(mode){
  if(mode==='play'){
   if(view.config.mode==='free')view.config.mode=playCameraMode('player',course,round.position);
   // FLY IN RATHER THAN CUT. Every way into play leaves the camera somewhere
-  // else -- orbiting the menu's showcase hole, up in the studio's free flight,
+  // else -- passing over the menu's showcase hole, up in the studio's free flight,
   // out at a finished green -- and all of them used to arrive as a hard cut.
   // One call here covers the lot: endless, a new round, Continue, the range,
   // an imported round and the way back from the studio. A hole nobody has
@@ -6189,7 +6234,9 @@ async function runDeviceWatch(){
   start:async()=>{graphics={...graphics,frameCap:0};await new Promise(done=>{watchProbe=()=>{reps=view.calibrateProbes();done();};});},
   phase:async step=>{
    watchPhase=step.id;playRecorder.event(step.label);
-   if(step.id==='flyover'){if(!tour)startTour();}
+   // The circle alone (`sweep:false`), as before piece 5, part 4, so this
+   // step's 40 s readings stay comparable with the earlier ones.
+   if(step.id==='flyover'){if(!tour)startTour({sweep:false});}
    else if(tour)stopTour();
    if(step.id==='above')placePose({hole:at,along:-150,height:250,look:'pin'});
   },
@@ -6473,8 +6520,8 @@ function studioChanges(){
 // Opening the studio from the menu asks what to grow before growing anything.
 // It used to build from whatever settings happened to be loaded, so the first
 // thing most people did was open Settings and regenerate -- one wasted build of
-// a course nobody asked for. The menu's showcase hole keeps turning behind the
-// panel while you choose.
+// a course nobody asked for. The menu's camera keeps passing over its showcase
+// hole behind the panel while you choose.
 let studioSetup=false;
 // The range gets the same courtesy the other modes get: a chance to set the
 // group and the distance BEFORE the world is built, rather than walking in and
@@ -7283,8 +7330,10 @@ let lastTurn='';
 function flashTurn(tries=0){
  // Not in a challenge either: its bar under the hole says whose ball it is (UI/UX pass V2).
  const el=$('turnFlash');if(!el||menuBackdrop||rangeMode||challenge)return;
- // Not over a hole's introduction: its end flashes the turn (afterIntro).
- if(intro.busy())return;
+ // Not over a hole's introduction: its end flashes the turn (afterIntro). Nor
+ // over the Flyover (stopTour flashes it: 16 December 2026, the card sat over
+ // the first seconds of the sweep).
+ if(intro.busy()||tour)return;
  // A round's first turn is set up behind the loading screen: wait for it to
  // go (up to about 15 s) rather than flash where nobody can see.
  if(appMode!=='play'||$('generating')?.hidden===false){if(tries<50)setTimeout(()=>flashTurn(tries+1),300);return;}
@@ -9579,8 +9628,15 @@ function followClub(){
  aimRange=c.code==='PT'?Math.max(.1,distance()):Math.min(c.carry*YARD,Math.max(1,distance()));
 }
 function cycleClub(delta){if(swing)return;const list=Object.keys(clubs);$('club').value=list[(list.indexOf($('club').value)+delta+list.length)%list.length];followClub();updateAim();updateHUD();sendPlayer();}
-function startTour(){if(flight||dropState)return;endIntro('tour',false);cancelAdvance();closePanel();tour={path:makeHoleTour(course),elapsed:0,camera:{...view.config},orbit:false,puttingRings:view.puttingRings?.visible};if(view.puttingRings)view.puttingRings.visible=false;Object.assign(view.config,{mode:'free',greenGrid:false,greenFlow:false,greenHeat:false});view.setGreenReading();view.aimLine.visible=view.aimRing.visible=false;view.wasFree=true;updateExplorer();drawRoundHud();toast('Hole flyover · Escape or the flyover button returns to your ball.');}
-function stopTour(){if(!tour)return;const camera=tour.camera;if(view.puttingRings)view.puttingRings.visible=tour.puttingRings;tour=null;Object.assign(view.config,camera);view.config.mode=playCameraMode('player',course,round.position);view.setGreenReading();view.setBall(round.position);view.flyCamera(round.position,aim);updateAim();updateExplorer();drawRoundHud();}
+// THE FLYOVER (piece 5, part 4): the sweep, the join, the circle
+// (makeFlyover); `sweep:false` is the circle alone. A renderer flight still
+// running would draw over the Flyover's pose (it steps after this loop), so
+// it is cancelled.
+function startTour(opts={}){if(flight||dropState)return;endIntro('tour',false);cancelAdvance();closePanel();view.cancelFlight();tour={path:makeFlyover(course,course.world||world,{sweep:opts.sweep!==false,par:holePar(course)}),elapsed:0,frozen:null,camera:{...view.config},orbit:false,puttingRings:view.puttingRings?.visible};if(view.puttingRings)view.puttingRings.visible=false;Object.assign(view.config,{mode:'free',greenGrid:false,greenFlow:false,greenHeat:false});view.setGreenReading();view.aimLine.visible=view.aimRing.visible=false;view.wasFree=true;$('turnFlash').hidden=true;updateExplorer();drawRoundHud();toast('Hole flyover · Escape or Return to ball ends it.');}
+function stopTour(){if(!tour)return;const camera=tour.camera;if(view.puttingRings)view.puttingRings.visible=tour.puttingRings;tour=null;Object.assign(view.config,camera);view.config.mode=playCameraMode('player',course,round.position);view.setGreenReading();view.setBall(round.position);view.flyCamera(round.position,aim);updateAim();updateExplorer();drawRoundHud();
+ // The turn card, if the Flyover kept it back (flashTurn shows a turn once). A
+ // frame later: a caller may be leaving the round.
+ requestAnimationFrame(()=>flashTurn());}
 function cameraMode(mode){if(flight)return;stopTour();if(view.config.mode!==mode)view.resetOrbit?.();view.config.mode=playCameraMode(mode,course,round.position);view.flyCamera(round.position,aim);updateExplorer();drawRoundHud();save();}
 function bind(){
  // BACKING STORE AT THE DISPLAY'S OWN RATIO, not a hardcoded 2. On anything
@@ -9868,6 +9924,53 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
   introState:()=>({state:intro.state,t:introFlight?Math.min(introFlight.elapsed,introFlight.path.sweepSeconds):0,seconds:introFlight?.path.sweepSeconds??0,card:$('holeIntro')?.hidden===false,
    fromBall:view?.camera&&course?(p=>Math.hypot(view.camera.position.x-p.x,view.camera.position.z-p.z))(course.toWorld(round.position)):null,
    eye:view?.camera?(p=>({x:+p.x.toFixed(3),y:+p.y.toFixed(3),z:+p.z.toFixed(3)}))(view.camera.position):null,look:view?.look?(p=>({x:+p.x.toFixed(3),y:+p.y.toFixed(3),z:+p.z.toFixed(3)}))(view.look):null}),
+  // THE FLYOVER for captures and frame measurements (piece 5, part 4):
+  // `flyover({at})` starts it on the current hole (or, already on, holds it
+  // again) frozen at `at` seconds, or at the start of a phase ('join',
+  // 'circle'); `flyover(null)` ends it. `flyoverState()` is {on, t (seconds),
+  // duration, phase, sweepSeconds, joinSeconds, eye, look}.
+  flyover:(o)=>{
+   if(o===null){if(tour)stopTour();return window.lab.flyoverState();}
+   if(!tour&&appMode==='play')startTour();
+   if(!tour)return window.lab.flyoverState();
+   const p=tour.path,at=o?.at;
+   tour.frozen=tour.elapsed=at==='join'?p.sweepSeconds:at==='circle'?p.sweepSeconds+p.joinSeconds:Math.max(0,Math.min(p.duration,Number(at)||0));
+   return window.lab.flyoverState();
+  },
+  flyoverState:()=>{const p=tour?.path,q=p?.pose(tour.elapsed),v=q=>q?{x:+q.x.toFixed(3),y:+q.y.toFixed(3),z:+q.z.toFixed(3)}:null;
+   return {on:!!tour,t:tour?tour.elapsed:0,duration:p?.duration??0,phase:q?.phase??null,sweepSeconds:p?.sweepSeconds??0,joinSeconds:p?.joinSeconds??0,eye:v(view?.camera?.position),look:v(view?.look)};},
+  // THE MENU'S PASS (piece 5, part 4), in the menu only: `menuPass({at})`
+  // holds it at `at`, 0 to 1 of the pass, its dark clear; `menuPass({circle:
+  // degrees})` puts the camera on the old circle at that angle (its radius,
+  // height, look and line clearing), for the frame measurement only;
+  // `menuPass(null)` lets the pass run on from where it is. `menuPassState()`
+  // is {on, t (seconds into the loop), duration (the pass's seconds, the
+  // fade's hold not counted), fade, eye, look, circle, seed, biome}.
+  menuPass:(o)=>{
+   if(appMode!=='menu'||!menuBackdrop||!view?.course)return window.lab.menuPassState();
+   if(!menuPass||menuPass.course!==view.course)menuPass=newMenuPass(view.course,view.world||world);
+   if(o===null){menuPass.hold=null;menuPass.circle=null;}
+   else if(o&&o.circle!=null&&Number.isFinite(Number(o.circle))){menuPass.circle=Number(o.circle);menuPass.hold=null;}
+   else{menuPass.hold=Math.max(0,Math.min(1,Number(o?.at)||0));menuPass.circle=null;}
+   passBackdrop(0);
+   return window.lab.menuPassState();
+  },
+  menuPassState:()=>{const m=menuPass,v=q=>q?{x:+q.x.toFixed(3),y:+q.y.toFixed(3),z:+q.z.toFixed(3)}:null;
+   return {on:!!m&&appMode==='menu'&&menuBackdrop,t:m?m.t:0,duration:m?.path.duration??0,fade:menuFadeShown,eye:v(view?.camera?.position),look:v(view?.look),circle:m?.circle??null,
+    seed:backdropRun?.seed??null,biome:menuBackdrop?(view?.world?.settings?.biome??backdropRun?.settings?.biome??null):null};},
+  // A MENU BACKDROP ON A NAMED LANDSCAPE (piece 5, part 4; lab only): grows
+  // the menu's showcase hole the menu's own way (growBackdrop, then
+  // loadMenuBackdrop) on `biome` (a landscape key: 'redwood', 'parkland',
+  // 'dmountain') and, if given, `seed`, and starts the pass at 0. Resolves,
+  // with menuPassState(), once the hole is grown, the menu open and the
+  // view no longer readying its programs.
+  menuBackdrop:async({biome,seed}={})=>{
+   labBackdrop={biome,seed};
+   try{await growBackdrop();}finally{labBackdrop=null;}
+   for(let i=0;i<600&&view.readying;i++)await new Promise(r=>requestAnimationFrame(r));
+   if(menuPass){menuPass.t=0;menuPass.hold=null;menuPass.circle=null;}
+   return window.lab.menuPassState();
+  },
   // null on any field hands it back to the previous value.
   launch:(over={})=>{labLaunch={...labLaunch,...over};syncLabTool();return {...labLaunch};},
   strike:(over={})=>labStrike(over),
@@ -10426,6 +10529,11 @@ $('activeTee').onchange=()=>{if(flight||dropState||round.holeComplete)return;con
  $('pauseCams').onclick=e=>{const c=e.target.closest('[data-cam]')?.dataset.cam,m=view.config.mode;if(!c)return;
   if(c==='player')cameraMode('player');else if(c==='full')toggleFullscreen();else if(c==='flyover'){if(tour)stopTour();else startTour();}
   else cameraMode(m===c?'player':c);};
+ // THE FLYOVER'S WAY IN (16 December 2026): the pause list's row above has been
+ // hidden at every size since the six-row list (21 October), so no player could
+ // start it. The Tools tab of Tools & settings has it, on every screen; the
+ // window closes so the hole is what is seen (opening it ends a Flyover).
+ $('holeFlyover').onclick=()=>{popups?.close('settings');startTour();};
  $('pauseResume').onclick=()=>setPause(false);
  $('pauseRoom').onclick=async()=>{
   closeMenuDrop();
@@ -10774,7 +10882,8 @@ function tick(now){
  if(pad&&intro.skippable()&&pad.buttons.some((b,i)=>b.pressed&&!gamepadLast[i])){const start=pressed(9);endIntro('pad');gamepadLast=pad.buttons.map(b=>b.pressed);if(start)gamepadLast[9]=false;}
  if(pad&&focusScope()){menuPad(pad,pressed,now);gamepadLast=pad.buttons.map(b=>b.pressed);}
  else if(pad){if(pressed(9)&&hud1&&appMode==='play'&&!panel){setPause(true);gamepadLast=pad.buttons.map(b=>b.pressed);}if(pressed(1)){if(panel)closePanel();else finishShot();}if(!panel&&!dropState){if(pressed(14))nudgeDot(-.25,0);if(pressed(15))nudgeDot(.25,0);if(pressed(12))nudgeDot(0,-.25);if(pressed(13))nudgeDot(0,.25);if(pressed(2))setDot({x:0,y:0});if(pressed(4))cycleClub(-1);if(pressed(5))cycleClub(1);if(pressed(3))cameraMode(view.config.mode==='overview'?'player':'overview');}gamepadLast=pad.buttons.map(b=>b.pressed);}else gamepadLast=[];
- if(appMode==='menu'&&menuBackdrop)orbitBackdrop();
+ // The menu's pass; anywhere else its dark is never left over the picture.
+ if(appMode==='menu'&&menuBackdrop)passBackdrop(dt);else if(menuFadeShown)setMenuFade(0);
  if(appMode!=='menu'&&!tour&&!panel&&!dropState&&view.config.mode==='free'){const k=c=>keys.has(c)?1:0;view.moveFree(dt,k('KeyW')-k('KeyS')-(Math.abs(pad?.axes[1]||0)>.15?pad.axes[1]:0),k('KeyD')-k('KeyA')+(Math.abs(pad?.axes[0]||0)>.15?pad.axes[0]:0),k('KeyR')-k('KeyF'),keys.has('ShiftLeft')||keys.has('ShiftRight'));view.rotateFree((k('ArrowLeft')-k('ArrowRight'))*dt*260+(Math.abs(pad?.axes[2]||0)>.15?-pad.axes[2]*dt*260:0),(k('ArrowDown')-k('ArrowUp'))*dt*220+(Math.abs(pad?.axes[3]||0)>.15?pad.axes[3]*dt*220:0));drawMap($('map'),flight?.replay?view.course:course,flight?.replay?lastShot.shot.origin:round.position,round.candidates,true,view.camera.position,flight||dropState?null:aimPoint,view.elapsed);setText($('flightAltitude'),Math.round(view.camera.position.y-world.height(view.camera.position.x,view.camera.position.z))+' m above ground');}
  if(appMode==='play'&&!panel&&!dropState&&!flight&&!round.holeComplete&&view.config.mode!=='free'){const held=c=>keys.has(c)||tapped.has(c);let turn=(held('ArrowRight')?1:0)-(held('ArrowLeft')?1:0),power=(held('ArrowUp')?1:0)-(held('ArrowDown')?1:0);if(pad){if(Math.abs(pad.axes[0])>.15)turn+=pad.axes[0];if(Math.abs(pad.axes[1])>.15)power-=pad.axes[1];}if(!power)reachHeldFor=0;if(swing)turn=power=0;if(turn||power){if(turn)aimTurned=true;aim+=aimDelta(turn,dt*18);if(power)walkReach(power,dt);touchAim();updateAim();view.setCamera(round.position,aim);}}
  drawCoach();
@@ -10806,9 +10915,11 @@ function tick(now){
  // While the scorecard is up, the hole is on screen behind it: every tracer of
  // it, from a slow orbit that keeps tee and green in the same frame.
  if(summaryCamera&&!flight){holeSummary+=dt;view.summaryOrbit(holeSummary);}
- // The flyover circles the whole hole now, so there is no moment where it
- // arrives at the green and the contour heat map becomes the thing to look at.
- if(tour){tour.elapsed+=dt;const pose=tour.path.pose(tour.elapsed);setText($('flightAltitude'),'Hole flyover · Circling the hole');drawMap($('map'),course,round.position,round.candidates,true,pose.eye,null,view.elapsed,!!round?.shortTees);view.targetPos.copy(pose.eye);view.targetLook.copy(pose.target);view.camera.position.copy(pose.eye);view.look.copy(pose.target);if(pose.done)stopTour();}
+ // The Flyover (camera-tours.js makeFlyover): the hole's sweep, the spiral
+ // out from the green, then the circle of the whole hole; the green's
+ // reading stays off throughout (startTour). `frozen`: lab.flyover's held
+ // second, which neither advances nor ends.
+ if(tour){if(tour.frozen==null)tour.elapsed+=dt;const pose=tour.path.pose(tour.elapsed);setText($('flightAltitude'),pose.phase==='circle'?'Hole flyover · Circling the hole':'Hole flyover · Along the hole');drawMap($('map'),course,round.position,round.candidates,true,pose.eye,null,view.elapsed,!!round?.shortTees);view.targetPos.copy(pose.eye);view.targetLook.copy(pose.target);view.camera.position.copy(pose.eye);view.look.copy(pose.target);if(pose.done&&tour.frozen==null)stopTour();}
  if(flight){const heardFrom=flight.elapsed;flight.elapsed+=dt*FLIGHT_PLAYBACK*timeScale*(flight.rate||1);playFlightSounds(flight,heardFrom);showFlightMoments(flight,heardFrom);const pts=flight.result.points;while(flight.index<pts.length-1&&pts[flight.index+1].t<flight.elapsed)flight.index++;const a=pts[flight.index],b=pts[Math.min(flight.index+1,pts.length-1)],f=clamp((flight.elapsed-a.t)/(b.t-a.t||1),0,1),p={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f};
   // The drawn ball skips a little while it rolls (roll-hop.js); `p` itself, which
   // the trail and the camera use, is the simulated position, untouched.
@@ -10852,7 +10963,8 @@ function tick(now){
  // finishes several ways -- struck, replayed, skipped, settled -- and a flag set
  // at each of them is one that eventually gets missed at one of them. It did,
  // when this lived in updateExplorer, which does not run per shot.
- view.setReadingHidden(!!flight||introSweeping());
+ // (Nor in the menu: the showcase is a picture, not a hole in play.)
+ view.setReadingHidden(!!flight||introSweeping()||appMode==='menu');
  // Not while the graphics card is preparing a new course (GolfView.ready):
  // a frame drawn then uses programs the driver has not finished, and blocks
  // the page until it has -- the loading screen froze during a wait that is

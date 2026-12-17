@@ -8,6 +8,7 @@ import {chromium} from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {holdMenuPass, MENU_PASS_AT} from './menu-pass-hold.mjs';
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
 const OUT = path.resolve('bench/shots/ui-motion', opt('out', 'latest'), 'frames');
@@ -18,6 +19,9 @@ const p = await (await b.newContext({viewport: {width: 1280, height: 720}})).new
 await p.addInitScript(() => { localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: 'low', autoResolution: false, frameCap: 0, textSize: 100})); localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 3, main: 'pa', profiles: [{id: 'pa', name: 'Alex', created: Date.now(), xp: 9400, counters: {}, bests: {}, rounds: []}]})); });
 await p.goto(pathToFileURL(path.resolve('bench/shots/dist-exp/index.html')).href);
 await p.waitForFunction(() => window.lab && !document.getElementById('mainMenu').hidden && !document.getElementById('splash'), null, {timeout: 120000});
+// The menu's camera held half way along its pass (piece 5, part 4), so every
+// frame here has the same picture behind it; a no-op without lab.menuPass.
+await holdMenuPass(p, {at: MENU_PASS_AT}, {timeout: 30000});
 await p.waitForTimeout(800);
 // Stop every interface animation at `ms` (the pictures' fade and the game's own left alone).
 const at = ms => p.evaluate(ms => { for (const a of document.getAnimations()) if (/ui-|transform|scale/.test(a.animationName || a.transitionProperty || '')) { a.pause(); a.currentTime = ms; } }, ms);

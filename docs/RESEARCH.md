@@ -157,7 +157,7 @@ the ground; putting and the cup) are local, in `docs/studies/ball-physics/`.
 
 ## The hole flyover
 
-The flyover is the main menu's camera put over a hole in play: the same framing, at one and a half times its rate (0.075 → 0.1125 rad/s, a 55.9 s lap). It replaced a run up the fairway joined to a tight green orbit, which showed a hole a piece at a time and never its shape in the landscape.
+The flyover's circle is the main menu's old camera put over a hole in play: the same framing, at one and a half times its rate (0.075 → 0.1125 rad/s, a 55.9 s lap). (Since piece 5, part 4 the Flyover opens with the hole's sweep and a spiral into this circle, and the menu makes a pass instead: *The menu's pass and the Flyover's opening*.) It replaced a run up the fairway joined to a tight green orbit, which showed a hole a piece at a time and never its shape in the landscape.
 
 Terrain clearance is solved once per hole rather than clamped per frame. Clamping per frame works and puts a corner in the path wherever the ground crosses it; instead the ring is measured up front at 96 samples, each taking the highest ground across its own arc **and** ten metres to either side of the flight line, then smoothed by passes that may only raise a value. The camera therefore rises to meet a ridge before it arrives and settles after it. Sampling points alone is not enough: at this radius the samples sit about ten metres apart, the ridge between two of them is higher than either, and clearance fell to 19.3 m on mountain terrain — under the 29 m trees this generator grows. With the span sampled and a 34 m clearance, measured across full mountain and full forest, the camera holds 34 m above ground and passes about 10 m over the tallest canopies.
 
@@ -36542,3 +36542,54 @@ the page's CPU column is therefore not comparable (the free camera redraws
 the minimap each frame). The look is not yet picked by the owner: reported
 as level, look not yet picked. Course load read the same within its own
 scatter (15 to 18 s medians both ways).
+
+## The menu's pass and the Flyover's opening (16 December 2026, piece 5 part 4)
+
+No outside source: every number below is PLACED, chosen for the picture
+and the tests. Seen in pictures on Redwood Coast, Classic Parkland and
+Desert Mountain (seed `overhaul`, hole 1, Ultra), not by a person playing.
+**Its frame rate is not measured** (a game was on the card): the pass is
+timed against the old circle with `lab.menuPass({circle})` on one build.
+
+**The Flyover** (camera-tours.js `FLYOVER`, `makeFlyover`): the
+introduction's sweep (its own seconds, 4.5 to 7), a join, then the circle
+from the sweep's bearing, one lap. In all the sweep plus 57.9 s.
+
+| Number | Value | PLACED | What it does |
+|---|---|---|---|
+| `blend` | 22 s | PLACED | the spiral from the small circle round the pin into the big circle |
+| `spinUp` | 4 s | PLACED (briefed 2) | the circling eased in from rest |
+| `climb` | 15 m/s | PLACED (briefed 3) | fastest rise or sink of the join's lift over its blended height |
+| `ground` | 12 m | PLACED (the sweep's) | over the ground, sampled 12 m (`side`) to each side |
+| `canopy` | 8 m | PLACED (the sweep's) | over any crown (`canopyTop`) |
+| `step` | 0.1 s | PLACED | the lift's sampling |
+| `handover` | 3 s | PLACED | the last of the join, where the circle's own clearance takes over |
+
+Why `spinUp` and `climb` moved from the brief: on Redwood Coast the green's
+own crowns stand 50 to 60 m over the sweep's end, reached a few seconds
+round the small circle. From rest in 2 s at 3 m/s the lift needed a jump of
+up to 46 m at the seam. Measured over the 81 holes of
+`tests/flyover.test.mjs` (Node, path arithmetic only): spin-up 2 s needed
+a jump at any climb up to 20 m/s (16.8 m at 20); 4 s at 12 m/s still 6.2 m;
+4 s at 15 m/s none, the view turning at most 11.9 °/s in the join; 6 s at
+12 m/s none, 9.9 °/s. 4 s and 15 m/s was taken as nearest the brief.
+
+**The menu's pass** (`MENU_PASS`, `makeMenuPass`): the sweep with these.
+
+| Number | Value | PLACED | What it does |
+|---|---|---|---|
+| `speed` | 9 m/s | PLACED | cruise along the line (ground covered) |
+| `minSeconds`, `maxSeconds` | 32, 60 s | PLACED | the pass's clamp: length / speed + `easeSeconds` |
+| `easeSeconds` | 3 s | PLACED | eased from rest and to rest at each end |
+| `floor` | 30 m | PLACED | over the ground (crowns + 8 as the sweep's) |
+| `endLift` | 40 m | PLACED | over the ground where it ends |
+| `short` | 90 m | PLACED | ends this far short of the pin (or 40% of the hole) |
+| `fadeOut`, `fadeIn` | 0.9, 0.9 s | PLACED | to and from the menu's dark (#0a140e) |
+| `hold` | 0.4 s | PLACED | dark between passes |
+
+A rule decided where the brief was silent (PLACED): the 9 m/s is the cruise,
+so a pass's time is the line's length over 9 plus one ease (the two eased
+ends together lose one `easeSeconds`); the 10% pace test is on ground
+covered, not height. The circle it replaced sat 55 m or more up and 150 m
+or more out; a pass 30 m over the ground draws more near crowns, which is
+what the session's frame reading will say.

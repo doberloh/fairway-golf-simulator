@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {nextFocus, DIRS} from '../src/ui-focus.js';
+import {holdMenuPass, MENU_PASS_AT} from './menu-pass-hold.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
@@ -142,6 +143,9 @@ async function open(browser, seed) {
  page.on('pageerror', e => page.errors.push(e.message));
  await page.goto(pathToFileURL(GAME).href);
  await page.waitForFunction(() => window.lab && !document.getElementById('mainMenu').hidden && !document.getElementById('splash'), null, {timeout: 120000});
+ // The menu's camera held half way along its pass (piece 5, part 4); a no-op
+ // on a build without lab.menuPass.
+ await holdMenuPass(page, {at: MENU_PASS_AT}, {timeout: 30000});
  await page.waitForTimeout(600);
  return page;
 }
