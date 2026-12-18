@@ -82,7 +82,18 @@ follows it on a page whose source is
     iPhone's freeze gone in its second test, and the last whole test run and
     every smoke journey passed on the final code. **Piece 5 is built and
     checked and waits for the owner's word; not merged, pushed or
-    released.** Nobody has played it or watched its clips playing.
+    released.** Nobody has played it or watched its clips playing. **One
+    change since** (18 December 2026, the owner's ask; DONE.md, *Full screen
+    from the main menu*): a Full screen link on the main menu. The whole
+    test run and every smoke journey were made again on it (2,677 tests, none
+    failing; 62 of 62 journeys, `phone-portrait` failing once beside the
+    others on a putt and passing alone, *Known wrong* below).
+  - [ ] **The menu's Full screen link has not been seen on a real device**
+    (18 December 2026). Pressed by smoke and looked at in pictures at
+    desktop, handheld and phone sizes in this PC's browser, which has no
+    bars to hide. To see: on a phone-sized Android browser, the menu's
+    **Full screen** hides the address bar and the system bars, the back
+    gesture brings them back, and the button's arrows turn each way.
   - [ ] **Left open by part 5**, none of it holding the piece up:
     - [ ] **A nine-hole course takes 81 to 105 s to load on the iPhone** (the
       PC at Low: 8; the Mac mini: 5). Located, not fixed: three quarters of
@@ -369,7 +380,11 @@ piece 6)*.)
   that repeats it** (16 December 2026): `node tools/smoke.mjs --only
   endless-round --endless-seed PELICAN-6063` (Kelp Bed Ridge) failed the same
   way on the build before part 4 as on part 4's; there the next stroke was a
-  sand wedge from the rough, 17 yards out, into the pond.
+  sand wedge from the rough, 17 yards out, into the pond. **`phone-portrait`
+  too** (18 December 2026, the whole run after the menu's Full screen link):
+  the same words in its share on Cactus Wren Course Golf Links,
+  FERNGLEN-4469-1, hole 1; passed alone straight after, as it had twenty
+  minutes before. The link is on the menu; this is a putt in a round.
 - [ ] **`biomeOf` falls back to a landscape that no longer exists** (found
   14 December 2026 in the clean-up; not fixed). biomes.js: `BIOMES[
   currentKey(key)] || BIOMES.puget`, and `puget` left `BIOMES` when it

@@ -25,6 +25,47 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Full screen from the main menu (branch `fairway-1-0`, 18 December 2026)
+
+The owner, 18 December 2026, after running the performance test on an
+Android handheld: "Can we add a "fullscreen" button at the main menu?" Until
+then the only Full screen buttons were in the round's tool column, the
+studio's and the Esc list, so a player had to start a round to find one.
+
+- **What was built.** A fourth link in the row under the menu's list, after
+  Help & controls: **Full screen** (`#menuFullscreen`, index.html; wired in
+  main.js beside the other links to the `toggleFullscreen()` the other three
+  buttons use). Nothing is saved and no version number moves: a browser only
+  goes full screen on a press, so there is no setting to remember.
+- **Its arrows follow the screen, not the click** (`fullscreenchange`): Esc, a
+  back gesture and the other buttons change it too. Outward arrows when a
+  press would enter, inward when it would leave, and `aria-pressed`.
+- **Hidden where it cannot happen**, by the rule the other three already had
+  (`#app.no-fullscreen`, round-hud.css): an iPhone.
+- **Decided: the words stay "Full screen" both ways.** "Exit full screen" was
+  built first; it is 30 px longer and wrapped the fourth link onto a line of
+  its own in the desktop menu's 560 px column. Rejected too: narrowing the
+  links further (8 px sides left 6 px to spare), and letting the row run past
+  the list's right edge.
+- **Decided: the links' side padding went from 14 to 10 px** on the desktop
+  menu, so four fit on one line (545 of 560 px). At 14 the fourth wrapped
+  alone. The phone's menu was left as it is: two and two upright, four in a
+  row sideways and at the handheld's window (821 by 382).
+- **Checked.** `menu-panels` at its three sizes presses it: the page is full
+  screen, the arrows turn, they turn back when the browser leaves by itself,
+  and it is not displayed under `no-fullscreen` (TESTING.md). Looked at in
+  pictures at four sizes, before beside after (the looks page). The whole
+  test run and every smoke journey were made again on it, since piece 5's
+  "final code" had moved: 2,677 tests, 2,676 pass, 1 skipped, none failing;
+  62 of 62 journeys, `phone-portrait` failing once beside the others ("six
+  putts from two yards and the ball never dropped", a known fault of the
+  journeys, TODO.md *Known wrong*) and passing alone; every landscape's
+  fingerprint unchanged.
+- **Not seen:** on the owner's handheld, or any real device; the browsers
+  here are automated and have no bars to hide. An iPhone's case is the
+  game's own class put on in a test, not an iPhone.
+- **No frame measurement:** nothing drawn in the scene changed.
+
 ## Fairway 1.0, piece 5, part 5 (branch `fairway-1-0`, 17 December 2026; the rest is open in TODO.md)
 
 **Hole names are off the screen.** The owner, 17 December 2026: "when did we

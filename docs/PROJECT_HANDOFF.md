@@ -1786,7 +1786,11 @@ now run without them:
 - The tool columns and R pressed the hidden Range controls and Full screen
   buttons; they call `toggleRangeBox()` and `toggleFullscreen()`. Where an
   iPhone has no fullscreen, `#app.no-fullscreen` hides every Full screen
-  button (round-hud.css).
+  button (round-hud.css), the main menu's `#menuFullscreen` link too (18
+  December 2026). That link's arrows follow `fullscreenchange`, not its own
+  click (Esc, a back gesture and the other buttons change the screen too),
+  and its words never change: "Exit full screen" wrapped the row of four in
+  the menu's 560 px column. A new Full screen button joins that hide rule.
 - The pause list's cameras pressed the strip's buttons through `data-proxy`;
   they are `data-cam` and call `cameraMode` (or the flyover) themselves. **The
   hole flyover's way in is the Tools tab's *Hole flyover* (`#holeFlyover`,

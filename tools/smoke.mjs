@@ -980,6 +980,30 @@ const JOURNEYS = [
     for (const tab of tabs) await t.step(`  "${entry}" → ${tab}`, () => t.press(tab));
     await t.step(`close "${entry}"`, () => t.closeDrawer());
    }
+   // THE MENU'S FULL SCREEN LINK (18 December 2026). Three things a look at
+   // the menu cannot tell: the click really takes the page full screen, the
+   // arrows follow the screen (also when something else changed it), and the
+   // link is gone where a browser has no full screen (an iPhone; every
+   // browser here has it, so the game's own class is put on for the check).
+   await t.step('Full screen on the menu: in, out, and hidden where it cannot happen', async () => {
+    const link = t.page.locator('#menuFullscreen');
+    const says = () => t.page.evaluate(() => { const b = document.getElementById('menuFullscreen'); return {full: !!document.fullscreenElement, label: b.textContent.trim(), pressed: b.getAttribute('aria-pressed'),
+     shown: [...b.querySelectorAll('svg')].filter(s => getComputedStyle(s).display !== 'none').map(s => s.getAttribute('data-lucide')).join(',')}; });
+    if (!await link.isVisible()) throw new Error('the menu has no Full screen link');
+    let s = await says();
+    if (s.full || s.label !== 'Full screen' || s.pressed !== 'false' || s.shown !== 'maximize') throw new Error(`before the click it says ${JSON.stringify(s)}`);
+    await link.click();
+    await t.until(() => t.page.evaluate(() => !!document.fullscreenElement), 'the page to go full screen', 5 * SLOW);
+    await t.until(async () => (await says()).pressed === 'true', 'the link to show it is on', 5 * SLOW);
+    s = await says();
+    if (s.shown !== 'minimize') throw new Error(`full screen, the link shows the ${s.shown || 'no'} arrow`);
+    // Out by the browser's own way, not the link: the arrows must still follow.
+    await t.page.evaluate(() => document.exitFullscreen());
+    await t.until(async () => { const n = await says(); return !n.full && n.pressed === 'false' && n.shown === 'maximize'; }, 'the link to show the way in again', 5 * SLOW);
+    const gone = await t.page.evaluate(() => { const app = document.getElementById('app'), had = app.classList.contains('no-fullscreen');
+     app.classList.add('no-fullscreen'); const d = getComputedStyle(document.getElementById('menuFullscreen')).display; app.classList.toggle('no-fullscreen', had); return d; });
+    if (gone !== 'none') throw new Error(`where full screen cannot happen the link still shows (display: ${gone})`);
+   });
    await t.step('Help → Report a problem → Copy diagnostic', async () => {
     await t.page.locator('#mainMenu').getByRole('button', {name: 'Help & controls'}).click();
     await t.press('Report a problem');

@@ -714,7 +714,9 @@ body:has(#world[data-mode=studio]):has(#drawer:not([hidden])) #studioBar{display
 
 /* NO FULL SCREEN WHERE IT CANNOT HAPPEN (main.js toggleFullscreen): an iPhone's
    Safari has no element fullscreen, so its buttons go. */
-#app.no-fullscreen :is(#rhTools [data-tool=full],#studioTools [data-tool=full],#pauseCams [data-cam=full]){display:none!important}
+#app.no-fullscreen :is(#rhTools [data-tool=full],#studioTools [data-tool=full],#pauseCams [data-cam=full],#menuFullscreen){display:none!important}
+/* The main menu's Full screen link carries both arrows; the one for where the screen is going shows. */
+#menuFullscreen[data-full="0"] [data-lucide=minimize],#menuFullscreen[data-full="1"] [data-lucide=maximize]{display:none}
 
 /* THE FOOT, COMPACTED (the owner, 28 October 2026: "the lie should be part of
    the club selection box in all modes ... combine the swing options into the

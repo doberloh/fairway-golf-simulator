@@ -9678,6 +9678,20 @@ function bind(){
  $('menuMonitor').onclick=()=>{monitorReturn=null;openPanel('monitor');};
  $('menuGraphics').onclick=()=>openPanel('graphics');
  $('menuSound').onclick=()=>openPanel('sound');
+ // FULL SCREEN FROM THE MAIN MENU (the owner, 18 December 2026, after playing
+ // on an Android handheld, where the browser's bars take a strip of a small
+ // screen: "Can we add a "fullscreen" button at the main menu?"). Until then
+ // the only full screen buttons were in the round's tool column, the studio's
+ // and the Esc list. The click itself is what a browser needs to allow it, so
+ // nothing is remembered: a browser never enters full screen on its own at
+ // the next open. Hidden where it cannot happen (#app.no-fullscreen, an
+ // iPhone). Its arrows follow what the screen IS, not what was clicked: Esc, a
+ // phone's back gesture and the other three buttons change it too. The words
+ // stay "Full screen" both ways: "Exit full screen" is 30 px longer and
+ // wrapped the row of four in the menu's 560 px column.
+ $('menuFullscreen').onclick=()=>toggleFullscreen();
+ const menuFullSays=()=>{const on=!!document.fullscreenElement,b=$('menuFullscreen');b.dataset.full=on?'1':'0';b.setAttribute('aria-pressed',String(on));};
+ document.addEventListener('fullscreenchange',menuFullSays);menuFullSays();
  $('studioSettings').onclick=()=>panel==='course'?closePanel():openPanel('course');
  $('studioRegenerate').onclick=()=>regenerateStudio();
  $('studioSave').onclick=()=>{if(panel)closePanel();askCourseName();};
