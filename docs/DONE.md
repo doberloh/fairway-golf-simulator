@@ -56,6 +56,15 @@ test, eight introductions on the owner's iPhone: no freeze, no frame over
 on or off made no readable difference, so the shared copy is the likelier
 cure: an inference from one run. RESEARCH.md, *The iPhone's second test*.
 
+**A last whole test run and every smoke journey on the final code** (moved
+from TODO.md; 17 December 2026, 4:02 to 4:27 pm, commit 3cc44a5c's code, no
+game running): 2,677 tests in 330 files, 2,676 pass, 1 skipped, none failing;
+62 of 62 smoke journeys pass (`tools/smoke-shards.mjs`, three at a time). The
+owner's answer on the iPhone's course load the same afternoon, on the work
+page: "A: Not now. Finish piece 5 and leave it written down as open work".
+With that, part 5 and piece 5 are built and checked; what is left open is in
+TODO.md, and nobody has played the piece.
+
 ## Fairway 1.0, piece 5, part 4 (branch `fairway-1-0`, moved from TODO.md 17 December 2026)
 
 **The owner picked it on the work page on 17 December 2026:** the menu's

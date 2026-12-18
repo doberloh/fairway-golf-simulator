@@ -76,16 +76,21 @@ follows it on a page whose source is
     DONE.md, *Fairway 1.0, piece 5, part 4*. Not seen by anyone: the menu's
     fade from the end of a pass to its start, and a window opened over the
     menu during that fade.
-  - [ ] **Part 5, the closing checks.** Begun 17 December 2026. The frame
-    rate read on the owner's PC, Mac mini and iPhone: RESEARCH.md, *The
-    owner's three devices*.
-    The iPhone's freeze in an introduction did not come back in the second
-    phone test (DONE.md, *Fairway 1.0, piece 5, part 5*).
+  - **Part 5, the closing checks, is done** (17 December 2026; DONE.md,
+    *Fairway 1.0, piece 5, part 5*): the frame rate read on the owner's PC,
+    Mac mini and iPhone (RESEARCH.md, *The owner's three devices*), the
+    iPhone's freeze gone in its second test, and the last whole test run and
+    every smoke journey passed on the final code. **Piece 5 is built and
+    checked and waits for the owner's word; not merged, pushed or
+    released.** Nobody has played it or watched its clips playing. Left
+    open, none of it holding the piece up:
     - [ ] **A nine-hole course takes 81 to 105 s to load on the iPhone** (the
       PC at Low: 8; the Mac mini: 5). Located, not fixed: three quarters of
       it is the generator (building the ground 40 s, planting 20 s), not
       drawing (RESEARCH.md, *The iPhone's second test*). Making generation
-      quicker is outside piece 5: the owner's to ask for.
+      quicker is outside piece 5. The owner, on the work page, 17 December
+      2026: "A: Not now. Finish piece 5 and leave it written down as open
+      work". It does not hold piece 5 up; not to be started unasked.
     - [ ] **Going to a hole took 1.4 to 1.7 s on the iPhone in the test's own
       jump** (`lab.hole`). A player's walk to the next hole runs the same
       `loadCourse()` (main.js `advanceHole`), so a player likely waits it at
@@ -94,10 +99,8 @@ follows it on a page whose source is
       piece 5 beside this one; an estimate). The owner, asked on 17
       December 2026 whether to time it next: "Not now". It does not hold
       piece 5 up; not to be started unasked.
-    - [ ] **A last whole test run and every smoke journey** on the final
-      code, before the piece is called done.
     - [ ] **`src/hole-names.js` is shown nowhere** since 17 December 2026
-      (below). It and its tests remain, and `landscapes-complete` still asks
+      (DONE.md, the same section). It and its tests remain, and `landscapes-complete` still asks
       every landscape for its words: delete them together once the owner is
       sure names stay gone.
   - **The owner's answers (the work page, 15 December 2026):**
