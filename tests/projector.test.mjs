@@ -207,3 +207,14 @@ test('a mat off the screen centre shifts the picture, not the eye', async () => 
  assert.equal(validateCamera({standSide: 99}).standSide, 15);
  assert.equal(validateCamera({}).standSide, 0);
 });
+
+// HOLE INTRODUCTIONS (piece 5, part 3): the switch is a device preference,
+// named in validateCamera or it would be silently dropped on every load.
+test('the hole introductions switch defaults on, survives validation, and an old save without it loads as on', () => {
+ assert.equal(DEFAULT_CAMERA.holeIntro, true);
+ assert.equal(validateCamera({holeIntro: false}).holeIntro, false);
+ assert.equal(validateCamera({holeIntro: true}).holeIntro, true);
+ // A camera saved before the switch existed (review was there, holeIntro not).
+ assert.equal(validateCamera({mode: 'player', review: false, follow: true}).holeIntro, true);
+ assert.equal(validateCamera({holeIntro: 'no'}).holeIntro, true, 'a string is not a boolean');
+});

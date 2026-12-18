@@ -40,12 +40,9 @@ repository*).
 
 ## Where the work stands
 
-- The 1.0 work is on `fairway-1-0`. Pieces 1 (the ground), 2 (sky and light
-  with weather) and 6 (bolder land) are done and released; 0.9.28, of 14
-  December 2026, is current. The last piece is piece 5: the shot's moments and
-  hole introductions. TODO.md, *Fairway 1.0*.
-- Versions today (src/settings-schema.js): `SCHEMA_VERSION` 54,
-  `GENERATOR_VERSION` 150, `BUILT_VERSION` 3.
+- The 1.0 work is on `fairway-1-0`. Pieces 1, 2, 5 and 6 are released
+  (0.9.29), 5 the last. TODO.md, *Fairway 1.0*.
+- Versions (src/settings-schema.js): schema 54, generator 150, built 3.
 
 ## Building and checking
 
@@ -140,6 +137,7 @@ All in src/settings-schema.js; AGENTS.md, *Three version numbers*, says when.
 - `src/map-relief.js`, `src/map-ground.js`, `src/green-reading.js`, `src/green-map.js`, `src/course-map.js` -- the maps and green reading
 - `src/camera.js`, `src/camera-tours.js`, `src/camera-prefs.js`, `src/projector.js`, `src/tv-camera.js`, `src/phone-view.js` -- cameras, flyovers, the bay, the phone's lift
 - `src/shot-visuals.js`, `src/auto-resolution.js` -- tracers and effects, automatic resolution
+- `src/shot-moments.js`, `src/shot-marks.js`, `src/hole-intro.js` -- moments, marks, hole introductions (pure)
 
 **The interface**
 - `index.html` -- the shell; `src/main.js` -- app state, controls, shots, the frame loop; `src/lab.js` -- the `window.lab` console API
@@ -351,7 +349,9 @@ Each has cost real time. Search PROJECT_HANDOFF for the phrase in brackets.
 - An uncapped profile shows stalls 60 fps may not. [AN UNCAPPED PROFILE SHOWS STALLS]
 - The maps share one ground. [THE MAPS SHARE ONE GROUND], [Relief on the maps]
 - A camera that means "down the hole" asks the hole. [A CAMERA THAT MEANS "DOWN THE HOLE" ASKS THE HOLE]
-- Follow the flight is the default camera. [FOLLOW THE FLIGHT IS THE DEFAULT AGAIN]
+- Follow the flight is the default; the putt camera eases in, then rests. [FOLLOW THE FLIGHT IS THE DEFAULT AGAIN]
+- A hole's introduction never gates a shot. [A NEW HOLE IS INTRODUCED, AND A SHOT IS NEVER LOST OR DELAYED BY IT]
+- Moments: [THE SHOT'S MOMENTS HAVE THEIR OWN WALK], [THE CUP'S GREEN IS NOT A LANDING], [THE PELT IS ONE OPAQUE LIT PROGRAM], [THE STICK SHAKES IN ITS POLE AND CLOTH, NOT ITS GROUP], [MARKS GO WITH THE GROUP], [A MARK IS ITS SHOT]
 
 **Interface and state**
 - The splash lives in `index.html`. [THE SPLASH LIVES]

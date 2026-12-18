@@ -31,6 +31,10 @@ try {
  const page = await browser.newPage({viewport: {width: 1600, height: 900}, deviceScaleFactor: 1});
  await page.addInitScript(p => {
   try { localStorage.setItem('fairway-graphics-v1', JSON.stringify(p)); localStorage.removeItem('fairway-round-v1'); } catch {}
+  // THE HOLE INTRODUCTION STAYS ON here (piece 5, part 3), unlike every other
+  // tool that starts a round: the 'arrival' stage exists to catch programs
+  // first built on arriving at a hole, and the introduction's sweep is now
+  // what a player sees on arrival. So `fairway-camera-v1` is NOT seeded.
   const P = WebGL2RenderingContext.prototype, create = P.createProgram, use = P.useProgram, shaderSource = P.shaderSource, attach = P.attachShader;
   const src = new WeakMap(), parts = new WeakMap();
   let late = new WeakSet();

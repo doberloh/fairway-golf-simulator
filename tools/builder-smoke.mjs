@@ -66,6 +66,12 @@ async function run() {
    // for a courses folder (builder.js saveBox), a box no journey answers; the
    // lidar-folder journey puts a stand-in back for its own folder.
    await context.addInitScript(() => { window.showSaveFilePicker = undefined; window.showDirectoryPicker = undefined; });
+   // NO HOLE INTRODUCTIONS (piece 5, part 3): a journey that plays a shot on
+   // a built course would lose its first click to hole 1's (a click skips it
+   // and is not acted on). Merged into whatever camera is stored.
+   await context.addInitScript(() => {
+    try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
+   });
    // THE FOLDING SECTIONS OPEN (the builder-ux goal, 10 November 2026): door
    // 2's side panel folds its sections (details.cb-fold), and a journey clicks
    // buttons inside them as a player would after opening one. Every section is

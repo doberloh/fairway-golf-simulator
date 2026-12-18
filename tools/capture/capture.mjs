@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {holdCard} from '../gpu-lock.mjs';
+import {holdMenuPass, MENU_PASS_AT} from '../menu-pass-hold.mjs';
 
 import {hourForElevation, peakElevation, SUNRISE, SUNSET} from '../../src/daylight.js';
 import {BIOMES} from '../../src/biomes.js';
@@ -52,7 +53,15 @@ export const launch = () => { holdCard(`capture ${path.basename(process.argv[1] 
 // picks a lighter tier for clips that study the ball rather than the scenery.
 // `virtualClock` puts the stepped clock in before the game starts (record.mjs:
 // frame-by-frame clips); `shots` stores pictures for `saveStill`.
-export async function openGame(browser, {width = 1920, height = 1080, density = 2, game = GAME, quality = 'ultra', virtualClock = false} = {}) {
+// `holeIntro`: the hole introduction (piece 5, part 3) is OFF unless asked
+// for, so every capture script sees the round it saw before it (no card, no
+// sweep, no first click swallowed); tools/capture/intro.mjs pictures it.
+// `menuPass`: where the main menu's camera is held (piece 5, part 4: it makes
+// a slow pass along its hole and loops through a fade, so a picture of the
+// menu would depend on when it was taken): a share of the pass (default 0.5,
+// tools/menu-pass-hold.mjs), or null to let it run. A build without the hook
+// (lab.menuPass) is left as it is.
+export async function openGame(browser, {width = 1920, height = 1080, density = 2, game = GAME, quality = 'ultra', virtualClock = false, holeIntro = false, menuPass = MENU_PASS_AT} = {}) {
  if (!fs.existsSync(game)) throw Error(`No capture build at ${game}. Run: node tools/capture/build-hooked.mjs`);
  const page = await (await browser.newContext({viewport: {width, height}, deviceScaleFactor: density})).newPage();
  if (virtualClock) await page.addInitScript((await import('./record.mjs')).virtualClock);
@@ -63,6 +72,9 @@ export async function openGame(browser, {width = 1920, height = 1080, density = 
  // The Swing Meter's first-swing coach, seen: it sat over every picture of a
  // round (8 November 2026, the website's 0.9.8 rework).
  await page.addInitScript(() => localStorage.setItem('fairway-coach-v1', '1'));
+ // Merged into the camera settings, never replacing them; a build from
+ // before part 3 ignores the key.
+ if (!holeIntro) await page.addInitScript(() => { try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {} });
  // A named player, or the first-visit welcome sits over every picture.
  // In the profile store's own current format (3): an older one is upgraded on
  // load and the upgrade announces "New: XP and levels" over every picture
@@ -71,6 +83,7 @@ export async function openGame(browser, {width = 1920, height = 1080, density = 
  await page.addInitScript(() => { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 3, main: 'pfair', profiles: [{id: 'pfair', name: 'Alex', created: Date.now(), xp: 9400, counters: {}, bests: {}, rounds: []}, {id: 'psam', name: 'Sam', created: Date.now(), xp: 3100, counters: {}, bests: {}, rounds: []}, {id: 'pjo', name: 'Jordan', created: Date.now(), xp: 18800, counters: {}, bests: {}, rounds: []}]})); });
  await page.goto(pathToFileURL(game).href);
  await page.waitForFunction(() => window.lab && window.__view && !document.getElementById('mainMenu').hidden && !document.getElementById('splash'), null, {timeout: 120000});
+ if (menuPass != null) await holdMenuPass(page, {at: menuPass}, {timeout: 30000});
  return page;
 }
 

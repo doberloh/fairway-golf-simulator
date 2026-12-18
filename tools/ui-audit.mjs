@@ -45,6 +45,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {audit, explained, SOFT, RULES} from './ui-audit-rules.mjs';
 import {TEXT_SIZE, maxTextSize} from '../src/ui-scale.js';
+import {holdMenuPass, MENU_PASS_AT} from './menu-pass-hold.mjs';
 
 const argv = process.argv.slice(2);
 const opt = n => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : null; };
@@ -439,9 +440,16 @@ async function openAt(size) {
  page.on('console', m => m.type() === 'error' && page.errors.push(m.text().slice(0, 200)));
  // Low, so the audit is quick and light; the interface is the same on every tier.
  await page.addInitScript(t => localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: 'low', autoResolution: false, frameCap: 0, textSize: t})), size.text);
+ // No hole introduction (piece 5, part 3): its card would be in the round's
+ // pictures and its skip would swallow the first click. Merged into the
+ // camera settings.
+ await page.addInitScript(() => { try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {} });
  await page.addInitScript(() => { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 3, main: 'pa', profiles: [{id: 'pa', name: 'Alex', created: Date.now(), xp: 9400, counters: {}, bests: {}, rounds: []}]})); });
  await page.goto(pathToFileURL(GAME).href);
  await page.waitForFunction(() => window.lab && !document.getElementById('mainMenu').hidden && !document.getElementById('splash'), null, {timeout: 120000});
+ // The menu's camera held half way along its pass (piece 5, part 4), so no
+ // picture lands in its fade; a no-op on a build without lab.menuPass.
+ await holdMenuPass(page, {at: MENU_PASS_AT}, {timeout: 30000});
  await hold(page, 800);
  return page;
 }

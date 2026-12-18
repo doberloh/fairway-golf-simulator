@@ -21,6 +21,10 @@ export const DEFAULT_CAMERA = {
  shotCamera: 'follow',
  // After a full shot stops, fly up to show the whole of it (tv-camera.js).
  review: true,
+ // A new hole is introduced: its card and the sweep from tee to green
+ // (hole-intro.js; piece 5, part 3, the owner's word of 15 December 2026).
+ // Off, a new hole gets the plain short fly to the ball.
+ holeIntro: true,
  // The simulator rig. Off by default -- most people are not standing in a bay,
  // and switching somebody's field of view to a measurement of a screen they do
  // not have would be worse than a look they did not choose.
@@ -57,6 +61,7 @@ export function validateCamera(raw = {}) {
  if (MODES.includes(raw.mode)) out.mode = raw.mode;
  if (typeof raw.follow === 'boolean') out.follow = raw.follow;
  if (typeof raw.review === 'boolean') out.review = raw.review;
+ if (typeof raw.holeIntro === 'boolean') out.holeIntro = raw.holeIntro;
  if (SHOT_CAMERAS.includes(raw.shotCamera)) out.shotCamera = raw.shotCamera;
  if (typeof raw.sim === 'boolean') out.sim = raw.sim;
  return out;

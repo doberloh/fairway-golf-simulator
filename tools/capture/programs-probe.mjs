@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import path from 'node:path';
+import {holdMenuPass, MENU_PASS_AT} from '../menu-pass-hold.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
@@ -23,6 +24,9 @@ try {
  const page = await browser.newPage({viewport: {width: 1600, height: 900}});
  await page.addInitScript(p => {
   try { localStorage.setItem('fairway-graphics-v1', JSON.stringify(p)); localStorage.removeItem('fairway-round-v1'); } catch {}
+  // No hole introduction (piece 5, part 3), so the programs counted are the
+  // ones they were before it. Merged into the camera settings.
+  try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
   const P = WebGL2RenderingContext.prototype, create = P.createProgram, shaderSource = P.shaderSource, attach = P.attachShader, param = P.getProgramParameter;
   const src = new WeakMap(), parts = new WeakMap(), waited = new WeakSet();
   window.__phase = 'menu'; window.__programs = [];
@@ -48,6 +52,10 @@ try {
  }, {quality: TIER, frameCap: 0, autoResolution: false});
  await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil: 'load'});
  await page.waitForFunction(() => window.__view && window.lab && window.lab.course && !document.getElementById('splash'), null, {timeout: 120000});
+ // The menu's camera held half way along its pass (piece 5, part 4), so the
+ // menu's programs are counted over the same view each run; a no-op on a
+ // build without lab.menuPass.
+ await holdMenuPass(page, {at: MENU_PASS_AT});
  await page.waitForTimeout(4000);
  const t0 = Date.now();
  await page.evaluate(() => { window.__phase = 'course'; });

@@ -28,6 +28,9 @@ try {
   const page = await browser.newPage({viewport: {width: 1600, height: 900}}), errors = [];
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
   page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) errors.push('request ' + r.url()); });
+  // No hole introduction (piece 5, part 3): the tee picture 1.5 s in would be
+  // its sweep and card. Merged into the camera settings.
+  await page.addInitScript(() => { try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {} });
   const t0 = Date.now();
   try {
    await page.goto(pathToFileURL(path.join(ROOT, 'dist', 'index.html')).href);

@@ -536,3 +536,15 @@
  #world[data-mode=play] .club-control>.lie-readout .tree-way{position:absolute;left:0;bottom:calc(100% + 6px);padding:3px 8px;font-size:11px;line-height:1.2}
  #world[data-mode=play] .club-control>.lie-readout .tree-way.crown{background:var(--panel);opacity:1;color:var(--soft)}
 }
+
+/* A hole's introduction (round-hud.css .hole-intro, piece 5 part 3), at the
+   slab's phone sizes (no label under 11 px), a little higher than on a big
+   screen so a sideways phone's club and meter stay clear of it. */
+@container app (max-width:560px) or (max-height:500px){
+ #world .hole-intro{top:58%}
+ #world .hole-intro .hi-n{padding:0 12px;font-size:20px}
+ #world .hole-intro .hi-f{padding:6px 14px 7px 12px}
+ #world .hole-intro .hi-name{font-size:18px}
+ #world .hole-intro .hi-line{font-size:12px;letter-spacing:.14em}
+ #world .hole-intro .hi-line i{margin:0 6px}
+}

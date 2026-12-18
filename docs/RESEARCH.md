@@ -157,7 +157,7 @@ the ground; putting and the cup) are local, in `docs/studies/ball-physics/`.
 
 ## The hole flyover
 
-The flyover is the main menu's camera put over a hole in play: the same framing, at one and a half times its rate (0.075 → 0.1125 rad/s, a 55.9 s lap). It replaced a run up the fairway joined to a tight green orbit, which showed a hole a piece at a time and never its shape in the landscape.
+The flyover's circle is the main menu's old camera put over a hole in play: the same framing, at one and a half times its rate (0.075 → 0.1125 rad/s, a 55.9 s lap). (From piece 5, part 4 the Flyover opened with the hole's sweep and a spiral into this circle; since 17 December 2026 it is the sweep alone and this circle is flown only by Watch this device; the menu makes a pass instead: *The menu's pass and the Flyover's opening*.) It replaced a run up the fairway joined to a tight green orbit, which showed a hole a piece at a time and never its shape in the landscape.
 
 Terrain clearance is solved once per hole rather than clamped per frame. Clamping per frame works and puts a corner in the path wherever the ground crosses it; instead the ring is measured up front at 96 samples, each taking the highest ground across its own arc **and** ten metres to either side of the flight line, then smoothed by passes that may only raise a value. The camera therefore rises to meet a ridge before it arrives and settles after it. Sampling points alone is not enough: at this radius the samples sit about ten metres apart, the ridge between two of them is higher than either, and clearance fell to 19.3 m on mountain terrain — under the 29 m trees this generator grows. With the span sampled and a 34 m clearance, measured across full mountain and full forest, the camera holds 34 m above ground and passes about 10 m over the tallest canopies.
 
@@ -17729,10 +17729,14 @@ hole". The chase keeps its old numbers (24 m back and 11 m up, closing to
 degrees off the shoulder; held 1.5 s after the strike) and trails one
 bearing fixed at the strike, strike to rest, instead of the line to the
 hole. The putt follow is the aim view moved with the ball -- 6.5 m back,
-2.2 m up, looking 2.5 m past the cup (6-30 m ahead) -- and stops 2 m from
-the cup. **PLACED:** the fixed bearing being strike-to-rest rather than the
+2.2 m up, looking 2.5 m past the cup (6-30 m ahead) -- and first stopped
+2 m from the cup; since piece 5 part 2d (15 December 2026) it eases in
+along the same line instead and rests close to the hole, because from the
+2 m stop the ball was a few pixels as it dropped (*The shot's moments: the
+putt camera eases in*, below; the 2 m stop is kept behind
+`PUTT_RIG.easeIn` false). **PLACED:** the fixed bearing being strike-to-rest rather than the
 first metres of flight (a slice then shows as the ball crossing the frame);
-the 2 m stop (inside it a putt is watched from where it was aimed); the
+the 2 m stop (inside it a putt was watched from where it was aimed); the
 review fly-up kept after a followed shot (it was the television camera's,
 and is its own setting). The frame-rate figures above were taken with the
 television camera; none were retaken.
@@ -35578,3 +35582,1316 @@ tests/cover-float.test.mjs pins a made-up corner step (fast) and this course
   print versions found on msu.edu where possible); ASGCA's *Forward Tee* PDF
   (over the 10 MB limit). The rating manual and R35 were re-extracted as UTF-8
   and every fraction and ± figure checked against that text.
+
+## The shot's moments: sand and water (15 December 2026, the fairway-1-0 branch, piece 5 part 1)
+
+What sand and water throw up when a ball strikes out of them or meets them
+(`src/shot-moments.js`, table `MOMENTS`; drawn by `src/shot-visuals.js`). No
+outside source was used: **every number below is PLACED**, a starting value
+the session tunes after seeing pictures. The owner picked it on 16 December
+2026 with two changes ("D: Both B and C"), under *More sand, and dimmer
+water at night* below; that section's numbers replace the ones here that it
+names.
+
+The owner's two answers of 15 December 2026:
+
+- On frame rate: the moments may measure level "once I have picked them from
+  the clips: level with the ball at rest, and the moment itself measured and
+  reported".
+- On sound: "No new sounds; today's are enough". None was added or changed.
+
+The numbers below are the session's RETUNE of the same day, after the first
+pictures (the splash worked but was small; the sand barely showed, sand-coloured
+grains on sand with a real bunker shot's camera well behind the ball; and the
+camera cut away from a ball landing in water at once, so the splash was seen
+for about 0.3 s). Seven of the session's numbers were moved again by the
+builder after its own pictures, each within 30%, said where they are: the
+dust's count (14 to 10), drift top (1.8 to 2.3 m/s), rise top (1.1 to 1.4
+m/s), opacity (0.5 to 0.35), dot size (0.55 to 0.42 m) and whiteness (60% to
+45%), and the dark grain shade (0.72 to 0.55).
+
+**Sand blast** (a strike from a sand lie that is not a putt; replaces the
+strike's 48 square sand specks; the strike's flat ring stays): 90 grains in a
+fan of plus or minus 28 degrees about the aim, launched 40 to 72 degrees above
+level at 3 m/s plus up to min(5.5, ball speed x 0.16) m/s, the fastest grain
+never under 6.5 m/s (PLACED by the session on 15 December 2026 from the
+pictures of a 20 m greenside shot, whose blast at ball speed alone topped out
+at 4.9 m/s and showed as a speck from the shot's camera; a greenside splash
+shot throws the most sand of any); each lives until it
+is back at the level it left, 1.5 s at most, fading over its last 0.3 s. Plus
+10 dust dots drifting with the wind direction read once from the course's
+settings at load (the strike's drifting motes' wind) at 0.6 to 2.3 m/s
+(within about plus or minus 17 degrees of it; any direction with no wind),
+rising 0.4 to 1.4 m/s, for 1.8 s, opacity 0.35 down to 0. PLACED. (The
+session's brief said 14 dust dots, drift to 1.8, rise to 1.1, opacity 0.5:
+in the builder's pictures, close at 0.15 to 0.5 s, the dust started as one
+solid white ball at the strike, a blot. Fewer dots, faster apart, fainter:
+now a puff of separate discs.)
+
+**Sand landing** (a contact with sand at 3 m/s or more): grains = clamp(10 +
+speed x 2, 16, 48), thrown all round, 45 to 78 degrees up, at 1.5 to min(6,
+1.5 + speed x 0.25) m/s, 0.9 s at most, fading over the last 0.3 s; 6 dust
+dots as the blast's. PLACED.
+
+**Grain shades, so sand shows against sand**: each grain of the blast and the
+landing draws one more random number for its shade: under 0.4 dark (the sand
+colour times 0.55), under 0.7 the sand colour itself, else light (the sand
+colour mixed half way to white). Mixed in three's linear colour space. The
+session's brief said dark 0.72; in the pictures the grains still read white
+or grey on the pale redwood sand, so 0.55. Drops keep one colour. PLACED.
+
+**Splash** (a contact with water at 4 m/s or more): drops = clamp(24 + speed
+x 2.2, 32, 80), launched 62 to 88 degrees up at 2.5 to min(9.5, 2.5 + speed x
+0.3) m/s, until back at the surface, 1.9 s at most, fading over the last 0.3
+s. Three rings starting 0.28 s apart, each growing from 0.25 m to min(6, 2.6 +
+speed x 0.1) m radius over 2.6 s (eased out: the radius goes as 1 - (1 - u)²
+of the way, u the fraction of its life), opacity 0.6 down to 0. PLACED.
+
+**Rings thin as they grow**: a ring's band is 0.10 m + 0.02 x its radius wide
+(0.105 m at 0.25 m, 0.22 m at 6 m). The first rings were one mesh scaled up,
+so the band grew with the ring and ended as a fat white band; now each pooled
+ring has its own one-band ring geometry, scaled to the radius, and its inner
+row of vertices is moved each frame it is alive. PLACED.
+
+**Plop** (water under 4 m/s, a ball rolling in): 10 drops at 55 to 80 degrees
+and 0.8 to 2.0 m/s, 0.6 s at most, fading over the last 0.2 s; one ring from
+0.15 m to 1.8 m over 1.6 s, opacity 0.5 down to 0. PLACED.
+
+**The camera stays for the splash**: when the flight's last contact is water
+at 4 m/s or more, the whole-shot view and the end-of-shot hold wait 1.4 real
+seconds (presentation.js `momentHold`); the shot card shows at once. Own
+shots, replays and shots watched online alike; never a putt. PLACED.
+
+**Low and Phone graphics**: half the grains, drops and dust (rounded up), and
+two rings for a splash (a plop keeps its one). PLACED.
+
+**Sizes and the far rule**: a sand grain is drawn 0.085 m across, a drop 0.09
+m, a dust dot 0.42 m (`DOT_METRES`; the session's brief said 0.55 for dust,
+moved for the same blot as the dust above). Far from the camera a dot grows
+so it is never under 2.5 drawn pixels, capped at 12 times its own size (so a
+grain at most 1.02 m, a drop 1.08 m): on a 1080-pixel-tall picture with the
+play camera's 53-degree view, a grain starts growing at about 37 m and a drop
+at about 39 m, and they reach the cap at about 440 to 470 m. PLACED. Gravity
+9.81 m/s², with no air drag.
+
+**Colours** (flat, no gradient, no texture; each dot's own vertex colour, the
+material white): grains in the three shades above of the landscape's sand
+colour (`bio.sand`); dust that colour 45% of the way to white (the brief said
+60%; in the pictures that was plain white); drops near-white (#f6fbff) 12% of
+the way to the landscape's water colour; rings white 18% of the way to it.
+PLACED.
+
+**The pool**: three dot bursts of 96 slots, two dust bursts of 16, six rings
+(and since part 2a two pelts, below);
+when all are busy the oldest is reused. PLACED.
+
+**Seen in the built game** (builder's look at the retuned numbers, Ultra,
+redwood seed "overhaul" hole 1, 15 December 2026,
+`bench/shots/p5-part1/after-2/`, not shown to the owner): close (8 m), the
+blast is a fan of dark, sand-coloured and light grains with a puff of
+separate dust discs; the splash's rings stay thin bands as they grow; in a
+real tee shot into the pond the camera is still on the pond 1.2 s after the
+landing and has flown to the whole-shot view by 2.0 s (the hold is bracketed
+by those two frames, not timed). From a real bunker shot's own camera, well
+behind the ball, the blast is still small: a little white puff with a few
+grains over the ball. At night the drops and rings, unlit, are bright white
+on the dark water. (The first numbers' look, on Lakeshore Dunes, is what the
+retune answered, above.)
+
+**Seen by the session** (the same course, 15 December 2026, full frames of
+`after-2/` and, for the real shots after the blast's floor of 6.5 m/s,
+`after-3/`): the close blast at 0.30 s is a fan of dots in three shades with a
+pale puff, clear against sunlit and shaded sand; the real bunker shot at
+0.50 s shows the grains rising about as high as the flag's lower half along
+the tracer, visible but modest from that camera; the real pond shot at
+land+0.80 s has the camera on the pond with the drops and three thin rings
+beside the pond's own fountain. Not seen by anyone: Low and Phone, a replay,
+a shot watched online, a stream or the sea.
+
+**Frame rate** (`tools/frame-ab.mjs`, the build before the piece
+`bench/ab/5-before/` against this one, Classic Parkland, three rounds, 400
+frames a spot, best-load line, ms a frame, before > after):
+
+| Setting | tee 1 | tee 4 | tee 7 | from above |
+|---|---|---|---|---|
+| Ultra, ball at rest | 1.96 > 1.96 | 1.84 > 1.82 | 1.90 > 1.89 | 3.23 > 3.23 |
+| High, at rest | 1.61 > 1.62 | 1.54 > 1.54 | 1.51 > 1.52 | 2.89 > 2.90 |
+| Medium, at rest | 0.93 > 0.93 | 0.90 > 0.90 | 0.91 > 0.92 | 1.95 > 1.95 |
+| Low, at rest | 0.48 > 0.48 | 0.42 > 0.42 | 0.41 > 0.41 | 1.19 > 1.19 |
+| Phone, at rest | 0.26 > 0.26 | 0.25 > 0.25 | 0.26 > 0.26 | 0.83 > 0.66 |
+| Ultra, a splash playing | 1.94 > 1.96 | 1.83 > 1.86 | 1.92 > 1.89 | |
+| Ultra, a sand blast playing | 1.98 > 1.95 | 1.86 > 1.85 | 1.89 > 1.90 | |
+| Low, a splash playing | 0.48 > 0.48 | 0.42 > 0.43 | 0.41 > 0.42 | |
+| Low, a sand blast playing | 0.48 > 0.48 | 0.42 > 0.42 | 0.41 > 0.42 | |
+| Phone, a splash playing | 0.26 > 0.26 | 0.25 > 0.25 | 0.26 > 0.26 | |
+| Phone, a sand blast playing | 0.25 > 0.26 | 0.25 > 0.25 | 0.26 > 0.26 | |
+
+At rest every spot is inside the runs' 2% scatter on every setting: **level**
+(the look not yet picked by the owner, so reported as "level, look not yet
+picked"). Phone's view from above read 21% faster with the card never the
+limit on either build and nothing in that view changed: scatter, not a gain.
+With a moment playing (the "after" build fires it through `lab.moment` 15 m
+in front of the camera, again every 1.2 s; the "before" build has no moment
+and is timed with the ball at rest, so the difference is the moment's whole
+cost) Ultra and Phone are inside the scatter, and Low reads 0.41 > 0.42 ms at
+tee 7 for both moments (2.7 and 2.8%; a second run of the splash read 3.0%),
+one hundredth of a millisecond, the smallest step the reading has, on a
+setting the card does not limit. Medium and High were not measured with a
+moment playing (they draw the same dots as Ultra). The timed frames are a
+spot's first 400, about 0.8 s on Ultra and 0.1 to 0.2 s on Low and Phone, so
+they hold a moment's start, when the most dots are alive, and not a splash's
+last rings.
+
+### More sand, and dimmer water at night (16 December 2026, the owner's pick)
+
+The owner, on the work page: "throw more sand on a bunker shot, so it shows
+better from the shot's own camera" and "dim the drops and rings at night".
+No outside source; **every number PLACED** by the session from pictures.
+
+| What | Was | Now |
+|---|---|---|
+| grains (Low and Phone half) | 90 | 150 |
+| a grain's size | 0.085 m | 0.14 m (`blast.dot`; a landing's grains keep 0.085) |
+| fan about the aim | 28 degrees | 34 |
+| fastest grain, never under | 6.5 m/s | 9 m/s |
+| extra for ball speed, at most | 5.5 m/s | 7 m/s |
+| a grain's life, at most | 1.5 s | 1.7 s |
+| dust dots, and their size | 10 of 0.42 m | 16 of 0.6 m (`blast.dustDot`) |
+| light grains, of the way to white | 0.5 | 0.25 |
+| dust, of the way to white | 0.45 | 0 (the sand's own colour) |
+| slots in a dot burst | 96 | 150 |
+
+The two colour rows are shared with a ball landing in sand and with sandy
+waste. Tried first and rejected: 150 grains to 7.8 m/s in the old colours.
+From a real bunker shot's own camera the dust was a white ball, like steam,
+and the fan stayed inside the bunker, pale on pale. Flat colour with no light
+on it already draws paler than the lit sand under it. Now the grains rise
+over the bunker's edge and show against the grass behind it.
+
+**Water at night**: a drop's and a ring's colour is multiplied by #5f7396
+(`MOMENTS.waterNight`) at full night and by white by day, between them by
+daylight.js `dayness` (`waterTint`), read once as the moment is thrown.
+#4a5a78 was tried first: the rings were nearly gone by 2 s. Floodlights make
+no difference: they light the holes, and the water stays black under them.
+
+**A fountain's own rings and foam take the same night** (17 December 2026, the
+owner's choice; renderer.js `addFountains`): until then they stayed bright white,
+drawn elsewhere with no light on them. Their white (#f4fbff) is multiplied by
+the same `waterTint` of the same `MOMENTS.waterNight`, not a copied number.
+A fountain outlives a moving clock, so the colour follows `dayness`,
+rewritten only when it changes: by day not a value moves, and no program or
+draw is added (five colours rewritten at most per change, one number
+compared per update). The rings alone were tried first: in the picture the
+boil, the foam disc at the jet's foot, was then the brightest thing on the
+pond, so it and the skirt of foam take it too. The jet and the drops are lit,
+so the night already darkens them. Tested in Node
+(tests/shot-moments-wiring.test.mjs) and looked at (Redwood `overhaul`, 14:00
+and 22:00, floodlights off and on); not measured (nothing is drawn that was
+not).
+
+**Seen by the session** (Redwood seed `overhaul` hole 1, Ultra, full frames,
+`bench/shots/p5-part1b/try2/`): the real bunker shot at 0.5 and 0.8 s, and
+the night splash at 0.8 s beside the fountain's spray, which it now matches.
+**Frame rate, with a blast playing: level** (17 December 2026, part 4's build
+against this one, `frame-ab.mjs --moment sand-blast`, Redwood `overhaul`, tees
+1, 5 and 9, four rounds, the card's best load, milliseconds a frame): Ultra
+2.31 against 2.33, 2.12 against 2.11 and 2.21 against 2.21; Low 0.90 against
+0.90, 0.68 against 0.67 and 0.80 against 0.80; Phone 0.47 against 0.48, 0.39
+against 0.38 and 0.43 against 0.43. At rest nothing new is drawn; while a
+blast plays the same two draws hold more and larger dots. Medium, High and a
+splash at night not measured.
+
+## The shot's moments: turf and the divot (15 December 2026, the fairway-1-0 branch, piece 5 part 2a)
+
+What grass, the green, the loose grounds and sandy waste throw up, and the
+divot a full iron or wedge takes (`src/shot-moments.js`, table `MOMENTS`;
+drawn by `src/shot-visuals.js`). No outside source was used: **every number
+below is PLACED**, the session's design then the builder's tuning from
+pictures (each move said where it is). Not yet seen by the owner. No sound
+added or changed.
+
+**A turf landing** (a flight contact on fairway, tee, fringe or semi at 5 m/s
+or more): first bits = clamp(6 + speed x 0.7, 8, 28), thrown all round 45 to 80
+degrees up at 0.8 to min(4.5, 0.8 + speed x 0.14) m/s, until back at the
+ground, 1.1 s at most, fading over the last 0.3 s; no dust; now part 2c's
+bolder numbers (*The shot's moments: three looks made bolder*), because from
+8 m and from a wedge's own landing camera the first puff was hardly seen.
+Rough, native and heather: 1.25 times the bits (rounded), first the colour
+times 0.6 (the brief said "darker"; 0.72 read pale in the first pictures);
+since part 2c their landing puff is not darkened (their torn grass still
+is). The green: first clamp(4 + speed x 0.25, 6, 10) bits at 0.6 to min(2.2,
+0.6 + speed x 0.08) m/s, now part 2c's; the pitch mark
+it may leave is part 2b's (*The shot's moments: the marks that stay*). Hardpan, pine straw and leaves: part 2a's grass numbers above (kept by part 2c, `looseLand`) in the
+ground's tint plus 4 dust dots (the sand blast's dust, but only 12% of the
+way to white, `looseLand.dustMix`: at sand's 45% the session saw a white blob
+on brown pine straw from 8 m, 0.15 and 0.30 s after the landing). Sandy waste: the sand
+landing and, struck, the sand blast (part 1's numbers) in the waste's tint.
+Path, road, rock, coral and scree: nothing. PLACED.
+
+**The cup's own contacts never puff.** cup.js reports the ball meeting the
+green beside the hole as 'green' (with 'cup' and 'flagstick'), at speeds a
+slam dunk can take past 5 m/s. physics.js starts `cupSim` from the ball's
+place one step (1/240 s) short of the hole, so its first contacts can lie
+that far out at the ball's speed, and it hands the ball back at `CUP.zone`
+(0.110 m from the hole's middle) going away. A green contact nearer the pin
+than `CUP.zone` + 0.15 m (0.26 m) is treated as the cup's (PLACED: it covers
+a ball arriving at up to about 46 m/s along the ground; a real landing that
+close to the hole loses its puff); the turf moments are only thrown when the
+hole's pin is handed in, so a caller that does not know the hole throws
+none. Held by a sweep of 640 real `cupSim` runs started as physics.js starts
+them (0 to 14 m/s down, 0.5 to 40 m/s along, a quarter and a whole step
+short, four lines, flagstick in and out): some green contacts lie past
+`CUP.zone`, and every contact throws nothing.
+
+**The divot** (a strike with an iron or a wedge -- clubs.js kinds `iron3` to
+`iron9`, `wedge`, `gap`, `sand`, `lob`; a bare `iron`, which is what main.js
+`onlineStruck` sends for any kind with a digit in it, woods and hybrids
+included, counts only when the club's code is an iron's or a wedge's, and a
+replay of it, which keeps no code, keeps the specks -- at 20 m/s ball speed or more, never a putt,
+from fairway, tee, semi or fringe): 36 bits in a fan of plus or minus 22
+degrees about the aim, 25 to 55 degrees up, 2.5 to 6 m/s, 1.4 s at most,
+fading over 0.3 s; each a third likely soil (#6a5638), else grass. And one
+pelt: a box 0.09 m across, 0.16 m along the aim and 0.03 m thick (the brief
+said a flat 0.16 by 0.09; 0.022 thick read as nothing lying on the ground,
+so 0.03), landing 2.5 to 4.5 m forward within 8 degrees of the aim, launched
+14 to 24 degrees above the straight line to where it lands (so it comes down
+on the ground there whatever the slope; flight = sqrt(2 x distance x
+tan(angle) / g), about 0.4 to 0.6 s), tumbling forward 3 to 6 half turns so
+it lies flat, grass up or soil up; it lies 1.5 s, then shrinks to nothing
+over 0.3 s. A pool of two. It replaces the strike's 28 square specks; the
+strike's ring stays. PLACED.
+
+**Torn grass and loose strikes**: the same iron or wedge from rough, native or
+heather throws 40 bits, the grass darkened as for a deep landing, no soil, no
+pelt; from hardpan or pine straw, 24 bits of it and 6 dust dots, no pelt
+(leaves are not in the brief's list and keep the specks). PLACED.
+
+**Low and Phone**: half the bits and dust (rounded up); the pelt stays.
+
+**Colours and sizes**: each ground's own colour as the ground is drawn --
+fairway, fringe, semi, rough and green from textures.js `turfPalette` (the
+tee as the fairway), the wild grounds and waste from ground.js `groundTints`.
+Grass shades have their own table: under 0.35 dark (times 0.6), under 0.75 the
+colour, else light, the colour times 1.35 (the session's brief said "three
+shades as the sand grains are"; sand's light shade, half way to white, and
+then 28% and 12% to white, all read pale grey or pink on grass in the
+pictures, because the mix is in three's linear colour; brightening keeps the
+hue). A bit is drawn 0.11 m across (first 0.08), never under 5 drawn pixels
+far away (sand's 2.5; first 4), capped at 12 times; since part 2c a grass,
+deep-ground or green LANDING's bits are their own colour and size (part 2c's
+section), the divot's, torn grass's and the loose grounds' as here. The pelt, lit, grows when
+far so it is never under 9 pixels, at most 2.5 times. PLACED.
+
+**One lit program, warmed.** The bits are the round-dot program; the pelts
+and a stand-in share one material, the props' toon program
+(renderer.js `surfaceMaterial`) with vertex colours, opaque (it shrinks,
+never fades), taking the ground's shadow and casting none. Counted in the
+built game by counting the card's `linkProgram` calls: 0 during a real 7 iron
+shot, a real wedge shot, the five hook moments and a divot at night.
+
+**Seen in the built game** (builder, Ultra, redwood seed "overhaul" hole 1,
+afternoon, 15 December 2026, `bench/shots/p5-part2/builder/round1` to
+`round3`, not shown to the owner): from a real 7 iron's own camera, about 20 m
+behind the ball, the first numbers were invisible (grass-coloured 2-pixel
+dots); after the retune the divot is a small brown-and-green cluster by the
+ball with the pelt a brown fleck in flight, visible but modest, partly behind
+the tracer. Close (4 to 5 m): the divot is a fan of green shades and brown
+soil with the pelt tumbling ahead; lying, it is a small patch, hard to see
+from low; the fairway landing a small green puff; torn grass darker olive on
+the rough. A real wedge landing on the green: the very small puff is barely
+seen. At night (round 1's numbers, a fairway spot outside the floodlights'
+pool) the lying pelt was not picked out in the frame looked at. Round 4
+(`round4-low`, Low, the final numbers): close, half the bits still read as a
+green-and-brown fan; at night under the floodlights, on the fringe by the
+green, the bits show as a fan of muted green and brown, not glaring, and the
+lying pelt is a small brown fleck in the lit turf; 0 programs built on Low
+through five hook moments and the night divot. Not seen: Low,
+Phone, a replay, a shot watched online, hardpan, pine straw, leaves, native,
+heather, sandy waste.
+
+**Seen by the session** (the part's own capture, `bench/shots/p5-part2/after`,
+Ultra, the redwood hole, each frame opened at full size). The real 7 iron
+from the fairway, 0.30 s after the strike: a small cluster of green and
+brown bits by the ball, partly behind the tracer; visible, modest. The real
+wedge landing on the fairway and on the green, 0.15 s after: a few green
+bits at the ball inside the game's own landing ring; subtle. Close (6 m), the
+divot at 0.30 s is a loose cluster of green and brown dots with the pelt
+ahead of it, and at 1.20 s the lying pelt is a small brown fleck. From 120 m
+down the fairway the divot could not be found in the frame at all. A landing
+on pine straw from 8 m drew its dust as a WHITE BLOB at 0.15 and 0.30 s (four
+0.42 m dots at 45% toward white, stacked before they drift); `looseLand.dustMix`
+0.12 is the correction, retaken after it.
+
+**Frame rate** (`tools/frame-ab.mjs`, part 1's build `bench/ab/5-p1` against
+part 2a's `bench/ab/5-p2a`, Classic Parkland, 3 rounds of 400 frames, best-load
+line, ms per frame, 15 December, 11 jobs all exit 0; the build measured is
+the one before the shake's numbers were doubled and the loose dust's colour
+changed, which alter a table value and a colour and no code path). At rest
+(tee 1, tee 4, tee 7, from above):
+
+| Tier | tee 1 | tee 4 | tee 7 | above |
+|---|---|---|---|---|
+| Ultra | 1.96 > 1.94 | 1.84 > 1.83 | 1.89 > 1.89 | 3.23 > 3.24 |
+| High | 1.63 > 1.62 | 1.55 > 1.54 | 1.53 > 1.51 | 2.91 > 2.91 |
+| Medium | 0.93 > 0.93 | 0.90 > 0.90 | 0.91 > 0.91 | 1.96 > 1.95 |
+| Low | 0.48 > 0.48 | 0.42 > 0.42 | 0.41 > 0.41 | 1.18 > 1.19 |
+| Phone | 0.26 > 0.26 | 0.25 > 0.25 | 0.26 > 0.26 | 0.74 > 0.69 |
+
+Every spot is inside the 2% the runs scatter by except Phone from above
+(6.2% faster, on a setting the card never limits: scatter, as in part 1).
+Level at rest. With a moment playing (the old build has no such moment, so
+its side is the same spot with nothing fired): a divot, Ultra 1.95 > 1.97
+(+1.3%), 1.86 > 1.86, 1.89 > 1.88; Low 0.48 > 0.48, 0.42 > 0.42, 0.41 > 0.41;
+Phone 0.26 > 0.26, 0.25 > 0.25 (+1.2%), 0.26 > 0.26. A landing puff, Ultra
+1.95 > 1.95, 1.85 > 1.85, 1.89 > 1.90; Low and Phone unchanged to two
+places. Level with a moment playing. Low and Phone carry the tool's "one
+build never had the card as its limit" flag on every line; Medium and High
+were not measured with a moment playing; the stick's shake was not measured
+(two objects turned for a second).
+
+## The shot's moments: the flagstick shakes, and the short putt's camera (15 December 2026, the fairway-1-0 branch, piece 5 part 2a)
+
+**The rule** (`src/shot-moments.js` `stickShake`, `MOMENTS.stickShake`;
+every number PLACED, no source gives a cartoon flagstick's wobble). A
+`'flagstick'` contact (the ball strikes the stick) tips it 2.4 degrees plus
+0.5 degrees per m/s of the contact's speed, at most 8 degrees; a `'cup'`
+contact while the stick is in (a hole-out with the pin in: the ball rattles
+down beside it) a flat 3 degrees -- now 3.6, 0.75, 12 and 4.5 (part 2c,
+raised half again so the round sway still reads when a chip's camera
+arrives). A 3 Hz wobble about the stick's foot,
+first AWAY from the ball (from the contact to the pin; on the pin's centre,
+from where the shot was struck), under an envelope (1 - t/2.5)^2, so it is
+gone in 2.5 s and ends exactly upright. First to and fro along that line;
+since part 2c ROUND the foot (*The shot's moments: three looks made
+bolder*), because from behind a chip the to-and-fro was seen end-on. (First built at 1.2, 0.25, 4, 1.5
+degrees, 5 Hz and 0.8 s. Two corrections by the session, both before
+anything was shown. One: the lab's drop on three frames from 3 m moved the
+top of the stick 10 pixels one way at 0.05 s, upright at 0.10 s, 10 the
+other way at 0.15 s, too little from any real camera, so the amplitudes were
+doubled. Two: on a real chip that struck the stick at 2.49 m/s, the game's
+camera was still at the ball, the stick about 150 pixels tall and half
+behind the tracer, when the ball met it, and arrived at the stick 0.8 s
+later, when a 1 s shake was over; hence 3 Hz for 2.5 s, which leaves almost
+half the lean when the camera arrives -- though from behind the ball it
+still cannot be made out, below.) A second contact while it shakes
+restarts it at the larger of the two amplitudes, never their sum. A stick
+within 0.5 m of the contact is the one it met (another hole's stick too). The
+`'cup'` contact main.js `soundsOf` makes up for a ball too gentle to make one
+is marked `made` and never shakes it (decided where the brief said only "must
+not double it"). No sound made or changed.
+
+**Drawn** (renderer.js `shakeStick`, `updateStickShake`): the pole and cloth
+turned about the foot straight after `holdFlagsticks` stands them up from
+their base each frame -- not the assembly group, whose children sit in world
+co-ordinates (turning it swings the stick about the world's origin) and whose
+`position.y` is the lift's. One `if` a frame when nothing shakes; no shader
+program; the cloth's vertices untouched, so the no-wind `flagsFlat` skip
+still skips. A lifted stick never shakes; a lift, a hidden stick, a new hole
+or the range's greens changing end it.
+
+**Seen** (builder, Ultra, redwood seed "overhaul" hole 1, afternoon,
+`bench/shots/p5-part2/builder-cup/`, not shown to the owner): the lab's
+`cup-drop` from 3 m, a frame every 0.05 s: the stick and cloth tip one way at
+0.05 s, the other at 0.15 s (the stick's top and the cloth move about 15
+to 20 pixels across at 1600x900), and stand upright at 1.00 s (frames 0.05,
+0.10, 0.15 and 1.00 s looked at; that was the first, 5 Hz shake). The
+builder thought the tip at 0.15 s larger than at 0.05 s; measured by the
+session on the frames it is the same 10 pixels each way, as the curve says.
+
+**A real shot: the shake plays, and cannot be made out** (15 December, a capture build of the
+same source, `tools/capture/build-hooked.mjs`, because the built game does
+not expose a flight's contacts; `tools/capture/moments.mjs --only cup --cups
+chip-stick-in`, struck by launch numbers: 8 m/s, 24 degrees up, 0.39 degrees
+across, from the fringe 6.8 m out, the stick in). The ball met the stick
+1.171 s after the strike at 2.49 m/s (a 3.64 degree shake) and stopped 1.19 m
+past. From the game's own camera: at the contact the view is still from
+behind the ball and nothing can be seen of the shake; the camera reaches the
+foot of the stick about 0.8 s later, while the tool reads the shake as still
+playing. It cannot be made out in the frames: the top of the stick stands 28,
+47, 60 and 75 pixels left of its foot at 0.93, 1.08, 1.23 and 1.38 s after
+the contact, a steady drift as the camera swings round, where a 3 Hz wobble
+would reverse every 0.17 s. The cause is the shake's heading: from the
+contact to the pin, which a camera behind the ball sees almost end-on (the
+3 m view the amplitude was tuned on is side-on, the best case). The commit
+that added the shake (2e36fa06) said here that the first two of those frames
+showed it; that was the camera, corrected in the next commit. The owner's
+question (`q-p5-stick-sway`), a wobble that goes round so it shows from
+every side, was built in part 2c (its section). Of part 2a's run, NOT SEEN: the shake on any real shot from the game's
+own camera; a ball holing out with the stick in (the search met the stick
+before it found a holed chip, and stops at the first); the shake as a moving
+picture (no clip was made of it); a replay; an online shot. Frame rate: the
+shake itself not measured (two objects turned for 2.5 s).
+
+**The short putt's camera (job C).** The question: is a short putt's drop
+seen in real play, or was the far camera in the Sim drop picture a capture
+quirk? Run (a throwaway script, the built game, Ultra, 1600x900, the same
+hole): Sim drop 6 m from the pin, putted short on purpose (left 1.61 m), the
+game left alone 4 s, then the second putt with no drop before it (missed by
+0.11 m, then tapped in); against Sim drop at 1.5 m struck 0.4 s and 4 s after
+the drop. Found: **the game's camera really stands well back on a short
+putt struck from the green; Sim drop is not the cause.** What decides it is
+the lie, not the length: main.js `takeShot` sets `result.puttStroke` only for
+a ball on the green, and only then does the putt camera (`puttChase`) film
+it; a putt from the fringe is filmed by the ordinary follow camera, low and
+close behind the ball. The 6 m drop spot reads "fringe" in the game, so the
+"6 m putt seen to drop" of the `cup-today` pictures, and this run's first
+putt, were fringe putts on the close follow camera (eye about 0.65 m over
+the ground once following, the ball large on screen). The real second putt and both Sim drops
+started from the same place (eye 21.92, 21.91 and 21.91 m, the green about
+19.7 m; the same framing, the pin about 7.5 m off) and the camera did not
+move during any of them: the ball a few pixels as it reached the hole. The
+cause is the putt camera's design: it stands 6.5 m behind the ball and 2.2 m
+up (camera.js `PUTT_RIG`, line 36) and stops following once the ball is
+within 2 m of the cup (`PUTT_STOP`, camera.js line 270; renderer.js
+`puttChase` keeps the eye where it stopped), so a putt struck from inside
+2 m is watched for its whole roll from the aim view, about 8 m from the cup
+-- and by the same rule a longer putt from the green ends watched from about
+8.5 m (read from camera.js, not captured: no longer green putt was run).
+Not changed: how close a putt on the green should be watched from is a
+camera design choice, not a few lines. (Since changed: *The shot's
+moments: the putt camera eases in*, part 2d.)
+
+## The shot's moments: the marks that stay (15 December 2026, the fairway-1-0 branch, piece 5 part 2b)
+
+The owner, 15 December 2026: "A: For the hole: they go when the group moves
+to the next tee". A divot's scar and a green's pitch mark
+(`src/shot-marks.js`, table `MARKS`; drawn by renderer.js `addMarks` and
+`setMarks`). No outside source was used: **every number below is PLACED**,
+the session's design and the builder's tuning from pictures. Not yet seen by
+the owner. No sound.
+
+**The rules.** A scar where the strike's moment is the `divot` (an iron or
+wedge from fairway, tee, fringe or semi at 20 m/s or more, shot-moments
+`strikeMoment`): first 0.11 m across by 0.22 m along the aim, its centre 0.07 m
+past the ball, now 0.275 by 0.55 m with its centre 0.235 m past (part 2c,
+because from the next shot's address camera it could not be found);
+turned up to 6 degrees off the aim and sized up to 15% either
+way by a seed of its id. A pitch mark where a flight contact on the GREEN is
+9 m/s or more and at least `MOMENTS.cupNear` (0.26 m) from the pin, never a
+'cup' contact, the made-up drop or a putt: first 0.06 by
+0.075, then 0.07 by 0.08 (because from the putt's own camera, about 6.5 m behind the
+ball, it was a 4 or 5 pixel speck), now 0.175 by 0.2 m (part 2c: still not
+told apart from the putting camera), any turn, 15% size either way. At most 24
+of each on a hole, the oldest going first. Drawn 0.004 m above the ground
+with the wear's polygon offset (-3, -3): under the 0.02135 m ball's radius,
+so a ball lying on one never shows a slice. Colours: the scar `MOMENTS.soil`
+(#6a5638, the wear's), the pitch mark the landscape's green (`turfPalette`)
+times 0.62. Each disc is tilted to the ground's normal from the course's
+height 0.12 m either side.
+
+**When they go.** At a change of the round or its hole (main.js
+`loadCourse`), never at the view's `setHole`; a mulligan takes its shot's
+marks back; a replay, the range and a challenge lay none (a challenge's
+balls leave `round.stroke` where it was, so they would share ids). Not saved,
+not sent: a reload mid-hole starts it clean.
+
+**What was run and seen** (Redwood Coast, seed overhaul, hole 1, the built
+`dist/`; pictures in `bench/shots/p5-part2b/builder/`, local).
+`tools/capture/moments.mjs --only marks` (round 1, Ultra, 4:11 PM): the pitch
+mark from 8 m is a dark speck beside the pin; from 2 m a dark oval beside
+the ball, reading much like a ball's shadow; with the ball on it only a thin
+dark rim shows round the ball, no slice; after `lab.hole` to the next tee
+and back, gone (`lab.marks()` 0 and 0). A scratch script (rounds 2 and 5,
+Ultra, Low and Phone, 3 PM and floodlit 10 PM): a pitch mark from 3 m is a
+clear dark oval; from the putting camera the marks are small specks (one
+under the aim line is hidden by it); a scar from 5 m is a small brown oval,
+from 1.2 m a clear one along its aim; on the steepest scar found (a rise of
+0.10 to 0.14 m over 1 m) seen from 1.5 m to its side at 0.35 m eye height
+it lies on the slope, neither floating nor cut; a ball 3 cm off a pitch
+mark's centre and one on it show no slice on any tier; under the floodlights
+both read, the pitch mark lighter with the lit green. Low and Phone look as
+Ultra; in a tree's shade a scar is barely seen. `--only turf-real` (round 4,
+Ultra): from the shot's own camera after a real 7 iron, where the scar
+would be is covered by the strike ring, the tracer's foot and the divot's
+bits, and the camera has left by the time they clear; a real wedge's
+landing on the green could not be picked out from its landing camera (the
+tracer over it, about 20 m off). Every mark in those runs was laid by
+`lab.moment('pitch-mark')` or `lab.layMarks`.
+
+**Real struck shots** (the session's run, 15 December about 6 PM: a scratch
+script on a capture build of the same source, Ultra, every shot through the
+game's own `takeShot`, `lab.marks()` and `lab.markList()` printed after
+each, no page error). A fresh round: none. A driver from the tee: none. A
+full 7 iron from the fairway (aim -17.3 degrees, struck at 19.942, 218.327):
+one scar at 19.921, 218.394, which is 0.07 m ahead along the aim, turned
+4.25 degrees. A wedge (38.1 m/s, 26 degrees up) whose contacts on the green
+were 22.66, 3.24, 1.26 and 0.65 m/s: one pitch mark, at the 22.66 m/s
+contact exactly, and the wedge's own scar. The same wedge with its flight
+skipped at once: one scar and one pitch mark, there straight after the skip
+(the finish lays them). A mulligan of it: the list as it was before that
+shot. A 20.8 m putt and replays of the wedge and of the putt: the list
+unchanged, during and after. Holed out and the game's own move to hole 2:
+none, and none while replaying hole 1's last shot from there or on going
+back with `lab.hole`. A 7 iron on the range: none, though the strike there
+is a divot. Pictures (`bench/shots/p5-part2b/real/`, local, each opened): the
+scar from 3 m to the side is a small red-brown oval, plain; from the next
+shot's own address camera 2.5 m behind it, it could not be found; the pitch
+mark from 3 m is a small dark oval just short of the ball, under the
+putting grid. NOT TESTED BY A REAL SHOT: the 0.26 m rule at the cup (no
+contact came near; the rules test holds it), a second pitch mark from one
+approach. Not seen either: a putt rolling
+over a mark (balls were placed on and beside them), a pitch mark on a sloping
+green (only scars were looked at on slopes), scramble, online, Medium and
+High. One approach may leave more than one pitch mark: every green contact
+at 9 m/s or more lays one. A `--only turf-real,marks` run (round 3) stopped when the
+page answered nothing for 30 s on the camera call after a Sim drop onto the
+mark; the same step passed in rounds 1 and 5. Not explained.
+
+**No program after the loading screen.** `node tools/smoke.mjs --only
+no-late-shaders` passed on Ultra, Low and Phone (`pitch-mark` on the green
+and `lab.layMarks(12)`: 6 scars and 7 pitch marks drawn; the builder's run
+was before `layMarks` was seeded from the course rather than the round, and
+the session ran all three again after it, in the part's full checks at
+about 6:30 PM: passed, the same counts). Every generated course has wear by the code (`placeWear` always
+marks the tees; five nine-hole courses generated in Node, Redwood Coast,
+links, desert, mountains and Florida Palms, had 270 to 300 each), so there
+the wear's program could be standing in for the marks'; on the driving range (no wear) the capture build's `__view.setMarks`
+laid a scar and a pitch mark in front of the camera and
+`renderer.info.programs` stayed 89, 76 and 81 (Ultra, Low, Phone) -- the
+stand-in builds the program.
+
+**Frame rate: level** (`tools/frame-ab.mjs`, 15 December 6:38 to 7:06 PM,
+the card free, Classic Parkland, three rounds, best load, part 2a's frozen
+build against part 2b's; ms a frame, 2a then 2b). At rest with no mark
+(tee 1, 4, 7 and the overview): Ultra 1.96/1.95, 1.82/1.82, 1.89/1.90,
+3.23/3.24; Low 0.48/0.48, 0.42/0.42, 0.41/0.41, 1.17/1.18; Phone 0.25/0.25,
+0.25/0.25, 0.26/0.26, and the overview 0.80/0.54, a stray reading of the
+older build's and no gain (that spot scatters on Phone; part 2a's run saw
+the same). With `--marks 24` on 2b (12 scars and 12 pitch marks at the
+first spot, the cap of 24 and 24 by the last) against 2a with none, at the
+three tees: Ultra 1.96/1.95, 1.83/1.85 (+1.3%), 1.89/1.90; Low 0.48/0.48,
+0.42/0.42, 0.41/0.41; Phone 0.26/0.25, 0.25/0.25, 0.26/0.26. The marks
+were laid on hole 1 at every spot (the tool reads `"hole":0` each time), so
+only the tee 1 reading has them in front of the camera; tees 4 and 7 time
+the two extra draws with the marks out of view. Everything
+within the 2% a run scatters. Medium and High not measured (the same two
+meshes and no tier branch). Reported as level, the look not yet picked.
+
+**The full checks on the part** (15 December, 5:55 to 6:38 PM): no biome's
+fingerprint moved; the whole suite 2,604 tests, 2,603 pass, 0 fail (one
+to-do), 324 files; smoke 56 of 57, the `look` journey failing twice beside
+other browsers and passing 3 of 3 alone on this build and 3 of 3 on part
+2a's (TODO.md, *Known wrong*); floodlit-night passed; the builder's ten
+passed.
+
+**Pictures with and without a mark from one camera** (a helper's script on
+the capture build, about 6:25 PM, `bench/shots/p5-part2b/pairs/`, local,
+each opened by the session). From 1.5 to 2 m both are plain: the scar a
+flat orange-brown oval, the pitch mark a dark oval. From 10 m straight up
+each is a speck. From the game's own address camera 3 m short of a scar (in
+a tree's shade) and from the putting camera with a pitch mark 3 m ahead,
+0.5 m off the line, the picture with the mark could not be told from the
+one without at full size. A ball placed on a pitch mark shows a dark ring
+round it and no cut. At 10 PM under the lights the scar stands out more
+than by day. Low as Ultra. The owner's question (`q-p5-marks-size`), draw
+them about twice as large, was built in part 2c (next section).
+
+## The shot's moments: three looks made bolder (15 December 2026, the fairway-1-0 branch, piece 5 part 2c)
+
+Three looks of parts 2a and 2b could not be seen from the game's own
+cameras; each was an open question to the owner whose stated default was
+"built and shown beside what is there now", so all three were built, each
+its own table entry so one can be turned back alone. No outside source:
+**every number here is PLACED** (the builder's, from pictures). Not seen by
+the owner. No sound, no new mesh, material, program, pool or per-frame work;
+`node tools/biome-fingerprint.mjs --check`: every existing biome unchanged.
+Redwood Coast, seed overhaul, hole 1, Ultra, 1600x900, afternoon; pictures
+local under `bench/shots/p5-part2c/`, each opened at full size.
+
+**1. Bolder landing puffs** (`q-p5-turf-look`, option B; shot-moments.js
+`turfLand`, `greenLand`, `puffShades`, `bitColour`'s 'puff' tone).
+Grass, tee, fringe, semi, rough, native and heather: bits clamp(10 + 1 x
+speed, 12, 40) (first 6 + 0.7 x speed, 8 to 28), at 1.6 to min(5.5, 1.6 +
+0.2 x speed) m/s (first 0.8 to 4.5, 0.14), 45 to 80 degrees up, 1.2 s at
+most (first 1.1), fading over the last 0.15 s (first 0.3). Why the speeds:
+at 0.15 s after the lab's 15 m/s landing the first puff's slowest bits had
+already come down and most of the rest were fading; now the slowest is
+alive and the middle ones whole. The green: clamp(6 + 0.3 x speed, 8, 14)
+(first 4 + 0.25, 6 to 10) at 1.3 to min(3, 1.3 + 0.1 x speed) m/s (first
+0.6 to 2.2, 0.08), still the smallest in every number. Drawn 0.15 m across
+(the green 0.13; first 0.11, which the divot keeps), never under 7 pixels
+far off (the green 6; first 5). Colour: the ground's own, mixed 0.2 of the
+way to a pale straw #d8e29a in three's linear colour, then shades: under
+0.15 dark (times 0.8), under 0.65 that colour, else brightened 1.3 times;
+the deep grounds' puff is no longer darkened (0.6; their torn grass still
+is), since the puff is to be lighter than the ground. Tried first: #e2dc9c
+at 0.35 -- from 8 m a cream cluster that read as sand, not grass. Hardpan,
+pine straw and leaves keep part 2a's numbers (`looseLand`). The most bits
+(50, the deep grounds at 40 m/s) fit the 96 slots of a dot burst. Seen
+(`tools/capture/moments.mjs --only turf`, 8 m, t 0.15 s; `after-r2/`): on
+fairway, rough and green the puff is plainly seen, a pale green cluster of
+round bits, the green's the smallest (first build at 0.35: a cream one,
+`after/`). Part 2b's picture of the same frame: a few dark bits, faint. From
+a real wedge's own landing camera (`--only turf-real`, land+0.15 s, the
+fairway landing about 20 m off): a small pale cluster at the ball, where
+part 2b's frame shows one dark speck; told apart at full size, though
+small. Pine straw now looks weaker than the grass puffs (a few orange bits
+and its dust) and was left as the brief said, noted here.
+
+**2. Marks larger** (`q-p5-marks-size`, option B; shot-marks.js `MARKS`).
+Scar 0.275 by 0.55 m (first 0.11 by 0.22), its centre 0.235 m past the
+ball (first 0.07), so its back edge stays 0.04 m behind the ball (the brief
+did not say; the builder's choice). Pitch mark 0.175 by 0.2 m (first 0.07
+by 0.08). Two and a half times, the brief's ceiling: at twice
+(`pairs-x2/`) the pitch mark from the putting camera was a dark dash about
+14 by 3 pixels, the scar from the tee's address camera a speck about 7 by 4.
+Shape, colour, lift 0.004 m, the cap of 24, the rules and the ledger
+unchanged. Pairs with and without from one camera (the session's
+`marks-pairs.mjs` copied, the capture build, `pairs/`): the pitch mark from
+the putting camera, 3 m ahead and 0.5 m off the line, is a dark dash about
+19 by 4 pixels, told apart at full size; the scar from the address camera,
+3 m ahead in sunlight, is a brown speck about 9 by 5 pixels, the size of
+the tee's own worn patches beside it -- found only by differencing the two
+pictures, so NOT MET there (the camera stands far behind a driver on the
+tee). From 1.5 m and from above both are plain. NOT SEEN at the new sizes:
+a ball lying on a mark (the script's ball picture missed the ball), a scar
+on a slope, night, Low and Phone.
+
+**3. The flagstick goes round** (`q-p5-stick-sway`, option A; shot-moments
+`stickLeanAt`, `MOMENTS.stickShake.round`; renderer `updateStickShake` turns
+toward the lean's way). The lean's way turns at 3 Hz from the heading
+(contact to pin) under the same (1 - t/2.5)^2 envelope, so the top traces a
+shrinking circle and from any side the lean across the view swings left and
+right every sixth of a second; for its first quarter turn the lean grows as
+the old one did (amp x u^2 x sin), so it starts upright and never jumps
+(the builder's choice; a circle at full lean at once would jump up to 8
+degrees). `round: false` is the old to-and-fro exactly. The amplitudes
+raised half again: 3.6 degrees plus 0.75 a m/s, at most 12; a pin-in drop
+4.5 (first 2.4, 0.5, 8, 3). Run: `moments.mjs --only cup --cups
+chip-stick-in --clips` on the capture build, the same chip as part 2a (8
+m/s, 24 degrees, hla 0.39, met the stick 1.171 s after the strike at 2.49
+m/s, a 5.5 degree shake), with the new sway table: the stick's top less
+its foot on screen every 0.05 s, beside the top stood upright (the
+camera's own share). At round 1 (the first amplitudes, `chip-r1/`) the lean
+with the camera's share removed reversed every 0.15 to 0.2 s through the
+whole shake, but the raw offset once the camera had stopped reversed only
+unevenly (the camera reaches its place about 1.5 s after the contact, with
+a sixth of the lean left), hence the raise. Round 2 (`chip/`): once the
+camera arrived (1.48 s after the contact; it moved under 6 cm a 0.05 s row
+from there) the top-less-foot offset reverses at 1.48, 1.58, 1.83, 1.93 and
+2.13 s (gaps 0.10, 0.25, 0.10, 0.20 s: about every 0.17 s, uneven against
+the camera's last drift), and with the camera's share removed at 0.23,
+0.43, 0.58, 0.78, 0.93, 1.13, 1.28, 1.43, 1.63, 1.78, 1.93, 2.13, 2.28 and
+2.43 s (every 0.15 to 0.2 s). Before the camera moves (the first 0.3 s, the
+view still from behind the ball) the top swings 5 pixels either way. A
+5 s clip of the same chip struck again (it met the stick again at 1.175 s)
+from the game's own camera, 1280x720: `chip/...-cup-chip-stick-clip-after.webm`,
+decoded at its size and length, NOT watched (no player here). Caution: once
+the camera has arrived it stands so close that the stick's top is off the
+top of the picture (the table's top is projected, about 1600 pixels above
+its foot); what a player sees sway is the pole's lower part. NOT SEEN: the
+sway in a moving picture by eye, a pin-in hole-out, any other camera.
+
+**The session's look at the pictures** (each opened at full size): the
+puff is plainly better from 8 m on fairway, rough and green, and from the
+wedge's own camera a small pale cluster where part 2a's frame has one dark
+speck. The pitch mark is found from the putting camera without help (a
+short dark dash right of the line). The scar is NOT found from the tee's
+camera; from a real 7 iron's own camera half a second after the strike it
+is a small brown dot under the tracer's foot; from 1.5 m it is a large
+brown oval that reads as a bare patch more than a divot. The chip: 0.7 s
+after the contact the whole stick is in view and leaning; between the
+frames at 1.55 and 1.70 s after it the lower pole's lean changes by about
+12 pixels over the 470 on screen while the camera still drifts, so the
+sway is real and slight there. The clip was not watched. The
+`ball-on-pitch` picture shows neither ball nor mark (the script's fault),
+so a ball lying on a larger mark is not seen.
+
+**A real 7 iron's scar from the next shot's camera, retaken at this size**
+(15 December, 10:14 pm, the capture build of part 2d's source, the scratch
+script of part 2b's real-shot run; Redwood, seed overhaul, hole 1, Ultra,
+1600x900): the scar the game laid was 0.27 by 0.54 m. From 3 m to the side
+it is a plain brown oval about 135 pixels wide. From the next shot's own
+address camera on the fairway it is a dull-red dot about 8 pixels wide
+just left of the aim line, found when looked for and not otherwise. This is
+the view that failed at life size in part 2b; it is better, not solved.
+
+**The full checks** (the session's, 15 December, 7:48 to 8:27 pm, the card
+free): the fingerprint unchanged; the whole suite 2,608 tests, 2,607 pass,
+0 fail (1 to-do), 324 files; smoke 57 of 57 journeys (`look` among them);
+`no-late-shaders` on Ultra, Low and Phone; floodlit-night; the Builder's
+10 of 10.
+
+**Frame rate: level** (`tools/frame-ab.mjs`, 8:28 to 8:57 pm, nothing
+beside it, Classic Parkland, three rounds, best load, part 2b's build
+`bench/ab/5-p2b` as A against this step's `5-p2c` as B, ms a frame A/B at
+tee 1, tee 4, tee 7). At rest, Ultra: 1.98/1.95, 1.86/1.83, 1.89/1.91,
+overview 3.22/3.24. With a landing puff fired in front of the camera
+(`--moment turf-land`): Ultra 1.93/1.95, 1.85/1.84, 1.91/1.90; Low
+0.48/0.48, 0.42/0.42, 0.41/0.41 on the best load, **but the middle of
+those three rounds read 0.475/0.498, 0.422/0.442 and 0.410/0.431 (+4.7 to
++5.2%)**, B slower in two rounds of three at every spot, which part 2c's
+commit (eb6d0663) and the work page's first update wrongly passed over as
+"largest difference 1.7%" (the best-load figure). Run again alone with six
+rounds (10:04 to 10:11 pm, `part2c-parkland-low-turf-land-6`): the rounds'
+middles at tee 1 were A 0.477 0.478 0.500 0.480 0.477 0.477 against B
+0.478 0.477 0.479 0.503 0.502 0.479 (the middle of six 0.478/0.479, their
+mean +1.0%), tee 4 0.424/0.425 (+0.9%), tee 7 0.412/0.413 (+0.9%), best
+load 0.0%, +0.2%, -0.2%. Each build reads about 0.02 ms higher in some
+rounds, so by the rule (best load, and the middle of six) this is level.
+**Not explained:** over the two runs B was in the higher state in 4 rounds
+of 9 (2 of 3, then 2 of 6) and A in 1 of 9 (0 of 3, then 1 of 6); nine
+rounds cannot say whether that is chance. Phone
+0.25/0.26, 0.25/0.25, 0.26/0.26. With 24 marks laid on hole 1 by each build
+(`--marks 24`; A at life size, B at two and a half times; in view from tee
+1 only): Ultra 1.96/1.94, 1.86/1.83, 1.89/1.87; Low 0.48/0.48, 0.42/0.42,
+0.41/0.41; Phone 0.26/0.25, 0.25/0.25, 0.26/0.26. Everything inside the 2%
+a run scatters on the best load, and on the rounds' middles too once Low's
+puff was run again (above); Low and Phone never had the card as their limit. Medium
+and High, and a shaking stick, not measured (the stick's turn is one
+quaternion a frame while it shakes). Reported as "level, look not yet
+picked".
+
+## The shot's moments: the putt camera eases in (15 December 2026, the fairway-1-0 branch, piece 5 part 2d)
+
+Piece 5 promised "the ball seen to drop"; from the putt camera (6.5 m back,
+2.2 m up, stopping 2 m from the cup with the eye frozen where it was) the
+ball was a few pixels when it dropped. The work page's `q-p5-putt-camera`,
+option A, the stated default: "Ease the camera closer along the same line
+as the ball nears the hole, with no circling". Built; not seen by the
+owner. No outside source: **every number here is PLACED**.
+
+**How it keeps the owner's 19 November words** ("follow once the ball
+starts moving at a comfortable viewing distance from behind the ball and
+then stop once its close the hole"; "stop circling around the ball"): the
+strike frame is the aim view exactly, the eye is always straight behind the
+ball on the aim line (the heading never changes), and the camera still
+comes to rest near the hole, only closer.
+
+**The numbers** (camera.js `PUTT_RIG`, `PUTT_EASE`, `puttCloseness`): a
+closeness `k` from the NEAREST the ball has been to the cup this putt
+(renderer.js `puttNearest`, only ever shrinking, so a lip-out that rolls
+away never backs the camera off). `start` = min(4 m, the strike's distance
+to the cup), `end` = start / 8, `k` = smoothstep((start - nearest) /
+(start - end)): 0 on the first frame of every putt, and a putt longer than
+4 m starts exactly as before. Distance behind the ball 6.5 to 2.6 m, height
+2.2 to 1.2 m, as `k` goes 0 to 1; the look slides from the line's point past
+the cup onto the cup. Once `nearest` is within `end`, or the ball has begun
+the ease and is 5 cm further from the cup than its nearest (`recede`: it
+has passed the hole), the eye's TARGET is fixed where the pose then puts it
+and the camera's spring (1 - exp(-4 dt)) eases on to it. Without `recede` a
+putt passing 0.7 m wide of the hole never came within `end` and was
+followed on from behind with the look on the cup, which turned up to 150
+degrees off the line (38 at 1.5 m wide); with it, 16 at most (a test). `PUTT_RIG.easeIn` false gives the old camera exactly (a
+test). Two choices where the brief was silent or crossed itself:
+- **Height 1.2 m, not about 1.0**: the eye is never under `PUTT_RIG.clear`
+  (1.2 m) over the ground beneath it, which the brief also asked to keep and
+  which the aim view uses, so on a level green 1.2 m is the floor.
+- **`end` an eighth, not the brief's quarter**: with a quarter a 5 m putt's
+  camera came to rest with the ball 1 m out, was 3.79 m from the ball as it
+  dropped (the cup about 28 px across at 1600x900, the ball about 10), and
+  the camera's distance rose 0.58 m over the last metre; with an eighth it
+  rests with the ball 0.5 m out, 3.32 m from it at the drop, rising 0.25 m.
+
+**A ball that rolls away from the resting camera** (found by the session
+before commit; the fix is `puttChasePose`'s look). Once the camera rested
+(about 3.1 m short of the cup, 1.2 m up, the look on the cup) the look no
+longer followed the ball, so a lip-out rolling back down a slope, or off to
+the side, left the picture; the old camera's look follows the ball and kept
+every case well inside. The rule now: the look is pulled toward the ball by
+w = lookMost x smoothstep((away - lookFrom) / (lookFull - lookFrom)), where
+away = the ball's distance to the cup minus its nearest, so it is 0 on a
+putt that only ever approaches (the two holed putts captured below and
+every first frame are unchanged; the existing tests pass unchanged; the
+5 m miss, 0.31 m from the cup at its nearest and resting 1.37 m out, is
+changed by design: at rest its look is about 0.4 of the way from the cup
+to the ball, the pictures below taken before the fix); and the look is
+kept at least `lookAhead` in front of the eye along the aim line, so it
+never turns straight down at the camera's feet, where the picture would
+turn over. PLACED: lookFrom 0.2 m, lookFull 2 m, lookMost 0.85, lookAhead
+0.5 m (the look at most 67 degrees down). Tried first: the brief's 0.4 m and
+1.6 m with the look fully on the ball, which held the ball but turned the
+look 2.0 to 2.4 degrees for a 5 cm move near the camera (the ball's own
+motion seen from 1.2 m above is 2.4 degrees) and looked straight down at a
+ball under the camera; no full pull and span tried (0.1 to 0.5 m, 1.6 to
+3 m) stayed under 2 degrees on the 1.5 m putt. Measured on a flat green,
+5 m putt, the spring-settled camera, 53 degree frame at 16:9 (half-frames
+26.5 up or down, 41.6 to the side; degrees of the ball off the middle):
+
+| ball, from the cup | before up/down | before side | after up/down | after side |
+|---|---|---|---|---|
+| 2 m back toward the camera | 26.2 (edge) | 0 | 6.8 | 0 |
+| 2.5 m back | 42.5 (out) | 0 | 12.3 | 0 |
+| 3 m back | 64.8 (out) | 0 | 19.9 | 0 |
+| 3 m sideways | 6.0 | 44.2 (out) | 1.4 | 4.6 |
+| 4 m sideways | 8.1 | 52.4 (out) | 1.5 | 4.6 |
+| 2 m back and side | 7.0 | 39.8 (edge) | 0.1 | 8.1 |
+| 3 m back and side | 5.7 | 65.0 (out) | 1.6 | 10.9 |
+
+The test (tests/chase-camera.test.mjs, a 5 m and a 1.5 m putt, the ball
+walked out 5 cm at a time back 0.1 to 3 m, sideways to 4 m, back-and-side
+to 3 m): the ball at most 13.3 degrees to the side and 21.2 up or down
+(the limit 85% of the half-frame: 35 and 22.5), the cup in the picture
+while the ball is within 1.5 m of it (at most 15.9 and 8.7), the look's
+largest turn 1.79 degrees for 5 cm. **Not held**: the 1.5 m putt's camera
+rests 2.78 m short of the cup, so a ball rolling more than 2.75 m straight
+back has gone under or behind it; it is in the picture to 2.85 m and out
+by 3 m (33 degrees down). The eye never backs off, so the look alone
+cannot hold it there. **One real case captured** (the capture build of the
+fix, the same 5 m spot, `moments.mjs --cups putt-5m-long`, 9 taps further
+and 5 right): the putt passed 0.32 m from the cup and ran on uphill to
+2.15 m beyond it; at rest (5.5 s) ball and cup are both plainly in the
+picture, the ball a little above the middle, the cup below. That case is a
+ball running PAST, which the eased camera already held; a ball rolling
+back toward the camera has only the test's figures, not a picture.
+
+**What was run** (Redwood Coast, seed overhaul, hole 1, Ultra, 1600x900,
+afternoon frozen; pictures local under `bench/shots/p5-part2d/`, each
+opened at full size): `tools/capture/moments.mjs --only cup --cups
+putt-5m,putt-1.5m,putt-5m-miss --clips` on a capture build of the change;
+then the same with `--putts-from` (the same three putts struck again with
+their exact taps and launch) on a capture build of the 2c source (SWAP of
+the old camera.js and renderer.js), all three ending as before (holed,
+holed, missed 1.27 m long); and once more on the final source (the
+`recede` rule added after) with `--putts-from --clips`, the same three
+putts and the same numbers to the centimetre. The 6 m spot of part 2 reads "fringe" in the
+game; the new 5 m spot wants green 0.75 m round the ball and the run checks
+Sim drop's reading is "green" (it was, for all three).
+- **(a) 5 m putt, holed** (drop 3.5 s after the strike): before, the camera
+  was 9.21 m from the ball at the drop, the ball a dot under the lifted
+  stick; after, 3.32 m, ball and cup in the middle of the picture at the
+  drop and 0.3 s before, both plainly seen though still small.
+- **(b) 1.5 m putt, holed** (drop 1.85 s): before 8.30 m, the ball a dot;
+  after 3.12 m, the cup plain in the centre.
+- **(c) 5 m putt missed**, running 1.27 m past: after, the ball is seen
+  passing beside the cup and coming to rest beyond it with the cup in the
+  picture (camera 4.44 m from the ball at rest; before 10.5 m).
+- **The table for (a)** (every 0.1 s: time; ball to cup; camera to ball;
+  camera over the ground, m): 0.1 4.58 7.15 2.24 · 0.4 3.83 7.33 2.24 ·
+  0.6 3.39 7.25 2.21 · 1.0 2.60 6.49 2.03 · 1.5 1.77 5.07 1.69 · 2.0 1.12
+  3.89 1.41 · 2.5 0.61 3.25 1.26 · 2.8 0.38 3.12 1.24 · 3.2 0.14 3.21 1.22 ·
+  3.5 0.03 3.32 1.22 (the drop) · 3.6 to 5.2 3.37 settling to 3.33. The
+  largest step between rows 0.29 m. **It rises twice**: 0.18 m in the first
+  0.4 s (the spring lags a fast ball, as it did before: the old camera on
+  the same putt went 7.16, 7.26, 7.31, 7.33, 7.35 m over its first 0.5 s;
+  the strike is ruled untouchable) and 0.25 m from 2.8 s to just after the drop (the camera at rest, the
+  ball rolling its last half metre to the cup). The brief's "never rise" is
+  not met there; nothing hides it.
+- **A clip** of (a), struck again from its launch: 6 s, 1280x720 WebM,
+  checked to decode, the replay holed again; not watched frame by frame.
+
+**Not seen**: a computer golfer's quick putt (`flight.rate` 3) in the game.
+Simulated (tests/chase-camera.test.mjs, `PUTT_SIM=1`, a ball slowing at
+0.9 m/s/s, the renderer's spring): no jump and no move backwards, the ball
+always in the picture, settled within a second of the rest point; the most
+the camera moves in 0.1 s is 0.74 m for a 0.5 m tap-in, 0.58 m for 1.5 m
+and 0.53 m for 5 m at the game's speed, and 1.14, 1.09 and 1.22 m at rate 3
+(a quick dolly in, at about the speed the ball itself runs at rate 3; not
+looked at). Also not seen: replays and putts watched
+online (same code path, not run); a breaking putt; any landscape but
+Redwood. No frame measurement (nothing drawn; per-frame work one distance
+and a few multiplies a putt frame).
+
+**Capture note**: after a holed putt the page stops answering for a while
+(the hole-out's work), so `moments.mjs` gives the old page 10 s and closes
+it before the clip's fresh page. It is not the new camera: the same clip
+step run on the old camera's capture build (`bench/shots/p5-part2d/
+dist-before/`, the 5 m putt struck again with `--putts-from`) printed the
+same "the old page did not answer; closing it", then recorded its clip.
+
+## Hole introductions (16 December 2026, the fairway-1-0 branch, piece 5 part 3)
+
+The owner's outline: "a card with the hole's name, par and yards, and a
+camera sweep from tee to green that can always be skipped"; 15 December:
+"On every new hole, with a switch in the camera settings to turn it off".
+(Since 17 December 2026 the card carries the course's name, not a hole's:
+"I dont think we need hole names"; DONE.md, *Fairway 1.0, piece 5, part 5*.)
+No outside source was used. Every number below is **PLACED**; the tests
+that hold them are tests/hole-intro.test.mjs and tests/hole-sweep.test.mjs.
+
+| What | Number | Where | Why |
+|---|---|---|---|
+| Sweep, shortest | 4.5 s at 130 m and under | hole-intro.js `INTRO.minSweep`, `short` | long enough to read a par 3 |
+| Sweep, longest | 7 s at 520 m and over, straight between | `INTRO.maxSweep`, `long` | the old arrival was 6 to 8 s in all; with the settle a round gets no slower |
+| A par 3 | 5 s at most | `INTRO.par3Sweep` | a long par 3 is still one look |
+| Settle | 1 s | `INTRO.settle` | a cut to near the ball and a short ease, not a long flight back |
+| In all | 8 s at most | `INTRO.maxTotal` | today's arrival's upper end |
+| Wait cap | 120 s of wall clock | `INTRO.maxWait` | behind a forecast card left up, a computer golfer is not held for ever |
+| Start | the establishing pose (62 m behind the tee, lift max(46 m, 0.26 x length), 14 m over the crowns there) | camera-tours.js `holeEstablishingPose` | unchanged from the arrival |
+| End | 55 m short of the pin, 22 m over the ground there, looking at the pin itself | `SWEEP_SHORT`, `SWEEP_END_LIFT` | the green and flag fill the middle of the picture, an upright phone's too |
+| Floor | 12 m over the ground (sampled 12 m to each side), 8 m over any crown (`canopyTop`) | `SWEEP_GROUND`, `SWEEP_SIDE`, `SWEEP_CANOPY` | NEVER ASSUME A CANOPY HEIGHT |
+| Steepest climb or drop | 0.35 of the ground covered | `SWEEP_SLOPE` | without it a redwood stand by a green lifted the eye 3.9 m in one frame at 60 a second (the first test run) |
+| Path | 96 samples along the hole's line, walked by length, a Catmull-Rom curve through them; 16 smoothing passes | `makeHoleSweep` | straight pieces between samples changed the eye's pace by up to 0.47 m between frames at a sample (first run); the curve passes at under 0.25 |
+| Ease | smoothstep on time | `makeHoleSweep` | leaves and arrives at rest |
+| Settle start | 8 m behind and 4 m above the address view (2 m over the ground at least) | `SETTLE_BACK`, `SETTLE_UP` | close enough to read as the same view coming down |
+| Card | lower third: 66% down (58% on a phone), centred | round-hud.css, round-phone.css `.hole-intro` | clear of the top-left slab, the turn flash at 30% and the forecast card in the middle |
+| Card fades | in 0.6 s; out over 0.45 s at seven tenths of the sweep's time (3.15 s of card on the shortest sweep, 4.9 s on the longest) | round-hud.css; hole-intro.js `INTRO.cardShare`, `introCardUp` | as first built it stayed to the settle and lay over the green and its front bunker in the sweep's last pictures (seen 16 December 2026, Redwood holes 1 and 5, Classic Parkland hole 1) |
+| Not drawn in the sweep | the aim line, its ring, the green's reading | main.js `introHideAim`, `setReadingHidden` | the line ran from the tee up through the card and the grid lay on the green in the first pictures |
+| Smoke's skip check | the card gone within 1 s of a key | tools/smoke.mjs `hole-intro` | the brief's "within a second" |
+| Smoke's play-out check | 9.5 s at most from the first sight of it, on a GPU | `hole-intro` | 8 s and the polling |
+
+**Departures where the brief was silent** (PLACED, decided by the build):
+the skip cuts straight to the address view rather than settling (the shot
+path must cut, and one behaviour for both reads simpler); a fourth state,
+`waiting`, holds the sweep's first picture behind the loading cover and the
+forecast card; a hidden page ends it; which holes of a round have been
+introduced is remembered only while the game is open.
+
+**What the tests measured** (16 December 2026, 81 holes, three seeds each of
+Redwood Coast, Classic Parkland and Desert Mountain): every sweep at least
+3 m over the ground and over every crown at every tenth of a second, on the
+hole's line within 4 m, the pin within 8 degrees of the picture's middle at
+the end, no frame step over 3 m and no change of pace over 0.25 m between
+frames at 60 a second.
+
+**Seen in pictures by the session** (16 December 2026, `tools/capture/intro.mjs`
+on the build as committed, Ultra, 1600x900, seed `overhaul`): Redwood Coast
+holes 1, 5 (the first par 3) and 7 (the sharpest dogleg, 40.8 degrees),
+Classic Parkland hole 1 and Desert Mountain hole 1, each at 0, 0.25, 0.5,
+0.75 and 1 of the sweep and in the address view after it; hole 1 at a
+phone's size both ways up; the view half a second after a key skipped it
+(the card gone 3.4 ms after the key, the next frame drawn 16 ms after it). Eye heights over the ground on Redwood
+hole 1: 100, 95, 61, 25 and 22 m, ending 72 m from the pin; on the par 3,
+under tall redwoods, 74, 79, 76, 58 and 50 m, ending 74 m from the pin and
+looking steeply down (the weakest picture: the canopy floor holds it up).
+Three flaws in the first pictures were fixed before the commit (the aim
+line through the card, the green's grid on the green, the card over the
+green at the end): the table's two rows above. Four clips exist (Redwood 1
+and 7, Parkland 1, Desert Mountain 1); nobody has watched one.
+
+**Frame rate** (16 December 2026, `tools/frame-ab.mjs`, the build before
+part 3, `bench/ab/5-p2d`, against part 3, `bench/ab/5-p3`; Classic Parkland
+seed PROFILE, three rounds of 400 frames, alone on the card; GPU ms a
+frame on the best-load line, A then B):
+
+| Tier | Spot | At rest | The sweep frozen half way (`--intro 0.5`) |
+|---|---|---|---|
+| Ultra | tee 1 | 1.94 / 1.94 (+0.3%); again 1.94 / 1.96 (+0.8%) | 1.93 / 1.92 (-0.3%) |
+| Ultra | tee 4 | 1.83 / 1.86 (+1.5%); again 1.83 / 1.86 (+1.6%) | 1.86 / 1.86 (+0.2%) |
+| Ultra | tee 7 | 1.89 / 1.90 (+0.3%); again 1.88 / 1.90 (+1.2%) | 1.85 / 1.86 (+0.4%) |
+| Ultra | overview | 3.23 / 3.24 (+0.3%); again 3.24 / 3.24 (-0.1%) | |
+| Low | tee 1, 4, 7 | 0.48 / 0.48, 0.42 / 0.42, 0.41 / 0.41 | 0.42 / 0.42, 0.44 / 0.43, 0.39 / 0.39 |
+| Low | overview | 1.18 / 1.18 | |
+| Phone | tee 1, 4, 7 | 0.25 / 0.25, 0.25 / 0.25, 0.26 / 0.26 | 0.29 / 0.29, 0.27 / 0.28, 0.28 / 0.29 |
+| Phone | overview | 0.71 / 0.74 (+4.0% on the best round; the three rounds' mean 0.80 / 0.76) | |
+
+Level everywhere by the rule (no spot's mean of three passes 2%).
+
+**The Ultra tee that read 1.5% higher, and its cause.** On Ultra at rest
+tee 4 read 0.02 to 0.04 ms higher on part 3 in all six rounds of the first
+two runs, with the same draws and triangles. `frame-ab.mjs` is not seeded
+with the introduction off: setting a spot's camera ends the introduction,
+which brings up the turn flash (`#turnFlash`, 1.9 s) on the new build only,
+so it could be on screen while that build's frames were timed. The tool
+now waits it out (`quietSpot`: the introduction idle and the flash gone,
+5 s at most, the wait recorded as `quiet` in the results). A third run
+with that wait: tee 1 1.97 / 1.96 (-0.4%), tee 4 1.84 / 1.84 (+0.2%), tee 7
+1.88 / 1.91 (+1.3%), overview 3.22 / 3.23 (+0.3%). Tee 4 is level; tee 7's
+three runs read +0.3%, +1.2%, +1.3%, under the line.
+
+**The slowest frames are the overview's, on both builds.** The summary
+p99 scattered wildly (A 6.7, 48.5, 7.2 ms; B 20.5, 47.0, 48.9 ms over the
+three Ultra at-rest runs). By spot and round it is one thing: at the three
+tees p99 is 2.6 to 3.4 ms in all 54 readings, both builds; at the overview
+a round's p99 is either about 7 ms or about 48 ms (once 20.5), heavy in 4
+of 9 rounds on the build before and 6 of 9 on part 3. So Ultra's view from
+above has frames of about 48 ms in roughly half its rounds, before part 3
+as after. Not explained and not part 3's; nine rounds cannot say whether 6
+against 4 is chance. **Looked for on 17 December and not found**
+(`tools/frame-spikes.mjs --view overview`, Ultra, the part 5 build): Redwood
+`overhaul` 2,400 frames once arrived and 1,600 from the start of the flight
+up, Classic Parkland PROFILE 3,600; median 3.3 to 5.3 ms, p99 12.5 to 15.3,
+the longest 39, 27 and 20 ms. In those three the game's own part was 3, 12 and
+5 ms and the rest lay outside it (the browser, its clean-up, or the card
+catching up: not told apart), no program was built, and the long one came
+long after the camera had arrived. At a display's own limit the PC's Ultra
+benchmark from 250 m up had no frame over 9 ms. Not followed further. With the sweep up on Ultra p95 read 2.57 / 2.93 ms once.
+
+**The moving sweep is not measured**: `--intro 0.5` is one frozen picture.
+
+**A computer golfer during an introduction** (smoke `hole-intro-cpu`, 16
+December 2026; PLACED in the journey: swings within 15 s of the
+introduction ending, the aim counted as drawn at 150 or more pixels of its
+orange in a picture of the scene alone): with a computer golfer first on
+the tee it struck nothing while the introduction ran, swung 1.5 to 1.7 s
+after it ended (played out and skipped with a key), its aim line measured
+0 pixels on its turns and 406 on the person's turn after. On Low and Phone the card
+was never the limit in these runs (35% to 74% busy), which the tool flags.
+**How the sweep is compared:** the old build has no introduction, so it is
+put at the same eye and look with the free camera (`lab.camera`), no card;
+the page's CPU column is therefore not comparable (the free camera redraws
+the minimap each frame). The look is not yet picked by the owner: reported
+as level, look not yet picked. Course load read the same within its own
+scatter (15 to 18 s medians both ways).
+
+## The menu's pass and the Flyover's opening (16 December 2026, piece 5 part 4)
+
+No outside source: every number below is PLACED, chosen for the picture
+and the tests. Seen in pictures on Redwood Coast, Classic Parkland and
+Desert Mountain (seed `overhaul`, hole 1, Ultra), not by a person playing.
+Its frame rate, measured on 17 December, is at the end of this section:
+level with the old circle on Ultra, the average of nine holes.
+
+**The Flyover is the sweep alone since 17 December 2026** (camera-tours.js
+`makeFlyover`; the owner: "Only the sweep, then back to the ball"): the
+introduction's sweep (its own seconds, 4.5 to 7), then the camera flies back
+to the ball's view by itself, as Escape does. No number of its own; the
+sweep's are under *Hole introductions*. The join, the circle after it and
+the `FLYOVER` table below are gone from the code and kept here as history.
+
+**As built in part 4, until 17 December** (camera-tours.js `FLYOVER`): the
+sweep, a join, then the circle from the sweep's bearing, one lap; in all the
+sweep plus 57.9 s.
+
+| Number | Value | PLACED | What it does |
+|---|---|---|---|
+| `blend` | 22 s | PLACED | the spiral from the small circle round the pin into the big circle |
+| `spinUp` | 4 s | PLACED (briefed 2) | the circling eased in from rest |
+| `climb` | 15 m/s | PLACED (briefed 3) | fastest rise or sink of the join's lift over its blended height |
+| `ground` | 12 m | PLACED (the sweep's) | over the ground, sampled 12 m (`side`) to each side |
+| `canopy` | 8 m | PLACED (the sweep's) | over any crown (`canopyTop`) |
+| `step` | 0.1 s | PLACED | the lift's sampling |
+| `handover` | 3 s | PLACED | the last of the join, where the circle's own clearance takes over |
+
+Why `spinUp` and `climb` moved from the brief: on Redwood Coast the green's
+own crowns stand 50 to 60 m over the sweep's end, reached a few seconds
+round the small circle. From rest in 2 s at 3 m/s the lift needed a jump of
+up to 46 m at the seam. Measured over the 81 holes of
+`tests/flyover.test.mjs` (Node, path arithmetic only): spin-up 2 s needed
+a jump at any climb up to 20 m/s (16.8 m at 20); 4 s at 12 m/s still 6.2 m;
+4 s at 15 m/s none, the view turning at most 11.9 °/s in the join; 6 s at
+12 m/s none, 9.9 °/s. 4 s and 15 m/s was taken as nearest the brief.
+
+**The menu's pass** (`MENU_PASS`, `makeMenuPass`): the sweep with these.
+
+| Number | Value | PLACED | What it does |
+|---|---|---|---|
+| `speed` | 9 m/s | PLACED | cruise along the line (ground covered) |
+| `minSeconds`, `maxSeconds` | 32, 60 s | PLACED | the pass's clamp: length / speed + `easeSeconds` |
+| `easeSeconds` | 3 s | PLACED | eased from rest and to rest at each end |
+| `floor` | 60 m (30 until 17 December) | PLACED | over the ground (crowns + 8 as the sweep's) |
+| `endLift` | 70 m (40 until 17 December) | PLACED | over the ground where it ends |
+| `short` | 90 m | PLACED | ends this far short of the pin (or 40% of the hole) |
+| `fadeOut`, `fadeIn` | 0.9, 0.9 s | PLACED | to and from the menu's dark (#0a140e) |
+| `hold` | 0.4 s | PLACED | dark between passes |
+
+A rule decided where the brief was silent (PLACED): the 9 m/s is the cruise,
+so a pass's time is the line's length over 9 plus one ease (the two eased
+ends together lose one `easeSeconds`); the 10% pace test is on ground
+covered, not height. The circle it replaced sat 55 m or more up and 150 m
+or more out.
+
+**Frame rate of the pass at 30 m against the old circle** (17 December 2026, one
+build read both ways, `frame-ab.mjs --menu-a circle:<degrees> --menu-b
+at:<share>`, the card's best load, mean of the places read, milliseconds a
+frame; held still, not moving). Ultra, nine holes:
+
+| Hole (landscape, seed) | Places on each | Circle | Pass | |
+|---|---|---|---|---|
+| Redwood, `overhaul` | 8 | 2.47 | 2.74 | 11% slower |
+| Parkland, `overhaul` | 8 | 1.85 | 1.81 | 2% faster |
+| Redwood, `menu-one` | 4 | 2.10 | 2.10 | level |
+| Redwood, `menu-two` | 4 | 2.49 | 2.31 | 7% faster |
+| Redwood, `menu-three` | 4 | 2.19 | 1.99 | 9% faster |
+| Pacific Northwest, `menu-one` | 4 | 3.20 | 2.79 | 13% faster |
+| Northwoods, `menu-one` | 4 | 2.88 | 2.63 | 9% faster |
+| Seaside, `menu-one` | 4 | 4.11 | 4.28 | 4% slower |
+| Mountains, `menu-one` | 4 | 3.28 | 3.34 | 2% slower |
+| Mean of the nine | | 2.73 | 2.67 | 2% faster: level by the 2% line |
+
+Low and Phone, Redwood and Parkland `overhaul`, three places each, the
+processor's time a frame (the larger there) and the card's: Low Redwood 1.30
+to 1.17 and 1.02 to 0.93, Parkland 0.93 to 0.80 and 0.38 to 0.35; Phone
+Redwood 1.10 to 0.93 and 0.63 to 0.47, Parkland 0.67 to 0.60 and 0.29 to 0.30.
+**Read it over many holes**: the first hole taken was the worst of nine. The
+cost follows the way the camera faces: the circle reads 3.10 at 90 degrees on
+that hole and 2.14 to 2.49 on its far side, and the pass faces one way
+throughout.
+
+**Raised to 60 m over the ground, ending 70 m up** (the same day, because a
+look the owner has not picked may not be slower, and that hole was 11%
+slower). The pass at 60 m against the pass at 30 m, Ultra, four places a hole:
+
+| Hole | 30 m | 60 m | |
+|---|---|---|---|
+| Redwood, `overhaul` | 2.69 | 2.50 | 7% faster |
+| Parkland, `overhaul` | 1.81 | 1.82 | level |
+| Redwood, `menu-one` | 2.13 | 2.07 | 3% faster |
+| Redwood, `menu-two` | 2.29 | 2.30 | level |
+| Redwood, `menu-three` | 2.00 | 1.94 | 3% faster |
+| Pacific Northwest | 2.72 | 2.66 | 2% faster |
+| Northwoods | 2.54 | 2.59 | 2% slower |
+| Seaside | 4.27 | 4.26 | level |
+| Mountains | 3.40 | 3.46 | 2% slower |
+
+So the worst hole is about level with its circle (2.50 against 2.47) and no
+hole reads more than about 4% over its own (Seaside and Mountains, the two
+least certain). 90 m was tried on two holes: Redwood 12% under the 30 m pass,
+Seaside 2% over; not taken, as it flies further from the hole for little more.
+The pictures at 60 m (Redwood, Parkland) differ little from those at 30 m;
+the green and the end of the hole show slightly more. On Low and Phone the pass at 60 m, against the old circle on Redwood and Parkland `overhaul` (three places, two rounds), is faster on average as at 30 m: the card's time Low 1.03 to 0.93 and 0.38 to 0.35, Phone 0.64 to 0.49 and 0.30 to 0.29.
+
+The seven `menu-` holes are one
+round a place (rounds of one place agreed within 2% on the first two); on
+Seaside and Mountains a few readings never had the card at full work, so
+those two are the least certain. Medium and High, measured on 17 December on
+one hole (Redwood `overhaul`, three places, two rounds, the best-load line's
+mean of the three): Medium 1.49 to 1.40, High 2.43 to 2.34. By place High
+runs from 12% faster to 10% slower, the circle's place and the pass's being
+different views; the mean is the reading.
+
+**The Flyover** (Redwood `overhaul` hole 1, held still, three rounds, the
+card's median beside the first tee's and the overview's): Ultra 2.25 half way
+along the sweep, 2.23 at the climb away, 2.72 at the circle's start and 2.38
+late on it, against 2.34 at the tee and 4.41 from the overview; Low 0.90,
+0.84, 1.12 and 0.81 against 0.91 and 2.45; Phone 0.42, 0.35, 0.55 and 0.54
+against 0.48 and 0.68. Its circle is the one it always had. Not compared with
+the old Flyover, which nobody could start. (That was part 4's Flyover; since
+17 December only the place half way along the sweep is left to measure,
+frame-ab's `showsweep`. Half way along it, held still, two rounds: Medium
+1.50 against 1.53 at the tee and 2.60 from the overview, High 2.07 against
+2.16 and 4.41.)
+
+## The owner's three devices (17 December 2026, piece 5 part 5)
+
+A test copy of commit a8470868 served over the home network
+(`tools/phone-probe.mjs`, a local script): Redwood Coast, seed `overhaul`,
+nine holes, hole 1. Each device is read for itself: they differ in size of
+picture, limit and browser. Frames counted are those the game drew. The menu,
+the introduction's sweep and the sand blast were moving, as a player sees
+them; the benchmark's places are held still. The PC's run was started by the
+session at the owner's word, in a full-size window of the installed Chrome.
+
+| Frames a second | menu | introduction | tee | sand blast | load, s |
+|---|---|---|---|---|---|
+| PC, Ultra (RTX 4090, 3840x2025, 120 limit) | 120 | 114 | 120 | 120 | 14.6 |
+| PC, High | 120 | 116 | 120 | 120 | 14.2 |
+| PC, Medium | 120 | 117 | 120 | 120 | 14.2 |
+| PC, Low | 120 | 119 | 120 | 120 | 8.2 |
+| Mac mini M4, Ultra (1920x958, 60 limit) | 56 | 56 | 52 | 52 | 6.7 |
+| Mac mini, High | 58 | 58 | 56 | 56 | 6.6 |
+| Mac mini, Medium | 60 | 60 | 60 | 60 | 5.9 |
+| Mac mini, Low | 60 | 60 | 60 | 60 | 5.2 |
+| iPhone, Phone tier (770x1564, 30 limit) | 28 | 20 | 29 | 26 | 105.5 |
+
+**The worst single frames:** PC Ultra 133 ms once, 0.15 s into the
+introduction (no other setting passed 17); Mac 68 ms, in the first tenth of a
+second of a part; **iPhone 740 ms, 4.4 s into the introduction.** Why the PC
+loads slower than the Mac was not looked into.
+
+**The iPhone's freeze** came with "painted 128 m 1/8 (688 ms)": the ground's
+pictures (ground-bake.js), one band of the 128 m square. The watch after it
+(the old circling Flyover) showed five more of 330 to 580 ms, the 128 m square
+each time. It is the one square that meets ground at full detail while the
+camera travels: the 32 m one is held past 10 m/s and the 512 m one is painted
+from the coarse ground. **An inference, not shown:** a band that first reaches
+a piece of ground sends that piece's triangles to the chip there and then,
+about 400,000 for one at full detail, and they were sent twice, the painter
+having its own copy. Built after it: the painter shares the drawn ground's
+copy; and in flight the near squares are painted from the coarse ground, then
+again at full detail once the camera is down (`pickRepaint` `flying`,
+`coarse`). Over eight introductions in this PC's phone emulation the
+painter met 1 new piece with the change and 15 without (four holes each). The
+emulation does not freeze that way; the iPhone's own run is below (*The
+iPhone's second test*: no such freeze in eight introductions). Not taken: holding the near squares through the
+sweep (blurrier ground for six seconds), and smaller bands (November: the cost
+does not go with the band's size).
+
+**The iPhone's 105 s load** has no earlier reading to stand beside. Only the
+ground's grid, its extras and its atlas are shared out to workers; the rest
+runs on the page's own thread. Where the time goes: the second test, below.
+
+### The iPhone's second test (17 December 2026, 3:11 pm)
+
+The owner's iPhone (Safari, iOS 18.7, upright, 4 processors reported), a
+hooked build of commit d04bb201's game code before the fountain's foam
+(`bench/ab/5-p5a`), served by `tools/phone-probe.mjs` with the local script
+`docs/studies/fairway-1-0/probe-p5b.js`; read with `probe-p5b-read.mjs` beside
+it. Redwood `overhaul`, nine holes, the Phone tier. One run.
+
+**The load, 81 s** (the first test read 105.5 s; one run each, so neither is
+called the faster):
+
+| Stage as the loading screen names it | Seconds |
+|---|---:|
+| Before the first stage shows | 8.1 |
+| Shaping the land | 8.9 |
+| Cutting the water | 0.2 |
+| Building the ground | 40.5 |
+| Planting | 19.9 |
+| Preparing the graphics | 3.4 |
+
+The game's own record: 528,740 ground points, 3 workers, the page waited on
+them 22.8 s and 9.4 s, generation 62.0 s in all; shaders 1.4 s, first frame
+0.13 s. So three quarters of the wait is the generator making ground and
+plants, not drawing: on the PC the same course at Low is 8.2 s in all, on the
+Mac mini 5.2 s. Nothing was built for it: making generation quicker is not a
+shot's moment or an introduction, and is the owner's to ask for.
+
+**Eight introductions**, the in-flight coarse painting (`flying`) ON at holes
+1, 3, 5, 7 and OFF at 2, 4, 6, 8. Both arms share the painter's use of the
+drawn ground's own copy; only the coarse painting differs.
+
+| Hole | Coarse painting | Frames a second in the sweep | Half the frames under (ms) | 95 in 100 under (ms) | Longest frame after the jump (ms) | New pieces met | At the tee after it |
+|---|---|---:|---:|---:|---:|---:|---|
+| 1 | on | 18.3 | 45 | 79 | 87 | 0 | 29.8, worst 52 ms |
+| 2 | off | 23.1 | 36 | 68 | 78 | 4 | 30.1, worst 48 |
+| 3 | on | 22.5 | 36 | 68 | 95 | 2 | 29.8, worst 50 |
+| 4 | off | 21.9 | 37 | 72 | 115 | 6 | 29.9, worst 51 |
+| 5 | on | 22.8 | 34 | 67 | 113 | 0 | 30.1, worst 46 |
+| 6 | off | 23.4 | 36 | 63 | 83 | 1 | 29.6, worst 63 |
+| 7 | on | 22.3 | 35 | 72 | 105 | 0 | 30.0, worst 47 |
+| 8 | off | 21.8 | 38 | 72 | 94 | 3 | 29.8, worst 56 |
+
+- **The freeze did not come back.** The first test's 688 ms was a paint of
+  the 128 m square; here every paint took 0 to 1 ms of the page's time, on all
+  eight holes, and no frame after the jump passed 115 ms (the lists of long
+  frames held 20 to 37 entries each, under their limit of 80, so none was cut
+  off). The earlier build showed it six times: once in the first test and
+  five times in the watch after it.
+- **The coarse painting made no difference that can be read**: holes 3, 5, 7
+  against 2, 4, 6, 8 are 22.5 against 22.6 frames a second, 69 against 69 ms
+  at the 95th, though it met 2 new pieces against 14. What both arms share,
+  the painter using the drawn ground's copy, is the likelier cure. **An
+  inference from one run**, with nothing run on the phone with that part
+  taken out. The coarse painting is kept: it does no harm that was measured.
+- **The first entry on every hole, 1.4 to 1.7 s ending 0.03 to 0.11 s after
+  timing began, is not the freeze.** It began before the timing did: it holds
+  the test's own jump to the hole (`lab.hole`), and on hole 1 the end of the
+  load. **Not investigated:** how much of it a player waits when walking to
+  the next hole in a real round, and what it is made of.
+- **The sweep runs at about 22 frames a second against 30 at the tee** (the
+  first test: 20 against 29). Frames of 60 to 87 ms come all through it with
+  nothing painted, so it is the drawing from the high camera, not the
+  painter.
+
+### An Android handheld (18 December 2026, 10:53 to 11:02 am)
+
+A fourth device, the owner's own offer ("I have an android handheld ive just
+gotten ... ill run on that as well"); AGENTS.md's three devices stand, and
+nothing is owed on this one. It says of itself: Chrome 150 on Android,
+"Mobile" (so the game takes it for a phone), 8 processors, graphics "Adreno
+(TM) 830", a window of 821 by 382 at ratio 2.34. Its performance mode and
+whether it was plugged in were not told. The same script as the three devices
+(`probe-p5.js`, which now knows an Android device as `handheld`), the build of
+commit 4450396e, Redwood `overhaul`, nine holes, hole 1; read with
+`probe-p5-handheld-read.mjs`. First as the game starts it (the Phone setting,
+30 a second), then Low to Ultra with the frame cap off: for those the page is
+loaded with "Mobile" taken out of the browser's name, so the game offers its
+four settings as on a computer. The script was tried first in this PC's
+emulation of a Pixel. One run.
+
+| Setting | Picture drawn at | Menu | Introduction | Tee | Bunker shot | Course load (s) | Longest frame (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Phone, held to 30 | 1436x668 | 30 | 29.6 | 30 | 30 | 8.5 | 150, introduction |
+| Low | 615x286 | 59.8 | 58.8 | 60 | 60 | 8.4 | 117, introduction |
+| Medium | 1436x668 | 47.4 | 48.7 | 52 | 52 | 8.9 | 133, introduction |
+| High | 1642x764 | 35.7 | 40.4 | 41.1 | 41.2 | 11.3 | 100, menu |
+| Ultra | 1642x764 | 33.7 | 37.0 | 38.8 | 38.8 | 10.1 | 233, introduction |
+
+- **Its browser shows 60 a second at most**, so Low's 60 is the screen's
+  limit, not the device's; Medium to Ultra fall between 60 and 30 because a
+  frame that misses one refresh waits for the next (half the frames at 16.7
+  ms, the slow ones at 33.4).
+- **The course loads in 8.5 s**, as on the PC, where the iPhone took 81 to
+  105 s for the same course. So the iPhone's wait is the iPhone's (its
+  browser or its memory), not something every phone-sized device pays. Not
+  looked into further: the owner's "Not now" stands.
+- **The Phone setting's own headroom is not known.** The game's Measure and
+  Watch, which lift the cap, did not run: the owner closed the page by
+  accident during Measure ("the crash on the first android test was me
+  accidentally closing the page"), and the script went on with Low as it does
+  after any part that does not end. Medium, the same picture size as the
+  Phone setting, holds about 50, so the Phone setting very likely has room
+  above 30; an inference.
+- No part failed, and the graphics were not lost on any setting.

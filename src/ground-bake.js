@@ -76,13 +76,16 @@ export function isStale(painted, want, size, stale = BAKE.stale) {
 // `every` ms; the finest is skipped while the camera moves faster than
 // `fast` (it would be stale again before it was seen). Coarsest stale first:
 // it is what a pixel falls back to.
-export function pickRepaint(squares, {now, last = -Infinity, speed = 0} = {}, rules = BAKE) {
+// `flying` (the introduction's sweep, the Flyover, free flight): squares are
+// painted from the coarse ground then (renderer.js groundBakeMeshes), and one
+// painted so (`coarse`) is stale as soon as the camera is back on the ground.
+export function pickRepaint(squares, {now, last = -Infinity, speed = 0, flying = false} = {}, rules = BAKE) {
  for (let i = squares.length - 1; i >= 0; i--) if (!squares[i].painted) return i;
  if (now - last < rules.every) return -1;
  for (let i = squares.length - 1; i >= 0; i--) {
   if (i === 0 && speed > rules.fast) continue;
   const s = squares[i];
-  if (s.want && (s.dirty || isStale(s.painted, s.want, s.size, rules.stale))) return i;
+  if (s.want && (s.dirty || s.coarse && !flying || isStale(s.painted, s.want, s.size, rules.stale))) return i;
  }
  return -1;
 }

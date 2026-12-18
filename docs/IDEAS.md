@@ -254,6 +254,18 @@ open list before the 11 November 2026 prune*.
 
 ## Under the hood
 
+- **A strong phone-sized device held to 30.** Every device whose browser says
+  "Android ... Mobile" starts on the Phone setting at 30 frames a second
+  each time the game opens (graphics.js `isPhoneDevice`, main.js
+  `phoneDevice`), a rule made for the iPhone. The owner's Android handheld
+  held 60 on Low and about 50 on Medium (RESEARCH.md, *An Android
+  handheld*), and its choice in Graphics settings is forgotten at the next
+  open. What it could be: remember a phone's own choice of setting and cap,
+  or let Measure this device lift the cap where it finds the room. Why:
+  twice the frame rate on a device that has it. Small to medium; the Phone
+  rule's reasons (the iPhone slows after a burst) must still hold for the
+  iPhone. (Claude, 18 December 2026; not asked for)
+
 - **The drawing shown faintly over the course picture.** After a drawn course
   is grown, the Course studio's course picture (and the Builder door's
   preview) could carry the drawing as a faint line, so a player sees at once

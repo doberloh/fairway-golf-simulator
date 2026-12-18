@@ -2607,3 +2607,61 @@ played piece 6 on any difficulty step. There is no frame reading of the
 whole piece against 0.9.26 (each part was measured against the part before
 it; RESEARCH). TODO, *Play the current build by hand*.
 
+## Addendum, 18 December 2026: v0.9.29
+
+**v0.9.29** is published at the owner's request ("Lets get this merged into
+main, build a new patch version, then release to github as well as the live
+website demo."; "a new patch version" read as 0.9.29), as "Fairway 0.9.29
+(beta)", tag `v0.9.29`, not a pre-release, the same six files, notes in
+`docs/releases/v0.9.29.md`. **It is released from `main`, after the merge of
+`fairway-1-0` into `main` the owner asked for** (`--no-ff`, the merge
+commit is the one the tag `v0.9.29` sits on, the branch kept): `main` carries
+all of piece 5 of the 1.0 work, the last piece. The website's demo is
+redeployed from the same release, at the owner's word above. Content over
+0.9.28: piece 5, the shot's moments (sand and water, turf and the divot,
+the marks that stay for the hole, the flagstick's shake, the putt camera
+easing in), hole introductions, the main menu's pass and the Flyover
+opening with the sweep (DONE.md, *Fairway 1.0, piece 5*, parts 1 to 5);
+hole names off the screen (17 December 2026); a Full screen link on the
+main menu (18 December 2026). **Schema 54, generator 150 and built 3
+unchanged**, so a seed or a Course Builder file gives the same ground as in
+0.9.28, a round saved in 0.9.28 continues without the version notice, and
+course codes go both ways between 0.9.28 and 0.9.29. Online play code
+(`relay/`, `src/online/`) is unchanged from 0.9.28, so the relay needs no
+redeploy; the build stamp keeps two versions apart online and in a friend's
+challenge, so everyone in a room needs 0.9.29. **Still one offline file**,
+no request of its own (every smoke journey checks; the one connection is
+Play online's relay, in a room). The game's page is 61,147,641 bytes
+against 0.9.28's 61,119,372; the builder's 56,617,070 against 56,596,823;
+the Builder guide 2,239,390, unchanged. No dependency changed.
+
+Frame rates for this code were read on the owner's PC, Mac mini and iPhone
+(RESEARCH.md, *The owner's three devices*, and *The iPhone's second test*)
+and on an Android handheld (*An Android handheld*). The menu's Full screen
+link was used on that handheld on 18 December 2026; the owner: "works great
+for both". The test copy's reports show six presses, each a touch by hand
+and each changing the screen (the window from 821 by 382 to 821 by 462); no
+press from a controller's A button is in them.
+
+Checked, on 18 December 2026, on the branch's tip with the version number
+raised, which is the tree the merge gives `main`: the whole Node suite,
+2,677 tests, 2,676 pass, 1 skipped, 0 fail, 330 files; the game's smoke
+journeys, 62 of 62, none failing beside the others; the builder's
+journeys, 10 of 10; the fingerprints silent (every existing biome
+unchanged). The
+documents of this release were written while that run was in flight. The
+release build is made from the merge commit after `main`'s tree is checked
+equal to the tested one, and a short set of journeys is run on it before it
+is published.
+
+**Not run or not seen:** nobody has played piece 5 in a round or watched
+its clips in motion (stills were looked at); the introduction's card
+without hole names has not been seen on the owner's iPhone; the shot's
+moments on Low and Phone, in a replay and in a shot watched online are
+unseen; a controller's A button on the menu's Full screen link is not
+measured. On the iPhone a nine-hole course loads in 81 to 105 s and the
+pause of about 1.5 s between holes is not timed, both left open at the
+owner's word; the unused hole-name word lists are still in the code.
+Nobody has played piece 6, drawn a course by hand or played a drawn course.
+TODO, *Play the current build by hand*.
+

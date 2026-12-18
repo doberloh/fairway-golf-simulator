@@ -8,7 +8,9 @@ import {polesFor,orderPoles,POLE_REACH,lampBudget} from './floodlights.js';
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {aimTarget,createShotEffects} from './shot-visuals.js';
-import {makeCameraFlight,holeEstablishingPose,FLIGHT_FLOOR,ARRIVE_HOLD} from './camera-tours.js';
+import {stickShake,restartShake,stickLeanAt,waterTint,MOMENTS} from './shot-moments.js';
+import {MARKS,SCAR_COLOUR} from './shot-marks.js';
+import {makeCameraFlight,FLIGHT_FLOOR} from './camera-tours.js';
 import {mapLayout,mapPoint,mapPosition,tilePlacement} from './course-map.js';
 import {GROUNDS} from './grounds.js';
 import {clubColour} from './dispersion.js';
@@ -77,7 +79,7 @@ import {buildGroundLod, select as selectGround, nodeBox as groundNodeBox, GROUND
 import {BAKE, levelCenter, courseSquare, pickRepaint, bakeFragment, encodeTurf, BAKE_DECODE_ONCE} from './ground-bake.js';
 import {holePath} from './low-trees.js';
 import {cullInstances} from './instance-cull.js';
-import {playerCameraPose,flightCameraPose,followPose,framedForBall,puttAimPose,stepOrbit,orbitEye,chasePose,puttChasePose,summaryOrbitPose,holeOffset,GREEN_VIEW_OFFSET} from './camera.js';
+import {playerCameraPose,flightCameraPose,followPose,framedForBall,puttAimPose,stepOrbit,orbitEye,chasePose,puttChasePose,PUTT_RIG,summaryOrbitPose,holeOffset,GREEN_VIEW_OFFSET} from './camera.js';
 import {R,CUP_RADIUS,YARD,clamp,FLAGSTICK_HEIGHT,FLAGSTICK_TOP_R,FLAGSTICK_BASE_R} from './physics.js';
 import {puttingRings,litRing,RING_INSIDE,RING_WIDTH} from './putting.js';
 // The aim line and its landing circle (see where the aim line is made).
@@ -1349,7 +1351,7 @@ export class GolfView{
    // point too (it used to hide them; see `takeDueProbes`).
    this.probeDue=this.group.children.length;
    this.setReflections(this.waterReflectsCourse!==false);}
-  addVegetation(this);addHomes(this);this.addPaths(this.world);this.addMarkings(this.world);this.addWaterworks(this.world);this.addStory(this.world);this.life=this.addLife(this.world);this.addBuildings(this.world);this.addSeaStacks(this.world);this.addBackdrop(this.world);this.addWear(this.world);
+  addVegetation(this);addHomes(this);this.addPaths(this.world);this.addMarkings(this.world);this.addWaterworks(this.world);this.addStory(this.world);this.life=this.addLife(this.world);this.addBuildings(this.world);this.addSeaStacks(this.world);this.addBackdrop(this.world);this.addWear(this.world);this.addMarks(palette);
   // TREES IN STILL WATER (water-mirror.js; the far-landscape goal): on the
   // tiers that draw it (graphics.js `mirrorTwins`), Cartoon only.
   if(this.waterBodies.length&&this.quality.mirrorTwins&&this.style==='cartoon'){
@@ -2558,7 +2560,18 @@ export class GolfView{
    return {f,at,boil,skirt,jet,rings,list:fountainDrops(N,i*7919+Math.round(f.x*13+f.z*7)),phase:i*1.9};
   });
   const m4=new T.Matrix4(),q=new T.Quaternion(),pos=new T.Vector3(),sc=new T.Vector3(),up=new T.Vector3(0,1,0),v=new T.Vector3();
+  // THE RINGS AT NIGHT (17 December 2026), by the splash's rule and number
+  // (shot-moments waterTint and MOMENTS.waterNight; shot-visuals dims a
+  // splash's drops and rings the same way): unlit, they shone white on the
+  // night's black water. A fountain outlives a moving clock, so the colour is
+  // rewritten only when the hour's `dayness` changes -- by day (1, or no
+  // clock) never, so the day's white is untouched. A colour, not a program.
+  // The boil and the skirt with them: left white, the boil was the brightest
+  // thing on the night's pond. The jet and the drops are lit, so already dark.
+  const ringWhite=new T.Color(white),nightWater=new T.Color(MOMENTS.waterNight),ringTint=new T.Color(),foam=each.flatMap(e=>[...e.rings,e.boil,e.skirt]);let ringDay=1;
+  const dimRings=()=>{const s=this.solar?.dayness,d=Number.isFinite(s)?s:1;if(d===ringDay)return;ringDay=d;const w=waterTint(d,nightWater);ringTint.setRGB(w.r,w.g,w.b);for(const r of foam)r.material.color.copy(ringWhite).multiply(ringTint);};
   const place=t=>{
+   dimRings();
    each.forEach((e,i)=>{
     e.list.forEach((d,k)=>{const p=dropAt(d,t);pos.set(e.f.x+p.x,e.f.y+p.y,e.f.z+p.z);v.set(p.vx,p.vy,p.vz);const speed=v.length()||1;q.setFromUnitVectors(up,v.multiplyScalar(1/speed));const s=Math.max(1e-4,p.s);sc.set(s,s*(1+speed*.45),s);drops.setMatrixAt(i*N+k,m4.compose(pos,q,sc));});
     e.jet.scale.set(1,jetAt(t,e.phase),1);
@@ -2571,7 +2584,7 @@ export class GolfView{
   place(0);
   this.group.add(group);
   let since=0;
-  return {group,update:(dt,t)=>{since+=dt;if(this.lightTier()&&since<1/30)return;since=0;place(t);}};
+  return {group,foam,update:(dt,t)=>{since+=dt;if(this.lightTier()&&since<1/30)return;since=0;place(t);}};
  }
  // AN ARCHITECT COURSE'S MARKINGS (architect-courses, phase 2; markings.js,
  // tools/blender/architect_people.py): stakes, yardage posts and rakes, a few
@@ -2859,6 +2872,43 @@ export class GolfView{
   mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
   this.group.add(mesh);this.resources.push(g,mat);
  }
+ // THE MARKS THAT STAY FOR THE HOLE (piece 5, part 2b; shot-marks.js): a
+ // divot's scar and a pitch mark on a green, two instanced meshes of flat
+ // discs on the wear's pattern -- the props' toon material with the wear's
+ // polygon offset, a shadow taken, none cast, no instance colour, no map --
+ // so both are one program (the wear's own where a course has wear). Built
+ // empty and HIDDEN (count 0 and visible=false: nothing drawn or culled while
+ // a hole has none); a one-instance stand-in far below the ground has the
+ // program built behind the loading screen, wear or none. The matrices are
+ // written by setMarks only, never in the frame loop.
+ addMarks(palette){
+  const g=new T.CircleGeometry(1,12);g.rotateX(-Math.PI/2);
+  const opts={polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3};
+  const scarMat=this.surfaceMaterial(SCAR_COLOUR,opts),pitchMat=this.surfaceMaterial(new T.Color(palette?.green||'#86b35c').multiplyScalar(MARKS.pitchDark),opts);
+  const mesh=(mat,name,n)=>{const m=new T.InstancedMesh(g,mat,n);m.name=name;m.count=0;m.visible=false;m.receiveShadow=true;m.castShadow=false;m.userData.noCull=true;m.userData.noSunMask=true;this.group.add(m);return m;};
+  this.markMeshes={scar:mesh(scarMat,'scar marks',MARKS.cap),pitch:mesh(pitchMat,'pitch marks',MARKS.cap)};
+  const s=mesh(scarMat,'marks stand-in',1);s.count=1;s.frustumCulled=false;s.setMatrixAt(0,new T.Matrix4().makeTranslation(0,-1e4,0));s.instanceMatrix.needsUpdate=true;this.standIns.push(s);
+  this.resources.push(g,scarMat,pitchMat);
+ }
+ // The hole's marks (shot-marks.js, the hole's own frame) drawn on world
+ // hole `holeIndex`: each tilted to the ground's slope there (the course's
+ // height either side), its long axis along its turn, MARKS.lift above the
+ // ground. Past the meshes' room the rest wait (the ledger caps them first).
+ // Returns the counts drawn.
+ setMarks(list=[],holeIndex=0){
+  const M=this.markMeshes,w=this.world,h=w?.holes?.[holeIndex];if(!M)return {scars:0,pitch:0};
+  const m4=new T.Matrix4(),q=new T.Quaternion(),tilt=new T.Quaternion(),yaw=new T.Quaternion(),up=new T.Vector3(0,1,0),n=new T.Vector3(),pos=new T.Vector3(),sc=new T.Vector3(),at={scar:0,pitch:0},e=.12;
+  if(h)for(const k of list){const mesh=M[k.kind];if(!mesh||at[k.kind]>=mesh.instanceMatrix.count)continue;
+   const p=h.toWorld(k),f=h.toWorld({x:k.x+Math.sin(k.rot),z:k.z+Math.cos(k.rot)});
+   n.set(w.height(p.x-e,p.z)-w.height(p.x+e,p.z),2*e,w.height(p.x,p.z-e)-w.height(p.x,p.z+e)).normalize();
+   yaw.setFromAxisAngle(up,Math.atan2(-(f.z-p.z),f.x-p.x));tilt.setFromUnitVectors(up,n);q.multiplyQuaternions(tilt,yaw);
+   pos.set(p.x,w.height(p.x,p.z)+MARKS.lift,p.z);sc.set(k.len/2,1,k.w/2);
+   mesh.setMatrixAt(at[k.kind]++,m4.compose(pos,q,sc));}
+  for(const [kind,mesh] of Object.entries(M)){mesh.count=at[kind];mesh.visible=at[kind]>0;mesh.instanceMatrix.needsUpdate=true;if(at[kind])mesh.computeBoundingSphere();}
+  return {scars:at.scar,pitch:at.pitch};
+ }
+ // What is drawn now: the lab's `marks()`.
+ marksDrawn(){const M=this.markMeshes;return {scars:M?.scar.visible?M.scar.count:0,pitch:M?.pitch.visible?M.pitch.count:0};}
  // THE PAR 3 TEES' MARKERS (short-tees.js; piece 6, part 3, step 5; the owner, 9 December 2026:
  // "A: Markers only, on mown ground (nothing shows when off)"). Drawn only for a round with them
  // on: a pair at each hole's par 3 place, squared to the green, SHORT_MARKER_HALF m either side of
@@ -3317,7 +3367,11 @@ export class GolfView{
   // any of them lands mid-shot. Compiling an already-compiled scene is a cache
   // lookup, so the repeat costs nothing.
   if(this.warmedHole!==index){this.warmedHole=index;queueMicrotask(()=>this.warmUp(0));}
-for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=0;flag.visible=true;}this.course=this.world.holes[index];if(this.rangeProps)this.refreshRangeGreens();this.readingHeading=null;this.setBall(this.course.tee);this.setAim(0,180);this.setTrail([]);this.setCamera(this.course.tee,0,instant);this.setGreenGrid(this.config.greenGrid);}
+  // The shot's moments still playing are put away at a new hole -- only a
+  // new one: a replay's end sets the same hole again, and its last splash
+  // plays on.
+  if(this.momentsHole!==index){this.momentsHole=index;this.effects?.clear?.();}
+this.endStickShake();for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=0;flag.visible=true;}this.course=this.world.holes[index];if(this.rangeProps)this.refreshRangeGreens();this.readingHeading=null;this.setBall(this.course.tee);this.setAim(0,180);this.setTrail([]);this.setCamera(this.course.tee,0,instant);this.setGreenGrid(this.config.greenGrid);}
  setGreenGrid(enabled){this.config.greenGrid=!!enabled;this.setGreenReading();}
  setGreenReading(){
   if(this.greenGrid){this.group.remove(this.greenGrid);this.greenGrid.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});}this.greenGrid=null;this.reading=null;
@@ -3418,7 +3472,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    }
   }
  }
- liftFlag(){if(this.flagsticks[this.course.hole])this.flagsticks[this.course.hole].userData.lift=true;}
+ liftFlag(){if(this.flagsticks[this.course.hole]){this.flagsticks[this.course.hole].userData.lift=true;if(this.stickShaking?.stick===this.flagsticks[this.course.hole])this.endStickShake();}}
  // Back into the hole for the next putt (the attended pin: main.js).
  lowerFlag(){if(this.flagsticks?.[this.course?.hole])this.flagsticks[this.course.hole].userData.lift=false;}
  // THE PIN IS PULLED ONCE YOU ARE PUTTING, which is what happens on a real
@@ -3814,7 +3868,68 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   this.targetLook.set(q.look.x,q.look.y,q.look.z);
   this.trackingBall=false;
  }
- hitEffects(p,aim,lie,speed){this.effects.hit(p,aim,lie,speed);}
+ // THE STRIKE'S burst and ring (shot-visuals.js), and from sand the sand
+ // blast, with an iron or wedge from turf the divot (shot-moments.js);
+ // `putt` is the putter, so a putt from sand keeps the old specks; `club` the
+ // club's kind (clubs.js) and `code` its code ('7I'), which a club watched
+ // online needs (shot-moments ironOrWedge). Returns what it threw, or null.
+ hitEffects(p,aim,lie,speed,putt=false,club=null,code=''){return this.effects.hit(p,aim,lie,speed,putt,club,code);}
+ // A CONTACT the drawn ball has reached (main.js showFlightMoments): sand,
+ // water, grass and loose ground may throw something up. Returns what it
+ // threw, or null.
+ contactMoment(c){return this.effects?.contact(c)??null;}
+ // THE STICK SHAKES (part 2a; shot-moments.js stickShake): a 'flagstick' or
+ // 'cup' contact (the hole's frame) meeting a standing stick -- the nearest
+ // within MOMENTS.stickShake.near of it, this hole's or another's -- tips the
+ // pole and cloth about its foot. `pinIn`: the shot was played with this
+ // hole's stick in; `from`: where it was struck. A lifted stick never shakes.
+ // Returns {kind, ..., life, surface, shake: {amp, hz, life}}, or null.
+ shakeStick(c,{pinIn=false,from=null}={}){
+  const h=this.course;if(!h||(c?.what!=='flagstick'&&c?.what!=='cup'))return null;
+  const w=h.toWorld(c);let stick=null,best=MOMENTS.stickShake.near;
+  for(const a of this.flagsticks||[]){const b=a?.userData.base;if(!b||!a.visible)continue;const d=Math.hypot(w.x-b.x,w.z-b.z);if(d<best){best=d;stick=a;}}
+  if(!stick||stick.userData.lift)return null;
+  const b=stick.userData.base,f=from?h.toWorld(from):null,plan=stickShake({...c,x:w.x,z:w.z},{pinIn,pin:{x:b.x,z:b.z},from:f});
+  if(!plan)return null;
+  const s=this.stickShaking,same=s?.stick===stick;
+  if(s&&!same)this.endStickShake();
+  this.stickShaking={stick,plan:same?restartShake(s.plan,s.age,plan):plan,age:0};
+  const p=this.stickShaking.plan;
+  return {kind:'stick-shake',grains:0,dust:0,rings:0,life:p.life,pelt:false,surface:c.what,shake:{amp:p.amp,hz:p.hz,life:p.life}};
+ }
+ // Once a frame while a stick shakes (nothing otherwise), straight after
+ // holdFlagsticks has stood its pole and cloth upright from its base: both
+ // turned about the foot. Ends at its life, when the stick lifts, hides or
+ // leaves the list (the range's greens), the pole's own turn put back.
+ updateStickShake(dt){
+  const s=this.stickShaking,a=s.stick;s.age+=dt;
+  if(s.age>=s.plan.life||a.userData.lift||!a.visible||!this.flagsticks?.includes(a)){this.endStickShake();return;}
+  // The lean (shot-moments stickLeanAt): `deg` toward `dir`, which goes round
+  // with MOMENTS.stickShake.round (part 2c), along the heading without.
+  const {deg,dir:hd}=stickLeanAt(s.plan,s.age),q=this.shakeTurn??=new T.Quaternion(),axis=this.shakeAxis??=new T.Vector3(),foot=this.shakeFoot??=new T.Vector3(),b=a.userData.base;
+  // About up x (the way): a positive turn tips the top toward it.
+  q.setFromAxisAngle(axis.set(Math.cos(hd),0,-Math.sin(hd)),deg*Math.PI/180);foot.set(b.x,b.y,b.z);
+  const {pole,cloth}=a.userData;
+  for(const o of [pole,cloth])o.position.sub(foot).applyQuaternion(q).add(foot);
+  pole.quaternion.copy(q);cloth.quaternion.premultiply(q);
+ }
+ // The shake over: the pole's turn back to none (holdFlagsticks puts the
+ // rest back each frame).
+ endStickShake(){const s=this.stickShaking;if(!s)return;this.stickShaking=null;s.stick.userData.pole?.quaternion.identity();}
+ // THE WATER'S DRAWN SURFACE at a world (x, z), for a splash's rings: a
+ // channel's own level where the point is in one (streams.js `at`, as the
+ // stream's surface is drawn), otherwise the top of the flat water body under
+ // it (ponds, built water, the sea), found by one ray straight down. Null on
+ // dry ground. Asked once per splash, never per frame.
+ waterSurfaceAt(x,z){
+  const st=this.world?.streams?.at?.(x,z);
+  if(st&&st.edge<=0&&Number.isFinite(st.level))return st.level+.015;
+  const flat=[];for(const b of this.waterBodies||[])if(!b.stream)flat.push(b.mesh);
+  if(!flat.length)return null;
+  this.waterRay??=new T.Raycaster();this.waterRay.set(new T.Vector3(x,1e4,z),new T.Vector3(0,-1,0));
+  const hit=this.waterRay.intersectObjects(flat,false)[0];
+  return hit?hit.point.y:null;
+ }
  setCamera(p,aim,instant=false){
   this.camFlight=null;this.tv=null;this.trackingBall=false;this.orbitAt=null;const c=this.config,h=this.course;
   if(c.mode==='free'){if(!this.wasFree){this.targetPos.copy(this.camera.position);this.freeYaw=Math.atan2(this.look.x-this.camera.position.x,this.look.z-this.camera.position.z);this.freePitch=Math.asin(T.MathUtils.clamp((this.look.y-this.camera.position.y)/Math.max(.001,this.look.distanceTo(this.camera.position)),-1,1));this.wasFree=true;}this.updateFreeLook();return;}
@@ -3866,16 +3981,23 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // Back from the shot review (`from`), straight through the trees.
   this.camFlight={path:makeCameraFlight({eye,look},to,this.world,{hold:opts.hold||0,arrival:!!opts.arrival,throughTrees:!!opts.from}),elapsed:0};
  }
- // THE ARRIVAL. Cut to a pose above and behind the tee, hold there long enough
- // to read the hole, then fly down onto the ball.
- //
- // The cut is deliberate and is the one place one is right: it lands on a hole
- // that did not exist a moment ago, straight out of the generating overlay, so
- // there is no continuous space to fly through. Flying from the old hole's green
- // would be crossing a landscape that has already been replaced.
- arriveAtHole(p,aim,hold=ARRIVE_HOLD){
-  if(!this.course||this.config.mode==='free')return this.flyCamera(p,aim);
-  this.flyCamera(p,aim,{from:holeEstablishingPose(this.course),hold,arrival:true});
+ // A HOLE'S INTRODUCTION (piece 5, part 3; hole-intro.js, camera-tours.js
+ // makeHoleSweep). It replaced the arrival (the establishing pose, a hold and
+ // a descent). `build(course, world, address)` makes the whole path from the
+ // address view this camera would take (resolved by setCamera itself, as
+ // flyCamera does); the camera CUTS to its first picture -- the one place a
+ // cut is right: the hole did not exist a moment ago. Returns the flight, so
+ // main.js can tell when anything else has taken the camera (a setCamera, a
+ // shot's follow) and take the card down in the same frame; `frozen` holds
+ // it on its picture (the wait behind the forecast card, the lab's capture
+ // hook). Free flight gets the plain fly, as the arrival did.
+ introduceHole(p,aim,build){
+  if(!this.course||this.config.mode==='free'){this.flyCamera(p,aim);return null;}
+  this.setCamera(p,aim,true);
+  const path=build(this.course,this.world,{eye:this.targetPos.clone(),look:this.targetLook.clone()});
+  const q=path.pose(0);this.camera.position.copy(q.eye);this.look.copy(q.look);this.camera.lookAt(this.look);
+  this.camFlight={path,elapsed:0,intro:true,frozen:false};
+  return this.camFlight;
  }
  cancelFlight(){this.camFlight=null;}
  updateFreeLook(){this.targetLook.copy(this.targetPos).add(new T.Vector3(Math.sin(this.freeYaw)*Math.cos(this.freePitch),Math.sin(this.freePitch),Math.cos(this.freeYaw)*Math.cos(this.freePitch)).multiplyScalar(100));}
@@ -3924,8 +4046,8 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
  // ground's pictures repainted, the cull's re-sorts, the ground's squares and
  // the grass tiles made for the first time. main.js takes and clears it each
  // frame, and the recorder keeps it beside the second's slowest gap.
- frameWork={paints:[],rebuilds:0,squares:0,tiles:0,paintMs:0,cullMs:0,mainMs:0};
- takeFrameWork(){const w=this.frameWork;this.frameWork={paints:[],rebuilds:0,squares:0,tiles:0,paintMs:0,cullMs:0,mainMs:0};return w;}
+ frameWork={paints:[],rebuilds:0,squares:0,pieces:0,tiles:0,paintMs:0,cullMs:0,mainMs:0};
+ takeFrameWork(){const w=this.frameWork;this.frameWork={paints:[],rebuilds:0,squares:0,pieces:0,tiles:0,paintMs:0,cullMs:0,mainMs:0};return w;}
  // THE GROUND PAINTED ONCE, FOR A PHONE (ground-bake.js; graphics.js
  // `groundBake`, the Phone tier only). Four pictures -- three square ones
  // round the camera and one of the course -- painted by the ground's own
@@ -4007,12 +4129,22 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
  // coarse grid can stand a metre or two off the ground at worst (the
  // squares' `error`); what is painted by height alone (the beach line,
  // banding, contours) can shift that much in the far pictures.
- groundBakeMeshes(s,at,band=null){
+ // A GROUND SQUARE'S TRIANGLES REACH THE CHIP ONCE (17 December 2026): the
+ // meshes here share the drawn squares' own geometry (groundLodMesh). They had
+ // index buffers of their own, so each square's triangles were sent twice --
+ // about 400,000 for one at full detail.
+ // `flying` (pickRepaint): the coarse ground whatever the texels. On the
+ // owner's iPhone the hole introduction's sweep froze for 0.74 s in the frame
+ // that painted a band of the 128 m square, and the old circling Flyover for
+ // 0.33 to 0.58 s five times, always on that square, the one that first meets
+ // ground at full detail. `frameWork.pieces` counts the meshes made, so the
+ // recorder says whether those are the frames.
+ groundBakeMeshes(s,at,band=null,flying=false){
   const B=this.groundBake,G=this.groundLod,texel=s.size/(s.course?BAKE.courseTexels:BAKE.texels);
-  const mesh=index=>{const g=new T.BufferGeometry();for(const [name,a] of Object.entries(G.attrs))g.setAttribute(name,a);g.setIndex(index);const m=new T.Mesh(g,this.terrain.material);m.frustumCulled=false;m.matrixAutoUpdate=false;return m;};
+  const mesh=(node,which)=>{const m=new T.Mesh(this.groundLodMesh(node,which).geometry,this.terrain.material);m.frustumCulled=false;m.matrixAutoUpdate=false;this.frameWork.pieces++;return m;};
   // (Strictly under: the 512 m square's 50 cm texels make 1.5 m, which is
   // where the plain grid begins.)
-  const fine=texel*3<G.grid.dx*.5;
+  const fine=!flying&&texel*3<G.grid.dx*.5;
   // The level: the grid's own triangles where the texels are fine enough for
   // them, else the lowest level whose coarse grid is three texels or more.
   let level=0;
@@ -4025,7 +4157,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
    // A band of the square (paintGroundStrip): only the squares that reach it.
    if(band&&(b.z1<band.z0||b.z0>band.z1))continue;
    const key=fine?node:node.coarse;
-   let m=B.meshes.get(key);if(!m){m=mesh(new T.BufferAttribute(fine?node.fine:node.coarse,1));B.meshes.set(key,m);}
+   let m=B.meshes.get(key);if(!m){m=mesh(node,fine?'fine':'coarse');B.meshes.set(key,m);}
    out.push(m);
   }
   return out;
@@ -4042,7 +4174,9 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
  // behind the loading screen) is painted whole at once.
  startGroundPaint(i){
   const B=this.groundBake,s=B.squares[i];
-  B.job={i,at:{...s.want},k:0,n:s.painted?(s.course?BAKE.courseStrips:BAKE.strips):1,target:s.painted&&s.spare?s.spare:s.rt};
+  // (One never painted is painted fine even in flight: that is the first frame,
+  // behind the loading screen.)
+  B.job={i,at:{...s.want},flying:!!this.flyingView&&!!s.painted,k:0,n:s.painted?(s.course?BAKE.courseStrips:BAKE.strips):1,target:s.painted&&s.spare?s.spare:s.rt};
  }
  paintGroundStrip(){
   const p0=performance.now();
@@ -4051,7 +4185,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // The band's own slice of the square, in metres (v runs along -z: ground-bake.js bakeUV).
   const h=s.size/2,b0=-h+s.size*y0/T0,b1=-h+s.size*(y0+band)/T0;
   B.scene.clear();
-  for(const mesh of this.groundBakeMeshes(s,at,{z0:at.z-b1,z1:at.z-b0}))B.scene.add(mesh);
+  for(const mesh of this.groundBakeMeshes(s,at,{z0:at.z-b1,z1:at.z-b0},job.flying))B.scene.add(mesh);
   const cam=B.camera;cam.left=-h;cam.right=h;cam.bottom=b0;cam.top=b1;cam.position.set(at.x,5000,at.z);cam.lookAt(at.x,0,at.z);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   // The sheen looks at the camera, which here is straight overhead: left out.
   const sheen=cues?.cueSheen?.value;if(cues?.cueSheen)cues.cueSheen.value=0;
@@ -4076,7 +4210,8 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   if(job.k>=job.n){
    // Done: a near square's spare becomes its picture.
    if(job.target===s.spare){const shown=s.rt;s.rt=s.spare;s.spare=shown;B.uniforms['bake'+job.i].value=s.rt.texture;}
-   s.painted={x:at.x,z:at.z};s.dirty=false;B.rects[job.i].set(at.x,at.z,s.size,1);B.job=null;
+   // `coarse`: painted from coarser ground than it would be at rest (only the 32 and 128 m squares ever are).
+   s.painted={x:at.x,z:at.z};s.dirty=false;s.coarse=job.flying&&!s.course&&s.size/BAKE.texels*3<this.groundLod.grid.dx*.5;B.rects[job.i].set(at.x,at.z,s.size,1);B.job=null;
   }
   this.frameWork.paints.push((s.course?'course':s.size+' m')+(job.n>1?' '+job.k+'/'+job.n:''));this.frameWork.paintMs+=performance.now()-p0;
  }
@@ -4095,7 +4230,7 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // once (the first frame); then a new job, its first band now.
   if(B.job)this.paintGroundStrip();
   else for(let n=0;n<B.squares.length;n++){
-   const i=pickRepaint(B.squares,{now,last:B.last,speed});
+   const i=pickRepaint(B.squares,{now,last:B.last,speed,flying:!!this.flyingView});
    if(i<0)break;
    const first=!B.squares[i].painted;
    this.startGroundPaint(i);B.last=now;
@@ -4483,13 +4618,24 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   this.camFlight=null;this.tv=null;
   const pose=chasePose(this.course,p,bearing);this.targetPos.set(pose.eye.x,pose.eye.y,pose.eye.z);this.targetLook.set(pose.target.x,pose.target.y,pose.target.z);this.trackingBall=true;}
  // A PUTT FOLLOWED FROM BEHIND (camera.js puttChasePose). `fresh` on the
- // putt's first frame forgets the last putt's stop. Once the ball is near the
- // cup the camera stops WHERE IT IS -- not where it was heading, which it
- // would otherwise go on easing toward -- and only turns after that.
- puttChase(p,bearing,fresh=false){if(!this.config.follow||['overview','free'].includes(this.config.mode))return;
-  this.camFlight=null;this.tv=null;if(fresh)this.puttStopAt=null;
-  const pose=puttChasePose(this.course,p,bearing,this.puttStopAt);
-  if(pose.stopped&&!this.puttStopAt)this.puttStopAt={x:this.camera.position.x,y:this.camera.position.y,z:this.camera.position.z};
+ // putt's first frame forgets the last putt's stop and takes the strike's
+ // distance to the cup; `puttNearest` is the nearest the ball has been to
+ // the cup since, only ever shrinking (the ease-in's closeness). With
+ // PUTT_RIG.easeIn the eye's TARGET is fixed once the ball has come close
+ // (`stopped`) and the camera eases on to it and rests there. Without it the
+ // camera stops WHERE IT IS -- not where it was heading, which it would
+ // otherwise go on easing toward -- and only turns after that.
+ puttChase(p,bearing,fresh=false){
+  // Reset before the early return, so a putt begun in the overview does not
+  // carry the last putt's numbers into a view changed back mid-roll.
+  const toCup=this.course?.pin?Math.hypot(this.course.pin.x-p.x,this.course.pin.z-p.z):null;
+  if(fresh){this.puttStopAt=null;this.puttStrike=toCup;this.puttNearest=toCup;}
+  else if(toCup!=null&&this.puttNearest!=null)this.puttNearest=Math.min(this.puttNearest,toCup);
+  if(!this.config.follow||['overview','free'].includes(this.config.mode))return;
+  this.camFlight=null;this.tv=null;
+  const ease=PUTT_RIG.easeIn&&this.puttStrike!=null?{strike:this.puttStrike,nearest:this.puttNearest}:null;
+  const pose=puttChasePose(this.course,p,bearing,this.puttStopAt,ease);
+  if(pose.stopped&&!this.puttStopAt)this.puttStopAt=ease?{...pose.eye}:{x:this.camera.position.x,y:this.camera.position.y,z:this.camera.position.z};
   const eye=this.puttStopAt||pose.eye;
   this.targetPos.set(eye.x,eye.y,eye.z);this.targetLook.set(pose.target.x,pose.target.y,pose.target.z);this.trackingBall=true;}
 
@@ -4567,10 +4713,10 @@ for(const flag of this.flagsticks||[]){flag.userData.lift=false;flag.position.y=
   // DRAWN AFTER EVERYTHING SOLID -- so the shrink is belt and braces now.)
   {const far=Math.max(1500,this.scene.fog.far*1.05);
    if(Math.abs(this.camera.far-far)>1){this.camera.far=far;this.camera.updateProjectionMatrix();}
-   if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;{const now=this.windNow(),vec=windVecOf(now.windDirection);this.breeze.value=breezeOf(now.wind);this.bodySway.value.fromArray(bodySwayOf(now.wind));this.windVec.value.set(vec[0],vec[1]);}{const {speed,amp}=flagMotion(this.windNow().wind),n=this.flags?.length??0,flat=amp===0&&this.flagsFlat===this.flags&&this.flagsFlatN===n;this.flagsFlat=amp===0?this.flags:null;this.flagsFlatN=n;if(!flat)for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
+   if(this.sky){this.sky.position.copy(this.camera.position);this.sky.scale.setScalar(Math.min(1,far*.9/7500));}}this.updateGrass?.();this.elapsed+=dt;this.effects?.update(dt,this.elapsed);for(const flag of this.flagsticks||[])flag.position.y=T.MathUtils.damp(flag.position.y,flag.userData.lift?3:0,14,dt);this.holdFlagsticks();if(this.stickShaking)this.updateStickShake(dt);this.updateGreenGrid();this.updateFloodlights(this.ball?.position);this.foliageTime.value=this.elapsed;{const now=this.windNow(),vec=windVecOf(now.windDirection);this.breeze.value=breezeOf(now.wind);this.bodySway.value.fromArray(bodySwayOf(now.wind));this.windVec.value.set(vec[0],vec[1]);}{const {speed,amp}=flagMotion(this.windNow().wind),n=this.flags?.length??0,flat=amp===0&&this.flagsFlat===this.flags&&this.flagsFlatN===n;this.flagsFlat=amp===0?this.flags:null;this.flagsFlatN=n;if(!flat)for(const flag of this.flags||[]){const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(this.elapsed*speed+p.getX(i)*5)*amp*(p.getX(i)+.24));p.needsUpdate=true;}}if(this.camFlight){
   // A flight drives the camera outright. The damping below is a spring toward
   // a target; running both would fight the path and round off its ends.
-  this.camFlight.elapsed+=dt;
+  if(!this.camFlight.frozen)this.camFlight.elapsed+=dt;
   const q=this.camFlight.path.pose(this.camFlight.elapsed);
   this.targetPos.copy(q.eye);this.targetLook.copy(q.look);
   this.camera.position.copy(q.eye);this.look.copy(q.look);

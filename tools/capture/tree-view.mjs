@@ -56,6 +56,8 @@ async function openPhone(browser, game, quality) {
  const page = await (await browser.newContext({viewport: sideways ? {width: 844, height: 390} : {width: 390, height: 844}, hasTouch: true, isMobile: true, deviceScaleFactor: 2})).newPage();
  await page.addInitScript(q => localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: q, autoResolution: false, frameCap: 0, textSize: 100})), quality);
  await page.addInitScript(() => localStorage.setItem('fairway-coach-v1', '1'));
+ // No hole introduction (piece 5, part 3), as openGame.
+ await page.addInitScript(() => { try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {} });
  await page.addInitScript(() => { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 3, main: 'pfair', profiles: [{id: 'pfair', name: 'Alex', created: Date.now(), xp: 9400, counters: {}, bests: {}, rounds: []}]})); });
  await page.goto(pathToFileURL(path.resolve(game)).href);
  await page.waitForFunction(() => window.lab && window.__view && !document.getElementById('mainMenu').hidden && !document.getElementById('splash'), null, {timeout: 120000});

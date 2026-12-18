@@ -43,8 +43,13 @@ follows it on a page whose source is
 - **Done:** piece 1, the ground you stand on (released as 0.9.25, 2 December
   2026); piece 2, sky and light by the hour with the weather (0.9.26, 6
   December 2026); piece 6, bolder land and the course-drawing screen (merged
-  into `main` and released as 0.9.28, 14 December 2026). DONE.md, *Release
-  0.9.25*, *Release 0.9.26*, *Release 0.9.28*, *Fairway 1.0, piece 2: the
+  into `main` and released as 0.9.28, 14 December 2026); piece 5, the shot's
+  moments and hole introductions, the last piece (merged into `main` and
+  released as 0.9.29, 18 December 2026, at the owner's word: "Lets get this
+  merged into main, build a new patch version, then release to github as
+  well as the live website demo."). DONE.md, *Release
+  0.9.25*, *Release 0.9.26*, *Release 0.9.28*, *Release 0.9.29*, *Fairway
+  1.0, piece 5*, parts 1 to 5, *Fairway 1.0, piece 2: the
   owner's evening look*, *Fairway 1.0, piece 6, part 6: the drawing screen*,
   and the whole step-by-step record in *Moved from TODO.md in the clean-up
   of 14 December 2026*. What they left open is in the lists below.
@@ -54,10 +59,76 @@ follows it on a page whose source is
   *Turned down*.
 
 - [ ] **5. The shot's moments, and hole introductions and flyovers as a
-  show. The last piece, and next.** Nothing of it is planned or built.
-  - **The shot's moments:** sand, splash, landing puff, divot, pitch mark
-    (as offered on 5 December 2026; no saving of its own).
-  - **Hole introductions and flyovers as a show.**
+  show. The last piece, merged into `main` and released as 0.9.29 on 18
+  December 2026; what it left open is below.** Outlined on 15 December 2026 (the work
+  page); the owner: "answered. and yes, start the work." Five parts, each
+  built, shown and committed on its own:
+  - **Parts 1 to 3 are built and picked by the owner** (the work page, 16
+    December 2026): sand and water, turf, marks, the flagstick, the putt
+    camera and hole introductions. DONE.md, *Fairway 1.0, piece 5, parts 1
+    to 3*.
+  - [ ] **Left open by parts 1 to 3:**
+    - **Not seen by anyone:** the moments on Low and Phone, in a replay, or
+      in a shot watched online; a splash in a stream or the sea; a ball
+      lying on a larger mark, and a larger mark on a slope; a ball rolling
+      back toward the resting putt camera; an introduction in an online room
+      or ended by a real launch monitor's ball.
+    - **Unexplained, seen once or twice, in the capture tools:** the page
+      hung and crashed after `lab.course` was called inside a round; a
+      camera call answered nothing for 30 s after a Sim drop onto a mark;
+      `moments.mjs --only cup --clips` sat after its last file.
+  - **Part 4 is built and picked by the owner** (the work page, 17 December
+    2026): the menu's camera, the Flyover, more sand, dimmer water at night.
+    DONE.md, *Fairway 1.0, piece 5, part 4*. Not seen by anyone: the menu's
+    fade from the end of a pass to its start, and a window opened over the
+    menu during that fade.
+  - **Part 5, the closing checks, is done** (17 December 2026; DONE.md,
+    *Fairway 1.0, piece 5, part 5*): the frame rate read on the owner's PC,
+    Mac mini and iPhone (RESEARCH.md, *The owner's three devices*), the
+    iPhone's freeze gone in its second test, and the last whole test run and
+    every smoke journey passed on the final code. **Piece 5 was merged into
+    `main` and released as 0.9.29 on 18 December 2026 at the owner's word**
+    (DONE.md, *Release 0.9.29*). Nobody has played it or watched its clips
+    playing. **One
+    change since** (18 December 2026, the owner's ask; DONE.md, *Full screen
+    from the main menu*): a Full screen link on the main menu. The whole
+    test run and every smoke journey were made again on it (2,677 tests, none
+    failing; 62 of 62 journeys, `phone-portrait` failing once beside the
+    others on a putt and passing alone, *Known wrong* below).
+  - [ ] **Left open by part 5**, none of it holding the piece up:
+    - [ ] **A nine-hole course takes 81 to 105 s to load on the iPhone** (the
+      PC at Low: 8; the Mac mini: 5). Located, not fixed: three quarters of
+      it is the generator (building the ground 40 s, planting 20 s), not
+      drawing (RESEARCH.md, *The iPhone's second test*). Making generation
+      quicker is outside piece 5. The owner, on the work page, 17 December
+      2026: "A: Not now. Finish piece 5 and leave it written down as open
+      work". It does not hold piece 5 up; not to be started unasked. One
+      more fact, 18 December: the owner's Android handheld loads the same
+      course in 8.5 s, so the wait is the iPhone's own.
+    - [ ] **Going to a hole took 1.4 to 1.7 s on the iPhone in the test's own
+      jump** (`lab.hole`). A player's walk to the next hole runs the same
+      `loadCourse()` (main.js `advanceHole`), so a player likely waits it at
+      every hole. Not timed: what it is made of, and whether piece 5 added
+      to it (a capture here with the processor slowed, the build before
+      piece 5 beside this one; an estimate). The owner, asked on 17
+      December 2026 whether to time it next: "Not now". It does not hold
+      piece 5 up; not to be started unasked.
+    - [ ] **`src/hole-names.js` is shown nowhere** since 17 December 2026
+      (DONE.md, the same section). It and its tests remain, and `landscapes-complete` still asks
+      every landscape for its words: delete them together once the owner is
+      sure names stay gone.
+  - **The owner's answers (the work page, 15 December 2026):**
+    - Frame rate: "A: Yes, once I have picked them from the clips: level
+      with the ball at rest, and the moment itself measured and reported".
+      All were picked on 16 December, so "level" stands for them.
+    - Introductions: "D: On every new hole, with a switch in the camera
+      settings to turn it off".
+    - Marks: "A: For the hole: they go when the group moves to the next
+      tee".
+    - Sounds: "A: No new sounds; today's are enough".
+    - Start: "A: Yes, start with part 1, sand and water".
+  - The build before the piece is `bench/ab/5-before/` (local, the
+    clean-up build of 877f3d5a).
   - The owner kept these two from the second set of candidates ("give me a
     new set of piece 5 graphics options while keeping option G and C", 5
     December 2026), then again from the third ("the other options you added
@@ -65,10 +136,26 @@ follows it on a page whose source is
     beautiful. keep 1 and 2 still."). So the session read the bar for
     anything added as large, graphical and about beauty. Neither makes a
     frame faster (they add no cost in ordinary play), so under the
-    frame-rate rule each needs the owner's word or a paired saving. The other parts once in piece 5 are done (the
+    frame-rate rule each needed the owner's word or a paired saving (the
+    word was given on 15 December, above). The other parts once in piece 5 are done (the
     wind's look, in piece 2) or moved into piece 6 (bunker, pond and green
     shapes; the layout drawing). How the piece got there: the archive's
     *Fairway 1.0*, piece 5; the candidates not taken: IDEAS.md.
+- [ ] **The main menu's Full screen link: a controller's A button is not
+  measured** (18 December 2026, commit 557311fd; released in 0.9.29; DONE.md,
+  *Full screen from the main menu*, and *The main menu's Full screen link
+  has not been seen by a person*, the part done). Seen working by touch on
+  the owner's Android handheld on 18 December 2026 (the owner: "works great
+  for both"; the test copy's reports show six touches, each changing the
+  screen). **Not known: a controller's A button.** The owner's "both" may
+  mean it, but no press from a controller is in the reports. The menus press
+  the focused button for A with a click made in script (main.js `menuPad`),
+  and a browser allows full screen only on a key, click or tap; headless
+  Chromium allowed it, which proves nothing about a real one. Refused, it
+  shows "Fullscreen is unavailable in this browser view." The Esc list's
+  Full screen has had the same path since it was made. Not in the reports
+  either: Esc or the back gesture bringing the bars back, and the arrows
+  turning.
 - [ ] **Every graphics change leaves the frame rate better on every tier**
   (the owner, 29 November 2026), measured against the build before it; the
   builds before pieces 1 and 2 are `bench/ab/1-0-before/` and
@@ -295,6 +382,33 @@ piece 6)*.)
 
 ## Known wrong
 
+- [ ] **The `look` journey can fail "six putts from two yards and the ball
+  never dropped" beside other browsers** (found 15 December 2026 in piece 5
+  part 2b's full checks; not fixed, not the game's change: it then passed 3
+  of 3 alone on that build and 3 of 3 on the build before). It failed in its
+  share and again in the "alone" rerun, while a capture was using a second
+  browser. It plays a different Surprise course every run; the picture of
+  the second failure (Sundown Lake Oasis, BRAMBLE-6057-1) shows the 2 yard
+  putt ended in the water beside a steep green and the relief panel up,
+  which the six-putt loop does not answer. Not known: whether the putt was
+  struck too hard under load or the green alone did it. Give the loop the
+  relief answer (`reliefFirst`) after each putt, or a fixed seed. **A course
+  that repeats it** (16 December 2026): `node tools/smoke.mjs --only
+  endless-round --endless-seed PELICAN-6063` (Kelp Bed Ridge) failed the same
+  way on the build before part 4 as on part 4's; there the next stroke was a
+  sand wedge from the rough, 17 yards out, into the pond. **`phone-portrait`
+  too** (18 December 2026, the whole run after the menu's Full screen link):
+  the same words in its share on Cactus Wren Course Golf Links,
+  FERNGLEN-4469-1, hole 1; passed alone straight after, as it had twenty
+  minutes before. The link is on the menu; this is a putt in a round.
+- [ ] **`biomeOf` falls back to a landscape that no longer exists** (found
+  14 December 2026 in the clean-up; not fixed). biomes.js: `BIOMES[
+  currentKey(key)] || BIOMES.puget`, and `puget` left `BIOMES` when it
+  became `pacnw`, so a key that is neither live nor in regions.js
+  `OLD_KEYS` gets `undefined` and the caller throws on `.key`. Every
+  player path validates the landscape first (`validateSettings`); a tool
+  or `window.lab.course` passing an unknown key does not. Point the
+  fallback at `pacnw` and add a test.
 - [ ] **A rolling ball gains energy where the ground steepens** (found 9
   December 2026; measured, not fixed). physics.js `groundStep` keeps the
   ball's level speed across a change of slope: from 10 m/s a ball climbs
@@ -482,11 +596,36 @@ here is a claim of support until it is done.
   course between putts. `phone-landscape` failed once in three: after Skip
   the game said the ball was in flight 30 s later (not found whether the
   tap missed).
-- [ ] **Play the current build by hand** (0.9.28, 14 December 2026). What
+- [ ] **Play the current build by hand** (0.9.29, 18 December 2026). What
   has been built and seen only in captures, measurements or smoke runs, and
   still exists in the game. The archive (14 December) and the 11 November
   one have each item's full list.
-  - **Release 0.9.28** (all of piece 6). **Nobody has played piece 6**, on
+  - **Release 0.9.29** (18 December 2026, from `main` after the merge of
+    `fairway-1-0`: all of piece 5 of the 1.0 work, the shot's moments and
+    hole introductions; hole names off the screen; the main menu's Full
+    screen link). The whole suite and the smoke journeys on the release
+    build are in DISTRIBUTION_REVIEW's addendum. **Nobody has played piece
+    5 in a round or watched its clips in motion** (stills were looked at;
+    the owner picked from the looks pages). To play, by hand:
+    - A round with the moments: a bunker shot, a ball into sand and into
+      water (the camera's hold on the splash), an iron's divot and its scar,
+      a hard approach's pitch mark, a ball hitting the flagstick, a putt
+      dropping with the camera coming in; the same on Low and Phone, in a
+      replay and in a shot watched online.
+    - Hole introductions: a new hole's sweep and card, skipped by a key, a
+      tap and a controller button, ended by a shot; the switch in Camera
+      settings off; the card without hole names on the iPhone, upright and
+      on its side.
+    - The main menu's pass, and Hole flyover on the Tools tab.
+    - The main menu's Full screen link with a controller's A button (seen
+      working by touch on the Android handheld; *The main menu's Full screen
+      link*, above).
+    - Known and left open at the owner's word: on the iPhone a nine-hole
+      course loads in 81 to 105 s ("A: Not now. Finish piece 5 and leave it
+      written down as open work"), and the pause of about 1.5 s between
+      holes is not timed ("Not now"); the unused hole-name word lists are
+      still in the code (*Fairway 1.0*, piece 5, above).
+  - **From 0.9.28** (all of piece 6). **Nobody has played piece 6**, on
     any difficulty step; nobody has drawn a course by hand or played a
     drawn course (only the smoke journey `draw-layout`), and no finger has
     drawn on it on the iPhone. To play:

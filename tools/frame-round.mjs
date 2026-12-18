@@ -63,6 +63,8 @@ async function measure(file, withCpu) {
    try { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 2, main: 'pprof', profiles: [{id: 'pprof', name: 'Profiler', created: Date.now(), counters: {}, bests: {}, rounds: []}]})); } catch {}
    // Every computer golfer's shot flown in full: the heaviest watching.
    try { localStorage.setItem('fairway-rules-v1', JSON.stringify({cpuWatch: 'all'})); } catch {}
+   // No hole introduction (piece 5, part 3), so the round plays as before it.
+   try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
   }, {quality: TIER, frameCap: 0, autoResolution: false});
   const errors = [];
   page.on('pageerror', e => errors.push(String(e.message).split('\n')[0]));

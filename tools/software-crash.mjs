@@ -37,6 +37,8 @@ async function run(name, c) {
   page.on('pageerror', e => say(`page error: ${e.message.slice(0, 140)}`));
   await page.addInitScript(q => localStorage.setItem('fairway-graphics-v1', JSON.stringify({quality: q, autoResolution: false, frameCap: 0, textSize: 100})), c.quality);
   await page.addInitScript(() => localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 3, main: 'p1', profiles: [{id: 'p1', name: 'Test', created: Date.now()}]})));
+  // No hole introduction (piece 5, part 3), so the load is the one it was.
+  await page.addInitScript(() => { try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {} });
   await page.goto(pathToFileURL(GAME).href);
   await page.waitForFunction(() => window.lab && window.__view && !document.getElementById('splash'), null, {timeout: 300000});
   const mem = () => page.evaluate(() => ({heap: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6), renderer: window.__view.renderer.getContext().getParameter(window.__view.renderer.getContext().RENDERER)}));

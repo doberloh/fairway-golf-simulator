@@ -16,6 +16,7 @@ import {chromium} from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {holdMenuPass, MENU_PASS_AT} from './menu-pass-hold.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
@@ -31,6 +32,10 @@ async function open(browser, reduced, size = {width: 1280, height: 720}) {
  p.errors = []; p.on('pageerror', e => p.errors.push(e.message));
  await p.goto(pathToFileURL(GAME).href);
  await p.waitForFunction(() => window.lab && !document.getElementById('mainMenu').hidden && !document.getElementById('splash'), null, {timeout: 120000});
+ // The menu's camera held half way along its pass (piece 5, part 4), so its
+ // fade is never on screen behind a check's picture; a no-op on a build
+ // without lab.menuPass.
+ await holdMenuPass(p, {at: MENU_PASS_AT}, {timeout: 30000});
  await p.waitForTimeout(800);
  return p;
 }

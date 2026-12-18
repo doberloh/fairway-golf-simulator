@@ -714,7 +714,9 @@ body:has(#world[data-mode=studio]):has(#drawer:not([hidden])) #studioBar{display
 
 /* NO FULL SCREEN WHERE IT CANNOT HAPPEN (main.js toggleFullscreen): an iPhone's
    Safari has no element fullscreen, so its buttons go. */
-#app.no-fullscreen :is(#rhTools [data-tool=full],#studioTools [data-tool=full],#pauseCams [data-cam=full]){display:none!important}
+#app.no-fullscreen :is(#rhTools [data-tool=full],#studioTools [data-tool=full],#pauseCams [data-cam=full],#menuFullscreen){display:none!important}
+/* The main menu's Full screen link carries both arrows; the one for where the screen is going shows. */
+#menuFullscreen[data-full="0"] [data-lucide=minimize],#menuFullscreen[data-full="1"] [data-lucide=maximize]{display:none}
 
 /* THE FOOT, COMPACTED (the owner, 28 October 2026: "the lie should be part of
    the club selection box in all modes ... combine the swing options into the
@@ -797,3 +799,23 @@ body:has(#world[data-mode=studio]):has(#drawer:not([hidden])) #studioBar{display
 #app.rh-paused .topbar .rh-pause-forecast{margin:6px 0 0;padding:0 24px;font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--soft);max-width:72ch}
 .topbar .rh-pause-forecast{display:none}
 #app.rh-paused .topbar .rh-pause-forecast:not([hidden]){display:block}
+
+/* A HOLE'S INTRODUCTION (piece 5, part 3; main.js showIntroCard): the hole
+   slab's look -- the number in the biome's gradient, the name and
+   "PAR 4 · 412 YDS" on the panel -- in the lower third, centred, never in the
+   way of a tap. It fades in with the sweep and out as the settle begins
+   (`leaving`); taken down at once whenever the sweep ends any other way.
+   `width:max-content`: a box placed at `left:50%` is otherwise fitted into the
+   half of the screen to its right, which cut a course's name short on an
+   upright phone ("CATHEDRAL ..."); the screen's width is still its limit. */
+.hole-intro{position:absolute;z-index:33;left:50%;top:66%;transform:translate(-50%,-50%);display:flex;width:max-content;max-width:calc(100% - 24px);pointer-events:none;color:#fff;font-family:"Saira Condensed",var(--font-ui),sans-serif;font-synthesis:style;animation:hole-intro-in .6s ease both}
+.hole-intro.leaving{animation:hole-intro-out .45s ease both}
+.hole-intro .hi-n{display:grid;place-items:center;padding:0 22px;background:linear-gradient(135deg,var(--a1,#7bd389),var(--a2-text,var(--a2,#2f7a4a)));color:var(--on-hot,#062018);font:800 italic 34px/1 "Saira Condensed",var(--font-ui),sans-serif;letter-spacing:.02em;white-space:nowrap}
+.hole-intro .hi-f{display:grid;align-content:center;gap:2px;min-width:0;padding:10px 26px 12px 20px;background:var(--panel,rgba(12,24,17,.9))}
+.hole-intro .hi-name{font:800 italic 30px/1.05 "Saira Condensed",var(--font-ui),sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hole-intro .hi-line{font-size:17px;letter-spacing:.2em;color:var(--soft,#cfe3d4);font-weight:700;white-space:nowrap}
+.hole-intro .hi-line i{font-style:normal;color:var(--hot,#fde68a);margin:0 10px}
+@keyframes hole-intro-in{0%{opacity:0;transform:translate(-50%,-30%)}100%{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes hole-intro-out{0%{opacity:1}100%{opacity:0}}
+@keyframes hole-intro-fade{0%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hole-intro{animation-name:hole-intro-fade}}

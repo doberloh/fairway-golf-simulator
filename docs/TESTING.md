@@ -972,8 +972,24 @@ the courses several suites share, and builds many at once on worker threads
   shown for a compile; the aim line bright to the tree and dimmed past it);
   `camera-flight`, `approach-camera`, `tv-camera`, `chase-camera` (follow
   the flight on a bearing fixed at the strike: the camera's angle to the ball
-  never changes; a putt's first frame is the aim view's, it stops inside 2 m;
-  the `shotCamera` setting),
+  never changes; a putt's first frame is the aim view's for a 0.5, 1.5, 5
+  and 15 m putt; since piece 5 part 2d it eases in by the nearest the ball
+  has been (`puttCloseness`: 0 until within min(4 m, the strike), 1 at an
+  eighth of that), never backing off, always on the aim line, resting at
+  2.6 m back; a ball that rolls away again keeps the closeness; the look
+  turns onto the cup; a putt running 0.7 or 1.5 m wide past the hole rests
+  the camera, the look within 30 degrees of the line and the ball in the
+  picture; the renderer's spring simulated for 0.5, 1.5 and 5 m putts at the
+  game's speed and at a quick putt's (rate 3) settles within a second of the
+  rest point, never moves back, keeps the ball in the picture and moves at
+  most 1.5 m in 0.1 s (`PUTT_SIM=1` prints the figures); at rest after a 5 m
+  and a 1.5 m putt, a ball walked out from the cup 5 cm at a time (back to
+  3 m, sideways to 4 m, back-and-side to 3 m) stays within 85% of the
+  half-frame, the cup in the picture while the ball is within 1.5 m, the look
+  never under the camera and turning at most 2 degrees a step (the 1.5 m
+  putt's ball more than 2.75 m back, under or behind the camera, only
+  reported); `PUTT_RIG.easeIn` false gives the old numbers, the stop
+  inside 2 m included; the `shotCamera` setting),
   `camera-orbit` (the drag round the green and aim point views: no turn
   leaves the view as it was, a turn keeps distance and height, the tilt stops
   at 5 and 85 degrees and turns back at once, the wheel stops at a third and
@@ -1112,6 +1128,195 @@ the courses several suites share, and builds many at once on worker threads
   (17 October 2026): the marimba stings are gone (no `INSTRUMENTS`, no
   `score`, no `FINAL.scores`), and the owner's signed-off list
   (`CHIP_SIGNED_OFF`) is exactly the moments and interface sounds there are.
+  **The shot's moments** (piece 5 part 1, 15 December 2026; not the
+  `shot-moments` above, which is the shot card's): `sand-water-moments`
+  (16 tests, under a second) holds shot-moments.js's whole table -- which
+  strikes and contacts have a moment (a full shot from sand; sand at 3 m/s,
+  water at 4 m/s, a plop under it; nothing else with no pin given, the
+  turf being part 2a's, below), every count, launch angle,
+  speed and life at the ends of the random range, the grains' shades (the
+  split at fixed draws, near 40/30/30 over many grains, the colours, none on
+  drops), the rings' timing, growth and fade, the ring band thinning as it
+  grows (0.10 m + 0.02 x radius, never inside out), Low and Phone's halves,
+  the far-camera size rule, and the drops' and rings' night colour. `moment-hold` (4 tests): presentation.js
+  `momentHold` -- 1.4 s when the flight's last contact by time is water at
+  4 m/s or more, none for a plop, water not last, no water, or a putt.
+  `shot-moments-wiring` (12 tests; the pool's slots hold the table's largest
+  counts; a splash at night dimmed and bright again by day; a fountain's
+  rings and foam, renderer.js `addFountains` on a stand-in view, white exactly with
+  no clock and by day, the white times `MOMENTS.waterNight` at full night,
+  between at dusk, white again by day, nothing else recoloured, and the
+  rule and number imported from shot-moments): main.js imports `momentHold` and gates the whole-shot view and
+  the end hold on it in real seconds while the shot card still comes at once
+  (text); each pooled ring has its own geometry and its band, read back from
+  the inner row of vertices, is 0.10 m + 0.02 x radius early and late; sand
+  grains carry three shades in the vertex colour with a white material, and
+  a splash reusing that entry is one colour; nothing written to dots or
+  rings while nothing is alive; main.js's `showFlightMoments` has its own
+  cursor and never asks for `gameAudio`, sits beside `playFlightSounds` in
+  the frame loop, and a shot, an online shot and a replay reach `hitEffects`
+  (text); and shot-visuals.js run in Node on a stand-in view -- the fixed
+  pool, its stand-ins (three since part 2a: the dot with the round-dot
+  program's attributes, the ring, the pelt), nothing
+  written while nothing is alive, a splash on the water's drawn level (not
+  the contact's bed) that ends and leaves nothing hidden, the oldest burst
+  reused, `clear`, and the sand blast replacing the old sand specks but not
+  for a putter. That the dots are drawn, warmed and seen is the browser's:
+  the looks and smoke. `no-late-shaders`, on a build with `lab.moment`, fires
+  the sand blast, a landing in sand, a splash and a plop at the ball with the
+  camera 8 m off looking at it, fails if any fires nothing (null, or
+  `lab.moments().alive` 0), and fails on any program built and drawn after
+  the loading screen; its course meets a bunker or water only by chance, so
+  the moments are fired through the hook, not played. The pictures are
+  `tools/capture/moments.mjs` (CAPTURE.md), which also plays one real shot
+  from a bunker and one into a pond.
+  `no-late-shaders` also fires part 2's moments: it finds fairway, rough and
+  green on the Surprise course by Sim drop's reading along and across the
+  ball-to-pin line (the drop then cancelled), fires `turf-land` on each,
+  `divot` on the fairway, `pitch-mark` on the green, `cup-drop` at the pin
+  and `lab.layMarks(12)`, each with the camera 8 m off looking at it, and
+  fails on any program built after the loading screen; a kind the build
+  lacks, or ground the course lacks, is a printed note. `--tier low` or
+  `--tier phone` runs this one journey on that graphics setting (Ultra
+  otherwise). The pictures are
+  `tools/capture/moments.mjs --only turf,turf-real,marks,cup` (CAPTURE.md);
+  its chip that meets the flagstick is read only on a capture build
+  (`tools/capture/build-hooked.mjs`), since the built game exposes neither
+  the contacts nor the shake.
+  **Turf and the divot** (piece 5 part 2a): `turf-moments` (16 tests, under
+  a second) holds the turf half of the table -- a grass landing only with
+  the pin given and at 5 m/s, its counts, angles, speeds, life and fade,
+  its bits still alive at 0.15 s and drawn 0.15 m across (part 2c's bolder
+  puff); the deep grounds' extra bits, the green's tiny puff (smaller than
+  grass's in every count, speed and size), the loose grounds' part 2a
+  numbers and dust, the puff's colour (the ground mixed toward a pale straw,
+  lighter in every channel and never white), sandy
+  waste as sand in its tint; nothing from a path, rock, the cup or the
+  flagstick; 640 real cup.js `cupSim` runs started as physics.js starts them
+  (a step short of the hole; dunks, lip-outs, flagstick in and out) whose
+  every contact throws nothing; which clubs are irons or wedges, and a bare
+  'iron' (main.js's online fallback for a wood or hybrid) only by its code;
+  the divot's lies, speed floor, fan, soil share and pelt (distance,
+  side, arc, flight time, a whole number of half turns so it lies flat, its
+  lie and shrink); torn grass and loose strikes; Low and Phone's halves with
+  the pelt kept; bit colours. `turf-moments-wiring` (11 tests; one: a grass
+  landing's dots drawn larger than the divot's and lighter than the ground,
+  the loose grounds' at the divot's size): main.js
+  passes the club's kind to `hitEffects` for a shot and a replay, renderer.js
+  hands it on, the lab's `divot` and `turf-land` read the ground at the spot
+  (text); and shot-visuals.js on a stand-in view -- two pelts and a stand-in
+  on one lit, opaque material, the divot replacing the specks (a driver, a
+  chip or no club keeps them), grass and soil in the vertex colour, a pelt
+  coming down on the course's height where it lands, lying flat, then gone,
+  the far pelt growing to 9 pixels at most 2.5 times, the pin handed to the
+  contacts, Low's halves, the pool's slots, nothing written while nothing is
+  alive. `shot-moments-wiring` now counts three stand-ins.
+  **The flagstick shakes** (piece 5 part 2a): `stick-shake` (10 tests; one
+  runs 120 real cup.js `cupSim` runs with the stick in, every stick or cup
+  contact beside the pin and shaking it, every holed ball with a real cup
+  contact, so the made-up drop never shaking costs none) holds
+  `MOMENTS.stickShake` -- a strike's 3.6 degrees plus 0.75 a m/s capped at
+  12, a pin-in drop's flat 4.5 (part 2c; first 2.4, 0.5, 8 and 3), nothing with the pin out, for the made-up
+  drop or any other contact; the first tip away from the ball (or from the
+  strike when on the pin's centre); the wobble starting and ending exactly
+  upright, damped, never past its amplitude; part 2c's round lean
+  (`stickLeanAt`: from upright toward the heading with no jump, then round
+  at 3 Hz under the same envelope, and seen from four sides the lean
+  across the view reversing every sixth of a second), and the switch off
+  giving the old to-and-fro exactly; a restart at the larger
+  amplitude, never the sum. `stick-shake-wiring` (8 tests): main.js walks
+  stick and cup contacts to `shakeStick` with the attended pin's own rule,
+  marks the made-up drop, the lab's `cup-drop` (text); the frame loop's one
+  check after `holdFlagsticks`; and GolfView's own methods on a stand-in
+  view -- the pole and cloth turned about the foot toward the heading, then
+  round into every quarter about it, exactly upright after, the cloth's vertices untouched, a lifted, hidden or
+  removed stick ending it, a far contact shaking nothing, a restart.
+  **The marks that stay for the hole** (piece 5 part 2b): `shot-marks` (9
+  tests) holds shot-marks.js -- the numbers (a scar 0.275 by 0.55 m of
+  `MOMENTS.soil` starting 0.04 m behind the ball, a pitch mark 0.175 by
+  0.2 m from 9 m/s, 24 of each, 4 mm up; part 2c made both two and a half
+  times part 2b's); scars only
+  from the strike's `divot` (not torn turf, loose ground, sand or nothing),
+  just past the ball along the aim; pitch marks only on the green, at speed,
+  never within `MOMENTS.cupNear` of the pin, never a 'cup' contact, the
+  made-up drop or a putt; the seeded turn and size the same every run and
+  without Math.random; a whole shot's pitch marks by contact index, the
+  walk's own ids; the ledger -- one mark an id (a finish after the walk, a
+  second machine), an earlier hole's add refused, scramble teammates two
+  marks, 24 a kind oldest first, the same hole kept and the next one
+  cleared, a mulligan's shot removed and laid again, a new round another
+  hole, the range none. `shot-marks-wiring` (6 tests): main.js lays the scar
+  at the strike, pitch marks in the walk (not a replay) and from the result
+  at the finish before the online guest's return, none on the range or in a
+  challenge; clears in `loadCourse` and never in the view's `setHole`; the
+  mulligan's removal keyed from the round put back; the graphics rebuild
+  draws them again; the lab's `pitch-mark`, `layMarks` and `marks` (text);
+  renderer.js builds them at every course, and only addMarks, setMarks and
+  marksDrawn touch the meshes (text); and GolfView's own `addMarks` and
+  `setMarks` on a stand-in view -- two instanced meshes and a stand-in, one
+  geometry and the same toon options (the stand-in on the scar's material;
+  two materials because the two colours are not instance colours), hidden
+  and count 0 when empty, a mark on a sloping world at its place, lifted 4 mm
+  and its up the ground's normal, its long axis along its turn, room for 24.
+  `no-late-shaders` fires `pitch-mark` and `lab.layMarks(12)` (above); a
+  world with no wear (the range: every generated course has some, by the
+  code and five generated) was proved by hand on the capture build
+  (RESEARCH, *the marks that stay*). Marks from real struck shots (a
+  driver, a 7 iron, a wedge onto the green, a skipped flight, a mulligan, a
+  putt, replays, the move to the next hole, the range) were run once by hand
+  on a capture build and their counts read (RESEARCH, the same section);
+  no automated journey strikes a shot and counts its marks.
+  **Hole introductions** (piece 5 part 3): `hole-intro` holds hole-intro.js
+  -- the rule (fresh, the switch, an old camera without the key, the range,
+  a challenge, once per round and hole), the times (4.5 to 7 s, a par 3 no
+  more than 5, 8 s in all), the card's lines (the number, the course, par and
+  yards; a hole's own name, if one is handed in, is not shown, there or on the
+  slab: `round-hud`) and nothing else, the state machine and its wait cap. `hole-sweep` walks the
+  sweep on 81 holes (three seeds each of Redwood, Classic Parkland and
+  Desert Mountain): 3 m over the ground and over every crown, starting at
+  the establishing pose looking down the hole, ending within 8 degrees of
+  the pin, on the hole's line within 4 m (doglegs followed; at least three
+  holes bend), no jump and no change of pace between frames at 60 a second,
+  eased at both ends; and the settle (a cut behind and above the address
+  view, ending on it at rest). `hole-intro-wiring` (text): every shot path
+  ends it before its busy check and takeShot's gate and canSwing never ask
+  about it, a swing press is passed on, cpuMayPlay waits for it, the frame's
+  one check against camFlight before `view.render`, the card down on every
+  end, the old arrival gone, the switch, the card's element, the Phone
+  tier's flying view, the lab hooks, the aim line and the green's reading
+  hidden for the sweep and put back at its end. `projector` holds the switch through
+  `validateCamera`. Smoke: `hole-intro` (at text size 150%) and
+  `hole-intro-phone-portrait` / `-landscape` and `hole-intro-cpu` (a
+  computer golfer with the honour; below); `no-late-shaders` watches hole 1's whole
+  introduction; every other journey (and builder-smoke) seeds
+  `holeIntro:false`.
+  **The Flyover and the menu's pass** (piece 5 part 4): `flyover` walks
+  makeFlyover on the same 81 holes at 60 frames a second: the sweep alone
+  since 17 December 2026 -- phase `sweep` throughout, the introduction's
+  own sweep pose for pose, its length the introduction's sweep seconds (or
+  `seconds`), not `done` before its last second and `done` at it (which
+  sends the camera back to the ball), at rest at its end, nothing after
+  it; `sweep:false` pose for pose today's circle; a start angle only turns
+  the circle. (Until then it walked the join and the circle after the
+  sweep: their seams, turn rates and clearances.)
+  `menu-pass`: the table, the fade as a pure function of loop time (clear
+  in the pass, dark in the hold, monotone between), the introduction's
+  sweep unchanged by the new options at their defaults, and on the 81
+  holes the pass's time by length inside its clamp, its ground speed
+  within 10% of the cruise between the eased ends, ground + 20 and crowns
+  + 6 every quarter second, at rest at both ends. `menu-flyover-wiring`
+  (text): startTour's makeFlyover and its cancelled flight, the two
+  altitude lines and the frozen clock, the watch's `sweep:false`,
+  `passBackdrop` at the call site, `leaveMenuCamera` on every way out
+  (Endless adopting the menu's hole too), no reading, rings or cleared
+  trees in the menu, `#menuFade`, the lab hooks, the Tools tab's *Hole
+  flyover* (absent on the range), and the turn card held back until the
+  Flyover ends. Smoke: `flyover` starts it from that button and watches
+  the sweep alone end by itself near its last second with the camera back
+  at the ball; then starts it again: a swing refused, Escape back to the
+  ball and a shot (until 17 December 2026: sweep, spiral and circle in
+  order, then Escape); `endless-round` checks `#menuFade` is clear after
+  Endless adopts the menu's hole.
   The kit is on no screen yet; the round screen is (in play, off a phone), and
   the smoke journeys reach the top bar's controls through `t.chrome()` /
   `t.menuItem()`, which open the Esc list where the round screen hides the bar
@@ -1122,7 +1327,7 @@ the courses several suites share, and builds many at once on worker threads
   real GPU (17 October 2026, overnight; again on 18 October 2026, in 13 small
   batches, after the hidden old interface was removed).
 - **Outside the game** -- `bridge` (the launch-monitor bridge), `diagnostic`
-  (Report a problem; also whether float textures filter smoothly), `green-flow-speed` (the green reading's downhill markers faster on every steeper slope band, fifteen times from the gentlest to the steepest), `ground-bake` (the Phone tier's painted ground: a point lands in the picture where three's own overhead camera puts it, the squares sit ahead of the camera at about 3 cm a texel, repainting order and pace, the colour's round trip through eight bits), `device-watch` (Watch this device: the recorder's lines a second, its events and its five minutes, what each second's slowest frame did and the most triangles; the script in order with no probe in its first phase, the rests late and put back whatever goes wrong; fast and slow from the probe; the report's play before the tap, a line a probe, a failed probe, the changes of speed), `phone-tier` (a phone is told by what the browser says it is, an iPad is not one; the Phone tier survives a save, is not offered on a desktop, rebuilds the scene, and spends on geometry with a shadow offset of at least a texel, its ground in squares on every course while no other tier's moves; the Phone ground's bunker skip held exact against the shader's own arithmetic over 200,000 random bunkers; its painted ground and its 30 fps cap on no other tier; its harder tree thinning outside the hole keeps every tree Low's rule protects), `device-bench` (Measure this device: the tour's order --
+  (Report a problem; also whether float textures filter smoothly), `green-flow-speed` (the green reading's downhill markers faster on every steeper slope band, fifteen times from the gentlest to the steepest), `ground-bake` (the Phone tier's painted ground: a point lands in the picture where three's own overhead camera puts it, the squares sit ahead of the camera at about 3 cm a texel, repainting order and pace, a square painted coarse in flight left alone in the air and repainted on the ground, the colour's round trip through eight bits), `device-watch` (Watch this device: the recorder's lines a second, its events and its five minutes, what each second's slowest frame did and the most triangles; the script in order with no probe in its first phase, the rests late and put back whatever goes wrong; fast and slow from the probe; the report's play before the tap, a line a probe, a failed probe, the changes of speed), `phone-tier` (a phone is told by what the browser says it is, an iPad is not one; the Phone tier survives a save, is not offered on a desktop, rebuilds the scene, and spends on geometry with a shadow offset of at least a texel, its ground in squares on every course while no other tier's moves; the Phone ground's bunker skip held exact against the shader's own arithmetic over 200,000 random bunkers; its painted ground and its 30 fps cap on no other tier; its harder tree thinning outside the hole keeps every tree Low's rule protects), `device-bench` (Measure this device: the tour's order --
   one part off at a time, a whole frame between every two, the camera put back
   whatever goes wrong -- and its section of the diagnostic: the script column,
   the hold at the tee before anything is switched (rounds of as drawn,
@@ -1198,6 +1403,8 @@ putt now waits 30 s for the card, and the journey logs how long it took.
 | `draw-layout` (piece 6, part 6, step 3, 11 December 2026) | Course studio, Land & routing: the drawing screen opened, an S dragged across its canvas with real pointer events, Done; the setting holds a drawing and the thumbnail shows; A line a hole asks before clearing, two holes drawn, Undo, Cancel leaves the drawing; on a phone both ways (390x844, 844x390) every control of the screen reachable and the canvas at least 150 px, Escape closing the screen and not the settings under it; grown, the row says "Followed your drawing: N of 9 holes close to it."; saved with its drawing, played from Saved courses, one shot. Pictures: bench/shots/smoke/draw-layout-screen.png, draw-layout-phone.png |
 | `landscape-map` (the US landscapes goal, 2 November 2026) | Course studio: the map over the landscape pictures, every built US landscape live on it and a globe on every picture; a region pressed picks its landscape, a picture pressed lights its region; pictures of the sheet on a desktop and a phone (bench/shots/smoke/landscape-map*.png) |
 | `every-landscape` (the US landscapes goal) | Course studio grows every landscape a player can pick, once each, with no error: the built game has every landscape's record, models and pictures |
+| `hole-intro`, `hole-intro-phone-portrait`, `hole-intro-phone-landscape` (piece 5 part 3, 16 December 2026; GPU only: the sweep runs on frames) | Endless at text size 150%: hole 1's introduction plays, its card fits and says HOLE 1, PAR and YDS, the sweep moves and no turn flash is beside it; M skips it within a second (the camera back at the ball) and does not open the big map; the bridge connected; hole 1 putted out; hole 2's plays out by itself (card, then the settle, then idle; 9.5 s at most on a GPU); the monitor armed; a third introduction started by `lab.intro` and a monitor ball sent mid-sweep is accepted, flown, counted, and ends it. A third HOLE would need hole 2 holed by monitor balls, which no fixed ball does. `hole-intro-phone-*`: a phone upright and sideways, the card fits, a tap skips it; each saves the card mid-sweep and at the sweep's held end (`bench/shots/smoke/hole-intro-*.png`, the desktop one at 150%). |
+| `hole-intro-cpu` (piece 5 part 3, 16 December 2026; GPU only) | A computer golfer with the honour, the introduction on, at 1366x768. An endless run made in the seat editor (the computer golfer first, a person second): hole 1's introduction plays out untouched (playing with its card, then the settle, then idle) and on every poll while it is up nothing is struck (`lab.state().turn.strokes[0]` 0, no flight); the computer golfer then swings (a stroke or a flight) within 15 s of its end. Then the game opened again with no round saved and the same group made again: M a second into the sweep skips it, the computer golfer swings within 15 s, plays the hole out (240 s at most), and the turn comes to the person (`canSwing`). From the settle until the computer golfer's swing its aim must not be drawn, and on the person's turn the aim line must be: read exactly from `window.__view` on a capture build, else by photographing the course alone (every other element made invisible for the picture) and counting the aim's orange (renderer.js AIM_COLOUR), drawn at 150 pixels or more (PLACED); pixels cannot tell the line from its ring. Pictures: `hole-intro-cpu-person.png`, and `hole-intro-cpu-aim-*.png` if the aim shows on the computer golfer's turn. |
 | `monitor`, `monitor-phone`, `bridge-bundle`, `server-program` | launch monitor through a pretend bridge, on a phone, and the shipped programs. A bridge that is missing (a bare `vite build` does not bundle it; `npm run build` does) or will not start fails `bridge-bundle` alone and the run goes on (the 1.0 polish: it used to end the run) |
 | `online` (19 November 2026) | Play online in two browsers through the relay's Node twin (each page pointed at it by `lab.relay`; the sheet must name no relay): no socket before a room is opened, and the relay given the room number, never the code; the host (the file from disk) starts a room; the guest's page served over plain http from this machine's network address -- not a secure page, no `crypto.subtle`, the owner's phone-on-the-PC's-server case -- knocks with the code, playing with the launch monitor, and is let in; a late knock answered from the knock bar over Play keeps the order of play chosen; Surprise me teed off and built on both; the host swings, the guest's screen flies it to the same card; nobody swings on the other's turn; a monitor shot through a pretend bridge on the guest's turn, flown on the host to the same ball and card; the guest cut off at the relay and back to the same round; **a friend dropping in** (a Node guest, 20 November 2026) -- the knock bar's *Let in to play* and *Let in to watch*, the round sent to them alone, WATCHING on the host's chip and no room code on it, the code on the pause list's *Online room*, which opens the room, *Seat from the next tee*, joining the group at the next tee on both screens with nothing on the hole they watched, then leaving and the host taking their ball; a ball put in the water (`lab.trouble`) whose relief is chosen on its golfer's screen only; both golfers holing out from beside the pin (`lab.nearPin`), the scorecard on both screens with the same card, the guest's shown before anyone moves on (the host waits for it since 20 November 2026; the day before, the host's countdown could close it while the guest's XP was still up); the host moving the group on and the guest arriving on the next tee; the last hole (`lab.hole`) and Round complete on both screens. Pictures in bench/shots/smoke/online-*.png |
 | *The online journeys and the course they roll* (1 December 2026) | `online` and `online-group` choose their course with "Surprise me", so what they meet differs every run, and two faults in the harness showed only on some rolls: a relief waiting when a step expected none, and a 30 s wait for a ball another screen plays out in real time, which can roll for longer. Since then the water step uses a relief already waiting and says so, `holeOut` takes any relief and moves the balls back beside the pin, every played-out wait is `PLAYED_OUT` (90 s; the ball model's cap is 70 s), and `settle` names the screen whose ball is still moving. A failure's screenshot is taken AFTER the journey has closed its guests and its relay, so "RECONNECTING" on it is the teardown, not the cause: read the mid-journey screenshots and the log. A failed roll cannot be replayed (TODO). |
@@ -1206,6 +1413,7 @@ putt now waits 30 s for the card, and the journey logs how long it took.
 | `online-host-gone` (20 November 2026) | The host (Hal) in another browser, this page the guest; tee off; Hal's window closes with no goodbye: HAL LOST on the guest's chip, then (the two-minute wait shortened to 4 s by `lab.onlineGiveUp`) *Leave the round*, which goes to the menu without the keep-the-round question and out of the room. Picture: online-host-gone.png |
 | `online-host-leaves` (20 November 2026; on 4 December it failed once in the full run, "waited 30s for the guest's turn" after both tee shots, while a capture build and pictures ran beside it and the run took 1,536 s; alone it then passed 3 times of 3; not traced) | Two screens from the file through the relay's Node twin: the host's group with a computer golfer and farthest-out order; the guest's own Shot views set to *Results only*, and the computer golfer's drive landing on the guest's screen without a flight (the owner: "results only" had worked on the host alone); then the host leaves for the menu mid-hole, and the guest is taken to the menu with *Smoke has left* over it, never asked to keep the round, and out of the room. Picture: bench/shots/smoke/online-host-left.png |
 | `menu-panels` | (round 14) the driving range's steps are pressed by name: The range, Golfers |
+| `menu-panels`, all three sizes (18 December 2026) | The main menu's **Full screen** link: it is there; pressed, the page really is full screen (`document.fullscreenElement`) and the link shows the inward arrows and `aria-pressed`; left by the browser's own `exitFullscreen()`, not the link, the arrows turn back; on the desktop menu the arrow keys reach it and Enter presses it; and with the game's `no-fullscreen` class on (what an iPhone gets) it is not displayed. **Not checked, and not checkable here:** a controller's A button, which becomes a click made in script; headless Chromium allows full screen from one, a real browser may not. The browsers here all have full screen, so the iPhone's case is the class, not a real iPhone. |
 | (round 14) every journey | `press(name)` goes to an open step sheet's last step first when the button is not on screen -- the start buttons (Start an endless run, Play the course of the week) are on the Golfers step now, as a player would find them |
 | `hud-reachable`, `text-size`, `phone-portrait`, `phone-landscape`, `home-screen-hint` | layout from desktop to phone, larger text, a hole by touch (since round 13 the menu journeys on a phone open the 1.0 sheets, laid out for a phone) |
 | `no-late-shaders`, `ball-light-shaders`, `ball-light-hole-out`, `floodlit-night`, `no-swallowed-errors`, `sound` | no stalls, no hidden errors, lights and sound |

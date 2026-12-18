@@ -39,14 +39,13 @@ local); the published looks page stays.
 
 Merged a piece at a time, the branch kept. Done: piece 1, the ground
 (0.9.25); 2, sky, light and weather (0.9.26); 6, bolder land and the
-course-drawing screen (0.9.28 from `main`, 14 December 2026; the 0.9.27
-release from the branch was a one-time exception, now over). **Piece 5 is
-the last: the shot's moments, and hole introductions and flyovers.** Pieces
+course-drawing screen (0.9.28); 5, the last, the shot's moments, hole
+introductions and flyovers (0.9.29 from `main`, 18 December 2026). Pieces
 3 (real-place courses) and 4 (Game Night) are removed ("I do not want to do
 any other pieces at all so you can remove them", 14 December 2026), never
 raised again. Each merge is the owner's to ask for. Every hunt idea stays
-on the work page (`docs/studies/fairway-1-0/`). While the branch carries
-piece 5 (RULES_HISTORY.md, *The 1.0 work*):
+on the work page (`docs/studies/fairway-1-0/`). For further work on the
+branch (RULES_HISTORY.md, *The 1.0 work*):
 
 - **The session coordinates; Opus agents build.** The session keeps design
   and look decisions, review, every job, the page and commits. Opus agents

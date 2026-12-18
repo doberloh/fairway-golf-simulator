@@ -32,6 +32,9 @@ const RANGE = [{speed: 45, vla: 26, hla: -1, spin: 8200, spinAxis: 2}, {speed: 5
  {speed: 60, vla: 14, hla: 2, spin: 4800, spinAxis: -5}, {speed: 67, vla: 11.5, hla: .5, spin: 2700, spinAxis: -2}, {speed: 69, vla: 12, hla: -2, spin: 2500, spinAxis: 6}];
 
 export const SCREENS = [
+ // The menu's camera is held half way along its pass by openGame (piece 5,
+ // part 4), so this picture is never taken in its fade and always at the
+ // same point of the pass (the hole is still a fresh one each run).
  {name: 'main-menu', go: async p => { await wait(p, 2500); }},
  {name: 'play-course', go: async p => { await click(p, 'menuPlay'); await wait(p, 4000); }},
  {name: 'play-golfers', go: async p => { await click(p, 'menuPlay'); await wait(p, 1000); await step(p, 'Golfers'); await wait(p, 800);

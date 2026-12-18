@@ -47,6 +47,9 @@ try {
  // A golfer already made, so no welcome stands over the map (as tools/frame-look.mjs).
  await page.addInitScript(() => {
   try { localStorage.removeItem('fairway-round-v1'); } catch {}
+  // No hole introduction (piece 5, part 3): its card and sweep would be in
+  // the round's pictures. Merged into the camera settings.
+  try { const c = JSON.parse(localStorage.getItem('fairway-camera-v1') || '{}') || {}; if (c.holeIntro !== false) localStorage.setItem('fairway-camera-v1', JSON.stringify({...c, holeIntro: false})); } catch {}
   try { if (!localStorage.getItem('fairway-profiles-v1')) localStorage.setItem('fairway-profiles-v1', JSON.stringify({version: 2, main: 'pmap', profiles: [{id: 'pmap', name: 'Map', created: Date.now(), counters: {}, bests: {}, rounds: []}]})); } catch {}
  });
  page.on('pageerror', e => out.errors.push(String(e.message).split('\n')[0]));

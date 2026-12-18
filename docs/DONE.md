@@ -25,7 +25,432 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Release 0.9.29 (18 December 2026)
+
+The owner, 18 December 2026: "works great for both. awesome work. Lets get
+this merged into main, build a new patch version, then release to github as
+well as the live website demo." "A new patch version" was read as 0.9.29.
+`fairway-1-0` was merged into `main` (`--no-ff`, the branch kept) and 0.9.29
+released from `main`: `main` now carries all of piece 5 of the 1.0 work, the
+last piece (the shot's moments, hole introductions, the menu's pass and the
+Flyover, the closing checks; *Fairway 1.0, piece 5*, parts 1 to 5, below),
+hole names off the screen and the main menu's Full screen link (*Full
+screen from the main menu*, below). Schema 54, generator 150 and built 3
+unchanged. The website's demo was redeployed from it. Notes in
+docs/releases/v0.9.29.md, checks in DISTRIBUTION_REVIEW's addendum. Nobody
+has played piece 5 in a round or watched its clips in motion (TODO, *Play
+the current build by hand*). The release's line in TODO's *Play the current
+build by hand* replaced 0.9.28's, which was (its unplayed items carried
+into the new line):
+
+- **Release 0.9.28** (all of piece 6). **Nobody has played piece 6**, on
+  any difficulty step; nobody has drawn a course by hand or played a drawn
+  course (only the smoke journey `draw-layout`), and no finger has drawn on
+  it on the iPhone. To play: a round on a few landscapes at Standard (the
+  holes on the land, the landscape's own ground up to the semi-rough, the
+  semi-rough at a formation's foot, the tee complexes, the greens, bunkers
+  and ponds, the California Coast's cliff and sea); each difficulty step on
+  one seed; Woods setback and the Rough border setting; the par 3 tees; a
+  round saved on a step other than Standard, resumed, one saved in 0.9.26
+  showing the version notice and one saved in 0.9.27 continuing without it;
+  the Builder's Generate door with the difficulty control, the Course
+  layout row, a drawing, Grow; the drawing screen in each mode, by hand and
+  with a finger on the iPhone, and a drawn course played and its code
+  opened again; the owner's look at piece 6's parts as a whole.
+
+## The main menu's Full screen link has not been seen by a person (the part now done, 18 December 2026)
+
+(was: the same heading in TODO.md; its open part, a controller's A button,
+stays there.) The owner used the link on their Android handheld on 18
+December 2026 and said in chat: "works great for both". The test copy's
+reports (`tools/phone-probe.mjs`) show six presses of the menu's link, every
+one a touch by hand, each changing the screen: the window went from 821 by
+382 to 821 by 462, 80 px taller, about a fifth more height. Two controllers
+were seen by the page, but no press from a controller's A button is in the
+reports, so the owner's "both" may mean the A button and the reports do not
+show it. Seen working by touch on the handheld, then; Esc, a back gesture
+and the arrows turning are not in the reports.
+
+## Full screen from the main menu (branch `fairway-1-0`, 18 December 2026)
+
+The owner, 18 December 2026, after running the performance test on an
+Android handheld: "Can we add a "fullscreen" button at the main menu?" Until
+then the only Full screen buttons were in the round's tool column, the
+studio's and the Esc list, so a player had to start a round to find one.
+
+- **What was built.** A fourth link in the row under the menu's list, after
+  Help & controls: **Full screen** (`#menuFullscreen`, index.html; wired in
+  main.js beside the other links to the `toggleFullscreen()` the other three
+  buttons use). Nothing is saved and no version number moves: a browser only
+  goes full screen on a press, so there is no setting to remember.
+- **Its arrows follow the screen, not the click** (`fullscreenchange`): Esc, a
+  back gesture and the other buttons change it too. Outward arrows when a
+  press would enter, inward when it would leave, and `aria-pressed`.
+- **Hidden where it cannot happen**, by the rule the other three already had
+  (`#app.no-fullscreen`, round-hud.css): an iPhone.
+- **Decided: the words stay "Full screen" both ways.** "Exit full screen" was
+  built first; it is about 30 px longer, and put on the desktop menu (1600 by
+  900) it drops the fourth link onto a line of its own in the menu's 560 px
+  column (seen: the link's top at 526 px against 489 for the other three).
+  Rejected too, on arithmetic and not built: narrowing the links to 8 px
+  sides (a few px to spare), and letting the row run past the list's right
+  edge.
+- **The arrow keys reach it** (down past the list to Help & controls, then
+  right) and Enter presses it; smoke does this on the desktop menu. **Not
+  known: a controller's A**, which the menus turn into a click made in
+  script (`menuPad`); a browser may refuse full screen for that (TODO.md).
+- **Decided: the links' side padding went from 14 to 10 px** on the desktop
+  menu, so four fit on one line (545 of 560 px). At 14 the fourth wrapped
+  alone. The phone's menu was left as it is: two and two upright, four in a
+  row sideways and at the handheld's window (821 by 382).
+- **Checked.** `menu-panels` at its three sizes presses it: the page is full
+  screen, the arrows turn, they turn back when the browser leaves by itself,
+  and it is not displayed under `no-fullscreen` (TESTING.md; the arrow keys
+  and Enter were added to it after the whole run, and the three ran again). Looked at in
+  pictures at four sizes, before beside after (the looks page). The whole
+  test run and every smoke journey were made again on it, since piece 5's
+  "final code" had moved: 2,677 tests, 2,676 pass, 1 skipped, none failing;
+  62 of 62 journeys, `phone-portrait` failing once beside the others ("six
+  putts from two yards and the ball never dropped", a known fault of the
+  journeys, TODO.md *Known wrong*) and passing alone; every landscape's
+  fingerprint unchanged.
+- **Not seen:** on the owner's handheld, or any real device; the browsers
+  here are automated and have no bars to hide. An iPhone's case is the
+  game's own class put on in a test, not an iPhone.
+- **No frame measurement:** nothing drawn in the scene changed.
+
+## Fairway 1.0, piece 5, part 5 (branch `fairway-1-0`, 17 December 2026; the rest is open in TODO.md)
+
+**Hole names are off the screen.** The owner, 17 December 2026: "when did we
+add hole names?? also there was a hole named left turn that went to the
+right. I dont think we need hole names, lets just put the course name and the
+hole number with the distances on that card." They came on 30 October 2026
+(Architect courses, phase 2; first in 0.9.10) and stood in place of the
+course's name on the hole's panel top left; piece 5 part 3 put them on the
+introduction's card. Now both say the course's name: the card is HOLE 7, the
+course, PAR 4 and the yards (hole-intro.js `introCard`); the panel the number,
+the course and the pin, par and yards (round-hud.js `holeSlab`, which no
+longer takes a `title`). "Left Turn" was a wrong word, not wrong ground:
+hole-names.js called a hole whose first leg heads left and then turns back to
+the green a left turn, which a golfer calls a dogleg right. The module is not
+imported by the game any more; it and its tests remain (TODO.md).
+**Found while looking at it:** on an upright phone the card was fitted into
+the half of the screen right of its centre, so a course's name was cut short
+("CATHEDRAL ..."); `width:max-content` (round-hud.css) lets it use the
+screen's width. Seen in pictures on a desktop and on a phone held upright and
+sideways (Redwood `overhaul`, hole 1; `tools/capture/intro.mjs --phone`); not
+seen on the iPhone itself.
+
+**The iPhone freezes for up to 0.7 s in a hole introduction's sweep** (moved
+from TODO.md). Built in d04bb201: the painter of the ground's pictures shares
+the drawn ground's copy, and in flight the near squares are painted from the
+coarse ground (renderer.js `groundBakeMeshes`, `flying`). The second phone
+test, eight introductions on the owner's iPhone: no freeze, no frame over
+115 ms after the jump to a hole, every paint 0 to 1 ms. The coarse painting
+on or off made no readable difference, so the shared copy is the likelier
+cure: an inference from one run. RESEARCH.md, *The iPhone's second test*.
+
+**A last whole test run and every smoke journey on the final code** (moved
+from TODO.md; 17 December 2026, 4:02 to 4:27 pm, commit 3cc44a5c's code, no
+game running): 2,677 tests in 330 files, 2,676 pass, 1 skipped, none failing;
+62 of 62 smoke journeys pass (`tools/smoke-shards.mjs`, three at a time). The
+owner's answer on the iPhone's course load the same afternoon, on the work
+page: "A: Not now. Finish piece 5 and leave it written down as open work".
+With that, part 5 and piece 5 are built and checked; what is left open is in
+TODO.md, and nobody has played the piece.
+
+## Fairway 1.0, piece 5, part 4 (branch `fairway-1-0`, moved from TODO.md 17 December 2026)
+
+**The owner picked it on the work page on 17 December 2026:** the menu's
+camera "A: Yes, as built, and level on average is fine"; the Flyover "C: Only
+the sweep, then back to the ball" (so its climb away and circle, below, are
+gone); more sand and dimmer water at night "A: Yes, both"; the fountain's
+rings "A: Yes, dim them like the splash". The Flyover's end and the fountain
+were built the same day. In the fountain's picture the foam disc at its foot
+was still white with the rings dimmed, so the foam is dimmed as well. Looked
+at by the session: the fountain on Redwood Coast at 14:00 and 22:00, with the
+floodlights off and on, and a clip of the Flyover there, which is back at the
+ball about two and a half seconds after the sweep. Part 4 as it stood:
+
+- **Part 4, the menu's designed pass, and Flyover opening with the
+  sweep.** Built 16 December 2026; waits for the owner's look. Numbers:
+  RESEARCH.md, *The menu's pass and the Flyover's opening*.
+  - **Found on the way: no player could start the Flyover since 21
+    October.** Its row in the pause list has been hidden at every screen
+    size since the six-row pause list. It now starts from **Hole flyover**
+    on the Tools tab (T, under This course). The turn card lay over its
+    first seconds and its bar read FREE FLIGHT; both fixed.
+  - **Seen in pictures by the session** (Redwood Coast, Classic Parkland
+    and Desert Mountain, hole 1, seed `overhaul`, Ultra; the menu also at
+    a phone's size, upright and sideways): the pass at five places from
+    the tee to the green, and the Flyover's sweep, its climb away and its
+    circle, with no turn card and the right label.
+  - **The weakest pictures:** on Redwood Coast the tall trees hide much of
+    the hole for part of the Flyover's circle, as the old circle's did;
+    on a phone the menu's buttons cover most of the hole.
+  - **Not seen by anyone:** either in motion (nine clips exist; the
+    session looked at stills), the menu's fade from the end of a pass to
+    its start, and a window opened over the menu during that fade.
+  - **Frame rate, 17 December 2026:** the pass against the old circle is
+    level on Ultra, the average of nine holes. At 30 m up one Redwood hole
+    read 11% slower, so it was raised to 60 m: that hole is now about
+    level, and Seaside and Mountains read up to 4% slower (their readings
+    are the least certain). Faster on Low and Phone. The Flyover costs about what the
+    tee view does, its circle up to a quarter more on Low. Medium and High
+    not measured, nor either camera while moving.
+  - **The whole test run passed on this code** (2,674 tests, 17 December
+    2026). After the menu's camera was raised: 1,072 tests of the
+    changed files and all 62 smoke journeys.
+
+## Fairway 1.0, piece 5, parts 1 to 3 (branch `fairway-1-0`, moved from TODO.md 17 December 2026)
+
+Moved as they stood, so a line below saying "open until the owner has picked
+it" or "not seen by anyone" was true when it was written. **The owner picked
+all of it on the work page on 16 December 2026:** introductions "A: Yes, as
+built"; with the switch off "A: Straight to the ball with the short flight, as
+built"; the marks "B: Keep both larger, as now built"; the landing puff "B:
+Keep the bolder puff, as now built"; the flagstick "A: Keep the stick going
+round, as now built"; the putt camera "A: Keep the camera moving in closer, as
+now built"; the splash "A: Stay on the water for 1.4 seconds, then the
+whole-shot view (built)"; and sand and water "D: Both B and C" (more sand on a
+bunker shot, and the drops and rings dimmed at night), built the same night.
+What is still owed is in TODO.md, *Left open by parts 1 to 3*.
+
+- **Part 1, sand and water:** sand thrown by a bunker shot, a spray
+  where a ball lands in sand, a splash and spreading rings on water, and
+  the camera staying on a splash for 1.4 s before the whole-shot view.
+  Built 15 December 2026; the numbers, the pictures looked at and the
+  frame readings are in RESEARCH.md, *The shot's moments: sand and water*.
+  Open until the owner has picked it from the pictures and clips (the
+  looks page); until then its frame rate is "level, look not yet picked".
+  - **Not seen by anyone:** the moments on Low and Phone, in a replay, in a
+    shot watched online, on a stream or the sea; the shot card showing at
+    once while the camera holds on a splash.
+  - **The camera's 1.4 s hold on a splash is the session's choice**, built
+    to be shown (the work page's question; the other ways: no hold, or no
+    whole-shot view after a ball in the water). While it holds, the line
+    under the picture still reads "BALL IN FLIGHT" with no countdown.
+  - **At night the drops and rings are bright white** (unlit, as the
+    fountain's rings are; the fountain's drops are dimmed). Dawn mist does
+    not tint them. Dim them with the light if the owner asks.
+  - **From a real bunker shot's own camera the blast is modest**; from
+    115 m down the fairway it is a small pale plume, and from 55 m a
+    splash is a small cluster of drops (both seen by the session; the
+    capture tool's far camera first stood in the trees with no sight of
+    the bunker, and now has a line-of-sight test).
+  - The reflection probes do not hide the moments, so a probe retaken
+    mid-moment would photograph them (not seen to happen).
+- **Part 2, turf, pitch marks and the cup,** in two halves.
+  - **2a, built 15 December 2026:** a landing puff in the ground's
+    colour, a divot of bits and one flying piece of turf off an iron or
+    wedge, sandy waste playing as sand, and the flagstick swaying when a
+    ball strikes it or drops in beside it. Numbers, pictures looked at and
+    frame readings: RESEARCH.md, *The shot's moments: turf and the divot*
+    and *the flagstick shakes*. Open until the owner has picked it from
+    the looks page; its frame rate is "level, look not yet picked".
+    - **Small from the game's own cameras:** a real 7 iron's divot is a
+      small cluster by the ball, a wedge's landing a few green bits, and
+      from 120 m the divot was not found in the picture. The owner's to
+      judge (the work page's question).
+    - **The stick's sway could not be made out on a real chip** (it
+      swayed from the contact toward the pin, end-on to the camera behind
+      the ball) and **the landing puffs on grass were faint** even from
+      8 m: both changed in part 2c, below, and still the owner's to pick
+      (`q-p5-stick-sway`, `q-p5-turf-look`).
+    - **Not seen by anyone:** a ball holing out with the stick in; the
+      sway as a moving picture; any of 2a on Phone, in a replay or in a
+      shot watched online; a divot from the tee, semi-rough or fringe;
+      landings on hardpan, leaves, native, heather and sandy waste (pine
+      straw, fairway, rough and green were looked at close). A replay of
+      a shot watched online has no club code, so a wood sent as "iron"
+      keeps the old specks there.
+    - **The ball's drop into the cup was not seen on a putt from the
+      green** (the camera stood 6.5 m behind and stopped following 2 m
+      from the cup): changed in part 2d, below.
+  - **2b, built 15 December 2026:** the marks that stay for the hole,
+    a divot's scar (an iron or wedge from short grass) and a pitch mark
+    where a full approach lands on a green at 9 m/s or more. They go when
+    the group moves to the next tee; a mulligan takes its shot's marks
+    back. Numbers, the real-shot run and pictures: RESEARCH.md, *The
+    shot's moments: the marks that stay*. Open until the owner has picked
+    it from the looks page; its frame rate is "level, look not yet
+    picked" (Ultra, Low and Phone, at rest and with 24 and 24 laid).
+    - **Close to invisible from the game's own cameras at life size**
+      (plain from 1.5 to 3 m only): made larger in part 2c, below, and
+      still the owner's to pick (`q-p5-marks-size`).
+    - **Marks are not kept through a reload** of the page mid-hole, are
+      not saved with a round and are not sent online (each machine lays
+      them from the shot it flies).
+    - **None in a challenge** (the builder's choice: a challenge's balls
+      do not move the round's stroke, so their marks would share one id)
+      and none on the range.
+    - **One approach can leave more than one pitch mark** (every green
+      contact at 9 m/s or more); not seen happen.
+    - **Not seen by anyone:** a putt rolling over a mark; a pitch mark on
+      a sloping green; marks in a scramble or online; Medium and High;
+      the rule that none is laid within 0.26 m of the cup, on a real shot.
+    - **One capture run stalled, unexplained:** the page answered nothing
+      for 30 s on a camera call after a Sim drop onto a mark (the same
+      step passed in two other runs and in the real-shot run).
+  - **2c, built 15 December 2026:** three looks of 2a and 2b made
+    bolder, each its own table entry (one can be turned back alone), by
+    the work page's stated defaults; all three still the owner's to pick.
+    Numbers, pictures and the frame reading: RESEARCH.md, *The shot's
+    moments: three looks made bolder*. Frame rate "level, look not yet
+    picked" (Ultra at rest; Ultra, Low and Phone with a puff playing and
+    with 24 marks laid; Low with a puff first read about 5% slower on the
+    middle of three rounds, which the commit passed over, and read level
+    on six rounds run again alone).
+    - **Landing puffs** (`q-p5-turf-look`): more bits, larger, a shade
+      lighter than the ground. Plain from 8 m on fairway, rough and
+      green; a small pale cluster from a real wedge's own camera. Pine
+      straw's puff now looks weaker than grass and was left.
+    - **Marks two and a half times life size** (`q-p5-marks-size`; scar
+      0.275 by 0.55 m, pitch mark 0.175 by 0.2 m; twice was still a
+      speck). The pitch mark is found from the putting camera. **The
+      scar is still not found from the tee's camera**, and from 1.5 m it
+      reads as a bare patch more than a divot: the owner's to judge. A
+      real 7 iron's scar at this size, from the next shot's own camera on
+      the fairway, is a faint dull-red dot about 8 pixels wide beside the
+      aim line: there if looked for, not noticed otherwise.
+    - **The flagstick's top goes round** (`q-p5-stick-sway`;
+      `stickShake.round`, amplitudes up by half). On a real chip the
+      measured lean swings side to side about every sixth of a second,
+      but once the camera has arrived only the lower pole is on screen
+      and the swing is a few pixels. A clip exists; nobody has watched it.
+    - **Not seen by anyone:** a ball lying on a larger mark (the picture
+      missed the ball); the larger marks at night, on Low or Phone, or on
+      a slope; the sway as a moving picture; a pin-in hole-out; any of it
+      in a replay or online. Nobody has played it.
+  - **2d, built 15 December 2026:** the putt camera eases in so the
+    ball is seen to drop (`q-p5-putt-camera`, option A, the work page's
+    stated default; the owner's to pick). On a putt from the green the
+    camera closes from 6.5 m to 2.6 m behind the ball and from 2.2 m to
+    1.2 m up as the ball nears the cup, on the aim line, and rests; a
+    putt longer than 4 m starts exactly as before; `PUTT_RIG.easeIn:
+    false` is the old camera. Numbers, tables and pictures: RESEARCH.md,
+    *The shot's moments: the putt camera eases in*. No frame reading (it
+    draws nothing).
+    - **Seen in pictures (Redwood, hole 1, Ultra):** a 5 m putt's ball and
+      cup plain at the drop from 3.3 m (before: a speck from 9 m); a
+      1.5 m putt's camera arrives before the drop; a 5 m miss rests 1.4 m
+      past, and a firmer one 2.15 m past, with cup and ball both in view.
+    - **The look follows a ball that rolls away from the cup** (added
+      before the commit: at rest the first version looked only at the
+      cup, and a ball rolling 2.5 m back toward the camera or 3 m
+      sideways left the picture). Held by a test, not seen: **no picture
+      shows a ball rolling back toward the resting camera**, the case it
+      is for. **Not held:** after a 1.5 m putt, a ball rolling more than
+      2.75 m straight back passes under the camera (the camera never
+      backs off).
+    - **The camera's distance to the ball rises 0.25 m at the end** of
+      the 5 m putt, as the ball rolls its last half metre away from the
+      resting camera: accepted, the owner's to judge from the clip.
+    - **Not seen by anyone:** the clip watched; a replay; a putt watched
+      online; a computer golfer's quick putt (simulated in a test only);
+      a putt with a big break or on a steep green; any landscape but
+      Redwood. Nobody has played it.
+    - **The capture tool can sit after its last file is written** and
+      has to be stopped by hand (`moments.mjs --only cup --clips`, twice
+      on 15 December; the pictures and JSON were complete each time). The
+      page not answering after a holed putt is the same on the old
+      camera's build. Neither is explained.
+- **Part 3, hole introductions, built 16 December 2026; waits for
+  the owner's look.** A new hole opens with a card in the lower third
+  (number, the hole's name, par, yards) and a sweep along the hole's own
+  line from above the tee to in front of the green, then a cut to just
+  behind the ball: 5.5 s in all on a short hole, 8 s on a long par 5 (the
+  arrival it replaced took 6 to 8 s). Any key, click, tap, wheel or
+  controller button skips it and does nothing else; a shot (launch
+  monitor, swing pad, online, a computer golfer) ends it and is played; a
+  computer golfer with the honour waits for it. **Hole introductions** in
+  Camera settings turns it off (a new hole then gets the short flight to
+  the ball). Numbers and what the tests measure: RESEARCH.md, *Hole
+  introductions*; the trap: PROJECT_HANDOFF.md, *A NEW HOLE IS
+  INTRODUCED, AND A SHOT IS NEVER LOST OR DELAYED BY IT*.
+  - **Seen in pictures by the session** (Redwood Coast holes 1, 5 and 7,
+    Classic Parkland hole 1, seed `overhaul`, Ultra; a phone's size
+    upright and sideways): the sweep's start, quarter, half, three
+    quarters and end, the view it settles into, and the view half a
+    second after a key skips it. Three flaws in the first pictures were
+    fixed before the commit: the aim line ran up through the card, the
+    green's grid lay on the green, and the card lay over the green and
+    its front bunker at the end (it now leaves seven tenths of the way
+    through).
+  - **The weakest picture:** a par 3 under tall redwoods (Redwood hole
+    5) ends about 50 m up looking steeply down at the green, because the
+    sweep clears every crown by 8 m; the flag is small. The owner's to
+    judge.
+  - **A computer golfer first on the tee** waits for the introduction
+    and swings 1.5 to 1.7 s after it, played out or skipped, its aim
+    line never drawn (smoke `hole-intro-cpu`, run by the session; a
+    journey, not a person watching).
+  - **Not seen by anyone:** the sweep in motion (four clips exist; the
+    session looked at stills); an online room; a real launch monitor's
+    ball during it
+    (smoke fires one through the bridge); a controller; the forecast
+    card handing over to it; the switch clicked off in the panel; Menu
+    then Continue on an unplayed tee; a hidden page. Nobody has played
+    it.
+  - **Not chased:** on holes the capture tool jumps to with `lab.hole`
+    the lie reads ROUGH, the ball behind the mown tee (hole 1 reads TEE
+    BOX; smoke reaches hole 2 by holing out and passes). Likely the
+    hook's jump, not the introduction.
+  - **Open choices, the owner's** (the work page): what Off means (built:
+    no introduction, the short flight); the sweep's length; where the
+    card sits and when it leaves; the computer golfer waiting.
+  - **Frame rate: level, look not yet picked** (Classic Parkland, Ultra,
+    Low and Phone, at rest and with the sweep frozen half way, three
+    rounds; RESEARCH.md, *Hole introductions*). The moving sweep is not
+    measured. The one Ultra tee that read 1.5% higher was the frame tool
+    timing the turn flash on the new build only; the tool now waits it
+    out and that tee reads level.
+  - **Owed in part 5, not part 3's:** on Ultra the view from above has
+    frames of about 48 ms in roughly half its rounds, on the build before
+    part 3 as after (`tools/frame-spikes.mjs` on the overview).
+  - **Owed a check, a lab path no player reaches:** `lab.course` called
+    inside a round just after a computer golfer's drive hung the page
+    for 872 s and then crashed it with an audio-device error (the
+    helper's first `hole-intro-cpu`; seen once, not repeated).
+
 ## Moved from TODO.md in the clean-up of 14 December 2026
+
+### The clean-up itself (14 and 15 December 2026)
+
+The owner, 14 December 2026: "I want a full review of cruft on the repo to
+help keep things efficient, As I think things have slowed down massively
+... When done, merge from this branch into main and push to github, but no
+release for this one." Four commits on `fairway-1-0` (e9d591d2, fa9ba0d1,
+b4aacaf5, 877f3d5a), merged into `main` as 5fe872b9 on 15 December and
+pushed. No release, no tag, no website deploy; 0.9.28 stays the newest.
+
+- **AGENTS.md** from 68 KB to 24 KB: standing rules only. Piece 6's
+  decisions went to PROCEDURAL_GENERATION.md, the stories to
+  RULES_HISTORY.md (*The clean-up of 14 December 2026*). Pieces 3 and 4 of
+  the 1.0 work removed at the owner's word (IDEAS.md, *Turned down*).
+- **TODO.md** from 303 KB to 53 KB; the old list is below, word for word.
+- **docs/ARCHITECTURE.md is about 118 KB against its rule of about 40 KB**
+  (the Housekeeping entry, closed): cut to 39.7 KB. What lived only there
+  is in PROJECT_HANDOFF.md, *Moved from ARCHITECTURE.md in the clean-up of
+  14 December 2026*, word for word.
+- **Code no longer used.** A read-only map of the import graph found every
+  `src` file reached but one. Removed: `src/ui-kit.js` (the 1.0 interface
+  kit's builders, used by no screen; `src/ui-kit.css` stays for the
+  typeface, its unused `.uk` rules an open TODO entry) with the tests that
+  called it; `tools/capture/contrast-long.mjs`,
+  `tools/landing-report/lip-charts.mjs` and `rim-study.mjs`; ten
+  `tools/variants` files from the October and November frame-rate goals
+  (cpu, ground-tolerance, low-weak, lower-tiers, overhaul, overhaul-ground,
+  overhaul-low, ultra-draw, ultra-gpu, ultra-last). The retired landscapes'
+  part is the next entry.
+- **Local, outside git:** 45,085 pictures and clips deleted from the
+  owner's computer (37.8 GB), a timeline of 63 kept in
+  `docs/studies/timeline/`; the sessions' memory notes cut from 92 files to
+  18.
+- **Checked on 877f3d5a:** the whole Node suite, 2,519 tests, 0 failing
+  (315 files); smoke 57 of 57 (`online-again` failed beside the others and
+  passed alone); builder smoke 10 of 10; fingerprints silent. No frame
+  measurement: no drawing code changed what is drawn.
 
 ### Clean up after the retired landscapes (the dead part, 14 December 2026)
 
