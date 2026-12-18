@@ -1000,6 +1000,21 @@ const JOURNEYS = [
     // Out by the browser's own way, not the link: the arrows must still follow.
     await t.page.evaluate(() => document.exitFullscreen());
     await t.until(async () => { const n = await says(); return !n.full && n.pressed === 'false' && n.shown === 'maximize'; }, 'the link to show the way in again', 5 * SLOW);
+    if (!suffix) {
+     // The arrow keys reach it (down past the list, then along the links) and
+     // Enter presses it. On the desktop menu only: a phone's menu is tapped.
+     let at = '';
+     for (const key of [...Array(14).fill('ArrowDown'), ...Array(5).fill('ArrowRight')]) {
+      await t.page.keyboard.press(key); await t.page.waitForTimeout(60);
+      at = await t.page.evaluate(() => document.activeElement?.id || '');
+      if (at === 'menuFullscreen') break;
+     }
+     if (at !== 'menuFullscreen') throw new Error(`the arrow keys end on ${at || 'nothing'}, not the Full screen link`);
+     await t.page.keyboard.press('Enter');
+     await t.until(async () => (await says()).pressed === 'true', 'Enter on the link to go full screen', 5 * SLOW);
+     await t.page.evaluate(() => document.exitFullscreen());
+     await t.until(async () => !(await says()).full, 'the page to leave full screen again', 5 * SLOW);
+    }
     const gone = await t.page.evaluate(() => { const app = document.getElementById('app'), had = app.classList.contains('no-fullscreen');
      app.classList.add('no-fullscreen'); const d = getComputedStyle(document.getElementById('menuFullscreen')).display; app.classList.toggle('no-fullscreen', had); return d; });
     if (gone !== 'none') throw new Error(`where full screen cannot happen the link still shows (display: ${gone})`);

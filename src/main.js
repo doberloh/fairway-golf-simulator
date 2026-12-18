@@ -9687,8 +9687,10 @@ function bind(){
  // the next open. Hidden where it cannot happen (#app.no-fullscreen, an
  // iPhone). Its arrows follow what the screen IS, not what was clicked: Esc, a
  // phone's back gesture and the other three buttons change it too. The words
- // stay "Full screen" both ways: "Exit full screen" is 30 px longer and
- // wrapped the row of four in the menu's 560 px column.
+ // stay "Full screen" both ways: "Exit full screen" is about 30 px longer
+ // and drops the fourth link onto a line of its own in the menu's 560 px
+ // column. NOT KNOWN: a controller's A (menuPad's scripted click), which a
+ // browser may refuse full screen for; toggleFullscreen then says so.
  $('menuFullscreen').onclick=()=>toggleFullscreen();
  const menuFullSays=()=>{const on=!!document.fullscreenElement,b=$('menuFullscreen');b.dataset.full=on?'1':'0';b.setAttribute('aria-pressed',String(on));};
  document.addEventListener('fullscreenchange',menuFullSays);menuFullSays();

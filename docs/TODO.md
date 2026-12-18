@@ -88,12 +88,6 @@ follows it on a page whose source is
     test run and every smoke journey were made again on it (2,677 tests, none
     failing; 62 of 62 journeys, `phone-portrait` failing once beside the
     others on a putt and passing alone, *Known wrong* below).
-  - [ ] **The menu's Full screen link has not been seen on a real device**
-    (18 December 2026). Pressed by smoke and looked at in pictures at
-    desktop, handheld and phone sizes in this PC's browser, which has no
-    bars to hide. To see: on a phone-sized Android browser, the menu's
-    **Full screen** hides the address bar and the system bars, the back
-    gesture brings them back, and the button's arrows turn each way.
   - [ ] **Left open by part 5**, none of it holding the piece up:
     - [ ] **A nine-hole course takes 81 to 105 s to load on the iPhone** (the
       PC at Low: 8; the Mac mini: 5). Located, not fixed: three quarters of
@@ -140,6 +134,19 @@ follows it on a page whose source is
     wind's look, in piece 2) or moved into piece 6 (bunker, pond and green
     shapes; the layout drawing). How the piece got there: the archive's
     *Fairway 1.0*, piece 5; the candidates not taken: IDEAS.md.
+- [ ] **The main menu's Full screen link has not been seen by a person**
+  (18 December 2026, commit 557311fd; not part of piece 5; DONE.md, *Full
+  screen from the main menu*). Pressed by smoke with a click, a tap and
+  Enter, and looked at in pictures at desktop, handheld and phone sizes, all
+  in this PC's automated browser, which has no bars to hide. To see, in any
+  browser but an iPhone's: **Full screen** on the menu hides the browser's
+  bars, Esc or the back gesture brings them back, and the button's arrows
+  turn each way. **Not known: a controller's A button.** The menus press
+  the focused button for A with a click made in script (main.js `menuPad`),
+  and a browser allows full screen only on a key, click or tap; headless
+  Chromium allowed it, which proves nothing about a real one. Refused, it
+  shows "Fullscreen is unavailable in this browser view." The Esc list's
+  Full screen has had the same path since it was made.
 - [ ] **Every graphics change leaves the frame rate better on every tier**
   (the owner, 29 November 2026), measured against the build before it; the
   builds before pieces 1 and 2 are `bench/ab/1-0-before/` and

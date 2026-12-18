@@ -43,17 +43,24 @@ studio's and the Esc list, so a player had to start a round to find one.
 - **Hidden where it cannot happen**, by the rule the other three already had
   (`#app.no-fullscreen`, round-hud.css): an iPhone.
 - **Decided: the words stay "Full screen" both ways.** "Exit full screen" was
-  built first; it is 30 px longer and wrapped the fourth link onto a line of
-  its own in the desktop menu's 560 px column. Rejected too: narrowing the
-  links further (8 px sides left 6 px to spare), and letting the row run past
-  the list's right edge.
+  built first; it is about 30 px longer, and put on the desktop menu (1600 by
+  900) it drops the fourth link onto a line of its own in the menu's 560 px
+  column (seen: the link's top at 526 px against 489 for the other three).
+  Rejected too, on arithmetic and not built: narrowing the links to 8 px
+  sides (a few px to spare), and letting the row run past the list's right
+  edge.
+- **The arrow keys reach it** (down past the list to Help & controls, then
+  right) and Enter presses it; smoke does this on the desktop menu. **Not
+  known: a controller's A**, which the menus turn into a click made in
+  script (`menuPad`); a browser may refuse full screen for that (TODO.md).
 - **Decided: the links' side padding went from 14 to 10 px** on the desktop
   menu, so four fit on one line (545 of 560 px). At 14 the fourth wrapped
   alone. The phone's menu was left as it is: two and two upright, four in a
   row sideways and at the handheld's window (821 by 382).
 - **Checked.** `menu-panels` at its three sizes presses it: the page is full
   screen, the arrows turn, they turn back when the browser leaves by itself,
-  and it is not displayed under `no-fullscreen` (TESTING.md). Looked at in
+  and it is not displayed under `no-fullscreen` (TESTING.md; the arrow keys
+  and Enter were added to it after the whole run, and the three ran again). Looked at in
   pictures at four sizes, before beside after (the looks page). The whole
   test run and every smoke journey were made again on it, since piece 5's
   "final code" had moved: 2,677 tests, 2,676 pass, 1 skipped, none failing;
