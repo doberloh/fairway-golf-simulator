@@ -36854,3 +36854,44 @@ drawn ground's own copy; only the coarse painting differs.
   first test: 20 against 29). Frames of 60 to 87 ms come all through it with
   nothing painted, so it is the drawing from the high camera, not the
   painter.
+
+### An Android handheld (18 December 2026, 10:53 to 11:02 am)
+
+A fourth device, the owner's own offer ("I have an android handheld ive just
+gotten ... ill run on that as well"); AGENTS.md's three devices stand, and
+nothing is owed on this one. It says of itself: Chrome 150 on Android,
+"Mobile" (so the game takes it for a phone), 8 processors, graphics "Adreno
+(TM) 830", a window of 821 by 382 at ratio 2.34. Its performance mode and
+whether it was plugged in were not told. The same script as the three devices
+(`probe-p5.js`, which now knows an Android device as `handheld`), the build of
+commit 4450396e, Redwood `overhaul`, nine holes, hole 1; read with
+`probe-p5-handheld-read.mjs`. First as the game starts it (the Phone setting,
+30 a second), then Low to Ultra with the frame cap off: for those the page is
+loaded with "Mobile" taken out of the browser's name, so the game offers its
+four settings as on a computer. The script was tried first in this PC's
+emulation of a Pixel. One run.
+
+| Setting | Picture drawn at | Menu | Introduction | Tee | Bunker shot | Course load (s) | Longest frame (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Phone, held to 30 | 1436x668 | 30 | 29.6 | 30 | 30 | 8.5 | 150, introduction |
+| Low | 615x286 | 59.8 | 58.8 | 60 | 60 | 8.4 | 117, introduction |
+| Medium | 1436x668 | 47.4 | 48.7 | 52 | 52 | 8.9 | 133, introduction |
+| High | 1642x764 | 35.7 | 40.4 | 41.1 | 41.2 | 11.3 | 100, menu |
+| Ultra | 1642x764 | 33.7 | 37.0 | 38.8 | 38.8 | 10.1 | 233, introduction |
+
+- **Its browser shows 60 a second at most**, so Low's 60 is the screen's
+  limit, not the device's; Medium to Ultra fall between 60 and 30 because a
+  frame that misses one refresh waits for the next (half the frames at 16.7
+  ms, the slow ones at 33.4).
+- **The course loads in 8.5 s**, as on the PC, where the iPhone took 81 to
+  105 s for the same course. So the iPhone's wait is the iPhone's (its
+  browser or its memory), not something every phone-sized device pays. Not
+  looked into further: the owner's "Not now" stands.
+- **The Phone setting's own headroom is not known.** The game's Measure and
+  Watch, which lift the cap, did not run: the owner closed the page by
+  accident during Measure ("the crash on the first android test was me
+  accidentally closing the page"), and the script went on with Low as it does
+  after any part that does not end. Medium, the same picture size as the
+  Phone setting, holds about 50, so the Phone setting very likely has room
+  above 30; an inference.
+- No part failed, and the graphics were not lost on any setting.

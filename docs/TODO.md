@@ -90,7 +90,9 @@ follows it on a page whose source is
       drawing (RESEARCH.md, *The iPhone's second test*). Making generation
       quicker is outside piece 5. The owner, on the work page, 17 December
       2026: "A: Not now. Finish piece 5 and leave it written down as open
-      work". It does not hold piece 5 up; not to be started unasked.
+      work". It does not hold piece 5 up; not to be started unasked. One
+      more fact, 18 December: the owner's Android handheld loads the same
+      course in 8.5 s, so the wait is the iPhone's own.
     - [ ] **Going to a hole took 1.4 to 1.7 s on the iPhone in the test's own
       jump** (`lab.hole`). A player's walk to the next hole runs the same
       `loadCourse()` (main.js `advanceHole`), so a player likely waits it at
