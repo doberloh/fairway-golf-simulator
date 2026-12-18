@@ -82,8 +82,8 @@ follows it on a page whose source is
     iPhone's freeze gone in its second test, and the last whole test run and
     every smoke journey passed on the final code. **Piece 5 is built and
     checked and waits for the owner's word; not merged, pushed or
-    released.** Nobody has played it or watched its clips playing. Left
-    open, none of it holding the piece up:
+    released.** Nobody has played it or watched its clips playing.
+  - [ ] **Left open by part 5**, none of it holding the piece up:
     - [ ] **A nine-hole course takes 81 to 105 s to load on the iPhone** (the
       PC at Low: 8; the Mac mini: 5). Located, not fixed: three quarters of
       it is the generator (building the ground 40 s, planting 20 s), not

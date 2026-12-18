@@ -36494,6 +36494,8 @@ same "the old page did not answer; closing it", then recorded its clip.
 The owner's outline: "a card with the hole's name, par and yards, and a
 camera sweep from tee to green that can always be skipped"; 15 December:
 "On every new hole, with a switch in the camera settings to turn it off".
+(Since 17 December 2026 the card carries the course's name, not a hole's:
+"I dont think we need hole names"; DONE.md, *Fairway 1.0, piece 5, part 5*.)
 No outside source was used. Every number below is **PLACED**; the tests
 that hold them are tests/hole-intro.test.mjs and tests/hole-sweep.test.mjs.
 
