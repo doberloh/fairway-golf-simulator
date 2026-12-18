@@ -43,8 +43,13 @@ follows it on a page whose source is
 - **Done:** piece 1, the ground you stand on (released as 0.9.25, 2 December
   2026); piece 2, sky and light by the hour with the weather (0.9.26, 6
   December 2026); piece 6, bolder land and the course-drawing screen (merged
-  into `main` and released as 0.9.28, 14 December 2026). DONE.md, *Release
-  0.9.25*, *Release 0.9.26*, *Release 0.9.28*, *Fairway 1.0, piece 2: the
+  into `main` and released as 0.9.28, 14 December 2026); piece 5, the shot's
+  moments and hole introductions, the last piece (merged into `main` and
+  released as 0.9.29, 18 December 2026, at the owner's word: "Lets get this
+  merged into main, build a new patch version, then release to github as
+  well as the live website demo."). DONE.md, *Release
+  0.9.25*, *Release 0.9.26*, *Release 0.9.28*, *Release 0.9.29*, *Fairway
+  1.0, piece 5*, parts 1 to 5, *Fairway 1.0, piece 2: the
   owner's evening look*, *Fairway 1.0, piece 6, part 6: the drawing screen*,
   and the whole step-by-step record in *Moved from TODO.md in the clean-up
   of 14 December 2026*. What they left open is in the lists below.
@@ -54,7 +59,8 @@ follows it on a page whose source is
   *Turned down*.
 
 - [ ] **5. The shot's moments, and hole introductions and flyovers as a
-  show. The last piece, in work.** Outlined on 15 December 2026 (the work
+  show. The last piece, merged into `main` and released as 0.9.29 on 18
+  December 2026; what it left open is below.** Outlined on 15 December 2026 (the work
   page); the owner: "answered. and yes, start the work." Five parts, each
   built, shown and committed on its own:
   - **Parts 1 to 3 are built and picked by the owner** (the work page, 16
@@ -80,9 +86,10 @@ follows it on a page whose source is
     *Fairway 1.0, piece 5, part 5*): the frame rate read on the owner's PC,
     Mac mini and iPhone (RESEARCH.md, *The owner's three devices*), the
     iPhone's freeze gone in its second test, and the last whole test run and
-    every smoke journey passed on the final code. **Piece 5 is built and
-    checked and waits for the owner's word; not merged, pushed or
-    released.** Nobody has played it or watched its clips playing. **One
+    every smoke journey passed on the final code. **Piece 5 was merged into
+    `main` and released as 0.9.29 on 18 December 2026 at the owner's word**
+    (DONE.md, *Release 0.9.29*). Nobody has played it or watched its clips
+    playing. **One
     change since** (18 December 2026, the owner's ask; DONE.md, *Full screen
     from the main menu*): a Full screen link on the main menu. The whole
     test run and every smoke journey were made again on it (2,677 tests, none
@@ -134,19 +141,21 @@ follows it on a page whose source is
     wind's look, in piece 2) or moved into piece 6 (bunker, pond and green
     shapes; the layout drawing). How the piece got there: the archive's
     *Fairway 1.0*, piece 5; the candidates not taken: IDEAS.md.
-- [ ] **The main menu's Full screen link has not been seen by a person**
-  (18 December 2026, commit 557311fd; not part of piece 5; DONE.md, *Full
-  screen from the main menu*). Pressed by smoke with a click, a tap and
-  Enter, and looked at in pictures at desktop, handheld and phone sizes, all
-  in this PC's automated browser, which has no bars to hide. To see, in any
-  browser but an iPhone's: **Full screen** on the menu hides the browser's
-  bars, Esc or the back gesture brings them back, and the button's arrows
-  turn each way. **Not known: a controller's A button.** The menus press
+- [ ] **The main menu's Full screen link: a controller's A button is not
+  measured** (18 December 2026, commit 557311fd; released in 0.9.29; DONE.md,
+  *Full screen from the main menu*, and *The main menu's Full screen link
+  has not been seen by a person*, the part done). Seen working by touch on
+  the owner's Android handheld on 18 December 2026 (the owner: "works great
+  for both"; the test copy's reports show six touches, each changing the
+  screen). **Not known: a controller's A button.** The owner's "both" may
+  mean it, but no press from a controller is in the reports. The menus press
   the focused button for A with a click made in script (main.js `menuPad`),
   and a browser allows full screen only on a key, click or tap; headless
   Chromium allowed it, which proves nothing about a real one. Refused, it
   shows "Fullscreen is unavailable in this browser view." The Esc list's
-  Full screen has had the same path since it was made.
+  Full screen has had the same path since it was made. Not in the reports
+  either: Esc or the back gesture bringing the bars back, and the arrows
+  turning.
 - [ ] **Every graphics change leaves the frame rate better on every tier**
   (the owner, 29 November 2026), measured against the build before it; the
   builds before pieces 1 and 2 are `bench/ab/1-0-before/` and
@@ -587,11 +596,36 @@ here is a claim of support until it is done.
   course between putts. `phone-landscape` failed once in three: after Skip
   the game said the ball was in flight 30 s later (not found whether the
   tap missed).
-- [ ] **Play the current build by hand** (0.9.28, 14 December 2026). What
+- [ ] **Play the current build by hand** (0.9.29, 18 December 2026). What
   has been built and seen only in captures, measurements or smoke runs, and
   still exists in the game. The archive (14 December) and the 11 November
   one have each item's full list.
-  - **Release 0.9.28** (all of piece 6). **Nobody has played piece 6**, on
+  - **Release 0.9.29** (18 December 2026, from `main` after the merge of
+    `fairway-1-0`: all of piece 5 of the 1.0 work, the shot's moments and
+    hole introductions; hole names off the screen; the main menu's Full
+    screen link). The whole suite and the smoke journeys on the release
+    build are in DISTRIBUTION_REVIEW's addendum. **Nobody has played piece
+    5 in a round or watched its clips in motion** (stills were looked at;
+    the owner picked from the looks pages). To play, by hand:
+    - A round with the moments: a bunker shot, a ball into sand and into
+      water (the camera's hold on the splash), an iron's divot and its scar,
+      a hard approach's pitch mark, a ball hitting the flagstick, a putt
+      dropping with the camera coming in; the same on Low and Phone, in a
+      replay and in a shot watched online.
+    - Hole introductions: a new hole's sweep and card, skipped by a key, a
+      tap and a controller button, ended by a shot; the switch in Camera
+      settings off; the card without hole names on the iPhone, upright and
+      on its side.
+    - The main menu's pass, and Hole flyover on the Tools tab.
+    - The main menu's Full screen link with a controller's A button (seen
+      working by touch on the Android handheld; *The main menu's Full screen
+      link*, above).
+    - Known and left open at the owner's word: on the iPhone a nine-hole
+      course loads in 81 to 105 s ("A: Not now. Finish piece 5 and leave it
+      written down as open work"), and the pause of about 1.5 s between
+      holes is not timed ("Not now"); the unused hole-name word lists are
+      still in the code (*Fairway 1.0*, piece 5, above).
+  - **From 0.9.28** (all of piece 6). **Nobody has played piece 6**, on
     any difficulty step; nobody has drawn a course by hand or played a
     drawn course (only the smoke journey `draw-layout`), and no finger has
     drawn on it on the iPhone. To play:

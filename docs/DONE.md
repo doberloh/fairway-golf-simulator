@@ -25,6 +25,52 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Release 0.9.29 (18 December 2026)
+
+The owner, 18 December 2026: "works great for both. awesome work. Lets get
+this merged into main, build a new patch version, then release to github as
+well as the live website demo." "A new patch version" was read as 0.9.29.
+`fairway-1-0` was merged into `main` (`--no-ff`, the branch kept) and 0.9.29
+released from `main`: `main` now carries all of piece 5 of the 1.0 work, the
+last piece (the shot's moments, hole introductions, the menu's pass and the
+Flyover, the closing checks; *Fairway 1.0, piece 5*, parts 1 to 5, below),
+hole names off the screen and the main menu's Full screen link (*Full
+screen from the main menu*, below). Schema 54, generator 150 and built 3
+unchanged. The website's demo was redeployed from it. Notes in
+docs/releases/v0.9.29.md, checks in DISTRIBUTION_REVIEW's addendum. Nobody
+has played piece 5 in a round or watched its clips in motion (TODO, *Play
+the current build by hand*). The release's line in TODO's *Play the current
+build by hand* replaced 0.9.28's, which was (its unplayed items carried
+into the new line):
+
+- **Release 0.9.28** (all of piece 6). **Nobody has played piece 6**, on
+  any difficulty step; nobody has drawn a course by hand or played a drawn
+  course (only the smoke journey `draw-layout`), and no finger has drawn on
+  it on the iPhone. To play: a round on a few landscapes at Standard (the
+  holes on the land, the landscape's own ground up to the semi-rough, the
+  semi-rough at a formation's foot, the tee complexes, the greens, bunkers
+  and ponds, the California Coast's cliff and sea); each difficulty step on
+  one seed; Woods setback and the Rough border setting; the par 3 tees; a
+  round saved on a step other than Standard, resumed, one saved in 0.9.26
+  showing the version notice and one saved in 0.9.27 continuing without it;
+  the Builder's Generate door with the difficulty control, the Course
+  layout row, a drawing, Grow; the drawing screen in each mode, by hand and
+  with a finger on the iPhone, and a drawn course played and its code
+  opened again; the owner's look at piece 6's parts as a whole.
+
+## The main menu's Full screen link has not been seen by a person (the part now done, 18 December 2026)
+
+(was: the same heading in TODO.md; its open part, a controller's A button,
+stays there.) The owner used the link on their Android handheld on 18
+December 2026 and said in chat: "works great for both". The test copy's
+reports (`tools/phone-probe.mjs`) show six presses of the menu's link, every
+one a touch by hand, each changing the screen: the window went from 821 by
+382 to 821 by 462, 80 px taller, about a fifth more height. Two controllers
+were seen by the page, but no press from a controller's A button is in the
+reports, so the owner's "both" may mean the A button and the reports do not
+show it. Seen working by touch on the handheld, then; Esc, a back gesture
+and the arrows turning are not in the reports.
+
 ## Full screen from the main menu (branch `fairway-1-0`, 18 December 2026)
 
 The owner, 18 December 2026, after running the performance test on an
