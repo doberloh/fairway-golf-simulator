@@ -87,6 +87,7 @@ Environment settings it reads: `FAIRWAY_TCP_PORT`, `FAIRWAY_HTTP_PORT`,
 | `gh auth status` | Says whether the GitHub CLI is signed in; `gh auth login` signs it in (once per machine, by the owner) |
 | `gh release create v0.5 release/Fairway-*.zip release/RELEASE_SHA256.txt --target main --title "Fairway 0.5 (beta)" --notes-file docs/releases/v0.5.md` | Publishes a release with the zips, which the website's Download buttons then serve. **Only when the owner asks**, from `main`, with the version they name; never `--prerelease` (AGENTS.md, *Pushing to GitHub*) |
 | `gh release list` | The releases published so far |
+| `node docs/studies/timeline/build.mjs` | **After every release** (AGENTS.md): rebuilds the *Fairway over time* page from the release notes and the pictures in `docs/studies/timeline/` (local, not committed). First copy in screenshots of what the release changed and give each a row in `TIMELINE.md` there, which lists the steps; then update the page. `--shot` also saves a picture of the page to look at. Opens one headless browser with the graphics card off, only when a picture lacks its small copy |
 | `node tools/github-protect.mjs` | Puts the repository's safety settings in place (protected `main`, reviewed pull requests, permanent release tags, secret scanning) and lists any still waiting. **Run again the minute the repository goes public**; safe to run any time |
 
 ## Pictures and clips of the game

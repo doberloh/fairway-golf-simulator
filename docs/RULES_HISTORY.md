@@ -1122,3 +1122,38 @@ names, `tools/gpu-run.mjs`, the relay's address, which is in
 
 The same day the owner chose piece 5 as the last piece of the 1.0 work and
 removed pieces 3 and 4 (*The 1.0 work*, above).
+
+## A picture of every release (18 December 2026)
+
+The clean-up of 14 December kept a small set of pictures, one or a few for
+each stretch of work, in `docs/studies/timeline/` (local) before the rest
+were deleted, and the merge of piece 5 added to it. On 18 December, after
+release 0.9.29, the owner asked for it to become a page and a habit: "for
+the "game over time" stuff we have saved, can you build an artifact and add
+an agents.md rule that after every release we take relevant screenshots(s),
+and add to the "game over time" timeline doc? Make it an actual timeline
+with dates and collapsable section etc. update it all the way up to the
+last release."
+
+What was built that night:
+
+- The page *Fairway over time*, private to the owner: a dated, folding entry
+  for each of the 43 releases from 0.1 (3 October 2026) to 0.9.29, grouped
+  by month, each with the opening line and headings of its release notes
+  and its pictures. 89 pictures; 22 releases have none and say so.
+- `TIMELINE.md` in that folder is the one source: its table gained a Release
+  column, and it lists the steps to take after a release. The page is built
+  from it and from `docs/releases/` by `build.mjs` beside it (local, like
+  the pictures it needs; docs/COMMAND_CHEAT_SHEET.md, *Releases*).
+- Eight pictures of the game on 2 October, the day before the first beta,
+  came out of the website repository's history; four of the released
+  0.9.29 came from the 4K website set.
+
+Decided in building it (the session's choices, the owner has not ruled on
+them): a picture is filed under the release that shipped what it shows, not
+the nearest date, because smoke pictures carry the date of their last run;
+a "before" picture sits in the release that changed its view, marked; a
+release with no picture is never given a later one. AGENTS.md keeps one
+line under *Pushing to GitHub*, and its mention of the folder's path in
+*Keep what is loaded small* was cut to stay under the size that section
+sets.

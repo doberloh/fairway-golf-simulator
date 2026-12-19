@@ -32,8 +32,8 @@ may be leftover cruft". AGENTS.md: standing rules only, under about 24 KB.
 At a merge, a piece's or journey's decisions move to the document governing
 that code, its story to RULES_HISTORY.md. ARCHITECTURE.md under about 40 KB;
 TODO.md open work only. A journey's pictures are deleted from disk at its
-merge, except those picked for the timeline (`docs/studies/timeline/`,
-local); the published looks page stays.
+merge, except those picked for the timeline; the published looks page
+stays.
 
 ## The 1.0 work is on `fairway-1-0`
 
@@ -213,6 +213,8 @@ version (ask if not).
   `--notes-file`. Command: docs/COMMAND_CHEAT_SHEET.md, *Releases*.
 - The release's TODO entry replaces the last one, heading *Play the current
   build by hand*; the old one goes to DONE.md.
+- After every release, screenshots of what it changed go into the timeline
+  and its page (`docs/studies/timeline/TIMELINE.md` says how).
 - Editing or deleting a published release is the owner's call.
 - The website's demo stays old until redeployed from its own folder: tell
   the owner, do it only when asked.
