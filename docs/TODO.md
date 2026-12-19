@@ -906,24 +906,21 @@ here is a claim of support until it is done.
   forums, the same week, one post each, leading with the play link. Say
   plainly that launch-monitor support is untested and that it was built
   with Claude Code. Donation wording rules are in DISTRIBUTION_REVIEW.
-- [ ] **Website media retaken at 4K (branch `website-media-4k`, 18 December
-  2026).** Every landscape still, interface screen, clip and gif retaken at
-  Ultra and 3840x2160 from 0.9.29 (`bench/shots/media-10/`, local;
-  docs/CAPTURE.md). Taken, and looked at by the session in stills and frame
-  sheets; **not yet seen by the owner, and not on the live site**: the owner
-  picks what goes on it. Known weak points: all 15 landscape flights use the
-  same tee-to-green move; the hole-introduction clip's lie chip reads ROUGH
-  on the tee (*Known wrong*); the Prairie Flyover's fairways are dark at
-  golden hour; the
-  Lowcountry and Seaside mornings are nearly white with mist; the `graphics`
-  screen shows a developer panel; the saved-courses and scorecard screens
-  are empty; the four flights retaken that evening are not yet measured with
-  `motion.mjs`. On 19 December seven of the nine feature clips and the
-  four gifs were retaken on other landscapes at the owner's word (the table
-  is in docs/CAPTURE.md, *Where the feature clips are*; the first takes are
-  in `bench/shots/media-10/replaced-1219/`); those seven are not measured
-  with `motion.mjs` either. The Course Builder's media wait on the owner's
-  courses.
+- [ ] **The website's Course Builder media wait on the owner's courses**
+  (19 December 2026). The media page has a Coming soon section for them;
+  the owner builds the courses, then the clips, gifs and pictures are taken
+  (docs/CAPTURE.md). Nothing else waits on them.
+- [ ] **Weak points in the website's 4K media, live since 19 December
+  2026** (finished entry: DONE.md, *Website media retaken at 4K*): all 15
+  landscape flights use the same tee-to-green move; the hole-introduction
+  clip's lie chip reads ROUGH on the tee (*Known wrong*); the Prairie
+  Flyover's fairways are dark at golden hour; the Lowcountry and Seaside
+  mornings are nearly white with mist; the `graphics` screen shows a
+  developer panel; the saved-courses and scorecard screens are empty; the
+  four flights retaken on 18 December and the seven clips retaken on 19
+  December are not measured with `motion.mjs`. The owner reported sharp
+  points in the ponds in these pictures (19 December); a fix would leave
+  the live pictures showing the old ponds until retaken.
 
 ## Housekeeping
 

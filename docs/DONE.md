@@ -25,6 +25,29 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Website media retaken at 4K (branch `website-media-4k`, merged 19 December 2026)
+
+The owner, 18 December 2026: "All media for the website needs to be taken on
+ultra at 4k quality", "I dont want the same seed for each biome", and on 19
+December "Ok merge, push the live website, and clean up."
+
+- **Taken from 0.9.29 on Ultra at 3840x2160:** 60 landscape stills (15
+  landscapes, four times of day, a course of its own for each), 28
+  interface screens, 24 clips (9 feature clips, 15 landscape flights) and 4
+  gifs. The masters are local (`bench/shots/media-10/`); the tools and how
+  each is made are in docs/CAPTURE.md.
+- **At the owner's answers:** 4K everywhere for played clips; the moving
+  background at 1080p and half speed; seven feature clips retaken on 19
+  December on other landscapes at varied times of day.
+- **Live:** merged into the website repository's `main` and deployed on 19
+  December 2026. Checked there: the home page names the new picture folder
+  and no old one, a 4K clip and a still answer, the new captions are served,
+  and the demo is the file that was built. Not checked: the live pages in a
+  browser, and Safari on the Mac mini and iPhone. Neither repository was
+  pushed.
+- **Still open** (TODO.md): the Course Builder's media, the media's weak
+  points, and a tee that read ROUGH while recording.
+
 ## The timeline page, and a picture of every release (branch `website-media-4k`, 18 December 2026)
 
 The owner asked for the saved "game over time" pictures to become a real
