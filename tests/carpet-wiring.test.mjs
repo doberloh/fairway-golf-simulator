@@ -436,7 +436,11 @@ test('the colonies on Low and Phone send no more triangles than before the nativ
  // large kind beside the fairway, not the sited pond beside the approach, so the ground it stood
  // on at 148 is grass again, where the tall grass grows; with POND_LARGE at 0 the course is the
  // 148 course (tests/old-path-pin's pins return). The colony code is unchanged.
- const HEAD_LOW = {flpalms: 198308, hiresort: 391184, lowgulf: 374004, parkland: 107966, southpines: 91594, mountains: 219732};
+ // Generator 151 (pond-sharp-points: a pond's water is its rounded form, and the ground crosses its
+ // level at a slope): Southern Pines rose to 91,770 on Low (was pinned 91,594; +176, +0.19%),
+ // re-pinned there. The ponds' outlines moved, and with them the ground beside them where the tall
+ // grass grows; the colony code is unchanged. The other five read under their pins.
+ const HEAD_LOW = {flpalms: 198308, hiresort: 391184, lowgulf: 374004, parkland: 107966, southpines: 91770, mountains: 219732};
  for (const [biome, most] of Object.entries(HEAD_LOW)) for (const q of ['low', PHONE]) {
   const {view} = build({seed: 'overhaul', holes: 9, biome}, TIERS[q]);
   assert.ok(view.longGrassDrawn.triangles <= most, `${biome} ${q}: ${view.longGrassDrawn.triangles} against ${most}`);

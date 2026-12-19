@@ -94,11 +94,12 @@ test('a none par 3 has no fairway on its line, a green 1.3 times as big each way
 });
 
 test('a none drawn where the bigger green does not fit is built as an apron', () => {
- // Classic Parkland S3's sixth draws none and the grown green does not fit among the placed holes.
+ // Classic Parkland S13's eighth draws none and the grown green does not fit among the placed holes.
  // (Seaside BIRDIE's third was the case until generator 147: on that ground (bunkers and ponds moved
  // at 146 and 147) the grown green fits there, as measured, and no par 3 of the six seeds above is refused any more; S3 was the first refused
- // none found on S3 to S10, 9 holes, piece 6 part 4 step 7.)
- const L = layoutCourse({seed: 'S3', biome: 'parkland', holes: 9}), i = 5, c = {h: L.holes[i], L};
+ // none found on S3 to S10, 9 holes, piece 6 part 4 step 7. S3's sixth fits from generator 151, its
+ // ponds' new form; S13's eighth was the first refused on Classic Parkland S1 to S24.)
+ const L = layoutCourse({seed: 'S13', biome: 'parkland', holes: 9}), i = 7, c = {h: L.holes[i], L};
  assert.equal(c.h.par, 3, 'fixture moved');
  assert.equal(c.h.par3Mow, 'apron');
  const grown = generateCourse(c.L.holes[i].settings, i, c.L.found[i]);

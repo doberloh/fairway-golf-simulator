@@ -35601,7 +35601,8 @@ the level by about 0.01 m at the median, 0.03 to 0.17 m at the 99th
 percentile, 0.35 m at the worst. The true ground's waterline wobbles 2 mm
 rms; read from the half-metre grid, 6 to 9 cm rms.
 
-**The fix: `POND_SHEET_LIFT` = 0.2 m (PLACED)**, `src/renderer.js`: a
+**The first fix: `POND_SHEET_LIFT` = 0.2 m (PLACED; 0.1 m since generator
+151 gave the bank a slope, below)**, `src/renderer.js`: a
 generated pond's sheet and foam strip are drawn that far above the pond's
 level. The sheet is the outline's own polygon, so the drawn edge does not
 move outward; the lift covers ground inside the outline. Worst gap left
@@ -35621,7 +35622,8 @@ already disagreed before the fix (inside the drawn outline but not water:
 the level) below the lifted edge (0.215 m), so from low across the pond the
 water's edge can hide it (from the numbers; not pictured).
 
-**The pointed ends are generated** (not fixed): the pond's width profile
+**The pointed ends are generated** (not cured by the lift; rounded at
+generator 151, below): the pond's width profile
 (`course.js` `banksAt`) changes by up to 65% within a third of the pond's
 length through curves joined at bank samples 85 and 171 (EGRET hole 5 turns
 30 degrees within 2 m at the join, hole 4 97 degrees, BISON hole 7 44);
@@ -35637,6 +35639,128 @@ Rejected: lifting only the foam (it is see-through lace, the teeth show
 through); lowering the drawn bank near the outline (the drawn bank would
 differ from the played one); discarding ground pixels above the level
 inside the outline (a test in the largest mesh's shader on every tier).
+
+### The generator change: rounded forms and a sloped waterline (generator 151)
+
+The owner, 19 December 2026, asked whether to round the ends in the
+generator: "Yes round them. And also work on them looking less "elliptical "".
+No outside source was used; **every number here is PLACED** unless measured.
+
+**How a bend is measured** (outline.js `pondBend`, `pondTight`): the outline
+at 1024 angles, walked at a quarter of the span a step, the turn between
+directions `span` metres apart, R = span / turn, the least R over the shore;
+taken at a span of 1 m and of 0.5 m (a single kink of up to 28 degrees can
+pass a 1 m measure; a three-point check read 0.76 m where the 1 m measure
+read 1.26 m). The floor is the bunkers' 2.05 m (`POND_FORM.floor`).
+
+**What was built** (outline.js `pondForm`; PROCEDURAL_GENERATION.md, *A
+pond's form*): siting, the push from the landing cores and the refusals
+still read the old lens, so a pond stands where it stood; its water is a
+form at that place. Numbers, all PLACED: the fit aims at 0.12 of the smaller of the
+pond's mean half-width and rz where that is more than the floor (added after
+the first pictures: Classic Parkland FAIRWAY hole 8's far end held 2.14 m, at
+the floor, and still read as a point from above, its bank a wedge past it;
+it is 5.4 m with the aim); the anchor's farthest-from-play
+value over 3 m either way, blurred over 2 m; the four drawn sizes joined by
+a Lagrange cubic; fullness k = 0.42 x strength (a row's half-width times
+(1 + k u^2) / (1 + k/4), which holds the area of a plain lens); bend 0.4 x
+strength x a draw in -1..1, of the smaller of the pond's mean half-width and
+rz; a bay of 0.45 x strength x a draw of the mean half-width, Gaussian of
+0.38 in u, at a draw within 0.45 of the middle; the end rows widened so an
+end's radius (half-width squared over rz) is at least 1.25 x the floor; the
+loop blurred over 1.5 m; on a miss, eight tries: fullness +0.1 (to 0.5),
+bend, bay and the sizes' spread x 0.6, blur +0.75 m. `playGap` 1 m: a pond
+the lens kept 1 m or more off the fairway's edge stays that far off it; one
+that bit in keeps the lens's nearest point and covers no more fairway than
+the lens did (one rigid move across the hole). A pond shrunk after its form,
+a large lake and a creek-end pond are rounded the same way (`pondRound`)
+when they miss the floor. Strengths shown: 0.5 (mild) and 1 (bolder).
+
+**Tried and dropped on the way** (three rounds on the rounding, the brief's
+limit): rolling a disc of 2.6 m along each bank as a graph along the hole
+(an opening and a closing): the two banks meet at the ends across the rows,
+where a graph cannot be rolled; cut short near the ends it left a needle
+(0.33 m on every pond), faded out it left 0.76 m corners at the fade.
+Stretching the blurred loop back to the old length: a strong blur shortens a
+narrow pond and the stretch sharpened its ends (0.4 to 1.6 m at blurs up to
+12 m). Blur alone does not round a narrow pond's ends (it pulls the sides
+in as much as the point): an across pond of rx 45 m, rz 10 m went from 2.24
+to only 2.86 m at a 12 m blur; fullness does it. Row by row "never nearer
+the fairway than the lens": it pulled a carry's rounded near end back off
+the line, and the Challenge Course (CHALLENGE-13) lost its *Over the water*
+hole; the rigid move keeps it.
+
+**Measured, 0.9.29 against generator 151 at strength 0.5, every pond of
+Lowcountry EGRET, Prairie BISON, Classic Parkland FAIRWAY, Redwood overhaul,
+Mountain FAIRWAY, Pacific Northwest FAIRWAY, Desert FAIRWAY and Prairie 2
+(9 holes):** tightest bend under 2.05 m on 12 of 23 ponds before (least
+0.41 m, Prairie 2 hole 6; FAIRWAY hole 8 0.42, EGRET hole 4 0.55), none
+after (least 2.29 m, EGRET hole 5; median 1.86 m before, 4.00 after). The
+owner's circled spot, FAIRWAY hole 8's green-side end: within 15 m of where
+0.9.29's outline bent tightest, 0.31 m before and 11.1 m now, and that shore
+6.0 m from the green's edge before, 12.5 m now (the corridor's edge it was
+laid from stops at the green, and the form takes that edge at its farthest
+from play); the
+same 23 ponds, each within 8% of its water area before (Mountain FAIRWAY
+hole 1 2,214 to 2,040 m2 the most); water on the fairway no more than before
+on any pond, to the 0.3 m2 the 0.5 m measuring grid reads (EGRET hole 5 131.0
+and 131.3 m2, FAIRWAY hole 5 257.5 and 257.3, Pacific Northwest FAIRWAY
+hole 1 587.5 to 542.3, Classic Parkland FAIRWAY hole 1 430.0 to 410.0).
+Strength 1 holds the floor on its ponds too (least 2.14 m), but loses one:
+Desert FAIRWAY hole 8's pond is refused (its form, bolder, reaches where the
+lens did not), and two ponds read 1.3 m2 more fairway water than before (at
+the grid's edge). Hence 0.5 is the default.
+
+**The sloped waterline** (course.js `POND_EDGE_SLOPE` 0.25, `POND_EDGE_RAMP`
+1.5 m, PLACED): the bed is the old curve less 0.25 x s x (1 - smoothstep(s /
+1.5)) at s metres inside the outline; the bank, over `WATER_LIP`, is
+freeboard x (a t + (4 - 3a) t^3 + (2a - 3) t^4) with a = 0.25 x WATER_LIP /
+WATER_FREEBOARD, which rises at 0.25 at the water, bends not at all there,
+and is level at the rim as before. Read on the half-metre grid 0.25 m either
+side of the outline, the least slope across it, before / after: EGRET hole
+4 0.067 / 0.190, hole 5 0.065 / 0.150, FAIRWAY hole 8 0.030 / 0.102, BISON
+hole 7 0.019 / 0.106; on 30 ponds and lakes of seven courses (with the
+Classic Parkland LAKES course, lakes and creeks on) at least 0.075 after
+(a lake there; 0.10 or more on every hole pond).
+The drawn ground just inside the outline stands over the level by at most
+0.06 m on all but one of them (Classic Parkland LAKES hole 5, 0.085 m),
+against 0.17 to 0.96 m before. So **`POND_SHEET_LIFT` is now 0.1 m** (PLACED:
+the measured worst and some room), not 0.
+
+**One outline everywhere** (measured on a 0.1 m grid over each pond's box):
+`surface()` and the outline test agree to the square metre on every pond,
+before and after; the 512-point drawn outline differs from the outline test
+by at most 0.4 m2 a pond after (0.82 before; Classic Parkland LAKES' lakes
+0.7 m2, a polygon's chords on a 15,000 m2 lake); the corner map's 64-point
+outline by at most 11 m2 on a hole pond (23 before), 42 m2 on that lake, its
+chords (a sagitta of about 0.1 m, under a pixel on the map); stakes, set
+1.8 m out along the ray from the centre, stood 0.33 m inside the water at
+worst before (FAIRWAY hole 8), and 0.07 m or more outside it on every hole
+pond after; one on a Classic Parkland LAKES lake falls 0.42 m inside, and
+markings.js's own dry-ground check drops it, as it did before. The "several
+square metres" of disagreement found first (FAIRWAY holes 5 and 8) do not
+show on this grid after or before; the corners that made them are gone.
+
+**What the session found on review** (19 December 2026). The whole suite ran
+2,684 tests with one failure: `tests/carpet-wiring`'s count of tall-grass
+triangles on Low for Southern Pines, seed overhaul, 91,770 against a pin of
+91,594 (+176, +0.19%). The ponds' outlines moved and the ground beside them
+with them; the colony code is unchanged, so the pin moved to 91,770, as it
+did at generators 147 and 149. **Not cured:** a narrow pond lying across its
+hole (Lowcountry seed EGRET hole 5) still reads as a lens from above, with
+an end of about 2.3 m; and at strength 1 Classic Parkland seed FAIRWAY hole
+8 shows a small tip on its far side in the picture from above. Both are
+with the owner as a look to pick.
+
+**Frames, the released 0.9.29 against this build** (`tools/frame-ab.mjs`,
+Classic Parkland, Ultra, tee1, tee5 and tee9, four rounds, the card
+otherwise idle; `bench/ab/ponds-ultra.json`). The two builds grow different
+ponds, so this compares courses as well as code. Mean of spots 1.96 ms
+against 1.95 ms (-0.6%, inside the 2% scatter: level); tee5 best load 2.02
+against 1.97 ms, tee9 1.86 against 1.86 ms; draws 441 against 437 at tee5,
+385 against 387 at tee9; course load 15.84 s against 15.81 s. The change
+adds no mesh, material or program. Low, Phone, Medium and High were not
+measured.
 
 ## The shot's moments: sand and water (15 December 2026, the fairway-1-0 branch, piece 5 part 1)
 

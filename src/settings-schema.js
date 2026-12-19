@@ -1056,7 +1056,13 @@ export const SCHEMA_VERSION=54;
 //     within 2 m of its cap, not 1 (course.js DESERT_FOOT.meet.near), so a rag's steep rise that
 //     the cap flattens 1.3 to 1.5 m short of it turns as a curve (Desert Mountain seed 2, 9 holes,
 //     hole index 2, side 1, 432.5 m: 33.2 degrees in a metre at 149, 22.6 at most now).
-export const GENERATOR_VERSION=150;
+// 151 -- pond-sharp-points (the owner, 19 December 2026: "Yes round them. And also work on them
+//     looking less "elliptical ""): a generated pond's water is its form (outline.js pondForm, on a
+//     ':pond-form:' draw: fuller, bowed, bayed, rounded as a closed loop, no bend under 2.05 m over
+//     a metre of shore) at the place the old lens was sited, pushed and kept; shrunk ponds, lakes
+//     and creek-end ponds are rounded to the same floor (pondRound); and the ground crosses every
+//     pond's level at a slope of 0.25 (course.js POND_EDGE_SLOPE) instead of touching it flat.
+export const GENERATOR_VERSION=151;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026
 // (the owner). Its history, kept for the record of what Architect built:

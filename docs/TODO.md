@@ -382,22 +382,29 @@ piece 6)*.)
 
 ## Known wrong
 
-- [ ] **Ponds end in hard points or square corners** (the owner, 19
-  December 2026: "the sharp points that I'm seeing in the ponds"; branch
-  `pond-sharp-points`). It is the generated outline: six of ten ponds
-  checked bend tighter than 2 m (RESEARCH.md, *Saw teeth on a pond's
-  waterline*). Rounding them moves every pond and needs a
-  `GENERATOR_VERSION` change, so it **waits on the owner's answer**. The
-  same pass could give the bank a real slope at the waterline and take
-  `POND_SHEET_LIFT` back to 0.
-- [ ] **The pond waterline fix is not seen in the game by a person, and its
-  frame rate is not measured** (19 December 2026, branch
-  `pond-sharp-points`; `src/renderer.js` `POND_SHEET_LIFT`). Checked in
-  captures on Ultra, Low and Phone on three courses; not pictured on Medium
-  or High, with a ball at the edge, or where a creek meets a pond. It adds
-  no mesh or material, so no cost is expected; measure it with
-  `tools/frame-ab.mjs` before the branch merges. To look: any pond from
-  the bank at walking height, and a ball lying just off the water.
+- [ ] **Narrow ponds still read as ovals with a tapered end** (branch
+  `pond-sharp-points`, generator 151, 19 December 2026). The owner asked
+  for ponds rounded and "less elliptical". The new form (outline.js
+  `pondForm`, strength 0.5) holds every pond to a 2.05 m bend and cured the
+  cusp the owner circled on Classic Parkland seed FAIRWAY hole 8, but a
+  narrow pond lying across its hole (Lowcountry seed EGRET hole 5) still
+  ends in a curve of about 2.3 m and still looks like a lens from above. A
+  stronger aim shrank some ponds by up to 42% and was dropped. **Waits on
+  the owner**: mild or bolder, and whether narrow ponds may be made
+  shorter and fatter.
+- [ ] **The new pond shapes and waterline are not seen in the game by a
+  person** (19 December 2026, branch `pond-sharp-points`; outline.js
+  `pondForm`, course.js `POND_EDGE_SLOPE`, renderer.js `POND_SHEET_LIFT`
+  0.1 m). The owner signed off on the raised water from pictures taken at
+  0.2 m; it is 0.1 m since the bank slopes into the water. Checked in
+  captures on Ultra, Low and Phone on four courses; not pictured on Medium
+  or High, with a ball at the edge, with a fountain or stone edging on the
+  new shapes, or where a creek ends in a pond. To look: any pond from the
+  bank at walking height, a ball lying just off the water, and the corner
+  map beside the pond it shows.
+- [ ] **The website's pond pictures and clips show the old pond shapes**
+  (live since 19 December 2026). A retake waits on the owner, after the
+  pond branch is merged and released.
 
 - [ ] **A tee can read ROUGH, with the ball speed cut 10%** (seen 19
   December 2026 while retaking the website's clips; not looked into). On

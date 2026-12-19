@@ -458,7 +458,7 @@ function shoreFade(material){
 }
 // Metres a generated pond's sheet and foam are drawn above its level (PLACED;
 // why, where the ponds are added).
-const POND_SHEET_LIFT=.2;
+const POND_SHEET_LIFT=.1;
 // Shallow water reveals its painted bed; deep water hides it. One curve drives
 // both the plain meshes and the reflective surface so they agree at a shoreline.
 const waterOpacity=(depth,ocean)=>ocean?.93:clamp(.5+depth*.11,.5,.88);
@@ -1317,16 +1317,17 @@ export class GolfView{
   // The Phone tier's ground, painted into pictures (ground-bake.js).
   this.buildGroundBake();
   // A GENERATED POND'S SHEET IS DRAWN POND_SHEET_LIFT ABOVE ITS LEVEL (the pond
-  // teeth, 19 December 2026). Its ground meets the level tangentially at the
-  // outline (course.js analyticHeight: the bed's and the bank's smoothsteps
-  // both flatten there), so the half-metre ground mesh, straight between its
-  // vertices, wanders a few centimetres either side of the level along the
+  // teeth, 19 December 2026). Until generator 151 its ground met the level
+  // tangentially at the outline (the bed's and the bank's smoothsteps both
+  // flattened there), so the half-metre ground mesh, straight between its
+  // vertices, wandered a few centimetres either side of the level along the
   // edge, and where it rose over the sheet the waterline was a row of saw
-  // teeth half a metre apart. Lifted 20 cm the sheet clears that wander and its
-  // own 512-point outline is the edge drawn (the wander, measured just inside
-  // the outline on eight ponds of three courses: 0.03-0.17 m at the 99th
-  // percentile, 0.35 m at the very worst; 12 cm left small notches on the Low
-  // and Phone tiers, where no grass hides the edge).
+  // teeth half a metre apart; the sheet was lifted 20 cm. Since 151 the ground
+  // crosses the level at a slope (course.js POND_EDGE_SLOPE), and the drawn
+  // ground stands at most 0.085 m over the level just inside the outline (30
+  // ponds and lakes of seven courses, against 0.96 m before; 0.06 m on all
+  // but one), so 10 cm clears it and its own 512-point outline is the edge
+  // drawn (tests/pond-form holds the 99th percentile at 8 cm).
   // Drawing only: `level` (the water's depth for the shallows, the mirror, the
   // ball, the surface query) is the pond's own; nothing is added to a frame.
   for(const h of world.holes){for(const p of h.ponds){const points=[];for(let j=0;j<512;j++){const q=ovalRadius(p,j/512*TAU),w=h.toWorld({x:p.x+q.x,z:p.z+q.z});points.push(new T.Vector2(w.x,-w.z));}this.addWaterBody(new T.ShapeGeometry(new T.Shape(points)),p.level,p.depth,h.toWorld(p),false,false,POND_SHEET_LIFT);this.addShoreFoam(points,p.level,!!p.large,POND_SHEET_LIFT);}this.addHoleDetails(h);}

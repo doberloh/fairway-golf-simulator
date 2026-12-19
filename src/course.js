@@ -15,7 +15,7 @@ import {moved} from './land-shape.js';
 import {sampleGrid} from './land-read.js';
 import {buildRange,rangeContour} from './range.js';
 import {clamp} from './physics.js';
-import {greenEdge,greenHasForm,greenFormDistance,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,greenReach,greenHalfAcross,outlineProfile,outlineMetric,outlineInside,outlinePoint,outlineReach,hazardSpan,hazardHasShape} from './outline.js';
+import {greenEdge,greenHasForm,greenFormDistance,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,greenReach,greenHalfAcross,outlineProfile,outlineMetric,outlineInside,outlinePoint,outlineReach,hazardSpan,hazardHasShape,pondForm,pondRound} from './outline.js';
 import {greenForm,greenAreaFactors} from './green-form.js';
 import {bunkerForm,fitBunker} from './bunker-form.js';
 import {DEFAULT_COURSE as SCHEMA_DEFAULTS} from './settings-schema.js';
@@ -1053,6 +1053,9 @@ export function outsideLandingCore(t,x,z){const dx=x-t.x,dz=z-t.z,a=dx*t.ux+dz*t
 // A POND STAYS CLEAR OF A LANDING PATCH'S CORE (6 December 2026, generator 108): its water at least
 // POND_CLEAR m outside every core of its own hole. See the siting in `generateCourse`.
 export const POND_CLEAR=20;
+// THE SLOPE THE GROUND CROSSES A POND'S OUTLINE AT (generator 151; analyticHeight), rise over run
+// in the outline's own measure, and how far inside the bed's ramp fades out, metres. PLACED.
+export const POND_EDGE_SLOPE=.25,POND_EDGE_RAMP=1.5;
 // How many ponds this module has dropped for standing above their own landing (the rule beside
 // `POND_OVER_PATCH`, generateWorld), counted over its life; read by tools, never by the game.
 export let pondsPerched=0;
@@ -1244,7 +1247,7 @@ export function generateCourse(settings={},hole=0,found){
  // landscape with its own `pondShare` is already thinned above and is left alone.
  const pondKeep=!pondSite||bio.pondShare!=null||random(s.seed+':pond-keep:'+hole)()<POND_KEEP*s.water/35;
  // The hole's pond kind (step 8, generator 149): drawn once, on its own stream, so no other draw moves.
- const pondKind=pondSite&&par>3?random(s.seed+':pond-kind:'+hole):null,pondLarge=!!pondKind&&pondKind()<POND_LARGE;
+ const pondKind=pondSite&&par>3?random(s.seed+':pond-kind:'+hole):null,pondLarge=!!pondKind&&pondKind()<POND_LARGE,pondFormRng=random(s.seed+':pond-form:'+hole);
  // (A hole that does not keep them still runs every try and drops the pond at the end, so the
  // main stream's draws, and with them the hole's bunkers and trees, are the same either way.)
  for(let i=0;i<pondTries;i++){
@@ -1283,6 +1286,10 @@ export function generateCourse(settings={},hole=0,found){
   // Where the old station had no room (a par 3, mostly) the try ended here, before its depth was
   // drawn; a sited pond then draws its depth from ':pond-site:', so the main stream keeps its count.
   const oldSkip=minZ>maxZ;if(oldSkip&&!pondSite)continue;if(!oldSkip)z=clamp(z,minZ,maxZ);
+  // The old lens (siting reads it; the water is its form, below). A POND'S FORM (generator 151;
+  // outline.js pondForm) takes three draws a try from ':pond-form:' (its own stream, so no other
+  // draw moves).
+  const form={bend:pondFormRng()*2-1,bay:pondFormRng(),bayAt:pondFormRng()*2-1};
   const banksAt=(z,side,rx,rz,gap)=>{const banks=[];for(let j=0;j<=256;j++){const u=j/256,zz=z+(u*2-1)*rz,k=Math.min(2,Math.floor(u*3)),t=smooth(u*3-k),size=rx*(.65+.65*(variation[k]*(1-t)+variation[k+1]*t)),edge=center(zz)+side*fairwayWidth(fairwayGuide,zz,s.semiRough,side);banks.push({x:edge+side*(gap+.75+size),rx:size});}return banks;};
   // A POND IN LOW GROUND (piece 6, part 4, step 6; generator 147). On a land-first course (the
   // hole handed the land read, `found.site`) the station and side drawn above are only the
@@ -1396,18 +1403,24 @@ export function generateCourse(settings={},hole=0,found){
    else if(best){({z,side,rx,rz,reach,gap}=best);sitePlace=best.place;}
   }
   if(oldSkip&&!sitePlace)continue;
-  const banks=banksAt(z,side,rx,rz,gap);
-  const p={x:banks[128].x,z,rx,rz,phase,banks,side,gap,depth:s.waterMin+(oldSkip?pondSite():rng())*(s.waterMax-s.waterMin)};
+  // The siting above, the push and the refusals below read the old lens (`lens`), so a pond is
+  // sited, pushed and kept as at generator 150; the water is its form at the same place (generator
+  // 151), and the push and the refusals read both, so the form never stands nearer a landing, a
+  // green, a tee or another pond than the lens would have, nor is kept where the lens was not.
+  const lensBanks=banksAt(z,side,rx,rz,gap),shaped=pondForm({z,rz,rx,side,gap,variation,form,anchor:zz=>center(zz)+side*fairwayWidth(fairwayGuide,zz,s.semiRough,side),edge:zz=>center(zz)+side*fairwayWidth(fairwayGuide,zz,0,side)}),banks=shaped.banks;
+  const lens={x:lensBanks[128].x,z,rx,rz,banks:lensBanks};
+  const p={x:banks[128].x,z:shaped.z,rx,rz:shaped.rz,phase,banks,side,gap,depth:s.waterMin+(oldSkip?pondSite():rng())*(s.waterMax-s.waterMin)};
   if(sitePlace)p.place=sitePlace;
   p.reachX=Math.max(...banks.map(b=>Math.abs(b.x-p.x)+b.rx))+8;
-  let boundary=Array.from({length:64},(_,j)=>{const q=ovalRadius(p,j*Math.PI/32);return{x:p.x+q.x,z:p.z+q.z};});
+  const ringOf=o=>Array.from({length:64},(_,j)=>{const q=ovalRadius(o,j*Math.PI/32);return{x:o.x+q.x,z:o.z+q.z};});
+  let boundary=[...ringOf(lens),...ringOf(p)];
   if(cores.length){
    const clear=POND_CLEAR;let ok=false;
    for(let k=0;k<8;k++){
     let near=Infinity;for(const v of boundary)for(const t of cores)near=Math.min(near,outsideLandingCore(t,v.x,v.z));
     near=Math.round(near*1e3)/1e3;
     if(near>=clear){ok=true;break;}
-    const push=clear-near+1;p.gap+=push;p.x+=side*push;for(const b of p.banks)b.x+=side*push;
+    const push=clear-near+1;p.gap+=push;p.x+=side*push;for(const b of p.banks)b.x+=side*push;lens.x+=side*push;
     boundary=boundary.map(v=>({x:v.x+side*push,z:v.z}));
    }
    if(!ok)continue;
@@ -3717,6 +3730,10 @@ export function* generateWorldSteps(settings={},options={}){
  yield phaseAt(2);
  if(!NO_INLAND_WATER.has(s.biome))addLargeLakes(s,holes,halfX,halfZ,nearest,shapedLand,random);
  let basins=[];
+ // EVERY POND HELD TO THE BEND FLOOR (generator 151): a pond cut down after its form (shrinkPond
+ // scales its rows, and its bends with them) and the large lakes are rounded here, before their
+ // basins are dug (outline.js pondRound; a pond that already holds the floor is left as it is).
+ for(const h of holes)for(const p of h.ponds){const r=pondRound(p);if(r.banks!==p.banks){p.z=r.z;p.rz=r.rz;p.banks=r.banks;p.reachX=Math.max(...p.banks.map(b=>Math.abs(b.x-p.x)+b.rx))+(p.large?0:8);}}
  const rockIdx=landFirst&&!FORMATION_FLAT.has(s.biome)?['a','b','c'].map((ch,i)=>HARD_GROUND.has(landform.kinds?.[ch])?i:-1).filter(i=>i>=0):[];
  const rawRockAt=(x,z)=>{const E=1.5,sl=landform.needsSlope?Math.sqrt((shapedLand(x+E,z)-shapedLand(x-E,z))**2+(shapedLand(x,z+E)-shapedLand(x,z-E))**2)/(2*E):0,r=landform.raw(x,z,landform.needsHeight?shapedLand(x,z):undefined,sl,shapedLand);return Math.max(0,...rockIdx.map(i=>r[i]??0));};
  // NO POND'S LIP IN THE BEACH BAND (piece 6, part 4, step 7; generator 148): on a landscape with a
@@ -3803,6 +3820,7 @@ export function* generateWorldSteps(settings={},options={}){
   const p={x:c.x,z:c.z,rx,rz,phase,sink:true,depth:s.waterMin+sinkRng()*(s.waterMax-s.waterMin),
    banks:Array.from({length:257},(_,i)=>{const u=i/256*Math.PI*2;
     return {x:c.x+rx*.1*Math.sin(u+phase),rx:rx*(.8+.14*Math.sin(u+phase)+.08*Math.sin(u*3+phase*1.7))};})};
+  {const r=pondRound(p);p.z=r.z;p.rz=r.rz;p.banks=r.banks;}
   const basin=fitPondBasin(h,p,shapedLand);
   if(!basin)return null;
   // AND THE BASIN HAS TO REACH THE WATER IT WAS GIVEN.
@@ -3876,7 +3894,15 @@ export function* generateWorldSteps(settings={},options={}){
  // A cut bank rather than a ramp: natural ground is held right out to the rim
  // and then drops over WATER_LIP, which is what a bunker does and what makes one
  // read as excavated rather than as a dip.
- if(pond){if(d<=1)y=b.level-b.depth*(1-smooth((d-.35)/.65));else{
+ // THE GROUND CROSSES THE WATER AT A SLOPE (generator 151). Both curves used to
+ // flatten at the outline, so the ground only touched the level there and the
+ // half-metre grid drawn and played wandered a few cm over and under it: saw
+ // teeth along the waterline (RESEARCH.md, *Saw teeth on a pond's waterline*).
+ // Now the bed falls and the bank rises at POND_EDGE_SLOPE across the outline:
+ // the bed's old curve less a ramp that fades out over POND_EDGE_RAMP metres
+ // inside, the bank a quartic, straight at the water (no bend there) and level
+ // at the rim as before.
+ if(pond){if(d<=1){const sin=(1-d)*Math.hypot(q.x-b.x,q.z-b.z)/Math.max(d,1e-4);y=b.level-b.depth*(1-smooth((d-.35)/.65))-POND_EDGE_SLOPE*Math.min(sin,POND_EDGE_RAMP)*(1-smooth(sin/POND_EDGE_RAMP));}else{
   const shore=(d-1)*Math.hypot(q.x-b.x,q.z-b.z)/d;
   // TWO STAGES, and the outer one is what stops a cut bank becoming a cliff.
   // Cutting straight from natural ground to the water over the lip gave a drop
@@ -3886,7 +3912,7 @@ export function* generateWorldSteps(settings={},options={}){
   // over the shelf the pond already owns, and only the last WATER_LIP metres
   // are the cut. The bank is then the freeboard everywhere, by construction.
   const rim=b.level+WATER_FREEBOARD,shelf=Math.max(b.shoreWidth,WATER_LIP+1);
-  if(shore<WATER_LIP)y=b.level+(rim-b.level)*smooth(shore/WATER_LIP);
+  if(shore<WATER_LIP){const t=shore/WATER_LIP,a=POND_EDGE_SLOPE*WATER_LIP/WATER_FREEBOARD;y=b.level+(rim-b.level)*(a*t+(4-3*a)*t*t*t+(2*a-3)*t*t*t*t);}
   else if(shore<shelf)y=rim+(y-rim)*smooth((shore-WATER_LIP)/(shelf-WATER_LIP));
  }}
  else if(d<1.15){const blend=1-smooth((d-.62)/.53);y=y*(1-blend)+(b.floor+.08*(d*d))*blend;}}

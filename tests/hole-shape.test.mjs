@@ -60,10 +60,13 @@ const PINNED={
  // Re-pinned at generator 146 (step 4: bunkers of a kind, turned and bent, sized by kind, and
  // spaced by their outline's reach): the bunkers move, and whatever is kept clear of them. Was
  // c0ba108f..., db7a3f28..., 6168d6fc..., e562931f....
- 'DIGEST-A':'7e929bde73a1390a0f30f2d1d803149539e3d693bd711ee975ee7976e661cee4',
- 'DIGEST-A/steep':'f5bb98841ea0e246d45752587ca128a9f114e975c69e82420e3e03e66a5a2662',
- 'DIGEST-B':'d7889304e4d762a5dae9894a04388c628e674c4e615e8fbd25a5679efe802fd7',
- 'DIGEST-B/steep':'8fe411da9333f3824f99c01334315b830b43c5468061a772ce4c16cd718338a2',
+ // Re-pinned at generator 151 (pond-sharp-points: a pond's water is its rounded form, at the
+ // place the old lens was sited; the ponds' rows, z and rz move, and nothing sited after them
+ // reads the lens). Was 7e929bde..., f5bb9884..., d7889304..., 8fe411da....
+ 'DIGEST-A':'71890a68999fb3779307186da17fd83c1d90f385ae9592fc568d04b8654b1d37',
+ 'DIGEST-A/steep':'d4225dbb1df375df476398f3a367246136e31a42d76da3ae7fe675db1852aeda',
+ 'DIGEST-B':'df4fe21c4de8c7f9646059cee23b3393408babd6857815631d0e36f39a06d632',
+ 'DIGEST-B/steep':'54ad6bdd656e5b336700e6371f2828a4b586999718241ef67c6ad3cbf6f0272c',
 };
 test('a hole built with no shape is bit-for-bit the hole built before shapes existed',()=>{
  const got={};
