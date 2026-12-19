@@ -18,6 +18,8 @@
 //   node tools/capture/clips.mjs <name...>        record those clips
 //   node tools/capture/clips.mjs <name> --preview a quick look: 1280x720 at 30 fps,
 //                                                 one WebM under video/preview/
+//     ... <name> --seed <word> --hole <n> --when <time> --preview  a feature clip
+//                                                 tried elsewhere (<name>-<seed>-h<n>-<time>)
 //   node tools/capture/clips.mjs --list           the clips
 //   node tools/capture/clips.mjs --probe <file...>  read files back (no browser)
 //   node tools/capture/clips.mjs --bitrates [name] the 4K web copy at 16, 24 and
@@ -76,28 +78,44 @@ const PREVIEW = has('preview');
 
 // ------------------------------------------------------------ the clips
 // A clip's light is a time of day (`when`, a sun height: capture.mjs hourFor)
-// unless it names an `hour`. Feature clips are on Redwood Coast, seed
-// overhaul, hole 1 (a greenside bunker and a pond in play; the course the
-// game's own moment pictures were taken on) unless they say otherwise.
+// unless it names an `hour`. Each feature clip names its own landscape, seed
+// and hole (since 19 December 2026 seven landscapes between them; before, the
+// four real shots were all on Redwood Coast, seed overhaul, hole 1, kept as
+// RED for the bitrate sample).
 const ONE = {players: [{name: 'Alex', profile: 'pfair', team: 'A', hand: 'RH'}], mode: 'stroke', tee: 'blue'};
 const GROUP = {players: [{name: 'Alex', profile: 'pfair', team: 'A', hand: 'RH'}, {name: 'Sam', profile: 'psam', team: 'A', hand: 'RH'}, {name: 'Jordan', profile: 'pjo', team: 'B', hand: 'LH'}], mode: 'stroke', tee: 'blue'};
 const RED = {biome: 'redwood', seed: 'overhaul', hole: 0};
 export const CLIPS = [
  // ---- what the game gained in 1.0 (piece 5: the shot's moments, the hole's
  // introduction, the Flyover)
- {name: 'hole-introduction', biome: 'dmountain', seed: 'CANYON', hole: 0, when: 'morning', intro: true, ui: true},
- // Not Seaside Links' MARRAM hole 1 (first tried): that is the landscape
- // flight's hole too. California Coast's BLUFF hole 5, media-set.mjs's
- // runner-up there (the clifftop and the Pacific).
- {name: 'hole-flyover', biome: 'calcoast', seed: 'BLUFF', hole: 4, when: 'afternoon', flyover: true},
- {name: 'bunker-shot', ...RED, when: 'afternoon', seconds: 6, cam: {distance: 5, height: 1.9}, play: {spot: 'bunker', club: 'sand', launch: {speed: 17.5, vla: 38, spin: 7000, spinAxis: 0}}},
- {name: 'water-splash', ...RED, when: 'afternoon', seconds: 7, cam: {distance: 7, height: 2.6}, play: {spot: 'pond', share: .25, approach: 60, club: 'wedge', launch: {speed: 30, vla: 30, spin: 9000, spinAxis: 0}}},
- {name: 'iron-divot', ...RED, when: 'morning', seconds: 8, cam: {distance: 4, height: 1.4, offset: -1.6}, play: {spot: 'iron', club: 'iron7', launch: {speed: 48, vla: 18, spin: 6500, spinAxis: 0}}},
+ // RETAKEN 19 DECEMBER 2026 on other landscapes and times of day (the owner:
+ // "Retake the feature clips on other landscapes", "get some varied time of
+ // day in there too"): seven of the nine sat on Redwood Coast and Desert
+ // Mountain. No introduction or Flyover flies a hole a landscape flight
+ // (part B) already flies.
+ // California Coast's BLUFF hole 5 (media-set.mjs's runner-up: the clifftop
+ // and the Pacific), free since the Flyover moved; a light wind, as a round has.
+ {name: 'hole-introduction', biome: 'calcoast', seed: 'BLUFF', hole: 4, when: 'afternoon', wind: 6, intro: true, ui: true},
+ // BISON hole 8, a long par 4 past the barn; the landscape flight is hole 7.
+ {name: 'hole-flyover', biome: 'prairie', seed: 'BISON', hole: 7, when: 'golden', flyover: true},
+ {name: 'bunker-shot', biome: 'flpalms', seed: 'HIBISCUS', hole: 1, when: 'noon', seconds: 6, cam: {distance: 5, height: 1.9}, play: {spot: 'bunker', club: 'sand', launch: {speed: 17.5, vla: 38, spin: 7000, spinAxis: 0}}},
+ // EGRET, not media-set.mjs's MARSH: MARSH's only ponds in play are on holes
+ // 5 and 6, both struck from rough, the pond 60 m and more off the hole's
+ // line; hole 5 was previewed and worked (from tall grass, the water far
+ // off), but EGRET hole 5's is from fairway beside a green and bunker.
+ {name: 'water-splash', biome: 'lowgulf', seed: 'EGRET', hole: 4, when: 'afternoon', seconds: 7, cam: {distance: 7, height: 2.6}, play: {spot: 'pond', share: .25, approach: 60, club: 'wedge', launch: {speed: 30, vla: 30, spin: 9000, spinAxis: 0}}},
+ // Morning at 8.4, the sun 32 degrees up (afternoon's height on the morning
+ // side): at `morning` (18 degrees, 7.3) the woods' mist greyed the hole and
+ // the ball sat in a tree's shadow (hole 3 first; hole 5 at 7.3 previewed too).
+ {name: 'iron-divot', biome: 'northwoods', seed: 'BIRCH', hole: 4, hour: 8.4, seconds: 8, cam: {distance: 4, height: 1.4, offset: -1.6}, play: {spot: 'iron', club: 'iron7', launch: {speed: 48, vla: 18, spin: 6500, spinAxis: 0}}},
  // The game's putt camera eases in as the ball nears the cup (camera.js
  // puttChasePose); 1.2 s after the drop the hole's summary flight begins, so
- // the clip ends before it (the drop is about 4.4 s in; at 6 s the summary
- // flight was already in the last frames).
- {name: 'putt-drops', ...RED, when: 'afternoon', seconds: 5.4, play: {spot: 'putt', club: 'putter', launch: {speed: 3.37, vla: 0, spin: 0, spinAxis: 0}}},
+ // the clip ends before it. Afternoon, not golden hour (asked for): at golden
+ // hour the ball wore its glow (a green blob over the cup) and the putt looked
+ // into a hazy low sun, the green dark olive. The ball runs round the lip
+ // and drops at about 5.1 s; 6 s leaves 0.9 s of the cup (5.4, Redwood
+ // Coast's length, ended 0.3 s after the drop).
+ {name: 'putt-drops', biome: 'seaside', seed: 'MARRAM', hole: 3, when: 'afternoon', seconds: 6, play: {spot: 'putt', club: 'putter', launch: {speed: 3.37, vla: 0, spin: 0, spinAxis: 0}}},
  // ---- the three feature clips of the 0.9.8 site, retaken on current code
  // 8.5 s: at 7 s (the old length) the ball had only just landed.
  {name: 'desert-mountain-tee-shot', biome: 'dmountain', seed: 'FAIRWAY', hole: 1, hour: 10.5, seconds: 8.5,
@@ -110,7 +128,12 @@ export const CLIPS = [
  // flying and the shot card coming up over its apex. The whole page is
  // recorded (the interface is not on the canvas). It must not end before the
  // shot card is up (docs/CAPTURE.md, *Picking and checking*).
- {name: 'round-screen-drive', biome: 'dmountain', seed: 'FAIRWAY', hole: 1, when: 'afternoon', seconds: 15, ui: true, group: true,
+ // Hawaiian Resort hole 1 at 8 mph (the shot card up from about 12 s; the
+ // drive ends in the semi-rough right of the fairway): the screen reads TEE
+ // BOX there. Hole 8 was previewed and its tee read ROUGH, the ball speed cut
+ // (seen on holes reached with lab.hole; not looked into); hole 2 has a cook
+ // pine 7 m from the tee.
+ {name: 'round-screen-drive', biome: 'hiresort', seed: 'LAGOON', hole: 0, when: 'noon', wind: 8, seconds: 15, ui: true, group: true,
   shot: {speed: 67, vla: 11.5, hla: .5, spin: 2700, spinAxis: -2}},
 ];
 
@@ -118,8 +141,11 @@ export const CLIPS = [
 // In the hole's own frame (tee at 0, 0; along is z), the frame __play and
 // lab.state() use.
 const worlds = new Map();
-const courseOf = s => ({biome: s.biome, holes: 9, seed: s.seed, wind: 0, ...(s.season ? {season: s.season} : {})});
-const worldOf = s => { const k = JSON.stringify(courseOf(s)); if (!worlds.has(k)) worlds.set(k, generateWorld({...DEFAULT_COURSE, season: 'summer', ...courseOf(s)})); return worlds.get(k); };
+// `wind` (mph, the course's own direction): only the clips with no searched
+// shot have it (the introduction, the round-screen drive); a searched shot
+// stays at 0 so it repeats. The generator's world is the same either way.
+const courseOf = s => ({biome: s.biome, holes: 9, seed: s.seed, wind: s.wind ?? 0, ...(s.season ? {season: s.season} : {})});
+const worldOf = s => { const c = {...courseOf(s), wind: 0}, k = JSON.stringify(c); if (!worlds.has(k)) worlds.set(k, generateWorld({...DEFAULT_COURSE, season: 'summer', ...c})); return worlds.get(k); };
 const ringIs = (h, x, z, r, s) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => h.surface(x + a, z + b) === s);
 const r2 = v => +v.toFixed(2);
 function spotFor(s) {
@@ -453,7 +479,13 @@ async function recordClip(b, s) {
   const step = async i => {
    if (s.keys) await p.evaluate(t => window.__poseAt(t), i / (Math.round(seconds * fps) - 1));
    if (s.sweep) { const t = i / (Math.round(seconds * fps) - 1), e = t * t * (3 - 2 * t) * .3 + t * .7; await p.evaluate(a => window.lab.flyover({at: a}), sweepS * e); }
-   if (s.shot && i === Math.round(54 * fps / 60)) await p.evaluate(shot => window.__takeShot(shot), s.shot);
+   if (s.shot && i === Math.round(54 * fps / 60)) {
+    // Struck, and what it did kept in the clip's record (the wind it flew in,
+    // where it ended), so "in play" is read, not guessed from frames.
+    struck = await p.evaluate(shot => { const ok = window.__takeShot(shot), l = ok && window.__lastShot(), r = l?.result, w = window.lab.wind?.();
+     return {taken: !!ok, club: l?.club, carry: r ? +(r.carry || 0).toFixed(1) : null, end: r?.end ? {x: +r.end.x.toFixed(2), z: +r.end.z.toFixed(2)} : null, hazard: r?.hazard || null, onGreen: !!r?.onGreen, lie: r?.lie ?? r?.surface ?? null, flownWind: l?.flownWind ?? null, wind: w ? {shown: w.shown, course: w.course} : null}; }, s.shot);
+    if (!struck.taken) throw Error(`${s.name}: the game would not take the tee shot`);
+   }
    if (s.play && i === shotAt) {
     struck = await strike(p, found.launch, sp.aimAt, aimOf(from, sp.aimAt));
     if (!struck.taken) throw Error(`${s.name}: the game would not take the shot on the 4K page`);
@@ -563,8 +595,8 @@ if (has('probe')) { for (const f of argv.filter(a => !a.startsWith('--'))) conso
 // light or on another hole of its seed, for a preview before lightFor and
 // flightHole are changed.
 const valueOf = f => { const i = argv.indexOf('--' + f); return i >= 0 ? argv[i + 1] : undefined; };
-const TRY_WHEN = valueOf('when'), TRY_HOLE = valueOf('hole');
-const names = argv.filter((a, i) => !a.startsWith('--') && !['--when', '--hole'].includes(argv[i - 1]));
+const TRY_WHEN = valueOf('when'), TRY_HOLE = valueOf('hole'), TRY_SEED = valueOf('seed');
+const names = argv.filter((a, i) => !a.startsWith('--') && !['--when', '--hole', '--seed'].includes(argv[i - 1]));
 let list;
 if (has('landscapes')) {
  const {LANDSCAPE_CLIPS} = await landscapeClips();
@@ -581,6 +613,15 @@ if (has('landscapes')) {
 } else {
  list = CLIPS.filter(s => names.includes(s.name));
  if (!names.length || list.length !== names.length) throw Error(`name the clips (one a command; known: ${CLIPS.map(c => c.name).join(' ')})`);
+ // `--seed <word>`, `--hole <n>` and `--when <time>` try a feature clip on
+ // another seed, hole or light; the files take a name saying so
+ // (<name>-<seed>-h<n>-<time>), so tries never overwrite each other or the clip.
+ if (TRY_WHEN || TRY_HOLE || TRY_SEED) list = list.map(c => {
+  // `--when` a number is an hour (8.4: morning with the sun 32 degrees up).
+  const light = TRY_WHEN ? (Number.isFinite(+TRY_WHEN) ? {hour: +TRY_WHEN} : {when: TRY_WHEN, hour: undefined}) : {};
+  const t = {...c, ...(TRY_SEED ? {seed: TRY_SEED} : {}), ...light, ...(TRY_HOLE ? {hole: +TRY_HOLE - 1} : {})};
+  return {...t, name: `${c.name}-${t.seed}-h${t.hole + 1}-${t.hour ?? t.when}`};
+ });
 }
 fs.mkdirSync(`${OUT}/master`, {recursive: true});
 const b = await launch();

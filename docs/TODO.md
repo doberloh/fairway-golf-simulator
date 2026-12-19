@@ -382,6 +382,18 @@ piece 6)*.)
 
 ## Known wrong
 
+- [ ] **A tee can read ROUGH, with the ball speed cut 10%** (seen 19
+  December 2026 while retaking the website's clips; not looked into). On
+  California Coast seed BLUFF hole 5 and Hawaiian Resort seed LAGOON hole 8
+  the round screen's lie chip read "ROUGH, -10% BALL SPEED" with the ball on
+  the tee (a 67 m/s drive flew at 134.9 mph instead of 149.9); FAIRWAY hole
+  2 on Desert Mountain read SEMI-ROUGH on 18 December. Each hole was
+  reached with the capture lab's `lab.hole`, and LAGOON hole 1 (the round's
+  first) read TEE BOX, so it may be the lab's jump and not a round a player
+  walks. To check: play to a later hole in a real round on one of those
+  seeds and read the lie chip on the tee. It shows in the website's
+  hole-introduction clip (`tools/capture/clips.mjs`).
+
 - [ ] **The `look` journey can fail "six putts from two yards and the ball
   never dropped" beside other browsers** (found 15 December 2026 in piece 5
   part 2b's full checks; not fixed, not the game's change: it then passed 3
@@ -900,11 +912,18 @@ here is a claim of support until it is done.
   docs/CAPTURE.md). Taken, and looked at by the session in stills and frame
   sheets; **not yet seen by the owner, and not on the live site**: the owner
   picks what goes on it. Known weak points: all 15 landscape flights use the
-  same tee-to-green move; two interface clips show 0 mph wind; the
+  same tee-to-green move; the hole-introduction clip's lie chip reads ROUGH
+  on the tee (*Known wrong*); the Prairie Flyover's fairways are dark at
+  golden hour; the
   Lowcountry and Seaside mornings are nearly white with mist; the `graphics`
   screen shows a developer panel; the saved-courses and scorecard screens
   are empty; the four flights retaken that evening are not yet measured with
-  `motion.mjs`. The Course Builder's media wait on the owner's courses.
+  `motion.mjs`. On 19 December seven of the nine feature clips and the
+  four gifs were retaken on other landscapes at the owner's word (the table
+  is in docs/CAPTURE.md, *Where the feature clips are*; the first takes are
+  in `bench/shots/media-10/replaced-1219/`); those seven are not measured
+  with `motion.mjs` either. The Course Builder's media wait on the owner's
+  courses.
 
 ## Housekeeping
 
