@@ -456,6 +456,9 @@ function shoreFade(material){
  material.customProgramCacheKey=()=>'water-shore-fade-v1';
  return material;
 }
+// Metres a generated pond's sheet and foam are drawn above its level (PLACED;
+// why, where the ponds are added).
+const POND_SHEET_LIFT=.2;
 // Shallow water reveals its painted bed; deep water hides it. One curve drives
 // both the plain meshes and the reflective surface so they agree at a shoreline.
 const waterOpacity=(depth,ocean)=>ocean?.93:clamp(.5+depth*.11,.5,.88);
@@ -1313,7 +1316,20 @@ export class GolfView{
   if(this.quality.groundSquares||(terrain.index?terrain.index.count:terrain.attributes.position.count)/3>=GROUND_LOD.minTriangles)this.buildGroundLodMeshes(world.groundGrid,terrain);
   // The Phone tier's ground, painted into pictures (ground-bake.js).
   this.buildGroundBake();
-  for(const h of world.holes){for(const p of h.ponds){const points=[];for(let j=0;j<512;j++){const q=ovalRadius(p,j/512*TAU),w=h.toWorld({x:p.x+q.x,z:p.z+q.z});points.push(new T.Vector2(w.x,-w.z));}this.addWaterBody(new T.ShapeGeometry(new T.Shape(points)),p.level,p.depth,h.toWorld(p));this.addShoreFoam(points,p.level,!!p.large);}this.addHoleDetails(h);}
+  // A GENERATED POND'S SHEET IS DRAWN POND_SHEET_LIFT ABOVE ITS LEVEL (the pond
+  // teeth, 19 December 2026). Its ground meets the level tangentially at the
+  // outline (course.js analyticHeight: the bed's and the bank's smoothsteps
+  // both flatten there), so the half-metre ground mesh, straight between its
+  // vertices, wanders a few centimetres either side of the level along the
+  // edge, and where it rose over the sheet the waterline was a row of saw
+  // teeth half a metre apart. Lifted 20 cm the sheet clears that wander and its
+  // own 512-point outline is the edge drawn (the wander, measured just inside
+  // the outline on eight ponds of three courses: 0.03-0.17 m at the 99th
+  // percentile, 0.35 m at the very worst; 12 cm left small notches on the Low
+  // and Phone tiers, where no grass hides the edge).
+  // Drawing only: `level` (the water's depth for the shallows, the mirror, the
+  // ball, the surface query) is the pond's own; nothing is added to a frame.
+  for(const h of world.holes){for(const p of h.ponds){const points=[];for(let j=0;j<512;j++){const q=ovalRadius(p,j/512*TAU),w=h.toWorld({x:p.x+q.x,z:p.z+q.z});points.push(new T.Vector2(w.x,-w.z));}this.addWaterBody(new T.ShapeGeometry(new T.Shape(points)),p.level,p.depth,h.toWorld(p),false,false,POND_SHEET_LIFT);this.addShoreFoam(points,p.level,!!p.large,POND_SHEET_LIFT);}this.addHoleDetails(h);}
   // A BUILT course's ponds and lakes (built-world.js): any outline, holes for
   // its islands, at its stored level -- the same water body a pond is.
   for(const b of world.builtWater||[]){const [outer,...islands]=b.rings,points=outer.map(([x,z])=>new T.Vector2(x,-z)),shape=new T.Shape(points);for(const ring of islands)shape.holes.push(new T.Path(ring.map(([x,z])=>new T.Vector2(x,-z))));let cx=0,cz=0;for(const [x,z] of outer){cx+=x;cz+=z;}this.addWaterBody(new T.ShapeGeometry(shape),b.level,2,{x:cx/outer.length,z:cz/outer.length});this.addShoreFoam(points,b.level,b.kind==='lake');}
@@ -1838,9 +1854,9 @@ export class GolfView{
   this.holeAtlas={image:{data:holeData}};
   const bankData=new Float32Array(512*rows*4*4);for(const h of this.world.holes)h.ponds.forEach((p,j)=>{for(let k=0;k<512;k++){const b=hazardProfile(p,p.z+(k/511*2-1)*p.rz);bankData.set([b.x,b.rx,0,0],((h.hole*4+j)*512+k)*4);}});this.bankAtlas={image:{data:bankData}};
  }
- addWaterBody(geometry,level,depth,center,ocean=false,stream=false){
+ addWaterBody(geometry,level,depth,center,ocean=false,stream=false,lift=0){
   const blue=this.style==='blueprint',toon=this.style==='cartoon',real=this.style==='realistic',tint=new T.Color(blue?'#398ca2':toon?new T.Color(this.world.bio.water).lerp(new T.Color('#8eb8b2'),.27):this.world.bio.water);if(real&&depth<2)tint.lerp(new T.Color('#9fba98'),.35*(1-depth/2));
-  const mesh=new T.Mesh(geometry,shoreFade(new T.MeshStandardMaterial({color:tint,metalness:real?.2:.45,roughness:real?.16:.12,transparent:true,opacity:waterOpacity(depth,ocean),depthWrite:false,envMapIntensity:1.2})));mesh.rotation.x=-Math.PI/2;mesh.position.y=level+.015;this.group.add(mesh);mesh.material.userData.waterBase=mesh.material.color.clone();this.waterBodies.push({mesh,level,depth,center,ocean,stream});
+  const mesh=new T.Mesh(geometry,shoreFade(new T.MeshStandardMaterial({color:tint,metalness:real?.2:.45,roughness:real?.16:.12,transparent:true,opacity:waterOpacity(depth,ocean),depthWrite:false,envMapIntensity:1.2})));mesh.rotation.x=-Math.PI/2;mesh.position.y=level+.015+lift;this.group.add(mesh);mesh.material.userData.waterBase=mesh.material.color.clone();this.waterBodies.push({mesh,level,depth,center,ocean,stream});
  }
  // A body with no reflector of its own, made to look like WATER anyway.
  //
@@ -1876,7 +1892,7 @@ export class GolfView{
  // bigger wavelets breaking a little further out and more often: the same lace,
  // in a strip half again as wide (2.2 m against 1.4), coarser, and on a faster
  // clock (42% of the water's own against 30%).
- addShoreFoam(points,level,lake=false){
+ addShoreFoam(points,level,lake=false,lift=0){
   if(this.style==='blueprint'||points.length<3)return;
   const n=points.length,W=lake?2.2:1.4,pos=[],uv=[],idx=[];
   let area=0;for(let i=0;i<n;i++){const a=points[i],b=points[(i+1)%n];area+=a.x*b.y-b.x*a.y;}
@@ -1919,7 +1935,7 @@ export class GolfView{
     .replace('#include <opaque_fragment>','diffuseColor.a*=foamAlpha();\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey=()=>'fairway-shore-foam-v7';
-  const mesh=new T.Mesh(g,mat);mesh.rotation.x=-Math.PI/2;mesh.position.y=level+.03;mesh.renderOrder=1;mesh.name='shore foam';
+  const mesh=new T.Mesh(g,mat);mesh.rotation.x=-Math.PI/2;mesh.position.y=level+.03+lift;mesh.renderOrder=1;mesh.name='shore foam';
   this.group.add(mesh);
  }
  // THE SEA'S DEPTH, FROM THE GROUND ITSELF. The ocean is one flat 14 km sheet

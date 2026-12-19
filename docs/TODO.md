@@ -382,6 +382,23 @@ piece 6)*.)
 
 ## Known wrong
 
+- [ ] **Ponds end in hard points or square corners** (the owner, 19
+  December 2026: "the sharp points that I'm seeing in the ponds"; branch
+  `pond-sharp-points`). It is the generated outline: six of ten ponds
+  checked bend tighter than 2 m (RESEARCH.md, *Saw teeth on a pond's
+  waterline*). Rounding them moves every pond and needs a
+  `GENERATOR_VERSION` change, so it **waits on the owner's answer**. The
+  same pass could give the bank a real slope at the waterline and take
+  `POND_SHEET_LIFT` back to 0.
+- [ ] **The pond waterline fix is not seen in the game by a person, and its
+  frame rate is not measured** (19 December 2026, branch
+  `pond-sharp-points`; `src/renderer.js` `POND_SHEET_LIFT`). Checked in
+  captures on Ultra, Low and Phone on three courses; not pictured on Medium
+  or High, with a ball at the edge, or where a creek meets a pond. It adds
+  no mesh or material, so no cost is expected; measure it with
+  `tools/frame-ab.mjs` before the branch merges. To look: any pond from
+  the bank at walking height, and a ball lying just off the water.
+
 - [ ] **A tee can read ROUGH, with the ball speed cut 10%** (seen 19
   December 2026 while retaking the website's clips; not looked into). On
   California Coast seed BLUFF hole 5 and Hawaiian Resort seed LAGOON hole 8

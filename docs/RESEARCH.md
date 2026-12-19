@@ -35583,6 +35583,61 @@ tests/cover-float.test.mjs pins a made-up corner step (fast) and this course
   (over the 10 MB limit). The rating manual and R35 were re-extracted as UTF-8
   and every fraction and ± figure checked against that text.
 
+## Saw teeth on a pond's waterline (19 December 2026, branch `pond-sharp-points`)
+
+The owner saw "sharp points" in the ponds of the website's 4K pictures. Two
+faults; no outside source was used.
+
+**The teeth are drawn, not generated.** A generated pond's ground meets its
+water level tangentially at the outline (`course.js` `analyticHeight`: the
+bed's and the bank's smoothsteps both flatten there; the steepest slope
+across the outline was 0.03 on Lowcountry seed EGRET hole 5 and 0.015 on
+Prairie seed BISON hole 8). The ground is drawn on a half-metre grid of flat
+triangles, so along the edge it wanders either side of the level and showed
+through the water sheet (drawn at level + 0.015 m) as teeth half a metre
+apart. Measured just inside the outline on eight ponds of three courses
+(EGRET, BISON, Classic Parkland seed FAIRWAY): the drawn ground stood above
+the level by about 0.01 m at the median, 0.03 to 0.17 m at the 99th
+percentile, 0.35 m at the worst. The true ground's waterline wobbles 2 mm
+rms; read from the half-metre grid, 6 to 9 cm rms.
+
+**The fix: `POND_SHEET_LIFT` = 0.2 m (PLACED)**, `src/renderer.js`: a
+generated pond's sheet and foam strip are drawn that far above the pond's
+level. The sheet is the outline's own polygon, so the drawn edge does not
+move outward; the lift covers ground inside the outline. Worst gap left
+inside the outline, by lift 0 / 0.05 / 0.08 / 0.12 / 0.20 m: EGRET hole 5
+0.29 / 0.21 / 0.23 / 0.01 / 0.00 m; BISON hole 7 0.53 / 0.45 / 0.39 / 0.25 /
+0.01 m; FAIRWAY hole 5 0.47 / 1.03 / 2.31 / 1.77 / 0.00 m. 0.12 m left small
+notches on the Low and Phone tiers, where no grass hides the edge. The
+pond's `level` (depth shading, the mirror, the ball, the surface query) is
+unchanged; the sea, streams and built-course water are not lifted.
+
+**What the lift does not cure.** FAIRWAY hole 8 keeps a gap of 1.2 to 1.9 m
+at a corner of its outline at any lift. On FAIRWAY holes 5 and 8, whose
+outlines have non-convex corners, the drawn outline and the surface query
+already disagreed before the fix (inside the drawn outline but not water:
+7.72 and 4.88 m2; water but outside it: 4.07 and 2.35 m2). A ball at rest
+0.5 m outside EGRET hole 5's flattest bank sits with its top (0.13 m above
+the level) below the lifted edge (0.215 m), so from low across the pond the
+water's edge can hide it (from the numbers; not pictured).
+
+**The pointed ends are generated** (not fixed): the pond's width profile
+(`course.js` `banksAt`) changes by up to 65% within a third of the pond's
+length through curves joined at bank samples 85 and 171 (EGRET hole 5 turns
+30 degrees within 2 m at the join, hole 4 97 degrees, BISON hole 7 44);
+the fairway-edge line a pond is anchored to has kinks of its own (FAIRWAY
+hole 8 turns 121 degrees); and the oval's ends have a radius of about
+rz2/rx (4.3 m on EGRET hole 5, 2.3 m on hole 4). Six of ten ponds checked on
+five courses bend tighter than 2 m; bunkers are held to 2.05 m
+(`hazardBend`), ponds to nothing. Rounding them, and giving the bank a real
+slope at the waterline (the true cure for the teeth), moves ground: a
+`GENERATOR_VERSION` change, the owner's to decide.
+
+Rejected: lifting only the foam (it is see-through lace, the teeth show
+through); lowering the drawn bank near the outline (the drawn bank would
+differ from the played one); discarding ground pixels above the level
+inside the outline (a test in the largest mesh's shader on every tier).
+
 ## The shot's moments: sand and water (15 December 2026, the fairway-1-0 branch, piece 5 part 1)
 
 What sand and water throw up when a ball strikes out of them or meets them
