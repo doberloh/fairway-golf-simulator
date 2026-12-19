@@ -1153,7 +1153,9 @@ Decided in building it (the session's choices, the owner has not ruled on
 them): a picture is filed under the release that shipped what it shows, not
 the nearest date, because smoke pictures carry the date of their last run;
 a "before" picture sits in the release that changed its view, marked; a
-release with no picture is never given a later one. AGENTS.md keeps one
-line under *Pushing to GitHub*, and its mention of the folder's path in
-*Keep what is loaded small* was cut to stay under the size that section
-sets.
+picture that only shows how the game looked at a release, and nothing that
+release added, is marked "as it looked" so the page does not present an
+older feature as new; a release with no picture is never given a later one.
+AGENTS.md keeps one line under *Pushing to GitHub*, and its mention of the
+folder's path in *Keep what is loaded small* was cut to stay under the size
+that section sets.

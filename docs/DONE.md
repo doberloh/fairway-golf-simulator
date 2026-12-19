@@ -25,6 +25,29 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## The timeline page, and a picture of every release (branch `website-media-4k`, 18 December 2026)
+
+The owner asked for the saved "game over time" pictures to become a real
+timeline and for a rule that every release adds to it (RULES_HISTORY.md,
+*A picture of every release*).
+
+- **The page** *Fairway over time* (an Artifact, private to the owner): a
+  dated, folding entry for each of the 43 releases from 0.1 to 0.9.29,
+  grouped by month, with the opening line and headings of its release notes
+  and 89 pictures; 22 releases have no picture and say so. Eight pictures of
+  the game on 2 October came from the website repository's history and four
+  of the released 0.9.29 from the 4K website set.
+- **The rule** in AGENTS.md (the release rules) and its command in
+  docs/COMMAND_CHEAT_SHEET.md, *Releases*.
+- **Local, outside git:** the pictures, their table (`TIMELINE.md`) and the
+  page's build script, all in `docs/studies/timeline/`. The page holds the
+  only other copy of the pictures, at most 1920 wide.
+- **Checked:** the page looked at once at a desktop and a phone width; in a
+  headless Chromium, Open all, Close all, Oldest first, the large picture
+  view with its arrow key, and a link to one release all worked, with no
+  page error. Not seen: the page as claude.ai serves it, and the owner has
+  not looked at it yet.
+
 ## Release 0.9.29 (18 December 2026)
 
 The owner, 18 December 2026: "works great for both. awesome work. Lets get
