@@ -368,11 +368,13 @@ apart, and the line the tool prints names the bundles that took each file
 reached the page alone, and a swapped generation file (`biomes.js`,
 `course.js`) gave a picture of two courses mixed: RESEARCH.md, *The swap
 that missed the ground workers*. Then
-`tools/capture/gallery.mjs`, `clips.mjs` and `features.mjs` retake the gallery,
-the background clips and the feature screenshots, each by name or all at once,
-into `bench/shots/media/` (not committed; set `MEDIA_OUT` to save elsewhere).
-Pictures are rendered on Ultra at 3840x2160 and saved at 2560x1440 with a
-960x540 thumbnail; clips are 1920x1080. A shot's light is named as a time of
+`tools/capture/times.mjs`, `screens.mjs` and `clips.mjs` retake the landscape
+pictures, the interface screenshots and the clips, by name,
+into `bench/shots/media/` (not committed; set `MEDIA_OUT` to save elsewhere;
+docs/CAPTURE.md has the rest).
+Pictures are rendered on Ultra and saved as 3840x2160 masters with 3840, 2560
+and 960 wide JPEGs; clips are recorded at 3840x2160 and 60 fps, with a 4K and
+a 1920x1080 WebM for the web. A shot's light is named as a time of
 day (`dawn`, `morning`, `noon`, `afternoon`, `golden`), which `capture.mjs`
 turns into the hour that puts that landscape's sun at the right height.
 `capture.mjs` holds the shared setup and refuses to save anything not rendered

@@ -382,6 +382,18 @@ piece 6)*.)
 
 ## Known wrong
 
+- [ ] **A tee can read ROUGH, with the ball speed cut 10%** (seen 19
+  December 2026 while retaking the website's clips; not looked into). On
+  California Coast seed BLUFF hole 5 and Hawaiian Resort seed LAGOON hole 8
+  the round screen's lie chip read "ROUGH, -10% BALL SPEED" with the ball on
+  the tee (a 67 m/s drive flew at 134.9 mph instead of 149.9); FAIRWAY hole
+  2 on Desert Mountain read SEMI-ROUGH on 18 December. Each hole was
+  reached with the capture lab's `lab.hole`, and LAGOON hole 1 (the round's
+  first) read TEE BOX, so it may be the lab's jump and not a round a player
+  walks. To check: play to a later hole in a real round on one of those
+  seeds and read the lie chip on the tee. It shows in the website's
+  hole-introduction clip (`tools/capture/clips.mjs`).
+
 - [ ] **The `look` journey can fail "six putts from two yards and the ball
   never dropped" beside other browsers** (found 15 December 2026 in piece 5
   part 2b's full checks; not fixed, not the game's change: it then passed 3
@@ -894,6 +906,21 @@ here is a claim of support until it is done.
   forums, the same week, one post each, leading with the play link. Say
   plainly that launch-monitor support is untested and that it was built
   with Claude Code. Donation wording rules are in DISTRIBUTION_REVIEW.
+- [ ] **The website's Course Builder media wait on the owner's courses**
+  (19 December 2026). The media page has a Coming soon section for them;
+  the owner builds the courses, then the clips, gifs and pictures are taken
+  (docs/CAPTURE.md). Nothing else waits on them.
+- [ ] **Weak points in the website's 4K media, live since 19 December
+  2026** (finished entry: DONE.md, *Website media retaken at 4K*): all 15
+  landscape flights use the same tee-to-green move; the hole-introduction
+  clip's lie chip reads ROUGH on the tee (*Known wrong*); the Prairie
+  Flyover's fairways are dark at golden hour; the Lowcountry and Seaside
+  mornings are nearly white with mist; the `graphics` screen shows a
+  developer panel; the saved-courses and scorecard screens are empty; the
+  four flights retaken on 18 December and the seven clips retaken on 19
+  December are not measured with `motion.mjs`. The owner reported sharp
+  points in the ponds in these pictures (19 December); a fix would leave
+  the live pictures showing the old ponds until retaken.
 
 ## Housekeeping
 

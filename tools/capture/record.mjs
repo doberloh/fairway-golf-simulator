@@ -45,9 +45,18 @@ export function virtualClock() {
   performance.now = () => on ? vt : realNow();
 }
 
-// The masters and the website's copy. `scale` is applied to the source frame.
+// The masters and the website's copies. Each output is drawn from the source
+// frame at its own size.
 export const MASTER = {kind: 'mp4', codec: 'avc1.640034', width: 3840, height: 2160, bitrate: 80e6};
 export const WEB = {kind: 'webm', codec: 'vp09.00.40.08', width: 1920, height: 1080, bitrate: 8e6};
+// THE 4K WEB COPY (18 December 2026, the 0.9.29 retake: "All media for the
+// website needs to be taken on ultra at 4k quality"). VP9 like the 1080p copy,
+// at level 5.1 (the level that holds 3840x2160 at 60 frames a second; 4.0
+// does not). The bitrate was picked from one clip encoded at 16, 24 and 32
+// Mbit/s side by side: docs/CAPTURE.md, *The clips since 18 December 2026*,
+// and the figures in docs/RESEARCH.md.
+export const WEB4K_BITRATE = Number(process.env.WEB4K_MBIT || 24) * 1e6;
+export const WEB4K = {kind: 'webm', codec: 'vp09.00.51.08', width: 3840, height: 2160, bitrate: WEB4K_BITRATE};
 
 // Sets up the page's encoders and the bridge that hands frames to Node.
 async function openEncoders(page, outputs, fps) {
@@ -100,7 +109,12 @@ const ENCODE_FRAME = async ([i, fps, keyEvery]) => {
     e.enc.encode(frame, {keyFrame: i % keyEvery === 0});
     frame.close();
   }
-  for (const e of window.__encoders) while (e.enc.encodeQueueSize > 3) await new Promise(r => setTimeout(r, 4));
+  // A REAL timer: a page whose setTimeout follows the stepped clock (clips.mjs
+  // `clockEverything` keeps the real one as __realSetTimeout) would never wake
+  // here, since nothing steps the clock while a frame is being encoded (seen
+  // 18 December 2026: the first clip on such a page hung at its first frames).
+  const wait = window.__realSetTimeout || window.setTimeout;
+  for (const e of window.__encoders) while (e.enc.encodeQueueSize > 3) await new Promise(r => wait(r, 4));
   if (src.close) src.close();
   if (window.__encError) throw Error(window.__encError);
 };
@@ -123,9 +137,28 @@ async function finish(page, outputs, store, fps, files) {
 // A clip from the game's canvas. `step(i, t)` runs in Node before each frame
 // (place the camera, take a shot); the clock then moves one frame and the
 // frame is encoded. `files` lines up with `outputs`.
-export async function recordCanvas(page, {seconds, fps = 60, outputs = [MASTER, WEB], files, step = null, keyEvery = fps * 2}) {
+export async function recordCanvas(page, {seconds, fps = 60, outputs = [MASTER, WEB], files, step = null, keyEvery = fps * 2, stopClock = true}) {
   const store = await openEncoders(page, outputs, fps);
   await page.evaluate(() => { window.__frameSource = () => window.__view.renderer.domElement; window.__vclock.start(); });
+  // NO BLACK FIRST FRAMES (18 December 2026): the camera-flight clips began
+  // with two to four black frames (the night and the landscape flights; a
+  // shot clip did not). The game's next frame was still waiting on the real
+  // clock when the stepped one took over. So the clock is stepped, unrecorded,
+  // until a frame drawn on it shows something (up to half a second), then
+  // the recording starts.
+  await page.waitForTimeout(150);
+  const warm = await page.evaluate(async fps => {
+   const probe = new OffscreenCanvas(32, 18), g = probe.getContext('2d', {willReadFrequently: true});
+   for (let k = 1; k <= 30; k++) {
+    window.__vclock.advance(1000 / fps);
+    g.drawImage(window.__frameSource(), 0, 0, 32, 18);
+    const d = g.getImageData(0, 0, 32, 18).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+    if (sum / (d.length / 4) / 3 > 3 && k >= 2) return k;
+    await new Promise(r => (window.__realSetTimeout || setTimeout)(r, 30));
+   }
+   return -1;
+  }, fps);
+  if (warm < 0) throw Error('the canvas stayed black for half a second of stepped frames before the recording');
   const n = Math.round(seconds * fps);
   for (let i = 0; i < n; i++) {
     if (step) await step(i, i / fps);
@@ -133,13 +166,24 @@ export async function recordCanvas(page, {seconds, fps = 60, outputs = [MASTER, 
     // composited over it.
     await page.evaluate(async ([i, fps, keyEvery]) => { window.__vclock.advance(1000 / fps); await window.__encodeFrame([i, fps, keyEvery]); }, [i, fps, keyEvery]);
   }
-  await page.evaluate(() => window.__vclock.stop());
-  return finish(page, outputs, store, fps, files);
+  const written = await finish(page, outputs, store, fps, files);
+  if (stopClock) await stopSafely(page);
+  return written;
+}
+
+// THE FILES BEFORE THE CLOCK GOES BACK (18 December 2026). `stop` runs every
+// frame callback that waited on the stepped clock on the real one; after a
+// holed putt the page stops answering for a while (docs/CAPTURE.md, the putt
+// camera), so the encoders are flushed and the files written first, and the
+// stop is given 15 s and then left. `stopClock: false` leaves the clock
+// stepped (the caller closes the page).
+async function stopSafely(page) {
+  await Promise.race([page.evaluate(() => window.__vclock.stop()).catch(() => {}), new Promise(r => setTimeout(r, 15000))]);
 }
 
 // A clip of the whole page, interface included: each frame is a screenshot
 // (the interface is the page, not the canvas). Slower, and the same clock.
-export async function recordPage(page, {seconds, fps = 60, outputs = [MASTER, WEB], files, step = null, keyEvery = fps * 2}) {
+export async function recordPage(page, {seconds, fps = 60, outputs = [MASTER, WEB], files, step = null, keyEvery = fps * 2, stopClock = true}) {
   const store = await openEncoders(page, outputs, fps);
   await page.evaluate(() => window.__vclock.start());
   const n = Math.round(seconds * fps);
@@ -156,8 +200,9 @@ export async function recordPage(page, {seconds, fps = 60, outputs = [MASTER, WE
       await window.__encodeFrame([i, fps, keyEvery]);
     }, [shot.toString('base64'), i, fps, keyEvery]);
   }
-  await page.evaluate(() => window.__vclock.stop());
-  return finish(page, outputs, store, fps, files);
+  const written = await finish(page, outputs, store, fps, files);
+  if (stopClock) await stopSafely(page);
+  return written;
 }
 
 // Opens each file in a <video> and checks it decodes to its size and length.

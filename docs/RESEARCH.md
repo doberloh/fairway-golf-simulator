@@ -5189,7 +5189,7 @@ rēlā's supported device list is not on those pages; nothing here claims one.
 
 The website's gallery, feature pictures and background clips are taken with `tools/capture/`. What the website claims, and the decisions about its own build, media storage and background reel, moved with it to its own repository on 7 October 2026; what is here is how the pictures are made, because the tools that make them are here.
 
-**How the media is made since the 1.0 retake (18 October 2026)**: docs/CAPTURE.md has the whole of it. In numbers: stills are drawn at 7680x4320 (a 3840x2160 page at density 2 on Ultra) and halved to a 3840x2160 PNG master, four samples a pixel, with 2560 and 960 wide JPEGs (quality 0.90 and 0.84); interface screenshots are a 1920x1080 page at density 2, so exactly 3840x2160. Clips are recorded frame by frame -- the page's clock stepped 1/60 s at a time, so every frame is drawn in full however long it takes -- and encoded in the page with WebCodecs (no ffmpeg here; the capture browser offers H.264, VP9 and AV1 at 3840x2160, 60 fps, in software, no HEVC) into a 3840x2160 H.264 MP4 at 80 Mbit/s and a 1920x1080 VP9 WebM at 8 Mbit/s, wrapped by the project's own MP4 and WebM writers. Measured on the RTX 4090: a 9 s clip about 35 s, the 15 s interface clip about 4 minutes, a landscape at four times about 70 s. Times of day: morning is the sun 18 degrees up, golden 5, noon the middle of the day, night 10 PM with the floodlights (`hourFor`).
+**How the media is made since the 1.0 retake (18 October 2026)**: docs/CAPTURE.md has the whole of it. In numbers: stills are drawn at 7680x4320 (a 3840x2160 page at density 2 on Ultra) and halved to a 3840x2160 PNG master, four samples a pixel, with 2560 and 960 wide JPEGs (quality 0.90 and 0.84); interface screenshots are a 1920x1080 page at density 2, so exactly 3840x2160. Clips are recorded frame by frame -- the page's clock stepped 1/60 s at a time, so every frame is drawn in full however long it takes -- and encoded in the page with WebCodecs (no ffmpeg here; the capture browser offers H.264, VP9 and AV1 at 3840x2160, 60 fps, in software, no HEVC) into a 3840x2160 H.264 MP4 at 80 Mbit/s and a 1920x1080 VP9 WebM at 8 Mbit/s, wrapped by the project's own MP4 and WebM writers. Measured on the RTX 4090: a 9 s clip about 35 s, the 15 s interface clip about 4 minutes, a landscape at four times about 70 s. Times of day: morning is the sun 18 degrees up, golden 5, noon the middle of the day, night 10 PM with the floodlights (`hourFor`). Since 18 December 2026 each clip also has a 3840x2160 VP9 WebM for the web at 24 Mbit/s: *The website's media retaken at 4K*, at the end of this file.
 
 **Every flyover shook until 19 October 2026, and why.** The path was built from what `lab.camera` returns, which is rounded to 0.1 m and 0.1 degree for reading; interpolating rounded poses made the camera turn in a stop-start rhythm -- on links-golden, four frames still then three at about triple speed, repeating every seven frames (eight times a second), where the exact path turns a steady 0.31 to 0.33 px a frame at 1920 wide. It was in every clip since the first set, the 0.x live recordings included. Measured on the frames (`tools/capture/motion.mjs`: each frame's shift against the average of the nine around it, px at 480 wide), all ten flyovers before and after the fix (exact poses read back from the camera, smoothed, Catmull-Rom between samples): before 0.03-0.24, after 0.005-0.011 (Midwest 0.018, where a tree passes close to the lens). Giant Redwood (0.238 before) was also re-routed: `--worst` put nearly all of it in one moment half a second in, the camera flying through a fir's crown -- on the old route as well; the new one circles the clean view chosen for its stills and measures 0.007. The distant horizon alone showed the same twitch at the same frames, so it was the camera turning, not the wind in the grass.
 
@@ -36895,3 +36895,46 @@ emulation of a Pixel. One run.
   Phone setting, holds about 50, so the Phone setting very likely has room
   above 30; an inference.
 - No part failed, and the graphics were not lost on any setting.
+
+## The website's media retaken at 4K (18 December 2026, the website-media-4k branch)
+
+The whole website set retaken at Ultra and 3840x2160 from Fairway 0.9.29
+(the capture build of 85ac3070); how, in docs/CAPTURE.md. On this PC's RTX
+4090, the card shared through the lock between two capture jobs.
+
+**The 4K web copy's bitrate.** One 4 s canvas clip low over Redwood Coast's
+first hole (seed overhaul: its pond, the fairway grass, a tree passing close)
+was encoded once into the 80 Mbit/s H.264 master and three 3840x2160 VP9
+copies (`clips.mjs --bitrates`, then `--compare`: PSNR against the master on
+three frames, and full-size crops side by side). One clip, one run.
+
+| Bitrate asked | Measured | MB a second | PSNR, frames 40 / 120 / 200 |
+| --- | --- | --- | --- |
+| 16 Mbit/s | 16.48 | 1.96 | 31.49 / 37.53 / 36.41 dB |
+| 24 Mbit/s | 24.42 | 2.91 | 32.31 / 39.43 / 37.51 dB |
+| 32 Mbit/s | 32.30 | 3.85 | 32.93 / 40.81 / 38.28 dB |
+
+- Water and the fountain look the same in all three; the fine see-through
+  dither on a near tree softens most at 16.
+- **24 Mbit/s was picked (PLACED)**: of the 1.4 to 3.3 dB that 32 adds over
+  16, it keeps 0.8 to 1.9, for three quarters of 32's bytes. No published
+  figure was followed; the choice is the eye's and these numbers.
+- The 24 clips of the set taken that day, asked for 24, measured 24.1 to
+  27.3 Mbit/s (about 3.0 to 3.4 MB a second): the encoder's variable rate
+  runs a little over.
+
+**Capture timings, clips** (measured, the card shared with the stills): a 6
+to 12 s canvas clip with its three files, about 1.0 to 1.5 minutes (a real
+shot's search included); the 8 s hole introduction, 3.1 minutes; the 15 s
+round screen, 5.3 minutes (whole-page clips); a 1280x720, 30 fps preview
+about a minute. **Stills**: two landscapes at four times, 220 to 240 s a
+batch once the card was free (all fifteen, 36 minutes wall clock); four
+screens, 70 to 160 s a batch (all 28, about 20 minutes); the scout, about 3.5
+minutes a landscape for three seeds.
+
+**Camera smoothness** (`motion.mjs` on the first set's 1080p copies, rows
+40-230 / the horizon band 74-130, sideways, px at 480 wide; under about
+0.012 is smooth, docs/CAPTURE.md): 0.004 to 0.010 on twelve landscape
+flights; Southern Pines 0.014 / 0.020, Seaside Links 0.015 / 0.013, the night
+flight 0.013 / 0.015, the worst frames 0.05 to 0.08 with no single jump. The
+four flights retaken that evening are not measured.
