@@ -101,10 +101,10 @@ for (const t of w.trees) plants[t.kind] = (plants[t.kind] || 0) + 1;
 
 const inline = file => `data:image/${file.endsWith('.png') ? 'png' : 'jpeg'};base64,${fs.readFileSync(file).toString('base64')}`;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-// times.mjs's name for this landscape, read from its table as text: importing
-// it would run its own capture.
-const row = fs.readFileSync(path.join('tools', 'capture', 'times.mjs'), 'utf8').split(/\r?\n/).find(l => l.includes(`biome: '${biome}'`));
-const name = row && (row.match(/name: '([a-z-]+)'/) || [])[1];
+// The website set's name for this landscape, from media-set.mjs (importing it
+// runs nothing). Until 18 December 2026 this read times.mjs as text, whose
+// rows it had stopped matching, so the four pictures were silently left out.
+const name = ((await import('./media-set.mjs')).LANDSCAPES.find(r => r.biome === biome) || {}).name;
 const hero = name ? ['morning', 'noon', 'golden', 'night'].map(t => path.join('bench', 'shots', 'media', 'times', `${name}-${t}.jpg`)).filter(f => fs.existsSync(f)) : [];
 const sheets = fs.existsSync(path.join('bench', 'shots', 'blender')) ? fs.readdirSync(path.join('bench', 'shots', 'blender')).filter(f => f.endsWith('.png')).map(f => path.join('bench', 'shots', 'blender', f)) : [];
 const notesFile = path.join(SHOTS, 'notes.html');

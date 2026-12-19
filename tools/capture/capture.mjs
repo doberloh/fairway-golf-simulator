@@ -134,7 +134,12 @@ export async function save(page, outputs) {
 // cleanest 4K edge this renderer can make. A 1920x1080 page at density 2 draws
 // exactly 3840x2160, which is what a picture WITH the interface wants (the
 // interface is laid out for a 1080p screen and drawn at twice the detail).
-export async function saveStill(page, base, {master = 3840, sizes = [[2560, .9], [960, .84]], suffixes = ['', '-thumb']} = {}) {
+// THE FULL 4K JPEG (18 December 2026, the 4K retake from 0.9.29): beside the
+// PNG master, `<base>-3840.jpg` at 3840 wide, quality 0.92 -- the website's
+// full-size picture without shipping a 15 MB PNG. The old names stay as they
+// were: `<base>.jpg` is 2560 wide, `<base>-thumb.jpg` 960. A size wider than
+// the page drew is left out (never scaled up).
+export async function saveStill(page, base, {master = 3840, sizes = [[3840, .92], [2560, .9], [960, .84]], suffixes = ['-3840', '', '-thumb']} = {}) {
  const png = await page.screenshot({type: 'png'});
  const out = await page.evaluate(async ([src, master, sizes]) => {
   const img = new Image(); img.src = src; await img.decode();
@@ -153,22 +158,28 @@ export async function saveStill(page, base, {master = 3840, sizes = [[2560, .9],
   };
   const m = down(Math.min(master, img.width));
   const res = {master: m.toDataURL('image/png').split(',')[1], size: [m.width, m.height], jpgs: []};
-  for (const [w, q] of sizes) res.jpgs.push(down(w).toDataURL('image/jpeg', q).split(',')[1]);
+  for (const [w, q] of sizes) res.jpgs.push(w > img.width ? null : (w === m.width ? m : down(w)).toDataURL('image/jpeg', q).split(',')[1]);
   return res;
  }, ['data:image/png;base64,' + png.toString('base64'), master, sizes]);
  fs.mkdirSync(path.dirname(base), {recursive: true});
  const files = [`${base}.png`];
  fs.writeFileSync(`${base}.png`, Buffer.from(out.master, 'base64'));
- out.jpgs.forEach((b64, i) => { const f = `${base}${suffixes[i] ?? '-' + sizes[i][0]}.jpg`; fs.writeFileSync(f, Buffer.from(b64, 'base64')); files.push(f); });
- return `${path.basename(base)} ${out.size.join('x')} PNG + ${sizes.map(s => s[0]).join('/')} JPG`;
+ out.jpgs.forEach((b64, i) => { if (!b64) return; const f = `${base}${suffixes[i] ?? '-' + sizes[i][0]}.jpg`; fs.writeFileSync(f, Buffer.from(b64, 'base64')); files.push(f); });
+ return `${path.basename(base)} ${out.size.join('x')} PNG + ${sizes.filter((s, i) => out.jpgs[i]).map(s => s[0]).join('/')} JPG`;
 }
 
 // Hides everything drawn over the course that is not the course: the ball, its
 // halo and ring, the aim line and ring. With HIDE_HUD this is a pure course
-// picture.
+// picture. Since 18 December 2026 also the green's reading tools (the slope
+// grid is on by default and drawn on the green the round is on: a view from
+// 60 m beside the green showed its cyan mesh), turned off the way the Hole
+// flyover turns them off (main.js startTour: the view's own switches, then
+// setGreenReading). Hiding them as the game does while a ball flies
+// (setReadingHidden) was tried first and left the mesh in the pictures.
 export const hideBallAndAim = page => page.evaluate(() => {
  const v = window.__view;
  for (const o of [v.aimLine, v.aimRing, v.ballRing, v.ball, v.ballHalo, v.aimPath, v.shotTrail]) if (o) o.visible = false;
+ if (v.config.greenGrid || v.config.greenFlow || v.config.greenHeat) { Object.assign(v.config, {greenGrid: false, greenFlow: false, greenHeat: false}); v.setGreenReading(); }
 });
 
 // GPU BATCHES (the owner, 18 October 2026: long runs have crashed this

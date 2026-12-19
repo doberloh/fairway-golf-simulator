@@ -1005,8 +1005,11 @@ the courses several suites share, and builds many at once on worker threads
   `shot-views`, `shot-data`.
 - **The capture tools** -- `capture-mux` (the MP4 and WebM files the clip
   recorder writes hold together: boxes and elements fill the file, the frame
-  tables name every frame, key frames marked; docs/CAPTURE.md). Whether a clip
-  plays is checked in a browser at the end of every recording.
+  tables name every frame, key frames marked; the writers refuse no frames, a
+  missing avcC and a first frame that is not a key frame; docs/CAPTURE.md).
+  Whether a clip plays is checked in a browser at the end of every recording.
+  mux.mjs's readers (`probe`, `readMp4`, `readWebm`, since 18 December 2026,
+  behind `clips.mjs --probe` and `gifs.mjs`) have no Node test.
 - **The interface audit's rules** -- `ui-audit-rules` (tools/ui-audit-rules.mjs,
   the 1.0 polish): each rule shown a made-up layout that breaks it and one
   that keeps to it -- overlapping controls, leaning neighbours compared at

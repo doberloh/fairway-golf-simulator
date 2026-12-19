@@ -894,6 +894,17 @@ here is a claim of support until it is done.
   forums, the same week, one post each, leading with the play link. Say
   plainly that launch-monitor support is untested and that it was built
   with Claude Code. Donation wording rules are in DISTRIBUTION_REVIEW.
+- [ ] **Website media retaken at 4K (branch `website-media-4k`, 18 December
+  2026).** Every landscape still, interface screen, clip and gif retaken at
+  Ultra and 3840x2160 from 0.9.29 (`bench/shots/media-10/`, local;
+  docs/CAPTURE.md). Taken, and looked at by the session in stills and frame
+  sheets; **not yet seen by the owner, and not on the live site**: the owner
+  picks what goes on it. Known weak points: all 15 landscape flights use the
+  same tee-to-green move; two interface clips show 0 mph wind; the
+  Lowcountry and Seaside mornings are nearly white with mist; the `graphics`
+  screen shows a developer panel; the saved-courses and scorecard screens
+  are empty; the four flights retaken that evening are not yet measured with
+  `motion.mjs`. The Course Builder's media wait on the owner's courses.
 
 ## Housekeeping
 

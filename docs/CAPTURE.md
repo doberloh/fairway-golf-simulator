@@ -5,7 +5,10 @@ interface screenshots, the background clips -- is made by the scripts in
 `tools/capture/`, from the real game, on this machine. This page says what each
 script makes, at what quality, how to run them without overloading the graphics
 card, and the traps found while building them. It was written for the 1.0
-website (18 October 2026), when the whole set was retaken at 4K.
+website (18 October 2026), when the whole set was retaken at 4K, and brought
+up to date on 18 December 2026, when the whole set was retaken again at
+Ultra and 3840x2160 from Fairway 0.9.29 (branch `website-media-4k`): each
+landscape on its own seed, a 4K copy of every clip for the web, and gifs.
 
 The files land under `bench/shots/media/` (git-ignored), or wherever `MEDIA_OUT`
 points. **They are never committed here.** The website is a separate, private
@@ -28,12 +31,14 @@ tables, for `landscape-models.mjs`. Rebuild it after any change to the game.
 
 | Script | Makes | Quality |
 | --- | --- | --- |
-| `times.mjs [landscape…]` | Every landscape (the fifteen US golf landscapes since 8 November 2026, seed FAIRWAY, from behind hole 1's green as their own cards, or a view picked from `angles.mjs` where a tree hid the green: `OWN`) at **morning, noon, golden hour and floodlit night**, no interface, no ball, no aim line, one camera per landscape so the four line up: `times/<landscape>-<time>` | 7680x4320 drawn, halved to a **3840x2160 PNG master**; 2560 and 960 JPEGs |
-| `screens.mjs [screen…]` | **The 1.0 interface**: main menu, Play's steps, course of the week, challenges, Endless, saved courses, profile and locker, launch monitor, graphics, a round, the shot card, a putt being read (slope grid and heat map on until 13 November 2026, then the slope grid and the downhill markers, the owner asking for the break to show -- the heat map washed the markers out; since 8 November 2026 the ball is put on the green 4 m short of the pin rather than hit there, and it fails rather than saves if that is not green). Every capture marks the Swing Meter's first-swing coach as seen (capture.mjs, `fairway-coach-v1`), or it sat over every round picture; the range screen no longer presses Escape, which since the range controls stopped opening by themselves brought up the pause menu, the big map, pause, scorecard, a floodlit night, Haunted Hollow, the driving range, the course studio: `screens/<name>` | a 1920x1080 page at density 2, so the interface is laid out as on a 1080p screen and drawn at **3840x2160 (PNG master)**; 2560 and 960 JPEGs |
+| `media-set.mjs` | **The one table of what the website set shows** (18 December 2026, the 4K retake from 0.9.29): for each of the fifteen landscapes its own seed, hole, view and a runner-up (`LANDSCAPES`); the named views (`VIEWS`: `behind`, `behind-low`, `side-l`, `side-r`, `tee`, `tee-high`, `wide-l`, `wide-r`); the seeds tried for each (`CANDIDATE_SEEDS`); the four times (`TIMES`); and the course each round screen shows (`SCREEN_COURSES`). Imports nothing that runs: `times.mjs`, `screens.mjs` and `angles.mjs` read it (and `clips.mjs` can) | -- |
+| `times.mjs [landscape…]` | Every landscape (the fifteen US golf landscapes) at **morning, noon, golden hour and floodlit night**, no interface, no ball, no aim line, no green-reading grid, one camera per landscape so the four line up: `times/<landscape>-<time>`. **Since 18 December 2026 each landscape has its own seed, hole and kind of view** from `media-set.mjs` (the owner: "I dont want the same seed for each biome. Lets show varied landscapes."); until then all fifteen were seed FAIRWAY from 80 m behind hole 1's green. Ultra checked in the page before every picture (`assertUltra`) | 7680x4320 drawn, halved to a **3840x2160 PNG master**; 3840 (`-3840.jpg`), 2560 (`.jpg`) and 960 (`-thumb.jpg`) JPEGs |
+| `screens.mjs [screen…]` | **The 1.0 interface**: main menu, Play's steps, course of the week, challenges, Endless, saved courses, profile and locker, launch monitor, graphics, a round, the shot card, a putt being read (slope grid and heat map on until 13 November 2026, then the slope grid and the downhill markers, the owner asking for the break to show -- the heat map washed the markers out; since 8 November 2026 the ball is put on the green 4 m short of the pin rather than hit there, and it fails rather than saves if that is not green). Every capture marks the Swing Meter's first-swing coach as seen (capture.mjs, `fairway-coach-v1`), or it sat over every round picture; the range screen no longer presses Escape, which since the range controls stopped opening by themselves brought up the pause menu, the big map, pause, scorecard, a floodlit night, the driving range, the course studio; since 18 December 2026 also `draw-layout` (the course-drawing screen with an S drawn), `hole-intro` (a hole's introduction held a fifth of the way through its sweep, the card fully in: the one screen with introductions on), `flyover` (the Hole flyover held 40% through its sweep) and three feature stills of the shot's moments with the interface hidden, fired through `lab.moment` on the stepped clock: `moment-splash` (0.35 s after a ball lands in water), `moment-sand` (0.35 s into a bunker shot's fan of sand) and `moment-divot` (0.2 s after an iron's divot), on Southern Pines (seed WIREGRASS, hole 1: water, a greenside bunker and fairway), the camera a few metres from the spot looking toward the green; the times were chosen from `MOMENT_PROBE=0.08,0.15,...` (small pictures at each time instead of the still, `screens/probe/`). The putting screen now presses the slope grid and the downhill markers only when they are off: they are on from the first round since the 1.0 work, and pressed blindly the two toggles turned them both off. The round screens each show a different landscape (`media-set.mjs` `SCREEN_COURSES`; one desert course, seed MESA, until 18 December 2026), and every screen is checked to be drawn on Ultra at full resolution before it is saved (`assertUltra`; it had no check before): `screens/<name>` | a 1920x1080 page at density 2, so the interface is laid out as on a 1080p screen and drawn at **3840x2160 (PNG master)**; 3840, 2560 and 960 JPEGs |
 | `builder-site.mjs [--draft <file>]` | **The Course Builder for the website** (13 November 2026): the trace step of the real-course draft (bench/courses/worthington-builder.fairway-draft) with the Select tool in hand, so the surface preview the guide's own trace picture shows (brush on semi-rough) stays shut -- the owner asked for the website's picture without it: `screens/course-builder` | as `screens.mjs`: a 1920x1080 page at density 2, **3840x2160 PNG master**; 2560 and 960 JPEGs |
-| `clips.mjs [clip…]` | Camera flights over eight of the fifteen landscapes on seed FAIRWAY (8 November 2026; `season` plays a clip in that season), a tee shot, a floodlit night, and a drive **with the round screen on**: `video/<name>.webm` + `.jpg` poster, `video/master/<name>.mp4` | **3840x2160 at 60 fps, recorded frame by frame**: an 80 Mbit/s H.264 MP4 master (for editing) and a 1920x1080, 8 Mbit/s VP9 WebM for the website |
+| `clips.mjs <name>` (one a command) / `--preview` / `--list` / `--probe <file…>` / `--bitrates` then `--compare` / `--landscapes [name…] [--when <time>] [--hole <n>]` | **The website's clips from the released game** (rewritten 18 December 2026 for the 0.9.29 retake; details under *The clips since 18 December 2026* below). Nine feature clips: what 1.0 gained (`hole-introduction`, `hole-flyover`, `bunker-shot`, `water-splash`, `iron-divot`, `putt-drops`) and the three old feature clips retaken on seed FAIRWAY hole 2 (`desert-mountain-tee-shot`, `night-floodlit`, `round-screen-drive`); and with `--landscapes` one 9 s flight for each landscape `media-set.mjs` has picked, on that landscape's own seed (all fifteen when none is named). Writes `video/master/<name>.mp4`, `video/<name>-4k.webm`, `video/<name>.webm`, the posters `video/<name>-4k.jpg` and `.jpg`, and `video/<name>.json` (what was recorded, the shot struck, and every file read back). The 0.9.8 site's eight keyed flights on seed FAIRWAY are gone (their keys were for ground that has since moved) | **3840x2160 at 60 fps, recorded frame by frame**: an 80 Mbit/s H.264 MP4 master (for editing), a **3840x2160 VP9 WebM asked for at 24 Mbit/s** (`WEB4K` in record.mjs; the set measured 24.1 to 27.3 Mbit/s, the encoder's variable rate running a little over) and a 1920x1080 VP9 WebM at 8 Mbit/s for the website; posters 3840 and 1920 wide |
+| `gifs.mjs <clip> <start s> <length s> [--width 800] [--fps 20] [--out f.gif] [--dither 10] [--keep 6] [--looks 3] [--crop x,y,w,h]` | **A short looping gif from a clip** (18 December 2026), best from the master MP4, with no ffmpeg: the frames decoded with WebCodecs in a browser, one palette of 255 colours for the whole gif (median cut over every frame, so nothing flickers), an 8x8 ordered dither (`--dither`, its strength), pixels within `--keep` of what the gif already shows left transparent; `--looks n` writes n frames as the gif shows them, as JPEGs beside it; `--crop` takes part of the clip, in its own pixels, before scaling. `--fps` must divide the clip's 60 | 800 wide and 20 fps by default; processor only, no graphics card or card lock |
 | `gallery.mjs`, `features.mjs` | The 0.x website's pictures (two times of day per landscape; the old interface's feature shots) | 3840x2160 drawn, 2560 JPEG; kept for reference, superseded by `times.mjs` and `screens.mjs` |
-| `angles.mjs <biome> <seed> [holes]` | Small test pictures of one landscape from twelve views per hole, and a contact sheet: for **choosing a camera** before a 4K set | 1280x720, about a second a view |
+| `angles.mjs <biome> <seed[,seed…]> [holes\|auto] [--views a,b] [--when noon]`; `… <hole> --cam '<json>' --tag t`; `--scout <landscape…>` | Small test pictures for **choosing a camera** before a 4K set (rewritten 18 December 2026 for the retake): every `media-set.mjs` view of each hole (1-based) of each seed, a contact sheet a seed (`angles/<biome>/<seed>.jpg`, 4 across, 1600 px). `auto` (the default) asks the generator in Node for the three holes with the most golf round the green (water within 45 m of the pin first, then greenside bunkers) and prints every hole's reading. `--cam` takes one custom pose to nudge a pick. `--scout` writes the scout sheet of `media-set.mjs`'s picks: the chosen view at the four times and the runner-up at noon (`scout/<landscape>.jpg`). About 3.5 minutes a landscape for three seeds | 1280x720 at density 1, 640-wide JPEGs, about a second a view |
 | `showcase.mjs <biome> <seed> [holes]` | **A landscape's showcase for the owner** (built for Lakeshore Dunes, 23 October 2026): three views per hole at noon and golden hour, the beach and the water if it has a sea, a close look at open sand away from play, two overviews, plus its `times.mjs` stills, the Blender contact sheets and a notes fragment (`bench/shots/showcase/<biome>/notes.html`) when they exist; lists every page error and `console.error` seen while it ran. One self-contained page, `docs/reports/<biome>-showcase.html` (local, never committed) | 1600x900 at density 1; about a minute |
 | `biome-shots.mjs take [biome…] [--views a,b] [--label r1]` / `encode [--from r1]` | **The landscape pictures the game carries** (the 1.0 polish): candidate views of each landscape at Ultra, 3840x2160 PNG masters in `bench/shots/biome-shots/<label>/<biome>/`; `encode` turns the picks (`PICKS` in the script) into `src/shots/<biome>-<n>.webp` at 960 wide and checks the 3 MB budget. About 10 minutes a landscape to take | 3840x2160 masters, 960 WebP in the game |
 | `ui-polish-showcase.mjs [--before before] [--after final]` | The 1.0 polish's showcase for the owner (`docs/reports/ui-polish-showcase.html`, local): every screen the interface audit walked, before and after at a phone, a laptop and 4K, the press counts and the motion checks. Reads the audit's pictures; no capture of its own | -- |
@@ -69,7 +74,12 @@ tables, for `landscape-models.mjs`. Rebuild it after any change to the game.
 `capture.mjs` is what they share (the browser, the game on Ultra with automatic
 resolution off, the capture golfers, `saveStill`, `hourFor`, `gpuGate`);
 `record.mjs` is the frame-by-frame recorder; `mux.mjs` writes the MP4 and WebM
-files (tested in `tests/capture-mux.test.mjs`).
+files (its writers tested in `tests/capture-mux.test.mjs`) and, since 18
+December 2026, reads them back (`probe`, `readMp4`, `readWebm`: the size,
+frame rate and every frame counted from the file itself, a VP9 file's size
+from its first key frame's own header; no Node test yet), which stands in
+for the ffprobe this machine does not have (`clips.mjs --probe`, and
+`gifs.mjs` finds its frames with it).
 
 ## How each is made at its best
 
@@ -99,6 +109,12 @@ stepped:
   encoders, no HEVC).
 - A clip with the interface (`recordPage`) photographs the whole page each frame
   instead, as a full-quality JPEG; about seven times slower.
+- Since 18 December 2026 there are three outputs, not two: the master, a
+  3840x2160 VP9 copy for the web (`WEB4K`, VP9 level 5.1, the level that
+  holds 3840x2160 at 60 frames a second) and the 1920x1080 one (`WEB`).
+- Before a canvas clip's first recorded frame, `recordCanvas` steps the clock,
+  unrecorded, until a frame drawn on it shows something (at least two
+  frames, at most 30), and refuses if the canvas stays black (*Traps*).
 - `mux.mjs` wraps the encoded frames: the MP4 with its index first ("fast
   start"), the WebM with cues. Every file is then opened in a `<video>` and must
   decode to its size and length, or the run fails.
@@ -115,6 +131,132 @@ Night is 10 PM with the floodlights on.
 - `sunset` (the sun on the horizon, 7:30 PM), `twilight` (3.5 degrees under)
   and `late-twilight` (5 degrees under) put the sun at true heights, with the
   night half's own pace (3 December 2026, the dusk trial).
+
+### The clips since 18 December 2026 (`clips.mjs`)
+
+Besides a launch struck from the tee (`shot`: the tee shot, and the
+round-screen drive recorded whole-page), the kinds of clip are these:
+
+- **Real shots** (`play`: `bunker-shot`, `water-splash`, `iron-divot`,
+  `putt-drops`, all on Redwood Coast, seed overhaul, hole 1). The lie is
+  found in Node from the generator: the greenside bunker nearest the pin
+  with sand 1.5 m round; a pond in play, the spot a quarter of its radius
+  from its middle toward the tee, struck from fairway (else semi-rough, else
+  rough) 60 to 85 m short of it with no tree's crown within 3 m of the line;
+  fairway 120 to 155 m from the pin; green 5 m from the pin with green 0.75 m
+  round, the lowest such, so the putt is uphill. The ball is put there with
+  `__play`, the club chosen in the bag, the aim clicked on the corner map,
+  and the shot struck through `__takeShot` (a launch monitor's door). The
+  launch is **found first** on Low pages of the recording page's size and
+  density (1920x1080 at density 2), **each try the first stroke on a fresh
+  page**; the 4K page then strikes exactly that launch and stops if its
+  result ends more than 0.2 m from the search's, is struck with another club,
+  or no longer does what the clip is for (holed, on the green, in the water).
+- **The player camera is set as a player may set it** (Camera settings'
+  height, distance and side offset, written into `__view.config` after
+  `lab.view('player')`): the default rig is 9 m up and 23 m back, where a
+  bunker's fan of sand is a speck. `bunker-shot` 5 m back and 1.9 m up;
+  `iron-divot` 4 m back, 1.4 m up and 1.6 m to the side (a three-quarter view
+  of the divot); `water-splash` 7 m back and 2.6 m up. The game's own shot
+  cameras do the rest. The green's slope grid is off in every clip without
+  the interface.
+- **The hole introduction** (`hole-introduction`: Desert Mountain, seed
+  CANYON, hole 1, morning) is recorded whole-page (the card is interface),
+  with the introduction switched on (`openGame({holeIntro: true})`): the
+  round's first introduction runs out on the real clock, then a fresh one is
+  started on the stepped clock (`lab.intro({at: 0})`, then
+  `lab.intro(null)`), its card animating in; the clip runs the sweep, 1 s of
+  settling and 1.5 s of the address view. Its poster is a frame of the
+  master a third into the sweep (decoded as `gifs.mjs` decodes).
+- **The Flyover** (`hole-flyover`: California Coast, seed BLUFF, hole 5,
+  afternoon) is started as a player starts it (T, then the Tools tab's Hole
+  flyover) in the same task as the stepped clock, and recorded from the
+  canvas: its sweep and the flight back to the ball.
+- **The hole's sweep held frame by frame** (`sweep`: `night-floodlit` and
+  the fifteen landscape flights): `lab.flyover({at})` sets the Flyover's pose
+  for each frame, gently eased at both ends and stretched to the clip's
+  length. It is the path the game itself flies, clear of the ground and the
+  treetops, so no camera keys need fitting to new ground. All fifteen
+  flights are this one kind of move, tee to green; `media-set.mjs`'s picked
+  `view` is not used for them.
+- **Timers and CSS animations follow the stepped clock** in every clip
+  (`clockEverything` in clips.mjs: moments.mjs `virtualTimers` and intro.mjs
+  `cardOnClock` together, for every animation on the page), or a card,
+  banner or next tee timed by `setTimeout` comes many frames early. The real
+  `setTimeout` is kept as `window.__realSetTimeout`.
+- The lab's course has a 4 mph wind unless handed one: clips pass `wind: 0`
+  and `lab.weather('steady')`.
+
+**A flight's light and hole.** `lightFor` in clips.mjs: Classic Parkland
+autumn at golden hour; mornings for Southern Pines, Desert Mountain and
+Northern Woods; noon for Hawaiian Resort, California Coast, Redwood Coast,
+Pacific Northwest and Mountain; afternoon for Florida Palms, Seaside Links,
+Badlands, Desert Resort and Lowcountry Gulf; golden hour for Prairie Sand
+Hills. No dawn flight is left. A flight on another hole than its picture's
+is `flightHole` (Lowcountry Gulf and Mountain, both hole 4); `media-set.mjs`
+is unchanged. `--landscapes <name> --when <time> --hole <n> --preview` tries
+a flight in another light or on another hole before those two are changed
+(the name gains `-h<n>`).
+
+**Four flights were retaken the same evening** (18 December 2026, the
+session's look at the contact sheets: not good enough for a site that must
+show the game at its best). Each candidate was previewed and its frames
+looked at before the 4K take; the old takes are in `video/set-aside/`, none
+deleted:
+
+- `desert-resort-golden` became `desert-resort-afternoon` (MIRAGE hole 4):
+  the low sun left the sand dark grey under long shadows. Noon was as bright
+  but flatter. The far hills' dark specks are the game's scrub on the slopes
+  and stay at every time of day.
+- `pacific-northwest-dawn` became `pacific-northwest-noon` (CEDAR hole 8): the
+  dawn mist was a murky grey with nothing to see; afternoon was the same as
+  noon, a little darker under the firs. The Pacific Northwest no longer keeps
+  the 0.9.8 site's mist.
+- `lowcountry-gulf-golden` became `lowcountry-gulf-afternoon`, on MARSH hole
+  4, not the picture's hole 5: golden hour was dark, and hole 5's sweep skims
+  a live oak's crown at about 3 s (a third of the frame). All nine holes were
+  previewed at afternoon: hole 4 shows the tidal creek, live oaks and three
+  bunkers with the camera clear of every crown (holes 3 and 6 the
+  runners-up).
+- `mountain-morning` became `mountain-noon`, on ASPEN hole 4, not the
+  picture's hole 8 (it was taken at dawn first, the mist hiding the peaks).
+  Morning was hazy, but hole 8's sweep also looks down at the ground, the
+  peaks a strip at the top edge at every time of day. Holes 1 to 6 were
+  previewed at noon: hole 4 keeps the grey peaks across the top of the frame
+  all the way down to a pond beside the green (hole 1's granite walls the
+  runner-up). The far peaks stay a little hazy: the landscape's own distance
+  haze.
+
+**The set taken 18 December 2026** (`bench/shots/media-10/video/`, the
+capture build of 85ac3070): the nine feature clips (`hole-introduction`
+8.2 s; `hole-flyover` 7.2 s, Seaside Links' MARRAM hole 1 tried first and
+set aside, being that landscape's flight's hole; `desert-mountain-tee-shot`
+8.5 s, since at the old 7 s the ball had only just landed; `night-floodlit`
+now the hole's sweep under the lights, the old arc looking through a tree;
+`round-screen-drive` 15 s, the shot card up from about 13 s) and the
+fifteen flights, `<landscape>-<time>`, 9 s each. The old names' `-us`
+suffix is gone. Gifs (`gifs/`, all 800x450 at 20 fps): `bunker-shot` (0.3
+to 3.8 s, 4.2 MB), `hole-introduction` (0 to 3.5 s, 6.3 MB), `water-splash`
+(2.9 to 6.3 s, a 1920x1080 part of the master round the splash, 6.9 MB),
+`putt-drops` (1.95 to 5.35 s, a 1600x900 part round the cup, 1.6 MB).
+`motion.mjs` on the first set's 1080p copies (rows 40-230 / the horizon band
+74-130, sideways): 0.004 to 0.010 px on twelve flights; over the 0.012 line
+Southern Pines 0.014 / 0.020, Seaside Links 0.015 / 0.013 and the night
+flight 0.013 / 0.015 (the worst frames 0.05 to 0.08, no single jump). The
+four retakes are not yet measured.
+
+**The 4K web copy's bitrate** (`clips.mjs --bitrates`, then `--compare`):
+one 4 s canvas clip low over Redwood Coast's first hole (its pond, the
+fairway grass, a tree passing close) was encoded into the master and three
+4K VP9 copies, compared against the master at frames 40, 120 and 200 (PSNR,
+and full-size crops side by side). Asked 16, 24 and 32 Mbit/s, they measured
+16.5, 24.4 and 32.3 Mbit/s (2.0, 2.9 and 3.9 MB a second) and 31.5 to 37.5,
+32.3 to 39.4 and 32.9 to 40.8 dB. Water and the fountain look the same in
+all three; the fine see-through dither on a near tree softens most at 16.
+**24 was picked** (PLACED): it keeps 0.8 to 1.9 dB of the 1.4 to 3.3 dB that
+32 adds over 16, for three quarters of 32's bytes. `WEB4K_MBIT=32` in the
+environment records at another rate. The figures are in RESEARCH.md, *The
+website's media retaken at 4K*.
 
 ## GPU batches
 
@@ -135,6 +277,20 @@ games; otherwise no limit*):
 - Measured 18 October 2026 on the RTX 4090, card otherwise idle: a landscape at
   four times, about 70 s; a screen, about 15 s; a 9-second canvas clip, about
   35 s; the 15-second interface clip, about 4 minutes.
+- Measured again 18 December 2026 (0.9.29, the card shared through the lock
+  with another helper's 4K clips): two landscapes at four times, 220-240 s a
+  batch once the card was ours (about 2 minutes a landscape with the course
+  grown; the pictures alone about 40 s); all fifteen, 36 minutes wall clock
+  of which the first batch waited about 5 minutes on the lock. Four screens,
+  70-160 s a batch (the menu screens about 18 s each, a round screen about
+  40 s); all 28, about 20 minutes. The scout: about 3.5 minutes a landscape
+  for three seeds (72 small pictures), the four-times check about a minute.
+  Clips the same day, the card shared with the stills: about 1.0 to 1.5
+  minutes for a 6 to 12 s canvas clip with its three files (a real shot's
+  search included), 3.1 minutes for the 8 s introduction and 5.3 for the 15 s
+  round screen (whole-page clips). `--preview` (1280x720, 30 fps, one WebM
+  under `video/preview/`) takes about a minute: look at it before the 4K
+  take.
 
 ## Picking and checking
 
@@ -142,6 +298,20 @@ games; otherwise no limit*):
   filling the Midwest frame, a palm crowding the Island one and a Giant Redwood
   tee looking at a hillside; twelve small views per hole and a contact sheet
   found clean ones in a minute each.
+- **The 4K retake from 0.9.29 (18 December 2026) scouted every landscape**:
+  three seeds each (`media-set.mjs` `CANDIDATE_SEEDS`), the generator's
+  three best holes for each seed (`auto`), all eight views of each: 72
+  small pictures a landscape, about 3.5 minutes, one contact sheet a seed.
+  A pick shows golf (a green with its flag, fairway, a bunker or water where
+  the landscape has them), nothing in front of the subject, no glitch, and
+  is then checked at the four times (`angles.mjs --scout`, the sheet under
+  `scout/`) before the 4K run. What was turned down, and why, is in the
+  `why` beside each pick.
+- **A see-through tree is a glitch in a still.** The game makes a crown or
+  trunk near the camera see-through with a dither (so a player's view is
+  never blocked); in a still it reads as a checkered smear. A view with one
+  (the `side-l`/`side-r` views often stand in a crown) is turned down, or
+  moved.
 - **Look at the contact sheet** of every set before using it, and at a few frames
   of every clip (`frame-grab.mjs`), and measure every flyover (`motion.mjs`):
   a camera can look fine in one still and shake in motion -- the interface clip once ended before the
@@ -156,9 +326,12 @@ do the next retake:
    the contact sheets and a few frames of each clip.
 2. **In `../fairway-website`, on a branch of its own**: copy the chosen files
    into `site/media/` under new names -- the 1.0 set lives in `landscapes/`
-   (from `times/`), `screens/` (from `screens/`, the `.jpg` and `-thumb.jpg`)
-   and `clips/` (from `video/`, the `.webm` and `.jpg`; the MP4 masters stay
-   here). Name them in the pages: the front page's markup, and the lists in
+   (from `times/`), `screens/` (from `screens/`, the `.jpg` and `-thumb.jpg`;
+   since 18 December 2026 a full-size `-3840.jpg` beside them, for a page
+   that opens a picture at 4K)
+   and `clips/` (from `video/`, the `.webm` and `.jpg`; since 18 December
+   2026 also the 4K `-4k.webm` and `-4k.jpg`, and gifs from `gifs/`; the MP4
+   masters stay here). Name them in the pages: the front page's markup, and the lists in
    `media.html`'s script.
 3. `npm run site -- --game ../fairway/dist/index.html` there checks every file
    the pages name; look at it at desktop width and 390 px.
@@ -479,6 +652,37 @@ the menu leave it running, so smoke still runs the live pass and its fade.
   until `lab.intro(null)`; `lab.introState()` is `{state, t, seconds, card,
   fromBall, eye, look}` (eye and look in world metres, as last drawn).
 
+- **A second `lab.course` on a page with a round in play asks whether to
+  leave the round**, and that dialog holds every later call on the page:
+  the first scout run (18 December 2026) sat for five minutes on the
+  runner-up's seed. Open a fresh page for another seed (`angles.mjs` does);
+  `lab.hole` on the same course is fine.
+- **The green's reading grid is on by default** and is drawn on the green of
+  the hole in play: a still from 60 m beside the green showed its cyan mesh.
+  `hideBallAndAim` turns it off the way the Hole flyover does (the view's
+  `greenGrid`, `greenFlow`, `greenHeat` off, then `setGreenReading`); hiding it
+  with `setReadingHidden`, as a ball in flight does, left the mesh in the
+  pictures (18 December 2026).
+- **The stepped clock's first `advance` can step nothing.** The game's frame
+  callback asked for before `__vclock.start()` stays with the browser's real
+  `requestAnimationFrame` (`virtualClock` queues only what is asked for once
+  it is on), so a single synchronous run of `advance()` straight after
+  `start()` finds an empty queue: the first 4K stills of the splash and the
+  bunker's fan (18 December 2026) showed them at the instant of firing. It is
+  the clock hand-off, not the moment. `screens.mjs` fires one moment and
+  "runs it out" first, which lets the real frame through; letting one real
+  frame pass after `start()` would do the same.
+- **The Hole flyover puts up a toast** ("Hole flyover · Escape or Return to
+  ball ends it.") across the top of the picture; `screens.mjs flyover` hides
+  `#toast`.
+- **A tree beside the play camera is drawn see-through** (dithered), as in
+  the stills: the first `round` screen (Hawaiian Resort hole 7) had a ghost
+  palm across its top, and moved to Florida Palms hole 4.
+- **Captures from two helpers share the card through the lock**
+  (`bench/ab/gpu.lock`): a capture waits, without a word, while another
+  process's capture holds it (a 4K clip, many minutes). `gpu-gate.mjs` then
+  says "another graphics job is on the card"; that is not a game, and the
+  capture is right to wait rather than stop.
 - **Never build a camera path from what `lab.camera` returns** (found 19 October
   2026, after the owner saw every website flyover shake). It returns the pose
   rounded to 0.1 m and 0.1 degree, for reading; the flyovers were built from
@@ -487,7 +691,8 @@ the menu leave it running, so smoke still runs the live pass and its fade.
   clip since the first set (the 0.x live recordings too). `clips.mjs` now places
   each keyed pose with `lab.camera` and reads the exact pose back from the
   camera (`__view.targetPos`, `freeYaw`, `freePitch`), smooths every channel,
-  and interpolates frames on a Catmull-Rom curve. Measured on the frames
+  and interpolates frames on a Catmull-Rom curve (since 18 December 2026 only
+  the bitrate sample is keyed; the flights hold the game's own sweep). Measured on the frames
   themselves (the distant horizon's frame-to-frame shift against its own
   running average): links-golden's sideways jitter fell from 0.055 to 0.007 px
   and its up-and-down from 0.032 to 0.003 px at 480 wide (`motion.mjs`); all
@@ -495,6 +700,43 @@ the menu leave it running, so smoke still runs the live pass and its fade.
   tree passes close to the lens -- real motion) against 0.03-0.24 before.
   Giant Redwood was also re-routed: its old route flew through a fir's crown
   half a second in, which `motion.mjs --worst` showed as one big jump.
+
+- **Black first frames** (found 18 December 2026 by decoding the first
+  frames of every clip): the night flight, a landscape flight, the iron and
+  the putt began with one to four black frames (not every clip: the bunker,
+  the tee shot and a second landscape did not). The game's next frame was
+  still waiting on the real clock when the stepped one took over.
+  `recordCanvas` now steps the clock, unrecorded, until a frame shows
+  something. Look at frame 0 of a clip, not 0.02 s in (that is frame 1). A
+  3 px "jump" in `motion.mjs`'s first eight frames was these black frames,
+  not the camera: `--worst` shows it at once.
+- **A search on a smaller page aims differently**: the aim is a click on the
+  corner map, and the map's size sets where it lands (a 1280x720 search aimed
+  0.7 m off the 4K page's at 140 m; at 640x360 the corner map is not shown at
+  all). The search pages are the recording page's size and density, on Low.
+- **A shot that ends near the search's can still miss**: a putt 7 cm from
+  the cup passed the 0.2 m test unholed. The 4K page's shot must also pass
+  the clip's own test (holed, on the green, in the water).
+- **A page whose timers follow the stepped clock hung `record.mjs`** at its
+  first frames: the encoder's wait for its queue used `setTimeout`, which
+  then fires only when the clock is stepped, and nothing steps it while a
+  frame is encoded. `record.mjs` now waits on `window.__realSetTimeout` when
+  a page keeps one (clips.mjs does).
+- **The same launch struck twice on one page lands in different places** (6
+  m apart, with no wind and the weather off): what an earlier stroke leaves
+  on the hole moves the next. Every search try is on a fresh page.
+- **`__play` picks the club for the lie** (it sets the turn up): a 9 iron
+  chosen before it was struck as the driver. Choose the club after it; the
+  club change then puts the aim back on the hole's line (`followClub`), so
+  aim after that, on the corner map.
+- **The putt camera is followed by the hole's summary flight 1.2 s after the
+  drop**: `putt-drops` ends before it.
+- **The TV shot camera on Redwood Coast's first tee looked up at the
+  treetops** through the whole flight to the pond, and the follow camera
+  from the tee watched the landing 60 m off through trees: the splash is
+  struck from 60 m short of the water instead.
+- **No ffmpeg or ffprobe on this machine**: files are proved with `clips.mjs
+  --probe` (mux.mjs `probe`) and by playing them in a `<video>`.
 
 - **The capture golfers must be stored in the profile store's current format**
   (version 3). An older one is upgraded on load, and the upgrade announces "New:
