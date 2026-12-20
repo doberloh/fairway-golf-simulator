@@ -2665,3 +2665,64 @@ owner's word; the unused hole-name word lists are still in the code.
 Nobody has played piece 6, drawn a course by hand or played a drawn course.
 TODO, *Play the current build by hand*.
 
+## Addendum, 19 December 2026: v0.9.30
+
+**v0.9.30** is published at the owner's request ("I'm cool with the answers
+you are defaulting to in the work doc. When everything clears please build
+and push a new patch version and release to GitHub and the live website
+demo."; "a new patch version" read as 0.9.30), as "Fairway 0.9.30 (beta)",
+tag `v0.9.30`, not a pre-release, the same six files, notes in
+`docs/releases/v0.9.30.md`. **It is released from `main`, after the merge
+of `pond-sharp-points` into `main`** (`--no-ff`, the merge commit is the one
+the tag `v0.9.30` sits on, the branch kept). The website's demo is
+redeployed from the same release, at the owner's word above. Content over
+0.9.29, a hot fix for ponds: the saw teeth along a pond's waterline gone
+(the water's sheet drawn 0.1 m above its level); rounded pond forms with no
+bend tighter than 2.05 m and a bank sloping into the water; the bands round
+a pond (the bank, the brown soil, the semi-rough brought round the shore,
+the ground kept clear of tall grass and sand) measured from the shore, so
+they no longer come to a point past a pond's ends (98 of 102 ponds on 31
+courses pointed before, 4 after); 7 of 21 narrow ponds lying across their
+hole shorter and wider; a cart path no longer joined under a clubhouse
+(Mountain, one seed, facilities on). **Generator 150 to 151**: every
+landscape's ponds moved, so a seed or course code gives slightly different
+water than in 0.9.29, and a round saved on an older version shows the
+version notice and is rebuilt with the new water. **Schema 54 and built 3
+unchanged**: settings, profiles and builder drafts carry over, and a Course
+Builder file plays as before. Online play code (`relay/`, `src/online/`) is
+unchanged from 0.9.29, so the relay needs no redeploy; the build stamp keeps
+two versions apart online and in a friend's challenge, so everyone in a room
+needs 0.9.30. **Still one offline file**, no request of its own (every
+smoke journey checks; the one connection is Play online's relay, in a
+room). The game's page is 61,182,882 bytes against 0.9.29's 61,147,641;
+the builder's 56,629,660 against 56,617,070; the Builder guide
+2,239,390, unchanged. No dependency changed.
+
+The owner's three answers taken as given ("I'm cool with the answers you
+are defaulting to"): the Challenge Course's ponds are left out of the
+narrow-pond reshape so *Over the water* keeps its hole (the seed not
+moved); narrow ponds stay as built, 7 of 21 reshaped, no further round now;
+2 to 6% slower on a pond's bank is accepted.
+
+Frame rate, four rounds, best load, Classic Parkland seed FAIRWAY, against
+the build before the band change (04f3f91a): level from the tees; standing on a
+pond's bank 2 to 6% slower on this PC (Medium 5.6%, Ultra 4.3%, High
+2.2%, Low 2.5%). Phone and the other landscapes were not measured after
+the fix (RESEARCH.md, *The land round a pond, and narrow ponds*).
+
+Checked, on 19 December 2026, on the branch's tip before the version number
+was raised (12e1edb3): the whole Node suite, 2,687 tests, 0 failing; the
+game's smoke journeys, 62 of 62; bench invariants zero; the fingerprints
+moved on all 15 landscapes, as generator 151 says. The documents of this
+release were written while the frame measurement ran. The release build is
+made from the merge commit after `main`'s tree is checked equal to the
+tested one, and a short set of journeys is run on it before it is
+published.
+
+**Not run or not seen:** nobody has played the new ponds or seen them in
+the game; they were looked at in pictures on Ultra and Low (Phone in the
+first step), none on Medium or High, with a ball at the water's edge or
+where a creek ends in a pond. The website's pond pictures still show the
+old shapes until retaken. Still open from 0.9.29: nobody has played piece 5
+or piece 6 in a round. TODO, *Play the current build by hand*.
+

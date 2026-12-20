@@ -35928,8 +35928,16 @@ The mean of the three spots: Medium +1.9%, Ultra +1.9%, High +0.6%, Low 0.0%.
 So level from the tees (within the 2% a run scatters) and 2 to 6% slower
 standing on a pond's bank, 0.01 to 0.07 ms a frame on this card: reported as
 that, not as level. Phone was not measured again (level before the read
-became `textureLod`, which only removes work). Not measured: any other
-landscape, the phone profile, a real phone.
+became `textureLod`, which only removes work). **The two heaviest landscapes
+from their tees** (the same evening, 10:09 to 10:23 pm, four rounds, tee1 /
+tee5 / tee9; bench/shots/pond-points/v8/frames.log): Redwood Coast seed
+`overhaul`, Ultra +0.9 / -1.4 / +0.5% (mean 0.0%) and Medium +1.9 / -2.3 /
+-0.4% (mean -0.7%); Pacific Northwest seed PROFILE, Ultra -0.9 / -0.5 /
++0.2% (mean +0.2%): level. Not measured: the other landscapes, the phone
+profile, a real phone. The owner accepted the bank
+spot's cost as it stands (19 December 2026, of the work page's defaults:
+"I'm cool with the answers you are defaulting to in the work doc"); released
+in 0.9.30.
 
 **What the session's review added** (19 December 2026). A built course
 cannot reach any of this: a built hole has `ponds: []` (built-world.js), its
@@ -35964,7 +35972,11 @@ every 5 yards) refused them all, leaving 1 of the 7 reshaped ponds and
 failing EGRET hole 5's test; no guard separated them. Of CHALLENGE-1 to -40
 at this build, 4, 5, 7, 11, 16, 17, 21, 22, 23, 28, 29 and 37 host every
 course challenge with the reshape on (13 does not, hence its exemption).
-Whether to move the seed instead is the owner's question (TODO.md). (2) A path
+Whether to move the seed instead was the owner's question; the owner took
+the default, the seed kept and the exemption kept (19 December 2026: "I'm
+cool with the answers you are defaulting to in the work doc"; DONE.md, *The
+Challenge Course's ponds are left out of the narrow-pond reshape, by its
+seed*; released in 0.9.30). (2) A path
 under Mountain PA-3's clubhouse, from the measure: the shelf moved the
 clubhouse 6 m and turned it 5 degrees; the network's last `stitch` joined
 the clubhouse's own path (apart from the rest at HEAD too) at its nearest

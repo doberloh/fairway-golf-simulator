@@ -169,13 +169,18 @@ slightly less or differently placed water." In the same message: "I'm
 noticing that we now have pointed edges in the land around the edge of the
 ponds as well ... Does this have a chance to happen on all landscape?" (it
 did: 98 of 102 ponds on 31 courses, every landscape). Built, still
-generator 151 (unreleased): the strength stays 0.5 (mild); every band round
-a pond is measured from the shore along the pond's own angle, so no band's
-edge bends tighter than 2.05 m (4 ponds of 102 keep the old measure); a
-narrow pond lying across its hole is made shorter and wider (*A pond's
-form*, below), except on the Challenge Course, whose ponds stay mild so
-*Over the water* keeps its hole (course.js, by `CHALLENGE_SEED`; PLACED,
-built first, the owner's question in TODO.md). Not seen by the owner yet.
+generator 151, released in 0.9.30 (19 December 2026): the strength stays
+0.5 (mild); every band round a pond is measured from the shore along the
+pond's own angle, so no band's edge bends tighter than 2.05 m (4 ponds of
+102 keep the old measure); a narrow pond lying across its hole is made
+shorter and wider (*A pond's form*, below), except on the Challenge Course,
+whose ponds stay mild so *Over the water* keeps its hole (course.js, by
+`CHALLENGE_SEED`). **The owner's word on the three questions left (19
+December, chat): "I'm cool with the answers you are defaulting to in the
+work doc."** So: the Challenge Course's ponds stay out of the narrow-pond
+reshape and its seed is not moved; narrow ponds stay as built, 7 of 21
+reshaped, with no further round now; standing on a pond's bank 2 to 6%
+slower (TODO.md, *Known wrong*) is accepted. Nobody has seen it in the game.
 
 **The drawing screen (11 December).** Four answers, each built first on the
 session's recommendation and then kept. Which way first: "A: One line for
