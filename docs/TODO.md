@@ -382,6 +382,61 @@ piece 6)*.)
 
 ## Known wrong
 
+- [ ] **One pond's bands still come to points, and a pond's bank costs
+  frames** (generator 151, released in 0.9.30, 19 December 2026; RESEARCH.md,
+  *The land round a pond, and narrow ponds*). Seed S2 hole 3 on `badlands`,
+  `hiresort`, `pacnw` and `northwoods` (4 ponds of 102 on 31 courses) keeps
+  the old band measure, so its bands still point. At the widest semi-rough
+  setting (15 m) the 48 m gate is short of the 53 m a band wants on one pond
+  (Desert Mountain S2 hole 2), so a band's far edge there falls back to the
+  old measure. The new band measure adds four table reads a pixel within 48
+  m of a pond to the ground shader; the four-round measurement (Classic
+  Parkland FAIRWAY, best load, 19 December) has it level from the tees and 2
+  to 6% slower standing on a pond's bank (pond8: Medium +5.6%, Ultra +4.3%,
+  High +2.2%, Low +2.5%; the mean of three spots +1.9% at most), which the
+  owner accepted ("I'm cool with the answers you are defaulting to in the
+  work doc", 19 December 2026); Phone not measured since the row read
+  became `textureLod`, and only the one landscape was measured, the short
+  form the owner asked for. A baked table is the way left to make the bank
+  spot level. **Accepted for now, not wrong:** 14 of 21 narrow ponds on
+  those courses are unchanged by the narrow-pond reshape (carries and ponds
+  along their hole are left alone, the rest refused) and the reshaped ends
+  reach 31% of the half-width, not the third aimed at; the owner took the
+  default of no further round now (same words). Not seen by the owner in
+  the game.
+- [ ] **On Phone, from high above, a pond's waterline still shows small
+  teeth** (found 19 December 2026 on the build released as 0.9.30; Prairie
+  seed BISON hole 7 from about 200 m up,
+  `docs/studies/pond-sharp-points/looks3/final-phone-bison7-corner.jpg`, the
+  lower left of the pond's end). Low, Medium, High and Ultra are smooth from
+  the same camera, and Phone is smooth close up and on Lowcountry EGRET
+  hole 5 from above. Not looked into; a guess: Phone draws the far ground
+  with coarser squares, which stand over the water sheet's 0.1 m lift
+  (renderer.js `POND_SHEET_LIFT`, the ground's LOD). Whether the released
+  0.9.29 showed worse from the same camera on Phone was not captured.
+- [ ] **A dotted upright rectangle stands round a tree close to the
+  camera** (found 19 December 2026 in a pond check picture; Lowcountry EGRET
+  hole 5, Low, `docs/studies/pond-sharp-points/looks3/new-low-egret5-bank.jpg`;
+  fainter on Ultra). The released 0.9.29 shows it from the same camera, so
+  it is older than the pond work. Not looked into beyond a guess: the tree's
+  far card drawn see-through while its near model is drawn solid
+  (instance-cull.js, the see-through copy of a far card).
+- [ ] **The new pond shapes and waterline are not seen in the game by a
+  person** (19 December 2026, branch `pond-sharp-points`, released in
+  0.9.30; outline.js
+  `pondForm`, course.js `POND_EDGE_SLOPE`, renderer.js `POND_SHEET_LIFT`
+  0.1 m). The owner signed off on the raised water from pictures taken at
+  0.2 m; it is 0.1 m since the bank slopes into the water. Checked in
+  captures on Ultra, Low and Phone on four courses; not pictured on Medium
+  or High, with a ball at the edge, or where a creek ends in a pond (a
+  fountain and stone edging on the new shapes pictured on Ultra only,
+  Redwood overhaul hole 1, looks3). To look: any pond from the
+  bank at walking height, a ball lying just off the water, and the corner
+  map beside the pond it shows.
+- [ ] **The website's pond pictures and clips show the old pond shapes**
+  (live since 19 December 2026). The new shapes are released in 0.9.30; a
+  retake waits on the owner.
+
 - [ ] **A tee can read ROUGH, with the ball speed cut 10%** (seen 19
   December 2026 while retaking the website's clips; not looked into). On
   California Coast seed BLUFF hole 5 and Hawaiian Resort seed LAGOON hole 8
@@ -608,11 +663,29 @@ here is a claim of support until it is done.
   course between putts. `phone-landscape` failed once in three: after Skip
   the game said the ball was in flight 30 s later (not found whether the
   tap missed).
-- [ ] **Play the current build by hand** (0.9.29, 18 December 2026). What
+- [ ] **Play the current build by hand** (0.9.30, 19 December 2026). What
   has been built and seen only in captures, measurements or smoke runs, and
   still exists in the game. The archive (14 December) and the 11 November
   one have each item's full list.
-  - **Release 0.9.29** (18 December 2026, from `main` after the merge of
+  - **Release 0.9.30** (19 December 2026, from `main` after the merge of
+    `pond-sharp-points`: the pond hot fix, generator 151). The whole suite
+    and the smoke journeys are in DISTRIBUTION_REVIEW's addendum. **Nobody
+    has played the new ponds or seen them in the game** (pictures were
+    looked at on Ultra and Low). To play, by hand:
+    - A few ponds from the bank at walking height, on two or three
+      landscapes: the waterline smooth, the shore rounded with no point or
+      square end, the bank sloping into the water, the brown soil and the
+      grass band round the shore not pointed past the pond's ends; the same
+      on Medium, High and Phone.
+    - A narrow pond lying across its hole made shorter and wider
+      (Lowcountry seed EGRET hole 5), and *Over the water* still on the
+      Challenge Course.
+    - A ball lying just off the water, a ball into a pond, a creek ending
+      in a pond, and the corner map beside a pond.
+    - A round saved in 0.9.29 showing the older-version notice and its
+      course rebuilt with the new ponds.
+    - Mountain with the facilities on: the cart path round the clubhouse.
+  - **From 0.9.29** (18 December 2026, from `main` after the merge of
     `fairway-1-0`: all of piece 5 of the 1.0 work, the shot's moments and
     hole introductions; hole names off the screen; the main menu's Full
     screen link). The whole suite and the smoke journeys on the release
@@ -919,8 +992,10 @@ here is a claim of support until it is done.
   developer panel; the saved-courses and scorecard screens are empty; the
   four flights retaken on 18 December and the seven clips retaken on 19
   December are not measured with `motion.mjs`. The owner reported sharp
-  points in the ponds in these pictures (19 December); a fix would leave
-  the live pictures showing the old ponds until retaken.
+  points in the ponds in these pictures (19 December); the fix is released
+  in 0.9.30 and the live pictures show the old ponds until retaken
+  (*Known wrong*, *The website's pond pictures and clips show the old pond
+  shapes*).
 
 ## Housekeeping
 

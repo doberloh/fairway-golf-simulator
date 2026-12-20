@@ -25,6 +25,86 @@ kept whole: *The open list before the 11 November 2026 prune* and *The open
 list before the 16 October prune*, each with a table of what became of every
 entry.
 
+## Release 0.9.30 (19 December 2026)
+
+The owner, 19 December 2026: "I'm cool with the answers you are defaulting
+to in the work doc. When everything clears please build and push a new
+patch version and release to GitHub and the live website demo." "A new
+patch version" was read as 0.9.30. `pond-sharp-points` was merged into
+`main` (`--no-ff`, the branch kept) and 0.9.30 released from `main`, a hot
+fix for ponds: the saw teeth along the waterline gone, rounded pond shapes
+with a bank sloping into the water, the ground round a pond no longer
+pointed past its ends (4 of 102 ponds still are), 7 of 21 narrow ponds
+across their hole shorter and wider, and a cart path no longer under a
+clubhouse. Generator 150 to 151 (every landscape's ponds moved; a round
+saved on an older version shows the version notice); schema 54 and built 3
+unchanged. Level from the tees, 2 to 6% slower standing on a pond's bank
+(accepted by the owner). The website's demo was redeployed from it. Notes
+in docs/releases/v0.9.30.md, checks in DISTRIBUTION_REVIEW's addendum.
+Nobody has played the new ponds or seen them in the game (TODO, *Play the
+current build by hand*). The release's line in TODO's *Play the current
+build by hand* replaced 0.9.29's, which was (its unplayed items carried
+into the new line):
+
+- **Release 0.9.29** (18 December 2026, from `main` after the merge of
+  `fairway-1-0`: all of piece 5 of the 1.0 work, the shot's moments and
+  hole introductions; hole names off the screen; the main menu's Full
+  screen link). The whole suite and the smoke journeys on the release
+  build are in DISTRIBUTION_REVIEW's addendum. **Nobody has played piece
+  5 in a round or watched its clips in motion** (stills were looked at;
+  the owner picked from the looks pages). To play, by hand:
+  - A round with the moments: a bunker shot, a ball into sand and into
+    water (the camera's hold on the splash), an iron's divot and its scar,
+    a hard approach's pitch mark, a ball hitting the flagstick, a putt
+    dropping with the camera coming in; the same on Low and Phone, in a
+    replay and in a shot watched online.
+  - Hole introductions: a new hole's sweep and card, skipped by a key, a
+    tap and a controller button, ended by a shot; the switch in Camera
+    settings off; the card without hole names on the iPhone, upright and
+    on its side.
+  - The main menu's pass, and Hole flyover on the Tools tab.
+  - The main menu's Full screen link with a controller's A button (seen
+    working by touch on the Android handheld; TODO.md, *The main menu's
+    Full screen link*).
+  - Known and left open at the owner's word: on the iPhone a nine-hole
+    course loads in 81 to 105 s ("A: Not now. Finish piece 5 and leave it
+    written down as open work"), and the pause of about 1.5 s between
+    holes is not timed ("Not now"); the unused hole-name word lists are
+    still in the code (TODO.md, *Fairway 1.0*, piece 5).
+
+## Most narrow ponds are still narrow, and one pond's bands still come to points (the part now done, 19 December 2026)
+
+(was: the same heading in TODO.md, *Known wrong*; what is still open stays
+there as *One pond's bands still come to points, and a pond's bank costs
+frames*.) The owner picked "C" (mild, narrow ponds shorter and wider). Built
+in generator 151 and released in 0.9.30: a narrow pond lying across its
+hole is made shorter and wider where that brings it no nearer a landing,
+the green or a tee and puts no more water on the fairway (Lowcountry EGRET
+hole 5: 2.8 to 1.7 times as long as wide, its end 2.3 to 4.6 m), 7 of 21
+narrow ponds on 31 courses; and the bands round every pond are measured
+from its shore, so 98 of 102 ponds no longer have bands coming to a point.
+The owner took the default of no further round on narrow ponds (19
+December 2026: "I'm cool with the answers you are defaulting to in the
+work doc"). Not seen in the game.
+
+## The Challenge Course's ponds are left out of the narrow-pond reshape, by its seed (decided 19 December 2026)
+
+(was: TODO.md, *Known wrong*, the same heading; branch `pond-sharp-points`,
+generator 151; RESEARCH.md, *The land round a pond, and narrow ponds*,
+*What the whole suite found after it*.) Made shorter and wider,
+CHALLENGE-13's 2nd hole's pond drew back from every line *Over the water*
+is played on and the challenge lost its only hole (tests/challenge-spots
+and challenge-virtual, four tests red). No rule on the lines kept that pond
+without refusing nearly every reshape (1 of 7 narrow ponds left), so
+course.js passes `narrow: false` for the seed `CHALLENGE_SEED` (built first,
+PLACED) and the four tests pass. **Decided by the owner**, 19 December
+2026, in chat, of the work page's defaults: "I'm cool with the answers you
+are defaulting to in the work doc." The Challenge Course's ponds stay mild
+and the seed is not moved. Not taken: moving the seed on (CHALLENGE-4, 5,
+7, 11, 16, 17, 21, 22, 23, 28, 29 or 37 host every challenge with the
+reshape on), leaving every pond beside a green mild, or changing the
+challenge's rule. Released in 0.9.30. Not seen in the game.
+
 ## Website media retaken at 4K (branch `website-media-4k`, merged 19 December 2026)
 
 The owner, 18 December 2026: "All media for the website needs to be taken on

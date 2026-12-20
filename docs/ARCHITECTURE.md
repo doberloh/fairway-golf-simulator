@@ -42,7 +42,7 @@ repository*).
 
 - The 1.0 work is on `fairway-1-0`. Pieces 1, 2, 5 and 6 are released
   (0.9.29), 5 the last. TODO.md, *Fairway 1.0*.
-- Versions (src/settings-schema.js): schema 54, generator 150, built 3.
+- Versions (src/settings-schema.js): schema 54, generator 151, built 3.
 
 ## Building and checking
 

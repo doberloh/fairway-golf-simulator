@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {world} from './worlds.mjs';
 import {wildGround, WILD_WATER} from '../src/landforms.js';
 import {biomeOf} from '../src/biomes.js';
-import {hazardMetric} from '../src/course.js';
+import {pondShore} from '../src/outline.js';
 import {allows} from '../src/grounds.js';
 import {carryPair, carryBonus, carryRule, carryGates, openCarry, OPEN_GATE, HARD_GROUND, CARRY_NOSE_BACK, CARRY_NOSE_OPEN} from '../src/carry-ground.js';
 import {GROUNDS, GROUND_KINDS, isNatural} from '../src/grounds.js';
@@ -42,8 +42,11 @@ const STANDING = ['badlands', 'mountains'];
 const now = (biome, seed = 'FAIRWAY') => world({seed, biome, holes: 9});
 const border = (biome, seed = 'FAIRWAY') => world({seed, biome, holes: 9, roughBorder: true});
 const grid = (w, step, f) => { for (let x = -w.halfX + step / 2; x < w.halfX; x += step) for (let z = -w.halfZ + step / 2; z < w.halfZ; z += step) f(x, z); };
-// course.js ovalDistance, from its exported metric (the world's own pond outline).
-const pondDistance = (x, z, p) => { const m = hazardMetric(x, z, p), r = Math.hypot(x - p.x, z - p.z); return (m - 1) * r / Math.max(m, 1e-4); };
+// course.js ovalDistance: since generator 151 outline.js pondShore, gated as the shader takes it (the
+// distance from the shore along the pond's own angle; until then along the line from its centre, the
+// two up to 4.3 m apart by a narrow pond's ends: read the old way, 24 points by Seaside's 1st's pond
+// stood past WILD_WATER, where the world, measuring the new way, keeps them rough).
+const pondDistance = (x, z, p) => pondShore(p, x, z, true);
 const pos = t => `${t.kind ?? t.shape ?? ''}:${t.x.toFixed(3)},${t.z.toFixed(3)}`;
 
 test('the records: every land-first landscape but the deserts is open along the hole; the setting keeps the band', () => {
@@ -105,7 +108,7 @@ test('the deserts are the same with the rough border on or off', () => {
 // fully open: in front of the tees, beside the fairway's start, round and behind the green, no
 // exemption. The one rule that still holds rough there is the water's: no wild ground within
 // WILD_WATER of a stream or of the hole's pond (landforms.js; the points are counted and named; the
-// pond's distance is course.js's own, `hazardMetric` as its `ovalDistance` reads it: a circle round
+// pond's distance is course.js's own, `pondShore` as its `ovalDistance` reads it: a circle round
 // the pond missed a long pond's wavy ends on Seaside's and Prairie's 7th). With the rough
 // border on there is more plain rough.
 // Since generator 124 the hard kinds keep their own gates, read at the distance plus the nose's

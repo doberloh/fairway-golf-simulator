@@ -258,6 +258,296 @@ export function outlineReach(o,margin=0){
  return Math.max(o.rx,o.rz)*(1+Math.abs(o.wave2??0)+Math.abs(o.wave3??.07))+margin*(1+Math.abs(o.wave2??0)+Math.abs(o.wave3??.07));
 }
 
+// ---- A pond's form (pond-sharp-points; generator 151) ----------------------
+// The owner, 19 December 2026, of the pointed pond ends: "Yes round them. And
+// also work on them looking less "elliptical "". A generated hole pond keeps its
+// banks (257 rows along the hole, each an across-hole centre and half-width,
+// read by every outline function above and by the ground shader's bank rows),
+// so every reader still agrees; only the rows are made differently.
+//  - The anchor (the semi-rough's edge the near bank is laid from) is taken as
+//    its farthest-from-play value over `anchorReach` metres either way, then
+//    blurred over `anchorBlur` metres: a kink or a step in the corridor's edge
+//    no longer makes a corner in the water, and the bank never comes nearer
+//    play than the edge it was laid from.
+//  - The width's four drawn sizes are joined by one smooth cubic, not three
+//    smoothsteps (they made a crease at each third).
+//  - `fullness` (a row's half-width grows by (1 + k u^2), the area held): the
+//    ends of a pond are blunt, a bean or a rounded oblong, not a lens's point.
+//  - `bend`: the pond bowed away from play (its middle or its two ends pushed
+//    out), a kidney or a crescent; `bay`: one soft bay in the far shore.
+//  - Rounded as a closed loop (`roundRows`): the outline walked round at a
+//    quarter metre a step, its x and z each blurred along the loop over
+//    `sigma` metres (a blur of a closed curve has no ends, so no point), then
+//    cut back into the 257 rows; the rows' own ends stay the ends.
+//  - No new water in play, by one rigid move across the hole (no bend added):
+//    a pond whose old outline stood `playGap` metres or more off the fairway's
+//    edge stays at least that far off it; one that reached nearer (a bite, a
+//    carry to the green) has its nearest point where the old one's was (a shot
+//    over that water is still over water), then moves off play until it
+//    covers no more of the fairway than the old outline did. (Row by row,
+//    never nearer than the old outline, was built first: it pulled a carry's
+//    rounded near end back off the line, and the Challenge Course lost its
+//    shot over the water.)
+//  - Fitted like a bunker: the tightest bend over a metre of shore, and over
+//    half a metre, at least `floor` (2.05 m, the bunkers' floor), and aimed at
+//    `aim` (0.12) of the smaller of the pond's mean half-width and rz where
+//    that is more (a 2 m point on a 90 m pond still reads as a point from
+//    above, and its bank drew a wedge past it; Classic Parkland FAIRWAY hole
+//    8, the owner's circled spot); the best of the tries is kept; on a miss the
+//    blur grows by half `sigma`, fullness rises by .1 (to .5 at most), bend, bay
+//    and the four sizes' spread ease to 0.6 of what they were, and it is tried
+//    again (`tries`). The blur alone does not round a narrow pond's ends (it
+//    pulls the sides in as much as the point); the fullness does. A pond cut
+//    down later (course.js shrinkPond), a lake and a pond a creek ends in are
+//    held to the same floor by `pondRound`.
+// `strength` scales fullness, bend and bay together: 0 is today's lens with the
+// creases and kinks taken out; .5 the mild form; 1 the bolder one. PLACED, all.
+export const POND_FORM={strength:.5,floor:2.05,aim:.12,span:1,sigma:1.5,fullness:.42,bend:.4,bay:.45,anchorReach:3,anchorBlur:2,playGap:1,tries:8,narrow:2.2,aspect:1.6,lean:1,endShare:1/3};
+const smoothStep=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+// The tightest bend of a pond's outline, metres: the outline at `n` angles,
+// resampled every span/4 metres of shore, the turn between directions `span`
+// metres apart, R = span / turn. `at` is where (degrees round the centre).
+export function pondBend(o,n=2048,span=POND_FORM.span){
+ const P=[];for(let i=0;i<n;i++){const p=outlinePoint(o,i/n*2*Math.PI);P.push(p.x,p.z);}
+ const L=[0];for(let i=0;i<n;i++){const j=(i+1)%n;L.push(L[i]+Math.hypot(P[j*2]-P[i*2],P[j*2+1]-P[i*2+1]));}
+ const total=L[n],ds=span/4,m=Math.max(8,Math.floor(total/ds)),Q=[];
+ for(let k=0,i=0;k<m;k++){const t=k/m*total;while(L[i+1]<t)i++;const j=(i+1)%n,f=(t-L[i])/Math.max(1e-9,L[i+1]-L[i]);Q.push([P[i*2]+(P[j*2]-P[i*2])*f,P[i*2+1]+(P[j*2+1]-P[i*2+1])*f]);}
+ const dir=Q.map((q,k)=>{const r=Q[(k+1)%m];return Math.atan2(r[1]-q[1],r[0]-q[0]);});
+ const turn=dir.map((d,k)=>{let a=dir[(k+1)%m]-d;while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;});
+ const w=Math.max(1,Math.round(span/(total/m)));let tight=Infinity,at=0,sum=0;
+ for(let k=0;k<w;k++)sum+=turn[k];
+ for(let k=0;k<m;k++){const R=span/Math.max(1e-9,Math.abs(sum));if(R<tight){tight=R;at=k;}sum+=turn[(k+w)%m]-turn[k];}
+ const q=Q[at];return {tightest:tight,at:(Math.atan2(q[1],q[0])*180/Math.PI+360)%360,length:total};
+}
+// A pond's rows (see above). `anchor(z)`: the semi-rough's edge across the
+// hole at z (the old anchor); `edge(z)`: the fairway's own edge, for the play
+// rule; `variation`: the four sizes drawn; `form`: {strength, bend (-1..1),
+// bay (0..1), bayAt (-1..1)}, drawn on ':pond-form:' by the caller.
+//
+// A NARROW POND IS MADE SHORTER AND WIDER (the owner, 19 December 2026: "My answer
+// is C", C being "Mild, plus one more round on the narrow ponds, letting them
+// become shorter and wider so they stop looking like ovals"). A form lying across
+// its hole whose long half-extent is over `narrow` times its short one (pondAspect,
+// along its principal axes) is built again with its rows' length times s and their
+// radius over s (s = sqrt(aspect / `aspect`), so the drawn area is about held), its
+// two long sides made unlike: its rows fuller toward one end than the other (`lean`,
+// from its bend draw, which across the hole only sheared it), one long side
+// straighter, the other bowed; the fit aims at `endShare` of its short half-width.
+// The near bank stays on the same anchor; the play rule caps its fairway water at
+// the mild form's as well as the lens's (`wetCap`). Tried where it stands, then
+// grown away from one end only, then at half the stretch; kept where its aspect is
+// at least a tenth less and `accept(o, mild)` (course.js) passes it: no nearer a
+// landing than the lens or the mild form, as clear of the green and the tees as the
+// refusals ask, no more fairway water on a half-metre grid. Else the mild form
+// stands. A carry (`narrow: false`) and a pond along its hole are left mild. PLACED.
+export function pondForm(args){
+ const mild=pondFormCore(args);
+ const F=POND_FORM,o=mild;if(!o||!(F.narrow>1))return mild;
+ let lo=Infinity,hi=-Infinity;for(let j=0;j<o.banks.length;j++){const u=j/(o.banks.length-1)*2-1,s=Math.sqrt(Math.max(0,1-u*u)),b=o.banks[j];lo=Math.min(lo,b.x-b.rx*s);hi=Math.max(hi,b.x+b.rx*s);}
+ const across=(hi-lo)/2,aspect=pondAspect(o);
+ if(aspect<=F.narrow)return mild;
+ const wetCap=pondFormWet(mild,args),st=args.form?.strength??F.strength,full=Math.sqrt(aspect/F.aspect),wide=across>o.rz;
+ // Only a pond lying across its hole, and not a carry (its water is the shot across it; shrunk
+ // later to fit its ground, a longer carry put more water on the fairway). A narrow pond along
+ // the hole, widened, stood out over steeper ground and one was lost (Desert Mountain S2 hole 2).
+ if(!wide||args.narrow===false)return mild;
+ // Each stretch is tried where it stands, then with one end held where the mild form's was (the
+ // pond grown only the other way: a pond by the green grows away from it).
+ for(const s of [full,(1+full)/2]){const grow=wide?args.rz*(s-1):0;
+  for(const dz of [0,grow,-grow]){
+   const c=pondFormCore({...args,z:args.z+dz,lensZ:args.z,wetCap,aim:F.endShare,stretch:wide?[s,1/s]:[1/s,s],lean:wide?clamp(F.lean*2*st*(args.form?.bend??0),-1,1):0});
+   // Refused, it is moved off play half a metre at a time (2 m at most) and asked again: a
+   // few quarter metres of fairway water more than the mild form refused Lowcountry EGRET hole 4.
+   if(c&&pondAspect(c)<=aspect*.9)for(const d of [0,.5,1,1.5,2]){
+    const cs=d?{...c,banks:c.banks.map(b=>({x:b.x+args.side*d,rx:b.rx}))}:c;
+    if(!args.accept||args.accept(cs,mild))return {...cs,stretch:s};}
+   if(!grow)break;}
+ }
+ return mild;
+}
+// A form's aspect: its long half-extent over its short one, along the principal axes of its water.
+export function pondAspect(o){
+ const n=256,P=[],x0=o.banks[(o.banks.length-1)>>1].x,f={x:x0,z:o.z,rz:o.rz,banks:o.banks};for(let i=0;i<n;i++){const q=outlinePoint(f,i/n*2*Math.PI);P.push([q.x,q.z]);}
+ let cx=0,cz=0;for(const q of P){cx+=q[0]/n;cz+=q[1]/n;}let sxx=0,szz=0,sxz=0;for(const q of P){const dx=q[0]-cx,dz=q[1]-cz;sxx+=dx*dx;szz+=dz*dz;sxz+=dx*dz;}
+ const th=.5*Math.atan2(2*sxz,sxx-szz),ux=Math.cos(th),uz=Math.sin(th);let a0=Infinity,a1=-Infinity,b0=Infinity,b1=-Infinity;
+ for(const q of P){const a=(q[0]-cx)*ux+(q[1]-cz)*uz,b=-(q[0]-cx)*uz+(q[1]-cz)*ux;a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b);}
+ return Math.max(a1-a0,b1-b0)/Math.max(1e-9,Math.min(a1-a0,b1-b0));
+}
+// A form's water on the fairway, m2: row by row, the part of each row nearer play than the fairway's edge.
+export function pondFormWet(o,{side,edge}){let a=0;const N=o.banks.length;for(let j=0;j<N;j++){const u=j/(N-1)*2-1,s=Math.sqrt(Math.max(0,1-u*u)),b=o.banks[j],e=side*edge(o.z+u*o.rz),n=side*b.x-b.rx*s-e,f=side*b.x+b.rx*s-e;a+=Math.max(0,Math.min(0,f)-n)*o.rz/((N-1)/2);}return a;}
+function pondFormCore({z,lensZ=z,rz:lensRz,rx:lensRx,side,gap,variation,anchor,edge,form={},stretch=[1,1],wetCap=Infinity,lean=0,aim=POND_FORM.aim}){
+ const F=POND_FORM,st=form.strength??F.strength,N=257,rz=lensRz*stretch[0],rx=lensRx*stretch[1];
+ // The anchor, away from play positive, on a half-metre grid past both ends.
+ const pad=F.anchorReach+3*F.anchorBlur,step=.5,M=Math.ceil((2*rz+2*pad)/step)+1,z0=z-rz-pad;
+ const raw=new Float64Array(M);for(let i=0;i<M;i++)raw[i]=side*anchor(z0+i*step);
+ const r=Math.round(F.anchorReach/step),dil=new Float64Array(M);
+ for(let i=0;i<M;i++){let m=-Infinity;for(let k=Math.max(0,i-r);k<=Math.min(M-1,i+r);k++)m=Math.max(m,raw[k]);dil[i]=m;}
+ const blur=(a,sig)=>{if(!(sig>0))return Float64Array.from(a);const K=Math.ceil(3*sig),o=new Float64Array(a.length);for(let i=0;i<a.length;i++){let s=0,ws=0;for(let k=-K;k<=K;k++){const j=clamp(i+k,0,a.length-1),w=Math.exp(-k*k/(2*sig*sig));s+=a[j]*w;ws+=w;}o[i]=s/ws;}return o;};
+ const anc=blur(dil,F.anchorBlur/step),ancAt=zz=>{const f=clamp((zz-z0)/step,0,M-1),i=Math.min(M-2,Math.floor(f)),t=f-i;return anc[i]+(anc[i+1]-anc[i])*t;};
+ const v=variation,cubic=u=>{const t=(u+1)*1.5;return clamp(-v[0]*(t-1)*(t-2)*(t-3)/6+v[1]*t*(t-2)*(t-3)/2-v[2]*t*(t-1)*(t-3)/2+v[3]*t*(t-1)*(t-2)/6,0,1);};
+ const U=new Float64Array(N),S=new Float64Array(N),A=new Float64Array(N),size=new Float64Array(N);
+ for(let j=0;j<N;j++){const u=j/128-1;U[j]=u;S[j]=Math.sqrt(Math.max(0,1-u*u));A[j]=ancAt(z+u*rz);size[j]=rx*(.65+.65*cubic(u));}
+ let mean=0;for(let j=0;j<N;j++)mean+=size[j]/N;
+ const gTip=Math.sqrt(1.25*F.floor*rz),u0=clamp(form.bayAt??0,-1,1)*.45,wb=.38;
+ const build=(k,b,D,sig,vary=1)=>{
+  const X=new Float64Array(N),G=new Float64Array(N),sz=j=>mean+(size[j]-mean)*vary;
+  let g0=sz(0)*(1+k*(1-lean))/(1+k/4),g1=sz(N-1)*(1+k*(1+lean))/(1+k/4);const dL=Math.max(0,gTip-g0),dR=Math.max(0,gTip-g1);
+  for(let j=0;j<N;j++){const u=U[j],s=S[j];
+   let g=sz(j)*(1+k*u*u*(1+lean*u))/(1+k/4)+dL*(u<0?u**4:0)+dR*(u>0?u**4:0);
+   const bend=Math.abs(b)*Math.min(mean,rz)*(b>0?1-u*u:u*u),bump=D*mean*Math.exp(-((u-u0)/wb)*((u-u0)/wb));
+   X[j]=A[j]+gap+.75+g+bend-bump*s*s/2;G[j]=Math.max(g*.3,g-bump*s/2);}
+  const r=sig>0?roundRows(X,G,z,rz,sig):{X,G,z,rz};if(!r)return null;const Xs=r.X,Gs=r.G;
+  // The play rule, as one rigid move across the hole (it adds no bend). A pond the lens kept
+  // `playGap` or more off the fairway's edge is kept at least that far off it. A pond whose lens
+  // reached nearer (a bite, a carry to the green) has its nearest point moved to the lens's
+  // nearest (so a shot over the lens's water is still over water), then back off play as far as
+  // it takes to cover no more of the fairway than the lens did, row by row summed.
+  const near=new Float64Array(N),far=new Float64Array(N);let nearNew=Infinity,nearOld=Infinity,wet=0;
+  for(let j=0;j<N;j++){const u=j/128-1,zz=r.z+u*r.rz,s=Math.sqrt(Math.max(0,1-u*u)),e=side*edge(zz);near[j]=Xs[j]-Gs[j]*s-e;far[j]=Xs[j]+Gs[j]*s-e;nearNew=Math.min(nearNew,near[j]);
+   const zo=lensZ+u*lensRz,uu=(u+1)/2,kk=Math.min(2,Math.floor(uu*3)),t=smoothStep(uu*3-kk),so=lensRx*(.65+.65*(v[kk]*(1-t)+v[kk+1]*t)),eo=side*edge(zo),no=side*anchor(zo)+gap+.75+so*(1-s)-eo;
+   nearOld=Math.min(nearOld,no);wet+=Math.max(0,Math.min(0,no+2*so*s)-no)*lensRz/128;}
+  wet=Math.min(wet,wetCap);
+  const wetAt=d=>{let a=0;for(let j=0;j<N;j++)a+=Math.max(0,Math.min(0,far[j]+d)-(near[j]+d))*r.rz/128;return a;};
+  let shift=nearOld>=F.playGap?Math.max(0,F.playGap-nearNew):nearOld-nearNew;
+  if(nearOld<F.playGap&&wetAt(shift)>wet){let lo=shift,hi=shift+Math.max(1,-nearOld+1);while(wetAt(hi)>wet)hi+=4;for(let k=0;k<30;k++){const m=(lo+hi)/2;if(wetAt(m)>wet)lo=m;else hi=m;}shift=hi;}
+  for(let j=0;j<N;j++)Xs[j]+=shift;
+  return {z:r.z,rz:r.rz,banks:Array.from({length:N},(_,j)=>({x:side*Xs[j],rx:Gs[j]}))};
+ };
+ let k=F.fullness*st,b=F.bend*st*clamp(form.bend??0,-1,1),D=F.bay*st*clamp(form.bay??0,0,1),sig=F.sigma,vary=1,best=null;
+ for(let t=0;t<F.tries;t++){
+  const o=build(k,b,D,sig,vary),R=o?pondTight({x:o.banks[128].x,...o}):0;
+  if(o&&(!best||R>best.R))best={...o,R};
+  if(R>=Math.max(F.floor,aim*Math.min(mean,rz)))break;
+  k=Math.min(.5,k+.1);b*=.6;D*=.6;vary*=.6;sig+=F.sigma/2;
+ }
+ return best??build(0,0,0,0);
+}
+// The tightest bend a pond's outline has, over a metre of shore and over half a metre.
+export const pondTight=o=>Math.min(pondBend(o,1024,POND_FORM.span).tightest,pondBend(o,1024,POND_FORM.span/2).tightest);
+// ROUND A POND'S ROWS AS A CLOSED LOOP. Rows X (centre across), G (half-width) over
+// z - rz .. z + rz; the loop walked round at a quarter metre a step, x and z blurred
+// round it over `sigma` metres (wrapping), grown back about its middle to the area it
+// had, and cut into rows again over its own length (a new z and rz, a little shorter or
+// longer than the old): a row's near and far crossings give its centre and, over the
+// ellipse's sqrt(1 - u^2), its half-width; the two end rows take the end points and
+// their neighbour's half-width. (Stretching the loop back to the old length was tried
+// first: a strong blur shortens a narrow pond, and the stretch sharpened its ends
+// again.) Null where a row crosses the loop more than twice (the shore doubles back
+// along the hole: more blur).
+export function roundRows(X,G,z,rz,sigma){
+ const N=X.length,n=1024,P=[];
+ for(let i=0;i<n;i++){const a=i/n*2*Math.PI,f=(Math.sin(a)+1)/2*(N-1),j=Math.min(N-2,Math.floor(f)),t=f-j;P.push([X[j]+(X[j+1]-X[j])*t+Math.cos(a)*(G[j]+(G[j+1]-G[j])*t),z+Math.sin(a)*rz]);}
+ const L=[0];for(let i=0;i<n;i++){const q=P[(i+1)%n],p=P[i];L.push(L[i]+Math.hypot(q[0]-p[0],q[1]-p[1]));}
+ const total=L[n],m=Math.max(64,Math.round(total/.25)),Q=[];
+ for(let k=0,i=0;k<m;k++){const t=k/m*total;while(L[i+1]<t)i++;const q=P[(i+1)%n],p=P[i],f=(t-L[i])/Math.max(1e-9,L[i+1]-L[i]);Q.push([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]);}
+ const sp=sigma/(total/m),K=Math.min(Math.floor(m/2)-1,Math.ceil(3*sp)),w=[];let ws=0;for(let k=-K;k<=K;k++){const v=Math.exp(-k*k/(2*sp*sp));w.push(v);ws+=v;}
+ const B=Q.map((_,i)=>{let x=0,y=0;for(let k=-K;k<=K;k++){const q=Q[((i+k)%m+m)%m],v=w[k+K];x+=q[0]*v;y+=q[1]*v;}return [x/ws,y/ws];});
+ // A blur draws a loop in; it is grown back about its middle to the area it had.
+ const area=L=>{let s=0;for(let i=0;i<L.length;i++){const p=L[i],q=L[(i+1)%L.length];s+=p[0]*q[1]-q[0]*p[1];}return Math.abs(s)/2;};
+ let cx=0,cz=0;for(const q of B){cx+=q[0]/m;cz+=q[1]/m;}const grow=Math.sqrt(area(Q)/Math.max(1e-9,area(B)));for(const q of B){q[0]=cx+(q[0]-cx)*grow;q[1]=cz+(q[1]-cz)*grow;}
+ let lo=Infinity,hi=-Infinity,iLo=0,iHi=0;for(let i=0;i<m;i++){if(B[i][1]<lo){lo=B[i][1];iLo=i;}if(B[i][1]>hi){hi=B[i][1];iHi=i;}}
+ const Z=(lo+hi)/2,RZ=(hi-lo)/2,OX=new Float64Array(N),OG=new Float64Array(N);
+ for(let j=1;j<N-1;j++){const zz=Z+(j/(N-1)*2-1)*RZ;let a=Infinity,b=-Infinity,c=0;
+  for(let i=0;i<m;i++){const p=B[i],q=B[(i+1)%m];if((p[1]<zz)===(q[1]<zz))continue;c++;const x=p[0]+(q[0]-p[0])*(zz-p[1])/(q[1]-p[1]);a=Math.min(a,x);b=Math.max(b,x);}
+  if(c!==2)return null;const u=j/(N-1)*2-1;OX[j]=(a+b)/2;OG[j]=Math.max(.02,(b-a)/2/Math.sqrt(1-u*u));}
+ OX[0]=B[iLo][0];OX[N-1]=B[iHi][0];OG[0]=OG[1];OG[N-1]=OG[N-2];
+ return {X:OX,G:OG,z:Z,rz:RZ};
+}
+// A pond made another way (a lake, a pond a creek ends in, one cut down after its
+// form) held to the same floor: its rows rounded (roundRows) with a growing blur until
+// its tightest bend is at least POND_FORM.floor; rows that already hold it come back
+// unchanged.
+export function pondRound(o){
+ if(pondTight(o)>=POND_FORM.floor)return {z:o.z,rz:o.rz,banks:o.banks};
+ const X=Float64Array.from(o.banks,b=>b.x),G=Float64Array.from(o.banks,b=>b.rx);let best=null;
+ for(let t=1;t<=POND_FORM.tries;t++){const r=roundRows(X,G,o.z,o.rz,POND_FORM.sigma*t);if(!r)continue;
+  const q={z:r.z,rz:r.rz,banks:Array.from(r.X,(x,j)=>({x,rx:r.G[j]}))},R=pondTight({x:o.x,...q});if(!best||R>best.R)best={...q,R};if(R>=POND_FORM.floor)break;}
+ return best??{z:o.z,rz:o.rz,banks:o.banks};
+}
+
+// ---- The ground round a pond (pond-sharp-points; generator 151) ------------
+// The owner, 19 December 2026: "we now have pointed edges in the land around the
+// edge of the ponds as well". Every band round a pond (the cut bank, the brown
+// soil, the semi-rough brought round the shore, the 12 m kept clear of tall grass
+// and blowouts, the shelf) is a distance from the shore. That distance used to be
+// read along the line from the pond's centre, from the row at the point's own z,
+// and the rows stop dead at the pond's two ends: past an end every point read the
+// end row, so each band's outer edge came to a point where it crossed that row,
+// however round the water was (98 of 102 ponds on 31 courses; RESEARCH.md, *The
+// land round a pond*). Now a point outside the water is placed on the shore by the
+// pond's own angle a: p = P(a) + m (cos a, sin a), P(a) the shore at a (the row at
+// z0 + rz sin a, as outlinePoint draws it), and m is its distance. The bands are
+// then the shore moved out along those directions, which turn one way all round,
+// so no band edge bends tighter than the shore does (the bend measured over a
+// metre of edge, as pondBend). Solved by `steps` Newton steps from the old
+// measure's answer, the same steps in JS and in the ground shader (OUTLINE_GLSL
+// pondStepG), so the painted band and the played one agree. Inside the water the
+// old measure stands (the bed, the ramp, the deep tint): nothing there moves.
+//  - A pond whose shore leans too far from its own angle (the cosine between the
+//    direction cos a, sin a and the shore's outward normal under `lean` anywhere:
+//    a band measured that way would be pinched to under `lean` of its width, the
+//    bank's cut steeper by as much) keeps the old measure (`pondShoreRays` false;
+//    the shader reads that from the pond's hazard slot).
+//  - `gate`: the shader takes the steps only where the old measure is under it;
+//    past it every painted band is done at the default semi-rough (the widest,
+//    the semi-rough brought round the water, reaches the band's outer edge, at most
+//    16 m, plus the semi-rough's width: 22 m at the default 6 m, 31 m at the widest
+//    15 m, where 48 m is short: 53.2 m wanted); the new measure is over 22 m wherever the
+//    old one is over 39 m on 102 ponds of 31 courses). Not brought in: at the
+//    default semi-rough the bands with their 2 m rounding reach 24 m, which the
+//    old measure passes only past 41.7 m. `steps`: three are off by up to 0.19 m
+//    within 22 m of the shore, four by 2 mm (98 ponds). The cost is the steps'
+//    pixels only so long as ground.js reads their row with textureLod (RESEARCH.md,
+//    *The land round a pond, and narrow ponds*, the cost). PLACED, all.
+//  - k (the directions' ellipse, `ks`): 4 of those 102 ponds (one pond, the same
+//    on four landscapes) lean too far at every k and keep the old measure.
+export const POND_SHORE={steps:4,lean:.35,gate:48,ks:[1,.8,.62,.48,.37,.28,.2,.14,1.25,1.6,2.1,2.8,3.8]};
+// A pond's row at z: the centre X and radius G of the rows' ellipse, and their
+// slopes along z (the piece of the rows z falls in).
+export function pondRow(o,z){const B=o.banks,N=B.length-1,f=clamp((z-o.z)/o.rz*.5+.5,0,1)*N,i=Math.min(N-1,Math.floor(f)),t=f-i,h=2*o.rz/N;return {X:B[i].x+(B[i+1].x-B[i].x)*t,G:B[i].rx+(B[i+1].rx-B[i].rx)*t,dX:(B[i+1].x-B[i].x)/h,dG:(B[i+1].rx-B[i].rx)/h};}
+// One Newton step of p = P(a) + m e(a), e(a) = (cos a, k sin a) / its length (the
+// normal of an ellipse of half-axes rz, k rz: it turns one way all round, for any
+// k): u the point less (0, z0); X, G, dX, dG the row at z0 + rz sin a. Returns
+// [a, m]. OUTLINE_GLSL pondStepG is its twin.
+export function pondShoreStep(ux,uz,rz,k,a,m,X,G,dX,dG){
+ const c=Math.cos(a),s=Math.sin(a),L=Math.hypot(c,k*s),ex=c/L,ez=k*s/L,dx=-s/L,dz=k*c/L,t=ex*dx+ez*dz,dex=dx-ex*t,dez=dz-ez*t;
+ const Px=dX*rz*c-s*G+c*c*dG*rz,Pz=rz*c,fx=X+c*G+m*ex-ux,fz=rz*s+m*ez-uz;
+ const j11=Px+m*dex,j21=Pz+m*dez,det=j11*ez-ex*j21;
+ return [a-(fx*ez-ex*fz)/det,m-(j11*fz-j21*fx)/det];
+}
+// How a pond's bands are measured (above): the k whose directions lean least from
+// the shore's own normal, tried from POND_SHORE.ks; 0 where even the best leans
+// more than `lean` (the old measure). Kept with its rows.
+const SHORE_RAYS=new WeakMap();
+export function pondShoreK(o){
+ if(!o.banks)return 0;
+ const hit=SHORE_RAYS.get(o);if(hit&&hit.banks===o.banks&&hit.z===o.z&&hit.rz===o.rz)return hit.k;
+ const n=1024,T=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI,c=Math.cos(a),s=Math.sin(a),r=pondRow(o,o.z+s*o.rz),Px=r.dX*o.rz*c-s*r.G+c*c*r.dG*o.rz,Pz=o.rz*c,L=Math.hypot(Px,Pz);if(L>1e-9)T.push([c,s,Pz/L,-Px/L]);}
+ let best=0,lean=-Infinity;
+ for(const k of POND_SHORE.ks){let least=Infinity;for(const [c,s,nx,nz] of T){const L=Math.hypot(c,k*s);least=Math.min(least,(c*nx+k*s*nz)/L);}if(least>lean){lean=least;best=k;}}
+ const k=lean>=POND_SHORE.lean?best:0;
+ SHORE_RAYS.set(o,{banks:o.banks,z:o.z,rz:o.rz,k});return k;
+}
+// THE DISTANCE FROM A POND'S SHORE, metres (negative inside), for every band round
+// it: the old measure inside the water and on a pond that keeps it, else m above.
+// `gated`: as the shader takes it (the old measure past POND_SHORE.gate).
+export function pondShore(o,x,z,gated=false){
+ const p=outlineProfile(o,z),qx=(x-p.x)/p.rx,qz=(z-o.z)/o.rz,q=Math.hypot(qx,qz),old=(q-1)*Math.hypot(x-o.x,z-o.z)/Math.max(q,1e-4);
+ if(q<=1||gated&&old>=POND_SHORE.gate)return old;
+ const k=pondShoreK(o);if(!k)return old;
+ // Started at the angle the rows' ellipse grown by the old answer gives (the plain angle of
+ // the radius ratio left a narrow pond's far points unsolved in four steps).
+ let a=Math.atan2((z-o.z)/(o.rz+k*old),(x-p.x)/(p.rx+old)),m=old;
+ for(let j=0;j<POND_SHORE.steps;j++){const r=pondRow(o,o.z+Math.sin(a)*o.rz);[a,m]=pondShoreStep(x,z-o.z,o.rz,k,a,m,r.X,r.G,r.dX,r.dG);}
+ return m;
+}
+// The point m metres out from the shore at a, as an offset from the centre (outlinePoint's frame):
+// where the bands' edges lie; the old ray's point on a pond that keeps the old measure.
+export function pondShorePoint(o,a,m){
+ const q=outlinePoint(o,a),k=pondShoreK(o);if(!k){const r=Math.hypot(q.x,q.z);return {x:q.x*(1+m/r),z:q.z*(1+m/r)};}
+ const c=Math.cos(a),s=Math.sin(a),L=Math.hypot(c,k*s);return {x:q.x+m*c/L,z:q.z+m*k*s/L};
+}
+
 // ---- The ground shader's twin -----------------------------------------------
 // Pure arithmetic, no texture reads (the bank lookup stays in ground.js). The
 // same operations as greenEdge / greenOutlineDistance and the bunker's
@@ -280,6 +570,9 @@ export function outlineReach(o,margin=0){
 //   (no trig: the texel holds the cosine and sine), then unbent over the span
 //   rx * (1 + w), w the sum of the waves' sizes. hazardEdge4G: the edge with
 //   the fourth wave.
+//  pondStepG: one step of pondShore (pondShoreStep, operation for operation),
+//   from the pond's row read at z0 + rz sin a (ground.js reads it, the loop is
+//   there).
 export const OUTLINE_GLSL=`float greenEdgeG(float a,float ph,vec3 w){return 1.+w.x*sin(a*2.+ph)+w.y*sin(a*3.+ph)+w.z*cos(a*5.);}
  float greenDistG(vec2 u,float turn,float size,float aspect,float ph,vec3 w){if(turn!=0.){float cs=cos(turn),sn=sin(turn);u=vec2(u.x*cs+u.y*sn,-u.x*sn+u.y*cs);}vec2 g=vec2(u.x/aspect,u.y);return length(g)-size*greenEdgeG(atan(g.y,g.x),ph,w);}
  float greenArcSagG(float k,float L,float s){float c=clamp(s,-L,L);return k*(c*s-c*c/2.);}
@@ -288,4 +581,5 @@ export const OUTLINE_GLSL=`float greenEdgeG(float a,float ph,vec3 w){return 1.+w
  float hazardEdgeG(vec2 q,float ph,float w2,float w3){float a=atan(q.y,q.x);return 1.+w2*sin(a*2.+ph)+w3*sin(a*3.+ph);}
  float hazardDistG(vec2 q,float edge,float dist){return (length(q)-edge)*dist/max(length(q),.0001);}
  vec2 hazardFrameG(vec2 u,float rx,float w,vec4 sh){u=vec2(u.x*sh.x+u.y*sh.y,-u.x*sh.y+u.y*sh.x);if(sh.z!=0.)u.y-=greenArcSagG(sh.z,rx*(1.+w),u.x);return u;}
- float hazardEdge4G(vec2 q,float ph,float w2,float w3,float w4){float a=atan(q.y,q.x);return 1.+w2*sin(a*2.+ph)+w3*sin(a*3.+ph)+w4*sin(a*4.+ph);}`;
+ float hazardEdge4G(vec2 q,float ph,float w2,float w3,float w4){float a=atan(q.y,q.x);return 1.+w2*sin(a*2.+ph)+w3*sin(a*3.+ph)+w4*sin(a*4.+ph);}
+ vec2 pondStepG(vec2 u,float rz,float k,float a,float m,float X,float G,float dX,float dG){float c=cos(a),s=sin(a),L=sqrt(c*c+k*k*s*s),ex=c/L,ez=k*s/L,dx=-s/L,dz=k*c/L,t=ex*dx+ez*dz,dex=dx-ex*t,dez=dz-ez*t;float Px=dX*rz*c-s*G+c*c*dG*rz,Pz=rz*c,fx=X+c*G+m*ex-u.x,fz=rz*s+m*ez-u.y;float j11=Px+m*dex,j21=Pz+m*dez,det=j11*ez-ex*j21;return vec2(a-(fx*ez-ex*fz)/det,m-(j11*fz-j21*fx)/det);}`;

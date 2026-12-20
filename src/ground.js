@@ -10,7 +10,7 @@ import {occlusionAtlas} from './occlusion.js';
 import {BLOWOUT_NEAR,BLOWOUT_RAMP,BLOWOUT_WATER} from './blowouts.js';
 import {WILD_WATER} from './landforms.js';
 import {CARRY_GLSL,carryPair} from './carry-ground.js';
-import {OUTLINE_GLSL,HAZARD_SHAPE} from './outline.js';
+import {OUTLINE_GLSL,HAZARD_SHAPE,POND_SHORE} from './outline.js';
 import {TURF_DETAIL} from './turf-detail.js';
 import {FIELD_RANGE} from './surface-field.js';
 import {BUILT_FIELD,BUILT_CHANNELS,builtFieldAt,builtGroundAt} from './built-world.js';
@@ -1145,7 +1145,19 @@ vec4 outerAt(float z,float row){return texture2D(tables,vec2((clamp((z+32.)/curv
  turf=mix(turf,tint_sand,max(edgeIn(hd),.2*edgeIn(hd-.35)));if(hd<0.)kind=5.;
 #endif
  }
- else if(hz.z>0.){vec2 q=(p-hz.xy)/hz.zw;if(meta.y>.5){float bj=floor(owner.r+.5)*4.+meta.y-1.,br=floor(bj*.5);vec2 bank=texture2D(tables,vec2((bj-br*2.)*.5+(clamp(q.y*.5+.5,0.,1.)*511.+.5)/1024.,(rows*2.+br+.5)/tableRows)).xy;q.x=(p.x-bank.x)/bank.y;}float edge=1.;if(meta.y<=.5)edge=hazardEdgeG(q,meta.x,meta.z,meta.w);float hd=hazardDistG(q,edge,length(p-hz.xy));
+ else if(hz.z>0.){vec2 q=(p-hz.xy)/hz.zw;float bu=0.,bv=0.;vec2 bank=vec2(0.,1.);if(meta.y>.5){float bj=floor(owner.r+.5)*4.+meta.y-1.,br=floor(bj*.5);bu=(bj-br*2.)*.5;bv=(rows*2.+br+.5)/tableRows;bank=texture2D(tables,vec2(bu+(clamp(q.y*.5+.5,0.,1.)*511.+.5)/1024.,bv)).xy;q.x=(p.x-bank.x)/bank.y;}float edge=1.;if(meta.y<=.5)edge=hazardEdgeG(q,meta.x,meta.z,meta.w);float hd=hazardDistG(q,edge,length(p-hz.xy));
+ // THE LAND ROUND A POND (generator 151; outline.js pondShore): outside the water, a
+ // pond whose slot carries its k (meta.z; 0 keeps the old measure) is measured from
+ // its shore along its own angle, POND_SHORE.steps steps of pondStepG from the old
+ // answer, each reading the pond's row (x, radius, and their slopes) at z0 + rz sin a;
+ // only where the old measure is under POND_SHORE.gate (past it no band reaches).
+ // THE ROW READ IS textureLod(..., 0.), AND MUST STAY SO: a texture2D (implicit
+ // gradients) in this loop made ANGLE on Direct3D mark this branch and the whole
+ // if(hz.z>0.) round it [flatten], so every ground pixel ran all four steps for
+ // every hazard slot, bunkers too (+10 to +31% card time from tees with no pond
+ // near; RESEARCH.md, *The land round a pond, and narrow ponds*, the cost). Same answer: the table
+ // has no mipmaps.
+ if(meta.y>.5&&meta.z>0.&&hd>0.&&hd<${POND_SHORE.gate.toFixed(1)}){float sa=atan((p.y-hz.y)/(hz.w+meta.z*hd),(p.x-bank.x)/(bank.y+hd)),sm=hd;for(int sk=0;sk<${POND_SHORE.steps};sk++){vec4 rw=textureLod(tables,vec2(bu+(clamp(sin(sa)*.5+.5,0.,1.)*511.+.5)/1024.,bv),0.);vec2 st=pondStepG(vec2(p.x,p.y-hz.y),hz.w,meta.z,sa,sm,rw.x,rw.y,rw.z,rw.w);sa=st.x;sm=st.y;}hd=sm;}
  // Ponds and lakes take the same shoreline as a channel instead of a sand bed
  // and sand collar. Their band is capped tighter than a channel's because the
  // owner atlas stops carrying this hole's hazards a short way outside them.

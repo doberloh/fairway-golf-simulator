@@ -170,6 +170,13 @@ const SPOTS = {
  tee6: {camera: {hole: 5, along: -4, height: 1.8, look: 'pin'}},
  tee7: {camera: {hole: 6, along: -4, height: 1.8, look: 'pin'}},
  tee8: {camera: {hole: 7, along: -4, height: 1.8, look: 'pin'}},
+ // BESIDE A POND (pond-sharp-points, 19 December 2026): the ground shader's
+ // measure of the land round a pond runs only within 48 m of one, which no tee
+ // shows. Classic Parkland, seed FAIRWAY, hole 8: 2.5 m up on the pond's bank,
+ // looking down across the water (`pond8`), and from that hole's tee (tee8).
+ // Use with --biome parkland --seed FAIRWAY; on another course it is some
+ // other ground.
+ pond8: {hole: 7, camera: {x: 193.64, z: -305.92, height: 2.5, yaw: 84.4, pitch: -24.45}},
  sun: {camera: {hole: 0, along: 60, height: 3, look: 'sun', pitch: 'sun'}},
  overview: {view: 'overview'},
  // FREE FLIGHT (the owner, 9 November 2026: "when in fly cam we need to have a

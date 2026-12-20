@@ -550,7 +550,16 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
  // Parkland PA-2's 18 holes were stitched by a 2.7 m link 7.7 m from a teardrop's loose end, which
  // the ends' settling, run before it, never saw).
  const looseEnds = paths => { const out = []; for (const p of paths) for (const e of [p.points[0], p.points[p.points.length - 1]]) { let d = Infinity; for (const o of paths) if (o !== p) for (let m = 1; m < o.points.length; m++) d = Math.min(d, closestOn(e, o.points[m - 1], o.points[m]).d); if (d >= .05) out.push(e); } return out; };
- const stitch = (paths, tidy = false) => {
+ // NOR AT OR THROUGH A BUILDING (`buildings`, from `shape`; the owner, 31 October 2026: nothing
+ // built on a path): a link neither starts nor ends on a building's closed ground (`block`, with
+ // the path's half width), and one that would still touch a building is passed over for the next
+ // spot. Generator 151 (the land round a pond measured along its own angle) moved Mountain PA-3's
+ // clubhouse 6 m and turned it; the clubhouse's own path lay apart from the rest, as it did
+ // before, and the stitch joined it at its nearest point, the clubhouse's front, 0.3 m from the
+ // wall: the link's last metres ran under the building.
+ const stitch = (paths, tidy = false, buildings = []) => {
+  const through = line => buildings.some(b => pathTouches([{points: line, width}], b, 0));
+  const closed = p => buildings.some(b => inBox(b, p.x, p.z, 1.5 + CELL / 2 + width / 2));
   for (let round = 0; round < 12; round++) {
    const parts = partsOf(paths);
    if (parts.length < 2) return;
@@ -559,8 +568,9 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
     const others = parts.filter(o => o !== mine).flat(), near = [];
     for (const p of mine) for (let k = 0; k < p.points.length; k += 2) {
      const a = p.points[k];
+     if (closed(a)) continue;
      let best = null;
-     for (const o of others) for (let m = 1; m < o.points.length; m++) { const q = closestOn(a, o.points[m - 1], o.points[m]); if (!best || q.d < best.d) best = q; }
+     for (const o of others) for (let m = 1; m < o.points.length; m++) { const q = closestOn(a, o.points[m - 1], o.points[m]); if (closed(q.q)) continue; if (!best || q.d < best.d) best = q; }
      if (best) near.push({a, q: best.q, d: best.d});
     }
     near.sort((x, y) => x.d - y.d);
@@ -575,7 +585,7 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
      tried.push(n.a);
      let line = fits([n.a, n.q]) ? [n.a, n.q] : null;
      if (!line) { const cells = grid.route(n.a, n.q); if (cells?.length) { const mid = lineOf(grid, cells).slice(1, -1); if (mid.length) line = [n.a, ...mid, n.q]; } }
-     if (!line) continue;
+     if (!line || through(line)) continue;
      if (tidy) { const ends = looseEnds(paths), len = line.reduce((s, p, k) => s + (k ? Math.hypot(p.x - line[k - 1].x, p.z - line[k - 1].z) : 0), 0); if (len < 8 || ends.some(e => e !== n.a && line.some((p, k) => k && closestOn(e, line[k - 1], p).d < 8))) { spare ??= line; continue; } }
      paths.push({points: line, width, kind, link: true});
      joined = true;
@@ -588,7 +598,7 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
   }
  };
  const shape = (paths, buildings = []) => {
-  stitch(paths);
+  stitch(paths, false, buildings);
   const nearestOn = (p, skip) => {
    let best = null;
    for (const other of paths) {
@@ -809,7 +819,7 @@ export function routePaths({holes, s, surface, streams, ravines = [], height = n
    if (len < SPUR && a && b && a.d < .05 && b.d < .05 && !isLink(paths, i, q => q.points)) paths.splice(i, 1);
    else if (len < SPUR && a && b && a.d < .05 && b.d < .05) p.link = true;
   }
-  stitch(paths, true);
+  stitch(paths, true, buildings);
  };
  // A building's ground closed to the router, `pad` metres round it, with
  // the cell-wide dear margin everything blocked has (the owner, 31 October
