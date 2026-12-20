@@ -92,9 +92,13 @@ const CASES = {
  // Generator 151 (pond-sharp-points: each pond's water its rounded form, and the ground crossing
  // its level at a slope) moved the two 18s and the Endless hole, every one with ponds; the two
  // ranges, which have none, kept theirs. Was a004e513c620b1a9, 2eb30ee0ad1fdb95, a644293684c90b59.
- '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), 'ac2cd484e7f32ac8'],
- '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), '7bb591eede111d99'],
- 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), 'c8b7262ae263f822'],
+ // Still 151, the same day (the bank, shelf and bands round a pond measured along its own angle,
+ // outline.js pondShore; a narrow pond across its hole shorter and wider): the same three moved
+ // again, the ranges did not. Was ac2cd484e7f32ac8, 7bb591eede111d99, c8b7262ae263f822. (The
+ // calcoast 18 moved once more, 3b1f125c05adc970, when a refused narrow shape was moved off play.)
+ '18 holes on pacnw': [() => ({seed: 'PIN-18', biome: 'pacnw', holes: 18}), 'cc1e56ff79e8d1df'],
+ '18 holes on calcoast': [() => ({seed: 'PIN-18', biome: 'calcoast', holes: 18}), 'f710d6bdea100848'],
+ 'an Endless hole': [() => endlessSettings(endlessHole('PIN-RUN', 0)), '9f2dba2a474acf31'],
 };
 
 for (const [name, [settings, want]] of Object.entries(CASES)) {

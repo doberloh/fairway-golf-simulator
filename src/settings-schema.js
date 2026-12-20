@@ -1062,6 +1062,10 @@ export const SCHEMA_VERSION=54;
 //     a metre of shore) at the place the old lens was sited, pushed and kept; shrunk ponds, lakes
 //     and creek-end ponds are rounded to the same floor (pondRound); and the ground crosses every
 //     pond's level at a slope of 0.25 (course.js POND_EDGE_SLOPE) instead of touching it flat.
+//     Then, same day, unreleased, still 151 ("My answer is C"; "pointed edges in the land around
+//     the edge of the ponds"): the bank, shelf, soil, semi-rough and 12 m clear round a pond are
+//     measured from the shore along the pond's own angle (outline.js pondShore), not along the line
+//     from its centre; and a narrow pond is made shorter and wider (pondForm's stretch).
 export const GENERATOR_VERSION=151;
 
 // THE ARCHITECT'S OWN VERSION -- RETIRED with the designer on 2 November 2026

@@ -246,8 +246,11 @@ open list before the 11 November 2026 prune*.
   Where: bunker-form.js, course.js's bunker block. **Ponds** (the plan's
   step 5; a smaller step was built on branch `pond-sharp-points`, 19
   December 2026, generator 151: rounded forms on the existing bank rows,
-  outline.js `pondForm`, which cannot yet make a narrow pond look other
-  than a lens; the table below is still not built): every body of water held as a 512-radius table round its
+  outline.js `pondForm`; the same day a narrow pond lying across its hole
+  was made shorter and wider where its ground allows, 7 of 21 measured, and
+  the bands round a pond measured from its shore, outline.js `pondShore`;
+  rows still cannot hold a pond bent back on itself; the table below is
+  still not built): every body of water held as a 512-radius table round its
   centre in place of banks, so a shore can take the shape of the land it
   floods, with bays and points; it changes the shader's water branch and
   the pond rows of the hole atlas, so it owes a frame measurement. Where:

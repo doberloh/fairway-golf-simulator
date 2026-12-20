@@ -35746,11 +35746,12 @@ show on this grid after or before; the corners that made them are gone.
 triangles on Low for Southern Pines, seed overhaul, 91,770 against a pin of
 91,594 (+176, +0.19%). The ponds' outlines moved and the ground beside them
 with them; the colony code is unchanged, so the pin moved to 91,770, as it
-did at generators 147 and 149. **Not cured:** a narrow pond lying across its
-hole (Lowcountry seed EGRET hole 5) still reads as a lens from above, with
-an end of about 2.3 m; and at strength 1 Classic Parkland seed FAIRWAY hole
-8 shows a small tip on its far side in the picture from above. Both are
-with the owner as a look to pick.
+did at generators 147 and 149. **Not cured then:** a narrow pond lying across
+its hole (Lowcountry seed EGRET hole 5) still read as a lens from above, with
+an end of about 2.3 m (made shorter and wider later the same day: *The land
+round a pond, and narrow ponds*, below); and at strength 1 Classic Parkland
+seed FAIRWAY hole 8 shows a small tip on its far side in the picture from
+above (the owner picked the mild strength, so strength 1 is not built on).
 
 **Frames, the released 0.9.29 against this build** (`tools/frame-ab.mjs`,
 Classic Parkland, Ultra, tee1, tee5 and tee9, four rounds, the card
@@ -35761,6 +35762,219 @@ against 1.97 ms, tee9 1.86 against 1.86 ms; draws 441 against 437 at tee5,
 385 against 387 at tee9; course load 15.84 s against 15.81 s. The change
 adds no mesh, material or program. Low, Phone, Medium and High were not
 measured.
+
+### The land round a pond, and narrow ponds (still generator 151, 19 December 2026)
+
+The owner, shown the mild and the bolder ponds: "My answer is C" (mild, plus
+narrow ponds made shorter and wider), and "I'm noticing that we now have
+pointed edges in the land around the edge of the ponds as well ... Does this
+have a chance to happen on all landscape?" No outside source was used; **every
+number here is PLACED** unless measured. Scripts and outputs:
+`bench/shots/pond-points/v3/` (bands.mjs, narrow.mjs, compare.mjs, conv.mjs).
+
+**The cause.** Every band round a pond (the cut bank, `WATER_LIP` 2.4 m; the
+brown soil, its fade ending 4.25 m out; the semi-rough brought round the
+shore, 7.4 m at the default; the 12 m kept clear of tall grass and blowouts,
+`WILD_WATER` and `BLOWOUT_WATER`; the shelf, `shoreWidth`) was a distance
+from the shore read along the line from the pond's centre, from the row at
+the point's own z. Past the pond's two ends the rows stop dead, so every point
+there read the end row, and each band's outer edge came to a point where it
+crossed it (Prairie BISON hole 7's worst at z 159.0 to 159.2; its end row is
+159.14). The water's own edge is round there; only the measure was not. The
+owner's circled "bunker" on BISON hole 7 is a sand blowout, cut where it came
+within 12 m of the pond by that same measure: the same fault (surface() and
+the paint agree; it is now cut along a curve). A pond's bands may overlap a
+hole's bunker: nothing keeps the paint of the two apart, but a bunker is
+placed clear of its own hole's ponds (by the outline grown by its reach), and
+the paint of a pond's semi-rough applies only where the ground was fairway,
+never over sand.
+
+**How a band's bend is measured** (bands.mjs): the band's level of the measure
+found by marching squares on a 0.2 m grid, its longest loop walked as
+`pondBend` walks a shore, the tightest bend over 1 m and over 0.5 m; a band is
+pointed under 2.05 m. **Before** (151 as first committed, 15 landscapes, seeds
+FAIRWAY and S2, 9 holes, and Classic Parkland LAKES with lakes and creeks on):
+98 of 102 ponds had a drawn band pointed (99 with the shelf), on every one of
+the 15 landscapes; the least 0.20 m. The cut bank's band, read as true
+distance from the shore, ran 0.78 to 3.9 m wide for its 2.4 m.
+
+**The new measure** (outline.js `pondShore`, the shader's `pondStepG`): a point
+outside the water is the shore at a, P(a) (the row at z0 + rz sin a), plus m
+times e(a), the normal at a of an ellipse of half-axes rz and k rz; m is its
+distance. e turns one way all round for any k, so the bands are the shore moved
+out along directions that never cross, and no band bends tighter than the shore
+does. k is the one of 13 (0.14 to 3.8) whose directions lean least from the
+shore's own normal; a pond whose best k leans more than a cosine of 0.35
+somewhere keeps the old measure (`lean`). Four Newton steps from the old answer,
+started at the angle the rows' ellipse grown by the old answer gives (the plain
+angle left far points of a narrow pond unsolved: off by up to 375 m in four
+steps; with this start, within 2 cm of a 60-step solve to 21 m out on the three
+worst ponds). The shader takes them only where the old measure is under 48 m
+(the new is over 22 m wherever the old is over 39.0 m; over 24 m, the band
+reach at the default semi-rough with the 2 m rounding, wherever the old is
+over 41.7 m; but at the widest semi-rough, 15 m, a band reaching 33 m wants a
+gate of 53.2 m: `dmountain` S2 hole 2, v6/steps.mjs, so 48 m is short there
+and was not changed); the JS twin for the
+painted bands takes the same gate, so paint and play agree. Fewer steps were
+measured and refused: within 22 m of the shore three steps are off by up to
+0.19 m, two by 3.6 m, four by 2 mm (98 ponds, 8.7 million points). The
+shader reads each step's row with `textureLod(..., 0.)`, never `texture2D`:
+see *The cost*, below. Inside the water
+nothing changed. Tried first and dropped (three rounds): the margin a point
+lies at on the outline grown by margin (the rows' end radius jumps, worse);
+continuing the rows past the ends (G changes fast near an end, still pointed);
+the circle's direction alone (k = 1: no points, but a band pinched to 0.08 m on
+a bent desert pond, and a fold); one moment ellipse for the pond (0.18 m); a
+blend toward the shore's true normal near the water (the normals cross in a
+bay: 7 of 19 pointed); and true distance (a crease wherever a bay bends tighter
+than the band is wide: 40 of 95 hole ponds at 7.4 m, 46 at 12 m).
+
+**After** (the same 31 courses): 4 of 102 ponds have a pointed band, all one
+pond (seed S2 hole 3 on the landscapes `badlands`, `hiresort`, `pacnw` and
+`northwoods`), which keeps the old measure. BISON hole 7's bands, 0.23 m before,
+bend no tighter than 3.16 m; Classic Parkland FAIRWAY hole 8's (the owner's
+lower right), 0.32 m, now 5.73 m. The cut bank's band now runs 0.95 to 2.4 m
+wide as true distance on the ponds measured the new way (never wider than
+nominal: m is never less than the true distance); the semi-rough's 7.4 m band
+3.0 to 7.4 m (2.5 to 19.0 m before). Course making: Lowcountry EGRET, Classic
+Parkland FAIRWAY and Prairie BISON at 18 holes, 7.71 / 7.53 / 6.54 s before and
+7.77 / 7.81 / 6.71 s after.
+
+**Narrow ponds** (outline.js `pondForm`; PROCEDURAL_GENERATION.md, *A pond's
+form*): a mild form lying across its hole whose long half-extent is over 2.2
+times its short one is built with rz times s and its radius over s, s =
+sqrt(aspect / 1.6), fuller toward one end (from its bend draw), aimed at a
+bend of a third of its short half-width; kept only where it stands no nearer a
+landing than the lens or the mild form, clear of the green and tees, its
+aspect a tenth less, its fairway water (0.5 m grid) no more. Target 1.9 was
+tried first (EGRET hole 5's end 3.84 m, 28% of its half-width), then 1.6 (4.55
+m, 31%), then 1.4 (refused at the green; half the stretch only): 1.6 kept.
+EGRET hole 4 was refused for 0.5 to 1.75 m2 more fairway water (two to seven
+cells of the grid) than its mild form, so a refused shape is moved off play
+half a metre at a time, 2 m at most, and asked again. Measured on the same 15
+landscapes, two seeds, plus EGRET (95 hole ponds), along each pond's principal
+axes: aspect over 2.2 on 21 before, 17 after. Changed (aspect; end bend and
+its share of the half-width; water; water on the fairway): EGRET hole 5, 2.80
+to 1.71, 2.29 to 4.56 m (20% to 31%), 1,083 to 1,088 m2, 132.0 to 130.8 m2;
+EGRET hole 4, 4.61 to 2.77, 2.36 to 3.70 m (23% to 27%), 1,554 to 1,558 m2,
+59.3 to 50.0 m2; Prairie S2 hole 6, 4.27 to 2.56, 2.54 to 4.18 m (24% to
+30%), 1,676 to 1,678 m2, 232.0 to 188.8 m2; `seaside` S2 hole 6, 4.26 to
+2.56, 2.56 to 4.22 m, 1,676 to 1,678 m2, 348.5 to 324.3 m2; `flpalms` S2 hole
+8, 2.23 to 1.83, 3.09 to 4.04 m, 1,171 to 1,176 m2, 826.5 to 786.5 m2;
+Prairie S2 hole 8, 2.38 to 2.08, 3.31 to 3.84 m, 1,226 to 1,232 m2, 888.3 to
+888.8 m2 (two cells of the grid more, after the pond was fitted to its
+ground); `pacnw` S2 hole 8, 2.26 to 1.71, 2.99 to 4.30 m, 2,448 to 2,455 m2,
+none on the fairway. Every pond within 15% of its area (no pond lost;
+`northwoods` FAIRWAY hole 5 now keeps a pond it did not). **Not reached:** a
+third of the half-width (31% at best; EGRET hole 5's tightest bend by
+`pondTight` is 4.41 m, 0.30 of its rz). 14 of the 21 narrow ponds are left
+mild: carries (a longer carry, shrunk later to its ground, put 7 m2 more water
+on `badlands` S2 hole 6's fairway), ponds along their hole (widened,
+`dmountain` S2 hole 2's stood out over steeper ground and was lost), and
+ponds whose wider shape came nearer a landing, the green or a tee (on three
+courses checked, the refusals were landing, green or tee and fairway water;
+not broken down for every pond).
+
+**Also measured.** The four steps' own residual (|P(a) + m e(a) - point|) on
+every pond of the 31 courses, every 1.5 m out to 160 m past its reach: zero
+wherever the old measure is under 48 m (1.17 million points); past it, 271 of
+3.47 million points off by 5 to 8 cm, m positive everywhere (the shelf's far
+blend, where heights change slowly). The bench's quick tier, before and after:
+no rule broken either way; its tee and blind-shot counts moved with the ground
+(blind tee shots 5 to 7, tees raised 9 to 8, water surface 183,793 to 182,079
+m2; 22.3 s of generation across its four courses before, 24.4 s after). Sand never meets a pond's soil band on six courses: the nearest hole
+bunker's edge stands 10.3 m from its own hole's pond (Classic Parkland
+FAIRWAY hole 1), past the 4.25 m the soil is painted. BISON hole 7: of 201 m2
+of sand 10 to 20 m from the pond, 21 m2 is a bunker; the rest is blowout,
+none of it nearer than 12.0 m. Left on the old measure: the rock cleared off a
+pond's bank (course.js, twice `WATER_LIP` in the outline's own ratio) and the
+half-metre ground's refine test near a pond (`d < 1.35`): neither draws a band
+edge. Not looked at: the corner map's pond bands, and the Medium, High and
+Phone tiers.
+
+**The cost** (19 December 2026, a two-round working measurement, not the
+step's final one; `tools/frame-ab.mjs`, Classic Parkland FAIRWAY, best-load
+card time, A the build before the measure, `bench/ab/pond-151a`). As first
+written, with the steps' row read by `texture2D`, B was slower on every tier
+but Phone, and as much from tees with no pond near (pond8 / tee8 / tee1 /
+tee5: Ultra +18 / +13 / +11 / +15%, High +21 / +14 / +10 / +17%, Medium +29 /
++31 / +18 / +26%, Low +21 / +15 / +11 / +15%; bench/shots/pond-points/v5).
+**Why, proved from the shader ANGLE hands Direct3D** (`WEBGL_debug_shaders`,
+v6/hlsl.mjs): a read with implicit gradients inside the steps' loop, inside the
+hazard loop, made ANGLE mark both the steps' branch and the whole `if(hz.z>0.)`
+round it `[flatten]` (20 flattened branches in the ground shader's variants
+against 8 before), so every ground pixel ran all four steps for every hazard
+slot, bunkers included. With the read `textureLod(..., 0.)` (the same answer:
+the table has no mipmaps) both are branches again (8 flattened, as before).
+After, best load: Medium pond8 +5.4% and +5.3%, tee1 +2.2% and +2.4%, tee5
+-0.2% and -0.6% (two runs; tee5's card was not the limit); Ultra pond8 +0.4%,
+tee1 +0.8%, tee5 -1.0%. High, Low and Phone not measured after. What is left
+on Medium is real work: the same build with the steps taken out (paint wrong,
+for measuring only) read pond8 +2.4% and tee1 +1.1%, so the four steps cost
+about 3% at pond8 and 1.3% at tee1, the rest the new ponds and the branch's
+own start. Bringing the gate in was refused (above: the default semi-rough
+already needs 41.7 m of its 48).
+
+**The step's measurement** (the session, 19 December 2026, 9:09 to 9:28 pm,
+no game on the card; four rounds, best-load card time, A `bench/ab/pond-151a`
+(the build of 04f3f91a), B the build committed; Classic Parkland FAIRWAY;
+bench/shots/pond-points/v7/frames.log). The short form the owner asked for
+that evening ("do a shorten version of the frame rate test ... just test the
+heavy ones and make sure that they're close"): one course, the spot on a
+pond's bank and two tees, four tiers. pond8 / tee1 / tee5: Medium +5.6 / +2.0
+/ 0.0%, Ultra +4.3 / +0.9 / -2.5%, High +2.2 / -2.0 / -0.8%, Low +2.5 / +1.3 /
+-2.1% (on Low, and at tee5 on Medium and High, the card was not the limit).
+The mean of the three spots: Medium +1.9%, Ultra +1.9%, High +0.6%, Low 0.0%.
+So level from the tees (within the 2% a run scatters) and 2 to 6% slower
+standing on a pond's bank, 0.01 to 0.07 ms a frame on this card: reported as
+that, not as level. Phone was not measured again (level before the read
+became `textureLod`, which only removes work). Not measured: any other
+landscape, the phone profile, a real phone.
+
+**What the session's review added** (19 December 2026). A built course
+cannot reach any of this: a built hole has `ponds: []` (built-world.js), its
+water is baked rings and one field read by lie and paint alike, so
+`BUILT_VERSION` is not owed; only a course frozen after this change bakes the
+new shelf heights. No other shader reads the pond slot's third channel (the
+`tables` sampler is bound in ground.js alone), and every remaining use of the
+ray measure is either inside the water, a start value, or a placement checked
+by `surface()` (stakes, birds, the rock cleared off a bank, the siting ring).
+The "271 points 5 to 8 cm off past 48 m" compares a four-step answer with
+itself put back on the shore, not two callers. The game's big map draws a
+pond's water and no bands, so it has nothing to mismatch. A dotted upright
+rectangle round a tree near the camera, seen on Low in
+`looks3/new-low-egret5-bank.jpg`, is in the released 0.9.29 from the same
+camera (and faintly on Ultra): older than this work, TODO.md.
+
+**What the whole suite found after it** (19 December 2026, still generator
+151; each part switched off in turn, `POND_SHORE.lean` 2 for the measure,
+`POND_FORM.narrow` 0 for the reshape). (1) *Over the water* lost its hole on
+the Challenge Course, to the reshape: CHALLENGE-13's 2nd (sited against the
+green, not as a carry) was its only water carry, the line from the fairway
+to the cup (4 m right of the green's centre) clipping the mild form's near
+tip, 2.14 m from the centre line; reshaped (half-width along the hole 11.1
+to 14.9 m) the tip stands 3.8 m off and no line from 100 to 170 yards
+crosses water. Kept by leaving the Challenge Course out of the reshape
+(course.js passes `narrow: false` for the seed `CHALLENGE_SEED`; PLACED,
+built first by the session the same evening, the four tests pass), because
+no rule on the lines did it: every reshape candidate on that pond and on
+Lowcountry EGRET holes 4 and 5 pulls the near tip back 1 to 5 m, and a guard
+keeping every cup the mild form was carried to (2 m grid of the green, lines
+every 5 yards) refused them all, leaving 1 of the 7 reshaped ponds and
+failing EGRET hole 5's test; no guard separated them. Of CHALLENGE-1 to -40
+at this build, 4, 5, 7, 11, 16, 17, 21, 22, 23, 28, 29 and 37 host every
+course challenge with the reshape on (13 does not, hence its exemption).
+Whether to move the seed instead is the owner's question (TODO.md). (2) A path
+under Mountain PA-3's clubhouse, from the measure: the shelf moved the
+clubhouse 6 m and turned it 5 degrees; the network's last `stitch` joined
+the clubhouse's own path (apart from the rest at HEAD too) at its nearest
+point, the front, 0.3 m from the wall, and the link's last metres ran under
+the building. Fixed in paths.js `stitch`: no join point on a building's
+closed ground, no link touching one (the network's parts on PA-3 Mountain:
+2, as before). (3) tests/band-open counted 24 points by Seaside FAIRWAY
+hole 1's pond as wild ground wrongly kept rough: the test measured the old
+way, the world the new (the two up to 4.3 m apart past a narrow pond's ends);
+the test now reads `pondShore`, 0 off.
 
 ## The shot's moments: sand and water (15 December 2026, the fairway-1-0 branch, piece 5 part 1)
 

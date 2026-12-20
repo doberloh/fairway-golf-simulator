@@ -15,11 +15,12 @@ import {moved} from './land-shape.js';
 import {sampleGrid} from './land-read.js';
 import {buildRange,rangeContour} from './range.js';
 import {clamp} from './physics.js';
-import {greenEdge,greenHasForm,greenFormDistance,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,greenReach,greenHalfAcross,outlineProfile,outlineMetric,outlineInside,outlinePoint,outlineReach,hazardSpan,hazardHasShape,pondForm,pondRound} from './outline.js';
+import {greenEdge,greenHasForm,greenFormDistance,greenOutlineDistance,greenOutlineOffset,greenOutlinePoint,greenReach,greenHalfAcross,outlineProfile,outlineMetric,outlineInside,outlinePoint,outlineReach,hazardSpan,hazardHasShape,pondForm,pondRound,pondShore,pondShorePoint} from './outline.js';
 import {greenForm,greenAreaFactors} from './green-form.js';
 import {bunkerForm,fitBunker} from './bunker-form.js';
 import {DEFAULT_COURSE as SCHEMA_DEFAULTS} from './settings-schema.js';
 import {applyDifficulty} from './difficulty.js';
+import {CHALLENGE_SEED} from './challenges.js';
 import {routePaths,pathIndex,linkBuilding,pathTouches,pathClearance,findBridges} from './paths.js';
 import {placeMarkings,placeWear} from './markings.js';
 import {placeWaterworks} from './waterworks.js';
@@ -1031,7 +1032,9 @@ export function fitPondBasin(h,p,shapedLand){
  if(high-low>(p.large?26:9))return null;p.shoreWidth=(p.large?24:14)+(high-low)*2;
  // Fit the flat lake below both the shoreline and its outer transition. A
  // center-only elevation can perch a lake above the downhill bank.
- for(let i=0;i<128;i++){const e=ovalRadius(p,i*Math.PI/64),r=Math.hypot(e.x,e.z);for(const f of [.5,1]){const scale=1+p.shoreWidth*f/r,q=h.toWorld({x:p.x+e.x*scale,z:p.z+e.z*scale});low=Math.min(low,shapedLand(q.x,q.z));}}
+ // (Read where the shelf's own measure puts it, outline.js pondShorePoint: since generator 151 the
+ // bands round a pond are measured along its own angle, not along the ray from its centre.)
+ for(let i=0;i<128;i++){for(const f of [.5,1]){const e=pondShorePoint(p,i*Math.PI/64,p.shoreWidth*f),q=h.toWorld({x:p.x+e.x,z:p.z+e.z});low=Math.min(low,shapedLand(q.x,q.z));}}
  p.level=low-WATER_FREEBOARD; p.reachX=Math.max(...p.banks.map(b=>Math.abs(b.x-p.x)+b.rx));return {h,b:p,pond:true,reach:Math.max(p.reachX,p.rz)+p.shoreWidth+4};
 }
 
@@ -1407,12 +1410,33 @@ export function generateCourse(settings={},hole=0,found){
   // sited, pushed and kept as at generator 150; the water is its form at the same place (generator
   // 151), and the push and the refusals read both, so the form never stands nearer a landing, a
   // green, a tee or another pond than the lens would have, nor is kept where the lens was not.
-  const lensBanks=banksAt(z,side,rx,rz,gap),shaped=pondForm({z,rz,rx,side,gap,variation,form,anchor:zz=>center(zz)+side*fairwayWidth(fairwayGuide,zz,s.semiRough,side),edge:zz=>center(zz)+side*fairwayWidth(fairwayGuide,zz,0,side)}),banks=shaped.banks;
+  // A narrow pond's shorter, wider shape (outline.js pondForm, generator 151) is kept only where
+  // it stands no nearer a landing than the lens or the mild form did, and as clear of the green
+  // and the tees as the refusals below ask (else the mild form stands, as before).
+  const lensBanks=banksAt(z,side,rx,rz,gap);
   const lens={x:lensBanks[128].x,z,rx,rz,banks:lensBanks};
+  const ringOf=o=>Array.from({length:64},(_,j)=>{const q=ovalRadius(o,j*Math.PI/32);return{x:o.x+q.x,z:o.z+q.z};});
+  const coreGap=o=>{let near=Infinity;for(const v of ringOf(o))for(const t of cores)near=Math.min(near,outsideLandingCore(t,v.x,v.z));return near;};
+  const greenGuide={green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,...greenFormFields};
+  let mildGap=null,mildWet=null;
+  // Fairway water on a half-metre grid (the measure RESEARCH.md quotes for every pond).
+  const fairwayWet=o=>{const R=Math.max(...o.banks.map(b=>Math.abs(b.x-o.x)+b.rx),o.rz)+1;let a=0;for(let x=o.x-R;x<=o.x+R;x+=.5)for(let zz=o.z-o.rz-1;zz<=o.z+o.rz+1;zz+=.5){if(!insideOval(x,zz,o))continue;const sd=Math.sign(x-center(zz))||1;if(Math.abs(x-center(zz))<fairwayWidth(fairwayGuide,zz,0,sd))a+=.25;}return a;};
+  const accept=(c,m)=>{const o={x:c.banks[128].x,z:c.z,rz:c.rz,banks:c.banks},ring=ringOf(o);
+   if(ring.some(q=>greenDistance(greenGuide,q.x,q.z)<s.fringe+5||Object.values(tees).some(t=>Math.hypot(q.x-t.x,q.z-t.z)<12)))return false;
+   if(mildWet===null)mildWet=fairwayWet({x:m.banks[128].x,z:m.z,rz:m.rz,banks:m.banks});
+   if(fairwayWet(o)>mildWet)return false;
+   if(!cores.length)return true;
+   if(mildGap===null)mildGap=Math.min(coreGap(lens),coreGap({x:m.banks[128].x,z:m.z,rz:m.rz,banks:m.banks}));
+   return coreGap(o)>=mildGap-1e-6;};
+  // THE CHALLENGE COURSE KEEPS ITS PONDS MILD (PLACED, 19 December 2026): every reshape draws a
+  // narrow pond's near tip 1.5 to 5 m back from play, and on CHALLENGE-13's 2nd hole that took the
+  // water out of every line *Over the water* is played on, so the challenge lost its only hole
+  // (tests/challenge-spots). No guard on the lines kept it without refusing every reshape
+  // (RESEARCH.md, *What the whole suite found after it*); moving the seed is the owner's question.
+  const shaped=pondForm({z,rz,rx,side,gap,variation,form,accept,narrow:sitePlace!=='carry'&&s.seed!==CHALLENGE_SEED,anchor:zz=>center(zz)+side*fairwayWidth(fairwayGuide,zz,s.semiRough,side),edge:zz=>center(zz)+side*fairwayWidth(fairwayGuide,zz,0,side)}),banks=shaped.banks;
   const p={x:banks[128].x,z:shaped.z,rx,rz:shaped.rz,phase,banks,side,gap,depth:s.waterMin+(oldSkip?pondSite():rng())*(s.waterMax-s.waterMin)};
   if(sitePlace)p.place=sitePlace;
   p.reachX=Math.max(...banks.map(b=>Math.abs(b.x-p.x)+b.rx))+8;
-  const ringOf=o=>Array.from({length:64},(_,j)=>{const q=ovalRadius(o,j*Math.PI/32);return{x:o.x+q.x,z:o.z+q.z};});
   let boundary=[...ringOf(lens),...ringOf(p)];
   if(cores.length){
    const clear=POND_CLEAR;let ok=false;
@@ -1425,7 +1449,6 @@ export function generateCourse(settings={},hole=0,found){
    }
    if(!ok)continue;
   }
-  const greenGuide={green,phase,greenSize,greenAspect,greenWave2,greenWave3,greenWave5,greenTurn,...greenFormFields};
   if(boundary.some(q=>greenDistance(greenGuide,q.x,q.z)<s.fringe+5||Object.values(tees).some(t=>Math.hypot(q.x-t.x,q.z-t.z)<12)))continue;
   if(pondKeep&&!ponds.some(q=>boundary.some(v=>insideOval(v.x,v.z,q,5))||insideOval(q.x,q.z,p,5)))ponds.push(p);
  }
@@ -3068,7 +3091,7 @@ export function* generateWorldSteps(settings={},options={}){
  for(const s of pondSites){
   if(x<s.minX||x>s.maxX||z<s.minZ||z>s.maxZ)continue;
   const q=s.h.toLocal({x,z}),metric=hazardMetric(q.x,q.z,s.p);
-  const shore=metric<=1?0:(metric-1)*Math.hypot(q.x-s.p.x,q.z-s.p.z)/metric;
+  const shore=metric<=1?0:pondShore(s.p,q.x,q.z);
   const b=1-smooth((shore-s.innerM)/(s.outerM-s.innerM));
   if(b<=0)continue;
   const weight=b/(1.001-b);
@@ -3903,7 +3926,9 @@ export function* generateWorldSteps(settings={},options={}){
  // inside, the bank a quartic, straight at the water (no bend there) and level
  // at the rim as before.
  if(pond){if(d<=1){const sin=(1-d)*Math.hypot(q.x-b.x,q.z-b.z)/Math.max(d,1e-4);y=b.level-b.depth*(1-smooth((d-.35)/.65))-POND_EDGE_SLOPE*Math.min(sin,POND_EDGE_RAMP)*(1-smooth(sin/POND_EDGE_RAMP));}else{
-  const shore=(d-1)*Math.hypot(q.x-b.x,q.z-b.z)/d;
+  // The bank and shelf by the shore's own measure (outline.js pondShore, generator 151): along
+  // the line from the centre they came to a point past the pond's end rows.
+  const shore=pondShore(b,q.x,q.z);
   // TWO STAGES, and the outer one is what stops a cut bank becoming a cliff.
   // Cutting straight from natural ground to the water over the lip gave a drop
   // of whatever the ground happened to be doing -- measured at 7.8 m on an
@@ -4531,10 +4556,8 @@ export function* generateWorldSteps(settings={},options={}){
  };
  // Distance in metres from a pond's outline, by the same construction the ground
  // shader uses, so the two round the same corner in the same place.
- const ovalDistance=(x,z,p)=>{
-  const m=hazardMetric(x,z,p),r=Math.hypot(x-p.x,z-p.z);
-  return (m-1)*r/Math.max(m,1e-4);
- };
+ // Since generator 151 that construction is outline.js pondShore, gated as the shader takes it.
+ const ovalDistance=(x,z,p)=>pondShore(p,x,z,true);
  // Demoted to semi when the point fails to be BOTH inside the corridor and clear
  // of the water -- an intersection, so smoothMax rounds its corner.
  //

@@ -23,7 +23,7 @@ import {SHORT_TEE_COLOUR} from './short-tees.js';
 // 2.5 m of fairway short-tees.js asks of the place on each side).
 const SHORT_MARKER_HALF=2;
 import {greenDistance} from './course.js';
-import {greenHasForm,hazardHasShape} from './outline.js';
+import {greenHasForm,hazardHasShape,pondRow,pondShoreK} from './outline.js';
 import {worldOf,biomeOf} from './biomes.js';
 import {clubhouseModel} from './clubhouse.js';
 import {roundSeason,seasonPalette} from './seasons.js';
@@ -1847,13 +1847,13 @@ export class GolfView{
    // A shaped bunker (outline.js hazardHasShape; piece 6, part 4, step 4) is
    // marked .25 in the type channel and its slot's shapes texel holds
    // [cos turn, sin turn, bend, wave4]; a plain one writes 0 and no texel.
-   [...(h.collections||[]),...h.bunkers.filter(b=>!b.field),...h.ponds].slice(0,12).forEach((b,j)=>{const shaped=!b.collection&&hazardHasShape(b);put(h.hole,HOLE_ATLAS.hazards+j*2,[b.x,b.z,b.rx,b.rz]);put(h.hole,HOLE_ATLAS.hazards+j*2+1,[b.phase,b.collection?-1:h.ponds.includes(b)?h.ponds.indexOf(b)+1:shaped?.25:0,b.wave2??0,b.wave3??.07]);
+   [...(h.collections||[]),...h.bunkers.filter(b=>!b.field),...h.ponds].slice(0,12).forEach((b,j)=>{const shaped=!b.collection&&hazardHasShape(b);put(h.hole,HOLE_ATLAS.hazards+j*2,[b.x,b.z,b.rx,b.rz]);put(h.hole,HOLE_ATLAS.hazards+j*2+1,[b.phase,b.collection?-1:h.ponds.includes(b)?h.ponds.indexOf(b)+1:shaped?.25:0,h.ponds.includes(b)?pondShoreK(b):b.wave2??0,b.wave3??.07]);
     if(shaped)put(h.hole,HOLE_ATLAS.shapes+j,[Math.cos(b.turn||0),Math.sin(b.turn||0),b.bend??0,b.wave4??0]);});
   }
   // Plain arrays: the ground packs them, with its curves and streams, into one
   // texture (ground.js packTables) -- a sampler each was three too many.
   this.holeAtlas={image:{data:holeData}};
-  const bankData=new Float32Array(512*rows*4*4);for(const h of this.world.holes)h.ponds.forEach((p,j)=>{for(let k=0;k<512;k++){const b=hazardProfile(p,p.z+(k/511*2-1)*p.rz);bankData.set([b.x,b.rx,0,0],((h.hole*4+j)*512+k)*4);}});this.bankAtlas={image:{data:bankData}};
+  const bankData=new Float32Array(512*rows*4*4);for(const h of this.world.holes)h.ponds.forEach((p,j)=>{for(let k=0;k<512;k++){const z=p.z+(k/511*2-1)*p.rz,b=hazardProfile(p,z),r=p.banks?pondRow(p,z):{dX:0,dG:0};bankData.set([b.x,b.rx,r.dX,r.dG],((h.hole*4+j)*512+k)*4);}});this.bankAtlas={image:{data:bankData}};
  }
  addWaterBody(geometry,level,depth,center,ocean=false,stream=false,lift=0){
   const blue=this.style==='blueprint',toon=this.style==='cartoon',real=this.style==='realistic',tint=new T.Color(blue?'#398ca2':toon?new T.Color(this.world.bio.water).lerp(new T.Color('#8eb8b2'),.27):this.world.bio.water);if(real&&depth<2)tint.lerp(new T.Color('#9fba98'),.35*(1-depth/2));

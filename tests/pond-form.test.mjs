@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateWorld, ovalRadius, insideOval, DEFAULT_COURSE, POND_EDGE_SLOPE} from '../src/course.js';
-import {pondForm, pondTight, pondBend, roundRows, POND_FORM} from '../src/outline.js';
+import {generateWorld, ovalRadius, insideOval, fairwayWidth, DEFAULT_COURSE, POND_EDGE_SLOPE} from '../src/course.js';
+import {pondForm, pondTight, pondBend, roundRows, POND_FORM, pondShore, pondShoreK, pondShoreStep, pondRow, POND_SHORE, OUTLINE_GLSL} from '../src/outline.js';
 
 // A POND'S FORM (pond-sharp-points, generator 151; outline.js pondForm and pondRound). The owner,
 // 19 December 2026, of the pointed pond ends: "Yes round them. And also work on them looking less
@@ -121,4 +121,91 @@ test('a plain lens rounded as a loop comes back as rows of the same shape', () =
  }
  assert.ok(Math.abs(r.rz - 30) < .1 && Math.abs(r.z) < .05);
  assert.ok(pondBend({x: 0, z: r.z, rz: r.rz, banks: Array.from(r.X, (x, j) => ({x, rx: r.G[j]}))}).tightest > 10);
+});
+
+// THE LAND ROUND A POND (outline.js pondShore). The owner, 19 December 2026: "we now have pointed
+// edges in the land around the edge of the ponds as well". Each band's outer edge (the cut bank,
+// 2.4 m; the brown soil's fade, 4.25 m; the semi-rough brought round the water at the default,
+// 7.4 m; the 12 m kept clear of tall grass and blowouts) is a level of pondShore: found by marching
+// squares on a 0.3 m grid and walked as pondBend walks a shore. Measured along the line from the
+// centre (the old measure) 98 of 102 ponds on 31 courses had a band edge bending tighter than
+// 2.05 m, at the rows' two ends; now 4 (one pond, the same on four landscapes, which keeps the old
+// measure because no k of its directions leans near enough its shore).
+const BANDS = [2.4, 4.25, 7.4, 12], CELL = .3;
+function bandBend(p, W) {
+ const R = Math.max(...p.banks.map(b => Math.abs(b.x - p.x) + b.rx), p.rz) + W + 3;
+ const x0 = p.x - R, z0 = p.z - R, n = Math.ceil(2 * R / CELL) + 1, f = new Float64Array(n * n);
+ for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) f[k * n + i] = pondShore(p, x0 + i * CELL, z0 + k * CELL) - W;
+ // Marching squares, the longest loop.
+ const adj = new Map(), pts = new Map(), at = (i1, k1, i2, k2) => { const a = f[k1 * n + i1], b = f[k2 * n + i2], t = a / (a - b), id = `${i1},${k1},${i2},${k2}`; pts.set(id, [x0 + (i1 + (i2 - i1) * t) * CELL, z0 + (k1 + (k2 - k1) * t) * CELL]); return id; };
+ const link = (a, b) => { (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); };
+ for (let k = 0; k < n - 1; k++) for (let i = 0; i < n - 1; i++) {
+  const s = [f[k * n + i], f[k * n + i + 1], f[(k + 1) * n + i + 1], f[(k + 1) * n + i]].map(v => v < 0), E = [];
+  if (s[0] !== s[1]) E.push(at(i, k, i + 1, k)); if (s[1] !== s[2]) E.push(at(i + 1, k, i + 1, k + 1));
+  if (s[3] !== s[2]) E.push(at(i, k + 1, i + 1, k + 1)); if (s[0] !== s[3]) E.push(at(i, k, i, k + 1));
+  if (E.length === 2) link(E[0], E[1]); else if (E.length === 4) { link(E[0], E[1]); link(E[2], E[3]); }
+ }
+ const seen = new Set(); let loop = [];
+ for (const id of adj.keys()) { if (seen.has(id)) continue; const L = []; let cur = id, prev = null; while (cur && !seen.has(cur)) { seen.add(cur); L.push(pts.get(cur)); const nx = adj.get(cur).find(q => q !== prev && !seen.has(q)); prev = cur; cur = nx; } if (L.length > loop.length) loop = L; }
+ // pondBend's walk over the loop, a span of 1 m and of 0.5 m.
+ const walk = span => {
+  const m0 = loop.length, Lc = [0]; for (let i = 0; i < m0; i++) { const a = loop[i], b = loop[(i + 1) % m0]; Lc.push(Lc[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  const total = Lc[m0], m = Math.floor(total / (span / 4)), Q = [];
+  for (let k = 0, i = 0; k < m; k++) { const t = k / m * total; while (Lc[i + 1] < t) i++; const a = loop[i], b = loop[(i + 1) % m0], u = (t - Lc[i]) / Math.max(1e-9, Lc[i + 1] - Lc[i]); Q.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); }
+  const dir = Q.map((q, k) => Math.atan2(Q[(k + 1) % m][1] - q[1], Q[(k + 1) % m][0] - q[0]));
+  const turn = dir.map((d, k) => { let a = dir[(k + 1) % m] - d; while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; });
+  let sum = 0, tight = Infinity; for (let k = 0; k < 4; k++) sum += turn[k];
+  for (let k = 0; k < m; k++) { tight = Math.min(tight, span / Math.max(1e-9, Math.abs(sum))); sum += turn[(k + 4) % m] - turn[k]; }
+  return tight;
+ };
+ return Math.min(walk(1), walk(.5));
+}
+
+test('every band round every pond bends no tighter than the floor', () => {
+ let measured = 0;
+ for (const {name, p} of ponds) {
+  if (!pondShoreK(p)) continue;
+  measured++;
+  for (const W of BANDS) { const R = bandBend(p, W); assert.ok(R >= POND_FORM.floor, `${name}: the band ${W} m out bends ${R.toFixed(2)} m`); }
+ }
+ // On these six courses no pond keeps the old measure.
+ assert.equal(measured, ponds.length, `${ponds.length - measured} ponds keep the old measure`);
+});
+
+test('the shader takes the same steps (OUTLINE_GLSL pondStepG against pondShoreStep)', () => {
+ const js = OUTLINE_GLSL.replace(/\b(?:float|vec2|vec3|vec4) (\w+)\(([^)]*)\)\{/g, (_, name, params) => `function ${name}(${params.replace(/\b(?:float|vec2|vec3|vec4) /g, '')}){`).replace(/\b(?:float|vec2|vec3|vec4) (\w+)=/g, 'let $1=');
+ const names = [...OUTLINE_GLSL.matchAll(/\b(?:float|vec2|vec3|vec4) (\w+)\(/g)].map(m => m[1]);
+ const vec2 = (x, y) => ({x, y}), vec3 = (x, y, z) => ({x, y, z}), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+ const G = new Function('vec2', 'vec3', 'length', 'atan', 'max', 'sin', 'cos', 'sqrt', 'abs', 'clamp', `${js}\nreturn {${names.join(',')}};`)(vec2, vec3, v => Math.hypot(v.x, v.y), Math.atan2, Math.max, Math.sin, Math.cos, Math.sqrt, Math.abs, clamp);
+ let checked = 0;
+ for (const {p} of ponds.slice(0, 6)) {
+  const k = pondShoreK(p); if (!k) continue;
+  for (let i = 0; i < 40; i++) {
+   const x = p.x + Math.cos(i) * (p.rz + 6 + i % 9), z = p.z + Math.sin(i * 1.3) * (p.rz + 4), a = Math.atan2(z - p.z, x - p.x), m = 5, r = pondRow(p, p.z + Math.sin(a) * p.rz);
+   const want = pondShoreStep(x, z - p.z, p.rz, k, a, m, r.X, r.G, r.dX, r.dG), got = G.pondStepG(vec2(x, z - p.z), p.rz, k, a, m, r.X, r.G, r.dX, r.dG);
+   assert.ok(Math.abs(got.x - want[0]) < 1e-9 && Math.abs(got.y - want[1]) < 1e-9); checked++;
+  }
+ }
+ assert.ok(checked > 100);
+ assert.equal(POND_SHORE.steps, 4);
+});
+
+test('a narrow pond lying across its hole is shorter and wider, its ends round, its water held', () => {
+ // Lowcountry EGRET hole 5 (looks2/mild-egret5-above.jpg): at generator 151 as first committed a
+ // lens of aspect 2.80 with a 2.29 m end and 1,083 m2 of water, 132.0 m2 of it on the fairway.
+ const {w, h, p} = ponds.find(q => q.name === 'lowgulf EGRET hole 5');
+ const n = 2048, P = Array.from({length: n}, (_, j) => { const q = ovalRadius(p, j / n * TAU); return [p.x + q.x, p.z + q.z]; });
+ let A = 0; for (let j = 0; j < n; j++) { const a = P[j], b = P[(j + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; } A = Math.abs(A) / 2;
+ assert.ok(Math.abs(A - 1083) / 1083 < .15, `area ${A.toFixed(0)} m2`);
+ // Long half against short half (here the rows' length is the short one).
+ let lo = Infinity, hi = -Infinity; for (const q of P) { lo = Math.min(lo, q[0]); hi = Math.max(hi, q[0]); }
+ assert.ok(p.rz > 12.5 && (hi - lo) / 2 / p.rz < 2.2, `rz ${p.rz.toFixed(1)}, aspect ${((hi - lo) / 2 / p.rz).toFixed(2)}`);
+ // Its ends: no bend under 0.28 of its short half-width (aimed at a third, POND_FORM.endShare; it
+ // reaches 0.30, 4.41 m of 14.8 m, against 0.20 before).
+ assert.ok(pondTight(p) >= .28 * p.rz, `tightest ${pondTight(p).toFixed(2)} m of a ${p.rz.toFixed(1)} m half-width`);
+ // Its water on the fairway, on the half-metre grid narrow.mjs reads: no more than before.
+ let fw = 0;
+ for (let x = p.x - 60; x <= p.x + 60; x += .5) for (let z = p.z - 60; z <= p.z + 60; z += .5) { if (!insideOval(x, z, p)) continue; const s = Math.sign(x - h.center(z)) || 1; if (Math.abs(x - h.center(z)) < fairwayWidth(h, z, 0, s)) fw += .25; }
+ assert.ok(fw <= 132, `${fw} m2 of fairway water`);
+ assert.ok(POND_FORM.narrow > 1 && POND_FORM.strength === .5 && w);
 });
